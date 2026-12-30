@@ -48,7 +48,7 @@ function context(
 	return { request, params, env };
 }
 
-function jsonResponse(value: unknown, init: ResponseInit = {}): Response {
+function jsonResponse(value: unknown, init: ResponseInit = {}) {
 	return new Response(JSON.stringify(value), {
 		...init,
 		headers: { 'Content-Type': 'application/json', ...init.headers },

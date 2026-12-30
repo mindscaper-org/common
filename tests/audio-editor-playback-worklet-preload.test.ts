@@ -13,8 +13,8 @@ import { captureTestProperty } from './helpers/test-property-override.ts';
 
 const tremolo = { id: 'pulse', type: 'tremolo', params: { depth: 40 } };
 const bitcrusher = { id: 'crush', type: 'bitcrusher', params: {} };
-const isTremoloWorklet = (url: string): boolean => url.endsWith('/standard/worklet.js');
-const isLoudnessWorklet = (url: string): boolean => url.endsWith('/ebu-r128-worklet.js');
+const isTremoloWorklet = (url: string) => url.endsWith('/standard/worklet.js');
+const isLoudnessWorklet = (url: string) => url.endsWith('/ebu-r128-worklet.js');
 
 function fixture(t: TestContext) {
 	const restoreAudioWorkletNode = captureTestProperty(globalThis, 'AudioWorkletNode');
@@ -58,7 +58,7 @@ test('a failed background load is retried by Play', async t => {
 	const { context, engine, project, buffers, urls } = fixture(t);
 	let attempts = 0;
 	const load = context.audioWorklet.addModule;
-	context.audioWorklet.addModule = async (url: string | URL): Promise<void> => {
+	context.audioWorklet.addModule = async (url: string | URL) => {
 		if (isTremoloWorklet(String(url)) && attempts++ === 0) throw new Error('Temporary worklet load failure');
 		await load(url);
 	};

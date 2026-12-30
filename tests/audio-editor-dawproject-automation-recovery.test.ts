@@ -20,7 +20,7 @@ function automation(timelines: string) {
 	return { lane: (plan.project.automationLanes as readonly AutomationLaneV21[])[0], legacy: tracks[0], report: plan.report };
 }
 
-function points(unit: string, events: string): string {
+function points(unit: string, events: string) {
 	return `<Points unit="${unit}"><Target parameter="fader"/>${events}</Points>`;
 }
 

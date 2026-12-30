@@ -227,7 +227,7 @@ function tinyPcmWav(): File {
 	return new File([bytes], 'short-pcm.wav', { type: 'audio/wav' });
 }
 
-function writeAscii(target: Uint8Array, offset: number, value: string): void {
+function writeAscii(target: Uint8Array, offset: number, value: string) {
 	for (let index = 0; index < value.length; index += 1) target[offset + index] = value.charCodeAt(index);
 }
 

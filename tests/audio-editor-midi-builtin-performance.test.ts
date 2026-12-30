@@ -12,7 +12,7 @@ import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 const note = (pitch = 69, startFrame = 0, durationFrames = 4800, channel = 0): MidiNote => ({ id: `${pitch}-${startFrame}-${channel}`, pitch, startFrame, durationFrames, velocity: 100, channel });
 const cc = (frame: number, controller: number, value: number, channel = 0): MidiFileEvent => ({ frame, status: 0xb0 | channel, data: [controller, value] });
 const data = (notes: readonly MidiNote[], events: readonly MidiFileEvent[]): MidiClipData => ({ version: 1, notes, interchange: { events, tempos: [], signatures: [] } });
-const audible = (plane: Float32Array): boolean => plane.some(value => Math.abs(value) > .001);
+const audible = (plane: Float32Array) => plane.some(value => Math.abs(value) > .001);
 
 test('sostenuto captures held keys, releases on pedal up, and excludes subsequent keys', () => {
 	const events = [cc(1000, 66, 127), cc(6000, 66, 0)];

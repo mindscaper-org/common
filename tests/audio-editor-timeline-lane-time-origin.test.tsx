@@ -85,7 +85,7 @@ test('a scrolled marker lane keeps annotations aligned with the ruler', () => {
 	assert.match(markup, /data-annotation-id="cue"[^>]*style="left:42px/u);
 });
 
-function render(node: ReactNode): string {
+function render(node: ReactNode) {
 	return renderToStaticMarkup(React.createElement(React.Fragment, null, node));
 }
 

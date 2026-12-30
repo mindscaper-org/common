@@ -293,7 +293,7 @@ function restoreGlobal<Key extends 'AudioContext' | 'AudioWorkletNode'>(
 	scope: typeof globalThis & Partial<Pick<typeof globalThis, Key>>,
 	key: Key,
 	value: (typeof globalThis)[Key] | undefined,
-): void {
+) {
 	if (value === undefined) delete scope[key];
 	else scope[key] = value;
 }

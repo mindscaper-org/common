@@ -8,7 +8,7 @@ import { hasRealtimeContextBorrowers, retainRealtimeContext } from '../src/commo
 import type { EngineAudioContext } from '../src/common/editor/engine/public-api.ts';
 import { MockAudioContext } from './helpers/mock-audio-context.js';
 
-const contextPort = (context: MockAudioContext): EngineAudioContext => context as unknown as EngineAudioContext;
+const contextPort = (context: MockAudioContext) => context as unknown as EngineAudioContext;
 const project = () => createAudioPreviewProject({ sampleRate: 16000, sources: [], clips: [], tracks: [] });
 
 test('a native audition borrows its existing context without changing its clock or recording leases', async () => {

@@ -34,7 +34,7 @@ for (const signature of ['RIFF', 'RF64', 'BW64'] as const) {
 		await controller.actions.project.openById(before.id);
 		assert.deepEqual(clipboardProject(controller.project).clips, before.clips);
 
-		async function assertImportedPcm(project: ReturnType<typeof clipboardProject>): Promise<void> {
+		async function assertImportedPcm(project: ReturnType<typeof clipboardProject>) {
 			assert.equal(project.clips.length, 1);
 			const clip = project.clips[0];
 			assert.ok(clip?.kind === 'audio');

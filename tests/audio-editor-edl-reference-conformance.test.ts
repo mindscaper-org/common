@@ -136,7 +136,7 @@ test('the reference reader rejects a list at the wrong rate, so these tests are 
 	);
 });
 
-function frameAt(sampleFrame: number, rate: { num: number; den: number }): number {
+function frameAt(sampleFrame: number, rate: { num: number; den: number }) {
 	const floored = Math.floor((sampleFrame * rate.num) / (SAMPLE_RATE * rate.den));
 	const boundary = (frame: number) => Math.round((frame * rate.den * SAMPLE_RATE) / rate.num);
 	return boundary(floored + 1) <= sampleFrame ? floored + 1 : floored;

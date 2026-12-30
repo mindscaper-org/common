@@ -144,7 +144,7 @@ test('realtime cancellation is observed while AudioContext resume remains pendin
 	const context = new PendingResumeAudioContext();
 	const abort = new AbortController();
 	const unhandled: unknown[] = [];
-	const onUnhandled = (reason: unknown): void => { unhandled.push(reason); };
+	const onUnhandled = (reason: unknown) => { unhandled.push(reason); };
 	let engine: WebAudioEditorEngine | null = null;
 	globalThis.AudioContext = function MockAudioContextFactory() {
 		return context;

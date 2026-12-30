@@ -18,7 +18,7 @@ configure({ useWebWorkers: false });
 const SAMPLE_RATE = 48_000;
 const FRAMES = 64;
 
-function projectXml(channelCount: number): string {
+function projectXml(channelCount: number) {
 	return `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 <Project version="1.0">
   <Application name="Other DAW" version="9"/>

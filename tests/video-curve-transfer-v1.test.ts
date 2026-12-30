@@ -66,7 +66,7 @@ test('a one-ULP input interval is preserved and sampled without Q16 coordinate a
 	}
 });
 
-function pointSample(byte: number, points: VideoCurvePointsV1): number {
+function pointSample(byte: number, points: VideoCurvePointsV1) {
 	return rationalSample(byte, points.map(point => [fromFloat(point.x), fromFloat(point.y)] as const));
 }
 function parametricPoints(params: Readonly<Record<string, number>>, channel: string): readonly (readonly [Fraction, Fraction])[] {
@@ -95,11 +95,11 @@ function fromFloat(value: number): Fraction {
 	const power = (exp === 0 ? 1 : exp) - 1023 - 52;
 	return power >= 0 ? reduce([mantissa << BigInt(power), 1n]) : reduce([mantissa, 1n << BigInt(-power)]);
 }
-function add(a: Fraction, b: Fraction): Fraction { return reduce([a[0] * b[1] + b[0] * a[1], a[1] * b[1]]); }
-function subtract(a: Fraction, b: Fraction): Fraction { return add(a, [-b[0], b[1]]); }
-function multiply(a: Fraction, b: Fraction): Fraction { return reduce([a[0] * b[0], a[1] * b[1]]); }
-function divide(a: Fraction, b: Fraction): Fraction { return reduce([a[0] * b[1], a[1] * b[0]]); }
-function compare(a: Fraction, b: Fraction): bigint { return a[0] * b[1] - b[0] * a[1]; }
+function add(a: Fraction, b: Fraction) { return reduce([a[0] * b[1] + b[0] * a[1], a[1] * b[1]]); }
+function subtract(a: Fraction, b: Fraction) { return add(a, [-b[0], b[1]]); }
+function multiply(a: Fraction, b: Fraction) { return reduce([a[0] * b[0], a[1] * b[1]]); }
+function divide(a: Fraction, b: Fraction) { return reduce([a[0] * b[1], a[1] * b[0]]); }
+function compare(a: Fraction, b: Fraction) { return a[0] * b[1] - b[0] * a[1]; }
 function reduce([n, d]: Fraction): Fraction {
 	let a = n < 0 ? -n : n, b = d < 0 ? -d : d;
 	while (b) { const next = a % b; a = b; b = next; }

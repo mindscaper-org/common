@@ -74,7 +74,7 @@ test('track removal exposes the persisted shortcut instead of the imported fallb
 	assert.equal(trackRemoveItem(removed)?.shortcut, undefined);
 });
 
-function trackRemoveItem(model: { trackMenuItems: readonly MenuItem[] }): MenuItem | undefined {
+function trackRemoveItem(model: { trackMenuItems: readonly MenuItem[] }) {
 	return model.trackMenuItems.find((item) => (
 		React.isValidElement<{ action?: { actionId?: string } }>(item.label)
 		&& item.label.props.action?.actionId === 'remove-tracks'

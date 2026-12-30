@@ -70,7 +70,7 @@ test('a meter Position choice does not continually retry a refused workspace sav
 		}, [playback, preferences.workspace.panels]);
 		return <MeterSettingsFlyout copy={{ ...COPY, position: 'Position' }} settings={playback} onChange={onChange} />;
 	}
-	async function choose(position: string): Promise<void> {
+	async function choose(position: string) {
 		await act(async () => { reactProps(radio(position)).onChange(); });
 	}
 	const radio = (position: string) => {

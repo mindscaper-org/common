@@ -283,6 +283,6 @@ function unreadVideoStore(read: () => void) {
 	};
 }
 
-function assertAdmissionAborted(run: () => void): void {
+function assertAdmissionAborted(run: () => void) {
 	assert.throws(run, (error: unknown) => error instanceof DOMException && error.name === 'AbortError');
 }

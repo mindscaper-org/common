@@ -11,7 +11,7 @@ test('spectrogram band geometry is prepared once rather than per column or sampl
 	const options = { fftWindowSize: 256, frequencyBands: 31, pixelSkip: 1 };
 	pffftSpectrogramBandEnergies(input, 64, options);
 	const original = Math.floor; let count = 0;
-	Math.floor = (value): number => { count++; return original(value); };
+	Math.floor = (value) => { count++; return original(value); };
 	try { pffftSpectrogramBandEnergies(input, 64, options); } finally { Math.floor = original; }
 	assert.ok(count <= 135, `64 column offsets, 62 band bounds and fixed geometry; got ${count}`);
 });
@@ -28,7 +28,7 @@ test('spectrogram projected accessors retain negative and trailing context reads
 
 test('spectrogram inverse scale endpoints are transformed only once per row plan', () => {
 	const original = Math.log10; let count = 0;
-	Math.log10 = (value): number => { count++; return original(value); };
+	Math.log10 = (value) => { count++; return original(value); };
 	try {
 		paintSpectrogram({ fillStyle: '', fillRect() {} }, [[.1, .2, .3, .4]], 0, 0, 1, 181,
 			{ scale: 'mel', minFreq: 11.7, maxFreq: 3991, sampleRate: 8000 });

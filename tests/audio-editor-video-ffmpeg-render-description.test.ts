@@ -112,7 +112,7 @@ test('V6 blend modes use the shared encoded-RGB formulas without backend aliases
 
 test('V6 render-description validation is exact and fail closed', () => {
 	const description = descriptionFor({});
-	const normalize = (value: unknown): VideoRenderDescription => (
+	const normalize = (value: unknown) => (
 		normalizeVideoFfmpegRenderDescription(value, 'description', CANVAS)
 	);
 	const canonical = normalize(description);
@@ -350,7 +350,7 @@ function v6Plan(layers: PlanLayer[], canvas = CANVAS) {
 	};
 }
 
-function filterGraph(plan: ReturnType<typeof v6Plan>): string {
+function filterGraph(plan: ReturnType<typeof v6Plan>) {
 	const videoInputPaths = Object.fromEntries(plan.inputs.map(({ sourceId }) => [sourceId, `/stage/${sourceId}.mp4`]));
 	const args = buildVideoFfmpegArgs(plan, { videoInputPaths }, 'output.mp4');
 	return String(args[args.indexOf('-filter_complex') + 1]);

@@ -11,7 +11,7 @@ test('large project arrays do not repeatedly search a linear list of keys', () =
 	const detached = structuredClone(clips);
 	const nativeIncludes = Array.prototype.includes;
 	let largeKeyListSearches = 0;
-	Array.prototype.includes = function (this: unknown[], value: unknown, fromIndex?: number): boolean {
+	Array.prototype.includes = function (this: unknown[], value: unknown, fromIndex?: number) {
 		if (this.length >= clips.length) largeKeyListSearches += 1;
 		return nativeIncludes.call(this, value, fromIndex);
 	};
@@ -26,7 +26,7 @@ test('snapshots with identical key order do not need set membership lookups', (c
 	const right = structuredClone(left);
 	const nativeHas = Set.prototype.has;
 	let searches = 0;
-	context.mock.method(Set.prototype, 'has', function (this: Set<unknown>, value: unknown): boolean {
+	context.mock.method(Set.prototype, 'has', function (this: Set<unknown>, value: unknown) {
 		if (value === 'clip' || value === 'frame') searches += 1;
 		return nativeHas.call(this, value);
 	});

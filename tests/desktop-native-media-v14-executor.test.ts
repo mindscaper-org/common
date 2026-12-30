@@ -140,7 +140,7 @@ function executionFixture() {
 	});
 }
 
-function requiredDigest(value: string | null): string {
+function requiredDigest(value: string | null) {
 	if (value === null) throw new Error('The V14 execution fixture source has no digest.');
 	return value;
 }

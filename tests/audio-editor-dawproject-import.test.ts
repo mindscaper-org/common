@@ -142,7 +142,7 @@ function importBeatTimeline(content: string) {
 	}]]), createStableId: ids() });
 }
 
-function codes(plan: ReturnType<typeof buildDawprojectProject>): string[] {
+function codes(plan: ReturnType<typeof buildDawprojectProject>) {
 	return plan.report.items.map((item) => item.code);
 }
 

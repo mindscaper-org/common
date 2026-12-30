@@ -291,7 +291,7 @@ async function seedBinding(
 	source: TestSource,
 	locatorId: string,
 	projectId = PROJECT_ID,
-): Promise<void> {
+) {
 	const binding = await fixture.bindings.putIfCurrent(bindingInput(projectId, source, locatorId), null);
 	assert.ok(binding);
 	const key = linkedOriginalBindingKey(binding.projectId, binding.sourceId);

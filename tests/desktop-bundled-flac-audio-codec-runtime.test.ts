@@ -201,7 +201,7 @@ function floatBytes(values: readonly number[]): Uint8Array {
 	return new Uint8Array(Float32Array.from(values).buffer);
 }
 
-function floats(bytes: Uint8Array): number[] {
+function floats(bytes: Uint8Array) {
 	return [...new Float32Array(bytes.buffer, bytes.byteOffset, bytes.byteLength / 4)];
 }
 

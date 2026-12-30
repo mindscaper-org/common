@@ -423,11 +423,11 @@ function apply(project: AudioEditorProjectCurrent, command: AudioEditorCommand):
 	return applyEditorCommand(project, command, { now: EDITED_AT });
 }
 
-function tempoEvents(project: AudioEditorProjectCurrent): readonly Readonly<Record<string, unknown>>[] {
+function tempoEvents(project: AudioEditorProjectCurrent) {
 	return project.tempoMap.events as unknown as readonly Readonly<Record<string, unknown>>[];
 }
 
-function signatureEvents(project: AudioEditorProjectCurrent): readonly Readonly<Record<string, unknown>>[] {
+function signatureEvents(project: AudioEditorProjectCurrent) {
 	return project.signatureMap.events as readonly Readonly<Record<string, unknown>>[];
 }
 

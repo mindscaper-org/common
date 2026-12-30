@@ -128,7 +128,7 @@ test('ordinary Edit-menu Cut and Delete dispatch the preference-aware actions', 
 		menuInput('time', true, (action) => dispatched.push(action)),
 	) as readonly MenuItem[];
 	const leaves = new Map<string, MenuItem>();
-	const collect = (items: readonly MenuItem[]): void => {
+	const collect = (items: readonly MenuItem[]) => {
 		for (const item of items) {
 			if (typeof item.id === 'string' && !item.items?.length) leaves.set(item.id, item);
 			if (item.items?.length) collect(item.items);

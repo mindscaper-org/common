@@ -64,4 +64,4 @@ export function runOpenFxModifierFixture(
 	return runNativeExecutable(build.runtime, ['--interact-v1-grant', path, '--grant-sha256', sha256(grant)]);
 }
 
-function sha256(bytes: Uint8Array): string { return fixtureSha256(bytes); }
+function sha256(bytes: Uint8Array) { return fixtureSha256(bytes); }

@@ -25,7 +25,7 @@ export function nightlyKeyingGeneratedEntry(source: string, specPath: string): s
 		}
 	}
 	const entries: string[] = [];
-	function visit(node: Node): void {
+	function visit(node: Node) {
 		if (isCallExpression(node) && isIdentifier(node.expression) && node.expression.text === 'build') {
 			const options = node.arguments[0];
 			if (node.arguments.length !== 1 || !options || !isObjectLiteralExpression(options)) {

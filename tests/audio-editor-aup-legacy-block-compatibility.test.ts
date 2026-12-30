@@ -121,11 +121,11 @@ test('legacy AUP conversion retains an admitted zero-padded linked channel', asy
 	assert.strictEqual(converted.sources[0].channels[1], admittedChannels[1]);
 });
 
-function projectXml(wavetracks: string[]): string {
+function projectXml(wavetracks: string[]) {
 	return `<project rate="44100">${wavetracks.join('')}</project>`;
 }
 
-function wavetrackXml(filename: string, frames: number, attributes = '', clipAttributes = ''): string {
+function wavetrackXml(filename: string, frames: number, attributes = '', clipAttributes = '') {
 	return `<wavetrack${attributes}>
 		<waveclip${clipAttributes}><sequence numsamples="${frames}"><waveblock start="0">
 			<simpleblockfile filename="${filename}" len="${frames}"/>

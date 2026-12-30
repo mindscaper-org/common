@@ -28,11 +28,11 @@ for (const terminal of ['outside-up', 'outside-primary', 'outside-cancel', 'unmo
 		Reflect.set(document, 'removeEventListener', (kind: string, listener: EventListener) => {
 			listeners.get(kind)?.delete(listener);
 		});
-		const emit = async (kind: string, pointerId: number, button = 0, buttons = 0): Promise<void> => {
+		const emit = async (kind: string, pointerId: number, button = 0, buttons = 0) => {
 			const event = Object.assign(new Event(kind), { pointerId, pointerType: 'mouse', button, buttons });
 			await act(async () => { for (const listener of [...listeners.get(kind) ?? []]) listener(event); });
 		};
-		const registered = (): number => [...listeners.values()].reduce((sum, callbacks) => sum + callbacks.size, 0);
+		const registered = () => [...listeners.values()].reduce((sum, callbacks) => sum + callbacks.size, 0);
 		const seeded = createVideoEffect('color-adjust', { id: 'color' });
 		let effect: VideoEffectLeaf & Readonly<{ params: Readonly<Record<string, number>> & { brightness: number } }>
 			= { ...seeded, params: { ...seeded.params, brightness: 0 } };
@@ -46,18 +46,18 @@ for (const terminal of ['outside-up', 'outside-primary', 'outside-cancel', 'unmo
 			commit() { committed.push(effect.params.brightness); },
 			cancel() { canceled++; effect = { ...effect, params: { ...effect.params, brightness: original } }; },
 		};
-		const render = (): void => root.render(<VideoEffectRack clip={{ id: 'clip', videoEffects: [effect] }}
+		const render = () => root.render(<VideoEffectRack clip={{ id: 'clip', videoEffects: [effect] }}
 			controller={{ actions: { video: { effects: actions } } }} copy={ENGLISH_COPY}
 			disabled={false} onError={(message: string) => { assert.equal(message, ''); }} />);
 		try {
 			await act(async () => { render(); });
 			const range = dom.one('[data-video-effect-param="brightness"]').querySelectorAll('input').find(input => input.type === 'range');
 			assert.ok(range);
-			const down = async (pointerId: number): Promise<void> => {
+			const down = async (pointerId: number) => {
 				await act(async () => { reactProps(range).onPointerDown?.({ pointerId, pointerType: 'mouse', button: 0,
 					isPrimary: true, currentTarget: { ownerDocument: document, setPointerCapture() { captures++; } } }); });
 			};
-			const change = async (value: number): Promise<void> => {
+			const change = async (value: number) => {
 				await act(async () => { reactProps(range).onChange?.({ currentTarget: { value: String(value) } }); });
 			};
 			await down(7);

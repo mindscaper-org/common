@@ -73,7 +73,7 @@ async function loadPageModule(scope: FakeScope | null): Promise<Record<string, u
 }
 
 /** Let the mount's own promise chain and dynamic imports settle. */
-async function settle(times = 12): Promise<void> {
+async function settle(times = 12) {
 	for (let index = 0; index < times; index += 1) await Promise.resolve();
 	await new Promise((resolve) => setTimeout(resolve, 0));
 	for (let index = 0; index < times; index += 1) await Promise.resolve();

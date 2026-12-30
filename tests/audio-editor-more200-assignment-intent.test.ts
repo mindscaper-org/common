@@ -75,8 +75,8 @@ for (const custom of [false, true, 'send-only'] as const) for (const channelCoun
 			});
 		} finally { await controller.dispose(); await native.dispose(); }
 
-		function programme(channel: number): number { return channelCount === 1 ? .25 * .4 * Math.SQRT1_2 : (channel ? -.125 : .25) * .4; }
-		async function assertProgramme(): Promise<void> {
+		function programme(channel: number) { return channelCount === 1 ? .25 * .4 * Math.SQRT1_2 : (channel ? -.125 : .25) * .4; }
+		async function assertProgramme() {
 			const output = await renderStoredProject(native, store, clipboardProject(controller.project), 4800);
 			assert.equal(output.numberOfChannels, 2);
 			for (let channel = 0; channel < 2; channel++) for (let frame = 256; frame < 4544; frame++)

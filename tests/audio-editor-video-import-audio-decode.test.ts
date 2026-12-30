@@ -51,7 +51,7 @@ test('an explicitly enabled AAC programme prevents fallback to a different strea
 	const file = new File([enabledVideoAudioTrackFixture()], 'Two programmes.mp4', { type: 'video/mp4' });
 	const unavailable = new Error('The selected packet decoder is unavailable.');
 	const { BlobSource, Input, MP4 } = await import('mediabunny');
-	async function assertIsolated(blob: Blob): Promise<void> {
+	async function assertIsolated(blob: Blob) {
 		const input = new Input({ source: new BlobSource(blob), formats: [MP4] });
 		try { assert.deepEqual((await input.getAudioTracks()).map(track => track.id), [3]); }
 		finally { input.dispose(); }

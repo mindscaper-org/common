@@ -42,7 +42,7 @@ test('selection Hum removal retains duration, reduces mains hum and leaves its i
 	assert.equal(result.length, 1);
 	assert.equal(result[0].length, input.length);
 	assert.deepEqual(input, before);
-	const rms = (samples: Float32Array): number => Math.sqrt(samples.reduce((sum, value) => sum + value * value, 0) / samples.length);
+	const rms = (samples: Float32Array) => Math.sqrt(samples.reduce((sum, value) => sum + value * value, 0) / samples.length);
 	const ratio = rms(result[0].subarray(rate * 3)) / rms(input.subarray(rate * 3));
 	assert.ok(ratio < .035 && ratio > .025, `Expected about 30 dB reduction; amplitude ratio was ${ratio}.`);
 });

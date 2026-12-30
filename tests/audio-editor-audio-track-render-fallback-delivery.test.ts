@@ -270,7 +270,7 @@ function cloneTrackChunk(value: Readonly<{ index: number; frames: number; channe
 
 function trackAudioDigest(
 	chunks: readonly Readonly<{ frames: number; channels: readonly Float32Array[] }>[],
-): string {
+) {
 	const digest = createHash('sha256');
 	for (const value of chunks) {
 		const header = Buffer.alloc(4);

@@ -88,7 +88,7 @@ test('chapter metadata contributes to the streamed file-size warning and refusal
 	assert.equal(sink.aborted, true);
 });
 
-function wavFixture(frames: number): Blob {
+function wavFixture(frames: number) {
 	return new Blob([Uint8Array.from(encodeWav([new Float32Array(frames)], {
 		sampleRate: SAMPLE_RATE, bitDepth: 32, float: true,
 	}))]);

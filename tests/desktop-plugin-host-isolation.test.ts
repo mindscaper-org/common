@@ -130,7 +130,7 @@ async function acquire(
 	owner: object,
 	binarySha256: string,
 	instanceId?: string,
-): Promise<PluginInstanceAcquisition> {
+) {
 	return harness.registry.acquireInstance({ owner, binarySha256, format: 'vst3', ...(!!instanceId && { instanceId }) });
 }
 

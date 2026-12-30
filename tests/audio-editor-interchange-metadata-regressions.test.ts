@@ -9,7 +9,7 @@ import { createCurrentAudioEditorProject } from '../src/common/editor/project-cu
 import { inspectImportedMediaMetadata } from '../src/common/editor/imported-media-metadata.ts';
 import { encodeAiff } from '../src/common/editor/aiff.js';
 
-function dawproject(arrangement: string): string {
+function dawproject(arrangement: string) {
 	return '<Project version="1.0"><Transport><Tempo value="120" unit="bpm"/></Transport>'
 		+ '<Structure><Track id="track" contentType="audio" name="Audio"><Channel id="channel" role="regular" audioChannels="1"/></Track></Structure>'
 		+ `<Arrangement>${arrangement}</Arrangement></Project>`;

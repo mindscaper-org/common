@@ -46,7 +46,7 @@ test('the mounted camera audition inherits listening gain and applies live chang
 		assert.equal(media.volume, 0);
 		assert.equal(plays, 1);
 		const project = { ...props.project, revision: 0, clips: [], tracks: [], projectBin: { clips: [video, audio] } };
-		const renderPanel = async (gain: number): Promise<void> => {
+		const renderPanel = async (gain: number) => {
 			await act(async () => root.render(React.createElement(ProjectBinPanel, {
 				controller: props.controller, snapshot: { project, projectBinPreview: props.preview,
 					audioDevices: { playbackGain: gain }, productId: 'framescaper' }, copy: ENGLISH_COPY, locale: 'en',

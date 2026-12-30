@@ -23,7 +23,7 @@ for (const destination of ['next-row', 'new-label', 'other-control'] as const) {
 			update() {}, add() {} }, timeline: { setExactSelection() {} } }, getTelemetrySnapshot: () => ({ positionFrame: 0 }) };
 		const labels = [{ id: 'first', title: 'First', startFrame: 0, endFrame: 0 },
 			{ id: 'second', title: 'Second', startFrame: 48000, endFrame: 48000 }];
-		const render = async (ids: readonly string[]): Promise<void> => {
+		const render = async (ids: readonly string[]) => {
 			await act(async () => { root.render(<>
 				<button type="button" data-other-control>Other authoring</button>
 				<WorkspacePanelContent panelId="labels" controller={controller} snapshot={{ project: { id: 'project', sampleRate: 48000,

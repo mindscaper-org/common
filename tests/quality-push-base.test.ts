@@ -5,7 +5,7 @@ import test from 'node:test';
 import { selectQualityPushBase, selectQualityScopeBases, verifiedQualityProducts, verifiedQualityRun } from '../scripts/quality-push-base.ts';
 
 const old = '1'.repeat(40), before = '2'.repeat(40), head = '3'.repeat(40), unrelated = '4'.repeat(40);
-const ancestor = (base: string, tip: string): boolean => [old, before].includes(base) && [before, head].includes(tip);
+const ancestor = (base: string, tip: string) => [old, before].includes(base) && [before, head].includes(tip);
 
 test('a push includes earlier unverified pushes and every commit in the current push', () => {
 	assert.equal(selectQualityPushBase(before, head, [unrelated, old], ancestor), old);

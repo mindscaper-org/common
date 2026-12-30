@@ -66,7 +66,7 @@ function gainTarget(latencyFrames = 0): Readonly<{
 	return { param, target: registry.registerAudioParam(descriptor, param) };
 }
 
-function scheduleLoopWindow(target: ScheduledParameterTarget, contextStartTime: number): void {
+function scheduleLoopWindow(target: ScheduledParameterTarget, contextStartTime: number) {
 	target.schedule(LOOP_WINDOW_EVENTS, {
 		fromFrame: 0,
 		contextStartTime,

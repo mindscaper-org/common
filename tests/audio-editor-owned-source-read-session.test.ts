@@ -502,7 +502,7 @@ test('bulk cleanup releases owned sessions even when linked-session cleanup fail
 	await assert.rejects(session.chunk(0), /released|closed/iu);
 });
 
-function clone<Value>(value: Value): Value {
+function clone<Value>(value: Value) {
 	return structuredClone(value);
 }
 

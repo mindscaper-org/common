@@ -152,7 +152,7 @@ function createWorld() {
 	let binding: Binding | null = null;
 	let calls = 0;
 
-	const step = (failAt: number | undefined): void => {
+	const step = (failAt: number | undefined) => {
 		const index = calls;
 		calls += 1;
 		if (failAt === index) throw new Error(`port failed at step ${index}`);

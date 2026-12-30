@@ -175,6 +175,6 @@ function videoRequirement(options: Readonly<{
 	});
 }
 
-function assertSelectionError(operation: () => unknown, message: string): void {
+function assertSelectionError(operation: () => unknown, message: string) {
 	assert.throws(operation, (error: unknown) => error instanceof Error && error.message === message);
 }

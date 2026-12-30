@@ -11,7 +11,7 @@ import { finiteNumberOr } from '../src/common/foundation/scalar-admission.ts';
 
 // The mounted DOM delegates validity to this native-number adapter. The paired
 // production regression verifies the same stepMismatch with Chromium itself.
-function nativeNumbersValid(form: ReactTestElement): boolean {
+function nativeNumbersValid(form: ReactTestElement) {
 	return form.querySelectorAll('input').every(input => {
 		if (input.type !== 'number') return true;
 		if (input.value === '') return !input.hasAttribute('required');

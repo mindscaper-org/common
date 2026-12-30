@@ -9,7 +9,7 @@ import { validateCurrentAudioEditorProject } from '../src/common/editor/project-
 import { encodeWav } from '../src/common/editor/wav.js';
 
 function ids() { let n = 0; return (prefix: string) => `${prefix}-${++n}`; }
-function aafFile(): File { return new File([new Uint8Array(createReferenceAaf())], 'Voice.aaf', { type: 'application/octet-stream' }); }
+function aafFile() { return new File([new Uint8Array(createReferenceAaf())], 'Voice.aaf', { type: 'application/octet-stream' }); }
 
 test('ordinary AAF import persists independent embedded PCM before activating the complete edit', async () => {
 	let frames = 0, committed = false;

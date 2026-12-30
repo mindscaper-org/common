@@ -295,7 +295,7 @@ function model(
 
 async function* chunks(body: Uint8Array): AsyncIterable<Uint8Array> { yield body.slice(); }
 
-function claimIdentity(value: unknown): string {
+function claimIdentity(value: unknown) {
 	if (!value || typeof value !== 'object' || !('claimId' in value)
 		|| typeof value.claimId !== 'string') {
 		throw new TypeError('The workflow route received no claim identity.');

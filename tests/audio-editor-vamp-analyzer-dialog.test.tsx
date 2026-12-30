@@ -242,20 +242,20 @@ function resultFor(request: VampAnalysisRequest, label = '') {
 	};
 }
 
-async function submit(root: ReactTestElement): Promise<void> {
+async function submit(root: ReactTestElement) {
 	await act(async () => {
 		void reactProps(root.querySelector('form')!).onSubmit({ preventDefault() {} });
 		await Promise.resolve();
 	});
 }
 
-async function change(element: ReactTestElement, value: string): Promise<void> {
+async function change(element: ReactTestElement, value: string) {
 	await act(async () => {
 		void reactProps(element).onChange({ currentTarget: { value } });
 	});
 }
 
-async function click(root: ReactTestElement, text: string): Promise<void> {
+async function click(root: ReactTestElement, text: string) {
 	const candidate = button(root, text);
 	if (!candidate) throw new Error(`Missing button ${text}.`);
 	await act(async () => { void reactProps(candidate).onClick({}); await Promise.resolve(); });
@@ -275,6 +275,6 @@ function input(root: ReactTestElement, label: string): ReactTestElement {
 	return control;
 }
 
-function button(root: ReactTestElement, text: string): ReactTestElement | null {
+function button(root: ReactTestElement, text: string) {
 	return root.querySelectorAll('button').find((candidate) => candidate.textContent === text) ?? null;
 }

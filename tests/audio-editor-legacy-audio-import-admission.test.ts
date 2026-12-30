@@ -10,8 +10,8 @@ import { nativeDtsFixture } from './helpers/dts-native-audio-fixture.ts';
 import { nativeApeFixture } from './helpers/native-ape-fixture.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
-const encode = (name: string): Uint8Array<ArrayBuffer> => new TextEncoder().encode(name);
-const file = (name: string, ...parts: BlobPart[]): File => new File(parts, name);
+const encode = (name: string) => new TextEncoder().encode(name);
+const file = (name: string, ...parts: BlobPart[]) => new File(parts, name);
 function layerOneFrame(): Uint8Array<ArrayBuffer> {
 	const bytes = new Uint8Array(64);
 	bytes.set([0xff, 0xff, 0x24, 0]); // Layer I, 64 kb/s, 48 kHz, stereo.

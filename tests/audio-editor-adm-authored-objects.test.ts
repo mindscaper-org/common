@@ -30,7 +30,7 @@ const OBJECT = Object.freeze({
 	sourceChannel: 0, gain: 1, position: { azimuth: 30, elevation: 15, distance: 0.8 },
 });
 
-function authored(overrides: Record<string, unknown> = {}): AdmAuthoredMetadata {
+function authored(overrides: Record<string, unknown> = {}) {
 	return normalizeAdmProjectMetadata({
 		mode: 'authored',
 		programme: { name: 'Programme', language: 'eng' },

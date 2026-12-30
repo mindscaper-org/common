@@ -108,7 +108,7 @@ async function selectedShotStore(
 	return store;
 }
 
-function renderLocalAssistance(snapshot: LocalAssistanceSnapshot): string {
+function renderLocalAssistance(snapshot: LocalAssistanceSnapshot) {
 	return renderToStaticMarkup(<LocalAssistanceDialogView
 		copy={ENGLISH_COPY} snapshot={snapshot} surface="advanced" onClose={() => undefined}
 		onSelectSource={() => undefined} onSelectOperation={() => undefined}

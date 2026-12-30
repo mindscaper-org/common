@@ -278,11 +278,11 @@ function projectStructures(project: AudioEditorProjectCurrent): Readonly<{
 
 function assetDigests(exported: Readonly<{
 	manifest: Readonly<{ assets: ReadonlyArray<Readonly<{ sha256: string }>> }>;
-}>): string[] {
+}>) {
 	return exported.manifest.assets.map(({ sha256 }) => sha256).sort();
 }
 
-async function persistProjectMedia(store: ProjectStore): Promise<void> {
+async function persistProjectMedia(store: ProjectStore) {
 	await store.writeMediaAsset(CANONICAL_SOURCE_ID, new Blob([CANONICAL_BODY]), {
 		name: 'Canonical target.mp4',
 		mimeType: 'video/mp4',

@@ -289,7 +289,7 @@ async function recordPass(
 	recording: ReturnType<typeof createTakeCycleRecordingAppSession>,
 	captures: Capture[],
 	generation: number,
-): Promise<void> {
+) {
 	const controller = await recording.begin({ generation, projectId: PROJECT_ID, assertCurrent() {} });
 	const capture = captures.at(-1)!;
 	assert.notEqual(capture.startFrame, null);
@@ -300,12 +300,12 @@ async function recordPass(
 	await controller.stop();
 }
 
-function nextId(ids: Map<string, number>, prefix: string): string {
+function nextId(ids: Map<string, number>, prefix: string) {
 	const next = (ids.get(prefix) ?? 0) + 1;
 	ids.set(prefix, next);
 	return `${prefix}-${next}`;
 }
 
-function uniqueName(): string {
+function uniqueName() {
 	return `cycle-current-project-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 }

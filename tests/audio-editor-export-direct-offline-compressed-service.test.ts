@@ -387,7 +387,7 @@ function projectFixture() {
 	};
 }
 
-function assertOrdered(events: readonly string[], before: string, after: string, label: string): void {
+function assertOrdered(events: readonly string[], before: string, after: string, label: string) {
 	assert.ok(events.indexOf(before) < events.indexOf(after), `${label}: ${before} before ${after}`);
 }
 

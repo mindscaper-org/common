@@ -541,7 +541,7 @@ function deferred(): Readonly<{ promise: Promise<void>; resolve(): void }> {
 	return { promise, resolve: () => { resolve?.(); } };
 }
 
-function assertOrder(events: readonly string[], expected: readonly string[]): void {
+function assertOrder(events: readonly string[], expected: readonly string[]) {
 	let index = -1;
 	for (const event of expected) {
 		const next = events.indexOf(event, index + 1);

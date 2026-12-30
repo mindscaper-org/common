@@ -63,7 +63,7 @@ test('eager members are exposed as given and are never deferred', async () => {
 	const loader = fakeLoader();
 	let cancelled = 0;
 	const facade = createDeferredModuleFacade(loader.load, ['measure', 'count'], {
-		eager: { dispose: (): number => (cancelled += 1) },
+		eager: { dispose: () => (cancelled += 1) },
 	});
 	assert.equal(facade.dispose(), 1);
 	assert.equal(loader.loads(), 0);

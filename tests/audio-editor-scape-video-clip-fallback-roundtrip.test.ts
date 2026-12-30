@@ -163,7 +163,7 @@ function clipFallbackProject(): AudioEditorProjectCurrent {
 	});
 }
 
-function assertClipFallbackRelationship(project: AudioEditorProjectCurrent, fallbackSourceId: string): void {
+function assertClipFallbackRelationship(project: AudioEditorProjectCurrent, fallbackSourceId: string) {
 	const fallback = clipFallback(project);
 	assert.deepEqual(fallback, {
 		role: 'video-clip-render-v1',
@@ -205,7 +205,7 @@ async function assertStoredFallback(
 	assert.equal(clipFallback(project).sha256, FALLBACK_DIGEST);
 }
 
-async function persistProjectMedia(store: ProjectStore): Promise<void> {
+async function persistProjectMedia(store: ProjectStore) {
 	await store.writeMediaAsset(CANONICAL_SOURCE_ID, new Blob([CANONICAL_BODY]), {
 		name: 'Canonical target.mp4',
 		mimeType: 'video/mp4',

@@ -120,11 +120,11 @@ function createFixture({
 	const messages: StreamMessage[] = [];
 	const listeners = new Set<MessageListener>();
 	const scope = {
-		addEventListener: (_type: string, listener: MessageListener): void => { listeners.add(listener); },
-		removeEventListener: (_type: string, listener: MessageListener): void => { listeners.delete(listener); },
-		postMessage: (message: StreamMessage): void => { messages.push(message); },
+		addEventListener: (_type: string, listener: MessageListener) => { listeners.add(listener); },
+		removeEventListener: (_type: string, listener: MessageListener) => { listeners.delete(listener); },
+		postMessage: (message: StreamMessage) => { messages.push(message); },
 	};
-	const dispatch = (data: StreamMessage): void => {
+	const dispatch = (data: StreamMessage) => {
 		for (const listener of listeners) listener({ data });
 	};
 	const server = installChunkStreamWorker(scope as typeof globalThis);
@@ -148,7 +148,7 @@ function createFixture({
 		highWaterMark: 8, packetPort: packets });
 	dispatch({ type: 'start-stream', streamId: 'lookahead' });
 	const serviced = new Set<unknown>();
-	const storageRequests = (): StreamMessage[] => messages.filter((message) => message.type === 'need-storage-chunk');
+	const storageRequests = () => messages.filter((message) => message.type === 'need-storage-chunk');
 	return {
 		server, control, packets, storageRequests, messages, dispatch,
 		play(): void { control.dispatch({ type: 'play-stream', streamId: 'lookahead' }); },

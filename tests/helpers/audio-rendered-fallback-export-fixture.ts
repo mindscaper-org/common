@@ -445,7 +445,7 @@ function expectedSelector(role: FallbackRole = 'mix') {
 	});
 }
 
-function assertProjectedFallback(project: AudioEditorProjectCurrent, role: FallbackRole = 'mix'): void {
+function assertProjectedFallback(project: AudioEditorProjectCurrent, role: FallbackRole = 'mix') {
 	if (role === 'track') {
 		assert.equal(project.tracks[0]?.id, 'canonical-track');
 		assert.deepEqual(project.tracks[0]?.clipIds, [PROJECT_FEATURE_AUDIO_TRACK_RENDER_IDS.clip]);
@@ -465,7 +465,7 @@ function assertPrivateSources(
 	verifiedProvider: EngineChunkSource,
 	role: FallbackRole = 'mix',
 	globals: Readonly<{ buffer: unknown; provider: EngineChunkSource }> | null = null,
-): void {
+) {
 	assert.ok(chunkSources);
 	if (role === 'track') {
 		assert.ok(globals);

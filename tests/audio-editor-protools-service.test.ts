@@ -10,10 +10,10 @@ import { validateCurrentAudioEditorProject } from '../src/common/editor/project-
 import { acceptsFile, validateFileChoice } from '../desktop/validation.js';
 
 function ids() { let next = 0; return (prefix: string) => `${prefix}-${++next}`; }
-function session(extension: string): File {
+function session(extension: string) {
 	return new File([proToolsFixture({ version: extension === 'pts' ? 5 : extension === 'ptf' ? 8 : 12 })], `Voice.${extension}`);
 }
-function audio(): File {
+function audio() {
 	return new File([encodeWav([new Float32Array(48000).fill(0.25)], { sampleRate: 48000, float: true }) as Uint8Array<ArrayBuffer>], 'voice.wav');
 }
 

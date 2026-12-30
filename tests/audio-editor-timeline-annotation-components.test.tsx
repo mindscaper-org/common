@@ -348,7 +348,7 @@ function annotationSnapshotFixture() {
 	};
 }
 
-function render(node: ReactNode): string {
+function render(node: ReactNode) {
 	return renderToStaticMarkup(React.createElement(React.Fragment, null, node));
 }
 
@@ -370,7 +370,7 @@ function controllerFixture() {
 	};
 }
 
-function createAnnotationFixture(): null {
+function createAnnotationFixture() {
 	return null;
 }
 

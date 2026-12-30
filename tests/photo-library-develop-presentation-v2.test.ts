@@ -68,7 +68,7 @@ test('complete prepared requests are detached before waits and strict legacy adm
 });
 
 test('every borrowed callable is captured with its original receiver without reading function metadata', async () => {
-	let traps = 0, loads = 0; const guarded = <T extends (...args: never[]) => unknown>(method: T): T => new Proxy(method, { get() { traps++; throw Error('Function metadata read'); } });
+	let traps = 0, loads = 0; const guarded = <T extends (...args: never[]) => unknown>(method: T) => new Proxy(method, { get() { traps++; throw Error('Function metadata read'); } });
 	const runtime = createPhotoDevelopRenderRuntimeV2(), ports = { async readPreview() { assert.equal(this, ports); return { outcome: 'ready' as const, preview: preview(), cache: 'hit' as const, notices: [] }; },
 		async loadProxy() { assert.equal(this, ports); loads++; return runtime; }, paint: (_canvas: HTMLCanvasElement, value: PixelFrameV1) => ({ width: 1, height: 1, byteLength: value.pixels.byteLength }), clear() { assert.equal(this, ports); } };
 	ports.readPreview = guarded(ports.readPreview); ports.loadProxy = guarded(ports.loadProxy); ports.paint = guarded(ports.paint); ports.clear = guarded(ports.clear);

@@ -574,7 +574,7 @@ function findAnnotation(annotations: readonly TimelineAnnotationV11[], id: strin
 	return annotation;
 }
 
-function samplePosition(annotations: readonly TimelineAnnotationV11[], id: string): number {
+function samplePosition(annotations: readonly TimelineAnnotationV11[], id: string) {
 	const annotation = findAnnotation(annotations, id);
 	if (annotation.kind !== 'marker' || annotation.anchor !== 'sample') throw new TypeError('Expected a sample marker.');
 	return annotation.positionFrame;

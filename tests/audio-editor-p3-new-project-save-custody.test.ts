@@ -97,7 +97,7 @@ for (const scenario of ['quota', 'healthy', 'collision'] as const) test(`File Ne
 });
 
 for (const retirement of ['project', 'fence'] as const) test(`initial Save retry cannot publish after ${retirement} retirement`, async () => {
-	let release = (): void => {}, started = (): void => {};
+	let release = () => {}, started = () => {};
 	const gate = new Promise<void>(resolve => { release = resolve; });
 	const entering = new Promise<void>(resolve => { started = resolve; });
 	const project = { id: 'unpublished-project' };

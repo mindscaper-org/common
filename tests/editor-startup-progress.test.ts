@@ -116,7 +116,7 @@ test('startup counts buffered asset timings only from the current origin', (cont
 	}
 });
 
-function installStartupInventory(context: TestContext, textContent = JSON.stringify(INVENTORY)): void {
+function installStartupInventory(context: TestContext, textContent = JSON.stringify(INVENTORY)) {
 	installStartupGlobal(context, 'document', {
 		querySelector(selector: string) {
 			assert.equal(selector, '[data-editor-startup-assets]');
@@ -125,7 +125,7 @@ function installStartupInventory(context: TestContext, textContent = JSON.string
 	});
 }
 
-function installStartupGlobal(context: TestContext, key: 'document' | 'location', value: object): void {
+function installStartupGlobal(context: TestContext, key: 'document' | 'location', value: object) {
 	const previous = Object.getOwnPropertyDescriptor(globalThis, key);
 	Object.defineProperty(globalThis, key, { configurable: true, value });
 	context.after(() => {

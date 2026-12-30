@@ -20,7 +20,7 @@ function request(path: string, init: RequestInit = {}): Request {
 	headers.set('Origin', 'soundscaper-app://bundle');
 	return new Request(`https://soundscaper.org/api/audiocom/${path}`, { ...init, headers });
 }
-const json = (value: unknown, status = 200): Response => new Response(JSON.stringify(value), { status, headers: { 'Content-Type': 'application/json' } });
+const json = (value: unknown, status = 200) => new Response(JSON.stringify(value), { status, headers: { 'Content-Type': 'application/json' } });
 async function session(): Promise<MemoryAudiocomOAuthRepository> {
 	const repository = new MemoryAudiocomOAuthRepository();
 	repository.grants.set(GRANT, {
@@ -33,7 +33,7 @@ async function session(): Promise<MemoryAudiocomOAuthRepository> {
 	repository.sessions.set(tokenHash, { tokenHash, grantId: GRANT, clientKind: 'desktop', createdAt: NOW, expiresAt: NOW + 86_400_000 });
 	return repository;
 }
-function uploadRequest(body: Uint8Array = new Uint8Array(4), length = 4): Request {
+function uploadRequest(body: Uint8Array = new Uint8Array(4), length = 4) {
 	return request('uploads?title=Rain&category=recording&description=Field&license=arr&listed=0&downloadable=0', {
 		method: 'POST', headers: { 'Content-Type': 'audio/wav', 'X-Audiocom-Filename': 'rain.wav', 'X-Audiocom-Content-Length': String(length) }, body: Uint8Array.from(body).buffer,
 	});

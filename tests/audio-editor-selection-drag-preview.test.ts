@@ -5,7 +5,7 @@ import test from 'node:test';
 
 import { previewTimelineSelectionDrag } from '../src/common/editor/ui/timeline/selection-drag-preview.ts';
 
-function lane(trackId: string, top: number): HTMLElement {
+function lane(trackId: string, top: number) {
 	return { dataset: { trackId }, getBoundingClientRect: () => ({ top, bottom: top + 100 }) } as unknown as HTMLElement;
 }
 

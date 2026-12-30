@@ -22,7 +22,7 @@ test('the root Sherpa build target includes the excluded upstream C++ library an
 	const upstream = join(root, 'upstream');
 	const build = join(root, 'build');
 	const source = await readFile(new URL('../native/assistance-sherpa-gpu/CMakeLists.txt', import.meta.url), 'utf8');
-	const write = async (path: string, text: string): Promise<void> => {
+	const write = async (path: string, text: string) => {
 		await ensureTestFileParent(path);
 		await writeFile(path, text);
 	};
@@ -71,7 +71,7 @@ void scape_fixture_export() {}
 	const built = await runFile('cmake', ['--build', build, ...plan.buildArgs], { timeout });
 	assert.doesNotMatch(`${built.stdout}\n${built.stderr}`, /D900[27]/u, 'MSVC must honor every reproducibility flag');
 	const files: string[] = [];
-	const collect = async (directory: string): Promise<void> => {
+	const collect = async (directory: string) => {
 		for (const entry of await readdir(directory, { withFileTypes: true })) {
 			if (entry.isDirectory()) await collect(join(directory, entry.name));
 			else files.push(entry.name);

@@ -336,6 +336,6 @@ function encodeRequest(input: Uint8Array, requestId = 'audio-request-1') {
 	};
 }
 
-async function until(predicate: () => boolean): Promise<void> {
+async function until(predicate: () => boolean) {
 	await waitFor(predicate, 'the codec main-process condition');
 }

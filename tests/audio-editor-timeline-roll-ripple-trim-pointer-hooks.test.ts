@@ -23,7 +23,7 @@ test('the transient trim guide uses the conformed sample in timeline coordinates
 	}
 });
 
-function renderGuide(sample: number | null): string {
+function renderGuide(sample: number | null) {
 	const runtime = globalThis as typeof globalThis & { React?: typeof React };
 	const previous = runtime.React;
 	runtime.React = React;

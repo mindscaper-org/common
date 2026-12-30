@@ -18,7 +18,7 @@ function ownedLibraries() {
 	return { state: owned.effectsAccess, ports: owned.effectsStatePorts };
 }
 
-function measureCurveSorts(run: () => void): number {
+function measureCurveSorts(run: () => void) {
 	const sort = Array.prototype.sort;
 	let sorts = 0;
 	Object.defineProperty(Array.prototype, 'sort', { configurable: true, writable: true,

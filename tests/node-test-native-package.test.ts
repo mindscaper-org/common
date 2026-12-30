@@ -16,12 +16,12 @@ const METADATA = JSON.stringify({ name: '@noble/hashes', type: 'module', exports
 	'./sha2.js': './sha2.js', './utils.js': './utils.js', './sha3.js': './sha3.js',
 } });
 
-function write(root: string, name: string, source: string): void {
+function write(root: string, name: string, source: string) {
 	ensureTestFileParentSync(join(root, name));
 	writeFileSync(join(root, name), source);
 }
 
-function fixture(context: TestContext, sources: Readonly<Record<string, string>> = {}): string {
+function fixture(context: TestContext, sources: Readonly<Record<string, string>> = {}) {
 	const root = realpathSync(mkdtempSync(join(tmpdir(), 'soundscaper-native-package-')));
 	context.after(() => rmSync(root, { recursive: true, force: true }));
 	for (const [name, source] of Object.entries({
@@ -35,7 +35,7 @@ function fixture(context: TestContext, sources: Readonly<Record<string, string>>
 	return root;
 }
 
-function expectBootstrap(root: string, useLoaders: boolean, name = 'entry.ts'): void {
+function expectBootstrap(root: string, useLoaders: boolean, name = 'entry.ts') {
 	const file = join(root, name);
 	assert.deepEqual(partitionNodeTestBootstrapBatches(root, [file]), [{ files: [file], useLoaders }]);
 }

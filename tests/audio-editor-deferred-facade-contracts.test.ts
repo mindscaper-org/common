@@ -48,7 +48,7 @@ import { NyquistEvaluationClient } from '../src/common/editor/nyquist/client.js'
  * A dependency bag no contract calls into: the facades compose their ports at
  * construction and reach the runtime only once a proxied method is invoked.
  */
-function stub<Dependencies>(value: Readonly<Record<string, unknown>> = {}): Dependencies {
+function stub<Dependencies>(value: Readonly<Record<string, unknown>> = {}) {
 	return value as unknown as Dependencies;
 }
 

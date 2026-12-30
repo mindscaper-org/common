@@ -16,7 +16,6 @@ import { createTrackFoldersV12 } from '../src/common/editor/track-folder-v12.ts'
 import {
 	TRACK_HIERARCHY_V12_LIMITS,
 	createTrackHierarchyV12,
-	type TrackHierarchySequenceV12,
 } from '../src/common/editor/track-hierarchy-v12.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
@@ -47,7 +46,7 @@ function exactHierarchy(
 	trackNodes: readonly DataRecord[],
 	trackFolders: readonly unknown[],
 	tracks: readonly DataRecord[],
-): readonly TrackHierarchySequenceV12[] {
+) {
 	return createTrackHierarchyV12([{ id: 'main', trackNodes }], {
 		trackFolders: createTrackFoldersV12(trackFolders),
 		tracks: tracks.map(({ id, type, laneGroupId }) => ({ id, type, laneGroupId })),

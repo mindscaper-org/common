@@ -15,7 +15,6 @@ import {
 	projectNativeEffectLatencyV21,
 	type NativeEffectInstanceV21,
 	type NativeEffectLatencyLedgerOptionsV21,
-	type NativeEffectLatencyLedgerV21,
 } from '../src/common/editor/engine/native-effect-latency-v21.ts';
 
 const SAMPLE_RATE = 48_000;
@@ -409,7 +408,7 @@ test('an id the ledger would not admit is never echoed back as status', () => {
 	assert.equal(ledger.pending, null);
 });
 
-function createLedger(overrides: Partial<NativeEffectLatencyLedgerOptionsV21> = {}): NativeEffectLatencyLedgerV21 {
+function createLedger(overrides: Partial<NativeEffectLatencyLedgerOptionsV21> = {}) {
 	return createNativeEffectLatencyLedgerV21({
 		project: project(),
 		instances: [INSTANCE],
@@ -424,7 +423,7 @@ function clock(): { now: () => number; advance: (ms: number) => void } {
 	return { now: () => value, advance(ms: number): void { value += ms; } };
 }
 
-function withoutNativePlan(): ProjectPathPdcPlanV21 {
+function withoutNativePlan() {
 	return compileProjectPathPdcPlanV21(
 		project({ native: false, sidechainEffectId: 'verb-pre' }),
 		{ sampleRate: SAMPLE_RATE },

@@ -10,7 +10,7 @@ import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 class ProcessorBase {
 	readonly messages: unknown[] = [];
 	readonly port = { onmessage: null as ((event: { data: unknown }) => void) | null,
-		postMessage: (message: unknown): void => { this.messages.push(message); } };
+		postMessage: (message: unknown) => { this.messages.push(message); } };
 }
 Object.assign(globalThis, { AudioWorkletProcessor: ProcessorBase, sampleRate: 48000, currentFrame: 0 });
 const { AutoTuneWorkletProcessor } = await import('../src/common/editor/first-party-effects/auto-tune/worklet.ts');
@@ -48,7 +48,7 @@ test('invalid initialization and live controls fail explicitly rather than bypas
 	assert.throws(() => new AutoTuneWorkletProcessor({ processorOptions: { channelCount: 1 } }), /compiled StaffPad/);
 	const worklet = new AutoTuneWorkletProcessor({ processorOptions: { channelCount: 1, staffPadWasmModule: module } });
 	const messages: unknown[] = [];
-	worklet.port.postMessage = (value: unknown): void => { messages.push(value); };
+	worklet.port.postMessage = (value: unknown) => { messages.push(value); };
 	worklet.port.onmessage?.({ data: { type: 'configure', params: { mix: -1 } } } as MessageEvent);
 	assert.match(JSON.stringify(messages), /auto-tune.mix/);
 	const output = [new Float32Array(128).fill(1)];

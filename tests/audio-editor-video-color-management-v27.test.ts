@@ -18,7 +18,7 @@ import {
 	type LinearRgbaV1,
 } from '../src/common/editor/video-color-management-v27.ts';
 
-function close(actual: number, expected: number, tolerance = 1e-9): void {
+function close(actual: number, expected: number, tolerance = 1e-9) {
 	assert.ok(Math.abs(actual - expected) <= tolerance, `${actual} != ${expected}`);
 }
 

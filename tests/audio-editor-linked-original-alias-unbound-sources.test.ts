@@ -167,7 +167,7 @@ function audioSource(id: string): LinkedOriginalSource {
 }
 
 /** Project sources keep the imported container's declared format; duplication must tolerate it. */
-function declaredSampleFormat(source: LinkedOriginalSource, sampleFormat: string): LinkedOriginalSource {
+function declaredSampleFormat(source: LinkedOriginalSource, sampleFormat: string) {
 	return { ...source, sampleFormat } as LinkedOriginalSource;
 }
 

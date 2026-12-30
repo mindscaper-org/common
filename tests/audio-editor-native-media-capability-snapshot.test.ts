@@ -223,7 +223,7 @@ test('an independently parsed snapshot is admitted only when it is self-consiste
 	}
 });
 
-function entriesOf(value: Record<string, unknown>): unknown[] {
+function entriesOf(value: Record<string, unknown>) {
 	return value.entries as unknown[];
 }
 

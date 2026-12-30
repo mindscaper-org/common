@@ -316,7 +316,7 @@ function createFixture(options: FixtureOptions = {}) {
 	const runtime = {
 		abortError: () => Object.assign(new Error('aborted'), { name: 'AbortError' }),
 		audioBufferChannels: (buffer: { channels: readonly Float32Array[] }) => buffer.channels,
-		cloneProject: <Value>(value: Value): Value => structuredClone(value),
+		cloneProject: <Value>(value: Value) => structuredClone(value),
 		copy: { localSourcesMissing: 'Local sources missing', rendering: 'Rendering', encoding: 'Encoding', done: 'Done' },
 		createVideoExportPlan() { events.push('plan'); return plan; },
 		encodeWav: () => Uint8Array.of(4, 5, 6),
@@ -541,7 +541,7 @@ function renderedFallbackProjection(projected: ReturnType<typeof project>) {
 	};
 }
 
-function assertOrder(events: readonly string[], expected: readonly string[]): void {
+function assertOrder(events: readonly string[], expected: readonly string[]) {
 	let cursor = -1;
 	for (const event of expected) {
 		const next = events.indexOf(event, cursor + 1);

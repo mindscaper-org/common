@@ -133,7 +133,7 @@ function handle(completion: Promise<unknown>) {
 	return { completion, cancel: async () => undefined };
 }
 
-function inertInterval(): ReturnType<typeof setInterval> {
+function inertInterval() {
 	return { unref() {} } as ReturnType<typeof setInterval>;
 }
 
@@ -179,6 +179,6 @@ class ClosePort {
 	close(): void { this.closes += 1; }
 }
 
-async function tick(): Promise<void> {
+async function tick() {
 	await new Promise<void>((resolve) => setImmediate(resolve));
 }

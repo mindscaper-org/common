@@ -102,7 +102,7 @@ async function withMusicalToolbar(
 			},
 		},
 	};
-	const run = (command: () => void): void => {
+	const run = (command: () => void) => {
 		try {
 			command();
 		} catch (error) {
@@ -134,7 +134,7 @@ async function withMusicalToolbar(
 	const rerender = async (): Promise<void> => {
 		await act(async () => { root.render(view()); });
 	};
-	const settle = (locate: () => ReactTestElement): void => {
+	const settle = (locate: () => ReactTestElement) => {
 		const input = locate();
 		const rendered = (reactProps(input) as { value?: unknown }).value;
 		if (rendered !== undefined && rendered !== null) input.value = String(rendered);
@@ -188,13 +188,13 @@ async function withMusicalToolbar(
 	}
 }
 
-function isPowerOfTwo(value: number): boolean {
+function isPowerOfTwo(value: number) {
 	return isSafeIntegerInRange(value, 1) && (value & (value - 1)) === 0;
 }
 
 test('clearing the time signature numerator neither errors nor appends to the old digit', async () => {
 	await withMusicalToolbar(async (harness) => {
-		const numerator = (): ReactTestElement => harness.field('Time signature: numerator');
+		const numerator = () => harness.field('Time signature: numerator');
 		assert.equal(numerator().value, '4');
 		harness.focus(numerator);
 		await harness.type(numerator, ['Backspace', '3']);
@@ -208,7 +208,7 @@ test('clearing the time signature numerator neither errors nor appends to the ol
 
 test('retyping the project tempo commits the finished value once', async () => {
 	await withMusicalToolbar(async (harness) => {
-		const tempo = (): ReactTestElement => harness.actionField('playback-bpm');
+		const tempo = () => harness.actionField('playback-bpm');
 		assert.equal(tempo().value, '120');
 		harness.focus(tempo);
 		await harness.type(tempo, ['Backspace', 'Backspace', 'Backspace', '9', '0']);
@@ -226,7 +226,7 @@ test('unusable time signature values stay out of project authoring', async () =>
 			['Time signature: numerator', ['0', '1001']],
 			['Time signature: denominator', ['3', '0']],
 		] as const) {
-			const field = (): ReactTestElement => harness.field(label);
+			const field = () => harness.field(label);
 			if (field().tagName === 'SELECT') {
 				const choices = field().querySelectorAll('option').map(option => option.getAttribute('value'));
 				for (const draft of drafts) assert.equal(choices.includes(draft), false);

@@ -66,7 +66,7 @@ for (const pan of [{ track: 1, master: 0 }, { track: -1, master: 0 }, { track: 0
 		await assertNativeRenderRoundtrip(context, project, new Map([[source.id, [new Float32Array(24_000).fill(.1)]]]), 24_000, output => {
 			assert.equal(output.numberOfChannels, 1);
 			// Each mono speaker downmix averages the equal-power panner's two sides.
-			const fold = (value: number): number => (Math.cos((value + 1) * Math.PI / 4) + Math.sin((value + 1) * Math.PI / 4)) / 2;
+			const fold = (value: number) => (Math.cos((value + 1) * Math.PI / 4) + Math.sin((value + 1) * Math.PI / 4)) / 2;
 			for (const frame of [3_000, 12_000, 21_000]) {
 				const trackPan = pan.automated ? -1 + 2 * frame / 24_000 : pan.track;
 				const expected = .1 * fold(trackPan) * fold(pan.master);

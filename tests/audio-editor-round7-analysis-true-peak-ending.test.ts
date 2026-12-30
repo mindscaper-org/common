@@ -114,11 +114,11 @@ test('the actual analysis worker completes a normal interior Fade In selection',
 	const restoreSelf = captureTestProperty(globalThis, 'self');
 	const messages: unknown[] = [];
 	const worker = { onmessage: null as ((event: MessageEvent<unknown>) => void) | null,
-		postMessage: (message: unknown): void => { messages.push(message); } };
+		postMessage: (message: unknown) => { messages.push(message); } };
 	Object.defineProperty(globalThis, 'self', { configurable: true, value: worker });
 	try {
 		await import('../src/common/editor/analysis-worker.js');
-		const dispatch = (data: unknown): void => { worker.onmessage?.({ data } as MessageEvent<unknown>); };
+		const dispatch = (data: unknown) => { worker.onmessage?.({ data } as MessageEvent<unknown>); };
 		dispatch({ type: 'start', options: { sampleRate: RATE, channelCount: 1 } });
 		dispatch({ type: 'chunk', channels: [programme.buffer] });
 		dispatch({ type: 'finish' });

@@ -103,7 +103,7 @@ function createFixture(timingBlob: Blob, desktop = false) {
 	const runtime = {
 		abortError: () => new DOMException('Cancelled', 'AbortError'),
 		audioBufferChannels: () => Object.freeze([]),
-		cloneProject: <Value>(value: Value): Value => structuredClone(value),
+		cloneProject: <Value>(value: Value) => structuredClone(value),
 		copy: {
 			localSourcesMissing: 'Local sources missing', rendering: 'Rendering', encoding: 'Encoding', done: 'Done',
 		},
@@ -182,7 +182,7 @@ function createFixture(timingBlob: Blob, desktop = false) {
 	};
 }
 
-function mappedSourceFrame(source: unknown): number {
+function mappedSourceFrame(source: unknown) {
 	return mapVideoTimelineFrameToSource(mappedClip, 500, { source }).sourceFrame;
 }
 

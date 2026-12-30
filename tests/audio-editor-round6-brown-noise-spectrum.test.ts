@@ -5,7 +5,7 @@ import test from 'node:test';
 import { generateAudioEditorSignal } from '../src/common/editor/generators.js';
 import { calculateAudioSpectrum } from '../src/common/editor/audio-spectrum.ts';
 
-function octaveRatio(channels: readonly Float32Array[], sampleRate: number): number {
+function octaveRatio(channels: readonly Float32Array[], sampleRate: number) {
 	const { bins } = calculateAudioSpectrum(channels, sampleRate, { size: 65_536, average: true });
 	const energy = (low: number) => bins.reduce((sum, bin) => bin.frequency >= low && bin.frequency < low * 2
 		? sum + bin.amplitude ** 2 : sum, 0);

@@ -23,7 +23,7 @@ for (const destination of ['next-step', 'add-effect', 'other-control'] as const)
 		const removed: string[] = [];
 		const effects = [createEffectMacroStep('audacity-invert', { id: 'first' }),
 			createEffectMacroStep('audacity-fade-in', { id: 'second' })];
-		const render = async (ids: readonly string[]): Promise<void> => {
+		const render = async (ids: readonly string[]) => {
 			await act(async () => { root.render(<>
 				<button data-other-control type="button">Other authoring</button>
 				<MacroManagerStepList copy={ENGLISH_COPY} effects={effects.filter(effect => ids.includes(effect.id))}

@@ -34,7 +34,7 @@ test('Auto-Tune preparation coalesces loads, retries failures, and admits every 
 		assert.equal(context.audioWorkletModules.length, 1);
 		let attempts = 0;
 		const retry = new MockAudioContext();
-		retry.audioWorklet.addModule = async (): Promise<void> => { if (++attempts === 1) throw new Error('module unavailable'); };
+		retry.audioWorklet.addModule = async () => { if (++attempts === 1) throw new Error('module unavailable'); };
 		await assert.rejects(ensureAutoTuneWorklet(retry as unknown as BaseAudioContext), /module unavailable/);
 		await ensureAutoTuneWorklet(retry as unknown as BaseAudioContext);
 		assert.equal(attempts, 2);
@@ -58,7 +58,7 @@ test('Auto-Tune preparation coalesces loads, retries failures, and admits every 
 
 test('Auto-Tune uses discrete channels, live revisions and idempotent cleanup through engine stop', async () => {
 	const bytes = await readFile(new URL('../src/common/editor/staffpad/staffpad.wasm', import.meta.url));
-	const restoreFetch = installGlobal('fetch', (): Promise<Response> => Promise.resolve(new Response(bytes)));
+	const restoreFetch = installGlobal('fetch', () => Promise.resolve(new Response(bytes)));
 	const restoreNode = installGlobal('AudioWorkletNode', MockAudioWorkletNode);
 	const context = new MockAudioContext();
 	const engine = createAudioEditorEngine({ audioContextFactory: () => context as unknown as AudioContext, meterInterval: 1000 });

@@ -205,7 +205,7 @@ function previewState(previews: readonly Readonly<{
 	]);
 }
 
-function assertNoPersistedAliases(project: PersistedProject): void {
+function assertNoPersistedAliases(project: PersistedProject) {
 	for (const clip of project.clips) if (clip.kind === 'video') {
 		for (const alias of [
 			'timelineStartFrame', 'durationFrames', 'sourceStartFrame', 'sourceDurationFrames',

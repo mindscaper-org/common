@@ -301,7 +301,7 @@ test('a failed retime bridge refresh cannot cache the previous document state un
 	assert.equal(factoryCalls, 3);
 });
 
-function assertConsumers(project: unknown, sample: number, expected: number, name: string): void {
+function assertConsumers(project: unknown, sample: number, expected: number, name: string) {
 	assertSelectedConsumers(selectedState(project), sample, expected, name);
 }
 
@@ -310,7 +310,7 @@ function assertSelectedConsumers(
 	sample: number,
 	expected: number,
 	name: string,
-): void {
+) {
 	const program = resolveProgramFrame(
 		selected.project,
 		{ sample, sequenceId: 'main-sequence' },
@@ -383,7 +383,7 @@ function videoSource(projectValue: unknown): Record<string, unknown> {
 	return source;
 }
 
-function records(value: unknown): readonly Record<string, unknown>[] {
+function records(value: unknown) {
 	return (arrayOrEmpty(value) as readonly Record<string, unknown>[]);
 }
 

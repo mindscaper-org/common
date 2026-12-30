@@ -76,7 +76,7 @@ test('long transcripts project without scanning prior segment ranges for every w
 	t.after(() => { Object.defineProperty(Array.prototype, 'some', descriptor); });
 	Object.defineProperty(Array.prototype, 'some', { ...descriptor, value: function (this: unknown[],
 		predicate: (value: unknown, index: number, array: unknown[]) => unknown, thisArg?: unknown,
-	): boolean {
+	) {
 		const first = this[0];
 		if (first && typeof first === 'object' && 'start' in first && 'end' in first) {
 			assert.ok(this.length < 32, 'projected words should avoid linear scans of accumulated coverage');

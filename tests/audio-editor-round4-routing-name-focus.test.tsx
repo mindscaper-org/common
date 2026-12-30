@@ -21,7 +21,7 @@ for (const kind of ['cue', 'output', 'vca'] as const) {
 		const project = createSoundscaperProject({ id: 'routing' });
 		const candidate = addSoundscaperRoutingItem(project, project.mixer, kind);
 		const collection = kind === 'cue' ? 'cues' : kind === 'output' ? 'outputs' : 'vcas';
-		const render = async (graph: MixerGraphV21): Promise<void> => {
+		const render = async (graph: MixerGraphV21) => {
 			await act(async () => { root.render(<SoundscaperRoutingGraphInspector
 				project={project} graph={graph} selection={candidate.selection}
 				copy={SOUNDSCAPER_ROUTING_GRAPH_COPY} disabled={false} confirmingDelete={false}

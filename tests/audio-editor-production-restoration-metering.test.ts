@@ -283,7 +283,7 @@ class MeterWorker implements ProductionStripMeterWorkerPort {
 	}
 }
 
-function fakeAnalyser(samples: Float32Array): AnalyserNode {
+function fakeAnalyser(samples: Float32Array) {
 	return {
 		fftSize: samples.length,
 		getFloatTimeDomainData(target: Float32Array): void { target.set(samples); },

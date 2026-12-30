@@ -371,25 +371,25 @@ function float32Wav(sampleRate: number, frameCount: number, channels: number): B
 	return output;
 }
 
-function stageDirectory(root: string, kind: 'durable' | 'live', stageId: string): string {
+function stageDirectory(root: string, kind: 'durable' | 'live', stageId: string) {
 	return join(root, kind, `stage-${stageId}`);
 }
 
 async function assertStageLocation(
 	root: string, kind: 'durable' | 'live', stageId: string,
-): Promise<void> {
+) {
 	await access(stageDirectory(root, kind, stageId));
 	await assertPathMissing(stageDirectory(root, kind === 'durable' ? 'live' : 'durable', stageId));
 }
 
 async function assertStageRemoved(
 	root: string, kind: 'durable' | 'live', stageId: string,
-): Promise<void> {
+) {
 	await assertPathMissing(stageDirectory(root, kind, stageId));
 	await assertPathMissing(join(root, kind, `stage-${stageId}.ownership.json`));
 }
 
-async function assertPathMissing(path: string): Promise<void> {
+async function assertPathMissing(path: string) {
 	await assert.rejects(access(path), /ENOENT/u);
 }
 

@@ -16,10 +16,10 @@ function menus(tracks: readonly Track[], selectedTrackIds: readonly string[], tr
 		project: { tracks, sequences: [{ trackNodes }] }, selectedTrackIds };
 	return createTrackStructuralOperationMenuModel(options);
 }
-function alignmentDisabled(model: ReturnType<typeof menus>): boolean {
+function alignmentDisabled(model: ReturnType<typeof menus>) {
 	return model.alignMenu.items?.every(item => item.disabled === true) === true;
 }
-function sortingDisabled(model: ReturnType<typeof menus>): boolean {
+function sortingDisabled(model: ReturnType<typeof menus>) {
 	return model.sortMenu.items?.every(item => item.disabled === true) === true;
 }
 

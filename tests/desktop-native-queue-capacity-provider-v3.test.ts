@@ -244,7 +244,7 @@ function queueRecord(
 	suffix: string,
 	reservations: NativeQueueRecordV3['reservations'],
 	position = 0,
-): NativeQueueRecordV3 {
+) {
 	return createNativeQueueRecordV3({
 		schemaFamily: 'framescaper', schemaVersion: 1,
 		jobId: suffix.repeat(20), taskKind: 'encoded-export', plan: PLAN,

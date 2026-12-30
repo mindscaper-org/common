@@ -41,7 +41,7 @@ test('broadcast loudness measurement produces BEXT v2 field values from rendered
 	assert.equal(Number.isFinite(result.maxTruePeakLevel), true);
 });
 
-function find(bytes: Uint8Array, value: string): number {
+function find(bytes: Uint8Array, value: string) {
 	const target = new TextEncoder().encode(value);
 	for (let offset = 0; offset <= bytes.length - target.length; offset += 1) {
 		if (target.every((byte, index) => bytes[offset + index] === byte)) return offset;
@@ -49,6 +49,6 @@ function find(bytes: Uint8Array, value: string): number {
 	return -1;
 }
 
-function text(bytes: Uint8Array, offset: number, length: number): string {
+function text(bytes: Uint8Array, offset: number, length: number) {
 	return new TextDecoder().decode(bytes.subarray(offset, offset + length));
 }

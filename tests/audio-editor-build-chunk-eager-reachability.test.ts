@@ -29,7 +29,7 @@ import {
 
 const REPOSITORY_ROOT = fileURLToPath(new URL('../', import.meta.url));
 
-function repositoryPath(absolute: string): string {
+function repositoryPath(absolute: string) {
 	return relative(REPOSITORY_ROOT, absolute).split(sep).join('/');
 }
 

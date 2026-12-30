@@ -53,7 +53,7 @@ async function configure(session: Session, dialog: HTMLElement, name: string, ac
 	await dom.click(button(session, icon, dialog));
 }
 
-async function save(session: Session, dialog: HTMLElement): Promise<void> {
+async function save(session: Session, dialog: HTMLElement) {
 	const control = session.dom.byText('button', 'Save', dialog);
 	assert.equal(control.hasAttribute('disabled'), false);
 	await session.dom.click(control);
@@ -67,7 +67,7 @@ async function readPreferences(session: Session): Promise<unknown> {
 	return value;
 }
 
-async function storedWorkspace(session: Session): Promise<Record<string, unknown>> {
+async function storedWorkspace(session: Session) {
 	return object(object(await readPreferences(session)).workspace);
 }
 
@@ -77,7 +77,7 @@ async function storedButtons(session: Session): Promise<Record<string, unknown>[
 	return value.map(object);
 }
 
-function assertToolbarAbsent(session: Session, name: string): void {
+function assertToolbarAbsent(session: Session, name: string) {
 	assert.equal([...session.container.querySelectorAll('.kw-audio-editor__custom-toolbar-button')]
 		.some(node => node.getAttribute('aria-label') === name), false);
 }

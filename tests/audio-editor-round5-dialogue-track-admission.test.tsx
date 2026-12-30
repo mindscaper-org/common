@@ -21,7 +21,7 @@ test('the production Dialogue Chain admits only its currently selected audio tra
 	let project = { schemaFamily: 'framescaper', schemaVersion: 1, sampleRate: 48_000, tracks };
 	const commands: unknown[] = [];
 	const controller = { actions: { edit: { commit(command: unknown) { commands.push(command); } } } };
-	const render = (): void => { root.render(<FramescaperFinishingDialog surface="dialogue-chain"
+	const render = () => { root.render(<FramescaperFinishingDialog surface="dialogue-chain"
 		controller={controller} project={project} selectedTrackId={selectedTrackId}
 		fileService={{}} editingBlocked={false} readOnly={false}
 		run={operation => operation()} onClose={() => {}} />); };

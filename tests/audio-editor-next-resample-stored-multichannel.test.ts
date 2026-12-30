@@ -21,7 +21,7 @@ function Properties({ controller, fixture }: Readonly<{ controller: Custody['con
 		copy: ENGLISH_COPY, run: fixture.run });
 }
 
-function assertConstantPcm(channels: readonly Float32Array[], frames: number, filtered: boolean): void {
+function assertConstantPcm(channels: readonly Float32Array[], frames: number, filtered: boolean) {
 	assert.equal(channels.length, 6);
 	for (const [channel, samples] of channels.entries()) {
 		assert.equal(samples.length, frames);

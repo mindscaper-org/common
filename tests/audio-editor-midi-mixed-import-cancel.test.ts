@@ -8,7 +8,7 @@ import { writeMidiFile } from '../src/common/editor/midi-file.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
 import { createMidiImportFiles } from '../src/common/editor/controller/composition/internal/midi-import-files.ts';
 
-function midiFile(): File {
+function midiFile() {
 	return new File([writeMidiFile({ sampleRate: 48_000, tempos: [], signatures: [], tracks: [{ name: 'Later tune',
 		notes: [{ id: 'n', pitch: 60, channel: 0, velocity: 90, startFrame: 0, durationFrames: 4800 }] }] })], 'Later.mid');
 }

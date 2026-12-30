@@ -326,7 +326,7 @@ test('termination escalates to SIGKILL when the CLI ignores SIGTERM', async (con
 	assert.deepEqual(signals, ['SIGTERM', 'SIGKILL']);
 });
 
-async function within<T>(promise: Promise<T>, milliseconds: number): Promise<T> {
+async function within<T>(promise: Promise<T>, milliseconds: number) {
 	return await Promise.race([
 		promise,
 		new Promise<never>((_resolve, reject) => {

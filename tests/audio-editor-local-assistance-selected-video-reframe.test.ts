@@ -455,6 +455,6 @@ function withSource(project: ReturnType<typeof baseProject>, change: Record<stri
 	return { ...project, sources: [{ ...project.sources[0], ...change }] } as ReturnType<typeof baseProject>;
 }
 
-function videoBlob(): Blob {
+function videoBlob() {
 	return new Blob([VIDEO_BYTES.slice().buffer], { type: 'video/mp4' });
 }

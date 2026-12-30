@@ -377,11 +377,11 @@ test('legacy AUP charges linked-track zero-fill before block reads', async () =>
 	assert.deepEqual([...result.tracks[0].clips[0].channels[1]], [0]);
 });
 
-function simpleProject(): string {
+function simpleProject() {
 	return projectWithBlocks(['<simpleblockfile filename="e0000.au" len="1"/>']);
 }
 
-function projectWithBlocks(blocks: string[]): string {
+function projectWithBlocks(blocks: string[]) {
 	return `<project rate="44100"><wavetrack><waveclip><sequence>${blocks.map((block) => (
 		`<waveblock>${block}</waveblock>`
 	)).join('')}</sequence></waveclip></wavetrack></project>`;
@@ -458,7 +458,7 @@ function auBlock(
 	return bytes;
 }
 
-function setInt24(view: DataView, offset: number, signedValue: number, littleEndian: boolean): void {
+function setInt24(view: DataView, offset: number, signedValue: number, littleEndian: boolean) {
 	const value = signedValue < 0 ? signedValue + 0x1000000 : signedValue;
 	const bytes = [value >>> 16 & 0xff, value >>> 8 & 0xff, value & 0xff];
 	if (littleEndian) bytes.reverse();
@@ -488,11 +488,11 @@ function observeFloat32Allocations(callback: () => void): number {
 	return allocations;
 }
 
-function errorCode(error: unknown, code: string): boolean {
+function errorCode(error: unknown, code: string) {
 	return (error as { code?: string })?.code === code;
 }
 
-function limitError(error: unknown, code: string, limit: string, maximum: number, observed: number): boolean {
+function limitError(error: unknown, code: string, limit: string, maximum: number, observed: number) {
 	const value = error as { code?: string; details?: Record<string, unknown> };
 	return value?.code === code
 		&& value.details?.limit === limit

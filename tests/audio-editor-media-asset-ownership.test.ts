@@ -110,11 +110,11 @@ test('public and owned commit views share one media publication', async () => {
 	assert.equal(store.memory.mediaAssetChunks.size, 0);
 });
 
-function digest(bytes: Uint8Array): string {
+function digest(bytes: Uint8Array) {
 	return [...sha256(bytes)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
-function uniqueDatabaseName(prefix: string): string {
+function uniqueDatabaseName(prefix: string) {
 	return `${prefix}-${Date.now()}-${Math.random()}`;
 }
 

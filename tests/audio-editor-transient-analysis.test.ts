@@ -17,7 +17,6 @@ import {
 	inspectTransientAnalysisCacheRecord,
 	normalizeTransientAnalysisCacheRecord,
 	transientAnalysisIdentity,
-	type TransientAnalysisIdentity,
 } from '../src/common/editor/storage/transient-analysis-cache.ts';
 
 const SOURCE_DIGEST = 'a'.repeat(64);
@@ -313,7 +312,7 @@ function analysisFixture(): TransientAnalysisResult {
 
 function identityFor(
 	overrides: Partial<Parameters<typeof transientAnalysisIdentity>[0]> = {},
-): Readonly<TransientAnalysisIdentity> {
+) {
 	return transientAnalysisIdentity({
 		sourceSha256: SOURCE_DIGEST,
 		sourceRange: { startFrame: 128, endFrame: 2_048 },
@@ -326,7 +325,7 @@ function identityFor(
 function identityForAnalysis(
 	analysis: TransientAnalysisResult,
 	overrides: Partial<Parameters<typeof transientAnalysisIdentity>[0]> = {},
-): Readonly<TransientAnalysisIdentity> {
+) {
 	return transientAnalysisIdentity({
 		sourceSha256: SOURCE_DIGEST,
 		sourceRange: analysis.sourceRange,
@@ -342,6 +341,6 @@ interface MutableCacheRecord {
 	[field: string]: unknown;
 }
 
-function cloneRecord(value: unknown): MutableCacheRecord {
+function cloneRecord(value: unknown) {
 	return JSON.parse(JSON.stringify(value)) as MutableCacheRecord;
 }

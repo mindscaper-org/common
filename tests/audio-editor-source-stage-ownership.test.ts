@@ -417,6 +417,6 @@ test('IndexedDB source staging scans lease rows without reading accumulated revo
 	assert.ok(scans.every(scan => scan.index === MEDIA_ASSET_STAGING_KIND_INDEX_NAME && scan.query === 'lease'));
 });
 
-function uniqueName(prefix: string): string {
+function uniqueName(prefix: string) {
 	return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 }

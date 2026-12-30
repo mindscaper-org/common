@@ -445,7 +445,7 @@ function memoryStore(prefix: string) {
 	});
 }
 
-function digest(bytes: Uint8Array): string {
+function digest(bytes: Uint8Array) {
 	return [...sha256(bytes)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
@@ -483,6 +483,6 @@ function nestedAggregateContains(error: unknown, expected: unknown): boolean {
 	return error instanceof AggregateError && error.errors.some((entry) => nestedAggregateContains(entry, expected));
 }
 
-function uniqueDatabaseName(prefix: string): string {
+function uniqueDatabaseName(prefix: string) {
 	return `${prefix}-${Date.now()}-${Math.random()}`;
 }

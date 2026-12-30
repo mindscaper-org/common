@@ -116,7 +116,7 @@ function checkOutput(type: typeof cases[number]['type'], channels: readonly Floa
 	}
 }
 
-function amplitude(samples: Float32Array, frequency: number): number {
+function amplitude(samples: Float32Array, frequency: number) {
 	let real = 0, imaginary = 0;
 	for (let frame = RATE / 2; frame < RATE; frame++) {
 		const phase = 2 * Math.PI * frequency * frame / RATE;

@@ -165,7 +165,7 @@ function runner(
 	};
 }
 
-function versionOutput(program: 'ffmpeg' | 'ffprobe', version: string): string {
+function versionOutput(program: 'ffmpeg' | 'ffprobe', version: string) {
 	return [
 		`${program} version ${version}`,
 		'built with clang 18.1.8',

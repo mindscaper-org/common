@@ -4,7 +4,7 @@ import test from 'node:test';
 import { openFramescaperCaptionSidecarFile } from '../src/common/editor/ui/framescaper-caption-file-interchange.ts';
 import { importVideoCaptionTrackV1 } from '../src/common/editor/video-caption-track-v27.ts';
 
-function document(encoding: string): string {
+function document(encoding: string) {
 	return `<?xml version="1.0" encoding="${encoding}"?>`
 		+ '<tt xmlns="http://www.w3.org/ns/ttml" xmlns:ttp="http://www.w3.org/ns/ttml#parameter" xml:id="captions" xml:lang="fr" xml:space="preserve" ttp:timeBase="media" ttp:contentProfiles="http://www.w3.org/ns/ttml/profile/imsc1.1/text" ttp:tickRate="1000"><body><div><p xml:id="cue" begin="0t" end="1000t">Élodie au café</p></div></body></tt>';
 }

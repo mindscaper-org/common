@@ -33,12 +33,12 @@ async function withEditor(run: (fixture: { handle(index?: number): ReactTestElem
 		{ id: 'high', enabled: true, type: 'peaking', frequency: 500, gain: 0, q: 1, slope: 12 },
 	] };
 	const commits: Params[] = []; const cancellations: Params[] = []; const starts: Params[] = [];
-	const render = (): void => root.render(<ParametricEqEditor params={params} effectId="eq"
+	const render = () => root.render(<ParametricEqEditor params={params} effectId="eq"
 		onPreview={undefined} onAudition={undefined} readSpectrum={undefined} parameterAutomation={undefined}
 		onGestureBegin={(next: Params) => { starts.push(next); }}
 		onCancel={(next: Params) => { params = next; cancellations.push(next); }}
 		onCommit={(next: Params) => { params = next; commits.push(next); render(); }} />);
-	const handle = (index = 0): ReactTestElement => dom.container.querySelectorAll('.audio-editor-parametric-eq__handle')[index];
+	const handle = (index = 0) => dom.container.querySelectorAll('.audio-editor-parametric-eq__handle')[index];
 	try {
 		await act(async () => render());
 		await run({ handle, commits, cancellations, starts,

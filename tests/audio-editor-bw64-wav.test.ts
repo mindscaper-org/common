@@ -154,7 +154,7 @@ function riffChunk(id: string, payload: Uint8Array): Uint8Array {
 	return bytes;
 }
 
-function findChunk(bytes: Uint8Array, id: string): number {
+function findChunk(bytes: Uint8Array, id: string) {
 	for (let offset = 0; offset <= bytes.byteLength - 4; offset += 1) {
 		if (ascii(bytes, offset, 4) === id) return offset;
 	}
@@ -165,11 +165,11 @@ function dataView(bytes: Uint8Array): DataView {
 	return dataViewOf(bytes);
 }
 
-function ascii(bytes: Uint8Array, offset: number, length: number): string {
+function ascii(bytes: Uint8Array, offset: number, length: number) {
 	return String.fromCharCode(...bytes.subarray(offset, offset + length));
 }
 
-function writeAscii(bytes: Uint8Array, offset: number, value: string): void {
+function writeAscii(bytes: Uint8Array, offset: number, value: string) {
 	for (let index = 0; index < value.length; index += 1) bytes[offset + index] = value.charCodeAt(index);
 }
 

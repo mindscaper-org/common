@@ -311,8 +311,8 @@ function setup(worker = new MemorySyncWorker(), count = 1, sampleRate = 48_000) 
 	const pcm = new PcmRepository();
 	const decode = pcm.decodeRecord.bind(pcm);
 	const source = (path: string) => ({ ...fixture.geometry, path, sourceToken: path });
-	const install = (path: string): void => { worker.files.set(path, fixture.bytes); };
-	const open = async (path: string): Promise<void> => {
+	const install = (path: string) => { worker.files.set(path, fixture.bytes); };
+	const open = async (path: string) => {
 		install(path);
 		assert.deepEqual((await opfs.readPcmContainerChunk(source(path), 0, decode)).channels[0], samples);
 	};
@@ -338,7 +338,7 @@ function container(chunkCount = 1, pcm = samples, sampleRate = 48_000) {
 	return { geometry, bytes };
 }
 
-function headerPaths(worker: MemorySyncWorker): (string | undefined)[] {
+function headerPaths(worker: MemorySyncWorker) {
 	return worker.calls.filter(call => call.offset === 0 && call.length === PCM_CONTAINER_HEADER_BYTES).map(call => call.path);
 }
 

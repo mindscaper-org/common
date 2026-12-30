@@ -104,7 +104,7 @@ function longContainer(chunkCount: number) {
 		codec: PCM_CONTAINER_CODEC_RAW,
 		pcmCrc32: 0,
 	})));
-	const file = (indexCrc32 = crc32(index)): Blob => new Blob([
+	const file = (indexCrc32 = crc32(index)) => new Blob([
 		header, body, index, createPcmContainerFooter({ chunkCount, indexOffset, indexCrc32 }),
 	]);
 	return { file, index, indexOffset };

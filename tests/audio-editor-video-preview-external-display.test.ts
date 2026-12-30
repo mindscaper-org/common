@@ -132,7 +132,7 @@ test('no display session means no framebuffer capture or publication', async () 
 function fakeBridge(
 	activeDisplayId: string | null,
 	present: (request: unknown) => Promise<unknown>,
-): FramescaperNativeServicesBridge {
+) {
 	return {
 		snapshot: async () => ({
 			snapshotVersion: 1, runtimeAvailable: true, nativeMediaEnabled: true,

@@ -31,7 +31,7 @@ function source(overrides: Record<string, unknown> = {}) {
 
 // The tsx test loader compiles JSX classically, so the React import must stay
 // referenced for the compiled createElement calls to resolve.
-const render = (element: ReturnType<typeof React.createElement>): string => renderToStaticMarkup(element);
+const render = (element: ReturnType<typeof React.createElement>) => renderToStaticMarkup(element);
 
 test('an unprobed source renders every characteristic as an explicit unknown', () => {
 	const markup = render(<SourcePropertiesPanel source={source()} copy={ENGLISH_COPY} />);

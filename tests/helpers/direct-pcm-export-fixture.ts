@@ -339,6 +339,6 @@ export function createDirectPcmExportFixture(
 	};
 }
 
-function throwIfAborted(signal: AbortSignal): void {
+function throwIfAborted(signal: AbortSignal) {
 	if (signal.aborted) throw Object.assign(new Error('aborted'), { name: 'AbortError' });
 }

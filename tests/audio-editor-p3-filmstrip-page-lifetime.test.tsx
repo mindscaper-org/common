@@ -25,12 +25,12 @@ async function fixture(t: TestContext) {
 	const events = new EventTarget();
 	const pageListeners = new Set<EventListenerOrEventListenerObject>();
 	window.addEventListener = (type: string, listener: EventListenerOrEventListenerObject | null,
-		options?: AddEventListenerOptions | boolean): void => {
+		options?: AddEventListenerOptions | boolean) => {
 		if (type === 'pagehide' && listener) pageListeners.add(listener);
 		events.addEventListener(type, listener, options);
 	};
 	window.removeEventListener = (type: string, listener: EventListenerOrEventListenerObject | null,
-		options?: EventListenerOptions | boolean): void => {
+		options?: EventListenerOptions | boolean) => {
 		if (type === 'pagehide' && listener) pageListeners.delete(listener);
 		events.removeEventListener(type, listener, options);
 	};
@@ -63,7 +63,7 @@ async function fixture(t: TestContext) {
 	let project = { id: 'project', clips: [clip] };
 	let root = createRoot(dom.container as unknown as Element);
 	let mounted = true;
-	const unmount = async (): Promise<void> => {
+	const unmount = async () => {
 		if (!mounted) return;
 		mounted = false;
 		await act(async () => root.unmount());
@@ -75,7 +75,7 @@ async function fixture(t: TestContext) {
 		restoreReact();
 		dom.restore();
 	});
-	const render = async (): Promise<void> => {
+	const render = async () => {
 		await act(async () => root.render(<VideoFilmstripClip
 			controller={controller} project={project} clip={clip}
 			source={{ kind: 'video', id: 'video-source', frameRate: 24,

@@ -247,7 +247,7 @@ test('a boundary split that would exceed the 4096-point wire cap refuses transac
 function sampleLane(
 	points: readonly Readonly<{ id: string; position: number; value: number }>[],
 	segments: readonly Readonly<Record<string, unknown>>[],
-): AutomationLaneV21 {
+) {
 	return normalizeAutomationLaneV21({
 		id: 'lane',
 		address: { kind: 'strip', strip: { kind: 'track', id: 'voice' }, parameterId: 'gain' },
@@ -255,7 +255,7 @@ function sampleLane(
 	});
 }
 
-function valueAt(lane: AutomationLaneV21, frame: number): number {
+function valueAt(lane: AutomationLaneV21, frame: number) {
 	return evaluateAutomationLaneAtFrameV21(lane, frame, {
 		sampleRate: SAMPLE_RATE, tempoMap: TEMPO_MAP,
 	});

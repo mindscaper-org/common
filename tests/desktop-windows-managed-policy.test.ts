@@ -173,7 +173,7 @@ test('a registry query timeout reports the deadline instead of the command', asy
 
 test('native Windows registry policy resolves scope and rejects a mistyped restriction', { skip: process.platform !== 'win32' }, async context => {
 	const powershell = win32.join(process.env.SystemRoot!, 'System32', 'WindowsPowerShell', 'v1.0', 'powershell.exe');
-	async function run(script: string): Promise<void> {
+	async function run(script: string) {
 		await executeWindowsRegistryQuery(powershell, ['-NoProfile', '-NonInteractive', '-EncodedCommand', Buffer.from(`$ErrorActionPreference='Stop'\n${script}`, 'utf16le').toString('base64')],
 			{ timeout: 10_000, maxBuffer: 64 * 1024, windowsHide: true, encoding: 'utf8' });
 	}

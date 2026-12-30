@@ -9,7 +9,7 @@ import {
 } from '../src/common/editor/ui/timeline/frequency-waveform-palette.ts';
 import { wcagContrastRatio } from '../src/common/editor/ui/theme-contrast.ts';
 
-function hex(color: string): string {
+function hex(color: string) {
 	const channels = color.match(/\d+/gu);
 	assert.equal(channels?.length, 3);
 	return `#${channels.map((channel) => Number(channel).toString(16).padStart(2, '0')).join('')}`;

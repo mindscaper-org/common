@@ -62,7 +62,7 @@ test('Audacity lazy recovery and import chunks cannot execute the worker registr
 			assert.ok(lazy && reachable.has(lazy.fileName) && !initial.has(lazy.fileName), `${module} must remain reachable through a dynamic import`);
 		}
 		const visited = new Set<string>();
-		const visit = (chunk: OutputChunk): void => {
+		const visit = (chunk: OutputChunk) => {
 			assert.ok(!registrations.includes(chunk), `${chunk.fileName} contains worker registration side effects and must not be imported by shared lazy dependencies`);
 			if (visited.has(chunk.fileName)) return;
 			visited.add(chunk.fileName);

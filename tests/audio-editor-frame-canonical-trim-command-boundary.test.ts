@@ -175,7 +175,7 @@ function highRateProject(withSuffix: boolean) {
 	});
 }
 
-function serializableCommand(value: unknown): AudioEditorCommand {
+function serializableCommand(value: unknown) {
 	return JSON.parse(JSON.stringify(value)) as AudioEditorCommand;
 }
 
@@ -188,7 +188,7 @@ function assertCanonicalPlacement(
 	clipId: string,
 	sequenceStartFrame: number,
 	sequenceFrameCount: number,
-): void {
+) {
 	const clip = project.clips.find(({ id }) => id === clipId);
 	assert.ok(clip);
 	assert.deepEqual([clip.sequenceStartFrame, clip.sequenceFrameCount], [
@@ -207,7 +207,7 @@ function assertResolvedPreviews(
 		sourceStartFrame: number;
 		sourceDurationFrames: number;
 	}>[],
-): void {
+) {
 	const clips = resolveRuntimeProjectProjection(project).clips;
 	for (const preview of previews) {
 		const clip = clips.find(({ id }) => id === preview.clipId);

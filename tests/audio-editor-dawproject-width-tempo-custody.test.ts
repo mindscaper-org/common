@@ -76,7 +76,7 @@ function recording() {
 	return { project, channels: new Map([[source.storageKey, [new Float32Array(4800).fill(.25), new Float32Array(4800).fill(-.125)]]]) };
 }
 
-function assertPcm(pcm: ReadonlyMap<string, number[][]>): void {
+function assertPcm(pcm: ReadonlyMap<string, number[][]>) {
 	assert.equal(pcm.size, 1);
 	assertPcmChannelsEqual([...pcm.values()][0], [new Array<number>(4800).fill(.25), new Array<number>(4800).fill(-.125)]);
 }

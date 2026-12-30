@@ -178,7 +178,7 @@ function aacRequest(
 		: decodeRequest('aac-m4a', sampleRate, channelCount);
 }
 
-function mp3DecodeRequest(): Record<string, unknown> {
+function mp3DecodeRequest() {
 	return decodeRequest('mp3', 44_100, 2);
 }
 
@@ -209,7 +209,7 @@ function encodeRequest(
 	};
 }
 
-function expectedId(implementation: string, operation: ReturnType<typeof deriveDesktopAudioCodecOperation>): string {
+function expectedId(implementation: string, operation: ReturnType<typeof deriveDesktopAudioCodecOperation>) {
 	return [
 		implementation, operation.direction, operation.container, operation.codec,
 		operation.profile ?? 'default', operation.sampleFormat,

@@ -198,7 +198,7 @@ class ControlledTimers {
 	readonly #entries: ScheduledTimer[] = [];
 	#nextId = 1;
 
-	readonly setTimeout = (callback: () => void, delay: number): number => {
+	readonly setTimeout = (callback: () => void, delay: number) => {
 		const entry: ScheduledTimer = {
 			id: this.#nextId,
 			callback,
@@ -210,7 +210,7 @@ class ControlledTimers {
 		return entry.id;
 	};
 
-	readonly clearTimeout = (id: number): void => {
+	readonly clearTimeout = (id: number) => {
 		const entry = this.#entries.find((candidate) => candidate.id === id);
 		if (entry) entry.cleared = true;
 	};
@@ -245,7 +245,7 @@ interface ScheduledTimer {
 	cleared: boolean;
 }
 
-async function invokeTimer(callback: () => void): Promise<void> {
+async function invokeTimer(callback: () => void) {
 	const result: unknown = callback();
 	if (isPromiseLike(result)) await result;
 	await Promise.resolve();
@@ -345,7 +345,7 @@ function requiredProject(controller: ReturnType<typeof createAudioEditorControll
 	return project;
 }
 
-function requiredFirstTrackId(controller: ReturnType<typeof createAudioEditorController>): string {
+function requiredFirstTrackId(controller: ReturnType<typeof createAudioEditorController>) {
 	const tracks = requiredProject(controller).tracks;
 	assert.ok(Array.isArray(tracks));
 	const track: unknown = tracks[0];
@@ -353,7 +353,7 @@ function requiredFirstTrackId(controller: ReturnType<typeof createAudioEditorCon
 	return track.id;
 }
 
-function clipCount(value: unknown): number {
+function clipCount(value: unknown) {
 	assert.ok(value && typeof value === 'object' && 'clips' in value);
 	assert.ok(Array.isArray(value.clips));
 	return value.clips.length;

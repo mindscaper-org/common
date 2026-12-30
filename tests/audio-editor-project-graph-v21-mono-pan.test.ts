@@ -91,7 +91,7 @@ function pannerChannelsByNode(panner: FakeNode): Map<FakeNode, Map<number, Set<n
 		for (const connection of node.connections) {
 			const next = carried.get(connection.target) ?? new Map<number, Set<number>>();
 			let changed = false;
-			const deliver = (channel: number, values: Iterable<number>): void => {
+			const deliver = (channel: number, values: Iterable<number>) => {
 				const present = next.get(channel) ?? new Set<number>();
 				if (!next.has(channel)) next.set(channel, present);
 				for (const value of values) {

@@ -13,7 +13,7 @@ import { acceptsFile, mimeTypeForPath } from '../desktop/validation.js';
 import { ardourInterleavedMonoSession } from './helpers/ardour-interleaved-mono-fixture.ts';
 
 function ids() { let next = 0; return (prefix: string) => `${prefix}-${++next}`; }
-function audio(): File {
+function audio() {
 	return new File([encodeWav([new Float32Array(48000).fill(0.25)], { sampleRate: 48000, float: true }) as Uint8Array<ArrayBuffer>], 'voice.wav');
 }
 async function session(extension: string): Promise<File> {

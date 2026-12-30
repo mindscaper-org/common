@@ -35,14 +35,14 @@ function context(request: Request): FreesoundOAuthFunctionContext {
 	return { request, env: ENV, params: {} };
 }
 
-function jsonResponse(value: unknown, status = 200): Response {
+function jsonResponse(value: unknown, status = 200) {
 	return new Response(JSON.stringify(value), {
 		status,
 		headers: { 'Content-Type': 'application/json' },
 	});
 }
 
-function post(url: string, value: unknown): Request {
+function post(url: string, value: unknown) {
 	return new Request(url, {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json', Origin: 'https://soundscaper.org' },
@@ -50,7 +50,7 @@ function post(url: string, value: unknown): Request {
 	});
 }
 
-function desktopPost(url: string, value: unknown): Request {
+function desktopPost(url: string, value: unknown) {
 	return new Request(url, {
 		method: 'POST',
 		headers: { 'Content-Type': 'application/json', Origin: 'soundscaper-app://bundle' },

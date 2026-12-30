@@ -13,7 +13,7 @@ import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 
 Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 
-const render = (element: ReturnType<typeof React.createElement>): string => renderToStaticMarkup(element);
+const render = (element: ReturnType<typeof React.createElement>) => renderToStaticMarkup(element);
 const rate = { num: 25, den: 1 };
 const startTimecode = { negative: false, hours: 0, minutes: 0, seconds: 0, frames: 0 };
 
@@ -105,7 +105,7 @@ test('frame navigation stays Framescaper-only even with a video workspace prefer
 		id: 'project', sampleRate: 48_000, tracks: [], primarySequenceId: 'primary',
 		sequences: [{ id: 'primary', name: 'Main timeline', rate, startTimecode, dropFrame: false }],
 	};
-	const markup = (productId: string): string => render(<EditorToolToolbar
+	const markup = (productId: string) => render(<EditorToolToolbar
 		productId={productId}
 		capabilities={{ sequenceTiming: true, audioRecording: false, audioSpectralEditing: false }}
 		snapshot={{ productId, project, recording: false, preferences: { workspace: { activeId: 'video-editor', panels: {} } } }}

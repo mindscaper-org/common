@@ -490,7 +490,7 @@ function commandsOfType<Type extends CommandType>(
 	visit(command);
 	return result;
 
-	function visit(candidate: AudioEditorCommand): void {
+	function visit(candidate: AudioEditorCommand) {
 		if (candidate.type === type) result.push(candidate as CommandOfType<Type>);
 		if (candidate.type === 'batch') candidate.commands.forEach(visit);
 	}

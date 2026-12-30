@@ -11,11 +11,11 @@ import { ensureTestFileParentSync } from './helpers/test-file-parent.ts';
 
 function fixture(): { root: string; write: (file: string, source: string) => void; git: (...args: string[]) => string } {
 	const root = allocateTestTempDirectorySync('scape-module-repository-');
-	const write = (file: string, source: string): void => {
+	const write = (file: string, source: string) => {
 		ensureTestFileParentSync(join(root, file));
 		writeFileSync(join(root, file), source);
 	};
-	const git = (...args: string[]): string => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
+	const git = (...args: string[]) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
 	git('init', '--quiet');
 	git('config', 'user.name', 'Module fixture');
 	git('config', 'user.email', 'module-fixture@example.invalid');

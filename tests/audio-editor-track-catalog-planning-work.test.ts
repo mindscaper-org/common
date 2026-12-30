@@ -44,7 +44,7 @@ test('spreadsheet multi-row destination edits share one current track index', ()
 			sourceStartFrame: 0, sourceDurationFrames: 64, durationFrames: 64 })) }));
 	let visits = 0;
 	const original = Array.prototype.find;
-	Array.prototype.find = function<T>(this: T[], predicate: (value: T, index: number, array: T[]) => unknown, receiver?: unknown): T | undefined {
+	Array.prototype.find = function<T>(this: T[], predicate: (value: T, index: number, array: T[]) => unknown, receiver?: unknown) {
 		return original.call(this, this === project.tracks ? (value, index, array) => {
 			visits++; return predicate.call(receiver, value, index, array);
 		} : predicate, receiver) as T | undefined;

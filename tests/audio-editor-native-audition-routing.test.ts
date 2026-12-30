@@ -11,7 +11,7 @@ import { setImmediate } from 'node:timers/promises';
 import { createAudioPreviewProject } from '../src/common/editor/engine/audio-preview-project.ts';
 import { MockAudioContext, MockNode } from './helpers/mock-audio-context.js';
 
-const contextPort = (context: MockAudioContext): EngineAudioContext => context as unknown as EngineAudioContext;
+const contextPort = (context: MockAudioContext) => context as unknown as EngineAudioContext;
 function fixture() {
 	let context = new MockAudioContext();
 	let deviceId = 'native:alsa:audio-output:chosen';

@@ -51,7 +51,7 @@ function event(target: ReactTestElement, kind: Kind, changes: object = {}): obje
 		clientX: kind === 'graphic' ? 8 : 283.2, clientY: kind === 'graphic' ? 25 : 138,
 		preventDefault() {}, stopPropagation() {}, ...changes };
 }
-async function invoke(target: ReactTestElement, name: string, input: object): Promise<void> {
+async function invoke(target: ReactTestElement, name: string, input: object) {
 	await act(async () => { (reactProps(target)[name] as (input: object) => void)(input); });
 }
 

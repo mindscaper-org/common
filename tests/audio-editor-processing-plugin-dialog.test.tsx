@@ -25,7 +25,7 @@ test('preferences scanning respects discovery, runtime and quarantine while fold
 	assert.doesNotMatch(scanMarkup(availability), /disabled=""[^>]*data-native-plugin-scan="true"/);
 });
 
-function scanMarkup(plugins: NativePluginAvailability): string {
+function scanMarkup(plugins: NativePluginAvailability) {
 	return renderToStaticMarkup(<SoundscaperPluginFoldersPanel copy={SOUNDSCAPER_NATIVE_SERVICES_COPY}
 		state={{ ...EMPTY_SOUNDSCAPER_NATIVE_SERVICES_DIALOG_STATE, plugins }} disabled={false} perform={() => undefined} />);
 }

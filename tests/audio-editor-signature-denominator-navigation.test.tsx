@@ -66,7 +66,7 @@ async function withToolbar(body: (harness: Harness) => Promise<void>, blocked = 
 	let signature = { id: 'signature-root', bar: 0, numerator: 4, denominator: 4 };
 	let project = createSoundscaperProject({ id: 'denominator-navigation', signatureMap: { events: [signature] } });
 	const commits: number[] = [];
-	const replaceDenominator = (denominator: number): void => {
+	const replaceDenominator = (denominator: number) => {
 		signature = { ...signature, denominator };
 		project = createSoundscaperProject({ ...project,
 			tempo: { ...project.tempo, timeSignature: { ...project.tempo.timeSignature, denominator } },
@@ -80,7 +80,7 @@ async function withToolbar(body: (harness: Harness) => Promise<void>, blocked = 
 			replaceDenominator(changes.denominator);
 		},
 	} } };
-	const render = async (): Promise<void> => {
+	const render = async () => {
 		await act(async () => root.render(<MusicalTimelineControls project={project} snapshot={{ readOnly: blocked, recording: false }}
 			controller={controller} copy={{ ...ENGLISH_COPY, ...MUSICAL_TIMELINE_COPY_BY_LOCALE.en }} run={(operation: () => unknown) => operation()} />));
 	};

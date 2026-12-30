@@ -10,7 +10,7 @@ import { partitionNodeTestBootstrapBatches } from '../scripts/lib/node-test-boot
 import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 import { ensureTestFileParentSync } from './helpers/test-file-parent.ts';
 
-function fixture(context: TestContext, sources: Readonly<Record<string, string>>): string {
+function fixture(context: TestContext, sources: Readonly<Record<string, string>>) {
 	const root = allocateTestTempDirectorySync('soundscaper-native-typescript-');
 	context.after(() => rmSync(root, { recursive: true, force: true }));
 	for (const [file, source] of Object.entries({ 'package.json': '{"type":"module"}', ...sources })) {

@@ -360,7 +360,7 @@ function reverseKeys(value: unknown): unknown {
 		.map(([key, nested]) => [key, reverseKeys(nested)]));
 }
 
-function staticPlan(options: Readonly<{ includeAudio?: boolean }> = {}): Record<string, unknown> {
+function staticPlan(options: Readonly<{ includeAudio?: boolean }> = {}) {
 	return createVideoExportPlan(singleClipProject(), {
 		includeAudio: options.includeAudio === true,
 		range: { startFrame: 0, endFrame: 1_000 },

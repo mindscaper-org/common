@@ -27,7 +27,7 @@ const buildFixture = (args: string[]) => runDesktopAssistanceBuildCommand('cmake
 	label: 'ONNX/Kokoro fixture build', timeout: 120_000, maxBuffer: 1024 * 1024,
 });
 
-async function write(path: string, text: string): Promise<void> {
+async function write(path: string, text: string) {
 	await ensureTestFileParent(path);
 	await writeFile(path, text);
 }

@@ -91,6 +91,6 @@ function cacheRecord() {
 	});
 }
 
-function clone<Value>(value: Value): Value {
+function clone<Value>(value: Value) {
 	return value === undefined ? value : structuredClone(value);
 }

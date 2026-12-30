@@ -152,6 +152,6 @@ function writingRuntime(
 	} });
 }
 
-function sha256(value: Uint8Array | string): string {
+function sha256(value: Uint8Array | string) {
 	return fixtureSha256(value);
 }

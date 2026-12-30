@@ -269,7 +269,7 @@ function deferred(): Readonly<{ promise: Promise<void>; resolve(): void }> {
 	return { promise, resolve };
 }
 
-function assertReleased(fixture: ReturnType<typeof decoderFixture>): void {
+function assertReleased(fixture: ReturnType<typeof decoderFixture>) {
 	assert.equal(fixture.video.isConnected, false);
 	assert.equal(fixture.video.removeCount, 1);
 	assert.equal(fixture.video.getAttribute('src'), null);

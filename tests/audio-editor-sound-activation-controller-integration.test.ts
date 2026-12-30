@@ -483,7 +483,7 @@ function createMockStream(tracks: MockTrack[]): MockStream {
 	};
 }
 
-function stopStream(stream: MockStream): void {
+function stopStream(stream: MockStream) {
 	for (const track of stream.getTracks()) track.stop();
 }
 

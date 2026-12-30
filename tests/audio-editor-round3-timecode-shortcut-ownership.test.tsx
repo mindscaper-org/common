@@ -17,7 +17,7 @@ test('mounted editable time digits retain native editing keys while their idle g
 	const calls: string[] = [];
 	const shortcuts = { erase: ['Backspace', 'Del'], record: ['R'], save: ['Ctrl+S'] };
 	const menus = Object.keys(shortcuts).map((id) => ({ id, onClick: () => { calls.push(id); } }));
-	const dispatch = (target: Element, key: string, ctrlKey = false): void => {
+	const dispatch = (target: Element, key: string, ctrlKey = false) => {
 		handleWorkspaceKeyboard({ target, key, code: key, altKey: false, ctrlKey, metaKey: false,
 			shiftKey: false, defaultPrevented: false, preventDefault() {} },
 		{ preferences: { shortcuts } }, (operation) => operation(), { menus });

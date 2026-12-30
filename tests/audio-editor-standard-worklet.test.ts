@@ -35,7 +35,7 @@ class ProcessorHost {
 	readonly messages: Message[] = [];
 	readonly port = {
 		onmessage: null as ((event: { data: Message }) => void) | null,
-		postMessage: (message: Message): void => { this.messages.push(message); },
+		postMessage: (message: Message) => { this.messages.push(message); },
 	};
 }
 interface HostedProcessor extends ProcessorHost {
@@ -264,7 +264,7 @@ test('actual worklet configure and reset messages update processing and reject i
 test('standard worklet loading shares concurrent work, caches success per context and retries failures', async () => {
 	let loads = 0;
 	const { promise: loading, resolve: release } = createTestDeferred<void>();
-	const context = { audioWorklet: { addModule: async (url: string): Promise<void> => {
+	const context = { audioWorklet: { addModule: async (url: string) => {
 		assert.match(url, /first-party-effects\/standard\/worklet\.js$/);
 		loads += 1;
 		await loading;
@@ -280,7 +280,7 @@ test('standard worklet loading shares concurrent work, caches success per contex
 	assert.equal(loads, 1);
 	assert.throws(() => createStandardEffectNode(context, null, 'tremolo', {}, 2), /not loaded/);
 	let retries = 0;
-	const retryContext = { audioWorklet: { addModule: async (): Promise<void> => {
+	const retryContext = { audioWorklet: { addModule: async () => {
 		retries += 1;
 		if (retries === 1) throw new Error('standard module unavailable');
 	} } } as unknown as BaseAudioContext;

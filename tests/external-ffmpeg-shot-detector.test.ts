@@ -222,7 +222,7 @@ function pair() {
 	});
 }
 
-async function exactDigest(path: string): Promise<string> {
+async function exactDigest(path: string) {
 	return path === FFMPEG ? HASH_A : HASH_B;
 }
 
@@ -252,7 +252,7 @@ function completedOutput(stderr: string, metadata: string): FakeChild {
 	return child;
 }
 
-function canaryStderr(): string {
+function canaryStderr() {
 	return '[showinfo] config in time_base: 1/1000000, frame_rate: 1/1\n';
 }
 
@@ -260,7 +260,7 @@ function metadataFrames(
 	pts: readonly number[],
 	boundaryFrame?: number,
 	boundaryScore = 100,
-): string {
+) {
 	return `${pts.flatMap((value, frame) => [
 		`frame:${frame} pts:${value} pts_time:${value / 1_000_000}`,
 		`lavfi.scd.score=${frame === boundaryFrame ? boundaryScore.toFixed(3) : '0.000'}`,
@@ -285,7 +285,7 @@ function fakeChild(kills: NodeJS.Signals[] = []): FakeChild {
 async function rejectsReason(
 	operation: Promise<unknown>,
 	reason: ExternalFfmpegShotDetectorError['reason'],
-): Promise<void> {
+) {
 	await assert.rejects(operation, (error: unknown) => (
 		error instanceof ExternalFfmpegShotDetectorError && error.reason === reason
 	));

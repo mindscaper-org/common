@@ -341,11 +341,11 @@ test('CPU temporal denoise prepares affine coefficients once and preserves the s
 	const originalSin = Math.sin;
 	let inverseResolutions = 0;
 	let sines = 0;
-	Math.log = (value): number => {
+	Math.log = (value) => {
 		inverseResolutions += 1;
 		return originalLog(value);
 	};
-	Math.sin = (value): number => {
+	Math.sin = (value) => {
 		sines += 1;
 		return originalSin(value);
 	};

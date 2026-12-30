@@ -36,6 +36,6 @@ test('uploading an edited clip after submission renders a fresh artifact instead
 	assert.equal(queue.enqueueClip(reference), second, 'the fresh active upload remains coalesced');
 });
 
-async function tick(): Promise<void> {
+async function tick() {
 	await waitForImmediate();
 }

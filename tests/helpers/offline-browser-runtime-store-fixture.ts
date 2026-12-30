@@ -241,7 +241,7 @@ export class MemoryLockManager implements BrowserRuntimeLockManager {
 	}
 }
 
-function cacheKey(input: RequestInfo | URL): string {
+function cacheKey(input: RequestInfo | URL) {
 	if (input instanceof Request) return input.url;
 	return String(input);
 }

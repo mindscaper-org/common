@@ -363,6 +363,6 @@ function records(value: unknown): Record<string, unknown>[] {
 	return value.map((entry) => entry as Record<string, unknown>);
 }
 
-function strings(value: unknown): string[] {
+function strings(value: unknown) {
 	return Array.isArray(value) ? value.map(String) : [];
 }

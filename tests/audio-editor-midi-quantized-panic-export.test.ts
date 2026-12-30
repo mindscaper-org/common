@@ -20,7 +20,7 @@ function panicMidi(delta: number, stopBefore = false): Uint8Array<ArrayBuffer> {
 		77, 84, 114, 107, 0, 0, 0, body.length, ...body]);
 }
 
-function lateEnergy(bytes: Uint8Array, instrument: 'triangle' | 'square'): number {
+function lateEnergy(bytes: Uint8Array, instrument: 'triangle' | 'square') {
 	return parseMidiFile(bytes).tracks.reduce((energy, track) => energy + renderMidiFrames(
 		track.notes, instrument, 48_000, 512, 4096, track.events,
 	).reduce((sum, value) => sum + value * value, 0), 0);

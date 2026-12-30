@@ -553,7 +553,7 @@ function baselineProject(
 	return { ...project, schemaFamily: 'soundscaper', schemaVersion: 1 };
 }
 
-function sha256(bytes: Uint8Array): string {
+function sha256(bytes: Uint8Array) {
 	return fixtureSha256(bytes);
 }
 

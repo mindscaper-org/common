@@ -28,7 +28,7 @@ class Video extends EventTarget {
 		this.callbacks.set(id, callback);
 		return id;
 	};
-	cancelVideoFrameCallback = (id: number): void => {
+	cancelVideoFrameCallback = (id: number) => {
 		this.cancelled.push(id);
 		this.callbacks.delete(id);
 	};

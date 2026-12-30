@@ -145,7 +145,7 @@ test('trim outside selected clips reuses the project clip index for a track’s 
 	assert.equal(fixture.clipSearches, 0);
 });
 
-function committedDelete(value: unknown): DeleteCommand {
+function committedDelete(value: unknown) {
 	return value as DeleteCommand;
 }
 

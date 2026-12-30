@@ -107,7 +107,7 @@ test('solo audibility retains a bounded graph result instead of retraversing rou
 	const heard = createProjectSoloGainResolverV21(graph, tracks, true);
 	let visits = 0;
 	const original = Set.prototype.has;
-	context.mock.method(Set.prototype, 'has', function(this: Set<unknown>, key: unknown): boolean {
+	context.mock.method(Set.prototype, 'has', function(this: Set<unknown>, key: unknown) {
 		visits += 1;
 		return Reflect.apply(original, this, [key]);
 	});

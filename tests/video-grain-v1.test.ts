@@ -65,8 +65,8 @@ test('size, roughness and seed stay active without clock or cached preview table
 	assert.throws(()=>assertGrainFfmpegOperationV1({...operation}));assert.equal(serializeGrainEffectToFfmpegV1(effect()),null);
 });
 
-function floor(n:bigint,d:bigint):bigint{return n<0n?-((-n+d-1n)/d):n/d;}
-function referenceNoise(x:number,y:number,p:{size:number;roughness:number;seed:number}):number{
+function floor(n:bigint,d:bigint){return n<0n?-((-n+d-1n)/d):n/d;}
+function referenceNoise(x:number,y:number,p:{size:number;roughness:number;seed:number}){
 	const size=BigInt(Math.round(p.size*256)),rough=BigInt(Math.round(p.roughness*256/100));
 	const sample=(cx:bigint,cy:bigint)=>{
 		let h=(cx*73n+cy*151n+BigInt(p.seed)*199n+101n)%65521n;h=(h*h+31n*h+17n)%65521n;
@@ -79,7 +79,7 @@ function referenceNoise(x:number,y:number,p:{size:number;roughness:number;seed:n
 	};
 	return Number(floor(octave(size)*(256n-rough)+octave(size/2n)*rough+128n,256n));
 }
-function referenceOffset(rgb:readonly number[],noise:number,amount:number):number{
+function referenceOffset(rgb:readonly number[],noise:number,amount:number){
 	const luma=(54n*BigInt(rgb[0])+183n*BigInt(rgb[1])+19n*BigInt(rgb[2])+128n)/256n,response=2n*(luma<255n-luma?luma:255n-luma);
 	return Number(floor(BigInt(noise)*BigInt(Math.round(amount*256/100))*response+131072n,262144n));
 }

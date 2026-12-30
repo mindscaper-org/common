@@ -372,6 +372,6 @@ function onlyRecord(records: Record<string, unknown>[]): Record<string, unknown>
 	return records[0];
 }
 
-function sha256(value: string): string {
+function sha256(value: string) {
 	return fixtureSha256(value);
 }

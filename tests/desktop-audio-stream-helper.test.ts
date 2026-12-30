@@ -16,7 +16,7 @@ import { openDesktopWmaImport } from '../src/common/editor/wma/wma-desktop-impor
 import { encodeWav } from '../src/common/editor/wav.js';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
-const digest = (bytes: Uint8Array): string => fixtureSha256(bytes);
+const digest = (bytes: Uint8Array) => fixtureSha256(bytes);
 const frameCount = 40_000; const pcm = new Uint8Array(frameCount * 8);
 for (let frame = 0; frame < frameCount; frame++) {
 	new DataView(pcm.buffer).setFloat32(frame * 8, Math.sin(frame / 31) * .25, true);

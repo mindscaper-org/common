@@ -13,7 +13,7 @@ const files = new Map([
 	['src/entry.js', 'export const value = 1;\n'],
 	['config/policy.json', '{"enabled":true}\n'],
 ]);
-const git = (root: string, ...arguments_: string[]): string => execFileSync('git', arguments_, {
+const git = (root: string, ...arguments_: string[]) => execFileSync('git', arguments_, {
 	cwd: root, encoding: 'utf8',
 }).trim();
 

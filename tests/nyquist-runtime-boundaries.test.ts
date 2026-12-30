@@ -147,7 +147,7 @@ test('Nyquist displays diagnostic output for a non-media Lisp list', async () =>
 	}, runtime), { type: 'message', message: 'Notes for the user', output: 'Notes for the user' });
 });
 
-async function pinnedModule(): Promise<WebAssembly.Module> {
+async function pinnedModule() {
 	return WebAssembly.compile(await readFile(NYQUIST_ASSET));
 }
 
@@ -164,7 +164,7 @@ function trackDisposal(runtime: NyquistWasmRuntime): Disposal[] {
 	return calls;
 }
 
-function assertDisposal(calls: readonly Disposal[], order: readonly string[]): void {
+function assertDisposal(calls: readonly Disposal[], order: readonly string[]) {
 	assert.deepEqual(calls.map(([operation]) => operation), order);
 	assert.ok(calls.every(([, address]) => Number.isInteger(address) && address > 0));
 }
@@ -195,7 +195,7 @@ function wasmName(name: string): number[] {
 	return [...unsignedLeb128(bytes.length), ...bytes];
 }
 
-function section(id: number, bytes: number[]): number[] {
+function section(id: number, bytes: number[]) {
 	return [id, ...unsignedLeb128(bytes.length), ...bytes];
 }
 

@@ -226,7 +226,7 @@ function requiredItem(items: readonly MenuItem[] | undefined, id: string): MenuI
 	return item;
 }
 
-function actionId(item: MenuItem): string | null {
+function actionId(item: MenuItem) {
 	return typeof item.label === 'object' && item.label !== null
 		? item.label.props.action.actionId
 		: null;
@@ -245,10 +245,10 @@ function input(root: ReactTestElement, label: string): ReactTestElement {
 	return candidate;
 }
 
-async function change(element: ReactTestElement, value: string): Promise<void> {
+async function change(element: ReactTestElement, value: string) {
 	await act(async () => reactProps(element).onChange({ currentTarget: { value } }));
 }
 
-async function blur(element: ReactTestElement): Promise<void> {
+async function blur(element: ReactTestElement) {
 	await act(async () => reactProps(element).onBlur({ currentTarget: element }));
 }

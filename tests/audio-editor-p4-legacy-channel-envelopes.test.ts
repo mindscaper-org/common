@@ -17,7 +17,7 @@ for (const [rightGain, pan] of [[.25, 0], [.25, .5], [.25, -.5], [1, 0]] as cons
 		const frames = 4800, bytes = new Uint8Array(24 + frames * 4), view = new DataView(bytes.buffer);
 		for (const [index, value] of [0x2e736e64, 24, frames * 4, 6, 48_000, 1].entries()) view.setUint32(index * 4, value);
 		for (let frame = 0; frame < frames; frame++) view.setFloat32(24 + frame * 4, .1);
-		const channel = (index: number, gain: number): string => `<wavetrack name="Stereo" channel="${index}" linked="${index === 0 ? 1 : 0}" rate="48000" gain="1" pan="${pan}"><waveclip name="Stereo" offset="0">`
+		const channel = (index: number, gain: number) => `<wavetrack name="Stereo" channel="${index}" linked="${index === 0 ? 1 : 0}" rate="48000" gain="1" pan="${pan}"><waveclip name="Stereo" offset="0">`
 			+ `<sequence numsamples="${frames}"><waveblock start="0"><simpleblockfile filename="e000${index}.au" len="${frames}"/></waveblock></sequence>`
 			+ `<envelope numpoints="2"><controlpoint t="0" val="${gain}"/><controlpoint t=".1" val="${gain}"/></envelope></waveclip></wavetrack>`;
 		const xml = `<project rate="48000">${channel(0, 1)}${channel(1, rightGain)}</project>`;

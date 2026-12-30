@@ -465,7 +465,7 @@ async function collectExactSink(
 	},
 ): Promise<Float32Array[]> {
 	const chunks: Array<readonly Float32Array[]> = [];
-	const sink = (channels: readonly Float32Array[]): void => { chunks.push([...channels]); };
+	const sink = (channels: readonly Float32Array[]) => { chunks.push([...channels]); };
 	const result = trackId
 		? await engine.renderTrackToSink(trackId, { ...range, sink })
 		: await engine.renderMixToSink({ ...range, sink });
@@ -482,12 +482,12 @@ function fixtureSignal(frameCount: number, channel: number, startFrame = 0): Flo
 	return Float32Array.from({ length: frameCount }, (_, frame) => filteredFixtureSample(startFrame + frame, channel));
 }
 
-function filteredFixtureSample(frame: number, channel: number): number {
+function filteredFixtureSample(frame: number, channel: number) {
 	const source = (at: number) => at < 0 ? 0 : Math.sin((at + 1) * (channel + 1) * 0.17);
 	return source(frame) * 0.75 + source(frame - 1) * 0.2 + source(frame - 2) * 0.05;
 }
 
-function assertSignalWithinBudget(actual: ArrayLike<number>, expected: Float32Array): void {
+function assertSignalWithinBudget(actual: ArrayLike<number>, expected: Float32Array) {
 	assert.equal(actual.length, expected.length);
 	for (let frame = 0; frame < expected.length; frame += 1) {
 		assert.ok(Math.abs(actual[frame] - expected[frame]) <= AUDIO_WARP_PCM_AMPLITUDE_ERROR_BUDGET,
@@ -562,11 +562,11 @@ function audioContext(
 	};
 }
 
-async function settleMicrotasks(): Promise<void> {
+async function settleMicrotasks() {
 	for (let turn = 0; turn < 4; turn += 1) await Promise.resolve();
 }
 
-async function settleMacrotask(): Promise<void> {
+async function settleMacrotask() {
 	await new Promise((resolve) => setTimeout(resolve, 0));
 	await settleMicrotasks();
 }

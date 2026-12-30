@@ -17,7 +17,7 @@ const RECORDING = createFixtureSamples(FRAMES, (frame) => (
 ));
 const PROFILE = captureAudacityNoiseProfile([RECORDING], RATE);
 
-function peak(samples: Float32Array): number {
+function peak(samples: Float32Array) {
 	return samples.reduce((maximum, sample) => Math.max(maximum, Math.abs(sample)), 0);
 }
 

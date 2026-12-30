@@ -37,7 +37,7 @@ async function twoSourceArchive({ damaged, metadataEntries, projectEntries }: Ar
     <Clip time="1" duration="0.001" playStart="0" name="Second"><Audio channels="1" duration="${FRAMES / SAMPLE_RATE}" sampleRate="${SAMPLE_RATE}" id="a2"><File path="audio/second.wav"/></Audio></Clip>
   </Clips></Lanes></Lanes></Arrangement>
 </Project>`;
-	const wav = (value: number): Blob => new Blob([
+	const wav = (value: number) => new Blob([
 		encodeWav([new Float32Array(FRAMES).fill(value)], { sampleRate: SAMPLE_RATE, float: true }) as Uint8Array<ArrayBuffer>,
 	], { type: 'audio/wav' });
 	if (damaged || metadataEntries || projectEntries) {

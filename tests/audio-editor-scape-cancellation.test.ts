@@ -429,7 +429,7 @@ function memoryStore(prefix: string) {
 	});
 }
 
-async function persistAudio(store: ReturnType<typeof memoryStore>): Promise<void> {
+async function persistAudio(store: ReturnType<typeof memoryStore>) {
 	const writer = await store.beginSourceWrite('audio-source', {
 		name: 'sound.wav',
 		mimeType: 'audio/wav',
@@ -442,14 +442,14 @@ async function persistAudio(store: ReturnType<typeof memoryStore>): Promise<void
 	await writer.commit({ sampleRate: 48_000, channelCount: 1, chunkFrames: 2 });
 }
 
-async function persistVideo(store: ReturnType<typeof memoryStore>): Promise<void> {
+async function persistVideo(store: ReturnType<typeof memoryStore>) {
 	await store.writeMediaAsset('video-source', new Blob(['video-payload'], { type: 'video/mp4' }), {
 		name: 'picture.mp4',
 		mimeType: 'video/mp4',
 	});
 }
 
-async function seedPreviousProject(store: ReturnType<typeof memoryStore>, id: string): Promise<void> {
+async function seedPreviousProject(store: ReturnType<typeof memoryStore>, id: string) {
 	await store.saveProject(projectOnly(id, 'Previous'));
 }
 
@@ -541,9 +541,9 @@ async function inventory(store: ReturnType<typeof memoryStore>) {
 	return { projects, revisions, sources, media };
 }
 
-function abortReason(message: string): DOMException { return new DOMException(message, 'AbortError'); }
+function abortReason(message: string) { return new DOMException(message, 'AbortError'); }
 
-async function assertAbort(value: PromiseLike<unknown>): Promise<void> {
+async function assertAbort(value: PromiseLike<unknown>) {
 	await assert.rejects(Promise.resolve(value), (error: unknown) => (
 		error instanceof Error && error.name === 'AbortError'
 	));

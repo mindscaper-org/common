@@ -215,7 +215,7 @@ async function dispatchWithAct(
 	events: ReturnType<typeof captureGlobalEvents>,
 	type: string,
 	event: ShortcutEvent,
-): Promise<void> {
+) {
 	await act(async () => { events.dispatch(type, event); });
 }
 
@@ -239,6 +239,6 @@ function keyEvent(
 	} as ShortcutEvent;
 }
 
-function focusEvent(target: unknown, relatedTarget: unknown): ShortcutEvent {
+function focusEvent(target: unknown, relatedTarget: unknown) {
 	return { target, relatedTarget } as ShortcutEvent;
 }

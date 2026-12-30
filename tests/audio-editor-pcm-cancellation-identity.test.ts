@@ -15,7 +15,7 @@ class ChecksumOnlyCodec extends WavPackCodecClient {
 	async decode(): Promise<never> { throw new Error('Decoding is outside this checksum fixture.'); }
 }
 
-async function rejectsWithIdentity(promise: Promise<unknown>, expected: unknown): Promise<void> {
+async function rejectsWithIdentity(promise: Promise<unknown>, expected: unknown) {
 	const result = await promise.then(() => ({ rejected: false as const }), (error: unknown) => ({ rejected: true as const, error }));
 	assert.equal(result.rejected, true);
 	if (result.rejected) assert.equal(Object.is(result.error, expected), true);

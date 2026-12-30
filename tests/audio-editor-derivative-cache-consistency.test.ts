@@ -317,11 +317,11 @@ test('public derivative listings retain metadata omitted from the disposal compa
 	assert.equal('mimeType' in companion, false);
 });
 
-function instrumentedIndexedDB(): InstrumentedIndexedDB {
+function instrumentedIndexedDB() {
 	return createInstrumentedIndexedDB() as unknown as InstrumentedIndexedDB;
 }
 
-function asDerivativeProjectStore(value: unknown): DerivativeProjectStore {
+function asDerivativeProjectStore(value: unknown) {
 	return value as DerivativeProjectStore;
 }
 
@@ -339,15 +339,15 @@ function assertPairedKeys(
 	indexedDB: InstrumentedIndexedDB,
 	databaseName: string,
 	expected: readonly string[],
-): void {
-	const keys = (storeName: string): string[] => indexedDB.records(databaseName, storeName)
+) {
+	const keys = (storeName: string) => indexedDB.records(databaseName, storeName)
 		.map(({ key }) => String(key))
 		.sort();
 	assert.deepEqual(keys(VIDEO_DERIVATIVE_STORE_NAME), [...expected].sort());
 	assert.deepEqual(keys(DERIVATIVE_CACHE_ENTRY_STORE_NAME), [...expected].sort());
 }
 
-function derivativeKey(sourceId: string, type: string, timestamp: number): string {
+function derivativeKey(sourceId: string, type: string, timestamp: number) {
 	return videoDerivativeIdentity(sourceId, originalSha256(sourceId), timestamp, type).key;
 }
 
@@ -378,11 +378,11 @@ async function persistOriginal(
 	}
 }
 
-function originalSha256(sourceId: string): string {
+function originalSha256(sourceId: string) {
 	return createHash('sha256').update(originalBody(sourceId)).digest('hex');
 }
 
-function originalBody(sourceId: string): string {
+function originalBody(sourceId: string) {
 	return `retained-original:${sourceId}`;
 }
 
@@ -411,6 +411,6 @@ function createOpfsDirectory(files: Map<string, Blob>): FileSystemDirectoryHandl
 	return directory as unknown as FileSystemDirectoryHandle;
 }
 
-function uniqueDatabaseName(prefix: string): string {
+function uniqueDatabaseName(prefix: string) {
 	return `${prefix}-${Date.now()}-${Math.random()}`;
 }

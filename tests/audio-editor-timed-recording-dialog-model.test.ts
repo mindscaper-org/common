@@ -95,7 +95,7 @@ test('duration mode keeps its elapsed duration across the fall daylight-saving t
 	}
 });
 
-function localDateTime(date: Date): string {
+function localDateTime(date: Date) {
 	const local = new Date(date.getTime() - date.getTimezoneOffset() * 60_000);
 	return local.toISOString().slice(0, 19);
 }

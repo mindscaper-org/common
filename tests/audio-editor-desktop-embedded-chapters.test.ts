@@ -209,7 +209,7 @@ function atom(type: string, ...parts: Uint8Array[]): Uint8Array<ArrayBuffer> {
 	return bytes;
 }
 
-function assertChapters(bytes: Uint8Array, format: string): void {
+function assertChapters(bytes: Uint8Array, format: string) {
 	const output = Buffer.from(bytes);
 	assert.ok(output.includes(Buffer.from(chapters[0].title)));
 	assert.ok(output.includes(Buffer.from(format === 'mp3' ? 'CHAP' : 'chpl')));

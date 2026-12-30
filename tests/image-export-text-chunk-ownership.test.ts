@@ -91,7 +91,7 @@ test('both real export surfaces own shared fields while the pixel loader and tra
 		}
 	}
 });
-function runtimeSource(path: string): string {
+function runtimeSource(path: string) {
 	let source = RUNTIME_SOURCE.get(path);
 	if (source === undefined) {
 		source = transformSync(readFileSync(path, 'utf8'), {

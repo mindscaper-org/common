@@ -10,7 +10,7 @@ const descriptor = Object.freeze({ schemaVersion: 1, width: 1, height: 1, sample
 const ready = (photoId: string): PhotoLibraryPreviewOutcomeV1 => ({ outcome: 'ready', cache: 'hit', notices: [],
 	preview: { photoId, tier: 'thumbnail', descriptor, byteLength: 4, outputSha256: 'a'.repeat(64), body: new Blob([new Uint8Array(4)]) } });
 const canvas = () => ({ width: 0, height: 0 }) as HTMLCanvasElement;
-async function rejectsIdentically(promise: Promise<void>, failure: unknown): Promise<void> {
+async function rejectsIdentically(promise: Promise<void>, failure: unknown) {
 	let rejected = false;
 	try { await promise; } catch (error) { rejected = true; assert.equal(Object.is(error, failure), true); }
 	assert.equal(rejected, true);

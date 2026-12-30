@@ -55,16 +55,16 @@ for (const kind of ['band', 'output'] as const) {
 	});
 }
 
-async function begin(f: Fixture, pointerId = 1): Promise<void> {
+async function begin(f: Fixture, pointerId = 1) {
 	await f.send('onPointerDown', { pointerId, button: 0, buttons: 1, isPrimary: true,
 		pointerType: 'mouse', clientX: 100, clientY: 100, preventDefault() {}, stopPropagation() {} });
 }
-async function update(f: Fixture, kind: Kind, pointerId = 1): Promise<void> {
+async function update(f: Fixture, kind: Kind, pointerId = 1) {
 	await f.send(kind === 'band' ? 'onPointerMove' : 'onChange', kind === 'band'
 		? { pointerId, buttons: 1, pointerType: 'mouse', clientX: 100, clientY: 60 }
 		: { currentTarget: { value: '8' } });
 }
-function valueOf(params: Params, kind: Kind): number {
+function valueOf(params: Params, kind: Kind) {
 	return kind === 'band' ? Math.round(params.bands[0].gain * 10) / 10 : params.outputGain;
 }
 async function withEditor(kind: Kind, run: (f: Fixture) => Promise<void>): Promise<void> {
@@ -75,8 +75,8 @@ async function withEditor(kind: Kind, run: (f: Fixture) => Promise<void>): Promi
 	let frameId = 0, previews = 0, retiring = false;
 	let previewParams: Params | null = null;
 	for (const [key, value] of Object.entries({ React, IS_REACT_ACT_ENVIRONMENT: true,
-		requestAnimationFrame: (callback: FrameRequestCallback): number => { frames.set(++frameId, callback); return frameId; },
-		cancelAnimationFrame: (id: number): void => { frames.delete(id); },
+		requestAnimationFrame: (callback: FrameRequestCallback) => { frames.set(++frameId, callback); return frameId; },
+		cancelAnimationFrame: (id: number) => { frames.delete(id); },
 	})) {
 		saved.set(key, Object.getOwnPropertyDescriptor(globalThis, key));
 		Object.defineProperty(globalThis, key, { configurable: true, writable: true, value });
@@ -89,7 +89,7 @@ async function withEditor(kind: Kind, run: (f: Fixture) => Promise<void>): Promi
 	let params: Params = { outputGain: 4, bands: [{ id: 'band', enabled: true, type: 'peaking', frequency: 100,
 		gain: 4, q: 1, slope: 12 }] };
 	const commits: Params[] = [], cancellations: Params[] = [];
-	const render = (): void => root.render(<ParametricEqEditor params={params} effectId="eq"
+	const render = () => root.render(<ParametricEqEditor params={params} effectId="eq"
 		onGestureBegin={() => undefined} onPreview={(next: Params) => { previews += 1; previewParams = next; }} onAudition={undefined}
 		readSpectrum={undefined} parameterAutomation={undefined}
 		onCommit={(next: Params) => { commits.push(next); params = next; render(); }}

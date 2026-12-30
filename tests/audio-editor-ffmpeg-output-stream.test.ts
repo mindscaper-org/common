@@ -78,7 +78,7 @@ test('FFmpeg output streaming handles a virtual 257 MiB file in bounded exact ra
 	let maximumWriteBytes = 0;
 	let activeWrites = 0;
 	let maximumActiveWrites = 0;
-	sink.write = async (chunk): Promise<void> => {
+	sink.write = async (chunk) => {
 		sink.writeCount += 1;
 		activeWrites += 1;
 		maximumActiveWrites = Math.max(maximumActiveWrites, activeWrites);
@@ -154,7 +154,7 @@ test('FFmpeg output streaming awaits sink backpressure before requesting another
 	let activeWrites = 0;
 	let maximumActiveWrites = 0;
 	const sink = new TestSink();
-	sink.write = async (chunk): Promise<void> => {
+	sink.write = async (chunk) => {
 		sink.writeCount += 1;
 		activeWrites += 1;
 		maximumActiveWrites = Math.max(maximumActiveWrites, activeWrites);
@@ -351,7 +351,7 @@ function deferred<T>(): {
 	return { promise, resolve };
 }
 
-async function waitFor(predicate: () => boolean): Promise<void> {
+async function waitFor(predicate: () => boolean) {
 	const deadline = performance.now() + 5_000;
 	while (performance.now() < deadline) {
 		if (predicate()) return;

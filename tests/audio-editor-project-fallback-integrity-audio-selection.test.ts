@@ -255,7 +255,7 @@ function cloneChunk(value: Readonly<{ index: number; frames: number; channels: r
 	return { index: value.index, frames: value.frames, channels: value.channels.map((channel) => new Float32Array(channel)) };
 }
 
-function audioDigest(chunks: readonly Readonly<{ frames: number; channels: readonly Float32Array[] }>[]): string {
+function audioDigest(chunks: readonly Readonly<{ frames: number; channels: readonly Float32Array[] }>[]) {
 	const digest = createHash('sha256');
 	for (const value of chunks) {
 		const header = Buffer.alloc(4);

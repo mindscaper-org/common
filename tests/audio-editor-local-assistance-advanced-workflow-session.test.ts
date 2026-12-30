@@ -360,7 +360,7 @@ function handle(
 	return Object.freeze({ custody, workflowClaim: workflowClaimFromCustodyV1(custody) });
 }
 
-async function waitFor(predicate: () => boolean): Promise<void> {
+async function waitFor(predicate: () => boolean) {
 	for (let count = 0; count < 100 && !predicate(); count += 1) await new Promise(setImmediate);
 	assert.equal(predicate(), true, 'expected asynchronous workflow state');
 }

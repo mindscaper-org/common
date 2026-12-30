@@ -49,7 +49,7 @@ function chargedFilter(type: Direction, frequency: number, q: number): (sample: 
 	const a1 = -2 * cosine / a0;
 	const a2 = (1 - alpha) / a0;
 	let x1 = 0, x2 = 0, y1 = 0, y2 = 0;
-	const process = (sample: number): number => {
+	const process = (sample: number) => {
 		const result = b0 * sample + b1 * x1 + b0 * x2 - a1 * y1 - a2 * y2;
 		x2 = x1; x1 = sample; y2 = y1; y1 = result;
 		return result;

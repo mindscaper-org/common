@@ -130,7 +130,7 @@ function tone() {
 		channels: [createFixtureSamples(48000, (frame) => 0.5 * Math.sin(2 * Math.PI * 300 * frame / 24000))] };
 }
 
-function assertFrequency(samples: Float32Array, sampleRate: number, expected: number): void {
+function assertFrequency(samples: Float32Array, sampleRate: number, expected: number) {
 	const crossings: number[] = [];
 	for (let index = 100; index < samples.length - 100; index++) {
 		if (samples[index - 1] <= 0 && samples[index] > 0) crossings.push(index);

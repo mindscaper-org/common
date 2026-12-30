@@ -5,7 +5,7 @@ import { PcmRepository } from '../src/common/editor/storage/pcm-repository.ts';
 import { crc32, PCM_ENCODING_WAVPACK_F32_V1 } from '../src/common/editor/wavpack/index.js';
 
 const options = { frames: 1024, channelCount: 1, sampleRate: 48000, priority: 'migration', allowRawOnFailure: true, requireWavPack: true };
-function repository(payload: ArrayBuffer, corruptByte = -1): PcmRepository {
+function repository(payload: ArrayBuffer, corruptByte = -1) {
 	return new PcmRepository({ codec: {
 		async encode(raw: ArrayBuffer) { return { encoding: PCM_ENCODING_WAVPACK_F32_V1, payload: new ArrayBuffer(8), pcmCrc32: crc32(raw) }; },
 		async decode() { const output = payload.slice(0); if (corruptByte >= 0) new Uint8Array(output)[corruptByte] ^= 1; return { payload: output }; },

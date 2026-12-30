@@ -133,7 +133,7 @@ for (const rate of [RATE, 44_100]) test(`a short ${rate} Hz REAPER source retain
 	}
 });
 
-function gainAt(clip: { durationFrames: number; fadeInFrames?: number; fadeOutFrames?: number; envelope?: unknown }, frame: number): number {
+function gainAt(clip: { durationFrames: number; fadeInFrames?: number; fadeOutFrames?: number; envelope?: unknown }, frame: number) {
 	const { durationFrames, fadeInFrames = 0, fadeOutFrames = 0, envelope } = clip;
 	return envelopeValueAtFrame(envelope, frame, durationFrames) * evaluateClipFadeAt(frame, durationFrames, fadeInFrames, 'in')
 		* evaluateClipFadeAt(frame, durationFrames, fadeOutFrames, 'out');

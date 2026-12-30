@@ -83,7 +83,7 @@ export async function createCycleProducedTakeFixture(
 		const generation = new EditorProjectGeneration();
 		generation.activate(base.id);
 		let history = createEditorHistory<TakeCycleProjectDocument>(base);
-		const publication = (value: TakeCyclePublishedProject): void => {
+		const publication = (value: TakeCyclePublishedProject) => {
 			if (!value.command) {
 				history = createEditorHistory(value.target);
 				return;
@@ -236,6 +236,6 @@ function pcmEvidence(channels: readonly number[]): Readonly<{ byteLength: number
 	return Object.freeze({ byteLength: header.byteLength + payload.byteLength, sha256: scapeHex(digest.digest()) });
 }
 
-function uniqueName(prefix: string): string {
+function uniqueName(prefix: string) {
 	return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 }

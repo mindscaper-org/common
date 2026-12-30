@@ -31,7 +31,7 @@ const rangeArbitrary: fc.Arbitrary<EditingRange> = fc
 	.map(([startFrame, length]) => ({ startFrame, endFrame: startFrame + length }));
 const rangesArbitrary = fc.array(rangeArbitrary, { minLength: 1, maxLength: 10, size: 'max' });
 
-function merge(ranges: readonly EditingRange[]): EditingRange[] {
+function merge(ranges: readonly EditingRange[]) {
 	return mergeEditingRanges(ranges) as EditingRange[];
 }
 

@@ -361,7 +361,7 @@ test('dispose and owner revocation cannot install a session whose adapter open w
 	}
 })
 
-function invokeDeferred(value: unknown, ...args: unknown[]): void {
+function invokeDeferred(value: unknown, ...args: unknown[]) {
 	if (typeof value !== 'function') throw new Error('The deferred test callback was not installed.')
 	Reflect.apply(value, undefined, args)
 }

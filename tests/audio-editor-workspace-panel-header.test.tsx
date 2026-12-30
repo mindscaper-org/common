@@ -182,7 +182,7 @@ test('RTL panel tabs follow physical arrows while Home and End keep the reading-
 	}, 'rtl');
 	try {
 		const tabs = mounted.dom.one('[role="tablist"]').querySelectorAll('[role="tab"]');
-		const press = async (index: number, key: string, targetIndex: number): Promise<void> => {
+		const press = async (index: number, key: string, targetIndex: number) => {
 			const tab = tabs[index];
 			assert.ok(tab);
 			await act(async () => reactProps(tab).onKeyDown({ key, currentTarget: tab, preventDefault() {} }));

@@ -39,7 +39,7 @@ function fixture(context: TestContext, ports: Partial<Ports>) {
 	return { renderer, applied, switchProject() { project = { id: 'replacement-tab', revision: 0 }; generation.activate(project.id); } };
 }
 
-function projection(bypassed: boolean): NativePluginInstanceProjectionV1 {
+function projection(bypassed: boolean) {
 	return { instanceId: INSTANCE_ID, format: 'vst3', stablePluginId: 'example-filter', binarySha256: 'f'.repeat(64),
 		bypassed, latencySamples: 0, inputChannels: 2, outputChannels: 2 } as NativePluginInstanceProjectionV1;
 }

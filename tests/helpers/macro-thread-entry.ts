@@ -11,7 +11,7 @@ export type MacroThreadEntryEvent = ScopeEvent;
 const port = parentPort;
 if (!port) throw new Error('Macro fixtures require an actual worker MessagePort.');
 const listeners = new Map<string, Set<Listener>>();
-const emit = (type: string, event: ScopeEvent): boolean => {
+const emit = (type: string, event: ScopeEvent) => {
 	const current = [...listeners.get(type) ?? []];
 	for (const listener of current) listener(event);
 	return current.length > 0;

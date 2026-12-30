@@ -81,7 +81,7 @@ function position(kind: Kind, gain: number): object {
 	return kind === 'graphic' ? { clientX: 8, clientY: (20 - gain) / 40 * 100 }
 		: { clientX: 340, clientY: 16 + (30 - gain) / 60 * 244 };
 }
-function assertGain(commits: Commits, kind: Kind, expected: number): void {
+function assertGain(commits: Commits, kind: Kind, expected: number) {
 	assert.equal(commits.length, 1, 'the final owning primary value is published exactly once');
 	if (kind === 'graphic') assert.deepEqual(commits[0], [expected, 0]);
 	else {

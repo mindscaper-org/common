@@ -154,6 +154,6 @@ export function pcmEvidence(chunks: readonly (readonly Float32Array[])[]) {
 	return { byteLength, sha256: scapeHex(digest.digest()) };
 }
 
-function uniqueName(prefix: string): string {
+function uniqueName(prefix: string) {
 	return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 }

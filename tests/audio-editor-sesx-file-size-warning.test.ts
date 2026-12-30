@@ -20,7 +20,7 @@ for (const accept of [true, false]) test(`SESX file-size warning ${accept ? 'acc
 		resolveSesxMedia: async () => ({ status: 'missing' as const }),
 		chooseSesxMediaFolder: async () => ({ status: 'cancelled' as const }),
 		withReadDescriptors: async <Value>(_descriptors: readonly unknown[], _options: unknown,
-			consume: (blobs: readonly Blob[]) => Value | PromiseLike<Value>): Promise<Value> => consume([]),
+			consume: (blobs: readonly Blob[]) => Value | PromiseLike<Value>) => consume([]),
 		releaseSesxSession: async () => { releases += 1; return true; },
 	};
 	const service = createNativeProjectService({ ...fixture.runtime, fileService });

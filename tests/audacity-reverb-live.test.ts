@@ -257,7 +257,7 @@ function signal(length = 6_144): Float32Array[] {
 	)));
 }
 
-function hashAudio(channel: Float32Array): string {
+function hashAudio(channel: Float32Array) {
 	return createHash('sha256').update(byteViewOf(channel)).digest('hex');
 }
 

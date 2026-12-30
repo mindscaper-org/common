@@ -104,7 +104,7 @@ test('the normal archive request owns exactly one recovery pass when inspection 
 async function assertRejectsPromptly(
 	promise: Promise<unknown>,
 	validate: (error: unknown) => boolean,
-): Promise<void> {
+) {
 	let timeout: ReturnType<typeof setTimeout> | null = null;
 	const deadline = new Promise<never>((_resolve, reject) => {
 		timeout = setTimeout(() => reject(new Error('Expected prompt cancellation rejection.')), 1_000);

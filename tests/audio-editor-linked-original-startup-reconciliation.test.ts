@@ -341,7 +341,7 @@ async function seedBinding(
 	projectId: string,
 	source: TestSource,
 	locatorId: string,
-): Promise<void> {
+) {
 	const binding = await fixture.bindings.putIfCurrent(bindingInput(projectId, source, locatorId), null);
 	assert.ok(binding);
 	await transact(
@@ -379,11 +379,11 @@ function bindingInput(projectId: string, source: TestSource, locatorId: string):
 	};
 }
 
-function videoSampleFrameCount(source: TestSource): number {
+function videoSampleFrameCount(source: TestSource) {
 	return Number(source.sampleFrameCount ?? source.frameCount);
 }
 
-function videoFrameRate(source: TestSource): number {
+function videoFrameRate(source: TestSource) {
 	const rate = source.frameRate;
 	return isNonArrayObject(rate)
 		? Number((rate as Readonly<Record<string, unknown>>).num)
@@ -451,7 +451,7 @@ async function putMalformedProject(
 	revision: number,
 	schemaVersion: number,
 	malformed = false,
-): Promise<void> {
+) {
 	const value = malformed ? { id: projectId, revision, schemaVersion } : {
 		...project(projectId, revision), schemaVersion,
 	};
@@ -463,20 +463,20 @@ async function putMalformedProject(
 	]));
 }
 
-async function corruptRevision(database: IDBDatabase, projectId: string, revision: number): Promise<void> {
+async function corruptRevision(database: IDBDatabase, projectId: string, revision: number) {
 	await transact(database, 'revisions', 'readwrite', ({ revisions }) => request(revisions.put({
 		key: revisionKey(projectId, revision), projectId, revision,
 		project: { id: projectId, revision, schemaVersion: 9 },
 	})));
 }
 
-async function deleteRevision(database: IDBDatabase, projectId: string, revision: number): Promise<void> {
+async function deleteRevision(database: IDBDatabase, projectId: string, revision: number) {
 	await transact(database, 'revisions', 'readwrite', ({ revisions }) => request(
 		revisions.delete(revisionKey(projectId, revision)),
 	));
 }
 
-async function putCurrentProject(database: IDBDatabase, value: AudioEditorProjectCurrent): Promise<void> {
+async function putCurrentProject(database: IDBDatabase, value: AudioEditorProjectCurrent) {
 	await transact(database, 'projects', 'readwrite', ({ projects }) => request(projects.put(value)));
 }
 
@@ -485,7 +485,7 @@ async function putRevisionRange(
 	projectId: string,
 	first: number,
 	last: number,
-): Promise<void> {
+) {
 	await transact(database, 'revisions', 'readwrite', ({ revisions }) => Promise.all(
 		createFixtureArray(last - first + 1, (offset) => first + offset).map((revision) => {
 			const value = project(projectId, revision);
@@ -496,6 +496,6 @@ async function putRevisionRange(
 	));
 }
 
-function revisionKey(projectId: string, revision: number): string {
+function revisionKey(projectId: string, revision: number) {
 	return `${projectId}:${String(revision).padStart(12, '0')}`;
 }

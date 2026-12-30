@@ -291,7 +291,7 @@ function detectorFixture(overrides: DetectorFixtureOverrides = {}): ExternalFfmp
 	});
 }
 
-function detectorError(reason: ExternalFfmpegShotDetectorError['reason']): ExternalFfmpegShotDetectorError {
+function detectorError(reason: ExternalFfmpegShotDetectorError['reason']) {
 	return new ExternalFfmpegShotDetectorError(reason, `shot detector ${reason}`);
 }
 

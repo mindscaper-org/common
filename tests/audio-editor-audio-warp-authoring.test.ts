@@ -406,6 +406,6 @@ function canonical(value: unknown): ReturnType<typeof normalizeAudioWarpMap> {
 	return normalizeAudioWarpMap(value);
 }
 
-function commandObject(value: object): Readonly<Record<string, unknown>> {
+function commandObject(value: object) {
 	return value as Readonly<Record<string, unknown>>;
 }

@@ -11,7 +11,7 @@ import { createAudioClip, createAudioSource, createAudioTrack } from '../src/com
 import { createFixture } from './helpers/native-project-service-fixture.ts';
 import { deferredSignal as deferred } from './helpers/async-test-control.ts';
 
-function project(): NativeProjectDocument {
+function project() {
 	return createSoundscaperProject({ id: 'project-a' }) as NativeProjectDocument;
 }
 async function archive(value: NativeProjectDocument): Promise<Blob> {

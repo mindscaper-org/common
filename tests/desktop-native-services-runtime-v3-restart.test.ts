@@ -171,7 +171,7 @@ test('a rich-plan proxy restarts without waiting for renderer carrier regenerati
 			pool: { runJob: async (request) => {
 				firstStarted();
 				await new Promise<void>((_resolve, reject) => {
-					const abort = (): void => reject(new Error('graceful shutdown'));
+					const abort = () => reject(new Error('graceful shutdown'));
 					if (request.signal?.aborted) abort();
 					else request.signal?.addEventListener('abort', abort, { once: true });
 				});
@@ -434,7 +434,7 @@ test('explicit pathless root reauthorization replaces only an identical revoked 
 
 function authorizeTestRoot(
 	runtime: ReturnType<typeof startFramescaperNativeServicesRuntimeV3>, rootPath: string, atMs: number,
-): string {
+) {
 	const grantId = `${atMs.toString(16).padStart(32, '0')}`;
 	runtime.roots.authorize({ grantId, rootPath, volumeIdentity: 'volume-test',
 		directoryIdentity: `directory-${grantId}`, authorizedAtMs: atMs }, runtime.lease.lease(), atMs);

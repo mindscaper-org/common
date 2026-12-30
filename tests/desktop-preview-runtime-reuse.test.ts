@@ -36,7 +36,7 @@ const { load } = require('js-yaml') as { load: (source: string) => unknown };
 const handoffRoot = '${{ github.workspace }}/.native-build/assistance-runtime-handoff';
 const archiveCache = '${{ github.workspace }}/.native-build/assistance-runtime-handoff-cache';
 
-async function readWorkflow(name: string, common = false): Promise<Workflow> {
+async function readWorkflow(name: string, common = false) {
 	return load(await (common ? readCommonWorkflow : readWorkflowText)(`${name}.yml`)) as Workflow;
 }
 
@@ -46,7 +46,7 @@ function getJob(workflow: Workflow, id: string): WorkflowJob {
 	return job;
 }
 
-function dependencies(job: WorkflowJob): string[] {
+function dependencies(job: WorkflowJob) {
 	return typeof job.needs === 'string' ? [job.needs] : job.needs ?? [];
 }
 

@@ -113,7 +113,7 @@ function concatBytes(...parts: readonly Uint8Array[]): Uint8Array {
 	return result;
 }
 
-function findChunk(bytes: Uint8Array, id: string): number {
+function findChunk(bytes: Uint8Array, id: string) {
 	for (let offset = 12; offset + 8 <= bytes.byteLength;) {
 		const chunkId = String.fromCharCode(...bytes.subarray(offset, offset + 4));
 		const size = new DataView(bytes.buffer, offset + 4, 4).getUint32(0, true);

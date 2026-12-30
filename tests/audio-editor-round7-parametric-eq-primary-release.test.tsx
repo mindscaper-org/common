@@ -79,18 +79,18 @@ for (const kind of ['band', 'output'] as const) for (const control of ['held-pri
 	});
 }
 
-async function begin(f: Fixture, pointerId = 1): Promise<void> {
+async function begin(f: Fixture, pointerId = 1) {
 	await f.send('onPointerDown', { pointerType: 'mouse', pointerId, button: 0, buttons: 1,
 		isPrimary: true, clientX: 100, clientY: 100, preventDefault() {}, stopPropagation() {} });
 }
 
-async function update(f: Fixture, kind: Kind, pointerId = 1): Promise<void> {
+async function update(f: Fixture, kind: Kind, pointerId = 1) {
 	await f.send(kind === 'band' ? 'onPointerMove' : 'onChange', kind === 'band'
 		? { pointerType: 'mouse', pointerId, buttons: 1, clientX: 240, clientY: 60 }
 		: { currentTarget: { value: '4' } });
 }
 
-function committedValue(params: Params, kind: Kind): number {
+function committedValue(params: Params, kind: Kind) {
 	return kind === 'band' ? params.bands[0].gain : params.outputGain;
 }
 
@@ -111,7 +111,7 @@ async function withEditor(kind: Kind, run: (f: Fixture) => Promise<void>): Promi
 		gain: 0, q: 1, slope: 12 }] };
 	const commits: Params[] = [], cancellations: Params[] = [];
 	let retiring = false;
-	const render = (): void => root.render(<ParametricEqEditor params={params} effectId="eq"
+	const render = () => root.render(<ParametricEqEditor params={params} effectId="eq"
 		onGestureBegin={() => undefined} onPreview={undefined} onAudition={undefined} readSpectrum={undefined}
 		parameterAutomation={undefined} onCommit={(next: Params) => { params = next; commits.push(next); render(); }}
 		onCancel={(next: Params) => { params = next; cancellations.push(next); if (!retiring) render(); }} />);

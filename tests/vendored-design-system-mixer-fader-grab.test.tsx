@@ -46,7 +46,7 @@ async function withFader(check: (actions: FaderActions) => Promise<void>): Promi
 			hasPointerCapture: { value: () => true },
 			releasePointerCapture: { value: () => undefined },
 		});
-		const dispatch = async (name: string, clientY: number, changes: Partial<Pointer> = {}): Promise<void> => {
+		const dispatch = async (name: string, clientY: number, changes: Partial<Pointer> = {}) => {
 			await act(async () => reactProps(track)[name]({ pointerId: 7, pointerType: 'mouse', button: 0,
 				buttons: name === 'onPointerUp' ? 0 : 1, isPrimary: true, clientY, preventDefault() {}, ...changes }));
 		};

@@ -138,6 +138,6 @@ async function setup(context: test.TestContext, ranged: boolean) {
 		set failure(value: Failure) { failure = value; } };
 }
 
-function wav(pcm: Float32Array): Blob {
+function wav(pcm: Float32Array) {
 	return new Blob([Uint8Array.from(encodeWav([pcm], { sampleRate: 48_000, float: true, dither: false }))], { type: 'audio/wav' });
 }

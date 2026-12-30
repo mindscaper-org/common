@@ -21,7 +21,7 @@ const SAMPLE_RATE = 48_000;
 const RANGE_START_FRAME = 12_000;
 const RANGE_END_FRAME = 24_000;
 
-function sourceBuffers(): Map<string, AudioBuffer> {
+function sourceBuffers() {
 	return new Map([
 		['source-1', new MockAudioBuffer(1, SAMPLE_RATE, SAMPLE_RATE) as unknown as AudioBuffer],
 	]);
@@ -37,7 +37,7 @@ function createEngine() {
 	return { context, engine };
 }
 
-function host(engine: ReturnType<typeof createEngine>['engine']): EngineRuntimeHost {
+function host(engine: ReturnType<typeof createEngine>['engine']) {
 	return engine as EngineRuntimeHost;
 }
 

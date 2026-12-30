@@ -64,7 +64,7 @@ for (const control of ['label-box', 'left-ear', 'right-ear']) for (const button 
 	});
 }
 
-function dispatch(listeners: Iterable<EventListenerOrEventListenerObject> | undefined, event: Event): void {
+function dispatch(listeners: Iterable<EventListenerOrEventListenerObject> | undefined, event: Event) {
 	for (const listener of [...listeners ?? []]) {
 		if (typeof listener === 'function') listener(event);
 		else listener.handleEvent(event);

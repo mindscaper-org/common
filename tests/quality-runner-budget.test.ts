@@ -25,7 +25,7 @@ const require = createRequire(import.meta.url);
 const { load } = require('js-yaml') as { load: (source: string) => { jobs: Record<string, WorkflowJob> } };
 const { jobs } = load(fullQualityMatrices(await readFile(new URL('../.github/workflows/quality-suites.yml', import.meta.url), 'utf8')));
 
-function jobCount(job: WorkflowJob): number {
+function jobCount(job: WorkflowJob) {
 	const matrix = job.strategy?.matrix ?? {};
 	assert.ok(!('include' in matrix) && !('exclude' in matrix), 'account for matrix overrides before changing the runner budget');
 	return Object.values(matrix).reduce((total, axis) => total * axis.length, 1);

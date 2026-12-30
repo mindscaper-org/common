@@ -221,7 +221,7 @@ async function persistPcm(
 	store: ProjectStore,
 	sourceId: string,
 	samples: readonly number[],
-): Promise<void> {
+) {
 	const writer = await store.beginSourceWrite(sourceId, {
 		name: `${sourceId}.wav`, mimeType: 'audio/wav', sampleRate: 48_000, channelCount: 1,
 	});

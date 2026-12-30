@@ -68,7 +68,7 @@ function renderProjectBin(
 	copy: typeof ENGLISH_COPY,
 	linkedVideoOriginalsAvailable: boolean,
 	readOnly = false,
-): string {
+) {
 	const noop = () => undefined;
 	const controller = {
 		actions: { project: {}, projectBin: {} },

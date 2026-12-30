@@ -15,7 +15,7 @@ const ABC_SHA256 = 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f200
 function bytesResponse(
 	bytes: Uint8Array,
 	headers: Readonly<Record<string, string>> = {},
-): Response {
+) {
 	return new Response(new ReadableStream<Uint8Array>({
 		start(controller) {
 			controller.enqueue(bytes);

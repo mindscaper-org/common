@@ -113,10 +113,10 @@ export function chunkRecord(sourceToken: string, index: number, sample: number) 
 	});
 }
 
-function chunkKey(sourceToken: string, index: number): string {
+function chunkKey(sourceToken: string, index: number) {
 	return `${sourceToken}:${String(index).padStart(10, '0')}`;
 }
 
-function clone<Value>(value: Value): Value {
+function clone<Value>(value: Value) {
 	return structuredClone(value);
 }

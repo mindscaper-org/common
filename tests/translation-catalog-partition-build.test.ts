@@ -23,7 +23,7 @@ interface Catalog {
 interface LoadedCatalog { default: Catalog; entries: Catalog['entries']; provenance: Catalog['provenance'] }
 interface LoadedEntry { loaders: Record<string, () => Promise<LoadedCatalog>> }
 
-async function hindiCatalog(): Promise<Catalog> {
+async function hindiCatalog() {
 	return JSON.parse(await readFile(new URL('../src/common/i18n/translations/hi.json', import.meta.url), 'utf8')) as Catalog;
 }
 
@@ -81,7 +81,7 @@ test('actual production catalog plugin splits growing catalogs into bounded lazy
 		const entry = chunks.find(chunk => chunk.isEntry); assert.ok(entry);
 		const byName = new Map(chunks.map(chunk => [chunk.fileName, chunk]));
 		const initial = new Set<string>();
-		function visit(name: string): void {
+		function visit(name: string) {
 			if (initial.has(name)) return;
 			initial.add(name); for (const dependency of byName.get(name)?.imports ?? []) visit(dependency);
 		}
@@ -138,7 +138,7 @@ test('production preloading keeps locale entry-part filenames out of the eager l
 		const chunks = output.output.filter(chunk => chunk.type === 'chunk');
 		const entry = chunks.find(chunk => chunk.isEntry); assert.ok(entry);
 		const byName = new Map(chunks.map(chunk => [chunk.fileName, chunk])), initial = new Set<string>();
-		function visit(name: string): void {
+		function visit(name: string) {
 			if (initial.has(name)) return;
 			initial.add(name); for (const dependency of byName.get(name)?.imports ?? []) visit(dependency);
 		}

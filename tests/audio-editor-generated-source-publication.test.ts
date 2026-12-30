@@ -33,7 +33,7 @@ function publicationFixture(options: Readonly<{
 		getChannelData: () => channels[0],
 	};
 	const writer = {
-		write: async (_channels: Float32Array[]): Promise<void> => {},
+		write: async (_channels: Float32Array[]) => {},
 		commit: async () => {
 			events.push('commit');
 			if (options.failureStage === 'commit') throw primary;

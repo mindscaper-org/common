@@ -297,12 +297,12 @@ function source() {
 async function seedProjectBodies(
 	store: Store,
 	transcript: ReturnType<typeof publication>,
-): Promise<void> {
+) {
 	await persistPcm(store, SOURCE_ID, PCM);
 	await persistTranscriptBody(store, transcript.reference.body, transcript.bytes);
 }
 
-async function persistPcm(store: Store, sourceId: string, samples: readonly number[]): Promise<void> {
+async function persistPcm(store: Store, sourceId: string, samples: readonly number[]) {
 	const writer = await store.beginSourceWrite(sourceId, {
 		name: `${sourceId}.wav`, mimeType: 'audio/wav', sampleRate: 48_000, channelCount: 1,
 	});
@@ -314,7 +314,7 @@ async function persistTranscriptBody(
 	store: Store,
 	reference: Readonly<{ storageKey: string; mimeType: string; sha256: string }>,
 	bytes: Uint8Array,
-): Promise<void> {
+) {
 	await store.writeMediaAsset(reference.storageKey, new Blob([Uint8Array.from(bytes).buffer], {
 		type: reference.mimeType,
 	}), {
@@ -324,7 +324,7 @@ async function persistTranscriptBody(
 	});
 }
 
-async function assertTranscriptBody(store: Store, storageKey: string, sourceId: string): Promise<void> {
+async function assertTranscriptBody(store: Store, storageKey: string, sourceId: string) {
 	const body = await store.loadMediaAsset(storageKey);
 	assert.ok(body);
 	assert.equal(JSON.parse(await canonicalMediaContentBlob(body).text()).sourceId, sourceId);

@@ -449,6 +449,6 @@ function byteView(bytes: Uint8Array): DataView {
 	return dataViewOf(bytes);
 }
 
-function textAt(bytes: Uint8Array, offset: number): string {
+function textAt(bytes: Uint8Array, offset: number) {
 	return String.fromCharCode(...bytes.subarray(offset, offset + 4));
 }

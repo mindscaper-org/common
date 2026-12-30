@@ -74,7 +74,7 @@ function harness() {
 	return { worker, messages, exits, workers, publishProgress: (value: number) => progress?.(value) };
 }
 
-async function initialize(rig: ReturnType<typeof harness>): Promise<void> {
+async function initialize(rig: ReturnType<typeof harness>) {
 	rig.worker.handleMessage({ protocolVersion: 1, type: 'initialize', descriptor: descriptor() });
 	await waitFor(() => rig.messages.length === 1 || rig.exits.length > 0,
 		'the utility worker to answer or exit');

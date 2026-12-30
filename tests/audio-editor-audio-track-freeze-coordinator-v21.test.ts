@@ -420,10 +420,10 @@ function committedClip(sourceId: string): Readonly<Record<string, unknown>> {
 	});
 }
 
-function track(project: SoundscaperProject): Readonly<Record<string, unknown>> {
+function track(project: SoundscaperProject) {
 	return project.tracks.find(({ id }) => id === 'voice') as Readonly<Record<string, unknown>>;
 }
 
-function digest(value: Uint8Array): string {
+function digest(value: Uint8Array) {
 	return bytesToHex(sha256(value));
 }

@@ -509,11 +509,11 @@ async function corruptEntryCrc(archive: Blob, filename: string, payloadBytes: nu
 	return new Blob([bytes], { type: archive.type });
 }
 
-function bytesMatch(bytes: Uint8Array, offset: number, expected: Uint8Array): boolean {
+function bytesMatch(bytes: Uint8Array, offset: number, expected: Uint8Array) {
 	if (offset < 0 || offset > bytes.byteLength - expected.byteLength) return false;
 	return expected.every((byte, index) => bytes[offset + index] === byte);
 }
 
-function uniqueDatabaseName(prefix: string): string {
+function uniqueDatabaseName(prefix: string) {
 	return `${prefix}-${Date.now()}-${Math.random()}`;
 }

@@ -32,7 +32,7 @@ const editorProps: Omit<React.ComponentProps<typeof EffectParameterEditor>, 'eff
 	onChange: () => undefined,
 };
 
-function markup(type: string, advancedSettings = false): string {
+function markup(type: string, advancedSettings = false) {
 	return renderToStaticMarkup(<EffectParameterEditor {...editorProps}
 		effect={{ type, params: audioSelectionEffectDefaults(type) }} advancedSettings={advancedSettings} />);
 }

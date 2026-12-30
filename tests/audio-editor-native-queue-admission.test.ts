@@ -195,7 +195,7 @@ function capacity(overrides: Partial<NativeQueueCapacityV1> = {}): NativeQueueCa
 	};
 }
 
-function jobId(suffix: string): string {
+function jobId(suffix: string) {
 	return suffix.repeat(20);
 }
 
@@ -205,7 +205,7 @@ function job(
 		position?: number;
 		reservations?: Partial<NativeQueueRecordV1['reservations']>;
 	}> = {},
-): NativeQueueRecordV1 {
+) {
 	return createNativeQueueRecordV1({
 		schemaFamily: 'framescaper', schemaVersion: 1,
 		jobId: jobId(suffix),

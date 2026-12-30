@@ -109,7 +109,7 @@ function words(values: readonly number[]): Uint8Array<ArrayBuffer> {
 	return output;
 }
 
-function writeWords(output: Uint8Array, values: readonly number[]): void {
+function writeWords(output: Uint8Array, values: readonly number[]) {
 	assert.equal(output.byteLength, values.length * Uint32Array.BYTES_PER_ELEMENT);
 	const view = dataViewOf(output);
 	values.forEach((value, index) => { view.setUint32(index * Uint32Array.BYTES_PER_ELEMENT, value, true); });

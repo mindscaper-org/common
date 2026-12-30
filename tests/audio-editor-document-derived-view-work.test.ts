@@ -41,7 +41,7 @@ test('preference publications reuse immutable derived views until the project ge
 	assert.equal(first.masteringSequences.sequences.length, ORDERS);
 	const original = Array.prototype.map;
 	let annotationVisits = 0;
-	Array.prototype.map = function<T, R>(this: T[], transform: (value: T, index: number, array: T[]) => R, receiver?: unknown): R[] {
+	Array.prototype.map = function<T, R>(this: T[], transform: (value: T, index: number, array: T[]) => R, receiver?: unknown) {
 		return original.call(this, (value: T, index: number, array: T[]) => {
 			if (this === PROJECT.timelineAnnotations) annotationVisits++;
 			return transform.call(receiver, value, index, array);
@@ -70,7 +70,7 @@ test('preference publications reuse immutable derived views until the project ge
 test('one mastering document snapshot shares a region lookup across every order', () => {
 	const original = Array.prototype.map;
 	let visits = 0;
-	Array.prototype.map = function<T, R>(this: T[], transform: (value: T, index: number, array: T[]) => R, receiver?: unknown): R[] {
+	Array.prototype.map = function<T, R>(this: T[], transform: (value: T, index: number, array: T[]) => R, receiver?: unknown) {
 		return original.call(this, (value: T, index: number, array: T[]) => {
 			if (this === PROJECT.timelineAnnotations) visits++;
 			return transform.call(receiver, value, index, array);

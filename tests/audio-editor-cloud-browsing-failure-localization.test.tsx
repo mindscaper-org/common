@@ -19,7 +19,7 @@ import { settle, waitFor, deferred as createTestDeferred } from './helpers/async
 const noop = () => {};
 const copy = { ...AUDIOCOM_COPY_BY_LOCALE.en, projectUploadCancelled: 'Abgebrochen. Cloud-Liste vor erneutem Speichern aktualisieren.',
 	projectArchiveInvalid: 'Ungültige Projektdatei.', previewFailed: 'Vorschau konnte nicht abgespielt werden.' };
-function renderPanel(state: AudiocomPanelProps['state'], archives?: AudiocomPanelProps['archives']): string {
+function renderPanel(state: AudiocomPanelProps['state'], archives?: AudiocomPanelProps['archives']) {
 	return renderToStaticMarkup(<AudiocomPanel state={state} archives={archives} copy={copy} onSearch={noop} onPreview={noop}
 		onStopPreview={noop} onConnect={noop} onDisconnect={noop} onUploadFiles={noop} onPublish={noop} onRetry={noop} onCancel={noop} onRemove={noop} />);
 }

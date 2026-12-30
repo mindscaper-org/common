@@ -28,7 +28,7 @@ function timeline(storageKey = 'voice.wav'): File {
 	} });
 	return new File([text], 'edit.otio');
 }
-function companion(name = 'voice.wav'): File {
+function companion(name = 'voice.wav') {
 	return new File([encodeWav([new Float32Array(48_000).fill(0.25)], { sampleRate: 48_000, float: true }) as Uint8Array<ArrayBuffer>], name);
 }
 function uniqueIds() { let id = 0; return (prefix: string) => `${prefix}-${++id}`; }

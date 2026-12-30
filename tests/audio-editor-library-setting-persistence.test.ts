@@ -104,7 +104,7 @@ for (const [libraryName, createLibrary] of libraries) {
 	});
 }
 
-async function waitFor(predicate: () => boolean): Promise<void> {
+async function waitFor(predicate: () => boolean) {
 	for (let attempt = 0; attempt < 20 && !predicate(); attempt += 1) await Promise.resolve();
 	assert.equal(predicate(), true, 'expected asynchronous persistence to make progress');
 }

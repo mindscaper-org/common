@@ -7,8 +7,8 @@ import { assetLabel, currentDownloadReleases, matchingDownload, parseAudacityRel
 	type DownloadAsset } from '../src/common/site/audacity-download/releases.ts';
 
 const releaseUrl = 'https://github.com/audacity/audacity/releases/download/Audacity-4.9.1/';
-const literal = (entries: string): string => `export const audacityReleases = { version: '4.9.1', ${entries} };`;
-const entry = (name: string, filename: string): string => `{ name: '${name}', browser_download_url: '${releaseUrl}${filename}' }`;
+const literal = (entries: string) => `export const audacityReleases = { version: '4.9.1', ${entries} };`;
+const entry = (name: string, filename: string) => `{ name: '${name}', browser_download_url: '${releaseUrl}${filename}' }`;
 const asset = (name: string, properties: Partial<DownloadAsset> = {}): DownloadAsset => ({
 	name, url: `${releaseUrl}${name}`, platform: 'win', architecture: 'x64', format: 'msi', ...properties,
 });

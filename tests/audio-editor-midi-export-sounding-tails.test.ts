@@ -26,6 +26,6 @@ test('MIDI export retains the audible sustained tail after trimming away the rel
 	assert.equal(energy(renderMidiFrames(retained.notes, 'sine', 8000, 9000, 2000, retained.events)), 0);
 });
 
-function energy(samples: Float32Array): number {
+function energy(samples: Float32Array) {
 	return samples.reduce((total, value) => total + value * value, 0);
 }

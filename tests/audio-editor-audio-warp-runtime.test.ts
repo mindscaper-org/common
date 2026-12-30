@@ -257,7 +257,7 @@ function assertWarpSegmentPositions(
 	project: Parameters<typeof buildAudioWarpRuntimeSegments>[0],
 	clip: Parameters<typeof buildAudioWarpRuntimeSegments>[1],
 	range: Parameters<typeof buildAudioWarpRuntimeSegments>[2],
-): void {
+) {
 	const segments = buildAudioWarpRuntimeSegments(project, clip, range);
 	assert.ok(segments.length > 0);
 	for (const segment of segments) {

@@ -259,7 +259,7 @@ test('source retention returns the first dependent primary identity in every rep
 				nested.after(() => { database?.close(); });
 				const memory = getMemoryDatabase(databaseName);
 				const port = { memory, database: async () => database };
-				const seed = (primaryKey: string, value: Readonly<Record<string, unknown>>): void => {
+				const seed = (primaryKey: string, value: Readonly<Record<string, unknown>>) => {
 					if (database) indexedDB.seedRecord(databaseName, 'sources', value, primaryKey);
 					else memory.sources.set(primaryKey, value);
 				};

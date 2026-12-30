@@ -495,7 +495,7 @@ function fakeStream(id: string): FakeStream {
 	};
 }
 
-function fakeStreamAudioChannelCount(stream: MeterMediaStream): number {
+function fakeStreamAudioChannelCount(stream: MeterMediaStream) {
 	const track = stream.getAudioTracks?.()[0];
 	if (!track || !('getSettings' in track) || typeof track.getSettings !== 'function') return 1;
 	const settings: unknown = track.getSettings();

@@ -116,10 +116,10 @@ function riffChunk(id: string, payload: Uint8Array, sentinel = false, padByte = 
 	return output;
 }
 
-function writeAscii(output: Uint8Array, offset: number, value: string): void {
+function writeAscii(output: Uint8Array, offset: number, value: string) {
 	for (let index = 0; index < value.length; index += 1) output[offset + index] = value.charCodeAt(index);
 }
 
-function ascii(bytes: Uint8Array, offset: number, length: number): string {
+function ascii(bytes: Uint8Array, offset: number, length: number) {
 	return new TextDecoder('ascii').decode(bytes.subarray(offset, offset + length));
 }

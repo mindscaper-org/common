@@ -179,7 +179,7 @@ async function publicationFixture(
 			}),
 		}),
 		grant, settings: Object.freeze({}), signal,
-		onProgress: (value: number): void => { progress.push(value); },
+		onProgress: (value: number) => { progress.push(value); },
 	});
 	return Object.freeze({ context, outputPath, progress });
 }

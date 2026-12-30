@@ -412,7 +412,7 @@ async function withCutShortSend(
 }
 
 /** The one rendered row that names a project, as the visitor reads it. */
-function rowFor(rows: readonly string[], name: string): string {
+function rowFor(rows: readonly string[], name: string) {
 	const found = rows.find((row) => row.includes(name));
 	assert.ok(found, `no row naming ${name} in ${JSON.stringify(rows)}`);
 	return found;
@@ -428,7 +428,7 @@ function outcome(entryId: string, name: string, status: 'stored' | 'failed', rea
 	return Object.freeze({ entryId, name, byteLength: 8, status, reason }) as never;
 }
 
-function sendReport(seed: Partial<TransferSendReport>): TransferSendReport {
+function sendReport(seed: Partial<TransferSendReport>) {
 	return Object.freeze({
 		sessionId: 'session',
 		total: 0,

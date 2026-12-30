@@ -97,7 +97,7 @@ function executable(role: 'ofx-host' | 'ofx-plugin', path: string, sha256: strin
 	return Object.freeze({ role, path, bytes: 4_096, sha256, identity: { dev: 1, ino: 3 } });
 }
 
-function unsafeGrant(error: unknown): boolean {
+function unsafeGrant(error: unknown) {
 	return error instanceof HelperContractViolationError && error.code === 'unsafe-grant';
 }
 

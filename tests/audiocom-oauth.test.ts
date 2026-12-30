@@ -11,10 +11,10 @@ const NOW = Date.UTC(2026, 9, 15);
 const env = { AUDIOCOM_CLIENT_ID: 'client', AUDIOCOM_OAUTH_MASTER_KEY: `v1:${encodeBase64Url(new Uint8Array(32).fill(9))}` };
 interface Attempt { readonly attemptId: string; readonly handoffToken: string; readonly authorizeUrl: string }
 const context = (request: Request): AudiocomOAuthFunctionContext => ({ request, env, params: {} });
-const post = (path: string, value: unknown, desktop = false): Request => new Request(`https://soundscaper.org/api/audiocom/${path}`, {
+const post = (path: string, value: unknown, desktop = false) => new Request(`https://soundscaper.org/api/audiocom/${path}`, {
 	method: 'POST', headers: { Origin: desktop ? 'soundscaper-app://bundle' : 'https://soundscaper.org', 'Content-Type': 'application/json' }, body: JSON.stringify(value),
 });
-const json = (value: unknown): Response => new Response(JSON.stringify(value), { headers: { 'Content-Type': 'application/json' } });
+const json = (value: unknown) => new Response(JSON.stringify(value), { headers: { 'Content-Type': 'application/json' } });
 async function connected(desktop = false): Promise<{ repository: MemoryAudiocomOAuthRepository; token: string; attempt: Attempt }> {
 	const repository = new MemoryAudiocomOAuthRepository();
 	const response = await handleAudiocomOAuthStartRequest(context(post('oauth/start', { client: desktop ? 'desktop' : 'web' }, desktop)), { repository, now: () => NOW });

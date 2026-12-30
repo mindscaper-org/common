@@ -108,7 +108,7 @@ function renderProjectBin(
 	linkedAudioOriginalsAvailable: boolean,
 	snapshotState: Readonly<{ readOnly?: boolean; importing?: boolean }> = {},
 	linkedVideoOriginalsAvailable = true,
-): string {
+) {
 	const noop = () => undefined;
 	const controller = {
 		actions: { project: {}, projectBin: {} },

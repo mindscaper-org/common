@@ -9,7 +9,7 @@ import { createFixtureArray, createFixtureSamples } from './helpers/generated-fi
 
 await initializePffft();
 
-function adjacent(value: number, direction: bigint): number {
+function adjacent(value: number, direction: bigint) {
 	const view = new DataView(new ArrayBuffer(8));
 	view.setFloat64(0, value);
 	view.setBigUint64(0, view.getBigUint64(0) + direction);

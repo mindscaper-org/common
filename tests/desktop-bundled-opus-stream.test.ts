@@ -220,7 +220,7 @@ function oggPage(options: Readonly<{
 	return page;
 }
 
-function oggCrc(bytes: Uint8Array): number {
+function oggCrc(bytes: Uint8Array) {
 	let crc = 0;
 	for (let index = 0; index < bytes.byteLength; index++) {
 		const value = index >= 22 && index < 26 ? 0 : bytes[index];
@@ -231,7 +231,7 @@ function oggCrc(bytes: Uint8Array): number {
 	return crc >>> 0;
 }
 
-function firstPageLength(stream: Uint8Array): number {
+function firstPageLength(stream: Uint8Array) {
 	const segments = stream[26];
 	let body = 0;
 	for (let index = 0; index < segments; index++) body += stream[27 + index];

@@ -73,7 +73,7 @@ function mustConsume(receiver: NativeRealtimeReceiver): NativeRealtimeAudioMessa
 }
 
 /** Writes an exactly representable ramp so a round trip proves the samples survived. */
-function fill(lease: NativeRealtimePacketLease, seed: number): void {
+function fill(lease: NativeRealtimePacketLease, seed: number) {
 	for (const [index, channel] of lease.channels().entries()) {
 		for (let frame = 0; frame < channel.length; frame += 1) channel[frame] = seed * 100 + index * 10 + frame;
 	}
@@ -87,12 +87,12 @@ function pump(loop: Loop, seed: number, frameCount?: number): NativeRealtimeAudi
 	return sent.message;
 }
 
-function drain(loop: Loop): void {
+function drain(loop: Loop) {
 	const packet = mustConsume(loop.receiver);
 	loop.sender.acceptReturn(loop.receiver.returnPacket(packet).message);
 }
 
-function hasCode(code: NativeRealtimeErrorCode): (error: unknown) => boolean {
+function hasCode(code: NativeRealtimeErrorCode) {
 	return (error: unknown) => error instanceof NativeRealtimeProtocolError && error.code === code;
 }
 

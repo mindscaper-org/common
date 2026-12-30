@@ -115,14 +115,14 @@ function actualPlan(
 	format: string,
 	options: Readonly<Record<string, unknown>> = {},
 	durationFrames = 1,
-): DirectCompressedPlan {
+) {
 	return createExportPlan(projectFixture(durationFrames), {
 		mode: 'mix', format, includeTail: false, livePcmBytes: 2 * 1024 ** 3,
 		metadata: { artist: 'Codex', title: format }, date: '2026-08-02', ...options,
 	}) as DirectCompressedPlan;
 }
 
-function mutablePlan(plan: DirectCompressedPlan): DirectCompressedPlan {
+function mutablePlan(plan: DirectCompressedPlan) {
 	return structuredClone(plan);
 }
 

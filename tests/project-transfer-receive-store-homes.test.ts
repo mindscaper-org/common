@@ -107,7 +107,7 @@ function fakeScapeReader() {
 	};
 	const record = (
 		calls: ReaderCall[], store: unknown, document: ArchiveDocument, options: unknown,
-	): void => {
+	) => {
 		const identity = readProjectSchemaIdentity(document);
 		calls.push({
 			storeLabel: (store as FakeFamilyStore | null)?.label ?? null,

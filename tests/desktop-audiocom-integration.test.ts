@@ -94,7 +94,7 @@ test('desktop audio.com stores sessions with safeStorage and uses memory when se
 	assert.equal(memory.get(), 'c'.repeat(43)); await assert.rejects(() => access(memoryPath));
 });
 
-function request(path: string, init?: RequestInit): Request {
+function request(path: string, init?: RequestInit) {
 	return new Request(`${APP_ORIGIN}/_desktop/audiocom/api/audiocom${path}`, init);
 }
 

@@ -35,7 +35,7 @@ const DROP_BLUE_CUBE = [
 	'0 0 0', '1 0 0', '0 1 0', '1 1 0',
 ].join('\n');
 
-function close(actual: number, expected: number, tolerance = 1e-12): void {
+function close(actual: number, expected: number, tolerance = 1e-12) {
 	assert.ok(Math.abs(actual - expected) <= tolerance, `${actual} != ${expected}`);
 }
 

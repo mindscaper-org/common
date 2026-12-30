@@ -9,7 +9,7 @@ import { AudacityAudioMeter } from '../src/common/editor/ui/toolbar/AudioEditorM
 import { DEFAULT_PLAYBACK_METER_SETTINGS, type MeterSettings } from '../src/common/editor/ui/meter-settings.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 
-function renderMeter(type: MeterSettings['type'], maximumTruePeakDbtp: number, clipped = false): string {
+function renderMeter(type: MeterSettings['type'], maximumTruePeakDbtp: number, clipped = false) {
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	try {

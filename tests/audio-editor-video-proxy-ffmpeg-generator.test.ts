@@ -87,7 +87,7 @@ function generate(
 	recipe: VideoProxyCandidateRecipe = VIDEO_PROXY_GENERATION_RECIPE,
 	options: Readonly<{ signal?: AbortSignal; assertCurrent(): void }> = CURRENT,
 	body: Uint8Array = ORIGINAL,
-): Promise<unknown> {
+) {
 	return Promise.resolve(generator.generate(new Blob([body.slice()]), IDENTITY, recipe, options));
 }
 

@@ -33,7 +33,7 @@ test('recording cycle actions enforce takeComp capability before controller muta
 	assert.deepEqual(calls, []);
 });
 
-function cycleScope(calls: unknown[][]): RecordingActionScope {
+function cycleScope(calls: unknown[][]) {
 	return {
 		startTakeCycleRecording: () => { calls.push(['start']); },
 		recoverTakeCycleRecording: (authority: unknown) => { calls.push(['recover', authority]); },

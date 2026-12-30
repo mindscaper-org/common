@@ -183,14 +183,14 @@ test('the reference reader keeps overlapping audio at its original position', ()
 });
 
 /** The project's own conversion, restated here so the test does not import the writer's. */
-function frameAt(sampleFrame: number, num: number, den: number): number {
+function frameAt(sampleFrame: number, num: number, den: number) {
 	const exact = (sampleFrame * num) / (SAMPLE_RATE * den);
 	const floored = Math.floor(exact);
 	// Match `point` rounding: the boundary sample of frame n is round(n*den*SR/num).
 	return boundary(floored + 1, num, den) <= sampleFrame ? floored + 1 : floored;
 }
 
-function boundary(frame: number, num: number, den: number): number {
+function boundary(frame: number, num: number, den: number) {
 	return Math.round((frame * den * SAMPLE_RATE) / num);
 }
 

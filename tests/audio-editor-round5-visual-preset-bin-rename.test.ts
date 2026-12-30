@@ -38,7 +38,7 @@ test('renaming a saved generator model preserves its exact preset binding in one
 			blendMode: model.blendMode, maskId: model.maskId, maskWidth: model.maskWidth, presetId: null,
 		}) as AudioEditorCommand);
 	};
-	const runPreset = async (operation: 'save-visual' | 'apply-visual', values: Readonly<Record<string, unknown>>): Promise<void> => {
+	const runPreset = async (operation: 'save-visual' | 'apply-visual', values: Readonly<Record<string, unknown>>) => {
 		const model = createFramescaperSelectedVisualAuthoringModelFinishing({ surface: 'video-visual-preset',
 			project: controller.project, selectedClipId: clip.id, playheadSample: 0 });
 		await library.run('video-visual-preset', { fence: model.fence, clipId: clip.id, operation, ...values });

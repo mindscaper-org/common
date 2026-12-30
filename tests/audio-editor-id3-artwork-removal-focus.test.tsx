@@ -26,7 +26,7 @@ for (const scenario of ['final', 'survivor', 'later-focus'] as const) test(`ID3 
 		})),
 	) } };
 	const update: { current: Readonly<Record<string, unknown>> | null } = { current: null };
-	const render = async (): Promise<void> => { await act(async () => {
+	const render = async () => { await act(async () => {
 		root.render(<><Id3MetadataFields metadata={metadata} copy={ENGLISH_COPY} disabled={false}
 			onUpdate={changes => { update.current = changes; }} /><button data-outside>Later choice</button></>);
 	}); };

@@ -23,7 +23,7 @@ for (const nativeState of [{ isComposing: true, keyCode: 118 }, { isComposing: f
 			const notes = dom.one('[data-recording-notes-editor]');
 			notes.value = 'とう';
 			notes.focus();
-			const dispatch = (nativeEvent: typeof nativeState): boolean => {
+			const dispatch = (nativeEvent: typeof nativeState) => {
 				let prevented = false;
 				handleWorkspaceKeyboard({ key: 'F7', code: 'F7', altKey: false, ctrlKey: false,
 					metaKey: false, shiftKey: false, defaultPrevented: false,

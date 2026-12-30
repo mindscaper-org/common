@@ -363,7 +363,7 @@ function existingClaim(index: number) {
 	};
 }
 
-function claims(database: IDBDatabase): Promise<Record<string, unknown>[]> {
+function claims(database: IDBDatabase) {
 	return transact(database, MEDIA_ASSET_STAGING_STORE_NAME, 'readonly', async ({ mediaAssetStaging }) => (
 		(await request(mediaAssetStaging.index('kind').getAll('video-proxy-claim'))) as Record<string, unknown>[]
 	));
@@ -373,7 +373,7 @@ function mediaRow(database: IDBDatabase, sourceId: string): Promise<unknown> {
 	return transact(database, 'mediaAssets', 'readonly', ({ mediaAssets }) => request(mediaAssets.get(sourceId)));
 }
 
-function chunkCount(database: IDBDatabase): Promise<number> {
+function chunkCount(database: IDBDatabase) {
 	return transact(database, MEDIA_ASSET_CHUNK_STORE_NAME, 'readonly', (stores) => (
 		request(stores[MEDIA_ASSET_CHUNK_STORE_NAME].count())
 	));
@@ -392,7 +392,7 @@ function opfsRoot(files: Map<string, Blob>): FileSystemDirectoryHandle {
 	return directory as unknown as FileSystemDirectoryHandle;
 }
 
-function digest(bytes: Uint8Array): string {
+function digest(bytes: Uint8Array) {
 	return bytesToHex(sha256(bytes));
 }
 
@@ -402,6 +402,6 @@ function exactBuffer(bytes: Uint8Array): ArrayBuffer {
 	return buffer;
 }
 
-function uniqueName(prefix: string): string {
+function uniqueName(prefix: string) {
 	return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 }

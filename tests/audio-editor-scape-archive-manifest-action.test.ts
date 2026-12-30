@@ -92,7 +92,7 @@ test('the recorded manifest saves as a report document', async () => {
 	assert.deepEqual(document, record.manifest);
 });
 
-function archive(media: Uint8Array = MEDIA): Blob {
+function archive(media: Uint8Array = MEDIA) {
 	// A zip-shaped Blob is unnecessary: the reader is injected in the module's
 	// own tests, and here the real reader is exercised through a real archive.
 	return zip([
@@ -149,7 +149,7 @@ function zip(entries: readonly Readonly<{ name: string; bytes: Uint8Array }>[]):
 	return new Blob([...locals, ...centrals, end].map((part) => part.slice().buffer));
 }
 
-function crc32(bytes: Uint8Array): number {
+function crc32(bytes: Uint8Array) {
 	let crc = 0xffffffff;
 	for (const byte of bytes) {
 		crc ^= byte;

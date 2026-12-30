@@ -29,7 +29,7 @@ function independentWetProgramme(programme: Float32Array, key: Float32Array, pre
 }
 
 /** Independently enumerate crossings; the production finder searches outwards instead. */
-function referenceCrossing(samples: Float32Array, target: number): number {
+function referenceCrossing(samples: Float32Array, target: number) {
 	const candidates: number[] = [];
 	for (let frame = target - 480; frame <= target + 480; frame++) {
 		const current = samples[frame], previous = samples[frame - 1];

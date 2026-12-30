@@ -403,7 +403,7 @@ function boundOutput(bindingValue: HelperDataPlaneOutputReservation) {
 	};
 }
 
-function managerWith(createRuntime: (fingerprint: string) => Worker): OfxIsolatedHostManager {
+function managerWith(createRuntime: (fingerprint: string) => Worker) {
 	return new OfxIsolatedHostManager({
 		createScanner: () => new Worker(),
 		createRuntime,

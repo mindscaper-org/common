@@ -36,6 +36,6 @@ export function allocateTestTempDirectorySync(prefix: string): string {
 	return mkdtempSync(join(tmpdir(), prefix));
 }
 
-function removeTempDirectory(directory: string): Promise<void> {
+function removeTempDirectory(directory: string) {
 	return rm(directory, { recursive: true, force: true });
 }

@@ -72,7 +72,7 @@ function exported(overrides: Record<string, unknown> = {}) {
 	return createDawprojectExport({ project: project(overrides), application: { name: 'Soundscaper', version: '1.2.3' } });
 }
 
-function all(root: XmlElement, name: string): XmlElement[] {
+function all(root: XmlElement, name: string) {
 	return [...walkXml(root)].filter((element) => element.name === name);
 }
 
@@ -88,7 +88,7 @@ function child(element: XmlElement, name: string): XmlElement {
 	return found;
 }
 
-function codes(result: ReturnType<typeof createDawprojectExport>): string[] {
+function codes(result: ReturnType<typeof createDawprojectExport>) {
 	return result.report.items.map((item) => item.code);
 }
 

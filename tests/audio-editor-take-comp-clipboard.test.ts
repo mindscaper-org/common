@@ -73,7 +73,7 @@ function project() {
 
 function idFactory() {
 	const counts = new Map<string, number>();
-	return (prefix = 'id'): string => {
+	return (prefix = 'id') => {
 		const count = (counts.get(prefix) || 0) + 1;
 		counts.set(prefix, count);
 		return `${prefix}-copy-${count}`;

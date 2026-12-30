@@ -20,7 +20,7 @@ const CLIP_CSS_URL = new URL(
 const IN_SCOPE_OVERLAY = 'rgba(98, 119, 136, 0.55)';
 const OUT_OF_SCOPE_OVERLAY = 'rgba(49, 56, 70, 0.55)';
 
-function renderTrack(props: Record<string, unknown>): string {
+function renderTrack(props: Record<string, unknown>) {
 	return renderToStaticMarkup(
 		React.createElement(
 			ThemeProvider,
@@ -35,7 +35,7 @@ function renderTrack(props: Record<string, unknown>): string {
 	);
 }
 
-function clipWrapperStyle(markup: string, clipId: number): string {
+function clipWrapperStyle(markup: string, clipId: number) {
 	const match = markup.match(new RegExp(`<div data-clip-id="${clipId}"[^>]*?style="([^"]*)"`, 'u'));
 	assert.ok(match, `expected a wrapper for clip ${clipId} in the rendered track`);
 	return match[1];

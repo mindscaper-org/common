@@ -13,7 +13,7 @@ import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 
 (globalThis as { React: unknown }).React = React;
 
-function renderPage(initialPage: string, productId = 'soundscaper', isDesktop = false): string {
+function renderPage(initialPage: string, productId = 'soundscaper', isDesktop = false) {
 	return renderToStaticMarkup(<WorkspacePreferencesDialog
 		controller={{ actions: { preferences: {} } }}
 		snapshot={{ preferences: createAudioEditorPreferencesV1() }}

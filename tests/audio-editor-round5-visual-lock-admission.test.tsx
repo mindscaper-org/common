@@ -37,7 +37,7 @@ test('the production adjustment dialog refuses a locked owner and resumes after 
 		getSnapshot: () => ({ selectedClipId: 'picture' }), getTelemetrySnapshot: () => ({ positionFrame: 0 }),
 		actions: { edit: { commit(command: unknown) { commits.push(command); } } } };
 	bindFramescaperSelectedAuthoringController({ controller, store: {} as AudioEditorProjectStore });
-	const render = (): void => { root.render(<FramescaperSelectedVisualAuthoringDialog
+	const render = () => { root.render(<FramescaperSelectedVisualAuthoringDialog
 		surface="video-adjustment-layer" controller={controller} project={project} selectedClipId="picture"
 		playheadSample={0} editingBlocked={false} readOnly={false} run={operation => operation()} onClose={() => {}} />); };
 	try {

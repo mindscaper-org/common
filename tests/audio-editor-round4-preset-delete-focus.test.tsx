@@ -19,7 +19,7 @@ for (const destination of ['picker', 'other-control', 'new-effect', 'pending'] a
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 		let deletions = 0;
-		const render = async (selectedId: string, disabled = false, resetKey = 'reverb'): Promise<void> => {
+		const render = async (selectedId: string, disabled = false, resetKey = 'reverb') => {
 			await act(async () => { root.render(<>
 				<button type="button" data-other-control>Other authoring</button>
 				<EffectPresetBar copy={ENGLISH_COPY} presets={selectedId ? [{ id: selectedId, label: 'Room', custom: true }] : []}

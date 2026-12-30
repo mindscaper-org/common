@@ -262,7 +262,7 @@ export function useFakeAudioWorklet(context: Readonly<{ after(callback: () => vo
 
 const FIXTURE_WINDOW_SOURCE = {} as Window;
 
-function pluginPortOffer(instanceId: string): Event {
+function pluginPortOffer(instanceId: string) {
 	return {
 		source: FIXTURE_WINDOW_SOURCE,
 		data: { type: 'soundscaper-native-plugin-rpc-port-v1', offer: {
@@ -281,7 +281,7 @@ export function audioRequest(): NativeAudioSessionOpenRequestV1 {
 	};
 }
 
-function audioNode(): AudioNode {
+function audioNode() {
 	return { connect() {}, disconnect() {} } as unknown as AudioNode;
 }
 

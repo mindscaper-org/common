@@ -124,7 +124,7 @@ test('finite WebM validation enforces its element cap inside the EBML header', (
 	assertInvalidWebmBeforeGuard(bytes, firstOverLimitOffset);
 });
 
-function assertInvalidWebmBeforeGuard(bytes: Uint8Array, guardedOffset: number): void {
+function assertInvalidWebmBeforeGuard(bytes: Uint8Array, guardedOffset: number) {
 	const unexpectedRead = new Error('validator read beyond its bounded WebM admission');
 	const guarded = new Proxy(bytes, {
 		get(target, property) {

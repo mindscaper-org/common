@@ -269,7 +269,7 @@ function exited(overrides: Readonly<{
 	};
 }
 
-function assertNoShellBootstrap(plan: ExternalFfmpegInstallPlan): void {
+function assertNoShellBootstrap(plan: ExternalFfmpegInstallPlan) {
 	const command = [plan.executable, ...plan.argv].join(' ');
 	assert.doesNotMatch(command, /(?:^|\s)(?:sudo|sh|bash|zsh|powershell|curl|wget)(?:\s|$)/iu);
 	assert.doesNotMatch(command, /brew\.sh|bootstrap/iu);
@@ -283,6 +283,6 @@ function deferred<Value>(): {
 	return { promise, resolve };
 }
 
-async function nextTurn(): Promise<void> {
+async function nextTurn() {
 	await new Promise<void>((resolve) => { setImmediate(resolve); });
 }

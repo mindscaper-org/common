@@ -485,13 +485,13 @@ async function decodedClaims(root: string): Promise<readonly string[]> {
 	}
 }
 
-async function abortObserved(signal?: AbortSignal): Promise<void> {
+async function abortObserved(signal?: AbortSignal) {
 	assert.ok(signal);
 	if (signal.aborted) return;
 	await new Promise<void>((resolve) => signal.addEventListener('abort', () => resolve(), { once: true }));
 }
 
-function opaque(value: number): string { return value.toString(16).padStart(40, '0'); }
+function opaque(value: number) { return value.toString(16).padStart(40, '0'); }
 
 function deferred<Value>() {
 	const { promise, resolve } = createTestDeferred<Value>();

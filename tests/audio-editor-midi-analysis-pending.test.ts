@@ -11,7 +11,7 @@ import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { readMidiClip } from '../src/common/editor/midi-model.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 
-function peak(report: unknown): number {
+function peak(report: unknown) {
  assert.ok(report && typeof report === 'object' && 'peak' in report);
  const p = report.peak;
  assert.ok(p && typeof p === 'object' && 'frequency' in p && typeof p.frequency === 'number');

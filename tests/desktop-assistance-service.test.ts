@@ -69,7 +69,7 @@ const BODIES = new Map([
 	['https://assets.soundscaper.org/models/silero-vad-v6/6.2.1/tokens.txt', TOKENS],
 ]);
 
-function stubFetch(): typeof fetch {
+function stubFetch() {
 	return (async (url: unknown) => {
 		const body = BODIES.get(String(url));
 		if (body === undefined) return { status: 404, headers: { get: () => null }, body: null };

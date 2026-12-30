@@ -75,7 +75,7 @@ function render(
 	readOnly: boolean,
 	soundActivation: SoundActivationPolicySnapshot,
 	productId = 'soundscaper',
-): string {
+) {
 	const action = () => undefined;
 	return renderToStaticMarkup(React.createElement(SoundActivationSettings, {
 		productId,

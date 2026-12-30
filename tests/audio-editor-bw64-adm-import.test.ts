@@ -566,7 +566,7 @@ function bxmlPayload(format: number, payload: Uint8Array): Uint8Array {
 	return output;
 }
 
-function writeAscii(output: Uint8Array, offset: number, value: string): void {
+function writeAscii(output: Uint8Array, offset: number, value: string) {
 	for (let index = 0; index < value.length; index += 1) output[offset + index] = value.charCodeAt(index);
 }
 

@@ -32,7 +32,7 @@ test('an IndexedDB access refusal is reported without substituting OPFS or leavi
 	assert.equal(await hasDurableMediaStorageCapability(), true, 'default media storage still admits actual OPFS');
 });
 
-function install(context: TestContext, key: 'navigator' | 'indexedDB', value: unknown): void {
+function install(context: TestContext, key: 'navigator' | 'indexedDB', value: unknown) {
 	const original = Object.getOwnPropertyDescriptor(globalThis, key);
 	Object.defineProperty(globalThis, key, { configurable: true, value });
 	context.after(() => {

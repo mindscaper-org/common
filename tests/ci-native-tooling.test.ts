@@ -18,7 +18,7 @@ function record(value: unknown): Record<string, unknown> {
 	return value as Record<string, unknown>;
 }
 
-function dependencyInstallation(step: Record<string, unknown>): boolean {
+function dependencyInstallation(step: Record<string, unknown>) {
 	return step.uses === './.github/actions/verified-node-dependencies'
 		|| (typeof step.run === 'string'
 			&& step.run.split(/\r?\n/u).some((line) => line.trim() === 'npm ci'));

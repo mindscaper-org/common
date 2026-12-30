@@ -6,10 +6,9 @@ import test from 'node:test';
 import {
 	exportVideoCaptionTrackV1,
 	normalizeVideoCaptionTrackV1,
-	type VideoCaptionTrackV1,
 } from '../src/common/editor/video-caption-track-v27.ts';
 
-function captionTrack(): VideoCaptionTrackV1 {
+function captionTrack() {
 	return normalizeVideoCaptionTrackV1({
 		schemaVersion: 1,
 		id: 'captions-en',

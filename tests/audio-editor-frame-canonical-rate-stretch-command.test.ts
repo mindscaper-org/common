@@ -178,7 +178,7 @@ function persistedState(project: ReturnType<typeof createProject>) {
 	]);
 }
 
-function assertNoPersistedVideoAliases(project: ReturnType<typeof createProject>): void {
+function assertNoPersistedVideoAliases(project: ReturnType<typeof createProject>) {
 	const video = project.clips.find((clip) => clip.kind === 'video');
 	assert.ok(video);
 	for (const key of [

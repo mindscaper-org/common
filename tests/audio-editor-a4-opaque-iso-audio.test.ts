@@ -7,8 +7,8 @@ import { aacLcM4a44_100Fixture, alacM4a48_000Fixture } from './helpers/os-audio-
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
-const original = (): Uint8Array<ArrayBuffer> => Uint8Array.from(aacLcM4a44_100Fixture());
-const generic = (bytes = original(), name = 'Recording.bin', type = 'application/octet-stream'): File => new File([bytes], name, { type });
+const original = () => Uint8Array.from(aacLcM4a44_100Fixture());
+const generic = (bytes = original(), name = 'Recording.bin', type = 'application/octet-stream') => new File([bytes], name, { type });
 
 for (const [name, type] of [['Recording.bin', 'application/octet-stream'], ['download', ''], ['Recording.m4a', 'audio/mp4']]) {
 	test(`File Import gives the existing AAC decoder ownership of ${name}/${type}`, async () => {
@@ -70,7 +70,7 @@ test('opaque AAC identification bounds reads and skips unrelated encoded payload
 });
 
 for (const phase of ['headers', 'movie']) test(`Cancel retires opaque AAC ${phase} reads without late traversal`, { timeout: 2000 }, async () => {
-	const abort = new AbortController(); let enter = (): void => {}, finish = (_bytes: ArrayBuffer): void => {}, reads = 0;
+	const abort = new AbortController(); let enter = () => {}, finish = (_bytes: ArrayBuffer) => {}, reads = 0;
 	const entered = new Promise<void>(resolve => { enter = resolve; }); let held: Blob | null = null;
 	class Held extends File { override slice(start = 0, end = this.size, type = ''): Blob {
 		reads++; const blob = super.slice(start, end, type);

@@ -269,7 +269,7 @@ function createController(productId: string, overrides: Partial<ControllerOption
 	});
 }
 
-function emptySearchResponse(): Response {
+function emptySearchResponse() {
 	return Response.json({ data: {
 		query: 'rain', page: 1, pageSize: 20, totalCount: 0, totalPages: 0,
 		hasNextPage: false, hasPreviousPage: false, results: [],
@@ -282,7 +282,7 @@ function previewSound() {
 	} };
 }
 
-function oggResponse(): Response {
+function oggResponse() {
 	return new Response(Uint8Array.of(0x4f, 0x67, 0x67, 0x53), {
 		headers: { 'Content-Type': 'audio/ogg' },
 	});
@@ -293,7 +293,7 @@ function deferred<T>(): Readonly<{ promise: Promise<T>; resolve(value: T): void 
 	return Object.freeze({ promise, resolve });
 }
 
-async function waitFor(predicate: () => boolean): Promise<void> {
+async function waitFor(predicate: () => boolean) {
 	const deadline = Date.now() + 1_000;
 	while (!predicate()) {
 		if (Date.now() >= deadline) throw new Error('Timed out waiting for controller state.');

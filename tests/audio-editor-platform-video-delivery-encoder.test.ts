@@ -99,7 +99,7 @@ test('desktop format discovery admits WebCodecs formats independently of a host 
 async function withEncoder(
 	probe: (config: Readonly<Record<string, unknown>>) => Promise<{ supported: boolean }>,
 	operation: () => Promise<void>,
-): Promise<void> {
+) {
 	const keys = ['VideoEncoder', 'VideoFrame', 'AudioEncoder', 'AudioData'];
 	const descriptors = keys.map((key) => Object.getOwnPropertyDescriptor(globalThis, key));
 	Object.defineProperty(globalThis, 'VideoEncoder', { configurable: true, value: { isConfigSupported: probe } });

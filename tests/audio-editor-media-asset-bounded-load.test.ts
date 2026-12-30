@@ -105,6 +105,6 @@ async function createFixture(context: TestContext) {
 	};
 }
 
-function token(sourceId: string): string {
+function token(sourceId: string) {
 	return `retained-${sourceId}`;
 }

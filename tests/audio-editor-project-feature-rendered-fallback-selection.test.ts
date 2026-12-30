@@ -21,7 +21,7 @@ function item(
 	requirementId: string,
 	kind: 'audio' | 'video',
 	role: 'project-audio-mix-v1' | 'project-video-render-v1',
-): ProjectFeatureRequirementsReport['items'][number] {
+) {
 	return Object.freeze({
 		requirementId,
 		featureId: `org.soundscaper.${kind}`,

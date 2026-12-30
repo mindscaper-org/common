@@ -61,7 +61,7 @@ function originalProject([position, gain, mixDown, width, control]: Profile) {
 	] }) });
 }
 
-function closeProgramme(actual: readonly Float32Array[], expected: readonly Float32Array[], scale = 1, label = 'programme'): void {
+function closeProgramme(actual: readonly Float32Array[], expected: readonly Float32Array[], scale = 1, label = 'programme') {
 	assert.equal(actual.length, expected.length, `${label} channels`);
 	for (let channel = 0; channel < expected.length; channel++) {
 		assert.equal(actual[channel].length, expected[channel].length, `${label} frames`);
@@ -73,7 +73,7 @@ function closeProgramme(actual: readonly Float32Array[], expected: readonly Floa
 	}
 }
 
-function peak(pcm: readonly Float32Array[]): number {
+function peak(pcm: readonly Float32Array[]) {
 	let maximum = 0;
 	// Original browser window9600..28800 contains interleaved stereo samples.
 	for (let frame = 4800; frame < 14_400; frame++) for (const channel of pcm) maximum = Math.max(maximum, Math.abs(channel[frame]));

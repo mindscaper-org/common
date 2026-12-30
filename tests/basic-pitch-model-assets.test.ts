@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 import { basicPitchCatalogPromotion, validateBasicPitchSource } from '../scripts/models/basic-pitch-model-assets.mjs';
-const json = async (path: string): Promise<Record<string, unknown>> => JSON.parse(await readFile(new URL(`../${path}`, import.meta.url), 'utf8')) as Record<string, unknown>;
+const json = async (path: string) => JSON.parse(await readFile(new URL(`../${path}`, import.meta.url), 'utf8')) as Record<string, unknown>;
 
 test('Basic Pitch stays unoffered until verified publication and promotion binds the final licensing row', async () => {
 	const [source, catalog, matrix] = await Promise.all(['config/basic-pitch-model-source.json', 'config/local-model-catalog.json', 'config/production-licensing-matrix.json'].map(json));

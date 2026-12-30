@@ -481,7 +481,7 @@ function wavpackAdmission(executablePath: string): ExternalFfmpegRuntimeAdmissio
 	};
 }
 
-function encodeRequest(format: 'flac' | 'opus'): DesktopAudioCodecRequest {
+function encodeRequest(format: 'flac' | 'opus') {
 	return {
 		operation: 'audio-encode', format,
 		input: new Uint8Array(Float32Array.of(0.25, -0.25).buffer),

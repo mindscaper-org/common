@@ -53,11 +53,11 @@ function withDocument(run: (fixture: Readonly<{
 	const dom = installReactTestDom();
 	const listeners = new Map<string, Set<EventListenerOrEventListenerObject>>();
 	Object.defineProperties(document, {
-		addEventListener: { configurable: true, value: (kind: string, listener: EventListenerOrEventListenerObject, capture: boolean): void => {
+		addEventListener: { configurable: true, value: (kind: string, listener: EventListenerOrEventListenerObject, capture: boolean) => {
 			assert.equal(capture, true);
 			const set = listeners.get(kind) ?? new Set(); set.add(listener); listeners.set(kind, set);
 		} },
-		removeEventListener: { configurable: true, value: (kind: string, listener: EventListenerOrEventListenerObject, capture: boolean): void => {
+		removeEventListener: { configurable: true, value: (kind: string, listener: EventListenerOrEventListenerObject, capture: boolean) => {
 			assert.equal(capture, true); listeners.get(kind)?.delete(listener);
 		} },
 	});

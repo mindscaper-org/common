@@ -24,7 +24,7 @@ for (const partialFirst of [true, false]) {
 			editCompBoundary() {}, editSharedCompBoundary() {}, flatten() {}, removeGroup() {},
 		} } };
 		const original = project(partialFirst);
-		const render = async (currentProject: unknown): Promise<void> => {
+		const render = async (currentProject: unknown) => {
 			await act(async () => { root.render(<TakeCompDialog productId="soundscaper"
 				controller={controller} snapshot={{ project: currentProject }} copy={ENGLISH_COPY}
 				run={operation => operation()} onClose={() => undefined} />); });
@@ -34,7 +34,7 @@ for (const partialFirst of [true, false]) {
 				candidate.textContent === label || candidate.getAttribute('aria-label') === label);
 			assert.ok(result); return result;
 		};
-		const range = (): string[] => dom.container.querySelectorAll('[data-timecode-direct-entry]')
+		const range = () => dom.container.querySelectorAll('[data-timecode-direct-entry]')
 			.slice(0, 2).map(input => input.value);
 		try {
 			await render(original);

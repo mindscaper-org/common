@@ -135,4 +135,4 @@ function token(value: Omit<AssistanceWorkflowCustodyClaimV1,
 		...value });
 }
 
-function claimId(ordinal: number): string { return ordinal.toString(16).padStart(40, '0'); }
+function claimId(ordinal: number) { return ordinal.toString(16).padStart(40, '0'); }

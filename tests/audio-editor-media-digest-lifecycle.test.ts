@@ -266,7 +266,7 @@ function requiredRecord(
 	return record as Record<string, unknown>;
 }
 
-function assertAbortResult(result: PromiseSettledResult<unknown>): void {
+function assertAbortResult(result: PromiseSettledResult<unknown>) {
 	assert.equal(result.status, 'rejected', 'maintenance must reject the interrupted media load');
 	if (result.status !== 'rejected') return;
 	assert.equal(
@@ -280,19 +280,19 @@ function assertRejectedWith(
 	result: PromiseSettledResult<unknown> | undefined,
 	pattern: RegExp,
 	message: string,
-): void {
+) {
 	assert.equal(result?.status, 'rejected', message);
 	if (result?.status === 'rejected') assert.match(String(result.reason), pattern, message);
 }
 
-async function settlesByNextTurn(promise: Promise<unknown>): Promise<boolean> {
+async function settlesByNextTurn(promise: Promise<unknown>) {
 	return Promise.race([
 		promise.then(() => true, () => true),
 		new Promise<false>((resolve) => { setImmediate(() => resolve(false)); }),
 	]);
 }
 
-async function requirePayloadRead(started: Promise<void>, loading: Promise<unknown>): Promise<void> {
+async function requirePayloadRead(started: Promise<void>, loading: Promise<unknown>) {
 	await Promise.race([
 		started,
 		loading.then(
@@ -343,7 +343,7 @@ function deferred(): Deferred {
 	return { promise, resolve };
 }
 
-function digest(bytes: Uint8Array): string {
+function digest(bytes: Uint8Array) {
 	return [...sha256(bytes)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 

@@ -93,7 +93,7 @@ async function withPreview(run: (fixture: Readonly<{
 		await act(async () => root.render(<FreesoundPanelContainer {...props} panelActive />));
 		await act(async () => reactProps(dom.one('input')).onChange({ currentTarget: { value: 'rain' } }));
 		await act(async () => { reactProps(dom.one('form')).onSubmit({ preventDefault() {} }); await settle(); });
-		const press = async (): Promise<void> => {
+		const press = async () => {
 			await act(async () => reactProps(dom.one('.kw-audio-editor__freesound-preview-button')).onClick());
 		};
 		await press();

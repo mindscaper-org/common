@@ -27,7 +27,7 @@ function installMetadataEvents() {
 			if (type === 'loadedmetadata' && listener) listeners.get(this)?.delete(listener);
 		} });
 	const current = (element: ReactTestElement) => [...(listeners.get(element) ?? [])];
-	const fire = (element: ReactTestElement, captured = current(element)): void => {
+	const fire = (element: ReactTestElement, captured = current(element)) => {
 		const event = new Event('loadedmetadata');
 		for (const listener of captured) {
 			if (typeof listener === 'function') listener.call(element as unknown as EventTarget, event);
@@ -49,7 +49,7 @@ for (const requestedGain of [1, 0, .25]) test(`mounted speech media restores cur
 	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
 	globals.IS_REACT_ACT_ENVIRONMENT = true;
 	const root = createRoot(dom.container as unknown as Element);
-	const render = async (gain: number): Promise<void> => {
+	const render = async (gain: number) => {
 		await act(async () => root.render(<AudioEditorListeningGainContext.Provider value={gain}>
 			<AudioEditorListeningPreview controls src="blob:generated-speech" />
 		</AudioEditorListeningGainContext.Provider>));
@@ -79,7 +79,7 @@ test('replaced and unmounted speech media retire obsolete metadata callbacks', a
 	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
 	globals.IS_REACT_ACT_ENVIRONMENT = true;
 	const root = createRoot(dom.container as unknown as Element);
-	const render = async (src: string, gain: number): Promise<void> => {
+	const render = async (src: string, gain: number) => {
 		await act(async () => root.render(<AudioEditorListeningGainContext.Provider value={gain}>
 			<AudioEditorListeningPreview controls src={src} />
 		</AudioEditorListeningGainContext.Provider>));

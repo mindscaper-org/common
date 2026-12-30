@@ -13,7 +13,7 @@ import { prepareBoundedWaveformWindow } from '../src/common/editor/design-system
 import { scheduleClipGain } from '../src/common/editor/engine/clip-gain.ts';
 
 const EPSILON = 1e-3;
-const near = (actual: number, expected: number): void => assert.ok(
+const near = (actual: number, expected: number) => assert.ok(
 	Math.abs(actual - expected) < EPSILON, `${actual} differs from ${expected}`,
 );
 

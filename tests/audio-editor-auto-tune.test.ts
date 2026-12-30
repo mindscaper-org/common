@@ -151,7 +151,7 @@ test('cancellation during native rendering releases the session and permits anot
 	assert.ok(Math.abs(frequency(output[0], RATE) - 440) < 1);
 });
 
-function frequency(samples: Float32Array, rate: number, start = .3, end = .8): number {
+function frequency(samples: Float32Array, rate: number, start = .3, end = .8) {
 	const crossings: number[] = [];
 	for (let frame = Math.round(rate * start) + 1; frame < rate * end; frame++) {
 		const left = samples[frame - 1], right = samples[frame];

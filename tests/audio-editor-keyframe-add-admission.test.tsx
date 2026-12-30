@@ -45,7 +45,7 @@ async function fixture(seeded = true, videoEffects?: readonly unknown[]) {
 		commands.push(command); project = applyFramescaperProjectCommand(PROFILE, project, command); render();
 		return gate?.promise;
 	} } } };
-	const render = (): void => root.render(<VideoKeyframeDialog productId="framescaper" capability controller={controller}
+	const render = () => root.render(<VideoKeyframeDialog productId="framescaper" capability controller={controller}
 		snapshot={{ project, selectedClipId: 'video-clip' }} copy={ENGLISH_COPY} run={work => work()} onClose={() => undefined} />);
 	const button = (label: string) => { const node = dom.container.querySelectorAll('button').find(item => item.textContent === label); assert.ok(node, label); return node; };
 	const form = () => { const node = button('Add curve').closest('form'); assert.ok(node); return node; };

@@ -34,7 +34,7 @@ function ape(entries: Readonly<Record<string, string>>): Blob {
 	return new Blob([new Uint8Array(32), ...items, footer]);
 }
 const picture = JSON.stringify([{ mimeType: 'image/png', pictureType: 3, description: 'Waterfall at dawn', data: 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl6hxoAAAAASUVORK5CYII=' }]);
-function frameText(bytes: Uint8Array, id: string): string {
+function frameText(bytes: Uint8Array, id: string) {
 	let offset = 10;
 	while (offset + 10 <= bytes.length) {
 		const name = new TextDecoder().decode(bytes.subarray(offset, offset + 4));

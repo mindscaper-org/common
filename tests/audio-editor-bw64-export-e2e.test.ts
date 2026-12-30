@@ -226,10 +226,10 @@ function blobOf(bytes: Uint8Array): Blob {
 	return new Blob([copy.buffer], { type: 'audio/wav' });
 }
 
-function writeAscii(bytes: Uint8Array, offset: number, value: string): void {
+function writeAscii(bytes: Uint8Array, offset: number, value: string) {
 	for (let index = 0; index < value.length; index += 1) bytes[offset + index] = value.charCodeAt(index);
 }
 
-function ascii(bytes: Uint8Array, offset: number, length: number): string {
+function ascii(bytes: Uint8Array, offset: number, length: number) {
 	return new TextDecoder('ascii').decode(bytes.subarray(offset, offset + length));
 }

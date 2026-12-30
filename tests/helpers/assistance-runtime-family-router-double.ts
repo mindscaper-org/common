@@ -152,7 +152,7 @@ export function routerHarness(
 }
 
 export function typedRuntimeFailure(code: AssistanceRuntimeFamilyError['code']) {
-	return (error: unknown): boolean => error instanceof AssistanceRuntimeFamilyError && error.code === code;
+	return (error: unknown) => error instanceof AssistanceRuntimeFamilyError && error.code === code;
 }
 
 export async function untilRuntime(predicate: () => boolean): Promise<void> {

@@ -12,7 +12,7 @@ function channelModeFile(mode: number, sustain: boolean): File {
 		0x4d, 0x54, 0x72, 0x6b, 0, 0, 0, track.length, ...track])], `mode-${mode}.mid`);
 }
 
-function peak(samples: Float32Array, start: number, end: number): number {
+function peak(samples: Float32Array, start: number, end: number) {
 	return samples.subarray(start, end).reduce((maximum, value) => Math.max(maximum, Math.abs(value)), 0);
 }
 

@@ -27,7 +27,7 @@ test('interchange omission reporting prepares track-owned automation once per de
 	const pointArrays = new Set<unknown>(AUTOMATED.automationLanes.map(lane => lane.points));
 	const original = Array.prototype.filter;
 	let catalogs = 0, points = 0;
-	Array.prototype.filter = function<T>(this: T[], predicate: (value: T, index: number, array: T[]) => unknown, receiver?: unknown): T[] {
+	Array.prototype.filter = function<T>(this: T[], predicate: (value: T, index: number, array: T[]) => unknown, receiver?: unknown) {
 		return original.call(this, (value: T, index: number, array: T[]) => {
 			if (this === AUTOMATED.automationLanes) catalogs++;
 			if (pointArrays.has(this)) points++;
@@ -62,7 +62,7 @@ test('overlapping audio interchange packing does bounded work while retaining al
 		const measured = new Error().stack?.includes('laneFor');
 		return find.call(this, measured ? (value, index, array) => { visits++; return predicate.call(receiver, value, index, array); } : predicate, receiver) as T | undefined;
 	};
-	Array.prototype.findIndex = function<T>(this: T[], predicate: (value: T, index: number, array: T[]) => unknown, receiver?: unknown): number {
+	Array.prototype.findIndex = function<T>(this: T[], predicate: (value: T, index: number, array: T[]) => unknown, receiver?: unknown) {
 		const measured = new Error().stack?.includes('buildTracks');
 		return findIndex.call(this, measured ? (value, index, array) => { visits++; return predicate.call(receiver, value, index, array); } : predicate, receiver);
 	};

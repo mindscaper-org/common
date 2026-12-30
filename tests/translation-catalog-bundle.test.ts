@@ -23,7 +23,7 @@ import { loadBundledTranslationCatalogModule } from './helpers/translation-catal
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
-async function loadModule(source: string): Promise<Record<string, unknown>> {
+async function loadModule(source: string) {
 	return await import(`data:text/javascript,${encodeURIComponent(source)}`) as Record<string, unknown>;
 }
 
@@ -41,7 +41,7 @@ async function loadPartition(catalog: Record<string, unknown>): Promise<Record<s
 	return await loadModule(source);
 }
 
-function literalModule(catalog: Record<string, unknown>): string {
+function literalModule(catalog: Record<string, unknown>) {
 	return [`const catalog = ${JSON.stringify(catalog)};`,
 		...Object.keys(catalog).map(key => `export const ${key} = catalog.${key};`), 'export default catalog;'].join('\n');
 }
@@ -49,7 +49,7 @@ function contiguousCatalog(count: number) {
 	return { schemaVersion: 2, locale: 'fr', provenance: {}, entries: Object.fromEntries(
 		createFixtureArray(count, (index) => [`entry${index}`, ['machine', `English${index}`, `Texte${index}`]])) };
 }
-function originInternedModule(catalog: ReturnType<typeof contiguousCatalog>): string {
+function originInternedModule(catalog: ReturnType<typeof contiguousCatalog>) {
 	const entries = Object.entries(catalog.entries).map(([key, tuple]) =>
 		`${JSON.stringify(key)}:[$t0,${JSON.stringify(tuple[1])},${JSON.stringify(tuple[2])}]`).join();
 	return ['const $t0="machine";', `const catalog={schemaVersion:2,locale:"fr",provenance:{},entries:{${entries}}};`,

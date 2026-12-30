@@ -389,7 +389,7 @@ test('production meter session helpers have a shared non-recursive owner', () =>
 });
 
 test('the domain group sits below the groups whose modules it would otherwise claim', () => {
-	const priority = (name: string): number => {
+	const priority = (name: string) => {
 		const group = chunkGroups.find((candidate) => candidate.name === name);
 		assert.ok(group, `${name} must exist`);
 		return group.priority as number;

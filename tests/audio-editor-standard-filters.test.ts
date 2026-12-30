@@ -26,7 +26,7 @@ function render(type: StandardFilterEffectType, params: Readonly<Record<string, 
 	return output;
 }
 
-function rms(signal: Float32Array): number {
+function rms(signal: Float32Array) {
 	let sum = 0;
 	for (let index = signal.length / 2; index < signal.length; index++) sum += signal[index] ** 2;
 	return Math.sqrt(sum / (signal.length / 2));

@@ -86,9 +86,9 @@ for (const variant of variants) test(`Consolidate retries only the same managed 
 	let projectChanged = false;
 	let relink: Promise<unknown> | undefined;
 	const abort = new AbortController();
-	const secondGets = (): number => indexedDB.stats.getRequests.filter(({ store: table, key }) => table === 'mediaAssets' && key === 'second').length;
+	const secondGets = () => indexedDB.stats.getRequests.filter(({ store: table, key }) => table === 'mediaAssets' && key === 'second').length;
 	const failure = new DOMException('Managed asset verification read was interrupted.', variant === 'permission' ? 'NotAllowedError' : 'TimeoutError');
-	const armReadFailure = (): void => {
+	const armReadFailure = () => {
 		indexedDB.onNextGetForStore('mediaAssets', () => {
 			faultCount += 1;
 			if (faultCount === 1) {
@@ -116,7 +116,7 @@ for (const variant of variants) test(`Consolidate retries only the same managed 
 	});
 	context.mock.method(store, 'beginMediaAssetWrite', async (...args: Parameters<typeof beginMediaAssetWrite>) => {
 		const writer = await beginMediaAssetWrite(...args);
-		const committed = (): void => {
+		const committed = () => {
 			published.push(args[0]);
 			if (args[0] === 'second') {
 				secondCommitGetCount = secondGets();

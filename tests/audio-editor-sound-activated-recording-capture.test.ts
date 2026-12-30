@@ -23,7 +23,7 @@ const SETTINGS = Object.freeze({
 
 function writtenSamples(
 	record: Readonly<{ writes: readonly (readonly Float32Array[])[] }>,
-): number[][][] {
+) {
 	return record.writes.map((channels) => channels.map((channel) => [...channel]));
 }
 

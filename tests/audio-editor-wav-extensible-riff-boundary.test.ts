@@ -85,7 +85,7 @@ test('every RIFF layout across the extensible boundary states its real size in t
 	}
 });
 
-function ascii(bytes: Uint8Array, offset: number, length: number): string {
+function ascii(bytes: Uint8Array, offset: number, length: number) {
 	return String.fromCharCode(...bytes.subarray(offset, offset + length));
 }
 

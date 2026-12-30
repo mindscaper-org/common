@@ -48,7 +48,7 @@ test('the generator label selects once through the shared radio wrapper', async 
 	});
 });
 
-function bubbleClick(target: ReactTestElement): void {
+function bubbleClick(target: ReactTestElement) {
 	let stopped = false;
 	const event = { target, stopPropagation() { stopped = true; } };
 	for (let node: ReactTestElement | null = target; node && !stopped;

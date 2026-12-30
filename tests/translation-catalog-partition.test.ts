@@ -166,7 +166,7 @@ async function withHeldRead(run: (context: Readonly<{
 	}
 }
 
-function assertSuperseded(outcome: LoadOutcome): void {
+function assertSuperseded(outcome: LoadOutcome) {
 	assert.equal(outcome.ok, false, 'A held obsolete read must refuse publication.');
 	if (outcome.ok) assert.fail('Obsolete read unexpectedly published.');
 	assert.ok(outcome.error instanceof Error); assert.match(outcome.error.message, /superseded/u);

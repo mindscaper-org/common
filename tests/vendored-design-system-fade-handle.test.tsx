@@ -7,7 +7,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 
 import { TrackFadeHandle } from '../vendor/audacity-design-system/components/src/Track/TrackFadeHandle.tsx';
 
-function renderHandle(edge: 'in' | 'out', boundaryX: number, oppositeBoundaryX: number, clipWidth = 400): string {
+function renderHandle(edge: 'in' | 'out', boundaryX: number, oppositeBoundaryX: number, clipWidth = 400) {
 	return renderToStaticMarkup(<TrackFadeHandle edge={edge} boundaryX={boundaryX}
 		oppositeBoundaryX={oppositeBoundaryX} clipWidth={clipWidth} aria-label={`Fade ${edge}`}
 		aria-valuemin={0} aria-valuemax={4} aria-valuenow={1} tabIndex={-1}

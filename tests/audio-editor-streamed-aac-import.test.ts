@@ -79,7 +79,7 @@ async function encodedFixture(sourceFrames: number, options: { metadata?: string
 async function negativeEditList(blob: Blob): Promise<Blob> {
 	const bytes = new Uint8Array(await blob.arrayBuffer());
 	const view = new DataView(bytes.buffer);
-	const find = (start: number, end: number, type: string): number => {
+	const find = (start: number, end: number, type: string) => {
 		for (let offset = start; offset < end; offset += view.getUint32(offset)) {
 			if (String.fromCharCode(...bytes.subarray(offset + 4, offset + 8)) === type) return offset;
 		}

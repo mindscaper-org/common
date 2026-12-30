@@ -94,6 +94,6 @@ function createHarness(levels: number[], optionalLoudness: boolean) {
 		handleError: (error) => { throw error; },
 		scheduleInterval: (callback) => { tick = callback; return 1; }, clearInterval: () => undefined,
 	});
-	return { state, service, levels, reading: (): Reading => state.inputMeter && typeof state.inputMeter === 'object' ? state.inputMeter as Reading : {},
+	return { state, service, levels, reading: () => state.inputMeter && typeof state.inputMeter === 'object' ? state.inputMeter as Reading : {},
 		tick: () => { tick(); }, publish: (reading: unknown) => { publish(reading); } };
 }

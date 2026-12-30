@@ -178,7 +178,7 @@ test('rejects unsafe ranges, capacity overflow, schema mismatches, and unstable 
 	assert.throws(() => createRegularIntervalAnnotationCommand(project, base, () => 'duplicate'), /duplicate|batch/iu);
 });
 
-function annotations(command: Readonly<{ readonly commands: readonly unknown[] }>): TimelineAnnotationV11[] {
+function annotations(command: Readonly<{ readonly commands: readonly unknown[] }>) {
 	return command.commands.map((child) => (
 		child as Readonly<{ readonly annotation: TimelineAnnotationV11 }>
 	).annotation);

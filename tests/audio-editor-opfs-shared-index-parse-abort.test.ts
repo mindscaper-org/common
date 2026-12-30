@@ -93,7 +93,7 @@ class DeferredReadSyncWorker implements OpfsSyncStoragePort {
 
 	#hold(signal?: AbortSignal): Promise<void> {
 		return new Promise((resolve, reject) => {
-			const rejectWithReason = (): void => { reject(signal?.reason); };
+			const rejectWithReason = () => { reject(signal?.reason); };
 			if (signal?.aborted) {
 				rejectWithReason();
 				return;
@@ -198,11 +198,11 @@ function workerOnlyRoot(): FileSystemDirectoryHandle {
 	} as unknown as FileSystemDirectoryHandle;
 }
 
-function macrotask(): Promise<void> {
+function macrotask() {
 	return delay(0);
 }
 
-function throwIfAborted(signal?: AbortSignal): void {
+function throwIfAborted(signal?: AbortSignal) {
 	if (signal?.aborted) throw signal.reason;
 }
 

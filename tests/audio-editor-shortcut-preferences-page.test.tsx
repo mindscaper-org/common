@@ -93,14 +93,14 @@ test('a command with one binding gets one field and no remove control', () => {
 });
 
 /** Slice one command's row out of the rendered page. */
-function shortcutRow(markup: string, actionId: string): string {
+function shortcutRow(markup: string, actionId: string) {
 	const start = markup.indexOf(`data-shortcut-action="${actionId}"`);
 	assert.notEqual(start, -1, `renders the ${actionId} row`);
 	const next = markup.indexOf('kw-audio-editor-preferences__shortcut-row', start);
 	return markup.slice(start, next === -1 ? undefined : next);
 }
 
-function renderShortcutsPage(): string {
+function renderShortcutsPage() {
 	return renderToStaticMarkup(
 		<WorkspacePreferencesDialog
 			controller={{ actions: { preferences: {} } }}

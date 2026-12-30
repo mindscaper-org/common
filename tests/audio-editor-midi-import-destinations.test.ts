@@ -10,7 +10,7 @@ import { createAudioEditorProjectV17 } from '../src/common/editor/project-v17.ts
 import { applyEditorCommand } from '../src/common/editor/commands.js';
 import { createMidiService } from '../src/common/editor/controller/track-audio/midi-service.ts';
 
-function track(bytes: readonly number[]): number[] {
+function track(bytes: readonly number[]) {
 	return [0x4d, 0x54, 0x72, 0x6b, 0, 0, 0, bytes.length, ...bytes];
 }
 function midi(controls: readonly number[], notes: readonly number[]): Uint8Array {

@@ -433,6 +433,6 @@ function stemBytes(index: number): Uint8Array {
 	return index === 0 ? Uint8Array.of(1, 2, 3, 4) : Uint8Array.of(5, 6, 7, 8);
 }
 
-function readUint64(bytes: Uint8Array, offset: number): number {
+function readUint64(bytes: Uint8Array, offset: number) {
 	return Number(new DataView(bytes.buffer, bytes.byteOffset + offset, 8).getBigUint64(0, true));
 }

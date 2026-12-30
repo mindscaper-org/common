@@ -121,14 +121,14 @@ function markup(snapshot: Record<string, unknown>) {
 	/>);
 }
 
-function menuLabels(menu: ReactTestElement): string[] {
+function menuLabels(menu: ReactTestElement) {
 	return menu.childNodes
 		.filter((node): node is ReactTestElement => node instanceof ReactTestElement && node.getAttribute('role') === 'menuitem')
 		.map((item) => item.querySelector('.context-menu-item-label')?.textContent ?? '');
 }
 
 // The item's own checkmark cell precedes any open submenu in document order.
-function isChecked(item: ReactTestElement): boolean {
+function isChecked(item: ReactTestElement) {
 	const checkmark = item.querySelector('.context-menu-item-checkmark');
 	assert.ok(checkmark, 'snap items always render a checkmark cell');
 	return checkmark.querySelectorAll('.icon').length === 1;

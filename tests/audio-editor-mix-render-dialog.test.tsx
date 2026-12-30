@@ -262,7 +262,7 @@ test('Mix & Render completion loses ownership when the dialog unmounts', async (
 	}
 });
 
-function renderDialog(value: ReturnType<typeof project>): string {
+function renderDialog(value: ReturnType<typeof project>) {
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	try {
@@ -357,14 +357,14 @@ function snapshot(value: ReturnType<typeof project>) {
 	return { project: value, selectedTrackId: 'track-a', selectedClipId: null };
 }
 
-async function toggle(root: ReactTestElement, label: string): Promise<void> {
+async function toggle(root: ReactTestElement, label: string) {
 	await act(async () => {
 		void reactProps(checkbox(root, label)).onClick({});
 		await Promise.resolve();
 	});
 }
 
-async function submit(root: ReactTestElement, settle = true): Promise<void> {
+async function submit(root: ReactTestElement, settle = true) {
 	await act(async () => {
 		void reactProps(root.querySelector('form')!).onSubmit({ preventDefault() {} });
 		if (settle) {
@@ -375,7 +375,7 @@ async function submit(root: ReactTestElement, settle = true): Promise<void> {
 	});
 }
 
-async function clickButton(root: ReactTestElement, label: string, settle = true): Promise<void> {
+async function clickButton(root: ReactTestElement, label: string, settle = true) {
 	await act(async () => {
 		void reactProps(buttonWithText(root, label)).onClick({});
 		if (settle) {
@@ -405,13 +405,13 @@ function dropdownTrigger(root: ReactTestElement): ReactTestElement {
 	return trigger;
 }
 
-function dropdownSelectedText(root: ReactTestElement): string {
+function dropdownSelectedText(root: ReactTestElement) {
 	const text = dropdownTrigger(root).querySelector('.dropdown__text');
 	assert.ok(text, 'Missing selected Mix down layout text.');
 	return text.textContent;
 }
 
-async function chooseDropdown(root: ReactTestElement, optionLabel: string): Promise<void> {
+async function chooseDropdown(root: ReactTestElement, optionLabel: string) {
 	await act(async () => {
 		void reactProps(dropdownTrigger(root)).onClick({});
 		await Promise.resolve();
@@ -465,7 +465,7 @@ function optionHelpWrapper(root: ReactTestElement, key: string): ReactTestElemen
 	return wrapper;
 }
 
-async function setOptionTooltipPointer(root: ReactTestElement, key: string, active: boolean): Promise<void> {
+async function setOptionTooltipPointer(root: ReactTestElement, key: string, active: boolean) {
 	const wrapper = optionHelpWrapper(root, key);
 	await act(async () => {
 		void reactProps(wrapper)[active ? 'onPointerEnter' : 'onPointerLeave']({
@@ -476,7 +476,7 @@ async function setOptionTooltipPointer(root: ReactTestElement, key: string, acti
 	});
 }
 
-async function setOptionTooltipFocus(root: ReactTestElement, key: string, active: boolean): Promise<void> {
+async function setOptionTooltipFocus(root: ReactTestElement, key: string, active: boolean) {
 	const trigger = optionHelp(root, key);
 	await act(async () => {
 		void reactProps(trigger)[active ? 'onFocus' : 'onBlur']({ currentTarget: trigger, relatedTarget: null });
@@ -521,12 +521,12 @@ function assertDialogButton(
 	assertClass(button, 'button--default');
 }
 
-function assertClass(element: ReactTestElement, className: string): void {
+function assertClass(element: ReactTestElement, className: string) {
 	assert.ok((element.getAttribute('class') ?? '').split(/\s+/u).includes(className),
 		`Expected ${element.tagName} to have class ${className}.`);
 }
 
-function assertDropdownMarkup(markup: string, selectedLabel: string): void {
+function assertDropdownMarkup(markup: string, selectedLabel: string) {
 	assert.match(markup, /data-mix-render-channel-count="true"/u);
 	assert.match(markup, /role="group"[^>]*aria-label="Mix down to"/u);
 	assert.match(markup, new RegExp(
@@ -535,7 +535,7 @@ function assertDropdownMarkup(markup: string, selectedLabel: string): void {
 	));
 }
 
-function escapeRegex(value: string): string {
+function escapeRegex(value: string) {
 	return value.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
 }
 

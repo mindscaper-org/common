@@ -196,13 +196,13 @@ test('supervision faults map to the status the surface shows', async () => {
 	}
 });
 
-function settleOnAbort(request: HelperJobRequest<'audio-device'>): Promise<unknown> {
+function settleOnAbort(request: HelperJobRequest<'audio-device'>) {
 	return new Promise((resolve) => {
 		request.signal?.addEventListener('abort', () => resolve(ALSA_INVENTORY), { once: true });
 	});
 }
 
-async function nextTick(): Promise<void> {
+async function nextTick() {
 	await new Promise((resolve) => { setTimeout(resolve, 0); });
 }
 

@@ -85,7 +85,7 @@ function unprobedSource(overrides: Record<string, unknown> = {}) {
 }
 
 /** The plan carries a command payload, so its typed record is read back here. */
-function reported(changes: Readonly<Record<string, unknown>>): VideoSourceCharacteristics {
+function reported(changes: Readonly<Record<string, unknown>>) {
 	return changes.characteristics as VideoSourceCharacteristics;
 }
 

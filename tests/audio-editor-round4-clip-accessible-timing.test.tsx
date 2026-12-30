@@ -12,7 +12,7 @@ import { projectClipsToViewport } from '../src/common/editor/design-system-adapt
 import { selectionControllerCustody, selectionWav, selectionClipVisual } from './helpers/selection-controller-custody.tsx';
 import { clipboardDocument, clipboardProject } from './helpers/clipboard-source-custody.ts';
 
-function accessibleName(clip: { id: string; name: string; start: number; duration: number }): string {
+function accessibleName(clip: { id: string; name: string; start: number; duration: number }) {
 	const markup = renderToStaticMarkup(<TrackNew clips={[clip]} trackIndex={0} width={800} />);
 	const match = /data-clip-id="[^"]+"[^>]*aria-label="([^"]+)"/u.exec(markup);
 	assert.ok(match, 'the timeline clip has an accessible name');

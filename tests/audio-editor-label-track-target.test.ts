@@ -153,7 +153,7 @@ function labelServiceFixture(
 function projectFixture(
 	trackIds: readonly string[],
 	selection: Readonly<{ startFrame: number; endFrame: number }> | null = null,
-): ControllerProject {
+) {
 	return {
 		id: 'project',
 		selection,

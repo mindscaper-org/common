@@ -12,7 +12,7 @@ import { captureTestProperty } from './helpers/test-property-override.ts';
 const compressorNames = ['attackMs', 'releaseMs', 'lookaheadMs', 'thresholdDb', 'ratio', 'kneeWidthDb', 'makeupGainDb'];
 const limiterNames = ['thresholdDb', 'makeupTargetDb', 'lookaheadMs', 'kneeWidthDb', 'releaseMs', 'limitTruePeaks'];
 
-function render(effectType: string, live: boolean): string {
+function render(effectType: string, live: boolean) {
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const names = effectType === 'audacity-compressor' ? compressorNames : limiterNames;

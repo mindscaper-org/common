@@ -32,7 +32,7 @@ function nativeProcessor() {
 	const queued: Result[] = [];
 	let waiting: ((result: Result) => void) | null = null;
 	let releaseCalls = 0;
-	function deliver(result: Result): void {
+	function deliver(result: Result) {
 		if (waiting) { const resolve = waiting; waiting = null; resolve(result); }
 		else queued.push(result);
 	}

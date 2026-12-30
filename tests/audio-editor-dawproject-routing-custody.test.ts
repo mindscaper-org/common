@@ -92,7 +92,7 @@ function recording(mute = false) {
 		clips: [createAudioClip({ id: 'clip', sourceId: source.id, sourceDurationFrames: 4800, durationFrames: 4800 })] }), channels: new Map([[source.storageKey, pcm()]]) };
 }
 function pcm() { return [new Float32Array(4800).fill(.25), new Float32Array(4800).fill(-.125)]; }
-function assertPcm(values: ReadonlyMap<string, number[][]>): void {
+function assertPcm(values: ReadonlyMap<string, number[][]>) {
 	assert.equal(values.size, 1); assertPcmChannelsEqual([...values.values()][0], pcm().map(channel => [...channel]));
 }
 function assignment(project: SoundscaperProject, sourceName: string, destinationName: string): void {

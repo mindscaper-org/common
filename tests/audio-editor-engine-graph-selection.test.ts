@@ -31,7 +31,7 @@ const SAMPLE_RATE = 48_000;
 const FRAME_COUNT = 48;
 
 /** A panned mono strip: the material the two builders were last found to disagree on. */
-function pannedMonoPreviewProject(): EngineProject {
+function pannedMonoPreviewProject() {
 	return createAudioPreviewProject({
 		title: 'Panned mono preview',
 		sampleRate: SAMPLE_RATE,
@@ -55,7 +55,7 @@ interface RecordingContext {
 	readonly destination: unknown;
 }
 
-function graphTopology(context: RecordingContext): string {
+function graphTopology(context: RecordingContext) {
 	return JSON.stringify(context.nodeKinds);
 }
 
@@ -81,7 +81,7 @@ interface RenderedBuffer {
 	getChannelData(index: number): Float32Array;
 }
 
-function renderEngine(contexts: RecordingContext[]): EngineRuntimeHost {
+function renderEngine(contexts: RecordingContext[]) {
 	return createAudioEditorEngine({
 		audioContextFactory: (() => new MockAudioContext({ sampleRate: SAMPLE_RATE })) as never,
 		offlineAudioContextFactory: ((options: {

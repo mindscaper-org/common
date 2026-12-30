@@ -5,7 +5,7 @@ import { midiEffectsFixture } from './helpers/midi-effects-pending-fixture.ts';
 import { settle } from './helpers/async-test-control.ts';
 import { readMidiClip } from '../src/common/editor/midi-model.ts';
 
-function assertRequestedPitch(samples: Float32Array): void {
+function assertRequestedPitch(samples: Float32Array) {
 	const crossings: number[] = [];
 	for (let frame = 1000; frame < 3500; frame++) {
 		if (samples[frame - 1] <= 0 && samples[frame] > 0) crossings.push(frame);
@@ -15,7 +15,7 @@ function assertRequestedPitch(samples: Float32Array): void {
 	assert.ok(Math.abs(frequency - 391.9954) < 1, `expected requested G4, received ${frequency} Hz`);
 }
 
-function assertInvertedPcm(output: Float32Array, packets: readonly Float32Array[]): void {
+function assertInvertedPcm(output: Float32Array, packets: readonly Float32Array[]) {
 	let offset = 0;
 	for (const packet of packets) {
 		for (let frame = 0; frame < packet.length; frame++) assert.equal(output[offset + frame] + packet[frame], 0);

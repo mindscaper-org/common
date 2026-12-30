@@ -535,7 +535,7 @@ function bw64Int16WaveBlob(samples: readonly number[]): Blob {
 	return new Blob([bytes], { type: 'audio/bw64' });
 }
 
-function writeAscii(bytes: Uint8Array, offset: number, value: string): void {
+function writeAscii(bytes: Uint8Array, offset: number, value: string) {
 	for (let index = 0; index < value.length; index += 1) {
 		bytes[offset + index] = value.charCodeAt(index);
 	}

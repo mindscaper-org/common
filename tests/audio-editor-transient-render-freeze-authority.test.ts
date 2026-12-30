@@ -55,7 +55,7 @@ test('an isolated V21 render removes retained and dropped freeze authority witho
 	assert.equal(Object.hasOwn(project.tracks.find(({ id }) => id === 'music')!, 'audioFreeze'), true);
 });
 
-function assertTransientRenderRequirements(project: Readonly<Record<string, unknown>>): void {
+function assertTransientRenderRequirements(project: Readonly<Record<string, unknown>>) {
 	const tracks = project.tracks as readonly Readonly<Record<string, unknown>>[];
 	assert.equal(tracks.some((track) => Object.hasOwn(track, 'audioFreeze')), false);
 	const manifest = project.featureRequirements as ProjectFeatureRequirementsManifest;
@@ -130,6 +130,6 @@ function frozenTrack(id: string, automationLanes: readonly unknown[]) {
 	return { sources: [liveSource, derivedSource], clip, track };
 }
 
-function digest(character: string): string {
+function digest(character: string) {
 	return character.repeat(64);
 }

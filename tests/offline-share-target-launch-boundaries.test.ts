@@ -382,7 +382,7 @@ test('concurrent collectors let only the manifest claimant read and deliver a st
 			await bothMatched;
 			return response;
 		},
-		delete: async (url: string): Promise<boolean> => entries.delete(url),
+		delete: async (url: string) => entries.delete(url),
 	};
 	const deliveries: string[][] = [];
 	const collectOnce = () => collectSharedFiles({

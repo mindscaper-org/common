@@ -117,13 +117,13 @@ test('cancellation after native decoder closure prevents PCM recovery and encodi
 	assert.equal(encodes, 0);
 });
 
-function productionRecording(samples: Float32Array, bitDepth: 16 | 24): File {
+function productionRecording(samples: Float32Array, bitDepth: 16 | 24) {
 	return new File([Uint8Array.from(encodeWav([samples], {
 		sampleRate: 44_100, bitDepth, dither: 'none',
 		bext: { description: 'Production recording', timeReference: '0' },
 	})).buffer], 'field-recording.bwf', { type: 'audio/wav' });
 }
 
-function decodedBuffer(length: number, sampleRate: number): AudioBuffer {
+function decodedBuffer(length: number, sampleRate: number) {
 	return { length, sampleRate, numberOfChannels: 1, getChannelData: () => new Float32Array(length) } as unknown as AudioBuffer;
 }

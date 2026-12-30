@@ -71,10 +71,10 @@ for (const originSeconds of [0, 4, 2]) {
 			restoreReact();
 			restoreMutationObserver(); dom.restore();
 		}
-		async function submit(): Promise<void> {
+		async function submit() {
 			await act(async () => { reactProps(dom.one('form')).onSubmit({ preventDefault() {} }); });
 		}
-		async function enter(field: ReactTestElement, digits: string): Promise<void> {
+		async function enter(field: ReactTestElement, digits: string) {
 			const first = field.querySelector('.timecode-digit'); assert.ok(first); first.focus();
 			await act(async () => { reactProps(first).onClick(); });
 			for (const key of [...digits, 'Enter']) await act(async () => {

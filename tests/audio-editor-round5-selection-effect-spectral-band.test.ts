@@ -76,7 +76,7 @@ function tones(): Float32Array {
 		Math.sin(2 * Math.PI * 1000 * frame / sampleRate) + Math.sin(2 * Math.PI * 6000 * frame / sampleRate)));
 }
 
-function amplitude(samples: Float32Array, frequency: number): number {
+function amplitude(samples: Float32Array, frequency: number) {
 	let real = 0;
 	let imaginary = 0;
 	for (let frame = 9600; frame < 38_400; frame++) {

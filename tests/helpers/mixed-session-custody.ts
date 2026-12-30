@@ -135,6 +135,6 @@ async function session(context: TestContext, indexedDB: ReturnType<typeof create
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY, store,
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), engine: createMemoryEngine() as unknown as Options['engine'],
 		engineFactory: () => { throw new Error('Mixed-state custody must never use a substitute DSP renderer.'); } });
-	async function close(): Promise<void> { if (!closed) { closed = true; await controller.dispose(); } }
+	async function close() { if (!closed) { closed = true; await controller.dispose(); } }
 	context.after(close); await controller.ready; return { controller, store, close };
 }

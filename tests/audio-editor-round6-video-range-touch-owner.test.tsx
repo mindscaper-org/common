@@ -26,7 +26,7 @@ for (const pointerType of ['mouse', 'touch']) for (const variant of ['secondary-
 	const committed: number[] = [];
 	const errors: string[] = [];
 	const captures: number[] = [];
-	const render = (): void => { root.render(<VideoEffectRack clip={{ id: 'clip', videoEffects: [effect] }}
+	const render = () => { root.render(<VideoEffectRack clip={{ id: 'clip', videoEffects: [effect] }}
 		controller={{ actions: { video: { effects: actions } } }} copy={ENGLISH_COPY} disabled={false}
 		onError={(error: string) => { if (error) errors.push(error); }} />); };
 	const actions = {
@@ -41,7 +41,7 @@ for (const pointerType of ['mouse', 'touch']) for (const variant of ['secondary-
 		await act(async () => { render(); });
 		const input = dom.one('[data-video-effect-param="brightness"]').querySelectorAll('input').find(control => control.type === 'range');
 		assert.ok(input);
-		const change = async (value: number): Promise<void> => {
+		const change = async (value: number) => {
 			await act(async () => { reactProps(input).onChange?.({ currentTarget: { value: String(value) } }); });
 		};
 		await act(async () => { reactProps(input).onPointerDown?.({ pointerId: 1, pointerType, button: 0, isPrimary: true,

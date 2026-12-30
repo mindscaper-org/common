@@ -16,7 +16,7 @@ const PROJECT = createSoundscaperProject({ id: 'structural-work',
 function measured<Value>(operation: () => Value) {
 	let clipVisits = 0, trackVisits = 0;
 	const original = Array.prototype.map;
-	Array.prototype.map = function<T, R>(this: T[], transform: (value: T, index: number, array: T[]) => R, receiver?: unknown): R[] {
+	Array.prototype.map = function<T, R>(this: T[], transform: (value: T, index: number, array: T[]) => R, receiver?: unknown) {
 		return original.call(this, (value: T, index: number, array: T[]) => {
 			if (this === PROJECT.clips) clipVisits++;
 			if (this === PROJECT.tracks) trackVisits++;

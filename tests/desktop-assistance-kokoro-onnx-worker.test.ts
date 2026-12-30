@@ -20,7 +20,7 @@ const OUTPUT_ID = '3'.repeat(40);
 const MODEL_ID = 'kokoro-82m-v1.0';
 const VERSION = '1.0.0';
 
-function sha256(bytes: Uint8Array): string {
+function sha256(bytes: Uint8Array) {
 	return fixtureSha256(bytes);
 }
 

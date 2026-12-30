@@ -329,7 +329,7 @@ async function review(
 	role: 'voice-activity' | 'speaker-turns' | 'shot-boundaries'
 		| 'word-alignment' | 'audio-tags' | 'beat-grid',
 	value: unknown,
-): Promise<LocalAssistanceOutputReview> {
+) {
 	return reviewBytes(role, new TextEncoder().encode(JSON.stringify(value)));
 }
 
@@ -352,7 +352,7 @@ function render(reviewed: LocalAssistanceOutputReview, role: LocalAssistanceOutp
 	/>);
 }
 
-function jsonBody(value: unknown): Blob {
+function jsonBody(value: unknown) {
 	return new Blob([JSON.stringify(value)], { type: 'application/json' });
 }
 

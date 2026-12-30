@@ -23,11 +23,11 @@ function button(session: Session, label: string, root: ParentNode = session.dom.
 	return node;
 }
 
-function items(root: ParentNode): HTMLElement[] {
+function items(root: ParentNode) {
 	return [...root.querySelectorAll<HTMLElement>('[role="menuitem"], [role="menuitemcheckbox"]')];
 }
 
-function itemLabel(node: HTMLElement): string {
+function itemLabel(node: HTMLElement) {
 	return node.querySelector('.context-menu-item-label, .add-track-flyout__option-label')?.textContent?.trim() ?? node.textContent?.trim() ?? '';
 }
 
@@ -51,7 +51,7 @@ async function menu(session: Session, name: string, path: readonly string[] = []
 	return current;
 }
 
-async function choose(session: Session, heading: string, label: string, path: readonly string[] = []): Promise<void> {
+async function choose(session: Session, heading: string, label: string, path: readonly string[] = []) {
 	await session.dom.click(item(session, await menu(session, heading, path), label));
 }
 

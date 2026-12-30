@@ -23,7 +23,7 @@ import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 // Actual FFmpeg 5.1.4 / @ffmpeg/core 0.12.10 outputs. Input: 4800 mono samples,
 // sin(i*.1)*.2, 48 kHz s16 WAV (dither:false). Encode with adpcm_ima_wav,
 // libmp3lame, or pcm_s16le and title/artist metadata. Headers are unmodified.
-function recording(codec: string): Uint8Array<ArrayBuffer> {
+function recording(codec: string) {
 	return new Uint8Array(Buffer.from(readFileSync(new URL(`./fixtures/ffmpeg-${codec}-info.wav.base64`, import.meta.url), 'utf8').trim(), 'base64'));
 }
 

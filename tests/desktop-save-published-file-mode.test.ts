@@ -15,7 +15,7 @@ const PAYLOAD = Uint8Array.of(1, 2, 3, 4);
 type ManagerOptions = ConstructorParameters<typeof AtomicSaveManager>[0];
 
 /** The manager reads its options off a JavaScript default, so the store goes through its constructor type. */
-function createManager(options: Readonly<Record<string, unknown>>): AtomicSaveManager {
+function createManager(options: Readonly<Record<string, unknown>>) {
 	return new AtomicSaveManager(options as ManagerOptions);
 }
 
@@ -79,7 +79,7 @@ test('the staging file stays owner-only while the save is in flight', POSIX_ONLY
 	await manager.finish(writeId, { owner: OWNER });
 });
 
-async function publish(destination: string, bytes: Uint8Array): Promise<void> {
+async function publish(destination: string, bytes: Uint8Array) {
 	const targets = new SaveTargetStore();
 	const manager = createManager({ targets });
 	try {

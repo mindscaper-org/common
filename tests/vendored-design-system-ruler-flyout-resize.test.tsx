@@ -30,7 +30,7 @@ test('an open ruler flyout keeps its frequency fields onscreen without replacing
 		} },
 	});
 	const root = createRoot(dom.container as unknown as HTMLElement);
-	const resize = async (height: number): Promise<void> => {
+	const resize = async (height: number) => {
 		Object.assign(window, { innerHeight: height });
 		await act(async () => {
 			for (const listener of listeners.get('resize') ?? []) {

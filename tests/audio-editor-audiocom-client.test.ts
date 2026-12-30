@@ -13,7 +13,7 @@ const result = {
 	isDownloadable: false, durationSeconds: 3,
 	previewUrl: '/api/audiocom/preview?url=https%3A%2F%2Fs3.audio.com%2Faudio%2F123.mp3',
 };
-const authorization = (): URL => new URL(`https://api.audio.com/auth/authorize?${new URLSearchParams({
+const authorization = () => new URL(`https://api.audio.com/auth/authorize?${new URLSearchParams({
 	client_id: 'client', redirect_uri: 'https://soundscaper.org/api/audiocom/oauth/callback',
 	response_type: 'code', state: 'random', scope: 'all', code_challenge: 'a'.repeat(43), code_challenge_method: 'S256',
 })}`);

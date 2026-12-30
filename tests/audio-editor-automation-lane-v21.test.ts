@@ -287,7 +287,7 @@ test('closed hostile records, noncanonical time, malformed shapes, and descripto
 	}), { descriptor: { ...DESCRIPTOR, taper: 'discrete', step: 1 } }), /discrete.*hold/iu);
 });
 
-function assertDeepFrozen(value: unknown, seen = new Set<object>()): void {
+function assertDeepFrozen(value: unknown, seen = new Set<object>()) {
 	if (!value || typeof value !== 'object' || seen.has(value)) return;
 	seen.add(value);
 	assert.equal(Object.isFrozen(value), true);

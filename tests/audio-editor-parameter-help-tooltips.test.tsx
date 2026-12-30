@@ -275,7 +275,7 @@ function recordingPreferencesController() {
 	};
 }
 
-function escapePattern(value: string): string {
+function escapePattern(value: string) {
 	return value.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
 }
 

@@ -32,12 +32,12 @@ test('the rejected branches can still represent nonfinite numbers and empty stri
 	assert.equal(textLength(undefined), -1);
 });
 
-function describeNumber(value: number | string): string {
+function describeNumber(value: number | string) {
 	if (isFiniteNumber(value)) return value.toPrecision(3);
 	return typeof value === 'string' ? value : value.toFixed(1);
 }
 
-function textLength(value: string | undefined): number {
+function textLength(value: string | undefined) {
 	if (isNonEmptyString(value)) return value.length;
 	return value === undefined ? -1 : value.length;
 }

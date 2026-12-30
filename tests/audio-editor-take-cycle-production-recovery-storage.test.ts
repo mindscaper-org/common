@@ -305,7 +305,7 @@ async function assertTerminalRoots(
 	fixture: ProcessFixture,
 	initialChunkTokens: readonly string[],
 	expectedSources: number,
-): Promise<void> {
+) {
 	assert.equal(await fixture.recovery.load(PROJECT_ID), null);
 	assert.deepEqual(await fixture.rawPcmSpools.list(PROJECT_ID), []);
 	assert.equal((await fixture.sources.list()).length, expectedSources);
@@ -322,11 +322,11 @@ async function readPcm(sources: SourceRepository, mediaId: string): Promise<numb
 function chunkTokens(
 	indexedDB: ReturnType<typeof createInstrumentedIndexedDB>,
 	databaseName: string,
-): string[] {
+) {
 	return [...new Set(indexedDB.records(databaseName, 'sourceChunks')
 		.map((record: { readonly sourceToken: string }) => record.sourceToken))].sort();
 }
 
-function uniqueName(prefix: string): string {
+function uniqueName(prefix: string) {
 	return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 }

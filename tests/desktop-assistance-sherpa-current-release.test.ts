@@ -3,7 +3,7 @@ import assert from 'node:assert/strict';
 import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
-const json = async (path: string): Promise<Record<string, unknown>> =>
+const json = async (path: string) =>
 	JSON.parse(await readFile(new URL(`../${path}`, import.meta.url), 'utf8')) as Record<string, unknown>;
 
 test('Sherpa 2.0.1 uses the reviewed wrapper and native source across every maintained GPU target', async () => {

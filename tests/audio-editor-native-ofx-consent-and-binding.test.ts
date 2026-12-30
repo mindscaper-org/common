@@ -14,7 +14,6 @@ import {
 	OFX_IMMEDIATE_QUARANTINE_FAILURES,
 	OFX_QUARANTINE_WINDOW_MS,
 	OfxConsentError,
-	type OfxConsentRecordV1,
 } from '../src/common/editor/native-ofx-consent.ts';
 import {
 	assertOfxEffectBindingV1,
@@ -190,11 +189,11 @@ test('a custom encoding must name a custom parameter the binding actually carrie
 	})), OfxBindingError);
 });
 
-function enabled(): OfxConsentRecordV1 {
+function enabled() {
 	return enableOfxPlugin(grantOfxScanConsent(reconcileOfxConsent(null, descriptor())));
 }
 
-function descriptor(overrides: Record<string, unknown> = {}): OfxPluginDescriptorV1 {
+function descriptor(overrides: Record<string, unknown> = {}) {
 	return {
 		pluginId: 'net.example.Blur',
 		vendor: 'Example',
@@ -217,7 +216,7 @@ function param(name: string, type: string, value: unknown) {
 	return { name, type, value, keyframes: [] };
 }
 
-function binding(overrides: Record<string, unknown> = {}): OfxEffectBindingV1 {
+function binding(overrides: Record<string, unknown> = {}) {
 	return {
 		bindingId: 'ofx-binding-1',
 		pluginId: 'net.example.Blur',

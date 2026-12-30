@@ -17,7 +17,7 @@ async function styles() {
 		});
 		return value;
 	};
-	const zIndex = (selector: string): number => {
+	const zIndex = (selector: string) => {
 		const value = declaration(selector, 'z-index');
 		assert.ok(value, `${selector} has an explicit stacking owner`);
 		const token = /^var\((--[a-z-]+)\)$/u.exec(value);

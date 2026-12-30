@@ -55,7 +55,7 @@ export async function writeDesktopPkgFixture(path: string, options: {
 		return xml;
 	};
 	const chunks: Buffer[] = [];
-	const record = (name: string, contents: Buffer): string => { chunks.push(contents); return fileXml(name, contents); };
+	const record = (name: string, contents: Buffer) => { chunks.push(contents); return fileXml(name, contents); };
 	const records = files.filter(([name]) => !name.includes('/')).map(([name, contents]) => record(name, contents));
 	for (const directory of directories) {
 		const id = nextId++;

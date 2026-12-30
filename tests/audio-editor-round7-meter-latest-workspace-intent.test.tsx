@@ -66,7 +66,7 @@ test('a successful pending meter save reconciles the newer Audacity workspace in
 		return <span data-recording-position={recording.position}
 			data-recording-panel={String(preferences.workspace.panels['recording-meter'].visible)} />;
 	}
-	async function settle(): Promise<void> {
+	async function settle() {
 		for (let tick = 0; tick < 3; tick += 1) await act(async () => { await Promise.all(pending); });
 	}
 	try {

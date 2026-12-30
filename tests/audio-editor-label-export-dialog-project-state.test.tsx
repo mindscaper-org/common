@@ -169,7 +169,7 @@ function labelProject(id: string, labelTrackIds: readonly string[]) {
 	};
 }
 
-async function click(element: ReactTestElement): Promise<void> {
+async function click(element: ReactTestElement) {
 	await act(async () => {
 		reactProps(element).onClick();
 		await Promise.resolve();
@@ -191,7 +191,7 @@ async function chooseDropdownOption(dropdown: ReactTestElement, optionLabel: str
 	await click(option);
 }
 
-async function settle<Value>(completion: Deferred<Value>, value: Value): Promise<void> {
+async function settle<Value>(completion: Deferred<Value>, value: Value) {
 	await act(async () => {
 		completion.resolve(value);
 		await completion.promise;
@@ -199,7 +199,7 @@ async function settle<Value>(completion: Deferred<Value>, value: Value): Promise
 	});
 }
 
-async function reject<Value>(completion: Deferred<Value>, cause: unknown): Promise<void> {
+async function reject<Value>(completion: Deferred<Value>, cause: unknown) {
 	await act(async () => {
 		completion.reject(cause);
 		await completion.promise.catch(() => undefined);
@@ -237,7 +237,7 @@ function optionalElementWithAttribute(
 	root: ReactTestElement,
 	name: string,
 	value: string,
-): ReactTestElement | null {
+) {
 	return descendants(root).find((candidate) => candidate.getAttribute(name) === value) ?? null;
 }
 

@@ -409,7 +409,7 @@ function runSelectionShortcut({
 	binding: string;
 	menus: readonly SelectionMenuItem[];
 	snapshot: Readonly<Record<string, unknown>>;
-}>): void {
+}>) {
 	const parts = new Set(binding.split('+'));
 	const key = binding.split('+').at(-1) ?? '';
 	handleWorkspaceKeyboard({

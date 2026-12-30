@@ -223,6 +223,6 @@ function admitted() {
 		filters: Object.freeze(['format', 'scale', 'select']) }) });
 }
 
-async function withDirectory(run: (directory: string) => Promise<void>): Promise<void> {
+async function withDirectory(run: (directory: string) => Promise<void>) {
 	await withTestTempDirectory('assistance-video-materializer-test-', async (directory) => { await run(directory); });
 }

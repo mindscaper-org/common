@@ -172,7 +172,7 @@ const NO_BUILD_OUTPUT = MISSING_TRANSFER_DOCUMENTS.length === 0 || BUILD_REQUIRE
 	: `${MISSING_TRANSFER_DOCUMENTS[0]} is absent; run \`npm run build\` to measure the shipped preload set.`;
 
 /** Fail closed where the build was promised, rather than measuring nothing. */
-function requireBuiltTransferDocuments(): void {
+function requireBuiltTransferDocuments() {
 	if (MISSING_TRANSFER_DOCUMENTS.length === 0) return;
 	throw new Error(
 		'SOUNDSCAPER_TRANSFER_BUILD_REQUIRED is set, so this job undertook to measure the built'
@@ -257,7 +257,7 @@ function preloadedChunks(document: string): readonly {
 }
 
 /** The group name a hashed chunk file carries, which is how a chunk is identified. */
-function chunkGroupName(href: string): string {
+function chunkGroupName(href: string) {
 	const match = /^\/assets\/(.+)-[A-Za-z\d_-]{8}\.js$/u.exec(href);
 	assert.ok(match, `${href} is not a hashed chunk file name`);
 	return match[1];
@@ -306,7 +306,7 @@ function staticImports(file: string): string[] {
 	return imports;
 }
 
-function resolveModule(importer: string, specifier: string): string {
+function resolveModule(importer: string, specifier: string) {
 	const target = resolve(dirname(importer), specifier);
 	const candidates = [target, target.replace(/\.js$/u, '.ts'), `${target}.ts`, `${target}.js`];
 	const resolved = candidates.find((candidate) => existsSync(candidate));

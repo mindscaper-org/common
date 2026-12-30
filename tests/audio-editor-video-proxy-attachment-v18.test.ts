@@ -207,7 +207,7 @@ const TIMING_FIELDS = [
 ] as const;
 type MutableRecord = Record<string, unknown>;
 
-function attachment(overrides: Readonly<Record<string, unknown>> = {}): VideoProxyAttachmentV18 {
+function attachment(overrides: Readonly<Record<string, unknown>> = {}) {
 	return {
 		kind: 'video-proxy-attachment',
 		version: 1,
@@ -246,7 +246,7 @@ function timing(overrides: Readonly<Record<string, unknown>> = {}) {
 	};
 }
 
-function assertInvalid(name: string, mutate: (value: MutableRecord) => void): void {
+function assertInvalid(name: string, mutate: (value: MutableRecord) => void) {
 	const input = attachment() as unknown as MutableRecord;
 	mutate(input);
 	assert.throws(() => normalizeVideoProxyAttachmentV18(input), /attachment|invalid|must|require|unsupported|mismatch|exceed/iu, name);
@@ -254,7 +254,7 @@ function assertInvalid(name: string, mutate: (value: MutableRecord) => void): vo
 
 function trapAudit<T extends object>(target: T, failing?: keyof TrapCounts) {
 	const counts: TrapCounts = { getPrototypeOf: 0, ownKeys: 0, getOwnPropertyDescriptor: 0, get: 0 };
-	const hit = (trap: keyof TrapCounts): void => {
+	const hit = (trap: keyof TrapCounts) => {
 		counts[trap] += 1;
 		if (trap === failing) throw new Error(`trap failure: ${trap}`);
 	};

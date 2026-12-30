@@ -19,7 +19,7 @@ test('menu-owned speech preview follows current, live and paused listening gain'
 	const projectPort = { loadInitial: async () => null, accept: async () => undefined };
 	const copy = {};
 	let playbackGain = 1;
-	const render = (): void => {
+	const render = () => {
 		const snapshot = { project: null, audioDevices: { playbackGain } };
 		root.render(<LocalProcessingOverlays activeSurface="text-to-speech" fileService={{ isDesktop: true, bridge }}
 			capabilities={{ assistanceAssets: true }} snapshot={snapshot} copy={copy} locale="en"

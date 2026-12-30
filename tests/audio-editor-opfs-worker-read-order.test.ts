@@ -4,8 +4,8 @@ import test from 'node:test';
 import { OpfsSyncWorkerRuntime } from '../src/common/editor/storage/opfs-sync-worker-runtime.ts';
 
 function fixture(failFirst = false) {
-	let release = (): void => {};
-	let entered = (): void => {};
+	let release = () => {};
+	let entered = () => {};
 	const held = new Promise<void>(resolve => { release = resolve; });
 	const started = new Promise<void>(resolve => { entered = resolve; });
 	const locked = new Set<string>();

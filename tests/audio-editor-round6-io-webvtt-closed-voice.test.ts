@@ -10,7 +10,7 @@ const identity = Object.freeze({
 	sequenceId: 'sequence-main', trackName: 'Interview', language: 'en',
 });
 const dialogue = 'Thinking about the interview.';
-const sidecar = (body: string): string => `WEBVTT\n\n00:00:01.000 --> 00:00:03.000\n${body}\n`;
+const sidecar = (body: string) => `WEBVTT\n\n00:00:01.000 --> 00:00:03.000\n${body}\n`;
 
 for (const italic of [false, true]) {
 	test(`normal WebVTT file imports a closed whole-cue voice with italic=${italic}`, async () => {

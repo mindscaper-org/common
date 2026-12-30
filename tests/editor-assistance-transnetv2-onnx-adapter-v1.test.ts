@@ -60,7 +60,7 @@ function output(
 	};
 }
 
-function firstByte(batch: { data: Uint8Array | Float32Array }, slot: number): number {
+function firstByte(batch: { data: Uint8Array | Float32Array }, slot: number) {
 	return batch.data[slot * ASSISTANCE_TRANSNET_V2_FRAME_BYTES];
 }
 

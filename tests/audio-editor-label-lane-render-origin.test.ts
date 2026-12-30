@@ -18,7 +18,7 @@ const LABEL_FRAME = 120_000;
 
 const lane = { getBoundingClientRect: () => ({ left: LANE_LEFT }) };
 
-function source(path: string): string {
+function source(path: string) {
 	return readFileSync(new URL(`../src/common/editor/ui/timeline/${path}`, import.meta.url), 'utf8');
 }
 
@@ -71,7 +71,7 @@ test('the timeline hands the label lane the render origin it draws with', () => 
 	);
 });
 
-function element(markup: string, name: string): string {
+function element(markup: string, name: string) {
 	const start = markup.indexOf(`<${name}`);
 	assert.notEqual(start, -1, `${name} is rendered`);
 	const end = markup.indexOf('/>', start);

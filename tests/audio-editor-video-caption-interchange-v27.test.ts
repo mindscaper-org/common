@@ -19,7 +19,7 @@ const IMPORT_IDENTITY = Object.freeze({
 	language: 'en-GB',
 });
 
-function captionTrack(overrides: Partial<VideoCaptionTrackV1> = {}): VideoCaptionTrackV1 {
+function captionTrack(overrides: Partial<VideoCaptionTrackV1> = {}) {
 	return normalizeVideoCaptionTrackV1({
 		schemaVersion: 1,
 		id: 'captions-en',
@@ -559,7 +559,7 @@ test('interchange rejects malformed encoding, timing, and unsupported formats', 
 	);
 });
 
-function minimalImsc(body: string, tickRate: number): string {
+function minimalImsc(body: string, tickRate: number) {
 	return '<tt xmlns="http://www.w3.org/ns/ttml" '
 		+ 'xmlns:ttp="http://www.w3.org/ns/ttml#parameter" '
 		+ 'xmlns:xml="http://www.w3.org/XML/1998/namespace" '
@@ -568,6 +568,6 @@ function minimalImsc(body: string, tickRate: number): string {
 		+ `<head/><body><div>${body}</div></body></tt>`;
 }
 
-function assertInterchangeError(run: () => unknown, code: string): void {
+function assertInterchangeError(run: () => unknown, code: string) {
 	assert.throws(run, (error: unknown) => error instanceof VideoCaptionInterchangeError && error.code === code);
 }

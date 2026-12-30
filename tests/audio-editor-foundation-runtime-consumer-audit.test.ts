@@ -375,7 +375,7 @@ function directBoundaryCalls(
 	boundaries: ReadonlySet<string>,
 ): readonly import('typescript').CallExpression[] {
 	const calls: import('typescript').CallExpression[] = [];
-	const walk = (candidate: Node): void => {
+	const walk = (candidate: Node) => {
 		if (candidate !== node && (isFunctionDeclaration(candidate) || isMethodDeclaration(candidate))) return;
 		if (isCallExpression(candidate) && boundaries.has(callName(candidate) ?? '')) calls.push(candidate);
 		forEachChild(candidate, walk);
@@ -400,7 +400,7 @@ function projectionIsAssigned(
 	entryPoint: FunctionLikeDeclaration,
 	call: import('typescript').CallExpression,
 	identifier: string,
-): boolean {
+) {
 	let owned = false;
 	visit(entryPoint, (node) => {
 		if (owned || call.getStart() < node.getStart() || call.getEnd() > node.getEnd()) return;
@@ -423,7 +423,7 @@ function propertyReads(node: Node): readonly { readonly name: string; readonly p
 
 function directTimingReads(node: FunctionLikeDeclaration): readonly { readonly name: string; readonly position: number }[] {
 	const reads: { name: string; position: number }[] = [];
-	const walk = (candidate: Node): void => {
+	const walk = (candidate: Node) => {
 		if (candidate !== node && (isFunctionDeclaration(candidate) || isMethodDeclaration(candidate))) return;
 		if (isPropertyAccessExpression(candidate) && TIMING_FIELDS.has(candidate.name.text)) {
 			reads.push({ name: candidate.name.text, position: candidate.getStart() });
@@ -451,7 +451,7 @@ async function sourceFiles(directory: string): Promise<string[]> {
 	return files;
 }
 
-function visit(node: Node, callback: (node: Node) => void): void {
+function visit(node: Node, callback: (node: Node) => void) {
 	callback(node);
 	forEachChild(node, (child) => visit(child, callback));
 }

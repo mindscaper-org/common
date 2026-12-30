@@ -94,6 +94,6 @@ function envelope() {
 	});
 }
 
-function uniqueName(): string {
+function uniqueName() {
 	return `cycle-envelope-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 }

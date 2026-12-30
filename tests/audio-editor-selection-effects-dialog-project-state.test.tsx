@@ -500,14 +500,14 @@ function menuItemNamed(root: ReactTestElement, label: string): ReactTestElement 
 	return item;
 }
 
-async function click(element: ReactTestElement): Promise<void> {
+async function click(element: ReactTestElement) {
 	await act(async () => {
 		void reactProps(element).onClick();
 		await Promise.resolve();
 	});
 }
 
-async function settle<Value>(completion: Deferred<Value>, value: Value): Promise<void> {
+async function settle<Value>(completion: Deferred<Value>, value: Value) {
 	await act(async () => {
 		completion.resolve(value);
 		await completion.promise;

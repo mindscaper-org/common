@@ -98,4 +98,4 @@ for (const changeAccount of [false, true]) test(`mounted original-download expir
 	}
 });
 
-function data(value: unknown): Response { return Response.json({ data: value }); }
+function data(value: unknown) { return Response.json({ data: value }); }

@@ -42,7 +42,7 @@ const spanArbitrary: fc.Arbitrary<Span> = fc.record({
 });
 const spansArbitrary = fc.array(spanArbitrary, { minLength: 0, maxLength: 8, size: 'max' });
 
-function endFrameOf(span: Span): number {
+function endFrameOf(span: Span) {
 	return span.timelineStartFrame + span.durationFrames;
 }
 
@@ -70,7 +70,7 @@ function modelRemainingRanges(clip: Span, cuts: readonly Span[]): Range[] {
 	return ranges;
 }
 
-function overlaps(first: Span, second: Span): boolean {
+function overlaps(first: Span, second: Span) {
 	return first.timelineStartFrame < endFrameOf(second) && second.timelineStartFrame < endFrameOf(first);
 }
 

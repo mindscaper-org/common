@@ -176,7 +176,7 @@ test('project-generation loss during inspection performs no cleanup, replay, or 
 	assert.ok(await fixture.repository.load('project-cycle'));
 });
 
-function isMutationEvent(event: string): boolean {
+function isMutationEvent(event: string) {
 	return /^(?:cleanup-|replay-|envelope:remove:)/u.test(event);
 }
 
@@ -330,7 +330,7 @@ function targetEvidence(envelope: TakeCycleRecoveryEnvelope): TakeCycleProjectPu
 	};
 }
 
-function digest(document: string): string {
+function digest(document: string) {
 	return digestScapeBytes(new TextEncoder().encode(document));
 }
 

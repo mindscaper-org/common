@@ -18,7 +18,7 @@ import {
 	type BundledAudioCodecHelperConfiguration,
 } from '../desktop/bundled-audio-codec-helper-configuration.ts';
 
-const digest = (value: Uint8Array): string => fixtureSha256(value);
+const digest = (value: Uint8Array) => fixtureSha256(value);
 
 class FakeChild implements BundledAudioCodecChild {
 	readonly posted: unknown[] = [];
@@ -84,7 +84,7 @@ test('bundled canaries wait for helper capacity before verifying or spawning ano
 	const started = deferred<void>();
 	const children: FakeChild[] = [];
 	let verifications = 0;
-	const finish = (child: FakeChild): void => {
+	const finish = (child: FakeChild) => {
 		child.emitMessage({ contractVersion: 1, type: 'result', result: { contractVersion: 1, status: 'canary' } });
 		child.emitExit(0);
 	};

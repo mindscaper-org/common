@@ -39,16 +39,16 @@ class PortRecordingWorkletNode {
 	disconnect(): void {}
 }
 
-function installWorkletNode(value: unknown): void {
+function installWorkletNode(value: unknown) {
 	Object.defineProperty(globalThis, 'AudioWorkletNode', { configurable: true, writable: true, value });
 }
 
-function restoreWorkletNode(previous: unknown): void {
+function restoreWorkletNode(previous: unknown) {
 	if (previous === undefined) Reflect.deleteProperty(globalThis, 'AudioWorkletNode');
 	else installWorkletNode(previous);
 }
 
-function liveEffectContext(): BaseAudioContext {
+function liveEffectContext() {
 	return {
 		sampleRate: 48_000,
 		currentTime: 0,
@@ -56,7 +56,7 @@ function liveEffectContext(): BaseAudioContext {
 	} as unknown as BaseAudioContext;
 }
 
-function messageEvent(data: UnknownRecord): MessageEvent<unknown> {
+function messageEvent(data: UnknownRecord) {
 	return { data } as MessageEvent<unknown>;
 }
 

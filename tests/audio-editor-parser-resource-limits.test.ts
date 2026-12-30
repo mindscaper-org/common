@@ -43,7 +43,7 @@ test('time entry rejects long invalid numbers, units and colon fields without ba
 	`);
 });
 
-function assertFinishes(source: string): void {
+function assertFinishes(source: string) {
 	const result = spawnSync(process.execPath, ['--import', 'tsx', '--input-type=module', '--eval', source], {
 		cwd: fileURLToPath(new URL('../', import.meta.url)), encoding: 'utf8', timeout: 5_000,
 	});

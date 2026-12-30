@@ -229,7 +229,7 @@ test('complete memory inventory rejects hidden malformed, mismatched, and over-l
 	await assert.rejects(fixture.inventory(), /authoritative key/iu);
 });
 
-function audioBinding(overrides: Partial<LinkedOriginalBinding> = {}): LinkedOriginalBinding {
+function audioBinding(overrides: Partial<LinkedOriginalBinding> = {}) {
 	return Object.freeze({
 		schemaVersion: LINKED_ORIGINAL_BINDING_SCHEMA_VERSION,
 		kind: 'audio' as const,
@@ -317,7 +317,7 @@ async function inventoryFixture(
 			),
 		seedPairs: async (
 			publications: readonly LinkedOriginalProvisionalRootPairPublication[],
-		): Promise<void> => {
+		) => {
 			if (!database) {
 				for (const publication of publications) {
 					memory.linkedVideoOriginalBindings.set(publication.key, publication.record);
@@ -335,7 +335,7 @@ async function inventoryFixture(
 				}
 			});
 		},
-		seedRoots: async (roots: readonly LinkedOriginalProvisionalRoot[]): Promise<void> => {
+		seedRoots: async (roots: readonly LinkedOriginalProvisionalRoot[]) => {
 			if (!database) {
 				for (const root of roots) memory.linkedOriginalProvisionalRoots.set(root.key, root);
 				return;

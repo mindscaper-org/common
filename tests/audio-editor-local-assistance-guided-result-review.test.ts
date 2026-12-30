@@ -110,7 +110,7 @@ function completedResult(workflow: AssistanceWorkflowV1) {
 		workflowId: workflow.workflowId, stageIds: workflow.stageIds, outputs: workflow.outputs });
 }
 
-function jsonBlob(value: unknown, slotId: string): Blob {
+function jsonBlob(value: unknown, slotId: string) {
 	return new Blob([JSON.stringify(value)], {
 		type: `application/vnd.soundscaper.${slotId}+json`,
 	});

@@ -251,7 +251,7 @@ function planRequest(proxy: VideoProxyClaimRecord, timing: VideoProxyClaimRecord
 	};
 }
 
-function seedClaims(database: IDBDatabase, ...claims: readonly object[]): Promise<void> {
+function seedClaims(database: IDBDatabase, ...claims: readonly object[]) {
 	return transact(database, MEDIA_ASSET_STAGING_STORE_NAME, 'readwrite', ({ mediaAssetStaging }) => {
 		for (const claimRecord of claims) mediaAssetStaging.put(claimRecord);
 	});
@@ -263,6 +263,6 @@ function storedClaims(database: IDBDatabase, ...keys: readonly string[]): Promis
 	));
 }
 
-function uniqueName(prefix: string): string {
+function uniqueName(prefix: string) {
 	return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2)}`;
 }

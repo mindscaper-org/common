@@ -166,6 +166,6 @@ test('inserting beyond the 4096-point cap fails without partially mutating the l
 	assert.equal(lane.points.some(({ id }) => id === 'overflow'), false);
 });
 
-function sequenceIds(...ids: string[]): () => string {
+function sequenceIds(...ids: string[]) {
 	return () => ids.shift()!;
 }

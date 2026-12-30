@@ -222,7 +222,7 @@ test('zoom precision retains replacement drafts until blur and refuses fractiona
 	} finally { await mounted.unmount(); }
 });
 
-function renderPage(overrides: Readonly<Record<string, unknown>> = {}): string {
+function renderPage(overrides: Readonly<Record<string, unknown>> = {}) {
 	return renderToStaticMarkup(<EditingPreferencesPage
 		controller={{ actions: { preferences: { update: () => undefined } } }}
 		preferences={preferences(overrides)}
@@ -275,7 +275,7 @@ async function mountPage(overrides: Readonly<Record<string, unknown>> = {}) {
 	};
 }
 
-async function clickCheckbox(root: ReactTestElement, label: string): Promise<void> {
+async function clickCheckbox(root: ReactTestElement, label: string) {
 	const checkbox = root.querySelectorAll('[role="checkbox"]')
 		.find((candidate) => candidate.getAttribute('aria-label') === label);
 	assert.ok(checkbox, `Missing checkbox ${label}.`);
@@ -285,7 +285,7 @@ async function clickCheckbox(root: ReactTestElement, label: string): Promise<voi
 	});
 }
 
-async function chooseRadio(root: ReactTestElement, name: string, value: string): Promise<void> {
+async function chooseRadio(root: ReactTestElement, name: string, value: string) {
 	const radio = root.querySelectorAll('input').find((candidate) => {
 		const props = reactProps(candidate) as { name?: string; value?: string };
 		return props.name === name && props.value === value;
@@ -312,7 +312,7 @@ async function dropdownOptions(root: ReactTestElement, label: string): Promise<s
 	return options;
 }
 
-async function chooseDropdown(root: ReactTestElement, label: string, optionLabel: string): Promise<void> {
+async function chooseDropdown(root: ReactTestElement, label: string, optionLabel: string) {
 	const trigger = dropdownTrigger(root, label);
 	await act(async () => {
 		reactProps(trigger).onClick({});

@@ -66,7 +66,7 @@ function deterministicSource(frameCount: number): readonly Float32Array[] {
 	return Object.freeze([left, right]);
 }
 
-function assertPcmParity(exact: readonly Float32Array[], realtime: readonly Float32Array[]): void {
+function assertPcmParity(exact: readonly Float32Array[], realtime: readonly Float32Array[]) {
 	assert.equal(realtime.length, exact.length);
 	for (let channel = 0; channel < exact.length; channel += 1) {
 		assert.equal(realtime[channel].length, exact[channel].length);

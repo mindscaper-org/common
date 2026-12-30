@@ -433,7 +433,7 @@ function scaledGrayRgba(frame: ReturnType<typeof square>, scale: number) {
 	return rgba(width, height, values);
 }
 
-function centroidX(frame: Readonly<{ width: number; height: number; pixels: Uint8Array }>): number {
+function centroidX(frame: Readonly<{ width: number; height: number; pixels: Uint8Array }>) {
 	let weighted = 0;
 	let total = 0;
 	for (let y = 0; y < frame.height; y += 1) {

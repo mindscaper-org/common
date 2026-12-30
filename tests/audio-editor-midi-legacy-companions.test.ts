@@ -11,7 +11,7 @@ import { legacyAupFiles } from './helpers/more200-legacy-aup-file.ts';
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
 
-function midiFile(): File {
+function midiFile() {
 	return new File([Uint8Array.from(writeMidiFile({ sampleRate: 48_000, tempos: [], signatures: [], tracks: [{ name: 'Extra MIDI',
 		notes: [{ id: 'n', pitch: 60, channel: 0, velocity: 90, startFrame: 0, durationFrames: 4800 }] }] }))], 'Extra MIDI.mid');
 }

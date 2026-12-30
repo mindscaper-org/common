@@ -101,7 +101,7 @@ class Endpoint {
 	terminate(): void {}
 }
 
-async function waitUntil(ready: () => boolean): Promise<void> {
+async function waitUntil(ready: () => boolean) {
 	for (let attempt = 0; attempt < 100; attempt += 1) {
 		if (ready()) return;
 		await delay(1);

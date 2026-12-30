@@ -37,7 +37,7 @@ function withBurstAt(start: number): Float32Array {
 	return channel;
 }
 
-function render(channel: Float32Array): Float32Array {
+function render(channel: Float32Array) {
 	return applyLegacyCompressorChannel(channel, SAMPLE_RATE, SETTINGS) as Float32Array;
 }
 

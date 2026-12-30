@@ -28,7 +28,7 @@ test('export format checks stay with the menu-opened export surface', () => {
 const REPOSITORY_ROOT = new URL('../', import.meta.url);
 
 /** The relative specifiers one repository module statically imports for value. */
-function importsOf(path: string): readonly string[] {
+function importsOf(path: string) {
 	return staticRelativeImports(readFileSync(fileURLToPath(new URL(path, REPOSITORY_ROOT)), 'utf8'));
 }
 

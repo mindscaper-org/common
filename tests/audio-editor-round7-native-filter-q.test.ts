@@ -39,7 +39,7 @@ function nativeCutoffGain(filter: ReturnType<typeof installedFilter>): number {
 	return Math.hypot(numeratorReal, numeratorImaginary) / Math.hypot(denominatorReal, denominatorImaginary);
 }
 
-function scheduledNativeValue(param: MockParam, time: number): number {
+function scheduledNativeValue(param: MockParam, time: number) {
 	const events = param.events as readonly (readonly ['set' | 'ramp', number, number])[];
 	let previousValue = 0;
 	let previousTime = 0;

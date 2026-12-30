@@ -14,7 +14,7 @@ function ready(photoId: string, tier: 'thumbnail' | 'fit-screen' = 'thumbnail') 
 	return Object.freeze({ outcome: 'ready', cache: 'hit', notices: Object.freeze([]),
 		preview: Object.freeze({ photoId, tier, descriptor, byteLength: 4, outputSha256: fixtureSha256(bytes), body: new Blob([bytes]) }) });
 }
-function canvas(): HTMLCanvasElement { return { width: 0, height: 0 } as HTMLCanvasElement; }
+function canvas() { return { width: 0, height: 0 } as HTMLCanvasElement; }
 function owner() {
 	const painted: string[] = [], cleared: HTMLCanvasElement[] = [];
 	const presentation = new PixelPreviewPresentationV1({

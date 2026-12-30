@@ -8,8 +8,8 @@ import { midiServiceFixture } from './helpers/midi-service-fixture.ts';
 
 const programOrder = /program.*(order|onset|assignment)/iu;
 const on = [0, 144, 60, 100], off = [0x83, 0x60, 128, 60, 0];
-const pc = (program: number, channel = 0): number[] => [0, 192 | channel, program];
-const port = (value: number): number[] => [0, 255, 33, 1, value];
+const pc = (program: number, channel = 0) => [0, 192 | channel, program];
+const port = (value: number) => [0, 255, 33, 1, value];
 function smf(...tracks: readonly (readonly number[])[]): Uint8Array<ArrayBuffer> {
 	const bytes = [77, 84, 104, 100, 0, 0, 0, 6, 0, tracks.length === 1 ? 0 : 1, 0, tracks.length, 1, 224];
 	for (const track of tracks) {
@@ -18,7 +18,7 @@ function smf(...tracks: readonly (readonly number[])[]): Uint8Array<ArrayBuffer>
 	}
 	return Uint8Array.from(bytes);
 }
-function roundtrip(...tracks: readonly (readonly number[])[]): void {
+function roundtrip(...tracks: readonly (readonly number[])[]) {
 	const document = parseMidiFile(smf(...tracks), { sampleRate: 8000 });
 	assert.equal(document.tracks.flatMap(track => track.notes).length, 1);
 	assert.doesNotThrow(() => parseMidiFile(writeMidiFile(document), { sampleRate: 8000 }));

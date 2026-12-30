@@ -11,7 +11,7 @@ const PROVIDER = { kind: 'audiocity', apiOrigin: 'http://127.0.0.1:8088', webOri
 const CONFIGURATION = { backendOrigin: BACKEND, provider: PROVIDER };
 const PROJECT_ID = '00000000-0000-4000-8000-000000000001';
 const SNAPSHOT_ID = '00000000-0000-4000-8000-000000000002';
-function authorize(origin: string = PROVIDER.apiOrigin, backend: string = BACKEND): string {
+function authorize(origin: string = PROVIDER.apiOrigin, backend: string = BACKEND) {
 	const url = new URL('/auth/authorize', origin);
 	for (const [key, value] of Object.entries({ client_id: 'client', response_type: 'code', state: 'opaque',
 		redirect_uri: `${backend}/api/audiocom/oauth/callback`, scope: 'all',

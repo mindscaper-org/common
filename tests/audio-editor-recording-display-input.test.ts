@@ -9,7 +9,7 @@ import {
 } from '../src/common/editor/recording-display-input.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 
-function installCaptureController(context: TestContext, value: unknown): void {
+function installCaptureController(context: TestContext, value: unknown) {
 	const restoreCaptureController = captureTestProperty(globalThis, 'CaptureController');
 	Object.defineProperty(globalThis, 'CaptureController', { configurable: true, value });
 	context.after(restoreCaptureController);

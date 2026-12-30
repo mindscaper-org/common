@@ -181,7 +181,7 @@ function inspectWithRunner(
 	format: 'mp4' | 'webm',
 	runnerValue: ExternalFfmpegProcessRunner,
 	outputPath = `${WORKING_DIRECTORY}/canary.${format}`,
-): Promise<void> {
+) {
 	return inspectExternalFfmpegVideoCanaryOutput({
 		format, ffprobePath: FFPROBE_PATH, outputPath,
 		workingDirectory: WORKING_DIRECTORY, runner: runnerValue,
@@ -192,7 +192,7 @@ function runner(
 	run: (request: ExternalFfmpegProcessRequest) => ExternalFfmpegProcessResult,
 ): ExternalFfmpegProcessRunner {
 	return Object.freeze({
-		run: async (request: ExternalFfmpegProcessRequest): Promise<ExternalFfmpegProcessResult> => run(request),
+		run: async (request: ExternalFfmpegProcessRequest) => run(request),
 	});
 }
 

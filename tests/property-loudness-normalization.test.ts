@@ -112,7 +112,7 @@ test('a quieter measurement never earns less gain than a louder one', () => {
 			(first, second, truePeak, target) => {
 				const quieter = Math.min(first, second);
 				const louder = Math.max(first, second);
-				const gainOf = (loudness: number): number => computeLoudnessNormalization(
+				const gainOf = (loudness: number) => computeLoudnessNormalization(
 					{ loudnessValue: loudness, maxTruePeakLevel: truePeak },
 					target,
 				).gainDb;

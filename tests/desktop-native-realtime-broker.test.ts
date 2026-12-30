@@ -132,7 +132,7 @@ function offer(overrides: Record<string, unknown> = {}): Record<string, unknown>
 	};
 }
 
-function authorized(outcome: NativeRealtimeAuthorization): number {
+function authorized(outcome: NativeRealtimeAuthorization) {
 	assert.equal(outcome.status, 'authorized');
 	if (outcome.status !== 'authorized') throw new Error('unreachable');
 	return outcome.generation;
@@ -151,7 +151,7 @@ function refused(outcome: NativeRealtimeAuthorization | NativeRealtimeBrokerOutc
 }
 
 /** Nothing but `close` may ever be named on a port main hands across. */
-function assertNeverRead(probe: PortProbe): void {
+function assertNeverRead(probe: PortProbe) {
 	assert.deepEqual([...new Set(probe.touched)].sort(), ['close'],
 		'the broker must only ever name close() on a transferred port');
 }

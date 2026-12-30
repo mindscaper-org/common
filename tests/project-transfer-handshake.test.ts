@@ -41,7 +41,7 @@ interface Wire {
 function createWire(): Wire {
 	const senderListeners = new Set<Listener>();
 	const receiverListeners = new Set<Listener>();
-	const deliver = (listeners: Set<Listener>, origin: string, data: unknown): void => {
+	const deliver = (listeners: Set<Listener>, origin: string, data: unknown) => {
 		queueMicrotask(() => {
 			for (const listener of [...listeners]) listener({ origin, data });
 		});
@@ -151,7 +151,7 @@ function entry(entryId: string, byte: number, byteLength = 4): ProjectTransferEn
 	return { entryId, name: `${entryId}.scape`, byteLength, payload, conversionReportSidecar: null };
 }
 
-async function settle(): Promise<void> {
+async function settle() {
 	for (let turn = 0; turn < 8; turn += 1) await Promise.resolve();
 }
 

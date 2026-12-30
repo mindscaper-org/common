@@ -14,7 +14,7 @@ import {
 	createAudioSource,
 	createAudioTrack,
 } from '../src/common/editor/project-media-factory.ts';
-import { createAudioEditorProjectV17, type AudioEditorProjectV17 } from '../src/common/editor/project-v17.ts';
+import { createAudioEditorProjectV17 } from '../src/common/editor/project-v17.ts';
 import { createImportedSourceProvenance } from '../src/common/editor/source-provenance.ts';
 import { MockAudioBuffer, MockAudioContext } from './helpers/mock-audio-context.js';
 import { MockGainRenderingOfflineAudioContext } from './helpers/audio-editor-runtime-harness.js';
@@ -177,7 +177,7 @@ function constantBuffer(value: number): MockAudioBuffer {
 	return buffer;
 }
 
-function project(): AudioEditorProjectV17 {
+function project() {
 	return createAudioEditorProjectV17({
 		id: 'rendered-take-comp-project',
 		title: 'Rendered take comp project',

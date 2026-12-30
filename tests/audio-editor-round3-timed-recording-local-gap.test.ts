@@ -8,7 +8,7 @@ import {
 	updateTimedRecordingDialogStart,
 } from '../src/common/editor/ui/dialogs/timed-recording-dialog-model.ts';
 
-function inBerlin(check: () => void): void {
+function inBerlin(check: () => void) {
 	const previous = process.env.TZ;
 	process.env.TZ = 'Europe/Berlin';
 	try { check(); } finally {

@@ -6,7 +6,7 @@ import test from 'node:test';
 import { createEmbeddedMp3ChapterTag, embedAudioChapters } from '../src/common/editor/audio-embedded-chapter-container.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
-function synchsafe(bytes: Uint8Array, offset: number): number {
+function synchsafe(bytes: Uint8Array, offset: number) {
 	return bytes.subarray(offset, offset + 4).reduce((value, byte) => value * 128 + byte, 0);
 }
 

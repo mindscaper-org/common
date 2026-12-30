@@ -139,7 +139,7 @@ const DESCRIPTOR_FIELDS = ['sourceId', 'kind', 'encoding', 'entry', 'mimeType', 
 
 function reference(
 	overrides: Readonly<Record<string, unknown>> = {},
-): ScapeVideoProxyArchiveReference {
+) {
 	return {
 		storageKey: `video-proxy-sha256:${PROXY_SHA}`,
 		mimeType: 'video/mp4',

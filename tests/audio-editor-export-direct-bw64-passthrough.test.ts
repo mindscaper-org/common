@@ -402,7 +402,7 @@ function wavLayout(plan: PassthroughPlan): ReturnType<typeof inspectWavLayout> {
 	});
 }
 
-function createPassthroughPlan(project: AudioEditorProjectCurrent): PassthroughPlan {
+function createPassthroughPlan(project: AudioEditorProjectCurrent) {
 	return createExportPlan(project, {
 		format: 'bw64', bitDepth: 16, dither: 'none', includeTail: false,
 		mobile: true, livePcmBytes: 321 * 1024 ** 2,
@@ -527,10 +527,10 @@ function splitCompleteRiffChunks(bytes: Uint8Array): readonly Uint8Array[] {
 	return Object.freeze(result);
 }
 
-function writeAscii(output: Uint8Array, offset: number, value: string): void {
+function writeAscii(output: Uint8Array, offset: number, value: string) {
 	for (let index = 0; index < value.length; index += 1) output[offset + index] = value.charCodeAt(index);
 }
 
-function ascii(bytes: Uint8Array, offset: number, length: number): string {
+function ascii(bytes: Uint8Array, offset: number, length: number) {
 	return String.fromCharCode(...bytes.subarray(offset, offset + length));
 }

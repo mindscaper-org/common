@@ -23,7 +23,7 @@ type FileService = Awaited<ReturnType<typeof sesxDesktopHardwareFixture>>['fileS
 
 function openFromDesktop(controller: Controller, fileService: FileService, inspect?: (descriptor: {
 	readonly id: string; readonly name: unknown; readonly mimeType: unknown; readonly readProfile: unknown;
-}) => void): Promise<number> {
+}) => void) {
 	return openDesktopWorkspaceFiles({
 		fileService,
 		getProjectId: () => controller.project?.id ?? null,

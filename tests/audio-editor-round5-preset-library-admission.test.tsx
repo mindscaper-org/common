@@ -98,7 +98,7 @@ test('completed preset Save canonicalizes accented names without changing the ty
 	} finally { await fixture.cleanup(); }
 });
 
-function effectivelyDisabled(control: ReactTestElement): boolean {
+function effectivelyDisabled(control: ReactTestElement) {
 	const fieldset = control.closest('fieldset');
 	return Boolean(reactProps(control).disabled || (fieldset && reactProps(fieldset).disabled));
 }
@@ -148,7 +148,7 @@ async function mountPresets(options: Readonly<{
 			render();
 		} } } };
 	bindFramescaperSelectedAuthoringController({ controller, store: {} as AudioEditorProjectStore });
-	const render = (): void => root.render(<FramescaperSelectedVisualAuthoringDialog surface="video-visual-preset"
+	const render = () => root.render(<FramescaperSelectedVisualAuthoringDialog surface="video-visual-preset"
 		controller={controller} project={project} selectedClipId={options.selected ? 'picture' : null}
 		playheadSample={0} editingBlocked={options.editingBlocked ?? false} readOnly={options.readOnly ?? false}
 		run={operation => operation()} onClose={() => {}} />);

@@ -14,7 +14,7 @@ const CREDITS = { originalArtist: 'Original performer', composer: 'Composer & co
 	producer: 'Producer', arranger: 'Arranger', genre: 'Genre', copyright: '© Reviewed owner', website: 'https://example.test/credits' };
 const FIELDS = ['OriginalArtist', 'Composer', 'Songwriter', 'Producer', 'Arranger', 'Genre', 'Copyright', 'Website'] as const;
 
-function metadataXml(): string {
+function metadataXml() {
 	return '<MetaData><Title>Credits</Title><Artist>Performer</Artist><Album>Album</Album>'
 		+ FIELDS.slice(0, 5).map((field, index) => `<${field}><![CDATA[${Object.values(CREDITS)[index]}]]></${field}>`).join('')
 		+ '<Year>2026</Year>' + FIELDS.slice(5).map((field, index) => `<${field}><![CDATA[${Object.values(CREDITS)[index + 5]}]]></${field}>`).join('')

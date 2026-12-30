@@ -30,7 +30,7 @@ test('an open menu follows viewport bounds and restores its anchor when space re
 			listeners.get(type)?.delete(listener);
 		} },
 	});
-	const resize = async (width: number): Promise<void> => {
+	const resize = async (width: number) => {
 		Object.assign(window, { innerWidth: width });
 		await act(async () => {
 			for (const listener of listeners.get('resize') ?? []) {

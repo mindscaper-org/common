@@ -31,7 +31,7 @@ function fixture(type: DialogType) {
 	const controller = { actions: {
 		project: { clear: operation, remove: operation, openById: operation }, track: { resample: operation },
 	} };
-	const render = (projectId = 'original'): void => root.render(<EditorDialog
+	const render = (projectId = 'original') => root.render(<EditorDialog
 		type={type} value="24000" onValueChange={() => undefined} trackId="track" controller={controller}
 		snapshot={{ project: { id: projectId, sampleRate: 48_000 }, selectedTrackId: 'track',
 			projects: [{ id: 'saved-target', title: 'Saved target', updatedAt: 0 }] }}
@@ -40,7 +40,7 @@ function fixture(type: DialogType) {
 			operations.push(promise);
 			return promise;
 		}} onClose={() => { closed++; root.render(<div />); }} />);
-	const press = (label: string): void => {
+	const press = (label: string) => {
 		const button = dom.container.querySelectorAll('button').find(element => element.textContent.startsWith(label));
 		assert.ok(button);
 		reactProps(button).onClick?.();

@@ -498,7 +498,7 @@ test('drag preview does not reuse a peak plan after zoom makes its buckets too w
 	assert.equal(zoomed.waveformPending, true);
 });
 
-function timelineName(title: string, sourceName: string): string {
+function timelineName(title: string, sourceName: string) {
 	const namedSource = { ...source, name: sourceName };
 	return createTimelineClipViewModel({
 		...base,

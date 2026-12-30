@@ -20,7 +20,7 @@ const job = { jobId: 'model-job-1', familyId: 'onnxruntime-node', modelIds: ['tr
 const proof = { provider: 'webgpu' as const, proof: 'onnx-profile' as const,
 	gpuWorkCount: 12, cpuWorkCount: 2 };
 
-async function fixture(run: (directory: string) => Promise<void>): Promise<void> {
+async function fixture(run: (directory: string) => Promise<void>) {
 	const previous = keys.map(key => process.env[key]);
 	const directory = await allocateTestTempDirectory('scape-gpu-evidence-test-');
 	process.env.SOUNDSCAPER_LOCAL_ASSISTANCE_REAL_MODELS = '1';

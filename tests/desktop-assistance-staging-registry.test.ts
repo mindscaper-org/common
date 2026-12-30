@@ -41,7 +41,7 @@ function bytes(...values: string[]): AsyncIterable<Uint8Array> {
 	});
 }
 
-function sha256(value: string): string {
+function sha256(value: string) {
 	return fixtureSha256(value);
 }
 

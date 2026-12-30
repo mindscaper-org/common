@@ -31,7 +31,7 @@ function render(processor: Processor, input: Float32Array[], sizes = [128]): Flo
 	return output;
 }
 
-function frequency(samples: Float32Array, rate: number, start = .35, end = .85): number {
+function frequency(samples: Float32Array, rate: number, start = .35, end = .85) {
 	const crossings: number[] = [];
 	for (let frame = Math.round(start * rate) + 1; frame < end * rate; frame++) {
 		const left = samples[frame - 1], right = samples[frame];

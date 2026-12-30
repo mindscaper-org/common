@@ -13,7 +13,6 @@ import {
 	revalidateDurableRootGrant,
 	revokeDurableRootGrant,
 	type DurableRootGrantObservationV1,
-	type DurableRootGrantV1,
 } from '../src/common/editor/native-durable-root-grant.ts';
 import {
 	computeNativeScratchQuota,
@@ -258,7 +257,7 @@ test('cleanup deletes only a directory it can prove it owns', () => {
 	}
 });
 
-function root(): DurableRootGrantV1 {
+function root() {
 	return createDurableRootGrantV1({
 		grantId: GRANT_ID,
 		canonicalPath: '/home/user/Exports',

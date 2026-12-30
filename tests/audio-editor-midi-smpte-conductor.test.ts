@@ -15,7 +15,7 @@ import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 const offset = (hour: number) => [0, 255, 0x54, 5, hour, 0, 0, 0, 0];
 const note = [0, 0x90, 60, 100, 0x83, 0x60, 0x80, 60, 0];
 const tempo = [0, 255, 81, 3, 7, 161, 32];
-function file(format: 0 | 1, tracks: readonly (readonly number[])[]): Uint8Array<ArrayBuffer> {
+function file(format: 0 | 1, tracks: readonly (readonly number[])[]) {
 	return Uint8Array.from([77, 84, 104, 100, 0, 0, 0, 6, 0, format, tracks.length >> 8, tracks.length & 255, 1, 224,
 		...tracks.flatMap(events => {
 			const track = [...events, 0, 255, 47, 0];

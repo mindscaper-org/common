@@ -580,7 +580,7 @@ function fakeChild(video: Writable, audio: Writable | null, omitPrivatePipes = f
 	}) as unknown as FakeChild;
 }
 
-async function pending(promise: Promise<unknown>): Promise<boolean> {
+async function pending(promise: Promise<unknown>) {
 	return Promise.race([promise.then(() => false, () => false), Promise.resolve(true)]);
 }
 

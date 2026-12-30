@@ -39,7 +39,7 @@ const PROTOCOL_MODULES = [
 
 function editorModulesNamed(prefix: string): string[] {
 	const found: string[] = [];
-	const walk = (directory: string, label: string): void => {
+	const walk = (directory: string, label: string) => {
 		for (const entry of readdirSync(directory, { withFileTypes: true })) {
 			if (entry.isDirectory()) walk(`${directory}${entry.name}/`, `${label}${entry.name}/`);
 			else if (entry.name.startsWith(prefix)) found.push(`${label}${entry.name}`);

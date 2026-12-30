@@ -11,7 +11,6 @@ import {
 	createAudioTrack,
 } from '../src/common/editor/project-media-factory.ts';
 import { createAudioEditorProjectV17 } from '../src/common/editor/project-v17.ts';
-import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
 
 /**
  * The two edit paths that moved a track's material without its take graph.
@@ -109,7 +108,7 @@ function insertCommand(
 	project: ReturnType<typeof takeProject>,
 	startFrame: number,
 	endFrame: number,
-): AudioEditorCommand {
+) {
 	return prepareThreePointEditCommand(project, {
 		mode: 'insert',
 		startFrame,

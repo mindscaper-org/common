@@ -26,7 +26,7 @@ function delayed(input: Float32Array, frames: number): Float32Array {
 	return input.map((_, frame) => input[frame - frames] ?? 0);
 }
 
-function signal(frame: number, rate: number): number {
+function signal(frame: number, rate: number) {
 	let value = 0;
 	for (let index = 0; index < 29; index++) {
 		const frequency = 173 + index * 173.17 + index ** 2 * 1.733;

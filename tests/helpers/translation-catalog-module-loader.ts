@@ -21,7 +21,7 @@ export async function loadBundledTranslationCatalogModule(
 	async function materialize(text: string, importer: string): Promise<string> {
 		const syntax = ts.createSourceFile('translation-catalog-generated.mjs', text, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
 		const references: Array<Readonly<{ specifier: string; start: number; end: number }>> = [];
-		const visit = (node: ts.Node): void => {
+		const visit = (node: ts.Node) => {
 			const literal = ts.isImportDeclaration(node) || ts.isExportDeclaration(node) ? node.moduleSpecifier
 				: ts.isCallExpression(node) && node.expression.kind === ts.SyntaxKind.ImportKeyword ? node.arguments[0] : undefined;
 			if (literal && ts.isStringLiteralLike(literal)) references.push({ specifier: literal.text,

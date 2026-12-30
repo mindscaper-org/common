@@ -37,6 +37,6 @@ test('annotation layer and panel share one interaction lifecycle authority', () 
 	]) assert.match(shared, new RegExp(`\\b${authority}\\b`, 'u'), authority);
 });
 
-function source(fileName: string): string {
+function source(fileName: string) {
 	return readFileSync(new URL(fileName, timelineDirectory), 'utf8');
 }

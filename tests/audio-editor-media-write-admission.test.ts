@@ -183,7 +183,7 @@ function assertRejectedWith(
 	result: PromiseSettledResult<unknown> | undefined,
 	pattern: RegExp,
 	message: string,
-): void {
+) {
 	assert.equal(result?.status, 'rejected', message);
 	if (result?.status === 'rejected') assert.match(String(result.reason), pattern, message);
 }
@@ -211,7 +211,7 @@ async function settlementsBeforeRelease(
 	}
 }
 
-async function requireDirectoryAdmission(started: Promise<void>, beginning: Promise<unknown>): Promise<void> {
+async function requireDirectoryAdmission(started: Promise<void>, beginning: Promise<unknown>) {
 	await Promise.race([
 		started,
 		beginning.then(
@@ -221,7 +221,7 @@ async function requireDirectoryAdmission(started: Promise<void>, beginning: Prom
 	]);
 }
 
-async function requireDatabaseAdmission(started: Promise<void>, beginning: Promise<unknown>): Promise<void> {
+async function requireDatabaseAdmission(started: Promise<void>, beginning: Promise<unknown>) {
 	await Promise.race([
 		started,
 		beginning.then(
@@ -323,6 +323,6 @@ function deferredValue<Value>(): Readonly<{ promise: Promise<Value>; resolve(val
 	};
 }
 
-function uniqueDatabaseName(prefix: string): string {
+function uniqueDatabaseName(prefix: string) {
 	return `${prefix}-${Date.now()}-${Math.random()}`;
 }

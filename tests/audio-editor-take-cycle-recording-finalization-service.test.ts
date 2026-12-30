@@ -419,7 +419,7 @@ function targetEvidence(envelope: TakeCycleRecoveryEnvelope): TakeCycleProjectPu
 	};
 }
 
-function digest(document: string): string {
+function digest(document: string) {
 	return digestScapeBytes(new TextEncoder().encode(document));
 }
 

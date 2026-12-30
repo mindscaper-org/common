@@ -26,7 +26,7 @@ test('unchanged large selections narrow by local row membership on repeated noti
 	const first = reader.read(props);
 	let probes = 0;
 	const has = Set.prototype.has;
-	context.mock.method(Set.prototype, 'has', function (this: Set<unknown>, value: unknown): boolean {
+	context.mock.method(Set.prototype, 'has', function (this: Set<unknown>, value: unknown) {
 		probes += 1;
 		return has.call(this, value);
 	});

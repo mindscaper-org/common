@@ -159,7 +159,7 @@ test('V3 checkpoint admission uses the shared durable representation for a V14 i
 	});
 });
 
-function runningImageSequenceRecord(): NativeQueueRecordV3 {
+function runningImageSequenceRecord() {
 	return runningImageSequenceRecordV3('ab'.repeat(20));
 }
 
@@ -226,6 +226,6 @@ function frame(
 	});
 }
 
-function longRelativePath(frameIndex: number): string {
+function longRelativePath(frameIndex: number) {
 	return `${['a', 'b', 'c', 'd'].map((letter) => letter.repeat(200)).join('/')}/frame-${String(frameIndex).padStart(6, '0')}.png`;
 }

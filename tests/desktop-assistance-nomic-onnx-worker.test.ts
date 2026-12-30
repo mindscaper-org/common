@@ -88,7 +88,7 @@ async function fixture(
 	});
 }
 
-function transcript(text: string): string {
+function transcript(text: string) {
 	return JSON.stringify(createAssistanceTranscript({
 		sourceId: 'source-a', sampleRate: 48_000, modelId: 'whisper-large-v3-turbo',
 		segments: [{ startFrame: 0, endFrame: 48_000, text }],

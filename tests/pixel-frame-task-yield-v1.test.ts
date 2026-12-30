@@ -8,7 +8,7 @@ import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const OPTIONS = { concurrency: false, timeout: 10_000 };
 
-async function withScheduler(value: unknown, run: (timerCalls: () => number) => Promise<void>): Promise<void> {
+async function withScheduler(value: unknown, run: (timerCalls: () => number) => Promise<void>) {
 	const scheduler = Object.getOwnPropertyDescriptor(globalThis, 'scheduler'), nativeTimer = globalThis.setTimeout;
 	let calls = 0;
 	Object.defineProperty(globalThis, 'scheduler', { configurable: true, value });

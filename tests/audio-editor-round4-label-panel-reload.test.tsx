@@ -24,7 +24,7 @@ test('a persisted Labels panel survives reload before the project arrives and re
 		tracks: [{ id: 'captions', type: 'label', name: 'Captions', labels: [
 			{ id: 'intro', title: 'Edited intro', startFrame: 11_025, endFrame: 77_175 },
 		] }] });
-	const render = async (current: SoundscaperProject | null): Promise<void> => {
+	const render = async (current: SoundscaperProject | null) => {
 		await act(async () => root.render(<WorkspacePanelContent panelId="labels" controller={controller}
 			snapshot={{ project: current, selectedTrackId: 'captions', selection: { startFrame: 0, endFrame: 0 }, readOnly: false }}
 			copy={ENGLISH_COPY} locale="en" run={(operation: () => unknown) => operation()} fileService={null}

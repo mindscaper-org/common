@@ -38,7 +38,7 @@ export function createMacroThreadOwner() {
 			name, execArgv: [], resourceLimits: { maxOldGenerationSizeMb: 512 },
 		});
 		const listeners = new Map<string, Set<(event: never) => void>>();
-		const emit = (type: string, event: WorkerEvent): void => {
+		const emit = (type: string, event: WorkerEvent) => {
 			for (const listener of listeners.get(type) ?? []) listener(event as never);
 		};
 		const exited = new Promise<void>(resolve => {
@@ -74,7 +74,7 @@ export function createMacroThreadOwner() {
 	};
 	const snapshot = () => records.map(record => ({ sourceSha256: record.sourceSha256,
 		exitCode: record.exitCode, terminationRequested: record.terminationRequested, events: structuredClone(record.events) }));
-	const dispose = (): Promise<void> => {
+	const dispose = () => {
 		disposal ??= (async () => {
 			try {
 				const terminations = await Promise.allSettled(records.map(terminate));

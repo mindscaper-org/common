@@ -29,7 +29,7 @@ interface SharedHistory {
  * (src/common/editor/controller/document/project-mutation-service.ts): a position in the
  * whole sequence of commits rather than an index into the bounded stack.
  */
-function macroDepth(history: SharedHistory): number {
+function macroDepth(history: SharedHistory) {
 	return (history.dropped ?? 0) + history.undoStack.length;
 }
 
@@ -37,7 +37,7 @@ function trackNames(history: SharedHistory): readonly string[] {
 	return history.present.tracks.map(({ name }) => name);
 }
 
-function commit(history: SharedHistory, name: string): SharedHistory {
+function commit(history: SharedHistory, name: string) {
 	return executeEditorCommand(history, { type: 'track/add', track: { name } }) as SharedHistory;
 }
 

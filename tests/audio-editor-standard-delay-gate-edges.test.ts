@@ -16,7 +16,7 @@ function render(processor: Processor, input: readonly Float32Array[]): Float32Ar
 }
 
 function observedConstructor<Constructor extends Float32ArrayConstructor | Float64ArrayConstructor>(
-	constructor: Constructor, sizes: number[]): Constructor {
+	constructor: Constructor, sizes: number[]) {
 	return new Proxy(constructor, {
 		construct(target, argumentsList, newTarget) {
 			const array = Reflect.construct(target, argumentsList, newTarget) as Float32Array | Float64Array;

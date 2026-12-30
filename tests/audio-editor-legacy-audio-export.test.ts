@@ -260,7 +260,7 @@ test('cleanup retains the failed write even if the worker and destination also f
 	});
 });
 
-function voiceFixture(): Blob {
+function voiceFixture() {
 	return new Blob([Uint8Array.from(encodeWav([Float32Array.of(0, 0.1, 0.2)], { sampleRate: 16_000, float: true, bitDepth: 32 }))]);
 }
 

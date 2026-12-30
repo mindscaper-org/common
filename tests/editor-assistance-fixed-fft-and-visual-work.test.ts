@@ -8,7 +8,7 @@ import { resizeAssistanceRgbaToChwFloatV1 } from '../desktop/assistance-onnx-vis
 import { createFixtureBytes, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 import { byteViewOf } from '../src/common/foundation/data-view.ts';
 
-function hash(value: Float32Array): string { return createHash('sha256').update(byteViewOf(value)).digest('hex'); }
+function hash(value: Float32Array) { return createHash('sha256').update(byteViewOf(value)).digest('hex'); }
 
 test('Beat This reuses exact fixed FFT roots with bit-identical public log-mel output', async context => {
 	const samples = createFixtureSamples(22_050, (index) => Math.fround(Math.sin(index / 37) * 0.25 + Math.cos(index / 11) * 0.125));

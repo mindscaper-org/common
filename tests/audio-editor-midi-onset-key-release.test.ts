@@ -13,8 +13,8 @@ function file(messages: readonly number[]): File {
 		77, 84, 114, 107, 0, 0, body.length >> 8, body.length & 255, ...body])], 'Immediate release.mid');
 }
 const on = [0, 0x90, 60, 100];
-const control = (number: number, value = 0): number[] => [0, 0xb0, number, value];
-const peak = (samples: Float32Array): number => samples.subarray(100, 1000).reduce((value, sample) => Math.max(value, Math.abs(sample)), 0);
+const control = (number: number, value = 0) => [0, 0xb0, number, value];
+const peak = (samples: Float32Array) => samples.subarray(100, 1000).reduce((value, sample) => Math.max(value, Math.abs(sample)), 0);
 
 for (const mode of [123, 124, 125, 126, 127]) for (const after of [false, true]) {
 	test(`public duration edit preserves mode ${mode} ${after ? 'after' : 'before'} its same-tick onset`, async context => {

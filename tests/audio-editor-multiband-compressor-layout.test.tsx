@@ -19,7 +19,7 @@ const PARAMETER_NAMES = [
 	'attack', 'release',
 ];
 
-function render(live = true): string {
+function render(live = true) {
 	return renderToStaticMarkup(<EffectParameterEditor
 		effect={createEffect('multiband-compressor')}
 		copy={ENGLISH_COPY}

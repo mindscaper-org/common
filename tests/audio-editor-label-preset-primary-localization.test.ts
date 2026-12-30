@@ -17,7 +17,7 @@ function failed(action: () => unknown): Error {
 	try { action(); } catch (error) { assert.ok(error instanceof Error); return error; }
 	throw new Error('Expected admission refusal.');
 }
-function check(error: Error, family: string, reason: string): void {
+function check(error: Error, family: string, reason: string) {
 	assert.equal(formatFileFailure(error)?.family, family); assert.equal(formatFileFailure(error)?.reason, reason);
 	assert.match(workspaceErrorMessage(error, copy), /^Fehler: DE /);
 }

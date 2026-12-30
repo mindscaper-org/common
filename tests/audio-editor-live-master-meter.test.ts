@@ -75,7 +75,7 @@ test('jellyfish meter exposes a live reading and an accessible empty state', () 
 	assert.match(empty, />—<\/div>/u);
 });
 
-function fakeAnalyser(waveform: Float32Array, spectrum?: Float32Array): AnalyserNode {
+function fakeAnalyser(waveform: Float32Array, spectrum?: Float32Array) {
 	return {
 		fftSize: waveform.length,
 		frequencyBinCount: spectrum?.length ?? waveform.length / 2,

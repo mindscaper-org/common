@@ -33,7 +33,7 @@ for (const pending of [false, true]) test(`speech presentation changes retain ${
 		},
 		accept: async value => { accepted.push(value); },
 	};
-	const render = async (copy: Readonly<Record<string, string>>): Promise<void> => {
+	const render = async (copy: Readonly<Record<string, string>>) => {
 		await act(async () => { root.render(<TextToSpeechDialog port={port} modelBridge={null} copy={copy}
 			locale="en" onClose={() => undefined} />); });
 	};

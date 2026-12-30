@@ -83,7 +83,7 @@ function floatWave(options: Readonly<{
 	return output;
 }
 
-function ascii(output: Uint8Array, offset: number, value: string): void {
+function ascii(output: Uint8Array, offset: number, value: string) {
 	output.set([...value].map((character) => character.charCodeAt(0)), offset);
 }
 

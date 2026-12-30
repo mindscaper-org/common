@@ -503,7 +503,7 @@ test('pristine BW64 sequence retains ADM, INFO, adtl, and opaque chunk order byt
 	assert.throws(() => createExportPlan(tampered, options), /chunk sequence.*AXML|AXML.*chunk sequence/iu);
 });
 
-function chunkId(chunk: Uint8Array): string {
+function chunkId(chunk: Uint8Array) {
 	return new TextDecoder('ascii').decode(chunk.subarray(0, 4));
 }
 
@@ -546,7 +546,7 @@ function sxmlPayload(samples: number): Uint8Array {
 	return output;
 }
 
-function findAscii(bytes: Uint8Array, value: string): number {
+function findAscii(bytes: Uint8Array, value: string) {
 	const pattern = new TextEncoder().encode(value);
 	for (let offset = 0; offset <= bytes.byteLength - pattern.byteLength; offset += 1) {
 		if (pattern.every((byte, index) => bytes[offset + index] === byte)) return offset;

@@ -27,7 +27,7 @@ function project(count: number) {
 	return { sampleRate: 48_000, masterChannels: 2, tracks, mixer: { ...mixer, groups, edges } };
 }
 
-function replaceArrayMethod(context: TestContext, name: 'sort' | 'filter', value: unknown): void {
+function replaceArrayMethod(context: TestContext, name: 'sort' | 'filter', value: unknown) {
 	const descriptor = Object.getOwnPropertyDescriptor(Array.prototype, name)!;
 	Object.defineProperty(Array.prototype, name, { ...descriptor, value });
 	context.after(() => { Object.defineProperty(Array.prototype, name, descriptor); });

@@ -140,11 +140,11 @@ async function mountHarness(
 	};
 }
 
-async function start(root: ReactTestElement): Promise<void> {
+async function start(root: ReactTestElement) {
 	await click(root, 'Start');
 }
 
-async function click(root: ReactTestElement, label: string): Promise<void> {
+async function click(root: ReactTestElement, label: string) {
 	await act(async () => {
 		void reactProps(buttonWithText(root, label)).onClick({});
 		await Promise.resolve();
@@ -152,7 +152,7 @@ async function click(root: ReactTestElement, label: string): Promise<void> {
 	});
 }
 
-function pending(root: ReactTestElement): string {
+function pending(root: ReactTestElement) {
 	return root.querySelector('[data-pending]')?.textContent ?? '';
 }
 

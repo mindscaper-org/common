@@ -47,7 +47,7 @@ class FakeThread implements AssistanceRuntimeFamilyThreadPort {
 		listeners.add(listener); this.#listeners.set(event, listeners); return this;
 	}
 	once(event: string, listener: (...values: unknown[]) => void): this {
-		const once = (...values: unknown[]): void => {
+		const once = (...values: unknown[]) => {
 			this.#listeners.get(event)?.delete(once); listener(...values);
 		};
 		return this.on(event, once);
@@ -73,7 +73,7 @@ function message(type: string, current = admittedJob()) {
 	return { protocolVersion: 1, type, jobId: current.jobId, familyId: current.familyId, task: current.task,
 		...(type === 'result' && { result: { ...result(), jobId: current.jobId } }) };
 }
-function idle(thread: FakeThread, current = admittedJob(), reusable = true): void {
+function idle(thread: FakeThread, current = admittedJob(), reusable = true) {
 	thread.emit('message', { type: 'resident-idle', jobId: current.jobId, reusable });
 }
 function fixture() {

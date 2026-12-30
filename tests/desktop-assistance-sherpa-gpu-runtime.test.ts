@@ -127,7 +127,7 @@ test('Sherpa receipts require exact GPU runtime libraries, source proof, and per
 		manifest.targets[targetId] = target;
 		const receipt = { schemaVersion: 1, targetId, manifest, provenance };
 		assert.equal(validateDesktopAssistanceSherpaGpuBuildReceipt(receipt), receipt);
-		const mutate = (change: (candidate: typeof receipt) => void): void => {
+		const mutate = (change: (candidate: typeof receipt) => void) => {
 			const candidate = structuredClone(receipt); change(candidate);
 			assert.throws(() => validateDesktopAssistanceSherpaGpuBuildReceipt(candidate), /Sherpa GPU/iu);
 		};

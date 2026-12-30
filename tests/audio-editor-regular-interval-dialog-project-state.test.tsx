@@ -143,7 +143,7 @@ function annotationProject(
 	};
 }
 
-async function change(element: ReactTestElement, value: string): Promise<void> {
+async function change(element: ReactTestElement, value: string) {
 	await act(async () => {
 		reactProps(element).onChange({ currentTarget: { value, valueAsNumber: Number(value) } });
 		await Promise.resolve();

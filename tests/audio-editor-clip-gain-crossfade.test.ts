@@ -29,7 +29,7 @@ class MockParam {
 
 // Replays the recorded automation the way an AudioParam would: a `set` holds
 // its value until the next event, a `linear` ramps to it from the previous one.
-function scheduledValueAt(calls: readonly ParamCall[], time: number): number {
+function scheduledValueAt(calls: readonly ParamCall[], time: number) {
 	assert.ok(calls.length > 0, 'no automation was scheduled');
 	let previous = calls[0];
 	if (time <= previous[2]) return previous[1];

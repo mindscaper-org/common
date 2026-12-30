@@ -164,7 +164,7 @@ function ownershipFixture() {
 	};
 }
 
-function previewProject(): ProjectBinProject {
+function previewProject() {
 	return {
 		id: 'project',
 		schemaVersion: 17,
@@ -186,14 +186,14 @@ function previewProject(): ProjectBinProject {
 	} as ProjectBinProject;
 }
 
-function abortError(): DOMException {
+function abortError() {
 	return new DOMException('Playback was retired.', 'AbortError');
 }
 
-function throwIfAborted(signal: AbortSignal): void {
+function throwIfAborted(signal: AbortSignal) {
 	if (signal.aborted) throw signal.reason instanceof Error ? signal.reason : abortError();
 }
 
-function errorName(error: unknown): string | null {
+function errorName(error: unknown) {
 	return error instanceof Error ? error.name : null;
 }

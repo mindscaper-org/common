@@ -296,7 +296,7 @@ function authoredComposition() {
 	});
 }
 
-function apply(project: BaselineCompositionProject, command: unknown): BaselineCompositionProject {
+function apply(project: BaselineCompositionProject, command: unknown) {
 	return applyFramescaperProjectCommand(
 		FRAMESCAPER_PROJECT_RUNTIME_PROFILE,
 		project,

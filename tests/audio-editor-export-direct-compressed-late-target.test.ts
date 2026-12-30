@@ -111,7 +111,7 @@ test('a desktop save dialog cancelled after the encode ends the export without a
 	assert.equal(fixture.statuses.includes('done'), false);
 });
 
-function compressedPlan(): DirectCompressedPlan & { readonly outputs: readonly { readonly fileName: string }[] } {
+function compressedPlan() {
 	return createExportPlan(realtimeProject(), {
 		mode: 'mix', format: 'mp3', includeTail: false, livePcmBytes: 2 * 1024 ** 3,
 		metadata: { artist: 'Codex' }, date: '2026-08-02', bitRate: 320,
@@ -269,7 +269,7 @@ function serviceFixture(mode: 'stream' | 'cancelled') {
 	return { errors, events, plan, runtime, state, statuses, target };
 }
 
-function assertOrdered(events: readonly string[], before: string, after: string): void {
+function assertOrdered(events: readonly string[], before: string, after: string) {
 	assert.ok(events.includes(before), `${before} must happen`);
 	assert.ok(events.includes(after), `${after} must happen`);
 	assert.ok(events.indexOf(before) < events.indexOf(after), `${before} must precede ${after}: ${events.join(' ')}`);

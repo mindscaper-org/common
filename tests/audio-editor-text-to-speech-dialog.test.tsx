@@ -24,7 +24,7 @@ const actions = {
 	onGenerate: () => undefined, onCancel: () => undefined, onAccept: () => undefined,
 };
 
-function markup(state: TextToSpeechDialogState, previewUrl: string | null = null, replacementLocked = false): string {
+function markup(state: TextToSpeechDialogState, previewUrl: string | null = null, replacementLocked = false) {
 	return renderToStaticMarkup(<TextToSpeechDialogView copy={{}} state={state}
 		previewUrl={previewUrl} replacementLocked={replacementLocked} {...actions} />);
 }

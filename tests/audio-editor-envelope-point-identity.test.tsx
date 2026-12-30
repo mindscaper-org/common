@@ -89,7 +89,7 @@ test('an admitted 10000-point envelope keeps sorted-reference scans bounded duri
 	await withEnvelope(points, async fixture => {
 		let scannedReferences = 0;
 		const indexOf = Array.prototype.indexOf;
-		Array.prototype.indexOf = function(this: unknown[], searchElement: unknown, fromIndex?: number): number {
+		Array.prototype.indexOf = function(this: unknown[], searchElement: unknown, fromIndex?: number) {
 			const first = this[0];
 			if (this.length === count && first !== null && typeof first === 'object' && 'time' in first && 'db' in first) scannedReferences += this.length;
 			return indexOf.call(this, searchElement, fromIndex);

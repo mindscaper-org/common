@@ -293,13 +293,13 @@ function cloneAudioChunk(): {
 	};
 }
 
-function audioDigest(): string {
+function audioDigest() {
 	const bytes = Buffer.alloc(8);
 	bytes.writeUInt32LE(1, 0);
 	bytes.writeFloatLE(0.25, 4);
 	return fixtureSha256(bytes);
 }
 
-function isAbortError(error: unknown): boolean {
+function isAbortError(error: unknown) {
 	return error instanceof DOMException && error.name === 'AbortError';
 }

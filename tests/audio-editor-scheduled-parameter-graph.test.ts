@@ -347,6 +347,6 @@ function paramEvents(context: MockContext): Array<readonly [string, string, numb
 	return events;
 }
 
-function effectParameterId(address: ParameterAddress): string {
+function effectParameterId(address: ParameterAddress) {
 	return address.kind === 'effect' ? `${address.effectId}:${address.parameterId}` : '';
 }

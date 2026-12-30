@@ -193,4 +193,4 @@ function deferred<T>() {
 function messageType(value: unknown): unknown {
 	return value && typeof value === 'object' ? (value as Record<string, unknown>).type : null;
 }
-async function tick(): Promise<void> { await new Promise<void>((resolve) => setImmediate(resolve)); }
+async function tick() { await new Promise<void>((resolve) => setImmediate(resolve)); }

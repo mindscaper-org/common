@@ -328,7 +328,7 @@ function admittedExecutable(): Promise<Readonly<{
 	return Promise.resolve(admittedExecutableIdentity('/tools/ffmpeg'));
 }
 
-function admittedDigest(path: string): Promise<string> {
+function admittedDigest(path: string) {
 	return Promise.resolve(path.endsWith('ffprobe') ? 'b'.repeat(64) : 'a'.repeat(64));
 }
 
@@ -376,7 +376,7 @@ function fakeChild(options: Readonly<{ readonly closeOnKill?: boolean }> = {}): 
 	return child;
 }
 
-async function complete(child: FakeChild, outputPath: string | undefined, bytes: Uint8Array): Promise<void> {
+async function complete(child: FakeChild, outputPath: string | undefined, bytes: Uint8Array) {
 	if (!outputPath) {
 		child.emit('error', new Error('The test did not receive an output path.'));
 		return;
@@ -391,7 +391,7 @@ async function temporaryRoot(context: TestContext): Promise<string> {
 	return root;
 }
 
-async function assertRemoved(path: string): Promise<void> {
+async function assertRemoved(path: string) {
 	await assert.rejects(access(path), (error: unknown) => (
 		Boolean(error && typeof error === 'object' && 'code' in error && error.code === 'ENOENT')
 	));

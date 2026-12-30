@@ -10,7 +10,7 @@ import { isLocalDesktopVolume } from '../desktop/local-storage-volume.ts';
 import { TemporaryProjectStorage } from '../desktop/temporary-project-storage.ts';
 import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
-function home(t: test.TestContext): string {
+function home(t: test.TestContext) {
 	const path = allocateTestTempDirectorySync('scape-local-storage-');
 	t.after(() => rmSync(path, { recursive: true, force: true }));
 	return path;

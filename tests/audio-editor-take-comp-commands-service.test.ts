@@ -115,7 +115,7 @@ test('take document arrays use captured own length instead of proxy property rea
 	const base = project();
 	const sequence = base.sequences[0];
 	let lengthReads = 0;
-	function ownDataArray<Value>(entries: readonly Value[]): readonly Value[] {
+	function ownDataArray<Value>(entries: readonly Value[]) {
 		return new Proxy(entries, {
 			get(target, key, receiver) {
 				if (key === 'length') {

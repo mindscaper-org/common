@@ -17,7 +17,7 @@ import { createAudioEditorController, createMemoryEngine, createTwoTrackFixture,
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const dependencies = { loadPayload: async (_format: BrowserDedicatedAudioFormat, url: URL) => Uint8Array.from(await readFile(url)) };
-async function recording(pcm: Float32Array<ArrayBuffer>): Promise<Uint8Array<ArrayBuffer>> {
+async function recording(pcm: Float32Array<ArrayBuffer>) {
 	return withWavPackTotalFrames(await encodeDedicatedAudioPcm({ format: 'wavpack', input: new Uint8Array(pcm.buffer), frameCount: pcm.length,
 		channelCount: 1, sampleRate: 48_000, settings: { compressionLevel: 2 }, maximumOutputBytes: 1024 ** 2 }, dependencies), pcm.length);
 }

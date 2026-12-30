@@ -212,7 +212,7 @@ test('product-ready owners retain descriptors but not optional effect or analysi
 	]) assert.doesNotMatch(source(path), /from ['"].*audacity-effects\/live\.js['"]/u, path);
 });
 
-function source(path: string): string {
+function source(path: string) {
 	return readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 }
 

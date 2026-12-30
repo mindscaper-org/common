@@ -37,7 +37,7 @@ test('concurrent Scape imports keep both PCM bodies when source IDs collide acro
 	// Both imports must finish their absent-ID lookups before either can publish PCM.
 	let lookups = 0;
 	const { promise: bothLookedUp, resolve: releaseLookups } = createTestDeferred<void>();
-	const race = (store: typeof firstStore): typeof firstStore => new Proxy(store, {
+	const race = (store: typeof firstStore) => new Proxy(store, {
 		get(target, property, receiver) {
 			if (property === 'getSourceMetadata') return async (sourceId: string) => {
 				const metadata = await target.getSourceMetadata(sourceId);

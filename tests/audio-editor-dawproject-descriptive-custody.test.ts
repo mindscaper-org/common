@@ -70,7 +70,7 @@ function foreignRecording(options: { metadataXml?: string; label?: string; decla
 		files: [{ path: 'audio/encoded.wav', blob: new Blob([Uint8Array.from(encodeWav(channels, { sampleRate: 48_000, float: true }))]) }] });
 }
 
-function assertPcm(pcm: ReadonlyMap<string, number[][]>, channels: number): void {
+function assertPcm(pcm: ReadonlyMap<string, number[][]>, channels: number) {
 	assert.equal(pcm.size, 1);
 	assertPcmChannelsEqual([...pcm.values()][0], [new Array<number>(4800).fill(.25), new Array<number>(4800).fill(-.125)].slice(0, channels));
 }

@@ -54,7 +54,7 @@ function project(): Record<string, unknown> {
 	};
 }
 
-function render(source: Record<string, unknown>, value: ProjectFeatureRequirementsReport): string {
+function render(source: Record<string, unknown>, value: ProjectFeatureRequirementsReport) {
 	return renderToStaticMarkup(React.createElement(ProjectFeatureCompatibilityReport, {
 		project: source as never,
 		report: value,

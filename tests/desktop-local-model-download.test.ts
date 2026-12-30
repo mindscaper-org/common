@@ -33,7 +33,7 @@ function stubFetch(options: {
 	readonly status?: number;
 	readonly contentLength?: number | null;
 	readonly calls?: StubCall[];
-}): typeof fetch {
+}) {
 	return (async (_input: unknown, init?: { headers?: Record<string, string> }) => {
 		const range = init?.headers?.range ?? null;
 		options.calls?.push({ range });

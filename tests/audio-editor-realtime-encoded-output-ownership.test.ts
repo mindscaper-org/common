@@ -253,7 +253,7 @@ function ownershipFixture(options: FixtureOptions) {
 		outputCleanup: null, exportOutput: null, disposed: false,
 	};
 	const abortError = () => fixtureError('aborted', { name: 'AbortError' });
-	const observeEncoderSettlements = <Encoder extends { settled(): Promise<void> }>(encoder: Encoder): Encoder => ({
+	const observeEncoderSettlements = <Encoder extends { settled(): Promise<void> }>(encoder: Encoder) => ({
 		...encoder,
 		async settled() {
 			encoderSettlements += 1;

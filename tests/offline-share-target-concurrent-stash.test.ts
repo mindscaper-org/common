@@ -58,7 +58,7 @@ function request(name: string, contents: string): Request {
 
 async function overlappingShares(handler: ShareHandler, failFirstBody = false): Promise<void> {
 	const cache = new DelayedShareCache(failFirstBody);
-	const cacheStorage = { open: async (): Promise<DelayedShareCache> => cache };
+	const cacheStorage = { open: async () => cache };
 	let tokenNumber = 0;
 	const cryptoImpl: Crypto = {
 		subtle: globalThis.crypto.subtle,
@@ -70,7 +70,7 @@ async function overlappingShares(handler: ShareHandler, failFirstBody = false): 
 		},
 	};
 	const configuration = { scope: '/', fallbacks: { standard: '/en/', embedded: '/embed/en/' } };
-	const submit = (name: string, contents: string): Promise<Response> => handler({
+	const submit = (name: string, contents: string) => handler({
 		configuration, cacheStorage, cryptoImpl, request: request(name, contents), now: () => 1_000,
 	});
 	const first = submit('Interview.wav', 'first recording');

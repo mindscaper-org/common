@@ -11,7 +11,7 @@ const FREQUENCY = 23_999;
 const FRAMES = RATE * 4;
 const input = createFixtureSamples(FRAMES, (frame) => .5 * Math.sin(2 * Math.PI * FREQUENCY * frame / RATE));
 
-function toneAmplitude(samples: Float32Array, frequency = FREQUENCY): number {
+function toneAmplitude(samples: Float32Array, frequency = FREQUENCY) {
 	const start = samples.length / 2;
 	let real = 0, imaginary = 0;
 	for (let frame = start; frame < samples.length; frame++) {

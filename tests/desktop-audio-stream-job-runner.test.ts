@@ -28,7 +28,7 @@ class Child implements BundledAudioCodecChild {
 	exit(code: number | null): void { for (const listener of this.exits) listener(code); }
 }
 const nextTurn = (): Promise<void> => new Promise((resolve) => { setImmediate(resolve); });
-function ready(child: Child): void { child.message({ contractVersion: 1, type: 'ready', target: 'linux-x64', codec: 'flac' }); }
+function ready(child: Child) { child.message({ contractVersion: 1, type: 'ready', target: 'linux-x64', codec: 'flac' }); }
 
 test('stream utility result waits for successful helper exit and relays exact frame progress', async () => {
 	const child = new Child(); const progress: number[] = [];

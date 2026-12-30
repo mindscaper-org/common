@@ -363,7 +363,7 @@ function fraction(numerator: bigint, denominator = 1n) {
 	return Object.freeze({ numerator, denominator });
 }
 
-function callCount(source: string, name: string): number {
+function callCount(source: string, name: string) {
 	return [...source.matchAll(new RegExp(`\\b${name}\\s*\\(`, 'gu'))].length;
 }
 

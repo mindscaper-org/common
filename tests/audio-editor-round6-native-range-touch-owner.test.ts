@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { retainNativeRangeTouchOwner } from '../src/common/editor/ui/useNativeRangeTouchOwner.ts';
 
-function touch(target: EventTarget, type: string, changed: readonly number[], active: readonly number[]): boolean {
+function touch(target: EventTarget, type: string, changed: readonly number[], active: readonly number[]) {
 	const event = new Event(type, { cancelable: true });
 	Object.assign(event, { changedTouches: changed.map(identifier => ({ identifier })),
 		touches: active.map(identifier => ({ identifier })) });

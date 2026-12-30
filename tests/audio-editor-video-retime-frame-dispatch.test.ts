@@ -444,11 +444,11 @@ function exact(numerator: bigint, denominator = 1n) {
 	return Object.freeze({ numerator, denominator });
 }
 
-function callCount(source: string, name: string): number {
+function callCount(source: string, name: string) {
 	return [...source.matchAll(new RegExp(`\\b${name}\\s*\\(`, 'gu'))].length;
 }
 
-function exportedFunctionSource(source: string, name: string): string {
+function exportedFunctionSource(source: string, name: string) {
 	const start = source.indexOf(`export function ${name}`);
 	if (start < 0) throw new Error(`Missing exported function ${name}.`);
 	const bodyStart = source.indexOf('{', start);

@@ -86,7 +86,7 @@ function originalQuietFixture(kind: 'track' | 'bus'): Fixture {
 		programme, delivery: programme, audible: false, constant: true };
 }
 
-function assertProgramme(actual: readonly Float32Array[], expected: Float32Array, label: string): void {
+function assertProgramme(actual: readonly Float32Array[], expected: Float32Array, label: string) {
 	assert.equal(actual.length, 2, `${label} channel count`);
 	for (const [channel, samples] of actual.entries()) {
 		assert.equal(samples.length, expected.length, `${label} frame count`);
@@ -95,7 +95,7 @@ function assertProgramme(actual: readonly Float32Array[], expected: Float32Array
 	}
 }
 
-function programmeAmplitude(samples: Float32Array): number {
+function programmeAmplitude(samples: Float32Array) {
 	let sine = 0, cosine = 0;
 	for (let frame = 9600; frame < 76_800; frame++) {
 		const phase = 2 * Math.PI * 440 * frame / RATE;

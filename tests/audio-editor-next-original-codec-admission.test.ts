@@ -13,7 +13,7 @@ import { createOriginalFileOverwriteMenuItems } from '../src/common/editor/ui/or
 import { validateAudioEditorProjectV17 } from '../src/common/editor/project-v17-validation.ts';
 import { createAudioEditorController, createMemoryEngine, createTwoTrackFixture, ENGLISH_COPY, storedChannel } from './helpers/audio-editor-multitrack-selection-harness.js';
 
-function flac16(): Uint8Array<ArrayBuffer> {
+function flac16() {
 	// A complete128-frame constant16bit FLAC, independently accepted by pinned libFLAC below.
 	return Uint8Array.from(Buffer.from('664c6143800000220080008000000c00000c0bb800f000000080b144c4b394fd9cffe78c33f19d64a161fff86a08007f5d002000c418', 'hex'));
 }

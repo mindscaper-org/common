@@ -7,7 +7,7 @@ import {
 	type RecordingSessionMutableState,
 } from '../src/common/editor/controller/recording/internal/recording-session-service.ts';
 
-function createState(): RecordingSessionMutableState {
+function createState() {
 	return {
 		readOnly: false, disposed: false, projectBinPreview: null,
 		recorder: null, recordingKind: null, recordingStarting: false,

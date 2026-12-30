@@ -81,6 +81,6 @@ async function pcmSample(records: SourceRecordRepository, token: string, index: 
 	return new Float32Array(record.payload)[0];
 }
 
-function chunkKey(token: string, index: number): string {
+function chunkKey(token: string, index: number) {
 	return `${token}:${String(index).padStart(10, '0')}`;
 }

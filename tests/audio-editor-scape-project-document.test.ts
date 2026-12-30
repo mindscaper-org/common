@@ -35,7 +35,7 @@ test('the native Base64 encoder and the portable encoder produce identical Scape
 	const prototype = Uint8Array.prototype as Uint8Array & { toBase64: () => string };
 	const native = prototype.toBase64;
 	if (typeof native !== 'function') return context.skip('Requires the native Uint8Array Base64 encoder.');
-	const encoder = context.mock.method(prototype, 'toBase64', function (this: Uint8Array): string {
+	const encoder = context.mock.method(prototype, 'toBase64', function (this: Uint8Array) {
 		return native.call(this);
 	});
 	const { serialize } = codecFunctions();

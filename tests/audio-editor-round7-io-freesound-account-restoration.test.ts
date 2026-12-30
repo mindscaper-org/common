@@ -60,6 +60,6 @@ for (const expired of changeAccount ? [false, true] : [false]) test(`${origin} p
 }
 }
 
-function pendingResponse(fileName: string): Response {
+function pendingResponse(fileName: string) {
 	return Response.json({ data: { pendingDescription: [fileName], pendingProcessing: [], pendingModeration: [] } });
 }

@@ -421,7 +421,7 @@ test('base deletion fences a derived source whose replacement payload is still s
 	assert.deepEqual(fixture.chunkTokens(), []);
 });
 
-function abortReason(message: string): DOMException {
+function abortReason(message: string) {
 	return new DOMException(message, 'AbortError');
 }
 

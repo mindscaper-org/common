@@ -97,7 +97,7 @@ test('a Scape inspection timeout rejects project switching before project work',
 	}
 });
 
-async function settlesByNextTurn(value: PromiseLike<unknown>): Promise<boolean> {
+async function settlesByNextTurn(value: PromiseLike<unknown>) {
 	return Promise.race([
 		Promise.resolve(value).then(() => true, () => true),
 		new Promise<false>((resolve) => { setImmediate(() => resolve(false)); }),

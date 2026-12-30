@@ -11,7 +11,7 @@ import { alignWaveClips } from '../src/common/editor/aup4-conversion-wave-clips.
 
 type AudacityXmlNode = ReturnType<typeof createAudacityXmlNode>;
 
-const closeTo = (actual: number, expected: number): void => {
+const closeTo = (actual: number, expected: number) => {
 	assert.ok(Math.abs(actual - expected) < 1e-12, `${actual} != ${expected}`);
 };
 

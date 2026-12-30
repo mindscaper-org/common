@@ -15,7 +15,7 @@ import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 type Controller = Awaited<ReturnType<typeof controllerSession>>['controller'];
 
-function importSelectedAudio(controller: Controller, file: File): Promise<number> {
+function importSelectedAudio(controller: Controller, file: File) {
 	return importWorkspaceRoutedFiles({
 		controller, files: [file], importOptions: { destination: 'timeline' }, projectBinVisible: false,
 		openProjectFile: () => assert.fail('Unexpected project route'),

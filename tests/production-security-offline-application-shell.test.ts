@@ -98,7 +98,7 @@ test('the offline application shell explicitly excludes an FFmpeg runtime cache'
 	assert.doesNotMatch(scope, /retains one previous complete release/iu);
 });
 
-function offlineThreatModelScope(documentation: string): string {
+function offlineThreatModelScope(documentation: string) {
 	const marker = /The Web application shell now has a separate verified availability boundary/iu.exec(documentation);
 	assert.ok(marker, 'threat model must document the offline application shell');
 	return documentation.slice(marker.index, marker.index + 5_000);

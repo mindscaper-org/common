@@ -269,7 +269,7 @@ test('changing the selected server disposes stale work, clears queues, and repla
 });
 
 test('owner preference changes stop a hidden panel immediately and remove its cached session and subscription', async () => {
-	let origin = 'https://api.audio.com'; let notify = (): void => {}; let unsubscribed = 0;
+	let origin = 'https://api.audio.com'; let notify = () => {}; let unsubscribed = 0;
 	let signal: AbortSignal | undefined;
 	let release!: (value: { results: typeof RESULT[]; page: number; hasNext: boolean }) => void;
 	const owner = {

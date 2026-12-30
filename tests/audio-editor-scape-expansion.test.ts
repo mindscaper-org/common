@@ -395,7 +395,7 @@ async function rewriteArchive(input: Blob, level: number): Promise<Blob> {
 	return await writer.close(undefined, { zip64: true });
 }
 
-function findCentralRecord(bytes: Uint8Array, filename: string): number {
+function findCentralRecord(bytes: Uint8Array, filename: string) {
 	const decoder = new TextDecoder();
 	const view = dataViewOf(bytes);
 	for (let offset = 0; offset <= bytes.byteLength - 46; offset += 1) {
@@ -407,7 +407,7 @@ function findCentralRecord(bytes: Uint8Array, filename: string): number {
 	throw new Error(`ZIP central record ${filename} was not found.`);
 }
 
-function findSignature(bytes: Uint8Array, signature: number): number {
+function findSignature(bytes: Uint8Array, signature: number) {
 	const view = dataViewOf(bytes);
 	for (let offset = 0; offset <= bytes.byteLength - 4; offset += 1) {
 		if (view.getUint32(offset, true) === signature) return offset;
@@ -415,7 +415,7 @@ function findSignature(bytes: Uint8Array, signature: number): number {
 	return -1;
 }
 
-function indexOfBytes(haystack: Uint8Array, needle: Uint8Array): number {
+function indexOfBytes(haystack: Uint8Array, needle: Uint8Array) {
 	outer: for (let offset = 0; offset <= haystack.byteLength - needle.byteLength; offset += 1) {
 		for (let index = 0; index < needle.byteLength; index += 1) {
 			if (haystack[offset + index] !== needle[index]) continue outer;

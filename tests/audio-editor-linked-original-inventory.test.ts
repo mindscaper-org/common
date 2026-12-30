@@ -92,12 +92,12 @@ test('bounded binding enumeration reuses the already validated primary key', asy
 	assert.equal(keyEncodings, 1);
 });
 
-function cursorStore(values: readonly unknown[]): IDBObjectStore {
+function cursorStore(values: readonly unknown[]) {
 	return {
 		openCursor: () => {
 			const request = {} as IDBRequest<IDBCursorWithValue | null>;
 			let index = 0;
-			const advance = (): void => {
+			const advance = () => {
 				queueMicrotask(() => {
 					Object.defineProperty(request, 'result', {
 						configurable: true,
@@ -120,7 +120,7 @@ function cursorStore(values: readonly unknown[]): IDBObjectStore {
 	} as IDBObjectStore;
 }
 
-function failingStore(): IDBObjectStore {
+function failingStore() {
 	return {
 		openCursor: () => {
 			const request = {} as IDBRequest<IDBCursorWithValue | null>;

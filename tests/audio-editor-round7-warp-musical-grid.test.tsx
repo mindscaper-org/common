@@ -80,7 +80,7 @@ test('warp sample-grid musical entry measures from the selected recording rather
 		assert.ok(field);
 		return field;
 	}
-	async function musicalFormat(field: ReactTestElement): Promise<void> {
+	async function musicalFormat(field: ReactTestElement) {
 		const button = field.querySelector('.timecode__format-button');
 		assert.ok(button);
 		await act(async () => { reactProps(button).onClick({ detail: 1 }); });
@@ -88,7 +88,7 @@ test('warp sample-grid musical entry measures from the selected recording rather
 		assert.ok(item);
 		await act(async () => { reactProps(item).onClick({}); });
 	}
-	async function enterDigits(field: ReactTestElement, digits: string): Promise<void> {
+	async function enterDigits(field: ReactTestElement, digits: string) {
 		const first = field.querySelector('.timecode-digit');
 		assert.ok(first);
 		first.focus();
@@ -100,7 +100,7 @@ test('warp sample-grid musical entry measures from the selected recording rather
 			}
 		});
 	}
-	async function submit(): Promise<void> {
+	async function submit() {
 		const button = dom.container.querySelectorAll('button').find(node => node.textContent === ENGLISH_COPY.audioWarpQuantize);
 		assert.ok(button);
 		await act(async () => { reactProps(button).onClick(); });

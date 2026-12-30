@@ -36,7 +36,7 @@ class ClampingParam {
 	cancelScheduledValues() { return this; }
 }
 
-function clampToRange(value: number, maximum: number): number {
+function clampToRange(value: number, maximum: number) {
 	return Math.min(Math.max(value, 0), maximum);
 }
 

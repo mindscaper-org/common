@@ -213,6 +213,6 @@ test('an existing allowance file never falls back to the legacy store', async (c
 	assert.equal(authentications, 0, 'neither an empty nor refused primary may resurrect a legacy allowance');
 });
 
-function registry(): DesktopPluginRegistry {
+function registry() {
 	return new DesktopPluginRegistry({ isQuarantined: () => false });
 }

@@ -532,7 +532,7 @@ function fakeContext(pages: FakePage[], serviceWorker?: { source: string, url: s
 	};
 }
 
-function makeWorkspace(): string {
+function makeWorkspace() {
 	const workspace = allocateTestTempDirectorySync('soundscaper-browser-coverage-');
 	workspaces.push(workspace);
 	for (const root of [workspace, join(workspace, 'payload')]) {

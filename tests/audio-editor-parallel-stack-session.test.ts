@@ -177,7 +177,7 @@ test('a failed worker prepare post does not leave an unhandled readiness rejecti
 	const { workers, request, resources, plan } = fixture();
 	const fault = new Error('Worker prepare post failed');
 	const unhandled: unknown[] = [];
-	const observe = (error: unknown): void => { unhandled.push(error); };
+	const observe = (error: unknown) => { unhandled.push(error); };
 	process.on('unhandledRejection', observe);
 	try {
 		await assert.rejects(createParallelStackSession(request, plan, 768, new AbortController().signal, {

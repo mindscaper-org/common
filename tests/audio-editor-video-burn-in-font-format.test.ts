@@ -66,7 +66,7 @@ test('the built font inventory still bounds the browser bundle to WOFF2', () => 
 	]), ['dist/assets/ubuntu-latin-400-normal-Ab12cd34.woff: emitted fonts must be WOFF2']);
 });
 
-function filterGraph(command: readonly string[]): string {
+function filterGraph(command: readonly string[]) {
 	return command[command.indexOf('-filter_complex') + 1] ?? '';
 }
 

@@ -387,7 +387,7 @@ async function persistAudio(
 	store: ProjectStore,
 	storageKey: string,
 	samples: readonly number[],
-): Promise<void> {
+) {
 	const writer = await store.beginSourceWrite(storageKey, {
 		sampleRate: 48_000,
 		channelCount: 1,
@@ -396,7 +396,7 @@ async function persistAudio(
 	await writer.commit();
 }
 
-function audioDigest(samples: readonly number[]): string {
+function audioDigest(samples: readonly number[]) {
 	const bytes = Buffer.alloc(4 + samples.length * Float32Array.BYTES_PER_ELEMENT);
 	bytes.writeUInt32LE(samples.length, 0);
 	for (const [index, sample] of samples.entries()) {

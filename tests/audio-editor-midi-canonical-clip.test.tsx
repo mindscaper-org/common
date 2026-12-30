@@ -39,7 +39,7 @@ test('left resizing an admitted musical clip keeps its existing timeline right e
 	});
 });
 
-async function withPanel(placement: Placement, check: (fixture: Awaited<ReturnType<typeof mount>>) => Promise<void>): Promise<void> {
+async function withPanel(placement: Placement, check: (fixture: Awaited<ReturnType<typeof mount>>) => Promise<void>) {
 	const fixture = await mount(placement);
 	try { await check(fixture); } finally { await fixture.dispose(); }
 }

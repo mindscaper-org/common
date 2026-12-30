@@ -32,7 +32,7 @@ const PROGRAM = [
 ].join('\n');
 
 /** The line an engine would report for one line of the author's program. */
-function moduleLineOf(program: string, authorLine: number): number {
+function moduleLineOf(program: string, authorLine: number) {
 	const lines = buildMacroSandboxModule(PRELUDE, program).split('\n');
 	const index = lines.indexOf(program.split('\n')[authorLine - 1] ?? '');
 	assert.ok(index >= 0, 'the author\'s line must appear in the worker module');

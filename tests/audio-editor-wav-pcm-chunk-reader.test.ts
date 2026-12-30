@@ -353,13 +353,13 @@ function delayedSource(blob: Blob, gate: Promise<void>, markStarted: () => void)
 	};
 }
 
-function assertFloatArray(actual: ArrayLike<number>, expected: ArrayLike<number>, tolerance = 1e-7): void {
+function assertFloatArray(actual: ArrayLike<number>, expected: ArrayLike<number>, tolerance = 1e-7) {
 	assert.equal(actual.length, expected.length);
 	for (let index = 0; index < expected.length; index += 1) {
 		assert.ok(Math.abs(actual[index] - expected[index]) <= tolerance, `${actual[index]} != ${expected[index]} at ${index}`);
 	}
 }
 
-function writeAscii(bytes: Uint8Array, offset: number, value: string): void {
+function writeAscii(bytes: Uint8Array, offset: number, value: string) {
 	for (let index = 0; index < value.length; index += 1) bytes[offset + index] = value.charCodeAt(index);
 }

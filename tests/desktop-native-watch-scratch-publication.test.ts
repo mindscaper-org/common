@@ -488,7 +488,7 @@ function file(
 	};
 }
 
-function jobId(byte: string): string {
+function jobId(byte: string) {
 	return byte.repeat(20);
 }
 

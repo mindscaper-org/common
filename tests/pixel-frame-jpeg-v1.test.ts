@@ -13,7 +13,7 @@ const options = { quality: 0.87, maximumOutputBytes: 4096 };
 
 // Structural codec-output fixture, not a JPEG pixel/codec golden. These tests
 // independently witness the exact asymmetric pixels handed to the native API.
-function jpeg(width = 2, height = 2): Uint8Array<ArrayBuffer> {
+function jpeg(width = 2, height = 2) {
 	return Uint8Array.of(0xff, 0xd8, 0xff, 0xc0, 0, 17, 8, height >> 8, height & 255, width >> 8, width & 255,
 		3, 1, 0x11, 0, 2, 0x11, 0, 3, 0x11, 0, 0xff, 0xda, 0, 12, 3, 1, 0, 2, 0x11, 3, 0x11, 0, 63, 0, 7, 0xff, 0xd9);
 }

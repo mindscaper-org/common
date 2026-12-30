@@ -211,6 +211,6 @@ function rootProjects(
 	return values.map(({ projectId }) => String(projectId)).sort();
 }
 
-function uniqueDatabaseName(prefix: string): string {
+function uniqueDatabaseName(prefix: string) {
 	return `${prefix}-${Date.now()}-${Math.random()}`;
 }

@@ -125,10 +125,10 @@ function intervalHarness() {
 	};
 }
 
-function inertInterval(): ReturnType<typeof setInterval> {
+function inertInterval() {
 	return { unref() {} } as ReturnType<typeof setInterval>;
 }
 
-async function tick(): Promise<void> {
+async function tick() {
 	await new Promise<void>((resolve) => setImmediate(resolve));
 }

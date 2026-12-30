@@ -170,7 +170,7 @@ class ReadyCapture extends ReadyNode {
 	readonly port = {
 		onmessage: null as ((event: { data: Readonly<Record<string, unknown>> }) => void) | null,
 		start() {},
-		postMessage: (message: Readonly<Record<string, unknown>>): void => {
+		postMessage: (message: Readonly<Record<string, unknown>>) => {
 			if (message.type !== 'start-capture') return;
 			this.startCalls += 1;
 			this.startFrame = message.startFrame;

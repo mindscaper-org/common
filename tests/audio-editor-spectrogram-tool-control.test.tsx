@@ -106,11 +106,11 @@ async function openOptions(fixture: Awaited<ReturnType<typeof mountedControl>>):
 	return fixture.dom.one('.kw-audio-editor__spectrogram-tool-options');
 }
 
-function menuItems(menu: ReactTestElement): ReactTestElement[] {
+function menuItems(menu: ReactTestElement) {
 	return menu.querySelectorAll('[role="menuitem"]');
 }
 
-function menuLabels(menu: ReactTestElement): string[] {
+function menuLabels(menu: ReactTestElement) {
 	return menuItems(menu).map((item) => item.querySelector('.context-menu-item-label')?.textContent ?? '');
 }
 
@@ -122,13 +122,13 @@ function menuItem(menu: ReactTestElement, label: string): ReactTestElement {
 	return item;
 }
 
-function isDisabled(item: ReactTestElement): boolean {
+function isDisabled(item: ReactTestElement) {
 	return item.getAttribute('aria-disabled') === 'true';
 }
 
 // The checkmark cell is always rendered; the icon inside it is what marks the
 // option as the timeline's current display.
-function isChecked(item: ReactTestElement): boolean {
+function isChecked(item: ReactTestElement) {
 	const checkmark = item.querySelector('.context-menu-item-checkmark');
 	assert.ok(checkmark, 'options always render a checkmark cell');
 	return checkmark.querySelectorAll('.icon').length === 1;

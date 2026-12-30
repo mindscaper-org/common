@@ -7,10 +7,10 @@ import { applyAudacityLoudnessNormalization } from '../src/common/editor/audacit
 import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const rate = 48_000;
-const tone = (frequency: number, amplitude: number): Float32Array<ArrayBuffer> => createFixtureSamples(rate, (frame) => amplitude * Math.sin(2 * Math.PI * frequency * frame / rate));
+const tone = (frequency: number, amplitude: number) => createFixtureSamples(rate, (frame) => amplitude * Math.sin(2 * Math.PI * frequency * frame / rate));
 const settings = { targetLufs: -23, dualMono: false, stereoIndependent: false };
 
-function maximumDifference(first: Float32Array, second: Float32Array): number {
+function maximumDifference(first: Float32Array, second: Float32Array) {
 	let maximum = 0;
 	for (let frame = 0; frame < first.length; frame += 1) maximum = Math.max(maximum, Math.abs(first[frame] - second[frame]));
 	return maximum;

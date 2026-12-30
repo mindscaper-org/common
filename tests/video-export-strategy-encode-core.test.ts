@@ -27,7 +27,7 @@ const ERRORS: VideoExportEncodeErrorText = Object.freeze({
 	chunks: 'test sink chunks mismatch',
 });
 
-function plan(withAudio = false): VideoKeyframeExportPlanV7 {
+function plan(withAudio = false) {
 	return {
 		activeSourceIds: ['video-a'],
 		inputs: withAudio ? [{ kind: 'staged-audio-mix' }] : [],
@@ -38,7 +38,7 @@ function plan(withAudio = false): VideoKeyframeExportPlanV7 {
 	} as unknown as VideoKeyframeExportPlanV7;
 }
 
-function request(overrides: Record<string, unknown> = {}): ProductVideoExportStrategyEncodeRequest {
+function request(overrides: Record<string, unknown> = {}) {
 	return {
 		exportProject: { detached: true }, timingBySourceId: new Map(),
 		videoBlobs: new Map([['video-a', new Blob(['frame'])]]), audioMix: null,
@@ -48,14 +48,14 @@ function request(overrides: Record<string, unknown> = {}): ProductVideoExportStr
 	} as unknown as ProductVideoExportStrategyEncodeRequest;
 }
 
-function browser(overrides: Record<string, unknown> = {}): VideoKeyframeVideoEncoderResult {
+function browser(overrides: Record<string, unknown> = {}) {
 	return {
 		format: 'mp4', extension: '.mp4', mimeType: 'video/mp4',
 		bytes: Uint8Array.of(1, 2), byteLength: 2, videoEncoder: 'ffmpeg', ...overrides,
 	} as VideoKeyframeVideoEncoderResult;
 }
 
-function sink(overrides: Record<string, unknown> = {}): VideoKeyframeVideoSinkEncoderResult<string> {
+function sink(overrides: Record<string, unknown> = {}) {
 	return {
 		format: 'mp4', extension: '.mp4', mimeType: 'video/mp4',
 		output: 'sink', byteLength: 12, outputChunkCount: 3, videoEncoder: 'ffmpeg', ...overrides,

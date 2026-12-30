@@ -47,7 +47,7 @@ for (const pointerType of ['pen', 'mouse']) test(`a primary ${pointerType} canno
 				releasePointerCapture(id: number) { releases.push(id); } },
 			preventDefault() {}, stopPropagation() {},
 		});
-		const send = async (handler: string, pointerId: number, clientX: number, type = 'touch'): Promise<void> => {
+		const send = async (handler: string, pointerId: number, clientX: number, type = 'touch') => {
 			await act(async () => { reactProps(host)[handler]?.(event(pointerId, clientX, type)); });
 		};
 		await send('onPointerDownCapture', 1, 100);

@@ -74,6 +74,6 @@ function view(bytes: Uint8Array): DataView {
 	return dataViewOf(bytes);
 }
 
-function text(bytes: Uint8Array, offset: number, length: number): string {
+function text(bytes: Uint8Array, offset: number, length: number) {
 	return new TextDecoder().decode(bytes.subarray(offset, offset + length));
 }

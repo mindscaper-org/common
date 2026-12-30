@@ -308,7 +308,7 @@ function createStore(
 		maximumAgeMs?: number;
 	}>,
 	clock: readonly number[],
-): DerivativeProjectStore {
+) {
 	return asDerivativeProjectStore(createProjectStore({
 		indexedDB,
 		memoryFallback: false,
@@ -320,11 +320,11 @@ function createStore(
 	}));
 }
 
-function instrumentedIndexedDB(): InstrumentedIndexedDB {
+function instrumentedIndexedDB() {
 	return createInstrumentedIndexedDB() as unknown as InstrumentedIndexedDB;
 }
 
-function asDerivativeProjectStore(value: unknown): DerivativeProjectStore {
+function asDerivativeProjectStore(value: unknown) {
 	return value as DerivativeProjectStore;
 }
 
@@ -342,15 +342,15 @@ function assertPairedKeys(
 	indexedDB: InstrumentedIndexedDB,
 	databaseName: string,
 	expected: readonly string[],
-): void {
-	const keys = (storeName: string): string[] => indexedDB.records(databaseName, storeName)
+) {
+	const keys = (storeName: string) => indexedDB.records(databaseName, storeName)
 		.map(({ key }) => String(key))
 		.sort();
 	assert.deepEqual(keys(VIDEO_DERIVATIVE_STORE_NAME), [...expected].sort());
 	assert.deepEqual(keys(DERIVATIVE_CACHE_ENTRY_STORE_NAME), [...expected].sort());
 }
 
-function derivativeKey(sourceId: string, type: VideoDerivativeType, timestamp: number): string {
+function derivativeKey(sourceId: string, type: VideoDerivativeType, timestamp: number) {
 	return videoDerivativeIdentity(
 		sourceId,
 		trustedOriginalSha256(sourceId),
@@ -363,7 +363,7 @@ function derivativeKey(sourceId: string, type: VideoDerivativeType, timestamp: n
 async function publishTrustedOriginals(
 	store: DerivativeProjectStore,
 	sourceIds: readonly string[],
-): Promise<void> {
+) {
 	for (const sourceId of sourceIds) {
 		const metadata = await store.writeMediaAsset(
 			sourceId,
@@ -373,15 +373,15 @@ async function publishTrustedOriginals(
 	}
 }
 
-function trustedOriginalContent(sourceId: string): string {
+function trustedOriginalContent(sourceId: string) {
 	return `trusted-original:${sourceId}`;
 }
 
-function trustedOriginalSha256(sourceId: string): string {
+function trustedOriginalSha256(sourceId: string) {
 	return createHash('sha256').update(trustedOriginalContent(sourceId)).digest('hex');
 }
 
-function derivativeFileCount(files: ReadonlyMap<string, Blob>): number {
+function derivativeFileCount(files: ReadonlyMap<string, Blob>) {
 	return [...files.keys()].filter((path) => path.startsWith('video-')).length;
 }
 
@@ -426,6 +426,6 @@ function createOpfsDirectory(files: Map<string, Blob>): FileSystemDirectoryHandl
 	return directory as unknown as FileSystemDirectoryHandle;
 }
 
-function uniqueDatabaseName(prefix: string): string {
+function uniqueDatabaseName(prefix: string) {
 	return `${prefix}-${Date.now()}-${Math.random()}`;
 }

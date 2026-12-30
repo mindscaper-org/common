@@ -7,9 +7,9 @@ import { applyMultibandCompressor, createMultibandCompressorProcessor } from '..
 import { applyStandardEffect } from '../src/common/editor/first-party-effects/standard/dsp.ts';
 import { calculateAudioSpectrum } from '../src/common/editor/audio-spectrum.ts';
 
-function countMathCalls(method: 'abs' | 'exp', run: () => void): number {
+function countMathCalls(method: 'abs' | 'exp', run: () => void) {
 	const original = Math[method]; let count = 0;
-	Math[method] = (value): number => { count++; return original(value); };
+	Math[method] = (value) => { count++; return original(value); };
 	try { run(); } finally { Math[method] = original; }
 	return count;
 }

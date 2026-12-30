@@ -411,6 +411,6 @@ function floatWav(sampleRate: number, channelCount: number, frameCount: number):
 	return new Blob([bytes], { type: 'audio/wav' });
 }
 
-function text(bytes: Uint8Array, offset: number, value: string): void {
+function text(bytes: Uint8Array, offset: number, value: string) {
 	for (let index = 0; index < value.length; index += 1) bytes[offset + index] = value.charCodeAt(index);
 }

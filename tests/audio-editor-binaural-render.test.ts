@@ -33,7 +33,7 @@ function source(overrides: Partial<BinauralSource> = {}): BinauralSource {
 }
 
 /** Where the energy actually landed, to sub-sample resolution. */
-function centroid(channel: Float32Array): number {
+function centroid(channel: Float32Array) {
 	let weight = 0;
 	let moment = 0;
 	for (let index = 0; index < channel.length; index += 1) {
@@ -44,7 +44,7 @@ function centroid(channel: Float32Array): number {
 	return weight === 0 ? Number.NaN : moment / weight;
 }
 
-function energy(channel: Float32Array): number {
+function energy(channel: Float32Array) {
 	let total = 0;
 	for (const sample of channel) total += sample * sample;
 	return total;

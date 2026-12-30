@@ -507,7 +507,7 @@ function concatenate(chunks: readonly Uint8Array[]): Uint8Array {
 	return bytes;
 }
 
-function crc32(bytes: Uint8Array): number {
+function crc32(bytes: Uint8Array) {
 	let crc = 0xffff_ffff;
 	for (const byte of bytes) {
 		crc ^= byte;
@@ -518,7 +518,7 @@ function crc32(bytes: Uint8Array): number {
 	return (crc ^ 0xffff_ffff) >>> 0;
 }
 
-async function writeExact(handle: FileHandle, bytes: Uint8Array, position: number): Promise<void> {
+async function writeExact(handle: FileHandle, bytes: Uint8Array, position: number) {
 	let offset = 0;
 	while (offset < bytes.byteLength) {
 		const result = await handle.write(bytes, offset, bytes.byteLength - offset, position + offset);

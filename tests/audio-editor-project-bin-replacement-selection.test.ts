@@ -82,4 +82,4 @@ test('selection rollback filters temporary clip, track and annotation identities
 		{ project: { ...latest, title: 'Newer content' }, history: { ...history, present: latest } }), null);
 });
 
-function asBin(project: unknown): ProjectBinProject { return project as ProjectBinProject; }
+function asBin(project: unknown) { return project as ProjectBinProject; }

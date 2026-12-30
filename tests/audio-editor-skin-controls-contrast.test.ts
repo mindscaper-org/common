@@ -4,7 +4,7 @@ import test from 'node:test';
 import { resolveSkinTheme } from '../src/common/editor/ui/skins/skin-themes.ts';
 import { readableTextColor, wcagContrastRatio } from '../src/common/editor/ui/theme-contrast.ts';
 
-function contrast(foreground: string, background: string, minimum: number, label: string): void {
+function contrast(foreground: string, background: string, minimum: number, label: string) {
 	const ratio = wcagContrastRatio(foreground, background);
 	assert.ok(ratio >= minimum, `${label}: ${foreground} on ${background} = ${ratio.toFixed(2)} (needs ${minimum})`);
 }

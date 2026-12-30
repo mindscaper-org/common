@@ -23,7 +23,7 @@ function constant(frames: number, ...values: number[]): Float32Array[] {
 	return values.map(value => new Float32Array(frames).fill(value));
 }
 
-function sameSamples(actual: Float32Array, expected: Float32Array, message: string): void {
+function sameSamples(actual: Float32Array, expected: Float32Array, message: string) {
 	assert.equal(actual.length, expected.length);
 	for (let frame = 0; frame < actual.length; frame += 1) {
 		assert.equal(actual[frame], expected[frame], `${message}, frame ${frame}`);

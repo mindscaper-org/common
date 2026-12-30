@@ -104,7 +104,7 @@ test('the supplemental application-menu reference is a unique lookup', () => {
 
 test('application menu labels omit ellipses and have purpose explanations in both products', () => {
 	const tooltip = createMenuTooltipResolver(APPLICATION_MENU_COPY);
-	const visit = (item: MenuItem): void => {
+	const visit = (item: MenuItem) => {
 		if (item.label) assert.doesNotMatch(item.label, /…|\.{3}/u, item.id ?? 'menu item');
 		if (item.id === 'juce-effect-convolution') assert.equal(tooltip(item.label ?? '', item.id), null);
 		else if (item.label) assert.ok(tooltip(item.label, item.id), `Missing help: ${item.id} (${item.label})`);
@@ -523,11 +523,11 @@ function richActions(freezeStatus: 'none' | 'fresh'): Record<string, unknown> {
 }
 
 
-function menuLabel(item: MenuItem): string {
+function menuLabel(item: MenuItem) {
 	assert.ok(item.label, `Menu ${item.id} has no label.`);
 	return item.label;
 }
 
-function uniqueSorted(values: readonly string[]): string[] {
+function uniqueSorted(values: readonly string[]) {
 	return [...new Set(values)].sort((left, right) => left.localeCompare(right, 'en'));
 }

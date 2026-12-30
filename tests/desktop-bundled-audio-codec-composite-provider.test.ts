@@ -70,7 +70,7 @@ test('composite preflight traverses in order and preserves terminal and fallback
 	assert.deepEqual(visits, ['first']);
 });
 
-function composite(providers: readonly DesktopCodecProvider[]): DesktopCodecProvider {
+function composite(providers: readonly DesktopCodecProvider[]) {
 	return createBundledAudioCodecCompositeProvider({
 		target: 'linux-x64', providers, unsupportedReason: 'exact composite fallback',
 	});

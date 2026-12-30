@@ -27,7 +27,7 @@ class NativeVideo extends EventTarget {
 	}
 }
 
-function assertReleased(video: NativeVideo, signal?: AbortSignal): void {
+function assertReleased(video: NativeVideo, signal?: AbortSignal) {
 	assert.equal(video.callbacks.size, 0);
 	for (const event of ['seeked', 'error']) assert.equal(getEventListeners(video, event).length, 0);
 	if (signal) assert.equal(getEventListeners(signal, 'abort').length, 0);

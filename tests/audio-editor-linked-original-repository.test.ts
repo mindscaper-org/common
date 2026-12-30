@@ -480,7 +480,7 @@ test('a rooted unlink does not reread its binding after validating the exact pro
 	assert.equal(await fixture.repository.get(first.projectId, first.sourceId), null);
 });
 
-function videoInput(overrides: Partial<LinkedOriginalBindingInput> = {}): LinkedOriginalBindingInput {
+function videoInput(overrides: Partial<LinkedOriginalBindingInput> = {}) {
 	return {
 		schemaVersion: LINKED_ORIGINAL_BINDING_SCHEMA_VERSION,
 		kind: 'video',

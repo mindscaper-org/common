@@ -25,7 +25,7 @@ function tone(frames: number, offset = 0): Float32Array {
 	return createFixtureSamples(frames, (frame) => .6 * Math.sin(2 * Math.PI * 1000 * (offset + frame) / RATE));
 }
 
-function rms(samples: Float32Array): number {
+function rms(samples: Float32Array) {
 	return Math.sqrt(samples.reduce((power, sample) => power + sample ** 2, 0) / samples.length);
 }
 

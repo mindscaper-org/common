@@ -15,7 +15,7 @@ const ID = '34c792f3-f4bb-44e8-8b0a-314210b4d933';
 const SIGNATURE = 's'.repeat(43);
 const ENV = { AUDIOCOM_PROVIDER: 'audiocity', AUDIOCOM_API_ORIGIN: ORIGIN, AUDIOCOM_LOCAL_DEVELOPMENT: '1', AUDIOCOM_CLIENT_ID: 'registered-client', AUDIOCOM_OAUTH_MASTER_KEY: `v1:${encodeBase64Url(new Uint8Array(32).fill(17))}` };
 const context = (request: Request, env: AudiocomOAuthEnv = ENV): AudiocomOAuthFunctionContext => ({ request, env, params: {} });
-const json = (value: unknown, status = 200): Response => new Response(JSON.stringify(value), { status, headers: { 'Content-Type': 'application/json' } });
+const json = (value: unknown, status = 200) => new Response(JSON.stringify(value), { status, headers: { 'Content-Type': 'application/json' } });
 function request(path: string, token?: string, init: RequestInit = {}): Request {
 	const headers = new Headers(init.headers);
 	headers.set('Origin', 'soundscaper-app://bundle');

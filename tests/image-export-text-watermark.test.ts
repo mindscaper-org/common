@@ -219,7 +219,7 @@ function globals(t: TestContext, values: Readonly<Record<string, unknown>>) {
 	for (const [key, value] of Object.entries(values)) Object.defineProperty(globalThis, key, { configurable: true, value });
 	t.after(() => { for (const [key, descriptor] of prior) { restoreTestProperty(globalThis, key, descriptor); } });
 }
-function glyph(woff: Buffer, code: number): number {
+function glyph(woff: Buffer, code: number) {
 	let cmap: Buffer | undefined;
 	for (let row = 0; row < woff.readUInt16BE(12); row++) { const offset = 44 + row * 20;
 		if (woff.toString('ascii', offset, offset + 4) === 'cmap') { const data = woff.subarray(woff.readUInt32BE(offset + 4), woff.readUInt32BE(offset + 4) + woff.readUInt32BE(offset + 8));

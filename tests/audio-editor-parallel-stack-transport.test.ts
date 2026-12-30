@@ -37,7 +37,7 @@ function delayedPlayback(graphLatencyFrames: number | null = null) {
 		if (meteringRequests.length > 1) return Promise.resolve(graph);
 		started();
 		return new Promise<ProjectGraph>((resolve, reject) => {
-			const aborted = (): void => { reject(new DOMException('Playback cancelled', 'AbortError')); };
+			const aborted = () => { reject(new DOMException('Playback cancelled', 'AbortError')); };
 			signal.addEventListener('abort', aborted, { once: true });
 			release = () => { signal.removeEventListener('abort', aborted); resolve(graph); };
 		});

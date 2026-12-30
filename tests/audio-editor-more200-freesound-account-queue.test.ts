@@ -54,7 +54,7 @@ for (const incoming of [
 	assert.deepEqual(new Uint8Array(await original.arrayBuffer()), wav);
 });
 
-function data(value: unknown): Response { return Response.json({ data: value }); }
+function data(value: unknown) { return Response.json({ data: value }); }
 
 test('a late account A publication cannot restore its row after account B connects', async () => {
 	let reconnected = false;

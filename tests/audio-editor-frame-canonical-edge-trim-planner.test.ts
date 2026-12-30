@@ -514,14 +514,14 @@ function invalidCompositionFixture() {
 function derive(
 	project: CommandProject,
 	changes: Readonly<Record<string, unknown>>,
-): CommandProject {
+) {
 	return brandRuntimeProjectProjection({ ...project, ...changes }) as CommandProject;
 }
 
 function reproject(
 	project: CommandProject,
 	changes: Readonly<Record<string, unknown>>,
-): CommandProject {
+) {
 	return projectForCommand({ ...project, ...changes }) as CommandProject;
 }
 
@@ -559,7 +559,7 @@ function assertFrozenPlan(plan: Readonly<{
 	participantClipIds: readonly string[];
 	transforms: readonly Readonly<{ changes: Readonly<Record<string, unknown>> }>[];
 	previews: readonly object[];
-}>): void {
+}>) {
 	assert.ok(Object.isFrozen(plan));
 	assert.ok(Object.isFrozen(plan.participantClipIds));
 	assert.ok(Object.isFrozen(plan.transforms));

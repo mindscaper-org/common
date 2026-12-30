@@ -138,7 +138,7 @@ function portableRoot(generation: Generation, document: unknown): unknown {
 	} finally { database.close(); }
 }
 
-function readLabels(root: unknown): unknown[] {
+function readLabels(root: unknown) {
 	return (audacityXmlChildren(root, 'labeltrack') as unknown[]).flatMap(track => audacityXmlChildren(track, 'label') as unknown[]);
 }
 

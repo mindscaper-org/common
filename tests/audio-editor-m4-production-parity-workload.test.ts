@@ -191,7 +191,7 @@ function projectFixtureFromProductionPlan(
 function scheduledGainAtFrame(
 	events: readonly { readonly kind: 'set' | 'linear'; readonly value: number; readonly frame: number }[],
 	frame: number,
-): number {
+) {
 	let previous = events[0];
 	for (const event of events.slice(1)) {
 		if (frame > event.frame) {

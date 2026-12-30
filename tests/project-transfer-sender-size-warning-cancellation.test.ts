@@ -102,4 +102,4 @@ function createWire() {
 	return { port, send, abort: () => send({ ...envelopeFor(''), kind: 'abort', reason: 'Peer closed the transfer.' }) };
 }
 
-async function tick(): Promise<void> { await new Promise<void>((resolve) => setImmediate(resolve)); }
+async function tick() { await new Promise<void>((resolve) => setImmediate(resolve)); }

@@ -194,7 +194,7 @@ function createFixture(options: ExportFixtureOptions = {}) {
 	const runtime: ExportServiceRuntime = {
 		abortError: () => fixtureError('cancelled', { name: 'AbortError' }),
 		audioBufferChannels: (buffer: Readonly<{ channels: readonly Float32Array[] }>) => buffer.channels,
-		cloneProject: <Project>(project: Project): Project => structuredClone(project),
+		cloneProject: <Project>(project: Project) => structuredClone(project),
 		copy: {
 			localSourcesMissing: 'Local sources missing.',
 			rendering: 'Rendering',

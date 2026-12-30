@@ -28,7 +28,7 @@ test('an explicit dialog focus target inside a disabled fieldset falls back', ()
 function focusCandidate(options: Readonly<{
 	disabled?: boolean;
 	disabledFieldset?: boolean;
-}> = {}): HTMLElement {
+}> = {}) {
 	return {
 		matches: (selector: string) => selector === ':disabled' ? options.disabled === true : true,
 		closest: (selector: string) => selector.includes('fieldset[disabled]') && options.disabledFieldset === true

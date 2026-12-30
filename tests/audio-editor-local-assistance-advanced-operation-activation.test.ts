@@ -243,7 +243,7 @@ function visualFramePack(sourceFrame = 0): Blob {
 	});
 }
 
-function transcriptBlob(): Blob {
+function transcriptBlob() {
 	return new Blob([JSON.stringify({ schemaVersion: 1, sourceId: 'source-a', sampleRate: 48_000,
 		language: 'en', modelId: 'fixture', segments: [{ startFrame: 0, endFrame: 100,
 			text: 'A bounded transcript.', words: [], speaker: null }] })], {

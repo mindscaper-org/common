@@ -6,7 +6,7 @@ import test, { type TestContext } from 'node:test';
 import { scheduleOfflineApplicationShellRegistration } from '../src/common/offline/application-shell.ts';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
 
-function installGlobals(context: TestContext, values: Readonly<Record<string, unknown>>): void {
+function installGlobals(context: TestContext, values: Readonly<Record<string, unknown>>) {
 	for (const [key, value] of Object.entries(values)) {
 		const previous = Object.getOwnPropertyDescriptor(globalThis, key);
 		context.after(() => {
@@ -36,7 +36,7 @@ function registrationFixture() {
 	};
 }
 
-async function flushTasks(): Promise<void> {
+async function flushTasks() {
 	await new Promise<void>((resolve) => setImmediate(resolve));
 }
 

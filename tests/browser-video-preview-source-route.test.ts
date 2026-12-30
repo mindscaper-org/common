@@ -24,7 +24,7 @@ const COMPOSITOR = 'common/editor/ui/video-preview-compositor.js';
 /** Follow browser-visible JavaScript after TS erasure, including literal lazy imports. */
 function runtimeImports(body: string, pathname: string): string[] {
 	const imports: string[] = [];
-	function visit(node: Node): void {
+	function visit(node: Node) {
 		if (isImportDeclaration(node) || isExportDeclaration(node)) {
 			const specifier = node.moduleSpecifier;
 			if (specifier) {

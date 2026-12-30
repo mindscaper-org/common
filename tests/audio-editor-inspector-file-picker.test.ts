@@ -38,7 +38,7 @@ test('reading a picker hands back the selection and re-arms the control', () => 
 test('a picker is re-armed even when the import that follows it fails', async () => {
 	const input = picker(['broken.json']);
 	const attempts: string[] = [];
-	const importPreset = async (file: File | null): Promise<void> => {
+	const importPreset = async (file: File | null) => {
 		if (!file) return;
 		attempts.push(file.name);
 		throw new Error('The preset is not valid JSON.');

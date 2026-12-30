@@ -249,7 +249,7 @@ function pcmWav(channelCount = 2): Uint8Array {
 	return bytes;
 }
 
-function writeAscii(target: Uint8Array, offset: number, value: string): void {
+function writeAscii(target: Uint8Array, offset: number, value: string) {
 	for (let index = 0; index < value.length; index += 1) target[offset + index] = value.charCodeAt(index);
 }
 

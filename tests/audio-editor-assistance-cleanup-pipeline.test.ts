@@ -76,11 +76,11 @@ function podcastProject() {
 }
 
 /** The untyped command helpers and project records meet TypeScript here. */
-function asCommand(value: unknown): AudioEditorCommand {
+function asCommand(value: unknown) {
 	return value as AudioEditorCommand;
 }
 
-function clipExtent(project: unknown): number {
+function clipExtent(project: unknown) {
 	const { clips } = project as { clips: readonly { durationFrames: number }[] };
 	return clips.reduce((total, clip) => total + clip.durationFrames, 0);
 }

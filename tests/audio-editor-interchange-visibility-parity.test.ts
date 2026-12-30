@@ -65,7 +65,7 @@ function fcpxmlClipNames(tracks: readonly Record<string, unknown>[]): string[] {
 	return [...result.text.matchAll(/<asset-clip[^>]*name="([^"]+)"/gu)].map((match) => match[1]);
 }
 
-function edlEventCount(tracks: readonly Record<string, unknown>[]): number {
+function edlEventCount(tracks: readonly Record<string, unknown>[]) {
 	return createProjectEdlExport({ project: project(tracks) })
 		.text.split('\n').filter((line) => /^\d{3} /u.test(line)).length;
 }

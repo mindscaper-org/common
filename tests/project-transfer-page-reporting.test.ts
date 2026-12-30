@@ -359,7 +359,7 @@ test('a download that saved nothing and failed at nothing says so, rather than c
 	assert.match(realRun.summary, /Downloaded 1 of 1/u);
 });
 
-function sendReport(seed: Partial<TransferSendReport>): TransferSendReport {
+function sendReport(seed: Partial<TransferSendReport>) {
 	return Object.freeze({
 		sessionId: 's1',
 		total: 0,

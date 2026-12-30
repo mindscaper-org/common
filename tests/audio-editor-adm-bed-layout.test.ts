@@ -22,7 +22,7 @@ import {
 	validateAdmChnaConsistency,
 } from '../src/common/editor/adm-metadata.ts';
 
-const digest = (value: string | Uint8Array): string => fixtureSha256(value);
+const digest = (value: string | Uint8Array) => fixtureSha256(value);
 
 /**
  * The bytes the three original layouts wrote before immersive layouts existed.

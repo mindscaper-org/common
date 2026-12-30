@@ -5,7 +5,7 @@ import test from 'node:test';
 import { parseTimelineInterchange } from '../src/common/editor/timeline-interchange-import.ts';
 import { buildTimelineInterchangeProject } from '../src/common/editor/timeline-interchange-project.ts';
 
-function timeline(resources: string, story: string): string {
+function timeline(resources: string, story: string) {
 	return `<?xml version="1.0" encoding="UTF-8"?>
 <!DOCTYPE fcpxml>
 <fcpxml version="1.10">

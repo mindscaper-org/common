@@ -170,7 +170,7 @@ async function withWorkspace(operation: (workspace: WorkspaceFixture) => Promise
 			</div>
 		</div>;
 	}
-	const render = async (props: HarnessProps = {}): Promise<void> => {
+	const render = async (props: HarnessProps = {}) => {
 		await act(async () => root.render(<StrictMode><Harness {...props} /></StrictMode>));
 	};
 	try {

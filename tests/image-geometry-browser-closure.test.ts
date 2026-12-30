@@ -70,4 +70,4 @@ function assertAdmitted(graph: Metafile, inputs: readonly Input[]): void {
 	}
 	assert.deepEqual(missing, [], `Missing native geometry payload: ${missing.join(', ')}`);
 }
-function packageOf(path: string): string { return path.startsWith('@') ? path.split('/').slice(0, 2).join('/') : path.split('/')[0]; }
+function packageOf(path: string) { return path.startsWith('@') ? path.split('/').slice(0, 2).join('/') : path.split('/')[0]; }

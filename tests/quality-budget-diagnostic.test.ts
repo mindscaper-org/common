@@ -28,7 +28,7 @@ const runtime: CollectorRuntime = Object.freeze({
 	sourceRevision: SOURCE_REVISION,
 });
 
-async function outputDirectory(): Promise<string> {
+async function outputDirectory() {
 	return allocateTestTempDirectory('soundscaper-quality-diagnostic-');
 }
 

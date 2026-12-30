@@ -44,15 +44,15 @@ function fileHandle(file: File): { kind: 'file'; getFile: () => Promise<File> } 
 	return { kind: 'file', getFile: () => Promise.resolve(file) };
 }
 
-function scapeFile(name: string): File {
+function scapeFile(name: string) {
 	return new File([Uint8Array.of(80, 75, 3, 4)], name, { type: SCAPE_MIME_TYPE });
 }
 
-function mediaFile(name: string, type = 'audio/wav'): File {
+function mediaFile(name: string, type = 'audio/wav') {
 	return new File([Uint8Array.of(0, 1, 2, 3)], name, { type });
 }
 
-function names(files: readonly File[]): string[] {
+function names(files: readonly File[]) {
 	return files.map((file) => file.name);
 }
 
@@ -538,13 +538,13 @@ async function mountedLaunchedFileWorkspace(options: Readonly<{
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	let mounted = false;
-	const settle = async (): Promise<void> => {
+	const settle = async () => {
 		await act(async () => { await Promise.resolve(); await Promise.resolve(); });
 	};
 	return {
 		imported,
 		errors,
-		mount: async (): Promise<void> => {
+		mount: async () => {
 			mounted = true;
 			await act(async () => {
 				root.render(createElement(LaunchedFileImportsHarness, {
@@ -556,12 +556,12 @@ async function mountedLaunchedFileWorkspace(options: Readonly<{
 				}));
 			});
 		},
-		unmount: async (): Promise<void> => {
+		unmount: async () => {
 			mounted = false;
 			await act(async () => { root.unmount(); });
 		},
 		settle,
-		cleanup: async (): Promise<void> => {
+		cleanup: async () => {
 			if (mounted) await act(async () => { root.unmount(); });
 			actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
 			dom.restore();

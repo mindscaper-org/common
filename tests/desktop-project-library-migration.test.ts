@@ -20,15 +20,15 @@ async function fixture(context: TestContext) {
 	return { root, legacyAppDataPath, projectLibraryAppDataPath };
 }
 
-function oldLibrary(base: string, appName = 'Soundscaper'): string {
+function oldLibrary(base: string, appName = 'Soundscaper') {
 	return join(base, 'kw.media', `${appName.toLowerCase()}-project-library`, 'v1');
 }
 
-function currentLibrary(base: string, appName = 'Soundscaper'): string {
+function currentLibrary(base: string, appName = 'Soundscaper') {
 	return join(base, appName, 'project-library', 'v1');
 }
 
-async function seed(directory: string, name: string, bytes: string): Promise<void> {
+async function seed(directory: string, name: string, bytes: string) {
 	await mkdir(directory, { recursive: true });
 	await writeFile(join(directory, name), bytes);
 }

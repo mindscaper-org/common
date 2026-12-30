@@ -41,7 +41,7 @@ async function withDialog(
 	});
 	context.mock.method(globalThis, 'cancelAnimationFrame', (id: number) => { frames.delete(id); });
 	const root = createRoot(dom.container as unknown as HTMLElement);
-	const render = async (open: boolean, modal = false, stacked = false, retainOpener = true): Promise<void> => {
+	const render = async (open: boolean, modal = false, stacked = false, retainOpener = true) => {
 		await act(async () => { root.render(<div data-audio-editor>
 			{retainOpener && <button type="button" data-opener>Effects</button>}
 			<button type="button" data-outside>Effects panel menu</button>

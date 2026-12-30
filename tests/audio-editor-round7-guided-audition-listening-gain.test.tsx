@@ -31,7 +31,7 @@ for (const initialGain of [1, 0]) test(`actual original and enhanced Guided audi
 		choices: [{ id: 'enhanced-audio', kind: 'audio', label: 'Enhanced Dialogue', selected: false, enabled: true }],
 	};
 	const choices: Array<readonly [string, boolean]> = [];
-	const render = async (gain: number): Promise<void> => {
+	const render = async (gain: number) => {
 		await act(async () => root.render(<AudioEditorListeningGainContext.Provider value={gain}>
 			<LocalAssistanceGuidedReview copy={{}} review={review} auditionAudio={original}
 				selectedChoiceIds={[]} onChoiceChange={(id, selected) => { choices.push([id, selected]); }} />

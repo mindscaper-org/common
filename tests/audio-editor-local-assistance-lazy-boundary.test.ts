@@ -30,6 +30,6 @@ test('the workspace defers Local Assistance bridge resolution with its dialog', 
 	assert.match(runtime, /<LocalAssistanceDialog \{\.\.\.props\} bridge=\{bridge\}/u);
 });
 
-function source(path: string): string {
+function source(path: string) {
 	return readFileSync(new URL(`../${path}`, import.meta.url), 'utf8');
 }

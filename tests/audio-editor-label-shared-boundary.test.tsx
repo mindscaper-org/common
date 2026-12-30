@@ -85,7 +85,7 @@ for (const selected of [false, true]) test(`shared stalk moves both adjacent edg
 	}
 });
 
-function dispatch(listeners: Iterable<EventListenerOrEventListenerObject> | undefined, event: Event): void {
+function dispatch(listeners: Iterable<EventListenerOrEventListenerObject> | undefined, event: Event) {
 	for (const listener of [...listeners ?? []]) {
 		if (typeof listener === 'function') listener(event); else listener.handleEvent(event);
 	}

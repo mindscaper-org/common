@@ -183,13 +183,13 @@ function seedPair(
 	indexedDB: InstrumentedIndexedDB,
 	databaseName: string,
 	payload: Record<string, unknown>,
-): void {
+) {
 	indexedDB.seedRecord(databaseName, VIDEO_DERIVATIVE_STORE_NAME, payload);
 	const { blob: _blob, ...metadata } = payload;
 	indexedDB.seedRecord(databaseName, DERIVATIVE_CACHE_ENTRY_STORE_NAME, metadata);
 }
 
-function assertNoDerivativePayloadGetAll(indexedDB: InstrumentedIndexedDB): void {
+function assertNoDerivativePayloadGetAll(indexedDB: InstrumentedIndexedDB) {
 	assert.deepEqual(
 		indexedDB.stats.getAllRequests.filter(({ store }) => store === VIDEO_DERIVATIVE_STORE_NAME),
 		[],
@@ -199,7 +199,7 @@ function assertNoDerivativePayloadGetAll(indexedDB: InstrumentedIndexedDB): void
 function opfsRootWithRemoval(
 	retained: string,
 	onRemove: (path: string) => Promise<void>,
-): FileSystemDirectoryHandle {
+) {
 	return {
 		async getDirectoryHandle() {
 			let present = true;
@@ -214,13 +214,13 @@ function opfsRootWithRemoval(
 	} as unknown as FileSystemDirectoryHandle;
 }
 
-function instrumentedIndexedDB(): InstrumentedIndexedDB {
+function instrumentedIndexedDB() {
 	return createInstrumentedIndexedDB() as unknown as InstrumentedIndexedDB;
 }
 
 let databaseSequence = 0;
 
-function uniqueDatabaseName(prefix: string): string {
+function uniqueDatabaseName(prefix: string) {
 	databaseSequence += 1;
 	return `${prefix}-${databaseSequence}`;
 }

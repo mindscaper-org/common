@@ -405,7 +405,7 @@ function admittedCapabilities(query: Parameters<DesktopAudioCodecRendererBridge[
 	};
 }
 
-function extension(format: DesktopAudioCodecFormat): string {
+function extension(format: DesktopAudioCodecFormat) {
 	return `.${format === 'ogg-vorbis' ? 'ogg' : format === 'wavpack' ? 'wv' : format === 'aac-m4a' ? 'm4a' : format}`;
 }
 

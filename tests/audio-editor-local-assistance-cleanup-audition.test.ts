@@ -50,7 +50,7 @@ function wave(samples: Float32Array): Blob {
 	return new Blob([header, samples.slice().buffer], { type: 'audio/wav' });
 }
 
-function write(bytes: Uint8Array, offset: number, value: string): void {
+function write(bytes: Uint8Array, offset: number, value: string) {
 	for (const [index, character] of [...value].entries()) {
 		bytes[offset + index] = character.charCodeAt(0);
 	}

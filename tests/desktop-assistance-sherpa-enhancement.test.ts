@@ -41,7 +41,7 @@ async function fixture(context: TestContext, modelId: SherpaEnhancementModelId =
 }
 
 interface Config { model: { provider: string; dpdfnet: { model: string } }; }
-const authenticatedFixture = async (): Promise<void> => {};
+const authenticatedFixture = async () => {};
 
 for (const modelId of ['gtcrn', 'voxlock'] as const) test(`${modelId} receives explicitly resampled 16 kHz PCM and returns exact 48 kHz stereo`, async context => {
 	const { grant, frames, pcm } = await fixture(context, modelId, 144_237);

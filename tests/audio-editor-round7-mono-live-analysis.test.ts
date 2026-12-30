@@ -29,7 +29,7 @@ function nativeGraph(width: number) {
 	}
 	const source = node();
 	const context = {
-		createChannelSplitter: (outputs: number): AudioNode => node(outputs),
+		createChannelSplitter: (outputs: number) => node(outputs),
 		createAnalyser(): AnalyserNode {
 			return Object.assign(node(), {
 				fftSize: 256, frequencyBinCount: 2_048,

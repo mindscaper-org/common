@@ -403,7 +403,7 @@ function analysis(
 	crossovers: Readonly<{ lowMidHz: number; midHighHz: number }> = {
 		lowMidHz: 250, midHighHz: 4_000,
 	},
-): FrequencyWaveformAnalysis {
+) {
 	return analysisForSource(SOURCE, crossovers);
 }
 

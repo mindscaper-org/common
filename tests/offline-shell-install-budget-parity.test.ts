@@ -20,7 +20,7 @@ import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 const APPROVED_INSTALL_BYTES = 12 * 1024 * 1024;
 const CHUNK_BYTES = 3 * 1024 * 1024;
 
-function validateSerializedWorker(configuration: unknown): void {
+function validateSerializedWorker(configuration: unknown) {
 	const source = renderOfflineServiceWorker(configuration);
 	runInNewContext(`${source}\nvalidateOfflineShellConfiguration(OFFLINE_SHELL);`, {
 		addEventListener: () => undefined,
@@ -58,7 +58,7 @@ test('one byte beyond the approved install maximum is refused by both worker ent
 
 test('a generated Framescaper install above eight MiB passes its actual worker admission', async (context) => {
 	const outputRoot = await createTestTempDirectory(context, 'offline-install-parity-');
-	const fixtureFile = async (path: string, bytes: string | Uint8Array): Promise<void> => {
+	const fixtureFile = async (path: string, bytes: string | Uint8Array) => {
 		const target = join(outputRoot, path);
 		await ensureTestFileParent(target);
 		await writeFile(target, bytes);

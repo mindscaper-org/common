@@ -31,7 +31,7 @@ for (const keyboard of [false, true]) test(`an already-open Edit menu reflects a
 	} });
 	globals.IS_REACT_ACT_ENVIRONMENT = true;
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-	const render = async (importing: boolean): Promise<void> => {
+	const render = async (importing: boolean) => {
 		await act(async () => { root.render(<AudioEditorMenuBar appName="Soundscaper" copy={ENGLISH_COPY} locale="en"
 			menus={[{ id: 'edit', label: 'Edit', items: [{ id: 'undo', label: 'Undo', disabled: importing, onClick() {} }] }]}
 			onAssistanceSearchClose={() => undefined} onFullscreen={() => undefined} onSearchActivate={() => undefined}

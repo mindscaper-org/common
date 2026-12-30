@@ -166,7 +166,7 @@ test('extreme MIDI targets remain finite and bounded in the realtime native engi
 	}
 });
 
-function pitch(samples: Float32Array, start: number, end: number): number {
+function pitch(samples: Float32Array, start: number, end: number) {
 	const crossings: number[] = [];
 	for (let frame = rate * start + 1; frame < rate * end; frame++) {
 		const left = samples[frame - 1], right = samples[frame];

@@ -208,7 +208,7 @@ test('supplied validation context takes precedence and every failed multi-edit i
 	assert.deepEqual(project.timelineAnnotations, before);
 });
 
-function apply(project: MutableTimelineAnnotationProject, command: TimelineAnnotationCommand): void {
+function apply(project: MutableTimelineAnnotationProject, command: TimelineAnnotationCommand) {
 	applyTimelineAnnotationCommand(project, command, CONTEXT);
 }
 
@@ -281,6 +281,6 @@ function requireVariant<
 function pick<
 	Value extends object,
 	Key extends keyof Value,
->(value: Value, keys: readonly Key[]): Pick<Value, Key> {
+>(value: Value, keys: readonly Key[]) {
 	return Object.fromEntries(keys.map((key) => [key, value[key]])) as Pick<Value, Key>;
 }

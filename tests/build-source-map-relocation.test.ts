@@ -162,17 +162,17 @@ test('the build plugin only ever runs on a build, and after everything that writ
 	assert.equal(typeof plugin.writeBundle, 'function');
 });
 
-function writeBuiltChunk(built: string, relativePath: string, contents: string): void {
+function writeBuiltChunk(built: string, relativePath: string, contents: string) {
 	const path = join(built, relativePath);
 	mkdirSync(resolve(path, '..'), { recursive: true });
 	writeFileSync(path, contents);
 }
 
-function writeSourceMap(built: string, relativePath: string, map: unknown): void {
+function writeSourceMap(built: string, relativePath: string, map: unknown) {
 	writeBuiltChunk(built, relativePath, JSON.stringify(map));
 }
 
-function makeWorkspace(): string {
+function makeWorkspace() {
 	const workspace = allocateTestTempDirectorySync('soundscaper-source-map-relocation-');
 	workspaces.push(workspace);
 	return workspace;

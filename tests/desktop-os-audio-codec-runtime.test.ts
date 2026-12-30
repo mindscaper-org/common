@@ -30,7 +30,7 @@ import {
 	mp3Mpeg1Fixture,
 } from './helpers/os-audio-codec-fixtures.ts';
 
-const digest = (value: Uint8Array): string => fixtureSha256(value);
+const digest = (value: Uint8Array) => fixtureSha256(value);
 const decoded = new Uint8Array(Float32Array.of(0.25, -0.25, 0.5, -0.5).buffer);
 const nativeSelfTest = readFileSync(new URL(
 	'../native/soundscaper-professional-host/tests/os_audio_codec_self_test.cpp', import.meta.url,

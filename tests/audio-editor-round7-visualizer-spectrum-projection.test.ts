@@ -15,7 +15,7 @@ function tone(bin: number): Float32Array {
 		0.5 * Math.sin(2 * Math.PI * bin * frame / FFT_SIZE));
 }
 
-function peakRow(channel: Float32Array, width: number): number {
+function peakRow(channel: Float32Array, width: number) {
 	const frame = renderSoundVisualizerRgba({
 		mode: 'spectrum', channels: [channel], sampleRate: SAMPLE_RATE,
 		windowStartFrame: 0, timelineFrame: 0, width, height: 100,

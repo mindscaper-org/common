@@ -232,13 +232,13 @@ function expectedSelector() {
 	};
 }
 
-function assertProjectedFallback(project: AudioEditorProjectCurrent): void {
+function assertProjectedFallback(project: AudioEditorProjectCurrent) {
 	assert.equal(project.tracks[0]?.id, PROJECT_FEATURE_AUDIO_RENDERED_FALLBACK_IDS.track);
 	assert.equal(project.clips[0]?.id, PROJECT_FEATURE_AUDIO_RENDERED_FALLBACK_IDS.clip);
 	assert.equal(project.clips[0]?.sourceId, FALLBACK_SOURCE_ID);
 }
 
-function assertOrder(events: readonly string[], expected: readonly string[]): void {
+function assertOrder(events: readonly string[], expected: readonly string[]) {
 	const positions = expected.map((event) => events.indexOf(event));
 	assert.equal(positions.every((position) => position >= 0), true, `missing event: ${String(events)}`);
 	assert.deepEqual([...positions].sort(compareNumbersAscending), positions, `workflow order: ${String(events)}`);

@@ -76,7 +76,7 @@ function harness(initial: Project) {
 }
 
 const scopes: readonly RackEffectScope[] = ['track', 'master', 'group', 'send'];
-const targetId = (scope: RackEffectScope): string | null => scope === 'master' ? null : `${scope}-a`;
+const targetId = (scope: RackEffectScope) => scope === 'master' ? null : `${scope}-a`;
 
 test('ordinary rack updates reject cutoffs at and beyond project Nyquist before project/history publication', () => {
 	for (const type of ['highpass-filter', 'lowpass-filter', 'notch-filter', 'shelf-filter', 'noise-gate']) {

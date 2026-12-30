@@ -22,7 +22,7 @@ function fileInput(document: FakeDocument): FakeElement {
 	return input;
 }
 
-function change(input: FakeElement): void {
+function change(input: FakeElement) {
 	for (const listener of input.listeners.get('change') ?? []) listener();
 }
 

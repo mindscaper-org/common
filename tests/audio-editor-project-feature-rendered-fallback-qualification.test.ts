@@ -21,7 +21,7 @@ function qualified(
 	availability: string = 'unavailable',
 	declaredDisposition: string = 'rendered-fallback',
 	effectiveDisposition: string = 'rendered-fallback',
-): boolean {
+) {
 	return isProjectFeatureRenderedFallbackQualified({
 		role, featureId, availability, declaredDisposition, effectiveDisposition,
 	}, policy);

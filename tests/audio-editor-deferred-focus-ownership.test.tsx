@@ -28,7 +28,7 @@ for (const modal of [false, true]) for (const transfer of ['unchanged', 'workspa
 		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 		const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
-		const render = async (open: boolean): Promise<void> => {
+		const render = async (open: boolean) => {
 			await act(async () => { root.render(<div data-audio-editor>
 				<button type="button" data-opener>Open settings</button>
 				<button type="button" data-workspace-control>Panel menu</button>

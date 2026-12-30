@@ -23,7 +23,7 @@ function signal(frames: number, channels: number): Float32Array[] {
 }
 // Digests pin every output Float32 word from the production kernels before this
 // optimization, including their pending latency, random streams and FIR state.
-function digest(channels: readonly Float32Array[]): string {
+function digest(channels: readonly Float32Array[]) {
 	const hash = createHash('sha256');
 	for (const channel of channels) hash.update(byteViewOf(channel));
 	return hash.digest('hex');
@@ -118,7 +118,7 @@ test('A13 live click removal retains bounded typed input windows with no boxed P
 	const processor = createAudacityLiveProcessor('audacity-click-removal', 48000) as LiveProcessor;
 	let boxed = 0;
 	const original = Array.prototype.push;
-	Array.prototype.push = function (this: unknown[], ...values: unknown[]): number {
+	Array.prototype.push = function (this: unknown[], ...values: unknown[]) {
 		if (values.length === 1 && typeof values[0] === 'number') boxed++;
 		return original.apply(this, values);
 	};
@@ -138,7 +138,7 @@ test('A14 production noise reduction retains a typed input ring and avoids boxed
 	let retired = 0;
 	const original = Array.prototype.push;
 	const originalSplice = Array.prototype.splice;
-	Array.prototype.push = function (this: unknown[], ...values: unknown[]): number {
+	Array.prototype.push = function (this: unknown[], ...values: unknown[]) {
 		if (values.length === 1 && typeof values[0] === 'number') boxed++;
 		return original.apply(this, values);
 	};

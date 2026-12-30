@@ -11,7 +11,7 @@ import type { EngineMeterReading } from '../src/common/editor/engine/public-api.
 import type { StripMeterSnapshot } from '../src/common/editor/production-audio/strip-meter-session.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 
-function renderMeter(settings: MeterSettings, productionMeters?: readonly StripMeterSnapshot[], toolbar = false): string {
+function renderMeter(settings: MeterSettings, productionMeters?: readonly StripMeterSnapshot[], toolbar = false) {
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const master: EngineMeterReading = { peak: 0.8, rms: 0.4, dbfs: 20 * Math.log10(0.8),

@@ -219,7 +219,7 @@ function videoStore() {
 	};
 }
 
-function audioDigest(sample: number): string {
+function audioDigest(sample: number) {
 	const bytes = Buffer.alloc(8);
 	bytes.writeUInt32LE(1, 0);
 	bytes.writeFloatLE(sample, 4);

@@ -40,8 +40,8 @@ export class MixedRateAssistanceFixture {
 		});
 		return { ...authority, project: { ...authority.project, tempoMap: projectForCommand(this.history.present).tempoMap } };
 	};
-	assertProject = (token: unknown): void => { assert.strictEqual(token, this.history.present); };
-	commit = (command: Readonly<Record<string, unknown>> | AudioEditorCommand): void => {
+	assertProject = (token: unknown) => { assert.strictEqual(token, this.history.present); };
+	commit = (command: Readonly<Record<string, unknown>> | AudioEditorCommand) => {
 		this.history = executeSoundscaperProjectCommand(this.history, command, { now: NOW });
 		this.commits += 1;
 	};

@@ -22,7 +22,7 @@ interface Range { startOffset: number; endOffset: number; count: number }
 interface FunctionCoverage { functionName: string; isBlockCoverage: boolean; ranges: Range[] }
 interface Entry { scriptId: string; url: string; functions: FunctionCoverage[] }
 
-function vlq(value: number): string {
+function vlq(value: number) {
 	let remaining = value < 0 ? -value * 2 + 1 : value * 2;
 	let encoded = '';
 	do { const digit = remaining % 32; remaining = Math.floor(remaining / 32); encoded += alphabet[digit + (remaining > 0 ? 32 : 0)]; } while (remaining > 0);

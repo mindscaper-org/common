@@ -22,7 +22,7 @@ function fixture(options: Readonly<{
 	const calls: string[] = [];
 	const body = new File(['exact original'], 'source.png', { type: 'application/octet-stream' });
 	Object.defineProperty(body, 'arrayBuffer', { value: () => { throw new Error('Whole-body reads are forbidden.'); } });
-	async function enter(stage: Stage): Promise<void> {
+	async function enter(stage: Stage) {
 		calls.push(stage);
 		await options.before?.[stage]?.();
 		if (options.failures && Object.hasOwn(options.failures, stage)) throw options.failures[stage];

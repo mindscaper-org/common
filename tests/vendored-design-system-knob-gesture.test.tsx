@@ -200,13 +200,13 @@ async function invoke(
 	button: ReactTestElement,
 	handler: string,
 	event: Readonly<Record<string, unknown>>,
-): Promise<void> {
+) {
 	await act(async () => {
 		reactProps(button)[handler]?.(event);
 	});
 }
 
-async function invokeListener(listener: EventListenerOrEventListenerObject): Promise<void> {
+async function invokeListener(listener: EventListenerOrEventListenerObject) {
 	await act(async () => {
 		const event = { type: 'blur' } as Event;
 		if (typeof listener === 'function') listener(event);
@@ -244,6 +244,6 @@ function pointerEvent(
 function restoreGlobalProperty(
 	name: 'addEventListener' | 'removeEventListener',
 	descriptor: PropertyDescriptor | undefined,
-): void {
+) {
 	restoreTestProperty(globalThis, name, descriptor);
 }

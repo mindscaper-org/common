@@ -6,7 +6,7 @@ import test from 'node:test';
 
 const TIMELINE_ROOT = new URL('../src/common/editor/ui/timeline/', import.meta.url);
 
-async function source(name: string): Promise<string> {
+async function source(name: string) {
 	return readFile(new URL(name, TIMELINE_ROOT), 'utf8');
 }
 

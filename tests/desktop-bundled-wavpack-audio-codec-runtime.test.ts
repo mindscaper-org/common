@@ -487,7 +487,7 @@ function insertMetadataBeforeBlockChecksum(
 	return output;
 }
 
-function refreshBlockChecksum(input: Uint8Array): void {
+function refreshBlockChecksum(input: Uint8Array) {
 	const checksum = metadata(input, 0x2f);
 	assert.equal(checksum.dataLength, 4);
 	let value = 0xffff_ffff;

@@ -170,7 +170,7 @@ test('a bundle binary path follows the OpenFX bundle layout', () => {
 	assert.throws(() => ofxBundleBinaryPath('../Blur', 'linux-x64'), RangeError);
 });
 
-function descriptor(overrides: Record<string, unknown> = {}): OfxPluginDescriptorV1 {
+function descriptor(overrides: Record<string, unknown> = {}) {
 	return {
 		pluginId: 'net.example.Blur',
 		vendor: 'Example',

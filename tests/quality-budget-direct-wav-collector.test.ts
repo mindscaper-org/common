@@ -24,7 +24,7 @@ const diagnostic = Object.freeze({
 	},
 });
 
-function reporterOutput(value: unknown): string {
+function reporterOutput(value: unknown) {
 	return `✔ reference test\nℹ ${JSON.stringify(value)}\nℹ tests 1\n`;
 }
 

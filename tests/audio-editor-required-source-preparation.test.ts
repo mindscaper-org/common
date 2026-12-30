@@ -164,14 +164,14 @@ function deferred<Value>() {
 function prepare(
 	fixture: ReturnType<typeof createFixture>,
 	signal?: AbortSignal,
-): Promise<RequiredSourcePreparation> {
+) {
 	return fixture.service.prepareRequiredProjectSources(fixture.project, {
 		requiredAudioSourceIds: [fixture.source.id],
 		signal,
 	});
 }
 
-function assertUnpublished(fixture: ReturnType<typeof createFixture>): void {
+function assertUnpublished(fixture: ReturnType<typeof createFixture>) {
 	assert.strictEqual(fixture.sourceBuffers.get(fixture.source.id), fixture.oldBuffer);
 	assert.strictEqual(fixture.sourceChunkProviders.get(fixture.source.id), fixture.oldProvider);
 	assert.deepEqual(fixture.publishedProviders, []);

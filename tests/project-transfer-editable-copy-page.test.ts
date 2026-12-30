@@ -101,7 +101,7 @@ test('a launch-bound sender selects one source and downloads its destination-fam
 	const download = sender.document.body.querySelectorAll('button')
 		.find(button => button.textContent === 'Download the ticked archives');
 	assert.ok(download);
-	async function downloadSelection(): Promise<void> {
+	async function downloadSelection() {
 		assert.equal(download!.disabled, false, 'the download action must be available before clicking');
 		await sender.document.clickButton('Download the ticked archives');
 		const deadline = performance.now() + 1000;

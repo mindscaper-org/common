@@ -22,7 +22,7 @@ for (const initialOutput of ['', 'speakers-a', 'native:asio']) test(`mounted lis
 		value: async (deviceId: string) => { routes.push(deviceId); } });
 	Object.defineProperty(globalThis, 'HTMLMediaElement', { configurable: true, value: ReactTestElement });
 	const root = createRoot(dom.container as unknown as Element);
-	const render = async (output: string, gain = .25): Promise<void> => {
+	const render = async (output: string, gain = .25) => {
 		await act(async () => root.render(<AudioEditorListeningGainContext.Provider value={gain}>
 			<AudioEditorListeningOutputDeviceContext.Provider value={output}>
 				<AudioEditorListeningPreview controls src="blob:normal-generated-speech" />
@@ -72,7 +72,7 @@ test('mounted native speech controls wait for the latest speaker allocation and 
 		} });
 	Object.defineProperty(globalThis, 'HTMLMediaElement', { configurable: true, value: ReactTestElement });
 	const root = createRoot(dom.container as unknown as Element);
-	const render = async (output: string): Promise<void> => {
+	const render = async (output: string) => {
 		await act(async () => root.render(<AudioEditorListeningOutputDeviceContext.Provider value={output}>
 			<AudioEditorListeningPreview controls src="blob:normal-generated-speech" />
 		</AudioEditorListeningOutputDeviceContext.Provider>));

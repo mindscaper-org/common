@@ -178,7 +178,7 @@ test('legacy SES permits adjacent unsorted clips and simultaneous clips on diffe
 	assert.deepEqual(document.tracks.map(track => track.clips.length), [2, 1]);
 });
 
-function chunkOffset(bytes: Uint8Array, id: string): number {
+function chunkOffset(bytes: Uint8Array, id: string) {
 	const offset = new TextDecoder('latin1').decode(bytes).indexOf(id, 12);
 	assert.ok(offset >= 0, `The fixture has a ${id} chunk.`);
 	return offset;

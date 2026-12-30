@@ -242,7 +242,7 @@ class MockCaptureNode extends MockNode {
 	onprocessorerror: (() => void) | null = null;
 	constructor(context: MockRealtimeCaptureContext) {
 		super('capture');
-		this.port.postMessage = (message: unknown): void => {
+		this.port.postMessage = (message: unknown) => {
 			if (message && typeof message === 'object' && 'type' in message
 				&& message.type === 'start-capture' && 'startFrame' in message) {
 				queueMicrotask(() => this.emit({ type: 'capture-armed', startFrame: message.startFrame }));
@@ -287,11 +287,11 @@ function deferred<Value>() {
 	return { promise, resolve: (value?: Value) => resolve(value as Value), reject };
 }
 
-function nextTurn(): Promise<void> {
+function nextTurn() {
 	return waitForImmediate();
 }
 
-async function waitUntil(ready: () => boolean): Promise<void> {
+async function waitUntil(ready: () => boolean) {
 	for (let attempt = 0; attempt < 100; attempt += 1) {
 		if (ready()) return;
 		await delay(2);

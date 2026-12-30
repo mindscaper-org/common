@@ -29,12 +29,12 @@ function harness(context: TestContext, kind: Kind, options: HarnessOptions = {},
 	const events: string[] = [];
 	const configured: string[] = [];
 	const failure = options.failure ?? new Error('GPU unavailable');
-	const native = (stage: 'construct' | 'run', provider: string): void => {
+	const native = (stage: 'construct' | 'run', provider: string) => {
 		events.push(`${stage}:${provider}`);
 		if (options.fail === stage && (provider !== 'cpu' || options.cpuFails)) throw failure;
 	};
 	const readWave = () => ({ sampleRate: options.sampleRate ?? 16_000, samples: new Float32Array(16_000) });
-	const cleanup = (provider: string): void => {
+	const cleanup = (provider: string) => {
 		events.push(`dispose:${provider}`);
 		if (options.cleanupFails) throw new Error('cleanup failed');
 	};

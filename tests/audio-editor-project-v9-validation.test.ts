@@ -56,7 +56,7 @@ function populatedProject(): AudioEditorProjectCurrent {
 	});
 }
 
-function mutableClone(project: AudioEditorProjectCurrent): MutableProject {
+function mutableClone(project: AudioEditorProjectCurrent) {
 	return structuredClone(project) as MutableProject;
 }
 

@@ -43,7 +43,7 @@ interface TestAudioContext {
 	readonly bufferSources: readonly StartedSource[];
 }
 
-function mockContext(): TestAudioContext {
+function mockContext() {
 	return new MockAudioContext() as TestAudioContext;
 }
 
@@ -53,11 +53,11 @@ function sourceBuffers(): EngineSourceBufferInput {
 	]);
 }
 
-function startTimesAfter(context: TestAudioContext, index: number): number[] {
+function startTimesAfter(context: TestAudioContext, index: number) {
 	return context.bufferSources.slice(index).map((source) => source.started?.[0] ?? Number.NaN);
 }
 
-async function settle(): Promise<void> {
+async function settle() {
 	await delay(0);
 }
 

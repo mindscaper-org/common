@@ -220,7 +220,7 @@ export function createFinalMutationAuthority(
 ): ReturnType<typeof createVideoProxyRelationshipAuthority> {
 	const base = fixture.relationshipDependencies;
 	let mutated = false;
-	const mutate = (): void => {
+	const mutate = () => {
 		if (mutated) return;
 		mutated = true;
 		const clips = fixture.project().clips as Record<string, unknown>[];
@@ -305,7 +305,7 @@ export function createReceiverGuardedRelationshipAuthority(
 	let installed = false;
 	let rawReads = 0;
 	let leaseRawReads = 0;
-	const capture = (receiver: unknown): void => { receivers.push(receiver); };
+	const capture = (receiver: unknown) => { receivers.push(receiver); };
 	const target: VideoProxyRelationshipAuthorityDependencies = {
 		candidateObserver: fixture.candidateObserver,
 		getProject(this: unknown) { capture(this); return base.getProject(); },
@@ -373,7 +373,7 @@ export function createReceiverGuardedRelationshipAuthority(
 function sameFingerprint(
 	leftValue: object,
 	rightValue: object,
-): boolean {
+) {
 	const left = leftValue as Readonly<Record<string, unknown>>;
 	const right = rightValue as Readonly<Record<string, unknown>>;
 	return Object.keys(left).every((key) => left[key] === right[key])

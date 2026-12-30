@@ -395,7 +395,7 @@ function createChunk(id: string, bytes: Uint8Array, declaredSize = bytes.byteLen
 	return output;
 }
 
-function writeChunk(output: Uint8Array, offset: number, id: string, bytes: Uint8Array, declaredSize: number): void {
+function writeChunk(output: Uint8Array, offset: number, id: string, bytes: Uint8Array, declaredSize: number) {
 	writeAscii(output, offset, id);
 	dataViewOf(output).setUint32(offset + 4, declaredSize, true);
 	output.set(bytes, offset + 8);
@@ -484,7 +484,7 @@ function createMappedSparseBlob(
 	};
 }
 
-function writeAscii(bytes: Uint8Array, offset: number, value: string): void {
+function writeAscii(bytes: Uint8Array, offset: number, value: string) {
 	if (value.length !== 4) throw new Error('Fixture chunk IDs must contain four characters.');
 	for (let index = 0; index < value.length; index += 1) bytes[offset + index] = value.charCodeAt(index);
 }

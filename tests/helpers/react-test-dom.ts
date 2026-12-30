@@ -28,7 +28,7 @@ export function installReactTestDom(): ReactTestDom {
 	for (const [key, value] of Object.entries({
 		window, document, Node: ReactTestNode, Element: ReactTestElement,
 		HTMLElement: ReactTestElement, navigator: { userAgent: 'node-test' },
-		requestAnimationFrame: (): number => 1,
+		requestAnimationFrame: () => 1,
 		cancelAnimationFrame: (_handle: number): void => undefined,
 	})) {
 		prior.set(key, Object.getOwnPropertyDescriptor(globalThis, key));
@@ -217,7 +217,7 @@ export class ReactTestElement extends ReactTestNode {
 	}
 }
 
-function dataAttributeName(property: string): string {
+function dataAttributeName(property: string) {
 	return `data-${property.replace(/[A-Z]/gu, (character) => `-${character.toLowerCase()}`)}`;
 }
 
@@ -271,6 +271,6 @@ function matches(node: ReactTestElement, selector: string): boolean {
 	return node.tagName.toLowerCase() === selector.toLowerCase();
 }
 
-function matchesSelectorList(node: ReactTestElement, selectors: string): boolean {
+function matchesSelectorList(node: ReactTestElement, selectors: string) {
 	return selectors.split(',').some((selector) => matches(node, selector.trim()));
 }

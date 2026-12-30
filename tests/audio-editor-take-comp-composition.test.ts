@@ -471,7 +471,7 @@ function compositionFixture(options: Readonly<{
 	};
 }
 
-function project(locked: boolean): AudioEditorProjectV17 {
+function project(locked: boolean) {
 	return createAudioEditorProjectV17({
 		id: 'take-ui-project', title: 'Take UI project', now: NOW,
 		sources: [

@@ -72,4 +72,4 @@ function reference(rgb:number[],controls:number[]):number {
 	const a=p[left],z=p[(left+1)%8],mix=a+floor((z-a)*distance+width/2n,width);
 	const result=y+floor(c*mix+32768n,65536n);return Number(result<0n?0n:result>255n?255n:result);
 }
-function floor(n:bigint,d:bigint):bigint{return n>=0n?n/d:-((-n+d-1n)/d);}
+function floor(n:bigint,d:bigint){return n>=0n?n/d:-((-n+d-1n)/d);}

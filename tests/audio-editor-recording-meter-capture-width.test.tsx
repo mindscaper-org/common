@@ -32,7 +32,7 @@ function render(channelCount: 1 | 2 | null, selectedCount: 1 | 2, toolbar: boole
 	}
 }
 
-function bars(markup: string): number {
+function bars(markup: string) {
 	return [...markup.matchAll(/class="kw-audio-editor__playback-meter-channel"/gu)].length;
 }
 

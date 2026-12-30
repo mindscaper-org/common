@@ -286,7 +286,7 @@ test('session release waits for marker registration before removing its marker',
 	}
 });
 
-function seedOldSource(database: ReturnType<typeof createInstrumentedIndexedDB>, databaseName: string, id: string): void {
+function seedOldSource(database: ReturnType<typeof createInstrumentedIndexedDB>, databaseName: string, id: string) {
 	database.seedRecord(databaseName, 'sources', {
 		id, storage: 'indexeddb-chunks', committedAt: '2026-01-01T00:00:00.000Z',
 	});
@@ -311,7 +311,7 @@ class FakeBrowserLocks {
 async function withBrowserLocks(
 	locks: FakeBrowserLocks | null,
 	operation: () => Promise<void>,
-): Promise<void> {
+) {
 	const restoreNavigator = captureTestProperty(globalThis, 'navigator');
 	Object.defineProperty(globalThis, 'navigator', {
 		configurable: true, value: locks ? { locks } : {},

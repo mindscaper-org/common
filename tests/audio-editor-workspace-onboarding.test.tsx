@@ -275,7 +275,7 @@ test('the workspace shell leaves the chooser in the menu without opening it auto
 	assert.match(css, /forced-color-adjust: none/u);
 });
 
-function renderDialogMarkup(activeId: string, productId = 'soundscaper'): string {
+function renderDialogMarkup(activeId: string, productId = 'soundscaper') {
 	return renderToStaticMarkup(<WorkspaceOnboardingDialog
 		productId={productId}
 		controller={{ actions: { preferences: { setWorkspace: () => undefined } } }}
@@ -286,12 +286,12 @@ function renderDialogMarkup(activeId: string, productId = 'soundscaper'): string
 	/>);
 }
 
-function cardTags(markup: string): string[] {
+function cardTags(markup: string) {
 	return (markup.match(/<button[^>]*>/gu) ?? [])
 		.filter((tag) => /data-workspace-onboarding-option="/u.test(tag));
 }
 
-function cardFor(cards: readonly string[], id: string): string {
+function cardFor(cards: readonly string[], id: string) {
 	const card = cards.find((tag) => tag.includes(`data-workspace-onboarding-option="${id}"`));
 	assert.ok(card, `missing ${id} card`);
 	return card;
@@ -324,7 +324,7 @@ async function mountDom() {
 	};
 }
 
-async function source(path: string): Promise<string> {
+async function source(path: string) {
 	return readFile(new URL(path, ROOT), 'utf8');
 }
 

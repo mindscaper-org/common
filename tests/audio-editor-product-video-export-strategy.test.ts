@@ -304,7 +304,7 @@ function createFixture(options: FixtureOptions) {
 	const runtime = {
 		abortError: () => fixtureError('aborted', { name: 'AbortError' }),
 		audioBufferChannels: (buffer: Readonly<{ channels: readonly Float32Array[] }>) => buffer.channels,
-		cloneProject: <Value>(value: Value): Value => structuredClone(value),
+		cloneProject: <Value>(value: Value) => structuredClone(value),
 		copy: {
 			localSourcesMissing: 'Local sources missing', rendering: 'Rendering',
 			encoding: 'Encoding', done: 'Done',
@@ -429,7 +429,7 @@ function assertKeyedEncodeRequest(
 	request: ProductVideoExportStrategyEncodeRequest,
 	plan: ReturnType<typeof createVideoKeyframeExportPlanV7>,
 	activeSource: Readonly<Record<string, unknown>>,
-): void {
+) {
 	assert.strictEqual(request.plan, plan);
 	assert.deepEqual([...request.videoBlobs.keys()], [ACTIVE_SOURCE_ID]);
 	assert.ok(request.audioMix instanceof Blob);
@@ -466,7 +466,7 @@ function blobFromBytes(bytes: Uint8Array): Blob {
 	return new Blob([buffer]);
 }
 
-function assertOrder(events: readonly string[], expected: readonly string[]): void {
+function assertOrder(events: readonly string[], expected: readonly string[]) {
 	let offset = -1;
 	for (const event of expected) {
 		const next = events.indexOf(event, offset + 1);

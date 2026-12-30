@@ -210,7 +210,7 @@ test('discrete parameter capture retains canonical held segments', () => {
 	assert.equal(evaluateAutomationLaneAtFrameV21(result.capture, 21, { sampleRate: 48_000 }), 0);
 });
 
-function assertDeepFrozen(value: unknown, seen = new Set<object>()): void {
+function assertDeepFrozen(value: unknown, seen = new Set<object>()) {
 	if (!value || typeof value !== 'object' || seen.has(value)) return;
 	seen.add(value);
 	assert.equal(Object.isFrozen(value), true);

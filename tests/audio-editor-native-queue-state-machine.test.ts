@@ -9,7 +9,6 @@ import {
 	nativeQueueRecordCarriesNoPathAuthority,
 	NATIVE_QUEUE_STATES,
 	NativeQueueRecordError,
-	type NativeQueueRecordV1,
 	type NativeQueueRecoveryClass,
 	type NativeQueueTaskKind,
 } from '../src/common/editor/native-queue-record.ts';
@@ -361,7 +360,7 @@ function queued(overrides: Readonly<{
 	taskKind?: NativeQueueTaskKind;
 	recoveryClass?: NativeQueueRecoveryClass;
 	inputFingerprints?: readonly { sourceId: string; sha256: string }[];
-}> = {}): NativeQueueRecordV1 {
+}> = {}) {
 	return createNativeQueueRecordV1({
 		schemaFamily: 'framescaper', schemaVersion: 1,
 		jobId: JOB_ID,

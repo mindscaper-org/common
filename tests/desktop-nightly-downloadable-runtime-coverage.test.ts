@@ -10,7 +10,7 @@ import { preserveDesktopNightlyProductCoverageEvidence } from '../scripts/lib/de
 import { createCoverageFixture, REVISION } from './helpers/desktop-nightly-product-coverage-fixture.ts';
 import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
-async function write(path: string, value: string): Promise<void> {
+async function write(path: string, value: string) {
 	await ensureTestFileParent(path);
 	await writeFile(path, value);
 }

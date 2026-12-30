@@ -49,7 +49,7 @@ test('a real native session device-loss event has localized primary guidance and
 	} finally { await runtime.dispose(); }
 });
 
-function render(element: React.ReactNode): string {
+function render(element: React.ReactNode) {
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	try { return renderToStaticMarkup(element); } finally {

@@ -10,7 +10,7 @@ import { TimeCode, timeCodeFormatOptionsForDomain, type TimeCodeFormat } from
 import { timeCodeFrameFormat, timeCodeFrameSeconds, timeCodeLabelledFrameCount } from
 	'../vendor/audacity-design-system/components/src/TimeCode/time-code-frames.ts';
 
-function digits(value: number, format: TimeCodeFormat, frameRate = 24): string {
+function digits(value: number, format: TimeCodeFormat, frameRate = 24) {
 	const markup = renderToStaticMarkup(<TimeCode value={value} format={format} frameRate={frameRate} />);
 	return [...markup.matchAll(/class="timecode-digit[^"]*"[^>]*>(\d)<\/span>/gu)]
 		.map((match) => match[1]).join('');

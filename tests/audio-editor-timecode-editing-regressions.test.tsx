@@ -9,7 +9,7 @@ import AudioEditorTimeCodeInput from '../src/common/editor/ui/AudioEditorTimeCod
 import { TimeCode } from '../vendor/audacity-design-system/components/src/TimeCode/TimeCode.tsx';
 import { timeCodeWholeUnits } from '../vendor/audacity-design-system/components/src/TimeCode/time-code-precision.ts';
 
-function displayedDigits(markup: string): string {
+function displayedDigits(markup: string) {
 	return [...markup.matchAll(/class="timecode-digit[^"]*"[^>]*>(\d)<\/span>/gu)]
 		.map((match) => match[1]).join('');
 }

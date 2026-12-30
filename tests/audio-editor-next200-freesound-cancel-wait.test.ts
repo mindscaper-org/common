@@ -76,6 +76,6 @@ test('a late publish reply cannot turn a cancelled upload into a submitted uploa
 	assert.equal(queue.getSnapshot().items[0]?.soundId, undefined);
 });
 
-async function tick(): Promise<void> {
+async function tick() {
 	await waitForImmediate();
 }

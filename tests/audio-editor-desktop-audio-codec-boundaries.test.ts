@@ -127,7 +127,7 @@ test('disposing the desktop runtime releases a late native PCM import acknowledg
 	}
 });
 
-function wav(sampleRate = 48_000): Blob {
+function wav(sampleRate = 48_000) {
 	return new Blob([Uint8Array.from(encodeWav([Float32Array.of(0, 0.25, -0.25)], {
 		sampleRate, bitDepth: 32, float: true,
 	}))], { type: 'audio/wav' });

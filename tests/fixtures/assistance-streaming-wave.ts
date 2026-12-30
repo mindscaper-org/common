@@ -106,6 +106,6 @@ function sourceSample(
 	options: Readonly<{ readonly sparse?: boolean }>,
 	frame: number,
 	channel: number,
-): number {
+) {
 	return options.sparse ? 0 : 0.1 * Math.sin(frame * (channel + 1) / 37);
 }

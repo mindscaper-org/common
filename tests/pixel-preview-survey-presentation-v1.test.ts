@@ -12,8 +12,8 @@ import { deferredResolution as deferred } from './helpers/async-test-control.ts'
 
 const MIB = 1024 * 1024;
 type Stage = NonNullable<NonNullable<ConstructorParameters<typeof PixelPreviewPresentationV1>[0]>['stage']>;
-function canvas(): HTMLCanvasElement { return { width: 0, height: 0 } as HTMLCanvasElement; }
-function pixels(id: string): Uint8Array<ArrayBuffer> { return new Uint8Array([id.charCodeAt(0), 19, 29, 255, 31, 37, 41, 127, 43, 47, 53, 0, 59, 61, 67, 255]); }
+function canvas() { return { width: 0, height: 0 } as HTMLCanvasElement; }
+function pixels(id: string) { return new Uint8Array([id.charCodeAt(0), 19, 29, 255, 31, 37, 41, 127, 43, 47, 53, 0, 59, 61, 67, 255]); }
 function ready(photoId: string, tier: PhotoLibraryPreviewTierV1, width = 2, height = 2) {
 	const bytes = width === 2 && height === 2 ? pixels(photoId) : new Uint8Array(width * height * 4).fill(photoId.charCodeAt(0));
 	return Object.freeze({ outcome: 'ready', cache: 'hit', notices: Object.freeze([]),

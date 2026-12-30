@@ -261,7 +261,7 @@ function runtimeClips(project: AudioEditorProjectCurrent) {
 	return resolveRuntimeProjectProjection(project).clips;
 }
 
-function programmeEnd(project: AudioEditorProjectCurrent, kind: 'audio' | 'video' = 'audio'): number {
+function programmeEnd(project: AudioEditorProjectCurrent, kind: 'audio' | 'video' = 'audio') {
 	return Math.max(...runtimeClips(project)
 		.filter((clip) => clip.kind === kind)
 		.map((clip) => clip.timelineEndFrame));

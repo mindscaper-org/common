@@ -50,10 +50,10 @@ async function createCapture(enabled = true) {
 	};
 	const recorder = await createRecordingController(recorderOptions);
 	const controller = session.wrapController(recorder);
-	const receive = (): void => {
+	const receive = () => {
 		while (pending.length) node.port.onmessage?.({ data: pending.shift()! });
 	};
-	const process = (value: number): void => {
+	const process = (value: number) => {
 		processor.process([[new Float32Array(128).fill(value)]], [[new Float32Array(128)]]);
 	};
 	controller.start();

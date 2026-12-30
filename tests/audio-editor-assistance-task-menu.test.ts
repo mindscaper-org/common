@@ -13,7 +13,7 @@ test('every guided task has one destination and opens its own workflow', () => {
 	const menus = mergeAssistanceTaskMenus(['edit', 'generate', 'effect', 'analyze', 'tools'].map(
 		(id) => ({ id, items: [] }),
 	), { productId: 'framescaper', available: true, copy: {}, open: (request) => requests.push(request) });
-	const visit = (items: Readonly<typeof menus>): void => {
+	const visit = (items: Readonly<typeof menus>) => {
 		for (const item of items) {
 			if (item.assistanceTask) taskEntries.push(item);
 			item.onClick?.();

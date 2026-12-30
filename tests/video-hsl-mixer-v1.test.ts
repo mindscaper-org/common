@@ -142,5 +142,5 @@ function reference(rgb:number[],controls:number[]):number[]{
 	return channels.map(channel=>Number(clamp(nearest(base*Q+2n*channel,2n*Q),0n,255n)));
 }
 function nearest(n:bigint,d:bigint):bigint{const value=2n*n+d;return value>=0n?value/(2n*d):-((-value+2n*d-1n)/(2n*d));}
-function abs(n:bigint):bigint{return n<0n?-n:n;}
-function clamp(n:bigint,low:bigint,high:bigint):bigint{return n<low?low:n>high?high:n;}
+function abs(n:bigint){return n<0n?-n:n;}
+function clamp(n:bigint,low:bigint,high:bigint){return n<low?low:n>high?high:n;}

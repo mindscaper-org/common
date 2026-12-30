@@ -22,7 +22,7 @@ function port(overrides: Partial<PhotoLibraryQueryNavigationPort> = {}): PhotoLi
 	return { readPage: unexpected, readQueryStep: unexpected, readStackQueryStep: unexpected,
 		readQueryStepV2: unexpected, readStackQueryStepV2: unexpected, ...overrides };
 }
-async function rejectsExact(work: Promise<unknown>, reason: unknown): Promise<void> {
+async function rejectsExact(work: Promise<unknown>, reason: unknown) {
 	let rejected = false;
 	try { await work; } catch (failure) { rejected = true; assert.equal(failure, reason); }
 	assert.equal(rejected, true);

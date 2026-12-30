@@ -291,7 +291,7 @@ async function ageSourceOutOfDurableHistory(
 	store: ReturnType<typeof createProjectStore>,
 	projectId: string,
 	source: ReturnType<typeof audioSource>,
-): Promise<void> {
+) {
 	await store.saveProject(project(projectId, 1, source));
 	await bind(store, projectId, source, wavBlob(Float32Array.of(-1, -0.5, 0.5, 1)));
 	await store.saveProject(project(projectId, 2));

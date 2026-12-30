@@ -9,7 +9,7 @@ const rate = 48_000;
 const shifted = createFixtureSamples(rate, (frame) => .6 * Math.sin(Math.PI / 2 * frame + Math.PI / 4));
 const aligned = createFixtureSamples(rate, (frame) => .6 * Math.sin(Math.PI / 2 * frame));
 
-function peak(channel: Float32Array): number {
+function peak(channel: Float32Array) {
 	let maximum = 0;
 	for (const sample of channel) maximum = Math.max(maximum, Math.abs(sample));
 	return maximum;

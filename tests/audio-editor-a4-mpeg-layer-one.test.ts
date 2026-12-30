@@ -87,7 +87,7 @@ test('native LayerI admission preserves desktop ownership and encoded/decoded ad
 test('Cancel retires a pending LayerI header without traversing or replacing the original reason', { timeout: 2000 }, async () => {
 	const original = nativeMpegLayerOneFixture().file, abort = new AbortController(); let reads = 0;
 	const { promise: entered, resolve: enter } = createTestDeferred<void>();
-	let complete = (_bytes: ArrayBuffer): void => {};
+	let complete = (_bytes: ArrayBuffer) => {};
 	class Held extends File { override slice(start = 0, end = this.size): Blob {
 		const part = super.slice(start, end); const read = part.arrayBuffer.bind(part);
 		part.arrayBuffer = () => {

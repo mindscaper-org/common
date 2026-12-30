@@ -30,7 +30,7 @@ function box(type: string, ...parts: Uint8Array[]): Uint8Array<ArrayBuffer> {
 	let offset = 8; for (const part of parts) { bytes.set(part, offset); offset += part.length; }
 	return bytes;
 }
-function metadataFile(...values: readonly Readonly<{ text: string; type?: number; locale?: number; utf16?: boolean; littleEndian?: boolean }>[]): Blob {
+function metadataFile(...values: readonly Readonly<{ text: string; type?: number; locale?: number; utf16?: boolean; littleEndian?: boolean }>[]) {
 	return new Blob([box('ftyp'), box('moov', box('udta', box('meta', new Uint8Array(4), box('ilst', ...values.map(value => {
 		const header = new Uint8Array(8), view = new DataView(header.buffer);
 		view.setUint32(0, value.type ?? 1); view.setUint32(4, value.locale ?? 0);

@@ -140,7 +140,7 @@ test('canonical body admission has its own post-encode exact boundary', () => {
 });
 
 
-function assertAdmissionCode(operation: () => unknown, code: string): void {
+function assertAdmissionCode(operation: () => unknown, code: string) {
 	assert.throws(operation, (error: unknown) => (
 		error instanceof ImageImportAdmissionError && error.code === code
 	));

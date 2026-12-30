@@ -117,7 +117,7 @@ function controller(calls: unknown[]) {
 	} };
 }
 
-async function clickCheckbox(container: ReactTestElement, label: string): Promise<void> {
+async function clickCheckbox(container: ReactTestElement, label: string) {
 	const checkbox = container.querySelectorAll('[role="checkbox"]')
 		.find((candidate) => candidate.getAttribute('aria-label') === label);
 	assert.ok(checkbox, `Missing checkbox ${label}`);

@@ -237,6 +237,6 @@ test('a caller capacity admission receives exact canonical bytes without a secon
 	assert.equal(estimateCalls, 0);
 });
 
-function uniqueDatabaseName(prefix: string): string {
+function uniqueDatabaseName(prefix: string) {
 	return `${prefix}-${Date.now()}-${Math.random()}`;
 }

@@ -31,7 +31,7 @@ function chrome(overrides: Partial<AudioEditorDesktopChrome> = {}): AudioEditorD
 	};
 }
 
-function render(desktopChrome: AudioEditorDesktopChrome | null): string {
+function render(desktopChrome: AudioEditorDesktopChrome | null) {
 	return renderToStaticMarkup(<AudioEditorWindowControls
 		desktopChrome={desktopChrome}
 		fullscreenLabel="Fullscreen"

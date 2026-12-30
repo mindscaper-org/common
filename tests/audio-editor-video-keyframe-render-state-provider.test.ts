@@ -224,7 +224,7 @@ test('invalid clip descriptors, positions, transition weights, and discrete targ
 	}), rational(0))), /interpolable|target|parameter/iu);
 });
 
-function assertClose(actual: number, expected: number): void {
+function assertClose(actual: number, expected: number) {
 	assert.ok(Math.abs(actual - expected) < 1e-12, `${actual} != ${expected}`);
 }
 

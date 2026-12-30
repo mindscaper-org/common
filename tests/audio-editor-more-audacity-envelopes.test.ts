@@ -16,7 +16,7 @@ const RATE = 48_000;
 const POINTS = [{ frame: 0, value: 1 }, { frame: RATE, value: 0.25 }];
 const makeIds = () => { let index = 0; return (prefix: string) => `${prefix}-${++index}`; };
 
-function gainAt(points: readonly GainPoint[], frame: number, logarithmic = false): number {
+function gainAt(points: readonly GainPoint[], frame: number, logarithmic = false) {
 	const rightIndex = points.findIndex((point) => point.frame >= frame);
 	if (rightIndex < 0) return points.at(-1)?.value ?? 1;
 	if (rightIndex === 0) return points[0].value;

@@ -417,11 +417,11 @@ function tone(frequency: number, frameCount: number, amplitude: number, phase = 
 
 function totalCentroidWeight(level: Readonly<{
 	readonly centroid: Readonly<{ readonly weights: Float32Array }>;
-}>): number {
+}>) {
 	return level.centroid.weights.reduce((sum, weight) => sum + weight, 0);
 }
 
-function maximumAbsolute(minimums: Float32Array, maximums: Float32Array, skip: number): number {
+function maximumAbsolute(minimums: Float32Array, maximums: Float32Array, skip: number) {
 	let maximum = 0;
 	for (let index = skip; index < minimums.length; index += 1) {
 		maximum = Math.max(maximum, Math.abs(minimums[index]), Math.abs(maximums[index]));
@@ -431,7 +431,7 @@ function maximumAbsolute(minimums: Float32Array, maximums: Float32Array, skip: n
 
 function interiorCentroid(level: Readonly<{
 	readonly centroid: Readonly<{ readonly numerators: Float32Array; readonly weights: Float32Array }>;
-}>, skip: number): number {
+}>, skip: number) {
 	let numerator = 0;
 	let weight = 0;
 	for (let index = skip; index < level.centroid.weights.length - skip; index += 1) {

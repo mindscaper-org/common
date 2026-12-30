@@ -64,7 +64,7 @@ interface TimeConversionAudit {
 // results, so the second assertion does not parse every maintained source again
 // or retain the entire repository's syntax trees in memory.
 let audit: Promise<TimeConversionAudit> | undefined;
-function timeConversionAudit(): Promise<TimeConversionAudit> {
+function timeConversionAudit() {
 	return audit ??= collectTimeConversionAudit();
 }
 
@@ -101,7 +101,7 @@ test('raw sample-rate changes of basis cannot bypass shared timeline policy', as
 	]));
 });
 
-function needsTimeConversionSyntaxTree(source: string): boolean {
+function needsTimeConversionSyntaxTree(source: string) {
 	// The collectors inspect only these exact expressions and owned imports.
 	// Literal paths are cheap to recognize; only escaped paths need the scanner.
 	if (/\bMath\.(?:round|ceil|floor|trunc)\b/u.test(source)
@@ -224,7 +224,7 @@ function scriptKind(file: string): ScriptKind {
 	return ScriptKind.JS;
 }
 
-function visit(node: Node, callback: (node: Node) => void): void {
+function visit(node: Node, callback: (node: Node) => void) {
 	callback(node);
 	forEachChild(node, (child) => visit(child, callback));
 }

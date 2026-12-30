@@ -70,7 +70,7 @@ import {
 } from './helpers/unified-exact-render-plan-fixture.ts';
 import { unifiedExactVfrPlanFixture } from './helpers/unified-exact-vfr-plan-fixture.ts';
 
-const SHA = (byte: string): string => byte.repeat(64);
+const SHA = (byte: string) => byte.repeat(64);
 const PLUGIN_SHA = SHA('a');
 const OUTPUT = Uint8Array.from({ length: 16 }, (_, index) => index + 1);
 
@@ -477,7 +477,7 @@ async function expectPrepareRejected(
 	assets: readonly AttemptTimingBody[],
 	pattern: RegExp,
 	label: string,
-): Promise<void> {
+) {
 	let failure: unknown;
 	try {
 		const prepared = await prepareAttempt(context, fixture, assets);
@@ -532,7 +532,7 @@ function executable(
 		sha256: value.sha256, identity: value.identity };
 }
 
-function scannerDescriptor(binarySha256: string): string {
+function scannerDescriptor(binarySha256: string) {
 	return JSON.stringify({
 		pluginId: 'org.framescaper.conformance', vendor: 'Framescaper', version: { major: 1, minor: 0 },
 		bundleIdentity: `sha256:${binarySha256}`, binarySha256, architectureDirectory: 'Linux-x86-64',

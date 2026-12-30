@@ -566,7 +566,7 @@ function actualPlan(
 	livePcmBytes = 2 * 1024 ** 3,
 	masterChannels = 2,
 	durationFrames = 1,
-): ServicePlan {
+) {
 	return createExportPlan(projectFixture(masterChannels, durationFrames), {
 		mode: 'stems', format, includeTail: false, livePcmBytes,
 		date: '2026-08-02', ...formatOptions,

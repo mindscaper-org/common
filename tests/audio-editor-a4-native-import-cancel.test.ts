@@ -49,7 +49,7 @@ for (const phase of ['context', 'read', 'native', 'fallback', 'desktop', 'buffer
 	test(`native import cancellation retires the ${phase} await without starting later decoder work`, async () => {
 		const entered = latch(), resume = latch(), abort = new AbortController(), calls: string[] = [];
 		const value = { sampleRate: 48_000 }, channels = [new Float32Array(8)];
-		const gate = async (current: string): Promise<void> => {
+		const gate = async (current: string) => {
 			calls.push(current); if (phase === current) { entered.release(); await resume.ready; }
 		};
 		const operation = decodeStandaloneAudioForImport({

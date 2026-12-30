@@ -33,7 +33,7 @@ function mappedPoint(
 	return { x: a * x + c * y + e, y: b * x + d * y + f };
 }
 
-function assertClose(actual: number, expected: number, message?: string): void {
+function assertClose(actual: number, expected: number, message?: string) {
 	assert.ok(Math.abs(actual - expected) < 1e-12, message ?? `${actual} != ${expected}`);
 }
 

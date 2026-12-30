@@ -80,7 +80,7 @@ test('a decoder failure after a Project Bin video starts retires its companion a
 		},
 		stopPreview() { stops += 1; preview = null; render(); },
 	} } };
-	function render(): void {
+	function render() {
 		root.render(<ProjectBinCard clip={video} itemClips={[video, audio]} source={picture} sources={project.sources}
 			project={project} controller={controller} copy={ENGLISH_COPY} locale="en" mutationBlocked={false}
 			missing={false} selectedMediaTrack={null} preview={preview} run={(operation: () => unknown) => operation()}

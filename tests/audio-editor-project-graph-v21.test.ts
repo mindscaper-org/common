@@ -559,7 +559,7 @@ function automationProjectV21(
 	metadata: Readonly<Record<string, unknown>>,
 	lane: Readonly<Record<string, unknown>>,
 	rack: Readonly<Record<string, unknown>> = {},
-): EngineProject {
+) {
 	return {
 		schemaFamily: 'soundscaper', schemaVersion: 1,
 		sampleRate: 48_000,
@@ -579,7 +579,7 @@ async function assertSchedulesWithoutActiveTarget(
 	context: FakeContext,
 	project: EngineProject,
 	graph: ReturnType<typeof buildProjectGraph>,
-): Promise<void> {
+) {
 	await scheduleProjectClips({
 		context: context as unknown as BaseAudioContext,
 		project,

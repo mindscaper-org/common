@@ -43,7 +43,7 @@ export function installNodeEditorWorkers(context: TestContext): void {
 		}
 		postMessage(message: unknown, transfer: ArrayBuffer[] = []): void { this.#worker.postMessage(message, transfer); }
 		addEventListener(type: string, listener: EventListener): void {
-			const callback = (value: unknown): void => { listener(type === 'message' ? { data: value } as MessageEvent : { error: value } as ErrorEvent); };
+			const callback = (value: unknown) => { listener(type === 'message' ? { data: value } as MessageEvent : { error: value } as ErrorEvent); };
 			this.#listeners.set(listener, callback); this.#worker.on(type, callback);
 		}
 		removeEventListener(type: string, listener: EventListener): void {

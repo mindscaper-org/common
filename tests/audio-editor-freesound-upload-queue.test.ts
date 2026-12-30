@@ -228,11 +228,11 @@ test('clip provenance restricts relicensing and appends immutable attribution', 
 	assert.match(request?.description ?? '', /https:\/\/freesound\.org\/s\/42\//u);
 });
 
-async function tick(): Promise<void> {
+async function tick() {
 	await delay(0);
 }
 
-async function settled(queue: ReturnType<typeof createFreesoundUploadQueue>): Promise<void> {
+async function settled(queue: ReturnType<typeof createFreesoundUploadQueue>) {
 	for (let attempt = 0; attempt < 20 && queue.getSnapshot().active; attempt += 1) await tick();
 	assert.equal(queue.getSnapshot().active, false, 'queue did not settle');
 }

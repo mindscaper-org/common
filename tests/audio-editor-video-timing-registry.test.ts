@@ -174,7 +174,7 @@ test('a timing lease for a re-probed snapshot keeps the older snapshot on its ow
 	}
 });
 
-function mappedSourceFrame(): number {
+function mappedSourceFrame() {
 	return mapVideoTimelineFrameToSource(clip, 500, { source }).sourceFrame;
 }
 

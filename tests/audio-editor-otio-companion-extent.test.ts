@@ -25,7 +25,7 @@ function timeline(withEarlierCut = false): File {
 	return new File([text], 'edit.otio');
 }
 
-function audio(name: string, frames: number, sample: number, sampleRate = SAMPLE_RATE): File {
+function audio(name: string, frames: number, sample: number, sampleRate = SAMPLE_RATE) {
 	return new File([Uint8Array.from(encodeWav([new Float32Array(frames).fill(sample)], { sampleRate, float: true }))], name);
 }
 

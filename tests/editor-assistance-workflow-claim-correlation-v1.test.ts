@@ -82,7 +82,7 @@ function claim(
 
 function custody(
 	overrides: Partial<AssistanceWorkflowCustodyClaimV1> = {},
-): AssistanceWorkflowCustodyClaimV1 {
+) {
 	return Object.freeze({ custodyVersion: 1, workflowId: 'index-video', direction: 'input',
 		jobId: JOB_ID, stageId: 'sample-shot-frames', slotId: 'video', claimId: CLAIM_ID,
 		role: 'video', mediaType: 'video/mp4', byteLength: 1, sha256: 'a'.repeat(64),

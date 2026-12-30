@@ -213,7 +213,7 @@ async function createFixture(context: TestContext, preferOpfs: boolean) {
 		return media;
 	};
 	let closing: Promise<void> | undefined;
-	const close = (): Promise<void> => closing ??= Promise.resolve().then(async () => {
+	const close = () => closing ??= Promise.resolve().then(async () => {
 		opfs.releaseAll();
 		const failures: unknown[] = [];
 		for (const { media, storage } of resources) {
@@ -232,7 +232,7 @@ async function createFixture(context: TestContext, preferOpfs: boolean) {
 
 type Fixture = Awaited<ReturnType<typeof createFixture>>;
 
-async function createRetainedOriginal(fixture: Fixture, kind: RootKind, media = fixture.media, writeKind: WriteKind = 'blob'): Promise<void> {
+async function createRetainedOriginal(fixture: Fixture, kind: RootKind, media = fixture.media, writeKind: WriteKind = 'blob') {
 	await publish(media, writeKind);
 	await retainPublishedOriginal(fixture, kind, media);
 }
@@ -250,7 +250,7 @@ async function retainPublishedOriginal(fixture: Fixture, kind: RootKind, media: 
 	assert.equal(typeof root?.mediaContentToken, 'string');
 }
 
-async function removeMediaRow(fixture: Fixture): Promise<void> {
+async function removeMediaRow(fixture: Fixture) {
 	// Simulate metadata loss while retaining the real custody record and original body.
 	await transact(fixture.database, 'mediaAssets', 'readwrite', async ({ mediaAssets }) => {
 		await request(mediaAssets.delete(assetId));
@@ -259,7 +259,7 @@ async function removeMediaRow(fixture: Fixture): Promise<void> {
 	assert.equal(fixture.roots().length, 1);
 }
 
-async function publish(media: MediaRepository, kind: WriteKind, id = assetId): Promise<void> {
+async function publish(media: MediaRepository, kind: WriteKind, id = assetId) {
 	if (kind === 'blob') {
 		await media.writeAsset(id, new Blob([bytes]));
 		return;
@@ -271,13 +271,13 @@ async function publish(media: MediaRepository, kind: WriteKind, id = assetId): P
 	} finally { await writer.abort(); }
 }
 
-function assertNoStaging(fixture: Fixture): void {
+function assertNoStaging(fixture: Fixture) {
 	assert.equal(fixture.indexedDB.recordCount(fixture.databaseName, 'mediaAssetChunks'), 0);
 	const staging = fixture.indexedDB.records(fixture.databaseName, MEDIA_ASSET_STAGING_STORE_NAME) as Array<Record<string, unknown>>;
 	assert.equal(staging.filter(({ kind }) => kind === 'lease').length, 0);
 }
 
-function assertRootedPublicationTransaction(fixture: Fixture, kind: WriteKind): void {
+function assertRootedPublicationTransaction(fixture: Fixture, kind: WriteKind) {
 	assert.ok(fixture.transactions.some(({ stores, mode }) => mode === 'readwrite'
 		&& stores.includes('mediaAssets') && stores.includes(CATALOG_ORIGINAL_ROOT_STORE_NAME)
 		&& (kind === 'blob' || stores.includes(MEDIA_ASSET_STAGING_STORE_NAME))));
@@ -333,7 +333,7 @@ function deferred() {
 	return { promise, resolve, reject };
 }
 
-async function assertRetainedBody(fixture: Fixture, path: string): Promise<void> {
+async function assertRetainedBody(fixture: Fixture, path: string) {
 	const body = fixture.opfs.files.get(path); assert.ok(body);
 	assert.equal(body.size, bytes.length);
 	assert.deepEqual(new Uint8Array(await body.arrayBuffer()), bytes);

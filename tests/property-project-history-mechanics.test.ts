@@ -61,7 +61,7 @@ function origin(): EditorHistoryDocument {
 	return { id: 'property-document', revision: 0, updatedAt: '2026-09-06T00:00:00.000Z', payload: [] };
 }
 
-function payloadOf(history: History): number[] {
+function payloadOf(history: History) {
 	return history.present.payload as number[];
 }
 
@@ -69,7 +69,7 @@ function commit(history: History, step: number): History {
 	return executeEditorProjectCommand(history, { step }, REVISION, {});
 }
 
-function admit(history: History, limit: number): void {
+function admit(history: History, limit: number) {
 	assert.equal(validateEditorProjectHistory(history, REVISION), true);
 	assert.ok(history.undoStack.length <= limit, `the undo stack reached ${history.undoStack.length}`);
 	assert.ok(history.redoStack.length <= limit, `the redo stack reached ${history.redoStack.length}`);

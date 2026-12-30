@@ -10,13 +10,13 @@ import { createDefaultMixerGraphV21, normalizeMixerGraphV21 } from '../src/commo
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import type { ControllerProject } from '../src/common/editor/controller/track-audio/track-domain-types.ts';
 
-function someVisits(run: () => void): number {
+function someVisits(run: () => void) {
 	const original = Array.prototype.some; let probes = 0;
 	Array.prototype.some = function (predicate, thisArg) { return Reflect.apply(original, this, [(value: unknown, index, values: unknown[]) => { probes++; return Reflect.apply(predicate, thisArg, [value, index, values]) as unknown; }]); };
 	try { run(); } finally { Array.prototype.some = original; }
 	return probes;
 }
-function nodeMembership(run: () => void): number {
+function nodeMembership(run: () => void) {
 	const original = Set.prototype.has; let probes = 0;
 	Set.prototype.has = function (value: unknown) { if (typeof value === 'string' && value.startsWith('node-')) probes++; return Reflect.apply(original, this, [value]); };
 	try { run(); } finally { Set.prototype.has = original; }

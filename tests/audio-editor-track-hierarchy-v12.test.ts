@@ -472,7 +472,7 @@ test('V12 lane groups are one adjacent video/audio pair with the same sequence a
 
 test('deterministic randomized DFS trees preserve exact derived order and reject closed-folder backrefs', () => {
 	let state = 0x51_0d_f0_1d;
-	const random = (): number => {
+	const random = () => {
 		state = (Math.imul(state, 1_664_525) + 1_013_904_223) >>> 0;
 		return state / 0x1_0000_0000;
 	};
@@ -482,7 +482,7 @@ test('deterministic randomized DFS trees preserve exact derived order and reject
 		const folderIds: string[] = [];
 		const trackIds: string[] = [];
 		let serial = 0;
-		const append = (parentFolderId: string | null, depth: number): void => {
+		const append = (parentFolderId: string | null, depth: number) => {
 			const children = 1 + Math.floor(random() * 4);
 			for (let index = 0; index < children; index += 1) {
 				const useFolder = depth < 5 && random() < 0.42;

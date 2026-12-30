@@ -239,12 +239,12 @@ test('nested immutable range layers share one bounded transport retry budget', a
 	assert.equal(requests, 3);
 });
 
-function rangeResponse(body: ReadableStream<Uint8Array>): Response {
+function rangeResponse(body: ReadableStream<Uint8Array>) {
 	return new Response(body, { status: 206, headers: {
 		'Accept-Ranges': 'bytes', 'Content-Length': '2', 'Content-Range': 'bytes 0-1/2', 'Content-Type': 'audio/wav',
 	} });
 }
 
-async function settleReads(): Promise<void> {
+async function settleReads() {
 	for (let turn = 0; turn < 20; turn += 1) await Promise.resolve();
 }

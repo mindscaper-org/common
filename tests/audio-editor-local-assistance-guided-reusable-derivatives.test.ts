@@ -260,7 +260,7 @@ function reviewed(workflow: AssistanceWorkflowV1, stageId: string, slotId: strin
 			body, semantic }], choices: [] };
 }
 
-function jsonBlob(value: unknown, slotId: string): Blob {
+function jsonBlob(value: unknown, slotId: string) {
 	return new Blob([JSON.stringify(value)], {
 		type: `application/vnd.soundscaper.${slotId}+json`,
 	});

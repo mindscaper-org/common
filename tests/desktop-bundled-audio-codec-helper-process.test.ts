@@ -21,7 +21,7 @@ import type { DesktopAudioCodecProviderRuntime } from '../desktop/desktop-audio-
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 import { ensureTestFileParent } from './helpers/test-file-parent.ts';
 
-const digest = (value: Uint8Array): string => fixtureSha256(value);
+const digest = (value: Uint8Array) => fixtureSha256(value);
 
 async function fixture(context: TestContext, codec: BundledAudioCodecId = 'flac') {
 	const root = await createTestTempDirectory(context, 'soundscaper-bundled-helper-');

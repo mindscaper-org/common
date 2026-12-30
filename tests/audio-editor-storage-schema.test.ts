@@ -307,10 +307,10 @@ function legacyMediaRecord(): Readonly<Record<string, unknown>> {
 	});
 }
 
-function instrumentedIndexedDB(): InstrumentedIndexedDB {
+function instrumentedIndexedDB() {
 	return createInstrumentedIndexedDB() as unknown as InstrumentedIndexedDB;
 }
 
-function uniqueDatabaseName(prefix: string): string {
+function uniqueDatabaseName(prefix: string) {
 	return `${prefix}-${Date.now()}-${Math.random()}`;
 }

@@ -256,6 +256,6 @@ function targetEvidence(envelope: TakeCycleRecoveryEnvelope) {
 	};
 }
 
-function digest(document: string): string {
+function digest(document: string) {
 	return digestScapeBytes(new TextEncoder().encode(document));
 }

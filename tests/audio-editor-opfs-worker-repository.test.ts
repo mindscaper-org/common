@@ -505,6 +505,6 @@ function binaryBuffer(value: unknown): ArrayBuffer {
 	throw new TypeError('binary payload required');
 }
 
-async function blobText(blob: { arrayBuffer(): Promise<ArrayBuffer> }): Promise<string> {
+async function blobText(blob: { arrayBuffer(): Promise<ArrayBuffer> }) {
 	return new TextDecoder().decode(await blob.arrayBuffer());
 }

@@ -367,6 +367,6 @@ function transcriptBody(): Uint8Array {
 	}));
 }
 
-async function jsonBody(blob: Blob): Promise<Record<string, unknown>> {
+async function jsonBody(blob: Blob) {
 	return JSON.parse(await blob.text()) as Record<string, unknown>;
 }

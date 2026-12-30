@@ -418,7 +418,7 @@ function portFrom(listener: FakeWindow, peer: FakeWindow) {
 	});
 }
 
-function mountReceivingPage(receiver: FakeWindow, store: FakeStore, runtime: TransferRuntime): Promise<void> {
+function mountReceivingPage(receiver: FakeWindow, store: FakeStore, runtime: TransferRuntime) {
 	return mountTransferPage({
 		scope: receiver as never,
 		role: 'receive',

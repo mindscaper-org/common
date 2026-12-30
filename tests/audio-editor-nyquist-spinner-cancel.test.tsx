@@ -22,7 +22,7 @@ async function withField(check: (fixture: Fixture) => Promise<void>): Promise<vo
 	const previous = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
 	const root = createRoot(dom.container as unknown as Element);
 	let value = 0;
-	const render = (): void => root.render(<NyquistNumberInput value={value} minimum={-100} maximum={100}
+	const render = () => root.render(<NyquistNumberInput value={value} minimum={-100} maximum={100}
 		integer={false} disabled={false} onChange={next => { value = next; render(); }} />);
 	try {
 		await act(async () => render());

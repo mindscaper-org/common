@@ -31,11 +31,11 @@ test('each production Dialogue Chain application owns fresh replay-stable rack i
 		project = next;
 		commands.push(command);
 	} } } };
-	const render = (): void => { root.render(<FramescaperFinishingDialog surface="dialogue-chain"
+	const render = () => { root.render(<FramescaperFinishingDialog surface="dialogue-chain"
 		controller={controller} project={project} selectedTrackId="voice"
 		fileService={{}} editingBlocked={false} readOnly={false}
 		run={operation => operation()} onClose={() => {}} />); };
-	const apply = async (): Promise<void> => {
+	const apply = async () => {
 		await act(async () => { reactProps(dom.one('[data-dialogue-chain-apply]').querySelector('button')!).onClick?.(); });
 		await act(async () => { render(); });
 	};

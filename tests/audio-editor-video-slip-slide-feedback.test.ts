@@ -112,7 +112,7 @@ function slipPlan(overrides: Readonly<{
 	kind?: 'noop' | 'transform';
 	sourceFrameDelta: number;
 	clamped?: boolean;
-}>): FrameCanonicalSlipSlidePlan {
+}>) {
 	return plan({
 		mode: 'slip',
 		requestedSourceInFrame: 43,
@@ -127,7 +127,7 @@ function slidePlan(overrides: Readonly<{
 	kind?: 'noop' | 'transform';
 	sequenceFrameDelta: number;
 	clamped?: boolean;
-}>): FrameCanonicalSlipSlidePlan {
+}>) {
 	return plan({
 		mode: 'slide',
 		requestedStartSample: 23_999,

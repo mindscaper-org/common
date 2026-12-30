@@ -27,6 +27,6 @@ test('selected desktop products inject only the menu-lazy project derivative sou
 		/from '\.\/local-assistance-semantic-search-source\.ts'/u);
 });
 
-function read(path: string): Promise<string> {
+function read(path: string) {
 	return readFile(new URL(path, ROOT), 'utf8');
 }

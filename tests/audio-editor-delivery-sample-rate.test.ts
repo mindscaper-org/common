@@ -31,7 +31,7 @@ function convert(source: readonly Float32Array[], chunk: number, frames: number)
 	const converter = createSampleRateConverter(44_100, 48_000, source.length);
 	const output = source.map(() => new Float32Array(frames));
 	let cursor = 0;
-	function append(part: readonly Float32Array[]): void {
+	function append(part: readonly Float32Array[]) {
 		for (const [channel, plane] of part.entries()) output[channel].set(plane, cursor);
 		cursor += part[0].length;
 	}

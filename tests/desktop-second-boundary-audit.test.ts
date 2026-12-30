@@ -16,7 +16,6 @@ import {
 } from '../desktop/native-child-file-identity.ts';
 import {
 	describeNativeAddonAvailability,
-	type NativeAddonAvailability,
 } from '../desktop/native-addon-payload.ts';
 
 const ADDON_BYTES = Buffer.from('authenticated native addon');
@@ -57,7 +56,7 @@ function manifest(options: Readonly<{
 async function inspectManifest(
 	value: unknown,
 	reads: string[] = [],
-): Promise<NativeAddonAvailability> {
+) {
 	return await describeNativeAddonAvailability(ADDON_LOCATION, async (path) => {
 		reads.push(path);
 		return path.endsWith('native-addon-payload-manifest.json')
@@ -66,7 +65,7 @@ async function inspectManifest(
 	});
 }
 
-async function assertManifestUnreadable(value: unknown): Promise<void> {
+async function assertManifestUnreadable(value: unknown) {
 	const availability = await inspectManifest(value);
 	assert.equal(availability.status, 'unavailable');
 	assert.equal(availability.reason, 'manifest-unreadable');

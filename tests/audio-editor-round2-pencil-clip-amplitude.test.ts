@@ -14,7 +14,7 @@ interface PencilClip {
 	readonly envelope?: readonly Readonly<{ frame: number; value: number }>[];
 }
 
-function pencil(clip: PencilClip, amplitude = 0.25, frame = 150): number {
+function pencil(clip: PencilClip, amplitude = 0.25, frame = 150) {
 	const lane = { dataset: {}, getBoundingClientRect: () => ({ top: 0, height: 100 }) };
 	return samplePointAtPointer({ clientX: 10, clientY: (1 - amplitude) * 50 }, lane,
 		clip, { channelCount: 1 }, () => frame).value;

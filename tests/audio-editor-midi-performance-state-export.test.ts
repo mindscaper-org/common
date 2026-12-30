@@ -42,7 +42,7 @@ function fixture(events: readonly MidiFileEvent[], frames: number) {
 	return { sourceEvents: content.events ?? [], project: { sampleRate: 48_000, tracks: [{ ...track }], clips: [{ ...clip }] } };
 }
 
-function reopenEvents(document: ReturnType<typeof midiDocumentFromProject>): readonly MidiFileEvent[] {
+function reopenEvents(document: ReturnType<typeof midiDocumentFromProject>) {
 	return parseMidiFile(writeMidiFile(document)).tracks.find(track => track.notes.length)?.events ?? [];
 }
 

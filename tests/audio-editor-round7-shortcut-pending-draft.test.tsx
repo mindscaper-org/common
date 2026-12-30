@@ -43,13 +43,13 @@ test('a refused shortcut assignment retains a newer editable binding draft', asy
 			}} />);
 		unsubscribe = controller.subscribe(render);
 		await act(async () => render());
-		const edit = async (value: string): Promise<void> => {
+		const edit = async (value: string) => {
 			await act(async () => {
 				const field = dom.one('[data-shortcut-binding="0"]');
 				reactProps(field).onChange({ currentTarget: { value } });
 			});
 		};
-		const assign = async (): Promise<void> => {
+		const assign = async () => {
 			await act(async () => { reactProps(dom.one('.button')).onClick({}); });
 		};
 		const bindings = (): readonly string[] => (

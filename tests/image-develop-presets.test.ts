@@ -13,9 +13,9 @@ import { normalizeVideoVisualPresetV1 } from '../src/common/editor/video-visual-
 import { normalizeVideoEffects, createVideoEffect } from '../src/common/editor/video-effects.js';
 import type { VideoEffectLeaf } from '../src/common/editor/project-media-types.ts';
 
-const effect = (id: string, type: string, params: Record<string, number> = {}): VideoEffectLeaf =>
+const effect = (id: string, type: string, params: Record<string, number> = {}) =>
 	createVideoEffect(type, { id, params }) as VideoEffectLeaf;
-const state = (...effects: VideoEffectLeaf[]): ImageDevelopStateV1 => normalizeImageDevelopStateV1({ ...defaultImageDevelopStateV1(), effects });
+const state = (...effects: VideoEffectLeaf[]) => normalizeImageDevelopStateV1({ ...defaultImageDevelopStateV1(), effects });
 const all = { effectTypes: 'all' as const, geometry: true, localAdjustments: true };
 const partial = { effectTypes: ['tone-ladder-v1'], geometry: false, localAdjustments: false };
 const settings = (develop: ImageDevelopStateV1, selection = all) => copyImageDevelopSettingsV1({ schemaVersion: 1, develop, selection });

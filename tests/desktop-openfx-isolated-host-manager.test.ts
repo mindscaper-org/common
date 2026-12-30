@@ -132,7 +132,7 @@ test('Interact cancellation and pre-admission failures do not report a plug-in f
 		createScanner: () => new Worker(), createRuntime: () => runtime,
 	});
 	let reported = 0;
-	const report = (): void => { reported += 1; };
+	const report = () => { reported += 1; };
 	await assert.rejects(manager.interact(
 		INTERACT_FINGERPRINT, interactRequest(controller.signal), report,
 	), /cancelled/iu);
@@ -153,7 +153,7 @@ test('render reports worker failures but not manager capacity or disposal failur
 		maximumRuntimeProcesses: 1,
 	});
 	const reported: unknown[] = [];
-	const report = (error: unknown): void => { reported.push(error); };
+	const report = (error: unknown) => { reported.push(error); };
 	const invocation = invocationFor('worker-failure', PLUGIN_SHA, 'cpu');
 	await assert.rejects(manager.renderWithCpuFallback({
 		invocation, request: hostRequest(invocation), onRuntimeFailure: report,

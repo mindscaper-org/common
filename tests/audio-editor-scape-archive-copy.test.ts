@@ -130,7 +130,7 @@ test('cancellation stops the unchanged copy with the abort reason', async (conte
 	);
 });
 
-async function futureArchive(context: TestContext): Promise<Blob> {
+async function futureArchive(context: TestContext) {
 	return rewriteScapeProjectDocument(
 		await currentArchive(context),
 		(document: { schemaVersion: number }) => { document.schemaVersion = 2; },

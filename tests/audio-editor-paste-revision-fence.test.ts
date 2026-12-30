@@ -143,7 +143,7 @@ async function writeSource(
 	store: ReturnType<typeof createProjectStore>,
 	id: string,
 	channels: readonly Float32Array[],
-): Promise<void> {
+) {
 	const writer = await store.beginSourceWrite(id, {
 		name: `${id}.wav`,
 		mimeType: 'audio/wav',

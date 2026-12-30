@@ -42,7 +42,7 @@ function directory(bytes: Uint8Array, offset: number): Tag[] {
 function tag(tags: readonly Tag[], id: number): Tag {
 	const found = tags.find(value => value.id === id); assert.ok(found); return found;
 }
-function scalar(value: Tag): number {
+function scalar(value: Tag) {
 	const view = new DataView(value.data.buffer, value.data.byteOffset, value.data.byteLength);
 	assert.equal(value.count, 1);
 	return value.type === 3 ? view.getUint16(0, true) : view.getUint32(0, true);
@@ -52,7 +52,7 @@ function parse(bytes: Uint8Array): { root: Tag[]; exif: Tag[] } {
 	assert.deepEqual([tag(root, 0x8769).type, tag(root, 0x8769).count], [4, 1]);
 	return { root, exif: directory(bytes, scalar(tag(root, 0x8769))) };
 }
-function text(value: Tag): string { assert.equal(value.type, 2); return String.fromCharCode(...value.data); }
+function text(value: Tag) { assert.equal(value.type, 2); return String.fromCharCode(...value.data); }
 function fraction(value: Tag): number[] {
 	assert.deepEqual([value.type, value.count], [5, 1]);
 	const view = new DataView(value.data.buffer); return [view.getUint32(0, true), view.getUint32(4, true)];

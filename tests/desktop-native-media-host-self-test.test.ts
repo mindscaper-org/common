@@ -91,12 +91,12 @@ test('selected V28 activation requires its separate exact V14 carrier operation 
 	});
 });
 
-function operationScript(json: string, status: number): string {
+function operationScript(json: string, status: number) {
 	return `#!/bin/sh\n[ "$1" = "--self-test-operation" ] || exit 64\n`
 		+ `[ "$2" = "selected-v20-render" ] || exit 64\nprintf '%s\\n' '${json}'\nexit ${status}\n`;
 }
 
-function v14OperationScript(json: string, status: number): string {
+function v14OperationScript(json: string, status: number) {
 	return `#!/bin/sh\n[ "$1" = "--self-test-operation" ] || exit 64\n`
 		+ `[ "$2" = "selected-v28-v14-render" ] || exit 64\nprintf '%s\\n' '${json}'\nexit ${status}\n`;
 }

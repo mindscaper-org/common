@@ -22,7 +22,7 @@ function installConfiguration(byteLength: number) {
 	});
 }
 
-function validateGeneratedWorker(configuration: ReturnType<typeof installConfiguration>): void {
+function validateGeneratedWorker(configuration: ReturnType<typeof installConfiguration>) {
 	runInNewContext(`${renderOfflineServiceWorker(configuration)}\nvalidateOfflineShellConfiguration(OFFLINE_SHELL);`, {
 		addEventListener() {},
 	});

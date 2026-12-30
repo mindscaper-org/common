@@ -194,7 +194,7 @@ function enhancementWorkflow() {
 	}));
 }
 
-function whisperWorkflow(language: 'auto' | 'en'): AssistanceWorkflowV1 {
+function whisperWorkflow(language: 'auto' | 'en') {
 	return validateAssistanceWorkflow(assistanceWorkflowFixture({
 		settings: { settingsVersion: 1, workflowId: 'transcribe-captions',
 			recognizer: 'whisper', language, englishWhisperAlignment: 'when-installed' },

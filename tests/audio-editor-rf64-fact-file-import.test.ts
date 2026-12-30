@@ -15,7 +15,7 @@ const unsafeCount = BigInt(Number.MAX_SAFE_INTEGER) + 1n;
 
 type Controller = Awaited<ReturnType<typeof controllerSession>>['controller'];
 
-async function importRf64(controller: Controller, file: File): Promise<void> {
+async function importRf64(controller: Controller, file: File) {
 	await importWorkspaceRoutedFiles({
 		controller, files: [file], importOptions: { destination: 'timeline' }, projectBinVisible: false,
 		openProjectFile: () => assert.fail('Unexpected project route'),

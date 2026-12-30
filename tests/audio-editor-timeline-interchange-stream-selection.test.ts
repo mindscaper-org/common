@@ -6,7 +6,7 @@ import { parseEdlTimeline } from '../src/common/editor/timeline-interchange-edl-
 import { parseFcpxmlTimeline } from '../src/common/editor/timeline-interchange-fcpxml-import.ts';
 import { TIMELINE_INTERCHANGE_MAXIMUM_ITEMS } from '../src/common/editor/timeline-interchange-types.ts';
 
-function fcpxml(story: string): string {
+function fcpxml(story: string) {
 	return '<fcpxml><resources><format id="f" frameDuration="1/25s"/>'
 		+ '<asset id="camera" src="camera.mov" hasVideo="1" hasAudio="0"/>'
 		+ '<asset id="unknown" src="unknown.mov"/></resources>'

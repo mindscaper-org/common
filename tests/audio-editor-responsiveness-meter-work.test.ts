@@ -95,7 +95,7 @@ test('unchanged loudness readings retain the published history instead of copyin
 	assert.equal(sampleProductionMeterSessionV21(owner, project, null, null).productionLoudnessHistory, undefined);
 });
 
-function analyser(samples: Float32Array): AnalyserNode {
+function analyser(samples: Float32Array) {
 	return { fftSize: samples.length, getFloatTimeDomainData(output: Float32Array): void { output.set(samples); } } as AnalyserNode;
 }
 

@@ -65,7 +65,7 @@ async function preparePreset(project: ReturnType<typeof projectFor>) {
 	});
 }
 
-function apply(project: Record<string, unknown>, command: unknown): void {
+function apply(project: Record<string, unknown>, command: unknown) {
 	const children = isObjectValue(command) && 'type' in command && command.type === 'batch'
 		&& 'commands' in command && Array.isArray(command.commands) ? command.commands as unknown[] : [command];
 	for (const child of children) applyFramescaperOwnedVisualCommandVisual(project, snapshotFramescaperOwnedVisualCommandVisual(child));

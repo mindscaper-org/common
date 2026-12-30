@@ -128,7 +128,7 @@ for (const width of [1, 3, 6, 32]) test(`Relink recovers an undeclared ${width}-
 		assert.ok(actualPcm.getChannelData(0).some(sample => sample !== 0));
 		for (let channel = 0; channel < actualPcm.numberOfChannels; channel++) {
 			const expected: Float32Array = controlPcm.getChannelData(channel);
-			assert.equal(actualPcm.getChannelData(channel).findIndex((value, frame): boolean => !Object.is(value, expected[frame])), -1);
+			assert.equal(actualPcm.getChannelData(channel).findIndex((value, frame) => !Object.is(value, expected[frame])), -1);
 		}
 	};
 	await compare(false);

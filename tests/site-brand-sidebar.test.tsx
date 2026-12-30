@@ -34,7 +34,7 @@ interface HarnessOptions {
 }
 
 /** Two turns settle any promise chain a handler starts. */
-const settle = async (): Promise<void> => {
+const settle = async () => {
 	for (let turn = 0; turn < 8; turn += 1) await Promise.resolve();
 };
 
@@ -62,8 +62,8 @@ function harness(options: HarnessOptions = {}) {
 	Object.defineProperty(globalThis, 'localStorage', {
 		configurable: true,
 		value: {
-			getItem: (key: string): string | null => (options.refuseStorage ? refuse() : stored.get(key) ?? null),
-			setItem: (key: string, value: string): void => {
+			getItem: (key: string) => (options.refuseStorage ? refuse() : stored.get(key) ?? null),
+			setItem: (key: string, value: string) => {
 				if (options.refuseStorage) refuse();
 				stored.set(key, value);
 			},
@@ -84,8 +84,8 @@ function harness(options: HarnessOptions = {}) {
 	const root = document.documentElement;
 	Object.assign(root, { dataset: { theme: options.theme ?? 'light' } });
 	Object.assign(document, {
-		querySelector: (selector: string): ReactTestElement | null => root.querySelector(selector),
-		querySelectorAll: (selector: string): ReactTestElement[] => root.querySelectorAll(selector),
+		querySelector: (selector: string) => root.querySelector(selector),
+		querySelectorAll: (selector: string) => root.querySelectorAll(selector),
 	});
 
 	const listeners = new EventTarget();
@@ -94,7 +94,7 @@ function harness(options: HarnessOptions = {}) {
 	Object.assign(globalThis.window, {
 		addEventListener: (type: string, listener: EventListener) => listeners.addEventListener(type, listener),
 		removeEventListener: (type: string, listener: EventListener) => listeners.removeEventListener(type, listener),
-		dispatchEvent: (event: Event): boolean => {
+		dispatchEvent: (event: Event) => {
 			dispatched.push(event);
 			return listeners.dispatchEvent(event);
 		},
@@ -152,11 +152,11 @@ function expectedLocaleOptions(): string[] {
 		.map(([tag]) => tag);
 }
 
-function optionValues(select: ReactTestElement): string[] {
+function optionValues(select: ReactTestElement) {
 	return select.querySelectorAll('option').map((option) => option.value);
 }
 
-function optionNames(select: ReactTestElement): string[] {
+function optionNames(select: ReactTestElement) {
 	return select.querySelectorAll('option').map((option) => option.textContent);
 }
 
@@ -164,7 +164,7 @@ function press(node: ReactTestElement): unknown {
 	return reactProps(node).onClick?.({});
 }
 
-async function change(node: ReactTestElement, value: string): Promise<void> {
+async function change(node: ReactTestElement, value: string) {
 	await act(async () => { reactProps(node).onChange?.({ target: { value } }); });
 }
 
@@ -433,7 +433,7 @@ test('the legal link opens the dialog in place once an editor is bound', async (
 });
 
 /** Mark the document the way the editor shell does once its surface is live. */
-function bind(context: Harness): void {
+function bind(context: Harness) {
 	const bound = context.dom.container.ownerDocument.createElement('div');
 	bound.setAttribute('data-audio-editor-bound', 'true');
 	context.dom.container.appendChild(bound);

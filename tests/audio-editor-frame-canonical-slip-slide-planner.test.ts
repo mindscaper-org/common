@@ -552,7 +552,7 @@ function assertFrozenPlan(plan: Readonly<{
 		sequencePlacement?: object;
 	}>[];
 	previews: readonly object[];
-}>): void {
+}>) {
 	assert.ok(Object.isFrozen(plan));
 	for (const values of [
 		plan.participantClipIds, plan.leftClipIds, plan.centerClipIds, plan.rightClipIds,

@@ -20,7 +20,7 @@ import type {
 import { nightlyProductSitesFixture } from './helpers/nightly-tests-product-sites.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
-function encoded(progress: DesktopNightlyTestsItemProgress): string {
+function encoded(progress: DesktopNightlyTestsItemProgress) {
 	return `${DESKTOP_NIGHTLY_TESTS_ITEM_PROGRESS_MARKER}${JSON.stringify(progress)}\n`;
 }
 

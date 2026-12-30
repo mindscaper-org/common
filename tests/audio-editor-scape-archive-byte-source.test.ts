@@ -417,7 +417,7 @@ async function rejectionOf(operation: () => Promise<unknown>): Promise<unknown> 
 	throw new Error('Expected the operation to reject.');
 }
 
-function findLastSignature(bytes: Uint8Array, signature: number): number {
+function findLastSignature(bytes: Uint8Array, signature: number) {
 	const bytesView = dataViewOf(bytes);
 	for (let offset = bytes.byteLength - 4; offset >= 0; offset -= 1) {
 		if (bytesView.getUint32(offset, true) === signature) return offset;
@@ -425,7 +425,7 @@ function findLastSignature(bytes: Uint8Array, signature: number): number {
 	throw new Error('ZIP signature not found.');
 }
 
-function classicCentralOffset(bytes: Uint8Array): number {
+function classicCentralOffset(bytes: Uint8Array) {
 	const endOffset = findLastSignature(bytes, END_SIGNATURE);
 	return dataViewOf(bytes).getUint32(endOffset + 16, true);
 }

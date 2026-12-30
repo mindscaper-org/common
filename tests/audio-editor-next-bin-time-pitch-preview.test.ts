@@ -86,7 +86,7 @@ for (const mode of ['pitch', 'tempo'] as const) test(`Project Bin ${mode} auditi
 	} finally { releaseRender(); releaseResume(); await controller.dispose(); }
 });
 
-function crossingFrequency(samples: Float32Array, sampleRate: number): number {
+function crossingFrequency(samples: Float32Array, sampleRate: number) {
 	const start = Math.floor(samples.length / 4), end = Math.floor(samples.length * 3 / 4);
 	let crossings = 0;
 	for (let frame = start + 1; frame < end; frame++) if (samples[frame - 1] < 0 && samples[frame] >= 0) crossings++;

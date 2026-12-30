@@ -42,7 +42,7 @@ for (const confirmed of [true, false]) {
 			onError: (error: unknown) => { errors.push(error); },
 		};
 		const controller = await createRecordingController(options);
-		const receive = (): void => {
+		const receive = () => {
 			while (pending.length) node.port.onmessage?.({ data: pending.shift()! });
 		};
 		try {

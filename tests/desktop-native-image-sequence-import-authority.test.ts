@@ -467,7 +467,7 @@ function concatenate(chunks: readonly Uint8Array[]): Uint8Array {
 	return result;
 }
 
-function containsBytes(value: unknown): boolean {
+function containsBytes(value: unknown) {
 	if (value instanceof Uint8Array || value instanceof ArrayBuffer) return true;
 	if (!value || typeof value !== 'object') return false;
 	return Object.values(value as Record<string, unknown>).some(containsBytes);
@@ -475,7 +475,7 @@ function containsBytes(value: unknown): boolean {
 
 async function filesBelow(root: string): Promise<string[]> {
 	const results: string[] = [];
-	const visit = async (directory: string): Promise<void> => {
+	const visit = async (directory: string) => {
 		let entries;
 		try { entries = await readdir(directory, { withFileTypes: true }); }
 		catch (error) {

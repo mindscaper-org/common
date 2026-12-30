@@ -122,6 +122,6 @@ async function prepareFixture(context: TestContext, controls: Readonly<{ replace
 	return { controller, paths, committed, future };
 }
 
-async function savedFile(path: string): Promise<File> {
+async function savedFile(path: string) {
 	return new File([Uint8Array.from(await readFile(path))], 'Selected Copy.sscape');
 }

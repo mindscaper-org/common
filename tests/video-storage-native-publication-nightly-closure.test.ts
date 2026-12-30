@@ -57,7 +57,7 @@ void test('nightly staging retains both actual helper bytes and a missing source
 
 async function readClosure(): Promise<string[]> {
 	const spec = createSourceFile(SPEC, await readFile(resolve(ROOT, SPEC), 'utf8'), ScriptTarget.Latest, true), entries: string[] = [];
-	function visit(node: Node): void {
+	function visit(node: Node) {
 		if (isNewExpression(node) && isIdentifier(node.expression) && node.expression.text === 'URL'
 			&& node.arguments?.length === 2 && isStringLiteralLike(node.arguments[0])
 			&& node.arguments[1].getText() === 'import.meta.url') entries.push(node.arguments[0].text);
@@ -69,7 +69,7 @@ async function readClosure(): Promise<string[]> {
 	for (const output of Object.values(bundle.metafile.outputs)) assert.ok(output.imports.every(value => value.external && BROWSER_EXTERNALS.includes(value.path)));
 	return physicalEsbuildInputPaths(bundle.metafile);
 }
-function assertAdmitted(paths: readonly string[], inputs: typeof NIGHTLY_TEST_PAYLOAD_INPUTS): void {
+function assertAdmitted(paths: readonly string[], inputs: typeof NIGHTLY_TEST_PAYLOAD_INPUTS) {
 	for (const path of paths.filter(value => !value.startsWith('node_modules/'))) {
 		assert.ok(inputs.some(input => input.kind === 'file' ? input.source === path && input.destination === path
 			: path.startsWith(`${input.source}/`) && input.source === input.destination

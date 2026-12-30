@@ -87,7 +87,7 @@ function memoryRepository(label: string): ProjectRepository {
 	return new ProjectRepository({ memory, database: async () => null }, 5);
 }
 
-function sourceIds(project: unknown): string[] {
+function sourceIds(project: unknown) {
 	return ((project as { sources: readonly { id: string }[] }).sources).map(({ id }) => id);
 }
 
@@ -203,7 +203,7 @@ function framescaperProject(): Record<string, unknown> {
 	}) as Record<string, unknown>;
 }
 
-function videoSource(id: string, contentSha256: string): Record<string, unknown> {
+function videoSource(id: string, contentSha256: string) {
 	return createVideoSource({
 		id, name: id, storageKey: id, mimeType: 'video/mp4', contentSha256,
 		frameCount: 48_000, sampleFrameCount: 48_000, sourceFrameCount: 10,

@@ -21,12 +21,12 @@ function render(processor: Processor, input: readonly Float32Array[], block = in
 	}
 	return output;
 }
-function rms(samples: Float32Array, offset = rate / 2): number {
+function rms(samples: Float32Array, offset = rate / 2) {
 	let sum = 0;
 	for (let frame = offset; frame < samples.length; frame += 1) sum += samples[frame] ** 2;
 	return Math.sqrt(sum / (samples.length - offset));
 }
-function spectralAmplitude(samples: Float32Array, frequency: number): number {
+function spectralAmplitude(samples: Float32Array, frequency: number) {
 	let real = 0;
 	let imaginary = 0;
 	const offset = rate / 2;

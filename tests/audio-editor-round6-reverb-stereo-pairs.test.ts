@@ -21,7 +21,7 @@ function reverb(input: Float32Array[], params = PARAMS): Float32Array[] {
 	return output;
 }
 
-function expectExactPcm(actual: readonly Float32Array[], expected: readonly Float32Array[]): void {
+function expectExactPcm(actual: readonly Float32Array[], expected: readonly Float32Array[]) {
 	assert.equal(actual.length, expected.length);
 	for (const [channel, samples] of actual.entries()) {
 		const reference = expected[channel];

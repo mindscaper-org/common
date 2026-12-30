@@ -122,7 +122,7 @@ function cut(
 	};
 }
 
-function edlRecordStarts(text: string): number[] {
+function edlRecordStarts(text: string) {
 	return text
 		.split('\n')
 		.filter((line) => /^\d{3} /u.test(line))
@@ -132,7 +132,7 @@ function edlRecordStarts(text: string): number[] {
 		});
 }
 
-function timecodeFrames(value: string): number {
+function timecodeFrames(value: string) {
 	const [hours, minutes, seconds, frames] = value.split(':').map(Number);
 	return ((hours * 60 + minutes) * 60 + seconds) * RATE.num + frames;
 }
@@ -153,7 +153,7 @@ function otioRecordStarts(document: Readonly<Record<string, unknown>>): number[]
 	return starts;
 }
 
-function fcpxmlRecordStarts(text: string): number[] {
+function fcpxmlRecordStarts(text: string) {
 	return [...text.matchAll(/<asset-clip[^>]*offset="(\d+)(?:\/(\d+))?s"/gu)].map(([, num, den]) => (
 		Math.round((Number(num) * RATE.num) / ((den ? Number(den) : 1) * RATE.den))
 	));

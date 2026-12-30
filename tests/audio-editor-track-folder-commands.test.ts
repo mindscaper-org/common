@@ -36,7 +36,7 @@ interface MixerShape {
 	readonly routes: Readonly<Record<string, { readonly groupId: string | null }>>;
 }
 
-function mixerOf(project: object): MixerShape {
+function mixerOf(project: object) {
 	return (project as { mixer: MixerShape }).mixer;
 }
 

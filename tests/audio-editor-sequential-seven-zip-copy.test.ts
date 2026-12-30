@@ -168,7 +168,7 @@ function customBlob(
 	return blob;
 }
 
-function aggregateContains(error: unknown, expected: readonly Error[]): boolean {
+function aggregateContains(error: unknown, expected: readonly Error[]) {
 	return error instanceof AggregateError
 		&& error.errors.length === expected.length
 		&& error.errors.every((entry, index) => entry === expected[index]);

@@ -81,7 +81,7 @@ async function harness() {
 	});
 }
 
-async function writeNativeTree(path: string): Promise<void> {
+async function writeNativeTree(path: string) {
 	await mkdir(path);
 	await writeFile(join(path, 'frame-00000000.png'), FRAME);
 	await writeFile(join(path, 'manifest.json'), JSON.stringify({

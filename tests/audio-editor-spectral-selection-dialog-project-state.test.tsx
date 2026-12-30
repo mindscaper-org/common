@@ -204,13 +204,13 @@ function spectralSnapshot(
 	};
 }
 
-async function change(input: ReactTestElement, value: string): Promise<void> {
+async function change(input: ReactTestElement, value: string) {
 	await act(async () => {
 		reactProps(input).onChange({ target: { value }, currentTarget: { value } });
 	});
 }
 
-async function click(button: ReactTestElement): Promise<void> {
+async function click(button: ReactTestElement) {
 	await act(async () => {
 		void reactProps(button).onClick({});
 		await Promise.resolve();

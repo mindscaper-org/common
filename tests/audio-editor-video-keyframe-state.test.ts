@@ -253,12 +253,12 @@ test('the evaluator rejects uncompiled state, out-of-domain queries, and contrad
 });
 
 
-function effectParameter(value: unknown, parameterId: string): number | undefined {
+function effectParameter(value: unknown, parameterId: string) {
 	return (value as { readonly params?: Readonly<Record<string, number>> } | undefined)
 		?.params?.[parameterId];
 }
 
-function setEffectParameter(value: unknown, parameterId: string, parameterValue: number): void {
+function setEffectParameter(value: unknown, parameterId: string, parameterValue: number) {
 	const effect = value as { params: Record<string, number> };
 	effect.params[parameterId] = parameterValue;
 }

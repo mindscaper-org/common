@@ -5,7 +5,7 @@ import { midiServiceFixture } from './helpers/midi-service-fixture.ts';
 import { parseMidiFile, writeMidiFile } from '../src/common/editor/midi-file.ts';
 import { validateAudioEditorProjectV17 } from '../src/common/editor/project-v17.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
-function rms(values: readonly number[]): number { return Math.sqrt(values.reduce((sum, x) => sum + x * x, 0) / values.length); }
+function rms(values: readonly number[]) { return Math.sqrt(values.reduce((sum, x) => sum + x * x, 0) / values.length); }
 test('Reverse MIDI delivery refuses to silently drop a released pedal-held voice', async () => {
     const bytes = writeMidiFile({ sampleRate: 8000, tempos: [{ frame: 0, bpm: 120 }], signatures: [], tracks: [{ name: 'Held voice', durationFrames: 16000, notes: [{ id: 'held', pitch: 69, channel: 0, startFrame: 0, durationFrames: 4000, velocity: 100 }], events: [{ frame: 0, status: 176, data: [64, 127] }, { frame: 12000, status: 176, data: [64, 0] }] }] });
     const f = midiServiceFixture();

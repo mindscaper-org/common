@@ -98,7 +98,7 @@ function reviewed(workflow: AssistanceWorkflowV1, body: Blob,
 		readOutput: async () => body, ...(!!authority && { authority }),
 	});
 }
-function jsonBody(slotId: string, value: unknown): Blob { return new Blob([JSON.stringify(value)], { type: `application/vnd.soundscaper.${slotId}+json` }); }
+function jsonBody(slotId: string, value: unknown) { return new Blob([JSON.stringify(value)], { type: `application/vnd.soundscaper.${slotId}+json` }); }
 function claim<const Direction extends 'input' | 'output'>(direction: Direction, stageId: string, slotId: string, index: number) {
 	return { claimVersion: 1 as const, direction, claimId: index.toString(16).padStart(40, '0'), jobId: WORKFLOW_JOB_ID, stageId, slotId };
 }

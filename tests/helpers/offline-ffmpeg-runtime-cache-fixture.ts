@@ -176,7 +176,7 @@ export function jsonResponse(value: unknown): Response {
 	return byteResponse(new TextEncoder().encode(JSON.stringify(value)), 'application/json; charset=utf-8');
 }
 
-function byteResponse(bytes: Uint8Array, contentType: string): Response {
+function byteResponse(bytes: Uint8Array, contentType: string) {
 	return new Response(Uint8Array.from(bytes).buffer, {
 		status: 200,
 		headers: {

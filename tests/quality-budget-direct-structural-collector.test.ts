@@ -120,7 +120,7 @@ test('unknown workloads and test failures refuse publication', async () => {
 	assert.equal(writeCalls, 0);
 });
 
-function diagnostic(metrics: Readonly<Record<string, number>>): string {
+function diagnostic(metrics: Readonly<Record<string, number>>) {
 	return JSON.stringify({
 		profile: PROFILE,
 		workloadId: WORKLOAD_ID,

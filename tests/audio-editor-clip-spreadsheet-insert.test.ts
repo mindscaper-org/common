@@ -21,7 +21,7 @@ function fixture() {
 		],
 	});
 }
-function idFactory() { let sequence = 0; return (prefix: string): string => `${prefix}-insert-${++sequence}`; }
+function idFactory() { let sequence = 0; return (prefix: string) => `${prefix}-insert-${++sequence}`; }
 function insert(project: ReturnType<typeof fixture>, rows: readonly ClipSpreadsheetNewRow[]) {
 	const command = planClipSpreadsheetInsert(project, rows, { createId: idFactory() });
 	assert.ok(command);

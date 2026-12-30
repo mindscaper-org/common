@@ -15,7 +15,7 @@ function render(sampleRate: number, input: Float32Array[], params: Record<string
 	createVocoderProcessor({ sampleRate, channelCount: input.length, params }).processBlock(input, output, input[0].length);
 	return output[output.length - 1];
 }
-function amplitude(samples: Float32Array, sampleRate: number, frequency: number): number {
+function amplitude(samples: Float32Array, sampleRate: number, frequency: number) {
 	let real = 0;
 	let imaginary = 0;
 	const offset = Math.floor(samples.length / 2);
@@ -26,7 +26,7 @@ function amplitude(samples: Float32Array, sampleRate: number, frequency: number)
 	}
 	return 2 * Math.hypot(real, imaginary) / (samples.length - offset);
 }
-function bandCenter(sampleRate: number, bands: number, band: number): number {
+function bandCenter(sampleRate: number, bands: number, band: number) {
 	return 20 * (sampleRate / 2.205 / 20) ** ((band + .5) / bands);
 }
 

@@ -29,7 +29,7 @@ test('DeepFilterNet3 keeps its centered impulse spectrum after sharing the radix
 	}
 });
 
-function assertPlaneNear(actual: Float64Array, expected: readonly number[]): void {
+function assertPlaneNear(actual: Float64Array, expected: readonly number[]) {
 	assert.equal(actual.length, expected.length);
 	for (let index = 0; index < actual.length; index += 1) {
 		assert.ok(Math.abs(actual[index] - expected[index]) < 1e-12);

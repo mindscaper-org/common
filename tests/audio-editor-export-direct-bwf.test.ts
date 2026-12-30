@@ -71,7 +71,7 @@ function exactDirectBwfPlan(overrides: Readonly<Record<string, unknown>> = {}): 
 	return { ...plan, outputFileBytesPerRender: wavLayout(plan).byteLength };
 }
 
-function directBwfPlanForDepth(bitDepth: 16 | 20 | 24): BwfPlan {
+function directBwfPlanForDepth(bitDepth: 16 | 20 | 24) {
 	return exactDirectBwfPlan({
 		encoding: Object.freeze({
 			bitDepth,
@@ -362,6 +362,6 @@ function joinBytes(chunks: readonly Uint8Array[]): Uint8Array {
 	return output;
 }
 
-function textAt(bytes: Uint8Array, offset: number): string {
+function textAt(bytes: Uint8Array, offset: number) {
 	return String.fromCharCode(...bytes.subarray(offset, offset + 4));
 }

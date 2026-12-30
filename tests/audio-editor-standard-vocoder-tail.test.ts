@@ -12,7 +12,7 @@ import { estimateAudioSelectionEffectOutputFrames } from '../src/common/editor/s
 import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const sampleRate = 8000;
-function rms(samples: Float32Array, from: number, to: number): number {
+function rms(samples: Float32Array, from: number, to: number) {
 	let sum = 0;
 	for (let frame = from; frame < to; frame += 1) sum += samples[frame] ** 2;
 	return Math.sqrt(sum / (to - from));

@@ -45,7 +45,7 @@ test('preserving or extending a full page selection does not linearly probe it f
 	owner.setPage(ids, context()); owner.selectAll();
 	const includes = Array.prototype.includes;
 	let selected = owner.snapshot().selectedIds, scans = 0;
-	Array.prototype.includes = function (this: unknown[], key: unknown, fromIndex?: number): boolean {
+	Array.prototype.includes = function (this: unknown[], key: unknown, fromIndex?: number) {
 		if (this === selected) scans++;
 		return includes.call(this, key, fromIndex);
 	};

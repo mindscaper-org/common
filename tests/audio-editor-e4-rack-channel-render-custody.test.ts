@@ -43,7 +43,7 @@ function originalWav(width: Width, silent = false) {
 	return { file: new File([bytes], silent ? 'Wide.wav' : 'Recording.wav', { type: 'audio/wav' }), pcm };
 }
 
-function rms(pcm: Float32Array): number {
+function rms(pcm: Float32Array) {
 	let power = 0;
 	for (let frame = SAMPLE_RATE; frame < SAMPLE_RATE * 2; frame++) power += pcm[frame] ** 2;
 	return Math.sqrt(power / SAMPLE_RATE);

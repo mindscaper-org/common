@@ -56,7 +56,7 @@ test('native image-sequence RGBA8 admission refuses unknown or present alpha bef
 	}), 'alpha-decode-unsupported');
 });
 
-function assertRefusal(name: string, value: unknown, code: NativeImageSequenceRgba8RefusalCode): void {
+function assertRefusal(name: string, value: unknown, code: NativeImageSequenceRgba8RefusalCode) {
 	assert.throws(
 		() => assertNativeImageSequenceRgba8DecodeCompatibility(value),
 		(error: unknown) => error instanceof NativeImageSequenceRgba8AdmissionError

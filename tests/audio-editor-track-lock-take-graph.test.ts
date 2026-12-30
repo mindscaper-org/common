@@ -70,7 +70,7 @@ interface ProjectionRecord extends Record<string, unknown> {
 	takeGroups: GroupRecord[];
 }
 
-function shiftFirstGroup(project: ProjectionRecord, delta: number): void {
+function shiftFirstGroup(project: ProjectionRecord, delta: number) {
 	const group = project.takeGroups[0];
 	if (!group) throw new Error('Missing take group fixture.');
 	group.startSample = group.startSample + delta;

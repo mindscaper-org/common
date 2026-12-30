@@ -348,7 +348,7 @@ function expectCapacityError(
 	quiescence: ScapeInspectionQuiescence,
 	cleanupAdmissions: ScapeInspectionAdmission[],
 	expected: Readonly<{ limit: number; activeInspections: number }>,
-): void {
+) {
 	assert.throws(
 		() => { cleanupAdmissions.push(quiescence.admit()); },
 		(error: unknown) => {
@@ -417,7 +417,7 @@ class ManualTimers {
 		return handle;
 	};
 
-	readonly clearTimeout = (handle: unknown): void => {
+	readonly clearTimeout = (handle: unknown) => {
 		if (handle && typeof handle === 'object') this.#pending.delete(handle);
 	};
 

@@ -45,12 +45,12 @@ for (const retire of [false, true]) test(`Vamp publication ${retire ? 'retires o
 		cancelNativeVampAnalyzer: async () => true,
 	} as unknown as SoundscaperNativeServicesBridge;
 	const engine = { renderTrack: async () => ({ channels: [new Float32Array(4).fill(.25)] }) } as unknown as EnginePublicApi;
-	function render(): void {
+	function render() {
 		root.render(<SoundscaperVampAnalyzerSurface input={{ controller, bridge, engine, durationFrames: 4,
 			selectedTrackId: 'voice', selectedClipId: null, projectToken: controller.project }} onClose={() => { closes += 1; }} />);
 	}
-	async function flush(): Promise<void> { await act(async () => { await waitForImmediate(); }); }
-	async function click(name: string): Promise<void> {
+	async function flush() { await act(async () => { await waitForImmediate(); }); }
+	async function click(name: string) {
 		const button = dom.container.querySelectorAll('button').find(candidate => candidate.textContent === name);
 		assert.ok(button); await act(async () => { reactProps(button).onClick(); });
 	}

@@ -106,7 +106,7 @@ function legacyProjectGraphLatencyFrames(
 		includeMaster = true,
 		sampleRate = project.sampleRate || 48_000,
 	}: Readonly<{ trackId?: unknown; includeMaster?: boolean; sampleRate?: number }> = {},
-): number {
+) {
 	const tracks = (project.tracks || []).filter((track) => (
 		track.type !== 'label' && track.type !== 'video'
 			&& (trackId == null || String(track.id) === String(trackId))
@@ -233,6 +233,6 @@ function legacyScheduleProjectGains({
 	schedule(project.master, gainParams.master || undefined);
 }
 
-function finite(value: unknown, fallback: number): number {
+function finite(value: unknown, fallback: number) {
 	return isFiniteNumber(value) ? value : fallback;
 }

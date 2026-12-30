@@ -450,7 +450,7 @@ function workflowFixture(
 	};
 }
 
-function beatWorkflow(): AssistanceWorkflowV1 {
+function beatWorkflow() {
 	return workflowFixture('detect-beats-tempo', {
 		stageIds: ['track-beats', 'propose-tempo-map'],
 		models: [model('track-beats', 'beat-tracker', 'beat-this-small0', '1.1.0')],
@@ -462,7 +462,7 @@ function beatWorkflow(): AssistanceWorkflowV1 {
 	});
 }
 
-function cutWorkflow(): AssistanceWorkflowV1 {
+function cutWorkflow() {
 	return workflowFixture('mark-cuts', {
 		stageIds: ['detect-shots', 'normalize-cuts'], mediaKind: 'video',
 		settings: { settingsVersion: 1, workflowId: 'mark-cuts', mode: 'accurate' },

@@ -49,7 +49,7 @@ test('sequence routing reuses adjacency and preserves authored edge order while 
 	const project = { ...base, mixer: { ...base.mixer, edges: [...base.mixer.edges].reverse() } };
 	let visits = 0;
 	const original = Set.prototype.has;
-	Set.prototype.has = function(this: Set<unknown>, value: unknown): boolean { visits++; return Reflect.apply(original, this, [value]); };
+	Set.prototype.has = function(this: Set<unknown>, value: unknown) { visits++; return Reflect.apply(original, this, [value]); };
 	try {
 		const result = exportSequenceMixer(project, new Set(['audio'])) as { mixer: MixerGraphV21 };
 		assert.deepEqual(result.mixer.edges.map(edge => edge.id), project.mixer.edges.filter(edge => edge.id !== 'foreign-master').map(edge => edge.id));

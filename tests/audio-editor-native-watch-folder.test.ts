@@ -11,7 +11,6 @@ import {
 	NATIVE_WATCH_MAXIMUM_DEPTH,
 	NativeWatchRuleError,
 	type WatchDirectoryEntryV1,
-	type WatchRuleV1,
 } from '../src/common/editor/native-watch-rule.ts';
 import {
 	decideWatchImport,
@@ -265,7 +264,7 @@ function file(name: string): WatchDirectoryEntryV1 {
 	return { name, depth: 0, isDirectory: false, isSymbolicLink: false };
 }
 
-function rule(overrides: Record<string, unknown> = {}): WatchRuleV1 {
+function rule(overrides: Record<string, unknown> = {}) {
 	return createWatchRuleV1({
 		schemaFamily: 'framescaper', schemaVersion: 1,
 		ruleId: RULE_ID,

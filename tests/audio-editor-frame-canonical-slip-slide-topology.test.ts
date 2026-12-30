@@ -264,7 +264,7 @@ function programRange(preview: Readonly<{
 function end(preview: Readonly<{
 	timelineStartFrame: number;
 	durationFrames: number;
-}>): number {
+}>) {
 	return preview.timelineStartFrame + preview.durationFrames;
 }
 

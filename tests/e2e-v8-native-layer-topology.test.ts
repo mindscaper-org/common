@@ -48,7 +48,7 @@ function actual(context: TestContext, source: string, owner: (row: number, colum
 		run: (value = profile, qualifiedNodeSources = new Set<string>()) => validate({ artifactRoot: root, profiles: [value], scripts: [script], qualifiedNodeSources }) as string[] };
 }
 
-function vlq(value: number): string {
+function vlq(value: number) {
 	let remaining = value < 0 ? -value * 2 + 1 : value * 2, result = '';
 	do { const digit = remaining % 32; remaining = Math.floor(remaining / 32); result += alphabet[digit + (remaining ? 32 : 0)]; } while (remaining);
 	return result;

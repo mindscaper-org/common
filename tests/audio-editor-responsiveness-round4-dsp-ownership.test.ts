@@ -31,7 +31,7 @@ test('rejected loudness chunks retain true-peak drain and reset state exactly', 
 
 test('frequency waveform retained history is private after each supplied chunk is overwritten', () => {
 	const input = [round4Audio(4097), round4Audio(4097, 1)];
-	function analyze(overwrite: boolean): string {
+	function analyze(overwrite: boolean) {
 		const owner = new FrequencyWaveformAnalyzer({ sampleRate: 8000, channelCount: 2, frameCount: 4097 }, (real, imaginary) => {
 			for (let index = 0; index < real.length; index++) { imaginary[index] = real[index] * .3; real[index] *= .7; }
 		});

@@ -51,7 +51,7 @@ async function fixture(count = 73) {
 	const project: ProjectDocument = { id: 'project', revision: 0,
 		sources: createFixtureArray(count, (index) => ({ id: `logical-${index}`, storageKey: `physical-${index}` })),
 	};
-	function seedPending(): void {
+	function seedPending() {
 		for (const store of ['sources', 'mediaAssets']) for (let index = 0; index <= count; index++) {
 			indexedDB.seedRecord(name, store, { id: `physical-${index}`, sourceId: `physical-${index}`, pendingProjectUntil: '2099-01-01', generation: 7,
 				metadata: { retained: store, content: new Uint8Array([index % 256, 42]) } });
@@ -175,7 +175,7 @@ test('a later metadata batch failure rolls back earlier batches in the original 
 		const before = names.map(name => f.indexedDB.records(f.name, name));
 		const failure = new Error('The second metadata batch failed');
 		let reads = 0, earlierBatchWritten = false;
-		function observe(): void {
+		function observe() {
 			reads++;
 			if (reads === 17) {
 				earlierBatchWritten = f.indexedDB.records(f.name, 'sources')

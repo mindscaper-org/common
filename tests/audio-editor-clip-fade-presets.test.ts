@@ -11,7 +11,7 @@ import {
 } from '../src/common/editor/clip-fade-presets.ts';
 import { evaluateClipCrossfadeAt, evaluateClipFadeAt } from '../src/common/editor/audio-clip-transition-gain.ts';
 
-const close = (actual: number, expected: number): void => {
+const close = (actual: number, expected: number) => {
 	assert.ok(Math.abs(actual - expected) < 1e-12,
 		`${actual} differs from ${expected}`);
 };

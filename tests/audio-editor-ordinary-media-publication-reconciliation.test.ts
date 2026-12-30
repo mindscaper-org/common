@@ -77,13 +77,13 @@ async function withMediaFixture(
 	const caller = new AbortController(), publicationError = new Error('media completion acknowledgement lost');
 	let database: IDBDatabase | undefined, closing: Promise<void> | undefined, expired = false;
 	let failed = false, primary: unknown;
-	const retireWriter = (writer: MediaAssetWriter): void => {
+	const retireWriter = (writer: MediaAssetWriter) => {
 		if (retiredWriters.has(writer)) return;
 		retiredWriters.add(writer);
 		const retirement = Promise.resolve().then(() => writer.abort());
 		retirements.push(retirement); void retirement.catch(() => undefined);
 	};
-	const stop = (reason: unknown): void => {
+	const stop = (reason: unknown) => {
 		if (!caller.signal.aborted) caller.abort(reason);
 		for (const fault of faults) { try { fault.cancel(); } catch (error) { cleanupErrors.push(error); } }
 		for (const writer of writers) retireWriter(writer);

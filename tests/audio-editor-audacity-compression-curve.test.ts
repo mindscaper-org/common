@@ -13,7 +13,7 @@ function points(path: string): Point[] {
 		.map((match) => [Number(match[1]), Number(match[2])]);
 }
 
-function yAt(line: readonly Point[], x: number): number {
+function yAt(line: readonly Point[], x: number) {
 	const upper = line.findIndex(point => point[0] >= x);
 	assert.ok(upper > 0, 'the plotted curve spans the requested input');
 	const [leftX, leftY] = line[upper - 1];

@@ -90,13 +90,13 @@ async function createFixture(context: TestContext): Promise<{ root: string; modu
 	return { root, module };
 }
 
-async function writeRenderer(root: string): Promise<void> {
+async function writeRenderer(root: string) {
 	await mkdir(root, { recursive: true });
 	await writeFile(join(root, 'index.html'), '<title>Packaged Framescaper</title>');
 	await writeFile(join(root, '_headers'), `/*\n\tContent-Security-Policy: ${CSP}\n`);
 }
 
-function setEnvironment(context: TestContext, environment: Record<string, string>): void {
+function setEnvironment(context: TestContext, environment: Record<string, string>) {
 	for (const key of ['SCAPE_BROWSER_DESKTOP_FRAMESCAPER_RENDERER', 'SOUNDSCAPER_NIGHTLY_TESTS_PAYLOAD_ROOT']) {
 		const previous = process.env[key];
 		context.after(() => {

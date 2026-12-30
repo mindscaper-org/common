@@ -244,7 +244,7 @@ async function* chunks(bytes: Uint8Array): AsyncIterable<Uint8Array> {
 async function withTempDirectory(
 	prefix: string,
 	operation: (directory: string) => Promise<void>,
-): Promise<void> {
+) {
 	const directory = await mkdtemp(join(tmpdir(), prefix));
 	try { await operation(directory); }
 	finally { await rm(directory, { recursive: true, force: true }); }

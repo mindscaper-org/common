@@ -280,7 +280,7 @@ function shortcutRow(
 	/>;
 }
 
-function renderRow(shortcuts: Readonly<Record<string, readonly string[]>>): string {
+function renderRow(shortcuts: Readonly<Record<string, readonly string[]>>) {
 	const runtimeGlobal = globalThis as typeof globalThis & { React?: typeof React };
 	const priorReact = Object.getOwnPropertyDescriptor(runtimeGlobal, 'React');
 	runtimeGlobal.React = React;

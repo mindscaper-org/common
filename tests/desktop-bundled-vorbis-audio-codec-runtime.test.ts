@@ -182,7 +182,7 @@ function concatBytes(...values: readonly Uint8Array[]): Uint8Array {
 	return output;
 }
 
-function oggPageLengthAt(stream: Uint8Array, offset: number): number {
+function oggPageLengthAt(stream: Uint8Array, offset: number) {
 	const segments = stream[offset + 26];
 	let body = 0;
 	for (let index = 0; index < segments; index++) body += stream[offset + 27 + index];
@@ -216,13 +216,13 @@ function oggPacketByteLocation(
 	throw new Error('The requested Ogg packet byte is unavailable.');
 }
 
-function writePageCrc(stream: Uint8Array, offset: number, pageLength: number): void {
+function writePageCrc(stream: Uint8Array, offset: number, pageLength: number) {
 	const view = new DataView(stream.buffer);
 	view.setUint32(offset + 22, 0, true);
 	view.setUint32(offset + 22, oggCrc(stream.subarray(offset, offset + pageLength)), true);
 }
 
-function oggCrc(bytes: Uint8Array): number {
+function oggCrc(bytes: Uint8Array) {
 	let crc = 0;
 	for (let index = 0; index < bytes.byteLength; index++) {
 		crc ^= (index >= 22 && index < 26 ? 0 : bytes[index]) << 24;

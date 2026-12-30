@@ -565,11 +565,11 @@ function chunk(frameStart: number, frames: number, ...values: number[]) {
 	};
 }
 
-function gridBoundaries(spans: readonly TakeCycleCapturePcmSpan[], start: number, length: number): number[] {
+function gridBoundaries(spans: readonly TakeCycleCapturePcmSpan[], start: number, length: number) {
 	return spans.map(({ endSample }) => endSample)
 		.filter((sample) => sample > start && (sample - start) % length === 0);
 }
 
-function sameLoopCell(start: number, end: number, origin: number, length: number): boolean {
+function sameLoopCell(start: number, end: number, origin: number, length: number) {
 	return Math.floor((start - origin) / length) === Math.floor((end - 1 - origin) / length);
 }

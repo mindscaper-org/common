@@ -353,7 +353,7 @@ async function assertPrefixFailure(
 	run: (fixture: ReturnType<typeof prefixFixture>) => Promise<void>,
 	expected: RegExp,
 	expectedEvents: readonly string[] = ['open', 'append', 'abort'],
-): Promise<void> {
+) {
 	const fixture = prefixFixture();
 	await assert.rejects(run(fixture), expected);
 	assert.deepEqual(fixture.events, expectedEvents);

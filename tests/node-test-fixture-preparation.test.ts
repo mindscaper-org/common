@@ -238,7 +238,7 @@ async function fixture(context: test.TestContext, mode: 'success' | 'failure' | 
 	return { root, child, completed, output, externalRoot };
 }
 
-function running(child: ChildProcess): boolean {
+function running(child: ChildProcess) {
 	return child.exitCode === null && child.signalCode === null;
 }
 

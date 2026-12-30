@@ -152,8 +152,8 @@ for (const phase of ['signature', 'payload'] as const) test(`MIDI ${phase} reads
 	const f = fixture();
 	const controller = new AbortController();
 	const reason = new Error('Import cancelled');
-	let entered = (): void => {};
-	let release = (_bytes: ArrayBuffer): void => {};
+	let entered = () => {};
+	let release = (_bytes: ArrayBuffer) => {};
 	const started = new Promise<void>(resolve => { entered = resolve; });
 	const pending = new Promise<ArrayBuffer>(resolve => { release = resolve; });
 	const read = () => { entered(); return pending; };

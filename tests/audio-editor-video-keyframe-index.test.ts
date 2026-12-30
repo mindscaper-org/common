@@ -19,7 +19,7 @@ import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
  * `-g 10`: keyframes land on 0, 10 and 20. Reproduced here in the shape the
  * build actually prints rather than a shape this test finds convenient.
  */
-function showinfoLines(frameCount = 30, gop = 10): string[] {
+function showinfoLines(frameCount = 30, gop = 10) {
 	return createFixtureArray(frameCount, (index) => (
 		`[Parsed_showinfo_0 @ 0xed5690] n:${String(index).padStart(4)} pts:${String(index * 1024).padStart(7)}`
 		+ ` pts_time:${index / 10} pos:1688 fmt:yuv420p sar:1/1 s:64x64 i:P`

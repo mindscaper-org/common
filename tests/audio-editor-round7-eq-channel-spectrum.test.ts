@@ -47,9 +47,9 @@ for (const channels of [[.5], [.5, .5], [.5, -.5], [.5, 0], [.5, -.5, 0, 0, 0, 0
 		try {
 			const context = {
 				sampleRate: 48_000,
-				audioWorklet: { addModule: async (): Promise<void> => {} },
-				createAnalyser: (): AnalyserNode => new NativeSpectrum() as unknown as AnalyserNode,
-				createChannelSplitter: (): ChannelSplitterNode => new SignalNode('splitter') as unknown as ChannelSplitterNode,
+				audioWorklet: { addModule: async () => {} },
+				createAnalyser: () => new NativeSpectrum() as unknown as AnalyserNode,
+				createChannelSplitter: () => new SignalNode('splitter') as unknown as ChannelSplitterNode,
 			} as unknown as BaseAudioContext;
 			const module = await ensureParametricEqWorklet(context);
 			const source = new SignalNode('recording', channels);

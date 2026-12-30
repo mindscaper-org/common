@@ -75,7 +75,7 @@ test('waveform crossover cancellation restores the atomic pair before any pendin
 	});
 });
 
-async function change(input: ReactTestElement, value: string): Promise<void> {
+async function change(input: ReactTestElement, value: string) {
 	await act(async () => { reactProps(input).onChange?.({ currentTarget: { value } }); });
 }
 
@@ -84,7 +84,7 @@ function keyEvent(key: string) {
 		preventDefault() { this.prevented = true; }, stopPropagation() { this.stopped = true; } };
 }
 
-async function withMounted(view: React.ReactNode, check: (dom: ReturnType<typeof installReactTestDom>) => Promise<void>): Promise<void> {
+async function withMounted(view: React.ReactNode, check: (dom: ReturnType<typeof installReactTestDom>) => Promise<void>) {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as HTMLElement);
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };

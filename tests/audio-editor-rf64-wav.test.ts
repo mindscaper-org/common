@@ -212,7 +212,7 @@ test('WAV layout rejects unsafe declared and derived byte sizes', () => {
 	assert.throws(() => inspectWavLayout({ sampleRate: 0xffff_ffff, channelCount: 2 }), /byte rate.*32-bit/i);
 });
 
-function ascii(bytes: Uint8Array, offset: number, length: number): string {
+function ascii(bytes: Uint8Array, offset: number, length: number) {
 	return String.fromCharCode(...bytes.subarray(offset, offset + length));
 }
 

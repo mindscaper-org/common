@@ -44,7 +44,7 @@ const DIGEST_B = 'b'.repeat(64);
 const DIGEST_C = 'c'.repeat(64);
 
 /** The durable quarantine is a required seam, so every registry is given one. */
-function createRegistry(quarantined: ReadonlySet<string> = new Set()): DesktopPluginRegistry {
+function createRegistry(quarantined: ReadonlySet<string> = new Set()) {
 	return new DesktopPluginRegistry({ isQuarantined: (digest) => quarantined.has(digest) });
 }
 

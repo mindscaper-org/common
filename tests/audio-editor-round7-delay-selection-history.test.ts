@@ -74,7 +74,7 @@ function createFixture(rate: number, mode?: 'disabled' | 'dry' | 'short' | 'expl
 	return { engine, starts };
 }
 
-function rms(samples: Float32Array): number {
+function rms(samples: Float32Array) {
 	let sum = 0;
 	for (const sample of samples) sum += sample * sample;
 	return Math.sqrt(sum / samples.length);

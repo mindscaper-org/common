@@ -78,7 +78,7 @@ function rawPort() {
 				return () => { stops += 1; };
 			},
 		},
-		dispatch: (message: ProjectTransferInboundMessage): void => { receive?.(message); },
+		dispatch: (message: ProjectTransferInboundMessage) => { receive?.(message); },
 		counts: (): { subscriptions: number; stops: number } => ({ subscriptions, stops }),
 	};
 }

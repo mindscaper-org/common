@@ -8,7 +8,7 @@ import type { PixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-cont
 import { withPixelFrameBodyV1 } from '../src/common/editor/imaging/pixel-frame-body-v1.ts';
 import { deferredResolution as deferred } from './helpers/async-test-control.ts';
 
-function canvas(): HTMLCanvasElement { return { width: 0, height: 0 } as HTMLCanvasElement; }
+function canvas() { return { width: 0, height: 0 } as HTMLCanvasElement; }
 const samples = Object.freeze({ reference: [255, 0, 0, 255, 0, 255, 0, 127, 0, 0, 255, 0, 19, 23, 29, 255],
 	candidate: [7, 11, 13, 255, 17, 19, 23, 0, 29, 31, 37, 127, 41, 43, 47, 255] });
 function ready(photoId: string, width = 2, height = 2) {

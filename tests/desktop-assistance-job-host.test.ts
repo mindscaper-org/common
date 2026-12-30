@@ -60,7 +60,7 @@ function harness(overrides = {}) {
 	return { channel, host };
 }
 
-async function ready(channel: FakeChannel): Promise<void> {
+async function ready(channel: FakeChannel) {
 	await waitFor(() => channel.sent.length > 0, 'the assistance helper handshake to admit its job');
 }
 

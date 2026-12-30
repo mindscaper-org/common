@@ -313,7 +313,7 @@ async function persistFallbackSource(
 	store: ProjectStore,
 	sourceId: string,
 	samples: readonly number[],
-): Promise<void> {
+) {
 	const writer = await store.beginSourceWrite(sourceId, {
 		name: 'Rendered fallback.wav',
 		mimeType: 'audio/wav',
@@ -371,7 +371,7 @@ async function futureProjectArchive(): Promise<Blob> {
 	return writer.close(undefined, { zip64: true });
 }
 
-function audioAssetDigest(samples: readonly number[]): string {
+function audioAssetDigest(samples: readonly number[]) {
 	const bytes = Buffer.alloc(4 + samples.length * Float32Array.BYTES_PER_ELEMENT);
 	bytes.writeUInt32LE(samples.length, 0);
 	for (const [index, sample] of samples.entries()) {

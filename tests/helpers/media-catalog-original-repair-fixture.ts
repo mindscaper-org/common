@@ -56,7 +56,7 @@ export async function createRepairFixture(context: TestContext, layout: Original
 		})().then(resolve, reject);
 		return closing;
 	};
-	const stop = (): void => {
+	const stop = () => {
 		forcedFailure ??= context.signal.reason ?? new Error('Repair fixture exceeded its 13-second active deadline.');
 		opfs.releaseAll(forcedFailure); void close().catch(() => undefined);
 	};
@@ -128,7 +128,7 @@ function fakeRepairOpfs() {
 		},
 	};
 	return { files, directory,
-		releaseAll: (reason?: unknown): void => {
+		releaseAll: (reason?: unknown) => {
 			for (const owner of held) { owner.gate.resolve(); if (reason !== undefined) owner.observed.reject(reason); }
 			held.clear();
 		},

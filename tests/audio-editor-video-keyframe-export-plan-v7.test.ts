@@ -252,7 +252,7 @@ function source(id: string, digestByte: string): Record<string, unknown> {
 	};
 }
 
-function assertRecursivelyFrozen(value: unknown): void {
+function assertRecursivelyFrozen(value: unknown) {
 	if (!value || typeof value !== 'object') return;
 	assert.equal(Object.isFrozen(value), true);
 	for (const nested of Object.values(value)) assertRecursivelyFrozen(nested);

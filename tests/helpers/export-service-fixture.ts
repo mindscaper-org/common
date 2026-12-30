@@ -156,7 +156,7 @@ export function createFixture() {
 			? staged.subarray(0, Math.max(0, staged.byteLength - 6))
 			: staged;
 	}
-	function stagedWavBytes(): Uint8Array<ArrayBuffer> {
+	function stagedWavBytes() {
 		return encodeWav(
 			createFixtureArray(plan.channelCount, () => new Float32Array(plan.outputFrames)),
 			{

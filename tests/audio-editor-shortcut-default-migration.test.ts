@@ -7,8 +7,8 @@ import {
 	migrateAudioEditorShortcutDefaults,
 } from '../src/common/editor/shortcut-default-migration.ts';
 
-const normalizedKey = (binding: string): string => normalizeAudioEditorShortcut(binding).toLowerCase();
-const conflictKey = (binding: string): string => normalizedKey(binding).replace(/^(?:ctrl|meta)(?=\+)/u, 'primary');
+const normalizedKey = (binding: string) => normalizeAudioEditorShortcut(binding).toLowerCase();
+const conflictKey = (binding: string) => normalizedKey(binding).replace(/^(?:ctrl|meta)(?=\+)/u, 'primary');
 
 test('shortcut-default migration distinguishes untouched, customized, removed, and new actions', () => {
 	const shortcuts = JSON.parse(`{

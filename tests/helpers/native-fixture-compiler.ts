@@ -29,7 +29,7 @@ export function createNativeFixtureCompiler(options: NativeFixtureCompilerOption
 	let objectIndex = 0;
 	const builtArtifacts = new Map<string, string>();
 	const builtObjects = new Map<string, string>();
-	function artifact(compilation: ArtifactCompilation): string {
+	function artifact(compilation: ArtifactCompilation) {
 		const identity = JSON.stringify(compilation.arguments);
 		const previous = builtArtifacts.get(compilation.outputPath);
 		if (previous !== undefined) {
@@ -88,7 +88,7 @@ interface PrivateNativeFixtureArtifactOptions {
 /** Compile once per suite, but give every case a private executable and scratch tree. */
 export function createPrivateNativeFixtureArtifact(options: PrivateNativeFixtureArtifactOptions) {
 	let compiled: { directory: string; path: string } | undefined;
-	function source(): string {
+	function source() {
 		if (compiled !== undefined) return compiled.path;
 		const directory = mkdtempSync(join(tmpdir(), options.prefix));
 		const path = join(directory, options.fileName);

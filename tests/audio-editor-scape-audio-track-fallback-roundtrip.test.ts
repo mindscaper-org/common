@@ -139,7 +139,7 @@ function trackFallbackProject(): AudioEditorProjectCurrent {
 	});
 }
 
-function assertTrackFallbackRelationship(project: AudioEditorProjectCurrent, fallbackSourceId: string): void {
+function assertTrackFallbackRelationship(project: AudioEditorProjectCurrent, fallbackSourceId: string) {
 	const fallback = trackFallback(project);
 	assert.deepEqual(fallback, {
 		role: 'audio-track-render-v1',
@@ -169,7 +169,7 @@ async function assertStoredPcm(
 	project: AudioEditorProjectCurrent,
 	fallbackSourceId: string,
 	expectedSamples: readonly number[],
-): Promise<void> {
+) {
 	const source = project.sources.find(({ id }) => id === fallbackSourceId);
 	assert.ok(source);
 	const storageKey = source.storageKey ?? source.id;
@@ -188,12 +188,12 @@ async function storedSamples(store: ProjectStore, storageKey: string): Promise<n
 	return samples;
 }
 
-async function persistProjectAudio(store: ProjectStore): Promise<void> {
+async function persistProjectAudio(store: ProjectStore) {
 	await persistPcm(store, LANE_SOURCE_ID, LANE_SAMPLES);
 	await persistPcm(store, FALLBACK_SOURCE_ID, FALLBACK_SAMPLES);
 }
 
-async function persistPcm(store: ProjectStore, sourceId: string, samples: readonly number[]): Promise<void> {
+async function persistPcm(store: ProjectStore, sourceId: string, samples: readonly number[]) {
 	const writer = await store.beginSourceWrite(sourceId, {
 		name: `${sourceId}.wav`,
 		mimeType: 'audio/wav',
@@ -204,7 +204,7 @@ async function persistPcm(store: ProjectStore, sourceId: string, samples: readon
 	await writer.commit();
 }
 
-function audioAssetDigest(samples: readonly number[]): string {
+function audioAssetDigest(samples: readonly number[]) {
 	const bytes = Buffer.alloc(4 + samples.length * Float32Array.BYTES_PER_ELEMENT);
 	bytes.writeUInt32LE(samples.length, 0);
 	for (const [index, sample] of samples.entries()) {

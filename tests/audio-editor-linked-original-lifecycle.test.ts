@@ -448,11 +448,11 @@ async function seedBinding(
 	projectId: string,
 	sourceId: string,
 	kind: 'audio' | 'video',
-): Promise<void> {
+) {
 	assert.ok(await fixture.bindings.putIfCurrent(bindingInput(projectId, sourceId, kind), null));
 }
 
-async function deleteBinding(fixture: Fixture, projectId: string, sourceId: string): Promise<void> {
+async function deleteBinding(fixture: Fixture, projectId: string, sourceId: string) {
 	const binding = await fixture.bindings.get(projectId, sourceId);
 	assert.ok(binding);
 	assert.equal(await fixture.bindings.deleteIfCurrent(projectId, sourceId, binding.bindingToken), true);

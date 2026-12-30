@@ -59,7 +59,7 @@ for (const kind of ['visual', 'finishing'] as const) for (const focusMode of ['b
 				render();
 			} } } };
 		bindFramescaperSelectedAuthoringController({ controller, store: {} as AudioEditorProjectStore });
-		const render = (): void => { root.render(<FramescaperSelectedVisualAuthoringDialog surface="video-visual-preset"
+		const render = () => { root.render(<FramescaperSelectedVisualAuthoringDialog surface="video-visual-preset"
 			controller={controller} project={project} selectedClipId="picture" playheadSample={0}
 			editingBlocked={false} readOnly={false} run={operation => operation()} onClose={() => {}} />); };
 		try {

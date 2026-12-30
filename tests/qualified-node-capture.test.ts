@@ -172,7 +172,7 @@ test('actual prepared, native stripped, and tsx layouts keep separate geometry t
 	for (const metric of ['lines', 'statements', 'functions', 'branches']) assert.equal(summary.total[metric].pct, 100, metric);
 });
 
-function fixtureTestSource(): string {
+function fixtureTestSource() {
 	return `import assert from 'node:assert/strict';
 import test from 'node:test';
 import {readFileSync} from 'node:fs';

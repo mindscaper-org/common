@@ -23,7 +23,7 @@ function opaque() {
 		getOwnPropertyDescriptor() { traps++; throw new Error('opaque descriptor'); } });
 	return { reason, traps: () => traps };
 }
-async function refuses(operation: Promise<unknown>, reason: unknown): Promise<void> {
+async function refuses(operation: Promise<unknown>, reason: unknown) {
 	// Node assert.rejects itself probes the rejection's then property.
 	await operation.then(() => assert.fail('expected refusal'), error => { assert.equal(error, reason); });
 }

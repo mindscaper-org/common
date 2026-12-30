@@ -295,7 +295,7 @@ test('linked video resolver reconciles only a complete durable binding inventory
 	);
 });
 
-function fixtureResolver(port: LinkedVideoOriginalPort): LinkedVideoOriginalResolver {
+function fixtureResolver(port: LinkedVideoOriginalPort) {
 	return fixtureResolverParts(port).resolver;
 }
 

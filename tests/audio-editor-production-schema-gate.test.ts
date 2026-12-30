@@ -66,7 +66,7 @@ test('no shared module gates behaviour on one exact production revision', () => 
 
 function sourceFiles(root: string): string[] {
 	const found: string[] = [];
-	const walk = (directory: string): void => {
+	const walk = (directory: string) => {
 		for (const entry of readdirSync(directory)) {
 			const path = join(directory, entry);
 			if (statSync(path).isDirectory()) {

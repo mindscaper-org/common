@@ -168,13 +168,13 @@ function createRuntime(options: {
 	return { value, deleted, executed, commands, remaining: () => [...paths] };
 }
 
-function pictureChecksum(ordinal: number, verifying: boolean, wrongPicture: boolean | undefined): string {
+function pictureChecksum(ordinal: number, verifying: boolean, wrongPicture: boolean | undefined) {
 	const original = !verifying ? ordinal : ordinal + (ordinal < 10 ? 10 : 30);
 	const picture = verifying && wrongPicture && ordinal === 7 ? original + 1 : original;
 	return picture.toString(16).padStart(8, '0');
 }
 
 /** Recover the frame a seek names, so the test reads cuts the way FFmpeg does. */
-function startFrameOf(seek: string): number {
+function startFrameOf(seek: string) {
 	return Math.floor((Number(seek) * RATE.num) / RATE.den);
 }

@@ -40,7 +40,7 @@ const modeArbitrary = fc.constantFrom<DitherMode>('none', 'rectangular', 'triang
 const seedArbitrary = fc.integer({ min: -2_147_483_648, max: 2_147_483_647 });
 const uniformArbitrary = fc.double({ min: 0, max: 1, maxExcluded: true, noNaN: true });
 
-function noiseOf(mode: DitherMode, random: () => number, channel: number, state: Float64Array): number {
+function noiseOf(mode: DitherMode, random: () => number, channel: number, state: Float64Array) {
 	return pcmDitherNoise(mode, random, channel, state);
 }
 
@@ -50,7 +50,7 @@ function noiseFromUniforms(
 	second: number,
 	channel: number,
 	state: Float64Array,
-): number {
+) {
 	return ditherFromUniforms(mode, first, second, channel, state);
 }
 

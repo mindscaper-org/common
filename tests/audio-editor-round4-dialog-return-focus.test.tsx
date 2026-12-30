@@ -17,7 +17,7 @@ for (const transition of ['compact', 'desktop', 'hidden', 'unchanged'] as const)
 		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 		const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
-		const render = async (compact: boolean, open: boolean): Promise<void> => {
+		const render = async (compact: boolean, open: boolean) => {
 			await act(async () => { root.render(<div data-audio-editor>
 				{transition === 'hidden' ? <>
 					<div data-application-menubar aria-hidden={compact ? 'true' : undefined}>

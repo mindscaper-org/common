@@ -246,11 +246,11 @@ function failingBridge(failure: Error): Record<string, unknown> {
 	};
 }
 
-function conflictReason(result: unknown): string {
+function conflictReason(result: unknown) {
 	return String((result as { readonly reason?: unknown }).reason);
 }
 
-function document(revision: number, title: string): string {
+function document(revision: number, title: string) {
 	return createDesktopProjectLibraryLeaseMatrixDocument(PROJECT_ID, revision, title);
 }
 

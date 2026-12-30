@@ -47,7 +47,7 @@ function parameterMarkup(type: string, params: Readonly<Record<string, unknown>>
 		automationStrip={undefined}
 		onChange={() => undefined}
 	/>);
-	return (name: string): string => {
+	return (name: string) => {
 		const start = markup.indexOf(`data-effect-param="${name}"`);
 		assert.notEqual(start, -1, `${type}.${name} is not rendered`);
 		const next = markup.indexOf('data-effect-param="', start + 1);

@@ -10,7 +10,7 @@ import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 
 Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 
-function renderBar(options: { defaultParams?: Record<string, unknown>; currentParams?: Record<string, unknown>; selectedId?: string; unsaved?: boolean } = {}): string {
+function renderBar(options: { defaultParams?: Record<string, unknown>; currentParams?: Record<string, unknown>; selectedId?: string; unsaved?: boolean } = {}) {
 	return renderToStaticMarkup(<ThemeProvider><EffectPresetBar
 		copy={{ noEffectPreset: 'No preset', effectPresetCustom: 'custom' }}
 		presets={[{ id: 'custom', label: 'My preset', custom: true }]}
@@ -21,7 +21,7 @@ function renderBar(options: { defaultParams?: Record<string, unknown>; currentPa
 	/></ThemeProvider>);
 }
 
-function resetDisabled(markup: string): boolean {
+function resetDisabled(markup: string) {
 	const button = markup.match(/<button[^>]*aria-label="Undo"[^>]*>/u)?.[0];
 	assert.ok(button);
 	return /disabled=""/u.test(button);

@@ -26,7 +26,7 @@ test('completing a cancelled track resample keeps the newer factory confirmation
 		calls.push(args);
 		return held ? new Promise<string>(resolve => { complete = () => resolve('track'); }) : Promise.resolve('track');
 	} } } };
-	const render = (type: 'resample' | 'revert-factory'): void => root.render(<EditorDialog
+	const render = (type: 'resample' | 'revert-factory') => root.render(<EditorDialog
 		type={type} value="24000" onValueChange={() => undefined} trackId="track" controller={controller}
 		snapshot={{ project: { id: 'recording', sampleRate: 48_000 }, selectedTrackId: 'track' }}
 		copy={ENGLISH_COPY} locale="en" run={(operation: () => unknown) => {
@@ -34,7 +34,7 @@ test('completing a cancelled track resample keeps the newer factory confirmation
 			operations.push(promise);
 			return promise;
 		}} onClose={() => { closed++; root.render(<div />); }} />);
-	const press = (label: string): void => {
+	const press = (label: string) => {
 		const button = dom.container.querySelectorAll('button').find(element => element.textContent === label);
 		assert.ok(button);
 		reactProps(button).onClick?.();

@@ -54,7 +54,7 @@ test('clearing a clip name in either Properties surface or the spreadsheet resto
 		assert.ok(field);
 		return field;
 	};
-	const clearName = async (input: Parameters<typeof reactProps>[0]): Promise<void> => {
+	const clearName = async (input: Parameters<typeof reactProps>[0]) => {
 		await act(async () => { reactProps(input).onChange({ target: { value: '' } }); });
 		await act(async () => { reactProps(input).onBlur(); });
 	};

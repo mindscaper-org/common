@@ -6,7 +6,7 @@ import { prepareStreamedAudioImport } from '../src/common/editor/browser-streame
 import { editedM4aFixture } from './helpers/ordinary-tail-m4a-fixture.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 
-async function withNativeCapability(body: () => Promise<void>): Promise<void> {
+async function withNativeCapability(body: () => Promise<void>) {
 	const restoreAudioDecoder = captureTestProperty(globalThis, 'AudioDecoder');
 	Object.defineProperty(globalThis, 'AudioDecoder', { configurable: true, value: class {
 		static isConfigSupported(config: AudioDecoderConfig) { return Promise.resolve({ supported: true, config }); }
@@ -83,6 +83,6 @@ test('Freesound keeps a native decoder that already returned the correct edited 
 	assert.equal(closed, true); assert.equal(encodes, 1);
 });
 
-function decoded(length: number, sampleRate: number): AudioBuffer {
+function decoded(length: number, sampleRate: number) {
 	return { length, sampleRate, numberOfChannels: 1, getChannelData: () => new Float32Array(length) } as unknown as AudioBuffer;
 }

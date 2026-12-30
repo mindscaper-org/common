@@ -18,7 +18,7 @@ export function collectBrowserMediaReferenceSpecifiers(file: string, source: str
 	forEachChild(sourceFile, visit);
 	return specifiers;
 
-	function visit(node: Node): void {
+	function visit(node: Node) {
 		if (isNewExpression(node) && isIdentifier(node.expression)
 			&& node.expression.text === 'URL' && node.arguments?.length === 2
 			&& isStringLiteralLike(node.arguments[0])

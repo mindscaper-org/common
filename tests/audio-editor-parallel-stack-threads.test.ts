@@ -134,7 +134,7 @@ test('one production worker renders two fresh EQ generations on its thread', { t
 	};
 	const plan = compileParallelStackPlan(project, { sampleRate: 48_000, workerCount: 1, parametricEqWasmModule });
 	const worker = new Worker(new URL('./fixtures/parallel-stack-worker-adapter.ts', import.meta.url));
-	const receive = async (): Promise<ParallelWorkerMessage> => (await once(worker, 'message'))[0] as ParallelWorkerMessage;
+	const receive = async () => (await once(worker, 'message'))[0] as ParallelWorkerMessage;
 	try {
 		assert.equal((await receive()).type, 'installed');
 		for (const [generation, inputLevel] of [[9, 0.25], [10, 0.75]] as const) {
@@ -164,7 +164,7 @@ test('one production worker renders two fresh EQ generations on its thread', { t
 	}
 });
 
-async function waitUntil(predicate: () => boolean): Promise<void> {
+async function waitUntil(predicate: () => boolean) {
 	const expires = Date.now() + 5_000;
 	while (!predicate()) {
 		if (Date.now() > expires) throw new Error('Timed out waiting for parallel stack completion.');

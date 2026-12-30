@@ -13,7 +13,7 @@ import {
 	type NativeMediaHostInvocation,
 } from '../desktop/native-media-helper-job.ts';
 
-const SHA = (byte: string): string => byte.repeat(64);
+const SHA = (byte: string) => byte.repeat(64);
 const IDENTITY = Object.freeze({ dev: 7, ino: 11 });
 const TIMING = Object.freeze({
 	role: 'video-timing',

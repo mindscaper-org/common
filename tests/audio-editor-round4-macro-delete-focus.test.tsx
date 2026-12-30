@@ -19,7 +19,7 @@ for (const destination of ['empty', 'remaining', 'other-control'] as const) {
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 		let deletions = 0;
-		const render = async (selectedId: string | null): Promise<void> => {
+		const render = async (selectedId: string | null) => {
 			await act(async () => { root.render(<>
 				<button type="button" data-other-control>Other authoring</button>
 				<MacroManagerLibraryList copy={ENGLISH_COPY} macros={[]} selectedId={null}

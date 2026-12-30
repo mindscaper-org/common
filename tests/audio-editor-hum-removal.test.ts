@@ -12,7 +12,7 @@ function tone(frequency: number, rate: number, frames: number, level = .2): Floa
 	return createFixtureSamples(frames, (frame) => level * Math.sin(2 * Math.PI * frequency * frame / rate));
 }
 
-function amplitude(samples: Float32Array, frequency: number, rate: number): number {
+function amplitude(samples: Float32Array, frequency: number, rate: number) {
 	let real = 0;
 	let imaginary = 0;
 	const start = samples.length - rate;

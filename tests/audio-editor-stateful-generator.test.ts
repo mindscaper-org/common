@@ -16,7 +16,7 @@ const cases = [
 	}] as const),
 ] as const;
 
-function digest(channels: readonly Float32Array[]): string {
+function digest(channels: readonly Float32Array[]) {
 	const hash = createHash('sha256');
 	for (const channel of channels) hash.update(byteViewOf(channel));
 	return hash.digest('hex');

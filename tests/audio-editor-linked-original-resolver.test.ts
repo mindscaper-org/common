@@ -224,7 +224,7 @@ test('generic resolver fails before IPC on inventory errors and invalid removal 
 	}
 });
 
-function fixtureResolver(port: LinkedOriginalPort): LinkedOriginalResolver {
+function fixtureResolver(port: LinkedOriginalPort) {
 	return fixtureResolverParts(port).resolver;
 }
 
@@ -242,7 +242,7 @@ function reconciliationRepository(
 	reconcile: (
 		canonicalProjectIds: readonly string[],
 	) => Promise<readonly LinkedOriginalLocatorReference[] | null>,
-): LinkedOriginalRepository {
+) {
 	return {
 		get: async () => null,
 		putIfCurrent: async () => null,

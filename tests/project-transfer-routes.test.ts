@@ -329,7 +329,7 @@ test('the transfer routes detach the shared policy rather than joining a second 
  * the checked-in `_headers` Vite copies out of `public/`, which the generator
  * composes this build's document and worker rules into.
  */
-async function writeIndexFixture(outputRoot: string): Promise<void> {
+async function writeIndexFixture(outputRoot: string) {
 	await mkdir(outputRoot, { recursive: true });
 	await writeFile(join(outputRoot, 'index.html'), `<!doctype html>
 <html lang="en" dir="ltr" data-product="soundscaper">
@@ -407,7 +407,7 @@ function effectiveHeader(
 }
 
 /** The one opener policy a path receives, asserting that it receives exactly one. */
-function openerPolicyFor(rules: readonly HeaderRule[], path: string): string {
+function openerPolicyFor(rules: readonly HeaderRule[], path: string) {
 	const values = effectiveHeader(rules, path, 'cross-origin-opener-policy');
 	assert.equal(
 		values.length,
@@ -418,13 +418,13 @@ function openerPolicyFor(rules: readonly HeaderRule[], path: string): string {
 }
 
 /** Cloudflare placeholders match one path segment; splats match the rest. */
-function matches(pattern: string, path: string): boolean {
+function matches(pattern: string, path: string) {
 	const expression = pattern.split('*').map((part) => part.split('/').map((segment) => (
 		segment.startsWith(':') ? '[^/]+' : escapeRegExp(segment)
 	)).join('/')).join('.*');
 	return new RegExp(`^${expression}$`, 'u').test(path);
 }
 
-function escapeRegExp(value: string): string {
+function escapeRegExp(value: string) {
 	return value.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
 }

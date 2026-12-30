@@ -84,13 +84,13 @@ test('security controls bind the clip relationship through playback, integrity, 
 	await assertSecurityEvidence(delivery, [...INTEGRITY_EVIDENCE, ...EXPORT_EVIDENCE]);
 });
 
-async function compatibilityPolicy(): Promise<Readonly<{ rules: readonly CompatibilityRule[] }>> {
+async function compatibilityPolicy() {
 	return JSON.parse(await readFile(compatibilityPolicyUrl, 'utf8')) as Readonly<{
 		rules: readonly CompatibilityRule[];
 	}>;
 }
 
-async function securityMatrix(): Promise<Readonly<{ risks: readonly SecurityRisk[] }>> {
+async function securityMatrix() {
 	return JSON.parse(await readFile(securityMatrixUrl, 'utf8')) as Readonly<{
 		risks: readonly SecurityRisk[];
 	}>;
@@ -120,26 +120,26 @@ function securityControl(risk: SecurityRisk, id: string): SecurityControl {
 	return control;
 }
 
-function assertEvidencePaths(actual: readonly string[], expected: readonly string[]): void {
+function assertEvidencePaths(actual: readonly string[], expected: readonly string[]) {
 	for (const path of expected) assert.ok(actual.includes(path), `missing policy evidence: ${path}`);
 }
 
 async function assertCompatibilityEvidence(
 	rule: CompatibilityRule,
 	paths: readonly string[],
-): Promise<void> {
+) {
 	assertEvidencePaths(rule.evidence, paths);
 	await assertExistingPaths(paths);
 }
 
-async function assertSecurityEvidence(control: SecurityControl, paths: readonly string[]): Promise<void> {
+async function assertSecurityEvidence(control: SecurityControl, paths: readonly string[]) {
 	for (const path of paths) {
 		assert.ok(control.evidence.some((item) => item.path === path), `missing security evidence: ${path}`);
 	}
 	await assertExistingPaths(paths);
 }
 
-async function assertExistingPaths(paths: readonly string[]): Promise<void> {
+async function assertExistingPaths(paths: readonly string[]) {
 	for (const path of paths) {
 		await assert.doesNotReject(access(new URL(`../${path}`, import.meta.url)), path);
 	}

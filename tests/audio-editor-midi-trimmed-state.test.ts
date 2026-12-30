@@ -49,8 +49,8 @@ function document(events: readonly MidiFileEvent[]): MidiFileDocument {
 		tracks: [{ name: 'Source', notes: [{ id: 'note', pitch: 60, channel: 2, velocity: 90, startFrame: 0, durationFrames: 36_000 }], events }] };
 }
 
-function midiRoundtrip(value: MidiFileDocument): MidiFileDocument { return parseMidiFile(writeMidiFile(value), { sampleRate: value.sampleRate }); }
-function allegroRoundtrip(value: MidiFileDocument): MidiFileDocument { return parseAllegroFile(writeAllegroFile(value), { sampleRate: value.sampleRate }); }
+function midiRoundtrip(value: MidiFileDocument) { return parseMidiFile(writeMidiFile(value), { sampleRate: value.sampleRate }); }
+function allegroRoundtrip(value: MidiFileDocument) { return parseAllegroFile(writeAllegroFile(value), { sampleRate: value.sampleRate }); }
 function stateAt(events: readonly MidiFileEvent[], frame: number) {
 	const states = compileMidiExpression(events)[2].states;
 	return states[midiExpressionStateIndex(states, frame)];

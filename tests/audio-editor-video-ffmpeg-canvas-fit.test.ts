@@ -7,7 +7,6 @@ import { DEFAULT_VIDEO_CLIP_COMPOSITION } from '../src/common/editor/video-clip-
 import { buildVideoFfmpegArgs } from '../src/common/editor/video-ffmpeg.js';
 import {
 	resolveVideoRenderDescription,
-	type VideoRenderDescription,
 } from '../src/common/editor/video-render-description.ts';
 import { CANONICAL_VIDEO_EXPORT_PLAN_VERSION } from '../src/common/editor/video-export-plan-version.ts';
 import type { VideoCanvasFit } from '../src/common/editor/video-canvas-fit.ts';
@@ -72,7 +71,7 @@ function filterGraph(fit: VideoCanvasFit): string {
 	return filterGraphFor(canonicalPlan(fit));
 }
 
-function filterGraphFor(plan: Record<string, unknown>): string {
+function filterGraphFor(plan: Record<string, unknown>) {
 	const args = buildVideoFfmpegArgs(
 		plan,
 		{ videoInputPaths: { 'source-0': '/stage/source-0.mp4' } },
@@ -119,7 +118,7 @@ function canonicalPlan(fit: VideoCanvasFit): Record<string, unknown> {
 	};
 }
 
-function description(fit: VideoCanvasFit): VideoRenderDescription {
+function description(fit: VideoCanvasFit) {
 	return resolveVideoRenderDescription({
 		composition: DEFAULT_VIDEO_CLIP_COMPOSITION,
 		sourceDisplaySize: SOURCE,

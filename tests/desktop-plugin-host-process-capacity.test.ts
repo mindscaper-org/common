@@ -17,7 +17,7 @@ interface PendingStart {
 	readonly reject: (error: Error) => void;
 }
 
-function digest(index: number): string {
+function digest(index: number) {
 	return index.toString(16).padStart(64, '0');
 }
 
@@ -59,7 +59,7 @@ function acquire(
 	registry: PluginHostIsolationRegistry,
 	owner: object,
 	binarySha256: string,
-): Promise<PluginInstanceAcquisition> {
+) {
 	return registry.acquireInstance({ owner, binarySha256, format: 'vst3' });
 }
 

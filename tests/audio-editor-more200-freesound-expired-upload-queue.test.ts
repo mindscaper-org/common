@@ -54,4 +54,4 @@ for (const firstStatus of [401, 503]) test(`a ${firstStatus} upload response ${f
 	}
 });
 
-function data(value: unknown): Response { return Response.json({ data: value }); }
+function data(value: unknown) { return Response.json({ data: value }); }

@@ -378,7 +378,7 @@ function firstWaveClip(document: unknown): XmlNode {
 	return waveClip;
 }
 
-function audacity3EffectiveStretch(waveClip: XmlNode, projectTempo: number): number {
+function audacity3EffectiveStretch(waveClip: XmlNode, projectTempo: number) {
 	const stored = Number(audacityXmlAttribute(waveClip, 'clipStretchRatio'));
 	const rawTempo = Number(audacityXmlAttribute(waveClip, 'rawAudioTempo'));
 	return stored * (rawTempo > 0 ? rawTempo / projectTempo : 1);

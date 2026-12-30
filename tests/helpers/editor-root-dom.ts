@@ -34,7 +34,7 @@ export async function createEditorRootDom(context: TestContext) {
 	let react: ReactRuntime | undefined;
 	let audio: ReturnType<typeof createNodeWebAudioEngineFactory> | undefined;
 	let disposal: Promise<void> | undefined;
-	const dispose = (): Promise<void> => disposal ??= (async () => {
+	const dispose = () => disposal ??= (async () => {
 		const failures: unknown[] = [];
 		for (const retire of [...owners].reverse()) {
 			try { await retire(); } catch (error) { failures.push(error); }
@@ -47,7 +47,7 @@ export async function createEditorRootDom(context: TestContext) {
 		if (failures.length) throw new AggregateError(failures, 'Editor DOM owner cleanup failed.');
 	})();
 	context.after(dispose);
-	const publish = (name: string, value: unknown): void => {
+	const publish = (name: string, value: unknown) => {
 		descriptors.set(name, Object.getOwnPropertyDescriptor(globalThis, name));
 		Object.defineProperty(globalThis, name, { configurable: true, writable: true, value });
 	};
@@ -77,7 +77,7 @@ export async function createEditorRootDom(context: TestContext) {
 	} catch (error) { await dispose(); throw error; }
 	const reactRuntime = react;
 	assert.ok(reactRuntime);
-	const wait = async (predicate: () => boolean | Promise<boolean>, message: string): Promise<void> => {
+	const wait = async (predicate: () => boolean | Promise<boolean>, message: string) => {
 		const deadline = performance.now() + 5_000;
 		while (performance.now() < deadline) {
 			if (await predicate()) return;
@@ -98,10 +98,10 @@ export async function createEditorRootDom(context: TestContext) {
 		assert.ok(node instanceof window.HTMLElement, `Missing actual ${selector}: ${String(text)}`);
 		return node;
 	};
-	const click = async (node: HTMLElement): Promise<void> => {
+	const click = async (node: HTMLElement) => {
 		await reactRuntime.act(async () => { node.click(); });
 	};
-	const setValue = async (input: HTMLInputElement, value: string): Promise<void> => {
+	const setValue = async (input: HTMLInputElement, value: string) => {
 		const setter = Object.getOwnPropertyDescriptor(window.HTMLInputElement.prototype, 'value')?.set;
 		assert.ok(setter);
 		await reactRuntime.act(async () => {
@@ -110,7 +110,7 @@ export async function createEditorRootDom(context: TestContext) {
 			input.dispatchEvent(new window.Event('input', { bubbles: true }));
 		});
 	};
-	const assertHealthy = (): void => {
+	const assertHealthy = () => {
 		// No optional native canvas is installed. The shipping null-context fallback
 		// runs unchanged; no geometry, canvas method, observer or readiness is replaced.
 		const canvasOmission = /Not implemented: (?:HTMLCanvasElement(?:\.prototype)?\.getContext|HTMLCanvasElement's getContext)/u;

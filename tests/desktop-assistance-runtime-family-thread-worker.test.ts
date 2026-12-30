@@ -44,7 +44,7 @@ class FakeThread implements AssistanceRuntimeFamilyThreadPort {
 		listeners.add(listener); this.#listeners.set(event, listeners); return this;
 	}
 	once(event: string, listener: (...values: unknown[]) => void): this {
-		const once = (...values: unknown[]): void => {
+		const once = (...values: unknown[]) => {
 			this.#listeners.get(event)?.delete(once); listener(...values);
 		};
 		return this.on(event, once);

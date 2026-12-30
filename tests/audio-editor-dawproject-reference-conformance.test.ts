@@ -43,13 +43,13 @@ for error in errors:
 sys.exit(1 if errors else 0)
 `;
 
-function pythonExecutable(): string {
+function pythonExecutable() {
 	return interchangePythonExecutable({ referenceRoot: REFERENCE_ROOT });
 }
 
 let provisionChecked = false;
 
-function ensureProvisioned(): void {
+function ensureProvisioned() {
 	if (provisionChecked) return;
 	try {
 		execFileSync(pythonExecutable(), ['-c', 'import xmlschema'], {
@@ -68,7 +68,7 @@ function ensureProvisioned(): void {
 }
 
 /** Validate one document against one schema; the failure carries every violation the validator found. */
-function validate(schema: 'Project' | 'MetaData', xml: string): void {
+function validate(schema: 'Project' | 'MetaData', xml: string) {
 	ensureProvisioned();
 	const directory = allocateTestTempDirectorySync('soundscaper-dawproject-');
 	const file = join(directory, `${schema.toLowerCase()}.xml`);

@@ -331,6 +331,6 @@ function vfrTiming(options: Readonly<{
 	return bindVideoSourceTimingView(new Map([[options.id, view]]), source);
 }
 
-function uniformTicks(frameCount: number, step: bigint): readonly bigint[] {
+function uniformTicks(frameCount: number, step: bigint) {
 	return Object.freeze(createFixtureArray(frameCount, (index) => BigInt(index) * step));
 }

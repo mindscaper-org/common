@@ -119,7 +119,7 @@ function request(command: AudioEditorCommand, project = controllerProject()) {
 	};
 }
 
-async function expectFallback(command: AudioEditorCommand, project = controllerProject()): Promise<void> {
+async function expectFallback(command: AudioEditorCommand, project = controllerProject()) {
 	const fixture = request(command, project);
 	assert.equal(await commitPasteIntoExistingClipCommand(fixture.input), 'committed');
 	assert.equal(fixture.commits[0], command);

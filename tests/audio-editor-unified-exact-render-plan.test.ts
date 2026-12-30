@@ -369,6 +369,6 @@ function record(value: unknown): Record<string, unknown> {
 	return value as Record<string, unknown>;
 }
 
-function fingerprintUnifiedState(value: unknown): string {
+function fingerprintUnifiedState(value: unknown) {
 	return fingerprintNativeMediaPlan(value).sha256;
 }

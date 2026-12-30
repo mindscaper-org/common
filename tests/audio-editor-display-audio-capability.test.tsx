@@ -82,7 +82,7 @@ test('Firefox disables desktop audio in track routing, including an existing dis
 	}
 });
 
-function installFirefoxNavigator(context: TestContext): void {
+function installFirefoxNavigator(context: TestContext) {
 	const restoreNavigator = captureTestProperty(globalThis, 'navigator');
 	Object.defineProperty(globalThis, 'navigator', { configurable: true, value: {
 		userAgent: 'Mozilla/5.0 (X11; Linux x86_64; rv:143.0) Gecko/20100101 Firefox/143.0',
@@ -138,7 +138,7 @@ function audioDeviceProps() {
 	return { copy: ENGLISH_COPY, snapshot: snapshot(), controller: controller(), run };
 }
 
-function preferencesMarkup(displayAudioSupported: boolean): string {
+function preferencesMarkup(displayAudioSupported: boolean) {
 	return renderToStaticMarkup(<WorkspacePreferencesDialog
 		controller={controller()}
 		snapshot={snapshot()}

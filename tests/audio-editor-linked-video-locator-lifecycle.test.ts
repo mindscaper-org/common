@@ -409,6 +409,6 @@ function reference(locatorId: string, locatorRevision: string): LinkedVideoOrigi
 	return { locatorId, locatorRevision };
 }
 
-function byLocator(left: LinkedVideoOriginalLocatorReference, right: LinkedVideoOriginalLocatorReference): number {
+function byLocator(left: LinkedVideoOriginalLocatorReference, right: LinkedVideoOriginalLocatorReference) {
 	return left.locatorId.localeCompare(right.locatorId);
 }

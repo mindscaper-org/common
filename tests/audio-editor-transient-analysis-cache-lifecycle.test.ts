@@ -410,7 +410,7 @@ function cacheRecord(seed: number, transientCount: number): Readonly<TransientAn
 
 function replacementCacheRecord(
 	record: Readonly<TransientAnalysisCacheRecord>,
-): Readonly<TransientAnalysisCacheRecord> {
+) {
 	return createTransientAnalysisCacheRecord({
 		key: record.key,
 		derivativeBindingVersion: record.derivativeBindingVersion,
@@ -447,15 +447,15 @@ function cacheEntryValue(
 	});
 }
 
-function seedMemoryValue(memory: EditorMemoryDatabase, key: string, value: unknown): void {
+function seedMemoryValue(memory: EditorMemoryDatabase, key: string, value: unknown) {
 	memory.analysis.set(key, { key, value: structuredClone(value) });
 }
 
-function transientPayloadKeys(memory: EditorMemoryDatabase): string[] {
+function transientPayloadKeys(memory: EditorMemoryDatabase) {
 	return [...memory.analysis.keys()].filter((key) => key.startsWith('transient-analysis-sha256:'));
 }
 
-function transientEntryKeys(memory: EditorMemoryDatabase): string[] {
+function transientEntryKeys(memory: EditorMemoryDatabase) {
 	return [...memory.analysis.keys()].filter((key) => key.startsWith(TRANSIENT_ANALYSIS_CACHE_ENTRY_KEY_PREFIX));
 }
 
@@ -530,7 +530,7 @@ class HookedKeyValuePort implements TransientAnalysisCacheKeyValuePort {
 	}
 }
 
-function clone<Value>(value: Value): Value {
+function clone<Value>(value: Value) {
 	return value === undefined ? value : structuredClone(value);
 }
 
@@ -559,15 +559,15 @@ async function repositoryFixture(
 		database: async () => database,
 	};
 	const repository = new TransientAnalysisCacheRepository(port, { limits, now });
-	const analysisRecords = (): Record<string, unknown>[] => (
+	const analysisRecords = () => (
 		indexedDB
 			? indexedDB.records(databaseName, 'analysis')
 			: [...memory.analysis.values()] as Record<string, unknown>[]
 	);
-	const record = (key: string): Record<string, unknown> | null => (
+	const record = (key: string) => (
 		analysisRecords().find((candidate) => candidate.key === key) ?? null
 	);
-	const seed = (key: string, value: unknown): void => {
+	const seed = (key: string, value: unknown) => {
 		const row = { key, value: structuredClone(value) };
 		if (indexedDB) indexedDB.seedRecord(databaseName, 'analysis', row);
 		else memory.analysis.set(key, row);
@@ -592,6 +592,6 @@ async function repositoryFixture(
 	});
 }
 
-function uniqueName(prefix: string): string {
+function uniqueName(prefix: string) {
 	return `${prefix}-${Date.now()}-${Math.random().toString(16).slice(2)}`;
 }

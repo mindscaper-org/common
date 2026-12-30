@@ -54,7 +54,7 @@ test('descriptive fields emit their native frames, language and credit pairs', (
 		involvedPeople: 'producer=Alice\nengineer=Bob', musicianCredits: 'piano=Carol',
 		termsOfUse: 'Personal listening only', commentLanguage: 'deu', comments: 'Notiz',
 	}));
-	const text = (id: string): string => new TextDecoder().decode(frames.find(frame => frame.id === id)!.payload.subarray(1));
+	const text = (id: string) => new TextDecoder().decode(frames.find(frame => frame.id === id)!.payload.subarray(1));
 	assert.equal(text('TCON'), 'Ambient');
 	assert.equal(text('TPE2'), 'Ensemble');
 	assert.equal(text('TCOM'), 'Élodie');

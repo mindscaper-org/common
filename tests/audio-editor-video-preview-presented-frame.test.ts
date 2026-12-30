@@ -13,7 +13,7 @@ test('presented-frame gate coalesces readiness until the browser authenticates o
 	const source = fakeSource();
 	const frame = {};
 	let presented = 0;
-	const onPresented = (): void => { presented += 1; };
+	const onPresented = () => { presented += 1; };
 
 	gate.request(source, frame, onPresented);
 	gate.request(source, frame, onPresented);
@@ -97,7 +97,7 @@ test('seek completion retries a frame whose presentation callback arrived while 
 	const gate = createVideoPreviewPresentedFrameGate();
 	const source = { ...fakeSource(), readyState: 4, seeking: true };
 	let exactFrames = 0;
-	const renderWhenDecoded = (): void => { if (!source.seeking) exactFrames += 1; };
+	const renderWhenDecoded = () => { if (!source.seeking) exactFrames += 1; };
 	gate.request(source, {}, renderWhenDecoded);
 	source.present(1);
 	assert.equal(exactFrames, 0);

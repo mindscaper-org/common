@@ -58,10 +58,10 @@ test('linked new-track planning shares selected media, companion and sequence ow
 	const project = LINKED_PROJECT as unknown as ClipTransformProject;
 	let clipVisits = 0, trackVisits = 0, id = 0;
 	const some = Array.prototype.some, find = Array.prototype.find;
-	Array.prototype.some = function<T>(this: T[], predicate: (value: T, index: number, array: T[]) => unknown, receiver?: unknown): boolean {
+	Array.prototype.some = function<T>(this: T[], predicate: (value: T, index: number, array: T[]) => unknown, receiver?: unknown) {
 		return some.call(this, this === project.clips ? (value, index, array) => { clipVisits++; return predicate.call(receiver, value, index, array); } : predicate, receiver);
 	};
-	Array.prototype.find = function<T>(this: T[], predicate: (value: T, index: number, array: T[]) => unknown, receiver?: unknown): T | undefined {
+	Array.prototype.find = function<T>(this: T[], predicate: (value: T, index: number, array: T[]) => unknown, receiver?: unknown) {
 		return find.call(this, this === project.tracks ? (value, index, array) => { trackVisits++; return predicate.call(receiver, value, index, array); } : predicate, receiver) as T | undefined;
 	};
 	try {

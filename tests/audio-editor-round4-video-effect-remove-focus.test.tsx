@@ -22,7 +22,7 @@ for (const destination of ['next-effect', 'add-effect', 'other-control'] as cons
 		const removed: string[] = [];
 		const effects = [createVideoEffect('color-adjust', { id: 'first' }), createVideoEffect('pixelate', { id: 'second' })];
 		const actions = { remove(_clip: string, id: string) { removed.push(id); } };
-		const render = async (ids: readonly string[]): Promise<void> => {
+		const render = async (ids: readonly string[]) => {
 			await act(async () => { root.render(<>
 				<button type="button" data-other-control>Other authoring</button>
 				<VideoEffectRack clip={{ id: 'clip', videoEffects: effects.filter(effect => ids.includes(effect.id)) }}

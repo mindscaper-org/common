@@ -177,7 +177,7 @@ test('crash quarantine is independent for each runtime family and explicit to cl
 	router.dispose();
 });
 
-async function within<T>(promise: Promise<T>, milliseconds: number): Promise<T> {
+async function within<T>(promise: Promise<T>, milliseconds: number) {
 	return await Promise.race([
 		promise,
 		new Promise<never>((_resolve, reject) => {

@@ -37,7 +37,7 @@ test('ordinary browser devices still narrow their channel menu to the actual cap
 	assert.doesNotMatch(channelMenu(fixture), /Mono 3/u);
 });
 
-function channelMenu(fixture: ReturnType<typeof createFixture>): string {
+function channelMenu(fixture: ReturnType<typeof createFixture>) {
 	return renderToStaticMarkup(<RecordingInputSelectors controller={{ actions: { recording: { setTrackInput() {} } } }}
 		recordingInputs={{ routes: fixture.state.recordingRouting.routes, devices: fixture.state.recordingDevices,
 			health: fixture.state.recordingRouteHealth, sources: fixture.state.recordingPoolSources }}

@@ -257,7 +257,7 @@ function riffChunk(id: string, payload: Uint8Array): Uint8Array {
 	return chunk;
 }
 
-function digest(value: Uint8Array | readonly Uint8Array[] | undefined): string {
+function digest(value: Uint8Array | readonly Uint8Array[] | undefined) {
 	assert.ok(value, 'the plan reproduces the pristine chunks');
 	const hash = createHash('sha256');
 	for (const chunk of Array.isArray(value) ? value : [value as Uint8Array]) hash.update(chunk);

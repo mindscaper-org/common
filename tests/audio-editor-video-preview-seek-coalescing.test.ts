@@ -47,7 +47,7 @@ class SeekingVideo extends EventTarget {
 	drain(): void { this.seeking = false; this.dispatchEvent(new Event('seeked')); }
 }
 
-function seek(video: SeekingVideo, seconds: number, exact = false): void {
+function seek(video: SeekingVideo, seconds: number, exact = false) {
 	synchronizeVideoPreviewMedia(video, {
 		sourceTimeSeconds: seconds, exactPresentation: exact,
 	}, 1, 'stopped');

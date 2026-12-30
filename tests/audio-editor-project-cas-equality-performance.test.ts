@@ -48,7 +48,7 @@ test('CAS comparison avoids reconstructing and stringifying full baseline projec
 	await repository.save(initial);
 	const nativeStringify = JSON.stringify;
 	let wholeProjectSerializations = 0;
-	JSON.stringify = (value: unknown, replacer?: never, space?: string | number): string => {
+	JSON.stringify = (value: unknown, replacer?: never, space?: string | number) => {
 		if (value && typeof value === 'object' && 'id' in value && value.id === initial.id) wholeProjectSerializations += 1;
 		return nativeStringify(value, replacer, space);
 	};

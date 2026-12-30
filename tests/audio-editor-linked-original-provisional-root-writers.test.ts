@@ -450,7 +450,7 @@ async function seedAudioBinding(
 	return binding;
 }
 
-function audioInput(overrides: Partial<LinkedOriginalBindingInput> = {}): LinkedOriginalBindingInput {
+function audioInput(overrides: Partial<LinkedOriginalBindingInput> = {}) {
 	return {
 		schemaVersion: LINKED_ORIGINAL_BINDING_SCHEMA_VERSION,
 		kind: 'audio',
@@ -487,7 +487,7 @@ function videoInput() {
 	};
 }
 
-function bindingInput(projectId: string, source: LinkedOriginalSource): LinkedOriginalBindingInput {
+function bindingInput(projectId: string, source: LinkedOriginalSource) {
 	return {
 		...audioInput(),
 		projectId,

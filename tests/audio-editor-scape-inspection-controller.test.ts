@@ -353,7 +353,7 @@ async function settlesByNextTurn(value: PromiseLike<unknown>): Promise<boolean> 
 	return settled;
 }
 
-async function closeEnded(events: readonly string[], index: number): Promise<void> {
+async function closeEnded(events: readonly string[], index: number) {
 	const expected = `reader-${index}-close-end`;
 	for (let turn = 0; turn < 20 && !events.includes(expected); turn += 1) {
 		await waitForImmediate();

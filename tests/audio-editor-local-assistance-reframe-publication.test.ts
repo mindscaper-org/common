@@ -338,6 +338,6 @@ function cropPositions(value: FramescaperProjectAssistance) {
 		.curve.anchors.map(({ position }) => position);
 }
 
-function records(value: unknown): Record<string, unknown>[] {
+function records(value: unknown) {
 	return Array.isArray(value) ? value.map((entry) => entry as Record<string, unknown>) : [];
 }

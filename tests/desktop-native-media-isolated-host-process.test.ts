@@ -268,7 +268,7 @@ function mediaInvocation(
 async function writeInput(
 	sink: HelperDataPlaneByteSink,
 	bytes: Buffer,
-): Promise<void> {
+) {
 	await sink.write(bytes);
 	await sink.complete();
 }

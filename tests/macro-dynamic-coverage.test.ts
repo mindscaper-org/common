@@ -185,12 +185,12 @@ test('non-macro script identities are left for the ordinary resolver', () => {
 	}), null);
 });
 
-function finalSourceURL(source: string): string {
+function finalSourceURL(source: string) {
 	const match = /\/\/[#@] sourceURL=(\S+)\n$/u.exec(source);
 	assert.ok(match, 'the macro module must end with its source identity');
 	return match[1];
 }
 
-function escapeRegExp(value: string): string {
+function escapeRegExp(value: string) {
 	return value.replace(/[.*+?^${}()|[\]\\]/gu, '\\$&');
 }

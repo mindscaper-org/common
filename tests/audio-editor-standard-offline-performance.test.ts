@@ -14,7 +14,7 @@ function signal(length: number, channel = 0): Float32Array {
 		: (frame % 701 < 77 ? 0.3 : 0.001) * Math.sin(frame * 0.071));
 }
 
-function digest(channels: readonly Float32Array[]): string {
+function digest(channels: readonly Float32Array[]) {
 	const hash = createHash('sha256');
 	for (const channel of channels) hash.update(byteViewOf(channel));
 	return hash.digest('hex');

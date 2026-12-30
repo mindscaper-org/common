@@ -224,10 +224,10 @@ test('structurally unsafe, truncated, and unsupported BEXT payloads are rejected
 	assert.equal(parseBextPayload(unsupported).warnings[0]?.code, 'unsupported-version');
 });
 
-function ascii(bytes: Uint8Array, offset: number, length: number): string {
+function ascii(bytes: Uint8Array, offset: number, length: number) {
 	return String.fromCharCode(...bytes.subarray(offset, offset + length));
 }
 
-function hex(bytes: Uint8Array): string {
+function hex(bytes: Uint8Array) {
 	return Array.from(bytes, (byte) => byte.toString(16).padStart(2, '0')).join('');
 }

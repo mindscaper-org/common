@@ -243,6 +243,6 @@ function schedulerFixture(ready: boolean) {
 	};
 }
 
-async function source(path: string): Promise<string> {
+async function source(path: string) {
 	return readFile(new URL(path, ROOT), 'utf8');
 }

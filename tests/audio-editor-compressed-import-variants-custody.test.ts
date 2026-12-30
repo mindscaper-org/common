@@ -80,7 +80,7 @@ async function imported(context: TestContext, file: File, wavpackWorkerTransport
 	return importAndReopenAudio(context, file, { codecRuntime: createReviewedAudioCodecRuntime() });
 }
 
-function assertFormat(result: Awaited<ReturnType<typeof imported>>, sampleRate: number, frameCount: number, channelCount: number): void {
+function assertFormat(result: Awaited<ReturnType<typeof imported>>, sampleRate: number, frameCount: number, channelCount: number) {
 	assert.equal(result.source.sampleRate, sampleRate);
 	assert.equal(result.source.frameCount, frameCount);
 	assert.equal(result.source.channelCount, channelCount);
@@ -88,7 +88,7 @@ function assertFormat(result: Awaited<ReturnType<typeof imported>>, sampleRate: 
 	for (const channel of result.channels) assert.equal(channel.length, frameCount);
 }
 
-function assertNearChannels(actual: readonly Float32Array[], expected: readonly Float32Array[], tolerance: number): void {
+function assertNearChannels(actual: readonly Float32Array[], expected: readonly Float32Array[], tolerance: number) {
 	assert.equal(actual.length, expected.length);
 	for (const [channel, reference] of expected.entries()) {
 		const values = actual[channel]; assert.ok(values);
@@ -99,7 +99,7 @@ function assertNearChannels(actual: readonly Float32Array[], expected: readonly 
 	}
 }
 
-function assertTone(channel: Float32Array, radiansPerFrame: number, minimumRms: number, maximumRms: number): void {
+function assertTone(channel: Float32Array, radiansPerFrame: number, minimumRms: number, maximumRms: number) {
 	const first = 500, end = channel.length - 500, frames = end - first;
 	let energy = 0, crossings = 0;
 	for (let frame = first; frame < end; frame++) {

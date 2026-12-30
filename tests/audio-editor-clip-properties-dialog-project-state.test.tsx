@@ -130,7 +130,7 @@ function project(id: string) {
 	});
 }
 
-async function reject(completion: Deferred<void>, error: Error): Promise<void> {
+async function reject(completion: Deferred<void>, error: Error) {
 	await act(async () => {
 		completion.reject(error);
 		await completion.promise.catch(() => undefined);

@@ -15,10 +15,10 @@ for (const completion of ['cancel', 'commit'] as const) {
 		const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 		let value = 0.8;
-		const render = (): void => { root.render(<NyquistNumberInput value={value} minimum={0} maximum={1}
+		const render = () => { root.render(<NyquistNumberInput value={value} minimum={0} maximum={1}
 			integer={false} disabled={false} onChange={next => { value = next; render(); }} />); };
 		let prevented = 0, stopped = 0;
-		const key = async (name: string): Promise<void> => {
+		const key = async (name: string) => {
 			await act(async () => { reactProps(dom.one('input')).onKeyDown?.({ key: name,
 				preventDefault() { prevented += 1; }, stopPropagation() { stopped += 1; } }); });
 		};

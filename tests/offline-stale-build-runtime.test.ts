@@ -35,10 +35,10 @@ function install(verdict: StaleBuildVerdict = 'stale') {
 }
 
 /** One turn is enough: the injected probe resolves immediately. */
-const settle = async (): Promise<void> => { await Promise.resolve(); await Promise.resolve(); };
+const settle = async () => { await Promise.resolve(); await Promise.resolve(); };
 
 /** Mounts an element for real, so its mount effects run, then takes it back down. */
-async function mount(element: React.ReactElement): Promise<void> {
+async function mount(element: React.ReactElement) {
 	const dom = installReactTestDom();
 	const actEnvironment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorActEnvironment = actEnvironment.IS_REACT_ACT_ENVIRONMENT;

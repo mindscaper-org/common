@@ -224,7 +224,7 @@ function sinePcm(frameCount: number, channelCount: number, sampleRate: number): 
 	return result;
 }
 
-function indexOfAscii(bytes: Uint8Array, text: string): number {
+function indexOfAscii(bytes: Uint8Array, text: string) {
 	const expected = new TextEncoder().encode(text);
 	for (let offset = 0; offset <= bytes.byteLength - expected.byteLength; offset += 1) {
 		if (expected.every((byte, index) => bytes[offset + index] === byte)) return offset;

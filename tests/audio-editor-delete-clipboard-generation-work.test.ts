@@ -31,7 +31,7 @@ test('actual Delete Project captures its copied linked audio once while preservi
 	assert.equal(controller.getSnapshot().history.hasClipboard, true);
 });
 
-function isClipboard(value: unknown): boolean {
+function isClipboard(value: unknown) {
 	return Boolean(value && typeof value === 'object' && 'originProjectId' in value && value.originProjectId === 'origin' && 'descriptor' in value);
 }
 

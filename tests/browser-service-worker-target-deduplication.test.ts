@@ -69,7 +69,7 @@ test('Playwright records one profiler session per logical service-worker target'
 	assert.deepEqual(capture.pausedTargetCounts, { service_worker: 2 });
 });
 
-function attach(root: FakePlaywrightRoot, sessionId: string, targetId: string): void {
+function attach(root: FakePlaywrightRoot, sessionId: string, targetId: string) {
 	root.emit('Target.attachedToTarget', {
 		sessionId,
 		targetInfo: {
@@ -81,7 +81,7 @@ function attach(root: FakePlaywrightRoot, sessionId: string, targetId: string): 
 	});
 }
 
-function startCount(session: FakeTargetSession | undefined): number {
+function startCount(session: FakeTargetSession | undefined) {
 	return session?.calls.filter(([method]) => method === 'Profiler.startPreciseCoverage').length ?? 0;
 }
 

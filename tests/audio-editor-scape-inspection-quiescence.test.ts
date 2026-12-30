@@ -169,11 +169,11 @@ test('finished inspections retain provider continuations through fulfillment or 
 	}
 });
 
-function assertThrowsExact(operation: () => unknown, reason: unknown, message?: string): void {
+function assertThrowsExact(operation: () => unknown, reason: unknown, message?: string) {
 	assert.throws(operation, (error: unknown) => error === reason, message);
 }
 
-async function settlesByNextTurn(promise: Promise<unknown>): Promise<boolean> {
+async function settlesByNextTurn(promise: Promise<unknown>) {
 	return Promise.race([
 		promise.then(() => true, () => true),
 		new Promise<false>((resolve) => { setImmediate(() => resolve(false)); }),

@@ -15,7 +15,7 @@ test('ruler groups retain checked radio entry and navigate only visible choices'
 	globals.IS_REACT_ACT_ENVIRONMENT = true;
 	// Supply the browser's compound query before the flyout's opening timer.
 	const query = ReactTestElement.prototype.querySelector;
-	ReactTestElement.prototype.querySelector = function (this: ReactTestElement, selector: string): ReactTestElement | null {
+	ReactTestElement.prototype.querySelector = function (this: ReactTestElement, selector: string) {
 		return selector === '[role="radio"][aria-checked="true"]'
 			? this.querySelectorAll('[role="radio"]').find(radio => radio.getAttribute('aria-checked') === 'true') ?? null
 			: query.call(this, selector);
@@ -30,7 +30,7 @@ test('ruler groups retain checked radio entry and navigate only visible choices'
 		const checked = dom.one('[aria-label="Linear (dB)"]');
 		const next = dom.one('[aria-label="dB (logarithmic)"]');
 		assert.strictEqual(document.activeElement, zoom);
-		const key = async (target: ReactTestElement, value: string): Promise<void> => {
+		const key = async (target: ReactTestElement, value: string) => {
 			await act(async () => reactProps(flyout).onKeyDown({ target, key: value,
 				preventDefault() {}, stopPropagation() {} }));
 		};

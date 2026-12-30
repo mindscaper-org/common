@@ -423,7 +423,7 @@ function videoClip(
 	};
 }
 
-function composition(variant: 1 | 2 | 3): VideoClipComposition {
+function composition(variant: 1 | 2 | 3) {
 	return normalizeVideoClipComposition({
 		...structuredClone(DEFAULT_VIDEO_CLIP_COMPOSITION),
 		crop: {
@@ -441,7 +441,7 @@ function composition(variant: 1 | 2 | 3): VideoClipComposition {
 	});
 }
 
-function apply(project: BaselineCompositionProject, command: unknown): BaselineCompositionProject {
+function apply(project: BaselineCompositionProject, command: unknown) {
 	return applyFramescaperProjectCommand(
 		PROFILE,
 		project,
@@ -472,7 +472,7 @@ function binClip(project: BaselineCompositionProject, id: string): Readonly<Reco
 	return result;
 }
 
-function compositionOf(project: BaselineCompositionProject, id: string): CompositionRecord {
+function compositionOf(project: BaselineCompositionProject, id: string) {
 	return compositionRecord(timelineClip(project, id).videoComposition);
 }
 
@@ -481,7 +481,7 @@ function assertOwnedComposition(
 	id: string,
 	expected: VideoClipComposition,
 	previous: CompositionRecord,
-): void {
+) {
 	const actual = compositionOf(project, id);
 	assert.deepEqual(actual, expected);
 	assert.notStrictEqual(actual, previous);
@@ -489,7 +489,7 @@ function assertOwnedComposition(
 	assert.notStrictEqual(actual.transform, previous.transform);
 }
 
-function assertDetachedFromEachOther(project: BaselineCompositionProject, leftId: string, rightId: string): void {
+function assertDetachedFromEachOther(project: BaselineCompositionProject, leftId: string, rightId: string) {
 	const left = compositionOf(project, leftId);
 	const right = compositionOf(project, rightId);
 	assert.notStrictEqual(left, right);

@@ -51,8 +51,8 @@ test('native surround Opus retains its decoded clock without opting into a stere
 });
 
 for (const finiteSegment of [false, true]) test(`bounded Opus header probing retains codec/enable scope; finite=${finiteSegment}`, () => {
-	const field = (id: readonly number[], body: Uint8Array<ArrayBuffer>): Uint8Array<ArrayBuffer> => Uint8Array.of(...id, 128 | body.length, ...body);
-	const audio = (codec: string, enabled = true): Uint8Array<ArrayBuffer> => field([0xae], Uint8Array.of(
+	const field = (id: readonly number[], body: Uint8Array<ArrayBuffer>) => Uint8Array.of(...id, 128 | body.length, ...body);
+	const audio = (codec: string, enabled = true) => field([0xae], Uint8Array.of(
 		...field([0x83], Uint8Array.of(2)), ...field([0xb9], Uint8Array.of(enabled ? 1 : 0)),
 		...field([0x86], new TextEncoder().encode(codec))));
 	const file = (...entries: Uint8Array<ArrayBuffer>[]): Uint8Array<ArrayBuffer> => {

@@ -327,14 +327,14 @@ function settled(operation: unknown): Promise<Settled> {
 	);
 }
 
-async function assertEntered(entered: Promise<void>, started: Promise<Settled>, message: string, unexpected?: Promise<void>): Promise<void> {
+async function assertEntered(entered: Promise<void>, started: Promise<Settled>, message: string, unexpected?: Promise<void>) {
 	const candidates: Promise<string | Settled>[] = [entered.then(() => 'entered'), started];
 	if (unexpected) candidates.push(unexpected.then(() => 'cleanup entered before preparation'));
 	const reached = await Promise.race(candidates);
 	assert.equal(reached, 'entered', message);
 }
 
-function assertCanceledStart(result: Settled): void {
+function assertCanceledStart(result: Settled) {
 	if (result.status === 'fulfilled') return;
 	assert.ok(result.reason && typeof result.reason === 'object' && 'name' in result.reason);
 	assert.equal(result.reason.name, 'AbortError', 'cancellation must not hide an unrelated start failure');

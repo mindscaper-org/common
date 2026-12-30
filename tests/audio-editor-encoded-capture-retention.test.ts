@@ -141,7 +141,7 @@ async function appendCapture(spools: CaptureSpools, projectId: string) {
 	});
 }
 
-async function assertCaptureBytes(spools: CaptureSpools, spool: Awaited<ReturnType<typeof appendCapture>>): Promise<void> {
+async function assertCaptureBytes(spools: CaptureSpools, spool: Awaited<ReturnType<typeof appendCapture>>) {
 	const reopened = await spools.load(spool.projectId, spool.spoolId);
 	assert.ok(reopened);
 	assert.equal(reopened.byteLength, 2);

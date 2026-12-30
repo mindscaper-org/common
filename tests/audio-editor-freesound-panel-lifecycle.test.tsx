@@ -191,7 +191,7 @@ test('Freesound waveform seeks, starts or resumes preview, and reuses the active
 		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
 		dom.restore();
 	}
-	function previewLineLeft(): string | undefined {
+	function previewLineLeft() {
 		return (dom.one('.kw-audio-editor__freesound-preview-playhead').style as { left?: string }).left;
 	}
 });

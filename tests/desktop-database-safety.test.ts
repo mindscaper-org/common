@@ -17,7 +17,7 @@ import { initializeFramescaperNativeServicesDatabaseV3 } from '../desktop/native
 import { initializeFramescaperDesktopProjectLibraryLifecycleDatabase } from '../desktop/framescaper-project-library-database.ts';
 import { allocateTestTempDirectorySync } from './helpers/test-temp-directory.ts';
 
-function fixture(t: test.TestContext): string {
+function fixture(t: test.TestContext) {
 	const root = allocateTestTempDirectorySync('scape-database-safety-');
 	t.after(() => rmSync(root, { recursive: true, force: true }));
 	return join(root, 'library.sqlite3');
@@ -32,7 +32,7 @@ function catalog(database: DatabaseSync): SoundscaperDesktopProjectLibraryCatalo
 	return result;
 }
 
-function publish(value: SoundscaperDesktopProjectLibraryCatalog, revision: number): void {
+function publish(value: SoundscaperDesktopProjectLibraryCatalog, revision: number) {
 	const lease = value.acquireLease({ ttlMs: 30_000 });
 	value.publishMetadata({ expectedRevision: revision - 1, lease,
 		metadata: { ...emptySoundscaperDesktopLibraryMetadata(), revision } });

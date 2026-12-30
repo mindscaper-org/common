@@ -72,11 +72,11 @@ test('a measurable programme still carries its loudness numbers into the chunk',
 	);
 });
 
-function bextField(payload: Uint8Array, field: keyof typeof OFFSETS): number {
+function bextField(payload: Uint8Array, field: keyof typeof OFFSETS) {
 	return dataViewOf(payload).getUint16(OFFSETS[field], true);
 }
 
-function riffChunk(bytes: Uint8Array, id: string): number {
+function riffChunk(bytes: Uint8Array, id: string) {
 	const view = dataViewOf(bytes);
 	for (let offset = 12; offset + 8 <= bytes.byteLength;) {
 		if (new TextDecoder().decode(bytes.subarray(offset, offset + 4)) === id) return offset;

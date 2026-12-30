@@ -22,7 +22,7 @@ export function round4Audio(frames: number, channel = 0): Float32Array {
 /** Include typed-array bytes and exact double spellings, including signed zero. */
 export function round4Digest(value: unknown): string {
 	const hash = createHash('sha256');
-	function visit(item: unknown): void {
+	function visit(item: unknown) {
 		if (ArrayBuffer.isView(item)) {
 			hash.update(item.constructor.name);
 			hash.update(byteViewOf(item));

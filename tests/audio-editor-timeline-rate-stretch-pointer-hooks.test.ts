@@ -23,7 +23,7 @@ test('timeline renders one conformed rate-stretch guide with the shared transien
 
 });
 
-function renderGuide(sample: number): string {
+function renderGuide(sample: number) {
 	const runtime = globalThis as typeof globalThis & { React?: typeof React };
 	const previous = runtime.React;
 	runtime.React = React;

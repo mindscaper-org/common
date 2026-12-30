@@ -428,7 +428,7 @@ function frameDescriptor(options: Readonly<{
 	readonly drawableSourceFrame?: number;
 	readonly start?: MutableExact;
 	readonly end?: MutableExact;
-}> = {}): VideoRetimeFrameDescriptor {
+}> = {}) {
 	return asDescriptor(frameDescriptorRecord(options));
 }
 interface MutableExact { numerator: bigint; denominator: bigint }
@@ -467,7 +467,7 @@ function frameDescriptorRecord(options: Readonly<{
 function exact(numerator: bigint, denominator = 1n): MutableExact {
 	return { numerator, denominator };
 }
-function asDescriptor(value: unknown): VideoRetimeFrameDescriptor {
+function asDescriptor(value: unknown) {
 	return value as VideoRetimeFrameDescriptor;
 }
 
@@ -484,7 +484,7 @@ function trackedDescriptor(target: MutableDescriptorRecord) {
 		propertyReads: () => propertyReads,
 	};
 }
-function presentation(harness: ReturnType<typeof mediaHarness>, index: number): Presentation {
+function presentation(harness: ReturnType<typeof mediaHarness>, index: number) {
 	return required(harness.presentations[index]);
 }
 async function resultOf(
@@ -496,18 +496,18 @@ async function resultOf(
 	assert.equal(Object.isFrozen(result), true);
 	return result;
 }
-async function rejectsWith(promise: PromiseLike<unknown>, expected: unknown): Promise<void> {
+async function rejectsWith(promise: PromiseLike<unknown>, expected: unknown) {
 	await assert.rejects(Promise.resolve(promise), (error: unknown) => error === expected);
 }
 function deferred<Value>(): Deferred<Value> {
 	const { promise, resolve, reject } = createTestDeferred<Value>();
 	return Object.freeze({ promise, reject, resolve });
 }
-async function waitFor(predicate: () => boolean): Promise<void> {
+async function waitFor(predicate: () => boolean) {
 	for (let turn = 0; turn < 20 && !predicate(); turn += 1) await Promise.resolve();
 	assert.equal(predicate(), true, 'expected asynchronous state did not settle');
 }
-function assertDeepFrozen(value: unknown, seen = new Set<object>()): void {
+function assertDeepFrozen(value: unknown, seen = new Set<object>()) {
 	if (!value || typeof value !== 'object' || seen.has(value)) return;
 	seen.add(value);
 	assert.equal(Object.isFrozen(value), true);
@@ -522,7 +522,7 @@ function greatestCommonDivisor(left: bigint, right: bigint): bigint {
 	while (right !== 0n) [left, right] = [right, left % right];
 	return left || 1n;
 }
-function bitLength(value: bigint): number {
+function bitLength(value: bigint) {
 	return (value < 0n ? -value : value).toString(2).length;
 }
 function required<Value>(value: Value | null | undefined): Value {

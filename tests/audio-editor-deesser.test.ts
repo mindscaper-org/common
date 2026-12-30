@@ -13,7 +13,7 @@ const rate = 48_000;
 const params = { frequency: 4000, threshold: -30, reduction: 12, attack: 0.001, release: 0.08 };
 const tone = (hz: number, amplitude = 0.5, length = rate) => createFixtureSamples(length, (frame) => amplitude * Math.sin(2 * Math.PI * hz * frame / rate),
 );
-function rms(samples: Float32Array): number {
+function rms(samples: Float32Array) {
 	return Math.sqrt(samples.subarray(4800).reduce((sum, value) => sum + value * value, 0) / (samples.length - 4800));
 }
 

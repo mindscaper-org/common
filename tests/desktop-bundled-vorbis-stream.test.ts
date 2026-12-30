@@ -60,7 +60,7 @@ test('maximum setup-packet lacing has linear packet-copy work', () => {
 		this: Uint8Array,
 		source: ArrayLike<number>,
 		offset?: number,
-	): void {
+	) {
 		copiedBytes += source.length;
 		if (copiedBytes > setupBytes + 1024) {
 			throw new Error('The bounded Vorbis parser recopied packet prefixes.');
@@ -158,7 +158,7 @@ function oggPage(options: Readonly<{
 	return page;
 }
 
-function lastOggPageOffset(stream: Uint8Array): number {
+function lastOggPageOffset(stream: Uint8Array) {
 	let offset = 0;
 	let last = 0;
 	while (offset < stream.byteLength) {
@@ -168,20 +168,20 @@ function lastOggPageOffset(stream: Uint8Array): number {
 	return last;
 }
 
-function oggPageLengthAt(stream: Uint8Array, offset: number): number {
+function oggPageLengthAt(stream: Uint8Array, offset: number) {
 	const segments = stream[offset + 26];
 	let body = 0;
 	for (let index = 0; index < segments; index++) body += stream[offset + 27 + index];
 	return 27 + segments + body;
 }
 
-function writePageCrc(stream: Uint8Array, offset: number, pageLength: number): void {
+function writePageCrc(stream: Uint8Array, offset: number, pageLength: number) {
 	const view = new DataView(stream.buffer);
 	view.setUint32(offset + 22, 0, true);
 	view.setUint32(offset + 22, oggCrc(stream.subarray(offset, offset + pageLength)), true);
 }
 
-function oggCrc(bytes: Uint8Array): number {
+function oggCrc(bytes: Uint8Array) {
 	let crc = 0;
 	for (let index = 0; index < bytes.byteLength; index++) {
 		crc ^= (index >= 22 && index < 26 ? 0 : bytes[index]) << 24;

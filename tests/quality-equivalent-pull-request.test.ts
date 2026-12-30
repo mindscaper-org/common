@@ -36,7 +36,7 @@ test('only an equivalent Quality plan publishes an empty selection and defers th
 	const root = allocateTestTempDirectorySync('quality-equivalent-pr-');
 	context.after(() => rmSync(root, { recursive: true, force: true }));
 	const git = (...args: string[]) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
-	const commit = (message: string): string => {
+	const commit = (message: string) => {
 		git('add', '--', 'config', 'src', 'tests', 'package.json');
 		git('-c', 'user.name=Quality', '-c', 'user.email=quality@example.invalid', 'commit', '-qm', message);
 		return git('rev-parse', 'HEAD');
@@ -61,7 +61,7 @@ test('only an equivalent Quality plan publishes an empty selection and defers th
 	writeFileSync(join(staging, 'gh'), '#!/usr/bin/env node\nconsole.log(process.env.QUALITY_PR_FIXTURE);\n', { mode: 0o700 });
 	const output = join(staging, 'outputs');
 	const entry = new URL('../scripts/plan-quality-workflow.ts', import.meta.url).href;
-	const invoke = (prBase: string, current = commitHead, verifiedBase?: string): string => {
+	const invoke = (prBase: string, current = commitHead, verifiedBase?: string) => {
 		writeFileSync(output, '');
 		execFileSync(process.execPath, ['--input-type=module', '-e',
 			`import { writeQualityWorkflowPlan } from ${JSON.stringify(entry)}; writeQualityWorkflowPlan(process.cwd());`], {

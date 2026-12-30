@@ -25,7 +25,7 @@ const CASES: readonly LookaheadCase[] = [
 	{ sampleRate: 48_000, lookahead: 0.017, plannedFrames: 817 },
 ];
 
-function limiterImpulseDelayFrames(lookahead: number, blocks: number): number {
+function limiterImpulseDelayFrames(lookahead: number, blocks: number) {
 	const limiter = new DynamicsProcessor({
 		processorOptions: { type: 'limiter', params: { lookahead, ceiling: 0, release: 0.1 } },
 	});

@@ -16,12 +16,12 @@ test('a direct push publishes its matrix and must meet the real product coverage
 	const source = resolve(import.meta.dirname, '..');
 	const root = allocateTestTempDirectorySync('quality-product-push-');
 	context.after(() => rmSync(root, { force: true, recursive: true }));
-	const write = (file: string, value: string): void => {
+	const write = (file: string, value: string) => {
 		ensureTestFileParentSync(join(root, file));
 		writeFileSync(join(root, file), value);
 	};
-	const git = (...args: string[]): string => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
-	const commit = (message: string): void => {
+	const git = (...args: string[]) => execFileSync('git', args, { cwd: root, encoding: 'utf8' }).trim();
+	const commit = (message: string) => {
 		git('add', '.');
 		git('-c', 'user.name=Quality', '-c', 'user.email=quality@example.invalid', 'commit', '-qm', message);
 	};
@@ -111,7 +111,7 @@ test('a direct push publishes its matrix and must meet the real product coverage
 
 	const entry = new URL('../scripts/plan-quality-workflow.ts', import.meta.url).href;
 	const selectionPath = join(root, '.wrangler/quality-plans');
-	const writeWorkflowPlan = (fullProductCI: boolean, comparison?: string): string => {
+	const writeWorkflowPlan = (fullProductCI: boolean, comparison?: string) => {
 		rmSync(selectionPath, { force: true, recursive: true });
 		writeFileSync(output, '');
 		execFileSync(process.execPath, ['--input-type=module', '-e',

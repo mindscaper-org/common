@@ -33,7 +33,7 @@ import { ENGLISH_COPY as BASE_ENGLISH_COPY } from '../src/common/i18n/catalogs.j
 import { FREESOUND_ATTRIBUTION_COPY_BY_LOCALE } from '../src/common/i18n/freesound-attribution-copy.js';
 import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
 
-const render = (element: ReturnType<typeof React.createElement>): string => renderToStaticMarkup(element);
+const render = (element: ReturnType<typeof React.createElement>) => renderToStaticMarkup(element);
 const ENGLISH_COPY = Object.freeze({
 	...BASE_ENGLISH_COPY,
 	...FREESOUND_ATTRIBUTION_COPY_BY_LOCALE.en,

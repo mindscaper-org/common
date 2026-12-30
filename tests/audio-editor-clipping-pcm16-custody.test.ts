@@ -62,7 +62,7 @@ for (const [sample, count] of [[32_767, 1], [-32_768, 1], [32_766, 0]] as const)
 function pcm16Recording(sample: number): File {
 	const bytes = new Uint8Array(44 + 48_000 * 2 * 2);
 	const view = new DataView(bytes.buffer);
-	const text = (offset: number, value: string): void => { bytes.set(new TextEncoder().encode(value), offset); };
+	const text = (offset: number, value: string) => { bytes.set(new TextEncoder().encode(value), offset); };
 	text(0, 'RIFF'); view.setUint32(4, bytes.length - 8, true); text(8, 'WAVEfmt ');
 	view.setUint32(16, 16, true); view.setUint16(20, 1, true); view.setUint16(22, 2, true);
 	view.setUint32(24, 48_000, true); view.setUint32(28, 48_000 * 4, true);

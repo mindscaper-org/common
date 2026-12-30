@@ -29,7 +29,7 @@ const FENCE = Object.freeze({
 	linkMembershipSha256: '2'.repeat(64), timingAuthoritySha256: '3'.repeat(64),
 });
 
-function sha256(value: Uint8Array | string): string {
+function sha256(value: Uint8Array | string) {
 	return fixtureSha256(value);
 }
 

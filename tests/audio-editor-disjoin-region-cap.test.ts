@@ -81,7 +81,7 @@ test('an over-limit second clip cannot partially detach an earlier selected clip
 	assert.equal(project, original);
 });
 
-function capacityError(error: unknown): boolean {
+function capacityError(error: unknown) {
 	assert.ok(error instanceof RangeError);
 	assert.equal(error.message, 'More than 128 silent regions were found. Select a smaller range.');
 	assert.deepEqual(localizedErrorMessage(error), { key: 'silenceRegionLimit', parameters: { limit: 128 } });

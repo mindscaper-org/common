@@ -59,7 +59,7 @@ for (const { sourceRate, range, remainingTone } of cases) test(`spectral source 
 	assert.equal(harness.persisted.length, 1);
 });
 
-function toneAmplitude(samples: Float32Array, frequency: number, sampleRate: number): number {
+function toneAmplitude(samples: Float32Array, frequency: number, sampleRate: number) {
 	const start = Math.round(sampleRate * 0.2);
 	const end = Math.round(sampleRate * 0.8);
 	let cosine = 0;

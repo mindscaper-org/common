@@ -36,7 +36,7 @@ function project(overrides: Record<string, unknown> = {}) {
 	};
 }
 
-function eventLines(text: string): string[] {
+function eventLines(text: string) {
 	return text.split('\n').filter((line) => /^\d{3} /u.test(line));
 }
 
@@ -214,11 +214,11 @@ test('the adapter refuses rather than inventing a sequence or a track', () => {
 });
 
 /** Frame distance between two drop-frame labels, counting labels rather than time. */
-function frameSpan(from: string, to: string): number {
+function frameSpan(from: string, to: string) {
 	return labelFrames(to) - labelFrames(from);
 }
 
-function labelFrames(label: string): number {
+function labelFrames(label: string) {
 	const parts = label.split(/[:;]/u).map(Number);
 	const [hours, minutes, seconds, frames] = parts;
 	const total = ((hours * 60 + minutes) * 60 + seconds) * 30 + frames;

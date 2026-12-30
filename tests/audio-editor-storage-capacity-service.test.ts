@@ -551,7 +551,7 @@ function sequenceClock() {
 async function assertRejectsPromptly(
 	promise: Promise<unknown>,
 	validate: (error: unknown) => boolean,
-): Promise<void> {
+) {
 	let timeout: ReturnType<typeof setTimeout> | null = null;
 	const deadline = new Promise<never>((_resolve, reject) => {
 		timeout = setTimeout(() => reject(new Error('Expected prompt storage-preflight cancellation.')), 1_000);
@@ -563,7 +563,7 @@ async function assertRejectsPromptly(
 	}
 }
 
-async function flushMicrotasks(): Promise<void> {
+async function flushMicrotasks() {
 	await Promise.resolve();
 	await Promise.resolve();
 }

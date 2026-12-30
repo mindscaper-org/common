@@ -30,7 +30,7 @@ for (const operation of ['sequence', 'entry', 'last-entry'] as const) {
 		const pending = new Promise<void>(resolve => { finish = resolve; });
 		const project = createSoundscaperProject({ id: 'mastering' });
 		const controller = { actions: { edit: { commit: () => pending } } };
-		const render = async (sequences: readonly DocumentMasteringSequenceSnapshot[]): Promise<void> => {
+		const render = async (sequences: readonly DocumentMasteringSequenceSnapshot[]) => {
 			const document: DocumentMasteringSequenceDocumentSnapshot = {
 				primarySequenceId: 'main', sequences, regions: [{ id: 'region', sequenceId: 'main', name: 'Region', startFrame: 0, endFrame: 48_000 }],
 			};

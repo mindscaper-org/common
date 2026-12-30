@@ -46,7 +46,7 @@ test('live report roots require dense own data indices with no extra authority',
 	assert.equal(invoked, false);
 });
 
-function assertRejectedRoots(roots: CrossProductHandoffConversionReportV1['roots']): void {
+function assertRejectedRoots(roots: CrossProductHandoffConversionReportV1['roots']) {
 	const report = { ...conversionReport('source-project', 'destination-project'), roots };
 	assert.throws(() => createCrossProductHandoffReportSidecar({
 		entryId: 'destination-project', archive: ARCHIVE, report,

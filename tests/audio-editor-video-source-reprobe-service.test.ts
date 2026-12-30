@@ -15,7 +15,7 @@ const MEDIA_BYTES = new Uint8Array(createFixtureArray(512, (index) => index % 25
 const FABRICATED_RATE = Object.freeze({ num: 30, den: 1 });
 const EXACT_RATE = Object.freeze({ num: 24, den: 1 });
 
-function mediaBlob(): Blob {
+function mediaBlob() {
 	return new Blob([MEDIA_BYTES], { type: 'video/mp4' });
 }
 

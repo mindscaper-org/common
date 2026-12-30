@@ -113,7 +113,7 @@ test('the shared core fingerprints canonical field drift without claiming route 
 function actualStemPlan(
 	format: string,
 	options: Readonly<Record<string, unknown>> = {},
-): StemPlan {
+) {
 	return createExportPlan(projectFixture(), {
 		mode: 'stems', format, includeTail: false, livePcmBytes: 2 * 1024 ** 3,
 		metadata: { artist: 'Codex', title: format }, date: '2026-08-02', ...options,

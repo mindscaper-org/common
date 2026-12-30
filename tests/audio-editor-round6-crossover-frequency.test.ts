@@ -6,7 +6,7 @@ import { ComplementaryCrossover } from '../src/common/editor/complementary-cross
 import { applyMultibandCompressor } from '../src/common/editor/first-party-effects/multiband-compressor/dsp.ts';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
-function rms(samples: Float32Array): number {
+function rms(samples: Float32Array) {
 	return Math.sqrt(samples.reduce((power, value) => power + value * value, 0) / samples.length);
 }
 

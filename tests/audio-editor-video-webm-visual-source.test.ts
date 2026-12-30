@@ -30,7 +30,7 @@ const RECORDED_WEBM =
 	+ 'RAErF0AA+4ICXaC+oZmBAqAAMQIAABAJIADAAMLBf6AARAErF0AAdaGcpprugQGllTECAAMQCSAAwADCwX+gAEQBKxdAAPuC'
 	+ 'An6gvqGZgQLBADECAAAQCSAAwADCwX+gAEQBKxdAAHWhnKaa7oEBpZUxAgADEAkgAMAAwsF/oABEASsXQAD7ggKgoL6hmYEC'
 	+ '4gAxAgAAEAkgAMAAwsF/oABEASsXQAB1oZymmu6BAaWVMQIAAxAJIADAAMLBf6AARAErF0AA+4ICwQ==';
-function recording(): Blob { return new Blob([Buffer.from(RECORDED_WEBM, 'base64')], { type: 'video/webm' }); }
+function recording() { return new Blob([Buffer.from(RECORDED_WEBM, 'base64')], { type: 'video/webm' }); }
 
 function fixture(body: Blob) {
 	const source = { id: 'video', kind: 'video', storageKey: 'original' };

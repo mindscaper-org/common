@@ -127,6 +127,6 @@ class FakeObserver {
 	}
 }
 
-function restore(key: string, descriptor: PropertyDescriptor | undefined): void {
+function restore(key: string, descriptor: PropertyDescriptor | undefined) {
 	restoreTestProperty(globalThis, key, descriptor);
 }

@@ -132,13 +132,13 @@ function actionBarMarkup(value: ReturnType<typeof snapshot>) {
 	/>);
 }
 
-function menuLabels(menu: ReactTestElement): string[] {
+function menuLabels(menu: ReactTestElement) {
 	return menu.childNodes
 		.filter((node): node is ReactTestElement => node instanceof ReactTestElement && node.getAttribute('role') === 'menuitem')
 		.map((item) => item.querySelector('.context-menu-item-label')?.textContent ?? '');
 }
 
-function isChecked(item: ReactTestElement): boolean {
+function isChecked(item: ReactTestElement) {
 	const checkmark = item.querySelector('.context-menu-item-checkmark');
 	assert.ok(checkmark, 'workspace items always render a checkmark cell');
 	return checkmark.querySelectorAll('.icon').length === 1;

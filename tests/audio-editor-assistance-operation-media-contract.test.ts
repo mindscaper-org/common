@@ -294,6 +294,6 @@ function model(index: number) {
 		artifactSha256s: Object.freeze(['6'.repeat(64)]) });
 }
 
-function opaqueId(value: number): string {
+function opaqueId(value: number) {
 	return value.toString(16).padStart(40, '0');
 }

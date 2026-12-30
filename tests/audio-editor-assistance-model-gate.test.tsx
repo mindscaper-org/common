@@ -18,7 +18,7 @@ const MODEL: LocalModelManagerModel = Object.freeze({
 	availability: 'installable', downloadBytes: 4_096, installedBytes: null,
 	attributionRequired: false,
 });
-const filter = (model: LocalModelManagerModel): boolean => model.modelId === MODEL.modelId;
+const filter = (model: LocalModelManagerModel) => model.modelId === MODEL.modelId;
 
 function fixture() {
 	let complete: (value: unknown) => void = () => undefined;

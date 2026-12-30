@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { FrequencyWaveformAnalyzer } from '../src/common/editor/frequency-waveform-analysis.ts';
 
-function analyzer(frames = 4097): FrequencyWaveformAnalyzer {
+function analyzer(frames = 4097) {
 	return new FrequencyWaveformAnalyzer({ sampleRate: 8000, frameCount: frames, channelCount: 2 }, (real, imaginary) => {
 		for (let index = 0; index < real.length; index++) { real[index] *= .7; imaginary[index] = real[index] * .13; }
 	});
@@ -35,7 +35,7 @@ test('split-band peak bucket geometry is shared across every band and channel', 
 	const samples = [Float32Array.from({ length: 511 }, (_, index) => Math.sin(index)), new Float32Array(511)];
 	const owner = analyzer(511);
 	const original = Math.floor; let divisions = 0;
-	Math.floor = (value): number => { divisions++; return original(value); };
+	Math.floor = (value) => { divisions++; return original(value); };
 	try { owner.push(samples); } finally { Math.floor = original; }
 	assert.equal(divisions, 1, 'one initial bucket division, then integer boundary advances');
 });

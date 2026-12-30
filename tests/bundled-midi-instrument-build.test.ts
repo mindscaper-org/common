@@ -14,13 +14,13 @@ const WINDOWING = 'libs/JUCE/modules/juce_gui_basics/native/juce_Windowing_mac.m
 const SNAPSHOT = 'static Image createNSWindowSnapshot (NSWindow* nsWindow)\r\n{ CGWindowListCreateImage (); }\r\n'
 	+ 'Image createSnapshotOfNativeWindow (void* nativeWindowHandle)\r\n{ return {}; }\r\n';
 
-async function writeFixture(root: string, path: string, contents: string, mode?: number): Promise<void> {
+async function writeFixture(root: string, path: string, contents: string, mode?: number) {
 	const file = join(root, path);
 	await ensureTestFileParent(file);
 	await writeFile(file, contents, { mode });
 }
 
-async function writeSurgeFixture(sourceRoot: string, mode?: number): Promise<void> {
+async function writeSurgeFixture(sourceRoot: string, mode?: number) {
 	await writeFixture(sourceRoot, 'src/CMakeLists.txt', 'include(cmake/pluginval.cmake)\n', mode);
 	await writeFixture(sourceRoot, 'src/common/SurgeStorage.cpp', STORAGE, mode);
 }

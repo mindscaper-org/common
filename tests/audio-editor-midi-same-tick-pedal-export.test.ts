@@ -20,7 +20,7 @@ async function exported(events: readonly number[]) {
 	return { f, bytes };
 }
 
-function messageIndex(bytes: Uint8Array, message: readonly number[]): number {
+function messageIndex(bytes: Uint8Array, message: readonly number[]) {
 	return bytes.findIndex((_value, index) => message.every((byte, offset) => bytes[index + offset] === byte));
 }
 

@@ -242,7 +242,7 @@ async function storageFixture(context: TestContext, backend: 'indexeddb' | 'memo
 		sourceRecord('base', 'base', extents),
 	]) await records.putMetadata(source);
 	const copied: string[] = [];
-	async function putChunk(token: string, index: number, sample: number): Promise<void> {
+	async function putChunk(token: string, index: number, sample: number) {
 		const key = chunkKey(token, index);
 		const payload = Float32Array.of(sample).buffer;
 		const record = { key, sourceToken: token, index, frames: 1, payload };
@@ -281,7 +281,7 @@ async function storageFixture(context: TestContext, backend: 'indexeddb' | 'memo
 	return { name, reader, writer, records, copied, indexedDB, putChunk, pcm };
 }
 
-async function consume(reader: SourceReadRepository, onChunk?: () => void): Promise<void> {
+async function consume(reader: SourceReadRepository, onChunk?: () => void) {
 	const samples: number[] = [];
 	for await (const chunk of reader.chunks('top')) {
 		onChunk?.();
@@ -293,11 +293,11 @@ async function consume(reader: SourceReadRepository, onChunk?: () => void): Prom
 		TOP_INDICES.includes(index) ? TOP_SAMPLE : MIDDLE_INDICES.includes(index) ? MIDDLE_SAMPLE : BASE_SAMPLE));
 }
 
-function winnerKeys(): string[] {
+function winnerKeys() {
 	return createFixtureArray(CHUNK_COUNT, (index) =>
 		chunkKey(TOP_INDICES.includes(index) ? 'top' : MIDDLE_INDICES.includes(index) ? 'middle' : 'base', index));
 }
 
-function chunkKey(token: string, index: number): string {
+function chunkKey(token: string, index: number) {
 	return `${token}:${String(index).padStart(10, '0')}`;
 }

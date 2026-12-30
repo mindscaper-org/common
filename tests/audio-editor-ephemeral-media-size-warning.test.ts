@@ -88,7 +88,7 @@ test('durable IndexedDB chunks bypass the memory warning', async () => {
 
 });
 
-async function disposeResources(resources: ReturnType<typeof createControllerResources>): Promise<void> {
+async function disposeResources(resources: ReturnType<typeof createControllerResources>) {
 	await resources.clipTimePitchCache.dispose?.(); await resources.engine.dispose();
 	resources.ffmpeg.dispose(); resources.nyquistClient?.dispose(); await resources.store.close();
 }

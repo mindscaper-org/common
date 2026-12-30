@@ -259,7 +259,7 @@ async function withSendingPage(check: (page: SendingPage) => Promise<void>): Pro
 		await settle();
 
 		const boxes = sender.document.body.querySelectorAll('[data-transfer-choice]');
-		const labelOf = (box: { parent: { textContent: string } | null }): string => (
+		const labelOf = (box: { parent: { textContent: string } | null }) => (
 			(box.parent?.textContent ?? '').trim().split(' — ')[0]
 		);
 		await check({

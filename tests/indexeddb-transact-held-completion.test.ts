@@ -10,7 +10,7 @@ import { deferred, remainsPending, settle } from './helpers/async-test-control.t
 async function heldOperation(nativeFailure?: Error, callbackFailure?: unknown) {
 	const raw = createInstrumentedIndexedDB(), database = await openDatabase(raw as unknown as IDBFactory, 'held-completion');
 	const entered = deferred<IDBTransaction>(), release = deferred<void>(), unhandled: unknown[] = [];
-	const observe = (reason: unknown): void => { unhandled.push(reason); };
+	const observe = (reason: unknown) => { unhandled.push(reason); };
 	process.on('unhandledRejection', observe);
 	if (nativeFailure) raw.failNextPutForStore('settings', nativeFailure);
 	let result: unknown, failed = false;

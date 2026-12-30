@@ -209,7 +209,7 @@ test('the D1 repository fences refresh writes and removes the last session grant
 });
 
 
-async function migrate(database: DatabaseSync): Promise<void> {
+async function migrate(database: DatabaseSync) {
 	for (const filename of ['0002_audiocom.sql', '0003_audiocom_provider_binding.sql']) {
 		database.exec(await readFile(new URL(`../migrations/freesound-oauth/${filename}`, import.meta.url), 'utf8'));
 	}

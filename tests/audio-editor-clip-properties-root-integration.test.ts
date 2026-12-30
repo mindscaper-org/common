@@ -32,7 +32,7 @@ function originalRecording() {
 	return { file: new File([bytes], 'browser-long-tone.wav', { type: 'audio/wav' }), pcm: [pcm] };
 }
 
-function text(node: Element): string {
+function text(node: Element) {
 	const clone = node.cloneNode(true); assert.ok(clone instanceof Element);
 	for (const hidden of clone.querySelectorAll('[aria-hidden="true"]')) hidden.remove();
 	return clone.textContent?.trim() ?? '';

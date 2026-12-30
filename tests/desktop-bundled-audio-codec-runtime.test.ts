@@ -265,7 +265,7 @@ function unreachableRuntime(kind: Exclude<DesktopCodecProviderKind, 'bundled'>):
 function assertConcreteReceipt(
 	receipt: DesktopCodecOperationReceipt,
 	provider: DesktopCodecProvider,
-): void {
+) {
 	assert.deepEqual(receipt.provider, {
 		kind: provider.kind, id: provider.id,
 		implementation: provider.implementation, version: provider.version,

@@ -39,6 +39,6 @@ test('a signed-out account cannot hold the replacement account upload queue whil
 	assert.equal(queue.getSnapshot().items[0]?.uploadFilename, 'new-remote.wav');
 });
 
-async function tick(): Promise<void> {
+async function tick() {
 	await waitForImmediate();
 }

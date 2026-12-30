@@ -14,7 +14,7 @@ function fixture() {
 		isAttached() { return this.attached; },
 		attach() { this.attached = true; },
 		detach() { this.detached++; this.attached = false; events.emit('detach'); },
-		sendCommand: async (method: string): Promise<void> => {
+		sendCommand: async (method: string) => {
 			if (method === 'Tracing.start') throw new Error('Trace refused');
 		},
 	});

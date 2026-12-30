@@ -11,7 +11,6 @@ import type { NativeAddonAvailability } from '../desktop/native-addon-payload.ts
 import {
 	DesktopPluginScanService,
 	PLUGIN_SCAN_RESOURCE_POLICY,
-	type PluginScanOutcome,
 	type PluginScanRequest,
 } from '../desktop/plugin-scan-service.ts';
 
@@ -20,11 +19,11 @@ import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const SERVICE_SOURCE = readFileSync(new URL('../desktop/plugin-scan-service.ts', import.meta.url), 'utf8');
 
-function scan(service: DesktopPluginScanService, patch: Partial<PluginScanRequest> = {}): Promise<PluginScanOutcome> {
+function scan(service: DesktopPluginScanService, patch: Partial<PluginScanRequest> = {}) {
 	return service.scanRoot({ owner: {}, rootId: 'root-1', format: 'vst3', ...patch });
 }
 
-async function nextTick(): Promise<void> {
+async function nextTick() {
 	await new Promise((resolve) => { setTimeout(resolve, 0); });
 }
 
@@ -338,7 +337,7 @@ test('an installation the scanner calls malformed or oversize loses its own dige
 	]);
 });
 
-function settleOnAbort(request: HelperJobRequest<'plugin-scan'>): Promise<unknown> {
+function settleOnAbort(request: HelperJobRequest<'plugin-scan'>) {
 	return new Promise((resolve) => {
 		request.signal?.addEventListener('abort', () => resolve(SCAN), { once: true });
 	});

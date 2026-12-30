@@ -90,9 +90,9 @@ class LinkedWorker {
 	readonly server: ReturnType<typeof installChunkStreamWorker>;
 	constructor() {
 		const scope = {
-			addEventListener: (_type: string, listener: MessageListener): void => { this.inbound.add(listener); },
-			removeEventListener: (_type: string, listener: MessageListener): void => { this.inbound.delete(listener); },
-			postMessage: (message: StreamMessage): void => {
+			addEventListener: (_type: string, listener: MessageListener) => { this.inbound.add(listener); },
+			removeEventListener: (_type: string, listener: MessageListener) => { this.inbound.delete(listener); },
+			postMessage: (message: StreamMessage) => {
 				this.sent.push(message);
 				for (const listener of this.listeners) listener({ data: message });
 			},

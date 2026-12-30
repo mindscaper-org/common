@@ -18,8 +18,8 @@ const TIFF = Buffer.from(`49492a0008000000 0200 120103000100000001000000 6987040
 	03a004000100000002000000 00000000`.replace(/\s/gu, ''), 'hex');
 const OPTIONS = { maximumOutputBytes: 1024 * 1024 };
 const ROWS = Uint8Array.of(0, 9, 81, 173, 255, 231, 42, 19, 0, 0, 56, 199, 103, 127, 145, 7, 224, 255);
-function concat(...parts: Uint8Array[]): Uint8Array<ArrayBuffer> { return new Uint8Array(Buffer.concat(parts)); }
-function crc(bytes: Uint8Array): number {
+function concat(...parts: Uint8Array[]) { return new Uint8Array(Buffer.concat(parts)); }
+function crc(bytes: Uint8Array) {
 	let result = 0xffffffff;
 	for (const byte of bytes) { result ^= byte; for (let bit = 0; bit < 8; bit++) result = (result >>> 1) ^ ((result & 1) ? 0xedb88320 : 0); }
 	return (result ^ 0xffffffff) >>> 0;
@@ -34,7 +34,7 @@ function png(...extra: Uint8Array[]): Uint8Array<ArrayBuffer> {
 	return concat(Uint8Array.of(137, 80, 78, 71, 13, 10, 26, 10), chunk('IHDR', header), chunk('sRGB', Uint8Array.of(0)),
 		...extra, chunk('IDAT', deflateSync(ROWS)), chunk('IEND', new Uint8Array(0)));
 }
-function segment(marker: number, payload: Uint8Array): Uint8Array<ArrayBuffer> {
+function segment(marker: number, payload: Uint8Array) {
 	return concat(Uint8Array.of(255, marker, (payload.length + 2) >> 8, (payload.length + 2) & 255), payload);
 }
 const JFIF = segment(0xe0, Uint8Array.of(74, 70, 73, 70, 0, 1, 1, 0, 0, 1, 0, 1, 0, 0));
@@ -42,13 +42,13 @@ const ICC = segment(0xe2, concat(Buffer.from('ICC_PROFILE\0'), Uint8Array.of(1, 
 const SOF = segment(0xc0, Uint8Array.of(8, 0, 2, 0, 2, 3, 1, 0x11, 0, 2, 0x11, 0, 3, 0x11, 0));
 const SOS = segment(0xda, Uint8Array.of(3, 1, 0, 2, 0x11, 3, 0x11, 0, 63, 0));
 // Structural JPEG only: stuffed bytes and restart markers are preserved, not decoded.
-function jpeg(...extra: Uint8Array[]): Uint8Array<ArrayBuffer> {
+function jpeg(...extra: Uint8Array[]) {
 	return concat(Uint8Array.of(255, 216), JFIF, ICC, ...extra, SOF, SOS, Uint8Array.of(7, 255, 0, 31, 255, 208, 37, 255, 217));
 }
 function request(format: 'png' | 'jpeg', bytes = format === 'png' ? png() : jpeg(), scope?: string, exif: unknown = EMPTY) {
 	return { format, bytes, exif, width: 2, height: 2, ...(scope !== undefined && { scope }) };
 }
-async function compose(value: unknown, options: unknown = OPTIONS): Promise<Uint8Array<ArrayBuffer>> {
+async function compose(value: unknown, options: unknown = OPTIONS) {
 	return withImageExifContainerV1(value, bytes => bytes.slice(), options);
 }
 function pngChunks(bytes: Uint8Array): { type: string; data: Uint8Array; raw: Uint8Array }[] {

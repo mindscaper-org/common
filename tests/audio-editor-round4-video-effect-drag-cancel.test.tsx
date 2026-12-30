@@ -25,7 +25,7 @@ test('mounted video ranges retain Escape cancellation until release, then permit
 	let original = 0;
 	const committed: number[] = [];
 	const errors: string[] = [];
-	const render = (): void => { root.render(<VideoEffectRack clip={{ id: 'clip', videoEffects: [effect] }}
+	const render = () => { root.render(<VideoEffectRack clip={{ id: 'clip', videoEffects: [effect] }}
 		controller={{ actions: { video: { effects: actions } } }} copy={ENGLISH_COPY} disabled={false}
 		onError={(error: string) => { if (error) errors.push(error); }} />); };
 	const actions = {
@@ -40,7 +40,7 @@ test('mounted video ranges retain Escape cancellation until release, then permit
 		await act(async () => { render(); });
 		const input = dom.one('[data-video-effect-param="brightness"]').querySelectorAll('input').find(control => control.type === 'range');
 		assert.ok(input);
-		const change = async (value: number): Promise<void> => {
+		const change = async (value: number) => {
 			await act(async () => { reactProps(input).onChange?.({ currentTarget: { value: String(value) } }); });
 		};
 		await act(async () => { reactProps(input).onPointerDown?.({ pointerId: 1, button: 0,

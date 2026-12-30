@@ -492,7 +492,7 @@ test('clip envelopes and noise profiles normalize optional data', () => {
 	assert.deepEqual(serializeAudacityNoiseProfile({}), { meanPowers: [] });
 });
 
-function restoreProperty(name: string, descriptor: PropertyDescriptor | undefined): void {
+function restoreProperty(name: string, descriptor: PropertyDescriptor | undefined) {
 	restoreTestProperty(globalThis, name, descriptor);
 }
 

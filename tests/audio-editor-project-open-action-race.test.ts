@@ -5,7 +5,6 @@ import test from 'node:test';
 
 import {
 	createGroupedEditorActions,
-	type EditorActionRuntime,
 } from '../src/common/editor/controller/composition/action-facade.ts';
 import { createActionFacadeRuntime } from './helpers/action-facade-runtime-fixture.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
@@ -43,7 +42,7 @@ test('the latest stored-project request owns activation when loads finish out of
 function createRuntime(options: Readonly<{
 	loadProject(projectId: string): Promise<TestProject | null>;
 	openProject(project: TestProject): Promise<void>;
-}>): EditorActionRuntime {
+}>) {
 	return new Proxy(createActionFacadeRuntime(), {
 		get(target, name, receiver) {
 			if (name === 'state') return {

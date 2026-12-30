@@ -15,7 +15,7 @@ import { registerParallelStackLiveControls } from '../src/common/editor/engine/p
 import type { ProjectGraph } from '../src/common/editor/engine/project-graph.ts';
 import type { EngineProject } from '../src/common/editor/engine/types.ts';
 
-function effectProject(type: string, params: Readonly<Record<string, unknown>>): EngineProject {
+function effectProject(type: string, params: Readonly<Record<string, unknown>>) {
 	return {
 		schemaFamily: 'soundscaper', schemaVersion: 1, sampleRate: 48_000, masterChannels: 2,
 		tracks: [{ id: 'track-1', type: 'audio', channelCount: 2, effectsActive: true,

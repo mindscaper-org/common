@@ -375,6 +375,6 @@ test('a runtime without a transport commits without a playhead', () => {
 	assert.deepEqual(moments, [{}]);
 });
 
-async function settleMicrotasks(): Promise<void> {
+async function settleMicrotasks() {
 	for (let index = 0; index < 6; index += 1) await Promise.resolve();
 }

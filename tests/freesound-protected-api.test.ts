@@ -41,7 +41,7 @@ function context(request: Request, params: Record<string, string | string[]> = {
 	return { request, env: ENV, params };
 }
 
-function authHeaders(extra: HeadersInit = {}): Headers {
+function authHeaders(extra: HeadersInit = {}) {
 	return new Headers({
 		Authorization: `Bearer ${SESSION_TOKEN}`,
 		Origin: 'soundscaper-app://bundle',
@@ -75,7 +75,7 @@ async function repositoryWithSession(expired = false): Promise<MemoryFreesoundOA
 	return repository;
 }
 
-async function addSecondSession(repository: MemoryFreesoundOAuthRepository): Promise<void> {
+async function addSecondSession(repository: MemoryFreesoundOAuthRepository) {
 	const tokenHash = await hashCapability(SECOND_SESSION_TOKEN);
 	repository.sessions.set(tokenHash, {
 		tokenHash,
@@ -97,7 +97,7 @@ async function sessionConnected(
 	return (await response.json() as { data: { connected: boolean } }).data.connected;
 }
 
-function jsonResponse(value: unknown, status = 200): Response {
+function jsonResponse(value: unknown, status = 200) {
 	return new Response(JSON.stringify(value), {
 		status,
 		headers: { 'Content-Type': 'application/json' },

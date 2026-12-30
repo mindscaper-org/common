@@ -239,10 +239,10 @@ function claim(
 		claimId: index.toString(16).padStart(40, '0'), jobId, stageId, slotId });
 }
 
-function sha256(bytes: Uint8Array): string {
+function sha256(bytes: Uint8Array) {
 	return fixtureSha256(bytes);
 }
 
-async function withHarness(run: (harness: Harness) => Promise<void>): Promise<void> {
+async function withHarness(run: (harness: Harness) => Promise<void>) {
 	await withTestTempDirectory('assistance-nomic-resolver-', async (directory) => { await run(await createHarness(directory)); });
 }

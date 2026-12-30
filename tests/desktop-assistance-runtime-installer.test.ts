@@ -12,7 +12,7 @@ import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { createAssistanceRuntimeInstaller } from '../desktop/assistance-runtime-installer.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
-const sha256 = (bytes: Uint8Array): string => fixtureSha256(bytes);
+const sha256 = (bytes: Uint8Array) => fixtureSha256(bytes);
 const PAYLOAD = Buffer.from('verified runtime payload');
 
 function tar(files: readonly { path: string; bytes: Buffer }[]): Buffer {

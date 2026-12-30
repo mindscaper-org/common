@@ -27,7 +27,7 @@ const COPY = Object.freeze({
 });
 
 /** One turn is enough: the injected probe resolves immediately. */
-const settle = async (): Promise<void> => { await Promise.resolve(); await Promise.resolve(); };
+const settle = async () => { await Promise.resolve(); await Promise.resolve(); };
 
 /**
  * The dialog reads a module-level store, so a mounted root and an installed
@@ -77,7 +77,7 @@ function click(node: ReactTestElement): unknown {
 	return reactProps(node).onClick?.({});
 }
 
-function actions(dom: ReactTestDom): ReactTestElement[] {
+function actions(dom: ReactTestDom) {
 	return dom.one('.website-stale-build-actions').querySelectorAll('button');
 }
 

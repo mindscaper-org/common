@@ -62,7 +62,7 @@ function rulerColumns(
 function assertWithinOnePixel(
 	actual: readonly (readonly [number, boolean])[],
 	ideal: readonly (readonly [number, boolean])[],
-): void {
+) {
 	assert.equal(actual.length, ideal.length);
 	for (const [index, [x, major]] of actual.entries()) {
 		assert.ok(Math.abs(x - ideal[index][0]) <= 1, `column ${index}: ${x} vs ${ideal[index][0]}`);

@@ -24,7 +24,7 @@ const DIGEST_D = 'd'.repeat(64);
 const FILE = '/userData/plugin-quarantine.json';
 
 /** A digest that is distinct per index, for the capacity ceiling. */
-function digestFor(index: number): string {
+function digestFor(index: number) {
 	return index.toString(16).padStart(64, '0');
 }
 

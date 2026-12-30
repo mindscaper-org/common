@@ -15,7 +15,7 @@ test('wrapping selected tracks shares one hierarchy position index for every str
 	const nodes = project.sequences[0].trackNodes;
 	const original = Array.prototype.findIndex;
 	let visits = 0;
-	Array.prototype.findIndex = function<T>(this: T[], predicate: (value: T, index: number, array: T[]) => unknown, receiver?: unknown): number {
+	Array.prototype.findIndex = function<T>(this: T[], predicate: (value: T, index: number, array: T[]) => unknown, receiver?: unknown) {
 		return original.call(this, this === nodes ? (value, index, array) => { visits++; return predicate.call(receiver, value, index, array); } : predicate, receiver);
 	};
 	try {

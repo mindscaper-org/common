@@ -29,7 +29,7 @@ for (const [destination, rejected, valid, expectedPercent] of [
 				copy={{ parameterRangeError: '{label}: {minimum}–{maximum}' }} />;
 		}
 		const field = (name: string) => dom.one(`[data-effect-param="effectAudacity${name}Bpm"]`).querySelector('input')!;
-		async function enter(name: string, value: number): Promise<void> {
+		async function enter(name: string, value: number) {
 			await act(async () => { reactProps(field(name)).onChange({ target: { value: String(value) } }); });
 			await act(async () => { reactProps(field(name)).onBlur(); });
 		}

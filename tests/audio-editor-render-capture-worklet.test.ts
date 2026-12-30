@@ -158,11 +158,11 @@ function outputBlock(channelCount: number): Float32Array[][] {
 	return [createFixtureArray(channelCount, () => new Float32Array(128))];
 }
 
-function setCurrentFrame(value: number): void {
+function setCurrentFrame(value: number) {
 	(globalThis as typeof globalThis & { currentFrame: number }).currentFrame = value;
 }
 
-function withCurrentFrame(run: () => void): void {
+function withCurrentFrame(run: () => void) {
 	const scope = globalThis as typeof globalThis & { currentFrame?: number };
 	const previous = scope.currentFrame;
 	setCurrentFrame(0);

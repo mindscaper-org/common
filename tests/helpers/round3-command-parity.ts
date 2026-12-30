@@ -16,7 +16,7 @@ export interface ParityCase { name: string; hash: string }
 /** Frozen-base hash binds the complete draft, result and precise refusal after each command. */
 export function round3CommandParity(modules: Modules): ParityCase[] {
 	const results: ParityCase[] = [];
-	const record = (name: string, project: CommandFixture, operation: () => unknown): void => {
+	const record = (name: string, project: CommandFixture, operation: () => unknown) => {
 		let result: unknown = null;
 		let error: unknown = null;
 		try { result = operation() ?? null; } catch (failure) {

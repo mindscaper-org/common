@@ -53,7 +53,7 @@ void test('U20 custom action search reuses bounded frozen action text over repea
 });
 void test('U21 symbol searches reuse bounded normalized glyph names', t => {
 	let replacements = 0; const original = String.prototype.replaceAll;
-	String.prototype.replaceAll = function(this: string, search: string | RegExp, replacement: string | ((substring: string, ...args: unknown[]) => string)): string { if (String(this).startsWith('SYMBOL_')) replacements++; return Reflect.apply(original, this, [search, replacement]) as string; };
+	String.prototype.replaceAll = function(this: string, search: string | RegExp, replacement: string | ((substring: string, ...args: unknown[]) => string)) { if (String(this).startsWith('SYMBOL_')) replacements++; return Reflect.apply(original, this, [search, replacement]) as string; };
 	try { const find = prepareCustomToolbarSymbolSearch(Object.freeze(createFixtureArray(200, (i) => `SYMBOL_${i}`))); for (let i = 0; i < 30; i++) assert.deepEqual(find(' symbol_199 '), ['SYMBOL_199']); } finally { String.prototype.replaceAll = original; }
 	t.diagnostic(`symbol normalization calls ${replacements}`); assert.equal(replacements, 200);
 });
@@ -63,7 +63,7 @@ void test('U22 translation option-source presentation shares the current draft r
 	t.diagnostic(`draft option key reads ${reads}`); assert.ok(reads <= 400);
 });
 void test('U25 dynamics parameter presentation uses constant-time parameter membership', t => {
-	let reads = 0; const original = Array.prototype.includes; Array.prototype.includes = function(this: unknown[], search: unknown, from?: number): boolean { if (this.length > 100 && this[0] === 'lowCrossover') reads += this.length; return original.call(this, search, from); };
+	let reads = 0; const original = Array.prototype.includes; Array.prototype.includes = function(this: unknown[], search: unknown, from?: number) { if (this.length > 100 && this[0] === 'lowCrossover') reads += this.length; return original.call(this, search, from); };
 	const names = ['lowCrossover', 'highCrossover', 'attack', 'release', 'lowThreshold', 'lowRatio', 'lowGain', 'midThreshold', 'midRatio', 'midGain', 'highThreshold', 'highRatio', 'highGain', ...createFixtureArray(200, (i) => `p${i}`)];
 	const restorePrior = captureTestProperty(globalThis, 'React'); Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	try { const markup = renderToStaticMarkup(<AudacityDynamicsEffectLayout effectType="multiband-compressor" definition={{ params: Object.fromEntries(names.map(name => [name, {}])) }} renderParameter={(name: string) => <span>{name}</span>} copy={{}} />); assert.match(markup, /data-audacity-parameter="p199"/u); } finally { Array.prototype.includes = original; restorePrior(); }

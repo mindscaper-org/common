@@ -19,7 +19,7 @@ test('the production channel grid retains a cleared count draft and hidden routi
 			value={null} onCommit={value => { committed = value; }} onClose={() => undefined} />); });
 		const field = dom.one('[data-export-channel-mapping-field="outputs"]');
 		const input = field.querySelector('input'); assert.ok(input);
-		const change = async (value: string): Promise<void> => {
+		const change = async (value: string) => {
 			await act(async () => { reactProps(input).onChange({ target: { value } }); });
 		};
 		await change('');

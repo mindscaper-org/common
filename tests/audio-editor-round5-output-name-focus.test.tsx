@@ -47,7 +47,7 @@ async function mountedEditor(run: (editor: {
 		const input = dom.one('input');
 		const label = dom.one('.audio-editor-output-name-editor');
 		let retainedBlur = reactProps(label).onBlur;
-		const blur = (): void => {
+		const blur = () => {
 			if (label.isConnected) retainedBlur = reactProps(label).onBlur;
 			retainedBlur?.({ currentTarget: label, target: input });
 		};

@@ -168,6 +168,6 @@ function idleTimer() {
 	return idle;
 }
 
-function aggregateIncludes(error: unknown, pattern: RegExp): boolean {
+function aggregateIncludes(error: unknown, pattern: RegExp) {
 	return error instanceof AggregateError && error.errors.some((entry) => pattern.test(String(entry)));
 }

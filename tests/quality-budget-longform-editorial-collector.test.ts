@@ -102,7 +102,7 @@ function makeDiagnostic() {
 	};
 }
 
-function reporterOutput(value: unknown): string {
+function reporterOutput(value: unknown) {
 	return `✔ local diagnostic\nℹ ${JSON.stringify(value)}\nℹ tests 1\n`;
 }
 

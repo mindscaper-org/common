@@ -161,7 +161,7 @@ function testProject(revision: number, title: string): TestProject {
 	return { schemaVersion: 9, id: 'project', revision, title };
 }
 
-function projectPublicationBytes(project: TestProject): number {
+function projectPublicationBytes(project: TestProject) {
 	return estimateProjectRevisionPublication(project).currentAndRevision.bytes;
 }
 

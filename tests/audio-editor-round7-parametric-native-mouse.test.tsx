@@ -124,10 +124,10 @@ for (const input of ['mouse', 'keyboard'] as const) test(`Escape retires a nativ
 	});
 });
 
-async function begin(f: Fixture, pointerId = 1, pointerType = 'mouse'): Promise<void> {
+async function begin(f: Fixture, pointerId = 1, pointerType = 'mouse') {
 	await f.send('onPointerDown', { pointerId, pointerType, button: 0, buttons: 1, isPrimary: true, preventDefault() {} });
 }
-async function change(f: Fixture, value: number): Promise<void> {
+async function change(f: Fixture, value: number) {
 	await f.send('onChange', { currentTarget: { value: String(value) } });
 }
 
@@ -141,11 +141,11 @@ async function withRange(run: (fixture: Fixture) => Promise<void>): Promise<void
 	const listeners = new Map<string, Set<EventListenerOrEventListenerObject>>();
 	const documentProperties = new Map<string, PropertyDescriptor | undefined>();
 	for (const [key, value] of Object.entries({
-		addEventListener: (kind: string, listener: EventListenerOrEventListenerObject | null): void => {
+		addEventListener: (kind: string, listener: EventListenerOrEventListenerObject | null) => {
 			if (!listener) return;
 			const set = listeners.get(kind) ?? new Set(); set.add(listener); listeners.set(kind, set);
 		},
-		removeEventListener: (kind: string, listener: EventListenerOrEventListenerObject | null): void => {
+		removeEventListener: (kind: string, listener: EventListenerOrEventListenerObject | null) => {
 			if (listener) listeners.get(kind)?.delete(listener);
 		},
 	})) {
@@ -154,14 +154,14 @@ async function withRange(run: (fixture: Fixture) => Promise<void>): Promise<void
 	}
 	let value = 0, start: number | null = null, mounted = true;
 	const captures: number[] = [], commits: number[] = [], cancellations: number[] = [];
-	const render = (): void => root.render(<ParametricEqOutputRange disabled={false} value={value} minimum={-24} maximum={24}
+	const render = () => root.render(<ParametricEqOutputRange disabled={false} value={value} minimum={-24} maximum={24}
 		onBegin={() => { start ??= value; }} onValueChange={next => { value = next; render(); }}
 		onFinish={() => { if (start !== null) { commits.push(value); start = null; } }}
 		onCancel={() => { if (start !== null) { value = start; cancellations.push(start); start = null; render(); } }} onReset={() => undefined} />);
 	try {
 		await act(async () => render());
 		const input = dom.one('input');
-		Object.defineProperty(input, 'setPointerCapture', { value: (id: number): void => { captures.push(id); } });
+		Object.defineProperty(input, 'setPointerCapture', { value: (id: number) => { captures.push(id); } });
 		await run({ captures, commits, cancellations, value: () => value,
 			send: async (handler, event = {}) => { await act(async () => reactProps(input)[handler]?.({ currentTarget: input, ...event })); },
 			documentEvent: async (kind, fields = {}) => { await act(async () => {

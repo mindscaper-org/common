@@ -19,7 +19,7 @@ function matchingOwners(path: string): readonly string[] {
 		.map(group => String(group.name));
 }
 
-function sourceTree(path: string): ts.SourceFile {
+function sourceTree(path: string) {
 	return ts.createSourceFile(path, readFileSync(resolve(ROOT, path), 'utf8'), ts.ScriptTarget.Latest, true);
 }
 
@@ -46,7 +46,7 @@ test('the XML codec owner refuses database, protocol, text parser and filename n
 
 test('the codec has no runtime imports that could initialize an importing worker entry', () => {
 	const dependencies = new Set<string>();
-	function visit(node: ts.Node): void {
+	function visit(node: ts.Node) {
 		if ((ts.isImportDeclaration(node) || ts.isExportDeclaration(node)) && node.moduleSpecifier) {
 			assert.ok(ts.isStringLiteral(node.moduleSpecifier));
 			dependencies.add(node.moduleSpecifier.text);

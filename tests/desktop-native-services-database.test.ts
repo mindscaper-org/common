@@ -303,7 +303,7 @@ test('the same instance may renew its own lease', () => {
 
 let jobCounter = 0;
 
-function uniqueJobId(): string {
+function uniqueJobId() {
 	jobCounter += 1;
 	return jobCounter.toString(16).padStart(40, '0');
 }
@@ -314,7 +314,7 @@ function open(): DatabaseSync {
 	return database;
 }
 
-function grant(database: DatabaseSync): void {
+function grant(database: DatabaseSync) {
 	database.prepare(`
 		INSERT INTO durable_root_grants (grant_id, root_path, volume_identity, directory_identity, authorized_at_ms, revoked_at_ms)
 		VALUES (?, '/exports', 'volume-1', 'dev:1|ino:9', 0, NULL)
@@ -327,7 +327,7 @@ function checkList(schema: string, clause: string): readonly string[] {
 	return match[1].split(',').map((member) => member.trim().replaceAll("'", ''));
 }
 
-function queueRecord(overrides: Readonly<{ relativeDestination: string }>): NativeQueueRecordV2 {
+function queueRecord(overrides: Readonly<{ relativeDestination: string }>) {
 	return createNativeQueueRecordV2({
 		schemaFamily: 'framescaper', schemaVersion: 1,
 		jobId: uniqueJobId(),
@@ -350,7 +350,7 @@ function queueRecord(overrides: Readonly<{ relativeDestination: string }>): Nati
 	});
 }
 
-function insertRecord(database: DatabaseSync, record: NativeQueueRecordV2): void {
+function insertRecord(database: DatabaseSync, record: NativeQueueRecordV2) {
 	insertJob(database, {
 		...record,
 		inputFingerprints: JSON.stringify(record.inputFingerprints),
@@ -405,7 +405,7 @@ function insertJob(database: DatabaseSync, overrides: Record<string, unknown>): 
 	);
 }
 
-function pragma(database: DatabaseSync, name: string): number {
+function pragma(database: DatabaseSync, name: string) {
 	const row = database.prepare(`PRAGMA ${name}`).get() as Record<string, unknown>;
 	return Number(Object.values(row)[0]);
 }

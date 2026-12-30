@@ -416,11 +416,11 @@ function preparedTarget(fileName: () => string, events: string[], onCommit?: () 
 	};
 }
 
-function caseFor(format: string): ServiceCase {
+function caseFor(format: string) {
 	return SERVICE_CASES.find((entry) => entry.format === format)!;
 }
 
-function assertOrdered(events: readonly string[], before: string, after: string, message: string): void {
+function assertOrdered(events: readonly string[], before: string, after: string, message: string) {
 	assert.ok(events.indexOf(before) < events.indexOf(after), `${message}: ${before} before ${after}`);
 }
 
@@ -428,7 +428,7 @@ function assertPcmClose(
 	actual: readonly Float32Array[],
 	expected: readonly (readonly number[])[],
 	message: string,
-): void {
+) {
 	assert.equal(actual.length, expected.length, message);
 	for (let channel = 0; channel < expected.length; channel += 1) {
 		assert.equal(actual[channel].length, expected[channel].length, `${message}: channel ${channel}`);

@@ -357,7 +357,7 @@ function routedCommit(
 	project: ReturnType<typeof createSoundscaperProject>,
 	prepared: Readonly<MixRenderOperationCommit>,
 	next: () => number,
-): Readonly<MixRenderOperationCommit> {
+) {
 	return preserveProductionMixRenderRouting(
 		project as unknown as ControllerProject,
 		prepared,
@@ -366,7 +366,7 @@ function routedCommit(
 	);
 }
 
-function assertDirectOnly(project: ReturnType<typeof createSoundscaperProject>, trackId: string): void {
+function assertDirectOnly(project: ReturnType<typeof createSoundscaperProject>, trackId: string) {
 	const outgoing = project.mixer.edges.filter((edge) => edge.source.kind === 'track'
 		&& edge.source.id === trackId);
 	assert.equal(outgoing.length, 1);
@@ -402,6 +402,6 @@ function mediaClip(id: string, sourceId: string) {
 		sourceStartFrame: 0, sourceDurationFrames: 4, durationFrames: 4 });
 }
 
-function renderedSource(id: string, channelCount: number): ControllerSource {
+function renderedSource(id: string, channelCount: number) {
 	return mediaSource(id, channelCount) as ControllerSource;
 }

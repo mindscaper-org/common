@@ -514,7 +514,7 @@ function sourceAddIds(command: CurrentCommand): string[] {
 	return result;
 }
 
-function visit(command: CurrentCommand, callback: (candidate: CurrentCommand) => void): void {
+function visit(command: CurrentCommand, callback: (candidate: CurrentCommand) => void) {
 	callback(command);
 	if (command.type === 'batch') command.commands.forEach((child) => { visit(child, callback); });
 }

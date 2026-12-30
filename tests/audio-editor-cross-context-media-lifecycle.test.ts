@@ -259,11 +259,11 @@ async function sharedStores(prefix: string, backend: 'indexeddb' | 'opfs'): Prom
 	return { databaseName, indexedDB, files, first, second };
 }
 
-async function closeStores(fixture: SharedStoreFixture): Promise<void> {
+async function closeStores(fixture: SharedStoreFixture) {
 	await Promise.allSettled([fixture.first.close(), fixture.second.close()]);
 }
 
-function digest(bytes: Uint8Array): string {
+function digest(bytes: Uint8Array) {
 	return [...sha256(bytes)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 

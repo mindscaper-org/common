@@ -23,7 +23,7 @@ test('menu insertion forwards the chosen identity, keeps manager controls on reo
 		documentValue: { createElement: () => ({ dataset: {}, remove() {} }), querySelector: () => null,
 			body: { append() {} } } as unknown as Document,
 		createHostRoot: () => ({ render(node) { rendered = node; }, unmount() {} }) });
-	const props = (): SoundscaperNativeServicesDialogProps => (rendered as React.ReactElement<{
+	const props = () => (rendered as React.ReactElement<{
 		children: React.ReactElement<SoundscaperNativeServicesDialogProps>;
 	}>).props.children.props;
 	host.open('native-effect-manage', chorus.stablePluginId);

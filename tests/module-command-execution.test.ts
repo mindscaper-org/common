@@ -12,7 +12,7 @@ const repository = resolve(import.meta.dirname, '..');
 
 function fixture(browser: boolean, toolingBrowser: boolean) {
 	const root = allocateTestTempDirectorySync('module-command-execution-');
-	const write = (file: string, content: string): void => {
+	const write = (file: string, content: string) => {
 		ensureTestFileParentSync(join(root, file));
 		writeFileSync(join(root, file), content);
 	};

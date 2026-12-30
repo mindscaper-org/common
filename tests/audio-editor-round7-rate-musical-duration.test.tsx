@@ -75,7 +75,7 @@ for (const effect of [
 			dom.restore();
 		}
 
-		async function musicalFormat(field: ReactTestElement): Promise<void> {
+		async function musicalFormat(field: ReactTestElement) {
 			const button = field.querySelector('.timecode__format-button');
 			assert.ok(button);
 			await act(async () => { reactProps(button).onClick({ detail: 1 }); });
@@ -83,7 +83,7 @@ for (const effect of [
 			assert.ok(item);
 			await act(async () => { reactProps(item).onClick({}); });
 		}
-		async function enterDigits(field: ReactTestElement, digits: string): Promise<void> {
+		async function enterDigits(field: ReactTestElement, digits: string) {
 			const first = field.querySelector('.timecode-digit');
 			assert.ok(first);
 			first.focus();

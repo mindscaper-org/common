@@ -11,11 +11,11 @@ import { ClipHeader } from '../vendor/audacity-design-system/components/src/Clip
 import { TrackNew } from '../vendor/audacity-design-system/components/src/Track/TrackNew.tsx';
 import { createTimelineClipViewModel } from '../src/common/editor/ui/timeline/waveform-view-model.ts';
 
-function render(element: React.ReactElement): string {
+function render(element: React.ReactElement) {
 	return renderToStaticMarkup(React.createElement(ThemeProvider, null, element));
 }
 
-function badgeValues(markup: string): string[] {
+function badgeValues(markup: string) {
 	return [...markup.matchAll(/class="clip-header__badge-value">([^<]*)</gu)].map((match) => match[1]);
 }
 
@@ -78,14 +78,14 @@ const pitchProjection = {
 	rendering: { color: 'blue' },
 } as const;
 
-function projectedPitchCents(pitchCents: number): number {
+function projectedPitchCents(pitchCents: number) {
 	return createTimelineClipViewModel({
 		...pitchProjection,
 		clip: { ...pitchClip, pitchCents },
 	}).pitchCents;
 }
 
-function badgeFor(clipPitchCents: number): string[] {
+function badgeFor(clipPitchCents: number) {
 	return badgeValues(render(React.createElement(Clip, {
 		name: 'One',
 		width: 320,

@@ -459,7 +459,7 @@ function seedChunkedMedia(
 	sourceId: string,
 	chunks: readonly Readonly<Record<string, unknown>>[],
 	record: Readonly<Record<string, unknown>> = chunkedMediaRecord(sourceId),
-): void {
+) {
 	store.memory.mediaAssets.set(sourceId, structuredClone(record));
 	for (const chunk of chunks) {
 		const primaryKey = String(chunk.primaryKey ?? chunk.key);
@@ -523,11 +523,11 @@ function chunkIdentity(sourceId: string, index: number): Readonly<Record<string,
 	});
 }
 
-function tokenFor(sourceId: string): string {
+function tokenFor(sourceId: string) {
 	return `token-${sourceId}`;
 }
 
-function digest(bytes: Uint8Array): string {
+function digest(bytes: Uint8Array) {
 	return [...sha256(bytes)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
@@ -537,6 +537,6 @@ function exactArrayBuffer(bytes: Uint8Array): ArrayBuffer {
 	return buffer;
 }
 
-function uniqueDatabaseName(prefix: string): string {
+function uniqueDatabaseName(prefix: string) {
 	return `${prefix}-${Date.now()}-${Math.random()}`;
 }

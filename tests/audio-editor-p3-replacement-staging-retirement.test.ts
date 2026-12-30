@@ -17,7 +17,7 @@ for (const mode of ['success', 'locked', 'read-only'] as const) for (const short
 	const clip = createAudioClip({ id: 'instance', sourceId: source.id, durationFrames: 48_000, sourceDurationFrames: 48_000 });
 	const writer = await store.beginSourceWrite(source.storageKey, source);
 	await writer.write([new Float32Array(48_000).fill(.25)]); await writer.commit();
-	let releaseDeletion = (): void => {}, deletionStarted = false;
+	let releaseDeletion = () => {}, deletionStarted = false;
 	const deletion = new Promise<void>(resolve => { releaseDeletion = resolve; });
 	const controllerStore = new Proxy(store, { get(target, key) {
 		if (key === 'deleteSource') return async (id: string) => {
@@ -26,7 +26,7 @@ for (const mode of ['success', 'locked', 'read-only'] as const) for (const short
 		};
 		const value: unknown = Reflect.get(target, key, target); return typeof value === 'function' ? value.bind(target) : value;
 	} });
-	let lose = (): void => {}, readOnly = false; const lost = new Promise<void>(resolve => { lose = resolve; });
+	let lose = () => {}, readOnly = false; const lost = new Promise<void>(resolve => { lose = resolve; });
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY, store: controllerStore,
 		projectRuntime: runtime, sessionController: runtime.createSessionController(), engine: createMemoryEngine() as unknown as Options['engine'],
 		acquireProjectLock: async projectId => ({ projectId, readOnly: projectId === 'replacement' && readOnly,

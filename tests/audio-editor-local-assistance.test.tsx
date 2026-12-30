@@ -171,7 +171,7 @@ function selectionSnapshot(overrides: Partial<LocalAssistanceSnapshot>): LocalAs
 function renderLocalAssistance(
 	snapshot: LocalAssistanceSnapshot,
 	reviewedResultIdentity: string | null,
-): string {
+) {
 	return renderToStaticMarkup(<LocalAssistanceDialogView
 		copy={ENGLISH_COPY} snapshot={snapshot} surface="advanced"
 		reviewedResultIdentity={reviewedResultIdentity} onClose={() => undefined}
@@ -182,7 +182,7 @@ function renderLocalAssistance(
 	/>);
 }
 
-function acceptProposalButton(markup: string): string {
+function acceptProposalButton(markup: string) {
 	const tag = markup.match(/<button[^>]*>(?:<span[^>]*>)?Accept proposal/u);
 	assert.ok(tag, 'the advanced surface renders an acceptance control');
 	return tag[0];

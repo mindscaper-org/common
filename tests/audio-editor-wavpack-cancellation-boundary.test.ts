@@ -28,7 +28,7 @@ function deferred() {
 function outcome(promise: Promise<unknown>) {
 	return promise.then(value => ({ rejected: false as const, value }), (error: unknown) => ({ rejected: true as const, error }));
 }
-async function exactRejection(promise: Promise<unknown>, expected: unknown): Promise<void> {
+async function exactRejection(promise: Promise<unknown>, expected: unknown) {
 	const result = await outcome(promise); assert.equal(result.rejected, true);
 	if (result.rejected) assert.equal(Object.is(result.error, expected), true);
 }

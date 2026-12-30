@@ -249,7 +249,7 @@ test('corrupt paged derivative accounting fails before cache deletion', async ()
 	assert.equal(indexedDB.stats.activeTransactions, 0);
 });
 
-function instrumentedIndexedDB(): InstrumentedIndexedDB {
+function instrumentedIndexedDB() {
 	return createInstrumentedIndexedDB() as unknown as InstrumentedIndexedDB;
 }
 
@@ -272,13 +272,13 @@ function seedCachePair(
 	indexedDB: InstrumentedIndexedDB,
 	databaseName: string,
 	record: Readonly<Record<string, unknown>>,
-): void {
+) {
 	indexedDB.seedRecord(databaseName, VIDEO_DERIVATIVE_STORE_NAME, record);
 	indexedDB.seedRecord(databaseName, DERIVATIVE_CACHE_ENTRY_STORE_NAME, (
 		projectDerivativeCacheInventoryRecord(record, String(record.key))
 	));
 }
 
-function uniqueDatabaseName(prefix: string): string {
+function uniqueDatabaseName(prefix: string) {
 	return `${prefix}-${Date.now()}-${Math.random()}`;
 }

@@ -408,7 +408,7 @@ function runtimeWorkerPort(): FakeWorkerPort {
 
 function preparedWorkerPort(
 	onProcess: (message: unknown, port: FakeWorkerPort) => void,
-): FakeWorkerPort {
+) {
 	return new FakeWorkerPort((message, currentPort) => {
 		const request = message as Readonly<{ type: string; requestId: string }>;
 		if (request.type === REVIEWED_EFFECT_WORKER_PREPARE) {
@@ -460,7 +460,7 @@ class FakeWorkerPort implements ReviewedEffectWorkerPort {
 	}
 }
 
-function assertCode(operation: () => unknown, code: ReviewedEffectError['code']): void {
+function assertCode(operation: () => unknown, code: ReviewedEffectError['code']) {
 	assert.throws(operation, (error: unknown) => isCode(error, code));
 }
 
@@ -468,7 +468,7 @@ function isCode(error: unknown, code: ReviewedEffectError['code']): error is Rev
 	return error instanceof ReviewedEffectError && error.code === code;
 }
 
-function findSequence(bytes: Uint8Array, sequence: readonly number[]): number {
+function findSequence(bytes: Uint8Array, sequence: readonly number[]) {
 	for (let offset = 0; offset <= bytes.length - sequence.length; offset += 1) {
 		if (sequence.every((byte, index) => bytes[offset + index] === byte)) return offset;
 	}

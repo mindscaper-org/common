@@ -18,7 +18,7 @@ const defaults: DesktopProjectsDirectoryOptions = {
 	platform: 'linux', homePath, configHomePath, environment: {},
 };
 
-function fromConfiguration(configuration: string, options = defaults): Promise<string | null> {
+function fromConfiguration(configuration: string, options = defaults) {
 	return resolveDesktopProjectsDirectory({
 		...options, readFile: () => Promise.resolve(configuration),
 	});

@@ -27,7 +27,7 @@ function createPool(capacity = 2) {
 	return createNativeRealtimePacketPool({ capacity, channelCount: CHANNELS, frameCount: FRAMES });
 }
 
-function hasCode(code: NativeRealtimeErrorCode): (error: unknown) => boolean {
+function hasCode(code: NativeRealtimeErrorCode) {
 	return (error: unknown) => error instanceof NativeRealtimeProtocolError && error.code === code;
 }
 

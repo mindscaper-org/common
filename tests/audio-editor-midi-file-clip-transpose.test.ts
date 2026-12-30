@@ -21,7 +21,7 @@ const melody = (channel = 3, pitches = [69, 72], extraEvents: readonly MidiFileE
 			...extraEvents],
 	}],
 });
-const noteFields = (document: MidiFileDocument): number[][] => document.tracks.flatMap(track => track.notes.map(note =>
+const noteFields = (document: MidiFileDocument) => document.tracks.flatMap(track => track.notes.map(note =>
 	[note.pitch, note.startFrame, note.durationFrames, note.channel, note.velocity, note.releaseVelocity ?? 0]));
 
 test('Allegro File Export preserves an editable octave transposition, timing, and performance controls', async context => {

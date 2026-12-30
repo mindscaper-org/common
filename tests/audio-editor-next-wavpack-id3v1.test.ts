@@ -17,7 +17,7 @@ for (const trackNumber of [null, 7]) test(`File Open retains a WavPack recording
 	const encoded = await encodeDedicatedAudioPcm({ format: 'wavpack', input: new Uint8Array(pcm.buffer),
 		frameCount: pcm.length, sampleRate: 48_000, channelCount: 1, settings: { compressionLevel: 2 }, maximumOutputBytes: 1024 ** 2 }, dependencies);
 	const tag = new Uint8Array(128);
-	const write = (at: number, text: string): void => { tag.set(new TextEncoder().encode(text), at); };
+	const write = (at: number, text: string) => { tag.set(new TextEncoder().encode(text), at); };
 	write(0, 'TAG'); write(3, 'Field caf'); tag[12] = 0xe9; write(33, 'Ada'); write(63, 'Album'); write(93, '2026'); write(97, 'The comment');
 	if (trackNumber !== null) tag[126] = trackNumber;
 	tag[127] = 17; // Standard ID3v1 Rock genre.

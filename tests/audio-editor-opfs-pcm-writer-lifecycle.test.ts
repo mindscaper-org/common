@@ -142,11 +142,11 @@ function unavailableSyncWorker(): OpfsSyncStoragePort {
 	};
 }
 
-async function settleMicrotasks(): Promise<void> {
+async function settleMicrotasks() {
 	for (let turn = 0; turn < 10; turn += 1) await Promise.resolve();
 }
 
-async function waitFor(predicate: () => boolean): Promise<void> {
+async function waitFor(predicate: () => boolean) {
 	for (let attempt = 0; attempt < 20 && !predicate(); attempt += 1) await Promise.resolve();
 	assert.equal(predicate(), true, 'expected the PCM write to reach its backend');
 }

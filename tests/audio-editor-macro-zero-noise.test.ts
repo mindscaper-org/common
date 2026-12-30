@@ -21,7 +21,7 @@ for (const { output, frequencyRange } of [
 		type Options = NonNullable<Parameters<typeof controllerSession>[1]>;
 		type Render = (_project: unknown, range: { startFrame: number; endFrame: number }) => Promise<ReturnType<typeof audioBuffer>>;
 		let pcm: Float32Array = new Float32Array();
-		let releaseWriteLock = (): void => {};
+		let releaseWriteLock = () => {};
 		const lost = new Promise<void>(resolve => { releaseWriteLock = resolve; });
 		let readOnly = false;
 		const options: Options & { renderSnapshot: Render } = {

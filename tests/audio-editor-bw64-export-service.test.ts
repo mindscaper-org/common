@@ -173,7 +173,7 @@ function harness(strategy: 'offline' | 'realtime-stream') {
 	return { runtime, planOptions, wavOptions, wavChannelCounts, streamOptions, resamplerChannelCounts, renderProjects, errors };
 }
 
-function assertBw64Options(options: Record<string, unknown> | undefined): void {
+function assertBw64Options(options: Record<string, unknown> | undefined) {
 	assert.equal(options?.container, 'bw64');
 	if (Object.hasOwn(options ?? {}, 'channelCount')) assert.equal(options?.channelCount, 6);
 	assert.deepEqual(options?.preDataChunks, PRE_DATA);
@@ -181,7 +181,7 @@ function assertBw64Options(options: Record<string, unknown> | undefined): void {
 	assert.deepEqual(options?.bext, BEXT);
 }
 
-function assertBw64RenderProject(project: Record<string, unknown> | undefined): void {
+function assertBw64RenderProject(project: Record<string, unknown> | undefined) {
 	assert.equal(project?.masterChannels, 6);
 	const mixer = project?.mixer as ReturnType<typeof createDefaultMixerGraphV21> | undefined;
 	assert.equal(mixer?.outputs.find(({ role }) => role === 'main')?.channelCount, 6);

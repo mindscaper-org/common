@@ -538,7 +538,7 @@ function videoSource(id: string, digest: string): Record<string, unknown> {
 	});
 }
 
-function apply(project: AudioEditorProjectV17, command: unknown): AudioEditorProjectV17 {
+function apply(project: AudioEditorProjectV17, command: unknown) {
 	return applyEditorCommand(project, command as never, { now: NOW });
 }
 

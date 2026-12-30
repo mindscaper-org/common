@@ -22,7 +22,7 @@ test('graph build classifies each group, send and cue once and preserves paramet
 	const context = new MockAudioContext();
 	let visits = 0;
 	const original = Array.prototype.some;
-	Array.prototype.some = function<T>(this: T[], predicate: (value: T, index: number, array: T[]) => unknown, receiver?: unknown): boolean {
+	Array.prototype.some = function<T>(this: T[], predicate: (value: T, index: number, array: T[]) => unknown, receiver?: unknown) {
 		return original.call(this, (value: T, index: number, array: T[]) => { visits++; return predicate.call(receiver, value, index, array); });
 	};
 	try {

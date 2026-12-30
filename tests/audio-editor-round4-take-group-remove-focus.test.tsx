@@ -26,7 +26,7 @@ for (const destination of ['group-picker', 'close', 'other-control'] as const) {
 			removeGroup(id: string) { removed.push(id); return pending; },
 		} } };
 		const original = project();
-		const render = async (keepRemoved: boolean): Promise<void> => {
+		const render = async (keepRemoved: boolean) => {
 			await act(async () => { root.render(<>
 				<button data-other-control type="button">Other authoring</button>
 				<TakeCompDialog productId="soundscaper" controller={controller}

@@ -20,7 +20,7 @@ interface DerivativeStore extends Omit<ReturnType<typeof createProjectStore>, 's
 	loadVideoDerivative: VideoDerivativeRepository['loadDerivative'];
 }
 const PAYLOAD = Uint8Array.of(82, 73, 70, 70, 1, 2, 3, 4);
-function poster(bytes: Uint8Array<ArrayBuffer> = PAYLOAD): Blob { return new Blob([bytes], { type: 'image/webp' }); }
+function poster(bytes: Uint8Array<ArrayBuffer> = PAYLOAD) { return new Blob([bytes], { type: 'image/webp' }); }
 
 for (const type of ['poster', 'thumbnail']) test(`a ${type} survives IndexedDB implementations that cannot clone Blob payloads`, async () => {
 	const fixture = await storageFixture();

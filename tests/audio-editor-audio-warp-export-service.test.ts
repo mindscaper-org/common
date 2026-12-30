@@ -171,7 +171,7 @@ function decodeFloat32Wav(bytes: Uint8Array): Float32Array {
 	throw new Error('Exported WAV has no data chunk.');
 }
 
-function assertSignal(actual: Float32Array, expected: Float32Array): void {
+function assertSignal(actual: Float32Array, expected: Float32Array) {
 	assert.equal(actual.length, expected.length);
 	for (let frame = 0; frame < expected.length; frame += 1) {
 		assert.ok(Math.abs(actual[frame] - expected[frame]) <= 0.000_001, `frame ${frame}`);
@@ -185,10 +185,10 @@ function concatenate(chunks: readonly Uint8Array[]): Uint8Array {
 	return output;
 }
 
-function byteLength(chunks: readonly Uint8Array[]): number {
+function byteLength(chunks: readonly Uint8Array[]) {
 	return chunks.reduce((total, chunk) => total + chunk.byteLength, 0);
 }
 
-function ascii(bytes: Uint8Array, start: number, end: number): string {
+function ascii(bytes: Uint8Array, start: number, end: number) {
 	return String.fromCharCode(...bytes.subarray(start, end));
 }

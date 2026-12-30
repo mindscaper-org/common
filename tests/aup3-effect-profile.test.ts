@@ -247,7 +247,7 @@ function parameterNode(name: string, value: string) {
 	};
 }
 
-function countBlobs(entries: readonly unknown[]): number {
+function countBlobs(entries: readonly unknown[]) {
 	let count = 0;
 	for (const value of entries) {
 		const entry = value as { kind?: string; node?: { content?: readonly unknown[] } };

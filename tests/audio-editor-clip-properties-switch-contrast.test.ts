@@ -29,7 +29,7 @@ test('the actual Reverse switch stylesheet keeps its thumb and track distinguish
 				'--stage-raised': theme.background.surface.inset,
 				'--accent': theme.accent.primary,
 			};
-			const resolve = (value: string | undefined): string => {
+			const resolve = (value: string | undefined) => {
 				assert.ok(value, 'the stylesheet defines the switch color');
 				const token = /^var\((--[\w-]+),\s*([^)]*)\)$/u.exec(value);
 				return token ? tokens[token[1]] ?? token[2] : value;

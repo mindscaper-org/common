@@ -89,11 +89,11 @@ function segment(startFrame: number, endFrame: number, text: string) {
 	return { startFrame, endFrame, text, words: [], speaker: null };
 }
 
-function words(prefix: string, count: number): string {
+function words(prefix: string, count: number) {
 	return createFixtureArray(count, (index) => `${prefix}-${index}`).join(' ');
 }
 
-function tokenId(value: string): number {
+function tokenId(value: string) {
 	let result = 17;
 	for (const character of value) result = (result * 31 + character.codePointAt(0)!) >>> 0;
 	return result;

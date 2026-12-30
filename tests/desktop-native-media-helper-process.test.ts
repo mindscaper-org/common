@@ -174,7 +174,7 @@ function handle(completion: Promise<unknown>) {
 	return Object.freeze({ completion, cancel: async () => undefined });
 }
 
-async function tick(): Promise<void> {
+async function tick() {
 	await new Promise<void>((resolve) => setImmediate(resolve));
 }
 

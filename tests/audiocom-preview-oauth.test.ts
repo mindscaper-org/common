@@ -14,7 +14,7 @@ const env = {
 	AUDIOCOM_OAUTH_MASTER_KEY: `v1:${Buffer.alloc(32, 9).toString('base64url')}`,
 	AUDIOCOM_OAUTH_REDIRECT_URI: callback,
 };
-const request = (origin: string, path = 'start', body: unknown = { client: 'web' }): Request => new Request(`${origin}/api/audiocom/oauth/${path}`, {
+const request = (origin: string, path = 'start', body: unknown = { client: 'web' }) => new Request(`${origin}/api/audiocom/oauth/${path}`, {
 	method: 'POST', headers: { Origin: origin, 'Content-Type': 'application/json', 'Sec-Fetch-Site': 'same-origin' }, body: JSON.stringify(body),
 });
 

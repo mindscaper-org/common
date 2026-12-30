@@ -19,11 +19,11 @@ const base = {
 	backgroundColor: '#000000ff',
 };
 
-function pixel(pixels: Uint8Array, width: number, x: number, y: number): number[] {
+function pixel(pixels: Uint8Array, width: number, x: number, y: number) {
 	return Array.from(pixels.subarray((y * width + x) * 4, (y * width + x) * 4 + 4));
 }
 
-function foregroundCount(pixels: Uint8Array, width: number, x: number): number {
+function foregroundCount(pixels: Uint8Array, width: number, x: number) {
 	let count = 0;
 	for (let y = 0; y < pixels.length / width / 4; y += 1) {
 		const offset = (y * width + x) * 4;

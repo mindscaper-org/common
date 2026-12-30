@@ -330,7 +330,7 @@ function propagateSample(
 	time: number,
 	output: Float32Array,
 	frame: number,
-): void {
+) {
 	for (const connection of node.connections) {
 		if (connection.kind === 'destination') {
 			output[frame] = (output[frame] ?? 0) + value;

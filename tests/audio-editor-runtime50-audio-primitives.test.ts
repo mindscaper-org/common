@@ -8,7 +8,7 @@ import { reconcileEngineChannelMeters } from '../src/common/editor/engine/engine
 import { readParametricEqSpectrumEntry, type EffectAnalyserEntry } from '../src/common/editor/engine/effect-spectrum.ts';
 import { ParallelStackDelay } from '../src/common/editor/engine/parallel-stack-routing.ts';
 
-function countNumbers(run: () => void): number {
+function countNumbers(run: () => void) {
 	const original = globalThis.Number;
 	let count = 0;
 	globalThis.Number = new Proxy(original, { apply(target, receiver, args) {

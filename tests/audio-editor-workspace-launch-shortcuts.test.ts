@@ -53,7 +53,7 @@ function fakeController(options: Readonly<{ ready?: PromiseLike<unknown> }> = {}
 	};
 }
 
-async function flush(): Promise<void> {
+async function flush() {
 	for (let turn = 0; turn < 4; turn += 1) await Promise.resolve();
 }
 

@@ -91,7 +91,7 @@ test('changed-content audio probe preserves cancellation', async () => {
 	);
 });
 
-function wavFile(channels: readonly Float32Array[], sampleRate: number): File {
+function wavFile(channels: readonly Float32Array[], sampleRate: number) {
 	return file(encodeWav(channels, { sampleRate, float: true, dither: 'none' }), 'replacement.wav', 'audio/wav');
 }
 

@@ -103,7 +103,7 @@ export function createNodeWebAudioEngineFactory(context: TestContext): NodeWebAu
 		BaseAudioContext: nativeAudio.BaseAudioContext,
 	};
 	const previous = new Map<string, PropertyDescriptor | undefined>();
-	const restoreGlobals = (): void => {
+	const restoreGlobals = () => {
 		Object.defineProperty(bufferPrototype, 'getChannelData', channelDescriptor);
 		for (const [name, descriptor] of [...previous].reverse()) {
 			restoreTestProperty(globalThis, name, descriptor);
@@ -194,7 +194,7 @@ function ownWorkletRelease(worklet: AudioWorklet): () => Promise<void> {
 	const release: unknown = Reflect.get(worklet, releaseKey);
 	if (typeof release !== 'function') throw new TypeError('Node Web Audio worker release must be callable.');
 	let pending: Promise<void> | undefined;
-	const releaseOnce = (): Promise<void> => {
+	const releaseOnce = () => {
 		pending ??= (async () => { const result: unknown = Reflect.apply(release, worklet, []); await result; })();
 		return pending;
 	};

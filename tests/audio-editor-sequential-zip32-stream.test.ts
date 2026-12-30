@@ -73,7 +73,7 @@ test('sequential ZIP32 streams apply sink backpressure and reject overlapping ad
 	let maximumActiveWrites = 0;
 	const sink = new MemorySink();
 	const originalWrite = sink.write.bind(sink);
-	sink.write = async (chunk: Uint8Array): Promise<void> => {
+	sink.write = async (chunk: Uint8Array) => {
 		activeWrites += 1;
 		maximumActiveWrites = Math.max(maximumActiveWrites, activeWrites);
 		try {
@@ -119,7 +119,7 @@ test('sequential ZIP32 streams slice byte inputs and await each sink write', asy
 	let writeStarted = false;
 	const sink = new MemorySink();
 	const originalWrite = sink.write.bind(sink);
-	sink.write = async (chunk: Uint8Array): Promise<void> => {
+	sink.write = async (chunk: Uint8Array) => {
 		if (!writeStarted) {
 			writeStarted = true;
 			await firstWrite.promise;
@@ -264,7 +264,7 @@ test('aborting ZIP32 finalization aborts promptly and never publishes the sink',
 	let abortCount = 0;
 	const sink = new MemorySink();
 	const originalWrite = sink.write.bind(sink);
-	sink.write = async (chunk: Uint8Array): Promise<void> => {
+	sink.write = async (chunk: Uint8Array) => {
 		if (blockWrites) {
 			blockedWriteStarted = true;
 			await finalWrite.promise;
@@ -275,7 +275,7 @@ test('aborting ZIP32 finalization aborts promptly and never publishes the sink',
 		closeCount += 1;
 		return concatenate(sink.chunks);
 	};
-	sink.abort = async (): Promise<void> => { abortCount += 1; };
+	sink.abort = async () => { abortCount += 1; };
 	const archive = await createSequentialZip32Archive(sink);
 	await archive.add('entry.raw', Uint8Array.of(1));
 	blockWrites = true;

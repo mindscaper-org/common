@@ -85,7 +85,7 @@ test('real lossless VP9 alpha survives claim custody, all-frame decode verificat
 		const jobId = await registry.createJob();
 		const executablePath = join(executableDirectory!, process.platform === 'win32' ? 'ffmpeg.exe' : 'ffmpeg');
 		const ffprobePath = join(executableDirectory!, process.platform === 'win32' ? 'ffprobe.exe' : 'ffprobe');
-		const digest = async (path: string): Promise<string> => createHash('sha256').update(await readFile(path)).digest('hex');
+		const digest = async (path: string) => createHash('sha256').update(await readFile(path)).digest('hex');
 		const ffmpegSha256 = await digest(executablePath); const ffprobeSha256 = await digest(ffprobePath);
 		const admission = { executablePath, version: 'test-authenticated', capabilityGeneration: 'alpha-test',
 			identity: { version: 'test-authenticated', ffmpegSha256, ffprobePath, ffprobeSha256, executablePairClosureSha256:

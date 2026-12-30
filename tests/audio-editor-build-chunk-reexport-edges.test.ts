@@ -25,7 +25,7 @@ import {
 
 const REPOSITORY_ROOT = new URL('../', import.meta.url);
 
-function sourceOf(path: string): string {
+function sourceOf(path: string) {
 	return readFileSync(fileURLToPath(new URL(path, REPOSITORY_ROOT)), 'utf8');
 }
 

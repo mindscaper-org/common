@@ -114,7 +114,7 @@ test('the Matroska timing probe does not substitute packet starts for laced, hid
 
 function blobFor(fixture: Readonly<{
 	readonly file: Readonly<{ readonly buffer: Uint8Array; readonly mimeType: string }>;
-}>): Blob {
+}>) {
 	return new Blob([Uint8Array.from(fixture.file.buffer)], { type: fixture.file.mimeType });
 }
 

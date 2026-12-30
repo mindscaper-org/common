@@ -39,7 +39,7 @@ function binding(
 	direction: 'host-to-helper' | 'helper-to-host',
 	bytes = Uint8Array.of(1, 2, 3, 4),
 	overrides: Readonly<Record<string, unknown>> = {},
-): HelperDataPlaneBinding {
+) {
 	return {
 		dataPlaneVersion: 1,
 		transport: 'message-port',

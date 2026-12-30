@@ -359,7 +359,7 @@ function zip64DescriptorOptions(): ArchiveOptions {
 	return { zip64: true, dataDescriptor: true, dataDescriptorSignature: true };
 }
 
-async function writeArchive(options: ArchiveOptions): Promise<Blob> {
+async function writeArchive(options: ArchiveOptions) {
 	return writeNamedArchive('entry.bin', options);
 }
 
@@ -428,7 +428,7 @@ function dataView(bytes: Uint8Array): DataView {
 	return dataViewOf(bytes);
 }
 
-async function assertLayoutRejects(bytes: Uint8Array, pattern: RegExp): Promise<void> {
+async function assertLayoutRejects(bytes: Uint8Array, pattern: RegExp) {
 	await assert.rejects(
 		validateScapeArchiveLayout(new Blob([exactArrayBuffer(bytes)])),
 		pattern,
@@ -487,6 +487,6 @@ function removeByte(source: Uint8Array, offset: number): Uint8Array {
 	return bytes;
 }
 
-function exactArrayBuffer(bytes: Uint8Array): ArrayBuffer {
+function exactArrayBuffer(bytes: Uint8Array) {
 	return bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
 }

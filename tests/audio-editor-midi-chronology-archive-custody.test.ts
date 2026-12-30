@@ -125,7 +125,7 @@ for (const delta of [0, 1, 3]) test(`quantized panic${delta} retains its exact b
 	assert.ok((await readCustodyPcm(portable.store, afterSource))[0]?.slice(512, 4608).every(sample => sample === 0));
 });
 
-function assertShortPanicPcm(channels: readonly (readonly number[])[]): void {
+function assertShortPanicPcm(channels: readonly (readonly number[])[]) {
 	assert.equal(channels.length, 1);
 	const samples = channels[0]; assert.ok(samples && samples.length > 4608);
 	assert.equal(samples[0], 0);
@@ -135,7 +135,7 @@ function assertShortPanicPcm(channels: readonly (readonly number[])[]): void {
 	assert.ok(samples.slice(2).every(sample => sample === 0));
 }
 
-function assertDeliveredPanicPcm(channels: readonly (readonly number[])[]): void {
+function assertDeliveredPanicPcm(channels: readonly (readonly number[])[]) {
 	assert.equal(channels.length, 1);
 	const samples = channels[0]; assert.ok(samples && samples.length > 4608);
 	assert.equal(samples[0], 0);

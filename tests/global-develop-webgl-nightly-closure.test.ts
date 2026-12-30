@@ -15,7 +15,7 @@ const SPEC = 'tests/browser/framescaper-global-develop-parity.spec.js';
 
 test('native global renderer entry bundles the real Frame authoring and compositor with no external browser imports', async () => {
 	const source = createSourceFile(SPEC, await readFile(resolve(ROOT, SPEC), 'utf8'), ScriptTarget.Latest, true), entries: string[] = [];
-	function visit(node: Node): void {
+	function visit(node: Node) {
 		if (isNewExpression(node) && isIdentifier(node.expression) && node.expression.text === 'URL'
 			&& node.arguments?.length === 2 && isStringLiteralLike(node.arguments[0])
 			&& node.arguments[1].getText() === 'import.meta.url') entries.push(node.arguments[0].text);

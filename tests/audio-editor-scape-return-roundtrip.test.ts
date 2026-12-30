@@ -213,7 +213,7 @@ function projectStructures(project: AudioEditorProjectCurrent): Readonly<{
 
 function assetDigests(exported: Readonly<{
 	manifest: Readonly<{ assets: ReadonlyArray<Readonly<{ sha256: string }>> }>;
-}>): string[] {
+}>) {
 	return exported.manifest.assets.map(({ sha256 }) => sha256).sort();
 }
 
@@ -228,7 +228,7 @@ async function storedSamples(store: ProjectStore, storageKey: string): Promise<n
 	return samples;
 }
 
-async function persistPcm(store: ProjectStore, sourceId: string, samples: readonly number[]): Promise<void> {
+async function persistPcm(store: ProjectStore, sourceId: string, samples: readonly number[]) {
 	const writer = await store.beginSourceWrite(sourceId, {
 		name: `${sourceId}.wav`,
 		mimeType: 'audio/wav',
@@ -239,7 +239,7 @@ async function persistPcm(store: ProjectStore, sourceId: string, samples: readon
 	await writer.commit();
 }
 
-function audioAssetDigest(samples: readonly number[]): string {
+function audioAssetDigest(samples: readonly number[]) {
 	const bytes = Buffer.alloc(4 + samples.length * Float32Array.BYTES_PER_ELEMENT);
 	bytes.writeUInt32LE(samples.length, 0);
 	for (const [index, sample] of samples.entries()) {

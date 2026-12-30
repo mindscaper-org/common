@@ -19,7 +19,7 @@ import type {
 	DerivedSourceRecord,
 } from '../src/common/editor/controller/track-audio/track-domain-types.ts';
 
-function projectFixture(overrides: Partial<ControllerProject> = {}): ControllerProject {
+function projectFixture(overrides: Partial<ControllerProject> = {}) {
 	return {
 		schemaFamily: 'soundscaper',
 		schemaVersion: 1,

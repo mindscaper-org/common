@@ -308,7 +308,7 @@ async function claimedCarrierWithBytes(root: string) {
 
 async function observeReads(
 	context: TestContext, root: string, beforeRead: (length: number) => void | Promise<void>,
-): Promise<void> {
+) {
 	const probe = await open(join(root, 'read-probe'), 'wx+');
 	const prototype = Object.getPrototypeOf(probe) as Pick<FileHandle, 'read'>;
 	await probe.close();

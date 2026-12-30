@@ -79,7 +79,7 @@ class ShareCache {
 	}
 }
 
-function mediaFile(name: string, contents: string, type = 'audio/wav'): File {
+function mediaFile(name: string, contents: string, type = 'audio/wav') {
 	return new File([new TextEncoder().encode(contents)], name, { type });
 }
 
@@ -138,7 +138,7 @@ async function collect(t: TestContext, options: Readonly<{
 	return { addresses, errors, launches, result };
 }
 
-function names(files: readonly File[]): string[] {
+function names(files: readonly File[]) {
 	return files.map((file) => file.name);
 }
 
@@ -255,7 +255,7 @@ test('a claimant keeps every body while a new worker submission prunes its manif
 				},
 			}));
 		},
-		delete: (url: string): Promise<boolean> => cache.delete(url),
+		delete: (url: string) => cache.delete(url),
 	};
 	const deliveries: LaunchedFiles[] = [];
 	const collection = collectSharedFiles({
@@ -519,7 +519,7 @@ async function mountedWorkspace(options: Readonly<{
 		imported,
 		errors,
 		collects,
-		mount: async (): Promise<void> => {
+		mount: async () => {
 			mounted = true;
 			await act(async () => {
 				root.render(createElement(LaunchedFileImportsHarness, {
@@ -535,10 +535,10 @@ async function mountedWorkspace(options: Readonly<{
 				}));
 			});
 		},
-		settle: async (): Promise<void> => {
+		settle: async () => {
 			await act(async () => { await Promise.resolve(); await Promise.resolve(); });
 		},
-		cleanup: async (): Promise<void> => {
+		cleanup: async () => {
 			if (mounted) await act(async () => { root.unmount(); });
 			actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
 			dom.restore();

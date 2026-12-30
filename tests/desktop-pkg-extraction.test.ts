@@ -150,7 +150,7 @@ test('portable PKG auditing restores the installed file inventory from AppleDoub
 	await assert.rejects(lstat(join(payload, 'Soundscaper.app/Contents/MacOS/._Soundscaper')), { code: 'ENOENT' });
 });
 
-async function packageFixture(root: string, location = '/Applications', identity = 'org.soundscaper.desktop'): Promise<void> {
+async function packageFixture(root: string, location = '/Applications', identity = 'org.soundscaper.desktop') {
 	const component = join(root, 'org.soundscaper.desktop.pkg');
 	await mkdir(join(component, 'Payload', 'Soundscaper.app'), { recursive: true });
 	await writeFile(join(component, 'PackageInfo'), `<pkg-info identifier="${identity}" install-location="${location}"/>`);

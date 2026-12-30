@@ -217,7 +217,7 @@ test('captures generator and probe method receivers without retaining their raw 
 	let rawReceiverReads = 0;
 	let generatorCalls = 0;
 	let probeCalls = 0;
-	function guardedReceiver<Value extends object>(target: Value): Value {
+	function guardedReceiver<Value extends object>(target: Value) {
 		return new Proxy(target, {
 			get(value, key, receiver) {
 				if (afterCapture) rawReceiverReads += 1;
@@ -543,7 +543,7 @@ function zeroCounters(): Record<string, number> {
 	};
 }
 
-async function waitFor(predicate: () => boolean): Promise<void> {
+async function waitFor(predicate: () => boolean) {
 	for (let attempts = 0; attempts < 100; attempts += 1) {
 		if (predicate()) return;
 		await new Promise<void>((resolve) => setImmediate(resolve));

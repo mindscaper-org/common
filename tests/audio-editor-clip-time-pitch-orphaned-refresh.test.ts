@@ -168,7 +168,7 @@ function cacheEntry(
 function audioBufferFixture(
 	channels: readonly Float32Array[] = [new Float32Array(4)],
 	sampleRate = 48_000,
-): AudioBuffer {
+) {
 	return {
 		length: channels[0]?.length ?? 0,
 		numberOfChannels: channels.length,

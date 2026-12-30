@@ -158,7 +158,7 @@ async function mount(context: TestContext, initial: View) {
 		selector === '.audio-editor-track-row[data-track-index="0"]' ? row : query(selector)
 	));
 	const queryAll = row.querySelectorAll.bind(row);
-	context.mock.method(row, 'querySelectorAll', (selector: string): ReactTestElement[] => (
+	context.mock.method(row, 'querySelectorAll', (selector: string) => (
 		selector === '[data-clip-id][role="group"]'
 			? queryAll('[data-clip-id]').filter(element => element.getAttribute('role') === 'group')
 			: queryAll(selector)

@@ -211,7 +211,7 @@ async function runMetronome(
 }
 
 /** Let the scheduler's awaited audio-context lookup resolve before advancing the clock. */
-async function settle(): Promise<void> {
+async function settle() {
 	for (let turn = 0; turn < 8; turn += 1) await Promise.resolve();
 }
 

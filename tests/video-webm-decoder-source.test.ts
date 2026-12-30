@@ -34,7 +34,7 @@ const RECORDED_WEBM =
 	+ 'RAErF0AA+4ICXaC+oZmBAqAAMQIAABAJIADAAMLBf6AARAErF0AAdaGcpprugQGllTECAAMQCSAAwADCwX+gAEQBKxdAAPuC'
 	+ 'An6gvqGZgQLBADECAAAQCSAAwADCwX+gAEQBKxdAAHWhnKaa7oEBpZUxAgADEAkgAMAAwsF/oABEASsXQAD7ggKgoL6hmYEC'
 	+ '4gAxAgAAEAkgAMAAwsF/oABEASsXQAB1oZymmu6BAaWVMQIAAxAJIADAAMLBf6AARAErF0AA+4ICwQ==';
-function recording(): File { return new File([Buffer.from(RECORDED_WEBM, 'base64')], 'Screen recording.webm', { type: 'video/webm' }); }
+function recording() { return new File([Buffer.from(RECORDED_WEBM, 'base64')], 'Screen recording.webm', { type: 'video/webm' }); }
 
 test('a finite video-only WebM decoder view starts at the same zero-based clock as its timing asset', async () => {
 	const fixture = offsetVideoWebmFixture();

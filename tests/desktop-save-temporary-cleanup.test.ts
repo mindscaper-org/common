@@ -12,7 +12,7 @@ import { thrownValueMessage } from '../src/common/foundation/thrown-value-messag
 
 const TEST_OWNER = Object.freeze({ name: 'renderer-test-owner' });
 
-function createManager(options: Readonly<Record<string, unknown>>): AtomicSaveManager {
+function createManager(options: Readonly<Record<string, unknown>>) {
 	return new AtomicSaveManager(options as ConstructorParameters<typeof AtomicSaveManager>[0]);
 }
 

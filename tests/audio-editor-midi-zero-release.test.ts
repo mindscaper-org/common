@@ -17,7 +17,7 @@ function raw(zero: boolean, releaseVelocity = 0, endDelta = 16): Uint8Array<Arra
 		77, 84, 114, 107, 0, 0, 0, events.length, ...events]);
 }
 
-const peak = (values: Float32Array): number => values.reduce((maximum, value) => Math.max(maximum, Math.abs(value)), 0);
+const peak = (values: Float32Array) => values.reduce((maximum, value) => Math.max(maximum, Math.abs(value)), 0);
 
 for (const zero of [false, true]) for (const releaseVelocity of [0, 81]) test(`public import/export preserves immediate release: zero=${zero}, velocity=${releaseVelocity}`, async () => {
 	const fixture = midiServiceFixture({ sampleRate: 48_000 });

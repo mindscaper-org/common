@@ -33,7 +33,7 @@ for (const variant of ['secondary-down', 'foreign-up', 'foreign-cancel', 'own-co
 				const found = dom.one('.audio-editor-parametric-eq__output').querySelectorAll('input').find(node => node.type === 'range');
 				assert.ok(found); return found;
 			};
-			const send = async (handler: string, event: Readonly<Record<string, unknown>>): Promise<void> => {
+			const send = async (handler: string, event: Readonly<Record<string, unknown>>) => {
 				await act(async () => { reactProps(slider())[handler]?.({ currentTarget: { hasPointerCapture: () => false }, ...event }); });
 			};
 			const start = (pointerId: number, isPrimary = true, preventDefault = (): void => undefined) => ({

@@ -9,7 +9,7 @@ import {
 	type PlatformCapabilityScope,
 } from '../src/common/editor/platform-capabilities.ts';
 
-function runtimeConstructor(): () => void {
+function runtimeConstructor() {
 	return function RuntimeConstructor() {};
 }
 

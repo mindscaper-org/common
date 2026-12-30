@@ -85,7 +85,7 @@ test('noise gate hold protects the gap before release, and a zero reduction reco
 });
 
 test('frequency-selective gating retains bass while reducing high frequencies', () => {
-	function amplitude(frequency: number): number {
+	function amplitude(frequency: number) {
 		const input = createFixtureSamples(8000, (frame) => .001 * Math.sin(2 * Math.PI * frequency * frame / sampleRate));
 		const processor = createNoiseGateProcessor({ sampleRate, channelCount: 1,
 			params: { gateFrequency: 1000, rangeDb: -100 } });

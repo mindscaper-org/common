@@ -50,6 +50,6 @@ test('a chosen stereo layout duplicates a mono render in buffered and streamed p
 	assert.deepEqual(packets, [buffered]);
 });
 
-function invalidAudio(): Error {
+function invalidAudio() {
 	return new Error('Invalid Mix and Render audio.');
 }

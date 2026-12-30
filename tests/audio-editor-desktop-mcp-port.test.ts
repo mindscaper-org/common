@@ -186,7 +186,7 @@ test('desktop MCP awaits asynchronous command publication and reports its failur
 			fileService: { onMcpRequest: next => { listener = next; return () => { listener = undefined; }; },
 				respondMcpRequest: response => { responses.push(response); } },
 		});
-		const send = (args: unknown): void => { listener?.({ requestId: 'move', operation: 'execute_editor_command', args }); };
+		const send = (args: unknown) => { listener?.({ requestId: 'move', operation: 'execute_editor_command', args }); };
 		try {
 			send({ projectId: 'project', expectedRevision: 2,
 				command: { type: 'clip/move', clipId: 'midi', trackId: 'different-instrument', timelineStartFrame: 0 } });

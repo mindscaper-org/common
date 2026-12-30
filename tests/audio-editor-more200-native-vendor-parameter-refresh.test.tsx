@@ -27,7 +27,7 @@ test('closing a vendor window refreshes generated controls from the edited nativ
 		onmessage: ((event: { data: Record<string, unknown> }) => void) | null = null;
 		start(): void {}
 		postMessage(message: Record<string, unknown>): void {
-			const reply = (fields: Record<string, unknown>): void => {
+			const reply = (fields: Record<string, unknown>) => {
 				queueMicrotask(() => this.onmessage?.({ data: { requestId: message.requestId, ...fields } }));
 			};
 			if (message.type === CONTROL.attach) reply({ type: CONTROL.attached, generation: 1 });
@@ -53,7 +53,7 @@ test('closing a vendor window refreshes generated controls from the edited nativ
 	let state: SoundscaperNativeServicesDialogState = { ...EMPTY_SOUNDSCAPER_NATIVE_SERVICES_DIALOG_STATE,
 		pluginInstance: { instanceId, entryId: 'gain', stablePluginId: 'org.test.gain', format: 'clap', binarySha256: 'a'.repeat(64),
 			inputChannels: 2, outputChannels: 2, state: 'ready', enabled: true, bypassed: false, latencySamples: 0 } };
-	const render = async (): Promise<void> => {
+	const render = async () => {
 		await act(async () => { root.render(<SoundscaperNativeEffectManagePanel copy={SOUNDSCAPER_NATIVE_SERVICES_COPY}
 			state={state} disabled={false} perform={() => {}} />); });
 	};

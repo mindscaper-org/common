@@ -152,7 +152,7 @@ function loopingFixtureClip(project: ReturnType<typeof fixture>) {
 	return { ...clip, durationFrames: clip.durationFrames };
 }
 
-function assertInterchangeRoundtrip(document: MidiFileDocument): void {
+function assertInterchangeRoundtrip(document: MidiFileDocument) {
 	const content = (value: MidiFileDocument) => value.tracks.filter(track => track.notes.length).map(track => ({
 		notes: track.notes.map(({ id: _id, onsetStop, ...note }) => ({ ...note, ...(!!onsetStop && { onsetStop }) }))
 			.sort((a, b) => a.startFrame - b.startFrame || a.pitch - b.pitch),

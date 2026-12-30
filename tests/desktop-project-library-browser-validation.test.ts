@@ -75,7 +75,7 @@ test('freeze bindings retain their digest and UTF-8 identity limits without a gl
 	});
 });
 
-function withoutNodeBuffer(run: () => void): void {
+function withoutNodeBuffer(run: () => void) {
 	const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'Buffer')!;
 	try {
 		Reflect.deleteProperty(globalThis, 'Buffer');

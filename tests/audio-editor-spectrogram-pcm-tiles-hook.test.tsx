@@ -350,7 +350,7 @@ test('FFT context over the PCM cap uses tiles even when a narrow window covers t
 	}
 });
 
-async function waitFor(predicate: () => boolean): Promise<void> {
+async function waitFor(predicate: () => boolean) {
 	for (let attempt = 0; attempt < 100; attempt += 1) {
 		if (predicate()) return;
 		await act(async () => { await delay(10); });

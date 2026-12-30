@@ -21,7 +21,7 @@ test('mastering name publication and Undo update the focused field without repla
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
 	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
-	const render = async (sequences: readonly DocumentMasteringSequenceSnapshot[]): Promise<void> => {
+	const render = async (sequences: readonly DocumentMasteringSequenceSnapshot[]) => {
 		await act(async () => { root.render(<SoundscaperMasteringSequenceEditor
 			copy={SOUNDSCAPER_MASTERING_SEQUENCE_COPY} disabled={false} sequences={sequences}
 			regions={[]} primarySequenceId="main" createId={() => 'new'} onOperation={() => undefined} />); });

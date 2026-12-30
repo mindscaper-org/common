@@ -15,10 +15,10 @@ for (const key of ['Escape', 'Enter']) test(`the frequency flyout retains native
 	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 	const owner = dom.container.ownerDocument as unknown as Document;
 	const listeners = new Set<EventListenerOrEventListenerObject>();
-	owner.addEventListener = (type: string, listener: EventListenerOrEventListenerObject | null): void => {
+	owner.addEventListener = (type: string, listener: EventListenerOrEventListenerObject | null) => {
 		if (type === 'keydown' && listener) listeners.add(listener);
 	};
-	owner.removeEventListener = (type: string, listener: EventListenerOrEventListenerObject | null): void => {
+	owner.removeEventListener = (type: string, listener: EventListenerOrEventListenerObject | null) => {
 		if (type === 'keydown' && listener) listeners.delete(listener);
 	};
 	const changes: number[] = [];

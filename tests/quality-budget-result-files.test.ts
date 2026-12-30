@@ -29,7 +29,7 @@ function qualityConfig() {
 	};
 }
 
-function sha256(bytes: string | Uint8Array): string {
+function sha256(bytes: string | Uint8Array) {
 	return fixtureSha256(bytes);
 }
 

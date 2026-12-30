@@ -32,7 +32,7 @@ async function mounted(check: (move: (event: Readonly<Record<string, unknown>>) 
 		commit() { calls.push(effect.params.brightness); },
 		cancel() {},
 	};
-	const render = (): void => root.render(<VideoEffectRack clip={{ id: 'clip', videoEffects: [effect] }}
+	const render = () => root.render(<VideoEffectRack clip={{ id: 'clip', videoEffects: [effect] }}
 		controller={{ actions: { video: { effects: actions } } }} copy={ENGLISH_COPY}
 		disabled={false} onError={(message: string) => { assert.equal(message, ''); }} />);
 	try {
@@ -41,13 +41,13 @@ async function mounted(check: (move: (event: Readonly<Record<string, unknown>>) 
 		assert.ok(range);
 		await act(async () => { reactProps(range).onPointerDown?.({ pointerId: 7, button: 0, isPrimary: true,
 			currentTarget: { setPointerCapture() {} } }); });
-		const change = async (value: number): Promise<void> => {
+		const change = async (value: number) => {
 			await act(async () => { reactProps(range).onChange?.({ currentTarget: { value: String(value) } }); });
 		};
-		const move = async (event: Readonly<Record<string, unknown>>): Promise<void> => {
+		const move = async (event: Readonly<Record<string, unknown>>) => {
 			await act(async () => { reactProps(range).onPointerMove?.(event); });
 		};
-		const up = async (): Promise<void> => {
+		const up = async () => {
 			await act(async () => { reactProps(range).onPointerUp?.({ pointerId: 7 }); });
 		};
 		await check(move, change, up, calls);

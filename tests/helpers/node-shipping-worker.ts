@@ -25,7 +25,7 @@ interface WorkerRecord {
 	chunks: number;
 }
 
-function workerError(cause: unknown): Error {
+function workerError(cause: unknown) {
 	return cause instanceof Error ? cause : new Error(String(cause), { cause });
 }
 
@@ -60,7 +60,7 @@ export function createNodeShippingWorkers(context: TestContext) {
 			workerData: { entry: entry.href }, execArgv: [], resourceLimits: { maxOldGenerationSizeMb: 512 },
 		});
 		const listeners = new Map<string, Set<(event: WorkerEvent) => void>>();
-		const emit = (type: string, event: WorkerEvent): void => {
+		const emit = (type: string, event: WorkerEvent) => {
 			for (const listener of listeners.get(type) ?? []) listener(event);
 		};
 		const exited = new Promise<void>(resolve => {
@@ -109,7 +109,7 @@ export function createNodeShippingWorkers(context: TestContext) {
 			},
 		};
 	};
-	const dispose = (): Promise<void> => {
+	const dispose = () => {
 		disposal ??= (async () => {
 			for (const record of records) record.terminationRequested = true;
 			await Promise.all(records.map(record => record.worker.terminate()));

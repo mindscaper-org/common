@@ -15,7 +15,7 @@ function modulation(waveform: string, frequency = 4, phase = 0): Float32Array {
 	return output;
 }
 
-function near(actual: number, expected: number): void {
+function near(actual: number, expected: number) {
 	assert.ok(Math.abs(actual - expected) < .00001, `${actual} should be ${expected}`);
 }
 
@@ -23,7 +23,7 @@ test('tremolo sawtooth and inverse sawtooth match the Nyquist tables with a half
 	for (const frequency of [4, 40]) {
 		const sawtooth = modulation('sawtooth', frequency);
 		const inverse = modulation('inverse-sawtooth', frequency);
-		const at = (phase: number): number => Math.round(phase * SAMPLE_RATE / frequency);
+		const at = (phase: number) => Math.round(phase * SAMPLE_RATE / frequency);
 		near(sawtooth[0], 0);
 		near(sawtooth[at(.4975)], .5);
 		near(sawtooth[at(.995)], 1);

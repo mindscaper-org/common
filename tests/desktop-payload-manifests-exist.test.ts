@@ -173,7 +173,7 @@ function repositoryCandidates(claim: ManifestClaim): readonly string[] {
 	return [claim.path, `${stem}.ts`, `${stem}.tsx`];
 }
 
-function isGenerated(path: string): boolean {
+function isGenerated(path: string) {
 	return GENERATED_ROOTS.some((root) => path === root || path.startsWith(`${root}/`));
 }
 

@@ -186,7 +186,7 @@ test('verification rejects an oversized canary output within its private bound',
 			spawn: (_executable, arguments_) => {
 				const child = fakeChild(new PassThrough(), new PassThrough());
 				let finished = 0;
-				const finish = (): void => {
+				const finish = () => {
 					finished += 1;
 					if (finished !== 2) return;
 					void writeFile(String(arguments_.at(-1)), new Uint8Array(256 * 1024 + 1))
@@ -329,11 +329,11 @@ function admission(options: Readonly<{ webm?: boolean; encoders?: readonly strin
 	});
 }
 
-async function exactDigest(path: string): Promise<string> {
+async function exactDigest(path: string) {
 	return path.endsWith('ffmpeg') ? HASH_A : HASH_B;
 }
 
-function capturingWritable(chunks: Buffer[]): Writable {
+function capturingWritable(chunks: Buffer[]) {
 	return new Writable({ write(chunk, _encoding, callback) { chunks.push(Buffer.from(chunk)); callback(); } });
 }
 

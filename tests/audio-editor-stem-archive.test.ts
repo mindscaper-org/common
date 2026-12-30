@@ -441,15 +441,15 @@ function readNumber(bytes: Uint8Array, offset: number): { readonly value: number
 	return { value: Number(value), offset };
 }
 
-function readUint32(bytes: Uint8Array, offset: number): number {
+function readUint32(bytes: Uint8Array, offset: number) {
 	return new DataView(bytes.buffer, bytes.byteOffset + offset, 4).getUint32(0, true);
 }
 
-function readUint64(bytes: Uint8Array, offset: number): number {
+function readUint64(bytes: Uint8Array, offset: number) {
 	return Number(new DataView(bytes.buffer, bytes.byteOffset + offset, 8).getBigUint64(0, true));
 }
 
-function crc32(bytes: Uint8Array): number {
+function crc32(bytes: Uint8Array) {
 	let checksum = 0xffff_ffff;
 	for (const byte of bytes) {
 		checksum ^= byte;

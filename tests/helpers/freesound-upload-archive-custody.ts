@@ -70,7 +70,7 @@ export async function transferFreesoundFile(original: File, expectedName: string
 		}, 10_000);
 		const unsubscribe = queue.subscribe(check);
 		check();
-		function check(): void {
+		function check() {
 			if (queue.getSnapshot().active) return;
 			clearTimeout(timeout);
 			unsubscribe();

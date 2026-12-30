@@ -33,11 +33,11 @@ interface StreamingResampler {
 	finish(requestedOutputFrames?: number | null): Channels;
 }
 
-function linearResampler(inputRate: number, outputRate: number, channelCount: number): StreamingResampler {
+function linearResampler(inputRate: number, outputRate: number, channelCount: number) {
 	return createStreamingLinearResampler(inputRate, outputRate, channelCount) as StreamingResampler;
 }
 
-function sincResampler(inputRate: number, outputRate: number, channelCount: number): StreamingResampler {
+function sincResampler(inputRate: number, outputRate: number, channelCount: number) {
 	return createStreamingWindowedSincResampler(inputRate, outputRate, channelCount) as StreamingResampler;
 }
 
@@ -73,13 +73,13 @@ function driveResampler(
 	return collected;
 }
 
-function append(collected: number[][], produced: Channels): void {
+function append(collected: number[][], produced: Channels) {
 	produced.forEach((channel, index) => {
 		for (const value of channel) collected[index].push(value);
 	});
 }
 
-function peakOf(values: readonly number[]): number {
+function peakOf(values: readonly number[]) {
 	return values.reduce((maximum, value) => Math.max(maximum, Math.abs(value)), 0);
 }
 

@@ -60,7 +60,7 @@ test('Cancel releases an outstanding generic identity range and retains its exac
 	const { inspectStreamedAudioImportFile } = await import('../src/common/editor/streamed-audio-content-admission.ts');
 	const original = await crcOffsetMp3Fixture('unprotected'), abort = new AbortController();
 	const { promise: entered, resolve: enter } = createTestDeferred<void>();
-	let finish = (_bytes: ArrayBuffer): void => {};
+	let finish = (_bytes: ArrayBuffer) => {};
 	class Held extends File { override slice(start = 0, end = this.size, type = ''): Blob {
 		const blob = super.slice(start, end, type); blob.arrayBuffer = () => new Promise(resolve => { finish = resolve; enter(); }); return blob;
 	} }

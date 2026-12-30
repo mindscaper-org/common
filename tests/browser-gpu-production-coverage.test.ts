@@ -64,7 +64,7 @@ test('helper copies and nonbuilt paths cannot satisfy either shipped owner', asy
 });
 
 /** Use the actual build owner, which removes text and preserves its exact SHA. */
-function relocateFixtureMaps(f: Awaited<ReturnType<typeof fixture>>): void {
+function relocateFixtureMaps(f: Awaited<ReturnType<typeof fixture>>) {
 	for (const entry of f.profile.result) {
 		const map = f.profile['source-map-cache'][entry.url].data;
 		const relocated = absoluteSourceMapSources(map, join(f.outputDirectory, 'assets'), f.root);
@@ -86,7 +86,7 @@ test('actual relocated build-map digests restore exact owner bytes before counti
 });
 
 /** Hosted builds and browser containers use different physical checkout roots. */
-async function transferFixtureMaps(f: Awaited<ReturnType<typeof fixture>>): Promise<void> {
+async function transferFixtureMaps(f: Awaited<ReturnType<typeof fixture>>) {
 	for (const [index, source] of SOURCES.entries()) {
 		const producerSource = join(f.root, 'producer-checkout', source);
 		await ensureTestFileParent(producerSource); await writeFile(producerSource, CODE);

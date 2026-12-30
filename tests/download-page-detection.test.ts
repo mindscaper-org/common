@@ -13,7 +13,7 @@ const published = {
 		.map(name => ({ name, state: 'uploaded' })),
 };
 
-async function page(headers: HeadersInit = {}): Promise<Response> {
+async function page(headers: HeadersInit = {}) {
 	return handleDownloadPageRequest(new Request('https://soundscaper.org/download/', { headers }),
 		async () => Response.json([published]));
 }
