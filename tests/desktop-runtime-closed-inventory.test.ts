@@ -31,6 +31,7 @@ async function runtimeInventory(context: TestContext, files: readonly string[]) 
 
 for (const helper of [
 	'src/common/editor/format-file-failure.js',
+	'src/common/foundation/number-clamp.js',
 	'desktop/desktop-database-contention.js',
 ]) test(`desktop staging refuses missing ${helper} before copying application sources`, async context => {
 	const options = await runtimeInventory(context, DESKTOP_EXPECTED_RUNTIME_FILES.filter(file => file !== helper));

@@ -62,3 +62,18 @@ void test('nested playback used by Soundscaper handoff has only approved rendere
 		type: 'chunk', fileName: 'assets/handoff.js', modules: Object.fromEntries(imported.map(path => [path, {}])),
 	} }));
 });
+
+void test('the Scape recovery renderer admits only the exact Soundscaper value reader', () => {
+	const root = fileURLToPath(new URL('../', import.meta.url));
+	const productPolicy = parseModulePolicy(JSON.parse(readFileSync(resolve(root, 'config/module-policy.json'), 'utf8')));
+	const valueReader = resolve(root, 'src/soundscaper/editor-project-recovery-values.ts');
+	assert.deepEqual(staticRelativeDependencies(readFileSync(valueReader, 'utf8')), []);
+	for (const product of ['framescaper', 'lightscaper']) {
+		for (const platform of ['browser', 'desktop'] as const) {
+			const approvals = readProductRendererApprovals(productPolicy, product, platform);
+			const { generateBundle } = enforceProductBundleBoundaries(root, productPolicy, product, approvals, 'renderer');
+			assert.doesNotThrow(() => generateBundle.handler({}, { recovery: slot(valueReader) }));
+			assert.throws(() => generateBundle.handler({}, { recovery: slot(`${valueReader}.unapproved.ts`) }), /unapproved peer module/u);
+		}
+	}
+});
