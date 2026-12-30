@@ -174,6 +174,7 @@ export const DESKTOP_EXPECTED_RUNTIME_FILES = Object.freeze([
 	'src/common/editor/chunk-stream.js',
 	'src/common/editor/code-unit-order.js',
 	'src/common/foundation/closed-domain-value.js',
+	'src/common/foundation/number-clamp.js',
 	'src/common/editor/commands/mastering-sequence.js',
 	'src/common/editor/commands/protocol.js',
 	'src/common/editor/commands/protocol-values.js',
