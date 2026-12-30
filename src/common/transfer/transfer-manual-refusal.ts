@@ -1,7 +1,5 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { isObjectValue } from '../foundation/object-value.ts';
-
 /** A lightweight refusal raised while a manual file iterable is being read. */
 export class TransferManualImportRefusalError extends Error {
 	readonly code: 'entry-limit' | 'entry-too-large' | 'invalid-bound' | 'malformed-entry';
@@ -32,5 +30,5 @@ export function manualTransferReadFailure(title: string, reason: string): Manual
 
 /** Only local file reads can report this outcome. Wire entries still need archive bytes. */
 export function isManualTransferReadFailure(value: unknown): value is ManualTransferReadFailure {
-	return isObjectValue(value) && localReadFailures.has(value);
+	return value !== null && typeof value === 'object' && localReadFailures.has(value);
 }

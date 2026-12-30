@@ -18,10 +18,6 @@ import {
 	admitCrossProductHandoffReportSidecar,
 	type CrossProductHandoffReportSidecarV1,
 } from './cross-product-handoff-report-sidecar.ts';
-import { isNonArrayObject } from '../foundation/non-array-object.ts';
-import { isNonEmptyString } from '../foundation/scalar-admission.ts';
-import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
-import { isObjectValue } from '../foundation/object-value.ts';
 
 export const PROJECT_TRANSFER_PROTOCOL_ID = 'kw-project-transfer';
 export const PROJECT_TRANSFER_PROTOCOL_VERSION = 3;
@@ -175,7 +171,7 @@ const CONTROL_CHARACTERS_GLOBAL = /[\u0000-\u001f\u007f]/gu;
  * schema below is a named protocol failure.
  */
 export function admitProjectTransferMessage(value: unknown): ProjectTransferMessage | null {
-	if (!isNonArrayObject(value)) return null;
+	if (typeof value !== 'object' || value === null || Array.isArray(value)) return null;
 	const prototype: unknown = Object.getPrototypeOf(value);
 	if (prototype !== Object.prototype && prototype !== null) return null;
 	const record = value as Readonly<Record<string, unknown>>;
@@ -336,7 +332,7 @@ function admitOutcomes(value: unknown): readonly ProjectTransferOutcome[] {
  * document happens to hold the window.
  */
 export function admitProjectTransferOrigin(value: unknown, field: string): string {
-	if (!isNonEmptyString(value) || value.length > PROJECT_TRANSFER_MAX_ID_LENGTH) {
+	if (typeof value !== 'string' || value.length === 0 || value.length > PROJECT_TRANSFER_MAX_ID_LENGTH) {
 		throw projectTransferError('INVALID_ORIGIN', `${field} must be an explicit origin string.`, field);
 	}
 	if (value === 'null' || value.includes('*')) {
@@ -372,7 +368,7 @@ export function admitProjectTransferOrigins(value: unknown, field: string): Read
 }
 
 export function admitProjectTransferId(value: unknown, field: string): string {
-	if (!isNonEmptyString(value) || value.length > PROJECT_TRANSFER_MAX_ID_LENGTH
+	if (typeof value !== 'string' || value.length === 0 || value.length > PROJECT_TRANSFER_MAX_ID_LENGTH
 		|| value !== value.trim() || CONTROL_CHARACTERS.test(value)) {
 		throw projectTransferError('INVALID_FIELD', `${field} must be a trimmed, printable identifier of 1 to ${PROJECT_TRANSFER_MAX_ID_LENGTH} characters.`, field);
 	}
@@ -400,7 +396,7 @@ export function admitProjectTransferInteger(
 
 /** Truncates a rejection cause to something the peer is allowed to be told. */
 export function describeProjectTransferReason(error: unknown): string {
-	const message = thrownValueMessage(error);
+	const message = error instanceof Error ? error.message : String(error);
 	const printable = message.replace(CONTROL_CHARACTERS_GLOBAL, ' ').trim();
 	return printable.length > PROJECT_TRANSFER_MAX_TEXT_LENGTH
 		? printable.slice(0, PROJECT_TRANSFER_MAX_TEXT_LENGTH)
@@ -409,7 +405,7 @@ export function describeProjectTransferReason(error: unknown): string {
 
 export function describeProjectTransferValue(value: unknown): string {
 	if (typeof value === 'string') return JSON.stringify(value);
-	if (isObjectValue(value)) return Object.prototype.toString.call(value);
+	if (typeof value === 'object' && value !== null) return Object.prototype.toString.call(value);
 	return String(value);
 }
 
@@ -434,7 +430,7 @@ function asClosedRecord(
 	subject: string,
 	keys: readonly string[],
 ): Readonly<Record<string, unknown>> {
-	if (!isNonArrayObject(value)) {
+	if (typeof value !== 'object' || value === null || Array.isArray(value)) {
 		throw projectTransferError('INVALID_FIELD', `A ${subject} must be a plain object, received ${describeProjectTransferValue(value)}.`, subject);
 	}
 	const prototype: unknown = Object.getPrototypeOf(value);

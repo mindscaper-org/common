@@ -21,7 +21,6 @@ import type {
 	ProjectTransferPort,
 } from './project-transfer-handshake.ts';
 import { admitTransferOrigin } from './transfer-configuration.ts';
-import { isObjectValue } from '../foundation/object-value.ts';
 
 export interface TransferMessageEventLike {
 	readonly origin: unknown;
@@ -73,7 +72,7 @@ export interface WindowTransferPort extends ProjectTransferPort {
 export function createWindowTransferPort(
 	options: CreateWindowTransferPortOptions,
 ): WindowTransferPort {
-	if (!isObjectValue(options)) {
+	if (options === null || typeof options !== 'object') {
 		throw new TypeError('A window transfer port needs an options record.');
 	}
 	const { peer, listener, expectedSource } = options;

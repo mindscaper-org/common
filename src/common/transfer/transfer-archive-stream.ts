@@ -29,8 +29,6 @@ import {
 	encodeCrossProductHandoffReportSidecar,
 	type CrossProductHandoffReportSidecarV1,
 } from './cross-product-handoff-report-sidecar.ts';
-import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
-import { isObjectValue } from '../foundation/object-value.ts';
 
 /**
  * Mirrors `PROJECT_TRANSFER_MAX_ENTRY_BYTES` in the handshake module.
@@ -340,7 +338,7 @@ export interface TransferConversionReportDownload {
 export async function downloadTransferArchives(
 	options: DownloadTransferArchivesOptions,
 ): Promise<TransferDownloadReport> {
-	if (!isObjectValue(options)) {
+	if (options === null || typeof options !== 'object') {
 		throw new TypeError('Downloading transfer archives needs an options record.');
 	}
 	const save = options.save;
@@ -434,7 +432,7 @@ export function describeTransferError(error: unknown): string {
 
 export function admitTotalByteCeiling(value: unknown): number {
 	if (value === undefined || value === null) return TRANSFER_MAX_TOTAL_BYTES;
-	if (typeof value !== 'number' || !isSafeIntegerInRange(value, 1)
+	if (typeof value !== 'number' || !Number.isSafeInteger(value) || value < 1
 		|| value > TRANSFER_MAX_TOTAL_BYTES) {
 		throw new RangeError(
 			`maximumTotalBytes must be a safe integer in [1, ${TRANSFER_MAX_TOTAL_BYTES}].`,
@@ -465,7 +463,7 @@ export function requireTransferRuntime<T extends { readonly runtime: TransferRun
 	options: T,
 	label: string,
 ): T {
-	if (!isObjectValue(options)) {
+	if (options === null || typeof options !== 'object') {
 		throw new TypeError(`A record of options is required for ${label}.`);
 	}
 	const runtime = (options as unknown as { runtime?: Record<string, unknown> }).runtime;

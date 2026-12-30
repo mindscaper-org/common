@@ -23,7 +23,6 @@ import {
 import { manualTransferReadFailure, TransferManualImportRefusalError } from './transfer-manual-refusal.ts';
 import { confirmFileSizeWarning, type FileSizeWarningConfirmation } from '../editor/controller/shared/file-size-warning.ts';
 import { raceAbortableRead } from '../foundation/abort-race.ts';
-import { isObjectValue } from '../foundation/object-value.ts';
 
 const DEFAULT_MAXIMUM_ENTRIES = 512;
 const DEFAULT_MAXIMUM_ENTRY_BYTES = 512 * 1024 * 1024;
@@ -124,7 +123,7 @@ function admitManualFiles(
 	archives: readonly TransferArchiveSource[];
 	sidecars: readonly TransferArchiveSource[];
 }> {
-	if (!isObjectValue(files)
+	if (files === null || typeof files !== 'object'
 		|| typeof (files as Iterable<unknown>)[Symbol.iterator] !== 'function') {
 		throw new TypeError('Importing transfer archives needs an iterable of files.');
 	}
