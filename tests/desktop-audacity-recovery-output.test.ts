@@ -2,22 +2,21 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { link, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { link, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { assertRecoveryOutputPath } from '../desktop/recovery-output-path.ts';
 import { registerFileCapabilityIpc } from '../desktop/main-file-capability-ipc.mjs';
+import { withTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('recovery output protects original paths and hard-link aliases while permitting a new destination', async () => {
-	const folder = await mkdtemp(join(tmpdir(), 'recovery-output-'));
-	try {
+	await withTestTempDirectory('recovery-output-', async (folder) => {
 		const source = join(folder, 'original.aup3'), alias = join(folder, 'alias.aup3'), owner = {};
 		await writeFile(source, 'original'); await link(source, alias);
 		const entries = [{ owner, sourcePath: source, path: join(folder, 'private-snapshot.aup3') }];
 		await assert.rejects(assertRecoveryOutputPath(source, owner, entries), /original project/u);
 		await assert.rejects(assertRecoveryOutputPath(alias, owner, entries), /original project/u);
 		await assertRecoveryOutputPath(join(folder, 'Recovered.aup3'), owner, entries);
-	} finally { await rm(folder, { recursive: true, force: true }); }
+	});
 });
 
 test('the native recovery save chooser checks the destination before granting a save and again before publication', async () => {

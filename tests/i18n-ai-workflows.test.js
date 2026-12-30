@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -22,6 +21,7 @@ import {
 	loadGlossary,
 	translateLocale,
 } from '../scripts/i18n-ai/workflows.mjs';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const ENGLISH = Object.freeze({
 	addTrack: 'Add track',
@@ -66,7 +66,7 @@ function frenchAnswer(packet) {
 }
 
 async function scratch() {
-	const directory = await mkdtemp(join(tmpdir(), 'soundscaper-i18n-ai-'));
+	const directory = await allocateTestTempDirectory('soundscaper-i18n-ai-');
 	return { directory, cacheDirectory: join(directory, 'cache') };
 }
 

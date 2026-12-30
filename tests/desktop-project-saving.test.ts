@@ -1,10 +1,9 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { chmod, mkdtemp, mkdir, readFile, readdir, writeFile, rm, rename, rmdir, stat } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { chmod, mkdir, readFile, readdir, writeFile, rm, rename, rmdir, stat } from 'node:fs/promises';
 import { join } from 'node:path';
-import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
+import { createTestTempDirectory, allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { TemporaryProjectStorage } from '../desktop/temporary-project-storage.ts';
 import { ProjectFileAssociations } from '../desktop/project-file-associations.ts';
 import { OriginalFileOverwriteStore } from '../desktop/original-file-overwrite.ts';
@@ -173,7 +172,7 @@ test('a picked project destination becomes repeatable only after commit and surv
 });
 
 for (const existing of [false, true]) test(`Save As preserves a destination that changes during the write (${existing ? 'existing' : 'new'} file)`, async t => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-save-as-destination-changed-'));
+	const root = await allocateTestTempDirectory('scape-save-as-destination-changed-');
 	const path = join(root, 'project.sscape'), external = join(root, 'external.sscape');
 	const reads = new ReadCapabilityStore(), targets = new SaveTargetStore();
 	const originals = new OriginalFileOverwriteStore({ reads, targets, acceptsFile, cleanDisplayName: value => value, maximumCount: 10 });

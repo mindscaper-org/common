@@ -1,15 +1,15 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdtemp, mkdir, writeFile, readFile, rm, realpath } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, writeFile, readFile, rm, realpath } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createSync } from 'tar';
 import { materializeMilestone5SourceArchive } from '../scripts/lib/milestone-5-source-archive-extraction.mjs';
 import { collectExtractedSourceTree } from '../native/framescaper-media-host/build/source-authentication.mjs';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 for (const wrapped of [false, true]) test(`preferred source tar accepts a uniform dot prefix with ${wrapped ? 'a common directory' : 'root entries'}`, async context => {
-	const root = await realpath(await mkdtemp(join(tmpdir(), 'source-dot-prefix-')));
+	const root = await realpath(await allocateTestTempDirectory('source-dot-prefix-'));
 	context.after(() => rm(root, { recursive: true, force: true }));
 	const source = join(root, 'source'); await mkdir(source);
 	await writeFile(join(source, 'README.txt'), 'preferred source\n');
@@ -22,7 +22,7 @@ for (const wrapped of [false, true]) test(`preferred source tar accepts a unifor
 });
 
 test('mixed tar prefixes are refused before publishing an extracted source tree', async context => {
-	const root = await realpath(await mkdtemp(join(tmpdir(), 'source-mixed-prefix-')));
+	const root = await realpath(await allocateTestTempDirectory('source-mixed-prefix-'));
 	context.after(() => rm(root, { recursive: true, force: true }));
 	await writeFile(join(root, 'one.txt'), 'one'); await writeFile(join(root, 'two.txt'), 'two');
 	const { algorithm, fileCount, sha256 } = collectExtractedSourceTree(root);

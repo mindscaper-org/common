@@ -2,16 +2,16 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdir, mkdtemp, realpath, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, realpath, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
 import { scanRootLocation } from '../desktop/plugin-registration-paths.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('Windows plug-in scan grants use canonical casing and preserve their quarantine key',
 	{ skip: process.platform !== 'win32' }, async (context) => {
-		const parent = await realpath(await mkdtemp(join(tmpdir(), 'soundscaper-plugin-root-')));
+		const parent = await realpath(await allocateTestTempDirectory('soundscaper-plugin-root-'));
 		context.after(() => rm(parent, { recursive: true, force: true }));
 		const configured = join(parent, 'VstPlugins');
 		const canonical = join(parent, 'VSTPlugins');

@@ -3,15 +3,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { DatabaseSync } from 'node:sqlite';
-import { appendFile, mkdtemp, readFile, rm, symlink, writeFile, readdir } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { appendFile, readFile, rm, symlink, writeFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import { prepareAudacityWalSnapshot } from '../desktop/audacity-wal-snapshot.ts';
 import { ReadCapabilityStore } from '../desktop/file-capabilities.js';
 import { registerSelectedReadCapability } from '../desktop/read-selection-service.js';
+import { withTestTempDirectory, allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('desktop selection replays companion WAL into an owned copy, retaining all original files', async () => {
-	const folder = await mkdtemp(join(tmpdir(), 'audacity-wal-test-'));
+	const folder = await allocateTestTempDirectory('audacity-wal-test-');
 	const path = join(folder, 'recording.aup4unsaved');
 	const db = new DatabaseSync(path);
 	let snapshot: Awaited<ReturnType<typeof prepareAudacityWalSnapshot>>;
@@ -31,19 +31,18 @@ test('desktop selection replays companion WAL into an owned copy, retaining all 
 });
 
 test('desktop WAL preparation leaves standalone files alone and refuses unsafe companion symlinks', async () => {
-	const folder = await mkdtemp(join(tmpdir(), 'audacity-wal-test-'));
-	try {
+	await withTestTempDirectory('audacity-wal-test-', async (folder) => {
 		const path = join(folder, 'project.aup3');
 		await writeFile(path, 'original');
 		assert.equal(await prepareAudacityWalSnapshot(path), null);
 		await symlink(path, `${path}-wal`);
 		await assert.rejects(prepareAudacityWalSnapshot(path), /regular file/u);
 		assert.deepEqual((await readdir(folder)).sort(), ['project.aup3', 'project.aup3-wal']);
-	} finally { await rm(folder, { recursive: true, force: true }); }
+	});
 });
 
 test('desktop selection opens a standalone Audacity project beside an unused SHM entry', async () => {
-	const folder = await mkdtemp(join(tmpdir(), 'audacity-wal-test-'));
+	const folder = await allocateTestTempDirectory('audacity-wal-test-');
 	const path = join(folder, 'project.aup3'), owner = {}, store = new ReadCapabilityStore();
 	try {
 		const db = new DatabaseSync(path);
@@ -64,7 +63,7 @@ test('desktop selection opens a standalone Audacity project beside an unused SHM
 });
 
 test('selected-range admission owns WAL scratch and protects the original from recovery publication', async () => {
-	const folder = await mkdtemp(join(tmpdir(), 'audacity-wal-test-'));
+	const folder = await allocateTestTempDirectory('audacity-wal-test-');
 	const path = join(folder, 'project.aup3'), owner = {}, store = new ReadCapabilityStore();
 	const db = new DatabaseSync(path);
 	try {
@@ -82,7 +81,7 @@ test('selected-range admission owns WAL scratch and protects the original from r
 });
 
 test('a corrupt WAL checksum is refused instead of silently losing its committed rows', async () => {
-	const folder = await mkdtemp(join(tmpdir(), 'audacity-wal-test-'));
+	const folder = await allocateTestTempDirectory('audacity-wal-test-');
 	const path = join(folder, 'project.aup4'), db = new DatabaseSync(path);
 	try {
 		db.exec('PRAGMA journal_mode=WAL; PRAGMA wal_autocheckpoint=0; CREATE TABLE test(value); INSERT INTO test VALUES(9)');
@@ -94,7 +93,7 @@ test('a corrupt WAL checksum is refused instead of silently losing its committed
 });
 
 for (const damage of ['checksum', 'truncation']) test(`desktop Audacity recovery uses the last verified WAL commit after ${damage}`, async () => {
-	const folder = await mkdtemp(join(tmpdir(), 'audacity-wal-test-'));
+	const folder = await allocateTestTempDirectory('audacity-wal-test-');
 	const path = join(folder, 'project.aup4'), owner = {}, store = new ReadCapabilityStore();
 	const db = new DatabaseSync(path);
 	try {
@@ -123,7 +122,7 @@ for (const damage of ['checksum', 'truncation']) test(`desktop Audacity recovery
 });
 
 test('desktop Audacity recovery refuses a WAL prefix when a later checkpoint could already be in the main file', async () => {
-	const folder = await mkdtemp(join(tmpdir(), 'audacity-wal-test-'));
+	const folder = await allocateTestTempDirectory('audacity-wal-test-');
 	const path = join(folder, 'project.aup4'), db = new DatabaseSync(path);
 	try {
 		db.exec('PRAGMA journal_mode=WAL; PRAGMA wal_autocheckpoint=0; CREATE TABLE test(value);');
@@ -138,7 +137,7 @@ test('desktop Audacity recovery refuses a WAL prefix when a later checkpoint cou
 });
 
 test('desktop Audacity Open accepts a recycled WAL with a verified current end', async () => {
-	const folder = await mkdtemp(join(tmpdir(), 'audacity-wal-test-'));
+	const folder = await allocateTestTempDirectory('audacity-wal-test-');
 	const path = join(folder, 'project.aup3'), db = new DatabaseSync(path);
 	let snapshot: Awaited<ReturnType<typeof prepareAudacityWalSnapshot>> = null;
 	try {
@@ -156,7 +155,7 @@ test('desktop Audacity Open accepts a recycled WAL with a verified current end',
 });
 
 test('desktop Audacity Open ignores a torn addition beyond a verified WAL end mark', async () => {
-	const folder = await mkdtemp(join(tmpdir(), 'audacity-wal-test-'));
+	const folder = await allocateTestTempDirectory('audacity-wal-test-');
 	const path = join(folder, 'project.aup4'), db = new DatabaseSync(path);
 	let snapshot: Awaited<ReturnType<typeof prepareAudacityWalSnapshot>> = null;
 	try {
@@ -174,7 +173,7 @@ test('desktop Audacity Open ignores a torn addition beyond a verified WAL end ma
 });
 
 test('a companion WAL with a different page size is rejected before SQLite can ignore it', async () => {
-	const folder = await mkdtemp(join(tmpdir(), 'audacity-wal-test-'));
+	const folder = await allocateTestTempDirectory('audacity-wal-test-');
 	const path = join(folder, 'project.aup4'), other = join(folder, 'other.aup4');
 	const source = new DatabaseSync(path);
 	source.exec('CREATE TABLE original(value)'); source.close();

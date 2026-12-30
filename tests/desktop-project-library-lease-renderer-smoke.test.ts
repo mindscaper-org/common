@@ -1,9 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { rm } from 'node:fs/promises';
 import test from 'node:test';
 
 import {
@@ -18,6 +16,7 @@ import {
 import { SoundscaperDesktopProjectLibraryMain } from '../desktop/soundscaper-project-library-main.ts';
 import { createFramescaperDesktopProjectLibraryHandshake } from '../desktop/framescaper-project-library-contract.ts';
 import { FramescaperDesktopProjectLibraryMain } from '../desktop/framescaper-project-library-main.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const PROJECT_ID = 'lease-matrix-renderer';
 
@@ -26,7 +25,7 @@ const PROJECT_ID = 'lease-matrix-renderer';
 // sequence the renderer smoke issues is the one main admits, without needing a
 // packaged build to find out.
 test('the lease renderer smoke creates, observes, advances, and reports conflict against real main', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-v1-lease-renderer-'));
+	const root = await allocateTestTempDirectory('soundscaper-v1-lease-renderer-');
 	const main = await SoundscaperDesktopProjectLibraryMain.start({
 		appDataPath: root,
 		owner: { product: 'soundscaper', processId: 921, instanceId: 'lease-renderer-main' },
@@ -92,7 +91,7 @@ test('the lease renderer smoke creates, observes, advances, and reports conflict
 });
 
 test('the lease renderer smoke refuses a create whose destination already exists', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-v1-lease-create-'));
+	const root = await allocateTestTempDirectory('soundscaper-v1-lease-create-');
 	const main = await SoundscaperDesktopProjectLibraryMain.start({
 		appDataPath: root,
 		owner: { product: 'soundscaper', processId: 922, instanceId: 'lease-renderer-create' },
@@ -124,7 +123,7 @@ test('the lease renderer smoke refuses a create whose destination already exists
 // The matrix hands both canonical contenders the same base revision. Whichever
 // arrives second publishes against a base main has already superseded.
 test('the lease renderer smoke publishes a contender against the base it was handed', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-v1-lease-contend-'));
+	const root = await allocateTestTempDirectory('soundscaper-v1-lease-contend-');
 	const main = await SoundscaperDesktopProjectLibraryMain.start({
 		appDataPath: root,
 		owner: { product: 'soundscaper', processId: 923, instanceId: 'lease-renderer-contend' },
@@ -190,7 +189,7 @@ test('the lease renderer smoke rethrows failures that are not a refusal by main'
 });
 
 test('the product-neutral renderer smoke publishes through the Framescaper v1 bridge', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-v1-lease-renderer-'));
+	const root = await allocateTestTempDirectory('framescaper-v1-lease-renderer-');
 	const handshake = createFramescaperDesktopProjectLibraryHandshake();
 	const main = await FramescaperDesktopProjectLibraryMain.start({
 		appDataPath: root,

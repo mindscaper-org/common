@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, readdir, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { promisify } from 'node:util';
@@ -12,13 +11,14 @@ import { createAnswersClient, readAnswers, writeTranslationPackets } from '../sc
 import { readTranslationCatalog, writeTranslationCatalog } from '../scripts/i18n-ai/catalog.mjs';
 import { parseCliArguments, runCli } from '../scripts/i18n-ai/cli.mjs';
 import { translateLocale } from '../scripts/i18n-ai/workflows.mjs';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const ENGLISH = Object.freeze({ addTrack: 'Add track', bandNumber: 'Band {number}', fileMenu: 'File', stop: 'Stop', zoomIn: 'Zoom in' });
 const GERMAN = Object.freeze({ addTrack: 'Spur hinzufügen', bandNumber: 'Band {number}', fileMenu: 'Datei', stop: 'Stopp', zoomIn: 'Vergrößern' });
 const PROVENANCE = { model: 'aya-expanse:32b', modelDigest: 'sha256:model', promptVersion: 'i18n-machine-v1' };
 
 async function scratch() {
-	return mkdtemp(join(tmpdir(), 'soundscaper-i18n-answers-'));
+	return allocateTestTempDirectory('soundscaper-i18n-answers-');
 }
 
 test('packets are the closed requests a run would send for the pending keys, one file per batch', async () => {

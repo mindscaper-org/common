@@ -2,9 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
-import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { readdir, rm, writeFile } from 'node:fs/promises';
 import { PassThrough, Writable } from 'node:stream';
 import test from 'node:test';
 
@@ -21,12 +19,13 @@ import type {
 	ExternalFfmpegVideoChildProcess,
 	ExternalFfmpegVideoSpawn,
 } from '../desktop/external-ffmpeg-video-process.ts';
+import { withTestTempDirectory, allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const HASH_A = 'a'.repeat(64);
 const HASH_B = 'b'.repeat(64);
 
 test('MOV availability requires its own successful H264/AAC execution canary', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-mov-verification-'));
+	const root = await allocateTestTempDirectory('soundscaper-mov-verification-');
 	const registered = admission({ webm: false });
 	const movAdmission = { ...registered, capabilities: { ...registered.capabilities, muxers: ['mov'] } };
 	try {
@@ -48,8 +47,7 @@ test('MOV availability requires its own successful H264/AAC execution canary', a
 });
 
 test('a picture-only MP4 canary admits H.264 without external AAC', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-picture-verification-'));
-	try {
+	await withTestTempDirectory('soundscaper-picture-verification-', async (root) => {
 		const registered = admission({ webm: false, encoders: ['libx264'] });
 		const result = await verifyExternalFfmpegVideoAdmission({
 			scratchRoot: root, environment: {}, digestExecutable: exactDigest,
@@ -66,11 +64,11 @@ test('a picture-only MP4 canary admits H.264 without external AAC', async () => 
 		assert.equal(result.pictureOnlyMp4, true);
 		assert.equal(result.pictureOnlyH264Encoder, 'libx264');
 		assert.deepEqual(await readdir(root), []);
-	} finally { await rm(root, { recursive: true, force: true }); }
+	});
 });
 
 test('verification executes exact shell-free A/V plans and cleans private output', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-video-verification-'));
+	const root = await allocateTestTempDirectory('soundscaper-video-verification-');
 	const launches: Array<Readonly<{
 		arguments_: readonly string[];
 		options: Readonly<{ shell: false }>;
@@ -126,7 +124,7 @@ test('verification executes exact shell-free A/V plans and cleans private output
 });
 
 test('verification fails only the exact format whose execution output is malformed', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-video-verification-partial-'));
+	const root = await allocateTestTempDirectory('soundscaper-video-verification-partial-');
 	const spawn: ExternalFfmpegVideoSpawn = (_executable, arguments_) => {
 		const child = fakeChild(new PassThrough(), new PassThrough());
 		let finished = 0;
@@ -153,7 +151,7 @@ test('verification fails only the exact format whose execution output is malform
 });
 
 test('verification rejects executable identity drift instead of advertising stale output', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-video-verification-identity-'));
+	const root = await allocateTestTempDirectory('soundscaper-video-verification-identity-');
 	let digests = 0;
 	try {
 		await assert.rejects(() => verifyExternalFfmpegVideoAdmission({
@@ -181,8 +179,7 @@ test('verification rejects executable identity drift instead of advertising stal
 });
 
 test('verification rejects an oversized canary output within its private bound', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-video-verification-output-limit-'));
-	try {
+	await withTestTempDirectory('soundscaper-video-verification-output-limit-', async (root) => {
 		const result = await verifyExternalFfmpegVideoAdmission({
 			scratchRoot: root, admission: admission({ webm: false }), environment: {},
 			digestExecutable: exactDigest, inspectOutput: acceptInspection,
@@ -203,12 +200,11 @@ test('verification rejects an oversized canary output within its private bound',
 		assert.equal(result.formats.mp4.available, false);
 		assert.match(result.formats.mp4.reason ?? '', /execution verification/iu);
 		assert.deepEqual(await readdir(root), []);
-	} finally { await rm(root, { recursive: true, force: true }); }
+	});
 });
 
 test('verification refuses a finite container when exact track inspection fails', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-video-verification-tracks-'));
-	try {
+	await withTestTempDirectory('soundscaper-video-verification-tracks-', async (root) => {
 		const result = await verifyExternalFfmpegVideoAdmission({
 			scratchRoot: root, admission: admission({ webm: false }), environment: {},
 			digestExecutable: exactDigest,
@@ -218,12 +214,12 @@ test('verification refuses a finite container when exact track inspection fails'
 		assert.equal(result.formats.mp4.available, false);
 		assert.match(result.formats.mp4.reason ?? '', /execution verification/iu);
 		assert.deepEqual(await readdir(root), []);
-	} finally { await rm(root, { recursive: true, force: true }); }
+	});
 });
 
 test('verification prefers only the current OS native H264 encoder and accepts native-only FFmpeg', async () => {
 	for (const [platform, encoder] of [['darwin', 'h264_videotoolbox'], ['win32', 'h264_mf']] as const) {
-		const root = await mkdtemp(join(tmpdir(), 'soundscaper-native-video-verification-'));
+		const root = await allocateTestTempDirectory('soundscaper-native-video-verification-');
 		const launched: string[] = [];
 		try {
 			const result = await verifyExternalFfmpegVideoAdmission({
@@ -245,7 +241,7 @@ test('verification prefers only the current OS native H264 encoder and accepts n
 
 test('native tokens require execution and exact stream inspection before replacing libx264', async () => {
 	for (const failure of ['container', 'tracks'] as const) {
-		const root = await mkdtemp(join(tmpdir(), 'soundscaper-native-video-fallback-'));
+		const root = await allocateTestTempDirectory('soundscaper-native-video-fallback-');
 		const launched: string[] = [];
 		try {
 			const result = await verifyExternalFfmpegVideoAdmission({
@@ -274,7 +270,7 @@ test('native tokens require execution and exact stream inspection before replaci
 });
 
 test('native-only encoders from another OS do not become video capabilities', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-native-video-other-os-'));
+	const root = await allocateTestTempDirectory('soundscaper-native-video-other-os-');
 	let launches = 0;
 	try {
 		const result = await verifyExternalFfmpegVideoAdmission({
@@ -293,7 +289,7 @@ test('native-only encoders from another OS do not become video capabilities', as
 });
 
 test('identity drift after a failed native canary quarantines before the software fallback can launch', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-native-video-identity-'));
+	const root = await allocateTestTempDirectory('soundscaper-native-video-identity-');
 	const launched: string[] = [];
 	try {
 		await assert.rejects(() => verifyExternalFfmpegVideoAdmission({

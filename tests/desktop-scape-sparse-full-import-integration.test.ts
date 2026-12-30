@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { createHash, type Hash } from 'node:crypto';
-import { open, mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { open, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { performance } from 'node:perf_hooks';
 import test from 'node:test';
@@ -31,6 +30,7 @@ import {
 	isSparseFixturePlatformError,
 	probeSparseFileSupport,
 } from './helpers/sparse-scape-zip64-fixture.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const EXACT_ARCHIVE_BYTES = 8 * 1024 ** 3;
 const MAXIMUM_PROTOCOL_RANGE_BYTES = 16 * 1024 ** 2;
@@ -285,7 +285,7 @@ class CountingSha256ImportStore implements ScapeImportStore {
 test('portable reference-scale gate: an exact 8 GiB sparse desktop Scape fully imports into a counting SHA sink without OPFS or RSS qualification', {
 	skip: RUN_REFERENCE_SCALE_GATE ? false : REFERENCE_SCALE_SKIP_MESSAGE,
 }, async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-sparse-full-import-'));
+	const root = await allocateTestTempDirectory('soundscaper-sparse-full-import-');
 	let capabilityStore: ReadCapabilityStore | null = null;
 	context.after(async () => {
 		const activeStore = capabilityStore;

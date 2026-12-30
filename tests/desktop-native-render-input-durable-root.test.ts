@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, realpath, rm, rmdir, symlink } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, realpath, rm, rmdir, symlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -13,11 +12,12 @@ import {
 	readNativeRenderInputOwnedStage,
 	requireNativeRenderInputRoot,
 } from '../desktop/native-services-render-input-durable-store.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const STAGE_ID = 'a1'.repeat(20);
 
 async function temporaryRoot(context: { after: (fn: () => unknown) => void }): Promise<string> {
-	const base = await realpath(await mkdtemp(join(tmpdir(), 'framescaper-render-input-root-')));
+	const base = await realpath(await allocateTestTempDirectory('framescaper-render-input-root-'));
 	context.after(() => rm(base, { recursive: true, force: true }));
 	return base;
 }

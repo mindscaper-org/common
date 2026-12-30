@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm } from 'node:fs/promises'; import { readDesktopPreloadSource } from './helpers/desktop-preload-source.mjs';
-import { tmpdir } from 'node:os';
+import { readFile, rm } from 'node:fs/promises'; import { readDesktopPreloadSource } from './helpers/desktop-preload-source.mjs';
 import { join } from 'node:path';
 import test from 'node:test';
 import vm from 'node:vm';
@@ -11,13 +10,14 @@ import { IPC } from '../desktop/constants.js';
 import { AtomicSaveManager, SaveTargetStore } from '../desktop/save-targets.js';
 import { openDirectPcmDestination } from '../src/common/editor/controller/export/internal/direct/direct-pcm-export.ts';
 import { createDesktopPreparedSave } from '../src/common/editor/file-save-stream.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const OWNER = Object.freeze({ name: 'bridge-integration-owner' });
 const PREFIX_BYTES = 32;
 type DesktopBridge = Parameters<typeof createDesktopPreparedSave>[0]['bridge'];
 
 test('VM preload bridges a sealed direct save through final-prefix patch and atomic commit', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-prefix-bridge-'));
+	const root = await allocateTestTempDirectory('soundscaper-prefix-bridge-');
 	const destinationPath = join(root, 'integrated.wav');
 	const targets = new SaveTargetStore({ randomBytesImpl: (size) => Buffer.alloc(size, 0xaa) });
 	const managerOptions = {

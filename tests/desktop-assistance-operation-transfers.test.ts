@@ -3,8 +3,7 @@
 import assert from 'node:assert/strict';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { EventEmitter, once } from 'node:events';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -13,6 +12,7 @@ import { AssistanceOperationTransfers } from '../desktop/assistance-operation-tr
 import { HelperDataPlaneInputSender } from '../desktop/helper-data-plane-input-reservation.ts';
 import { HelperDataPlaneReceiver, type HelperDataPlaneMessage } from '../desktop/helper-data-plane.ts';
 import type { HelperDataPlaneIoPort } from '../desktop/helper-data-plane-io.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const JOB_ID = '1'.repeat(40);
 const CLAIM_ID = '2'.repeat(40);
@@ -116,7 +116,7 @@ test('a digest mismatch rejects the transfer instead of publishing a staged clai
 test('output bytes flow only through a correlated negotiated port', async (t) => {
 	const body = Buffer.from('{"segments":[]}');
 	const digest = fixtureSha256(body);
-	const root = await mkdtemp(join(tmpdir(), 'assistance-output-port-'));
+	const root = await allocateTestTempDirectory('assistance-output-port-');
 	const path = join(root, 'result.json');
 	await writeFile(path, body);
 	t.after(() => rm(root, { recursive: true, force: true }));

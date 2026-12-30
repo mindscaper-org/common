@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readdir, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { deriveDesktopAudioCodecOperation } from '../desktop/desktop-audio-codec-broker.ts';
@@ -14,7 +13,7 @@ import { loadWbPlusCoreRuntime } from '../desktop/wbplus-core-runtime.ts';
 import { createDesktopAudioCodecRuntime } from '../src/common/editor/desktop-audio-codec-runtime.ts';
 import { identifyDesktopAudioInput } from '../src/common/editor/desktop-audio-input-format.ts';
 import { isImportFileName } from '../src/common/editor/import-file-extensions.ts';
-import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
+import { createTestTempDirectory, withTestTempDirectory, allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const executable = process.env.SCAPE_TEST_WBPLUS_RUST;
 const coreRequest = {
@@ -55,7 +54,7 @@ test('native media pickers admit AMR-WB+ only with main-process opt-in', () => {
 });
 
 test('grants a selected AMR-WB+ source the normal owner-bound range capability', async context => {
-	const directory = await mkdtemp(join(tmpdir(), 'scape-wbplus-selection-'));
+	const directory = await allocateTestTempDirectory('scape-wbplus-selection-');
 	const store = new ReadCapabilityStore();
 	context.after(async () => { await store.dispose(); await rm(directory, { force: true, recursive: true }); });
 	const path = join(directory, 'clip.wb+');
@@ -106,8 +105,7 @@ test('the local AMR-WB+ provider classifies and discards nonfinite decoder outpu
 
 test('decodes AMR-WB+ through the desktop broker, bounds output, and cleans scratch files', { skip: !executable }, async () => {
 	assert.ok(executable);
-	const root = await mkdtemp(join(tmpdir(), 'scape-wbplus-core-'));
-	try {
+	await withTestTempDirectory('scape-wbplus-core-', async (root) => {
 		const wbplus = await loadWbPlusCoreRuntime({ executable, scratchRoot: root });
 		assert.ok(wbplus);
 		const service = createDesktopAudioCodecRuntimeComposition({
@@ -135,7 +133,5 @@ test('decodes AMR-WB+ through the desktop broker, bounds output, and cleans scra
 		await assert.rejects(service.execute({ ...request, input: rawCore(24, 33) }, options), /only imports mono files/u);
 		await assert.rejects(service.execute({ ...request, maximumOutputBytes: 4095 }, options), /output bound/u);
 		assert.deepEqual(await readdir(root), []);
-	} finally {
-		await rm(root, { force: true, recursive: true });
-	}
+	});
 });

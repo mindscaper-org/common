@@ -1,14 +1,14 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { basename, join, resolve } from 'node:path';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
+import { dirname, join, posix, resolve } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import test from 'node:test';
 import ts from 'typescript';
 
 import { DESKTOP_EXPECTED_RUNTIME_FILES } from '../scripts/lib/desktop-project-library-expected-runtime-files.mjs';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 interface StagedResampler {
 	push(channels: readonly Float32Array[]): readonly Float32Array[];
@@ -17,14 +17,15 @@ interface StagedResampler {
 
 test('the desktop resampler stages and executes its complete emitted helper closure', async () => {
 	const root = resolve(import.meta.dirname, '..');
-	const directory = await mkdtemp(join(tmpdir(), 'scape-resample-runtime-'));
-	const queued = ['src/common/editor/resample.js'];
+	const directory = await allocateTestTempDirectory('scape-resample-runtime-');
+	const entry = 'src/common/editor/resample.js';
+	const queued = [entry];
 	try {
 		await writeFile(join(directory, 'package.json'), JSON.stringify({ type: 'module' }));
 		for (let index = 0; index < queued.length; index += 1) {
 			const member = queued[index]!;
 			assert.ok(DESKTOP_EXPECTED_RUNTIME_FILES.includes(member), `${member} must be in the closed desktop runtime`);
-			const path = resolve(root, member.endsWith('/resample.js') ? member : member.replace(/\.js$/u, '.ts'));
+			const path = resolve(root, member === entry ? member : member.replace(/\.js$/u, '.ts'));
 			const source = await readFile(path, 'utf8');
 			const output = ts.transpileModule(source, {
 				fileName: path,
@@ -33,13 +34,15 @@ test('the desktop resampler stages and executes its complete emitted helper clos
 			}).outputText;
 			assert.doesNotMatch(output, /from ['"].*\.ts['"]/u);
 			for (const reference of ts.preProcessFile(output, true, true).importedFiles) {
-				assert.match(reference.fileName, /^\.\/[\w-]+\.js$/u);
-				const dependency = `src/common/editor/${reference.fileName.slice(2)}`;
+				assert.match(reference.fileName, /^(?:\.\/[\w-]+|\.\.\/foundation\/number-clamp)\.js$/u);
+				const dependency = posix.join(posix.dirname(member), reference.fileName);
 				if (!queued.includes(dependency)) queued.push(dependency);
 			}
-			await writeFile(join(directory, basename(member)), output);
+			const staged = join(directory, member);
+			await mkdir(dirname(staged), { recursive: true });
+			await writeFile(staged, output);
 		}
-		const runtime = await import(pathToFileURL(join(directory, 'resample.js')).href) as {
+		const runtime = await import(pathToFileURL(join(directory, entry)).href) as {
 			createStreamingWindowedSincResampler(inputRate: number, outputRate: number, channels: number): StagedResampler;
 		};
 		const sampler = runtime.createStreamingWindowedSincResampler(48_000, 96_000, 2);

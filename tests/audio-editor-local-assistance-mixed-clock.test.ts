@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { createHash } from 'node:crypto';
@@ -17,6 +16,7 @@ import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine
 import { model } from './helpers/local-assistance-audio-publication-fixture.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 for (const [format, projectRate, sourceRate, sourceFrames, timelineFrames, sourceStart, sourceEnd] of [
 	['wav', 44_100, 48_000, 48_006, 44_106, 16_326, 39_183],
@@ -27,7 +27,7 @@ for (const [format, projectRate, sourceRate, sourceFrames, timelineFrames, sourc
 		const native = createNodeWebAudioEngineFactory(context);
 		const { controller } = await controllerSession(context, { engine: native.createEngine(), engineFactory: native.createEngine });
 		await controller.actions.project.create({ title: 'Mixed sample rates', sampleRate: projectRate });
-		const scratch = await mkdtemp(join(tmpdir(), 'goal-mixed-model-clock.'));
+		const scratch = await allocateTestTempDirectory('goal-mixed-model-clock.');
 		context.after(async () => { await rm(scratch, { recursive: true }); });
 		const frequency = 440;
 		const input = createFixtureSamples(sourceFrames, (frame) => .23 * Math.sin(2 * Math.PI * frequency * frame / sourceRate));

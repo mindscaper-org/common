@@ -1,12 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, symlink, unlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { symlink, unlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
-import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
+import { createTestTempDirectory, allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	FRAMESCAPER_NATIVE_IMAGE_SEQUENCE_MAXIMUM_ACTIVE_SELECTIONS,
 	FRAMESCAPER_NATIVE_IMAGE_SEQUENCE_MAXIMUM_ACTIVE_SELECTIONS_PER_OWNER,
@@ -14,7 +13,7 @@ import {
 } from '../desktop/native-image-sequence-selection.ts';
 
 test('the image-sequence broker exposes pathless exact bounded range reads to its owner', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'framescaper-image-sequence-'));
+	const directory = await allocateTestTempDirectory('framescaper-image-sequence-');
 	const first = join(directory, 'shot.0001.png');
 	const second = join(directory, 'shot.0002.png');
 	await writeFile(first, Uint8Array.of(1, 2, 3, 4));
@@ -59,7 +58,7 @@ test('the image-sequence broker exposes pathless exact bounded range reads to it
 });
 
 test('the image-sequence broker refuses changed, linked, duplicate, and mixed-format selections', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'framescaper-image-sequence-hostile-'));
+	const directory = await allocateTestTempDirectory('framescaper-image-sequence-hostile-');
 	const first = join(directory, 'shot.0001.png');
 	const duplicate = join(directory, 'other.0001.png');
 	await writeFile(first, Uint8Array.of(1, 2, 3));
@@ -93,7 +92,7 @@ test('the image-sequence broker refuses changed, linked, duplicate, and mixed-fo
 test('the image-sequence broker bounds retained selections per owner and globally', async () => {
 	assert.equal(FRAMESCAPER_NATIVE_IMAGE_SEQUENCE_MAXIMUM_ACTIVE_SELECTIONS, 8);
 	assert.equal(FRAMESCAPER_NATIVE_IMAGE_SEQUENCE_MAXIMUM_ACTIVE_SELECTIONS_PER_OWNER, 2);
-	const directory = await mkdtemp(join(tmpdir(), 'framescaper-image-sequence-capacity-'));
+	const directory = await allocateTestTempDirectory('framescaper-image-sequence-capacity-');
 	const frame = join(directory, 'shot.0001.png');
 	await writeFile(frame, Uint8Array.of(1, 2, 3));
 	let opaque = 0;

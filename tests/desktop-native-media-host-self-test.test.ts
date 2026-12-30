@@ -3,8 +3,7 @@
 import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
-import { chmod, mkdtemp, rm, stat, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { chmod, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -16,6 +15,7 @@ import {
 	runFramescaperMediaHostSelectedV20RenderSelfTest,
 } from '../desktop/native-media-host-self-test.ts';
 import { framescaperMediaHostDescriptorFixture } from './helpers/framescaper-media-host-descriptor-fixture.ts';
+import { withTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const READY_OPERATION_RECORD = Object.freeze({
 	contractVersion: 1, operation: 'media-render', profile: 'selected-v20-v7-v8',
@@ -40,8 +40,7 @@ const READY_V28_V14_OPERATION = JSON.stringify(Object.freeze({
 test('the selected-V20 operation self-test accepts only status-consistent verified results', {
 	skip: process.platform === 'win32' ? 'Executable script fixture is POSIX-only.' : false,
 }, async () => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-selected-v20-self-test-'));
-	try {
+	await withTestTempDirectory('framescaper-selected-v20-self-test-', async (root) => {
 		const ready = await executableDescriptor(root, 'ready-host', operationScript(READY_OPERATION, 0));
 		const result = await runFramescaperMediaHostSelectedV20RenderSelfTest(ready, {
 			invokeControl: directControl,
@@ -71,16 +70,13 @@ test('the selected-V20 operation self-test accepts only status-consistent verifi
 			}),
 			/exit status does not match/u,
 		);
-	} finally {
-		await rm(root, { recursive: true, force: true });
-	}
+	});
 });
 
 test('selected V28 activation requires its separate exact V14 carrier operation receipt', {
 	skip: process.platform === 'win32' ? 'Executable script fixture is POSIX-only.' : false,
 }, async () => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-selected-v28-v14-self-test-'));
-	try {
+	await withTestTempDirectory('framescaper-selected-v28-v14-self-test-', async (root) => {
 		const ready = await executableDescriptor(
 			root, 'ready-v14-host', v14OperationScript(READY_V28_V14_OPERATION, 0),
 		);
@@ -92,9 +88,7 @@ test('selected V28 activation requires its separate exact V14 carrier operation 
 		assert.throws(() => assertFramescaperMediaHostSelectedV28V14RenderSelfTest({
 			...result, planVersion: 8,
 		}));
-	} finally {
-		await rm(root, { recursive: true, force: true });
-	}
+	});
 });
 
 function operationScript(json: string, status: number): string {

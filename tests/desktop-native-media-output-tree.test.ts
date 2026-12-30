@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { fixtureSha256 as digest } from './helpers/fixture-sha256.ts';
-import { lstat, mkdtemp, mkdir, open, readFile, symlink, writeFile, type FileHandle } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { lstat, mkdir, open, readFile, symlink, writeFile, type FileHandle } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -14,6 +13,7 @@ import {
 	NATIVE_MEDIA_OUTPUT_TREE_MANIFEST,
 	sealNativeMediaOutputTree,
 } from '../desktop/native-media-output-tree.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const FRAME = Buffer.from('frame-body');
 const FRAME_SHA256 = digest(FRAME);
@@ -118,7 +118,7 @@ test('a sealed tree detects changed contents, extra files, and directory replace
 });
 
 async function treeFixture() {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-output-tree-'));
+	const root = await allocateTestTempDirectory('framescaper-output-tree-');
 	const output = join(root, '.alpha.partial');
 	await mkdir(output);
 	await writeFile(join(root, 'outside.bin'), FRAME);

@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, readdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { createProjectStore } from '../src/common/editor/storage.js';
@@ -16,10 +15,11 @@ import { boundCrossProductHandoffArchiveFileName, admitCrossProductHandoffReport
 import { createFramescaperScapeNativeRuntime } from '../src/framescaper/editor-scape-native.ts';
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE } from '../src/framescaper/editor-project-runtime-profile.ts';
 import { saveHandoffArtifact } from '../src/common/editor/controller/document/internal/cross-product-handoff-save-target.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 for (const name of ['Song: mix.fscape', `${'x'.repeat(240)}.fscape`]) {
 	test(`editable-copy Save As reconfirms an archive/report pair before writing a ${name.includes(':') ? 'colon' : 'long'} name`, async () => {
-		const root = await mkdtemp(join(tmpdir(), 'scape-copy-name-'));
+		const root = await allocateTestTempDirectory('scape-copy-name-');
 		const source = createSoundscaperProject({ id: 'name-source', title: 'Editable copy' });
 		const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: 'copy-name' });
 		const restoredStore = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: 'copy-name-restore' });

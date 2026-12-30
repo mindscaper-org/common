@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -13,6 +12,7 @@ import type {
 	AssistanceOnnxInferenceSessionV1, AssistanceOnnxRuntimeModuleV1,
 } from '../desktop/assistance-onnx-runtime-worker.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const CPU = { executionProviders: ['cpu'] as const, graphOptimizationLevel: 'all' as const,
 	interOpNumThreads: 1 as const, intraOpNumThreads: 4 as const };
@@ -168,7 +168,7 @@ test('CPU retry rejects a changed graph surface and releases both native session
 });
 
 test('strict ONNX receipts preserve native GPU compute process IDs for hardware attribution', async t => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-onnx-gpu-evidence-'));
+	const root = await allocateTestTempDirectory('scape-onnx-gpu-evidence-');
 	for (const [key, value] of Object.entries({ SOUNDSCAPER_LOCAL_ASSISTANCE_REAL_MODELS: '1',
 		SOUNDSCAPER_ASSISTANCE_GPU_VALIDATION: '1', SOUNDSCAPER_ASSISTANCE_GPU_EVIDENCE_ROOT: root })) {
 		const old = process.env[key];

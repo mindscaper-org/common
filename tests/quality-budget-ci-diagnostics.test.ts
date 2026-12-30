@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -16,6 +15,7 @@ import {
 	createCiDiagnosticsReport,
 	hostedCiDiagnosticSpecs,
 } from '../scripts/lib/ci-diagnostics.mjs';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const PASSING_EXIT = { code: 0, signal: null } as const;
 
@@ -123,7 +123,7 @@ test('the diagnostic collector table retains parity, timing, and GPU observation
 });
 
 test('large-library collection enables its native observation flag and exact hosted environment', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'ci-lightscaper-diagnostics-'));
+	const root = await allocateTestTempDirectory('ci-lightscaper-diagnostics-');
 	let observedEnvironment: Record<string, string> | null = null;
 	await collectCiDiagnostics({ outputDirectory: join(root, 'run'), allowLocal: false }, {
 		processEnvironment: { GITHUB_ACTIONS: 'true', LIGHTSCAPER_L3_OBSERVED_ENVIRONMENT_ID: 'foreign' },
@@ -148,7 +148,7 @@ test('the real large-library collector fails closed when its diagnostic is absen
 });
 
 test('collection writes a raw diagnostic log and report', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'ci-diagnostics-'));
+	const root = await allocateTestTempDirectory('ci-diagnostics-');
 	const outputDirectory = join(root, 'run');
 	const result = await collectCiDiagnostics({ outputDirectory, allowLocal: false }, {
 		processEnvironment: { GITHUB_ACTIONS: 'true', GITHUB_SHA: 'c'.repeat(40) },

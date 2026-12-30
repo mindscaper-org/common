@@ -2,13 +2,13 @@
 
 import assert from 'node:assert/strict';
 import { spawn, type ChildProcess } from 'node:child_process';
-import { access, mkdir, mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { access, mkdir, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import test from 'node:test';
 
 import { waitFor } from './helpers/async-test-control.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const OPENFX_ENV = 'SCAPE_NODE_TEST_OPENFX_FIXTURE';
 const DESKTOP_ENV = 'SCAPE_NODE_TEST_DESKTOP_RUNTIME_FIXTURE';
@@ -91,7 +91,7 @@ async function exists(path: string): Promise<boolean> {
 }
 
 async function fixture(context: test.TestContext, mode: 'success' | 'failure' | 'desktop-failure', external: boolean | 'incompatible' | 'corrupt' = false, privateCoverage = false, useLoaders = true) {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-fixture-runner-test-'));
+	const root = await allocateTestTempDirectory('soundscaper-fixture-runner-test-');
 	let runnerChild: ChildProcess | undefined = undefined;
 	let completion: Promise<{ code: number | null; signal: NodeJS.Signals | null }> | undefined = undefined;
 	context.after(async () => {

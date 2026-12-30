@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
-import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
 
@@ -13,6 +12,7 @@ import {
 	publishAssistanceRuntimeBundles,
 	verifyAssistanceRuntimeBundles,
 } from '../scripts/publish-assistance-runtime-assets.mjs';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const hash = (bytes) => fixtureSha256(bytes);
 
@@ -28,7 +28,7 @@ test('Windows Whisper archive diagnostics expose executable and provenance diges
 });
 
 test('runtime publication uploads immutable R2 keys and reads public bytes back before success', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'assistance-publish-'));
+	const root = await allocateTestTempDirectory('assistance-publish-');
 	try {
 		const bytes = Buffer.from('pinned archive');
 		const sha256 = hash(bytes);

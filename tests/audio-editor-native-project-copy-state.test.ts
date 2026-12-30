@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -12,6 +11,7 @@ import { createNativeProjectService } from '../src/common/editor/controller/docu
 import type { NativeProjectFileService } from '../src/common/editor/controller/document/native-project-types.ts';
 import { deferred } from './helpers/async-test-control.ts';
 import { createFixture, project } from './helpers/native-project-service-fixture.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 async function savingOpaqueCopy() {
 	const entered = deferred<void>(), resume = deferred<void>();
@@ -60,7 +60,7 @@ test('saving a copy of a stale read-only project preserves unsaved library chang
 });
 
 test('Scape export releases a picked desktop target when library preparation fails', async t => {
-	const directory = await mkdtemp(join(tmpdir(), 'scape-abandoned-save-target-'));
+	const directory = await allocateTestTempDirectory('scape-abandoned-save-target-');
 	const targetPath = join(directory, 'existing.sscape');
 	const targets = new SaveTargetStore({ maximumTargets: 1 }), owner = {};
 	t.after(async () => { targets.dispose(); await rm(directory, { recursive: true, force: true }); });
@@ -84,7 +84,7 @@ test('Scape export releases a picked desktop target when library preparation fai
 });
 
 test('a desktop picker releases a new target when its request was cancelled while the dialog was open', async t => {
-	const directory = await mkdtemp(join(tmpdir(), 'scape-cancelled-save-target-'));
+	const directory = await allocateTestTempDirectory('scape-cancelled-save-target-');
 	const targets = new SaveTargetStore({ maximumTargets: 1 }), owner = {};
 	t.after(async () => { targets.dispose(); await rm(directory, { recursive: true, force: true }); });
 	const entered = deferred<void>(), resume = deferred<void>();

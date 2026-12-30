@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { setTimeout as delay } from 'node:timers/promises';
 import test from 'node:test';
@@ -20,6 +19,7 @@ import {
 	writeM5bQualityResult,
 } from '../scripts/lib/m5b-quality-pipeline.mjs';
 import { workloadThresholds } from '../scripts/lib/quality-budget-config.mjs';
+import { withTestTempDirectory, allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 type Threshold = Readonly<{
 	metricId: string;
@@ -88,17 +88,14 @@ test('a diagnostic result is digest-bound to its raw measurement', async () => {
 	assert.equal(result.metricGatePassed, true);
 	assert.equal(result.evaluation.passed, true);
 
-	const directory = await mkdtemp(join(tmpdir(), 'soundscaper-m5b-quality-'));
-	try {
+	await withTestTempDirectory('soundscaper-m5b-quality-', async (directory) => {
 		const written = await writeM5bQualityResult(directory, measurement, result, config);
 		assert.match(written.resultPath, /\.passed\.json$/u);
 		const stored = JSON.parse(await readFile(written.resultPath, 'utf8')) as {
 			raw: { sha256: string };
 		};
 		assert.match(stored.raw.sha256, /^[a-f\d]{64}$/u);
-	} finally {
-		await rm(directory, { recursive: true, force: true });
-	}
+	});
 });
 
 test('a software renderer is reported without pretending to satisfy a hardware profile', () => {
@@ -141,15 +138,12 @@ test('the diagnostic writer rejects a caller-forged result', async () => {
 		...expected,
 		status: 'failed',
 	};
-	const directory = await mkdtemp(join(tmpdir(), 'soundscaper-m5b-quality-'));
-	try {
+	await withTestTempDirectory('soundscaper-m5b-quality-', async (directory) => {
 		await assert.rejects(
 			writeM5bQualityResult(directory, measurement, forged),
 			/recomputed|thresholds|result/iu,
 		);
-	} finally {
-		await rm(directory, { recursive: true, force: true });
-	}
+	});
 });
 
 test('the diagnostic writer refuses a result detached from its raw measurement', async () => {
@@ -160,15 +154,12 @@ test('the diagnostic writer refuses a result detached from its raw measurement',
 		other,
 		config,
 	);
-	const directory = await mkdtemp(join(tmpdir(), 'soundscaper-m5b-quality-'));
-	try {
+	await withTestTempDirectory('soundscaper-m5b-quality-', async (directory) => {
 		await assert.rejects(
 			writeM5bQualityResult(directory, raw, result),
 			/raw measurement|disagree|recomputed/iu,
 		);
-	} finally {
-		await rm(directory, { recursive: true, force: true });
-	}
+	});
 });
 
 test('native diagnostics cannot be collected on a hosted CI runner', () => {
@@ -179,8 +170,7 @@ test('native diagnostics cannot be collected on a hosted CI runner', () => {
 });
 
 test('all five collectors can derive one validated measurement from a bounded workload diagnostic', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'soundscaper-m5b-workload-'));
-	try {
+	await withTestTempDirectory('soundscaper-m5b-workload-', async (directory) => {
 		for (const profileId of Object.keys(M5B_QUALITY_PIPELINES)) {
 			const diagnostic = makeWorkloadDiagnostic(profileId);
 			const collected = await collectM5bQuality(profileId, {
@@ -195,14 +185,11 @@ test('all five collectors can derive one validated measurement from a bounded wo
 			const raw = JSON.parse(await readFile(collected.rawPath, 'utf8')) as { profileId: string };
 			assert.equal(raw.profileId, profileId);
 		}
-	} finally {
-		await rm(directory, { recursive: true, force: true });
-	}
+	});
 });
 
 test('workload collection rejects hostile output before it can become evidence', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'soundscaper-m5b-workload-'));
-	try {
+	await withTestTempDirectory('soundscaper-m5b-workload-', async (directory) => {
 		await assert.rejects(
 			collectM5bQuality('native-media', {
 				outputDirectory: directory,
@@ -212,16 +199,13 @@ test('workload collection rejects hostile output before it can become evidence',
 			}, { config, processEnvironment: {} }),
 			/output limit/iu,
 		);
-	} finally {
-		await rm(directory, { recursive: true, force: true });
-	}
+	});
 });
 
 test('workload collection binds the measured runner to the executable bytes', async () => {
 	const diagnostic = makeWorkloadDiagnostic('native-media');
 	(diagnostic.measurement as MutableMeasurement).observedFingerprint.workloadRunnerSha256 = DIGEST;
-	const directory = await mkdtemp(join(tmpdir(), 'soundscaper-m5b-workload-'));
-	try {
+	await withTestTempDirectory('soundscaper-m5b-workload-', async (directory) => {
 		await assert.rejects(
 			collectM5bQuality('native-media', {
 				outputDirectory: directory,
@@ -231,14 +215,11 @@ test('workload collection binds the measured runner to the executable bytes', as
 			}, { config, processEnvironment: {} }),
 			/workload runner|executable digest/iu,
 		);
-	} finally {
-		await rm(directory, { recursive: true, force: true });
-	}
+	});
 });
 
 test('workload collection terminates a command that exceeds its exact time bound', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'soundscaper-m5b-workload-'));
-	try {
+	await withTestTempDirectory('soundscaper-m5b-workload-', async (directory) => {
 		await assert.rejects(
 			collectM5bQuality('native-media', {
 				outputDirectory: directory,
@@ -248,15 +229,13 @@ test('workload collection terminates a command that exceeds its exact time bound
 			}, { config, processEnvironment: {} }),
 			/time limit/iu,
 		);
-	} finally {
-		await rm(directory, { recursive: true, force: true });
-	}
+	});
 });
 
 test('a timed-out workload cannot leave a descendant process running', {
 	skip: process.platform === 'win32' ? 'POSIX process-group contract' : false,
 }, async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'soundscaper-m5b-workload-tree-'));
+	const directory = await allocateTestTempDirectory('soundscaper-m5b-workload-tree-');
 	const markerPath = join(directory, 'descendant-survived');
 	// The marker path travels as an argument rather than being spliced into the
 	// evaluated source, so neither script is assembled from a runtime value.
@@ -281,8 +260,7 @@ test('a timed-out workload cannot leave a descendant process running', {
 });
 
 test('workload collection rejects duplicate and wrong-pipeline diagnostics', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'soundscaper-m5b-workload-'));
-	try {
+	await withTestTempDirectory('soundscaper-m5b-workload-', async (directory) => {
 		const diagnostic = makeWorkloadDiagnostic('native-media');
 		const encoded = JSON.stringify(diagnostic);
 		await assert.rejects(
@@ -305,9 +283,7 @@ test('workload collection rejects duplicate and wrong-pipeline diagnostics', asy
 			}, { config, processEnvironment: {} }),
 			/wrong pipeline|profileId/iu,
 		);
-	} finally {
-		await rm(directory, { recursive: true, force: true });
-	}
+	});
 });
 
 test('the CLI exposes mutually exclusive offline and exact-command modes', () => {

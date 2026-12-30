@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
@@ -10,6 +9,7 @@ import { encodeWav } from '../src/common/editor/wav.js';
 import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { clipboardProject } from './helpers/clipboard-source-custody.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 for (const reuseWideWindow of [false, true]) test(
 	`exact warp audition stops at the selected sample with a ${reuseWideWindow ? 'previously prepared' : 'fresh'} window`,
@@ -19,7 +19,7 @@ for (const reuseWideWindow of [false, true]) test(
 		const engine = native.createEngine({ audioWarpRealtimeAcceleration: false, meterInterval: 300 });
 		const { controller } = await controllerSession(context, { engine,
 			engineFactory: options => native.createEngine({ ...options, audioWarpRealtimeAcceleration: false }) });
-		const scratch = await mkdtemp(join(tmpdir(), 'goal-warp-audition.'));
+		const scratch = await allocateTestTempDirectory('goal-warp-audition.');
 		context.after(async () => { await rm(scratch, { recursive: true }); });
 		const input = new Float32Array(48_000).fill(.8);
 		input.fill(.08, 0, 9600);

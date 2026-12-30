@@ -3,8 +3,7 @@
 import assert from 'node:assert/strict';
 import { execFileSync } from 'node:child_process';
 import { fileURLToPath, pathToFileURL } from 'node:url';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -14,6 +13,7 @@ import { runCli } from '../scripts/i18n-ai/cli.mjs';
 import { currentTranslations } from '../src/common/i18n/translation-catalog-validation.ts';
 import { DOWNLOAD_ENGLISH_COPY, formatDownloadCopy } from '../src/common/site/download-copy.ts';
 import { downloadCopyForLocale, DOWNLOAD_LOCALES } from '../src/common/site/download-localization.ts';
+import { withTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const directory = fileURLToPath(new URL('../src/common/site/download-translations/', import.meta.url));
 
@@ -51,8 +51,7 @@ test('download copy preserves missing placeholders and accepts empty parameter v
 });
 
 test('translation CLI packets and replay use the supplied source inventory and catalog directory', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'download-translations-'));
-	try {
+	await withTestTempDirectory('download-translations-', async (root) => {
 		const englishCopy = { downloadOnly: 'Download {name}' };
 		const scopedDirectory = join(root, 'catalogs');
 		const io = { directory: scopedDirectory, englishCopy, stdout: { write() {} }, stderr: { write() {} } };
@@ -70,7 +69,5 @@ const { default: catalog } = await TRANSLATION_CATALOG_LOADERS.fr();
 process.stdout.write(JSON.stringify(catalog.entries));
 `], { encoding: 'utf8' });
 		assert.deepEqual(JSON.parse(loaded), catalog.entries);
-	} finally {
-		await rm(root, { recursive: true, force: true });
-	}
+	});
 });

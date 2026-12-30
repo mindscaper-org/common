@@ -1,11 +1,10 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
-import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
+import { createTestTempDirectory, withTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	desktopVulkanToolchainPlan, prepareDesktopVulkanBuild, validateVulkanSourceArchiveEntry, verifyVulkanSourceArchive,
 	normalizeDesktopVulkanConfigureArguments, readDesktopVulkanCompilerIdentity,
@@ -82,8 +81,7 @@ test('the complete Vulkan production toolchain has immutable archive pins and no
 
 // A cached archive is still untrusted input; reject it before invoking any compiler.
 test('Vulkan preparation authenticates cached source bytes before extraction or compilation', async () => {
-	const fixture = await mkdtemp(join(tmpdir(), 'desktop-vulkan-pins-'));
-	try {
+	await withTestTempDirectory('desktop-vulkan-pins-', async (fixture) => {
 		const cacheRoot = join(fixture, 'cache');
 		const work = join(fixture, 'work');
 		const commit = 'e3b1eec08173d6b825cd3ac88c885a63b621504a';
@@ -93,9 +91,7 @@ test('Vulkan preparation authenticates cached source bytes before extraction or 
 		await assert.rejects(prepareDesktopVulkanBuild({
 			targetId: 'linux-x64', platform: 'linux', architecture: 'x64', cacheRoot, work,
 		}), /source archive length/iu);
-	} finally {
-		await rm(fixture, { recursive: true, force: true });
-	}
+	});
 });
 
 test('Vulkan compiler provenance reads the actual host or target CMake identity', async (context) => {

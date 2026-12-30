@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -11,6 +10,7 @@ import {
 	planDesktopSpeedWarmup,
 	warmDesktopSpeedFeatures,
 } from '../src/common/editor/ui/desktop-speed-warmup.ts';
+import { withTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 function manifest() {
 	return {
@@ -185,8 +185,7 @@ test('desktop speed bounds concurrent imports while completing the full manifest
 });
 
 test('the desktop app protocol serves the packaged dotfile manifest', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-desktop-speed-manifest-'));
-	try {
+	await withTestTempDirectory('scape-desktop-speed-manifest-', async (root) => {
 		const content = JSON.stringify(manifest());
 		await writeFile(join(root, '.offline-build-manifest.json'), content);
 		const handler = createProtocolHandler({
@@ -196,7 +195,5 @@ test('the desktop app protocol serves the packaged dotfile manifest', async () =
 		assert.equal(response.status, 200);
 		assert.match(response.headers.get('content-type') ?? '', /application\/json/u);
 		assert.equal(await response.text(), content);
-	} finally {
-		await rm(root, { recursive: true, force: true });
-	}
+	});
 });

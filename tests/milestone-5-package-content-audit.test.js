@@ -3,9 +3,14 @@
 import assert from 'node:assert/strict';
 import { fixtureSha256 as digest } from './helpers/fixture-sha256.ts';
 import {
-	cp, mkdir, mkdtemp, readFile, rename, rm, symlink, writeFile,
+	cp,
+	mkdir,
+	readFile,
+	rename,
+	rm,
+	symlink,
+	writeFile,
 } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 
@@ -18,6 +23,7 @@ import { createFixture } from './helpers/ffmpeg-runtime-fixture.mjs';
 import { createSoundscaperLinuxPackageFixture } from './helpers/milestone-5-linux-package-fixture.mjs';
 import { releaseArtifactStem } from '../src/common/release/release-packaging.ts';
 import { resolveProductApplicationVersion } from '../scripts/lib/product-release-lines.mjs';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const VERSION = resolveProductApplicationVersion('soundscaper');
 const APPIMAGE = `${releaseArtifactStem(VERSION, 'Soundscaper')}-linux-x64.AppImage`;
@@ -281,7 +287,7 @@ async function clonePackageFixture(fixture, label) {
 }
 
 async function withAliasedTemporaryDirectory(context, operation) {
-	const target = await mkdtemp(join(tmpdir(), 'm5-canonical-temp-target-'));
+	const target = await allocateTestTempDirectory('m5-canonical-temp-target-');
 	const alias = `${target}-alias`;
 	await symlink(target, alias, 'dir');
 	context.after(async () => {

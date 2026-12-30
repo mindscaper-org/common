@@ -1,12 +1,11 @@
 import assert from 'node:assert/strict';
 import { getEventListeners } from 'node:events';
-import { mkdtemp, mkdir, open, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, open, rm, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { Readable } from 'node:stream';
 import test from 'node:test';
 
-import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
+import { createTestTempDirectory, allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	ProtocolError,
 	createProtocolHandler,
@@ -47,8 +46,8 @@ test('desktop locale resolution honours preferred language order', () => {
 });
 
 test('static protocol resolution rejects traversal and escaping symlinks', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-protocol-'));
-	const outside = await mkdtemp(join(tmpdir(), 'soundscaper-outside-'));
+	const root = await allocateTestTempDirectory('soundscaper-protocol-');
+	const outside = await allocateTestTempDirectory('soundscaper-outside-');
 	context.after(async () => Promise.all([rm(root, { recursive: true, force: true }), rm(outside, { recursive: true, force: true })]));
 	await mkdir(join(root, 'embed', 'en'), { recursive: true });
 	await writeFile(join(root, 'embed', 'en', 'index.html'), '<html></html>');
@@ -382,7 +381,7 @@ test('capability protocol serves one exact leased byte range', async () => {
 
 test('real capability leases keep unread bodies exclusive and retire their handle on cancellation', async (context) => {
 	const owner = Object.freeze({ name: 'protocol-renderer-owner' });
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-capability-protocol-'));
+	const root = await allocateTestTempDirectory('soundscaper-capability-protocol-');
 	const filePath = join(root, 'lease.scape');
 	await writeFile(filePath, Buffer.from('done'));
 	const handles = [];

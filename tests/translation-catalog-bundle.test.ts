@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import test from 'node:test';
@@ -22,6 +21,7 @@ import {
 } from '../scripts/lib/translation-catalog-partition.mjs';
 import { loadBundledTranslationCatalogModule } from './helpers/translation-catalog-module-loader.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 async function loadModule(source: string): Promise<Record<string, unknown>> {
 	return await import(`data:text/javascript,${encodeURIComponent(source)}`) as Record<string, unknown>;
@@ -313,7 +313,7 @@ test('the complete Russian catalog adds lazy text only beyond the unchanged modu
 });
 
 test('a genuinely under-budget locale retains its synchronous catalog dependency graph', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'scape-catalog-synchronous-'));
+	const directory = await allocateTestTempDirectory('scape-catalog-synchronous-');
 	const catalogs = join(directory, 'src/common/i18n/translations'), importer = join(catalogs, 'index.js');
 	const catalog = (locale: string) => ({ schemaVersion: 2, locale, provenance: { human: { contributor: 'Example' } },
 		entries: Object.fromEntries(createFixtureArray(50, (index) => [`entry${index}`,
@@ -377,7 +377,7 @@ test('shared English and lazy Hindi text retain complete catalogs within product
 });
 
 test('a locale reload preserves captured text pool bytes while publishing new content identities', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'scape-catalog-pool-identity-'));
+	const directory = await allocateTestTempDirectory('scape-catalog-pool-identity-');
 	const catalogs = join(directory, 'src/common/i18n/translations'), importer = join(catalogs, 'index.js');
 	const plugin = createTranslationCatalogBundlePlugin();
 	const original = JSON.parse(await readFile(new URL('../src/common/i18n/translations/hi.json', import.meta.url), 'utf8')) as {
@@ -415,7 +415,7 @@ test('a locale reload preserves captured text pool bytes while publishing new co
 });
 
 test('the shared English pool is immutable within a build and refreshes only in the next epoch', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'scape-catalog-source-pool-'));
+	const directory = await allocateTestTempDirectory('scape-catalog-source-pool-');
 	const catalogs = join(directory, 'src/common/i18n/translations'), importer = join(catalogs, 'index.js');
 	const plugin = createTranslationCatalogBundlePlugin(), initial = 'Initial shared English source text.', replacement = 'Replacement shared English source text.';
 	const catalog = (locale: string, english: string) => ({ schemaVersion: 2, locale, entries: { key: ['human', english, locale] } });

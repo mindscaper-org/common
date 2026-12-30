@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { promisify } from 'node:util';
@@ -11,6 +10,7 @@ import { promisify } from 'node:util';
 import { patchGgmlVulkanShaderGenerator } from '../scripts/lib/desktop-assistance-vulkan-companion.mjs';
 
 import { runDesktopAssistanceBuildCommand } from '../scripts/lib/desktop-assistance-build-process.mjs';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const runFile = promisify(execFile);
 // The hosted Windows configure commands hit the former 30s fixture bound; use
@@ -20,7 +20,7 @@ const configure = (args: string[]) => runDesktopAssistanceBuildCommand('cmake', 
 });
 
 for (const host of ['x64', 'ARM64']) test(`Vulkan's ${host} shader generator configures independently of the engine target`, async context => {
-	const root = await mkdtemp(join(tmpdir(), 'vulkan cmake '));
+	const root = await allocateTestTempDirectory('vulkan cmake ');
 	context.after(() => rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 	const source = join(root, 'source');
 	const build = join(root, 'build');

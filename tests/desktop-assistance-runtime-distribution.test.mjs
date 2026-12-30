@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
-import { mkdtemp, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { test } from 'node:test';
 import { gunzipSync } from 'node:zlib';
@@ -15,11 +14,12 @@ import {
 	verifyPackagedAssistanceRuntimeDistribution,
 	verifyStagedAssistanceRuntimeDistribution,
 } from '../scripts/lib/desktop-assistance-runtime-distribution-verification.mjs';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const digest = (bytes) => fixtureSha256(bytes);
 
 async function fixture(run) {
-	const root = await mkdtemp(join(tmpdir(), 'assistance-distribution-'));
+	const root = await allocateTestTempDirectory('assistance-distribution-');
 	try {
 		const runtimeRoot = join(root, 'runtime');
 		const archiveRoot = join(root, 'archives');
@@ -76,7 +76,7 @@ test('distribution archive refuses extra files, symlinks and a changed pinned fi
 });
 
 test('distribution archive uses the USTAR prefix for a deep Python payload path', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'assistance-ustar-prefix-'));
+	const root = await allocateTestTempDirectory('assistance-ustar-prefix-');
 	try {
 		const runtimeRoot = join(root, 'runtime');
 		const installPath = 'assistance/kokoro-g2p/0.9.4/linux-x64';
@@ -147,7 +147,7 @@ test('packaging authority binds all five archive file inventories to ASAR source
 		manifestBytes: changedBytes,
 		receipt: { ...receipt, manifest: { ...receipt.manifest, byteLength: changedBytes.length,
 			sha256: digest(changedBytes) } } }), /authenticated source manifest/u);
-	const root = await mkdtemp(join(tmpdir(), 'assistance-package-'));
+	const root = await allocateTestTempDirectory('assistance-package-');
 	try {
 		const app = join(root, '.desktop-build/app');
 		const stageManifestPath = join(root, '.desktop-build/stage-manifest.json');

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { cp, mkdir, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
+import { cp, mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
 import { tmpdir } from 'node:os';
 import { basename, dirname, join, win32 } from 'node:path';
@@ -10,6 +10,7 @@ import { promisify } from 'node:util';
 import ts from 'typescript';
 import { executeWindowsRegistryQuery, loadWindowsManagedPolicy } from '../desktop/windows-managed-policy.ts';
 import { fixtureError } from './helpers/fixture-error.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('the registry subprocess receives EOF and can return both Unicode launch presets', async () => {
 	const script = `
@@ -30,7 +31,7 @@ test('the registry subprocess receives EOF and can return both Unicode launch pr
 test('Packaged Electron completes concurrent Windows policy reads', { skip: process.platform !== 'win32' }, async context => {
 	const electronPath: unknown = createRequire(import.meta.url)('electron');
 	assert.ok(typeof electronPath === 'string');
-	const root = await mkdtemp(join(tmpdir(), 'desktop-windows-policy-'));
+	const root = await allocateTestTempDirectory('desktop-windows-policy-');
 	context.after(() => rm(root, { recursive: true, force: true, maxRetries: 8, retryDelay: 200 }));
 	const distribution = join(root, 'runtime');
 	await cp(dirname(electronPath), distribution, { recursive: true });

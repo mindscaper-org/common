@@ -1,20 +1,20 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
 import {
 	verifyPublishedPagesArtifactIdentity,
 } from '../scripts/lib/pages-deploy-artifact-binding.mjs';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const EXPECTED = Buffer.from('{"schemaVersion":2,"assets":[]}\n');
 const STALE = Buffer.from('{"schemaVersion":2,"assets":[{"url":"/assets/stale.js"}]}\n');
 
 async function artifactFixture(context) {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-pages-binding-'));
+	const root = await allocateTestTempDirectory('soundscaper-pages-binding-');
 	context.after(async () => {
 		const { rm } = await import('node:fs/promises');
 		await rm(root, { recursive: true, force: true });

@@ -1,14 +1,14 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 
 import { parseRedirectRules, startPagesSiteStaticServer } from '../scripts/lib/pages-site-static-server.mjs';
 import { rawHttpRequest } from './helpers/raw-http-request.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { withTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const HEADERS = [
 	'/*',
@@ -46,8 +46,7 @@ const FILES: Record<string, string> = {
 };
 
 async function withSite(run: (baseURL: string) => Promise<void>) {
-	const root = await mkdtemp(join(tmpdir(), 'pages-site-'));
-	try {
+	await withTestTempDirectory('pages-site-', async (root) => {
 		for (const [path, body] of Object.entries(FILES)) {
 			await mkdir(dirname(join(root, path)), { recursive: true });
 			await writeFile(join(root, path), body);
@@ -58,9 +57,7 @@ async function withSite(run: (baseURL: string) => Promise<void>) {
 		} finally {
 			await server.close();
 		}
-	} finally {
-		await rm(root, { recursive: true, force: true });
-	}
+	});
 }
 
 test('documents receive the wildcard isolation headers and route rules join as Cloudflare joins them', async () => {

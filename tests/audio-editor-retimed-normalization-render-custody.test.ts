@@ -3,8 +3,7 @@
 import assert from 'node:assert/strict';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { readFileSync } from 'node:fs';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { pathToFileURL } from 'node:url';
@@ -27,13 +26,14 @@ import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine
 import { readWavePcm } from './helpers/read-wave-pcm.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const workerEntry = new URL('../src/common/editor/staffpad/worker.js', import.meta.url);
 const wasm = readFileSync(new URL('../src/common/editor/staffpad/staffpad.wasm', import.meta.url));
 const wasmSha256 = '6b7e3fa86ddd90ddd6c358cf431742bd890fb76354509aa5732e4d3686791b7b';
 
 test('StaffPad worker failures and owner setup failure release actual worker threads', { timeout: 5000 }, async context => {
-	const workers = createNodeShippingWorkers(context), directory = await mkdtemp(join(tmpdir(), 'soundscaper-staffpad-worker-'));
+	const workers = createNodeShippingWorkers(context), directory = await allocateTestTempDirectory('soundscaper-staffpad-worker-');
 	try {
 		for (const [name, source, expected] of [
 			['import-failure', "throw new Error('Actual worker module failure');", /Actual worker module failure/u],

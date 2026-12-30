@@ -3,8 +3,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
-import { mkdtemp, mkdir, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -18,9 +17,10 @@ import {
 import { stageDesktopAssistanceRuntimeFamilies } from '../scripts/lib/desktop-assistance-runtime-families.mjs';
 import { verifyDesktopAssistanceRuntimeFamilyPackage } from '../scripts/lib/desktop-assistance-runtime-family-verification.mjs';
 import { onnxGpuTargetFixture } from './helpers/desktop-assistance-onnx-gpu-fixture.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 async function fixture() {
-	const root = await mkdtemp(join(tmpdir(), 'assistance-package-'));
+	const root = await allocateTestTempDirectory('assistance-package-');
 	async function stage(familyId: AssistanceRuntimeFamilyId) {
 		const manifest = validateAssistanceRuntimeFamilyManifestV1(candidates.manifests[familyId]);
 		const entrypoint = familyId === 'onnxruntime-node' ? 'index.js' : familyId === 'llama-cpp' ? 'llama-completion' : 'whisper-cli';

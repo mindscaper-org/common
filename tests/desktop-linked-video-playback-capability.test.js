@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, rename, rm, stat, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { rename, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -12,6 +11,7 @@ import {
 } from '../desktop/constants.js';
 import { ReadCapabilityStore } from '../desktop/file-capabilities.js';
 import { createProtocolHandler } from '../desktop/protocol.js';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const OWNER = Object.freeze({ renderer: 'linked-video' });
 const FOUR_MIB = 4 * 1024 ** 2;
@@ -83,7 +83,7 @@ test('seek cancellation drains an admitted file read before releasing its reques
 });
 
 test('the playback protocol serves bounded sequential ranges from the admitted open handle', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-linked-playback-'));
+	const root = await allocateTestTempDirectory('soundscaper-linked-playback-');
 	context.after(async () => { await rm(root, { recursive: true, force: true }); });
 	const selectedPath = join(root, 'selected.mp4');
 	const movedPath = join(root, 'admitted.mp4');

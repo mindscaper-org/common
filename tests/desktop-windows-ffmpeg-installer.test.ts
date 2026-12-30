@@ -2,12 +2,12 @@
 
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { access, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
+import { access, readFile, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { tmpdir } from 'node:os';
 import { dirname, join, resolve } from 'node:path';
 import { promisify } from 'node:util';
 import test from 'node:test';
+import { withTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const executeFile = promisify(execFile);
 const root = resolve(import.meta.dirname, '..');
@@ -77,8 +77,7 @@ for (const registration of ['before', 'after'] as const) {
 		const flags = new NsisScriptGenerator();
 		flags.flags(['updated']);
 		const pluginDirectory = `!addplugindir /x86-unicode "${join(plugins, 'x86-unicode')}"`;
-		const temporary = await mkdtemp(join(tmpdir(), 'scape-ffmpeg-nsis-'));
-		try {
+		await withTestTempDirectory('scape-ffmpeg-nsis-', async (temporary) => {
 			const fixture = join(temporary, 'installer.nsi');
 			await writeFile(fixture, [
 				'Unicode true',
@@ -120,8 +119,6 @@ for (const registration of ['before', 'after'] as const) {
 				cwd: dirname(fixture), env: { ...process.env, ...compiler.env },
 			});
 			await access(join(temporary, 'installer.exe'));
-		} finally {
-			await rm(temporary, { recursive: true, force: true });
-		}
+		});
 	});
 }

@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
-import { mkdtemp, readFile, readdir } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -17,6 +16,7 @@ import {
 import { readAudacityQtCatalogsFromZip } from '../scripts/lib/audacity-qt-catalog.mjs';
 import { listTranslationCatalogLocales, readTranslationCatalog, writeTranslationCatalog } from '../scripts/i18n-ai/catalog.mjs';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const HEAD_SHA = 'b'.repeat(40);
 const MACHINE = { model: 'aya-expanse:32b', modelDigest: 'sha256:test', promptVersion: 'i18n-machine-v1' };
@@ -185,7 +185,7 @@ test('the writer merges into the catalogs, refreshes the index, notice and licen
 	assert.match(notice, /including human corrections whose `community` metadata retains Audacity upstream provenance/u);
 	assert.match(notice, /Locales with Audacity entries: fr, zh-CN\./u);
 
-	const directory = await mkdtemp(join(tmpdir(), 'soundscaper-audacity-layer-'));
+	const directory = await allocateTestTempDirectory('soundscaper-audacity-layer-');
 	await writeTranslationCatalog({ locale: 'fr', provenance: { machine: MACHINE }, entries: { key000: ['machine', 'Source 0', 'machine 0'], key001: ['human', 'Source 1', 'human 1'] } }, directory);
 	await writeTranslationCatalog({ locale: 'es', provenance: { audacity: layer.provenance }, entries: { key000: ['audacity', 'Source 0', 'stale audacity 0'] } }, directory);
 	await writeTranslationCatalog({ locale: 'pl', provenance: { machine: MACHINE }, entries: { key000: ['machine', 'Source 0', 'machine 0'] } }, directory);

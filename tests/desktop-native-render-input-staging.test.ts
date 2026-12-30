@@ -2,8 +2,7 @@
 import assert from 'node:assert/strict';
 import { fixtureSha256 as digest } from './helpers/fixture-sha256.ts';
 import { EventEmitter } from 'node:events';
-import { access, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { access, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { sendHelperDataPlaneFile, type HelperDataPlaneIoPort } from '../desktop/helper-data-plane-io.ts';
@@ -24,12 +23,13 @@ import {
 	nativeQueueSmallStaticPlanV8,
 } from './helpers/native-queue-plan-fixture.ts';
 import { unifiedExactPlanFixture } from './helpers/unified-exact-render-plan-fixture.ts';
+import { withTestTempDirectory, allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 const STAGE_ID = 'ab'.repeat(20);
 const OWNER = Object.freeze({ generation: 20 });
 
 test('V7 evaluated RGBA and WAV staging survives restart and materializes exact helper grants', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-render-stage-'));
-	const senderRoot = await mkdtemp(join(tmpdir(), 'framescaper-render-sender-'));
+	const root = await allocateTestTempDirectory('framescaper-render-stage-');
+	const senderRoot = await allocateTestTempDirectory('framescaper-render-sender-');
 	try {
 		const plan = keyedPlan(true);
 		const envelope = createNativeMediaPlanEnvelopeV1(plan);
@@ -85,8 +85,8 @@ test('V7 evaluated RGBA and WAV staging survives restart and materializes exact 
 });
 
 test('V8 stages audio only, rejects carriers, and silent V8 has no durable stage', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-render-stage-v8-'));
-	const senderRoot = await mkdtemp(join(tmpdir(), 'framescaper-render-sender-v8-'));
+	const root = await allocateTestTempDirectory('framescaper-render-stage-v8-');
+	const senderRoot = await allocateTestTempDirectory('framescaper-render-sender-v8-');
 	try {
 		const silentEnvelope = createNativeMediaPlanEnvelopeV1(nativeQueueSmallStaticPlanV8());
 		assert.deepEqual(nativeMediaEvaluatedCarrierCadenceV1(silentEnvelope), { num: 2, den: 1 });
@@ -152,8 +152,8 @@ test('V8 stages audio only, rejects carriers, and silent V8 has no durable stage
 });
 
 test('V7 staging rejects wrong owners, replayed streams, and tampered durable bytes', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-render-stage-hostile-'));
-	const senderRoot = await mkdtemp(join(tmpdir(), 'framescaper-render-sender-hostile-'));
+	const root = await allocateTestTempDirectory('framescaper-render-stage-hostile-');
+	const senderRoot = await allocateTestTempDirectory('framescaper-render-sender-hostile-');
 	try {
 		const envelope = createNativeMediaPlanEnvelopeV1(keyedPlan(false));
 		const carrier = framePack(envelope);
@@ -190,8 +190,7 @@ test('V7 staging rejects wrong owners, replayed streams, and tampered durable by
 });
 
 test('V7 staging refuses missing audio and plan/input identity substitution', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-render-stage-refusal-'));
-	try {
+	await withTestTempDirectory('framescaper-render-stage-refusal-', async (root) => {
 		const audioPlan = createNativeMediaPlanEnvelopeV1(keyedPlan(true));
 		const carrier = framePack(audioPlan);
 		const staging = new FramescaperNativeRenderInputStaging({ root, mintStageId: () => STAGE_ID });
@@ -205,13 +204,11 @@ test('V7 staging refuses missing audio and plan/input identity substitution', as
 			]),
 			planFingerprint: 'ff'.repeat(32),
 		}), /plan identity|fingerprint/iu);
-	} finally {
-		await rm(root, { recursive: true, force: true });
-	}
+	});
 });
 
 test('V7 staging bounds pending stages and aggregate declared durable bytes before transfer', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-render-stage-quota-'));
+	const root = await allocateTestTempDirectory('framescaper-render-stage-quota-');
 	let nextId = 0;
 	try {
 		const envelope = createNativeMediaPlanEnvelopeV1(keyedPlan(false));
@@ -234,8 +231,7 @@ test('V7 staging bounds pending stages and aggregate declared durable bytes befo
 			input('evaluated-rgba-frame-pack', carrier),
 		]));
 
-		const byteRoot = await mkdtemp(join(tmpdir(), 'framescaper-render-stage-byte-quota-'));
-		try {
+		await withTestTempDirectory('framescaper-render-stage-byte-quota-', async (byteRoot) => {
 			let byteId = 10_000;
 			const byteStaging = new FramescaperNativeRenderInputStaging({
 				root: byteRoot,
@@ -252,16 +248,14 @@ test('V7 staging bounds pending stages and aggregate declared durable bytes befo
 			await assert.rejects(() => byteStaging.begin(OWNER, beginRequest(envelope, [
 				input('evaluated-rgba-frame-pack', carrier),
 			])), /aggregate.*durable.*ceiling/iu);
-		} finally {
-			await rm(byteRoot, { recursive: true, force: true });
-		}
+		});
 	} finally {
 		await rm(root, { recursive: true, force: true });
 	}
 });
 
 test('renderer-owner revocation immediately abandons only its unclaimed stages and fences reuse', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-render-stage-owner-loss-'));
+	const root = await allocateTestTempDirectory('framescaper-render-stage-owner-loss-');
 	const otherOwner = Object.freeze({ generation: 21 });
 	const ids = [STAGE_ID, 'cd'.repeat(20)];
 	try {
@@ -290,8 +284,8 @@ test('renderer-owner revocation immediately abandons only its unclaimed stages a
 });
 
 test('a claim rollback racing renderer loss settles the now-ownerless stage', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-render-stage-claim-loss-'));
-	const senderRoot = await mkdtemp(join(tmpdir(), 'framescaper-render-stage-claim-loss-source-'));
+	const root = await allocateTestTempDirectory('framescaper-render-stage-claim-loss-');
+	const senderRoot = await allocateTestTempDirectory('framescaper-render-stage-claim-loss-source-');
 	try {
 		const envelope = createNativeMediaPlanEnvelopeV1(keyedPlan(false));
 		const carrier = framePack(envelope);
@@ -309,8 +303,8 @@ test('a claim rollback racing renderer loss settles the now-ownerless stage', as
 });
 
 test('V7 staging reclaims expired, finalized, and claimed-without-queue owned stages after restart', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-render-stage-reclaim-'));
-	const senderRoot = await mkdtemp(join(tmpdir(), 'framescaper-render-stage-reclaim-source-'));
+	const root = await allocateTestTempDirectory('framescaper-render-stage-reclaim-');
+	const senderRoot = await allocateTestTempDirectory('framescaper-render-stage-reclaim-source-');
 	let nowMs = 1_000;
 	let nextId = 1;
 	try {
@@ -352,8 +346,8 @@ test('V7 staging reclaims expired, finalized, and claimed-without-queue owned st
 });
 
 test('V7 staging preserves an exact live restart stage and remove is authenticated and idempotent', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-render-stage-live-'));
-	const senderRoot = await mkdtemp(join(tmpdir(), 'framescaper-render-stage-live-source-'));
+	const root = await allocateTestTempDirectory('framescaper-render-stage-live-');
+	const senderRoot = await allocateTestTempDirectory('framescaper-render-stage-live-source-');
 	try {
 		const envelope = createNativeMediaPlanEnvelopeV1(keyedPlan(false));
 		const carrier = framePack(envelope);
@@ -388,8 +382,8 @@ test('V7 staging preserves an exact live restart stage and remove is authenticat
 });
 
 test('paused V7 cleanup preserves the durable stage while cancellation removes it', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-render-stage-paused-'));
-	const senderRoot = await mkdtemp(join(tmpdir(), 'framescaper-render-stage-paused-source-'));
+	const root = await allocateTestTempDirectory('framescaper-render-stage-paused-');
+	const senderRoot = await allocateTestTempDirectory('framescaper-render-stage-paused-source-');
 	try {
 		const envelope = createNativeMediaPlanEnvelopeV1(keyedPlan(false));
 		const carrier = framePack(envelope);
@@ -412,8 +406,7 @@ test('paused V7 cleanup preserves the durable stage while cancellation removes i
 });
 
 test('V7 startup reclamation refuses a forged ownership sidecar without deleting its directory', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-render-stage-forged-owner-'));
-	try {
+	await withTestTempDirectory('framescaper-render-stage-forged-owner-', async (root) => {
 		const envelope = createNativeMediaPlanEnvelopeV1(keyedPlan(false));
 		const carrier = framePack(envelope);
 		const staging = new FramescaperNativeRenderInputStaging({ root, mintStageId: () => STAGE_ID });
@@ -431,9 +424,7 @@ test('V7 startup reclamation refuses a forged ownership sidecar without deleting
 		});
 		await assert.rejects(() => restarted.reclaim([]), /authentication/iu);
 		await access(join(root, `stage-${STAGE_ID}`));
-	} finally {
-		await rm(root, { recursive: true, force: true });
-	}
+	});
 });
 
 function keyedPlan(includeAudio: boolean) {

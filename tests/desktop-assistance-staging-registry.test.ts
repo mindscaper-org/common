@@ -5,14 +5,12 @@ import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import {
 	chmod,
 	lstat,
-	mkdtemp,
 	readFile,
 	readdir,
 	rm,
 	symlink,
 	writeFile,
 } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 
@@ -21,6 +19,7 @@ import {
 	type AssistanceStagingRegistryOptions,
 } from '../desktop/assistance-staging-registry.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const ID = /^[a-f\d]{40}$/u;
 
@@ -28,7 +27,7 @@ async function fixture(
 	t: TestContext,
 	options: Omit<AssistanceStagingRegistryOptions, 'root'> = {},
 ): Promise<Readonly<{ registry: AssistanceStagingRegistry; root: string }>> {
-	const temporary = await mkdtemp(join(tmpdir(), 'assistance-staging-test-'));
+	const temporary = await allocateTestTempDirectory('assistance-staging-test-');
 	const root = join(temporary, 'private');
 	t.after(() => rm(temporary, { recursive: true, force: true }));
 	return Object.freeze({ registry: new AssistanceStagingRegistry({ root, ...options }), root });

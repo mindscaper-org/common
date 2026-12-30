@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
-import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -15,6 +14,7 @@ import {
 	startFramescaperNativeMediaRuntime,
 } from '../desktop/native-media-runtime.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const SELF_TEST = Object.freeze({
 	contractVersion: 1, ffmpeg: '9.0.1', networkInitialized: false,
@@ -320,7 +320,7 @@ class FailedChannel implements HelperChannel {
 }
 
 async function runtimeFixture() {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-media-runtime-'));
+	const root = await allocateTestTempDirectory('framescaper-media-runtime-');
 	const payloadPath = join(
 		root, 'native/framescaper-media-host/prebuilt/linux-x64/framescaper-media-host',
 	);

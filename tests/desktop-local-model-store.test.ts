@@ -2,12 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { fixtureSha256 as digestOf } from './helpers/fixture-sha256.ts';
-import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
-import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
+import { createTestTempDirectory, allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { DesktopSettingsStore } from '../desktop/settings.js';
 import {
 	DEFAULT_LOCAL_MODEL_DIRECTORY_NAME,
@@ -28,7 +27,7 @@ test('directory sync portability errors are benign but storage failures are not'
 });
 
 async function createStore(): Promise<{ store: FileLocalModelStore; root: string }> {
-	const root = await mkdtemp(join(tmpdir(), 'scape-local-models-'));
+	const root = await allocateTestTempDirectory('scape-local-models-');
 	const store = new FileLocalModelStore(root);
 	await store.initialize();
 	return { store, root };

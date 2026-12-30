@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, readdir, rm, symlink } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, readdir, rm, symlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -13,6 +12,7 @@ import {
 	withAssistanceGpuValidationJob,
 } from '../desktop/assistance-gpu-validation.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const keys = ['SOUNDSCAPER_LOCAL_ASSISTANCE_REAL_MODELS', 'SOUNDSCAPER_ASSISTANCE_GPU_VALIDATION',
 	'SOUNDSCAPER_ASSISTANCE_GPU_EVIDENCE_ROOT'] as const;
@@ -22,7 +22,7 @@ const proof = { provider: 'webgpu' as const, proof: 'onnx-profile' as const,
 
 async function fixture(run: (directory: string) => Promise<void>): Promise<void> {
 	const previous = keys.map(key => process.env[key]);
-	const directory = await mkdtemp(join(tmpdir(), 'scape-gpu-evidence-test-'));
+	const directory = await allocateTestTempDirectory('scape-gpu-evidence-test-');
 	process.env.SOUNDSCAPER_LOCAL_ASSISTANCE_REAL_MODELS = '1';
 	process.env.SOUNDSCAPER_ASSISTANCE_GPU_VALIDATION = '1';
 	process.env.SOUNDSCAPER_ASSISTANCE_GPU_EVIDENCE_ROOT = directory;

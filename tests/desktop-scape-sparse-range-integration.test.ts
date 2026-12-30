@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { open, mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { open, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -23,6 +22,7 @@ import {
 	isSparseFixturePlatformError,
 	probeSparseFileSupport,
 } from './helpers/sparse-scape-zip64-fixture.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const MAX_PROTOCOL_RANGE_BYTES = 16 * 1024 ** 2;
 const MAX_INSPECTION_TRANSFER_BYTES = 8 * 1024 ** 2;
@@ -30,7 +30,7 @@ const ZIP_END_SEARCH_BYTES = 22 + 0xffff;
 type SparseScapeInspection = ScapeProjectInspection & { readonly manifest: ScapeManifest };
 
 test('an historical 8 GiB sparse desktop Scape is range-inspected and rejected before import', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-sparse-scape-'));
+	const root = await allocateTestTempDirectory('soundscaper-sparse-scape-');
 	let store: ReadCapabilityStore | null = null;
 	context.after(async () => {
 		const activeStore = store;

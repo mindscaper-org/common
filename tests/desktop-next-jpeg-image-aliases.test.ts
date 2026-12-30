@@ -1,16 +1,16 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { ReadCapabilityStore } from '../desktop/file-capabilities.js';
 import { registerSelectedReadCapability } from '../desktop/read-selection-service.js';
 import { acceptsFile, mimeTypeForPath, validateFileChoice } from '../desktop/validation.js';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 for (const suffix of ['jfif', 'jpe', 'jpg', 'jpeg']) test(`desktop Add Images admits the JPEG ${suffix} filename through a scoped read`, async context => {
-	const directory = await mkdtemp(join(tmpdir(), 'next-jpeg-image-'));
+	const directory = await allocateTestTempDirectory('next-jpeg-image-');
 	const store = new ReadCapabilityStore();
 	context.after(async () => { await store.dispose(); await rm(directory, { recursive: true, force: true }); });
 	const filePath = join(directory, `Photo.${suffix.toUpperCase()}`);

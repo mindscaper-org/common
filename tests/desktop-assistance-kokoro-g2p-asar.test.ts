@@ -3,15 +3,15 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
-import { chmod, mkdir, mkdtemp, realpath, rm, symlink, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, realpath, rm, symlink, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { promisify } from 'node:util';
 import { createPackage } from '@electron/asar';
 import { build } from 'esbuild';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const execFileAsync = promisify(execFile);
 const electronPath: unknown = createRequire(import.meta.url)('electron');
@@ -88,7 +88,7 @@ interface Fixture {
 }
 
 async function packagedFixture(context: TestContext, { packed = true } = {}): Promise<Fixture> {
-	const root = await realpath(await mkdtemp(join(tmpdir(), 'soundscaper-g2p-asar-')));
+	const root = await realpath(await allocateTestTempDirectory('soundscaper-g2p-asar-'));
 	context.after(() => rm(root, { recursive: true, force: true }));
 	const runtimeRoot = join(root, 'runtime');
 	const executable = join(runtimeRoot, PREFIX, 'kokoro-g2p');

@@ -1,7 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { mkdtemp, open, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { open, readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import { openAsBlob } from 'node:fs';
@@ -9,6 +8,7 @@ import test from 'node:test';
 import { openDedicatedAudioEncodeSession } from '../src/common/editor/dedicated-audio-encode-session.ts';
 import type { BrowserDedicatedAudioFormat } from '../src/common/editor/browser-dedicated-audio-codec.ts';
 import { validateStreamedAudioOutput } from '../src/common/editor/browser-streamed-audio-output-validation.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const STOCK_FFMPEG = 'mwader/static-ffmpeg:9.0@sha256:b90574a4e2ae62b763c39c384526689e7eb435da6398f4fb3f6c3f1c6a14ce33';
 
@@ -18,7 +18,7 @@ for (const format of ['mp3', 'flac'] as const) {
 	test(`one hour of stereo 48 kHz ${format} is one independently readable continuous file`, {
 		skip: process.env.SCAPE_LONG_AUDIO_ENCODE_REFERENCE !== '1', timeout: 300_000,
 	}, async (context) => {
-		const directory = await mkdtemp(join(tmpdir(), 'soundscaper-hour-encode-'));
+		const directory = await allocateTestTempDirectory('soundscaper-hour-encode-');
 		const path = join(directory, `hour.${format}`);
 		const file = await open(path, 'wx');
 		const frames = 48_000 * 3600;

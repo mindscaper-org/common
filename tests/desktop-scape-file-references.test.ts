@@ -1,10 +1,9 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, realpath, rename, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, realpath, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
-import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
+import { createTestTempDirectory, allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { ReadCapabilityStore } from '../desktop/file-capabilities.js';
 import { registerRememberedScapeRead } from '../desktop/read-selection-service.js';
 import { ScapeFileReferences } from '../desktop/scape-file-references.ts';
@@ -81,7 +80,7 @@ test('a transient registry read failure keeps existing recent files usable on re
 });
 
 test('a remembered desktop read pins the selected file and refuses a replacement race', async t => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-reference-read-'));
+	const root = await allocateTestTempDirectory('scape-reference-read-');
 	const store = new ReadCapabilityStore();
 	t.after(async () => {
 		await store.dispose();

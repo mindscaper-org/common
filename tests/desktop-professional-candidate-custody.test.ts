@@ -11,6 +11,7 @@ import { exactProfessionalCandidateGrant } from '../desktop/professional-candida
 import { createSoundscaperProfessionalPluginPeer } from '../desktop/soundscaper-professional-plugin-peer.ts';
 import { createSoundscaperProfessionalVampPeer } from '../desktop/soundscaper-professional-vamp-peer.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const descriptor = Object.freeze({ path: '/unused', byteLength: 1, sha256: 'aa'.repeat(32),
 	identity: Object.freeze({ dev: 1, ino: 1 }) });
@@ -51,14 +52,14 @@ for (const [owner, list] of [
 }
 
 test('plug-in discovery admits suffix bundles while Vamp recurses through suffix directories', async (context) => {
-	const root = await realpath(await mkdtemp(join(tmpdir(), 'professional-candidate-leaves-')));
+	const root = await realpath(await allocateTestTempDirectory('professional-candidate-leaves-'));
 	context.after(() => rm(root, { recursive: true, force: true }));
 	const bundle = join(root, 'bundle.so');
 	await mkdir(bundle);
 	await writeFile(join(bundle, 'nested.so'), 'library');
 	await writeFile(join(root, 'plain.so'), 'library');
 	await writeFile(join(root, 'fixture.custom'), 'plugin');
-	const external = await realpath(await mkdtemp(join(tmpdir(), 'professional-candidate-outside-')));
+	const external = await realpath(await allocateTestTempDirectory('professional-candidate-outside-'));
 	context.after(() => rm(external, { recursive: true, force: true }));
 	await writeFile(join(external, 'escape.so'), 'outside');
 	await symlink(external, join(root, 'outside'));
@@ -73,7 +74,7 @@ test('plug-in discovery admits suffix bundles while Vamp recurses through suffix
 
 
 test('post-snapshot grants refuse inode drift, symlinks and noncanonical parents while preserving owner diagnostics', async (context) => {
-	const root = await realpath(await mkdtemp(join(tmpdir(), 'professional-candidate-grant-')));
+	const root = await realpath(await allocateTestTempDirectory('professional-candidate-grant-'));
 	context.after(() => rm(root, { recursive: true, force: true }));
 	const path = join(root, 'candidate.so');
 	await writeFile(path, 'reviewed snapshot');

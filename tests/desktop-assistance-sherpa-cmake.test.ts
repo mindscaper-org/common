@@ -2,20 +2,20 @@
 
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { copyFile, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { copyFile, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { promisify } from 'node:util';
 
 import { desktopSherpaGpuBuildPlan } from '../scripts/lib/desktop-assistance-sherpa-gpu-runtime.mjs';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const runFile = promisify(execFile);
 
 test('the root Sherpa build target includes the excluded upstream C++ library and every shipped binary', {
 	skip: !['linux', 'win32'].includes(process.platform) ? 'Native fixture requires Linux or Windows.' : false,
 }, async context => {
-	const root = await mkdtemp(join(tmpdir(), 'sherpa cmake '));
+	const root = await allocateTestTempDirectory('sherpa cmake ');
 	context.after(() => rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 	const native = join(root, 'native/assistance-sherpa-gpu');
 	const upstream = join(root, 'upstream');

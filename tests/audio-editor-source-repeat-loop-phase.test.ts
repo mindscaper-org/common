@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { readClipLoop } from '../src/common/editor/audio-clip-loop.ts';
@@ -15,6 +14,7 @@ import { readCustodyPcm } from './helpers/audio-project-archive-pcm-custody.ts';
 import { audioRenderCustody } from './helpers/audio-render-custody.ts';
 import { clipboardDocument, clipboardProject } from './helpers/clipboard-source-custody.ts';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const PERIOD = 4_800;
 const SPLIT = 650;
@@ -31,7 +31,7 @@ for (const [reversed, extent, end] of [
 ] as const) {
 	test(`source Repeat preserves the first and last audible boundaries, reversed=${reversed} extent=${extent}`, async context => {
 		const { controller, render, store } = await audioRenderCustody(context);
-		const scratch = await mkdtemp(join(tmpdir(), 'goal-repeat-source-loop.'));
+		const scratch = await allocateTestTempDirectory('goal-repeat-source-loop.');
 		context.after(async () => { await rm(scratch, { recursive: true }); });
 		const input = createFixtureSamples(PERIOD, (frame) => 0.2 * Math.sin(2 * Math.PI * 440 * frame / RATE) * (frame + 1) / PERIOD);
 		const wav = encodeWav([input], { sampleRate: RATE, float: true }); assert.ok(wav instanceof Uint8Array);

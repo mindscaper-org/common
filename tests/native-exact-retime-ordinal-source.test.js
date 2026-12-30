@@ -1,13 +1,13 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
+import { readFile, rm } from 'node:fs/promises';
 import { spawnSync } from 'node:child_process';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 
 import { boostClosureIncludeArguments } from './helpers/framescaper-boost-closure.js';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('the native exact ordinal source is Boost-backed, bounded, lazy, and has a compile fixture', async () => {
 	const header = await readFile(new URL(
@@ -50,7 +50,7 @@ test('CMake requires Boost 1.92.0 exactly and compiles the oracle into host and 
 		context.skip('The pinned Boost closure is not provisioned on this source-audit host.');
 		return;
 	}
-	const directory = await mkdtemp(join(tmpdir(), 'framescaper-exact-retime-'));
+	const directory = await allocateTestTempDirectory('framescaper-exact-retime-');
 	try {
 		const executable = join(directory, 'exact-retime');
 		const built = spawnSync('c++', [

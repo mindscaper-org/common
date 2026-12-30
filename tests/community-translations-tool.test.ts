@@ -1,17 +1,16 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { tmpdir } from 'node:os';
 import test from 'node:test';
 import { strFromU8, strToU8, unzipSync, zipSync } from 'fflate';
 import { writeTranslationCatalog } from '../scripts/i18n-ai/catalog.mjs';
 import { importCommunityTranslationFile, exportCommunityTranslationPo } from '../scripts/community-translations.ts';
 import { createContributionSnapshot, createTranslationDraft, updateTranslationDraft } from '../src/common/i18n/community-translations.ts';
+import { withTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('JSON dry-run leaves catalogs untouched; applying writes only selected human keys and index', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'scape-community-'));
-	try {
+	await withTestTempDirectory('scape-community-', async (directory) => {
 		const catalogDirectory = join(directory, 'catalogs');
 		await mkdir(catalogDirectory);
 		const englishCopy = { save: 'Save', open: 'Open' };
@@ -39,14 +38,11 @@ test('JSON dry-run leaves catalogs untouched; applying writes only selected huma
 		assert.equal(catalog.community.save?.note, 'Verb');
 		assert.match(await readFile(join(catalogDirectory, 'index.js'), 'utf8'), /fr: \(\) => import/u);
 		assert.deepEqual((await importCommunityTranslationFile(options)).conflicts, ['save']);
-	} finally {
-		await rm(directory, { recursive: true, force: true });
-	}
+	});
 });
 
 test('PO ZIP round-trip imports only changed entries and supports German JSON catalog baselines', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'scape-community-po-'));
-	try {
+	await withTestTempDirectory('scape-community-po-', async (directory) => {
 		const englishCopy = { save: 'Save' };
 		await writeTranslationCatalog({ locale: 'de', entries: { save: ['human', 'Save', 'Speichern'] } }, directory);
 		const options = { englishCopy, catalogDirectory: directory };
@@ -61,7 +57,5 @@ test('PO ZIP round-trip imports only changed entries and supports German JSON ca
 		assert.deepEqual(report.clean, ['save']);
 		const raw: unknown = JSON.parse(await readFile(join(directory, 'de.json'), 'utf8'));
 		assert.deepEqual((raw as { entries: Record<string, unknown> }).entries, { save: ['human', 'Save', 'Sichern'] });
-	} finally {
-		await rm(directory, { recursive: true, force: true });
-	}
+	});
 });

@@ -1,10 +1,9 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { chmod, mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { chmod, mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
-import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
+import { createTestTempDirectory, allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { BUNDLED_SURGE_DATA_PATH } from '../desktop/bundled-native-plugins.ts';
 import { createBundledMidiInstrumentBuildPlan, prepareBundledMidiInstrumentSources, stageBundledMidiInstrument } from '../scripts/lib/bundled-midi-instrument-build.ts';
 
@@ -96,7 +95,7 @@ test('Windows Surge XT factory data stages an installer-safe preset name without
 });
 
 test('Windows Surge XT patches LuaJIT enum operands and UTF-8 paths in the private working copy', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'bundled-instrument-copy-'));
+	const root = await allocateTestTempDirectory('bundled-instrument-copy-');
 	context.after(async () => { await chmod(join(root, 'source/src/common'), 0o700); await chmod(join(root, 'source/src'), 0o700); await chmod(join(root, 'source'), 0o700); await rm(root, { recursive: true, force: true }); });
 	const sourceRoot = join(root, 'source');
 	await writeSurgeFixture(sourceRoot, 0o400);

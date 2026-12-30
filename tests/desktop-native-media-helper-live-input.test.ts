@@ -3,8 +3,7 @@
 import assert from 'node:assert/strict';
 import { fixtureSha256 as digest } from './helpers/fixture-sha256.ts';
 import { EventEmitter, once } from 'node:events';
-import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -29,6 +28,7 @@ import { framescaperMediaHostDescriptorFixture } from './helpers/framescaper-med
 import { canonicalizeNativeMediaPlan } from '../src/common/editor/native-media-plan-canonical-form.ts';
 import { nativeQueueKeyedPlanV7 } from './helpers/native-queue-plan-fixture.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const VIDEO = Uint8Array.of(1, 2, 3, 4, 5);
 const AUDIO = Uint8Array.of(6, 7, 8, 9);
@@ -147,7 +147,7 @@ test('queue cancellation interrupts a stalled native write with no output public
 });
 
 async function liveHarness() {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-live-media-job-'));
+	const root = await allocateTestTempDirectory('framescaper-live-media-job-');
 	const executablePath = join(root, 'framescaper-media-host');
 	const planPath = join(root, 'plan.json');
 	const outputRoot = join(root, 'output'); const scratchRoot = join(root, 'scratch');

@@ -1,13 +1,13 @@
 import assert from 'node:assert/strict';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
-import { mkdtemp, readFile, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
 import {
 	verifyQualityBudgetResultFiles,
 } from '../scripts/verify-quality-budget-result.mjs';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const SOURCE_REVISION = 'c'.repeat(40);
 
@@ -34,7 +34,7 @@ function sha256(bytes: string | Uint8Array): string {
 }
 
 async function fixture() {
-	const directory = await mkdtemp(join(tmpdir(), 'soundscaper-quality-result-'));
+	const directory = await allocateTestTempDirectory('soundscaper-quality-result-');
 	const configPath = join(directory, 'quality-budgets.json');
 	const resultPath = join(directory, 'diagnostic-summary.json');
 	const rawPath = join(directory, 'raw-measurement.json');

@@ -1,14 +1,14 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import { openAsBlob } from 'node:fs';
-import { mkdtemp, open, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { open, readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { openDedicatedAudioEncodeSession } from '../src/common/editor/dedicated-audio-encode-session.ts';
 import { prepareStreamedAudioImport } from '../src/common/editor/browser-streamed-audio-import.ts';
 import { decodeDedicatedAudioFile } from '../src/common/editor/browser-dedicated-audio-codec.ts';
 import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 // 1.38 GB of intermediate PCM passes through bounded encoder/decoder packets.
 const cases = [
@@ -23,7 +23,7 @@ for (const { format, settings } of cases) {
 	test(`one hour of stereo 48 kHz ${format} imports through bounded reads and awaited source chunks`, {
 		skip: process.env.SCAPE_LONG_AUDIO_IMPORT_REFERENCE !== '1', timeout: format === 'wavpack' ? 900_000 : 300_000,
 	}, async () => {
-		const directory = await mkdtemp(join(tmpdir(), 'soundscaper-hour-import-'));
+		const directory = await allocateTestTempDirectory('soundscaper-hour-import-');
 		const path = join(directory, format === 'wavpack' ? 'hour.wv' : `hour.${format}`);
 		const file = await open(path, 'wx');
 		const frames = 48_000 * 3600;

@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath } from 'node:url';
@@ -17,6 +16,7 @@ import {
 	sameOrderedStrings,
 	writeQualityCollectorResult,
 } from '../scripts/lib/quality-collector-runtime.mjs';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('shared collector option normalization accepts exactly two bounded paths', () => {
 	assert.deepEqual(normalizeQualityCollectorOptions({
@@ -76,7 +76,7 @@ test('shared hosted-runner admission honors process environment flags', () => {
 });
 
 test('shared measurement reading wraps invalid JSON without losing its cause', async (context) => {
-	const directory = await mkdtemp(join(tmpdir(), 'soundscaper-quality-runtime-read-'));
+	const directory = await allocateTestTempDirectory('soundscaper-quality-runtime-read-');
 	context.after(() => rm(directory, { recursive: true, force: true }));
 	const path = join(directory, 'measurement.json');
 	await writeFile(path, '{');
@@ -91,7 +91,7 @@ test('shared measurement reading wraps invalid JSON without losing its cause', a
 });
 
 test('shared result output supports one validated raw artifact and exclusive writes', async (context) => {
-	const directory = await mkdtemp(join(tmpdir(), 'soundscaper-quality-runtime-write-'));
+	const directory = await allocateTestTempDirectory('soundscaper-quality-runtime-write-');
 	context.after(() => rm(directory, { recursive: true, force: true }));
 	const result = { schemaVersion: 1, status: 'passed', metric: 1 };
 	const raw = { schemaVersion: 1, samples: [1, 2] };

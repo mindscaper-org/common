@@ -1,12 +1,12 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
 import {
 	writeStructuralQualityBudgetDiagnostic,
 } from '../scripts/quality-budget-diagnostic.mjs';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const SOURCE_REVISION = 'c'.repeat(40);
 
@@ -29,7 +29,7 @@ const runtime: CollectorRuntime = Object.freeze({
 });
 
 async function outputDirectory(): Promise<string> {
-	return mkdtemp(join(tmpdir(), 'soundscaper-quality-diagnostic-'));
+	return allocateTestTempDirectory('soundscaper-quality-diagnostic-');
 }
 
 function options(directory: string) {

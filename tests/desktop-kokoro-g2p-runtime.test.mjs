@@ -3,8 +3,7 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
-import { copyFile, mkdtemp, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { copyFile, mkdir, readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 import { promisify } from 'node:util';
@@ -25,6 +24,7 @@ import {
 	normalizeKokoroG2pEmptyFiles,
 } from '../scripts/kokoro-g2p/build.mjs';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const runFile = promisify(execFile);
 
@@ -38,7 +38,7 @@ test('the Kokoro G2P dependency lock matches its reviewed candidate pin', async 
 });
 
 test('a Windows checkout preserves the digest-pinned Kokoro bytes', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-kokoro-notice-checkout-'));
+	const root = await allocateTestTempDirectory('soundscaper-kokoro-notice-checkout-');
 	context.after(() => rm(root, { recursive: true, force: true }));
 	const path = 'scripts/kokoro-g2p/notices/espeak-ng-COPYING';
 	const lockPath = 'scripts/kokoro-g2p/uv.lock';
@@ -93,7 +93,7 @@ test('build plan requires a native runner or Windows ARM64 x64 emulation', () =>
 });
 
 async function fixture(run) {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-kokoro-g2p-'));
+	const root = await allocateTestTempDirectory('soundscaper-kokoro-g2p-');
 	try {
 		const bundleRoot = join(root, 'bundle');
 		const runtimeRoot = join(root, 'runtime');
@@ -290,7 +290,7 @@ test('rejects a noncanonical manifest path before reading files', async () => {
 });
 
 test('legacy stage skips G2P only while receipt, config, and runtime are all absent', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-g2p-stage-legacy-'));
+	const root = await allocateTestTempDirectory('soundscaper-g2p-stage-legacy-');
 	try {
 		const stageManifestPath = join(root, '.desktop-build/stage-manifest.json');
 		const options = { repositoryRoot: root, stageManifestPath, packagedTarget: 'linux-x64' };
@@ -318,7 +318,7 @@ test('legacy stage skips G2P only while receipt, config, and runtime are all abs
 });
 
 test('legacy package skips G2P only while receipt, ASAR config, and runtime are all absent', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-g2p-package-legacy-'));
+	const root = await allocateTestTempDirectory('soundscaper-g2p-package-legacy-');
 	try {
 		const resources = join(root, 'resources');
 		const stageManifestPath = join(root, 'stage-manifest.json');

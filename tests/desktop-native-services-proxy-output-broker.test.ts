@@ -2,13 +2,12 @@
 
 import assert from 'node:assert/strict';
 import { fixtureSha256 as digest } from './helpers/fixture-sha256.ts';
-import { lstat, mkdir, mkdtemp, open, rename, rm, writeFile, type FileHandle } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { lstat, mkdir, open, rename, writeFile, type FileHandle } from 'node:fs/promises';
 import { join } from 'node:path';
 import { DatabaseSync } from 'node:sqlite';
 import test from 'node:test';
 
-import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
+import { createTestTempDirectory, withTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { framescaperNativeMediaV14ProxyOutputCeiling } from '../desktop/native-media-v14-helper-adapter.ts';
 import { acquireFramescaperNativeServicesWriterLease } from '../desktop/native-services-database.ts';
 import {
@@ -33,8 +32,7 @@ import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
 import { deferred } from './helpers/async-test-control.ts';
 
 test('completed native proxy output is reopened, authenticated, range-read, and owner-revoked pathlessly', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'framescaper-proxy-output-'));
-	try {
+	await withTestTempDirectory('framescaper-proxy-output-', async (directory) => {
 		const bytes = Uint8Array.of(1, 2, 3, 4, 5);
 		const relativeDestination = 'proxies/source.mov';
 		await mkdir(join(directory, 'proxies'));
@@ -66,9 +64,7 @@ test('completed native proxy output is reopened, authenticated, range-read, and 
 		assert.equal(await broker.disposeOwner(owner), 1);
 		assert.equal(await broker.release(owner, { claimId: claim.claimId }), false);
 		assert.equal(await broker.dispose(), true);
-	} finally {
-		await rm(directory, { recursive: true, force: true });
-	}
+	});
 });
 
 test('completed proxy receipts survive database reopen without adopting legacy files or replacements', async (context) => {
@@ -155,8 +151,7 @@ test('completed proxy receipts survive database reopen without adopting legacy f
 });
 
 test('proxy claims deduplicate an owner/job and reserve a bounded concurrent global capacity', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'framescaper-proxy-capacity-'));
-	try {
+	await withTestTempDirectory('framescaper-proxy-capacity-', async (directory) => {
 		const bytes = Uint8Array.of(6, 7, 8);
 		const relativeDestination = 'proxies/source.mov';
 		await mkdir(join(directory, 'proxies'));
@@ -195,9 +190,7 @@ test('proxy claims deduplicate an owner/job and reserve a bounded concurrent glo
 		assert.equal(replacement.byteLength, bytes.byteLength);
 		await broker.dispose();
 		assert.equal(await broker.release(firstOwner, { claimId: first.claimId }), false);
-	} finally {
-		await rm(directory, { recursive: true, force: true });
-	}
+	});
 });
 
 test('publication admission accepts outputs within the plan-scaled proxy ceiling', async () => {

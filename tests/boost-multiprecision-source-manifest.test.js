@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -10,6 +9,7 @@ import {
 	collectBoostHeaderClosure,
 	verifyBoostHeaderClosureManifest,
 } from '../scripts/lib/boost-header-closure.mjs';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const manifestUrl = new URL('../config/boost-multiprecision-source-manifest.json', import.meta.url);
 
@@ -31,7 +31,7 @@ test('pins the non-runtime Boost 1.92.0 cpp_int header closure and upstream arch
 });
 
 test('the closure digest follows every Boost include without trusting preprocessor branches', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-boost-closure-'));
+	const root = await allocateTestTempDirectory('soundscaper-boost-closure-');
 	try {
 		await mkdir(join(root, 'boost', 'multiprecision'), { recursive: true });
 		await mkdir(join(root, 'boost', 'detail'), { recursive: true });

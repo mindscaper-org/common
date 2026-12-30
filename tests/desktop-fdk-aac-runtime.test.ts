@@ -2,8 +2,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
-import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 import { ADTS, MP4, BufferSource, EncodedPacketSink, Input } from 'mediabunny';
@@ -27,6 +26,7 @@ import { validateStreamedAudioOutput } from '../src/common/editor/browser-stream
 import { floatWave } from './helpers/float32-wave-fixture.ts';
 import { freesoundLongM4aFixture } from './helpers/freesound-long-m4a-fixture.ts';
 import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const SCRATCH = '/private/desktop-codecs';
 const stageRoot = process.env.FDK_AAC_TEST_STAGE;
@@ -366,7 +366,7 @@ async function decode(runtime: DesktopAudioCodecProviderRuntime, input: Uint8Arr
 }
 
 async function scratch() {
-	const path = await mkdtemp(join(tmpdir(), 'fdk-aac-test-'));
+	const path = await allocateTestTempDirectory('fdk-aac-test-');
 	return { path, async [Symbol.asyncDispose]() { await rm(path, { recursive: true, force: true }); } };
 }
 

@@ -1,15 +1,14 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { access, mkdtemp, rm, type FileHandle } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { access, rm, type FileHandle } from 'node:fs/promises';
 import test from 'node:test';
 
 import { cleanupExternalFfmpegVideoSessionFiles } from '../desktop/external-ffmpeg-video-session-cleanup.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('video session cleanup still removes scratch when retained output close fails', async () => {
-	const scratchDirectory = await mkdtemp(join(tmpdir(), 'soundscaper-video-cleanup-'));
+	const scratchDirectory = await allocateTestTempDirectory('soundscaper-video-cleanup-');
 	const closeFailure = new Error('close failed');
 	const target = {
 		output: { close: async () => { throw closeFailure; } } as unknown as FileHandle,

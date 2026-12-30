@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, stat, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 
@@ -11,11 +10,12 @@ import { ReadCapabilityStore } from '../desktop/file-capabilities.js';
 import { createProtocolHandler } from '../desktop/protocol.js';
 import { remainsPending } from './helpers/async-test-control.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 type Kind = 'audio' | 'video' | 'archive';
 
 async function fixture(context: TestContext, kind: Kind, count = 1) {
-	const directory = await mkdtemp(join(tmpdir(), 'soundscaper-range-queue-'));
+	const directory = await allocateTestTempDirectory('soundscaper-range-queue-');
 	const store = new ReadCapabilityStore();
 	const owner = {};
 	context.after(async () => { await store.dispose(); await rm(directory, { recursive: true, force: true }); });

@@ -1,17 +1,17 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import test from 'node:test';
 import { bundleSourceModuleRoutes } from './browser/helpers/source-module-routes.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const prefix = '/fixture/src/common';
 
 async function fixture() {
-	const directory = await mkdtemp(join(tmpdir(), 'browser-source-modules-'));
+	const directory = await allocateTestTempDirectory('browser-source-modules-');
 	const common = join(directory, 'src/common');
 	const dependency = join(directory, 'node_modules/fixture-dependency');
 	for (const folder of [join(common, 'editor'), join(common, 'imaging'), dependency]) {

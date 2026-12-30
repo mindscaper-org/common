@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { createAssistanceOperationService } from '../desktop/assistance-operation-service.ts';
@@ -10,9 +9,10 @@ import { AssistanceStagingRegistry } from '../desktop/assistance-staging-registr
 import { SHERPA_ENHANCEMENT_ARTIFACTS } from '../desktop/assistance-sherpa-enhancement-contract.ts';
 import type { SherpaEnhancementRequest } from '../desktop/assistance-sherpa-enhancement-capture.ts';
 import { createWavHeader } from '../src/common/editor/wav.js';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('the main operation route gives Sherpa exact model, input and output custody and reauthenticates its WAV', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'sherpa-operation-'));
+	const root = await allocateTestTempDirectory('sherpa-operation-');
 	context.after(async () => { await service.dispose(); await rm(root, { recursive: true, force: true }); });
 	const pin = SHERPA_ENHANCEMENT_ARTIFACTS.gtcrn[0];
 	const requests: SherpaEnhancementRequest[] = [];

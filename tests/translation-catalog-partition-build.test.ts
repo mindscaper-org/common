@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import test from 'node:test';
@@ -12,6 +11,7 @@ import { chunkGroups } from '../scripts/lib/build-chunk-groups.mjs';
 import { createTranslationCatalogBundlePlugin } from '../scripts/lib/translation-catalog-bundle.mjs';
 import { currentTranslations } from '../src/common/i18n/translation-catalog.js';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 interface Catalog {
 	schemaVersion: number;
@@ -47,7 +47,7 @@ function grownCatalog(): Catalog {
 async function withBuiltCatalogs(catalogs: Catalog[], inspect: (context: {
 	directory: string; output: Awaited<ReturnType<typeof build>>; snapshots: string[];
 }) => Promise<void>, modulePreload: BuildOptions['modulePreload'] = false): Promise<void> {
-	const directory = await mkdtemp(join(tmpdir(), 'scape-translation-catalog-parts-'));
+	const directory = await allocateTestTempDirectory('scape-translation-catalog-parts-');
 	const catalogDirectory = join(directory, 'src/common/i18n/translations');
 	const snapshots = catalogs.map(catalog => JSON.stringify(catalog));
 	try {

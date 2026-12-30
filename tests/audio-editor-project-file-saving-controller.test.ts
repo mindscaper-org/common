@@ -1,7 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { access, chmod, mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { access, chmod, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import test from 'node:test';
 import { IPC } from '../desktop/constants.js';
@@ -28,6 +27,7 @@ import { createSoundscaperEphemeralProjectStore, createSoundscaperProjectStore }
 import { createSoundscaperScapeNativeRuntime } from '../src/soundscaper/editor-scape-native.ts';
 import { settle } from './helpers/async-test-control.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 const { createAudioEditorController } = await import('../src/common/editor/app.js');
 type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 
@@ -177,7 +177,7 @@ test('a file save clones only the target document and rechecks write admission f
 });
 
 test('Save uses a new destination after a read-only Scape reopen or an external replacement', async t => {
-	const folder = await mkdtemp(join(tmpdir(), 'scape-replaced-file-binding-'));
+	const folder = await allocateTestTempDirectory('scape-replaced-file-binding-');
 	const writablePath = join(folder, 'First draft.sscape'), readOnlyPath = join(folder, 'Reference draft.sscape');
 	const destination = join(folder, 'New edit.sscape'), registryPath = join(folder, 'associations.json');
 	const fallback = join(folder, 'Saved from close.sscape');
@@ -319,7 +319,7 @@ test('closing a reopened project with only a saved library edit still asks for a
 });
 
 test('native File Save As publishes the owned revision when the reusable original slot is full', async t => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-one-shot-save-'));
+	const root = await allocateTestTempDirectory('scape-one-shot-save-');
 	const originalPath = join(root, 'Original.sscape'), destination = join(root, 'Copy.sscape');
 	const followupPath = join(root, 'Follow-up.sscape'), cancelledPath = join(root, 'Superseded.sscape');
 	const owner = Object.freeze({});

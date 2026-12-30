@@ -2,12 +2,12 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdtemp, rm, stat, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { admitCineFormImportProbe, cineFormImportArguments } from '../desktop/desktop-cineform-import.ts';
 import { ReadCapabilityStore } from '../desktop/file-capabilities.js';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const sourceVideo = { codec_name: 'cfhd', codec_type: 'video', width: 1920, height: 1080, pix_fmt: 'yuv422p10le' };
 
@@ -34,7 +34,7 @@ test('CineForm import refuses renamed codecs, alpha, HDR, and unsupported geomet
 });
 
 test('a converted desktop import is readable only for the lifetime of its temporary capability', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'scape-cineform-test-'));
+	const directory = await allocateTestTempDirectory('scape-cineform-test-');
 	const path = join(directory, 'output.mp4');
 	const reads = new ReadCapabilityStore();
 	const owner = {};

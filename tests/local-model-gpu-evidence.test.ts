@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -11,6 +10,7 @@ import {
 	readModelGpuEvidence,
 } from './electron/local-assistance-models/model-gpu-evidence.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { withTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const model = { modelId: 'kokoro-82m-v1.0', task: 'text-to-speech' };
 const context = { jobId: 'job-1', models: [model] };
@@ -89,8 +89,7 @@ test('private GPU receipts preserve optional exact inference process identities 
 });
 
 test('GPU evidence reader selects the exact job from private per-host records and rejects oversized records', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-gpu-evidence-test-'));
-	try {
+	await withTestTempDirectory('scape-gpu-evidence-test-', async (root) => {
 		const observed = { ...receipt(), processIds: [1234, 5678] };
 		await writeFile(join(root, 'first.json'), JSON.stringify(observed));
 		await writeFile(join(root, 'another.json'), JSON.stringify({ ...receipt(), jobId: 'other-job' }));
@@ -98,22 +97,17 @@ test('GPU evidence reader selects the exact job from private per-host records an
 		assert.deepEqual(await readModelGpuEvidence(root, context.jobId), [observed]);
 		await writeFile(join(root, 'large.json'), ' '.repeat(32_769));
 		await assert.rejects(readModelGpuEvidence(root, context.jobId), /bound/u);
-	} finally {
-		await rm(root, { recursive: true, force: true });
-	}
+	});
 });
 
 test('GPU evidence reader does not follow a symbolic link into another host directory', async (t) => {
 	if (process.platform === 'win32') { t.skip('Creating a Windows symlink requires optional OS privilege.'); return; }
-	const root = await mkdtemp(join(tmpdir(), 'scape-gpu-evidence-links-'));
-	try {
+	await withTestTempDirectory('scape-gpu-evidence-links-', async (root) => {
 		const other = join(root, 'outside');
 		const owned = join(root, 'owned');
 		await mkdir(other); await mkdir(owned);
 		await writeFile(join(other, 'receipt.json'), JSON.stringify(receipt()));
 		await symlink(join(other, 'receipt.json'), join(owned, 'receipt.json'));
 		await assert.rejects(readModelGpuEvidence(owned, context.jobId), /regular/u);
-	} finally {
-		await rm(root, { recursive: true, force: true });
-	}
+	});
 });

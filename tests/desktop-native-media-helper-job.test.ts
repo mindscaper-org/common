@@ -3,8 +3,7 @@
 import assert from 'node:assert/strict';
 import { fixtureSha256 as digest } from './helpers/fixture-sha256.ts';
 import { EventEmitter } from 'node:events';
-import { mkdir, mkdtemp, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -24,6 +23,7 @@ import { canonicalizeNativeMediaPlan } from '../src/common/editor/native-media-p
 import { nativeQueueKeyedPlanV7 } from './helpers/native-queue-plan-fixture.ts';
 import { framescaperMediaHostDescriptorFixture } from './helpers/framescaper-media-host-descriptor-fixture.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const OUTPUT_BYTES = Buffer.from('encoded-output');
 
@@ -426,7 +426,7 @@ test('a destination directory replaced while the native host runs rejects and un
 });
 
 async function jobHarness() {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-media-job-'));
+	const root = await allocateTestTempDirectory('framescaper-media-job-');
 	const executablePath = join(root, 'framescaper-media-host');
 	const sourcePath = join(root, 'source.mov');
 	const planPath = join(root, 'plan.json');

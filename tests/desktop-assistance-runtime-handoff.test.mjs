@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
-import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 
@@ -20,6 +19,7 @@ import {
 	stageDesktopAssistanceRuntimeHandoff,
 } from '../scripts/lib/desktop-assistance-runtime-handoff.mjs';
 import { fixtureError } from './helpers/fixture-error.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const SOURCE_REVISION = 'a'.repeat(40);
 const TARGET_ID = 'linux-x64';
@@ -36,7 +36,7 @@ function packageRecord(name, fileName, bytes, common = false) {
 }
 
 async function fixture(run) {
-	const root = await mkdtemp(join(tmpdir(), 'assistance-handoff-'));
+	const root = await allocateTestTempDirectory('assistance-handoff-');
 	try {
 		const buildRoot = join(root, '.desktop-build');
 		const archiveRoot = join(buildRoot, 'assistance-distribution');

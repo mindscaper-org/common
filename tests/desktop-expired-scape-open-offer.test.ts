@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, rename, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -12,6 +11,7 @@ import { createProtocolHandler } from '../desktop/protocol.js';
 import { registerSelectedReadCapability } from '../desktop/read-selection-service.js';
 import { createScapeOpenOfferClaim, releasePendingProjectOpenRead, type ReadableProjectOpenOffer } from '../desktop/scape-open-offer-claim.ts';
 import { deferred } from './helpers/async-test-control.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const FIFTEEN_MINUTES = 15 * 60 * 1000;
 const PCM_ARCHIVE_PREFIX = Uint8Array.of(0x50, 0x4b, 3, 4, 17, 18);
@@ -19,7 +19,7 @@ type SelectedDescriptor = Awaited<ReturnType<typeof registerSelectedReadCapabili
 type OriginalFile = Parameters<typeof releasePendingProjectOpenRead>[4];
 
 for (const caseName of ['unchanged', 'changed', 'explicitly released', 'owner retired'] as const) test(`an expired Scape offer keeps exact shell open custody when ${caseName}`, async () => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-shell-claim-'));
+	const root = await allocateTestTempDirectory('scape-shell-claim-');
 	const path = join(root, 'desktop-offer.sscape');
 	let owner = Object.freeze({});
 	let ownerCurrent = true;

@@ -2,12 +2,11 @@
 
 import assert from 'node:assert/strict';
 import { fixtureSha256 as digest } from './helpers/fixture-sha256.ts';
-import { mkdtemp, open, readdir, readFile, readlink, rename, rm, symlink, writeFile, type FileHandle } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { open, readdir, readFile, readlink, rename, rm, symlink, writeFile, type FileHandle } from 'node:fs/promises';
 import { join, sep } from 'node:path';
 import test from 'node:test';
 
-import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
+import { createTestTempDirectory, allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	materializeProjectLibraryNativeBody,
 	ProjectLibraryVerifiedBodyReader,
@@ -16,7 +15,7 @@ import {
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('native project bodies materialize through a bounded authenticated copy', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-native-body-'));
+	const root = await allocateTestTempDirectory('framescaper-native-body-');
 	context.after(async () => { await import('node:fs/promises').then(({ rm }) => rm(root, { recursive: true })); });
 	const source = join(root, 'source.media');
 	const destination = join(root, 'scratch.media');
@@ -31,7 +30,7 @@ test('native project bodies materialize through a bounded authenticated copy', a
 });
 
 test('native body materialization rejects links, digest changes, and cancelled copies without output', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-native-body-refusal-'));
+	const root = await allocateTestTempDirectory('framescaper-native-body-refusal-');
 	context.after(async () => { await import('node:fs/promises').then(({ rm }) => rm(root, { recursive: true })); });
 	const source = join(root, 'source.media');
 	const linked = join(root, 'linked.media');
@@ -88,7 +87,7 @@ test('a materialization cancelled while flushing discards its unfinished output'
 });
 
 test('verified range reads authenticate once and retain the opened body identity', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-native-body-ranges-'));
+	const root = await allocateTestTempDirectory('framescaper-native-body-ranges-');
 	context.after(async () => { await import('node:fs/promises').then(({ rm }) => rm(root, { recursive: true })); });
 	const source = join(root, 'source.media');
 	const displaced = join(root, 'displaced.media');
@@ -107,7 +106,7 @@ test('verified range reads authenticate once and retain the opened body identity
 test('completed project body transfers release file handles before the library session closes', {
 	skip: process.platform !== 'linux',
 }, async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-transferred-bodies-'));
+	const root = await allocateTestTempDirectory('framescaper-transferred-bodies-');
 	const reader = new ProjectLibraryVerifiedBodyReader();
 	context.after(async () => { await reader.close(); await rm(root, { recursive: true, force: true }); });
 	const bytes = Uint8Array.of(1, 2, 3, 4);
@@ -124,7 +123,7 @@ test('completed project body transfers release file handles before the library s
 test('concurrent first ranges share one authenticated file handle', {
 	skip: process.platform !== 'linux',
 }, async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-same-body-ranges-'));
+	const root = await allocateTestTempDirectory('framescaper-same-body-ranges-');
 	const reader = new ProjectLibraryVerifiedBodyReader();
 	context.after(async () => { await reader.close(); await rm(root, { recursive: true, force: true }); });
 	const path = join(root, 'source.media');

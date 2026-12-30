@@ -1,19 +1,19 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, rename, stat, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, rename, stat, symlink, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import test from 'node:test';
 
 import { SesxMediaSessionStore, normalizeSesxRelativePath } from '../desktop/sesx-media-session.mjs';
 import { ReadCapabilityStore } from '../desktop/file-capabilities.js';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const SESSION_ID = 'a'.repeat(64);
 const OTHER_SESSION_ID = 'b'.repeat(64);
 
 async function fixture(context, { maxScanEntries, extension = 'sesx' } = {}) {
-	const temporary = await mkdtemp(join(tmpdir(), 'sesx-media-'));
+	const temporary = await allocateTestTempDirectory('sesx-media-');
 	context.after(async () => { const { rm } = await import('node:fs/promises'); await rm(temporary, { recursive: true, force: true }); });
 	const sessionFolder = join(temporary, 'session');
 	const selectedFolder = join(temporary, 'selected');

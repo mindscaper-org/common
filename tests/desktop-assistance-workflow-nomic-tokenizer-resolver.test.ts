@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
-import { mkdtemp, rm, unlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { unlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -19,6 +18,7 @@ import { defaultAssistanceWorkflowSettingsV1 } from
 	'../src/common/editor/assistance/workflow-settings-v1.ts';
 import { nomicTokenizerArtifactFixture } from './assistance-nomic-tokenizer-fixture.ts';
 import { assistanceWorkflowFixture } from './helpers/assistance-workflow-fixture.ts';
+import { withTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const MODEL_ID = 'nomic-embed-text-v1.5';
 const MODEL_VERSION = '1.5.0';
@@ -244,7 +244,5 @@ function sha256(bytes: Uint8Array): string {
 }
 
 async function withHarness(run: (harness: Harness) => Promise<void>): Promise<void> {
-	const directory = await mkdtemp(join(tmpdir(), 'assistance-nomic-resolver-'));
-	try { await run(await createHarness(directory)); }
-	finally { await rm(directory, { recursive: true, force: true }); }
+	await withTestTempDirectory('assistance-nomic-resolver-', async (directory) => { await run(await createHarness(directory)); });
 }

@@ -3,8 +3,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { openAsBlob, readFileSync } from 'node:fs';
-import { mkdtemp, open, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { open, readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 import { createDesktopAudioCodecRuntime } from '../src/common/editor/desktop-audio-codec-runtime.ts';
@@ -21,11 +20,12 @@ import { nativeMpegLayerOneFixture } from './helpers/native-mpeg-layer-one-fixtu
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const PADDING_BYTES = 32 * 1024 ** 2;
 
 async function installStorage(context: TestContext, available: boolean) {
-	const path = await mkdtemp(join(tmpdir(), 'soundscaper-import-'));
+	const path = await allocateTestTempDirectory('soundscaper-import-');
 	const restoreNavigator = captureTestProperty(globalThis, 'navigator');
 	let outputPath: string | null = null;
 	const removal = deferred<void>();

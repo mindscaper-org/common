@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, rm, stat, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, stat, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 
@@ -11,6 +10,7 @@ import {
 	type DesktopProjectsDirectoryOptions,
 } from '../desktop/desktop-projects-directory.ts';
 import { fixtureError } from './helpers/fixture-error.ts';
+import { withTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const homePath = resolve('test-projects-home');
 const configHomePath = join(homePath, '.config');
@@ -128,8 +128,7 @@ test('non-Linux platforms keep the native chooser directory without reading XDG 
 });
 
 test('Projects reads the user-dirs file without creating directories', async () => {
-	const fixture = await mkdtemp(join(tmpdir(), 'soundscaper-projects-directory-'));
-	try {
+	await withTestTempDirectory('soundscaper-projects-directory-', async (fixture) => {
 		const configBase = join(fixture, 'config');
 		await mkdir(configBase);
 		await writeFile(join(configBase, 'user-dirs.dirs'),
@@ -142,7 +141,5 @@ test('Projects reads the user-dirs file without creating directories', async () 
 			...defaults, homePath: fixture, configHomePath: join(fixture, 'missing-config'),
 		}), join(fixture, 'Projects'));
 		await assert.rejects(stat(join(fixture, 'Projects')), { code: 'ENOENT' });
-	} finally {
-		await rm(fixture, { recursive: true, force: true });
-	}
+	});
 });

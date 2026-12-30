@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
-import { mkdir, mkdtemp, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -14,6 +13,7 @@ import {
 	describeAssistanceRuntimeFamilyAvailability,
 	validateAssistanceRuntimeFamilyManifestV1,
 } from '../desktop/assistance-runtime-family-manifest.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const GIB = 1024 ** 3;
 const BYTES = Buffer.from('authenticated runtime payload');
@@ -137,7 +137,7 @@ test('availability is typed for unsupported, missing, unpackaged, and memory-ref
 });
 
 test('availability authenticates the exact installed closure before exposing its entrypoint', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-m7-runtime-'));
+	const root = await allocateTestTempDirectory('soundscaper-m7-runtime-');
 	context.after(async () => {
 		const { rm } = await import('node:fs/promises');
 		await rm(root, { recursive: true, force: true });

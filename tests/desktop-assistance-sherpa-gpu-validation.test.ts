@@ -2,7 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
-import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
@@ -11,6 +11,7 @@ import { createSherpaNativeExecutorV1, callSherpaNativeV1 } from '../desktop/ass
 import { createSherpaGpuProfileProvider, createValidatedSherpaSpeechJob } from '../desktop/assistance-sherpa-gpu-validation.ts';
 import { createAssistanceSpeechJobRunner } from '../desktop/assistance-helper-job.js';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const jobId = 'a'.repeat(40);
 const modelId = 'silero-vad-v5';
@@ -20,7 +21,7 @@ const grant = { operation: 'detect-voice-activity', moduleId: 'sherpa-onnx-node'
 	audio: file('audio'), model: file('vad-model') };
 
 async function environment(context: TestContext) {
-	const root = await mkdtemp(join(tmpdir(), 'sherpa-validation-'));
+	const root = await allocateTestTempDirectory('sherpa-validation-');
 	const previous = { ...process.env };
 	process.env.SOUNDSCAPER_LOCAL_ASSISTANCE_REAL_MODELS = '1';
 	process.env.SOUNDSCAPER_ASSISTANCE_GPU_VALIDATION = '1';

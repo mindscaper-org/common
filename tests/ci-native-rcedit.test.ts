@@ -3,18 +3,17 @@
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
 import { buildWindowsArm64Rcedit, patchRceditLocale } from '../scripts/setup-ci-native-tooling.mjs';
+import { withTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const localeStatement = 'wif.imbue(std::locale(std::locale::empty(), new std::codecvt_utf8<wchar_t>));';
 
 test('the pinned resource editor builds with native Ninja and is admitted before use', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-native-rcedit-'));
-	try {
+	await withTestTempDirectory('scape-native-rcedit-', async (root) => {
 		const source = Buffer.from('pinned source archive');
 		const pin = { url: 'https://fixture.invalid/rcedit', byteLength: source.length,
 			sha256: fixtureSha256(source) };
@@ -59,7 +58,7 @@ test('the pinned resource editor builds with native Ninja and is admitted before
 		await assert.rejects(build(0xaa64, 'changed upstream source'), /exact source context/u);
 		assert.equal(commands.length, commandCount + 1, 'source drift stops before CMake configuration');
 		await assert.rejects(readFile(env.GITHUB_ENV), /ENOENT/u);
-	} finally { await rm(root, { recursive: true, force: true }); }
+	});
 });
 
 test('the locale compatibility patch rejects missing, repeated, and already patched source', () => {
@@ -73,8 +72,7 @@ test('the patched locale compiles with the standard library and preserves UTF-8 
 		context.skip('A C++ compiler is needed for the locale compatibility fixture.');
 		return;
 	}
-	const root = await mkdtemp(join(tmpdir(), 'scape-rcedit-locale-'));
-	try {
+	await withTestTempDirectory('scape-rcedit-locale-', async (root) => {
 		const source = join(root, 'locale.cc');
 		const executable = join(root, 'locale');
 		const manifest = join(root, 'manifest.xml');
@@ -98,5 +96,5 @@ int main(int argc, char** argv) {
 		assert.equal(built.status, 0, built.stderr || built.stdout);
 		const executed = spawnSync(executable, [manifest], { encoding: 'utf8', timeout: 10_000 });
 		assert.equal(executed.status, 0, executed.stderr || executed.stdout);
-	} finally { await rm(root, { recursive: true, force: true }); }
+	});
 });

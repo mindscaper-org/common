@@ -2,13 +2,12 @@
 
 import assert from 'node:assert/strict';
 import { fixtureSha256 as digest } from './helpers/fixture-sha256.ts';
-import { mkdir, mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { MessageChannel } from 'node:worker_threads';
 
-import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
+import { createTestTempDirectory, allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	HelperContractViolationError,
 	helperJobGrantResourceUsage,
@@ -450,7 +449,7 @@ async function prepareAttempt(
 	fixture: VfrCandidate,
 	assets: readonly AttemptTimingBody[],
 ) {
-	const base = await mkdtemp(join(tmpdir(), 'framescaper-ofx-vfr-attempt-'));
+	const base = await allocateTestTempDirectory('framescaper-ofx-vfr-attempt-');
 	const channels: MessageChannel[] = [];
 	context.after(async () => {
 		channels.forEach(({ port1, port2 }) => { port1.close(); port2.close(); });

@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -23,6 +22,7 @@ import { ASSISTANCE_NON_BIOMETRIC_VISUAL_TAGS_V1 } from
 	'../src/common/editor/assistance/visual-search-records-v1.ts';
 import type { AssistanceWorkflowV1 } from '../src/common/editor/assistance/workflow.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { withTestTempDirectory, allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const FFMPEG_SHA = '12'.repeat(32);
 const FFPROBE_SHA = '34'.repeat(32);
@@ -42,7 +42,7 @@ const PLAN = Object.freeze({ schemaVersion: 1 as const, kind: 'frame-pack-plan' 
 });
 
 test.before(async () => {
-	sourceDirectory = await mkdtemp(join(tmpdir(), 'assistance-video-materializer-source-'));
+	sourceDirectory = await allocateTestTempDirectory('assistance-video-materializer-source-');
 	sourcePath = join(sourceDirectory, 'video.input');
 	await writeFile(sourcePath, SOURCE);
 });
@@ -224,6 +224,5 @@ function admitted() {
 }
 
 async function withDirectory(run: (directory: string) => Promise<void>): Promise<void> {
-	const directory = await mkdtemp(join(tmpdir(), 'assistance-video-materializer-test-'));
-	try { await run(directory); } finally { await rm(directory, { recursive: true, force: true }); }
+	await withTestTempDirectory('assistance-video-materializer-test-', async (directory) => { await run(directory); });
 }

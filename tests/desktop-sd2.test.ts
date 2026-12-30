@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import test from 'node:test';
 import { AtomicSaveManager, SaveTargetStore } from '../desktop/save-targets.js';
@@ -12,6 +11,7 @@ import { acceptsFile, validateFileChoice, validateSaveChoice } from '../desktop/
 import { exportDialogAudioHeaderOptions } from '../src/common/editor/ui/export-dialog-format-options.ts';
 import { sd2ExportTransportSettings } from '../src/common/editor/controller/export/internal/direct/direct-sd2-export.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 /** Independent classic resource map with three STR resources keyed by ID. */
 function resourceFork(): Buffer {
@@ -86,7 +86,7 @@ test('SD2 transport admits a desktop mix with an owned destination picker', () =
 const executable = process.env.SOUNDSCAPER_TEST_SNDFILE_TOOL;
 test('native export and import preserve PCM and publish the resource fork together', { skip: !executable }, async () => {
 	assert(executable);
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-sd2-test-'));
+	const root = await allocateTestTempDirectory('soundscaper-sd2-test-');
 	const owner = {};
 	const targets = new SaveTargetStore();
 	const saves = new AtomicSaveManager({ targets });

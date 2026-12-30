@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { openAsBlob } from 'node:fs';
-import { mkdtemp, rmdir, unlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { rmdir, unlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { MIDI_COMPACT_SCORE_FEATURE_ID, MIDI_COMPACT_SCORE_KEY } from '../src/common/editor/midi-compact-score.ts';
@@ -14,10 +13,11 @@ import { PRODUCT_PROFILES } from '../src/common/products.js';
 import { midiImportArchiveCustody } from './helpers/midi-import-archive-custody.ts';
 import { firstMidiClip } from './helpers/midi-chronology-custody-fixtures.ts';
 import { denseMidiScoreFixture } from './helpers/dense-midi-score-fixture.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('a 25,000-note MIDI file remains editable after normal import and portable reopen', async context => {
 	const runtime = await midiImportArchiveCustody(context);
-	const folder = await mkdtemp(join(tmpdir(), 'scape-midi-score-'));
+	const folder = await allocateTestTempDirectory('scape-midi-score-');
 	const file = join(folder, 'Dense score.mid');
 	await writeFile(file, denseMidiScoreFixture());
 	context.after(async () => { await unlink(file); await rmdir(folder); });

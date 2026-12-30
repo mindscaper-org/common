@@ -3,8 +3,7 @@
 import assert from 'node:assert/strict';
 import { fixtureSha256 as digest } from './helpers/fixture-sha256.ts';
 import { EventEmitter } from 'node:events';
-import { access, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { access, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -22,6 +21,7 @@ import { createFramescaperProjectNativeMedia } from '../src/framescaper/editor-p
 import { streamFramescaperNativeRgbaFramePackV1 } from '../src/framescaper/native-render-frame-pack-v1.ts';
 import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
 import { nativeQueueSmallStaticAudioPlanV8 } from './helpers/native-queue-plan-fixture.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const DURABLE_STAGE_ID = '11'.repeat(20);
 const LIVE_STAGE_ID = '22'.repeat(20);
@@ -30,8 +30,8 @@ const DURABLE_OWNER = Object.freeze({ renderer: 'durable' });
 const LIVE_OWNER = Object.freeze({ renderer: 'live' });
 
 test('router isolates mixed owners and dispatches claims, abandonment, and settlement by stage', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-render-router-'));
-	const senderRoot = await mkdtemp(join(tmpdir(), 'framescaper-render-router-source-'));
+	const root = await allocateTestTempDirectory('framescaper-render-router-');
+	const senderRoot = await allocateTestTempDirectory('framescaper-render-router-source-');
 	try {
 		const durable = durableFixture();
 		const live = liveFixture();
@@ -140,8 +140,8 @@ test('router isolates mixed owners and dispatches claims, abandonment, and settl
 });
 
 test('router restart preserves durable queue authority and reclaims live memory authority', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-render-router-restart-'));
-	const senderRoot = await mkdtemp(join(tmpdir(), 'framescaper-render-router-restart-source-'));
+	const root = await allocateTestTempDirectory('framescaper-render-router-restart-');
+	const senderRoot = await allocateTestTempDirectory('framescaper-render-router-restart-source-');
 	try {
 		const durable = durableFixture();
 		const live = liveFixture();

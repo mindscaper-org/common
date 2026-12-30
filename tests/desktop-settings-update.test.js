@@ -1,10 +1,9 @@
 import assert from 'node:assert/strict';
-import { chmod, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { chmod, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
-import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
+import { createTestTempDirectory, allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { DesktopSettingsStore } from '../desktop/settings.js';
 import { ReleaseChecker, selectUpdate } from '../desktop/update-check.ts';
 import { compareVersions } from '../src/common/release/release-version.ts';
@@ -24,7 +23,7 @@ test('desktop settings choose an OS locale and persist atomically', async (conte
 test('desktop startup uses the inferred locale when the settings directory is read-only', {
 	skip: process.platform === 'win32' || process.getuid?.() === 0,
 }, async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-settings-read-only-'));
+	const root = await allocateTestTempDirectory('soundscaper-settings-read-only-');
 	context.after(async () => {
 		await chmod(root, 0o700);
 		await rm(root, { recursive: true, force: true });

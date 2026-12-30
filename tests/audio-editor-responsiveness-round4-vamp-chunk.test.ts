@@ -1,14 +1,13 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, rm } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { rolldown } from 'rolldown';
 import { chunkGroups } from '../scripts/lib/build-chunk-groups.mjs';
+import { withTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const require = createRequire(import.meta.url);
 const dialog = fileURLToPath(new URL('../src/common/editor/ui/dialogs/VampAnalyzerDialog.tsx', import.meta.url));
@@ -21,8 +20,7 @@ const externalModules: Readonly<Record<string, string>> = {
 };
 
 test('the actual Vamp dialog and lookup hook cold-import without an owner-entry initializer cycle', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'soundscaper-round4-vamp-chunk-'));
-	try {
+	await withTestTempDirectory('soundscaper-round4-vamp-chunk-', async (directory) => {
 		// Keep the real dialog/hook source and production owner rules. External
 		// rendering/native dependencies are never invoked by this cold import.
 		const bundle = await rolldown({
@@ -58,5 +56,5 @@ test('the actual Vamp dialog and lookup hook cold-import without an owner-entry 
 			assert.equal(typeof loaded.default, 'function');
 			assert.ok(Object.hasOwn(owner.modules, hook), 'the lookup hook belongs with its actual lazy dialog owner');
 		} finally { await bundle.close(); }
-	} finally { await rm(directory, { recursive: true, force: true }); }
+	});
 });

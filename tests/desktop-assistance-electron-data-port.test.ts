@@ -3,14 +3,14 @@
 import assert from 'node:assert/strict';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { EventEmitter } from 'node:events';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
 import { assistanceElectronEventPort } from '../desktop/assistance-electron-data-port.ts';
 import { receiveHelperDataPlaneFile, sendHelperDataPlaneFile } from '../desktop/helper-data-plane-io.ts';
 import type { HelperDataPlaneBinding } from '../desktop/helper-data-plane.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 class ElectronPort extends EventEmitter {
 	peer: ElectronPort | null = null;
@@ -26,7 +26,7 @@ class ElectronPort extends EventEmitter {
 }
 
 test('assistance Electron output clones exact bytes with authenticated bounded acknowledgements', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'assistance-electron-port-'));
+	const directory = await allocateTestTempDirectory('assistance-electron-port-');
 	const original = Buffer.from('nonempty native inference output for renderer review');
 	const main = new ElectronPort(), renderer = new ElectronPort();
 	main.peer = renderer;

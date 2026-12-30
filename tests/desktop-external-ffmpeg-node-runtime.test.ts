@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
-import { mkdtemp, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -19,6 +18,7 @@ import type {
 	ExternalFfmpegProcessRequest,
 	ExternalFfmpegProbeResult,
 } from '../desktop/external-ffmpeg-probe.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 interface FakeExternalFfmpegChild extends ExternalFfmpegChildProcess {
 	stdout: EventEmitter;
@@ -28,7 +28,7 @@ interface FakeExternalFfmpegChild extends ExternalFfmpegChildProcess {
 }
 
 test('the real process runner supports Node coverage propagation without mutating its launch contract', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'scape-process-coverage-'));
+	const directory = await allocateTestTempDirectory('scape-process-coverage-');
 	const previous = process.env.NODE_V8_COVERAGE;
 	try {
 		process.env.NODE_V8_COVERAGE = join(directory, 'coverage');

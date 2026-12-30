@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { fixtureSha256 as sha256 } from './helpers/fixture-sha256.ts';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join, resolve } from 'node:path';
 import test from 'node:test';
 
@@ -14,6 +13,7 @@ import {
 	verifyFfmpegRuntimeManifest,
 } from '../scripts/lib/ffmpeg-runtime-manifest.mjs';
 import { createFixture } from './helpers/ffmpeg-runtime-fixture.mjs';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const ROOT = resolve(import.meta.dirname, '..');
 
@@ -33,7 +33,7 @@ function collectFilePins(value, pins = []) {
 }
 
 async function createStaleFixture(context) {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-repin-'));
+	const root = await allocateTestTempDirectory('soundscaper-repin-');
 	context.after(async () => { await rm(root, { recursive: true, force: true }); });
 	const manifest = JSON.parse(await readFile(join(ROOT, FFMPEG_RUNTIME_MANIFEST_PATH), 'utf8'));
 	const pins = collectFilePins(manifest);

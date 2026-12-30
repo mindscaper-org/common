@@ -2,14 +2,14 @@
 
 import assert from 'node:assert/strict';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
-import { lstat, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { lstat, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import { test } from 'node:test';
 
 import { assistanceNativeRuntimeStageSummary } from '../desktop/assistance-native-runtime-payload.mjs';
 import { stageDesktopAssistanceRuntimeDistribution } from '../scripts/lib/desktop-assistance-runtime-distribution.mjs';
 import { validateDesktopAssistanceRuntimeDistribution } from '../scripts/lib/desktop-assistance-runtime-distribution-verification.mjs';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const TARGET_ID = 'win-x64';
 const FAMILIES = ['onnxruntime-node', 'whisper-cpp', 'llama-cpp'];
@@ -28,7 +28,7 @@ async function stagedFile(root, path, content) {
 }
 
 test('Windows Kokoro PE entrypoint is executable even without POSIX mode bits', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'assistance-win-executable-'));
+	const root = await allocateTestTempDirectory('assistance-win-executable-');
 	const runtimeRoot = join(root, 'runtime');
 	try {
 		const native = JSON.parse(await readFile(new URL('./fixtures/assistance-native-runtime-1.13.5.json', import.meta.url), 'utf8'));

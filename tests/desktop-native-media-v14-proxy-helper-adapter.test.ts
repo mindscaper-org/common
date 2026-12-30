@@ -3,8 +3,7 @@
 import assert from 'node:assert/strict';
 import { fixtureSha256 as digest } from './helpers/fixture-sha256.ts';
 import { EventEmitter } from 'node:events';
-import { lstat, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { lstat, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -43,6 +42,7 @@ import { streamFramescaperNativeRgbaFramePackV1 } from '../src/framescaper/nativ
 import { framescaperMediaHostDescriptorFixture } from './helpers/framescaper-media-host-descriptor-fixture.ts';
 import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { withTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const SOURCE_BYTES = Uint8Array.of(9, 8, 7, 6);
 const OUTPUT_BYTES = Uint8Array.of(1, 3, 3, 7);
@@ -79,8 +79,7 @@ test('the encode output ceiling budgets audio alongside raw video', () => {
 });
 
 test('V14 proxy adapter grants one exact original and ProRes Proxy MOV recipe to the helper', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'framescaper-v14-proxy-adapter-'));
-	try {
+	await withTestTempDirectory('framescaper-v14-proxy-adapter-', async (directory) => {
 		const descriptor = await mediaHostDescriptor(directory);
 		const root = join(directory, 'exports');
 		await mkdir(root);
@@ -146,14 +145,11 @@ test('V14 proxy adapter grants one exact original and ProRes Proxy MOV recipe to
 			id: 'framescaper-native-prores-proxy-mov-v1', width: 1_280, height: 720,
 		});
 		assert.equal(grant.plan.sha256, envelope.fingerprint);
-	} finally {
-		await rm(directory, { recursive: true, force: true });
-	}
+	});
 });
 
 test('a plan transfer failure cancels and settles the helper before removing its staging files', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'framescaper-v14-transfer-failure-'));
-	try {
+	await withTestTempDirectory('framescaper-v14-transfer-failure-', async (directory) => {
 		const descriptor = await mediaHostDescriptor(directory);
 		const root = join(directory, 'exports'); await mkdir(root);
 		const rootDetails = await lstat(root, { bigint: true });
@@ -194,12 +190,11 @@ test('a plan transfer failure cancels and settles the helper before removing its
 		assert.equal(helperSettled, true);
 		assert.equal(stagingPresentWhenAborted, true);
 		await assert.rejects(lstat(stagedSource), /ENOENT/u);
-	} finally { await rm(directory, { recursive: true, force: true }); }
+	});
 });
 
 test('V14 evaluated-carrier execution never materializes whole project originals into helper scratch', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'framescaper-v14-live-adapter-'));
-	try {
+	await withTestTempDirectory('framescaper-v14-live-adapter-', async (directory) => {
 		const descriptor = await mediaHostDescriptor(directory);
 		const root = join(directory, 'exports'); await mkdir(root);
 		const rootDetails = await lstat(root, { bigint: true });
@@ -271,12 +266,11 @@ test('V14 evaluated-carrier execution never materializes whole project originals
 		assert.equal((observedGrant as HelperMediaEncodeJobGrant).backend, 'vaapi');
 		assert.equal(receipt.sha256, digest(OUTPUT_BYTES));
 		liveHost.close();
-	} finally { await rm(directory, { recursive: true, force: true }); }
+	});
 });
 
 test('V14 hardware refusal replays one authenticated live carrier exactly once on native CPU', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'framescaper-v14-live-retry-'));
-	try {
+	await withTestTempDirectory('framescaper-v14-live-retry-', async (directory) => {
 		const fixture = liveRetryFixture();
 		const staging = new FramescaperNativeLiveRenderInputStaging({
 			root: join(directory, 'render-inputs'), mintStageId: () => LIVE_JOB_ID,
@@ -400,7 +394,7 @@ test('V14 hardware refusal replays one authenticated live carrier exactly once o
 		await staging.settle(record, 'succeeded');
 		await assert.rejects(() => derivedInputs.materialize(join(directory, 'stale')),
 			/stage|input|file|exist|resident/iu, 'settled carrier authority cannot be replayed');
-	} finally { await rm(directory, { recursive: true, force: true }); }
+	});
 });
 
 async function mediaHostDescriptor(directory: string): Promise<FramescaperMediaHostDescriptor> {

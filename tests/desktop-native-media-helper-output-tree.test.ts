@@ -2,13 +2,13 @@
 
 import assert from 'node:assert/strict';
 import { fixtureSha256 as digest } from './helpers/fixture-sha256.ts';
-import { access, lstat, mkdir, mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { access, lstat, mkdir, rm, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
 import { NativeMediaHelperFilesystem } from '../desktop/native-media-helper-filesystem.ts';
 import { createNativeMediaOutputTreeIdentity } from '../desktop/native-media-output-tree.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const FRAME = Buffer.from('rgba-alpha-frame');
 
@@ -67,7 +67,7 @@ test('helper cleanup refuses a substituted symlink and never follows it', async 
 });
 
 async function harness() {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-helper-tree-'));
+	const root = await allocateTestTempDirectory('framescaper-helper-tree-');
 	const output = join(root, '.alpha.partial');
 	return Object.freeze({
 		root, output,

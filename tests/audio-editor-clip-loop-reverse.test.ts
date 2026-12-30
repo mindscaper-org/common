@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { act, createElement, useSyncExternalStore } from 'react';
@@ -20,6 +19,7 @@ import { clipboardDocument, clipboardProject } from './helpers/clipboard-source-
 import { mountControllerDataDom } from './helpers/controller-data-dom.ts';
 import { reactProps } from './helpers/react-test-dom.ts';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const PERIOD = 4_800;
 const RATE = 48_000;
@@ -36,7 +36,7 @@ for (const [name, length, splitAt, originalPhase, reversedPhase] of [
 ] as const) {
 	test(`Reverse plays the complete ${name} backwards through Undo and Redo`, async context => {
 		const { controller, render, archive, store, open } = await audioRenderCustody(context);
-		const path = await mkdtemp(join(tmpdir(), 'goal-loop-reverse.'));
+		const path = await allocateTestTempDirectory('goal-loop-reverse.');
 		context.after(async () => { await rm(path, { recursive: true }); });
 		const source = createFixtureSamples(PERIOD, (frame) => 0.2 * Math.sin(2 * Math.PI * 440 * frame / RATE) * (frame + 1) / PERIOD);
 		const wav = encodeWav([source], { sampleRate: RATE, float: true }); assert.ok(wav instanceof Uint8Array);

@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, rename, rm, writeFile } from 'node:fs/promises';
+import { rename, rm, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
@@ -10,9 +10,10 @@ import { READ_PROFILE_LINKED_VIDEO_RANGE_V1 } from '../desktop/constants.js';
 import { ReadCapabilityStore } from '../desktop/file-capabilities.js';
 import { DesktopLinkedVideoLocatorStore } from '../desktop/linked-video-locator-store.ts';
 import { createProtocolHandler } from '../desktop/protocol.js';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('an exact locator mints one pathless stable-handle playback lease', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-linked-locator-playback-'));
+	const root = await allocateTestTempDirectory('soundscaper-linked-locator-playback-');
 	context.after(async () => { await rm(root, { recursive: true, force: true }); });
 	const selectedPath = join(root, 'selected.mp4');
 	const admittedPath = join(root, 'admitted.mp4');

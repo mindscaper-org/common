@@ -1,17 +1,17 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, readdir, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 import { createAssistanceLlamaCppWorkerSpawnerV1, type AssistanceLlamaCppSpawn } from '../desktop/assistance-llama-cpp-worker.ts';
 import { createAssistanceWhisperCppWorkerSpawnerV1, type AssistanceWhisperCppSpawn } from '../desktop/assistance-whisper-cpp-worker.ts';
 import { createAssistanceNativeGpuExecutorV1 } from '../desktop/assistance-native-gpu-execution.ts';
 import { NativeGpuTestChild, nativeGpuWorkerFixture } from './helpers/desktop-assistance-native-gpu-worker-fixture.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 async function environment(context: TestContext) {
-	const root = await mkdtemp(join(tmpdir(), 'native-gpu-validation-'));
+	const root = await allocateTestTempDirectory('native-gpu-validation-');
 	const keys = ['SOUNDSCAPER_LOCAL_ASSISTANCE_REAL_MODELS', 'SOUNDSCAPER_ASSISTANCE_GPU_VALIDATION', 'SOUNDSCAPER_ASSISTANCE_GPU_EVIDENCE_ROOT'];
 	const saved = keys.map(key => process.env[key]);
 	process.env.SOUNDSCAPER_LOCAL_ASSISTANCE_REAL_MODELS = '1';

@@ -3,8 +3,7 @@
 import assert from 'node:assert/strict';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { existsSync } from 'node:fs';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
@@ -14,6 +13,7 @@ import executionRegister from '../config/milestone-7-model-conversion-execution.
 import parityFixtures from '../config/milestone-7-model-parity-fixtures.json' with { type: 'json' };
 import { createMilestone7ParityFixture } from
 	'../scripts/models/milestone-7-parity-fixtures.mjs';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const TOOL_ROOT = new URL('../scripts/models/milestone-7-conversion-tool/', import.meta.url);
 const TOOL_PATH = fileURLToPath(TOOL_ROOT);
@@ -92,7 +92,7 @@ test('the checked-in uv lock is digest-bound by the owned runner', async () => {
 
 test('owned fixture readers admit every pinned fixture and reject non-finite audio',
 	async (context) => {
-		const root = await mkdtemp(join(tmpdir(), 'soundscaper-m7-runner-fixtures-'));
+		const root = await allocateTestTempDirectory('soundscaper-m7-runner-fixtures-');
 		context.after(() => rm(root, { recursive: true, force: true }));
 		const paths = [];
 		for (const fixture of parityFixtures.fixtures) {
@@ -178,7 +178,7 @@ test('registered parity commands execute authenticated source inputs with the uv
 
 test('authenticated parity refuses bad source custody before importing model frameworks',
 	async (context) => {
-		const root = await mkdtemp(join(tmpdir(), 'soundscaper-m7-runner-custody-'));
+		const root = await allocateTestTempDirectory('soundscaper-m7-runner-custody-');
 		context.after(() => rm(root, { recursive: true, force: true }));
 		const recipe = executionRegister.recipes.find(({ candidateId }) =>
 			candidateId === 'panns-cnn10');

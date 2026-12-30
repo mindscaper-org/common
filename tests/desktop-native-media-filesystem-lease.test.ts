@@ -1,12 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, open, readFile, rename, rm, stat, writeFile, type FileHandle } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, open, readFile, rename, stat, writeFile, type FileHandle } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
-import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
+import { createTestTempDirectory, withTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	acquireNativeMediaDirectoryLease,
 	acquireNativeMediaFileLease,
@@ -31,8 +30,7 @@ test('one small native file is hashed with a size-matched buffer and no EOF read
 });
 
 test('leased output cleanup refuses to unlink a replacement identity', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-output-lease-'));
-	try {
+	await withTestTempDirectory('framescaper-output-lease-', async (root) => {
 		const path = join(root, '.output.tmp');
 		const displaced = join(root, '.output.displaced');
 		await writeFile(path, 'host output');
@@ -44,14 +42,11 @@ test('leased output cleanup refuses to unlink a replacement identity', async () 
 			/authenticated identity, length, or digest/u,
 		);
 		assert.equal(String(await readFile(path)), 'replacement output');
-	} finally {
-		await rm(root, { recursive: true, force: true });
-	}
+	});
 });
 
 test('leased reservation cleanup refuses to remove a replacement directory identity', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-directory-lease-'));
-	try {
+	await withTestTempDirectory('framescaper-directory-lease-', async (root) => {
 		const path = join(root, 'reservation');
 		const displaced = join(root, 'reservation-displaced');
 		await mkdir(path);
@@ -65,7 +60,5 @@ test('leased reservation cleanup refuses to remove a replacement directory ident
 		);
 		assert.equal((await stat(path)).isDirectory(), true);
 		assert.equal(String(await readFile(join(path, 'belongs-to-replacement'))), 'keep');
-	} finally {
-		await rm(root, { recursive: true, force: true });
-	}
+	});
 });

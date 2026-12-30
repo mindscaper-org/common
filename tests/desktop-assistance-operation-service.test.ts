@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
-import { lstat, mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { lstat, readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 
@@ -18,6 +17,7 @@ import { AssistanceStagingRegistry } from '../desktop/assistance-staging-registr
 import type { SpeechRuntimeAdapter } from '../desktop/assistance-speech-runtime.ts';
 import type { VoiceActivityRuntimeAdapter } from '../desktop/assistance-vad-runtime.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const MODEL_ID = 'parakeet-tdt-0.6b-v3';
 const VERSION = '3.0.0';
@@ -38,7 +38,7 @@ async function fixture(t: TestContext, overrides: Readonly<{
 	availability?: 'installed' | 'installable' | 'unsupported-platform' | 'insufficient-memory';
 	models?: AssistanceOperationServiceOptions['models'];
 }> = {}) {
-	const temporary = await mkdtemp(join(tmpdir(), 'assistance-operation-service-'));
+	const temporary = await allocateTestTempDirectory('assistance-operation-service-');
 	const stagingRoot = join(temporary, 'private-staging');
 	t.after(() => rm(temporary, { recursive: true, force: true }));
 	const registry = new AssistanceStagingRegistry({ root: stagingRoot });

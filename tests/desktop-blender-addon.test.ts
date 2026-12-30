@@ -2,14 +2,14 @@
 
 import assert from 'node:assert/strict';
 import { spawnSync } from 'node:child_process';
-import { mkdtemp, readdir, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readdir, rm } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 
 import { BlenderExportStore } from '../desktop/blender-export-store.ts';
 import type { BlenderBridge } from '../src/common/editor/blender-contract.ts';
 import { publishBlenderTracks, type BlenderRenderProject } from '../src/common/editor/controller/export/blender-publication.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const ADDON = resolve(import.meta.dirname, '../desktop/blender/soundscaper_blender.py');
 const FIXTURE = resolve(import.meta.dirname, 'fixtures/blender-addon-contract.py');
@@ -37,7 +37,7 @@ for (const [scenario, description] of [
 test('Blender add-on imports and reloads actual WAV strips in a real Blender process', {
 	skip: !process.env.BLENDER_EXECUTABLE && 'Set BLENDER_EXECUTABLE to run Blender integration smoke coverage.',
 }, async (context) => {
-	const parent = await mkdtemp(join(tmpdir(), 'soundscaper-blender-actual-'));
+	const parent = await allocateTestTempDirectory('soundscaper-blender-actual-');
 	const owner = {};
 	const store = new BlenderExportStore({ isOwnerCurrent: (candidate) => candidate === owner, addonPath: ADDON });
 	context.after(async () => {

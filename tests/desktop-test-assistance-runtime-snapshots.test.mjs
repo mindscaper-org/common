@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
-import { mkdtemp, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import { test } from 'node:test';
 
@@ -21,6 +20,7 @@ import {
 	DESKTOP_TEST_RUNTIME_TARGETS,
 	stageDesktopTestRuntimeSnapshot,
 } from '../scripts/lib/desktop-test-assistance-runtime-snapshots.mjs';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const TARGET = 'linux-x64';
 const REVISION = 'a'.repeat(40);
@@ -33,7 +33,7 @@ const CONFIG_FILES = [
 ];
 
 test('the pinned snapshot stages exact handoff bytes without building runtimes', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'desktop-test-runtime-snapshot-'));
+	const root = await allocateTestTempDirectory('desktop-test-runtime-snapshot-');
 	try {
 		const handoffRoot = join(root, 'source');
 		await mkdir(join(handoffRoot, 'config'), { recursive: true });
@@ -90,7 +90,7 @@ test('every committed desktop test target has a valid pinned runtime handoff', a
 	const root = resolve(import.meta.dirname, '..');
 	const lock = JSON.parse(await readFile(join(root, 'config/desktop-test-assistance-runtime-snapshots.json'), 'utf8'));
 	const retained = JSON.parse(await readFile(join(root, 'config/assistance-sherpa-retained-builds.json'), 'utf8'));
-	const output = await mkdtemp(join(tmpdir(), 'desktop-test-pinned-runtime-'));
+	const output = await allocateTestTempDirectory('desktop-test-pinned-runtime-');
 	try {
 		for (const targetId of DESKTOP_TEST_RUNTIME_TARGETS) {
 			const staged = await stageDesktopTestRuntimeSnapshot({

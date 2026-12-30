@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { createDesktopAudioCodecResult, DESKTOP_AUDIO_CODEC_OUTPUT_LIMIT_BYTES, normalizeDesktopAudioCodecRequest } from '../desktop/desktop-audio-codec-operation-contract.ts';
@@ -19,6 +18,7 @@ import { identifyDesktopAudioInput } from '../src/common/editor/desktop-audio-in
 import { isImportFileName } from '../src/common/editor/import-file-extensions.ts';
 import { desktopCodecPreloadContext } from './helpers/desktop-codec-preload-context.ts';
 import { nativeDtsFixture } from './helpers/dts-native-audio-fixture.ts';
+import { withTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const HEADER = new TextEncoder().encode('DTSHDHDR');
 const RAW_SYNC_WORDS = [
@@ -122,8 +122,7 @@ test('real FFmpeg imports the Coherent Acoustics core and extensions through the
 	skip: !ffmpeg || !corpus,
 }, async () => {
 	assert.ok(ffmpeg && corpus);
-	const scratchRoot = await mkdtemp(join(tmpdir(), 'scape-dts-'));
-	try {
+	await withTestTempDirectory('scape-dts-', async (scratchRoot) => {
 		const target = resolveExternalFfmpegTarget(process.platform, process.arch);
 		const probe = createExternalFfmpegPreferenceNodeProbe({
 			platform: process.platform, architecture: process.arch, workingDirectory: scratchRoot,
@@ -160,7 +159,7 @@ test('real FFmpeg imports the Coherent Acoustics core and extensions through the
 				}
 			}
 		} finally { runtime.dispose(); }
-	} finally { await rm(scratchRoot, { recursive: true, force: true }); }
+	});
 });
 
 async function runtimeThroughPreload(execute: DesktopAudioCodecRendererBridge['execute']) {

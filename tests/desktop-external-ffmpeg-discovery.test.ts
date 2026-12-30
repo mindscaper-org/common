@@ -1,12 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { chmod, mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { chmod, mkdir, writeFile } from 'node:fs/promises';
 import { join, posix, win32 } from 'node:path';
 import test from 'node:test';
 
 import { createExternalFfmpegCandidateLocator } from '../desktop/external-ffmpeg-node-runtime.ts';
+import { withTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const LOCAL = 'C:\\Users\\tester\\AppData\\Local';
 const USER_PACKAGES = win32.join(LOCAL, 'Microsoft', 'WinGet', 'Packages');
@@ -140,8 +140,7 @@ test('WinGet nested discovery is shallow and deterministic', async () => {
 });
 
 test('the real filesystem scanner finds an unlinked Homebrew Cellar pair and ignores non-executable files', { skip: process.platform === 'win32' }, async () => {
-	const prefix = await mkdtemp(join(tmpdir(), 'soundscaper-ffmpeg-discovery-'));
-	try {
+	await withTestTempDirectory('soundscaper-ffmpeg-discovery-', async (prefix) => {
 		const bin = join(prefix, 'Cellar', 'ffmpeg', '8.0_1', 'bin');
 		await mkdir(bin, { recursive: true });
 		for (const name of ['ffmpeg', 'ffprobe']) {
@@ -153,9 +152,7 @@ test('the real filesystem scanner finds an unlinked Homebrew Cellar pair and ign
 		assert.ok((await locator.discover()).some((candidate) => candidate.ffmpegPath === join(bin, 'ffmpeg')));
 		await chmod(join(bin, 'ffprobe'), 0o600);
 		assert.ok(!(await locator.discover()).some((candidate) => candidate.ffmpegPath === join(bin, 'ffmpeg')));
-	} finally {
-		await rm(prefix, { recursive: true, force: true });
-	}
+	});
 });
 
 function executablePairs(platform: NodeJS.Platform, directories: readonly string[]): ReadonlySet<string> {

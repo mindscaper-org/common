@@ -3,8 +3,7 @@
 import assert from 'node:assert/strict';
 import { createHash } from 'node:crypto';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
-import { mkdtemp, readFile, rm, symlink, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, rm, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
@@ -21,6 +20,7 @@ import {
 } from '../scripts/models/milestone-7-conversion-execution.mjs';
 import { canonicalMilestone7ConversionPlan } from
 	'../scripts/models/milestone-7-model-supply.mjs';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const SHA256 = 'ab'.repeat(32);
 const OTHER_SHA256 = 'cd'.repeat(32);
@@ -301,7 +301,7 @@ test('complete exact identities admit one bounded retained evidence record', () 
 });
 
 test('file verification rejects traversal, symlinks, wrong lengths, and wrong digests', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-m7-conversion-'));
+	const root = await allocateTestTempDirectory('soundscaper-m7-conversion-');
 	try {
 		const bytes = Buffer.from('exact conversion evidence\n', 'utf8');
 		const sha256 = fixtureSha256(bytes);

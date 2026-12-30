@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 
@@ -12,6 +11,7 @@ import {
 	syncPolicyNarratives,
 } from '../scripts/lib/policy-narratives.mjs';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const HANDOFF_BINDING = POLICY_NARRATIVE_BINDINGS.find(
 	({ marker }) => marker === 'packaged-source-bearing-handoff',
@@ -68,7 +68,7 @@ test('rendering wraps bound blocks at the requested width', () => {
 });
 
 async function createFixture(context, { summary, block }) {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-narrative-'));
+	const root = await allocateTestTempDirectory('soundscaper-narrative-');
 	context.after(async () => { await rm(root, { recursive: true, force: true }); });
 	const registers = new Map();
 	for (const binding of POLICY_NARRATIVE_BINDINGS) {

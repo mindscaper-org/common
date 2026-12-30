@@ -26,13 +26,12 @@
 
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdtemp, mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join, relative } from 'node:path';
 import test, { after } from 'node:test';
 import { promisify } from 'node:util';
 
-import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
+import { createTestTempDirectory, allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { staticRouteGeneratorArguments } from './helpers/static-route-generator-subprocess.ts';
 
 import {
@@ -87,7 +86,7 @@ after(async () => {
  */
 function emittedDocumentPaths(): Promise<readonly string[]> {
 	emittedDocuments ??= (async () => {
-		const outputRoot = await mkdtemp(join(tmpdir(), 'scape-transfer-documents-'));
+		const outputRoot = await allocateTestTempDirectory('scape-transfer-documents-');
 		emittedRoot = outputRoot;
 		await writeIndexFixture(outputRoot);
 		await execFileAsync(process.execPath, staticRouteGeneratorArguments(outputRoot), {

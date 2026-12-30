@@ -1,15 +1,15 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, symlink, writeFile } from 'node:fs/promises';
+import { rm, symlink, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
-import { tmpdir } from 'node:os';
 import test from 'node:test';
 
 import { readBundledCodecSourceInput } from '../scripts/lib/bundled-codec-source-input.mjs';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('codec rebuilds prefer a bounded exact local corresponding-source input', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-codec-source-input-'));
+	const root = await allocateTestTempDirectory('soundscaper-codec-source-input-');
 	context.after(() => rm(root, { force: true, recursive: true }));
 	await writeFile(join(root, 'codec.tar.xz'), 'exact-source');
 	let remoteCalls = 0;
@@ -37,7 +37,7 @@ test('codec source input falls back to the pinned upstream acquisition only when
 });
 
 test('codec source input refuses links, traversal, and over-budget local files', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-codec-source-input-invalid-'));
+	const root = await allocateTestTempDirectory('soundscaper-codec-source-input-invalid-');
 	context.after(() => rm(root, { force: true, recursive: true }));
 	const victim = join(root, 'victim');
 	await writeFile(victim, 'victim');

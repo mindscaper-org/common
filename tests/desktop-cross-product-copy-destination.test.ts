@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, readdir, rename, rm, stat, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import test from 'node:test';
 import { IPC } from '../desktop/constants.js';
@@ -25,9 +24,10 @@ import { createSoundscaperEphemeralProjectStore } from '../src/soundscaper/edito
 import { createSoundscaperScapeNativeRuntime } from '../src/soundscaper/editor-scape-native.ts';
 import { startFramescaperDesktopProjectSession } from './helpers/framescaper-desktop-project-session.ts';
 import { openFramescaperImageFixtureLibrary } from './helpers/framescaper-portable-timeline-image.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('desktop Edit in Soundscaper preserves an independently revised destination archive', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-cross-product-copy-destination-'));
+	const root = await allocateTestTempDirectory('scape-cross-product-copy-destination-');
 	const sourcePath = join(root, 'source.fscape');
 	const destination = join(root, 'destination.sscape');
 	const replacement = join(root, 'external.sscape');

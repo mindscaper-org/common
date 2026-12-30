@@ -1,15 +1,15 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, open, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { open, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
 import { ReadCapabilityStore } from '../desktop/file-capabilities.js';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('desktop audio selection admits a sparse file above the former 1 GB limit', async (context) => {
-	const directory = await mkdtemp(join(tmpdir(), 'soundscaper-large-audio-selection-'));
+	const directory = await allocateTestTempDirectory('soundscaper-large-audio-selection-');
 	const filePath = join(directory, 'large.m4a');
 	const size = 1_000_000_001;
 	const owner = {};
@@ -29,7 +29,7 @@ test('desktop audio selection admits a sparse file above the former 1 GB limit',
 test('desktop reads the tail of a real sparse 7 GiB Audacity selection through its pinned handle', {
 	skip: process.platform !== 'linux' ? 'The sparse 7 GiB fixture uses Linux filesystem semantics.' : false,
 }, async (context) => {
-	const directory = await mkdtemp(join(tmpdir(), 'soundscaper-selected-range-'));
+	const directory = await allocateTestTempDirectory('soundscaper-selected-range-');
 	const filePath = join(directory, 'large.aup4');
 	const size = 7 * 1024 ** 3;
 	const owner = {};

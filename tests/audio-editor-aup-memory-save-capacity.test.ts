@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import type { BigIntStatsFs, PathLike, StatFsOptions, StatsFs } from 'node:fs';
-import { mkdtemp, readFile, readdir, rm, statfs } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, readdir, rm, statfs } from 'node:fs/promises';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 import { AtomicSaveManager, SaveTargetStore } from '../desktop/save-targets.js';
@@ -20,6 +19,7 @@ import { createAudioEditorFileService } from '../src/common/editor/file-service.
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { SQL } from './helpers/aup4-database-harness.js';
 import { createFixture } from './helpers/native-project-service-fixture.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const memoryLimit = 64 * 1024 * 1024;
 const samples = Float32Array.of(.25, -.5, .75);
@@ -37,7 +37,7 @@ async function setup(context: TestContext, generation: AudacityProjectGeneration
 	readonly oversized?: boolean; readonly oversizedOutput?: boolean; readonly fullDestination?: boolean; readonly wrongReceipt?: boolean;
 } = {}) {
 	const { free = 0, opfs = false, desktop = true, oversized, oversizedOutput, fullDestination, wrongReceipt } = options;
-	const directory = await mkdtemp(join(tmpdir(), 'soundscaper-portable-memory-save-'));
+	const directory = await allocateTestTempDirectory('soundscaper-portable-memory-save-');
 	const targets = new SaveTargetStore();
 	const saves = new AtomicSaveManager({ targets, statfsImpl: fullDestination ? fullDisk : statfs });
 	const owner = {};

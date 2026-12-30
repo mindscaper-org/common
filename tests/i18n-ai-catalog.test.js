@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, readdir } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -18,6 +17,7 @@ import {
 	writeTranslationCatalog,
 	writeTranslationCatalogIndex,
 } from '../scripts/i18n-ai/catalog.mjs';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const MACHINE = { model: 'qwen3.8:latest', modelDigest: 'sha256:test', promptVersion: 'i18n-machine-v1' };
 const AUDACITY = {
@@ -124,7 +124,7 @@ test('a catalog file is refused when its shape, order, provenance or entries are
 });
 
 test('writing a catalog and its index round-trips through the reader and the loader shape', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'soundscaper-translation-catalog-'));
+	const directory = await allocateTestTempDirectory('soundscaper-translation-catalog-');
 	assert.deepEqual(await listTranslationCatalogLocales(directory), []);
 	assert.equal(await readTranslationCatalog('fr', directory), null);
 	await writeTranslationCatalog({ locale: 'fr', provenance: { machine: MACHINE, audacity: AUDACITY }, entries: { b: ['machine', 'B', 'b'], a: ['human', 'A', 'a'] } }, directory);
@@ -149,7 +149,7 @@ test('writing a catalog and its index round-trips through the reader and the loa
 });
 
 test('community attribution survives canonical writes and preserves upstream notices after human review', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'soundscaper-community-attribution-'));
+	const directory = await allocateTestTempDirectory('soundscaper-community-attribution-');
 	const community = {
 		a: { contributor: 'Translator', note: 'Reviewed in context', sourceOrigin: 'audacity',
 			previousEntry: ['audacity', 'A', 'old'], upstreamProvenance: AUDACITY },

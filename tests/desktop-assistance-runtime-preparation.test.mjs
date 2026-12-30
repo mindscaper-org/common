@@ -1,12 +1,13 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { access, mkdtemp, readFile, readdir, rm } from 'node:fs/promises';
+import { access, readFile, readdir, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 
 import { prepareDesktopAssistanceRuntimeSet, prepareDesktopAssistanceOnly } from '../scripts/lib/desktop-assistance-runtime-preparation.mjs';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const speech = { manifest: { engine: 'speech' }, summary: { engine: 'speech' }, buildReceipt: { source: 'pinned' } };
 const families = { manifestBytes: Buffer.from('{"families":"gpu"}\n'), summary: { engine: 'families' } };
@@ -67,7 +68,7 @@ test('a failed neural family stops preparation before any archives can be publis
 });
 
 test('standalone AI preparation writes only authenticated handoff metadata and no desktop application build', async context => {
-	const repositoryRoot = await mkdtemp(join(tmpdir(), 'assistance-only-'));
+	const repositoryRoot = await allocateTestTempDirectory('assistance-only-');
 	context.after(() => rm(repositoryRoot, { recursive: true, force: true }));
 	const enginePartsRoot = join(repositoryRoot, 'engine-parts');
 	await prepareDesktopAssistanceOnly({ repositoryRoot, targetId: 'win-arm64', sourceRevision: options.sourceRevision,

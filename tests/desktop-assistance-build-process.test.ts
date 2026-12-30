@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
-import { access, mkdir, mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { access, mkdir, readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { PassThrough } from 'node:stream';
 import test from 'node:test';
@@ -11,6 +10,7 @@ import test from 'node:test';
 import { desktopAssistanceCommandTimeout, runDesktopAssistanceBuildCommand,
 	withDesktopAssistanceBuildWork } from '../scripts/lib/desktop-assistance-build-process.mjs';
 import { fixtureError } from './helpers/fixture-error.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 function compiler() {
 	return Object.assign(new EventEmitter(), {
@@ -156,17 +156,17 @@ test('build cleanup retries Windows locks and preserves both the build error and
 });
 
 test('successful and failed builds remove their work without altering the operation result', async () => {
-	const success = await mkdtemp(join(tmpdir(), 'assistance-build-success-'));
+	const success = await allocateTestTempDirectory('assistance-build-success-');
 	assert.equal(await withDesktopAssistanceBuildWork(success, () => Promise.resolve(42)), 42);
 	await assert.rejects(access(success), { code: 'ENOENT' });
-	const failed = await mkdtemp(join(tmpdir(), 'assistance-build-failure-'));
+	const failed = await allocateTestTempDirectory('assistance-build-failure-');
 	const failure = new Error('compile failed');
 	await assert.rejects(withDesktopAssistanceBuildWork(failed, () => Promise.reject(failure)), error => error === failure);
 	await assert.rejects(access(failed), { code: 'ENOENT' });
 });
 
 test('real timed-out compilers leave no running descendant or locked working directory', { timeout: 15_000 }, async context => {
-	const root = await mkdtemp(join(tmpdir(), 'assistance compiler '));
+	const root = await allocateTestTempDirectory('assistance compiler ');
 	context.after(() => rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 	await mkdir(join(root, 'compiler'));
 	let output = '';

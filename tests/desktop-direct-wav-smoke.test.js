@@ -3,17 +3,15 @@
 import assert from 'node:assert/strict';
 import {
 	appendFile,
-	mkdtemp,
 	mkdir,
 	readFile,
 	rm,
 	writeFile,
 } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 
-import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
+import { createTestTempDirectory, allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 import {
 	DESKTOP_DIRECT_AIFF_SMOKE_FIXTURE,
 	DESKTOP_DIRECT_BW64_SMOKE_FIXTURE,
@@ -325,7 +323,7 @@ test('bounded direct-WAV child runner caps output and elapsed time', async () =>
 });
 
 test('bounded direct-WAV child runner terminates a pipe-holding process tree', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'direct-wav-child-tree-'));
+	const root = await allocateTestTempDirectory('direct-wav-child-tree-');
 	const marker = join(root, 'pids.json');
 	const fixture = resolve('tests/fixtures/desktop-direct-wav-child-tree.mjs');
 	let pids = null;

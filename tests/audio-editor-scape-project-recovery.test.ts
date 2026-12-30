@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { AtomicSaveManager, SaveTargetStore } from '../desktop/save-targets.js';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
@@ -26,6 +25,7 @@ import { createDesktopScapeArchiveByteSource, createRetainedDesktopScapeArchiveB
 	'../src/common/editor/desktop-scape-archive-byte-source.ts';
 import { COPY, createAudioEditorController, createMemoryEngine } from './helpers/audio-editor-controller-harness.js';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const encoder = new TextEncoder();
 type ControllerOptions = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
@@ -46,7 +46,7 @@ async function rewriteArchive(input: Blob, damage: (entries: Map<string, Uint8Ar
 
 for (const decision of ['collision', 'recovery'] as const) {
 	test(`saving a ${decision} copy of a selected Scape prompts for a new file`, async context => {
-		const folder = await mkdtemp(join(tmpdir(), 'scape-copy-original-'));
+		const folder = await allocateTestTempDirectory('scape-copy-original-');
 		const sender = createSoundscaperEphemeralProjectStore(), recipient = createSoundscaperEphemeralProjectStore();
 		context.after(async () => { await sender.close(); await rm(folder, { recursive: true, force: true }); });
 		const source = createAudioSource({ id: 'voice', frameCount: 2, sampleRate: 48_000, channelCount: 1 });

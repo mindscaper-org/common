@@ -2,9 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { rm, writeFile } from 'node:fs/promises';
 import { PassThrough, Writable } from 'node:stream';
 import test from 'node:test';
 
@@ -15,6 +13,7 @@ import {
 	type ExternalFfmpegVideoChildProcess,
 	type ExternalFfmpegVideoSpawn,
 } from '../desktop/external-ffmpeg-video-operation-service.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const HASH_A = 'a'.repeat(64);
 const HASH_B = 'b'.repeat(64);
@@ -28,7 +27,7 @@ const PLAN = Object.freeze({
 
 test('main sessions bind the cached verified H264 encoder without exposing encoder selection to the renderer', async () => {
 	for (const encoder of ['h264_videotoolbox', 'h264_mf', 'libx264'] as const) {
-		const root = await mkdtemp(join(tmpdir(), 'soundscaper-native-video-operation-'));
+		const root = await allocateTestTempDirectory('soundscaper-native-video-operation-');
 		const admission = externalAdmission();
 		const captured: Array<readonly string[]> = [];
 		let verifications = 0;

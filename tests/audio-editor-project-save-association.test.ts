@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, readFile, rename, rm, rmdir, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, rename, rm, rmdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { IPC } from '../desktop/constants.js';
@@ -27,11 +26,12 @@ import { createSoundscaperScapeNativeRuntime } from '../src/soundscaper/editor-s
 import { COPY, createMemoryEngine } from './helpers/audio-editor-controller-harness.js';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 
 for (const persistent of [false, true]) test(`native File Save As acknowledges real publication with ${persistent ? 'persistent' : 'transient'} association failure`, async t => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-save-association-'));
+	const root = await allocateTestTempDirectory('scape-save-association-');
 	const originalPath = join(root, 'Original.sscape'), destination = join(root, 'Copy.sscape');
 	const nextDestination = join(root, 'After restart.sscape');
 	const associationPath = join(root, 'associations.json'), backup = join(root, 'associations.backup.json');

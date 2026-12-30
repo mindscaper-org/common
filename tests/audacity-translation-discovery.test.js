@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -12,6 +11,7 @@ import {
 	validateAudacityArtifactResult,
 	validateAudacityWorkflowRun,
 } from '../scripts/manage-audacity-translation-release.mjs';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 function workflowRun(id, overrides = {}) {
 	return {
@@ -30,7 +30,7 @@ function workflowRun(id, overrides = {}) {
 }
 
 test('discovery selects the latest qualifying run from an unfiltered listing', async () => {
-	const output = await mkdtemp(join(tmpdir(), 'soundscaper-audacity-discovery-'));
+	const output = await allocateTestTempDirectory('soundscaper-audacity-discovery-');
 	const originalFetch = globalThis.fetch;
 	const requests = [];
 	globalThis.fetch = async (input) => {
@@ -89,7 +89,7 @@ test('upstream discovery binds GitHub run and artifact metadata', () => {
 });
 
 test('discovery retries a transient artifact HTTP failure and verifies the recovered archive', async (context) => {
-	const output = await mkdtemp(join(tmpdir(), 'soundscaper-audacity-retry-'));
+	const output = await allocateTestTempDirectory('soundscaper-audacity-retry-');
 	context.after(async () => { await rm(output, { recursive: true, force: true }); });
 	const run = workflowRun(123);
 	const bytes = Buffer.from('published archive');

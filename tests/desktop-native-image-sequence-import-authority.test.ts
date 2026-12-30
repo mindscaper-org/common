@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, readdir, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, readdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { crc32, deflateSync } from 'node:zlib';
@@ -36,6 +35,7 @@ import {
 	type FramescaperImageSequenceNativeAdmissionRequest,
 } from '../src/framescaper/editor-native-image-sequence-import-production-ports.ts';
 import type { NativeMediaHelperPoolJobRequest } from '../desktop/native-media-helper-pool.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const OWNER = Object.freeze({ id: 'candidate-renderer' });
 const PROJECT_IDENTITY = Object.freeze({
@@ -316,7 +316,7 @@ test('recovery refuses a re-authenticated manifest with a traversal asset identi
 async function authorityFixture(usable: boolean, options: Readonly<{
 	linkAsset?: (source: string, destination: string) => PromiseLike<void> | void;
 }> = {}) {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-sequence-import-'));
+	const root = await allocateTestTempDirectory('framescaper-sequence-import-');
 	const project = { revision: 4, storageKeys: new Set<string>() };
 	let id = 0;
 	let probedFrames = 0;

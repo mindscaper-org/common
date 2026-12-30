@@ -1,19 +1,19 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { createServer, preview, type InlineConfig } from 'vite';
 
 import { localDownloadPagePlugin } from '../scripts/lib/vite-download-page.ts';
 import { localSoundscaperDocumentsPlugin } from '../scripts/lib/vite-soundscaper-documents.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 for (const mode of ['dev', 'preview'] as const) {
 	for (const product of ['soundscaper', 'framescaper'] as const) {
 		test(`${mode} serves the ${product} download page before its editor fallback`, async () => {
-			const root = await mkdtemp(join(tmpdir(), 'scape-download-preview-'));
+			const root = await allocateTestTempDirectory('scape-download-preview-');
 			const name = product === 'soundscaper' ? 'Soundscaper' : 'Framescaper';
 			let upstreamAvailable = true;
 			let lookups = 0;

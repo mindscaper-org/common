@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { promisify } from 'node:util';
@@ -12,6 +11,7 @@ import { desktopLlamaCppBuildPlan } from '../scripts/lib/desktop-assistance-llam
 import * as companion from '../scripts/lib/desktop-assistance-vulkan-companion.mjs';
 import { desktopWhisperCppBuildPlan } from '../scripts/lib/desktop-assistance-whisper-runtime.mjs';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const runFile = promisify(execFile);
 // Exact emission loop shared by the two pinned upstream shader generators.
@@ -61,7 +61,7 @@ test('shader string embedding rejects missing, duplicated, and already patched s
 });
 
 test('generated shader strings compile and preserve every byte and the original shader length', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'arm64 shader embedding '));
+	const root = await allocateTestTempDirectory('arm64 shader embedding ');
 	context.after(() => rm(root, { recursive: true, force: true, maxRetries: 10, retryDelay: 100 }));
 	const source = join(root, 'source');
 	const build = join(root, 'build');

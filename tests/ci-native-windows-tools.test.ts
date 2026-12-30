@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 
@@ -14,6 +13,7 @@ import {
 	WINDOWS_ARM64_SEVEN_ZIP,
 } from '../scripts/setup-ci-native-tooling.mjs';
 import { zstdCompressSync } from 'node:zlib';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 function pe(machine = 0xaa64): Buffer {
 	const bytes = Buffer.alloc(128);
@@ -46,7 +46,7 @@ test('other native runners need no Windows downloads or environment changes', as
 });
 
 async function fixture() {
-	const root = await mkdtemp(join(tmpdir(), 'scape-native-tools-'));
+	const root = await allocateTestTempDirectory('scape-native-tools-');
 	const env = {
 		RUNNER_ARCH: 'ARM64', RUNNER_TEMP: root,
 		ProgramFiles: join(root, 'Program Files'),

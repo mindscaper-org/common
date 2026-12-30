@@ -1,20 +1,20 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 
 import { withAssistanceGpuValidationJob } from '../desktop/assistance-gpu-validation.ts';
 import { runAssistanceKokoroGpuValidationV1 } from '../desktop/assistance-kokoro-g2p-gpu-validation.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const files = ['libscape-g2p-gpu.so', 'libonnxruntime_providers_webgpu.so', 'onnx-webgpu-device-probe']
 	.map(name => ({ path: `_internal/scape-gpu/${name}` }));
 const job = { jobId: 'a'.repeat(40), familyId: 'onnxruntime-node', modelIds: ['kokoro-82m-v1.0'] };
 
 async function strict(t: TestContext) {
-	const root = await mkdtemp(join(tmpdir(), 'scape-g2p-gpu-evidence-'));
+	const root = await allocateTestTempDirectory('scape-g2p-gpu-evidence-');
 	for (const [key, value] of Object.entries({ SOUNDSCAPER_LOCAL_ASSISTANCE_REAL_MODELS: '1',
 		SOUNDSCAPER_ASSISTANCE_GPU_VALIDATION: '1', SOUNDSCAPER_ASSISTANCE_GPU_EVIDENCE_ROOT: root })) {
 		const old = process.env[key];

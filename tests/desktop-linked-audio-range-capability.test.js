@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, rename, rm, stat, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { rename, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -17,6 +16,7 @@ import {
 } from '../desktop/constants.js';
 import { ReadCapabilityStore } from '../desktop/file-capabilities.js';
 import { createProtocolHandler } from '../desktop/protocol.js';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const OWNER = Object.freeze({ renderer: 'linked-audio-range' });
 const OTHER_OWNER = Object.freeze({ renderer: 'other' });
@@ -101,7 +101,7 @@ test('the shared range pool enforces sixteen active audio/video requests', async
 });
 
 test('linked-audio protocol serves exact stable-handle ranges and releases once by owner', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-linked-audio-range-'));
+	const root = await allocateTestTempDirectory('soundscaper-linked-audio-range-');
 	context.after(async () => { await rm(root, { recursive: true, force: true }); });
 	const selectedPath = join(root, 'selected.wav');
 	const admittedPath = join(root, 'admitted.wav');

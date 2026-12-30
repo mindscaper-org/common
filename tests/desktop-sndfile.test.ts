@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
-import { copyFile, mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { copyFile, mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { encodeAiff } from '../src/common/editor/aiff.js';
@@ -20,6 +19,7 @@ import { importAndReopenAudio } from './helpers/audio-import-archive-custody.ts'
 import { openDesktopSndfileImport } from '../src/common/editor/desktop-sndfile-import.ts';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('Dialogic VOX admits an explicit clock and exactly two 16-bit samples per byte', () => {
 	const plan = { schemaVersion: 1, inputBytes: 3, maximumOutputBytes: 56, voxSampleRate: 6_000 };
@@ -83,7 +83,7 @@ const nativeExportGeometry = { schemaVersion: 1, pcmFormat: 'wav', frameCount: 3
 const nativeExportPlan = { ...nativeExportGeometry, maximumOutputBytes: desktopSndfilePcmBytes(nativeExportGeometry) };
 
 test('ordinary PCM export can bypass native scratch when its volume lacks space', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-sndfile-space-'));
+	const root = await allocateTestTempDirectory('soundscaper-sndfile-space-');
 	const stream = createDesktopAudioStreamService({
 		scratchRoot: root, availableScratchBytes: async () => 1n,
 		authorizeSndfile: async () => assert.fail('native codec should not start without scratch space'),
@@ -96,7 +96,7 @@ test('ordinary PCM export can bypass native scratch when its volume lacks space'
 });
 
 test('ordinary PCM export can bypass native scratch while both codec session slots are occupied', async () => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-sndfile-slots-'));
+	const root = await allocateTestTempDirectory('soundscaper-sndfile-slots-');
 	const stream = createDesktopAudioStreamService({
 		scratchRoot: root, availableScratchBytes: async () => 1_000n,
 		authorizeSndfile: async () => true,
@@ -152,7 +152,7 @@ test('native scratch decodes VOX and linear PCM and declines compressed audio', 
 	skip: executable ? false : 'Set SOUNDSCAPER_TEST_SNDFILE_TOOL to the native build output',
 }, async context => {
 	assert(executable);
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-sndfile-test-'));
+	const root = await allocateTestTempDirectory('soundscaper-sndfile-test-');
 	const controller = new AbortController();
 	try {
 		const target = desktopAudioCodecTargetFor(process.platform, process.arch);

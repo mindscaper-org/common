@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { spawnSync } from 'node:child_process';
 import test from 'node:test';
@@ -14,6 +13,7 @@ import parityFixtures from '../config/milestone-7-model-parity-fixtures.json' wi
 import { createMilestone7ParityFixture } from
 	'../scripts/models/milestone-7-parity-fixtures.mjs';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const TOOL_ROOT = new URL('../scripts/models/milestone-7-conversion-tool/', import.meta.url);
 const POLICY_ENVIRONMENT = Object.freeze({
@@ -84,7 +84,7 @@ print(json.dumps({"direct": direct, "locked": locked}, sort_keys=True))
 });
 
 async function pannsParityWorkspace(context) {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-m7-tool-'));
+	const root = await allocateTestTempDirectory('soundscaper-m7-tool-');
 	context.after(() => rm(root, { recursive: true, force: true }));
 	const fixture = parityFixtures.fixtures.find(({ candidateId }) => candidateId === 'panns-cnn10');
 	const recipe = executionRegister.recipes.find(({ candidateId }) => candidateId === 'panns-cnn10');
@@ -212,7 +212,7 @@ test('parity refuses non-finite output, converted corruption, and evidence overw
 
 test('convert authenticates source inputs before importing any exporter framework',
 	async (context) => {
-		const root = await mkdtemp(join(tmpdir(), 'soundscaper-m7-convert-contract-'));
+		const root = await allocateTestTempDirectory('soundscaper-m7-convert-contract-');
 		context.after(() => rm(root, { recursive: true, force: true }));
 		const recipe = executionRegister.recipes.find(({ candidateId }) => candidateId === 'panns-cnn10');
 		const archive = Buffer.from('not a source archive');

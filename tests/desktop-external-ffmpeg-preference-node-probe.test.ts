@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -11,6 +10,7 @@ import type {
 	ExternalFfmpegProcessRequest,
 	ExternalFfmpegProcessRunner,
 } from '../desktop/external-ffmpeg-probe.ts';
+import { withTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const FFMPEG = '/tools/ffmpeg';
 const FFPROBE = '/tools/ffprobe';
@@ -124,8 +124,7 @@ test('macOS x64 is rejected before discovery or process execution', () => {
 });
 
 test('a preference rescan admits an unlinked Homebrew Cellar installation without PATH', { skip: process.platform === 'win32' }, async () => {
-	const prefix = await mkdtemp(join(tmpdir(), 'soundscaper-ffmpeg-rescan-'));
-	try {
+	return await withTestTempDirectory('soundscaper-ffmpeg-rescan-', async (prefix) => {
 		const bin = join(prefix, 'Cellar', 'ffmpeg', '8.1.2', 'bin');
 		await mkdir(bin, { recursive: true });
 		for (const name of ['ffmpeg', 'ffprobe']) await writeFile(join(bin, name), name, { mode: 0o700 });
@@ -139,9 +138,7 @@ test('a preference rescan admits an unlinked Homebrew Cellar installation withou
 		assert.equal(result.evidence.executablePath, join(bin, 'ffmpeg'));
 		assert.equal(result.evidence.identity.ffprobePath, join(bin, 'ffprobe'));
 		assert.equal(result.evidence.identity.version, '8.1.2');
-	} finally {
-		await rm(prefix, { recursive: true, force: true });
-	}
+	});
 });
 
 function runner(

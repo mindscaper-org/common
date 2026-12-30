@@ -3,13 +3,12 @@
 import assert from 'node:assert/strict';
 import { fixtureSha256 as digest } from './helpers/fixture-sha256.ts';
 import { EventEmitter, once } from 'node:events';
-import { mkdtemp, open, readFile, rm, writeFile, type FileHandle } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { open, readFile, writeFile, type FileHandle } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { MessageChannel } from 'node:worker_threads';
 
-import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
+import { createTestTempDirectory, withTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { HELPER_DATA_CHUNK_MAXIMUM_BYTES, type HelperDataPlaneBinding } from '../desktop/helper-data-plane.ts';
 import {
 	HelperDataPlaneInputSender,
@@ -32,8 +31,7 @@ const LIVE_INPUT: HelperDataPlaneInputReservation = Object.freeze({
 });
 
 test('data-plane file IO preserves exact bytes with sequence, digest, and acknowledgement backpressure', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'framescaper-plane-'));
-	try {
+	await withTestTempDirectory('framescaper-plane-', async (directory) => {
 		const source = join(directory, 'source.bin');
 		const destination = join(directory, 'destination.bin');
 		await writeFile(source, BYTES);
@@ -44,14 +42,11 @@ test('data-plane file IO preserves exact bytes with sequence, digest, and acknow
 		assert.deepEqual(await Promise.all([sent, received]), [completion(transfer), completion(transfer)]);
 		assert.deepEqual(await readFile(destination), BYTES);
 		assert.equal(host.maximumUnacknowledged, 1, 'the implementation uses strict one-chunk backpressure');
-	} finally {
-		await rm(directory, { recursive: true, force: true });
-	}
+	});
 });
 
 test('a receive refused by an existing spool leaves that existing file alone', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'framescaper-plane-'));
-	try {
+	await withTestTempDirectory('framescaper-plane-', async (directory) => {
 		const destination = join(directory, 'destination.bin');
 		const preexisting = Buffer.from('bytes a previous attempt already spooled');
 		await writeFile(destination, preexisting);
@@ -65,9 +60,7 @@ test('a receive refused by an existing spool leaves that existing file alone', a
 		);
 		assert.deepEqual(await readFile(destination), preexisting,
 			'a no-clobber refusal must not become data loss');
-	} finally {
-		await rm(directory, { recursive: true, force: true });
-	}
+	});
 });
 
 test('tamper, reordering, oversize chunks, and early completion remove the partial spool', async () => {
@@ -85,8 +78,7 @@ test('tamper, reordering, oversize chunks, and early completion remove the parti
 			byteLength: BYTES.byteLength, sha256: digest(BYTES),
 		},
 	] as const) {
-		const directory = await mkdtemp(join(tmpdir(), 'framescaper-plane-fault-'));
-		try {
+		await withTestTempDirectory('framescaper-plane-fault-', async (directory) => {
 			const destination = join(directory, 'partial.bin');
 			const [, helper] = portPair();
 			const receive = receiveHelperDataPlaneFile({
@@ -95,15 +87,12 @@ test('tamper, reordering, oversize chunks, and early completion remove the parti
 			helper.peer!.postMessage(message);
 			await assert.rejects(receive);
 			await assert.rejects(readFile(destination), /ENOENT/u);
-		} finally {
-			await rm(directory, { recursive: true, force: true });
-		}
+		});
 	}
 });
 
 test('a cancel arriving on a full in-flight window is a cancellation, not backpressure', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'framescaper-plane-cancel-'));
-	try {
+	await withTestTempDirectory('framescaper-plane-cancel-', async (directory) => {
 		const destination = join(directory, 'partial.bin');
 		const [, helper] = portPair();
 		const receive = receiveHelperDataPlaneFile({
@@ -121,14 +110,11 @@ test('a cancel arriving on a full in-flight window is a cancellation, not backpr
 		});
 		await assert.rejects(receive, /cancelled the stream/u,
 			'the failure must name the cancellation, not an invented backpressure violation');
-	} finally {
-		await rm(directory, { recursive: true, force: true });
-	}
+	});
 });
 
 test('abort propagates a typed cancellation and closes both stream ends', async () => {
-	const directory = await mkdtemp(join(tmpdir(), 'framescaper-plane-abort-'));
-	try {
+	await withTestTempDirectory('framescaper-plane-abort-', async (directory) => {
 		const [, helper] = portPair();
 		const abort = new AbortController();
 		const receive = receiveHelperDataPlaneFile({
@@ -145,9 +131,7 @@ test('abort propagates a typed cancellation and closes both stream ends', async 
 		assert.equal(helper.messages.some((message) => (
 			typeOf(message) === 'cancel' && streamOf(message) === 'ab'.repeat(20)
 		)), true);
-	} finally {
-		await rm(directory, { recursive: true, force: true });
-	}
+	});
 });
 
 test('a closed peer settles an incomplete data-plane receive', async () => {

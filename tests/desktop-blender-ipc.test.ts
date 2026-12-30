@@ -1,14 +1,14 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, readdir, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
 import { registerBlenderIpc } from '../desktop/blender-ipc.ts';
 import { BLENDER_CHANNELS, type BlenderManifest } from '../src/common/editor/blender-contract.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const WAVE = Uint8Array.from(Buffer.from('524946462400000057415645666d7420100000000100010080bb000000770100020010006461746100000000', 'hex'));
 const PROJECT = { projectId: 'project-1', projectName: 'Dialogue', tracks: [{ id: 'track-1', name: 'Voice', startSeconds: 1.5, durationSeconds: 0, mute: false }] };
@@ -158,7 +158,7 @@ test('desktop Blender IPC refuses admission after disposal and removes every han
 });
 
 async function setup(addonText?: string) {
-	const parent = await mkdtemp(join(tmpdir(), 'soundscaper-blender-test-'));
+	const parent = await allocateTestTempDirectory('soundscaper-blender-test-');
 	const owner = {};
 	let canceled = false;
 	const removed: string[] = [];

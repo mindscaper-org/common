@@ -1,13 +1,13 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { lstat, mkdir, mkdtemp, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { lstat, mkdir, readFile, readdir, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
 import { AtomicSaveManager, SaveTargetStore } from '../desktop/save-targets.js';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const TEST_OWNER = Object.freeze({ name: 'renderer-test-owner' });
 
@@ -18,7 +18,7 @@ function createManager(options: Readonly<Record<string, unknown>>): AtomicSaveMa
 for (const outcome of ['finish', 'abort', 'revoke'] as const) {
 	test(`Linux ${outcome} retires only the owned stage after moving the destination folder`,
 		{ skip: process.platform !== 'linux' }, async context => {
-			const root = await mkdtemp(join(tmpdir(), 'scape-save-stage-folder-move-'));
+			const root = await allocateTestTempDirectory('scape-save-stage-folder-move-');
 			const selected = join(root, 'selected');
 			const moved = join(root, 'moved');
 			const targets = new SaveTargetStore();
@@ -55,7 +55,7 @@ for (const outcome of ['finish', 'abort', 'revoke'] as const) {
 }
 
 test('a failed post-publication refresh acknowledges the saved file without retaining its grant', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-save-stage-published-'));
+	const root = await allocateTestTempDirectory('scape-save-stage-published-');
 	const targets = new SaveTargetStore();
 	const manager = createManager({ targets });
 	context.after(async () => {

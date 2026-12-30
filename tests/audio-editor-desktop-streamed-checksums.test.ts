@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rename, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 
@@ -24,6 +23,7 @@ import { createSoundscaperScapeNativeRuntime } from '../src/soundscaper/editor-s
 import { deferred, waitFor } from './helpers/async-test-control.ts';
 import { rewriteScapeProjectDocument } from './helpers/scape-archive-rewrite.js';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const TITLE = 'Desktop committed interview';
 const signal = new AbortController().signal;
@@ -251,7 +251,7 @@ async function prepareFixture(context: TestContext, controls: Readonly<{
 	beforeRange?: () => Promise<void>;
 	beforeFinishReply?: (count: number) => Promise<void>;
 }> = {}) {
-	const directory = await mkdtemp(join(tmpdir(), 'soundscaper-desktop-readback-'));
+	const directory = await allocateTestTempDirectory('soundscaper-desktop-readback-');
 	const owner = {};
 	const reads = new ReadCapabilityStore(), targets = new SaveTargetStore(), saves = new AtomicSaveManager({ targets });
 	const originals = new OriginalFileOverwriteStore({ reads, targets, acceptsFile, cleanDisplayName: name => name, maximumCount: 8 });

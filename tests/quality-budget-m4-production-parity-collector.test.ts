@@ -1,6 +1,5 @@
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -17,6 +16,7 @@ import {
 	makeM4ProductionParityDiagnostic as makeDiagnostic,
 	toBase64,
 } from './helpers/m4-production-parity-fixture.ts';
+import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const config = JSON.parse(await readFile(
 	new URL('../config/quality-budgets.json', import.meta.url),
@@ -217,7 +217,7 @@ test('the diagnostic parser admits exactly one matching structured record', () =
 
 test('metric diagnostics write only passed or failed results', async () => {
 	const result = createPendingM4ProductionParityResult(makeDiagnostic(), config);
-	const directory = await mkdtemp(join(tmpdir(), 'soundscaper-m4-parity-'));
+	const directory = await allocateTestTempDirectory('soundscaper-m4-parity-');
 	const written = await writeM4ProductionParityResult(directory, result);
 	assert.equal(
 		written.resultPath,
