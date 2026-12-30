@@ -24,9 +24,10 @@ const CODEC_LEAVES = [
 	'wav-metadata-finalize.ts', 'wav-opaque-chunks.ts', 'wav-pcm-chunk-reader.ts', 'wav.js',
 	'wave64-pcm-source-geometry.ts',
 ] as const;
-// Main's BEXT/ID3 validation and sink settlement have no UI or timeline imports.
+// WAV sample limits, BEXT/ID3 validation and sink settlement have no UI or timeline imports.
 const SUPPORT_MODULES: ReadonlyMap<string, string> = new Map([
 	['../foundation/abort-race.ts', 'project-interchange-foundations'],
+	['../foundation/number-clamp.ts', 'editor-neutral-foundations'],
 	['file-validation-failure.ts', 'editor-neutral-foundations'],
 	['format-file-failure.ts', 'editor-neutral-foundations'],
 	['pcm-stream-settlement.ts', 'editor-neutral-foundations'],
@@ -63,7 +64,7 @@ test('WAV container codecs have exact foundational ownership independent of path
 	}
 });
 
-test('the actual WAV codec runtime closure contains only its finite codecs, exact localized failure support and existing XML vendors', () => {
+test('the WAV codec runtime closure contains only the approved codecs, inert support and XML vendors', () => {
 	const allowed = new Set<string>(CODEC_LEAVES);
 	const packages = new Set<string>(), reached = new Set<string>(), pending: string[] = [...CODEC_LEAVES];
 	while (pending.length) {
