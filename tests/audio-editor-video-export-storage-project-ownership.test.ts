@@ -3,8 +3,7 @@
 import assert from 'node:assert/strict';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { openAsBlob } from 'node:fs';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { createVideoSource } from '../src/common/editor/project-media-factory.ts';
@@ -20,6 +19,7 @@ import { deferred } from './helpers/async-test-control.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { nativeVideoAudioTailFixture } from './helpers/native-video-audio-tail-fixture.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const AVAILABLE = { usage: 0, quota: 4 * 1024 ** 3 };
 const INSUFFICIENT = { usage: 0, quota: 1 };
@@ -29,8 +29,7 @@ for (const { name, switchTab, estimate } of [
 	{ name: 'retired video storage admission cannot report an error in the next tab', switchTab: true, estimate: INSUFFICIENT },
 	{ name: 'the active video export still reports insufficient storage', switchTab: false, estimate: INSUFFICIENT },
 ]) test(name, async context => {
-	const directory = await mkdtemp(join(tmpdir(), 'framescaper-video-export-storage-'));
-	context.after(async () => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(context, 'framescaper-video-export-storage-');
 	const admissionStarted = deferred<void>();
 	const admissionEstimate = deferred<typeof AVAILABLE>();
 	let delayNextEstimate = false;

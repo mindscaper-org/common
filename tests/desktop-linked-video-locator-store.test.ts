@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, rm, stat, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -12,10 +11,10 @@ import {
 	type DesktopLinkedVideoReadCapabilityStore,
 } from '../desktop/linked-video-locator-store.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('linked-video locators expose only bounded opaque snapshot metadata', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-linked-video-'));
-	context.after(async () => { await rm(root, { recursive: true, force: true }); });
+	const root = await createTestTempDirectory(context, 'soundscaper-linked-video-');
 	const path = join(root, 'selected.mp4');
 	await writeFile(path, 'linked video body');
 	const owner = {};
@@ -59,8 +58,7 @@ test('linked-video locators expose only bounded opaque snapshot metadata', async
 });
 
 test('linked-video locators fail closed before read admission for a revoked owner or revision', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-linked-video-owner-'));
-	context.after(async () => { await rm(root, { recursive: true, force: true }); });
+	const root = await createTestTempDirectory(context, 'soundscaper-linked-video-owner-');
 	const path = join(root, 'selected.webm');
 	await writeFile(path, 'webm');
 	const owner = {};
@@ -88,8 +86,7 @@ test('linked-video locators fail closed before read admission for a revoked owne
 });
 
 test('linked-video locators reject changed files and retire raced read capabilities', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-linked-video-change-'));
-	context.after(async () => { await rm(root, { recursive: true, force: true }); });
+	const root = await createTestTempDirectory(context, 'soundscaper-linked-video-change-');
 	const path = join(root, 'selected.mp4');
 	await writeFile(path, 'first');
 	const owner = {};
@@ -126,8 +123,7 @@ test('linked-video locators reject changed files and retire raced read capabilit
 });
 
 test('linked-video locator admission is bounded and owner revocation fences only that renderer', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-linked-video-admission-'));
-	context.after(async () => { await rm(root, { recursive: true, force: true }); });
+	const root = await createTestTempDirectory(context, 'soundscaper-linked-video-admission-');
 	const firstPath = join(root, 'first.mp4');
 	const secondPath = join(root, 'second.mp4');
 	await writeFile(firstPath, '1234');
@@ -167,8 +163,7 @@ test('linked-video locator admission is bounded and owner revocation fences only
 });
 
 test('linked-video locator release requires the exact revision and an active owner', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-linked-video-exact-release-'));
-	context.after(async () => { await rm(root, { recursive: true, force: true }); });
+	const root = await createTestTempDirectory(context, 'soundscaper-linked-video-exact-release-');
 	const path = join(root, 'selected.mp4');
 	await writeFile(path, 'video');
 	const writes: Array<readonly PersistedLinkedVideoLocator[]> = [];
@@ -202,8 +197,7 @@ test('linked-video locator release requires the exact revision and an active own
 });
 
 test('exact releases restore failed writes and serialize revocation with concurrent attempts', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-linked-video-release-race-'));
-	context.after(async () => { await rm(root, { recursive: true, force: true }); });
+	const root = await createTestTempDirectory(context, 'soundscaper-linked-video-release-race-');
 	const path = join(root, 'selected.mp4');
 	await writeFile(path, 'video');
 	const publicationStarted = deferred<void>();
@@ -243,8 +237,7 @@ test('exact releases restore failed writes and serialize revocation with concurr
 });
 
 test('owner revocation during persistent publication rolls the locator record back', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-linked-video-revoked-publish-'));
-	context.after(async () => { await rm(root, { recursive: true, force: true }); });
+	const root = await createTestTempDirectory(context, 'soundscaper-linked-video-revoked-publish-');
 	const path = join(root, 'selected.mp4');
 	await writeFile(path, 'video');
 	const publicationStarted = deferred<void>();
@@ -280,8 +273,7 @@ test('owner revocation during persistent publication rolls the locator record ba
 });
 
 test('startup reconciliation prunes only exact unreferenced startup locators', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-linked-video-reconcile-'));
-	context.after(async () => { await rm(root, { recursive: true, force: true }); });
+	const root = await createTestTempDirectory(context, 'soundscaper-linked-video-reconcile-');
 	const retainedPath = join(root, 'retained.mp4');
 	const orphanPath = join(root, 'orphan.mp4');
 	const runtimePath = join(root, 'runtime.mp4');
@@ -346,8 +338,7 @@ test('startup reconciliation prunes only exact unreferenced startup locators', a
 });
 
 test('startup reconciliation rejects incomplete or stale inventories without mutation', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-linked-video-reconcile-invalid-'));
-	context.after(async () => { await rm(root, { recursive: true, force: true }); });
+	const root = await createTestTempDirectory(context, 'soundscaper-linked-video-reconcile-invalid-');
 	const path = join(root, 'retained.mp4');
 	await writeFile(path, 'retained');
 	const retained = await persistedLocator(path, 'e', 'f');
@@ -389,8 +380,7 @@ test('startup reconciliation rejects incomplete or stale inventories without mut
 });
 
 test('failed startup reconciliation restores the complete locator inventory for retry', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-linked-video-reconcile-rollback-'));
-	context.after(async () => { await rm(root, { recursive: true, force: true }); });
+	const root = await createTestTempDirectory(context, 'soundscaper-linked-video-reconcile-rollback-');
 	const retainedPath = join(root, 'retained.mp4');
 	const orphanPath = join(root, 'orphan.mp4');
 	await Promise.all([writeFile(retainedPath, 'retained'), writeFile(orphanPath, 'orphan')]);
@@ -425,8 +415,7 @@ test('failed startup reconciliation restores the complete locator inventory for 
 });
 
 test('owner revocation during startup reconciliation restores startup metadata', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-linked-video-reconcile-revoked-'));
-	context.after(async () => { await rm(root, { recursive: true, force: true }); });
+	const root = await createTestTempDirectory(context, 'soundscaper-linked-video-reconcile-revoked-');
 	const path = join(root, 'orphan.mp4');
 	await writeFile(path, 'orphan');
 	const orphan = await persistedLocator(path, '8', '9');
@@ -462,8 +451,7 @@ test('owner revocation during startup reconciliation restores startup metadata',
 });
 
 test('linked-video locator registration rejects directories and empty files', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-linked-video-invalid-'));
-	context.after(async () => { await rm(root, { recursive: true, force: true }); });
+	const root = await createTestTempDirectory(context, 'soundscaper-linked-video-invalid-');
 	const emptyPath = join(root, 'empty.mp4');
 	await writeFile(emptyPath, '');
 	const store = new DesktopLinkedVideoLocatorStore({

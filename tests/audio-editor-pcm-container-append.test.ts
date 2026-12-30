@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { PcmContainerWriter, parsePcmContainerIndex, readPcmContainerPayload } from '../src/common/editor/wavpack/container.js';
 import { crc32, PCM_ENCODING_RAW_F32LE } from '../src/common/editor/wavpack/pcm.js';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { deferredSignal as deferred } from './helpers/async-test-control.ts';
 
 const format = { channelCount: 1, sampleRate: 48_000, chunkFrames: 2 };
 
@@ -101,9 +101,4 @@ test('an uncertain PCM append poisons its container and preserves the original s
 function packet(samples: readonly number[]) {
 	const payload = Float32Array.from(samples).buffer;
 	return { encoding: PCM_ENCODING_RAW_F32LE, payload, frames: samples.length, pcmCrc32: crc32(payload) };
-}
-
-function deferred() {
-	const { promise, resolve } = createTestDeferred<void>();
-	return { promise, resolve };
 }

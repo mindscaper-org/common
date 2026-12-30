@@ -7,12 +7,7 @@ import {
 	type NativePluginScanAvailability,
 	type NativePluginScanResult,
 } from '../src/common/editor/controller/effects/native-plugin-scan-controller.ts';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
-
-function deferred<Value>() {
-	const { promise, resolve } = createTestDeferred<Value>();
-	return { promise, resolve };
-}
+import { deferredResolution as deferred } from './helpers/async-test-control.ts';
 
 function fixture() {
 	const calls: string[] = [];

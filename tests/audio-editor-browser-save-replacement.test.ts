@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, open, readFile, rm, stat, unlink } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { open, readFile, stat, unlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 
@@ -15,6 +14,7 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { createSoundscaperScapeNativeRuntime } from '../src/soundscaper/editor-scape-native.ts';
 import { findMenuItem } from './helpers/application-menu-fixture.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const originalName = 'First.sscape';
 const replacementName = 'Replacement.sscape';
@@ -108,8 +108,7 @@ test('a missing retained target stops automatic saves without invalidating the e
 });
 
 async function prepareFixture(context: TestContext, failure?: 'permission' | 'write' | 'commit') {
-	const directory = await mkdtemp(join(tmpdir(), 'soundscaper-gone-save-target-'));
-	context.after(async () => { await rm(directory, { recursive: true, force: true }); });
+	const directory = await createTestTempDirectory(context, 'soundscaper-gone-save-target-');
 	let pickCount = 0;
 	let closeCount = 0;
 	let openCount = 0;

@@ -12,7 +12,7 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import {
 	installReactTestDom, reactProps, type ReactTestElement,
 } from './helpers/react-test-dom.ts';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { deferredResolution as deferred } from './helpers/async-test-control.ts';
 
 test('take-comp work from another project cannot retain or publish dialog state', async () => {
 	const dom = installReactTestDom();
@@ -201,11 +201,6 @@ function project(id: string) {
 			],
 		}],
 	});
-}
-
-function deferred<Value>() {
-	const { promise, resolve } = createTestDeferred<Value>();
-	return { promise, resolve };
 }
 
 function buttonWithText(root: ReactTestElement, text: string): ReactTestElement {

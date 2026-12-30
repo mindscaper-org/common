@@ -3,14 +3,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createExactPreviewRenderCoordinator } from '../src/common/editor/controller/clip-video/exact-preview-render-coordinator.ts';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { deferredResolution as deferred } from './helpers/async-test-control.ts';
 
 function unexpected(_value?: unknown): never { assert.fail('Unexpected coordinator callback.'); }
-
-function deferred<Value>() {
-	const { promise, resolve } = createTestDeferred<Value>();
-	return { promise, resolve };
-}
 
 void test('a seek during an exact render discards the old frame and requests the latest frame once', async () => {
 	const oldFrame = deferred<number>();

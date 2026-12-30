@@ -2,12 +2,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createTimePitchScrub } from '../src/common/editor/controller/transport/internal/time-pitch-scrub.ts';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
-
-function deferred() {
-	const { promise, resolve } = createTestDeferred<void>();
-	return { promise, resolve };
-}
+import { deferredSignal as deferred } from './helpers/async-test-control.ts';
 
 function fixture(activate: () => Promise<void> = async () => {}) {
 	let project = { id: 'project' }, blocked = false, resumes = 0, ended = 0, position = 17;

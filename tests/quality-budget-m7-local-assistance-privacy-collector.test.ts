@@ -1,9 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
-import { join } from 'node:path';
+import { readFile } from 'node:fs/promises';
 import test from 'node:test';
 
 import {
@@ -23,6 +21,7 @@ import {
 	workloadThresholds,
 } from '../scripts/lib/quality-budget-config.mjs';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 type MutableRecord = Record<string, unknown>;
 type MutableRun = MutableRecord & {
@@ -368,8 +367,7 @@ test('collector retains a digest-bound raw diagnostic', async () => {
 });
 
 test('the local writer retains one raw record and one digest-bound aggregate', async (context) => {
-	const directory = await mkdtemp(join(tmpdir(), 'soundscaper-m7-privacy-'));
-	context.after(() => rm(directory, { force: true, recursive: true }));
+	const directory = await createTestTempDirectory(context, 'soundscaper-m7-privacy-');
 	const measurement = makeMeasurement();
 	const result = createM7AssistancePrivacyResult(measurement, config);
 	const written = await writeM7AssistancePrivacyResult(directory, result, measurement);

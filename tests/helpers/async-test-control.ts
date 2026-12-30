@@ -99,6 +99,15 @@ export function deferred<Value>() {
 	return { promise, resolve, reject };
 }
 
+export function deferredResolution<Value>() {
+	const { promise, resolve } = deferred<Value>();
+	return { promise, resolve };
+}
+
+export function deferredSignal() {
+	return deferredResolution<void>();
+}
+
 export async function remainsPending(operation: Promise<unknown>): Promise<boolean> {
 	const marker = Symbol('pending');
 	return await Promise.race([

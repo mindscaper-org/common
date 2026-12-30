@@ -2,17 +2,16 @@
 
 import assert from 'node:assert/strict';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
-import { lstat, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { lstat, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
 import type { NativeMediaHostInvocation } from '../desktop/native-media-helper-job.ts';
 import { prepareNativeVideoOutputVerification } from '../desktop/native-media-video-output-verification.ts';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('verified outputs use one file body on a link-capable filesystem', { skip: process.platform !== 'linux' }, async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'framescaper-verified-video-'));
-	context.after(() => rm(root, { force: true, recursive: true }));
+	const root = await createTestTempDirectory(context, 'framescaper-verified-video-');
 	const output = join(root, 'export.webm');
 	const invocation = await webmInvocation(root, output);
 	const prepared = await prepareNativeVideoOutputVerification(invocation);

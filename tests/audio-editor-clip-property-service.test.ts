@@ -19,7 +19,7 @@ import {
 	RUNTIME_CLIP_PROJECTION_VERSION,
 } from '../src/common/editor/runtime-clip-projection.ts';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { deferredResolution as deferred } from './helpers/async-test-control.ts';
 
 test('clip normalization loads stored PCM when an imported recording is not buffer-cached', async () => {
 	let analyzed = false;
@@ -430,11 +430,6 @@ function audioBufferFixture(): AudioBuffer {
 		sampleRate: 48_000,
 		getChannelData: () => channel,
 	} as unknown as AudioBuffer;
-}
-
-function deferred<Value>() {
-	const { promise, resolve } = createTestDeferred<Value>();
-	return { promise, resolve };
 }
 
 for (const kind of ['video', 'image'] as const) {

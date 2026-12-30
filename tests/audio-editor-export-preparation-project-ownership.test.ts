@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { openAsBlob } from 'node:fs';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
@@ -18,12 +17,12 @@ import { writeProjectPcm } from './helpers/native-render-custody.ts';
 import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine.ts';
 import { readWavePcm } from './helpers/read-wave-pcm.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 for (const returnToOrigin of [false, true]) test(returnToOrigin
 	? 'a prepared WAV cannot use a retired activation of the same reopened project'
 	: 'a prepared WAV cannot deliver another reopened project', async context => {
-	const directory = await mkdtemp(join(tmpdir(), 'soundscaper-export-ownership-'));
-	context.after(async () => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(context, 'soundscaper-export-ownership-');
 	const first = await writeArchive(directory, 'original-interview', 12_000, .25);
 	const second = await writeArchive(directory, 'other-interview', 18_000, .5);
 	const native = createNodeWebAudioEngineFactory(context);

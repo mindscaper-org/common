@@ -2,13 +2,13 @@
 
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
-import { mkdir, mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { pathToFileURL } from 'node:url';
 import test, { type TestContext } from 'node:test';
 import { createBrowserCoverageCollector } from '../scripts/lib/browser-coverage-profile.mjs';
 import { createBrowserCoverageObserverRoutes } from '../scripts/lib/browser-coverage-observer-routes.mjs';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const ORIGIN = 'http://127.0.0.1:4380';
 const SOURCE = 'export function ordinary() { return 1; }\nordinary();\n';
@@ -63,8 +63,7 @@ test('a skipped test cannot hide a real worker collection failure', async contex
 });
 
 async function fixture(context: TestContext, workerFailure?: Error) {
-	const root = await mkdtemp(join(tmpdir(), 'browser-coverage-skipped-gpu-'));
-	context.after(async () => { await rm(root, { recursive: true, force: true }); });
+	const root = await createTestTempDirectory(context, 'browser-coverage-skipped-gpu-');
 	const built = join(root, 'lightscaper'), asset = join(built, 'assets/ordinary.js');
 	await mkdir(join(built, 'assets'), { recursive: true });
 	await mkdir(join(root, 'lightscaper-source-maps'), { recursive: true });

@@ -4,9 +4,8 @@ import assert from 'node:assert/strict';
 import { spawn } from 'node:child_process';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import fileSystem from 'node:fs/promises';
-import { chmod, mkdir, mkdtemp, readFile, rm, stat, utimes, writeFile } from 'node:fs/promises';
+import { chmod, mkdir, readFile, rm, stat, utimes, writeFile } from 'node:fs/promises';
 import { syncBuiltinESMExports } from 'node:module';
-import { tmpdir } from 'node:os';
 import { basename, dirname, join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 
@@ -17,13 +16,13 @@ import { createAssistanceRuntimeFamilyThreadWorkerSpawner } from
 	'../desktop/assistance-runtime-family-thread-worker.ts';
 import { deferred, remainsPending, waitFor } from './helpers/async-test-control.ts';
 import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const TARGET = 'linux-x64';
 const PREFIX = 'assistance/kokoro-g2p/0.9.4';
 
 async function fixture(t: { after(callback: () => Promise<void>): void }, program: string) {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-g2p-'));
-	t.after(async () => { await rm(root, { recursive: true, force: true }); });
+	const root = await createTestTempDirectory(t, 'soundscaper-g2p-');
 	const runtimeRoot = join(root, 'runtime');
 	const manifestPath = join(root, 'config', 'assistance-kokoro-g2p-runtime-manifest.json');
 	const executable = join(runtimeRoot, PREFIX, TARGET, 'kokoro-g2p');

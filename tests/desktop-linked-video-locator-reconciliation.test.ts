@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -17,10 +16,10 @@ import type {
 	LinkedVideoOriginalSource,
 } from '../src/common/editor/storage/linked-video-original-resolver.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('canonical project reachability retains a live locator and prunes a crash-left binding', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-linked-reconciliation-'));
-	context.after(async () => { await rm(root, { recursive: true, force: true }); });
+	const root = await createTestTempDirectory(context, 'soundscaper-linked-reconciliation-');
 	const registryPath = join(root, 'profile', 'linked-video-locators-v1.json');
 	const livePath = join(root, 'live.mp4');
 	const orphanPath = join(root, 'orphan.mp4');
@@ -125,8 +124,7 @@ test('canonical project reachability retains a live locator and prunes a crash-l
 });
 
 test('a legacy video-only inventory preserves persisted audio until the mixed inventory runs', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-scoped-linked-reconciliation-'));
-	context.after(async () => { await rm(root, { recursive: true, force: true }); });
+	const root = await createTestTempDirectory(context, 'soundscaper-scoped-linked-reconciliation-');
 	const registry = new FileDesktopLinkedVideoLocatorRegistry(join(root, 'registry.json'));
 	const createStore = () => new DesktopLinkedVideoLocatorStore({
 		readCapabilities: readCapabilities(),

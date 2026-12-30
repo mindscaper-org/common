@@ -14,6 +14,7 @@ import { loadWbPlusCoreRuntime } from '../desktop/wbplus-core-runtime.ts';
 import { createDesktopAudioCodecRuntime } from '../src/common/editor/desktop-audio-codec-runtime.ts';
 import { identifyDesktopAudioInput } from '../src/common/editor/desktop-audio-input-format.ts';
 import { isImportFileName } from '../src/common/editor/import-file-extensions.ts';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const executable = process.env.SCAPE_TEST_WBPLUS_RUST;
 const coreRequest = {
@@ -69,16 +70,14 @@ test('grants a selected AMR-WB+ source the normal owner-bound range capability',
 });
 
 test('the local AMR-WB+ provider rejects a non-executable decoder file', { skip: process.platform === 'win32' }, async context => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-wbplus-permission-'));
-	context.after(async () => { await rm(root, { force: true, recursive: true }); });
+	const root = await createTestTempDirectory(context, 'scape-wbplus-permission-');
 	const path = join(root, 'decoder');
 	await writeFile(path, '#!/bin/sh\nexit 0\n', { mode: 0o600 });
 	assert.equal(await loadWbPlusCoreRuntime({ executable: path, scratchRoot: root }), null);
 });
 
 test('the local AMR-WB+ provider classifies and discards nonfinite decoder output', { skip: process.platform === 'win32' }, async context => {
-	const root = await mkdtemp(join(tmpdir(), 'scape-wbplus-nonfinite-'));
-	context.after(async () => { await rm(root, { force: true, recursive: true }); });
+	const root = await createTestTempDirectory(context, 'scape-wbplus-nonfinite-');
 	const previousCoverage = process.env.NODE_V8_COVERAGE;
 	process.env.NODE_V8_COVERAGE = join(root, 'parent-coverage');
 	context.after(() => {

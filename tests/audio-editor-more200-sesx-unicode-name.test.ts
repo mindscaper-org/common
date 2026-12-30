@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test, { type TestContext } from 'node:test';
-import { mkdtemp, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { SesxMediaSessionStore } from '../desktop/sesx-media-session.mjs';
 import { createNativeProjectService } from '../src/common/editor/controller/document/native-project-service.ts';
@@ -11,6 +10,7 @@ import type { NativeProjectFileService, NativeSesxReadDescriptor } from '../src/
 import { registerDesktopReadCapability } from '../src/common/editor/desktop-read-capability-registry.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
 import { createFixture } from './helpers/native-project-service-fixture.ts';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 for (const [reference, actual] of [['Café.wav', 'Cafe\u0301.wav'], ['Cafe\u0301.wav', 'Café.wav']]) {
 	test(`SESX File Open locates canonically equivalent relocated media ${JSON.stringify(actual)}`, async context => {
@@ -36,8 +36,7 @@ test('SESX an exact relocated path wins before normalized basename ambiguity', a
 });
 
 async function open(context: TestContext, reference: string, names: readonly string[], exact = false) {
-	const root = await mkdtemp(join(tmpdir(), 'more200-sesx-unicode-'));
-	context.after(async () => { await rm(root, { recursive: true, force: true }); });
+	const root = await createTestTempDirectory(context, 'more200-sesx-unicode-');
 	const mediaRoot = join(root, 'Relocated'); await mkdir(mediaRoot);
 	for (const [index, name] of names.entries()) {
 		const directory = join(mediaRoot, String(index)); await mkdir(directory);

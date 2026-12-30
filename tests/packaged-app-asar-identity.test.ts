@@ -3,9 +3,8 @@
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { tmpdir } from 'node:os';
 import { dirname, join } from 'node:path';
 import test from 'node:test';
 import { promisify } from 'node:util';
@@ -16,6 +15,7 @@ import {
 	capturePackagedAppAsarBeforeLaunch,
 	resolvePackagedAppAsarPath,
 } from './browser/helpers/packaged-runtime-coverage.js';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const execFileAsync = promisify(execFile);
 const electronPath: unknown = createRequire(import.meta.url)('electron');
@@ -39,8 +39,7 @@ test('packaged app.asar paths follow each Electron platform layout', () => {
 });
 
 test('packaged app.asar identity binds byte length and sha256 before launch', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-app-asar-'));
-	context.after(() => rm(root, { force: true, recursive: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-app-asar-');
 	const executablePath = join(root, 'Soundscaper', 'soundscaper');
 	const archivePath = resolvePackagedAppAsarPath(executablePath, 'linux');
 	const bytes = Buffer.from('packaged application archive');
@@ -58,8 +57,7 @@ test('packaged app.asar identity binds byte length and sha256 before launch', as
 
 test('packaged app.asar identity reads raw bytes in an Electron-as-Node worker', async (context) => {
 	if (typeof electronPath !== 'string') throw new TypeError('Installed Electron executable is unavailable.');
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-electron-asar-'));
-	context.after(() => rm(root, { force: true, recursive: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-electron-asar-');
 	const source = join(root, 'source');
 	const platform = process.platform;
 	const executablePath = platform === 'darwin'
@@ -84,8 +82,7 @@ test('packaged app.asar identity reads raw bytes in an Electron-as-Node worker',
 });
 
 test('packaged app.asar collection refuses an archive mutated after launch', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-app-asar-mutation-'));
-	context.after(() => rm(root, { force: true, recursive: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-app-asar-mutation-');
 	const executablePath = join(root, 'Soundscaper', 'soundscaper');
 	const archivePath = resolvePackagedAppAsarPath(executablePath, 'linux');
 	await mkdir(dirname(archivePath), { recursive: true });

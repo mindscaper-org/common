@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, open, readFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { open, readFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 
@@ -14,6 +13,7 @@ import { createSoundscaperScapeNativeRuntime } from '../src/soundscaper/editor-s
 import { deferred, settle, waitFor } from './helpers/async-test-control.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { rewriteScapeProjectDocument } from './helpers/scape-archive-rewrite.js';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const NAME = 'Committed project.sscape';
 const TITLE = 'First interview';
@@ -159,8 +159,7 @@ async function prepareSaveFixture(context: TestContext, options: Readonly<{
 	writeOnly?: boolean;
 	read?: (written: File) => File | Promise<File>;
 }> = {}) {
-	const directory = await mkdtemp(join(tmpdir(), 'soundscaper-streamed-readback-'));
-	context.after(async () => { await rm(directory, { recursive: true, force: true }); });
+	const directory = await createTestTempDirectory(context, 'soundscaper-streamed-readback-');
 	const path = join(directory, NAME);
 	let committed = false;
 	let readbacks = 0;

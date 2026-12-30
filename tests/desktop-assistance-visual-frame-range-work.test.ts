@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdtemp, open, writeFile, stat, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { open, writeFile, stat } from 'node:fs/promises';
 import { join } from 'node:path';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import { nativeChildFileIdentityFromStat } from '../desktop/native-child-file-identity.ts';
@@ -11,9 +10,10 @@ import { createAssistanceVisualFramePackV2 } from '../src/common/editor/assistan
 import { createAssistanceVisualFramePackSetV1 } from '../src/common/editor/assistance/visual-frame-pack-set-v1.ts';
 import { openAssistanceOnnxVisualFrameSourceV1 } from '../desktop/assistance-onnx-visual-frame-source.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('reviewed inference frames use a cached ordinal range and indexed jumps without linear pack searches', async context => {
-	const directory = await mkdtemp(join(tmpdir(), 'visual-range-work-')); context.after(async () => { await rm(directory, { recursive: true, force: true }); });
+	const directory = await createTestTempDirectory(context, 'visual-range-work-');
 	const count = 8; const perPack = 1024;
 	const parts = createAssistanceVisualFramePackSetV1(Array.from({ length: count }, (_, pack) => createAssistanceVisualFramePackV2({
 		sourceWidth: 16, sourceHeight: 16, rasterWidth: 16, rasterHeight: 16, timescale: 1000,
@@ -39,8 +39,7 @@ test('reviewed inference frames use a cached ordinal range and indexed jumps wit
 });
 
 test('an uncached visual pack member must match its authenticated pixels before inference', async context => {
-	const directory = await mkdtemp(join(tmpdir(), 'visual-member-custody-'));
-	context.after(async () => { await rm(directory, { recursive: true, force: true }); });
+	const directory = await createTestTempDirectory(context, 'visual-member-custody-');
 	const firstPixels = Uint8Array.of(5, 10, 15, 255);
 	const secondPixels = Uint8Array.of(20, 25, 30, 255);
 	const parts = createAssistanceVisualFramePackSetV1([firstPixels, secondPixels].map((rgba, sourceFrame) =>

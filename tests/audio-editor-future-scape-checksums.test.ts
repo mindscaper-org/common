@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, open, readFile, rename, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { open, readFile, rename, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 
@@ -12,6 +11,7 @@ import { createSoundscaperScapeNativeRuntime } from '../src/soundscaper/editor-s
 import { deferred, waitFor } from './helpers/async-test-control.ts';
 import { rewriteScapeProjectDocument } from './helpers/scape-archive-rewrite.js';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const signal = new AbortController().signal;
 
@@ -72,8 +72,7 @@ test('opaque browser download retains the checksums of the immutable Blob used f
 });
 
 async function prepareFixture(context: TestContext, controls: Readonly<{ replace?: boolean; beforeRead?: () => Promise<void> }> = {}) {
-	const directory = await mkdtemp(join(tmpdir(), 'soundscaper-opaque-copy-'));
-	context.after(async () => { await rm(directory, { recursive: true, force: true }); });
+	const directory = await createTestTempDirectory(context, 'soundscaper-opaque-copy-');
 	const paths: string[] = [], committed: Buffer[] = [];
 	let replacement: Blob | null = null;
 	const fileService = createAudioEditorFileService({ scope: { async showSaveFilePicker() {

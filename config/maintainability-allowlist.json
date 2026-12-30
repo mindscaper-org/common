@@ -135,7 +135,7 @@
 		"tests/desktop-assistance-enhancement-separation-ort-worker.test.ts": 592,
 		"tests/desktop-assistance-operation-service.test.ts": 557,
 		"tests/desktop-helper-media-contract.test.ts": 574,
-		"tests/desktop-linked-video-locator-store.test.ts": 573,
+		"tests/desktop-linked-video-locator-store.test.ts": 561,
 		"tests/desktop-native-media-helper-job.test.ts": 557,
 		"tests/desktop-native-media-v14-proxy-helper-adapter.test.ts": 555,
 		"tests/desktop-native-render-input-staging.test.ts": 594,

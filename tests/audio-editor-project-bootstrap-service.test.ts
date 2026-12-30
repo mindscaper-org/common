@@ -19,12 +19,7 @@ import {
 	createDeliveryPresetState,
 	saveDeliveryPresetToState,
 } from '../src/common/editor/delivery-preset-store.ts';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
-
-function deferred<Value>() {
-	const { promise, resolve } = createTestDeferred<Value>();
-	return { promise, resolve };
-}
+import { deferredResolution as deferred } from './helpers/async-test-control.ts';
 
 test('bootstrap hydrates the delivery presets the last session saved', async () => {
 	// Persisting alone is not durability: without this load the preset service is

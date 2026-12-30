@@ -3,8 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
-import { mkdtemp, writeFile, rm } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import { FramescaperNativeProxyOutputBroker } from '../desktop/native-services-proxy-output-broker.ts';
 import { createNativeQueueRecordV3, type NativeQueueRecordV3 } from '../src/common/editor/native-queue-record-v3.ts';
@@ -12,9 +11,10 @@ import { createFramescaperProjectNativeMedia } from '../src/framescaper/editor-p
 import { FRAMESCAPER_NATIVE_MEDIA_PROJECT_RUNTIME_PROFILE as PROFILE } from '../src/framescaper/editor-domain-runtime-profile.ts';
 import { createFramescaperNativeProxySourcePlan } from '../src/framescaper/editor-native-proxy-source-plan.ts';
 import { framescaperV20Options } from './helpers/framescaper-model-fixture.ts';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('publishing unrelated proxy receipts performs bounded queue reads and retains valid completed outputs', async context => {
-	const directory = await mkdtemp(join(tmpdir(), 'proxy-receipt-work-')); context.after(async () => { await rm(directory, { recursive: true, force: true }); });
+	const directory = await createTestTempDirectory(context, 'proxy-receipt-work-');
 	const project = createFramescaperProjectNativeMedia(PROFILE, framescaperV20Options()); const plan = createFramescaperNativeProxySourcePlan(project, 'video-source');
 	const root = { grantId: 'ab'.repeat(16), rootPath: directory, volumeIdentity: 'volume', directoryIdentity: 'directory', authorizedAtMs: 0, revokedAtMs: null };
 	const records = new Map<string, NativeQueueRecordV3>(); let reads = 0;

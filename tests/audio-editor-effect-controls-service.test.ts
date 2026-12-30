@@ -8,7 +8,7 @@ import {
 	type EffectControlsState,
 	type EffectPresetCollection,
 } from '../src/common/editor/controller/effects/effect-controls-service.ts';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { deferredSignal as deferred } from './helpers/async-test-control.ts';
 
 interface HarnessOptions {
 	readonly createId?: (prefix: string) => string;
@@ -17,11 +17,6 @@ interface HarnessOptions {
 		value: EffectPresetCollection,
 		options: Readonly<{ policy: 'required' }>,
 	) => Promise<unknown> | unknown;
-}
-
-function deferred() {
-	const { promise, resolve } = createTestDeferred<void>();
-	return { promise, resolve };
 }
 
 function createHarness(options: HarnessOptions = {}) {

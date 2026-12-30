@@ -7,7 +7,7 @@ import { withImageExifContainerV1 } from '../src/common/editor/imaging/image-exi
 import { readImageMetadataV1 } from '../src/common/editor/imaging/image-metadata-reader-v1.ts';
 import type { ImageExifMetadataV1 } from '../src/common/editor/imaging/image-metadata-model-v1.ts';
 import { metadataCrc32 } from '../src/common/editor/imaging/image-metadata-binary.ts';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { deferredResolution as deferred } from './helpers/async-test-control.ts';
 
 const EMPTY: Readonly<ImageExifMetadataV1> = Object.freeze({ orientation: null, cameraMake: null, cameraModel: null,
 	lensModel: null, artist: null, copyright: null, description: null, exposureSeconds: null, aperture: null,
@@ -60,8 +60,6 @@ function pngChunks(bytes: Uint8Array): { type: string; data: Uint8Array; raw: Ui
 	}
 	return chunks;
 }
-function deferred<T>() { const { promise, resolve } = createTestDeferred<T>(); return { promise, resolve }; }
-
 test('shared CRC continuation agrees with a fixed independent vector, including empty spans', () => {
 	const bytes = Buffer.from('123456789');
 	assert.equal(metadataCrc32(bytes), 0xcbf43926); assert.equal(crc(bytes), 0xcbf43926);

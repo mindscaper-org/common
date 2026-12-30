@@ -19,14 +19,9 @@ import {
 	createAudioSource,
 	createAudioTrack,
 } from '../src/common/editor/project-media-factory.ts';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { deferredResolution as deferred } from './helpers/async-test-control.ts';
 
 const DIGEST = 'cd'.repeat(32);
-
-function deferred<Value>() {
-	const { promise, resolve } = createTestDeferred<Value>();
-	return { promise, resolve };
-}
 
 function preparedSources(
 	sourceBuffers: ReadonlyMap<string, unknown> = new Map(),

@@ -12,7 +12,7 @@ import { createAudioEditorEngine } from '../src/common/editor/engine.js';
 import type { EngineAudioContext } from '../src/common/editor/engine/public-api.ts';
 import { MockAudioContext } from './helpers/mock-audio-context.js';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { deferred as createTestDeferred, deferredResolution as deferred } from './helpers/async-test-control.ts';
 
 type Mutable<Value> = { -readonly [Key in keyof Value]: Value[Key] };
 
@@ -517,11 +517,6 @@ function fakeLoudnessMeter() {
 		push: () => undefined,
 		dispose: () => undefined,
 	};
-}
-
-function deferred<Value>() {
-	const { promise, resolve } = createTestDeferred<Value>();
-	return { promise, resolve };
 }
 
 test('disabling idle metering cannot release an input owned by pending Record admission', async () => {

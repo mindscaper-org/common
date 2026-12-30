@@ -11,12 +11,7 @@ import {
 import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import type { EffectTarget } from '../src/common/editor/controller/effects/effect-selection-service.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
-
-function deferred<Value>() {
-	const { promise, resolve } = createTestDeferred<Value>();
-	return { promise, resolve };
-}
+import { deferredResolution as deferred } from './helpers/async-test-control.ts';
 
 function createHarness(options: Readonly<{
 	selection?: boolean; deferAnalysis?: boolean; multiTrack?: boolean; clipSelection?: boolean; sourceFocus?: boolean;

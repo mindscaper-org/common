@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import { mkdtemp, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { basename, dirname, join } from 'node:path';
 import { SesxMediaSessionStore } from '../desktop/sesx-media-session.mjs';
 import { createNativeProjectService } from '../src/common/editor/controller/document/native-project-service.ts';
@@ -11,10 +10,10 @@ import type { NativeProjectFileService, NativeSesxReadDescriptor } from '../src/
 import { registerDesktopReadCapability } from '../src/common/editor/desktop-read-capability-registry.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
 import { createFixture } from './helpers/native-project-service-fixture.ts';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('SESX File Open preserves the exact leading space of its media directory', async context => {
-	const directory = await mkdtemp(join(tmpdir(), 'next-sesx-spelling-'));
-	context.after(async () => { await rm(directory, { recursive: true, force: true }); });
+	const directory = await createTestTempDirectory(context, 'next-sesx-spelling-');
 	const relativePath = ' Audio/take.wav';
 	const mediaPath = join(directory, relativePath);
 	await mkdir(dirname(mediaPath));

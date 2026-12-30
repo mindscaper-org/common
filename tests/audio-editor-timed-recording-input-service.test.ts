@@ -13,7 +13,7 @@ import {
 	createTimedRecordingService,
 	type TimedRecordingMutableState,
 } from '../src/common/editor/controller/recording/internal/timed-recording-service.ts';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { deferredResolution as deferred } from './helpers/async-test-control.ts';
 
 type Mutable<Value> = { -readonly [Key in keyof Value]: Value[Key] };
 
@@ -453,9 +453,4 @@ function timedMessages() {
 		scheduled: (time: string) => `scheduled ${time}`,
 		cancelled: 'cancelled',
 	};
-}
-
-function deferred<Value>() {
-	const { promise, resolve } = createTestDeferred<Value>();
-	return { promise, resolve };
 }

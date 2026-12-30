@@ -13,7 +13,7 @@ import {
 } from '../src/common/editor/storage/linked-video-original-schema.ts';
 import { createStorageRepositories, type StorageRepositoryFactory } from '../src/common/editor/storage/repositories.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { deferredResolution as deferred } from './helpers/async-test-control.ts';
 
 const LOCATOR_A = 'locator_0000000000000001';
 const LOCATOR_B = 'locator_0000000000000002';
@@ -411,9 +411,4 @@ function reference(locatorId: string, locatorRevision: string): LinkedVideoOrigi
 
 function byLocator(left: LinkedVideoOriginalLocatorReference, right: LinkedVideoOriginalLocatorReference): number {
 	return left.locatorId.localeCompare(right.locatorId);
-}
-
-function deferred<Value>() {
-	const { promise, resolve } = createTestDeferred<Value>();
-	return { promise, resolve };
 }

@@ -5,7 +5,7 @@ import test from 'node:test';
 
 import { createVideoSource } from '../src/common/editor/project-media-factory.ts';
 import { clipFixture, createHarness, projectFixture } from './helpers/project-bin-service-harness.ts';
-import { remainsPending, deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { remainsPending, deferredSignal as deferred } from './helpers/async-test-control.ts';
 
 test('video replacement keeps the imported source current until required activation settles', async () => {
 	const activation = deferred(), started = deferred();
@@ -169,9 +169,4 @@ function replacementHarness(awaitVideoSourceActivation: NonNullable<Parameters<t
 		importProjectBinFile: async () => { harness.replaceImportedDocument(imported); return { clipId: 'imported-bin' }; },
 	});
 	return Object.assign(harness, { base, protectedSourceIds });
-}
-
-function deferred() {
-	const { promise, resolve } = createTestDeferred<void>();
-	return { promise, resolve };
 }

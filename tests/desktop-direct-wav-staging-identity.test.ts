@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, mkdir, readdir, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readdir, rm, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -12,12 +11,12 @@ import {
 	createDesktopDirectWavStagingObserver,
 	DESKTOP_DIRECT_WAV_SMOKE_FIXTURE,
 } from '../scripts/lib/desktop-direct-wav-staging-observer.mjs';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const TOKEN = '0123456789abcdef0123456789abcdef';
 
 test('cancellation staging follows the real atomic writer after the first WAV commits', { timeout: 5_000 }, async (context) => {
-	const directory = await mkdtemp(join(tmpdir(), 'direct-wav-write-identity-'));
-	context.after(async () => { await rm(directory, { recursive: true, force: true }); });
+	const directory = await createTestTempDirectory(context, 'direct-wav-write-identity-');
 	const paths = deriveDesktopDirectWavSmokePaths(directory, TOKEN);
 	await mkdir(paths.root);
 	const targets = new SaveTargetStore();
@@ -50,8 +49,7 @@ test('cancellation staging follows the real atomic writer after the first WAV co
 });
 
 test('the completed export alone cannot supply cancellation evidence', { timeout: 5_000 }, async (context) => {
-	const directory = await mkdtemp(join(tmpdir(), 'direct-wav-first-write-'));
-	context.after(async () => { await rm(directory, { recursive: true, force: true }); });
+	const directory = await createTestTempDirectory(context, 'direct-wav-first-write-');
 	const paths = deriveDesktopDirectWavSmokePaths(directory, TOKEN);
 	await mkdir(paths.root);
 	const stage = join(paths.root, `.${TOKEN}.soundscaper-part`);
@@ -67,8 +65,7 @@ test('the completed export alone cannot supply cancellation evidence', { timeout
 });
 
 test('a later nonzero write cannot satisfy a silent cancelled write', { timeout: 5_000 }, async (context) => {
-	const directory = await mkdtemp(join(tmpdir(), 'direct-wav-silent-cancel-'));
-	context.after(async () => { await rm(directory, { recursive: true, force: true }); });
+	const directory = await createTestTempDirectory(context, 'direct-wav-silent-cancel-');
 	const paths = deriveDesktopDirectWavSmokePaths(directory, TOKEN);
 	await mkdir(paths.root);
 	await writeFile(paths.completed, stagingWav());

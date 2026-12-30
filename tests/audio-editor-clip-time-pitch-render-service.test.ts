@@ -15,7 +15,7 @@ import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.
 import type { AudioBufferLike } from '../src/common/editor/controller/source/source-audio.ts';
 import { readClipLoop } from '../src/common/editor/audio-clip-loop.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { deferredResolution as deferred } from './helpers/async-test-control.ts';
 
 test('rendering commits persisted StaffPad output as one source/clip replacement batch', async () => {
 	const harness = createHarness(projectFixture());
@@ -452,11 +452,6 @@ function audioBufferFixture(length = 4, sampleRate = 48_000): AudioBufferLike {
 		length: channel.length, numberOfChannels: 1, sampleRate,
 		getChannelData: () => channel,
 	};
-}
-
-function deferred<Value>() {
-	const { promise, resolve } = createTestDeferred<Value>();
-	return { promise, resolve };
 }
 
 for (const kind of ['video', 'image'] as const) {

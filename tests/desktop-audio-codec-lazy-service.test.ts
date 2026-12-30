@@ -5,12 +5,8 @@ import { createLazyDesktopAudioCodecService } from '../desktop/desktop-audio-cod
 import { registerDesktopAudioCodecMainIpc, type DesktopAudioCodecMainIpcService } from '../desktop/desktop-audio-codec-main-ipc.ts';
 import type { DesktopAudioCodecCapabilityQuery } from '../desktop/desktop-audio-codec-capability-contract.ts';
 import type { DesktopAudioCodecRequest } from '../desktop/desktop-audio-codec-operation-contract.ts';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { deferredResolution as gate } from './helpers/async-test-control.ts';
 
-function gate<Value>() {
-	const { promise, resolve } = createTestDeferred<Value>();
-	return { promise, resolve };
-}
 const query: DesktopAudioCodecCapabilityQuery = { schemaVersion: 2, operations: [{
 	operation: 'audio-encode', format: 'flac', sampleRate: 48_000, channelCount: 1,
 	settings: { compressionLevel: 5, bitDepth: 24 },

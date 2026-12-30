@@ -8,14 +8,10 @@ import type { PixelFrameV1 } from '../src/common/editor/imaging/pixel-frame-cont
 import type { PhotoLibraryPreviewTierV1 } from '../src/common/editor/photo-library-session-port-v1.ts';
 import { withPixelFrameBodyV1 } from '../src/common/editor/imaging/pixel-frame-body-v1.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { deferredResolution as deferred } from './helpers/async-test-control.ts';
 
 const MIB = 1024 * 1024;
 type Stage = NonNullable<NonNullable<ConstructorParameters<typeof PixelPreviewPresentationV1>[0]>['stage']>;
-function deferred<T>() {
-	const { promise, resolve } = createTestDeferred<T>();
-	return { promise, resolve };
-}
 function canvas(): HTMLCanvasElement { return { width: 0, height: 0 } as HTMLCanvasElement; }
 function pixels(id: string): Uint8Array<ArrayBuffer> { return new Uint8Array([id.charCodeAt(0), 19, 29, 255, 31, 37, 41, 127, 43, 47, 53, 0, 59, 61, 67, 255]); }
 function ready(photoId: string, tier: PhotoLibraryPreviewTierV1, width = 2, height = 2) {

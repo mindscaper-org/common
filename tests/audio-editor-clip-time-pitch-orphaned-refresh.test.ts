@@ -15,7 +15,7 @@ import {
 	EditorProjectGeneration,
 } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { createOwnedStateAccess } from '../src/common/editor/controller/shared/owned-state.ts';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { deferredResolution as deferred } from './helpers/async-test-control.ts';
 
 test('cancelling playback preparation leaves no unobserved stale-refresh rejection', async (t) => {
 	const unobserved: unknown[] = [];
@@ -175,9 +175,4 @@ function audioBufferFixture(
 		sampleRate,
 		getChannelData: (channel: number) => channels[channel]!,
 	} as unknown as AudioBuffer;
-}
-
-function deferred<Value>() {
-	const { promise, resolve } = createTestDeferred<Value>();
-	return { promise, resolve };
 }

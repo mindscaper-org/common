@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createProjectVisualService, type ProjectVisualProject } from '../src/common/editor/controller/document/project-visual-service.ts';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { deferredSignal as deferred } from './helpers/async-test-control.ts';
 
 const RECORDED_WEBM =
 	'GkXfo59ChoEBQveBAULygQRC84EIQoKEd2VibUKHgQRChYECGFOAZwH/////////FUmpZpkq17GDD0JATYCGQ2hyb21lV0GG'
@@ -94,8 +94,3 @@ test('ordinary finite non-WebM media retains the original URL body', async () =>
 	try { await ports.service.activateVideoSource(ports.source); assert.equal(ports.created[0], original); }
 	finally { await ports.service.dispose(); }
 });
-
-function deferred() {
-	const { promise, resolve } = createTestDeferred<void>();
-	return { promise, resolve };
-}

@@ -12,7 +12,7 @@ import type {
 	EditorRecordingActions,
 	EditorRecordingInputSnapshot,
 } from '../src/common/editor/types.ts';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { deferredResolution as deferred } from './helpers/async-test-control.ts';
 
 const assetLoader = `
 	export async function resolve(specifier, context, nextResolve) {
@@ -340,11 +340,6 @@ function soundActivationActions(controller: ReturnType<typeof createAudioEditorC
 		if (typeof group[name] !== 'function') throw new TypeError(`Missing sound activation action ${name}.`);
 	}
 	return group;
-}
-
-function deferred<Value>() {
-	const { promise, resolve } = createTestDeferred<Value>();
-	return { promise, resolve };
 }
 
 function createRecordingControllerFactory(created: CreatedRecorder[]) {

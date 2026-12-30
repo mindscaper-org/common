@@ -5,12 +5,7 @@ import test from 'node:test';
 import { createEditorExportService } from '../src/common/editor/controller/export/internal/export-service.ts';
 import { createEditorTaskProgressCoordinator } from '../src/common/editor/controller/shared/task-progress.ts';
 import { createFixture, defaultPlan } from './helpers/export-service-fixture.ts';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
-
-function deferred() {
-	const { promise, resolve } = createTestDeferred<void>();
-	return { promise, resolve };
-}
+import { deferredSignal as deferred } from './helpers/async-test-control.ts';
 
 void test('foreground cancellation releases the dialog while an admitted publication finishes without publishing stale state', async () => {
 	const fixture = createFixture();

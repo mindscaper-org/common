@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -11,6 +10,7 @@ import {
 	DesktopLinkedVideoLocatorStore,
 	type DesktopLinkedVideoReadCapabilityStore,
 } from '../desktop/linked-video-locator-store.ts';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('linked WAV audio shares the persisted locator inventory and serves materialized or exact range snapshots', async (context) => {
 	const root = await temporaryRoot(context);
@@ -217,8 +217,7 @@ test('linked-audio locator admission preserves maintained PCM extensions and MIM
 });
 
 async function temporaryRoot(context: test.TestContext): Promise<string> {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-linked-audio-'));
-	context.after(async () => { await rm(root, { recursive: true, force: true }); });
+	const root = await createTestTempDirectory(context, 'soundscaper-linked-audio-');
 	return root;
 }
 

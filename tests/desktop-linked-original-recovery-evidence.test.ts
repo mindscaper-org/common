@@ -1,7 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, stat, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { DesktopLinkedVideoLocatorStore, type DesktopLinkedVideoReadCapabilityStore } from '../desktop/linked-video-locator-store.ts';
@@ -12,6 +11,7 @@ import { createProjectStore } from '../src/common/editor/storage.js';
 import { encodeWav } from '../src/common/editor/wav.js';
 import type { LinkedOriginalPort } from '../src/common/editor/storage/linked-original-resolver.ts';
 import { fixtureError } from './helpers/fixture-error.ts';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const PCM = Float32Array.of(.125, -.25, .25, -.125);
 type Failure = 'healthy' | 'ENOENT' | 'ENOTDIR' | 'EACCES' | 'EIO' | 'ENETDOWN' | 'invalid-stat' | 'revoked' | 'revision' | 'retired' | 'race-before' | 'race-after' | 'cleanup' | 'changed-after' | 'changed-after-cleanup';
@@ -47,8 +47,7 @@ for (const failure of ['healthy', 'ENOENT', 'ENOTDIR', 'EACCES', 'EIO', 'ENETDOW
 }
 
 async function setup(context: test.TestContext) {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-recovery-evidence-'));
-	context.after(async () => { await rm(root, { recursive: true, force: true }); });
+	const root = await createTestTempDirectory(context, 'soundscaper-recovery-evidence-');
 	const path = join(root, 'original.wav'), owner = {};
 	const body = new Blob([Uint8Array.from(encodeWav([PCM], { sampleRate: 48_000, float: true, dither: false }))], { type: 'audio/wav' });
 	await writeFile(path, new Uint8Array(await body.arrayBuffer()));

@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { openAsBlob } from 'node:fs';
-import { mkdtemp, open, rm, stat, unlink } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { open, stat, unlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -15,10 +14,10 @@ import { createLocalAssistanceGuidedSessionStore } from '../src/common/editor/ui
 import { createWavHeader } from '../src/common/editor/wav.js';
 import { JOB_ID, model, preparationFixture, project } from
 	'./helpers/audio-editor-local-assistance-guided-preparation-fixture.ts';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('long Guided audio reaches workflow execution and retains its exact disk body until the dialog closes', async context => {
-	const directory = await mkdtemp(join(tmpdir(), 'guided-model-audio.'));
-	context.after(async () => { await rm(directory, { recursive: true, force: true }); });
+	const directory = await createTestTempDirectory(context, 'guided-model-audio.');
 	const path = join(directory, 'prepared.wav');
 	const frameCount = 4_200_000;
 	const header = createWavHeader({ sampleRate: 48_000, channelCount: 2, totalFrames: frameCount,

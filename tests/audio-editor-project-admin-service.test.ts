@@ -12,12 +12,7 @@ import {
 	createFixture as createAdminFixture,
 	type Project,
 } from './audio-editor-project-admin-service-fixture.ts';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
-
-function deferred() {
-	const { promise, resolve } = createTestDeferred<void>();
-	return { promise, resolve };
-}
+import { deferredSignal as deferred } from './helpers/async-test-control.ts';
 
 function createFixture() {
 	let project: { id: string; title: string; revision: number } | null = {

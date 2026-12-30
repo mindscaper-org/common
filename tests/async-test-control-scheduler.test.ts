@@ -10,7 +10,23 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { settle, waitFor, waitForEvent } from './helpers/async-test-control.ts';
+import { deferredResolution, deferredSignal, remainsPending, settle, waitFor, waitForEvent } from './helpers/async-test-control.ts';
+
+test('resolution fixtures expose only the promise and its resolver', async () => {
+	const value = deferredResolution<number>();
+	const signal = deferredSignal();
+
+	assert.deepEqual(Object.keys(value), ['promise', 'resolve']);
+	assert.deepEqual(Object.keys(signal), ['promise', 'resolve']);
+	assert.equal(await remainsPending(value.promise), true);
+	assert.equal(await remainsPending(signal.promise), true);
+
+	value.resolve(Promise.resolve(42));
+	signal.resolve();
+
+	assert.equal(await value.promise, 42);
+	assert.equal(await signal.promise, undefined);
+});
 
 test('one turn drains the microtask, immediate and timer queues, microtasks first', async () => {
 	const order: string[] = [];

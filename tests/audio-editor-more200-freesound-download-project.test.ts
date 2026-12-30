@@ -6,7 +6,7 @@ import { createFreesoundWorkspaceActions } from '../src/common/editor/ui/workspa
 import { createSoundscaperProjectRuntimeSelection } from '../src/soundscaper/editor-project-runtime-selection.ts';
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
-import { waitFor, deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { waitFor, deferredResolution as deferred } from './helpers/async-test-control.ts';
 
 for (const retirement of ['new project', 'reopened generation', 'cancelled request']) test(`an outgoing Freesound download cannot hold ${retirement} admission`, async context => {
 	type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
@@ -51,11 +51,6 @@ for (const retirement of ['new project', 'reopened generation', 'cancelled reque
 		await incomingOutcome;
 	}
 });
-
-function deferred<Value>() {
-	const { promise, resolve } = createTestDeferred<Value>();
-	return { promise, resolve };
-}
 
 function soundWithoutPreview(id: number) {
 	return { id, name: 'Rain close.ogg', pageUrl: `https://freesound.org/s/${id}/`,

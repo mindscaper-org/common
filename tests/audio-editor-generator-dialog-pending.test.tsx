@@ -9,7 +9,7 @@ import GeneratorDialog from '../src/common/editor/ui/dialogs/GeneratorDialog.jsx
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { deferredResolution as deferred } from './helpers/async-test-control.ts';
 
 test('a pending generator admits only one Generate activation', async () => {
 	const dom = installReactTestDom();
@@ -61,9 +61,4 @@ function buttonWithText(root: ReactTestElement, label: string): ReactTestElement
 	const button = root.querySelectorAll('button').find((candidate) => candidate.textContent?.trim() === label);
 	assert.ok(button, `Missing button ${label}.`);
 	return button;
-}
-
-function deferred<Value>() {
-	const { promise, resolve } = createTestDeferred<Value>();
-	return { promise, resolve };
 }

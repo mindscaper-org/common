@@ -2,18 +2,17 @@
 
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { chmod, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { chmod, writeFile } from 'node:fs/promises';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 import { promisify } from 'node:util';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const execFileAsync = promisify(execFile);
 
 test('7-Zip extraction defects fail the audit instead of reporting an unavailable tool', async (context) => {
 	if (process.platform === 'win32') return context.skip('The fake executable uses a POSIX shebang.');
-	const root = await mkdtemp(join(tmpdir(), 'seven-zip-audit-failure-'));
-	context.after(async () => { await rm(root, { recursive: true, force: true }); });
+	const root = await createTestTempDirectory(context, 'seven-zip-audit-failure-');
 	const executable = join(root, 'fake-seven-zip.mjs');
 	await writeFile(executable, `#!/usr/bin/env node
 if (process.argv[2] === 'i') process.stdout.write('Fake 7-Zip 1.0\\n');

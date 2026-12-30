@@ -19,7 +19,7 @@ import type {
 	ProjectBinPreview,
 	ProjectBinProject,
 } from '../src/common/editor/controller/import/project-bin-types.ts';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { deferredSignal as deferred } from './helpers/async-test-control.ts';
 
 for (const mode of ['normal', 'play-at-speed'] as const) {
 	test(`Project Bin audition retires a pending ${mode} timeline start`, async () => {
@@ -184,11 +184,6 @@ function previewProject(): ProjectBinProject {
 			}],
 		},
 	} as ProjectBinProject;
-}
-
-function deferred() {
-	const { promise, resolve } = createTestDeferred<void>();
-	return { promise, resolve };
 }
 
 function abortError(): DOMException {

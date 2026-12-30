@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { openAsBlob } from 'node:fs';
-import { mkdtemp, open, rm, stat, unlink } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { open, stat, unlink } from 'node:fs/promises';
 import { join } from 'node:path';
 import test, { type TestContext } from 'node:test';
 
@@ -22,6 +21,7 @@ import { createLocalAssistanceAdvancedWorkflowSessionStore } from
 	'../src/common/editor/ui/local-assistance-advanced-session-store.ts';
 import { createWavHeader } from '../src/common/editor/wav.js';
 import { inspectWavBlobPcm } from '../src/common/editor/wav-import.js';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const JOB_ID = '7a'.repeat(20);
 const SOURCE_SHA256 = '3a'.repeat(32);
@@ -73,8 +73,7 @@ async function diskReviewFixture(context: TestContext, profile: typeof CASES[num
 	outputFrameCount?: number;
 }> = {}) {
 	const [operation, modelId, version, sampleRate, slots] = profile;
-	const directory = await mkdtemp(join(tmpdir(), 'advanced-model-review.'));
-	context.after(async () => { await rm(directory, { recursive: true, force: true }); });
+	const directory = await createTestTempDirectory(context, 'advanced-model-review.');
 	const inputPath = join(directory, 'in.wav');
 	const body = await diskWave(inputPath, sampleRate, FRAME_COUNT);
 	const output = await diskWave(join(directory, 'out.wav'), sampleRate, options.outputFrameCount ?? FRAME_COUNT);

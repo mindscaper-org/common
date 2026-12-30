@@ -6,7 +6,7 @@ import test from 'node:test';
 import { createProjectStore } from '../src/common/editor/storage.js';
 import { SourceWriteRepository } from '../src/common/editor/storage/source-write-repository.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { deferredSignal as deferred } from './helpers/async-test-control.ts';
 
 for (const backend of ['memory', 'indexeddb'] as const) {
 	test(`clear invalidates an open ${backend} PCM writer before deleting its staged chunks`, async () => {
@@ -89,8 +89,3 @@ test('memory clear waits for a successful derived publication before removing it
 		await store.close();
 	}
 });
-
-function deferred() {
-	const { promise, resolve } = createTestDeferred<void>();
-	return { promise, resolve };
-}

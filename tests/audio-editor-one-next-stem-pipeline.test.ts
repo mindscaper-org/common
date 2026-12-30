@@ -3,9 +3,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import { runOneNextStemPipeline } from '../src/common/editor/controller/export/internal/archive/one-next-stem-pipeline.ts';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { deferredResolution as deferred } from './helpers/async-test-control.ts';
 
-function deferred<Value>() { const { promise, resolve } = createTestDeferred<Value>(); return { promise, resolve }; }
 const tick = () => waitForImmediate();
 
 test('one next render overlaps a blocked archive write with at most one active render and two owned outputs', async () => {

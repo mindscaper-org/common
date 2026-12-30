@@ -1,14 +1,14 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
-import { mkdtemp, readFile, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { build } from 'esbuild';
 import { physicalEsbuildInputPaths } from './helpers/esbuild-metafile-inputs.ts';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('actual attributed JSON compiler inputs retain their physical byte file and ordinary module copies', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'esbuild-physical-input-')); context.after(() => rm(root, { recursive: true, force: true }));
+	const root = await createTestTempDirectory(context, 'esbuild-physical-input-');
 	const bytes = '{"identity":"actual-json"}\n'; await writeFile(join(root, 'data.json'), bytes);
 	await writeFile(join(root, 'entry.js'), "import attributed from './data.json' with { type: 'json' }; import ordinary from './data.json'; console.log(attributed, ordinary);\n");
 	const result = await build({ absWorkingDir: root, entryPoints: ['entry.js'], bundle: true, write: false, metafile: true, format: 'esm', logLevel: 'silent' });

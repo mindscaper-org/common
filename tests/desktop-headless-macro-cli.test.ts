@@ -2,13 +2,13 @@
 
 import assert from 'node:assert/strict';
 import { execFile } from 'node:child_process';
-import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { createRequire } from 'node:module';
-import { tmpdir } from 'node:os';
 import { join, resolve } from 'node:path';
 import test from 'node:test';
 import { floatWave } from './helpers/float32-wave-fixture.ts';
 import { readWavePcm } from './helpers/read-wave-pcm.ts';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const selection = process.env.SOUNDSCAPER_TEST_HEADLESS_CLI;
 const enabled = { skip: !selection && 'Set SOUNDSCAPER_TEST_HEADLESS_CLI to staged or an installed executable.' };
@@ -52,8 +52,7 @@ function audio(): Uint8Array {
 }
 
 test('the CLI runs a script without a display and preserves existing input and output files', enabled, async context => {
-	const cwd = await mkdtemp(join(tmpdir(), 'scape-cli-smoke-'));
-	context.after(() => rm(cwd, { force: true, recursive: true }));
+	const cwd = await createTestTempDirectory(context, 'scape-cli-smoke-');
 	await mkdir(join(cwd, 'processed'));
 	const input = audio();
 	await Promise.all([
@@ -77,8 +76,7 @@ test('the CLI runs a script without a display and preserves existing input and o
 });
 
 test('the CLI exports both compressed batch formats', enabled, async context => {
-	const cwd = await mkdtemp(join(tmpdir(), 'scape-cli-smoke-'));
-	context.after(() => rm(cwd, { force: true, recursive: true }));
+	const cwd = await createTestTempDirectory(context, 'scape-cli-smoke-');
 	await Promise.all([
 		writeFile(join(cwd, 'take.wav'), audio()),
 		writeFile(join(cwd, 'trim.js'), source),
@@ -93,8 +91,7 @@ test('the CLI exports both compressed batch formats', enabled, async context => 
 });
 
 test('CLI failures report a status and leave failed inputs without an export', enabled, async context => {
-	const cwd = await mkdtemp(join(tmpdir(), 'scape-cli-smoke-'));
-	context.after(() => rm(cwd, { force: true, recursive: true }));
+	const cwd = await createTestTempDirectory(context, 'scape-cli-smoke-');
 	await Promise.all([
 		writeFile(join(cwd, 'broken.wav'), 'invalid audio'),
 		writeFile(join(cwd, 'take.wav'), audio()),
@@ -116,8 +113,7 @@ test('CLI failures report a status and leave failed inputs without an export', e
 test('interrupting the CLI cancels the active file and skips the rest', {
 	skip: enabled.skip || (process.platform === 'win32' && 'This test sends a POSIX SIGINT to the process.'),
 }, async context => {
-	const cwd = await mkdtemp(join(tmpdir(), 'scape-cli-smoke-'));
-	context.after(() => rm(cwd, { force: true, recursive: true }));
+	const cwd = await createTestTempDirectory(context, 'scape-cli-smoke-');
 	await Promise.all([
 		writeFile(join(cwd, 'one.wav'), audio()),
 		writeFile(join(cwd, 'two.wav'), audio()),

@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { openAsBlob } from 'node:fs';
-import { mkdtemp, readFile, rm, truncate, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { readFile, truncate, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -25,6 +24,7 @@ import type { FfmpegOutputSink } from '../src/common/editor/ffmpeg-output-stream
 import type { DesktopAudioDecodeFormat } from '../desktop/desktop-audio-decode-formats.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const FORMAT_CASES = Object.freeze([
 	Object.freeze({ format: 'flac', settings: Object.freeze({ compressionLevel: 5 }), expected: Object.freeze({ compressionLevel: 5, bitDepth: 24 }) }),
@@ -240,8 +240,7 @@ test('desktop standalone decode keeps the source clock without reading the origi
 });
 
 test('desktop decode refuses a file beyond the IPC budget before reading its body', async context => {
-	const scratch = await mkdtemp(join(tmpdir(), 'soundscaper-codec-size-'));
-	context.after(async () => { await rm(scratch, { force: true, recursive: true }); });
+	const scratch = await createTestTempDirectory(context, 'soundscaper-codec-size-');
 	const path = join(scratch, 'large.wma');
 	await writeFile(path, '');
 	await truncate(path, 64 * 1024 ** 2 + 1);

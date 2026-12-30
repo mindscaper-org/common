@@ -1,12 +1,13 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import test from 'node:test';
 
 import { publishDesktopAssistanceRuntimeHandoff } from '../scripts/publish-assistance-runtime-handoff.ts';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const revision = 'a'.repeat(40);
 const environment = {
@@ -74,8 +75,7 @@ test('handoff publication forwards authenticated authority and existing archives
 });
 
 test('handoff publication refuses another source revision or target using the actual verifier', async context => {
-	const root = await mkdtemp(join(tmpdir(), 'handoff-publication-'));
-	context.after(async () => { await rm(root, { recursive: true, force: true }); });
+	const root = await createTestTempDirectory(context, 'handoff-publication-');
 	const handoffRoot = join(root, 'handoff');
 	await mkdir(handoffRoot);
 	await writeFile(join(handoffRoot, 'handoff.json'), JSON.stringify({

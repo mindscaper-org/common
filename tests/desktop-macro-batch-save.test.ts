@@ -1,9 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import filesystem, { mkdtemp, readFile, readdir, realpath, rm, writeFile } from 'node:fs/promises';
+import filesystem, { readFile, readdir, realpath, writeFile } from 'node:fs/promises';
 import { syncBuiltinESMExports } from 'node:module';
-import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { SaveTargetStore, AtomicSaveManager } from '../desktop/save-targets.js';
@@ -31,7 +30,7 @@ test('a batch folder grant mints targets as needed and never replaces an existin
 });
 
 test('batch output grants reject traversal, foreign owners and revoked destinations', async t => {
-	const directory = await mkdtemp(join(tmpdir(), 'macro-grant-')); t.after(() => rm(directory, { recursive: true, force: true }));
+	const directory = await createTestTempDirectory(t, 'macro-grant-');
 	const targets = new SaveTargetStore(); t.after(() => targets.dispose());
 	const owner = {}, service = createMacroBatchSaveService({ targets, chooseDirectory: async () => directory });
 	await assert.rejects(service.select(owner, ['../escape.wav']));

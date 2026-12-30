@@ -1,8 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { mkdir, mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 import { auditEditorCopySource, auditEditorCopyTree } from '../scripts/lib/editor-copy-audit.mjs';
@@ -12,6 +11,7 @@ import { photoBatchExportMenuCopy } from '../src/common/i18n/lightscaper-photo-b
 import { photoBatchExportCopy } from '../src/common/i18n/lightscaper-photo-batch-export-copy.ts';
 import { photoJpegExportCopy } from '../src/common/i18n/lightscaper-photo-jpeg-export-copy.ts';
 import { photoPngExportCopy } from '../src/common/i18n/lightscaper-photo-png-export-copy.ts';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('editor copy audit detects unregistered fallbacks, reads and accessible prose', () => {
 	const issues = auditEditorCopySource('Fixture.tsx', `
@@ -55,8 +55,7 @@ test('local dictionaries and conditional JSX prose cannot bypass source ownershi
 });
 
 test('tree audits derive owned keys once across nested sources without changing diagnostics', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-copy-audit-'));
-	t.after(async () => { await rm(root, { recursive: true, force: true }); });
+	const root = await createTestTempDirectory(t, 'soundscaper-copy-audit-');
 	const nested = join(root, 'nested');
 	await mkdir(nested);
 	const script = join(root, 'script.js'), view = join(nested, 'view.tsx');
@@ -87,8 +86,7 @@ test('tree audits derive owned keys once across nested sources without changing 
 });
 
 test('tree and standalone source audits refresh ownership after the inventory changes', async (t) => {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-copy-audit-refresh-'));
-	t.after(async () => { await rm(root, { recursive: true, force: true }); });
+	const root = await createTestTempDirectory(t, 'soundscaper-copy-audit-refresh-');
 	const path = join(root, 'view.jsx');
 	const content = 'const view = <span>{copy.mutable}</span>;';
 	await writeFile(path, content);

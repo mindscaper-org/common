@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { fixtureSha256 } from './helpers/fixture-sha256.ts';
-import { mkdtemp, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
@@ -12,10 +11,10 @@ import {
 	isLocalModelDirectorySyncErrorBenign,
 	syncLocalModelPath,
 } from '../desktop/local-model-file-io.ts';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 test('model file digest is streaming and abort-aware for preseed and store callers', async (context) => {
-	const root = await mkdtemp(join(tmpdir(), 'model-io-'));
-	context.after(async () => { await rm(root, { recursive: true, force: true }); });
+	const root = await createTestTempDirectory(context, 'model-io-');
 	const path = join(root, 'body');
 	const bytes = Buffer.alloc(128 * 1024 + 1, 0x35);
 	await writeFile(path, bytes);

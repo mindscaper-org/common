@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import { EventEmitter } from 'node:events';
-import { mkdir, mkdtemp, readFile, readdir, rm, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, readdir, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import test from 'node:test';
 
@@ -264,8 +263,7 @@ test('packaged coverage checkpoints an audio worklet at its first render quantum
 });
 
 async function packagedAppFixture(context: { after: (callback: () => Promise<void>) => void }) {
-	const root = await mkdtemp(join(tmpdir(), 'soundscaper-packaged-app-'));
-	context.after(() => rm(root, { force: true, recursive: true }));
+	const root = await createTestTempDirectory(context, 'soundscaper-packaged-app-');
 	const executablePath = join(root, 'Soundscaper', 'soundscaper');
 	const appAsarPath = resolvePackagedAppAsarPath(executablePath, 'linux');
 	const resources = join(root, 'Soundscaper', 'resources');

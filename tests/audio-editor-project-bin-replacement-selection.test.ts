@@ -10,7 +10,7 @@ import type { ProjectBinProject } from '../src/common/editor/controller/import/p
 import { replacementSelectionChange } from '../src/common/editor/controller/import/internal/project-bin/project-bin-replacement-selection.ts';
 import { clipFixture, createHarness, projectFixture } from './helpers/project-bin-service-harness.ts';
 import { framescaperModelOptions } from './helpers/framescaper-model-fixture-common.ts';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { deferredSignal as deferred } from './helpers/async-test-control.ts';
 
 const scenarios = [
 	{ fail: false, historyEdit: false, mode: 'changed' }, { fail: true, historyEdit: false, mode: 'changed' },
@@ -83,7 +83,3 @@ test('selection rollback filters temporary clip, track and annotation identities
 });
 
 function asBin(project: unknown): ProjectBinProject { return project as ProjectBinProject; }
-function deferred() {
-	const { promise, resolve } = createTestDeferred<void>();
-	return { promise, resolve };
-}

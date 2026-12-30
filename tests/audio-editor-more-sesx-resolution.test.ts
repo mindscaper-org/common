@@ -2,8 +2,7 @@
 
 import assert from 'node:assert/strict';
 import test, { type TestContext } from 'node:test';
-import { mkdtemp, mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
-import { tmpdir } from 'node:os';
+import { mkdir, readFile, stat, writeFile } from 'node:fs/promises';
 import { basename, join } from 'node:path';
 import { SesxMediaSessionStore } from '../desktop/sesx-media-session.mjs';
 import { createNativeProjectService } from '../src/common/editor/controller/document/native-project-service.ts';
@@ -11,12 +10,12 @@ import type { NativeProjectFileService, NativeSesxReadDescriptor } from '../src/
 import { registerDesktopReadCapability } from '../src/common/editor/desktop-read-capability-registry.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
 import { createFixture } from './helpers/native-project-service-fixture.ts';
+import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const SESSION = 'b'.repeat(64);
 
 async function openSession(context: TestContext, name: string, relativePath: string) {
-	const directory = await mkdtemp(join(tmpdir(), 'more-sesx-'));
-	context.after(async () => { await rm(directory, { recursive: true, force: true }); });
+	const directory = await createTestTempDirectory(context, 'more-sesx-');
 	await mkdir(join(directory, 'Audio'));
 	const xml = `<sesx><session sampleRate="48000" audioChannelType="mono"><tracks>
 		<audioTrack><audioClip fileID="0" startPoint="0" endPoint="4" sourceInPoint="0" sourceOutPoint="4"/>

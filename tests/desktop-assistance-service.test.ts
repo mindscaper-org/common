@@ -18,7 +18,7 @@ import {
 	testLocalModelEvidence,
 	testLocalModelEvidencePin,
 } from './helpers/local-model-catalog-v2-fixture.ts';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { deferredResolution as deferred } from './helpers/async-test-control.ts';
 
 const GIB = 1024 ** 3;
 const ENCODER = 'encoder weights';
@@ -100,11 +100,6 @@ async function serviceIn(t: { after: (fn: () => unknown) => void }, overrides = 
 		fetchImpl: stubFetch(),
 		...overrides,
 	});
-}
-
-function deferred<Value>() {
-	const { promise, resolve } = createTestDeferred<Value>();
-	return { promise, resolve };
 }
 
 test('status is pathless while the service keeps its models directory internally', { timeout: 20_000 }, async (t) => {
