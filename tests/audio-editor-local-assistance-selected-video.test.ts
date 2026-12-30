@@ -209,13 +209,13 @@ test('selected video preparation falls back pathlessly to the linked original', 
 		sourceId: 'video-source', operation: 'shot-detection',
 	});
 	assert.deepEqual(events, ['owned-miss', 'linked']);
-	assert.deepEqual(new Uint8Array(await prepared.inputs[0]!.bytes.arrayBuffer()), VIDEO_BYTES);
+	assert.deepEqual(new Uint8Array(await prepared.inputs[0].bytes.arrayBuffer()), VIDEO_BYTES);
 	assert.equal(prepared.inputs[0]?.bytes.type, 'video/mp4');
 });
 
 test('verified exact VFR preparation binds presentation timing and maps cuts by wall clock', async () => {
 	const project = exactVfrProject();
-	const source = project.sources[0]!;
+	const source = project.sources[0];
 	const timing = source.timingAsset as ReturnType<typeof vfrTiming>['reference'];
 	registerVideoTimingIndex(source, validateVideoTimingAssetBytes(timing, VFR_TIMING.bytes));
 	try {
@@ -307,7 +307,7 @@ test('reverse, freeze, non-monotonic, unverifiable, nested, multicamera, and amb
 		['ambiguous owner', {
 			...base,
 			tracks: [...base.tracks, { id: 'duplicate-owner', type: 'video', clipIds: ['video-clip'] }],
-			sequences: [{ ...base.sequences[0]!, trackIds: ['video-track', 'duplicate-owner'] }],
+			sequences: [{ ...base.sequences[0], trackIds: ['video-track', 'duplicate-owner'] }],
 		}, /ambiguous/iu],
 		['ambiguous source', {
 			...base,
@@ -516,14 +516,14 @@ function withClip(
 	project: ReturnType<typeof videoProject>,
 	change: Readonly<Record<string, unknown>>,
 ): ReturnType<typeof videoProject> {
-	const clip = { ...project.clips[0]!, ...change };
+	const clip = { ...project.clips[0], ...change };
 	return { ...project, clips: [{ ...clip, videoKeyframes: createDefaultVideoKeyframeCurves({ num: Number(clip.sequenceFrameCount), den: 1 }) }] };
 }
 function withSource(
 	project: ReturnType<typeof videoProject>,
 	change: Readonly<Record<string, unknown>>,
 ): ReturnType<typeof videoProject> {
-	return { ...project, sources: [{ ...project.sources[0]!, ...change }] };
+	return { ...project, sources: [{ ...project.sources[0], ...change }] };
 }
 
 function exactVfrProject(): ReturnType<typeof videoProject> {

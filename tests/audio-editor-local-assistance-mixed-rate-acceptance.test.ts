@@ -38,12 +38,12 @@ for (const [sourceRate, projectRate] of RATES) {
 			});
 			assert.deepEqual(fixture.labels('Transcript'), [{ title: 'hello um there',
 				startFrame: projectRate * 1.75, endFrame: projectRate * 3.25 }]);
-			const body = JSON.parse(await [...store.bodies.values()][0]!.text()) as {
+			const body = JSON.parse(await [...store.bodies.values()][0].text()) as {
 				sampleRate: number; segments: Array<{ startFrame: number; endFrame: number }>;
 			};
 			assert.equal(body.sampleRate, sourceRate);
-			assert.equal(body.segments[0]!.startFrame, sourceRate * 1.25);
-			assert.equal(body.segments[0]!.endFrame, sourceRate * 2.75);
+			assert.equal(body.segments[0].startFrame, sourceRate * 1.25);
+			assert.equal(body.segments[0].endFrame, sourceRate * 2.75);
 			assert.equal(fixture.commits, 1);
 			fixture.undo();
 			assert.deepEqual({ ...projectForCommand(fixture.history.present), revision: original.revision }, original);

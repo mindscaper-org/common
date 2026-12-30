@@ -48,6 +48,6 @@ test('stereo spectra retain channel energy when the polarities are opposite', ()
 	const mono = calculateAudioSpectrum([left], 8192, { size: 1024 });
 	const stereo = calculateAudioSpectrum([left, right], 8192, { size: 1024 });
 	for (let index = 0; index < mono.bins.length; index += 1) {
-		assert.ok(Math.abs(stereo.bins[index]!.amplitude - mono.bins[index]!.amplitude) < 1e-12);
+		assert.ok(Math.abs(stereo.bins[index].amplitude - mono.bins[index].amplitude) < 1e-12);
 	}
 });

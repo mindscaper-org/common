@@ -78,7 +78,7 @@ export function createFixture(options: FixtureOptions = {}) {
 	const globalProvider = chunkProvider('global', fallbackFrameCount);
 	const verifiedProvider = chunkProvider('verified', fallbackFrameCount);
 	const sourceBuffers = new Map<string, unknown>([[CANONICAL_SOURCE_ID, globalBuffer]]);
-	const sourceChunkProviders = new Map<string, EngineChunkSource>([[CANONICAL_SOURCE_ID, globalProvider]]);
+	const sourceChunkProviders = new Map([[CANONICAL_SOURCE_ID, globalProvider]]);
 	const store = Object.freeze({ owner: 'project-store' });
 	const playback = createPlaybackProjectService({
 		audioEffects: !activeFallback,

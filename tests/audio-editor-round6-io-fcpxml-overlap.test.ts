@@ -16,7 +16,7 @@ for (const offset of [0, 24_000, 48_000]) test(`the reference reader preserves s
 	const project = fixture([[0, offset]]);
 	const before = structuredClone(project);
 	const result = createFcpxmlExport({ project: projectForRuntimeConsumers(project), sequenceRate: { num: 30, den: 1 } });
-	const timeline = readWithReference(result.text, 'fcpx_xml', {}, '.fcpxml')[0]!;
+	const timeline = readWithReference(result.text, 'fcpx_xml', {}, '.fcpxml')[0];
 	assert.equal(Math.max(...timeline.tracks.map(track => track.items.reduce((total, item) => total + item.durationValue / item.durationRate, 0))), 1 + offset / 48_000);
 	assert.equal(timeline.tracks.flatMap(track => track.items).filter(item => item.schema === 'Clip').length, 2);
 	assert.deepEqual(structuredClone(project), before);
@@ -25,7 +25,7 @@ for (const offset of [0, 24_000, 48_000]) test(`the reference reader preserves s
 test('reused overlap lanes retain later clips and do not collide with another authored track', () => {
 	const project = fixture([[0, 0, 48_000], [0]]);
 	const result = createFcpxmlExport({ project: projectForRuntimeConsumers(project), sequenceRate: { num: 30, den: 1 } });
-	const timeline = readWithReference(result.text, 'fcpx_xml', {}, '.fcpxml')[0]!;
+	const timeline = readWithReference(result.text, 'fcpx_xml', {}, '.fcpxml')[0];
 	const clips = timeline.tracks.flatMap(track => track.items).filter(item => item.schema === 'Clip');
 	assert.deepEqual(clips.map(clip => clip.name).sort(), ['Take 0-0', 'Take 0-1', 'Take 0-2', 'Take 1-0']);
 	assert.ok(clips.every(clip => clip.startValue / clip.startRate === 0 && clip.durationValue / clip.durationRate === 1));
@@ -35,7 +35,7 @@ test('reused overlap lanes retain later clips and do not collide with another au
 
 test('overlapping primary video clips use connected lanes without colliding with later video tracks', () => {
 	const base = createFramescaperProject(PROFILE);
-	const sequence = base.sequences[0]!;
+	const sequence = base.sequences[0];
 	const source = createVideoSource({ id: 'camera', name: 'Camera.mp4', sampleFrameCount: 144_000,
 		sourceFrameCount: 90, frameRate: { num: 30, den: 1 }, width: 320, height: 180, storageKey: 'media/camera.mp4' });
 	const offsets = [[0, 15, 45], [0]];
@@ -52,7 +52,7 @@ test('overlapping primary video clips use connected lanes without colliding with
 			id: 'dissolve', outgoingClipId: 'video-0-0', incomingClipId: 'video-0-1', durationFrames: 15,
 		})] } });
 	const result = createFcpxmlExport({ project: framescaperProjectForRuntimeConsumers(PROFILE, project), sequenceRate: sequence.rate });
-	const timeline = readWithReference(result.text, 'fcpx_xml', {}, '.fcpxml')[0]!;
+	const timeline = readWithReference(result.text, 'fcpx_xml', {}, '.fcpxml')[0];
 	assert.deepEqual(timeline.tracks.flatMap(track => track.items).filter(item => item.schema === 'Clip').map(clip => clip.name).sort(),
 		['Picture 0-0', 'Picture 0-1', 'Picture 0-2', 'Picture 1-0']);
 	assert.equal(Math.max(...timeline.tracks.map(track => track.items.reduce((total, item) => total + item.durationValue / item.durationRate, 0))), 2.5);

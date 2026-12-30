@@ -46,7 +46,7 @@ async function withEditor(options: Options, run: (f: Readonly<{
 	} }] : [] };
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
-	const currentEffect = () => (history.present.tracks[0]!.effects as readonly (typeof effect)[])[0]!;
+	const currentEffect = () => (history.present.tracks[0].effects as readonly (typeof effect)[])[0];
 	const params = (): Readonly<Record<string, unknown>> => currentEffect().params;
 	const render = () => root.render(<EffectParameterEditor
 		effect={currentEffect()} copy={ENGLISH_COPY} disabled={false}

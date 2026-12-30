@@ -23,8 +23,8 @@ const rangesFor = (items: typeof clips) => automaticClipCrossfadeRanges(items, {
 
 test('crossfade curves use the design-system equal-power interpolation', () => {
 	const ranges = rangesFor(clips);
-	const outgoing = clipCrossfadeCurvePath(clips[0]!, ranges.get('out')!, 500, 1_000);
-	const incoming = clipCrossfadeCurvePath(clips[1]!, ranges.get('in')!, 500, 1_000);
+	const outgoing = clipCrossfadeCurvePath(clips[0], ranges.get('out')!, 500, 1_000);
+	const incoming = clipCrossfadeCurvePath(clips[1], ranges.get('in')!, 500, 1_000);
 	assert.match(outgoing, /50\.00,29\.29/u);
 	assert.match(incoming, /50\.00,29\.29/u);
 	assert.match(outgoing, /^M 0\.00,0\.00/u);
@@ -33,14 +33,14 @@ test('crossfade curves use the design-system equal-power interpolation', () => {
 
 test('crossfades consume authored edge extents while retaining their shape exponents', () => {
 	const authored = [
-		{ ...clips[0]!, fadeOutFrames: 1_000 },
-		{ ...clips[1]!, fadeInFrames: 1_000 },
+		{ ...clips[0], fadeOutFrames: 1_000 },
+		{ ...clips[1], fadeInFrames: 1_000 },
 	];
 	const ranges = rangesFor(authored);
-	assert.match(clipCrossfadeCurvePath(authored[0]!, ranges.get('out')!, 500, 1_000), /50\.00,29\.29/u);
-	assert.match(clipCrossfadeCurvePath(authored[1]!, ranges.get('in')!, 500, 1_000), /50\.00,29\.29/u);
+	assert.match(clipCrossfadeCurvePath(authored[0], ranges.get('out')!, 500, 1_000), /50\.00,29\.29/u);
+	assert.match(clipCrossfadeCurvePath(authored[1], ranges.get('in')!, 500, 1_000), /50\.00,29\.29/u);
 	const shaped = authored.map(clip => ({ ...clip, fadeInShape: 2, fadeOutShape: 2 }));
-	assert.match(clipCrossfadeCurvePath(shaped[0]!, ranges.get('out')!, 500, 1_000), /50\.00,50\.00/u);
+	assert.match(clipCrossfadeCurvePath(shaped[0], ranges.get('out')!, 500, 1_000), /50\.00,50\.00/u);
 });
 
 test('the design-system crossfade handle follows the curve intersection and solves both shapes', () => {

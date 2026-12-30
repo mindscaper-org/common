@@ -107,7 +107,7 @@ function projectedProject(canonical: ExportProject): ExportProject {
 				type: 'video',
 				clipIds: Object.freeze([PROJECT_FEATURE_VIDEO_RENDERED_FALLBACK_IDS.clip]),
 			}),
-			canonical.tracks[1]!,
+			canonical.tracks[1],
 		]),
 		clips: Object.freeze([
 			Object.freeze({
@@ -115,7 +115,7 @@ function projectedProject(canonical: ExportProject): ExportProject {
 				kind: 'video',
 				sourceId: FALLBACK_VIDEO_SOURCE_ID,
 			}),
-			canonical.clips[1]!,
+			canonical.clips[1],
 		]),
 	});
 }

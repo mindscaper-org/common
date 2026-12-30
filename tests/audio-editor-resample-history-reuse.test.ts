@@ -15,15 +15,15 @@ function source(channels = 8, frames = 4096): Float32Array[] {
 function render(input: readonly Float32Array[], rate: number, plan: readonly number[], options = {}): Float32Array[] {
 	const sampler = createStreamingWindowedSincResampler(48_000, rate, input.length, options);
 	const parts: Float32Array[][] = [];
-	for (let offset = 0, chunk = 0; offset < input[0]!.length; chunk++) {
-		const count = plan[chunk % plan.length]!;
+	for (let offset = 0, chunk = 0; offset < input[0].length; chunk++) {
+		const count = plan[chunk % plan.length];
 		parts.push(sampler.push(input.map(channel => channel.subarray(offset, offset + count)))); offset += count;
 	}
 	parts.push(sampler.finish());
 	return input.map((_, channel) => {
-		const output = new Float32Array(parts.reduce((total, part) => total + part[channel]!.length, 0));
+		const output = new Float32Array(parts.reduce((total, part) => total + part[channel].length, 0));
 		let offset = 0;
-		for (const part of parts) { output.set(part[channel]!, offset); offset += part[channel]!.length; }
+		for (const part of parts) { output.set(part[channel], offset); offset += part[channel].length; }
 		return output;
 	});
 }
@@ -66,13 +66,13 @@ test('custom typed history retains native copying without invoking an overridden
 		override subarray(): never { assert.fail('The retained custom view must not be sliced through its override.'); }
 	}
 	for (const nextFrames of [128, 65_536]) {
-		const ordinary = source(1, nextFrames + 128)[0]!;
+		const ordinary = source(1, nextFrames + 128)[0];
 		const custom = new CustomPcm(128); custom.set(ordinary.subarray(0, 128));
 		const sampler = createStreamingWindowedSincResampler(48_000, 96_000, 1);
 		const first = sampler.push([custom]);
 		const second = sampler.push([ordinary.subarray(128)]);
 		const tail = sampler.finish();
-		const output = Float32Array.from([...first[0]!, ...second[0]!, ...tail[0]!]);
+		const output = Float32Array.from([...first[0]!, ...second[0]!, ...tail[0]]);
 		assert.equal(digest([output]), digest(render([ordinary], 96_000, [128, nextFrames])));
 	}
 });
@@ -85,7 +85,7 @@ test('custom channel arrays retain their map and species traversal', () => {
 			maps++; return super.map(callback, thisArg);
 		}
 	}
-	const input = source(1, 256)[0]!;
+	const input = source(1, 256)[0];
 	const first = new Channels(); first.push(input.subarray(0, 128));
 	const sampler = createStreamingWindowedSincResampler(48_000, 96_000, 1);
 	const a = sampler.push(first);
@@ -93,7 +93,7 @@ test('custom channel arrays retain their map and species traversal', () => {
 	const c = sampler.finish();
 	assert.equal(maps, 4, 'The historical append and three prunes all traverse the custom channel array.');
 	assert.equal(species, 4);
-	assert.equal(digest([Float32Array.from([...a[0]!, ...b[0]!, ...c[0]!])]), digest(render([input], 96_000, [128])));
+	assert.equal(digest([Float32Array.from([...a[0]!, ...b[0]!, ...c[0]])]), digest(render([input], 96_000, [128])));
 });
 
 
@@ -131,7 +131,7 @@ test('finished and refused samplers release private PCM while their counters rem
 		for (const sampler of samplers) {
 			assert.equal(sampler.inputFrames, 32_896);
 			assert.ok(sampler.outputFrames > 0);
-			assert.equal(sampler.finish()[0]!.length, 0);
+			assert.equal(sampler.finish()[0].length, 0);
 			assert.throws(() => sampler.push(first), /finished/u);
 		}
 	} finally {
@@ -141,12 +141,12 @@ test('finished and refused samplers release private PCM while their counters rem
 });
 
 test('history admission does not invoke unrelated custom channel-array predicates', () => {
-	const input = source(1, 256)[0]!;
+	const input = source(1, 256)[0];
 	const first = [input.subarray(0, 128)], second = [input.subarray(128)];
 	for (const packet of [first, second]) Object.defineProperty(packet, 'every', {
 		value() { assert.fail('History admission must not invoke the caller\'s every override.'); },
 	});
 	const sampler = createStreamingWindowedSincResampler(48_000, 96_000, 1);
 	const a = sampler.push(first), b = sampler.push(second), c = sampler.finish();
-	assert.equal(digest([Float32Array.from([...a[0]!, ...b[0]!, ...c[0]!])]), digest(render([input], 96_000, [128])));
+	assert.equal(digest([Float32Array.from([...a[0]!, ...b[0]!, ...c[0]])]), digest(render([input], 96_000, [128])));
 });

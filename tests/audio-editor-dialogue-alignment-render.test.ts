@@ -20,17 +20,17 @@ test('variable dialogue stretching preserves pitch, stereo polarity and exact ou
 		inputFrames: rate, outputFrames: rate, mismatch: 0,
 		points: [{ outputFrame: 0, sourceFrame: 0 }, { outputFrame: rate / 2, sourceFrame: rate * .7 }, { outputFrame: rate, sourceFrame: rate }],
 	}, await runtime());
-	assert.equal(output[0]!.length, rate);
+	assert.equal(output[0].length, rate);
 	for (let index = 0; index < rate; index++) {
-		assert.ok(Number.isFinite(output[0]![index]));
-		assert.ok(Math.abs(output[0]![index]! + output[1]![index]!) < 1e-5);
+		assert.ok(Number.isFinite(output[0][index]));
+		assert.ok(Math.abs(output[0][index] + output[1][index]) < 1e-5);
 	}
 	for (const start of [rate * .2, rate * .7]) {
 		let greatest = 0, peak = 0;
 		for (let frequency = 400; frequency <= 480; frequency += 2) {
 			let real = 0, imaginary = 0;
 			for (let index = 0; index < 4096; index++) {
-				const value = output[0]![start + index]!;
+				const value = output[0][start + index];
 				real += value * Math.cos(2 * Math.PI * frequency * index / rate);
 				imaginary += value * Math.sin(2 * Math.PI * frequency * index / rate);
 			}
@@ -44,7 +44,7 @@ test('variable dialogue stretching preserves pitch, stereo polarity and exact ou
 test('rendered acoustic units move toward reference timing with one continuous stretch session', async () => {
 	const rate = 48000, reference = dialogueFixture([.45, .6, .35, .5], rate), replacement = dialogueFixture([.6, .4, .55, .35], rate);
 	const map = analyzeDialogueAlignment({ reference: [reference], replacement: [replacement], sampleRate: rate, strength: 1 });
-	const output = renderAlignedDialogue([replacement], rate, map, await runtime())[0]!;
+	const output = renderAlignedDialogue([replacement], rate, map, await runtime())[0];
 	const aligned = analyzeDialogueAlignment({ reference: [reference], replacement: [output], sampleRate: rate, strength: 1 });
 	for (const frame of [.45, 1.05, 1.4]) {
 		const point = aligned.points.reduce((nearest, candidate) => Math.abs(candidate.outputFrame / rate - frame) < Math.abs(nearest.outputFrame / rate - frame) ? candidate : nearest);

@@ -52,7 +52,7 @@ for (const alternative of ['snapshot', 'playlist'] as const) test(`Undo retains 
 	const restored = applySoundscaperProjectCommand(history.present, alternative === 'snapshot'
 		? { type: 'project/snapshot-restore', id: 'saved' }
 		: { type: 'track/playlist-activate', trackId: 'voice', id: 'saved' });
-	assert.equal(restored.clips[0]!.sourceId, source.id);
+	assert.equal(restored.clips[0].sourceId, source.id);
 	const original = await store.resolveLinkedAudioOriginal(project.id, restored.sources.find(item => item.id === source.id)!);
 	assert.ok(original, 'Undo and recall must still read the linked recording after saved revision pruning');
 	assert.deepEqual(new Uint8Array(await original.blob.arrayBuffer()), bytes);

@@ -46,7 +46,7 @@ async function stockClipRack(t: TestContext, options: {
 	gainLaneOwner?: 'guide' | 'voice' | 'master';
 } = {}) {
 	const { input = pcm, dryRack, wetStages = 1, doubleStages = 1, trimmedReverse, disabledNeighbor, gainLaneOwner } = options;
-	const source = { kind: 'audio' as const, id: 'shared-audio', sampleRate, channelCount: input.length, frameCount: input[0]!.length };
+	const source = { kind: 'audio' as const, id: 'shared-audio', sampleRate, channelCount: input.length, frameCount: input[0].length };
 	const cut = { sourceId: source.id, sourceStartFrame: 0, durationFrames: source.frameCount, sourceDurationFrames: source.frameCount };
 	const wetCut = trimmedReverse ? { ...cut, reversed: true, sourceStartFrame: 1, durationFrames: 2,
 		sourceDurationFrames: 2, trimStartFrames: 1, trimEndFrames: 1 } : cut;
@@ -199,7 +199,7 @@ function liveInvertStages(input: Float32Array[], count: number) {
 
 test('ordinary WAV import fades and live Invert survive native Audacity export', async t => {
 	const { controller, store } = await controllerSession(t);
-	const input = createFixtureSamples(4800, (index) => pcm[0]![index % pcm[0]!.length]!);
+	const input = createFixtureSamples(4800, (index) => pcm[0][index % pcm[0].length]);
 	const bytes = Uint8Array.from(encodeWav([input], { sampleRate, float: true }));
 	await controller.actions.project.importFiles([new File([bytes], 'Clip polarity.wav', { type: 'audio/wav' })]);
 	const clip = controller.project?.clips[0];
@@ -242,8 +242,8 @@ test('ordinary WAV import fades and live Invert survive native Audacity export',
 		const result = await saveAndReadNative(snapshot, generation, [input], store);
 		assert.deepEqual(fades.map(fade => fade.length), [96, 96]);
 		const expected = input.slice();
-		expected.set(fades[0]!);
-		expected.set(fades[1]!, expected.length - 96);
+		expected.set(fades[0]);
+		expected.set(fades[1], expected.length - 96);
 		assert.deepEqual(result.clips[0]?.channels, liveInvertStages([expected], 1));
 		assert.deepEqual(result.clips[0]?.cut, [0, input.length, 0, 0]);
 		assert.deepEqual(result.clips[0]?.fades, [0, 0]);

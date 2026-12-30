@@ -14,7 +14,7 @@ test('the source guard inspects required owners and deprecated full paths withou
 		'scripts/scape-video-proxy-archive-plan-v2.mjs',
 		'tests/scape-video-proxy-archive-plan-v2.js'];
 	const unrelated = 'src/common/unrelated.ts';
-	const files = [REQUIRED[0]!, unrelated, ...deprecated, REQUIRED[1]!];
+	const files = [REQUIRED[0], unrelated, ...deprecated, REQUIRED[1]];
 	const reads: string[] = [];
 	const references = await scapeVideoProxySourceReferences(files, REQUIRED, STEM, async file => {
 		reads.push(file);
@@ -26,7 +26,7 @@ test('the source guard inspects required owners and deprecated full paths withou
 });
 
 test('required ownership still depends on both the source inventory and its literal module reference', async () => {
-	const references = await scapeVideoProxySourceReferences([REQUIRED[0]!], REQUIRED, STEM,
+	const references = await scapeVideoProxySourceReferences([REQUIRED[0]], REQUIRED, STEM,
 		async () => 'export const unrelated = true;');
 	assert.deepEqual(references, []);
 	const missing = await scapeVideoProxySourceReferences([], REQUIRED, STEM, async () => {

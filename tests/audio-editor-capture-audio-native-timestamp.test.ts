@@ -95,7 +95,7 @@ test('native wall-clock bursts and regressions retain all ordered lossless PCM',
 test('a long lossless native burst clock neither adds holes nor drifts from delivered sample counts', async () => {
 	const f = await fixture(); await f.recorder.start(20_000);
 	for (let index = 0; index < 1_000; index++) {
-		const timestamp = 1_000_000 + Math.floor(index / 10) * 100_000 + [0, 2_055, 1_000, 11_000, 12_000, 50_000, 51_000, 52_000, 80_000, 90_000][index % 10]!;
+		const timestamp = 1_000_000 + Math.floor(index / 10) * 100_000 + [0, 2_055, 1_000, 11_000, 12_000, 50_000, 51_000, 52_000, 80_000, 90_000][index % 10];
 		await f.push(timestamp);
 	}
 	await f.recorder.stop(); await f.recorder.dispose();

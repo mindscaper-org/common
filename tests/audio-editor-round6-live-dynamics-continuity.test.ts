@@ -62,8 +62,8 @@ for (const type of TYPES) {
 		const actual = new Float32Array(128); const expected = new Float32Array(128);
 		changed.process([new Float32Array(128).fill(.1)], [actual]);
 		control.process([new Float32Array(128).fill(.1)], [expected]);
-		assert.ok(expected[0]! > 0 && expected[0]! < .06);
-		assert.ok(actual[0]! <= expected[0]! * 1.02, 'The held reduction must survive even with zero lookahead.');
+		assert.ok(expected[0] > 0 && expected[0] < .06);
+		assert.ok(actual[0] <= expected[0] * 1.02, 'The held reduction must survive even with zero lookahead.');
 	});
 
 	test(`${type} resets delay geometry when lookahead changes or reset is explicit`, () => {

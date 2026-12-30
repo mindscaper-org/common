@@ -75,8 +75,8 @@ for (const loopFrames of [2, 20_000]) test(`streamed wrapping matches offline PC
 	}
 	const actual = [[], []] as number[][];
 	for await (const chunk of readLoopPcmSpool(new Blob(parts), 2, loopFrames, () => undefined)) {
-		assert.ok(chunk[0]!.length <= 16_384);
-		chunk.forEach((channel, index) => actual[index]!.push(...channel));
+		assert.ok(chunk[0].length <= 16_384);
+		chunk.forEach((channel, index) => actual[index].push(...channel));
 	}
 	const expected = wrapLoopRender([left, right], loopFrames, sampleRate);
 	assert.deepEqual(actual, expected.channels.map(channel => [...channel]));

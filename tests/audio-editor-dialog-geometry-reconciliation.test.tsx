@@ -60,8 +60,8 @@ async function withDialog(operation: (fixture: GeometryFixture) => Promise<void>
 		await operation({ header, windowEvents, documentEvents,
 			begin() {
 				const bounds = header.getBoundingClientRect();
-				reactProps(header).onMouseDown!({ button: 0, target: header, currentTarget: header,
-					clientX: bounds.left! + bounds.width! / 2, clientY: bounds.top! + bounds.height! / 2,
+				reactProps(header).onMouseDown({ button: 0, target: header, currentTarget: header,
+					clientX: bounds.left + bounds.width / 2, clientY: bounds.top + bounds.height / 2,
 					preventDefault() {},
 				} as unknown);
 			},
@@ -71,7 +71,7 @@ async function withDialog(operation: (fixture: GeometryFixture) => Promise<void>
 				windowEvents.dispatchEvent(new Event('resize'));
 			},
 			bodyHeight(height) { bodyHeight = height; observers.forEach(notify => { notify(); }); },
-			position() { const bounds = header.getBoundingClientRect(); return { x: bounds.x!, y: bounds.y! }; },
+			position() { const bounds = header.getBoundingClientRect(); return { x: bounds.x, y: bounds.y }; },
 		});
 		await act(async () => { root.unmount(); });
 		assert.equal(observers.size, 0, 'unmount releases the geometry observer');

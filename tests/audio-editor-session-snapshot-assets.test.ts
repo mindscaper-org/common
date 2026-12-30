@@ -65,7 +65,7 @@ test('snapshot-only native plug-in bodies travel with the project and are dedupl
 	const imported = await runtime.importScapeProject(archive.blob, extendStore(recipient, recipientPort));
 	assert.deepEqual(received.get(bodyId), bytes);
 	const restored = applySoundscaperProjectCommand(imported.project, { type: 'project/snapshot-restore', id: 'one' });
-	assert.equal(restored.nativePluginStates[0]!.stateBody.bodyId, bodyId);
+	assert.equal(restored.nativePluginStates[0].stateBody.bodyId, bodyId);
 });
 
 test('snapshot-only transcript bodies survive cleanup and collision import with their source', async context => {
@@ -105,13 +105,13 @@ test('snapshot-only transcript bodies survive cleanup and collision import with 
 	assert.equal(archive.manifest.assets.filter(asset => asset.kind === 'assistance-transcript').length, 1);
 	assert.ok(archive.blob instanceof Blob);
 	const imported = await runtime.importScapeProject(archive.blob, recipient);
-	const restored = snapshotProjectState(imported.project, readSessionSnapshots(imported.project)[0]!);
+	const restored = snapshotProjectState(imported.project, readSessionSnapshots(imported.project)[0]);
 	const assets = restored.assistanceAssets as readonly (typeof transcript.reference)[];
-	assert.notEqual(assets[0]!.sourceId, 'source');
-	const loaded = await recipient.loadMediaAsset(assets[0]!.body.storageKey);
+	assert.notEqual(assets[0].sourceId, 'source');
+	const loaded = await recipient.loadMediaAsset(assets[0].body.storageKey);
 	const content = await canonicalMediaContentBlob(loaded);
 	const body = JSON.parse(await content.text()) as { sourceId: string };
-	assert.equal(body.sourceId, assets[0]!.sourceId);
+	assert.equal(body.sourceId, assets[0].sourceId);
 });
 
 function extendStore(store: ReturnType<typeof createSoundscaperEphemeralProjectStore>, port: SoundscaperScapeNativeStore) {

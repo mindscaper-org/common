@@ -74,7 +74,7 @@ for (const [format, projectRate, sourceRate, sourceFrames, timelineFrames, sourc
 					let frame = 0, interiorFrames = 0, squaredError = 0;
 					await streamWavBlobPcm(audio.bytes, { chunkFrames: 521,
 						onChunk: (channels: Float32Array[]) => {
-							for (const value of channels[0]!) {
+							for (const value of channels[0]) {
 								if (frame >= 128 && frame < frames - 128) {
 									const position = (startFrame + frame * projectRate / modelRate) * sourceFrames / timelineFrames;
 									const expected = .23 * Math.sin(2 * Math.PI * frequency * position / sourceRate);

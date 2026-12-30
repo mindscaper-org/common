@@ -98,7 +98,7 @@ test('desktop Vamp action renders and streams the exact selected range then retu
 	assert.equal(configured.blockSize, 4);
 	assert.equal(configured.stepSize, 2);
 	const pushed = calls.find(([kind]) => kind === 'push')?.[1] as { channels: Float32Array[] };
-	assert.deepEqual([...pushed.channels[0]!], [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875]);
+	assert.deepEqual([...pushed.channels[0]], [0, 0.125, 0.25, 0.375, 0.5, 0.625, 0.75, 0.875]);
 	assert.deepEqual(result.features[0]?.timestamp, { seconds: 0, nanoseconds: 0 });
 	assert.equal(result.features[0]?.label, 'onset');
 });

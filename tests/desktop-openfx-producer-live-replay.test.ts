@@ -125,7 +125,7 @@ async function setup(context: TestContext, current = true) {
 			inventory: () => [openFxPlugin()], supportedGpuBackends: () => [],
 			execute: async (request: { inputs: readonly { rgba: Uint8Array }[] }) => {
 				executed += 1;
-				assert.deepEqual([...request.inputs[0]!.rgba], [0, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0, 255],
+				assert.deepEqual([...request.inputs[0].rgba], [0, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0, 255, 0, 0, 0, 255],
 					'the authored effect receives the opaque black source plane');
 				const rgba = new Uint8Array(16).fill(255);
 				if (state.cancelAfterExecution) abort.abort(new Error('producer cancelled'));

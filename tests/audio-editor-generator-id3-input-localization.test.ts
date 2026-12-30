@@ -81,7 +81,7 @@ for (const [field, value, key] of [['commercialReceivedAs', '9', 'id3Range'], ['
 	let metadata: Readonly<Record<string, unknown>> = {};
 	for (const [name, text] of [['ownershipSeller', 'Authored seller'], ['ownershipPrice', 'EUR12.99'], ['ownershipDate', '20261026'],
 		['commercialPrice', 'EUR12.99'], ['commercialContactUrl', 'https://example.com'], ['commercialValidUntil', '20261026'], [field, value]]) {
-		metadata = { ...metadata, ...updateId3ProjectField(metadata, name!, text!) };
+		metadata = { ...metadata, ...updateId3ProjectField(metadata, name, text) };
 	}
 	const error = caught(() => createWavStreamEncoder({ sampleRate: 48_000, channelCount: 1, totalFrames: 1, metadata: projectAudioMetadata(metadata) }));
 	const copy = { genericError: '{message}', unknownError: '?', [`ui.fileValidation.${key}`]: '{field}: ungültiger Wert', [`ui.id3Metadata.${field}`]: 'Öffentlicher Feldname' };

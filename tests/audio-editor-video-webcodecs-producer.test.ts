@@ -46,12 +46,12 @@ test('an H.264 stream is written bare and a VP9 one gets its IVF framing', async
 	const h264 = createHarness({ frameCount: 2, videoCodec: 'h264' });
 	await produceVideoWebCodecsStream(h264.request);
 	assert.equal(h264.written.length, 2, 'no header segment precedes the frames');
-	assert.deepEqual([...h264.written[0]!], [1, 2, 3, 4]);
+	assert.deepEqual([...h264.written[0]], [1, 2, 3, 4]);
 
 	const vp9 = createHarness({ frameCount: 2, videoCodec: 'vp9' });
 	await produceVideoWebCodecsStream(vp9.request);
 	assert.equal(vp9.written.length, 3, 'the IVF file header, then two framed chunks');
-	assert.equal(new TextDecoder().decode(vp9.written[0]!.subarray(0, 4)), 'DKIF');
+	assert.equal(new TextDecoder().decode(vp9.written[0].subarray(0, 4)), 'DKIF');
 });
 
 test('the encoder is configured with what the plan decided and nothing else', async () => {
@@ -387,7 +387,7 @@ test('a held nonempty VP9 header cannot add a profile to an omitted legacy reque
 	Object.defineProperty(request, 'rgbaColorSpace', { enumerable: true, value: 'srgb' });
 	release.resolve();
 	await pending;
-	assert.equal(Object.hasOwn(harness.frameInits[0]!, 'colorSpace'), false);
+	assert.equal(Object.hasOwn(harness.frameInits[0], 'colorSpace'), false);
 });
 
 test('a held nonempty VP9 header cannot invoke a post-capture profile getter', async () => {
@@ -432,8 +432,8 @@ test('explicit I420 admission rejects odd, mismatched and excessive frames befor
 	for (const [width, height, byteLength] of [[3, 2, 24], [4, 2, 31], [4096, 4096, 67_108_864]]) {
 		const harness = createHarness({ frameCount: 1 });
 		const request = { ...harness.request, rgbaColorSpace: 'rec709' as const,
-			frameSource: { ...harness.request.frameSource, canvas: { width: width!, height: height!, frameRate: RATE_2997 } },
-			producer: { ...harness.request.producer, byteLength: byteLength! } };
+			frameSource: { ...harness.request.frameSource, canvas: { width: width, height: height, frameRate: RATE_2997 } },
+			producer: { ...harness.request.producer, byteLength: byteLength } };
 		await assert.rejects(produceVideoWebCodecsStream(request));
 		assert.equal(harness.encoderConstructions, 0);
 	}
@@ -454,13 +454,13 @@ test('explicit I420 reuses one plane and joins held delivery before wiping both 
 	const pending = produceVideoWebCodecsStream(request).finally(() => { settled = true; });
 	await entered.promise;
 	assert.equal(settled, false);
-	assert.equal(rendered[0]![0], 180);
-	assert.deepEqual([...harness.frameData[0]!], [171,171,171,171,171,171,171,171,128,128,128,128]);
+	assert.equal(rendered[0][0], 180);
+	assert.deepEqual([...harness.frameData[0]], [171,171,171,171,171,171,171,171,128,128,128,128]);
 	release.resolve(); await pending;
 	assert.equal(harness.frameData[0], harness.frameData[1]);
 	assert.equal(rendered[0], rendered[1]);
-	assert.ok(rendered[0]!.every(value => value === 0));
-	assert.ok(harness.frameData[0]!.every(value => value === 0));
+	assert.ok(rendered[0].every(value => value === 0));
+	assert.ok(harness.frameData[0].every(value => value === 0));
 	assert.equal(observed.length, 2);
 });
 
@@ -495,7 +495,7 @@ test('explicit admission captures producer storage length before native construc
 	let reads = 0;
 	const producer = { ...harness.request.producer, get byteLength() { return ++reads === 1 ? 32 : 64; } };
 	await produceVideoWebCodecsStream({ ...harness.request, producer, rgbaColorSpace: 'rec709' });
-	assert.equal(reads,1); assert.equal(harness.frameData[0]!.byteLength,12);
+	assert.equal(reads,1); assert.equal(harness.frameData[0].byteLength,12);
 });
 
 test('detached owned renderer and delivery backings cannot replace their opaque failure', async () => {
@@ -506,7 +506,7 @@ test('detached owned renderer and delivery backings cannot replace their opaque 
 				rgba.fill(180);
 				if (stage === 'render') { structuredClone(rgba.buffer,{transfer:[rgba.buffer]}); throw primary; }
 			} },
-			write() { const plane = harness.frameData[0]!; structuredClone(plane.buffer,{transfer:[plane.buffer]}); throw primary; },
+			write() { const plane = harness.frameData[0]; structuredClone(plane.buffer,{transfer:[plane.buffer]}); throw primary; },
 		});
 		await assert.rejects(pending,error => error === primary);
 		assert.equal(harness.closed,true);
@@ -522,9 +522,9 @@ test('cancellation joins a held writer before wiping its live I420 backing', asy
 		async write() { entered.resolve(); await release.promise; },
 	}).finally(() => { settled = true; });
 	await entered.promise; controller.abort(); await Promise.resolve();
-	assert.equal(settled,false); assert.equal(harness.frameData[0]![0],171);
+	assert.equal(settled,false); assert.equal(harness.frameData[0][0],171);
 	release.resolve(); await assert.rejects(pending,{name:'AbortError'});
-	assert.ok(harness.frameData[0]!.every(value => value === 0));
+	assert.ok(harness.frameData[0].every(value => value === 0));
 });
 
 test('cleanup uses intrinsic owned storage even when a failing borrower replaces its view prototype', async () => {
@@ -532,7 +532,7 @@ test('cleanup uses intrinsic owned storage even when a failing borrower replaces
 		const harness = createHarness({frameCount:1}), primary = Symbol(stage);
 		await assert.rejects(produceVideoWebCodecsStream({ ...harness.request, rgbaColorSpace:'rec709',
 			producer: {byteLength:32,produce(_frame,rgba) { rgba.fill(180); if (stage === 'render') { Object.setPrototypeOf(rgba,null); throw primary; } }},
-			write() { Object.setPrototypeOf(harness.frameData[0]!,null); throw primary; },
+			write() { Object.setPrototypeOf(harness.frameData[0],null); throw primary; },
 		}),error => error === primary);
 	}
 });

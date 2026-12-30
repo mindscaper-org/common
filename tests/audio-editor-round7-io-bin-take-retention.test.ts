@@ -18,14 +18,14 @@ for (const grouped of [true, false]) for (const operation of ['remove', 'replace
 			sources: document.sources, tracks: document.tracks, sequences: document.sequences,
 			primarySequenceId: document.primarySequenceId, takeGroups: grouped ? document.takeGroups : [],
 		});
-		const source = project.sources[0]!;
+		const source = project.sources[0];
 		let ordinal = 0;
 		const inserted = planClipSpreadsheetInsert(project, [{ name: 'Placed take', source: source.id, position: '1' }], {
 			createId: prefix => `${prefix}-${++ordinal}`,
 		});
 		assert.ok(inserted);
 		project = applySoundscaperProjectCommand(project, inserted);
-		const clip = project.clips[0]!;
+		const clip = project.clips[0];
 		project = applySoundscaperProjectCommand(project, { type: 'project-bin/move-from-timeline', clipIds: [clip.id] });
 		if (operation === 'remove') {
 			project = applySoundscaperProjectCommand(project, { type: 'project-bin/remove-from-project', clipId: clip.id });
@@ -35,7 +35,7 @@ for (const grouped of [true, false]) for (const operation of ['remove', 'replace
 			project = applySoundscaperProjectCommand(project, { type: 'batch', commands: [
 				{ type: 'source/add', source: replacement },
 				{ type: 'project-bin/replace-media', clipId: clip.id, replacements: [{ oldSourceId: source.id, newSourceId: replacement.id }],
-					templates: [{ ...project.projectBin.clips[0]!, id: 'replacement-bin', sourceId: replacement.id }], shortfallMode: 'keep-spacing' },
+					templates: [{ ...project.projectBin.clips[0], id: 'replacement-bin', sourceId: replacement.id }], shortfallMode: 'keep-spacing' },
 			] });
 			assert.equal(project.projectBin.clips[0]?.sourceId, replacement.id);
 		}

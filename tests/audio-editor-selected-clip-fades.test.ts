@@ -47,7 +47,7 @@ test('shape presets, linear resets and removal share selected target ownership',
 	const shaped = clips.map(clip => ({ ...clip, fadeOutShape: 2 }));
 	const linear = planSelectedClipFadeEdits({ ...request, clips: shaped, edit: { kind: 'shape', edge: 'out', shape: undefined } });
 	assert.deepEqual(linear, [{ clipId: 'long', changes: { fadeOutShape: undefined } }, { clipId: 'short', changes: { fadeOutShape: undefined } }]);
-	assert.equal(Object.hasOwn(linear[0]!.changes, 'fadeOutShape'), true);
+	assert.equal(Object.hasOwn(linear[0].changes, 'fadeOutShape'), true);
 	assert.deepEqual(planSelectedClipFadeEdits({ ...request, edit: { kind: 'length', edge: 'out', frames: 0 } }), [
 		{ clipId: 'long', changes: { fadeOutFrames: 0 } }, { clipId: 'short', changes: { fadeOutFrames: 0 } },
 	]);

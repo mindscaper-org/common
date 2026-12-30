@@ -18,7 +18,7 @@ test('reversing an imported MIDI clip reverses held performance states at their 
 		[cc(0, 7, 30), cc(0, 11, 30), cc(12_000, 7, 80), cc(12_000, 11, 0), bend(12_000, 96), cc(30_000, 121, 0)],
 	]) {
 		const { project, sourceEvents } = fixture(events, 48_000);
-		const clip = { ...project.clips[0]!, reversed: true };
+		const clip = { ...project.clips[0], reversed: true };
 		const exported = reopenEvents(midiDocumentFromProject({ ...project, clips: [clip] }));
 		for (const frame of [5000, 20_000, 35_000, 45_000]) assert.deepEqual(stateAt(exported, frame), stateAt(sourceEvents, 48_000 - frame - 1), `reverse frame ${frame}`);
 	}
@@ -26,7 +26,7 @@ test('reversing an imported MIDI clip reverses held performance states at their 
 
 test('looped MIDI export resets performance controls to the source initial state before every repetition', () => {
 	const { project, sourceEvents } = fixture([cc(12_000, 7, 20), cc(12_000, 11, 40), cc(12_000, 64, 127), bend(12_000, 96)], 24_000);
-	const clip = project.clips[0]!;
+	const clip = project.clips[0];
 	const loop = { ...clip, ...clipLoopUpdateFields({ ...clip, durationFrames: 24_000 }, { periodFrames: 24_000, durationFrames: 72_000 }) };
 	const exported = reopenEvents(midiDocumentFromProject({ ...project, clips: [loop] }));
 	for (const frame of [5000, 18_000, 29_000, 42_000, 53_000, 66_000]) assert.deepEqual(stateAt(exported, frame), stateAt(sourceEvents, frame % 24_000), `loop frame ${frame}`);
@@ -47,7 +47,7 @@ function reopenEvents(document: ReturnType<typeof midiDocumentFromProject>): rea
 }
 
 function stateAt(events: readonly MidiFileEvent[], frame: number) {
-	const states = compileMidiExpression(events)[2]!.states;
-	const state = states[midiExpressionStateIndex(states, frame)]!;
+	const states = compileMidiExpression(events)[2].states;
+	const state = states[midiExpressionStateIndex(states, frame)];
 	return { volume: state.volume, expression: state.expression, sustain: state.sustain, bendRatio: state.bendRatio };
 }

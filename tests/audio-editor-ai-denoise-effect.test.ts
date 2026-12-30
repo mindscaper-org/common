@@ -31,10 +31,10 @@ test('stream admission retains its fixed rate, channel and closed-request limits
 test('rack admission accepts project rates and compensates both resamplers while native grants stay at 48 kHz', () => {
 	const effect = createEffect('ai-denoise');
 	for (const [rate, latency] of [[8000, 731], [16000, 1414], [44100, 3813], [48000, 4096], [96000, 8288], [192000, 16576], [768000, 66304]]) {
-		assert.doesNotThrow(() => aiDenoiseRackGeometry(rate!, 2));
-		assert.doesNotThrow(() => assertStandardRackEffectConfiguration({ id: 'rates', sampleRate: rate!, tracks: [] }, 'master', null, effect));
-		assert.equal(aiDenoiseLatencyFrames(rate!), latency);
-		assert.equal(effectLatencyFrames(effect, rate!), latency);
+		assert.doesNotThrow(() => aiDenoiseRackGeometry(rate, 2));
+		assert.doesNotThrow(() => assertStandardRackEffectConfiguration({ id: 'rates', sampleRate: rate, tracks: [] }, 'master', null, effect));
+		assert.equal(aiDenoiseLatencyFrames(rate), latency);
+		assert.equal(effectLatencyFrames(effect, rate), latency);
 	}
 	assert.throws(() => aiDenoiseRequest({ sessionId: '1'.repeat(40), sampleRate: 44100, channelCount: 2 }));
 	for (const rate of [0, NaN, 7999, 768001]) assert.throws(() => aiDenoiseRackGeometry(rate, 1));

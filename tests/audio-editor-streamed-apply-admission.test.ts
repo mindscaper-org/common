@@ -27,6 +27,6 @@ for (const frames of [140003, 129600000]) for (const scope of ['range', 'clip', 
 		renderDryTrackRange: async () => { throw new Error('Buffered PCM must not be rendered.'); },
 	});
 	await service.applySelectedAudacityEffect();
-	assert.equal(calls.length, 1); assert.equal(calls[0]![0]!.target.durationFrames, frames); assert.equal(state.audacityEffectProcessing, false);
+	assert.equal(calls.length, 1); assert.equal(calls[0][0].target.durationFrames, frames); assert.equal(state.audacityEffectProcessing, false);
 	assert.ok(state.lastAudacityEffect); lifetime.beginDisposal(); lifetime.finishDisposal();
 });

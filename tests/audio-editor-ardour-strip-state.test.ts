@@ -12,14 +12,14 @@ function open(text: string, midi = false) {
 	let ordinal = 0;
 	const document = parseArdourDocument(text);
 	const plan = buildTimelineInterchangeProject(document, { createStableId: prefix => `${prefix}-${++ordinal}`,
-		...(!!midi && { midiFiles: new Map([[document.media[0]!.id, ardourMidiBytes()]]) }) });
+		...(!!midi && { midiFiles: new Map([[document.media[0].id, ardourMidiBytes()]]) }) });
 	return createSoundscaperProject({ ...plan.project, mixer: plan.production.mixer });
 }
 
 test('opening an Ardour session retains bus mute and solo state', () => {
 	for (const controls of ['muted="yes" soloed="yes"', 'self-solo="1"']) {
 		const xml = ardourSession().replace('</Routes>', `<Route id="return" name="Return" default-type="audio" ${controls}><MuteMaster muted="1"/></Route></Routes>`);
-		const bus = open(xml).mixer.groups[0]!;
+		const bus = open(xml).mixer.groups[0];
 		assert.equal(bus.mute, true);
 		assert.equal(bus.solo, true);
 	}
@@ -27,10 +27,10 @@ test('opening an Ardour session retains bus mute and solo state', () => {
 
 test('opening an Ardour MIDI track retains MuteMaster state', () => {
 	const project = open(ardourMidiSession().replace('midi-playlist="30"/>', 'midi-playlist="30"><MuteMaster muted="1"/></Route>'), true);
-	assert.equal(project.tracks[0]!.mute, true);
+	assert.equal(project.tracks[0].mute, true);
 });
 
 test('opening a legacy Ardour bus retains its single-channel panner', () => {
 	const xml = ardourSession().replace('</Routes>', '<Route id="return" name="Return" default-type="audio"><IO><Panner><StreamPanner x="0.125"/></Panner></IO></Route></Routes>');
-	assert.equal(open(xml).mixer.groups[0]!.pan, -.75);
+	assert.equal(open(xml).mixer.groups[0].pan, -.75);
 });

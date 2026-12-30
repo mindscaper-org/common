@@ -38,7 +38,7 @@ function createFixture(
 		getProject: () => project,
 		publishDocumentSnapshot: () => { publishes += 1; },
 		// Node has no AudioBuffer constructor; the runtime reads these two methods.
-		sourceBuffers: bufferedSource ? new Map<string, AudioBuffer>([['source', {
+		sourceBuffers: bufferedSource ? new Map([['source', {
 			numberOfChannels: 1,
 			getChannelData: () => PCM,
 		} as unknown as AudioBuffer]]) : new Map<string, AudioBuffer>(),

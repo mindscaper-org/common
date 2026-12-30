@@ -57,7 +57,7 @@ test('product substitutions resolve the imported file, not its relative spelling
 });
 
 test('a source file cannot select two product stand-ins', () => {
-	const row = PRODUCT_STAND_IN_ALIASES[0]!;
+	const row = PRODUCT_STAND_IN_ALIASES[0];
 	assert.throws(() => createProductSubstitutionResolver(repositoryRoot, [
 		row, { ...row, standIn: 'src/soundscaper/other-runtime.ts' },
 	]), /Conflicting product substitutions/u);

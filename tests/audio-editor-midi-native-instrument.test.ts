@@ -13,7 +13,7 @@ test('native instrument identity and state survive track normalization', () => {
 	assert.throws(() => normalizeMidiTrackData({ version: 1, instrument: { ...instrument, binarySha256: 'bad' } }));
 	assert.throws(() => normalizeMidiTrackData({ version: 1, instrument: { ...instrument, format: 'ladspa' } }));
 	const track = withMidiTrackData({ type: 'audio', opaqueExtensions: {} }, { version: 1, instrument });
-	const carrier = (track.opaqueExtensions as Record<string, { instrument: string; nativeInstrument: unknown }>)['soundscaper.midi']!;
+	const carrier = (track.opaqueExtensions as Record<string, { instrument: string; nativeInstrument: unknown }>)['soundscaper.midi'];
 	assert.equal(carrier.instrument, 'triangle');
 	assert.deepEqual(carrier.nativeInstrument, instrument);
 	assert.deepEqual(readMidiTrack(JSON.parse(JSON.stringify(track)))?.instrument, instrument);
@@ -48,7 +48,7 @@ test('instrument assignment and note edits atomically publish native audio', asy
 		await fixture.service.setInstrument(trackId, instrument);
 		await fixture.service.addNote(clipId, { id: 'n', startFrame: 0, durationFrames: 100, pitch: 60, velocity: 100, channel: 0 });
 		const clip = fixture.project().clips.find(clip => clip.id === clipId)!;
-		assert.equal(fixture.pcm.get(clip.sourceId)![0]![20], 0.625);
+		assert.equal(fixture.pcm.get(clip.sourceId)![0][20], 0.625);
 	} finally { unregister(); }
 	const before = fixture.project();
 	await assert.rejects(fixture.service.updateNote(clipId, 'n', { pitch: 61 }), /native instrument/i);
@@ -63,8 +63,8 @@ test('reported native latency is removed once across successive source windows',
 	}));
 	try {
 		const renderer = await openMidiAudioRenderer({ version: 1, notes: [] }, instrument, 8000);
-		assert.deepEqual([...(await renderer.render(0, 4))[0]!], [0, 1, 2, 3]);
-		assert.deepEqual([...(await renderer.render(4, 3))[0]!], [4, 5, 6]);
+		assert.deepEqual([...(await renderer.render(0, 4))[0]], [0, 1, 2, 3]);
+		assert.deepEqual([...(await renderer.render(4, 3))[0]], [4, 5, 6]);
 		await renderer.close();
 	} finally { unregister(); }
 });

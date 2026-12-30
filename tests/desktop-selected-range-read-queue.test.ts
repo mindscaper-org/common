@@ -67,7 +67,7 @@ test('a selected read keeps its slot until the response body completes', async (
 	const queued = request(4).then((response) => { queuedSettled = true; return response; });
 	await new Promise<void>((resolve) => { setImmediate(resolve); });
 	assert.equal(queuedSettled, false, 'the fifth response waits for a body to finish');
-	await active[0]!.arrayBuffer();
+	await active[0].arrayBuffer();
 	const admitted = await queued;
 	assert.equal(admitted.status, 206);
 	await Promise.all([...active.slice(1), admitted].map((response) => response.arrayBuffer()));

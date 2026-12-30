@@ -42,7 +42,7 @@ function createHarness(): Readonly<{
 				openVendorUi: ({ windowHandleId }) => windowHandleId,
 				closeVendorUi: () => undefined,
 			};
-			return new Promise<PluginHostProcess>((resolve, reject) => {
+			return new Promise((resolve, reject) => {
 				pending.push({ launch, resolve: () => { resolve(process); }, reject });
 			});
 		},

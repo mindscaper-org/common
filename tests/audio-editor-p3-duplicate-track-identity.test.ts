@@ -43,7 +43,7 @@ for (const trackId of ['__proto__', 'constructor', 'toString', 'voice']) for (co
 		const duplicate = after.tracks.find(track => track.id !== trackId); assert.ok(duplicate);
 		const copiedIds = duplicate.clipIds; assert.ok(Array.isArray(copiedIds)); assert.equal(copiedIds.length, 1);
 		const copied = after.clips.find(clip => clip.id === copiedIds[0]); assert.ok(copied);
-		assert.equal(copied.sourceId, before.clips[0]!.sourceId); assert.equal(copied.timelineStartFrame, 4800);
+		assert.equal(copied.sourceId, before.clips[0].sourceId); assert.equal(copied.timelineStartFrame, 4800);
 		assert.equal(copied.sourceStartFrame, 0); assert.equal(copied.durationFrames, 4800); assert.equal(copied.sourceDurationFrames, 4800);
 		assert.deepEqual(after.tracks.find(track => track.id === trackId)?.clipIds, [clip.id]);
 		controller.actions.edit.undo(); assert.deepEqual(controller.project?.tracks, before.tracks); assert.deepEqual(controller.project?.clips, before.clips);

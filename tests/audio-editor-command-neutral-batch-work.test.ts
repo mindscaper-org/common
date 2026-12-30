@@ -57,7 +57,7 @@ test('a track display command leaves clip authority intact without building timi
 	};
 	try {
 		const applied = applySoundscaperProjectCommand(project, { type: 'track/update', trackId: 'audio', changes: { displayMode: 'spectrogram' } }, { now: NOW });
-		assert.equal(applied.tracks[0]!.displayMode, 'spectrogram');
+		assert.equal(applied.tracks[0].displayMode, 'spectrogram');
 		assert.deepEqual(applied.clips, project.clips);
 		assert.equal(signatures, 0);
 	} finally { Array.prototype.map = original; }

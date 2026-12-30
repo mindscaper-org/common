@@ -145,7 +145,7 @@ test('a track queues each distinct cut once and prepares the union of its cut sp
 					assert.equal(keys.length, expected.size);
 					const cuts = catalog.prepare(trackId);
 					assert.ok(cuts);
-					assert.ok(cuts.every((cut, index) => !index || cuts[index - 1]![1] < cut[0]));
+					assert.ok(cuts.every((cut, index) => !index || cuts[index - 1][1] < cut[0]));
 					const spans = appends.filter(([id]) => id === trackId).map(([, span]) => span);
 					assert.deepEqual(remainingRangesAfterCuts(0, 400, cuts),
 						modelRemainingRanges({ timelineStartFrame: 0, durationFrames: 400 }, spans));

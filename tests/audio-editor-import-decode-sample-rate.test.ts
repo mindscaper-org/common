@@ -197,7 +197,7 @@ test('a browser that cannot decode at the source rate still imports the file', a
 	// must not have consumed the bytes the fallback still needs.
 	assert.equal(rejecting.realtime.decoded[0], encoded, 'the fallback decoded the original bytes');
 	assert.notEqual(
-		OfflineContextStub.instances[0]!.decoded[0], encoded,
+		OfflineContextStub.instances[0].decoded[0], encoded,
 		'the pinned attempt decoded a copy',
 	);
 	await rejecting.engine.dispose();

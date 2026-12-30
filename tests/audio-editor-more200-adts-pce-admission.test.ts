@@ -27,9 +27,9 @@ for (const generic of [true, false]) test(`File Import preserves native AAC prog
 		await controller.ready; await controller.actions.project.importFiles([file], { destination: 'timeline' });
 		assert.equal(decodes, 1);
 		const project = controller.getSnapshot().project; assert.ok(validateAudioEditorProjectV17(project)); assert.equal(project.sources.length, 1);
-		const source = project.sources[0]!; assert.equal(source.frameCount, 6144); assert.equal(source.sampleRate, 48_000); assert.equal(source.channelCount, 2);
+		const source = project.sources[0]; assert.equal(source.frameCount, 6144); assert.equal(source.sampleRate, 48_000); assert.equal(source.channelCount, 2);
 		const actual: number[][] = [[], []];
-		for await (const chunk of store.readSourceChunks(source.storageKey)) for (let channel = 0; channel < 2; channel++) actual[channel]!.push(...chunk.channels[channel]!);
+		for await (const chunk of store.readSourceChunks(source.storageKey)) for (let channel = 0; channel < 2; channel++) actual[channel].push(...chunk.channels[channel]);
 		assert.deepEqual(actual, [Array.from(input.getChannelData(0)), Array.from(input.getChannelData(1))]);
 	} finally { await controller.dispose(); }
 });
@@ -64,7 +64,7 @@ test('healthy incremental profiles, desktop codecs, invalid ADTS and unsupported
 	assert.equal(await nativeContainerAudioAdmission(new Blob([source]), { ...options, codecRuntime: { [DESKTOP_MAIN_AUDIO_CODEC_RUNTIME_MARKER]: true } }), null);
 	assert.equal(await nativeContainerAudioAdmission(new Blob([new ArrayBuffer(32 * 1024 ** 2 + 1)]), options), null);
 	for (const [at, mask] of [[0, 1], [2, 0x80], [6, 1]] as const) {
-		const bytes = source.slice(); bytes[at] = bytes[at]! ^ mask;
+		const bytes = source.slice(); bytes[at] = bytes[at] ^ mask;
 		assert.equal(await nativeContainerAudioAdmission(new Blob([bytes]), options), null);
 	}
 	assert.equal(calls, 0);

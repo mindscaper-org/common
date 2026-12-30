@@ -37,7 +37,7 @@ for (const [id, name, invoke] of operations) test(`${id} ${name} indexes immutab
 
 test('small immutable punch targets keep short-circuit reads of the project catalog', () => {
 	const project = fixture();
-	project.tracks[0]!.clipIds = ['clip-0'];
+	project.tracks[0].clipIds = ['clip-0'];
 	let descriptorReads = 0;
 	const original = Object.getOwnPropertyDescriptor;
 	Object.getOwnPropertyDescriptor = function (value, key) {

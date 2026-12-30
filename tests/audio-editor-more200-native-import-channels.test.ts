@@ -27,13 +27,13 @@ for (const channelCount of [1, 6]) test(`standalone native File Import retains $
 		const project = controller.getSnapshot().project;
 		assert.ok(validateAudioEditorProjectV17(project));
 		assert.equal(project.sources.length, 1);
-		const source = project.sources[0]!;
+		const source = project.sources[0];
 		assert.equal(source.channelCount, channelCount);
 		assert.equal(source.sampleRate, 48_000);
 		assert.equal(source.frameCount, input.length);
 		const chunks: (readonly Float32Array[])[] = [];
 		for await (const chunk of store.readSourceChunks(source.storageKey)) chunks.push(chunk.channels);
 		assert.equal(chunks.length, 1);
-		for (let channel = 0; channel < channelCount; channel++) assert.deepEqual(chunks[0]![channel], input.getChannelData(channel));
+		for (let channel = 0; channel < channelCount; channel++) assert.deepEqual(chunks[0][channel], input.getChannelData(channel));
 	} finally { await controller.dispose(); }
 });

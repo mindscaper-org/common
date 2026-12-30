@@ -61,7 +61,7 @@ for (const motions of [0, 300]) for (const heldModifiers of [false, true]) test(
 			await waitForImmediate();
 		});
 		assert.equal(commits.length, 1, 'leaving the surface saves the completed interaction');
-		const completed = commits[0]!;
+		const completed = commits[0];
 		assert.equal(completed.events.length, motions === 300 ? 256 : heldModifiers ? 10 : 4);
 		assert.ok(completed.events.length <= 256);
 		assert.deepEqual(completed.events.at(-1), { kind: 'focus', focused: false, sequence: completed.events.length - 1 });
@@ -73,7 +73,7 @@ for (const motions of [0, 300]) for (const heldModifiers of [false, true]) test(
 			await waitForImmediate();
 		});
 		assert.equal(commits.length, 2, 'the next normal keyboard interaction remains usable');
-		assert.deepEqual(commits[1]!.events.map((event) => event.kind === 'focus'
+		assert.deepEqual(commits[1].events.map((event) => event.kind === 'focus'
 			? `focus:${event.focused}` : `${event.kind}:${event.phase}`),
 		['focus:true', 'keyboard:down', 'keyboard:up', 'focus:false']);
 	} finally {
@@ -105,7 +105,7 @@ test('one busy OpenFX Interact draw collapses queued draft replays without chang
 			await waitForImmediate();
 		});
 		assert.equal(mounted.commits.length, 1);
-		const completed = mounted.commits[0]!;
+		const completed = mounted.commits[0];
 		assert.equal(completed.events.length, 164);
 		assert.deepEqual(completed.events.map(event => event.sequence), createFixtureArray(164, (index) => index));
 		assert.deepEqual(completed.events.at(-1), { kind: 'focus', focused: false, sequence: 163 });

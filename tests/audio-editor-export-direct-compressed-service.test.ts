@@ -63,21 +63,21 @@ test('export service routes every canonical realtime compressed format with exac
 		}, label);
 		assert.deepEqual(fixture.preflightBytes, [fixture.plan.requiredTemporaryBytes], label);
 		assert.equal(fixture.encoderOptions.length, 1, label);
-		assert.equal(fixture.encoderOptions[0]!.float, entry.float, label);
-		assert.equal(fixture.encoderOptions[0]!.bitDepth, entry.bitDepth, label);
-		assert.equal(fixture.encoderOptions[0]!.dither, entry.stagingDither, label);
+		assert.equal(fixture.encoderOptions[0].float, entry.float, label);
+		assert.equal(fixture.encoderOptions[0].bitDepth, entry.bitDepth, label);
+		assert.equal(fixture.encoderOptions[0].dither, entry.stagingDither, label);
 		assert.equal(fixture.ffmpegSettings.length, 1, label);
-		assert.equal(fixture.ffmpegSettings[0]!.applyDither, entry.applyDither, label);
-		assert.equal(fixture.ffmpegSettings[0]!.bitDepth, entry.bitDepth, label);
+		assert.equal(fixture.ffmpegSettings[0].applyDither, entry.applyDither, label);
+		assert.equal(fixture.ffmpegSettings[0].bitDepth, entry.bitDepth, label);
 		for (const [key, value] of Object.entries(fixture.plan.encoding)) {
 			if (['bitDepth', 'channelCount', 'channelMapping', 'inputChannelCount'].includes(key)) continue;
-			assert.deepEqual(fixture.ffmpegSettings[0]![key], value, `${label}:${key}`);
+			assert.deepEqual(fixture.ffmpegSettings[0][key], value, `${label}:${key}`);
 		}
-		assert.equal(fixture.stagedPcm[0]!.length, fixture.plan.channelCount, `${label}:staged channels`);
-		assert.equal(fixture.ffmpegSettings[0]!.inputChannelCount, fixture.plan.channelCount, `${label}:input channels`);
-		assert.equal(fixture.ffmpegSettings[0]!.channelCount, fixture.plan.channelCount, `${label}:output channels`);
-		assert.equal(fixture.ffmpegSettings[0]!.channelMapping, 'preserve', `${label}:mapping`);
-		assert.equal(fixture.ffmpegArgs[0]!.some((argument) => argument.includes('pan=')), false, `${label}:FFmpeg pan`);
+		assert.equal(fixture.stagedPcm[0].length, fixture.plan.channelCount, `${label}:staged channels`);
+		assert.equal(fixture.ffmpegSettings[0].inputChannelCount, fixture.plan.channelCount, `${label}:input channels`);
+		assert.equal(fixture.ffmpegSettings[0].channelCount, fixture.plan.channelCount, `${label}:output channels`);
+		assert.equal(fixture.ffmpegSettings[0].channelMapping, 'preserve', `${label}:mapping`);
+		assert.equal(fixture.ffmpegArgs[0].some((argument) => argument.includes('pan=')), false, `${label}:FFmpeg pan`);
 		assertOrdered(fixture.events, 'picker', 'render:realtime', label);
 		assertOrdered(fixture.events, 'staging:close', 'ffmpeg:stat', label);
 		assertOrdered(fixture.events, 'ffmpeg:stat', 'target:open', label);
@@ -123,12 +123,12 @@ test('realtime compressed exports map staged mono and custom PCM exactly once', 
 		);
 		assert.deepEqual(fixture.errors, [], entry.format);
 		assert.equal(fixture.stagedPcm.length, 1, entry.format);
-		assertPcmClose(fixture.stagedPcm[0]!, entry.expected, entry.format);
+		assertPcmClose(fixture.stagedPcm[0], entry.expected, entry.format);
 		assert.equal(plan.encoding.channelMapping.mode, entry.expectedMode, entry.format);
-		assert.equal(fixture.ffmpegSettings[0]!.inputChannelCount, plan.channelCount, entry.format);
-		assert.equal(fixture.ffmpegSettings[0]!.channelCount, plan.channelCount, entry.format);
-		assert.equal(fixture.ffmpegSettings[0]!.channelMapping, 'preserve', entry.format);
-		assert.equal(fixture.ffmpegArgs[0]!.some((argument) => argument.includes('pan=')), false, entry.format);
+		assert.equal(fixture.ffmpegSettings[0].inputChannelCount, plan.channelCount, entry.format);
+		assert.equal(fixture.ffmpegSettings[0].channelCount, plan.channelCount, entry.format);
+		assert.equal(fixture.ffmpegSettings[0].channelMapping, 'preserve', entry.format);
+		assert.equal(fixture.ffmpegArgs[0].some((argument) => argument.includes('pan=')), false, entry.format);
 	}
 });
 
@@ -431,10 +431,10 @@ function assertPcmClose(
 ): void {
 	assert.equal(actual.length, expected.length, message);
 	for (let channel = 0; channel < expected.length; channel += 1) {
-		assert.equal(actual[channel]!.length, expected[channel]!.length, `${message}: channel ${channel}`);
-		for (let frame = 0; frame < expected[channel]!.length; frame += 1) {
+		assert.equal(actual[channel].length, expected[channel].length, `${message}: channel ${channel}`);
+		for (let frame = 0; frame < expected[channel].length; frame += 1) {
 			assert.ok(
-				Math.abs(actual[channel]![frame]! - expected[channel]![frame]!) < 1e-6,
+				Math.abs(actual[channel][frame] - expected[channel][frame]) < 1e-6,
 				`${message}: channel ${channel}, frame ${frame}`,
 			);
 		}

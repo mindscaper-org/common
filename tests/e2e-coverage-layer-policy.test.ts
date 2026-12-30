@@ -75,9 +75,9 @@ test('configuration identity binds the reason, exact Node entrypoints and review
 	const reorderedKeys = Object.fromEntries(Object.entries(policy).reverse());
 	assert.equal(digestCoverageTestLayers(reorderedKeys), original);
 	for (const alter of [
-		(value: ReturnType<typeof fixture>) => { value.sources[0]!.reason += ' Reviewed change.'; },
-		(value: ReturnType<typeof fixture>) => { value.sources[0]!.nodeTests = ['tests/another.test.ts']; },
-		(value: ReturnType<typeof fixture>) => { value.sources[0]!.nativeWitness.title = 'another actual interaction'; },
+		(value: ReturnType<typeof fixture>) => { value.sources[0].reason += ' Reviewed change.'; },
+		(value: ReturnType<typeof fixture>) => { value.sources[0].nodeTests = ['tests/another.test.ts']; },
+		(value: ReturnType<typeof fixture>) => { value.sources[0].nativeWitness.title = 'another actual interaction'; },
 	]) {
 		const changed = fixture(); alter(changed);
 		assert.notEqual(digestCoverageTestLayers(changed), original);
@@ -98,7 +98,7 @@ test('unknown fields and accessor-based policy records fail before eligibility c
 	for (const changed of [
 		{ ...policy, sourcePrefixes: ['src/'] },
 		{ ...policy, sources: [{ ...policy.sources[0], nativeFallback: true }] },
-		{ ...policy, sources: [{ ...policy.sources[0], nativeWitness: { ...policy.sources[0]!.nativeWitness, rootCountsAreEnough: true } }] },
+		{ ...policy, sources: [{ ...policy.sources[0], nativeWitness: { ...policy.sources[0].nativeWitness, rootCountsAreEnough: true } }] },
 	]) assert.throws(() => parseCoverageTestLayers(changed), /missing or unknown fields/u);
 	const getter = fixture();
 	Object.defineProperty(getter.sources[0], 'path', { enumerable: true, get() { throw new Error('must not read getters'); } });
@@ -111,21 +111,21 @@ test('source policies reject prefixes, globs, traversal, generated files, declar
 		'src\\example.ts', 'src/./example.ts', 'generated/opaque.js', 'src/generated/example.ts',
 		'src/model.generated.ts', 'src/model.test.ts', 'src/model.d.ts', 'tests/example.test.ts', 'src/__tests__/example.ts',
 	]) {
-		const policy = fixture(); policy.sources[0]!.path = path;
+		const policy = fixture(); policy.sources[0].path = path;
 		assert.throws(() => parseCoverageTestLayers(policy), /exact safe production source/u, path);
 	}
-	const reviewedPureUiLeaf = fixture(); reviewedPureUiLeaf.sources[0]!.path = 'src/common/editor/ui/inspector/macro-run-target.ts';
+	const reviewedPureUiLeaf = fixture(); reviewedPureUiLeaf.sources[0].path = 'src/common/editor/ui/inspector/macro-run-target.ts';
 	assert.doesNotThrow(() => parseCoverageTestLayers(reviewedPureUiLeaf), 'an exact reviewed pure UI leaf is allowed without admitting the UI directory');
 });
 
 test('source entries and Node test bindings must be unique and canonically sorted', () => {
-	const duplicate = fixture(); duplicate.sources.push({ ...duplicate.sources[0]! });
+	const duplicate = fixture(); duplicate.sources.push({ ...duplicate.sources[0] });
 	assert.throws(() => parseCoverageTestLayers(duplicate), /duplicates/u);
-	const unordered = fixture(); unordered.sources.push({ ...unordered.sources[0]!, path: 'src/a.ts' });
+	const unordered = fixture(); unordered.sources.push({ ...unordered.sources[0], path: 'src/a.ts' });
 	assert.throws(() => parseCoverageTestLayers(unordered), /sorted by code unit/u);
 	for (const nodeTests of [[], ['tests/example.test.ts', 'tests/example.test.ts'], ['tests/z.test.ts', 'tests/a.test.ts'],
 		['tests/browser/example.spec.js'], ['tests/helpers/example.test.ts'], ['tests/*.test.ts']]) {
-		const policy = fixture(); policy.sources[0]!.nodeTests = nodeTests;
+		const policy = fixture(); policy.sources[0].nodeTests = nodeTests;
 		assert.throws(() => parseCoverageTestLayers(policy), /test paths|entrypoint paths/u);
 	}
 });
@@ -138,7 +138,7 @@ test('native witness selectors need a real spec shape, exact title and configure
 		{ spec: 'tests/browser/example.spec.js', title: 'imports media', surfaces: ['invented-runtime'] },
 		{ spec: 'tests/browser/example.spec.js', title: 'imports media', surfaces: [surface, surface] },
 	]) {
-		const policy = fixture(); policy.sources[0]!.nativeWitness = nativeWitness;
+		const policy = fixture(); policy.sources[0].nativeWitness = nativeWitness;
 		assert.throws(() => parseCoverageTestLayers(policy), /witness|native test title/u);
 	}
 });
@@ -147,11 +147,11 @@ test('unbuilt, artifact, stale or wrong-surface Node ownership fails without a n
 	const policy = fixture();
 	const missing = inventory(); missing.sources.shift();
 	assert.throws(() => resolveCoverageTestLayers({ policy, inventory: missing }), /absent from the executable inventory/u);
-	const artifact = inventory(); artifact.sources[0]!.origin = 'artifact';
+	const artifact = inventory(); artifact.sources[0].origin = 'artifact';
 	assert.throws(() => resolveCoverageTestLayers({ policy, inventory: artifact }), /not a repository source/u);
-	const stale = inventory(); stale.sources[0]!.sha256 = `sha256:${'0'.repeat(64)}`;
+	const stale = inventory(); stale.sources[0].sha256 = `sha256:${'0'.repeat(64)}`;
 	assert.throws(() => resolveCoverageTestLayers({ policy, inventory: stale }), /changed since its eligibility review/u);
-	const wrongSurface = inventory(); wrongSurface.sources[0]!.surfaces = ['browser-chromium-framescaper-renderer'];
+	const wrongSurface = inventory(); wrongSurface.sources[0].surfaces = ['browser-chromium-framescaper-renderer'];
 	assert.throws(() => resolveCoverageTestLayers({ policy, inventory: wrongSurface }), /does not own the source/u);
 });
 

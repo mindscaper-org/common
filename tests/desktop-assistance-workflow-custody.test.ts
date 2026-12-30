@@ -58,10 +58,10 @@ test('workflow jobs own one pathless namespace with authenticated external and p
 			outputs: [voiceActivity, transcript, captions].map(({ workflowClaim }) => workflowClaim),
 		});
 		assert.deepEqual(custody.validateWorkflow(request), request);
-		const stage = assistanceWorkflowStageGraph(request.workflowId)[0]!;
+		const stage = assistanceWorkflowStageGraph(request.workflowId)[0];
 		const resolution = custody.resolveStage({ request, stage, stageIndex: 0, stageCount: 3,
-			inputs: [request.inputs[0]!], outputs: [request.outputs[0]!],
-			models: [request.models[0]!], signal: new AbortController().signal });
+			inputs: [request.inputs[0]], outputs: [request.outputs[0]],
+			models: [request.models[0]], signal: new AbortController().signal });
 		assert.equal(resolution.outcome, 'resolved');
 		assert.deepEqual(resolution.custody.inputClaimIds, [detectAudio.custody.claimId]);
 

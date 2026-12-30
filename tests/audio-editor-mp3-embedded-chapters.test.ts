@@ -39,7 +39,7 @@ test('native MP3 chapters write ID3 CHAP frames with literal UTF-8 titles and mi
 		assert.equal(view.getUint32(offset + 8), 0xffff_ffff);
 		assert.equal(view.getUint32(offset + 12), 0xffff_ffff);
 		assert.equal(new TextDecoder().decode(chapter.payload.subarray(offset + 16, offset + 20)), 'TIT2');
-		assert.equal(new TextDecoder().decode(chapter.payload.subarray(offset + 27)), chapters[index]!.title);
+		assert.equal(new TextDecoder().decode(chapter.payload.subarray(offset + 27)), chapters[index].title);
 	}
 });
 
@@ -49,8 +49,8 @@ test('MP3 tables of contents support more than 255 labels with ordered nested no
 	assert.equal(actual.filter(({ id }) => id === 'CHAP').length, 300);
 	const contents = actual.filter(({ id }) => id === 'CTOC');
 	assert.equal(contents.length, 3);
-	assert.equal(contents.filter(({ payload }) => payload[payload.indexOf(0) + 1]! & 2).length, 1);
-	assert.equal(contents.every(({ payload }) => payload[payload.indexOf(0) + 1]! & 1), true);
+	assert.equal(contents.filter(({ payload }) => payload[payload.indexOf(0) + 1] & 2).length, 1);
+	assert.equal(contents.every(({ payload }) => payload[payload.indexOf(0) + 1] & 1), true);
 	const children = contents.map(({ payload }) => payload[payload.indexOf(0) + 2]);
 	assert.deepEqual(children, [2, 255, 45]);
 });

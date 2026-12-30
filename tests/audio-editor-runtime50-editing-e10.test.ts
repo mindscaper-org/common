@@ -20,8 +20,8 @@ test('E10 multi-track removal visits surviving auto-duck racks and detector rout
 	const survivor = normalizeEffect({ id: 'survivor', type: 'audacity-auto-duck', context: { controlTrackId: 'old' } });
 	const other = { tracks: [{ id: 'old', clipIds: [], effects: [] }, { id: 'actual', clipIds: [], effects: [survivor] }], clips: [], master: { effects: [] }, mixer: { routes: {}, groups: [], sends: [], edges: [edge('rerouted', 'actual', { kind: 'effect-sidechain', strip: { kind: 'track', id: 'actual' }, effectId: 'survivor' })] } };
 	removeTracksAndDependents(other, ['old']);
-	assert.equal(other.tracks[0]!.effects[0]!.enabled, true);
-	const survivorContext = other.tracks[0]!.effects[0]!.context;
+	assert.equal(other.tracks[0].effects[0].enabled, true);
+	const survivorContext = other.tracks[0].effects[0].context;
 	assert.ok(survivorContext && 'controlTrackId' in survivorContext);
 	assert.equal(survivorContext.controlTrackId, 'actual');
 });

@@ -32,13 +32,13 @@ test('grandchild output invalidates a saved ancestor even without an ancestor re
 	const after = await resolveSubprojectGraph('child', 'library', load);
 	assert.equal(before.project.revision, after.project.revision);
 	assert.notEqual(before.digest, after.digest);
-	assert.notEqual(before.children[0]!.node?.digest, after.children[0]!.node?.digest);
+	assert.notEqual(before.children[0].node?.digest, after.children[0].node?.digest);
 });
 
 test('pinned and foreign-library links retain their installed audio without reading another project', async () => {
 	let child = nest(fixture('child'), 'pinned');
 	const metadata = child.metadata as { subprojects: { followLatest: boolean }[] };
-	metadata.subprojects[0]!.followLatest = false;
+	metadata.subprojects[0].followLatest = false;
 	child = nest(child, 'foreign', 'other-library');
 	const node = await resolveSubprojectGraph('child', 'library', id => {
 		assert.equal(id, 'child'); return Promise.resolve(child);
@@ -48,7 +48,7 @@ test('pinned and foreign-library links retain their installed audio without read
 
 test('a pinned dependency cannot hide an indirect cycle during link admission', async () => {
 	const child = nest(fixture('child'), 'grandchild');
-	(child.metadata as { subprojects: { followLatest: boolean }[] }).subprojects[0]!.followLatest = false;
+	(child.metadata as { subprojects: { followLatest: boolean }[] }).subprojects[0].followLatest = false;
 	const documents = new Map([['child', child], ['grandchild', nest(fixture('grandchild'), 'parent')]]);
 	await assert.rejects(assertSubprojectGraphAcyclic('child', 'library', id => Promise.resolve(documents.get(id) ?? null), ['parent']), /cycle/iu);
 });
@@ -69,7 +69,7 @@ test('a deleted nested edit falls back to its saved proxy so a sibling’s new m
 });
 
 test('admission shares repeated project branches while preserving every independent placement', async () => {
-	const documents = new Map<string, SubprojectDocument>([['leaf', fixture('leaf')]]);
+	const documents = new Map([['leaf', fixture('leaf')]]);
 	let child = 'leaf';
 	for (let depth = 1; depth <= 4; depth++) {
 		const id = `stage-${depth}`;
@@ -92,7 +92,7 @@ test('admission shares repeated project branches while preserving every independ
 
 test('a shared branch is depth-checked again if reached on a deeper path', async () => {
 	const leaf = nest(fixture('shared'), 'terminal');
-	const documents = new Map<string, SubprojectDocument>([['shared', leaf], ['terminal', fixture('terminal')]]);
+	const documents = new Map([['shared', leaf], ['terminal', fixture('terminal')]]);
 	let child = 'shared';
 	for (let depth = 5; depth >= 0; depth--) {
 		const id = `branch-${depth}`;

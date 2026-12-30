@@ -81,8 +81,8 @@ test('mono conversion is not requested for compatible or empty destination track
 	] as const) {
 		const sourceClipboard = clipboard({
 			tracks: [{
-				...clipboard().tracks[0]!,
-				clips: [{ ...clipboard().tracks[0]!.clips[0]!, sourceId }],
+				...clipboard().tracks[0],
+				clips: [{ ...clipboard().tracks[0].clips[0], sourceId }],
 			}],
 		});
 		assert.deepEqual(planPasteMonoConversion({
@@ -141,10 +141,10 @@ test('cross-project source metadata and legacy track types are resolved without 
 test('a mixed clipboard track converts only its stereo source roots', () => {
 	const mixed = clipboard({
 		tracks: [{
-			...clipboard().tracks[0]!,
+			...clipboard().tracks[0],
 			clips: [
-				{ ...clipboard().tracks[0]!.clips[0]!, sourceId: 'mono-source' },
-				{ ...clipboard().tracks[0]!.clips[0]!, key: 'stereo', sourceId: 'stereo-source' },
+				{ ...clipboard().tracks[0].clips[0], sourceId: 'mono-source' },
+				{ ...clipboard().tracks[0].clips[0], key: 'stereo', sourceId: 'stereo-source' },
 			],
 		}],
 	});
@@ -186,8 +186,8 @@ test('planning fails closed when referenced source channel metadata is unavailab
 	assert.throws(() => planPasteMonoConversion({
 		clipboard: clipboard({
 			tracks: [{
-				...clipboard().tracks[0]!,
-				clips: [{ ...clipboard().tracks[0]!.clips[0]!, sourceId: 'missing-source' }],
+				...clipboard().tracks[0],
+				clips: [{ ...clipboard().tracks[0].clips[0], sourceId: 'missing-source' }],
 			}],
 		}),
 		project: project(),

@@ -29,7 +29,7 @@ for (const browserFile of [true, false]) test(`legacy Allegro text survives ${br
 	assert.equal(saved.tracks[0]?.name, 'Café');
 	const data = readMidiClip(saved.clips[0]);
 	assert.ok(data);
-	assert.equal(new TextDecoder().decode(Uint8Array.from(data.interchange!.events[0]!.data)), 'Café');
+	assert.equal(new TextDecoder().decode(Uint8Array.from(data.interchange!.events[0].data)), 'Café');
 	await fixture.service.exportFile('midi');
 	const bytes = fixture.saves[0]?.bytes;
 	assert.ok(bytes instanceof Uint8Array);

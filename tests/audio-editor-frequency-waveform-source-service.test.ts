@@ -88,7 +88,7 @@ test('source invalidation removes runtime and persistent frequency waveform data
 
 test('failed persistent invalidation cannot revive source-identical stale analysis', async () => {
 	const fresh = analysis();
-	fresh.levels[0]!.bands.low[0]!.maximums[0] = 0.75;
+	fresh.levels[0].bands.low[0].maximums[0] = 0.75;
 	const fixture = createFixture({
 		cached: analysis(),
 		generate: async () => fresh,
@@ -161,7 +161,7 @@ test('returning to a resident configuration obsoletes an in-flight crossover req
 test('source invalidation aborts active frequency analysis', async () => {
 	let activeSignal: AbortSignal | undefined;
 	const fixture = createFixture({
-		generate: async (_crossovers, signal) => new Promise<FrequencyWaveformAnalysis>((resolve, reject) => {
+		generate: async (_crossovers, signal) => new Promise((resolve, reject) => {
 			activeSignal = signal;
 			signal.addEventListener('abort', () => reject(signal.reason), { once: true });
 		}),
@@ -235,7 +235,7 @@ test('frequency analysis limits concurrent source generation', async () => {
 		generateFromStore: async () => {
 			active += 1;
 			maximumActive = Math.max(maximumActive, active);
-			return new Promise<FrequencyWaveformAnalysis>((resolve) => {
+			return new Promise((resolve) => {
 				releases.push(() => {
 					active -= 1;
 					resolve(analysis());
@@ -285,11 +285,11 @@ test('resident byte budget evicts least-recently-used heavy analyses', async () 
 	});
 
 	for (const index of [0, 1, 0, 2]) {
-		assert.ok(await fixture.service.requestFrequencyWaveform(fixture.clips[index]!.id, CROSSOVERS));
+		assert.ok(await fixture.service.requestFrequencyWaveform(fixture.clips[index].id, CROSSOVERS));
 	}
 	assert.deepEqual([...fixture.resident.keys()], ['source-0', 'source-2']);
 	assert.equal(fixture.generated(), 3, 'the resident hit refreshes source 0 without regenerating it');
-	assert.ok(await fixture.service.requestFrequencyWaveform(fixture.clips[3]!.id, CROSSOVERS));
+	assert.ok(await fixture.service.requestFrequencyWaveform(fixture.clips[3].id, CROSSOVERS));
 	assert.deepEqual([...fixture.resident.keys()], ['source-2', 'source-3']);
 	assert.equal(fixture.resident.has('source-3'), true, 'the just-published source remains resident');
 });

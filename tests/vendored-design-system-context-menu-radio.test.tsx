@@ -54,7 +54,7 @@ test('keyboard navigation includes radios, skips disabled and nested items, and 
 		await menu.key('End');
 		assert.equal(menu.focused(), menu.last);
 		await act(async () => {
-			reactProps(menu.last).onKeyDown!({ key: 'Enter', preventDefault() {} });
+			reactProps(menu.last).onKeyDown({ key: 'Enter', preventDefault() {} });
 		});
 		assert.equal(menu.activationCount(), 1);
 		assert.equal(menu.closeCount(), 1);
@@ -112,7 +112,7 @@ async function mountMenu(context: TestContext): Promise<{
 	const menu = dom.one('[role="menu"]');
 	const first = menu.querySelector('[role="menuitemradio"]')!;
 	const ordinary = menu.querySelector('[role="menuitem"]')!;
-	const last = menu.querySelectorAll('[role="menuitemradio"]')[2]!;
+	const last = menu.querySelectorAll('[role="menuitemradio"]')[2];
 	// The test DOM supports selector lists but not :scope or :not. Supply
 	// those two operations while deriving membership from the real selector.
 	const querySelectorAll = menu.querySelectorAll.bind(menu);

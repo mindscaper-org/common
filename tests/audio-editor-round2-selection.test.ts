@@ -16,7 +16,7 @@ test('Cursor to track end uses the selected track end on either side of the curs
 	await controller.actions.generators.generate('tone', { amplitude: 0.4, channelCount: 1,
 		durationSeconds: 0.8, frequency: 440 });
 	const project = controller.getSnapshot().project!;
-	const clip = project.clips[0]!;
+	const clip = project.clips[0];
 	controller.actions.track.add({ name: 'Long recording' });
 	await controller.actions.generators.generate('tone', { amplitude: 0.4, channelCount: 1,
 		durationSeconds: 2, frequency: 220 });

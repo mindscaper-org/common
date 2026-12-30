@@ -75,7 +75,7 @@ for (const failure of ['none', 'write', 'peaks', 'other-native'] as const) test(
 	} });
 	const pending = harness.service.persistAudacityEffectResults([{ target: { ...target('track'), sourceSampleRate: 1000 }, channels }], 'audacity-invert');
 	if (failure === 'none') {
-		await pending; assertPcmSamplesEqual(persisted, channels[0]!); assert.equal(harness.events.commits.length, 1);
+		await pending; assertPcmSamplesEqual(persisted, channels[0]); assert.equal(harness.events.commits.length, 1);
 	} else {
 		await assert.rejects(pending, error); assert.equal(harness.events.commits.length, 0);
 		assert.deepEqual(harness.events.sourcesAborted, failure === 'write' ? ['audacity-effect-1'] : []);

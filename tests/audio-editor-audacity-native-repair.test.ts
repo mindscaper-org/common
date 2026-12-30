@@ -117,7 +117,7 @@ test('native repair infers one missing span between implicit offsets and patches
 		assert.equal(repairAudacityNativeCopy(db).repairedReferences, 1);
 		const repaired = db.exec('SELECT dict, doc FROM project')[0]!.values[0]!;
 		const expected = (original[1] as Uint8Array).slice();
-		new DataView(expected.buffer).setBigInt64(report.missing[0]!.valueOffset, -3n, true);
+		new DataView(expected.buffer).setBigInt64(report.missing[0].valueOffset, -3n, true);
 		assert.deepEqual(repaired, [original[0], expected]);
 		assert.deepEqual(db.exec('SELECT blockid, samples FROM sampleblocks ORDER BY blockid')[0]!.values, blocks);
 		assert.ok(inspectAudacityRecovery(db).documents.find(item => item.source === 'project')?.readable);

@@ -20,11 +20,11 @@ test('File Import retains bounded pipe WAV PCM, recorder BEXT, and INFO attribut
 		assert.ok(validateAudioEditorProjectV17(snapshot.project));
 		const project = snapshot.project;
 		assert.equal(project.sources.length, 1, 'PCM must publish through the incremental import route');
-		const source = project.sources[0]!;
+		const source = project.sources[0];
 		assert.deepEqual(await storedChannel(store, source.id, 0), Float32Array.of(.25, -.25, .5, -.5));
 		assert.equal(project.metadata.bext?.description, 'Pipe microphone take');
 		assert.equal(project.metadata.bext?.originator, 'Field recorder');
-		const imported = normalizeSourceProvenance(source.provenance, 'pipe WAV').contributions[0]!;
+		const imported = normalizeSourceProvenance(source.provenance, 'pipe WAV').contributions[0];
 		assert.equal(imported.metadata.normalized.title, 'Piped title');
 		assert.equal(imported.metadata.normalized.artist, 'Alice');
 		assert.deepEqual(imported.warnings, []);
@@ -54,7 +54,7 @@ test('an odd terminal eight-bit pipe payload needs no unavailable writer pad byt
 	const descriptor = await inspectWavBlobPcm(file);
 	assert.equal(descriptor.frameCount, 3);
 	const pcm: number[] = [];
-	await streamWavBlobPcm(file, { descriptor, chunkFrames: 2, onChunk(channels: readonly Float32Array[]) { pcm.push(...channels[0]!); } });
+	await streamWavBlobPcm(file, { descriptor, chunkFrames: 2, onChunk(channels: readonly Float32Array[]) { pcm.push(...channels[0]); } });
 	assert.deepEqual(pcm, [0, .25, -.25]);
 });
 

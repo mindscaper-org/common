@@ -56,8 +56,8 @@ test('literal atmospheric goldens remove a white veil or add a veil with fractio
 		assert.deepEqual(await execute(source, 2, amount), expected);
 	}
 	assert.deepEqual([...source], DEHAZE_SOURCE_V1);
-	assert.ok(DEHAZE_GOLDENS_V1[0][1][2] - DEHAZE_GOLDENS_V1[0][1][0] > source[2]! - source[0]!);
-	assert.ok(DEHAZE_GOLDENS_V1[3][1][2] - DEHAZE_GOLDENS_V1[3][1][0] < source[2]! - source[0]!);
+	assert.ok(DEHAZE_GOLDENS_V1[0][1][2] - DEHAZE_GOLDENS_V1[0][1][0] > source[2] - source[0]);
+	assert.ok(DEHAZE_GOLDENS_V1[3][1][2] - DEHAZE_GOLDENS_V1[3][1][0] < source[2] - source[0]);
 });
 
 test('independent BigInt neighborhoods preserve all256 alpha and hidden RGB through signed and repeated stages', async () => {

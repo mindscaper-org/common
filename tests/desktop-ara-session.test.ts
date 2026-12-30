@@ -60,7 +60,7 @@ test('ARA binds only complete contiguous sources, enforces owner and renders sel
 	await service.bind(owner, { sessionId })
 	await service.openEditor(owner, { sessionId })
 	const output = await service.render(owner, { sessionId, startFrame: 0, frameCount: 4 })
-	assert.deepEqual(Array.from(output.channels[0]!), [0.25, 0.25, 0.25, 0.25])
+	assert.deepEqual(Array.from(output.channels[0]), [0.25, 0.25, 0.25, 0.25])
 	await service.close(owner, { sessionId })
 	await service.close(owner, { sessionId })
 	assert.deepEqual(calls, ['configure', 'write', 'bind', 'editor', 'render', 'close'])

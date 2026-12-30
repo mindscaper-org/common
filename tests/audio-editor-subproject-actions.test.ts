@@ -63,7 +63,7 @@ test('desktop follows the saved child file across temporary library replacement'
 	const state = fixture(4, files);
 	await state.actions.insertFile();
 	const [first] = readSubprojectLinks(state.project);
-	assert.equal(subprojectFileReference(first!), fileId);
+	assert.equal(subprojectFileReference(first), fileId);
 	assert.equal(first?.title, 'Saved scene');
 	state.documents.clear();
 	state.setLibrary('new-temporary-library');
@@ -97,32 +97,32 @@ test('an unsupported saved child keeps its installed mix and lets another follow
 	state.beforeRender(id => id === 'child' ? Promise.reject(error) : Promise.resolve());
 	await state.actions.refresh();
 	const refreshed = readSubprojectLinks(state.project);
-	assert.equal(refreshed[0]!.sourceId, first!.sourceId);
-	assert.notEqual(refreshed[1]!.sourceId, second!.sourceId);
-	await assert.rejects(state.actions.refresh({ force: true, id: first!.id }), cause => cause === error);
+	assert.equal(refreshed[0].sourceId, first.sourceId);
+	assert.notEqual(refreshed[1].sourceId, second.sourceId);
+	await assert.rejects(state.actions.refresh({ force: true, id: first.id }), cause => cause === error);
 });
 
 test('switching back to a saved track playlist plays the refreshed subproject source', async () => {
 	const state = fixture();
 	await state.actions.add('child');
 	const [original] = readSubprojectLinks(state.project);
-	const trackId = (state.project.tracks as readonly { id: string }[])[0]!.id;
+	const trackId = (state.project.tracks as readonly { id: string }[])[0].id;
 	state.edit({ type: 'track/playlist-create', trackId, id: 'alternate', name: 'Alternate',
 		originalId: 'original', originalName: 'Original', mode: 'empty' });
 	assert.equal(state.project.clips.length, 0);
 	state.documents.set('child', { ...state.documents.get('child')!, master: { gain: 0.25 }, revision: 2 });
 	await state.actions.refresh();
 	const [refreshed] = readSubprojectLinks(state.project);
-	assert.notEqual(refreshed!.sourceId, original!.sourceId);
+	assert.notEqual(refreshed.sourceId, original.sourceId);
 	state.edit({ type: 'track/playlist-activate', trackId, id: 'original' });
-	assert.equal(state.project.clips[0]?.sourceId, refreshed!.sourceId);
+	assert.equal(state.project.clips[0]?.sourceId, refreshed.sourceId);
 });
 
 test('refreshing linked audio preserves a trimmed clip’s hidden stretch anchors', async () => {
 	const state = fixture(400);
 	await state.actions.add('child');
 	const [clip] = state.project.clips;
-	const clipId = String(clip!.id);
+	const clipId = String(clip.id);
 	const map = { feature: 'audio-warp', points: [
 		{ source: { num: 0, den: 1 }, outer: { num: 0, den: 1 }, mode: 'forward' },
 		{ source: { num: 100, den: 1 }, outer: { num: 200, den: 1 }, mode: 'forward' },
@@ -131,17 +131,17 @@ test('refreshing linked audio preserves a trimmed clip’s hidden stretch anchor
 	state.edit({ type: 'audio-warp/set', clipId,
 		expectedClipAuthority: { ...createAudioWarpClipAuthority(state.project as never, clipId) }, warpMap: map });
 	state.edit({ type: 'clip/trim', clipId, sourceRange: true, sourceStartFrame: 220, sourceDurationFrames: 180, durationFrames: 120 });
-	const before = state.project.clips[0]!.opaqueExtensions as Record<string, unknown>;
+	const before = state.project.clips[0].opaqueExtensions as Record<string, unknown>;
 	const memory = before[CLIP_SOURCE_STRETCH_EXTENSION] as Record<string, unknown>;
 	assert.ok(memory);
 	state.documents.set('child', { ...state.documents.get('child')!, master: { gain: 0.25 }, revision: 2 });
 	await state.actions.refresh();
-	const refreshed = state.project.clips[0]!;
+	const refreshed = state.project.clips[0];
 	const extensions = refreshed.opaqueExtensions as Record<string, unknown>;
-	assert.notEqual(refreshed.sourceId, clip!.sourceId);
+	assert.notEqual(refreshed.sourceId, clip.sourceId);
 	assert.deepEqual(extensions[CLIP_SOURCE_STRETCH_EXTENSION], { ...memory, sourceId: refreshed.sourceId });
 	state.edit({ type: 'clip/trim', clipId, sourceRange: true, sourceStartFrame: 0, sourceDurationFrames: 400, durationFrames: 400 });
-	const reopened = state.project.clips[0]!.warpMap as typeof map;
+	const reopened = state.project.clips[0].warpMap as typeof map;
 	assert.ok(reopened.points.some(point => point.source.num === 100 && point.source.den === 1));
 });
 
@@ -149,15 +149,15 @@ test('inserting creates ordinary playable audio and refresh follows only committ
 	const state = fixture();
 	await state.actions.add('child');
 	assert.equal(state.project.clips.length, 1);
-	assert.equal(state.project.clips[0]!.sourceId, readSubprojectLinks(state.project)[0]!.sourceId);
+	assert.equal(state.project.clips[0].sourceId, readSubprojectLinks(state.project)[0].sourceId);
 	const initial = state.project;
 	await state.actions.refresh();
 	assert.equal(state.renders, 1);
 	state.documents.set('child', { ...state.documents.get('child')!, master: { gain: 0.25 }, revision: 2 });
 	await state.actions.refresh();
 	assert.equal(state.renders, 2);
-	assert.notEqual(state.project.clips[0]!.sourceId, initial.clips[0]!.sourceId);
-	assert.equal(readSubprojectLinks(state.project)[0]!.revision, 2);
+	assert.notEqual(state.project.clips[0].sourceId, initial.clips[0].sourceId);
+	assert.equal(readSubprojectLinks(state.project)[0].revision, 2);
 	// Undoing an automatic refresh stays undone until a new child save or explicit refresh.
 	state.setProject(initial);
 	await state.actions.refresh();
@@ -224,7 +224,7 @@ test('switching projects or losing write authority before completion cannot publ
 test('pinned audio and missing children remain playable, with explicit relinking to resume updates', async () => {
 	const state = fixture();
 	await state.actions.add('child');
-	const link = readSubprojectLinks(state.project)[0]!;
+	const link = readSubprojectLinks(state.project)[0];
 	await state.actions.follow(link.id, false);
 	state.documents.delete('child');
 	await state.actions.refresh();
@@ -233,8 +233,8 @@ test('pinned audio and missing children remain playable, with explicit relinking
 	assert.equal(state.project.clips.length, 1);
 	state.documents.set('replacement', createSoundscaperProject({ id: 'replacement', title: 'Replacement' }));
 	await state.actions.relink(link.id, 'replacement');
-	assert.equal(readSubprojectLinks(state.project)[0]!.projectId, 'replacement');
-	assert.equal(state.project.clips[0]!.durationFrames, 4);
+	assert.equal(readSubprojectLinks(state.project)[0].projectId, 'replacement');
+	assert.equal(state.project.clips[0].durationFrames, 4);
 });
 
 test('automatic refresh keeps a missing child’s installed audio and still updates other children', async () => {
@@ -260,24 +260,24 @@ test('automatic refresh keeps a missing child’s installed audio and still upda
 test('following a deleted child leaves the installed proxy pinned', async () => {
 	const state = fixture();
 	await state.actions.add('child');
-	const link = readSubprojectLinks(state.project)[0]!;
+	const link = readSubprojectLinks(state.project)[0];
 	await state.actions.follow(link.id, false);
 	state.documents.delete('child');
 
 	await assert.rejects(state.actions.follow(link.id, true), /missing/iu);
-	assert.equal(readSubprojectLinks(state.project)[0]!.followLatest, false);
+	assert.equal(readSubprojectLinks(state.project)[0].followLatest, false);
 });
 
 test('manual Refresh can recreate an installed proxy even if the child revision is unchanged', async () => {
 	const state = fixture();
 	await state.actions.add('child');
-	const original = readSubprojectLinks(state.project)[0]!;
+	const original = readSubprojectLinks(state.project)[0];
 
 	await state.actions.refresh({ id: original.id, force: true });
 
 	assert.equal(state.renders, 2);
-	assert.notEqual(readSubprojectLinks(state.project)[0]!.sourceId, original.sourceId);
-	assert.equal(state.project.clips[0]!.sourceId, readSubprojectLinks(state.project)[0]!.sourceId);
+	assert.notEqual(readSubprojectLinks(state.project)[0].sourceId, original.sourceId);
+	assert.equal(state.project.clips[0].sourceId, readSubprojectLinks(state.project)[0].sourceId);
 });
 
 test('manual Refresh reports a missing followed grandchild even when its installed proxy is available', async () => {
@@ -375,7 +375,7 @@ test('a following link without a current placement waits for explicit refresh', 
 	await state.actions.refresh();
 	assert.equal(state.renders, 1);
 	assert.equal(readSubprojectLinks(state.project)[0]?.sourceId, installed?.sourceId);
-	await state.actions.refresh({ id: installed!.id, force: true });
+	await state.actions.refresh({ id: installed.id, force: true });
 	assert.equal(state.renders, 2);
 });
 

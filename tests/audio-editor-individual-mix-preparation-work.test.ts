@@ -27,7 +27,7 @@ function fixture(count = 20) {
 }
 
 function buffer(channels: Float32Array[]): AudioBufferLike {
-	return { length: channels[0]!.length, numberOfChannels: channels.length, sampleRate: 48_000, getChannelData: index => channels[index]! };
+	return { length: channels[0].length, numberOfChannels: channels.length, sampleRate: 48_000, getChannelData: index => channels[index] };
 }
 
 test('individual snapshots clone retained media and remain independently owned', () => {
@@ -46,10 +46,10 @@ test('individual snapshots clone retained media and remain independently owned',
 		assert.deepEqual(snapshots.map(snapshot => snapshot.tracks.map(track => track.id)), project.tracks.map(track => [track.id]));
 		assert.equal(tracksCopied, project.tracks.length);
 		assert.equal(clipsCopied, project.clips.length);
-		snapshots[0]!.tracks[0] = { ...snapshots[0]!.tracks[0]!, name: 'Changed private track' };
-		snapshots[0]!.sources[0] = { ...snapshots[0]!.sources[0]!, storageKey: 'private' };
-		assert.equal(project.tracks[0]!.name, 'Track 0');
-		assert.equal(snapshots[1]!.sources[0]!.storageKey, 'source');
+		snapshots[0].tracks[0] = { ...snapshots[0].tracks[0], name: 'Changed private track' };
+		snapshots[0].sources[0] = { ...snapshots[0].sources[0], storageKey: 'private' };
+		assert.equal(project.tracks[0].name, 'Track 0');
+		assert.equal(snapshots[1].sources[0].storageKey, 'source');
 	} finally { globalThis.structuredClone = original; }
 });
 
@@ -81,7 +81,7 @@ test('individual service jobs and commit share one authored pre-fader routing pr
 		}, preflightStorage: async () => undefined, setProcessing() {}, setStatus() {}, publish() {}, handleError() {},
 		rackTailFrames: () => 0, isFixedStereoEffect: () => false,
 		renderSnapshot: async snapshot => {
-			assert.equal(snapshot.tracks[0]!.id, `track-${rendered++}`);
+			assert.equal(snapshot.tracks[0].id, `track-${rendered++}`);
 			return buffer([new Float32Array(4).fill(.25), new Float32Array(4).fill(.25)]);
 		},
 		getAudioContext: async () => ({}), createBufferFromChannels: async channels => buffer(channels),
@@ -107,7 +107,7 @@ test('individual service jobs and commit share one authored pre-fader routing pr
 });
 
 test('standalone pre-fader queries observe fresh routing on generic mutable callers', () => {
-	const project = { ...fixture(1) }, target = project.tracks[0]!;
+	const project = { ...fixture(1) }, target = project.tracks[0];
 	assert.equal(individualPreFaderPrintWidth(project as unknown as ControllerProject, target), 2);
 	project.mixer = { ...project.mixer, edges: project.mixer.edges.map(edge => ({ ...edge, position: 'post-fader' as const })) };
 	assert.equal(individualPreFaderPrintWidth(project as unknown as ControllerProject, target), null);

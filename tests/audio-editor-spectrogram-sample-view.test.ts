@@ -40,8 +40,8 @@ test('spectrogram sample views use the clip stretch and reverse source mapping',
 		waveformStartFrame: 0,
 		waveformEndFrame: 4,
 	};
-	const forward = createSpectrogramSampleViews([samples], clip, {})[0]!;
-	const reversed = createSpectrogramSampleViews([samples], { ...clip, reversed: true }, {})[0]!;
+	const forward = createSpectrogramSampleViews([samples], clip, {})[0];
+	const reversed = createSpectrogramSampleViews([samples], { ...clip, reversed: true }, {})[0];
 
 	assert.deepEqual([0, 1, 2, 3].map((index) => forward.sampleAt(index)), [5, 7, 9, 11]);
 	assert.deepEqual([0, 1, 2, 3].map((index) => reversed.sampleAt(index)), [12, 10, 8, 6]);
@@ -57,7 +57,7 @@ test('spectrogram sample views read reversed PCM on either side of a projected s
 		waveformStartFrame: 3,
 		waveformEndFrame: 5,
 		reversed: true,
-	}, {})[0]!;
+	}, {})[0];
 
 	assert.equal(view.length, 2);
 	assert.deepEqual([-1, 0, 1, 2].map((index) => view.sampleAt(index)), [10, 9, 8, 7]);
@@ -77,7 +77,7 @@ test('spectrogram sample views apply signed gain and the clip fade envelope', ()
 		inverted: true,
 		fadeInFrames: 4,
 		fadeOutFrames: 4,
-	}, {})[0]!;
+	}, {})[0];
 
 	assert.equal(view.length, 2);
 	assert.deepEqual([-3, -2, -1, 1, 3, 4].map((index) => view.sampleAt(index)),
@@ -101,7 +101,7 @@ test('spectrogram sample views follow authored warp points and retain late PCM',
 		] },
 	};
 	const samples = createFixtureSamples(8, (index) => index + 10);
-	const view = createSpectrogramSampleViews([samples], clip, { project, sourceFrameOffset: 10 })[0]!;
+	const view = createSpectrogramSampleViews([samples], clip, { project, sourceFrameOffset: 10 })[0];
 
 	assert.equal(view.length, 3);
 	assert.deepEqual([0, 1, 2].map((index) => view.sampleAt(index)), [10, 11, 14]);
@@ -124,7 +124,7 @@ test('spectrogram sample views follow warp points outside the projected slice', 
 			{ outer: 2, source: 11, mode: 'forward' as const },
 			{ outer: 4, source: 18, mode: 'forward' as const },
 		] },
-	}, { project, sourceFrameOffset: 10 })[0]!;
+	}, { project, sourceFrameOffset: 10 })[0];
 
 	assert.equal(view.length, 2);
 	assert.deepEqual([-1, 0, 1, 2].map((index) => view.sampleAt(index)), [10, 10, 11, 14]);
@@ -142,10 +142,10 @@ test('spectrogram sample views retain FFT context at both ends of a short projec
 	};
 	const nearStart = createSpectrogramSampleViews([samples.subarray(0, 2_066)], {
 		...clip, waveformStartFrame: 0, waveformEndFrame: 18,
-	}, { sourceFrameOffset: 0 })[0]!;
+	}, { sourceFrameOffset: 0 })[0];
 	const nearEnd = createSpectrogramSampleViews([samples.subarray(2_030)], {
 		...clip, waveformStartFrame: 4_078, waveformEndFrame: 4_096,
-	}, { sourceFrameOffset: 2_030 })[0]!;
+	}, { sourceFrameOffset: 2_030 })[0];
 
 	assert.equal(nearStart.length, 18);
 	assert.equal(nearStart.sampleAt(-1_024), 0);
@@ -169,7 +169,7 @@ test('spectrogram sample views preserve the full PCM interval beyond waveform pr
 		sourceDurationFrames: 10_000,
 		waveformStartFrame: 0,
 		waveformEndFrame: 10_000,
-	}, {})[0]!;
+	}, {})[0];
 
 	assert.equal(view.length, 10_000);
 	assert.equal(view.sampleAt(9_999), samples[9_999]);

@@ -61,14 +61,14 @@ test('the M4 collector reports gross PDC shifts outside the former local search 
 	const audio = createM4ProductionParityAudioFixture();
 	const shifted = audio.reference.map((channel) => channel.slice());
 	const expected = diagnostic.fixture.outputImpulseFrames[0];
-	shifted[0]![expected] = 0.001;
-	shifted[0]![expected + 100] = 1;
+	shifted[0][expected] = 0.001;
+	shifted[0][expected + 100] = 1;
 	diagnostic.audio.previewBase64 = toBase64(encodeM4ProductionParityAudio(shifted));
 
 	const result = createPendingM4ProductionParityResult(diagnostic, config);
 	assert.equal(result.metrics['parity.pdcErrorSamples'], 100);
 	assert.equal(result.status, 'failed');
-	shifted[0]![expected + 110] = -1;
+	shifted[0][expected + 110] = -1;
 	diagnostic.audio.previewBase64 = toBase64(encodeM4ProductionParityAudio(shifted));
 	assert.equal(
 		createPendingM4ProductionParityResult(diagnostic, config)
@@ -141,28 +141,28 @@ test('video evidence requires the exact ordered effect and composition inventory
 	assert.throws(() => createPendingM4ProductionParityResult(missing, config), /13 through 13/iu);
 
 	const duplicate = makeDiagnostic();
-	duplicate.videoCases[1] = structuredClone(duplicate.videoCases[0]!);
+	duplicate.videoCases[1] = structuredClone(duplicate.videoCases[0]);
 	assert.throws(() => createPendingM4ProductionParityResult(duplicate, config), /case inventory/iu);
 
 	const unknown = makeDiagnostic();
-	(unknown.videoCases[0]! as { fixtureArtifactId: string }).fixtureArtifactId = 'unknown';
+	(unknown.videoCases[0] as { fixtureArtifactId: string }).fixtureArtifactId = 'unknown';
 	assert.throws(() => createPendingM4ProductionParityResult(unknown, config), /case inventory/iu);
 
 	const reordered = makeDiagnostic();
 	[reordered.videoCases[0], reordered.videoCases[1]] = [
-		reordered.videoCases[1]!,
-		reordered.videoCases[0]!,
+		reordered.videoCases[1],
+		reordered.videoCases[0],
 	];
 	assert.throws(() => createPendingM4ProductionParityResult(reordered, config), /case inventory/iu);
 
 	const corrupt = makeDiagnostic();
-	const corruptBytes = Buffer.from(corrupt.videoCases[0]!.fixtureBase64, 'base64');
+	const corruptBytes = Buffer.from(corrupt.videoCases[0].fixtureBase64, 'base64');
 	corruptBytes[0] ^= 1;
-	corrupt.videoCases[0]!.fixtureBase64 = toBase64(corruptBytes);
+	corrupt.videoCases[0].fixtureBase64 = toBase64(corruptBytes);
 	assert.throws(() => createPendingM4ProductionParityResult(corrupt, config), /registered RGBA golden/iu);
 
 	const wrongGeometry = makeDiagnostic();
-	wrongGeometry.videoCases[0]!.width = 127;
+	wrongGeometry.videoCases[0].width = 127;
 	assert.throws(() => createPendingM4ProductionParityResult(wrongGeometry, config), /frozen video geometry/iu);
 });
 

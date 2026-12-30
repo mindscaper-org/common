@@ -16,7 +16,7 @@ for (const enabled of [true, false]) {
 		const saved: number[] = [];
 		const append = (start: number, samples: Float32Array): void => {
 			for (const segment of session.process({ frameStart: start, frames: samples.length, channels: [samples] })) {
-				saved.push(...segment.channels[0]!);
+				saved.push(...segment.channels[0]);
 			}
 		};
 		const controller = session.wrapController({

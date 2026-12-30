@@ -32,7 +32,7 @@ export function macroRecording(name: string, frequency: number, frames = 38_400,
 	const pcm = createFixtureArray(channels, () => new Float32Array(frames));
 	for (let frame = 0; frame < frames; frame++) for (let channel = 0; channel < channels; channel++) {
 		const value = Math.round(Math.sin(2 * Math.PI * frequency * frame / MACRO_RATE + (channel ? Math.PI / 3 : 0)) * amplitude * 32_767);
-		bytes.writeInt16LE(value, 44 + (frame * channels + channel) * 2); pcm[channel]![frame] = (value || 0) / 32_768;
+		bytes.writeInt16LE(value, 44 + (frame * channels + channel) * 2); pcm[channel][frame] = (value || 0) / 32_768;
 	}
 	return { bytes, pcm, file: new File([bytes], name, { type: 'audio/wav' }) };
 }
@@ -46,13 +46,13 @@ export function independentlyFaded(channels: readonly Float32Array[]): Float32Ar
 export function assertMacroPcm(actual: readonly Float32Array[], expected: readonly Float32Array[], label: string, edgeAmplitude = 0) {
 	assert.equal(actual.length, expected.length, `${label} channels`);
 	for (let channel = 0; channel < expected.length; channel++) {
-		assert.equal(actual[channel]!.length, expected[channel]!.length, `${label} frames`);
-		for (let frame = 0; frame < expected[channel]!.length; frame++) {
+		assert.equal(actual[channel].length, expected[channel].length, `${label} frames`);
+		for (let frame = 0; frame < expected[channel].length; frame++) {
 			// Shipping gain curves specify .001 approximation error; scale by authored amplitude.
-			const edge = frame < 96 || frame > expected[channel]!.length - 96;
+			const edge = frame < 96 || frame > expected[channel].length - 96;
 			const tolerance = edge ? edgeAmplitude * .0011 + 1e-6 : 1e-6;
-			if (!(Math.abs(actual[channel]![frame]! - expected[channel]![frame]!) < tolerance))
-				assert.fail(`${label} channel${channel}/frame${frame}: ${actual[channel]![frame]} versus ${expected[channel]![frame]}`);
+			if (!(Math.abs(actual[channel][frame] - expected[channel][frame]) < tolerance))
+				assert.fail(`${label} channel${channel}/frame${frame}: ${actual[channel][frame]} versus ${expected[channel][frame]}`);
 		}
 	}
 }
@@ -120,10 +120,10 @@ export async function macroDspCustody(context: TestContext) {
 		async history(baseline: SoundscaperProject, changed: SoundscaperProject, original: readonly Float32Array[], expected: readonly Float32Array[]) {
 			controller.actions.edit.undo();
 			assert.deepEqual(clipboardDocument(clipboardProject(controller.project)), clipboardDocument(baseline));
-			assertMacroPcm(await this.render(original[0]!.length), original, 'actual macro Undo output');
+			assertMacroPcm(await this.render(original[0].length), original, 'actual macro Undo output');
 			controller.actions.edit.redo();
 			assert.deepEqual(clipboardDocument(clipboardProject(controller.project)), clipboardDocument(changed));
-			assertMacroPcm(await this.render(expected[0]!.length), expected, 'actual macro Redo output');
+			assertMacroPcm(await this.render(expected[0].length), expected, 'actual macro Redo output');
 			await controller.actions.project.flush(); assert.deepEqual(await store.loadProject(changed.id), controller.project);
 		},
 		async source(source: SoundscaperProject['sources'][number], expected: readonly Float32Array[]) {
@@ -134,7 +134,7 @@ export async function macroDspCustody(context: TestContext) {
 			await workers.dispose(); const records = workers.snapshot(); assert.equal(records.length, programs.length);
 			for (const [index, source] of programs.entries()) {
 				const module = buildMacroSandboxModule(macroPreludeImportSource(new URL('../../src/common/editor/macro-script/sandbox-prelude.js', import.meta.url).href, import.meta.url), source);
-				const record = records[index]!;
+				const record = records[index];
 				assert.equal(record.sourceSha256, fixtureSha256(module), 'exact attested authored module');
 				assert.notEqual(record.exitCode, null, 'actual thread exit joined');
 				assert.ok(record.terminationRequested);

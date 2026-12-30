@@ -40,7 +40,7 @@ for (const edge of ['in', 'out'] as const) test(`DAWproject discloses a constant
 		sampleRate: 8000, createStableId: prefix => `${prefix}-${++id}`,
 		media: new Map(output.media.map(entry => [entry.path, { sampleRate: 8000, channelCount: 1, frameCount: 8000 }])) });
 	const reopened = createCurrentAudioEditorProject(imported.project); assert.ok(validateAudioEditorProjectV17(reopened));
-	const clip = reopened.clips[0]!; assert.ok(typeof clip.durationFrames === 'number');
+	const clip = reopened.clips[0]; assert.ok(typeof clip.durationFrames === 'number');
 	const frame = edge === 'in' ? 800 : clip.durationFrames - 800;
 	const shape = edge === 'in' ? clip.fadeInShape : clip.fadeOutShape;
 	assert.equal(shape, undefined);
@@ -113,7 +113,7 @@ async function actualFadeCustody(context: TestContext, edge: 'in' | 'out', shape
 	try {
 		assert.match(archive.projectXml, new RegExp(`${edge === 'in' ? 'fadeIn' : 'fadeOut'}Time="0\\.402"`));
 		const audio = archive.entryNames.filter(name => name.endsWith('.wav')); assert.equal(audio.length, 1);
-		const embedded = await archive.readEntry(audio[0]!); assert.ok(embedded);
+		const embedded = await archive.readEntry(audio[0]); assert.ok(embedded);
 		assertPcmChannelsEqual(readWavePcm(new Uint8Array(await embedded.arrayBuffer())).channels, pcm, 'actual DAW ZIP WAV bytes');
 	} finally { await archive.close(); }
 	const recipient = await controllerSession(context, options);

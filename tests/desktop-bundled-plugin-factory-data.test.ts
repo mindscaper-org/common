@@ -11,7 +11,7 @@ test('the factory argument binds one read-only directory and transports Unicode 
 	const actual = wrapped.launch(request);
 	assert.deepEqual(actual.readOnly, [grant]);
 	assert.equal(isBundledFactoryLaunch(actual, grant), true);
-	assert.equal(Buffer.from(bundledSurgeDataArgument(grant).split('=')[1]!, 'hex').toString('utf8'), grant.path);
+	assert.equal(Buffer.from(bundledSurgeDataArgument(grant).split('=')[1], 'hex').toString('utf8'), grant.path);
 	assert.equal(isBundledFactoryLaunch({ ...actual, arguments: ['--arbitrary-option'] }, grant), false);
 	assert.equal(isBundledFactoryLaunch({ ...actual, readOnly: [{ ...grant, path: '/other' }] }, grant), false);
 	assert.equal(isBundledFactoryLaunch(actual, undefined), false);

@@ -39,9 +39,9 @@ test('named calendar versions order years, calendar months, numeric days, and bu
 		]),
 	];
 	for (const [earlier, later] of pairs) {
-		assert.equal(compareVersions(later!, earlier!), 1, `${later} follows ${earlier}`);
-		assert.equal(compareVersions(earlier!, later!), -1);
-		assert.equal(compareVersions(later!, later!), 0);
+		assert.equal(compareVersions(later, earlier), 1, `${later} follows ${earlier}`);
+		assert.equal(compareVersions(earlier, later), -1);
+		assert.equal(compareVersions(later, later), 0);
 	}
 });
 
@@ -49,12 +49,12 @@ test('identical calendar date/build versions rank stable above rc, beta, and alp
 	const versions = ['Soundscaper-alpha', 'Soundscaper-beta', 'Soundscaper-rc', 'Soundscaper']
 		.map(name => `${name}.2026.Nov.11.a`);
 	for (let left = 0; left < versions.length; left++) for (let right = 0; right < versions.length; right++) {
-		assert.equal(compareVersions(versions[left]!, versions[right]!), Math.sign(left - right));
+		assert.equal(compareVersions(versions[left], versions[right]), Math.sign(left - right));
 	}
 	const candidates = versions.map(tag => release(tag, !tag.startsWith('Soundscaper.'))).reverse();
-	assert.equal(selectUpdate(candidates, versions[0]!, 'soundscaper-v')?.tag_name, versions[3]);
-	assert.equal(selectUpdate(candidates.slice().reverse(), versions[3]!, 'soundscaper-v'), null);
-	assert.equal(selectUpdate([release(versions[1]!, true)], versions[2]!, 'soundscaper-v'), null);
+	assert.equal(selectUpdate(candidates, versions[0], 'soundscaper-v')?.tag_name, versions[3]);
+	assert.equal(selectUpdate(candidates.slice().reverse(), versions[3], 'soundscaper-v'), null);
+	assert.equal(selectUpdate([release(versions[1], true)], versions[2], 'soundscaper-v'), null);
 });
 
 test('a newer calendar preview is available to a stable build for every preview channel and legacy tag prefix', async () => {

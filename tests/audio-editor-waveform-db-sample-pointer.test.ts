@@ -15,7 +15,7 @@ test('sample pencil converts logarithmic screen positions back to signed audio a
 			{ clientX: 10, clientY }, lane,
 			{ timelineStartFrame: 0, durationFrames: 10 }, { channelCount: 1 }, () => 5,
 		);
-		assert.ok(Math.abs(point.value - expected!) < 1e-12, `y=${clientY} should draw ${expected}`);
+		assert.ok(Math.abs(point.value - expected) < 1e-12, `y=${clientY} should draw ${expected}`);
 		assert.equal(point.timelineFrame, 5);
 	}
 });

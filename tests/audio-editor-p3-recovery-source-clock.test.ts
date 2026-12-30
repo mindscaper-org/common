@@ -44,7 +44,7 @@ for (const physicalRate of [48_000, 768_000]) for (const damaged of [false, true
 		assert.deepEqual(result.project.clips, damaged ? [clips[1]] : clips);
 		assert.deepEqual(store.memory.projects.get(original.id), stored, 'the damaged saved row is never rewritten');
 		const bytes: number[] = [];
-		for await (const chunk of store.readSourceChunks('clock')) bytes.push(...chunk.channels[0]!);
+		for await (const chunk of store.readSourceChunks('clock')) bytes.push(...chunk.channels[0]);
 		assert.deepEqual(bytes, [.25, -.25, .5, -.5], 'recovery never deletes the original PCM');
 		const retained = await recovery.inspect(original.id);
 		const goodIndex = retained.candidates.findIndex(candidate => candidate.kind === 'revision' && candidate.revision === 0);

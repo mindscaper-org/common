@@ -30,21 +30,21 @@ test('reviewed music is rescaled into the project clock and imported beside the 
 	const { request, dependencies, published } = fixture();
 	await acceptMusicTranscription(dependencies, request);
 	assert.equal(published.length, 1);
-	assert.equal(published[0]!.offset, 48_000);
-	assert.equal(published[0]!.document.tracks[0]!.durationFrames, 48_000);
-	const provenance = published[0]!.document.tracks[0]!.events?.[0];
+	assert.equal(published[0].offset, 48_000);
+	assert.equal(published[0].document.tracks[0].durationFrames, 48_000);
+	const provenance = published[0].document.tracks[0].events?.[0];
 	assert.equal(provenance?.metaType, 1);
 	assert.match(new TextDecoder().decode(new Uint8Array(provenance.data)), /"resultSha256":"1212/iu);
-	assert.deepEqual(published[0]!.document.tracks[0]!.notes.map(({ pitch, startFrame, durationFrames, velocity }) => ({ pitch, startFrame, durationFrames, velocity })),
+	assert.deepEqual(published[0].document.tracks[0].notes.map(({ pitch, startFrame, durationFrames, velocity }) => ({ pitch, startFrame, durationFrames, velocity })),
 		[{ pitch: 69, startFrame: 4800, durationFrames: 24000, velocity: 96 }]);
 });
 
 test('stale source authority, changed model, mismatched geometry and empty results publish nothing', async () => {
 	for (const mutate of [
 		(value: ReturnType<typeof fixture>['request']) => { value.selectionFence.revision++; },
-		(value: ReturnType<typeof fixture>['request']) => { value.models[0]!.artifactSha256s = ['f'.repeat(64)]; },
-		(value: ReturnType<typeof fixture>['request']) => { value.outputs[0]!.review.sampleCount++; },
-		(value: ReturnType<typeof fixture>['request']) => { value.outputs[0]!.review.notes = []; },
+		(value: ReturnType<typeof fixture>['request']) => { value.models[0].artifactSha256s = ['f'.repeat(64)]; },
+		(value: ReturnType<typeof fixture>['request']) => { value.outputs[0].review.sampleCount++; },
+		(value: ReturnType<typeof fixture>['request']) => { value.outputs[0].review.notes = []; },
 	]) {
 		const { request, dependencies, published } = fixture();
 		const changed = structuredClone(request); mutate(changed);
@@ -54,7 +54,7 @@ test('stale source authority, changed model, mismatched geometry and empty resul
 });
 
 test('Advanced music transcription offers only the pinned Basic Pitch model', () => {
-	const model = fixture().request.models[0]!;
+	const model = fixture().request.models[0];
 	assert.equal(localAssistanceModelCompatible('music-transcription', model), true);
 	for (const replacement of [{ modelId: 'foreign' }, { version: '2.0.0' }, { artifactSha256s: ['f'.repeat(64)] }]) {
 		assert.equal(localAssistanceModelCompatible('music-transcription', { ...model, ...replacement }), false);

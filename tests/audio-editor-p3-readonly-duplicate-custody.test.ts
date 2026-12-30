@@ -34,7 +34,7 @@ for (const changed of [false, true]) test(`Duplicate protects ${changed ? 'dirty
 	await controller.actions.project.save();
 	if (changed) {
 		rejectProjectSave = true;
-		controller.actions.track.update(controller.project!.tracks[0]!.id, { name: 'Unsaved track' });
+		controller.actions.track.update(controller.project!.tracks[0].id, { name: 'Unsaved track' });
 		await assert.rejects(controller.actions.project.flush(), error => error === quota);
 	}
 	hasLost = true; lose();

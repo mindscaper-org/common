@@ -106,7 +106,7 @@ test('bundled canaries wait for helper capacity before verifying or spawning ano
 	const second = runner.canary('flac');
 	assert.equal(await remainsPending(second), true);
 	assert.equal(verifications, 1);
-	finish(children[0]!);
+	finish(children[0]);
 	assert.deepEqual(await Promise.all([first, second]), [true, true]);
 	assert.equal(verifications, 2);
 });

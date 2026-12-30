@@ -80,11 +80,11 @@ void test('FDK stages a long AAC movie without allocating an array for each ADTS
 test('raw ADTS staging refuses a truncated suffix and format changes across packets', async () => {
 	await using directory = await scratch();
 	const fixture = new Uint8Array(await implicitAacFixture('he').file.arrayBuffer());
-	const next = (fixture[3]! & 3) * 2048 + fixture[4]! * 8 + (fixture[5]! >>> 5);
+	const next = (fixture[3] & 3) * 2048 + fixture[4] * 8 + (fixture[5] >>> 5);
 	const changedChannels = fixture.slice();
-	changedChannels[next + 3] = (changedChannels[next + 3]! & 63) | 64;
+	changedChannels[next + 3] = (changedChannels[next + 3] & 63) | 64;
 	const multipleBlocks = fixture.slice();
-	multipleBlocks[next + 6] = multipleBlocks[next + 6]! | 1;
+	multipleBlocks[next + 6] = multipleBlocks[next + 6] | 1;
 	for (const [name, bytes] of [
 		['truncated', fixture.subarray(0, -1)], ['changed-channels', changedChannels], ['multiple-blocks', multipleBlocks],
 	] as const) {
@@ -108,13 +108,13 @@ test('the FDK manifest binds the helper protocol as well as the upstream library
 test('HE-AAC muxing strips the optional ADTS checksum and rejects an incomplete tail', async () => {
 	await using directory = await scratch();
 	const fixture = new Uint8Array(await implicitAacFixture('he').file.arrayBuffer());
-	const firstLength = (fixture[3]! & 3) * 2048 + fixture[4]! * 8 + (fixture[5]! >>> 5);
+	const firstLength = (fixture[3] & 3) * 2048 + fixture[4] * 8 + (fixture[5] >>> 5);
 	const header = fixture.slice(0, 7);
 	const length = firstLength + 2;
-	header[1] = header[1]! & 0xfe;
-	header[3] = (header[3]! & 0xfc) | (length >>> 11);
+	header[1] = header[1] & 0xfe;
+	header[3] = (header[3] & 0xfc) | (length >>> 11);
 	header[4] = (length >>> 3) & 255;
-	header[5] = (header[5]! & 31) | ((length & 7) << 5);
+	header[5] = (header[5] & 31) | ((length & 7) << 5);
 	const protectedAdts = Buffer.concat([header, Uint8Array.of(0xab, 0xcd), fixture.subarray(7)]);
 	const geometry = { sampleRate: 48_000, channelCount: 2 };
 	const frameCount = 5 * 2048 - HE_AAC_ENCODER_DELAY;
@@ -169,9 +169,9 @@ test('the staged FDK binary encodes and decodes AAC-LC without priming or tail p
 	let dot = 0, left = 0, right = 0;
 	for (let frame = 0; frame < source.frameCount; frame += 1) {
 		const i = frame * 2;
-		dot += samples[i]! * pcm[i]!;
-		left += samples[i]! ** 2;
-		right += samples[i + 1]! ** 2;
+		dot += samples[i] * pcm[i];
+		left += samples[i] ** 2;
+		right += samples[i + 1] ** 2;
 	}
 	assert.ok(dot / left > 0.95 && right / left < 0.001, 'the left-channel tone survives in phase');
 	const inputPath = join(directory.path, 'input.pcm');
@@ -261,8 +261,8 @@ test('the staged FDK encoder writes explicit HE-AAC v1 M4A with sample-accurate 
 	const samples = new Float32Array(Uint8Array.from(decoded.output).buffer);
 	let dot = 0, power = 0;
 	for (let frame = 0; frame < geometry.frameCount; frame += 1) {
-		dot += samples[frame * 2]! * pcm[frame * 2]!;
-		power += pcm[frame * 2]! ** 2;
+		dot += samples[frame * 2] * pcm[frame * 2];
+		power += pcm[frame * 2] ** 2;
 	}
 	assert.ok(dot / power > 0.85, 'the presented tone stays in phase after decoder and encoder delay compensation');
 
@@ -287,13 +287,13 @@ test('the staged FDK encoder writes explicit HE-AAC v1 M4A with sample-accurate 
 					&& result.output instanceof Uint8Array);
 				const interleaved = new Float32Array(Uint8Array.from(result.output).buffer);
 				return { sampleRate: geometry.sampleRate, channels: [0, 1].map(channel =>
-					createFixtureSamples(geometry.frameCount, (frame) => interleaved[frame * 2 + channel]!)) };
+					createFixtureSamples(geometry.frameCount, (frame) => interleaved[frame * 2 + channel])) };
 			},
 		},
 	});
 	assert.equal(prepared.descriptor.frameCount, geometry.frameCount);
 	let frames = 0;
-	await prepared.stream({ chunkFrames: 1024, onChunk(channels) { frames += channels[0]!.length; } });
+	await prepared.stream({ chunkFrames: 1024, onChunk(channels) { frames += channels[0].length; } });
 	assert.equal(frames, geometry.frameCount);
 });
 

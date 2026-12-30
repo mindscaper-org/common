@@ -183,6 +183,6 @@ function v16Project(): Record<string, unknown> {
 function projectWithReservedAttachment(): Record<string, unknown> {
 	const project = structuredClone(videoProxyProject());
 	const sources = project.sources as Record<string, unknown>[];
-	sources[0]!.proxyAttachment = null;
+	sources[0].proxyAttachment = null;
 	return project;
 }

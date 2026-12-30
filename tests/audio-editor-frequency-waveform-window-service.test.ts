@@ -99,11 +99,11 @@ test('48 kHz service padding keeps panned centroids equal to full-source analysi
 	assert.equal(padding, FREQUENCY_WAVEFORM_FFT_SIZE / 2 + FREQUENCY_WAVEFORM_HOP_SIZE - 1);
 	assert.deepEqual(edgeAligned.centroid.numerators.slice(1), panned.centroid.numerators);
 	assert.deepEqual(edgeAligned.centroid.weights.slice(1), panned.centroid.weights);
-	assert.deepEqual(edgeAligned.centroid.numerators, full.levels[0]!.centroid.numerators.slice(
+	assert.deepEqual(edgeAligned.centroid.numerators, full.levels[0].centroid.numerators.slice(
 		firstBucket,
 		firstBucket + edgeAligned.centroid.numerators.length,
 	));
-	assert.deepEqual(edgeAligned.centroid.weights, full.levels[0]!.centroid.weights.slice(
+	assert.deepEqual(edgeAligned.centroid.weights, full.levels[0].centroid.weights.slice(
 		firstBucket,
 		firstBucket + edgeAligned.centroid.weights.length,
 	));
@@ -124,8 +124,8 @@ test('worst-case padding settles a 20 Hz split to continuous-source parity', () 
 	for (const band of ['low', 'mid', 'high'] as const) {
 		for (let frame = 0; frame < visibleFrames; frame += 1) {
 			assert.ok(Math.abs(
-				continuous[band][0]![visibleStart + frame]!
-					- bounded[band][0]![padding + frame]!
+				continuous[band][0][visibleStart + frame]
+					- bounded[band][0][padding + frame]
 			) <= 2e-4, `${band} split retained too much reset transient`);
 		}
 	}
@@ -305,7 +305,7 @@ function createFixture(options: Readonly<{
 			const shift = requestOptions.startFrame === 100 ? 0 : 10;
 			const startFrame = 2_000 + shift;
 			const visibleStartFrame = startFrame + requestOptions.sourcePaddingFrames;
-			const endFrame = Math.min(project.sources[0]!.frameCount, visibleStartFrame + 8 + requestOptions.sourcePaddingFrames);
+			const endFrame = Math.min(project.sources[0].frameCount, visibleStartFrame + 8 + requestOptions.sourcePaddingFrames);
 			return {
 				clipId,
 				sourceId: SOURCE.id,
@@ -346,7 +346,7 @@ function createFixture(options: Readonly<{
 		firstPcmSignal: () => firstPcmSignal,
 		firstPcmReadStarted,
 		remapClip(sourceStartFrame: number) {
-			project = { ...project, clips: [{ ...project.clips[0]!, sourceStartFrame }] };
+			project = { ...project, clips: [{ ...project.clips[0], sourceStartFrame }] };
 		},
 		resizeSource(frameCount: number) { project = { ...project, sources: [{ ...SOURCE, frameCount }] }; },
 	};

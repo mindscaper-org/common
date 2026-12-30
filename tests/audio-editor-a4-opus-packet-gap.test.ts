@@ -12,9 +12,9 @@ for (const kind of ['ordinary', 'subpacket'] as const) test(`${kind} Opus MP4 pa
 	try {
 		const { file, reference } = gappedOpusMp4Fixture(kind); const prepared = await prepareStreamedAudioImport(file);
 		assert.equal(prepared.descriptor.frameCount, reference.length); assert.equal(prepared.descriptor.sampleRate, 48000);
-		const samples: number[] = []; await prepared.stream({ chunkFrames: 2048, onChunk(channels) { assert.ok(channels[0]!.length <= 2048); samples.push(...channels[0]!); } });
+		const samples: number[] = []; await prepared.stream({ chunkFrames: 2048, onChunk(channels) { assert.ok(channels[0].length <= 2048); samples.push(...channels[0]); } });
 		assert.equal(samples.length, reference.length); let maximumError = 0;
-		for (let frame = 0; frame < samples.length; frame++) maximumError = Math.max(maximumError, Math.abs(samples[frame]! - reference[frame]!));
+		for (let frame = 0; frame < samples.length; frame++) maximumError = Math.max(maximumError, Math.abs(samples[frame] - reference[frame]));
 		assert.ok(maximumError < 1e-7, `Every-sample programme timing/PCM error: ${maximumError}`);
 		if (kind === 'ordinary') assert.ok(samples.slice(6240, 8640).every(value => value === 0), 'Authored gap remains silent.');
 		assert.ok(samples.slice(-1920).some(value => Math.abs(value) > .08), 'Audio after the gap remains present.');

@@ -80,7 +80,7 @@ test('missing, duplicate, foreign, and absent structural metrics refuse publicat
 	);
 	assert.throws(
 		() => parseDirectStructuralDiagnostics([
-			diagnostic(METRICS), diagnostic({ [entries[0]![0]]: entries[0]![1] }),
+			diagnostic(METRICS), diagnostic({ [entries[0][0]]: entries[0][1] }),
 		].join('\n'), WORKLOAD_ID),
 		/duplicated metric/iu,
 	);

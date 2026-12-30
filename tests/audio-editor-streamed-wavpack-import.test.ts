@@ -38,12 +38,12 @@ test('bounded WavPack groups preserve exact lossless PCM across source chunk bou
 	assert.equal(prepared.descriptor.frameCount, pcm.length / 2);
 	let position = 0;
 	await prepared.stream({ chunkFrames: 16_384, onChunk(channels) {
-		assert.ok(channels[0]!.length <= 16_384);
-		for (let frame = 0; frame < channels[0]!.length; frame++) {
-			assert.equal(channels[0]![frame], pcm[(position + frame) * 2]);
-			assert.equal(channels[1]![frame], pcm[(position + frame) * 2 + 1]);
+		assert.ok(channels[0].length <= 16_384);
+		for (let frame = 0; frame < channels[0].length; frame++) {
+			assert.equal(channels[0][frame], pcm[(position + frame) * 2]);
+			assert.equal(channels[1][frame], pcm[(position + frame) * 2 + 1]);
 		}
-		position += channels[0]!.length;
+		position += channels[0].length;
 	} });
 	assert.equal(position, pcm.length / 2);
 	assert.ok(requests.length > 1);
@@ -61,7 +61,7 @@ test('WavPack continuation groups may leave their total sample count unknown', a
 		desktopCodec: geometryDecoder(),
 	});
 	let frames = 0;
-	await prepared.stream({ chunkFrames: 4_096, onChunk(channels) { frames += channels[0]!.length; } });
+	await prepared.stream({ chunkFrames: 4_096, onChunk(channels) { frames += channels[0].length; } });
 	assert.equal(frames, 96_000);
 });
 
@@ -97,10 +97,10 @@ test('integer WavPack admission retains lossless-profile and original-checksum c
 test('unknown WavPack totals are inferred while explicit continuations remain consistent', async () => {
 	const { encoded } = await original();
 	const groups = splitGroups(encoded);
-	const unknown = await prepareStreamedAudioImport(new File([withWavPackTotalFrames(groups[0]!, 0xffff_ffff)], 'unknown.wv'));
+	const unknown = await prepareStreamedAudioImport(new File([withWavPackTotalFrames(groups[0], 0xffff_ffff)], 'unknown.wv'));
 	assert.equal(unknown.descriptor.frameCount, 65_536);
 	unknown.dispose();
-	const inconsistent = concat(groups[0]!, withWavPackTotalFrames(groups[1]!, 96_001));
+	const inconsistent = concat(groups[0], withWavPackTotalFrames(groups[1], 96_001));
 	const prepared = await prepareStreamedAudioImport(new File([inconsistent], 'inconsistent.wv'), { desktopCodec: geometryDecoder() });
 	await assert.rejects(prepared.stream({ chunkFrames: 4_096, onChunk() {} }), /non-contiguous or change source geometry/u);
 });
@@ -109,12 +109,12 @@ test('a damaged or non-contiguous later WavPack group fails after its valid pref
 	const { encoded } = await original(160_000);
 	const groups = splitGroups(encoded);
 	assert.ok(groups.length >= 3, 'the fixture must contain a later group beyond the first continuation');
-	const corruptChecksum = groups[1]!.slice();
+	const corruptChecksum = groups[1].slice();
 	corruptChecksum[12] ^= 1;
 	for (const [name, bytes, refusal] of [
-		['truncated', concat(groups[0]!, groups[1]!.subarray(0, 10)), /truncated/u],
-		['non-contiguous', concat(groups[0]!, groups[2]!), /non-contiguous/u],
-		['checksum', concat(groups[0]!, corruptChecksum), /checksum/u],
+		['truncated', concat(groups[0], groups[1].subarray(0, 10)), /truncated/u],
+		['non-contiguous', concat(groups[0], groups[2]), /non-contiguous/u],
+		['checksum', concat(groups[0], corruptChecksum), /checksum/u],
 	] as const) {
 		let chunks = 0;
 		const prepared = await prepareStreamedAudioImport(new File([bytes], `${name}.wv`), {

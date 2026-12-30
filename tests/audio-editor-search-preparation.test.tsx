@@ -116,10 +116,10 @@ test('menu refreshes reuse media indexing while updating command availability an
 	project = { ...project, sources: [{ id: 'source', name: 'RenamedSource' }] };
 	await act(async () => root.render(<View disabled={false} extra={true} />));
 	assert.equal(searchAudioEditorEntries(latest, 'RenamedSource')[0]?.key, 'timeline:clip');
-	project = { ...project, tracks: [{ ...project.tracks[0]!, name: 'RenamedTrack' }] };
+	project = { ...project, tracks: [{ ...project.tracks[0], name: 'RenamedTrack' }] };
 	await act(async () => root.render(<View disabled={false} extra={true} />));
 	assert.equal(searchAudioEditorEntries(latest, 'RenamedTrack')[0]?.key, 'timeline:clip');
-	project = { ...project, clips: [{ ...project.clips[0]!, title: 'RenamedClip' }] };
+	project = { ...project, clips: [{ ...project.clips[0], title: 'RenamedClip' }] };
 	await act(async () => root.render(<View disabled={false} extra={true} />));
 	assert.equal(searchAudioEditorEntries(latest, 'RenamedClip')[0]?.key, 'timeline:clip');
 	project = { ...project, projectBin: { clips: [{ id: 'bin', sourceId: 'source', title: 'NewBinItem' }] } };

@@ -24,7 +24,7 @@ test('the desktop resampler stages and executes its complete emitted helper clos
 	try {
 		await writeFile(join(directory, 'package.json'), JSON.stringify({ type: 'module' }));
 		for (let index = 0; index < queued.length; index += 1) {
-			const member = queued[index]!;
+			const member = queued[index];
 			assert.ok(DESKTOP_EXPECTED_RUNTIME_FILES.includes(member), `${member} must be in the closed desktop runtime`);
 			const path = resolve(root, member === entry ? member : member.replace(/\.js$/u, '.ts'));
 			const source = await readFile(path, 'utf8');
@@ -50,7 +50,7 @@ test('the desktop resampler stages and executes its complete emitted helper clos
 		const input = [new Float32Array(128).fill(0.25), new Float32Array(128).fill(-0.5)];
 		const parts = [sampler.push(input), sampler.push(input), sampler.finish()];
 		for (let channel = 0; channel < 2; channel += 1) {
-			const values = parts.flatMap(part => [...part[channel]!]);
+			const values = parts.flatMap(part => [...part[channel]]);
 			assert.equal(values.length, 512);
 			assert.ok(values.every(value => value === (channel === 0 ? 0.25 : -0.5)));
 		}

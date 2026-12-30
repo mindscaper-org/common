@@ -19,7 +19,7 @@ for (const rate of TIMECODE_RATES) for (const [offsetSeconds, targetSeconds] of 
 			await session.configure({ ...DEFAULT_TIMECODE_SYNC_SETTINGS, receive: 'mtc', rate, offsetSeconds, midiInput: 'input' });
 			const [reading] = new MtcDecoder().push(encodeMtcFullFrame(Math.floor((targetSeconds + offsetSeconds) * timecodeRate(rate)), rate));
 			assert.ok(receive && reading); receive(reading, 0); await session.settled();
-			assert.ok(Math.abs(seeks[0]! - targetSeconds * sampleRate) <= Math.ceil(sampleRate / timecodeRate(rate)), `received ${seeks[0]} samples`);
+			assert.ok(Math.abs(seeks[0] - targetSeconds * sampleRate) <= Math.ceil(sampleRate / timecodeRate(rate)), `received ${seeks[0]} samples`);
 		} finally { await session.dispose(); }
 	});
 }

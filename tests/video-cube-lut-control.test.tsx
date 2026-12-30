@@ -43,7 +43,7 @@ test('retained handlers cannot target replaced or unmounted owners and opaque im
 	const mounted = await mountPhotoImportUi(() => <VideoCubeLutControl reference={reference} copy={VIDEO_EFFECT_COPY_BY_LOCALE.en} disabled={disabled}
 		isCurrent={() => true} onImport={onImport} onClear={() => undefined} />);
 	try {
-		const retained = reactProps(mounted.dom.one('input')).onChange!;
+		const retained = reactProps(mounted.dom.one('input')).onChange;
 		disabled = true; await mounted.render(); await act(async () => { retained({ currentTarget: { files: [file], value: 'selected' } }); });
 		assert.equal(imports, 0); disabled = false;
 		const reason = new Proxy({}, { get() { traps++; throw Error('get'); }, getPrototypeOf() { traps++; throw Error('prototype'); },
@@ -61,7 +61,7 @@ test('native file admission is latched before borrowed currentness can synchrono
 	const mounted = await mountPhotoImportUi(() => <VideoCubeLutControl reference={reference} copy={VIDEO_EFFECT_COPY_BY_LOCALE.en} disabled={false}
 		isCurrent={() => { checks++; if (checks === 1) retained?.(event); return true; }} onImport={() => { imports++; }} onClear={() => undefined} />);
 	try {
-		retained = reactProps(mounted.dom.one('input')).onChange!;
+		retained = reactProps(mounted.dom.one('input')).onChange;
 		await act(async () => { retained!(event); }); assert.equal(checks, 1); assert.equal(imports, 1);
 	} finally { await mounted.dispose(); }
 });

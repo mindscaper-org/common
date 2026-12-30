@@ -52,7 +52,7 @@ test('shader centers/hash stay highp unsigned and bounded compiled GEQ cannot be
 	const filters:string[]=[];
 	assert.throws(()=>appendGrainFfmpegOperationV1({filters,inputLabel:'0:v',outputLabel:'grain',operation:{...operation}}));assert.equal(filters.length,0);
 	appendGrainFfmpegOperationV1({filters,inputLabel:'0:v',outputLabel:'grain',operation});assert.equal(filters.length,7);
-	assert.match(filters[2]!,/alphaextract/u);assert.match(filters[6]!,/\[grain_output_a\]alphamerge/u);
+	assert.match(filters[2],/alphaextract/u);assert.match(filters[6],/\[grain_output_a\]alphamerge/u);
 });
 
 function execute(source:Uint8Array,width:number,stages:readonly unknown[]):number[]{
@@ -82,7 +82,7 @@ function reference(source:Uint8Array,width:number,p:{amount:number;size:number;r
 	return [...source].map((byte,index)=>{
 		const channel=index%4,start=index-channel,pixel=start/4;if(channel===3||source[start+3]===0)return byte;
 		const x=pixel%width,y=Math.floor(pixel/width),noise=floor(octave(x,y,size)*(256n-rough)+octave(x,y,size/2n)*rough+128n,256n);
-		const luma=(54n*BigInt(source[start]!)+183n*BigInt(source[start+1]!)+19n*BigInt(source[start+2]!)+128n)/256n,response=2n*(luma<255n-luma?luma:255n-luma);
+		const luma=(54n*BigInt(source[start])+183n*BigInt(source[start+1])+19n*BigInt(source[start+2])+128n)/256n,response=2n*(luma<255n-luma?luma:255n-luma);
 		const next=BigInt(byte)+floor(noise*amount*response+131072n,262144n);return Number(next<0n?0n:next>255n?255n:next);
 	});
 }

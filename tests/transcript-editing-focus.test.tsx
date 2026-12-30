@@ -40,7 +40,7 @@ async function mountPanel(context: TestContext, text: readonly string[]) {
 		copy={ENGLISH_COPY} locale="en" fileService={{ isDesktop: false }} blocked={false} />));
 	const textbox = dom.window.document.querySelector<HTMLElement>('[role="textbox"]')!;
 	return { dom, textbox, select(index: number) {
-		const word = textbox.querySelectorAll('[data-transcript-word]')[index]!;
+		const word = textbox.querySelectorAll('[data-transcript-word]')[index];
 		textbox.focus();
 		const range = dom.window.document.createRange(); range.selectNodeContents(word);
 		dom.window.getSelection()!.removeAllRanges(); dom.window.getSelection()!.addRange(range);

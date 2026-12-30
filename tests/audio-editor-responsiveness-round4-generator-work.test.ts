@@ -19,7 +19,7 @@ async function instrument(): Promise<InstrumentedGenerator> {
 		.replace('const toneStart =', 'work.geometry++; const toneStart =');
 	const bundle = await build({ stdin: { contents: `const work = { powers: 0, amplitudes: 0, geometry: 0 };\n${source}\nexport { work };`,
 		resolveDir: new URL('../src/common/editor/', import.meta.url).pathname, loader: 'ts' }, bundle: true, platform: 'node', format: 'esm', write: false });
-	return await import(`data:text/javascript,${encodeURIComponent(bundle.outputFiles[0]!.text)}`) as InstrumentedGenerator;
+	return await import(`data:text/javascript,${encodeURIComponent(bundle.outputFiles[0].text)}`) as InstrumentedGenerator;
 }
 
 test('constant logarithmic Chirp frequency and positive amplitude avoid per-frame interpolation work', async () => {

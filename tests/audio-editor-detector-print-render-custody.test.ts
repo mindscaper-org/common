@@ -72,7 +72,7 @@ function originalAudibilityFixture([_mixDown, position, mode]: AudibilityProfile
 	const programme = Float32Array.from(programmeInput, (sample, frame) => sample * Math.SQRT1_2
 		* (mode === 'vca-gain' ? .5 : 1) * (audible && frame >= firstOpen ? 1 : .0001));
 	const delivery = Float32Array.from(programme, (sample, frame) => sample
-		+ (mode === 'vca-gain' ? keyInput[frame]! * .5 * Math.SQRT1_2 : 0));
+		+ (mode === 'vca-gain' ? keyInput[frame] * .5 * Math.SQRT1_2 : 0));
 	return { project: clipboardProject(project), channels: new Map([['programme', [programmeInput]], ['key', [keyInput]]]),
 		clipId: 'programme-clip', programme, delivery, audible, constant: false };
 }
@@ -90,7 +90,7 @@ function assertProgramme(actual: readonly Float32Array[], expected: Float32Array
 	assert.equal(actual.length, 2, `${label} channel count`);
 	for (const [channel, samples] of actual.entries()) {
 		assert.equal(samples.length, expected.length, `${label} frame count`);
-		for (let frame = 0; frame < samples.length; frame++) if (!(Math.abs(samples[frame]! - expected[frame]!) < 1e-7))
+		for (let frame = 0; frame < samples.length; frame++) if (!(Math.abs(samples[frame] - expected[frame]) < 1e-7))
 			assert.fail(`${label} channel${channel}/frame${frame}: ${samples[frame]} versus ${expected[frame]}`);
 	}
 }
@@ -99,7 +99,7 @@ function programmeAmplitude(samples: Float32Array): number {
 	let sine = 0, cosine = 0;
 	for (let frame = 9600; frame < 76_800; frame++) {
 		const phase = 2 * Math.PI * 440 * frame / RATE;
-		sine += samples[frame]! * Math.sin(phase); cosine += samples[frame]! * Math.cos(phase);
+		sine += samples[frame] * Math.sin(phase); cosine += samples[frame] * Math.cos(phase);
 	}
 	return 2 * Math.hypot(sine, cosine) / 67_200;
 }
@@ -156,10 +156,10 @@ for (const value of cases) test(`real Gate print retains original ${value.name} 
 		};
 		const before = await render(); assertProgramme(before, fixture.delivery, 'independent original delivery');
 		if (fixture.constant) {
-			let peak = 0; for (let frame = 9600; frame < 28_800; frame++) peak = Math.max(peak, Math.abs(before[0]![frame]!));
+			let peak = 0; for (let frame = 9600; frame < 28_800; frame++) peak = Math.max(peak, Math.abs(before[0][frame]));
 			assert.ok(peak < .0001, 'the original quiet connected-key bound');
 		} else {
-			const amplitude = programmeAmplitude(before[0]!);
+			const amplitude = programmeAmplitude(before[0]);
 			assert.ok(fixture.audible ? amplitude > .03 : amplitude < .00001, `original programme amplitude ${amplitude}`);
 		}
 		controller.actions.timeline.selectClip(fixture.clipId);

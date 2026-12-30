@@ -11,7 +11,7 @@ for (const mode of [124, 125, 126, 127]) test(`seeking past MIDI channel mode CC
 		const renderer = await openMidiAudioRenderer(data, 'fluidsynth', 8000, origin);
 		try {
 			const channels = await renderer.render(origin, 11000 - origin);
-			if (!origin) assert.ok(channels[0]!.subarray(0, 500).some(value => Math.abs(value) > .001));
+			if (!origin) assert.ok(channels[0].subarray(0, 500).some(value => Math.abs(value) > .001));
 			assert.ok(channels.every(channel => channel.subarray(8000 - origin).every(value => Math.abs(value) < .00001)),
 				`origin ${origin}: a mode change releases keys before the seek boundary`);
 		} finally { await renderer.close(); }

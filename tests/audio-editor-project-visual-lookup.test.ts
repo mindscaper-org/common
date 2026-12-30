@@ -132,7 +132,7 @@ test('Project Bin visuals reuse row and compound-item indexes within a committed
 	const service = fixture(() => project, true);
 	context.after(() => service.dispose());
 	for (let index = 0; index < authored.length; index += 2) {
-		const audio = authored[index]!, video = authored[index + 1]!;
+		const audio = authored[index], video = authored[index + 1];
 		for (const row of [audio, video]) {
 			const visual = service.getProjectBinClipVisualData(row.id);
 			assert.equal(visual?.clip, row);
@@ -143,9 +143,9 @@ test('Project Bin visuals reuse row and compound-item indexes within a committed
 	}
 	assert.ok(inventory.visits <= authored.length * 2, `${inventory.visits} visits for ${authored.length} rows`);
 	assert.ok(sources.visits <= 4, `${sources.visits} source visits for two sources`);
-	const alternate = { ...authored[1]!, id: 'alternate' };
-	project = { ...project, projectBin: { clips: [alternate, authored[0]!, authored[1]!] } };
-	assert.equal(service.getProjectBinClipVisualData(authored[0]!.id)?.videoClip, alternate);
+	const alternate = { ...authored[1], id: 'alternate' };
+	project = { ...project, projectBin: { clips: [alternate, authored[0], authored[1]] } };
+	assert.equal(service.getProjectBinClipVisualData(authored[0].id)?.videoClip, alternate);
 });
 
 test('mutable and legacy Bin lookups preserve their document-specific grouping rules', (context) => {
@@ -286,7 +286,7 @@ test('video synchronization reuses the source index when only one preview was re
 test('Source Monitor retains the source inventory index through edits to other fields', (context) => {
 	const records = createFixtureArray(2_000, (i) => Object.freeze({ id: `video-${i}`, kind: 'video' }));
 	const inventory = instrument(records);
-	const source = records[1_999]!;
+	const source = records[1_999];
 	let project: ProjectVisualProject = { id: 'project', schemaVersion: 1, title: 'Initial', sources: inventory.values, clips: [], tracks: [] };
 	const service = fixture(() => project, true);
 	context.after(() => service.dispose());
@@ -362,7 +362,7 @@ test('a pending video activation indexes each source inventory once across an un
 	const camera = { id: 'camera', kind: 'video', storageKey: 'original' };
 	const unrelated = createFixtureArray(1_999, (index) => ({ id: `audio-${index}`, kind: 'audio' }));
 	const original = instrument([...unrelated, camera]);
-	const edited = instrument([{ ...unrelated[0]!, id: 'new-audio' }, ...unrelated.slice(1), camera]);
+	const edited = instrument([{ ...unrelated[0], id: 'new-audio' }, ...unrelated.slice(1), camera]);
 	let project: ProjectVisualProject = { id: 'project', schemaVersion: 1, sources: original.values, clips: [], tracks: [] };
 	const entered = deferred<void>(), body = deferred<Blob>();
 	const service = createProjectVisualService({

@@ -17,7 +17,7 @@ void test('U13 removed track neighbour lookup is linear and respects transferred
 	const focused = { isConnected: true, closest: () => rows[0] };
 	document.activeElement = focused;
 	const restore = prepareTimelineTrackRemovalFocus(document as Document, id => { selected = id; });
-	survivors = rows.slice(200); rows[0]!.isConnected = false; focused.isConnected = false; document.activeElement = body;
+	survivors = rows.slice(200); rows[0].isConnected = false; focused.isConnected = false; document.activeElement = body;
 	const previous = globalThis.requestAnimationFrame;
 	globalThis.requestAnimationFrame = callback => { callback(0); return 1; };
 	try {
@@ -33,9 +33,9 @@ void test('U14 label removal finds the first surviving neighbour in linear work 
 	const labels = createFixtureArray(400, (index) => ({ isConnected: true, get dataset() { reads++; return { labelId: String(index) }; }, focus: () => { focusedId = String(index); } }));
 	let survivors = labels;
 	const lane = { isConnected: true, ownerDocument: document, contains: () => true, querySelectorAll: () => survivors };
-	document.activeElement = labels[0]!;
+	document.activeElement = labels[0];
 	const restore = prepareTimelineLabelRemovalFocus(lane as unknown as HTMLElement, '0');
-	survivors = labels.slice(200); labels[0]!.isConnected = false; document.activeElement = body;
+	survivors = labels.slice(200); labels[0].isConnected = false; document.activeElement = body;
 	const previous = globalThis.requestAnimationFrame; globalThis.requestAnimationFrame = callback => { callback(0); return 1; };
 	try {
 		reads = 0; restore?.(); assert.equal(focusedId, '200'); assert.ok(reads <= 400, `label dataset reads ${reads}`);
@@ -51,7 +51,7 @@ void test('U15 clip removal uses current-node membership once and releases remem
 	const root = { ownerDocument: document, isConnected: true, contains: () => true, querySelectorAll: () => survivors, querySelector: () => null };
 	const reader = createTimelineClipRemovalFocus(() => root as unknown as HTMLElement);
 	reader.remember(clips[0] as unknown as HTMLElement);
-	clips[0]!.isConnected = false; survivors = clips.slice(200);
+	clips[0].isConnected = false; survivors = clips.slice(200);
 	const includes = Array.prototype.includes;
 	Array.prototype.includes = function (this: unknown[], ...args: [unknown, number?]) { includesCalls++; return Reflect.apply(includes, this, args); };
 	try {

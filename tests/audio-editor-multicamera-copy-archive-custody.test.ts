@@ -43,7 +43,7 @@ for (const [mode, grouped] of [['duplicate', false], ['duplicate', true], ['arch
 	assert.notEqual(copied.id, original.id); assert.match(copied.title, /copy/iu);
 	assert.equal(copied.clips.length, 2);
 	assert.deepEqual(copied.sources.map(source => [source.name, source.contentSha256, source.kind === 'video' ? source.sourceFrameCount : 0]),
-		[['camera-0.mp4', files[0]!.sha256, 22], ['camera-1.mp4', files[1]!.sha256, 22]]);
+		[['camera-0.mp4', files[0].sha256, 22], ['camera-1.mp4', files[1].sha256, 22]]);
 	assert.deepEqual(copied.sources.map(sourcePayload), original.sources.map(sourcePayload));
 	assert.deepEqual(currentReviewedVideoProject(await fixture.environment.store.loadProject(original.id)), original);
 	const groups = validateFramescaperMulticameraGroupsSequence(PROFILE, copied, copied.multicameraGroups);

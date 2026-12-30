@@ -112,7 +112,7 @@ test('a matching project document never bypasses verification of damaged archive
 	const entries = unzipSync(new Uint8Array(await file.arrayBuffer()));
 	const audio = Object.entries(entries).find(([name]) => name !== 'project.json' && name !== 'manifest.json');
 	assert.ok(audio);
-	audio[1][audio[1].length - 1]! ^= 0x20;
+	audio[1][audio[1].length - 1] ^= 0x20;
 	const damaged = makeStoredZip(Object.entries(entries).map(([name, data]) => ({ name, data })));
 	const decisions: string[] = [];
 	assert.deepEqual(await controller.actions.project.openScapeFile(new File([damaged], 'Damaged.sscape'), request => {

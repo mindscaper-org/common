@@ -43,8 +43,8 @@ for (const placement of ['populated', 'empty-root', 'empty-child'] as const) {
 		const empty = imported.trackFolders.find(folder => folder.name === 'Pickups');
 		assert.ok(parent);
 		assert.deepEqual(imported.mixer.groups.map(group => group.name), ['Dialogue']);
-		assert.equal(imported.sequences[0]!.trackNodes.find(node => node.id === imported.tracks[0]!.id)?.parentFolderId, parent.id);
-		if (empty) assert.equal(imported.sequences[0]!.trackNodes.find(node => node.id === empty.id)?.parentFolderId,
+		assert.equal(imported.sequences[0].trackNodes.find(node => node.id === imported.tracks[0].id)?.parentFolderId, parent.id);
+		if (empty) assert.equal(imported.sequences[0].trackNodes.find(node => node.id === empty.id)?.parentFolderId,
 			placement === 'empty-child' ? parent.id : null);
 		assert.equal(plan.report.items.some(item => item.code === 'dawproject.track-content-omitted'), false);
 		assert.deepEqual(project, original);

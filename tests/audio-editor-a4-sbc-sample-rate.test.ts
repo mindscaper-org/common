@@ -28,7 +28,7 @@ test('standalone native SBC import asks for the authenticated source clock rathe
 test('rawSBC clock authority rejects partial, CRC-corrupt, foreign, mixed-clock and trailing input', async () => {
 	const original = new Uint8Array(await nativeSbcFixture().file.arrayBuffer());
 	for (const offset of [0, 1, 2, 3, 4, 10, original.length - 65 + 3]) {
-		const bytes = Uint8Array.from(original); bytes[offset] = bytes[offset]! ^ 1;
+		const bytes = Uint8Array.from(original); bytes[offset] = bytes[offset] ^ 1;
 		assert.equal(inspectEncodedAudioSampleRate(bytes), null); assert.equal(inspectDecodedAudioSampleRate(bytes), null);
 	}
 	for (const length of [0, 3, 6, original.length - 1]) assert.equal(inspectDecodedAudioSampleRate(original.subarray(0, length)), null);

@@ -49,7 +49,7 @@ for (const nonzero of [false, true]) test(`native file Disjoin preserves archive
 	assert.equal(project.sources.length, 1);
 	const reopenedSource = project.sources[0]; assert.ok(reopenedSource);
 	const restored: number[] = [];
-	for await (const chunk of store.readSourceChunks(reopenedSource.storageKey)) restored.push(...chunk.channels[0]!);
+	for await (const chunk of store.readSourceChunks(reopenedSource.storageKey)) restored.push(...chunk.channels[0]);
 	assert.equal(restored.length, 48_000);
 	for (const frame of [100, 6001, 18_001, 24_001, 30_001, 42_001]) assert.equal(restored[frame], values[frame]);
 	const peak = Math.max(...restored.slice(18_000, 30_000).map(Math.abs));

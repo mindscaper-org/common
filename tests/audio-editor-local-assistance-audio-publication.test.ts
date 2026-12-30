@@ -36,12 +36,12 @@ test('enhancement authenticates the reviewed Blob before an explicit Project Bin
 	);
 
 	assert.equal(fixture.commits.length, 1);
-	assert.match(fixture.events[0]!, /^preflight:32:effect$/u);
-	assert.match(fixture.events[1]!, /^begin:assistance-enhanced-/u);
+	assert.match(fixture.events[0], /^preflight:32:effect$/u);
+	assert.match(fixture.events[1], /^begin:assistance-enhanced-/u);
 	const batch = fixture.commits[0] as Readonly<{ type: string; commands: readonly DataRecord[] }>;
 	assert.equal(batch.type, 'batch');
 	assert.deepEqual(batch.commands.map(({ type }) => type), ['source/add', 'project-bin/add']);
-	const source = batch.commands[0]!.source as DataRecord;
+	const source = batch.commands[0].source as DataRecord;
 	assert.equal(source.name, 'Enhanced Dialogue');
 	const stored = fixture.store.sources.get(String(source.id));
 	assert.ok(stored);
@@ -54,11 +54,11 @@ test('enhancement authenticates the reviewed Blob before an explicit Project Bin
 	assert.equal(source.contentSha256, bytesToHex(sha256(pcmPacket)));
 	assert.equal(source.byteLength, pcmPacket.byteLength);
 	const extensions = source.opaqueExtensions as Readonly<Record<string, DataRecord>>;
-	assert.deepEqual(extensions['org.soundscaper.local-assistance-audio-v1']?.outputClaim, reviewed.outputs[0]!.claim);
+	assert.deepEqual(extensions['org.soundscaper.local-assistance-audio-v1']?.outputClaim, reviewed.outputs[0].claim);
 	assert.equal(source.sampleRate, 48_000);
 	assert.equal(source.channelCount, 2);
 	assert.equal(source.frameCount, 4);
-	const binClip = batch.commands[1]!.clip as DataRecord;
+	const binClip = batch.commands[1].clip as DataRecord;
 	assert.equal(binClip.sourceId, source.id);
 	assert.equal(binClip.sourceDurationFrames, 4);
 	assert.equal(binClip.durationFrames, 4);
@@ -163,13 +163,13 @@ test('enhancement can replace only the exact unlinked selected range as one undo
 	const fixture = harness(authority(7, { startFrame: 24_001, endFrame: 24_003 }));
 	const selected = authority(7, { startFrame: 24_001, endFrame: 24_003 });
 	const value = await request('speech-enhancement', selected.fence);
-	value.outputs[0]!.review.frameCount = 2;
-	value.outputs[0]!.bytes = (await output(
+	value.outputs[0].review.frameCount = 2;
+	value.outputs[0].bytes = (await output(
 		'speech-enhancement', 'enhanced-audio', '1'.repeat(40), [[0.25, 0.5], [0, 0]],
 	)).bytes;
-	value.outputs[0]!.claim.byteLength = value.outputs[0]!.bytes.size;
-	value.outputs[0]!.claim.sha256 = bytesToHex(sha256(
-		new Uint8Array(await value.outputs[0]!.bytes.arrayBuffer()),
+	value.outputs[0].claim.byteLength = value.outputs[0].bytes.size;
+	value.outputs[0].claim.sha256 = bytesToHex(sha256(
+		new Uint8Array(await value.outputs[0].bytes.arrayBuffer()),
 	));
 	fixture.setCurrent(selected);
 
@@ -178,13 +178,13 @@ test('enhancement can replace only the exact unlinked selected range as one undo
 	assert.deepEqual(batch.commands.map(({ type }) => type), [
 		'source/add', 'range/lift-delete', 'clip/add', 'selection/set',
 	]);
-	const deletion = batch.commands[1]!;
+	const deletion = batch.commands[1];
 	assert.deepEqual(deletion.trackIds, ['dialogue-track']);
 	assert.deepEqual(deletion.clipIds, ['dialogue-clip']);
 	assert.equal(deletion.startFrame, 24_001);
 	assert.equal(deletion.endFrame, 24_003);
 	assert.ok(Object.hasOwn(deletion.splitClipIds as object, 'dialogue-clip'));
-	const replacement = batch.commands[2]!.clip as DataRecord;
+	const replacement = batch.commands[2].clip as DataRecord;
 	assert.equal(replacement.timelineStartFrame, 24_001);
 	assert.equal(replacement.durationFrames, 2);
 	assert.equal(replacement.sourceDurationFrames, 2);
@@ -238,7 +238,7 @@ test('TIGER publishes exact D/M/E slots and optionally places three aligned mute
 			await request('source-separation'), { placement },
 		);
 		assert.equal(fixture.commits.length, 1);
-		assert.match(fixture.events[0]!, /^preflight:96:effect$/u);
+		assert.match(fixture.events[0], /^preflight:96:effect$/u);
 		const batch = fixture.commits[0] as Readonly<{ type: string; commands: readonly DataRecord[] }>;
 		const sourceCommands = batch.commands.filter(({ type }) => type === 'source/add');
 		assert.deepEqual(sourceCommands.map(({ source }) => (source as DataRecord).name), [
@@ -266,12 +266,12 @@ test('audio publication rejects wrong bindings, slots, geometry, digest, and NaN
 	await context.test('model and slots', async () => {
 		for (const mutate of [
 			(value: Awaited<ReturnType<typeof request>>) => {
-				value.models[0] = { ...value.models[0]!, modelId: 'other' } as never;
+				value.models[0] = { ...value.models[0], modelId: 'other' } as never;
 			},
 			(value: Awaited<ReturnType<typeof request>>) => {
-				value.models[0] = { ...value.models[0]!, task: 'speech-enhancement' } as never;
+				value.models[0] = { ...value.models[0], task: 'speech-enhancement' } as never;
 			},
-			(value: Awaited<ReturnType<typeof request>>) => { value.outputs[2]!.slotId = 'music'; },
+			(value: Awaited<ReturnType<typeof request>>) => { value.outputs[2].slotId = 'music'; },
 		]) {
 			const fixture = harness();
 			const value = await request('source-separation');
@@ -283,8 +283,8 @@ test('audio publication rejects wrong bindings, slots, geometry, digest, and NaN
 
 	await context.test('geometry, digest, and samples', async () => {
 		for (const mutate of [
-			(value: Awaited<ReturnType<typeof request>>) => { value.outputs[0]!.review.frameCount = 5; },
-			(value: Awaited<ReturnType<typeof request>>) => { value.outputs[0]!.claim.sha256 = 'ff'.repeat(32); },
+			(value: Awaited<ReturnType<typeof request>>) => { value.outputs[0].review.frameCount = 5; },
+			(value: Awaited<ReturnType<typeof request>>) => { value.outputs[0].claim.sha256 = 'ff'.repeat(32); },
 			async (value: Awaited<ReturnType<typeof request>>) => {
 				const invalid = await output('speech-enhancement', 'enhanced-audio', '1'.repeat(40),
 					[[0.1, 0.2, 0.3, 0.4], [0, 0, 0, 0]]);
@@ -327,7 +327,7 @@ test('capacity, stale authority, mutable claims, storage failure, and commit ref
 	{
 		const fixture = harness();
 		const value = await request('speech-enhancement');
-		fixture.onPreflight(() => { value.outputs[0]!.claim.sha256 = 'aa'.repeat(32); });
+		fixture.onPreflight(() => { value.outputs[0].claim.sha256 = 'aa'.repeat(32); });
 		await assert.rejects(
 			fixture.acceptance.acceptValidatedResult(value),
 			/changed|digest/iu,

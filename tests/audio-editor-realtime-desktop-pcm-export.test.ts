@@ -38,9 +38,9 @@ function fixture(options: { inputSampleRate?: number; customMapping?: boolean; d
 		render: { strategy: 'realtime-stream', fast: false, outputBytes: frames * 8, livePcmBytes: 2 * 1024 ** 3, totalBytes: 2 * 1024 ** 3 + frames * 8, thresholds: FAST_RENDER_THRESHOLDS.desktop, reason: 'total-memory' },
 		range: { startFrame: 123, endFrame: 123 + inputFrames, durationFrames: inputFrames },
 		outputs: [{ kind: 'mix', fileName: 'mix.mp2', includeMaster: true, respectMuteSolo: true, trackId: null }] };
-	const mutatePlan = () => { plan.outputs[0]!.fileName = 'changed.mp2'; };
+	const mutatePlan = () => { plan.outputs[0].fileName = 'changed.mp2'; };
 	const channels = [new Float32Array(inputFrames), new Float32Array(inputFrames)];
-	for (let frame = 0; frame < inputFrames; frame++) { channels[0]![frame] = Math.sin(frame / 17); channels[1]![frame] = -channels[0]![frame]!; }
+	for (let frame = 0; frame < inputFrames; frame++) { channels[0][frame] = Math.sin(frame / 17); channels[1][frame] = -channels[0][frame]; }
 	const reason = new Error('project audio changed');
 	const assertCurrent = () => { if (stale) throw reason; };
 	const runtime = { createStableId: () => 'test', ffmpeg, applyMediaChannelMapping, createStreamingWindowedSincResampler, copy: { encoding: 'Encoding' },
@@ -65,7 +65,7 @@ function fixture(options: { inputSampleRate?: number; customMapping?: boolean; d
 			ffmpeg: { async encodeFile(file: Blob) {
 				const descriptor = await inspectWavBlobPcm(file) as WavPcmDescriptor;
 				await streamWavBlobPcm(file, { descriptor, chunkFrames: 16384, onChunk(packet: readonly Float32Array[]) {
-					const mapped = applyMediaChannelMapping(packet, 'preserve'); const bytes = new Uint8Array(mapped[0]!.length * mapped.length * 4);
+					const mapped = applyMediaChannelMapping(packet, 'preserve'); const bytes = new Uint8Array(mapped[0].length * mapped.length * 4);
 					writeInterleavedFloat32Pcm(bytes, mapped, { nonFinite: 'preserve' }); written.push(bytes);
 				} });
 				return { bytes: encoded, mimeType: 'audio/mpeg' };

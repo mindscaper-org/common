@@ -31,14 +31,14 @@ for (const sampleRate of [24_000, 48_000]) for (const reversed of [false, true])
 		const { looped, process } = fixture(sampleRate, reversed);
 		const after = process(looped);
 		assert.equal(validateCurrentAudioEditorProject(after), true);
-		const clip = after.clips[0]!;
+		const clip = after.clips[0];
 		assert.equal(clip.durationFrames, 38_400);
 		assert.deepEqual(readClipLoop(clip), { periodFrames: 19_200, offsetFrames: 0 });
 		assert.equal(clip.sourceDurationFrames, sampleRate * 0.4);
 		assert.equal(clip.timelineStartFrame, 4800);
 		assert.equal(clip.gain, 0.4);
 		assert.equal(clip.reversed, reversed);
-		assert.deepEqual(readClipLoop(looped.clips[0]!), { periodFrames: 38_400, offsetFrames: 0 });
+		assert.deepEqual(readClipLoop(looped.clips[0]), { periodFrames: 38_400, offsetFrames: 0 });
 	});
 }
 
@@ -57,9 +57,9 @@ test('a tempo edit scales the authored phase of a split loop along with its peri
 test('non-loop source edits and equal-length processing retain their existing geometry', () => {
 	const { original, looped, process } = fixture(48_000);
 	const ordinary = process(original);
-	assert.equal(ordinary.clips[0]!.durationFrames, 19_200);
-	assert.equal(readClipLoop(ordinary.clips[0]!), null);
+	assert.equal(ordinary.clips[0].durationFrames, 19_200);
+	assert.equal(readClipLoop(ordinary.clips[0]), null);
 	const unchanged = process(looped, 1);
-	assert.equal(unchanged.clips[0]!.durationFrames, 76_800);
-	assert.deepEqual(readClipLoop(unchanged.clips[0]!), { periodFrames: 38_400, offsetFrames: 0 });
+	assert.equal(unchanged.clips[0].durationFrames, 76_800);
+	assert.deepEqual(readClipLoop(unchanged.clips[0]), { periodFrames: 38_400, offsetFrames: 0 });
 });

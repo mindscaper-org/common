@@ -60,8 +60,8 @@ test('MIDI and recorded audio share the live transport clock, seek offsets and s
 	try {
 		await engine.play();
 		assert.equal(started().length, 2);
-		assert.equal(started()[0]!.started[0], started()[1]!.started[0]);
-		assert.equal(started()[0]!.started[2], FRAMES / SAMPLE_RATE);
+		assert.equal(started()[0].started[0], started()[1].started[0]);
+		assert.equal(started()[0].started[2], FRAMES / SAMPLE_RATE);
 		assert.deepEqual(new Set(started().map(source => source.buffer)), new Set([midiBuffer, audioBuffer]));
 
 		const firstRun = [...started()];
@@ -70,7 +70,7 @@ test('MIDI and recorded audio share the live transport clock, seek offsets and s
 		await waitForImmediate();
 		const sought = started().slice(firstRun.length);
 		assert.equal(sought.length, 2);
-		assert.equal(sought[0]!.started[0], sought[1]!.started[0]);
+		assert.equal(sought[0].started[0], sought[1].started[0]);
 		for (const source of sought) {
 			assert.equal(source.started[1], 1_200 / SAMPLE_RATE);
 			assert.equal(source.started[2], (FRAMES - 1_200) / SAMPLE_RATE);
@@ -100,7 +100,7 @@ test('loop lookahead repeats MIDI and audio together on each shared iteration bo
 		assert.ok(iterations.size >= 2);
 		for (const iteration of iterations.values()) {
 			assert.equal(iteration.length, 2);
-			assert.notStrictEqual(iteration[0]!.buffer, iteration[1]!.buffer);
+			assert.notStrictEqual(iteration[0].buffer, iteration[1].buffer);
 			for (const source of iteration) {
 				assert.equal(source.started[1], 0);
 				assert.equal(source.started[2], 0.05);
@@ -124,10 +124,10 @@ test('offline delivery mixes MIDI PCM with audio and honors mute and solo for ei
 	const audioSolo = await render({}, { solo: true });
 	const audioMuted = await render({}, { mute: true });
 	for (const frame of [0, 100, 601, 2_000, 4_600]) {
-		assert.ok(Math.abs(mixed.samples[frame]! - (mixed.midi[frame]! + mixed.audio[frame]!)) < 1e-6);
-		assert.ok(Math.abs(midiMuted.samples[frame]! - mixed.audio[frame]!) < 1e-6);
-		assert.ok(Math.abs(audioSolo.samples[frame]! - mixed.audio[frame]!) < 1e-6);
-		assert.ok(Math.abs(midiSolo.samples[frame]! - mixed.midi[frame]!) < 1e-6);
-		assert.ok(Math.abs(audioMuted.samples[frame]! - mixed.midi[frame]!) < 1e-6);
+		assert.ok(Math.abs(mixed.samples[frame] - (mixed.midi[frame] + mixed.audio[frame])) < 1e-6);
+		assert.ok(Math.abs(midiMuted.samples[frame] - mixed.audio[frame]) < 1e-6);
+		assert.ok(Math.abs(audioSolo.samples[frame] - mixed.audio[frame]) < 1e-6);
+		assert.ok(Math.abs(midiSolo.samples[frame] - mixed.midi[frame]) < 1e-6);
+		assert.ok(Math.abs(audioMuted.samples[frame] - mixed.midi[frame]) < 1e-6);
 	}
 });

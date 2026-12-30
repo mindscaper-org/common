@@ -29,7 +29,7 @@ for (const channelCount of [2, 6]) test(`ordinary ${channelCount}-channel Bin au
 	const harness = createHarness(project, { createPreviewEngine: () => engine });
 	await harness.service.playPauseProjectBinClip('phrase');
 	assert.equal(harness.preview?.state, 'playing');
-	const preview = loaded[0]!;
+	const preview = loaded[0];
 	assert.equal(preview.masterChannels, channelCount);
 	const routing = preview.mixer as Readonly<{ edges: readonly { source: { kind: string }; channelMap: readonly number[] }[] }>;
 	assert.deepEqual(routing.edges.find(edge => edge.source.kind === 'track')?.channelMap,
@@ -45,7 +45,7 @@ for (const channelCount of [1, 2, 6, 32]) test(`transient source and take auditi
 
 test('preview width follows only occupied tracks and preserves an explicitly requested render width', () => {
 	const occupied = media(2);
-	const sources = [...occupied.sources, { ...occupied.sources[0]!, id: 'unused-surround', channelCount: 6 }];
+	const sources = [...occupied.sources, { ...occupied.sources[0], id: 'unused-surround', channelCount: 6 }];
 	assert.equal(createAudioPreviewProject({ sampleRate: 48_000, ...occupied, sources }).masterChannels, 2);
 	assert.equal(createAudioPreviewProject({ sampleRate: 48_000, ...media(6), masterChannels: 2 }).masterChannels, 2);
 });

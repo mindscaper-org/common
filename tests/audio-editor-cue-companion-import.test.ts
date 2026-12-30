@@ -155,7 +155,7 @@ test('a project switch interrupts a CUE bundle and retires media already staged 
 	const outcome = assert.rejects(starting, { name: 'AbortError' });
 	try {
 		await entered.promise;
-		assert.ok(await store.getSourceMetadata(sourceIds[0]!));
+		assert.ok(await store.getSourceMetadata(sourceIds[0]));
 		const replacementId = await controller.actions.project.create({ title: 'Replacement' });
 		assert.equal(controller.project?.id, replacementId);
 	} finally { resume.resolve(); }

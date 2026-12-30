@@ -71,7 +71,7 @@ test('the staging file stays owner-only while the save is in flight', POSIX_ONLY
 	const staging = (await readdir(root)).filter((name) => name.endsWith('.soundscaper-part'));
 	assert.equal(staging.length, 1, 'exactly one staging file is in flight');
 	assert.equal(
-		(await lstat(join(root, staging[0]!))).mode & 0o777,
+		(await lstat(join(root, staging[0]))).mode & 0o777,
 		0o600,
 		'a half-written export must not be readable by other local accounts',
 	);

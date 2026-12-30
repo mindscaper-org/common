@@ -8,7 +8,7 @@ import { commandFixture, countPropertyReads } from './helpers/round3-command-fix
 void test('A/V range seeds resolve through one index with bounded identity reads', context => {
 	const project = commandFixture();
 	const reads = countPropertyReads(project.clips, 'id');
-	assert.deepEqual(collectAvLinkedClipIds(project, project.tracks[0]!.clipIds), project.tracks[0]!.clipIds);
+	assert.deepEqual(collectAvLinkedClipIds(project, project.tracks[0].clipIds), project.tracks[0].clipIds);
 	context.diagnostic(`120 A/V-only range seeds: ${reads()} identity reads`);
 	assert.ok(reads() <= 120 * 6, String(reads()));
 });
@@ -17,8 +17,8 @@ void test('linked-track ripple visits track memberships, A/V relationships and o
 	const count = 80;
 	const project = commandFixture(count * 2, count);
 	for (let index = 0; index < count - 1; index += 1) {
-		project.clips[index]!.avLinkId = `link-${index}`;
-		project.clips[index + count + 1]!.avLinkId = `link-${index}`;
+		project.clips[index].avLinkId = `link-${index}`;
+		project.clips[index + count + 1].avLinkId = `link-${index}`;
 	}
 	const membershipReads = countPropertyReads(project.tracks, 'clipIds');
 	const linkReads = countPropertyReads(project.clips, 'avLinkId');
@@ -61,7 +61,7 @@ void test('disjoint lift commands carry only clips they split or remove', () => 
 	if (command.type !== 'batch') return;
 	assert.deepEqual(command.commands.map(child => child.type === 'range/lift-delete' && child.clipIds), [['clip-3'], ['clip-1']]);
 	for (const child of command.commands) deleteRange(project, child, 'none');
-	assert.deepEqual(project.tracks[0]!.clipIds, ['clip-0', 'clip-2', 'clip-3', 'right-split', 'clip-4', 'clip-5']);
+	assert.deepEqual(project.tracks[0].clipIds, ['clip-0', 'clip-2', 'clip-3', 'right-split', 'clip-4', 'clip-5']);
 	assert.deepEqual(project.clips.filter(clip => clip.id === 'clip-3' || clip.id === 'right-split')
 		.map(clip => [clip.timelineStartFrame, clip.durationFrames, clip.sourceStartFrame]), [[300, 5, 60], [315, 5, 75]]);
 });

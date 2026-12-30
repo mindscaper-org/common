@@ -18,7 +18,7 @@ test('large imports refuse the actual RAM writer before decoding, including unav
 
 test('large import writer admission accepts IndexedDB and OPFS-only PCM storage', async () => {
 	for (const [database, opfs] of [[true, false], [false, true]]) {
-		const writer = await sourceRepository(database!, opfs!).begin('source', { requirePersistentPcm: true });
+		const writer = await sourceRepository(database, opfs).begin('source', { requirePersistentPcm: true });
 		await writer.abort();
 	}
 });

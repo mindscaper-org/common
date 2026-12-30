@@ -20,7 +20,7 @@ test('reversing an imported instrument part retains its source ProgramChange bef
     const program = track.events?.find(event => event.status === 0xc2);
     assert.ok(program);
     assert.equal(program.data[0], 40);
-    assert.ok(program.frame <= track.notes[0]!.startFrame, `ProgramChange at${program.frame}, firstNoteOn at${track.notes[0]!.startFrame}`);
+    assert.ok(program.frame <= track.notes[0].startFrame, `ProgramChange at${program.frame}, firstNoteOn at${track.notes[0].startFrame}`);
 });
 for (const status of [0xc2, 0xb2])
     test(`reversed changing setup ${status} is refused before delivery`, async () => {
@@ -56,7 +56,7 @@ for (const status of [0xc2, 0xb2]) test(`ported constant setup ${status} is refu
     const track = parseMidiFile(saved, { sampleRate: 8000 }).tracks.find(track => track.notes.length); assert.ok(track);
     let port = 0;
     for (const event of track.events ?? []) {
-        if (event.status === 255 && event.metaType === 0x21) port = event.data[0]!;
+        if (event.status === 255 && event.metaType === 0x21) port = event.data[0];
         if (event.status === status) { assert.equal(port, 1); break; }
     }
     assert.ok(track.events?.some(event => event.status === status));

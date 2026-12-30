@@ -82,7 +82,7 @@ test('label banners use native global selection and preserve Shift selections th
 		assert.equal(first.getAttribute('data-selected-label'), 'false');
 		assert.equal(second.getAttribute('data-selected-label'), 'false');
 		assert.deepEqual(calls.slice(-2), [['labels', 'second', null, {}], ['track', 'second']]);
-		const add = dom.container.querySelectorAll('.audio-editor-label-track-actions')[1]!.querySelector('button');
+		const add = dom.container.querySelectorAll('.audio-editor-label-track-actions')[1].querySelector('button');
 		assert.ok(add);
 		await act(async () => { reactProps(add).onClick(); });
 		assert.deepEqual(selectedLabels, [{ trackId: 'second', labelId: 'added-label' }], 'Add label immediately establishes its native clipboard pick');

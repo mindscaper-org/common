@@ -324,7 +324,7 @@ function grant(database: DatabaseSync): void {
 function checkList(schema: string, clause: string): readonly string[] {
 	const match = new RegExp(`${clause.replaceAll(/[.*+?^${}()|[\]\\]/gu, '\\$&')}\\s*\\(([^)]*)\\)`, 'u').exec(schema);
 	assert.ok(match, `the queue schema must express ${clause} as a list drawn from the record registry`);
-	return match[1]!.split(',').map((member) => member.trim().replaceAll("'", ''));
+	return match[1].split(',').map((member) => member.trim().replaceAll("'", ''));
 }
 
 function queueRecord(overrides: Readonly<{ relativeDestination: string }>): NativeQueueRecordV2 {

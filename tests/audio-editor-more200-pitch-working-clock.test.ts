@@ -14,11 +14,11 @@ for (const reversed of [false, true]) for (const speedRatio of [1, .5]) {
 		const plan = await deriveClipTimePitchCachePlan(clip, source, { projectSampleRate: 48_000 });
 		assert.equal(plan.sampleRate, 48_000); assert.equal(plan.sourceFrameCount, 120);
 		assert.deepEqual(plan.sourceRange, { startFrame: 15, frameCount: 90 }); assert.equal(plan.sourceIdentity.sampleRate, 12_000);
-		assert.equal(plan.stages[0]!.inputFrames, 360); assert.equal(plan.outputFrames, 360 / speedRatio);
+		assert.equal(plan.stages[0].inputFrames, 360); assert.equal(plan.outputFrames, 360 / speedRatio);
 		assert.notEqual(plan.finalKey, previous.finalKey);
-		assert.equal((await deriveClipTimePitchCachePlan(clip, { ...source, sampleRate: 24_000 }, { projectSampleRate: 48_000 })).stages[0]!.inputFrames, 180);
+		assert.equal((await deriveClipTimePitchCachePlan(clip, { ...source, sampleRate: 24_000 }, { projectSampleRate: 48_000 })).stages[0].inputFrames, 180);
 		const admission = estimateClipTimePitchRenderAdmission(plan, { chunkFrames: 1024, transferLoadedSourceChannels: true });
-		assert.ok(admission.phases[0]!.sourceInputBytes >= (120 + 360) * 4);
+		assert.ok(admission.phases[0].sourceInputBytes >= (120 + 360) * 4);
 	});
 }
 for (const pitchCents of [0, -1200]) test(`higher clock leaves existing non-positive pitch PCM plans unchanged (${pitchCents}c)`, async () => {
@@ -49,14 +49,14 @@ for (const reversed of [false, true]) test(`working-clock cache publishes scaled
 	const calls: RenderRequest[] = [];
 	const cache = new ClipTimePitchRenderCacheCoordinator({ store, chunkFrames: 1024, client: {
 		async render(request: RenderRequest) {
-			calls.push(request); return { channels: [request.channels[0]!.slice(request.selection.startFrame, request.selection.startFrame + request.outputFrames)] };
+			calls.push(request); return { channels: [request.channels[0].slice(request.selection.startFrame, request.selection.startFrame + request.outputFrames)] };
 		},
 	} });
 	try {
 		const entry = await cache.prepareCommittedOutput(clip, source, { projectSampleRate: 48_000 });
-		assert.equal(calls.length, 1); assert.equal(calls[0]!.sampleRate, 48_000);
-		assert.equal(calls[0]!.channels[0]!.length, 360); assert.deepEqual(calls[0]!.selection, { startFrame: 0, frameCount: 360 });
-		assert.ok(calls[0]!.channels[0]!.every(value => value === .25), 'Unused source samples cannot enter the processed window.');
+		assert.equal(calls.length, 1); assert.equal(calls[0].sampleRate, 48_000);
+		assert.equal(calls[0].channels[0].length, 360); assert.deepEqual(calls[0].selection, { startFrame: 0, frameCount: 360 });
+		assert.ok(calls[0].channels[0].every(value => value === .25), 'Unused source samples cannot enter the processed window.');
 		assert.equal(entry.sampleRate, 48_000); assert.equal(entry.frameCount, 360);
 		assert.deepEqual(raw, original);
 		const channels = await cache.loadCommittedChannels(entry); assert.equal(channels[0]!.length, 360);

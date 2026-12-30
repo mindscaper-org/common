@@ -18,7 +18,7 @@ for (const [mode, origin, rate, dropFrame, timecode] of [
 	const result = await createNativeProjectService(fixture.runtime).openInterchange(new File([text], 'Dialogue.RPP'));
 	assert.ok(result);
 	assert.ok(validateCurrentAudioEditorProject(result.project));
-	const sequence = result.project.sequences[0]!;
+	const sequence = result.project.sequences[0];
 	assert.deepEqual(sequence.rate, rate);
 	assert.equal(sequence.dropFrame, dropFrame);
 	assert.deepEqual(sequence.startTimecode, timecode);

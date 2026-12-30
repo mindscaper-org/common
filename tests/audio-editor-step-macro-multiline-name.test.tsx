@@ -31,7 +31,7 @@ test('the macro palette preserves valid multiline step names and keyed switching
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const controller = { project, actions: { macros: { library, scripts: {} } } };
 	function Fixture() {
-		const [draft, setDraft] = useState(library.list()[0]!);
+		const [draft, setDraft] = useState(library.list()[0]);
 		return <AudioEditorMacroManagerDialog isOpen productId="soundscaper" controller={controller}
 			snapshot={{ ready: true, project, macros: { library: library.list(), scripts: [] } }} copy={ENGLISH_COPY}
 			locale="en" fileService={{}} draft={draft} onDraftChange={setDraft} onClose={() => undefined} />;

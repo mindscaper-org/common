@@ -100,7 +100,7 @@ test('native encoding cancellation joins held codec settlement before wiping wor
 	fixture.setCodec(() => hold.promise); let settled = false;
 	const promise = encodePixelFrameJpegV1(frame(), { ...options, signal: stop.signal }).finally(() => { settled = true; });
 	stop.abort(reason); await Promise.resolve(); await Promise.resolve();
-	assert.equal(settled, false); assert.deepEqual(Array.from(fixture.imageData[0]!), RGBA);
+	assert.equal(settled, false); assert.deepEqual(Array.from(fixture.imageData[0]), RGBA);
 	hold.resolve(new Blob([jpeg()], { type: 'image/jpeg' }));
 	await assert.rejects(promise, error => Object.is(error, reason)); cleaned(fixture);
 });
@@ -130,7 +130,7 @@ test('marker/header refusal wipes the independent materialized output rather tha
 	});
 	const input = frame(), before = input.pixels.slice();
 	await assert.rejects(encodePixelFrameJpegV1(input, options), /JPEG/iu);
-	assert.equal(outputs.length, 1); assert.equal(outputs[0]!.every(value => value === 0), true);
+	assert.equal(outputs.length, 1); assert.equal(outputs[0].every(value => value === 0), true);
 	assert.deepEqual(input.pixels, before); cleaned(fixture);
 });
 

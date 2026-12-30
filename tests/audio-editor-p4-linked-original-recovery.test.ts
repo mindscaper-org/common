@@ -25,7 +25,7 @@ for (const ranged of [false, true]) for (const failure of ['healthy', 'missing',
 		assert.deepEqual(restored.project.sources.map(source => source.id), failure === 'healthy' ? ['linked', 'peer'] : ['peer']);
 		assert.equal(restored.project.clips.length, failure === 'healthy' ? 2 : 1);
 		const chunks = [];
-		for await (const chunk of fixture.store.readSourceChunks('peer')) chunks.push(...chunk.channels[0]!);
+		for await (const chunk of fixture.store.readSourceChunks('peer')) chunks.push(...chunk.channels[0]);
 		assertPcmSamplesEqual(chunks, [...PCM], 'the recovered peer retains every original sample');
 		assert.deepEqual(await fixture.store.loadProject(fixture.project.id), fixture.project);
 		assert.deepEqual(await fixture.store.getLinkedOriginalBinding(fixture.project.id, 'linked'), fixture.binding,

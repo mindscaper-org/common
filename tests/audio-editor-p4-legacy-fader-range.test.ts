@@ -19,7 +19,7 @@ for (const gain of [8, 10 ** (36 / 20), 64, 4, 1, 0]) {
 		const envelope = [[0, .5], [frames, 1]];
 		const xml = `<project rate="48000"><wavetrack name="Voice" channel="2" rate="${sourceRate}" gain="${gain}"><waveclip name="Voice" offset="0">`
 			+ `<sequence numsamples="${frames}"><waveblock start="0"><simpleblockfile filename="e0000.au" len="${frames}"/></waveblock></sequence>`
-			+ `<envelope numpoints="2">${envelope.map(([frame, value]) => `<controlpoint t="${frame! / sourceRate}" val="${value}"/>`).join('')}</envelope>`
+			+ `<envelope numpoints="2">${envelope.map(([frame, value]) => `<controlpoint t="${frame / sourceRate}" val="${value}"/>`).join('')}</envelope>`
 			+ '</waveclip></wavetrack></project>';
 		const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name });
 		const runtime = createSoundscaperProjectRuntimeSelection();

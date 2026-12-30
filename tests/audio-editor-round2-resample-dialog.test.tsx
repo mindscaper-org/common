@@ -49,7 +49,7 @@ test('an omitted inline clip rate cannot rewrite the real resampled source, hist
 		const derived = await readCustodyPcm(store, source);
 		for (const [channel, samples] of derived.entries()) for (let frame = 0; frame < samples.length; frame++) {
 			const expected = Math.sin(2 * Math.PI * 330 * frame / 24_000 + (channel ? Math.PI / 3 : 0)) * .35 * gainAtFrame(frame * 2);
-			assert.ok(Math.abs(samples[frame]! - expected) < .0002,
+			assert.ok(Math.abs(samples[frame] - expected) < .0002,
 				`resampled channel ${channel}, frame ${frame}: ${samples[frame]} vs ${expected}`);
 		}
 		const history = structuredClone(controller.getSnapshot().history), blank = rate(); assert.ok(blank);

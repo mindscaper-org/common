@@ -25,7 +25,7 @@ for (const sourceRate of [3_000, 44_100, 48_000]) {
 		const fixture = createFixture({ adaptAudacityProject: importSoundscaperAudacityProject,
 			store: { estimateStorage: async () => ({ usage: 0, quota: 1_000_000 }), beginSourceWrite: async (_id, metadata) => {
 				assert.equal(metadata.sampleRate, sourceRate);
-				return { write: async channels => { written.push(...channels[0]!); }, commit: async () => undefined, abort: async () => undefined };
+				return { write: async channels => { written.push(...channels[0]); }, commit: async () => undefined, abort: async () => undefined };
 			}, deleteSource: async () => undefined },
 		});
 		const opened = await createNativeProjectService(fixture.runtime).openDawproject(new File([archive], 'Source clock.dawproject'));

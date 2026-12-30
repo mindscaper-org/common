@@ -56,8 +56,8 @@ test('video companion audio reuses its original native decode rate on another ou
 		return { channels: [samples], sampleRate: 44_100 };
 	} });
 	const result = await decode(file, videoAudio);
-	assert.equal(result[0]!.length, source.frameCount);
-	assert.ok(result[0]!.every(Number.isFinite));
+	assert.equal(result[0].length, source.frameCount);
+	assert.ok(result[0].every(Number.isFinite));
 });
 
 test('video companion recovery requires the recorded stream in both decode modes and keeps unmarked archives readable', async () => {
@@ -83,7 +83,7 @@ test('video companion recovery requires the recorded stream in both decode modes
 });
 
 test('qualified hybrid AAC import and recorded recovery supply both packet runs and trim the exact authored end', async () => {
-	const fixture = sourceMonitorFragmentedMedia()[2]!;
+	const fixture = sourceMonitorFragmentedMedia()[2];
 	const file = new Blob([Uint8Array.from(fixture.buffer)], { type: fixture.mimeType });
 	const calls: number[] = [];
 	const decodeNative = async (encoded: ArrayBuffer, sampleRate?: number | null) => {

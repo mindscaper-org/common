@@ -210,14 +210,14 @@ test('operation-time integrity verifies the track claim and refuses target drift
 			for (const value of FALLBACK_CHUNKS) yield cloneTrackChunk(value);
 		},
 		readSourceChunk(_sourceId: string, chunkIndex: number) {
-			return cloneTrackChunk(FALLBACK_CHUNKS[chunkIndex]!);
+			return cloneTrackChunk(FALLBACK_CHUNKS[chunkIndex]);
 		},
 	};
 	const admission = await verifyProjectFallbackIntegrity(canonical, store, { audioFallback: TRACK_SELECTOR });
 	assert.equal(scans, 1);
 	const provider = admission.getVerifiedAudioChunkProvider(TRACK_SELECTOR);
 	const chunkChannels = await provider.readStorageChunk(0);
-	assert.deepEqual([...chunkChannels[0]!], [0.25, -0.5]);
+	assert.deepEqual([...chunkChannels[0]], [0.25, -0.5]);
 
 	await assert.rejects(
 		() => verifyProjectFallbackIntegrity(canonical, store, {

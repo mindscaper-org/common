@@ -88,7 +88,7 @@ for (const generation of ['aup3', 'aup4'] as const) for (const clipGain of [1, .
 		return [new Float32Array(output.getChannelData(0)), new Float32Array(output.getChannelData(1))];
 	};
 	const exact = await render(original);
-	assert.equal(exact[0]?.[512], stereo[0]![512]! * clipGain * .25);
+	assert.equal(exact[0]?.[512], stereo[0][512] * clipGain * .25);
 	const save = generation === 'aup3' ? controller.actions.project.saveAup3 : controller.actions.project.saveAup4;
 	const saveAndOpen = async () => {
 		let bytes: ArrayBuffer | undefined;

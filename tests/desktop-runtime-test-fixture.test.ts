@@ -161,7 +161,7 @@ test('the fixture CLI records repository coverage without profiling the TypeScri
 	await assert.rejects(access(fixtureRoot), { code: 'ENOENT' });
 	const profiles = await readdir(coverageRoot);
 	assert.equal(profiles.length, 1, 'only the repository fixture CLI should emit a profile');
-	const profile = JSON.parse(await readFile(join(coverageRoot, profiles[0]!), 'utf8')) as {
+	const profile = JSON.parse(await readFile(join(coverageRoot, profiles[0]), 'utf8')) as {
 		result: { url: string; functions: { functionName: string; ranges: { count: number }[] }[] }[];
 	};
 	const compilerScript = profile.result.find((script) => script.url.endsWith('/scripts/lib/desktop-project-library-runtime.mjs'));

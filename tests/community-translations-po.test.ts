@@ -13,7 +13,7 @@ test('PO preserves context, escapes, Unicode and multiline translations', () => 
 	const output = emitTranslationPo(snapshot);
 	const parsed = po.parse(output, { validation: true });
 	assert.equal(parsed.headers.Language, 'fr');
-	assert.equal(parsed.translations.first?.[snapshot.entries.first!.source]?.msgstr[0], snapshot.entries.first?.baselineText);
+	assert.equal(parsed.translations.first?.[snapshot.entries.first.source]?.msgstr[0], snapshot.entries.first?.baselineText);
 	assert.equal(Object.keys(parsed.translations).length, 3);
 	assert.equal(importTranslationPo(output, createTranslationPoManifest(snapshot)).entries.length, 0);
 	const translated = output.replace('Ouvrir', 'Charger');

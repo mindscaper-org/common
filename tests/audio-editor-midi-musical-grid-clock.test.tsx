@@ -70,8 +70,8 @@ for (const mode of ['constant', 'musical', 'sampleLocked'] as const) for (const 
 				await act(async () => { for (const listener of listeners.get('mouseup') ?? []) listener({ button: 0 } as MouseEvent); });
 			});
 			assert.equal(added.length, 1);
-			assert.equal(added[0]!.startFrame, rate * 4, 'placement and playback transforms do not change source-time editing');
-			assert.equal(added[0]!.durationFrames, rate * (changing ? .25 : .125), '1/16 follows the authored source-time quarter note');
+			assert.equal(added[0].startFrame, rate * 4, 'placement and playback transforms do not change source-time editing');
+			assert.equal(added[0].durationFrames, rate * (changing ? .25 : .125), '1/16 follows the authored source-time quarter note');
 		} finally {
 			await act(async () => root.unmount());
 			if (originalAdd) Object.defineProperty(ReactTestElement.prototype, 'addEventListener', originalAdd); else Reflect.deleteProperty(ReactTestElement.prototype, 'addEventListener');

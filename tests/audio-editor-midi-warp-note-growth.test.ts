@@ -47,7 +47,7 @@ test('warped beat-anchored MIDI note growth preserves earlier beat anchors and e
 	assert.equal(f.project(), original);
 	assert.equal(f.pcm.size, 0, 'refused source growth publishes no source bytes');
 	await f.service.updateNote('clip', 'tone', { durationFrames: 24_000 });
-	const clip = f.project().clips[0]!;
+	const clip = f.project().clips[0];
 	assert.deepEqual(clip.musicalDurationBeats, { num: 8, den: 1 });
 	assert.equal(resolveRuntimeClipProjection(f.project(), { ...clip }).durationFrames, 32_000);
 	assert.deepEqual(evaluateAudioWarpMap(clip.warpMap, 2), { num: 12_000, den: 1 });

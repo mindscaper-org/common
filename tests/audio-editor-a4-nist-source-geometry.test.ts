@@ -10,7 +10,7 @@ import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 async function rewriteHeader(change: (text: string) => string, size = 1024): Promise<Uint8Array<ArrayBuffer>> {
 	const original = new Uint8Array(await nativeNistFixture().file.arrayBuffer());
-	const header = new TextDecoder().decode(original.subarray(16, 1024)).split('\nend_head\n')[0]!;
+	const header = new TextDecoder().decode(original.subarray(16, 1024)).split('\nend_head\n')[0];
 	const text = new TextEncoder().encode(`NIST_1A\n${String(size).padStart(7)}\n${change(header)}\nend_head\n`);
 	assert.ok(text.length <= size);
 	const result = new Uint8Array(size + original.length - 1024); result.set(text); result.set(original.subarray(1024), size);
@@ -20,9 +20,9 @@ async function rewriteHeader(change: (text: string) => string, size = 1024): Pro
 function nativeBuffer(channels: readonly Float32Array[], frames = 5120, rate = 48_000): AudioBuffer {
 	const planes = channels.map(input => { const output = new Float32Array(frames); output.set(input.subarray(0, frames)); return output; });
 	return { length: frames, duration: frames / rate, numberOfChannels: planes.length, sampleRate: rate,
-		getChannelData: channel => planes[channel]!,
-		copyFromChannel(destination, channel, offset = 0) { destination.set(planes[channel]!.subarray(offset, offset + destination.length)); },
-		copyToChannel(source, channel, offset = 0) { planes[channel]!.set(source, offset); },
+		getChannelData: channel => planes[channel],
+		copyFromChannel(destination, channel, offset = 0) { destination.set(planes[channel].subarray(offset, offset + destination.length)); },
+		copyToChannel(source, channel, offset = 0) { planes[channel].set(source, offset); },
 	};
 }
 
@@ -36,7 +36,7 @@ test('NIST canonical PCM stops at its declared sample count and cannot enter the
 	const view = normalizeNativeContainerAudio(native, null, await file.arrayBuffer());
 	assert.equal(view.length, 4800); assert.equal(view.duration, .1);
 	assert.equal(isNativeContainerAudioView(view), true); assert.equal(isNativeContainerAudioView(native), false);
-	for (let channel = 0; channel < 2; channel++) assertPcmSamplesEqual(view.getChannelData(channel), channels[channel]!);
+	for (let channel = 0; channel < 2; channel++) assertPcmSamplesEqual(view.getChannelData(channel), channels[channel]);
 	const exact = nativeBuffer(channels, 4800); assert.ok(normalizeNativeContainerAudio(exact, null, await file.arrayBuffer()) === exact);
 });
 

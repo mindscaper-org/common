@@ -61,7 +61,7 @@ for (const [bitDepth, externalAdmitted] of [[16, false], [24, false], [16, true]
 		const project = controller.getSnapshot().project;
 		assert.ok(validateAudioEditorProjectV17(project));
 		assert.equal(project.sources.length, 1);
-		assert.deepEqual(await storedChannel(store, project.sources[0]!.id, 0), pcm);
+		assert.deepEqual(await storedChannel(store, project.sources[0].id, 0), pcm);
 		assert.equal(controller.actions.export.overwriteOriginalAvailable(), bitDepth === 24 || externalAdmitted,
 			'Original must not offer a guaranteed unsupported overwrite');
 		const [menu] = createOriginalFileOverwriteMenuItems({ originalFile: controller.actions.export.originalFile,

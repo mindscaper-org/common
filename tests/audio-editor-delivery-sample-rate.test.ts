@@ -8,14 +8,14 @@ import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 test('delivery sample-rate conversion keeps channel order and exact extent across arbitrary input chunks', () => {
 	const source = [createFixtureSamples(10_801, (frame) => 0.3 * Math.sin(2 * Math.PI * frame / 41)),
 		new Float32Array(10_801)];
-	const frames = Math.ceil(source[0]!.length * 48_000 / 44_100);
+	const frames = Math.ceil(source[0].length * 48_000 / 44_100);
 	const whole = convert(source, 8_192, frames);
 	const fragmented = convert(source, 319, frames);
-	assert.equal(whole[0]!.length, frames);
-	assert.ok(whole[0]!.some(sample => Math.abs(sample) > 0.25));
-	assert.ok(whole[1]!.every(sample => sample === 0));
+	assert.equal(whole[0].length, frames);
+	assert.ok(whole[0].some(sample => Math.abs(sample) > 0.25));
+	assert.ok(whole[1].every(sample => sample === 0));
 	for (let frame = 0; frame < frames; frame++) {
-		assert.ok(Math.abs(whole[0]![frame]! - fragmented[0]![frame]!) < 1e-6);
+		assert.ok(Math.abs(whole[0][frame] - fragmented[0][frame]) < 1e-6);
 	}
 });
 
@@ -32,11 +32,11 @@ function convert(source: readonly Float32Array[], chunk: number, frames: number)
 	const output = source.map(() => new Float32Array(frames));
 	let cursor = 0;
 	function append(part: readonly Float32Array[]): void {
-		for (const [channel, plane] of part.entries()) output[channel]!.set(plane, cursor);
-		cursor += part[0]!.length;
+		for (const [channel, plane] of part.entries()) output[channel].set(plane, cursor);
+		cursor += part[0].length;
 	}
 	try {
-		for (let offset = 0; offset < source[0]!.length; offset += chunk) {
+		for (let offset = 0; offset < source[0].length; offset += chunk) {
 			append(converter.push(source.map(plane => plane.subarray(offset, offset + chunk))));
 		}
 		append(converter.finish(frames));

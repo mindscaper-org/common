@@ -17,7 +17,7 @@ for (const pixelsPerSecond of [6, 15, 30]) {
 		const labels = ticks.filter(tick => tick.major);
 		assert.ok(labels.length > 1);
 		for (let index = 1; index < labels.length; index += 1) {
-			const distance = (labels[index]!.frame - labels[index - 1]!.frame) / options.sampleRate * pixelsPerSecond;
+			const distance = (labels[index].frame - labels[index - 1].frame) / options.sampleRate * pixelsPerSecond;
 			assert.ok(distance >= 60, `bar labels are only ${distance} pixels apart`);
 		}
 		assert.ok(ticks.some(tick => !tick.major), 'retain unlabelled bar or pulse ticks');

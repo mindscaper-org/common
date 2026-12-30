@@ -156,7 +156,7 @@ test('Freesound search results expose filters, one active preview and keyboard a
 	const metadataRows = markup.match(/<div class="kw-audio-editor__freesound-result-meta">[\s\S]*?<\/div>/gu);
 	assert.equal(metadataRows?.length, 2);
 	assert.match(metadataRows[0], /Rain in pines\.wav[\s\S]*field-recorder[\s\S]*0:18/u);
-	assert.match(metadataRows[1]!, /Distant storm\.flac[\s\S]*sound-author[\s\S]*1:04/u);
+	assert.match(metadataRows[1], /Distant storm\.flac[\s\S]*sound-author[\s\S]*1:04/u);
 	const cc0License = markup.match(/<a\b(?=[^>]*href="https:\/\/creativecommons\.org\/publicdomain\/zero\/1\.0\/")(?=[^>]*aria-label="Creative Commons 0")[^>]*>[\s\S]*?<\/a>/u)?.[0];
 	const byLicense = markup.match(/<a\b(?=[^>]*href="https:\/\/creativecommons\.org\/licenses\/by\/4\.0\/")(?=[^>]*aria-label="Attribution 4\.0")[^>]*>[\s\S]*?<\/a>/u)?.[0];
 	assert.ok(cc0License, 'CC0 badge links to the full license version');
@@ -190,7 +190,7 @@ test('Freesound uses the single NC icon for a CC BY-NC license', () => {
 	const markup = render(<FreesoundPanel
 		copy={ENGLISH_COPY}
 		state={{ ...FREESOUND_STATE, results: [
-			{ ...FREESOUND_STATE.results[0]!, licenseCode: 'cc-by-nc',
+			{ ...FREESOUND_STATE.results[0], licenseCode: 'cc-by-nc',
 				licenseName: 'Attribution Noncommercial 4.0',
 				licenseUrl: 'https://creativecommons.org/licenses/by-nc/4.0/' },
 		] }}
@@ -320,7 +320,7 @@ test('Freesound gestures submit current criteria and expose the minimal drag tra
 		}]);
 
 		const selects = dom.container.querySelectorAll('select');
-		await act(async () => reactProps(selects[0]!).onChange({ currentTarget: { value: 'commercial' } }));
+		await act(async () => reactProps(selects[0]).onChange({ currentTarget: { value: 'commercial' } }));
 		assert.deepEqual(calls.shift(), ['search', {
 			query: 'ocean waves', license: 'commercial', sort: 'downloads', page: 1,
 		}]);
@@ -432,7 +432,7 @@ test('Attribution lists Project Bin imports without presenting a made-up timelin
 	const markup = render(<AttributionTab
 		copy={ENGLISH_COPY}
 		report={{ occurrences: [{
-			...ATTRIBUTION_REPORT.occurrences[0]!,
+			...ATTRIBUTION_REPORT.occurrences[0],
 			key: 'bin-clip:forest',
 			clipName: 'Unused forest bed',
 			trackName: '',

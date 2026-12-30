@@ -115,7 +115,7 @@ test('ordinary Title Cut, real File Save and ordinary Paste retain clipboard/sou
 	assert.equal(controller.getSnapshot().history.hasClipboard, true); assert.equal(controller.getSnapshot().history.undoEntries.length, initialEntries + 1);
 	await clickTitleMenu(controller, environment, 'save-project');
 	assert.equal(downloads.length, 1); assert.deepEqual(await environment.store.loadProject(cut.id), controller.project);
-	const saved = JSON.parse(strFromU8(unzipSync(new Uint8Array(await downloads[0]!.arrayBuffer()))['project.json']!));
+	const saved = JSON.parse(strFromU8(unzipSync(new Uint8Array(await downloads[0].arrayBuffer()))['project.json']));
 	assert.deepEqual(titleDocument(saved), titleDocument(cut)); assert.equal(controller.getSnapshot().history.hasClipboard, true);
 	await clickTitleMenu(controller, environment, 'action://paste');
 	const pasted = currentReviewedVideoProject(controller.project), firstCopy = normalizeVideoGeneratorClipV1(pasted.clips.at(-1));

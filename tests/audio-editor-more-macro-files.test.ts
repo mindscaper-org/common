@@ -130,7 +130,7 @@ for (const sameId of [false, true]) test(`MP35: replacing a ${sameId ? 'same-ID'
 		assert.equal(fixture.button('Run macro').hasAttribute('disabled'), false, 'the new project must not inherit the old run admission');
 		await click(fixture.button('Run macro'));
 		assert.equal(fixture.scriptRuns.length, 2);
-		await act(async () => { fixture.scriptRuns[0]!.settlement.resolve({ log: [] }); await Promise.resolve(); });
+		await act(async () => { fixture.scriptRuns[0].settlement.resolve({ log: [] }); await Promise.resolve(); });
 		assert.equal(fixture.button('Run macro').hasAttribute('disabled'), true, 'old completion cannot release the new run');
 	} finally {
 		for (const run of fixture.scriptRuns) run.settlement.resolve({ log: [] });

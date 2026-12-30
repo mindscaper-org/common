@@ -46,7 +46,7 @@ function fixture(options: Readonly<{
 			return service.activateVideoSource(project.sources[0], { signal });
 		},
 		change(storageKey: string) { this.update({ storageKey }); },
-		update(fields: Partial<ProjectVisualSource>) { project = { ...project, sources: [{ ...project.sources[0]!, ...fields }] }; },
+		update(fields: Partial<ProjectVisualSource>) { project = { ...project, sources: [{ ...project.sources[0], ...fields }] }; },
 		remove() { project = { ...project, sources: [] }; },
 		hold() { held = holdRead(); return held; },
 		async body() { const url = service.getVideoSourceVisualData('camera')?.mediaUrl; assert.ok(url); const blob = urls.get(url); assert.ok(blob); return blob.text(); },
@@ -354,8 +354,8 @@ test('a failed source refresh joins and publishes another successful refresh', a
 	try {
 		for (const source of sources) await service.activateVideoSource(source);
 		project = { ...project, sources: [
-			{ ...sources[0]!, storageKey: 'replacement-a' },
-			{ ...sources[1]!, storageKey: 'replacement-b' },
+			{ ...sources[0], storageKey: 'replacement-a' },
+			{ ...sources[1], storageKey: 'replacement-b' },
 		] };
 		const sync = assert.rejects(service.synchronizeVideoSources({
 			onVisualChange() { published.push(service.getVideoSourceVisualData('camera-b')?.mediaUrl); },

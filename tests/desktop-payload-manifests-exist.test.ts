@@ -134,7 +134,7 @@ test('the nightly launcher packages only files the payload manifest stages', asy
 			if (!pattern.startsWith(`${destination}/`)) return false;
 			const segments = pattern.slice(destination.length + 1).split('/');
 			if (segments.some((segment) => segment === '' || segment === '.' || segment === '..')) return false;
-			const rootName = segments[0]!;
+			const rootName = segments[0];
 			return !exclude?.has(rootName);
 		});
 		if (input === undefined) {

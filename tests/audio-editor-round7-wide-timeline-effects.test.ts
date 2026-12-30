@@ -51,7 +51,7 @@ for (const width of [1, 2, 4, 6, 32]) for (const kind of ['clip', 'range', 'macr
 					assert.equal(capture.tracks[0]?.gain, 1, 'the dry capture excludes listening gain');
 					const start = Number(captureStartFrame);
 					const channels = Array.from({ length: Number(capture.masterChannels) }, (_, channel) =>
-						createFixtureSamples(Number(endFrame) - start, (frame) => (input[channel] ?? input[0]!)[start + frame - 100] ?? 0));
+						createFixtureSamples(Number(endFrame) - start, (frame) => (input[channel] ?? input[0])[start + frame - 100] ?? 0));
 					return { sampleRate: Number(sampleRate), channels: capture.tracks[0]?.effects?.some(effect => effect.type === 'audacity-invert')
 						? await applyAudioSelectionEffectAsync('audacity-invert', channels, Number(sampleRate)) : channels };
 				},
@@ -77,7 +77,7 @@ for (const width of [1, 2, 4, 6, 32]) for (const kind of ['clip', 'range', 'macr
 			assert.ok(effect.context && typeof effect.context === 'object' && 'noiseProfile' in effect.context);
 			assert.deepEqual(effect.context.noiseProfile, serializeAudacityNoiseProfile(captureAudacityNoiseProfile(input, 48_000)));
 			assert.equal(captures.length, 1);
-			assert.equal(captures[0]!.masterChannels, Math.max(2, width));
+			assert.equal(captures[0].masterChannels, Math.max(2, width));
 			assert.equal(profiled.masterChannels, 2);
 			assert.deepEqual(profiled.clips, beforeProfile.clips);
 			assert.deepEqual((await store.readSourceChunk(source.id, 0)).channels, input);
@@ -102,10 +102,10 @@ for (const width of [1, 2, 4, 6, 32]) for (const kind of ['clip', 'range', 'macr
 		const saved = await store.readSourceChunk(processedClip.sourceId, 0);
 		assert.equal(saved.channels.length, width);
 		for (let channel = 0; channel < width; channel++) {
-			assert.deepEqual(saved.channels[channel], input[channel]!.map(sample => -sample));
+			assert.deepEqual(saved.channels[channel], input[channel].map(sample => -sample));
 		}
 		assert.equal(captures.length, 1);
-		assert.equal(captures[0]!.masterChannels, Math.max(2, width));
+		assert.equal(captures[0].masterChannels, Math.max(2, width));
 		assert.equal(after.masterChannels, 2, 'processing preserves the authored programme layout');
 		assert.deepEqual(after.tracks.map(track => ({ ...track, clipIds: [] })),
 			before.tracks.map(track => ({ ...track, clipIds: [] })));

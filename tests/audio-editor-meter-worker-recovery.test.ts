@@ -88,7 +88,7 @@ for (const failure of ['messageerror', 'processor error', 'cancel during recover
 	Object.defineProperty(globalThis, 'Worker', { configurable: true, value: ProbeWorker });
 	context.after(restorePrevious);
 	const channels = [new Float32Array(24_576).fill(.25), new Float32Array(24_576).fill(-.5)];
-	channels[0]![10_000] = 1.25;
+	channels[0][10_000] = 1.25;
 	const original = channels.map(channel => channel.slice());
 	const options = { channelWeights: [1, .5] };
 	const reading = analyzeChannelsInWorker(channels, sampleRate, copy, 8_192, controller.signal, options);

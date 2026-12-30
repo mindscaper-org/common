@@ -76,7 +76,7 @@ test('pause cancels active tests; resume preserves completed verdicts and reruns
 	assert.deepEqual(states, ['pausing', 'paused', 'running']);
 	assert.deepEqual((await readFile(join(root, 'executions'), 'utf8')).trim().split('\n'),
 		['pass', 'failure', 'interrupted', 'interrupted', 'pending']);
-	assert.ok(updates.every((value, index) => index === 0 || value >= updates[index - 1]!));
+	assert.ok(updates.every((value, index) => index === 0 || value >= updates[index - 1]));
 	assert.equal(updates.at(-1), 4);
 	const report = JSON.parse(await readFile(join(root, 'results.json'), 'utf8')) as {
 		stats: { expected: number; unexpected: number; skipped: number; flaky: number };
@@ -86,7 +86,7 @@ test('pause cancels active tests; resume preserves completed verdicts and reruns
 	assert.equal(report.stats.unexpected, 1);
 	assert.equal(report.stats.skipped, 0);
 	assert.equal(report.stats.flaky, 0);
-	const attachment = report.suites[0]!.specs[0]!.tests[0]!.results[0]!.attachments[0]!;
+	const attachment = report.suites[0].specs[0].tests[0].results[0].attachments[0];
 	assert.equal(await readFile(attachment.path, 'utf8'), 'verified completed evidence');
 	assert.match(await readFile(join(root, 'playwright-report/index.html'), 'utf8'), /Playwright/u);
 	assert.match(await readFile(join(root, 'junit.xml'), 'utf8'), /completed failure/u);

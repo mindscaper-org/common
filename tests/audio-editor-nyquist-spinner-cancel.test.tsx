@@ -27,19 +27,19 @@ async function withField(check: (fixture: Fixture) => Promise<void>): Promise<vo
 	try {
 		await act(async () => render());
 		const input = dom.one('input');
-		await act(async () => { reactProps(input).onFocus!(); });
+		await act(async () => { reactProps(input).onFocus(); });
 		await check({ value: () => value, focused: () => input.ownerDocument.activeElement === input,
 			pointer: async (phase, id = 7) => { await act(async () => {
 				reactProps(input)[`onPointer${phase}`]?.({ pointerId: id, button: 0, isPrimary: true,
 					currentTarget: input, preventDefault() {} });
 			}); },
-			change: async next => { await act(async () => { reactProps(input).onChange!({
+			change: async next => { await act(async () => { reactProps(input).onChange({
 				currentTarget: { value: String(next), valueAsNumber: next },
 			}); }); },
-			key: async key => { await act(async () => { reactProps(input).onKeyDown!({
+			key: async key => { await act(async () => { reactProps(input).onKeyDown({
 				key, nativeEvent: { isComposing: false }, preventDefault() {}, stopPropagation() {},
 			}); }); },
-			blur: async () => { await act(async () => { reactProps(input).onBlur!(); }); },
+			blur: async () => { await act(async () => { reactProps(input).onBlur(); }); },
 		});
 	} finally {
 		await act(async () => root.unmount()); globals.IS_REACT_ACT_ENVIRONMENT = previous; dom.restore();

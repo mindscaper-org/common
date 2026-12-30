@@ -100,17 +100,17 @@ test('native addon admission reports a null target record as an unreadable manif
 });
 
 test('native addon admission rejects an unknown target build status', async () => {
-	const target = (manifest() as { targets: Record<string, unknown>[] }).targets[0]!;
+	const target = (manifest() as { targets: Record<string, unknown>[] }).targets[0];
 	await assertManifestUnreadable(manifest({ targets: [{ ...target, status: 'ready' }] }));
 });
 
 test('native addon admission rejects a non-text toolchain identity', async () => {
-	const target = (manifest() as { targets: Record<string, unknown>[] }).targets[0]!;
+	const target = (manifest() as { targets: Record<string, unknown>[] }).targets[0];
 	await assertManifestUnreadable(manifest({ targets: [{ ...target, toolchainIdentity: 13 }] }));
 });
 
 test('native addon admission refuses a traversing development payload path before reading it', async () => {
-	const target = (manifest() as { targets: Record<string, unknown>[] }).targets[0]!;
+	const target = (manifest() as { targets: Record<string, unknown>[] }).targets[0];
 	const payload = target.payload as Record<string, unknown>;
 	const reads: string[] = [];
 	const availability = await inspectManifest(manifest({
@@ -122,7 +122,7 @@ test('native addon admission refuses a traversing development payload path befor
 });
 
 test('native addon admission rejects an unsafe payload byte length', async () => {
-	const target = (manifest() as { targets: Record<string, unknown>[] }).targets[0]!;
+	const target = (manifest() as { targets: Record<string, unknown>[] }).targets[0];
 	const payload = target.payload as Record<string, unknown>;
 	await assertManifestUnreadable(manifest({
 		targets: [{ ...target, payload: { ...payload, byteLength: -1 } }],
@@ -130,7 +130,7 @@ test('native addon admission rejects an unsafe payload byte length', async () =>
 });
 
 test('native addon admission rejects a malformed payload digest', async () => {
-	const target = (manifest() as { targets: Record<string, unknown>[] }).targets[0]!;
+	const target = (manifest() as { targets: Record<string, unknown>[] }).targets[0];
 	const payload = target.payload as Record<string, unknown>;
 	await assertManifestUnreadable(manifest({
 		targets: [{ ...target, payload: { ...payload, sha256: 'AB'.repeat(32) } }],

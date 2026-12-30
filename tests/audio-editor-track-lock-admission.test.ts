@@ -209,7 +209,7 @@ test('signature events reuse locked-track snapshots while musical tempo edits st
 	assert.ok(Array.isArray(signatures));
 	assert.equal(signatures.length, 17);
 	assert.throws(() => applyEditorCommand(project, { type: 'batch', commands: [
-		commands[0]!,
+		commands[0],
 		{ type: 'tempo/set', bpm: 60 },
 		{ type: 'tempo/set', bpm: 120 },
 	] }, { now: NOW }), /Track locked-meter-labels is locked\./u);

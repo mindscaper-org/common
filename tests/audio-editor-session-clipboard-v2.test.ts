@@ -25,9 +25,9 @@ test('named session clipboard2 retains complete descriptor7 refs and selected so
 	const value = createAudioEditorSessionClipboardV2(source, { descriptor: input });
 	assert.equal(value.schemaVersion, 2); assert.equal(value.descriptor.schemaVersion, 7);
 	assert.deepEqual(value.sources, [source.sources[1]]); assert.deepEqual(collectSessionClipboardStorageKeysV2(value), [reference.storageKey]);
-	input.tracks[0]!.clips[0]!.videoEffects[0]!.params.lut.domainMin[0] = .5;
-	source.sources[1]!.facts!.caption = 'changed';
-	assert.deepEqual(value.descriptor, descriptor()); assert.equal(value.sources[0]!.facts && (value.sources[0]!.facts as { caption: string }).caption, 'immutable');
+	input.tracks[0].clips[0].videoEffects[0].params.lut.domainMin[0] = .5;
+	source.sources[1].facts!.caption = 'changed';
+	assert.deepEqual(value.descriptor, descriptor()); assert.equal(value.sources[0].facts && (value.sources[0].facts as { caption: string }).caption, 'immutable');
 	assert.deepEqual(normalizeAudioEditorSessionClipboardV2(value), value);
 	assert.throws(() => normalizeAudioEditorSessionClipboard(value), /schema version/iu);
 	assert.throws(() => normalizeAudioEditorSessionClipboardV2({ ...value, schemaVersion: 1 }), /wrapper|schema|V2/iu);
@@ -42,7 +42,7 @@ test('current clipboard2 derives exact disabled roots, rejects conflicts and ref
 	assert.throws(() => normalizeAudioEditorSessionClipboardV2({ ...value, sources: [] }), /missing/iu);
 	assert.throws(() => normalizeAudioEditorSessionClipboardV2({ ...value, sources: [value.sources[0], value.sources[0]] }), /Duplicate/iu);
 	const conflicting = structuredClone(value);
-	(conflicting.descriptor.tracks[0]!.clips[0]!.videoEffects as Record<string, unknown>[]).push({ id: 'other', type: 'cube-lut-profile-v1', enabled: false,
+	(conflicting.descriptor.tracks[0].clips[0].videoEffects as Record<string, unknown>[]).push({ id: 'other', type: 'cube-lut-profile-v1', enabled: false,
 		params: { lut: { ...reference, byteLength: 85 } } });
 	assert.throws(() => collectSessionClipboardStorageKeysV2(conflicting), /conflict/iu);
 });
@@ -51,7 +51,7 @@ test('the explicit current dispatcher preserves old wrapper1 bytes and null neut
 	const old = { schemaVersion: 1, originProjectId: 'old', descriptor: { schemaVersion: 1, sampleRate: 48_000,
 		durationFrames: 1, tracks: [] }, sources: [] };
 	assert.deepEqual(normalizeAudioEditorSessionClipboardV1OrV2(old), normalizeAudioEditorSessionClipboard(old));
-	const input = descriptor(); Reflect.set(input.tracks[0]!.clips[0]!.videoEffects[0]!.params, 'lut', null);
+	const input = descriptor(); Reflect.set(input.tracks[0].clips[0].videoEffects[0].params, 'lut', null);
 	const value = createAudioEditorSessionClipboardV2(project(), { descriptor: input });
 	assert.deepEqual(collectSessionClipboardStorageKeysV2(value), []);
 	assert.deepEqual(normalizeAudioEditorSessionClipboardV1OrV2(value), value);

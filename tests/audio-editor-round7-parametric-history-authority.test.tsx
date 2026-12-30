@@ -39,7 +39,7 @@ for (const kind of ['band', 'output'] as const) {
 			await begin(f, 2); await update(f, kind, 2);
 			await f.send('onPointerUp', { pointerId: 2 });
 			assert.equal(f.commits.length, 1);
-			assert.ok(valueOf(f.commits[0]!, kind) > 0);
+			assert.ok(valueOf(f.commits[0], kind) > 0);
 		});
 	});
 	for (const echo of [false, true]) test(`Parametric ${kind} retains ${echo ? 'acknowledged preview' : 'unchanged authored snapshot'}`, async () => {
@@ -50,7 +50,7 @@ for (const kind of ['band', 'output'] as const) {
 			assert.equal(f.value(), preview);
 			await f.send('onPointerUp', { pointerId: 1 });
 			assert.equal(f.cancellations.length, 0);
-			assert.equal(valueOf(f.commits[0]!, kind), preview);
+			assert.equal(valueOf(f.commits[0], kind), preview);
 		});
 	});
 }
@@ -65,7 +65,7 @@ async function update(f: Fixture, kind: Kind, pointerId = 1): Promise<void> {
 		: { currentTarget: { value: '8' } });
 }
 function valueOf(params: Params, kind: Kind): number {
-	return kind === 'band' ? Math.round(params.bands[0]!.gain * 10) / 10 : params.outputGain;
+	return kind === 'band' ? Math.round(params.bands[0].gain * 10) / 10 : params.outputGain;
 }
 async function withEditor(kind: Kind, run: (f: Fixture) => Promise<void>): Promise<void> {
 	const dom = installReactTestDom();

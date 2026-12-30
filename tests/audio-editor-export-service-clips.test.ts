@@ -31,8 +31,8 @@ function clipFixture(realtime = false) {
 		{ fileName: '02-Take.wav', trackId: 'two', clipId: 'b', frames: [6, 12] },
 	].map(({ fileName, trackId, clipId, frames }) => ({
 		kind: 'clip', fileName, trackId, clipId, includeMaster: false, respectMuteSolo: false,
-		range: { startFrame: frames[0]!, endFrame: frames[1]!, durationFrames: frames[1]! - frames[0]! },
-		outputFrames: frames[1]! - frames[0]!, outputFileBytes: null,
+		range: { startFrame: frames[0], endFrame: frames[1], durationFrames: frames[1] - frames[0] },
+		outputFrames: frames[1] - frames[0], outputFileBytes: null,
 	}));
 	plan.archive = {
 		format: 'zip', fileName: 'Takes-clips.zip', mimeType: 'application/zip',
@@ -126,5 +126,5 @@ test('clip splitting delivers its files while retaining the canonical freeze met
 	assert.equal(result.fileName, 'Takes-clips.zip');
 	assert.equal(fixture.realtimeRenderOptions.length, 2);
 	assert.equal(fixture.runtime.getProject(), frozenProject);
-	assert.ok(Object.hasOwn(frozenProject.tracks[0]!, 'audioFreeze'));
+	assert.ok(Object.hasOwn(frozenProject.tracks[0], 'audioFreeze'));
 });

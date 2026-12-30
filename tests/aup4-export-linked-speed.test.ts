@@ -49,14 +49,14 @@ for (const generation of ['aup3', 'aup4'] as const) {
 			const reopened = await decodeAup4ProjectTree(tree, async (blockId: number) => blocks.sampleBlocks.get(blockId), {
 				idFactory: (prefix: string) => `${prefix}-${++nextId}`, sourceGeneration: generation,
 			});
-			const clip = reopened.project.clips[0]!;
+			const clip = reopened.project.clips[0];
 			assert.equal(clip.timelineStartFrame, 9600);
 			assert.equal(clip.durationFrames, 24000);
 			assert.equal(clip.sourceDurationFrames, 12000);
 			assert.equal(clip.sourceStartFrame, exported.sourceStartFrame);
 			assert.equal(clip.pitchCents, 0);
 			assert.equal(clip.speedRatio, 1);
-			const reopenedAudio = reopened.sources[0]!;
+			const reopenedAudio = reopened.sources[0];
 			assert.ok(reopenedAudio.channels, 'native sample blocks decode to PCM channels');
 			assertFrequency(reopenedAudio.channels[0], Number(reopenedAudio.sampleRate), 600);
 		});
@@ -71,13 +71,13 @@ test('unity linked native export ignores independent pitch without changing PCM'
 	assert.deepEqual(snapshot.sources[0]!.channels[0], input.channels[0]);
 	assert.equal(snapshot.project.clips[0]!.pitchCents, 0);
 	assert.equal(snapshot.project.clips[0]!.speedRatio, 1);
-	assertFrequency(snapshot.sources[0]!.channels[0]!, 24000, 300);
+	assertFrequency(snapshot.sources[0]!.channels[0], 24000, 300);
 });
 
 test('linked and independent clips sharing media receive separate native PCM variants', () => {
 	const project = fixture();
-	project.clips.push({ ...project.clips[0]!, id: 'independent', timelineStartFrame: 100000, linkPitchAndTempo: false });
-	project.tracks[0]!.clipIds.push('independent');
+	project.clips.push({ ...project.clips[0], id: 'independent', timelineStartFrame: 100000, linkPitchAndTempo: false });
+	project.tracks[0].clipIds.push('independent');
 	const snapshot = normalizeAup4ExportSnapshot(project, [tone()]);
 	assert.equal(snapshot.sources.length, 2);
 	assert.notEqual(snapshot.project.clips[0]!.sourceId, snapshot.project.clips[1]!.sourceId);
@@ -89,11 +89,11 @@ test('linked and independent clips sharing media receive separate native PCM var
 test('linked variants keep fractional effective input rates and mixed-rate trim boundaries', () => {
 	const project = fixture({ sourceStartFrame: 2401, sourceDurationFrames: 24001, durationFrames: 32001,
 		trimStartFrames: 1201, trimEndFrames: 601 });
-	project.sources.push({ ...project.sources[0]!, id: 'other', storageKey: 'other', sampleRate: 48000, frameCount: 48000 });
-	project.clips.push({ ...project.clips[0]!, id: 'other', sourceId: 'other', timelineStartFrame: 100000,
+	project.sources.push({ ...project.sources[0], id: 'other', storageKey: 'other', sampleRate: 48000, frameCount: 48000 });
+	project.clips.push({ ...project.clips[0], id: 'other', sourceId: 'other', timelineStartFrame: 100000,
 		sourceStartFrame: 0, sourceDurationFrames: 48000, durationFrames: 48000, trimStartFrames: 0, trimEndFrames: 0,
 		linkPitchAndTempo: false });
-	project.tracks[0]!.clipIds.push('other');
+	project.tracks[0].clipIds.push('other');
 	const snapshot = normalizeAup4ExportSnapshot(project, [tone(), { ...tone(), sourceId: 'other', sampleRate: 48000 }]);
 	const exported = snapshot.project.clips[0]!;
 	const ratio = 32001 / 24001;
@@ -133,9 +133,9 @@ function tone() {
 function assertFrequency(samples: Float32Array, sampleRate: number, expected: number): void {
 	const crossings: number[] = [];
 	for (let index = 100; index < samples.length - 100; index++) {
-		if (samples[index - 1]! <= 0 && samples[index]! > 0) crossings.push(index);
+		if (samples[index - 1] <= 0 && samples[index] > 0) crossings.push(index);
 	}
 	assert.ok(crossings.length > 3);
-	const frequency = (crossings.length - 1) * sampleRate / (crossings.at(-1)! - crossings[0]!);
+	const frequency = (crossings.length - 1) * sampleRate / (crossings.at(-1)! - crossings[0]);
 	assert.ok(Math.abs(frequency - expected) < 1, `Expected ${expected} Hz; got ${frequency} Hz`);
 }

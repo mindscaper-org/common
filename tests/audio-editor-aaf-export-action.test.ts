@@ -29,11 +29,11 @@ test('Export Other AAF embeds readable PCM and publishes its report through the 
 	});
 	const exported = await actions.exportAaf();
 	assert.ok(exported); assert.equal(saved.length, 1);
-	assert.equal(saved[0]!.purpose, 'interchange'); assert.equal(state.deliveryReport, exported.report);
+	assert.equal(saved[0].purpose, 'interchange'); assert.equal(state.deliveryReport, exported.report);
 	const document = parseAafDocument(exported.bytes);
-	assert.equal(document.tracks[0]!.clips[0]!.start.num / document.tracks[0]!.clips[0]!.start.den, .5);
-	assert.ok(document.media[0]!.blob);
-	const audio = await inspectWavBlobPcm(document.media[0]!.blob);
+	assert.equal(document.tracks[0].clips[0].start.num / document.tracks[0].clips[0].start.den, .5);
+	assert.ok(document.media[0].blob);
+	const audio = await inspectWavBlobPcm(document.media[0].blob);
 	assert.equal(audio.frameCount, 48_000); assert.equal(audio.channelCount, 1);
 });
 
@@ -67,7 +67,7 @@ test('AAF staging excludes inaudible sources under the same solo projection as t
 	const silent = createAudioSource({ id: 'absent', name: 'Missing.wav', storageKey: 'absent', sampleRate: 48_000, frameCount: 48_000, channelCount: 1 });
 	const project = createSoundscaperProject({ id: base.id, title: base.title, sampleRate: base.sampleRate, sources: [...base.sources, silent],
 		clips: [...base.clips, createAudioClip({ id: 'silent', sourceId: 'absent', durationFrames: 48_000, sourceDurationFrames: 48_000 })],
-		tracks: [{ ...base.tracks[0]!, solo: true }, createAudioTrack({ id: 'silent', clipIds: ['silent'] })] });
+		tracks: [{ ...base.tracks[0], solo: true }, createAudioTrack({ id: 'silent', clipIds: ['silent'] })] });
 	const actions = createExportActionGroup({ getProject: () => project, state: {}, persistSetting: () => undefined, handleExportAction: () => undefined,
 		store: { loadMediaAsset: async () => null, async *readSourceChunks(id) { reads.push(id); yield [new Float32Array(48_000)]; } },
 	});

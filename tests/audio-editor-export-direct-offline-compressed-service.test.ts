@@ -49,8 +49,8 @@ test('actual offline plans for all compressed formats stage then publish directl
 		if (entry.format === 'mp3') {
 			assert.ok(directCompressedStagingTemporaryBytes(fixture.plan)! > fixture.plan.requiredTemporaryBytes);
 		}
-		assert.equal(fixture.stagedChannels[0]!.length, fixture.plan.encoding.inputChannelCount, entry.format);
-		assert.equal(fixture.ffmpegSettings[0]!.channelMapping, fixture.plan.encoding.channelMapping, entry.format);
+		assert.equal(fixture.stagedChannels[0].length, fixture.plan.encoding.inputChannelCount, entry.format);
+		assert.equal(fixture.ffmpegSettings[0].channelMapping, fixture.plan.encoding.channelMapping, entry.format);
 		assertOrdered(fixture.events, 'picker', 'render:offline', entry.format);
 		assertOrdered(fixture.events, 'render:offline', 'stage', entry.format);
 		assertOrdered(fixture.events, 'stage', 'ffmpeg:stat', entry.format);

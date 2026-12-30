@@ -24,10 +24,10 @@ for (const reversed of [false, true]) {
 			const split = applyEditorCommand(project, { type: 'clip/split', clipId: 'clip', atFrame: splitFrame, rightClipId: 'right' });
 			const joined = applyEditorCommand(split, { type: 'clip/join', clipIds: ['clip', 'right'] });
 			assert.equal(joined.clips.length, 1);
-			assert.equal(joined.clips[0]!.sourceStartFrame, 20);
-			assert.equal(joined.clips[0]!.sourceDurationFrames, 200);
-			assert.equal(joined.clips[0]!.durationFrames, 350);
-			assert.deepEqual(readClipLoop(joined.clips[0]!), { periodFrames: 100, offsetFrames: 0 });
+			assert.equal(joined.clips[0].sourceStartFrame, 20);
+			assert.equal(joined.clips[0].sourceDurationFrames, 200);
+			assert.equal(joined.clips[0].durationFrames, 350);
+			assert.deepEqual(readClipLoop(joined.clips[0]), { periodFrames: 100, offsetFrames: 0 });
 		});
 	}
 }

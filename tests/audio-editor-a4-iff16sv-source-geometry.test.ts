@@ -12,9 +12,9 @@ import { dataViewOf } from '../src/common/foundation/data-view.ts';
 function nativeBuffer(channels: readonly Float32Array[], frames = 5120, rate = 48_000): AudioBuffer {
 	const planes = channels.map(input => { const output = new Float32Array(frames); output.set(input.subarray(0, frames)); return output; });
 	return { length: frames, duration: frames / rate, numberOfChannels: planes.length, sampleRate: rate,
-		getChannelData: channel => planes[channel]!,
-		copyFromChannel(destination, channel, offset = 0) { destination.set(planes[channel]!.subarray(offset, offset + destination.length)); },
-		copyToChannel(source, channel, offset = 0) { planes[channel]!.set(source, offset); },
+		getChannelData: channel => planes[channel],
+		copyFromChannel(destination, channel, offset = 0) { destination.set(planes[channel].subarray(offset, offset + destination.length)); },
+		copyToChannel(source, channel, offset = 0) { planes[channel].set(source, offset); },
 	};
 }
 
@@ -28,14 +28,14 @@ test('IFF16SV canonical storage excludes only bounded native zero padding and re
 	const view = normalizeNativeContainerAudio(native, null, encoded);
 	assert.equal(view.length, 4800); assert.equal(view.duration, .1);
 	assert.equal(isNativeContainerAudioView(view), true); assert.equal(isNativeContainerAudioView(native), false);
-	for (let channel = 0; channel < 1; channel++) assertPcmSamplesEqual(view.getChannelData(channel), channels[channel]!);
+	for (let channel = 0; channel < 1; channel++) assertPcmSamplesEqual(view.getChannelData(channel), channels[channel]);
 	const exact = nativeBuffer(channels, 4800); assert.ok(normalizeNativeContainerAudio(exact, null, encoded) === exact);
 });
 
 test('native IFF16SV nonzero or unexplained endpoint and foreign geometry are refused', async () => {
 	const { file, channels } = nativeIff16svFixture(), encoded = await file.arrayBuffer();
 	const nonzero = nativeBuffer(channels); nonzero.getChannelData(0)[4800] = .1;
-	for (const decoded of [nonzero, nativeBuffer(channels, 5824), nativeBuffer(channels, 4799), nativeBuffer(channels, 5120, 44_100), nativeBuffer([channels[0]!, channels[0]!])]) {
+	for (const decoded of [nonzero, nativeBuffer(channels, 5824), nativeBuffer(channels, 4799), nativeBuffer(channels, 5120, 44_100), nativeBuffer([channels[0], channels[0]])]) {
 		assert.throws(() => normalizeNativeContainerAudio(decoded, null, encoded), /geometry|padding/u);
 	}
 });
@@ -74,7 +74,7 @@ test('unqualified loop, channel placement, compression, octave and inconsistent 
 		if (width === 4) view.setUint32(offset, value, false); else if (width === 2) view.setUint16(offset, value, false); else view.setUint8(offset, value);
 		assert.equal(inspectDecodedAudioSampleRate(bytes), null);
 	}
-	const sourceChunks = chunks(original), voice = sourceChunks[0]!, body = sourceChunks.at(-1)!;
+	const sourceChunks = chunks(original), voice = sourceChunks[0], body = sourceChunks.at(-1)!;
 	const channelPlacement = Uint8Array.of(67, 72, 65, 78, 0, 0, 0, 4, 0, 0, 0, 6);
 	for (const bytes of [form([voice, voice, body]), form([voice, body, body]), form([body]), form([voice]),
 		form([voice, channelPlacement, body]), original.subarray(0, original.length - 1),

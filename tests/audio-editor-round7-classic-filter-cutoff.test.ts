@@ -16,8 +16,8 @@ function toneAmplitude(samples: Float32Array, frequency = FREQUENCY): number {
 	let real = 0, imaginary = 0;
 	for (let frame = start; frame < samples.length; frame++) {
 		const phase = 2 * Math.PI * frequency * frame / RATE;
-		real += samples[frame]! * Math.cos(phase);
-		imaginary -= samples[frame]! * Math.sin(phase);
+		real += samples[frame] * Math.cos(phase);
+		imaginary -= samples[frame] * Math.sin(phase);
 	}
 	return 2 * Math.hypot(real, imaginary) / (samples.length - start);
 }

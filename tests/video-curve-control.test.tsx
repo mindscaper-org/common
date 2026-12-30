@@ -23,7 +23,7 @@ test('opted-in curve control authors bounded dimensionless coordinates with comp
 		const input = mounted.dom.container.querySelectorAll('input').find(value => value.getAttribute('aria-label') === 'Master: Output 2'); assert.ok(input);
 		await act(async () => { reactProps(input).onFocus?.({}); reactProps(input).onChange?.({ currentTarget: { value: '0.25', valueAsNumber: 0.25 } }); });
 		await mounted.render(); await act(async () => { reactProps(input).onKeyDown?.({ key: 'Enter', preventDefault() {} }); });
-		assert.equal(points[1]!.y, 0.25); assert.equal(previews, 2); assert.equal(commits, 2);
+		assert.equal(points[1].y, 0.25); assert.equal(previews, 2); assert.equal(commits, 2);
 		const remove = mounted.dom.container.querySelectorAll('button').find(value => value.getAttribute('aria-label') === 'Remove point: Master 2'); assert.ok(remove);
 		await act(async () => { reactProps(remove).onClick?.({}); }); assert.deepEqual(points, initial());
 	} finally { await mounted.dispose(); }
@@ -38,7 +38,7 @@ test('invalid crossing coordinates retain the last canonical array and explain t
 		await act(async () => { reactProps(input).onChange?.({ currentTarget: { value: '0', valueAsNumber: 0 } }); });
 		assert.equal(previews, 0); assert.deepEqual(points.map(point => point.x), [0, 0.5, 1]);
 		assert.equal(mounted.dom.one('[role="alert"]').textContent, messages.invalid);
-		assert.equal(mounted.dom.container.querySelectorAll('input')[0]!.hasAttribute('disabled'), true);
+		assert.equal(mounted.dom.container.querySelectorAll('input')[0].hasAttribute('disabled'), true);
 	} finally { await mounted.dispose(); }
 });
 
@@ -46,7 +46,7 @@ test('retained handlers have no authority after disable/replacement/unmount, and
 	let disabled = false, previews = 0, points: VideoCurvePointsV1 = initial();
 	const mounted = await mountPhotoImportUi(() => <VideoCurveControl label="Blue" points={points} messages={messages} disabled={disabled}
 		isCurrent={() => true} onBegin={() => undefined} onPreview={() => { previews++; }} onCommit={() => undefined} onCancel={() => undefined} />);
-	const retained = reactProps(mounted.dom.one('button')).onClick!;
+	const retained = reactProps(mounted.dom.one('button')).onClick;
 	try {
 		disabled = true; await mounted.render(); await act(async () => { retained({}); }); assert.equal(previews, 0);
 		disabled = false; points = createFixtureArray(32, (n) => ({ x: n / 31, y: n / 31 })); await mounted.render();
@@ -74,7 +74,7 @@ for (const phase of ['begin', 'preview']) test(`curve ${phase} callback reentry 
 		isCurrent={() => true} onBegin={() => { begins++; if (phase === 'begin') reenter(); }}
 		onPreview={() => { previews++; if (phase === 'preview') reenter(); }} onCommit={() => { commits++; }} onCancel={() => undefined} />);
 	try {
-		const click = reactProps(mounted.dom.one('button')).onClick!; repeat = () => { click({}); };
+		const click = reactProps(mounted.dom.one('button')).onClick; repeat = () => { click({}); };
 		await act(async () => { click({}); }); assert.equal(begins, 1); assert.equal(previews, 1); assert.equal(commits, 1);
 	} finally { await mounted.dispose(); }
 });
@@ -86,7 +86,7 @@ test('a complete discrete curve edit uses one acknowledged callback and excludes
 		isCurrent={() => true} onBegin={unexpected} onPreview={unexpected} onCommit={unexpected} onCancel={unexpected}
 		onChange={next => { points = next; changes++; repeat(); }} />);
 	try {
-		const click = reactProps(mounted.dom.one('button')).onClick!; repeat = () => { click({}); };
+		const click = reactProps(mounted.dom.one('button')).onClick; repeat = () => { click({}); };
 		await act(async () => { click({}); }); assert.equal(changes, 1);
 		assert.deepEqual(points, [{ x: 0, y: 0 }, { x: 0.5, y: 0.5 }, { x: 1, y: 1 }]); assert.ok(Object.isFrozen(points));
 	} finally { await mounted.dispose(); }

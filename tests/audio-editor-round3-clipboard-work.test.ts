@@ -75,7 +75,7 @@ void test('insert paste resolves existing dense material once per edited track',
 void test('paste rejects overlapping pending material and colliding command IDs before publication', () => {
 	const project = commandFixture(2);
 	const clipboard = createClipboardDescriptor(project, { startFrame: 0, endFrame: 120 });
-	(clipboard.tracks[0]!.clips[1]! as Record<string, unknown>).offsetFrame = 0;
+	(clipboard.tracks[0].clips[1] as Record<string, unknown>).offsetFrame = 0;
 	const command = preparePasteCommand(clipboard, { atFrame: 1000 }, (() => { let id = 0; return () => `new-${id++}`; })());
 	const before = structuredClone(project);
 	assert.throws(() => pasteClipboard(project, command), { name: 'RangeError', message: 'Clip overlaps existing material on track track-0.' });

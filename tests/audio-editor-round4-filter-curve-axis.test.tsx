@@ -17,11 +17,11 @@ for (const direction of ['ArrowRight', 'ArrowUp'] as const) {
 			point.focus();
 			await act(async () => { reactProps(point).onKeyDown?.(key(direction)); });
 			if (direction === 'ArrowRight') {
-				assert.equal(points[0]!.gain, -80);
-				assert.ok(points[0]!.frequency > 100 && points[0]!.frequency < 1_000);
+				assert.equal(points[0].gain, -80);
+				assert.ok(points[0].frequency > 100 && points[0].frequency < 1_000);
 			} else {
-				assert.equal(points[0]!.frequency, 100);
-				assert.equal(points[0]!.gain, -79.9);
+				assert.equal(points[0].frequency, 100);
+				assert.equal(points[0].gain, -79.9);
 			}
 			assert.deepEqual(points[1], { frequency: 1_000, gain: 0 });
 		});

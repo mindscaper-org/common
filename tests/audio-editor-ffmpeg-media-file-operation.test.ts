@@ -56,9 +56,9 @@ test('each exec answers with only what it printed', async () => {
 		return [one, two];
 	});
 
-	assert.deepEqual(seen[0]!.logs, ['first a', 'first b']);
-	assert.deepEqual(seen[1]!.logs, ['second a'], 'the second exec does not inherit the first run’s lines');
-	assert.equal(seen[0]!.exitCode, 0);
+	assert.deepEqual(seen[0].logs, ['first a', 'first b']);
+	assert.deepEqual(seen[1].logs, ['second a'], 'the second exec does not inherit the first run’s lines');
+	assert.equal(seen[0].exitCode, 0);
 });
 
 test('written paths are distinct, readable, and the caller deletes its own', async () => {
@@ -75,8 +75,8 @@ test('written paths are distinct, readable, and the caller deletes its own', asy
 	assert.notEqual(paths[0], paths[1], 'two writes never collide');
 	// Nothing is swept up on the way out: the caller that wrote the parts knows
 	// their names and the order to remove them in.
-	assert.equal(harness.files.has(paths[0]!), true);
-	assert.equal(harness.files.has(paths[1]!), false);
+	assert.equal(harness.files.has(paths[0]), true);
+	assert.equal(harness.files.has(paths[1]), false);
 	assert.equal(harness.files.has('list.txt'), true);
 });
 

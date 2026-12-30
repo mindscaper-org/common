@@ -65,11 +65,11 @@ function runtime(options: { fail?: 'nan' | 'shape' | 'names'; onRun?: () => void
 				run: async (feeds): Promise<Readonly<Record<string, AssistanceOnnxTensorV1>>> => {
 					if (analysis) {
 						calls += 1; options.onRun?.();
-						assert.deepEqual(feeds.mel_orig!.dims, [1, 1, 501, 128]);
-						assert.ok(Math.abs((feeds.mel_orig!.data as Float32Array)[0]! - (calls % 2 === 1 ? 512 : 256)) < 1e-3);
+						assert.deepEqual(feeds.mel_orig.dims, [1, 1, 501, 128]);
+						assert.ok(Math.abs((feeds.mel_orig.data as Float32Array)[0] - (calls % 2 === 1 ? 512 : 256)) < 1e-3);
 						return { mel: new Tensor('float32', new Float32Array(501 * 128).fill(1), [1, 1, 501, 128]) };
 					}
-					assert.ok((feeds.mel!.data as Float32Array).every(value => value === 10));
+					assert.ok((feeds.mel.data as Float32Array).every(value => value === 10));
 					const output = new Float32Array(223_146).fill(calls % 2 === 1 ? 0.25 : -0.125);
 					if (options.fail === 'nan') output[0] = Number.NaN;
 					return { wav: new Tensor('float32', output, options.fail === 'shape' ? [223_146] : [1, 1, 223_146]) };
@@ -90,10 +90,10 @@ for (const frames of [1, 159, 239_999, 271_003]) test(`VoiceFixer streams ${fram
 	for (let i = 0; i < frames; i += 1) for (let c = 0; c < 2; c += 1) {
 		assert.ok(Math.abs(view.getFloat32(44 + (2 * i + c) * 4, true) - (c === 0 ? 0.25 : -0.125)) < 1e-6);
 	}
-	assert.equal(result.outputs[0]!.sha256, hash(bytes)); assert.equal(r.releases, 2);
+	assert.equal(result.outputs[0].sha256, hash(bytes)); assert.equal(r.releases, 2);
 	assert.equal(r.calls, 2 * (Math.ceil(frames / 120_000) + 1));
 	assert.equal(progress[0], 0); assert.equal(progress.at(-1), 1);
-	assert.ok(progress.every((value, i) => i === 0 || value >= progress[i - 1]!));
+	assert.ok(progress.every((value, i) => i === 0 || value >= progress[i - 1]));
 });
 
 test('VoiceFixer retains the authenticated GPU provider choice', async t => {

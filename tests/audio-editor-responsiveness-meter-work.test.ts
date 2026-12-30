@@ -106,12 +106,12 @@ function referenceScope(left: Float32Array, right: Float32Array) {
 		let selected = start;
 		let amplitude = 0;
 		for (let frame = start; frame < Math.min(left.length, start + step); frame += 1) {
-			const value = Math.abs(left[frame]!) + Math.abs(right[frame]!);
+			const value = Math.abs(left[frame]) + Math.abs(right[frame]);
 			if (value > amplitude) { amplitude = value; selected = frame; }
 		}
 		if (amplitude === 0) continue;
-		points.push({ x: Math.max(-1, Math.min(1, (left[selected]! - right[selected]!) / 2)),
-			y: Math.max(-1, Math.min(1, (left[selected]! + right[selected]!) / 2)) });
+		points.push({ x: Math.max(-1, Math.min(1, (left[selected] - right[selected]) / 2)),
+			y: Math.max(-1, Math.min(1, (left[selected] + right[selected]) / 2)) });
 	}
 	return points;
 }

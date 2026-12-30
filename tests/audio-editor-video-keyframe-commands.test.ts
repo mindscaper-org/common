@@ -89,7 +89,7 @@ test('the command budgets each valid optimistic wire without double-counting bot
 
 test('the command snapshot rejects negative-zero coordinates', () => {
 	const negativeZero = opacityKeyframes();
-	((negativeZero.curves as DataRecord[])[0]!.curve as DataRecord).anchors = [
+	((negativeZero.curves as DataRecord[])[0].curve as DataRecord).anchors = [
 		{ position: { num: -0, den: 1 }, value: 0.25 },
 		{ position: { num: 10, den: 1 }, value: 0.75 },
 	];
@@ -106,7 +106,7 @@ test('the runtime replaces timeline and Project Bin values against live clip con
 	handlers['video-keyframes/set'](project, createSetVideoKeyframesCommand(
 		'video', emptyKeyframes(), timelineNext,
 	));
-	const timeline = (project.clips as DataRecord[])[0]!;
+	const timeline = (project.clips as DataRecord[])[0];
 	assert.deepEqual(timeline.videoKeyframes, opacityKeyframes());
 	assert.notStrictEqual(timeline.videoKeyframes, timelineNext);
 	assert.equal(Object.isFrozen(timeline.videoKeyframes), true);
@@ -116,7 +116,7 @@ test('the runtime replaces timeline and Project Bin values against live clip con
 		'bin-video', emptyKeyframes(), binNext,
 	));
 	const projectBin = project.projectBin as DataRecord;
-	const bin = (projectBin.clips as DataRecord[])[0]!;
+	const bin = (projectBin.clips as DataRecord[])[0];
 	assert.deepEqual(bin.videoKeyframes, effectKeyframes());
 	assert.notStrictEqual(bin.videoKeyframes, binNext);
 	assert.deepEqual(timeline.videoKeyframes, opacityKeyframes());
@@ -132,7 +132,7 @@ test('the runtime rejects stale, invalid, or unsupported targets before assignme
 		['blend composition', emptyKeyframes(), compositionTargetKeyframes('blendMode'), /not an interpolable/iu],
 	] as const) {
 		const project = projectFixture();
-		const clip = (project.clips as DataRecord[])[0]!;
+		const clip = (project.clips as DataRecord[])[0];
 		const before = clip.videoKeyframes;
 		assert.throws(
 			() => handlers['video-keyframes/set'](project, createSetVideoKeyframesCommand(
@@ -160,7 +160,7 @@ test('the runtime fails closed for missing, duplicate, and audio clip identities
 	);
 	const duplicate = projectFixture();
 	const projectBin = duplicate.projectBin as DataRecord;
-	(projectBin.clips as DataRecord[])[0]!.id = 'video';
+	(projectBin.clips as DataRecord[])[0].id = 'video';
 	assert.throws(
 		() => handlers['video-keyframes/set'](duplicate, command('video')),
 		/not globally unique/iu,
@@ -173,7 +173,7 @@ test('removing a video effect takes its keyframe curves with it', () => {
 	// drop its curves. Leaving them made the document reference a missing effect and
 	// the delete was rejected, so a keyframed effect could never be removed.
 	const project = projectFixture();
-	const clip = (project.clips as DataRecord[])[0]!;
+	const clip = (project.clips as DataRecord[])[0];
 	clip.videoKeyframes = effectKeyframes('grade');
 	videoEffectHandlers['video-effect/remove'](project, {
 		type: 'video-effect/remove', clipId: 'video', effectId: 'grade',
@@ -184,7 +184,7 @@ test('removing a video effect takes its keyframe curves with it', () => {
 
 	// A curve targeting something else is untouched, and so is the rest of the wire.
 	const kept = projectFixture();
-	const keptClip = (kept.clips as DataRecord[])[0]!;
+	const keptClip = (kept.clips as DataRecord[])[0];
 	keptClip.videoKeyframes = opacityKeyframes();
 	videoEffectHandlers['video-effect/remove'](kept, {
 		type: 'video-effect/remove', clipId: 'video', effectId: 'grade',

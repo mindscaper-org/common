@@ -28,7 +28,7 @@ for (const nested of [false, true]) for (const selection of [
 	assert.equal(commits, 1);
 	assert.equal(history.undoStack.length, 1);
 	const after = history.present;
-	assert.deepEqual(after.sequences[0]!.trackNodes.map(({ id, parentFolderId }) => [id, parentFolderId]), [
+	assert.deepEqual(after.sequences[0].trackNodes.map(({ id, parentFolderId }) => [id, parentFolderId]), [
 		...(nested ? [['parent', null]] : []),
 		['wrapped', nested ? 'parent' : null], ['video', 'wrapped'], ['audio', 'wrapped'],
 		['music', null],

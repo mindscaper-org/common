@@ -99,11 +99,11 @@ for (const available of [true, false]) test(`desktop Import handles a valid larg
 			assert.equal(request.input.size, original.size);
 			assert.equal(createHash('sha256').update(readFileSync(path)).digest('hex'), digest);
 			assert.equal(request.format, 'mpeg-audio');
-			return { type: 'opened', sampleRate: 32_000, channelCount: channels.length, frameCount: channels[0]!.length };
+			return { type: 'opened', sampleRate: 32_000, channelCount: channels.length, frameCount: channels[0].length };
 		}
-		const frames = Math.min(channels[0]!.length - offset, 16_384);
+		const frames = Math.min(channels[0].length - offset, 16_384);
 		if (!frames) return { type: 'end' };
-		const pcm = createFixtureSamples(frames * channels.length, (index) => channels[index % channels.length]![offset + Math.floor(index / channels.length)]!);
+		const pcm = createFixtureSamples(frames * channels.length, (index) => channels[index % channels.length][offset + Math.floor(index / channels.length)]);
 		offset += frames;
 		return { type: 'pcm', pcm };
 	}, { restoreOnTerminate: true });

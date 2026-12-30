@@ -60,14 +60,14 @@ test('parallel workers mark the actual effect instance and closing the profiler 
 		const plan = compileParallelStackPlan(project, { sampleRate: 48000, workerCount: 1 });
 		const execute = createParallelStackExecutor(plan, 0);
 		const planes = createFixtureArray(plan.planeCount, () => new Float32Array(256));
-		for (const plane of plan.inputPlaneIndices[0]!) planes[plane]!.fill(.25);
+		for (const plane of plan.inputPlaneIndices[0]) planes[plane].fill(.25);
 		for (const index of plan.taskOrder) execute(index, planes, 0);
 		assert.deepEqual(marks, ['scape-cpu:begin:["track","a","crusher"]', 'scape-cpu:end:["track","a","crusher"]']);
-		const before = plan.outputPlaneIndices[0]!.map(plane => new Float32Array(planes[plane]!));
-		assert.ok(before[0]!.every(sample => Math.abs(sample - .25) < .01));
+		const before = plan.outputPlaneIndices[0].map(plane => new Float32Array(planes[plane]));
+		assert.ok(before[0].every(sample => Math.abs(sample - .25) < .01));
 		release();
 		for (const index of plan.taskOrder) execute(index, planes, 1);
 		assert.equal(marks.length, 2);
-		for (const [channel, plane] of plan.outputPlaneIndices[0]!.entries()) assert.deepEqual(planes[plane], before[channel]);
+		for (const [channel, plane] of plan.outputPlaneIndices[0].entries()) assert.deepEqual(planes[plane], before[channel]);
 	} finally { console.timeStamp = original; release(); }
 });

@@ -23,7 +23,7 @@ test('DAWproject File Open preserves embedded effect bytes, held automation and 
 	assert.equal((initial.tracks[0] as AudioTrackLeaf).effects[0]?.enabled, false);
 	const text = JSON.stringify((initial.tracks[0] as AudioTrackLeaf).effects[0]);
 	assert.ok(text.includes(Buffer.from(bytes).toString('base64')));
-	assert.equal(evaluateAutomationLaneAtFrameV21(initial.automationLanes[0]!, 24000, { sampleRate: 48000 }), .2);
+	assert.equal(evaluateAutomationLaneAtFrameV21(initial.automationLanes[0], 24000, { sampleRate: 48000 }), .2);
 	const recipient = await runtime.reopen();
 	assert.deepEqual(recipient.project.automationLanes, initial.automationLanes);
 	assert.deepEqual(recipient.project.mixer, initial.mixer);

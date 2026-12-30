@@ -25,7 +25,7 @@ function fixture(context: TestContext, source: string) {
 	};
 	for (const [index, path] of sourcePaths.entries()) {
 		write(path, source);
-		write(testPaths[index]!, `import assert from 'node:assert/strict';import test from 'node:test';import{choose}from'../${path}';test('actual source outcomes',()=>{assert.equal(choose(true),1);if(process.env.SCAPE_PARTIAL_SOURCE!==String(${index}))assert.equal(choose(false),2);});\n`);
+		write(testPaths[index], `import assert from 'node:assert/strict';import test from 'node:test';import{choose}from'../${path}';test('actual source outcomes',()=>{assert.equal(choose(true),1);if(process.env.SCAPE_PARTIAL_SOURCE!==String(${index}))assert.equal(choose(false),2);});\n`);
 	}
 	write('tests/browser/example.spec.js', '// Unit policy fixture; native runtime custody is checked separately.\n');
 	write('package.json', '{"type":"module"}\n'); write('package-lock.json', readFileSync(join(repositoryRoot, 'package-lock.json')));
@@ -42,7 +42,7 @@ function fixture(context: TestContext, source: string) {
 	const evidenceRoot = join(root, 'qualified'), ordinaryRaw = join(root, 'ordinary-raw');
 	const prepared = prepareQualifiedNodeArtifacts({ repositoryRoot: root, policy, selectedTestFiles: testPaths, outputRoot: evidenceRoot, expectedRevision: revision });
 	assert.ok(prepared);
-	assert.equal(prepared.manifest.modules[0]!.generatedSha256, prepared.manifest.modules[1]!.generatedSha256, 'same basename and source bytes create the same compiled artifact');
+	assert.equal(prepared.manifest.modules[0].generatedSha256, prepared.manifest.modules[1].generatedSha256, 'same basename and source bytes create the same compiled artifact');
 	const inventory = { sourceRevision: revision,
 		sources: sourcePaths.map(path => ({ path, origin: 'repository', sha256: qualifiedNodeHash(source), surfaces: [surface] })), scripts: [] };
 	const gate = (inputRoot = evidenceRoot) => validateQualifiedNodeEvidence({ repositoryRoot: root, inventory, policy, evidenceRoots: [inputRoot], reportRoot: join(root, 'report'), expectedRevision: revision });
@@ -68,7 +68,7 @@ test('identical prepared modules keep independent denominators when both complet
 	const partial = gate(); assert.equal(partial.qualifiedSources.size, 0);
 	assert.match(partial.failures.join('\n'), /src\/a\/example\.ts.*incomplete branch|src\/a\/example\.ts Node branches/u);
 
-	assert.ok(omitZeroMasks(evidenceRoot, prepared.manifest.modules[0]!.sourceUrl) > 0);
+	assert.ok(omitZeroMasks(evidenceRoot, prepared.manifest.modules[0].sourceUrl) > 0);
 	const collapsed = gate(); assert.equal(collapsed.qualifiedSources.size, 0);
 	assert.match(collapsed.failures.join('\n'), /src\/a\/example\.ts.*source-derived branch topology/u);
 });
@@ -81,7 +81,7 @@ test('genuine loop coverage and coherently omitted zero masks fail before c8 whe
 	const original = f.gate(); assert.equal(original.qualifiedSources.size, 0);
 	assert.match(original.failures.join('\n'), /unsupported independent Node branch topology \(WhileStatement/u);
 	const altered = join(f.root, 'omitted-mask'); cpSync(f.evidenceRoot, altered, { recursive: true });
-	assert.ok(omitZeroMasks(altered, f.prepared.manifest.modules[0]!.sourceUrl) > 0, 'the real partial loop had a zero outcome to omit');
+	assert.ok(omitZeroMasks(altered, f.prepared.manifest.modules[0].sourceUrl) > 0, 'the real partial loop had a zero outcome to omit');
 	const collapsed = f.gate(altered); assert.equal(collapsed.qualifiedSources.size, 0);
 	assert.match(collapsed.failures.join('\n'), /unsupported independent Node branch topology \(WhileStatement/u);
 	assert.equal(existsSync(join(f.root, 'report')), false, 'unsupported syntax is rejected before c8 materialization');

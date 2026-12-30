@@ -22,7 +22,7 @@ for (const retrigger of [false, true]) test(`MIDI onset panic retains its author
 	await f.service.importDocument(parsed);
 	const clip = f.project().clips[0]; assert.ok(clip);
 	assert.equal(readMidiClip(clip)?.notes[0]?.velocity, 100);
-	await f.service.setInstrument(f.project().tracks[0]!.id, 'square');
+	await f.service.setInstrument(f.project().tracks[0].id, 'square');
 	await f.service.exportFile('midi');
 	const bytes = f.saves[0]?.bytes; assert.ok(bytes instanceof Uint8Array);
 	const notes = parseMidiFile(bytes, { sampleRate: 8000 }).tracks.flatMap(track => track.notes);
@@ -33,9 +33,9 @@ for (const retrigger of [false, true]) test(`MIDI onset panic retains its author
 	if (retrigger) assert.deepEqual([notes[1]?.startFrame, notes[1]?.durationFrames, notes[1]?.velocity], [0, 4000, 90]);
 	const second = midiServiceFixture();
 	await second.service.importDocument(parseMidiFile(bytes, { sampleRate: 8000 }));
-	await second.service.setInstrument(second.project().tracks[0]!.id, 'square');
-	const channels = second.pcm.get(second.project().clips[0]!.sourceId); assert.ok(channels);
-	const energy = channels[0]!.slice(1, 1000).reduce((sum, value) => sum + value * value, 0);
+	await second.service.setInstrument(second.project().tracks[0].id, 'square');
+	const channels = second.pcm.get(second.project().clips[0].sourceId); assert.ok(channels);
+	const energy = channels[0].slice(1, 1000).reduce((sum, value) => sum + value * value, 0);
 	assert.equal(energy > 0, retrigger);
 	await assert.rejects(f.service.exportFile('allegro'), /Allegro|onset|same.frame/iu);
 });

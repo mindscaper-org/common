@@ -12,7 +12,7 @@ import type {
 
 test('mixed envelope cleanup cannot activate stale cached bindings instead of resuming its raw draft', async () => {
 	const draft = captureDraft();
-	const publication = draft.lane.publications[0]!;
+	const publication = draft.lane.publications[0];
 	const finalizations: TakeCycleFinalizationRequest[] = [];
 	const activated: string[] = [];
 	const orchestrator = createTakeCycleCaptureOrchestrator({
@@ -96,7 +96,7 @@ function captureDraft(): TakeCycleCaptureDraft {
 }
 
 function committedResult(request: TakeCycleFinalizationRequest): TakeCycleFinalizationResult {
-	const lane = request.lanes[0]!;
+	const lane = request.lanes[0];
 	return {
 		kind: 'take-cycle-finalization', generation: request.publicationGeneration,
 		lanes: [{

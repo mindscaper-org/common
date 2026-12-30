@@ -27,16 +27,16 @@ test('two labeled excerpts carry two independent aligned A/V links', () => {
 		['picture-track', 'audio-track'], createClipboardDescriptor);
 	assert.ok(descriptor);
 	assert.equal(descriptor.durationFrames, 19_200);
-	const pictures = descriptor.tracks[0]!.clips;
-	const recordings = descriptor.tracks[1]!.clips;
+	const pictures = descriptor.tracks[0].clips;
+	const recordings = descriptor.tracks[1].clips;
 	assert.equal(pictures.length, 2);
 	assert.equal(recordings.length, 2);
-	assert.notEqual(pictures[0]!.avLinkId, pictures[1]!.avLinkId);
+	assert.notEqual(pictures[0].avLinkId, pictures[1].avLinkId);
 	for (let index = 0; index < 2; index += 1) {
-		assert.equal(pictures[index]!.avLinkId, recordings[index]!.avLinkId);
-		assert.equal(pictures[index]!.durationFrames, 4_800);
-		assert.equal(recordings[index]!.offsetFrame, index * 14_400);
-		assert.equal(pictures[index]!.offsetFrame, recordings[index]!.offsetFrame);
+		assert.equal(pictures[index].avLinkId, recordings[index].avLinkId);
+		assert.equal(pictures[index].durationFrames, 4_800);
+		assert.equal(recordings[index].offsetFrame, index * 14_400);
+		assert.equal(pictures[index].offsetFrame, recordings[index].offsetFrame);
 	}
 	assert.deepEqual(project, original, 'copy must not change the original linked recording');
 });

@@ -196,13 +196,13 @@ test('the Audacity preset narrows the side playback meter to the 4.0.0 panel wid
 	);
 	const panel = /#kw-audio-editor-design-system:where\(\[data-workspace-preset='audacity'\]\) \.kw-audio-editor__side-playback-meter \{([^}]*)\}/u.exec(css);
 	assert.ok(panel, 'the Audacity side playback meter panel rule is present');
-	assert.match(panel[1]!, /width: 56px;/u);
-	assert.match(panel[1]!, /min-width: 56px;/u);
-	assert.match(panel[1]!, /flex-basis: 56px;/u);
+	assert.match(panel[1], /width: 56px;/u);
+	assert.match(panel[1], /min-width: 56px;/u);
+	assert.match(panel[1], /flex-basis: 56px;/u);
 	const meter = /#kw-audio-editor-design-system:where\(\[data-workspace-preset='audacity'\]\) \.kw-audio-editor__side-playback-meter \.kw-audio-editor__master-meter \{([^}]*)\}/u.exec(css);
 	assert.ok(meter, 'the Audacity side playback meter bar rule is present');
-	assert.match(meter[1]!, /width: 44px;/u);
-	assert.match(meter[1]!, /min-width: 44px;/u);
+	assert.match(meter[1], /width: 44px;/u);
+	assert.match(meter[1], /min-width: 44px;/u);
 	assert.doesNotMatch(css, /\[data-workspace-preset='audacity'\][^{]*side-recording-meter/u);
 });
 

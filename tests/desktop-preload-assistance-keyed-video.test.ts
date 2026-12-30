@@ -64,7 +64,7 @@ test('the actual operation preload admits video-keying and paired keyed-frame re
 	for (const settings of [CORRIDORKEY_CHROMA_HINT_DEFAULTS, { settingsVersion: 1, hintMode: 'none' }]) {
 		const hinted = await loadPreload([{ contractVersion: 1, jobId, operation: 'video-keying', outcome: 'consent-declined' }]);
 		await hinted.run({ ...operation, settings });
-		assert.deepEqual(JSON.parse(JSON.stringify(hinted.invocations[0]![1])), { ...operation, settings });
+		assert.deepEqual(JSON.parse(JSON.stringify(hinted.invocations[0][1])), { ...operation, settings });
 	}
 	for (const settings of [{ ...CORRIDORKEY_CHROMA_HINT_DEFAULTS, softness: -1 },
 		{ ...CORRIDORKEY_CHROMA_HINT_DEFAULTS, path: '/tmp/matte' }, { settingsVersion: 1, hintMode: 'external' }]) {

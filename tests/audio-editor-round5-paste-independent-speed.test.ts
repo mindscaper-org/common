@@ -33,7 +33,7 @@ function fixture(targetSpeed: number, pastedSpeed: number, linked: boolean) {
 		persistDerivedSource(template, channels, name) {
 			renders.push(channels);
 			return Promise.resolve({ source: { ...template, id: 'joined', storageKey: 'joined', name,
-				frameCount: channels[0]!.length }, buffer: null, channels });
+				frameCount: channels[0].length }, buffer: null, channels });
 		},
 		rollbackDerivedSources: () => Promise.resolve(),
 	};
@@ -56,13 +56,13 @@ test('linked varispeed still joins the exact source-index PCM', async () => {
 	const value = fixture(2, 2, true);
 	await commitPasteIntoExistingClipCommand(value.request);
 	assert.equal(value.readCount(), 2);
-	assert.deepEqual(Array.from(value.renders[0]![0]!), [1, 3, 1, 3, 5, 7, 5, 7]);
+	assert.deepEqual(Array.from(value.renders[0][0]), [1, 3, 1, 3, 5, 7, 5, 7]);
 	assert.notEqual(value.commits[0], value.command);
 });
 
 test('neutral independent speed still joins without changing samples', async () => {
 	const value = fixture(1, 1, false);
 	await commitPasteIntoExistingClipCommand(value.request);
-	assert.deepEqual(Array.from(value.renders[0]![0]!), [1, 2, 1, 2, 3, 4, 5, 6, 7, 8, 3, 4, 5, 6, 7, 8]);
+	assert.deepEqual(Array.from(value.renders[0][0]), [1, 2, 1, 2, 3, 4, 5, 6, 7, 8, 3, 4, 5, 6, 7, 8]);
 	assert.notEqual(value.commits[0], value.command);
 });

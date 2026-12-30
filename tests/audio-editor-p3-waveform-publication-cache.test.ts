@@ -42,7 +42,7 @@ for (const operation of ['resample', 'render'] as const) for (const failCache of
 	let frames = 0;
 	for await (const chunk of store.readSourceChunks(derived.storageKey)) {
 		frames += chunk.frames;
-		if (operation === 'resample') assert.ok(Math.abs(chunk.channels[0]![100]! - .25) < 1e-6);
+		if (operation === 'resample') assert.ok(Math.abs(chunk.channels[0][100] - .25) < 1e-6);
 	}
 	assert.equal(frames, derived.frameCount); assert.equal(controller.getSnapshot().history.undoEntries.length, history + 1);
 	controller.actions.edit.undo(); assert.deepEqual(controller.project?.clips, before?.clips);

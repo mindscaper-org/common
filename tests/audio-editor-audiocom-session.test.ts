@@ -204,7 +204,7 @@ test('decoded previews update unknown source duration and release their playback
 	});
 	await session.initialize(); await session.search({ query: 'forest', page: 1 }); await session.preview(RESULT.id);
 	assert.equal(audio.src, 'blob:original');
-	assert.equal(session.getSnapshot().search.results[0]!.durationSeconds, 12.5);
+	assert.equal(session.getSnapshot().search.results[0].durationSeconds, 12.5);
 	session.stopPreview(); session.dispose();
 	assert.equal(audio.src, ''); assert.equal(released, 1);
 });

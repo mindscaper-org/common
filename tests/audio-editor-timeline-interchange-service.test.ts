@@ -118,14 +118,14 @@ test('selected companion audio is committed before project activation', async ()
 	const writes: number[] = [];
 	const fixture = createFixture({ createStableId: uniqueIds() });
 	fixture.runtime.store.beginSourceWrite = async () => ({
-		write: async channels => { writes.push(channels[0]!.length); },
+		write: async channels => { writes.push(channels[0].length); },
 		commit: async () => { writes.push(-1); }, abort: async () => undefined,
 	});
 	const result = await createNativeProjectService(fixture.runtime).openInterchange(timeline(), { mediaFiles: [companion()] });
 	assert.ok(result); assert.equal(writes.at(-1), -1);
 	assert.equal(writes.filter(frames => frames > 0).reduce((sum, frames) => sum + frames, 0), 48_000);
 	assert.equal(result.report.items.some(item => item.disposition === 'missing'), false);
-	assert.equal(result.project.sources[0]!.name, 'voice.wav');
+	assert.equal(result.project.sources[0].name, 'voice.wav');
 	assert.doesNotThrow(() => validateCurrentAudioEditorProject(result.project));
 });
 
@@ -142,7 +142,7 @@ test('managed-key OTIO exports rebind selected original filenames without duplic
 	const fixture = createFixture({ createStableId: uniqueIds() });
 	const result = await createNativeProjectService(fixture.runtime).openInterchange(timeline('private-storage-source-id'), { mediaFiles: [companion()] });
 	assert.ok(result); assert.equal(result.project.sources.length, 1);
-	assert.equal(result.project.sources[0]!.name, 'voice.wav');
+	assert.equal(result.project.sources[0].name, 'voice.wav');
 	assert.equal(result.report.items.some(item => item.disposition === 'missing'), false);
 });
 
@@ -165,8 +165,8 @@ const incompleteSessions = {
 	soundcraft: {
 		makeFile: () => {
 			const session = soundcraftSession();
-			const clips = session.tracks[0]!.playlists[1]!.clips;
-			const clip = clips[0]!;
+			const clips = session.tracks[0].playlists[1].clips;
+			const clip = clips[0];
 			clips.push(
 				{ ...clip, id: 41, name: 'First missing cut', start: 96_000, content: { Audio: { source: 9, offset: 60_000 } } },
 				{ ...clip, id: 42, name: 'Second missing cut', start: 144_000, length: 12_000, content: { Audio: { source: 9, offset: 96_000 } } },
@@ -271,7 +271,7 @@ test('a corrupt OTIO companion found beside the session gives way to a copy in t
 			readProfile: 'linked-audio-range-v1', mimeType: 'audio/wav', size: inFolder ? good.size : corrupt.size, lastModified: 0 } };
 	};
 	fixture.runtime.fileService.withReadDescriptors = async (descriptors, _options, consume) => {
-		const id = descriptors[0]!.id;
+		const id = descriptors[0].id;
 		inspected.push(id);
 		try { return await consume([id === 'folder-copy' ? good : corrupt]); }
 		finally { released.push(id); }
@@ -325,7 +325,7 @@ test('a generated OMF source name cannot identify a selected companion or author
 	assert.ok(result);
 	assert.deepEqual(result.companionFiles, []);
 	assert.deepEqual(released, [readId]);
-	const source = result.project.sources[0]!, clip = result.project.clips[0]!;
+	const source = result.project.sources[0], clip = result.project.clips[0];
 	assert.equal(source.name, 'Audio.wav');
 	assert.equal(clip.sourceId, source.id);
 	assert.ok('timelineStartFrame' in clip && 'sourceStartFrame' in clip && 'durationFrames' in clip);
@@ -348,7 +348,7 @@ test('a nameless OTIO MissingReference cannot associate a file using the clip ti
 	assert.ok(result);
 	assert.deepEqual(result.companionFiles, []);
 	assert.deepEqual(released, [readId]);
-	const source = result.project.sources[0]!, clip = result.project.clips[0]!;
+	const source = result.project.sources[0], clip = result.project.clips[0];
 	assert.equal(source.name, 'Voice.wav');
 	assert.equal(clip.sourceId, source.id);
 	assert.ok('timelineStartFrame' in clip && 'sourceStartFrame' in clip && 'durationFrames' in clip);

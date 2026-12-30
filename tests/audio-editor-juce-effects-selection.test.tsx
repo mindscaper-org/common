@@ -77,5 +77,5 @@ test('catalogue identities, normalized bounds, enum choices and translated menu 
 			if (parameter.choices) assert.equal(parameter.choices.length, parameter.max - parameter.min + 1);
 		}
 	}
-	assert.equal(juceEffectLabel(JUCE_EFFECTS[3]!, { 'ui.soundscaperNative.juceChorus': 'Chor übersetzt' }), 'Chor übersetzt');
+	assert.equal(juceEffectLabel(JUCE_EFFECTS[3], { 'ui.soundscaperNative.juceChorus': 'Chor übersetzt' }), 'Chor übersetzt');
 });

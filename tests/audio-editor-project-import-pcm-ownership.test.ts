@@ -64,7 +64,7 @@ test('cancelling AIFF admission releases a pending maintained-reader range witho
 	class DelayedAiff extends File {
 		override slice(): Blob {
 			const part = new Blob();
-			part.arrayBuffer = () => new Promise<ArrayBuffer>(() => controller.abort());
+			part.arrayBuffer = () => new Promise(() => controller.abort());
 			return part;
 		}
 	}

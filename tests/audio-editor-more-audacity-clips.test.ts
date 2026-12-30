@@ -24,7 +24,7 @@ function nativeClip(offset: number) {
 test('MP01: Audacity import trims negative-time audio without moving hidden samples to timeline zero', async () => {
 	const result = await decodeAudacityProjectTree(nativeClip(-2 / 48_000), async () => null,
 		{ idFactory: ids(), planAudio: true });
-	const clip = result.project.clips[0]!;
+	const clip = result.project.clips[0];
 	assert.equal(clip.sourceStartFrame, 2);
 	assert.equal(clip.sourceDurationFrames, 2);
 	assert.equal(clip.durationFrames, 2);
@@ -40,7 +40,7 @@ test('MP02: trimmed legacy AUP envelopes begin at the audible source position', 
 		</waveclip></wavetrack></project>`;
 	const decoded = await decodeLegacyAupProject(new File([xml], 'trimmed.aup'), []);
 	const result = convertLegacyAupToProject(decoded, { idFactory: ids() });
-	assert.deepEqual(result.project.clips[0]!.envelope, [{ frame: 0, value: 1 }]);
+	assert.deepEqual(result.project.clips[0].envelope, [{ frame: 0, value: 1 }]);
 });
 
 test('MP08: Audacity 1.2 track-level sequences retain audio, placement, and envelope on import', async () => {
@@ -51,9 +51,9 @@ test('MP08: Audacity 1.2 track-level sequences retain audio, placement, and enve
 	const decoded = await decodeLegacyAupProject(new File([xml], 'old.aup'), []);
 	const result = convertLegacyAupToProject(decoded, { idFactory: ids() });
 	assert.equal(result.project.clips.length, 1);
-	assert.equal(result.project.clips[0]!.timelineStartFrame, 96_000);
-	assert.equal(result.project.clips[0]!.sourceDurationFrames, 4);
-	assert.deepEqual(result.project.clips[0]!.envelope, [{ frame: 0, value: 0.5 }]);
+	assert.equal(result.project.clips[0].timelineStartFrame, 96_000);
+	assert.equal(result.project.clips[0].sourceDurationFrames, 4);
+	assert.deepEqual(result.project.clips[0].envelope, [{ frame: 0, value: 0.5 }]);
 });
 
 test('MP12: legacy AUP import retains music metadata and custom tags independently of project filename', async () => {
@@ -75,7 +75,7 @@ test('MP13: legacy AUP restores the selected audio track rather than selecting a
 		<wavetrack name="First" isSelected="0"/><wavetrack name="Second" isSelected="1"/>
 		</project>`], 'selected.aup'), []);
 	const project = convertLegacyAupToProject(decoded, { idFactory: ids() }).project;
-	assert.deepEqual(project.selection.trackIds, [project.tracks[1]!.id]);
+	assert.deepEqual(project.selection.trackIds, [project.tracks[1].id]);
 });
 
 test('MP14: a high-rate Audacity track spectral selection cannot prevent opening a lower-rate project', async () => {

@@ -95,7 +95,7 @@ test('owned audio-effect requirements follow maintained rack state across create
 	}]);
 
 	const removed = commitProject(project, (draft: MutableRackProject) => {
-		draft.tracks[0]!.effects = [];
+		draft.tracks[0].effects = [];
 	}) as typeof project;
 	assert.deepEqual(removed.featureRequirements.requirements, []);
 
@@ -122,12 +122,12 @@ test('owned video-effect requirements follow maintained timeline state across cr
 	}]);
 
 	const removed = commitProject(project, (draft: MutableVideoEffectProject) => {
-		draft.clips[0]!.videoEffects = [];
+		draft.clips[0].videoEffects = [];
 	}) as typeof project;
 	assert.deepEqual(removed.featureRequirements.requirements, []);
 
 	const restored = commitProject(removed, (draft: MutableVideoEffectProject) => {
-		draft.clips[0]!.videoEffects = [createVideoEffect('glow', { id: 'restored-video-effect' })];
+		draft.clips[0].videoEffects = [createVideoEffect('glow', { id: 'restored-video-effect' })];
 	}) as typeof project;
 	assert.deepEqual(restored.featureRequirements.requirements.map(({ id }) => id), [
 		PROJECT_OWNED_FEATURE_REQUIREMENT_IDS.videoEffects,

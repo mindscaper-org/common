@@ -26,7 +26,7 @@ test('a 25,000-note MIDI file remains editable after normal import and portable 
 	const original = readMidiClip(imported);
 	assert.ok(original);
 	assert.equal(original.notes.length, 25_000);
-	const edit = original.notes[10_000]!;
+	const edit = original.notes[10_000];
 	await runtime.controller.actions.midi.updateNote(imported.id, edit.id, { pitch: 73 });
 	const recipient = await runtime.reopen();
 	const reopenedClip = firstMidiClip(recipient.project);

@@ -57,9 +57,9 @@ test('pixel divergence recomputes SSIM and normalized channel MAE from complete 
 	const diagnostic = makeM4B2KeyframeParityDiagnostic() as {
 		cases: Array<{ queries: Array<{ offlineBase64: string }> }>;
 	};
-	const bytes = Buffer.from(diagnostic.cases[0]!.queries[0]!.offlineBase64, 'base64');
+	const bytes = Buffer.from(diagnostic.cases[0].queries[0].offlineBase64, 'base64');
 	bytes.fill(0);
-	diagnostic.cases[0]!.queries[0]!.offlineBase64 = bytes.toString('base64');
+	diagnostic.cases[0].queries[0].offlineBase64 = bytes.toString('base64');
 	const result = createPendingM4B2KeyframeParityResult(diagnostic);
 	assert.equal(result.status, 'failed');
 	assert.ok(result.metrics['keyframes.videoMinimumSsim'] < 0.98);
@@ -112,13 +112,13 @@ test('a rendered keyed consumer requires one entry and canonical normal composit
 	};
 	for (const count of [0, 2]) {
 		const candidate = structuredClone(diagnostic);
-		candidate.cases[0]!.queries[0]!.preview.renderReport.renderedEntryCount = count;
+		candidate.cases[0].queries[0].preview.renderReport.renderedEntryCount = count;
 		assert.throws(
 			() => createPendingM4B2KeyframeParityResult(candidate),
 			/renderedEntryCount.*exactly 1/iu,
 		);
 	}
-	diagnostic.cases[0]!.queries[0]!.preview.renderReport.composition.requested[0]!.blendMode =
+	diagnostic.cases[0].queries[0].preview.renderReport.composition.requested[0].blendMode =
 		'multiply';
 	assert.throws(
 		() => createPendingM4B2KeyframeParityResult(diagnostic),
@@ -135,7 +135,7 @@ test('VFR descriptor evidence is exact and independently pinned per query', () =
 			}>;
 		}>;
 	};
-	diagnostic.cases[3]!.queries[1]!.offlinePresentation.drawableSourceFrame = 7;
+	diagnostic.cases[3].queries[1].offlinePresentation.drawableSourceFrame = 7;
 	assert.throws(
 		() => createPendingM4B2KeyframeParityResult(diagnostic),
 		/exact presentation descriptor/iu,
@@ -146,25 +146,25 @@ test('collector refuses hidden, duplicated, reordered, or forged operation evide
 	const missing = makeM4B2KeyframeParityDiagnostic() as {
 		cases: Array<{ queries: unknown[] }>;
 	};
-	missing.cases[0]!.queries.pop();
+	missing.cases[0].queries.pop();
 	assert.throws(() => createPendingM4B2KeyframeParityResult(missing), /exactly 3 entries/iu);
 
 	const reordered = makeM4B2KeyframeParityDiagnostic() as {
 		cases: Array<{ queries: unknown[] }>;
 	};
-	reordered.cases[0]!.queries.reverse();
+	reordered.cases[0].queries.reverse();
 	assert.throws(() => createPendingM4B2KeyframeParityResult(reordered), /exact query inventory/iu);
 
 	const forged = makeM4B2KeyframeParityDiagnostic() as {
 		cases: Array<{ queries: Array<{ preview: { operationId: string } }> }>;
 	};
-	forged.cases[1]!.queries[1]!.preview.operationId = 'forged/operation';
+	forged.cases[1].queries[1].preview.operationId = 'forged/operation';
 	assert.throws(() => createPendingM4B2KeyframeParityResult(forged), /operationId.*canonical/iu);
 
 	const contradictory = makeM4B2KeyframeParityDiagnostic({
 		operationId: OPERATION, outcome: 'omitted',
 	}) as { cases: Array<{ queries: Array<{ preview: Record<string, unknown> }> }> };
-	const preview = contradictory.cases[1]!.queries[1]!.preview;
+	const preview = contradictory.cases[1].queries[1].preview;
 	(preview.renderReport as { composition: { omitted: string[]; rendered: string[] } })
 		.composition.omitted = [];
 	assert.throws(() => createPendingM4B2KeyframeParityResult(contradictory), /partition|omission/iu);
@@ -186,16 +186,16 @@ test('fixture identity and rendered state values are independently pinned', () =
 	const presentation = makeM4B2KeyframeParityDiagnostic() as {
 		cases: Array<{ presentationClass: string; presentationIdentity: string }>;
 	};
-	presentation.cases[3]!.presentationClass = 'authenticated-cfr-occurrence';
+	presentation.cases[3].presentationClass = 'authenticated-cfr-occurrence';
 	assert.throws(() => createPendingM4B2KeyframeParityResult(presentation), /frozen keyed case/iu);
-	presentation.cases[3]!.presentationClass = 'authenticated-vfr-materialized-occurrence';
-	presentation.cases[3]!.presentationIdentity = 'sha256:00';
+	presentation.cases[3].presentationClass = 'authenticated-vfr-materialized-occurrence';
+	presentation.cases[3].presentationIdentity = 'sha256:00';
 	assert.throws(() => createPendingM4B2KeyframeParityResult(presentation), /frozen keyed case/iu);
 
 	const state = makeM4B2KeyframeParityDiagnostic() as {
 		cases: Array<{ queries: Array<{ preview: { stateValue: number } }> }>;
 	};
-	state.cases[3]!.queries[1]!.preview.stateValue = 0.5;
+	state.cases[3].queries[1].preview.stateValue = 0.5;
 	assert.throws(() => createPendingM4B2KeyframeParityResult(state), /exact keyed value/iu);
 });
 
@@ -242,6 +242,6 @@ test('accessor and nonfinite diagnostics fail before invoking or publishing them
 	const nonfinite = makeM4B2KeyframeParityDiagnostic() as {
 		cases: Array<{ queries: Array<{ preview: { stateValue: number } }> }>;
 	};
-	nonfinite.cases[0]!.queries[0]!.preview.stateValue = Number.NaN;
+	nonfinite.cases[0].queries[0].preview.stateValue = Number.NaN;
 	assert.throws(() => createPendingM4B2KeyframeParityResult(nonfinite), /finite JSON/iu);
 });

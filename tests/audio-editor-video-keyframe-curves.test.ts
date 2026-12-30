@@ -134,7 +134,7 @@ test('normalization detaches, freezes, canonicalizes, sorts, and evaluates every
 	assert.equal(atEnd[3]?.value, 1, 'evaluation holds the last authored value to the clip end');
 	assertDeepFrozen(atEnd);
 
-	input.curves[0]!.curve.anchors[0]!.value = 0;
+	input.curves[0].curve.anchors[0].value = 0;
 	assert.equal(evaluateVideoKeyframeCurves(normalized, rational(2))[3]?.value, -1);
 });
 

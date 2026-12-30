@@ -81,7 +81,7 @@ test('selected-video Reframe stages share deterministic 2 fps and accepted shot-
 
 test('selected-video analysis and Highlight custody use authored rotated anamorphic geometry', async () => {
 	const base = baseProject();
-	const source = { ...base.sources[0]!, width: 144, height: 192,
+	const source = { ...base.sources[0], width: 144, height: 192,
 		characteristics: normalizeVideoSourceCharacteristics({ codedWidth: 192, codedHeight: 144,
 			rotationDegrees: 270, pixelAspectRatio: { num: 2, den: 1 } }) };
 	const project = { ...base, sources: [source] };
@@ -131,7 +131,7 @@ test('selected-video Reframe preserves VFR source ticks under deterministic 2 fp
 		timingAsset: timing.reference,
 		timingDecision: { mode: 'exact', rate: { num: 24, den: 1 }, backend: 'fixture' },
 	});
-	const source = project.sources[0]!;
+	const source = project.sources[0];
 	registerVideoTimingIndex(source, validateVideoTimingAssetBytes(timing.reference, timing.bytes));
 	try {
 		const requests: VisualRequest[] = [];
@@ -247,9 +247,9 @@ test('selected-video source-time authority compactly binds more than 100,000 exa
 	const frameCount = 100_001;
 	const project = { ...baseProject(),
 		selection: { ...baseProject().selection, endFrame: frameCount * 2_000 },
-		sources: [{ ...baseProject().sources[0]!, sourceFrameCount: frameCount,
+		sources: [{ ...baseProject().sources[0], sourceFrameCount: frameCount,
 			sampleFrameCount: frameCount * 2_000 }],
-		clips: [{ ...baseProject().clips[0]!, sequenceStartFrame: 0,
+		clips: [{ ...baseProject().clips[0], sequenceStartFrame: 0,
 			sequenceFrameCount: frameCount, sourceInFrame: 0, sourceFrameCount: frameCount }],
 	} as ReturnType<typeof baseProject>;
 	const descriptor = createLocalAssistanceSelectedVideoSourceTimeDescriptorV1(
@@ -283,10 +283,10 @@ test('compact long authority round-trips exact VFR ticks through non-linear forw
 	});
 	const project = { ...baseProject(),
 		selection: { ...baseProject().selection, endFrame: frameCount * 2_000 },
-		sources: [{ ...baseProject().sources[0]!, sourceFrameCount: frameCount,
+		sources: [{ ...baseProject().sources[0], sourceFrameCount: frameCount,
 			sampleFrameCount: frameCount * 2_000, timingAsset: timing.reference,
 			timingDecision: { mode: 'exact', rate: { num: 24, den: 1 }, backend: 'fixture' } }],
-		clips: [{ ...baseProject().clips[0]!, sequenceStartFrame: 0,
+		clips: [{ ...baseProject().clips[0], sequenceStartFrame: 0,
 			sequenceFrameCount: frameCount, sourceInFrame: 0, sourceFrameCount: frameCount,
 			retimeMap: { feature: 'video-retime', version: 2,
 				points: [
@@ -296,7 +296,7 @@ test('compact long authority round-trips exact VFR ticks through non-linear forw
 					startVelocity: { num: 1, den: 2 },
 					endVelocity: { num: 3, den: 2 } }] } }],
 	} as unknown as ReturnType<typeof baseProject>;
-	const source = project.sources[0]!;
+	const source = project.sources[0];
 	registerVideoTimingIndex(source, validateVideoTimingAssetBytes(timing.reference, timing.bytes));
 	try {
 		const authority = resolveLocalAssistanceSelectedVideoAuthority({
@@ -327,7 +327,7 @@ test('compact long authority round-trips exact VFR ticks through non-linear forw
 
 test('selected-video Reframe rejects stale shot timing and propagates cancellation before custody', async () => {
 	const project = withAcceptedShotAnchor(baseProject(), 25);
-	const extension = ((project.timelineAnnotations[0]!.opaqueExtensions as Record<string, unknown>)[
+	const extension = ((project.timelineAnnotations[0].opaqueExtensions as Record<string, unknown>)[
 		'org.soundscaper.assistance-shot-boundaries-v1'
 	] as Record<string, unknown>);
 	const stale = { ...project, timelineAnnotations: [{ ...project.timelineAnnotations[0],
@@ -351,10 +351,10 @@ test('selected-video Reframe rejects stale shot timing and propagates cancellati
 
 test('selected-video Reframe ignores accepted shot markers owned by another occurrence', async () => {
 	const accepted = withAcceptedShotAnchor(baseProject(), 25);
-	const marker = accepted.timelineAnnotations[0]!;
+	const marker = accepted.timelineAnnotations[0];
 	const extension = (marker.opaqueExtensions as Record<string, Record<string, unknown>>)[
 		'org.soundscaper.assistance-shot-boundaries-v1'
-	]!;
+	];
 	const project = { ...accepted, timelineAnnotations: [
 		{ ...marker, sequenceId: 'other-sequence' },
 		{ ...marker, opaqueExtensions: { 'org.soundscaper.assistance-shot-boundaries-v1': {
@@ -447,12 +447,12 @@ function withAcceptedShotAnchor(project: ReturnType<typeof baseProject>, sourceF
 }
 
 function withClip(project: ReturnType<typeof baseProject>, change: Record<string, unknown>) {
-	const clip = { ...project.clips[0]!, ...change };
+	const clip = { ...project.clips[0], ...change };
 	return { ...project, clips: [{ ...clip, videoKeyframes: createDefaultVideoKeyframeCurves({ num: clip.sequenceFrameCount, den: 1 }) }] } as ReturnType<typeof baseProject>;
 }
 
 function withSource(project: ReturnType<typeof baseProject>, change: Record<string, unknown>) {
-	return { ...project, sources: [{ ...project.sources[0]!, ...change }] } as ReturnType<typeof baseProject>;
+	return { ...project, sources: [{ ...project.sources[0], ...change }] } as ReturnType<typeof baseProject>;
 }
 
 function videoBlob(): Blob {

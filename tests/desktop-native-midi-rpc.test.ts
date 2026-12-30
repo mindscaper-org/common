@@ -15,7 +15,7 @@ test('the admitted native port delivers MIDI before PCM and rejects an out-of-bl
 			openPluginInstance: async () => ({}), pluginLatencyFrames: async () => 0,
 			pluginMidiEvents: async (_instance: unknown, frames: number, events: unknown) => { calls.push({ frames, events }); },
 			processPluginBlock: async (_instance: unknown, _frames: number, _input: unknown, output: Float32Array[]) => {
-				calls.push('pcm'); output[0]![1] = 0.75;
+				calls.push('pcm'); output[0][1] = 0.75;
 			}, closePluginInstance: async () => { closed++; },
 		}),
 	});
@@ -31,7 +31,7 @@ test('the admitted native port delivers MIDI before PCM and rejects an out-of-bl
 		const events = [{ frame: 1, data: [0x94, 60, 99] }];
 		const answer = await request({ kind: 'process-midi', requestId: 'block-1', frameCount: 4, input: [], output: [new Float32Array(4)], events });
 		assert.equal(answer.kind, 'processed');
-		assert.deepEqual([...(answer.output as Float32Array[])[0]!], [0, 0.75, 0, 0]);
+		assert.deepEqual([...(answer.output as Float32Array[])[0]], [0, 0.75, 0, 0]);
 		assert.deepEqual(calls, [{ frames: 4, events }, 'pcm']);
 		const fault = await request({ kind: 'process-midi', requestId: 'bad-block', frameCount: 4, input: [], output: [new Float32Array(4)], events: [{ frame: 4, data: [0x90, 60, 99] }] });
 		assert.equal(fault.kind, 'fault');

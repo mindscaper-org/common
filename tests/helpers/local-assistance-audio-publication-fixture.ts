@@ -73,7 +73,7 @@ export async function wave(
 	const bytes = new Blob([encoded.slice().buffer], { type: 'audio/wav' });
 	return Object.freeze({
 		bytes, sha256: bytesToHex(sha256(new Uint8Array(await bytes.arrayBuffer()))),
-		frameCount: values[0]!.length, channelCount: values.length,
+		frameCount: values[0].length, channelCount: values.length,
 	});
 }
 
@@ -167,8 +167,8 @@ export class AudioStore {
 					const result = new Float32Array(framesWritten);
 					let offset = 0;
 					for (const chunk of chunks) {
-						result.set(chunk[channel]!, offset);
-						offset += chunk[channel]!.length;
+						result.set(chunk[channel], offset);
+						offset += chunk[channel].length;
 					}
 					return result;
 				});

@@ -56,7 +56,7 @@ for (const operation of ['track Duplicate', 'Edit Duplicate', 'Split into new tr
 		const derivedRoutes = afterGraph.edges.filter(candidate => candidate.kind === kind
 			&& candidate.source.kind === 'track' && candidate.source.id !== sourceTrackId);
 		assert.equal(derivedRoutes.length, 1);
-		const copied = lanes.find(lane => lane.address.kind === 'edge' && lane.address.edgeId === derivedRoutes[0]!.id);
+		const copied = lanes.find(lane => lane.address.kind === 'edge' && lane.address.edgeId === derivedRoutes[0].id);
 		assert.ok(copied);
 		assert.notEqual(copied.id, originalLane.id);
 		assert.ok(copied.points.every((point, index) => point.id !== originalLane.points[index]?.id));

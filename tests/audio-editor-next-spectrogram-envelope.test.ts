@@ -11,7 +11,7 @@ test('spectrogram FFT samples retain the authored envelope in clip-local time an
 	const clip = { timelineStartFrame: 12, durationFrames: 8, sourceStartFrame: 4, sourceDurationFrames: 16,
 		waveformStartFrame: 2, waveformEndFrame: 6, reversed: true, inverted: true, gain: 2,
 		envelope: [{ frame: 0, value: .5 }, { frame: 4, value: 0 }, { frame: 8, value: 1 }] };
-	const view = createSpectrogramSampleViews([new Float32Array(24).fill(1)], clip, {})[0]!;
+	const view = createSpectrogramSampleViews([new Float32Array(24).fill(1)], clip, {})[0];
 	assert.deepEqual([-2, -1, 0, 1, 2, 3, 4, 5].map(frame => view.sampleAt(frame)), [-1, -.75, -.5, -.25, 0, -.5, -1, -1.5]);
 	assert.equal(view.sampleAt(-3), 0);
 	assert.equal(view.sampleAt(6), 0);
@@ -30,8 +30,8 @@ test('bounded real FFT columns stop showing audio silenced by the clip envelope'
 		},
 	});
 	assert.ok(result);
-	assert.ok(Math.max(...result.channels[0]![4]!) > .01);
-	assert.ok(result.channels[0]!.slice(30).every(column => column.every(value => value === 0)),
+	assert.ok(Math.max(...result.channels[0][4]) > .01);
+	assert.ok(result.channels[0].slice(30).every(column => column.every(value => value === 0)),
 		'late rendered silence must have zero spectral energy, including all FFT context');
 });
 
@@ -54,10 +54,10 @@ test('fragmented repeat contexts apply an envelope once without restarting it at
 		},
 	});
 	assert.ok(result);
-	for (const [pixel, column] of result.channels[0]!.entries()) {
+	for (const [pixel, column] of result.channels[0].entries()) {
 		for (const [index, context] of [-16, 0, 15].entries()) {
 			const expected = .2 + .8 * (600 + pixel * 10 + context) / 1280;
-			assert.ok(Math.abs(column[index]! - expected) < 1e-7, `repeat pixel ${pixel} context ${context}`);
+			assert.ok(Math.abs(column[index] - expected) < 1e-7, `repeat pixel ${pixel} context ${context}`);
 		}
 	}
 });

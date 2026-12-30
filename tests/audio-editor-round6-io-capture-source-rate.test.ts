@@ -28,7 +28,7 @@ function fixture(sampleRate: number, contextRate: number, failSetup = false) {
 
 test('a monitored microphone retains its native rate when the shared editor context differs', async () => {
 	for (const [rate, contextRate] of [[48_000, 44_100], [44_100, 48_000], [96_000, 48_000]]) {
-		const harness = fixture(rate!, contextRate!);
+		const harness = fixture(rate, contextRate);
 		const recorder = await createFramescaperBrowserAudioRecorder(harness.options);
 		assert.equal(recorder.sampleRate, rate);
 		assert.equal(recorder.backend, 'audio-worklet');

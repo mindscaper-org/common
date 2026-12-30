@@ -19,7 +19,7 @@ for (const failureAt of ['lookup', 'read'] as const) test(`an OS share retains h
 	await controller.ready;
 	const bytes = Uint8Array.from(encodeWav([new Float32Array(8)], { sampleRate: 48_000 }));
 	const token = 'a'.repeat(32);
-	const entries = new Map<string, Uint8Array<ArrayBuffer>>([[sharedFilesManifestUrl(token), new TextEncoder().encode(JSON.stringify({ schemaVersion: 1,
+	const entries = new Map([[sharedFilesManifestUrl(token), new TextEncoder().encode(JSON.stringify({ schemaVersion: 1,
 		files: ['before.wav', 'unreadable.wav', 'after.wav'].map(name => ({ name, type: 'audio/wav', byteLength: bytes.length })) }))],
 		...[0, 1, 2].map(index => [sharedFilesBodyUrl(token, index), bytes] as const)]);
 	const failure = new Error('The shared recording could not be read from browser storage.');

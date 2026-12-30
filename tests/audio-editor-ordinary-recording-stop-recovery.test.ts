@@ -158,7 +158,7 @@ test('public Stop publishes a completed ordinary checkpoint before removing its 
 	const recorder = fixture.created[0];
 	assert.ok(recorder);
 	const channels = [new Float32Array(480_000).fill(0.25)];
-	await recorder.onChunk({ frameStart: 0, frames: channels[0]!.length, channels });
+	await recorder.onChunk({ frameStart: 0, frames: channels[0].length, channels });
 	const journal = await fixture.journal();
 	const checkpoint = journal?.lanes[0]?.segments[0];
 	assert.ok(checkpoint, 'the normal capture has a durable ten-second checkpoint before Stop');
@@ -172,7 +172,7 @@ test('public Stop publishes a completed ordinary checkpoint before removing its 
 	assert.equal(saved.sources.some(source => source.id === checkpoint.sourceId), true);
 	assert.equal(saved.clips.length, 1, 'Stop retains captured audio as a durable project clip');
 	const stored = await fixture.store.readSourceChunk(checkpoint.sourceId, 0);
-	assert.equal(stored.channels[0]![0], 0.25);
+	assert.equal(stored.channels[0][0], 0.25);
 });
 
 test('Stop preserves handed-off start and finalization failures with their positive recovery checkpoint', { timeout: 10_000 }, async context => {
@@ -202,7 +202,7 @@ test('Stop preserves handed-off start and finalization failures with their posit
 	assert.ok(startFrame > 0, 'the recorder accepted its scheduled AudioContext frame');
 	assert.equal(fixture.controller.getSnapshot().recordingStarting, true, 'playback preparation still owns the public start phase');
 	const channels = [new Float32Array(480_000).fill(0.25)];
-	await recorder.onChunk({ frameStart: startFrame, frames: channels[0]!.length, channels });
+	await recorder.onChunk({ frameStart: startFrame, frames: channels[0].length, channels });
 	const positiveJournal = await fixture.journal();
 	const checkpoint = positiveJournal?.lanes[0]?.segments[0];
 	assert.ok(checkpoint, 'the pending playback owns a real committed recording checkpoint');
@@ -226,7 +226,7 @@ test('Stop preserves handed-off start and finalization failures with their posit
 		assert.ok(saveAttempts > 0, 'actual recording finalization attempted a fenced project save');
 		assert.deepEqual(await fixture.journal(), positiveJournal, 'failed finalization keeps positive recovery custody');
 		const stored = await fixture.store.readSourceChunk(checkpoint.sourceId, 0);
-		assert.equal(stored.channels[0]![0], 0.25);
+		assert.equal(stored.channels[0][0], 0.25);
 		const saved = await fixture.store.loadProject(fixture.projectId);
 		assert.ok(validateSoundscaperProject(saved));
 		assert.equal(saved.clips.length, 0, 'the failed save has not durably attached the recovery audio');

@@ -57,7 +57,7 @@ test('Audacity extended label imports retain undefined spectral bounds in TXT ro
 	const current = structuredClone(recipient.project), history = structuredClone(recipient.controller.getSnapshot().history);
 	const result = await recipient.controller.actions.labels.export();
 	assert.equal(result.labelCount, 2); assert.equal(result.format, 'txt');
-	assert.equal(fixture.saved.length, 1); assert.equal(await fixture.saved[0]!.text(), text);
+	assert.equal(fixture.saved.length, 1); assert.equal(await fixture.saved[0].text(), text);
 	assert.equal(fixture.saved[0]?.type, 'text/plain;charset=utf-8');
 	assert.deepEqual(recipient.controller.project, current); assert.deepEqual(recipient.controller.getSnapshot().history, history);
 });

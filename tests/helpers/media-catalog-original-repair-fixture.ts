@@ -42,7 +42,7 @@ export async function createRepairFixture(context: TestContext, layout: Original
 	const close = (): Promise<void> => {
 		if (closing) return closing;
 		let resolve!: () => void, reject!: (reason: unknown) => void;
-		closing = new Promise<void>((yes, no) => { resolve = yes; reject = no; });
+		closing = new Promise((yes, no) => { resolve = yes; reject = no; });
 		clearTimeout(timer); context.signal.removeEventListener('abort', stop);
 		opfs.releaseAll();
 		void (async () => {

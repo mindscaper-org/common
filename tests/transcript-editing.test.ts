@@ -52,12 +52,12 @@ test('split and ripple-deleted audio projects only surviving words without mutat
 	];
 	assert.deepEqual(projectTranscriptWords(project(clips), [body]).map(word => [word.text, word.startFrame]),
 		[['One', 1_000], ['three.', 2_000]]);
-	assert.equal(body.transcript.segments[0]!.words.length, 3);
+	assert.equal(body.transcript.segments[0].words.length, 3);
 });
 
 test('duplicated occurrences have separate identities and no duplicate overlapping transcript bodies', () => {
 	const original = project();
-	const duplicate = { ...original.clips[0]!, id: 'copy', timelineStartFrame: 5_000 };
+	const duplicate = { ...original.clips[0], id: 'copy', timelineStartFrame: 5_000 };
 	const words = projectTranscriptWords(project([...original.clips, duplicate]), [body, body]);
 	assert.equal(words.length, 6);
 	assert.equal(new Set(words.map(word => word.id)).size, 6);
@@ -65,8 +65,8 @@ test('duplicated occurrences have separate identities and no duplicate overlappi
 
 test('a newer partial transcript replaces only its covered words in an older full-source transcript', () => {
 	const replacement: TranscriptEditingBody = { assetId: 'new-transcript', transcript: { ...body.transcript,
-		segments: [{ ...body.transcript.segments[0]!, startFrame: 1_000, endFrame: 1_800, text: 'TWO',
-			words: [{ ...body.transcript.segments[0]!.words[1]!, text: 'TWO' }] }] } };
+		segments: [{ ...body.transcript.segments[0], startFrame: 1_000, endFrame: 1_800, text: 'TWO',
+			words: [{ ...body.transcript.segments[0].words[1], text: 'TWO' }] }] } };
 	assert.deepEqual(projectTranscriptWords(project(), [replacement, body]).map(word => word.text), ['One', 'TWO', 'three.']);
 });
 
@@ -112,12 +112,12 @@ test('text selection encloses complete words and maps back from audio without se
 
 test('unaligned zero-duration Whisper words fall back to one selectable segment', () => {
 	const unaligned: TranscriptEditingBody = { ...body, transcript: { ...body.transcript,
-		segments: [{ ...body.transcript.segments[0]!, words: [{ text: 'One', startFrame: 0,
+		segments: [{ ...body.transcript.segments[0], words: [{ text: 'One', startFrame: 0,
 			endFrame: 0, confidence: null }] }] } };
 	const words = projectTranscriptWords(project(), [unaligned]);
 	assert.equal(words.length, 1);
-	assert.equal(words[0]!.granularity, 'segment');
-	assert.deepEqual([words[0]!.startFrame, words[0]!.endFrame], [1_000, 4_000]);
+	assert.equal(words[0].granularity, 'segment');
+	assert.deepEqual([words[0].startFrame, words[0].endFrame], [1_000, 4_000]);
 });
 
 test('source-rate conversion and scalar retiming preserve the occurrence duration', () => {
@@ -126,14 +126,14 @@ test('source-rate conversion and scalar retiming preserve the occurrence duratio
 	const words = projectTranscriptWords(p, [body]);
 	assert.deepEqual(words.map(word => [word.startFrame, word.endFrame]),
 		[[100, 500], [600, 1_000], [1_100, 1_500]]);
-	const differentClock = { ...p, sampleRate: 2_000, clips: [{ ...p.clips[0]!, durationFrames: 6_000 }] };
+	const differentClock = { ...p, sampleRate: 2_000, clips: [{ ...p.clips[0], durationFrames: 6_000 }] };
 	assert.deepEqual(projectTranscriptWords(differentClock, [body]).map(word => [word.startFrame, word.endFrame]),
 		[[100, 1_700], [2_100, 3_700], [4_100, 5_700]]);
 });
 
 test('word boundaries use the exact inverse of a forward audio warp', () => {
 	const p = project();
-	const warped = { ...p, clips: [{ ...p.clips[0]!, durationFrames: 4_000, warpMap: {
+	const warped = { ...p, clips: [{ ...p.clips[0], durationFrames: 4_000, warpMap: {
 		feature: 'audio-warp', points: [
 			{ outer: 0, source: 0, mode: 'forward' }, { outer: 2_000, source: 1_000, mode: 'forward' },
 			{ outer: 4_000, source: 3_000, mode: 'forward' },
@@ -145,12 +145,12 @@ test('word boundaries use the exact inverse of a forward audio warp', () => {
 
 test('loop iterations and reversed playback map into distinct audible word spans', () => {
 	const p = project();
-	const loop = { ...p, clips: [{ ...p.clips[0]!, durationFrames: 6_000,
+	const loop = { ...p, clips: [{ ...p.clips[0], durationFrames: 6_000,
 		opaqueExtensions: { 'org.soundscaper.clip-loop/v1': { periodFrames: 3_000, offsetFrames: 0 } } }] };
 	assert.deepEqual(projectTranscriptWords(loop, [body]).map(word => [word.text, word.startFrame]), [
 		['One', 1_000], ['two', 2_000], ['three.', 3_000], ['One', 4_000], ['two', 5_000], ['three.', 6_000],
 	]);
-	const reversed = { ...p, clips: [{ ...p.clips[0]!, reversed: true }] };
+	const reversed = { ...p, clips: [{ ...p.clips[0], reversed: true }] };
 	assert.deepEqual(projectTranscriptWords(reversed, [body]).map(word => [word.text, word.startFrame, word.endFrame]), [
 		['three.', 1_200, 2_000], ['two', 2_200, 3_000], ['One', 3_200, 4_000],
 	]);
@@ -165,7 +165,7 @@ test('generation includes muted and hidden audio while excluding locked tracks a
 });
 
 test('transcript targets index track membership while preserving clip document order', () => {
-	const clips = createFixtureArray(64, (index) => ({ ...project().clips[0]!, id: `clip-${index}`, timelineStartFrame: index * 3_000 }));
+	const clips = createFixtureArray(64, (index) => ({ ...project().clips[0], id: `clip-${index}`, timelineStartFrame: index * 3_000 }));
 	const p = project(clips);
 	const clipIds = ['clip-55', 'clip-2', 'clip-55'];
 	Object.defineProperty(clipIds, 'includes', { value: () => assert.fail('clip membership must not scan the track for every clip') });

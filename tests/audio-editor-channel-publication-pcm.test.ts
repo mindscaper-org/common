@@ -104,7 +104,7 @@ async function assertPublishedPcm(
 		assert.equal(source.channelCount, 1);
 		const channels = await readPcm(store, source.storageKey);
 		assert.equal(channels.length, 1);
-		assert.equal(channels[0]!.length, split ? 4_800 : 2_400);
-		assert.deepEqual(channels[0], Array.from(expectedPcm[index]!), `channel ${index} must preserve the authored PCM`);
+		assert.equal(channels[0].length, split ? 4_800 : 2_400);
+		assert.deepEqual(channels[0], Array.from(expectedPcm[index]), `channel ${index} must preserve the authored PCM`);
 	}
 }

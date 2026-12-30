@@ -42,8 +42,8 @@ test('Guided Reframe draft validation rejects forged per-keyframe evidence', () 
 	const original = reframeResult();
 	const draft = createLocalAssistanceGuidedReframeDraftV1(original);
 	assert.equal(setLocalAssistanceGuidedReframeCropV1(
-		draft, 0, draft.path.keyframes[0]!.crop,
-	).path.keyframes[0]!.authority, 'subject');
+		draft, 0, draft.path.keyframes[0].crop,
+	).path.keyframes[0].authority, 'subject');
 	assert.throws(() => validateLocalAssistanceGuidedReframeDraftV1(original, {
 		...draft, path: { ...draft.path, keyframes: draft.path.keyframes.map((keyframe, index) =>
 			index === 0 ? { ...keyframe, trackIds: ['forged-track'] } : keyframe) },

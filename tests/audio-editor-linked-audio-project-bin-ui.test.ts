@@ -44,7 +44,7 @@ test('a project change retires a destructive Project Bin confirmation', async ()
 	const source = await readFile(PANEL_URL, 'utf8');
 	const projectEffect = /useEffect\(\(\) => \{([\s\S]*?)\n\t\}, \[controller, fileService, projectId, projectRevision, projectSession, run\]\);/u.exec(source);
 	assert.ok(projectEffect, 'the project-identity effect is present');
-	assert.match(projectEffect[1]!, /setRemoveConfirmation\(null\)/u);
+	assert.match(projectEffect[1], /setRemoveConfirmation\(null\)/u);
 });
 
 test('the linked-WAV Project Bin action forwards only the chosen File and opaque locator snapshot', async () => {

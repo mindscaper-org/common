@@ -121,11 +121,11 @@ test('the dynamics worklet consumes its explicit second input only as the detect
 		const quietDetector = new Float32Array(8);
 		const closed = [new Float32Array(8)];
 		gate.process([[program], [quietDetector]], [closed]);
-		assert.ok(Math.max(...closed[0]!.map(Math.abs)) < 0.0001);
+		assert.ok(Math.max(...closed[0].map(Math.abs)) < 0.0001);
 		const loudDetector = new Float32Array(8).fill(1);
 		const open = [new Float32Array(8)];
 		gate.process([[program], [loudDetector]], [open]);
-		assert.ok(open[0]!.every((value) => Math.abs(value - 0.5) < 1e-6));
+		assert.ok(open[0].every((value) => Math.abs(value - 0.5) < 1e-6));
 	} finally {
 		if (previousSampleRate === undefined) delete runtimeGlobal.sampleRate;
 		else runtimeGlobal.sampleRate = previousSampleRate;
@@ -237,7 +237,7 @@ test('V21 builds explicit nested routes, per-edge PDC, channel maps, VCA control
 		});
 		assert.ok(dryGain && dryGain.binding.kind === 'audio-param');
 		if (dryGain.binding.kind === 'audio-param') {
-			assert.equal((dryGain.binding.params[0]!.param as unknown as FakeParam).value, 0.8);
+			assert.equal((dryGain.binding.params[0].param as unknown as FakeParam).value, 0.8);
 		}
 		assert.ok(context.created.some((node) => node.gain instanceof FakeParam && node.gain.value === 0.5));
 		assert.equal(graph.parameterRegistry.get({
@@ -311,7 +311,7 @@ test('V21 schedules every automation lane once for a playback or render window w
 		});
 		assert.ok(target && target.binding.kind === 'audio-param');
 		if (target.binding.kind !== 'audio-param') return;
-		const gain = target.binding.params[0]!.param as unknown as FakeParam;
+		const gain = target.binding.params[0].param as unknown as FakeParam;
 		const before = gain.calls.length;
 
 		await scheduleProjectClips({

@@ -13,9 +13,9 @@ test('unused source waveform spans are native while the active source span retai
 	const clip = { ...base, ...clipLoopUpdateFields(base, { periodFrames: 48, durationFrames: 96 }) };
 	const segments = clipSourceSegments(clip, { sampleRate: 48_000, frameCount: 144 }, 48_000);
 	assert.equal(segments.length, 3);
-	const before = segments[0]!;
-	const active = segments[1]!;
-	const after = segments[2]!;
+	const before = segments[0];
+	const active = segments[1];
+	const after = segments[2];
 	assert.equal(readClipLoop(before), null);
 	assert.equal(readClipLoop(after), null);
 	assert.deepEqual(readClipLoop(active), { periodFrames: 48, offsetFrames: 0 });

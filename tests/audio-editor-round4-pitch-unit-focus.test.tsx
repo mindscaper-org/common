@@ -33,8 +33,8 @@ test('pitch unit changes retain chooser and input identity while refreshing the 
 		const chooser = dom.one('[data-clip-pitch-unit]');
 		const buttons = chooser.querySelectorAll('button');
 		assert.equal(buttons.length, 2);
-		const semitones = buttons[0]!;
-		const percent = buttons[1]!;
+		const semitones = buttons[0];
+		const percent = buttons[1];
 		const input = dom.one('[data-clip-field="pitchCents"]').querySelector('input');
 		assert.ok(input);
 		assert.equal(input.value, '2.00');

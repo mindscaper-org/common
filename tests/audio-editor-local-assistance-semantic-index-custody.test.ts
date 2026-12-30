@@ -112,7 +112,7 @@ test('opening a transcript index rejects cached source-clock rows for resampled 
 	const authority = { ...PROJECT_IDENTITY, projectId: 'project-a', projectRevision: 8 };
 	const signal = new AbortController().signal;
 	assert.equal(await custody.loadAuthenticated(authority, signal, hash, project), null);
-	const corrected = [{ ...rows[0]!, timelineFrame: 200 }];
+	const corrected = [{ ...rows[0], timelineFrame: 200 }];
 	await repository.save(workflow, 'embeddings', payload('transcript', [[1, 0]], corrected, [], 'source-a', hash, 96_000));
 	const reopened = await custody.loadAuthenticated(authority, signal, hash, project) as {
 		index: { transcript: { rows: readonly { timelineFrame: number }[] } };

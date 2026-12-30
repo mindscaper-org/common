@@ -28,15 +28,15 @@ test('normalizing a moved Auto Duck clip retains its guide PCM and clock', async
 	]);
 	const engine = native.createEngine(); engine.loadProject(runtime, buffers);
 	const expected = audioBufferChannels(await engine.renderMix({ startFrame: 12000, endFrame: 48000,
-		includeMaster: false, includeTrackPan: false, includeTail: false, preRollFrames: 0 }))[0]!;
+		includeMaster: false, includeTrackPan: false, includeTail: false, preRollFrames: 0 }))[0];
 	await engine.dispose();
 	assert.ok(expected.some(sample => sample > .2) && expected.some(sample => sample > 0 && sample < .1), 'the guide must cause real ducking');
 	const input = runtime as ClipTransformProject;
 	const measured = await renderClipNormalizationAudio({ createEngine: native.createEngine, sourceBuffers: buffers,
 		sourceChunkProviders: new Map(), prepare: async () => {},
-	}, input, input.clips[0]!, music, new AbortController().signal);
+	}, input, input.clips[0], music, new AbortController().signal);
 	assert.equal(measured.length, expected.length);
-	const error = measured.getChannelData(0).reduce((maximum, sample, frame) => Math.max(maximum, Math.abs(sample - expected[frame]!)), 0);
-	const different = expected.findIndex((sample, frame) => Math.abs(sample - measured.getChannelData(0)[frame]!) > 1e-6);
+	const error = measured.getChannelData(0).reduce((maximum, sample, frame) => Math.max(maximum, Math.abs(sample - expected[frame])), 0);
+	const different = expected.findIndex((sample, frame) => Math.abs(sample - measured.getChannelData(0)[frame]) > 1e-6);
 	assert.ok(error < 1e-6, `normalization must measure detector processing, error ${error}, first ${different}: ${expected[different]} / ${measured.getChannelData(0)[different]}`);
 });

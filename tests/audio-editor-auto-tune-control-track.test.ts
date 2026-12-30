@@ -38,7 +38,7 @@ test('control track is optional, validated and preserves its stable ID', () => {
 
 test('control clips follow loops, project tempo and render sample rate without mutating the MIDI', () => {
 	const project = fixture();
-	project.clips[0] = { ...project.clips[0]!, ...clipLoopUpdateFields({ ...project.clips[0]!, durationFrames: 400 }, { periodFrames: 400, durationFrames: 800 }) };
+	project.clips[0] = { ...project.clips[0], ...clipLoopUpdateFields({ ...project.clips[0], durationFrames: 400 }, { periodFrames: 400, durationFrames: 800 }) };
 	assert.deepEqual(autoTuneControlNotes(project, 'midi', 1000, 400, 24000), [
 		{ startFrame: 0, endFrame: 50, pitch: 69 }, { startFrame: 100, endFrame: 200, pitch: 72 },
 		{ startFrame: 200, endFrame: 250, pitch: 69 }, { startFrame: 300, endFrame: 400, pitch: 72 },
@@ -99,7 +99,7 @@ test('control notes share trimmed, stretched, moved and reversed MIDI clip timin
 
 test('a silent imported Allegro note does not retune a voice through its MIDI control track', () => {
 	const imported = parseAllegroFile('T0 V0 P72 U0.1 L0\nT0 V0 P69 U0.1 L100\n');
-	const notes = imported.tracks[0]!.notes;
+	const notes = imported.tracks[0].notes;
 	assert.deepEqual(notes.map(note => [note.pitch, note.velocity]), [[72, 0], [69, 100]]);
 	const project = fixture({ timelineStartFrame: 0, sourceStartFrame: 0, sourceDurationFrames: 4800, durationFrames: 4800, notes });
 	assert.deepEqual(autoTuneControlNotes(project, 'midi', 0, 4800, rate), [
@@ -127,8 +127,8 @@ test('selection rendering follows MIDI melody rather than the scale and leaves a
 	const [output] = await applyAutoTune([input], rate, params, { staffPadRuntime, controlNotes: [
 		{ startFrame: 0, endFrame: rate, pitch: 71 }, { startFrame: rate, endFrame: rate * 2, pitch: 69 },
 	] });
-	assert.ok(Math.abs(pitch(output!, .3, .7) - 493.883) < 1);
-	assert.ok(Math.abs(pitch(output!, 1.3, 1.7) - 440) < 1);
+	assert.ok(Math.abs(pitch(output, .3, .7) - 493.883) < 1);
+	assert.ok(Math.abs(pitch(output, 1.3, 1.7) - 440) < 1);
 	assert.deepEqual(await applyAutoTune([input], rate, params, { controlNotes: [] }), [input]);
 	await assert.rejects(applyAutoTune([input], rate, params), /MIDI control notes/);
 });
@@ -169,8 +169,8 @@ test('extreme MIDI targets remain finite and bounded in the realtime native engi
 function pitch(samples: Float32Array, start: number, end: number): number {
 	const crossings: number[] = [];
 	for (let frame = rate * start + 1; frame < rate * end; frame++) {
-		const left = samples[frame - 1]!, right = samples[frame]!;
+		const left = samples[frame - 1], right = samples[frame];
 		if (left <= 0 && right > 0) crossings.push(frame - 1 - left / (right - left));
 	}
-	return (crossings.length - 1) * rate / (crossings.at(-1)! - crossings[0]!);
+	return (crossings.length - 1) * rate / (crossings.at(-1)! - crossings[0]);
 }

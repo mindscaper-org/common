@@ -46,7 +46,7 @@ test('unbound COMT records retain source order and verbatim whitespace without p
 });
 
 for (const records of [[{ markerId: 2, text: 'Marker-specific detail' }], [{ markerId: 0, text: ' \t\n' }]]) {
-	test(`COMT ${records[0]!.markerId === 0 ? 'blank text' : 'marker-specific text'} cannot hide independent ID3 comments`, async () => {
+	test(`COMT ${records[0].markerId === 0 ? 'blank text' : 'marker-specific text'} cannot hide independent ID3 comments`, async () => {
 		const inspected = await inspectImportedMediaMetadata(withChunks([commentChunk(records)], { comments: 'Independent credit' }));
 		assert.equal(inspected.metadata.normalized?.comment, 'Independent credit');
 	});
@@ -68,7 +68,7 @@ function commentChunk(records: readonly Readonly<{ markerId: number; text: strin
 	view.setUint16(0, records.length);
 	let offset = 2;
 	for (const [index, record] of records.entries()) {
-		const text = texts[index]!;
+		const text = texts[index];
 		view.setUint32(offset, 2_082_844_800); view.setUint16(offset + 4, record.markerId); view.setUint16(offset + 6, text.length);
 		payload.set(text, offset + 8); offset += 8 + text.length + text.length % 2;
 	}

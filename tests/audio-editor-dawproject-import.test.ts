@@ -153,7 +153,7 @@ test('a warped DAWproject clip clipped at programme zero starts at the authored 
 			<Warp time="0" contentTime="0"/><Warp time="1" contentTime="0.5"/><Warp time="2" contentTime="2"/>
 		</Warps>
 	</Clip>`);
-	const clip = createCurrentAudioEditorProject(plan.project).clips[0]!;
+	const clip = createCurrentAudioEditorProject(plan.project).clips[0];
 	assert.deepEqual([clip.timelineStartFrame, clip.durationFrames, clip.sourceStartFrame, clip.sourceDurationFrames],
 		[0, 44100, 22050, 66150]);
 	assert.equal(clip.speedRatio, 1.5);

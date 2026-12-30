@@ -163,9 +163,9 @@ test('later persistence failure releases the earlier staged results without part
 });
 
 async function stageResult(fixture: ReturnType<typeof batchFixture>, batch: LocalAssistanceAudioEffectBatch, index: number) {
-	const preparation = batch.preparations[index]!;
+	const preparation = batch.preparations[index];
 	const inventory = await preparation.listSelectedMedia() as { sources: { sourceId: string }[] };
-	const sourceId = inventory.sources[0]!.sourceId;
+	const sourceId = inventory.sources[0].sourceId;
 	const prepared = await preparation.prepareSelectedMedia({ sourceId, operation: 'speech-enhancement' }) as LocalAssistancePreparedMedia;
 	const duration = prepared.selectionFence.sourceEndFrame - prepared.selectionFence.sourceStartFrame;
 	await preparation.acceptValidatedResult!({ sourceId, operation: 'speech-enhancement',

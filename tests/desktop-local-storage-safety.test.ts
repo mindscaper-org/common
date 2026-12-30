@@ -56,7 +56,7 @@ test('a fresh temporary folder redirected into sync storage cannot prevent start
 	const restarted = new TemporaryProjectStorage(config, active, 'Soundscaper');
 	assert.equal(await restarted.prepare(error => refused.push(error)), active);
 	assert.equal(refused.length, 1);
-	assert.match(refused[0]!.message, /local.*unsynced/iu);
+	assert.match(refused[0].message, /local.*unsynced/iu);
 	assert.deepEqual(restarted.status(), { folder: active, selectedFolder: active, restartRequired: false });
 	assert.equal(await new TemporaryProjectStorage(config, active, 'Soundscaper').prepare(), active);
 	assert.equal(readFileSync(catalog, 'utf8'), 'original catalog');

@@ -150,8 +150,8 @@ async function mount(context: TestContext, application: boolean, initialAvailabi
 	return {
 		trigger, parent, focused: () => owner.activeElement,
 		rootMenu: () => dom.find('[role="menu"]'), submenu: () => dom.find('.context-menu-submenu'),
-		first: () => dom.one('.context-menu-submenu').querySelectorAll('[role="menuitem"]')[0]!,
-		last: () => dom.one('.context-menu-submenu').querySelectorAll('[role="menuitem"]')[1]!,
+		first: () => dom.one('.context-menu-submenu').querySelectorAll('[role="menuitem"]')[0],
+		last: () => dom.one('.context-menu-submenu').querySelectorAll('[role="menuitem"]')[1],
 		key,
 		enter: async () => { parent.focus(); await key('ArrowRight'); await act(async () => context.mock.timers.tick(10)); },
 		availability: async (value: Availability) => { availability = value; await act(async () => root.render(<Menu />)); },

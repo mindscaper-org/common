@@ -26,7 +26,7 @@ test('an all-silent channel map cannot contribute an effect tail to the programm
 		busEffects: [delay('bus-delay', 0.2)],
 		masterEffects: [delay('master-delay', 0.3)],
 	});
-	project.mixer.edges[1] = { ...project.mixer.edges[1]!, channelMap: [-1, -1] };
+	project.mixer.edges[1] = { ...project.mixer.edges[1], channelMap: [-1, -1] };
 	assert.equal(projectEffectTailFrames(project), 0);
 });
 

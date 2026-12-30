@@ -43,7 +43,7 @@ test('Audacity live input and output use shaded areas with an output outline', (
 	assert.deepEqual(result.paths.map(path => [path.kind, path.color]), [
 		['fill', '#56569580'], ['fill', '#56569580'], ['stroke', '#FFFFFF80'],
 	]);
-	assert.deepEqual(result.paths[0]!.points, [[100, 240], [100, 180], [200, 120], [200, 240]]);
+	assert.deepEqual(result.paths[0].points, [[100, 240], [100, 180], [200, 120], [200, 240]]);
 });
 
 test('Audacity compression is a yellow line using the full compressor dB scale', () => {
@@ -71,7 +71,7 @@ test('Audacity limiter applies its 12 dB scale and clips values at its graph bou
 		{ inputDb: 6, outputDb: 0, reductionDb: -6 },
 		{ inputDb: -30, outputDb: -6, reductionDb: -24 },
 	], 2, { audacity: true, limiter: true, show: { input: false, output: false } });
-	assert.deepEqual(result.paths[0]!.points, [[0, 120], [150, 240]]);
+	assert.deepEqual(result.paths[0].points, [[0, 120], [150, 240]]);
 });
 
 test('an empty activity trail clears its canvas without drawing stale signal', () => {

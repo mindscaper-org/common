@@ -85,8 +85,8 @@ test('restoring projected annotations builds one tempo index and preserves stric
 	const restored = restoreTimelineAnnotationsFromRuntimeProjection(projected);
 	assert.equal(tempoReads, 128);
 	assert.deepEqual(restored, annotations);
-	assert.notEqual(restored[0]!.opaqueExtensions.tag, tag);
-	const original = projected.timelineAnnotations[0]!;
+	assert.notEqual(restored[0].opaqueExtensions.tag, tag);
+	const original = projected.timelineAnnotations[0];
 	assert.throws(() => restoreTimelineAnnotationsFromRuntimeProjection({ ...projected, timelineAnnotations: [
 		{ ...original, kind: 'marker', anchor: 'musical', positionBeat: { num: 6, den: 4 } },
 	] }), /must be canonically reduced/u);
@@ -147,7 +147,7 @@ test('sample-only annotation bounds validate tempo without building a beat index
 		assert.deepEqual(runtimeTimelineAnnotationContentRange(project), { startFrame: 400, endFrame: 400 });
 	}
 	assert.ok(eventReads <= 13_100, `${eventReads} event reads for 100 sample-mode bounds`);
-	const invalid = { ...tempoEvents[127]!, bpm: { num: 0, den: 1 } };
+	const invalid = { ...tempoEvents[127], bpm: { num: 0, den: 1 } };
 	assert.throws(() => runtimeTimelineAnnotationContentRange({
 		...project, tempoMap: { mode: 'musical', events: [...tempoEvents.slice(0, -1), invalid] },
 	}), /bpm must be positive/u);

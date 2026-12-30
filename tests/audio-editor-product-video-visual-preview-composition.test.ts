@@ -45,7 +45,7 @@ test('product visual composition rejects every unexplained or ambiguous active s
 	}], frame), /ambiguous active layers/iu);
 	assert.throws(() => composeProductVideoVisualPreviewLayers([], {
 		...frame,
-		adjustments: [{ ...frame.adjustments[0]!, opacity: 0.5 }],
+		adjustments: [{ ...frame.adjustments[0], opacity: 0.5 }],
 	}), /unconsumed presentation/iu);
 });
 
@@ -70,7 +70,7 @@ test('one visual adjustment fans out to multiple target tracks with distinct pre
 		trackId: 'middle', trackIndex: 1, entries: [{ clipId: 'middle-clip', effects: [] }],
 	}], {
 		...frame,
-		adjustments: [{ ...frame.adjustments[0]!, targetTrackIds: ['background', 'middle'] }],
+		adjustments: [{ ...frame.adjustments[0], targetTrackIds: ['background', 'middle'] }],
 	});
 	assert.deepEqual(layers.slice(0, 2).map(({ effects }) => effects?.map((effect) => (
 		(effect as { id: string }).id

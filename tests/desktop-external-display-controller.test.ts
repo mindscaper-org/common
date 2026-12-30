@@ -129,11 +129,11 @@ test('the native-services display port reconciles screen changes and disposes it
 		subscribe: (listener) => { changes.push(listener); return () => { unsubscribed += 1; }; },
 	});
 	assert.equal(port.list()[0]?.displayId, 'display-2');
-	await port.open(inventory[0]!);
+	await port.open(inventory[0]);
 	assert.equal(port.activeDisplayId(), 'display-2');
 	inventory = [];
 	assert.equal(changes.length, 1);
-	changes[0]!();
+	changes[0]();
 	assert.equal(port.activeDisplayId(), null);
 	assert.equal(reported.length, 1);
 	assert.match(String(reported[0]), /external display.*display-removed/iu);
@@ -159,7 +159,7 @@ test('a display adapter without screen notifications still reads the live invent
 	});
 
 	try {
-		await port.open(inventory[0]!);
+		await port.open(inventory[0]);
 		inventory = [];
 		assert.deepEqual(port.list(), []);
 		assert.equal(port.activeDisplayId(), null);

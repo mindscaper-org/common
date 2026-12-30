@@ -49,7 +49,7 @@ for (const entry of ['free text', 'digits', 'seconds digits']) for (const sample
 		} else {
 			const digits = duration.querySelectorAll('.timecode-digit'); assert.ok(digits[0]);
 			digits[0].focus();
-			await act(async () => { reactProps(digits[0]!).onClick(); });
+			await act(async () => { reactProps(digits[0]).onClick(); });
 			const text = entry === 'seconds digits' ? '000001000' : '1'.padStart(digits.length, '0');
 			for (const [index, key] of [...text, 'Enter'].entries()) {
 				await act(async () => {

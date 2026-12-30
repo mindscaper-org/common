@@ -116,7 +116,7 @@ test('dB connecting dots and stems apply the same signed scale after gain', () =
 		for (const [index, point] of points.entries()) {
 			assert.ok(point);
 			assert.equal(point[0], index * 4);
-			assert.ok(Math.abs(point[1] - [30, 40, 60, 50][index]!) < 1e-8);
+			assert.ok(Math.abs(point[1] - [30, 40, 60, 50][index]) < 1e-8);
 		}
 	}
 });
@@ -128,8 +128,8 @@ test('dB sample heads keep silence, full scale and over-unity amplitudes distinc
 		channels: [{ firstSampleX: 0, samples: [0, 0.001, 0.0001, 1, -1, 2, -2] }],
 	}, { ...drawing, width: 24 });
 	assert.deepEqual(context.heads.slice(0, 5), [[0, 50], [4, 50], [8, 50], [12, 20], [16, 80]]);
-	assert.ok(context.heads[5]![1] < 20);
-	assert.ok(context.heads[6]![1] > 80);
+	assert.ok(context.heads[5][1] < 20);
+	assert.ok(context.heads[6][1] > 80);
 });
 
 test('dB sample half-wave rendering places negative samples on the center line', () => {

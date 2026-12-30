@@ -40,7 +40,7 @@ function fixture(frames: number, copy = ENGLISH_COPY, renderedFrames = frames) {
 		getContrastSelections: () => ({ foreground: null, background: null }), setContrastSelections() {},
 		loadAnalysis: async () => null, saveAnalysis: async () => undefined,
 		renderAudio: async () => ({ sampleRate, numberOfChannels: channels.length, length: renderedFrames,
-			getChannelData: channel => channels[channel]! }),
+			getChannelData: channel => channels[channel] }),
 		analyzeChannels: async () => { analyses++; return analyzeAudioChannels(channels, sampleRate); },
 		createVisuals: () => null,
 		createSpecializedReport: async (kind, scope, requestedRange, input, rate, options) => {

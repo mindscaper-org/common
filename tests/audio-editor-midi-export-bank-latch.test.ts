@@ -16,7 +16,7 @@ test('trimmed MIDI and Allegro keep the active program bank separately from a pe
 			{ frame: 2000, status: 0xb0, data: [32, 4] }, { frame: 12_000, status: 0xc0, data: [6] }] }] }), { sampleRate: 8000 });
 	const f = midiServiceFixture();
 	const created = await f.service.importDocument(imported);
-	await f.service.resizeClip(created[0]!.clipId, { timelineStartFrame: 0, sourceStartFrame: 4000, durationFrames: 16_000 });
+	await f.service.resizeClip(created[0].clipId, { timelineStartFrame: 0, sourceStartFrame: 4000, durationFrames: 16_000 });
 	const exported = midiDocumentFromProject({ ...f.project() });
 	for (const output of [parseMidiFile(writeMidiFile(exported), { sampleRate: 8000 }), parseAllegroFile(writeAllegroFile(exported), { sampleRate: 8000 })]) {
 		const events = output.tracks.find(track => track.notes.length)!.events ?? [];
@@ -29,9 +29,9 @@ function programAt(events: readonly MidiFileEvent[], frame: number): readonly nu
 	let msb = 0, lsb = 0;
 	let program = [0, 0, 0];
 	for (const event of events) if (event.frame <= frame) {
-		if (event.status === 0xb0 && event.data[0] === 0) msb = event.data[1]!;
-		if (event.status === 0xb0 && event.data[0] === 32) lsb = event.data[1]!;
-		if (event.status === 0xc0) program = [msb, lsb, event.data[0]!];
+		if (event.status === 0xb0 && event.data[0] === 0) msb = event.data[1];
+		if (event.status === 0xb0 && event.data[0] === 32) lsb = event.data[1];
+		if (event.status === 0xc0) program = [msb, lsb, event.data[0]];
 	}
 	return program;
 }

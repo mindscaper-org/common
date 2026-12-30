@@ -185,7 +185,7 @@ test('closed worker runtime processes Utility Gain without package JavaScript', 
 		parameters: { gain: 3 },
 	});
 	assert.equal(response.type, 'result');
-	if (response.type === 'result') assert.deepEqual([...response.channels[0]!], [1.5, -0.75]);
+	if (response.type === 'result') assert.deepEqual([...response.channels[0]], [1.5, -0.75]);
 
 	const malformed = await createReviewedEffectWorkerRuntime().execute({
 		type: REVIEWED_EFFECT_WORKER_PREPARE,
@@ -204,7 +204,7 @@ test('dedicated-worker-capable port returns bounded offline processing and termi
 		channels: [Float32Array.of(0.25, -0.5)],
 		parameters: { gain: 4 },
 	}, { workerFactory: () => port });
-	assert.deepEqual([...output[0]!], [1, -2]);
+	assert.deepEqual([...output[0]], [1, -2]);
 	assert.equal(port.terminateCount, 1);
 });
 
@@ -294,7 +294,7 @@ test('offline processing deadline starts after worker package preparation', asyn
 		sampleRate: 48_000,
 		channels: [Float32Array.of(1)],
 	}, { workerFactory: () => port });
-	assert.deepEqual([...output[0]!], [2]);
+	assert.deepEqual([...output[0]], [2]);
 	assert.equal(port.terminateCount, 1);
 });
 

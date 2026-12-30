@@ -38,12 +38,12 @@ for (const parallel of [false, true]) test(`${parallel ? 'parallel' : 'worklet'}
 	const immediate = render(0, parallel);
 	const ahead = render(.1, parallel);
 	const transient = RATE / 4;
-	assert.ok(Math.abs(immediate[transient]! - .5) < 1e-7);
-	assert.ok(Math.abs(ahead[transient]! - .5) < 1e-7);
+	assert.ok(Math.abs(immediate[transient] - .5) < 1e-7);
+	assert.ok(Math.abs(ahead[transient] - .5) < 1e-7);
 	for (const distance of [1, 120, 480, 960]) {
 		const expected = .1 * (1 - .5 * Math.exp(-distance / (.01 * RATE)));
-		assert.ok(Math.abs(immediate[transient + distance]! - expected) < 1e-7);
-		assert.ok(Math.abs(ahead[transient + distance]! - expected) < 1e-7,
+		assert.ok(Math.abs(immediate[transient + distance] - expected) < 1e-7);
+		assert.ok(Math.abs(ahead[transient + distance] - expected) < 1e-7,
 			`post-transient frame ${distance}: actual ${ahead[transient + distance]}, expected ${expected}`);
 	}
 });
@@ -55,7 +55,7 @@ for (const lookahead of [0, 1, 4, 481]) test(`lookahead ${lookahead} preserves t
 		window.reset();
 		for (let frame = 0; frame < peaks.length; frame++) {
 			const reference = Math.max(...peaks.slice(Math.max(0, frame - lookahead), frame + 1));
-			assert.equal(window.push(peaks[frame]!), reference);
+			assert.equal(window.push(peaks[frame]), reference);
 		}
 	}
 });

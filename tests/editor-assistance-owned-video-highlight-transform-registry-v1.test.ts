@@ -451,7 +451,7 @@ test('highlight transcript excerpts honor the UTF-16 limit without splitting a s
 	const gathered = registry.run({ schemaVersion: 1, transformId: 'gather-signals',
 		settings: HIGHLIGHT_SETTINGS, inputs: { ...inputs, transcript: { ...transcript,
 			transcript: { ...transcript.transcript, segments: [
-				{ ...transcript.transcript.segments[0]!, text: longText },
+				{ ...transcript.transcript.segments[0], text: longText },
 				...transcript.transcript.segments.slice(1),
 			] },
 		} } }).outputs['highlight-signals'];

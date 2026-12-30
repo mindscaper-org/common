@@ -36,7 +36,7 @@ async function fixture(context: TestContext) {
 	});
 	context.after(async () => { for (const request of requests) request.result.resolve({ generation: request.generation, sources: [] }); await service.dispose(); await desktop.dispose(); });
 	await service.initialize();
-	const deliver = (index: number) => { const request = requests[index]!; request.result.resolve({ generation: request.generation,
+	const deliver = (index: number) => { const request = requests[index]; request.result.resolve({ generation: request.generation,
 		sources: [{ token: `screen-${request.generation}`, name: 'Screen', kind: 'screen' }] }); };
 	return { service, desktop, requests, grants, teardowns, deliver };
 }
@@ -59,7 +59,7 @@ test('a genuine current native generation mismatch remains a visible error', asy
 	const f = await fixture(context);
 	const current = f.service.actions.listDisplaySources().then(() => null, (error: unknown) => error);
 	await waitFor(() => f.requests.length === 1, 'native inventory read');
-	f.requests[0]!.result.resolve({ generation: 99, sources: [] });
+	f.requests[0].result.resolve({ generation: 99, sources: [] });
 	const error = await current; assert.ok(error instanceof Error);
 	assert.match(error.message, /inventory generation changed/u); assert.equal(isExpectedWorkspaceCancellation(error), false);
 	assert.deepEqual(f.service.snapshot.displaySources, []);

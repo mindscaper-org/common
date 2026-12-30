@@ -14,11 +14,11 @@ test('legacy SES preserves media references, track controls and sample-accurate 
 	}));
 	assert.equal(document.sampleRate, 48_000);
 	assert.equal(document.tracks.length, 2);
-	assert.equal(document.tracks[0]!.name, 'Voix été');
-	assert.equal(document.tracks[0]!.gain, 0.5);
-	assert.equal(document.tracks[0]!.mute, true);
-	assert.equal(document.tracks[1]!.clips.length, 0);
-	const clip = document.tracks[0]!.clips[0]!;
+	assert.equal(document.tracks[0].name, 'Voix été');
+	assert.equal(document.tracks[0].gain, 0.5);
+	assert.equal(document.tracks[0].mute, true);
+	assert.equal(document.tracks[1].clips.length, 0);
+	const clip = document.tracks[0].clips[0];
 	assert.deepEqual([clip.startFrame, clip.endFrame, clip.sourceInFrame, clip.sourceOutFrame], [4800, 14_400, 2400, 12_000]);
 	assert.equal(clip.fileId, String(0xf1234567));
 	assert.equal(document.files.get(clip.fileId)!.absolutePath, 'C:\\media\\Voix été.WAV');
@@ -32,8 +32,8 @@ test('legacy SES reads relative media from WLST and preserves clip order within 
 		clips: [{ startFrame: 9600 }, { startFrame: 0 }],
 	}));
 	assert.equal(document.files.get('1000')!.relativePath, 'audio/Take one.wav');
-	assert.deepEqual(document.tracks[0]!.clips.map(clip => clip.startFrame), [9600, 0]);
-	assert.deepEqual(document.tracks[0]!.clips.map(clip => clip.zOrder), [0, 1]);
+	assert.deepEqual(document.tracks[0].clips.map(clip => clip.startFrame), [9600, 0]);
+	assert.deepEqual(document.tracks[0].clips.map(clip => clip.zOrder), [0, 1]);
 });
 
 test('legacy SES permits an empty session and retains clips whose file reference has no media record', () => {
@@ -110,16 +110,16 @@ test('legacy SES preserves verified static clip gain, mute, track solo and maste
 	new DataView(fixture.buffer).setFloat64(headerBodyOffset + 16, 0.75, true);
 	new DataView(fixture.buffer).setFloat64(headerBodyOffset + 24, 0.75, true);
 	const { document } = parseSesDocument(fixture);
-	assert.equal(document.tracks[0]!.solo, true);
-	assert.equal(document.tracks[0]!.clips[0]!.gain, 0.25);
-	assert.equal(document.tracks[0]!.clips[0]!.muted, true);
+	assert.equal(document.tracks[0].solo, true);
+	assert.equal(document.tracks[0].clips[0].gain, 0.25);
+	assert.equal(document.tracks[0].clips[0].muted, true);
 	assert.equal(document.master.gain, 0.75);
 });
 
 test('legacy SES explicitly reports conversion of unequal left and right gains', () => {
 	const { document, warnings } = parseSesDocument(createSesFixture({ tracks: [{ gain: 0.5, rightGain: 0.25 }] }));
-	assert.equal(document.tracks[0]!.gain, 0.5);
-	assert.equal(document.tracks[0]!.pan, 0);
+	assert.equal(document.tracks[0].gain, 0.5);
+	assert.equal(document.tracks[0].pan, 0);
 	assert.ok(warnings.some(warning => warning.code === 'ses.channel-gain-converted'));
 });
 
@@ -127,14 +127,14 @@ test('legacy SES supports independently documented older record sizes', () => {
 	for (const clipRecordBytes of [72, 84, 88] as const) {
 		for (const trackRecordBytes of [72, 96, 152] as const) {
 			const { document } = parseSesDocument(createSesFixture({ clipRecordBytes, trackRecordBytes }));
-			assert.equal(document.tracks[0]!.clips[0]!.endFrame, 14_400);
+			assert.equal(document.tracks[0].clips[0].endFrame, 14_400);
 		}
 	}
 });
 
 test('legacy SES preserves unsigned sample offsets beyond the signed 32-bit range', () => {
 	const { document } = parseSesDocument(createSesFixture({ clips: [{ startFrame: 0x80000000, sourceInFrame: 0x80000001 }] }));
-	const clip = document.tracks[0]!.clips[0]!;
+	const clip = document.tracks[0].clips[0];
 	assert.equal(clip.startFrame, 0x80000000);
 	assert.equal(clip.sourceInFrame, 0x80000001);
 	assert.equal(clip.sourceOutFrame, 0x80000001 + 9600);

@@ -69,7 +69,7 @@ for (const [rightGain, pan] of [[.25, 0], [.25, .5], [.25, -.5], [1, 0]] as cons
 				const left = pan > 0 ? .1 * Math.cos(pan * Math.PI / 2) : .1 + .1 * rightGain * Math.cos((pan + 1) * Math.PI / 2);
 				const right = pan < 0 ? .1 * rightGain * Math.sin((pan + 1) * Math.PI / 2) : .1 * rightGain + .1 * Math.sin(pan * Math.PI / 2);
 				for (const [channel, expected] of [left, right].entries()) for (let frame = 256; frame < frames - 256; frame++) {
-					assert.ok(Math.abs(output.getChannelData(channel)[frame]! - expected) < 1e-7, `channel ${channel}, frame ${frame}`);
+					assert.ok(Math.abs(output.getChannelData(channel)[frame] - expected) < 1e-7, `channel ${channel}, frame ${frame}`);
 				}
 			} finally { await renderer.dispose(); }
 		} finally { await controller.dispose(); await native.dispose(); }

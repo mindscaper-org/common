@@ -20,9 +20,9 @@ function independentWetProgramme(programme: Float32Array, key: Float32Array, pre
 	const gated = new Float32Array(FRAMES);
 	let lastOpen = -1;
 	for (let frame = 0; frame < FRAMES; frame++) {
-		if (preFader && Math.abs(key[frame]!) >= 10 ** (-30 / 20)) lastOpen = frame;
+		if (preFader && Math.abs(key[frame]) >= 10 ** (-30 / 20)) lastOpen = frame;
 		const envelope = lastOpen < 0 ? .01 : .01 + .99 * Math.exp(-(frame - lastOpen) / (RATE * .01));
-		gated[frame] = programme[frame]! * envelope;
+		gated[frame] = programme[frame] * envelope;
 	}
 	return createFixtureSamples(FRAMES + DELAY, (frame) => Math.fround(
 		.5 * (gated[frame] ?? 0) + .5 * (gated[frame - DELAY] ?? 0)) * Math.SQRT1_2);
@@ -32,13 +32,13 @@ function independentWetProgramme(programme: Float32Array, key: Float32Array, pre
 function referenceCrossing(samples: Float32Array, target: number): number {
 	const candidates: number[] = [];
 	for (let frame = target - 480; frame <= target + 480; frame++) {
-		const current = samples[frame]!, previous = samples[frame - 1]!;
+		const current = samples[frame], previous = samples[frame - 1];
 		if (current === 0 || current * previous < 0) candidates.push(frame);
 	}
 	assert.ok(candidates.length);
 	candidates.sort((left, right) => Math.abs(left - target) - Math.abs(right - target)
-		|| Math.abs(samples[left]!) - Math.abs(samples[right]!));
-	return candidates[0]!;
+		|| Math.abs(samples[left]) - Math.abs(samples[right]));
+	return candidates[0];
 }
 
 for (const [position, mode] of [
@@ -67,15 +67,15 @@ for (const [position, mode] of [
 		}
 		const programmeIndex = input.sources.findIndex(source => source.id === 'programme'), keyIndex = input.sources.findIndex(source => source.id === 'key');
 		assert.ok(programmeIndex >= 0 && keyIndex >= 0);
-		const expected = independentWetProgramme(input.samples[programmeIndex]!, input.samples[keyIndex]!, position === 'pre-fader');
+		const expected = independentWetProgramme(input.samples[programmeIndex], input.samples[keyIndex], position === 'pre-fader');
 		const renderer = native.createEngine();
 		try {
 			renderer.loadProject(projectForRuntimeConsumers(imported), buffers);
 			const output = await renderer.renderMix({ startFrame: 0, endFrame: FRAMES, includeTail: .1 }); assert.ok(output instanceof AudioBuffer);
 			assert.deepEqual([output.sampleRate, output.numberOfChannels, output.length], [RATE, 2, FRAMES + DELAY]);
 			for (let channel = 0; channel < 2; channel++) for (let frame = 0; frame < expected.length; frame++) {
-				const actual = output.getChannelData(channel)[frame]!;
-				if (!(Math.abs(actual - expected[frame]!) < 1e-7)) assert.fail(`independent wet programme channel${channel}/frame${frame}: ${actual} versus ${expected[frame]}`);
+				const actual = output.getChannelData(channel)[frame];
+				if (!(Math.abs(actual - expected[frame]) < 1e-7)) assert.fail(`independent wet programme channel${channel}/frame${frame}: ${actual} versus ${expected[frame]}`);
 			}
 		} finally { await renderer.dispose(); }
 		controller.actions.timeline.selectClip('programme-clip'); controller.actions.timeline.selectTrackStartToEnd();

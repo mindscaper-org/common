@@ -46,10 +46,10 @@ test('GPU pixelation averages every source pixel, including partial edge blocks'
 			for (let top = 0; top < height; top += blockSize) for (let left = 0; left < width; left += blockSize) {
 				const endX = Math.min(width, left + blockSize), endY = Math.min(height, top + blockSize);
 				let sum = 0;
-				for (let y = top; y < endY; y++) for (let x = left; x < endX; x++) sum += input[(y * width + x) * 4]!;
+				for (let y = top; y < endY; y++) for (let x = left; x < endX; x++) sum += input[(y * width + x) * 4];
 				const expected = Math.floor(sum / ((endX - left) * (endY - top)));
 				for (let y = top; y < endY; y++) for (let x = left; x < endX; x++) {
-					const value = actual[((height - 1 - y) * width + x) * 4]!;
+					const value = actual[((height - 1 - y) * width + x) * 4];
 					assert.ok(Math.abs(value - expected) <= 1, `${width}x${height} block${left},${top} pixel${x},${y}: ${value} vs average${expected}`);
 				}
 			}

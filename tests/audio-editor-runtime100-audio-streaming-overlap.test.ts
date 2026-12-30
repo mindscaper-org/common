@@ -7,7 +7,7 @@ import { createTigerDnrStreamingOverlapV1 } from '../src/common/editor/assistanc
 test('A08 streaming TIGER drain resolves private bank headers in one level', () => {
 	const plan = createTigerDnrChunkPlanV1({ schemaVersion: 1, sourceFrameCount: 1000 });
 	const stems = Array.from({ length: 3 }, (_, stem) => [Float32Array.from({ length: ASSISTANCE_TIGER_DNR_CHUNK_FRAMES }, (_, frame) => Math.sin(frame * .13 + stem) * .3)]);
-	const expectedSamples = stems.map(stem => stem[0]!.slice(0, 16));
+	const expectedSamples = stems.map(stem => stem[0].slice(0, 16));
 	const privateBuffers: ArrayBufferLike[] = [];
 	const original = Array.from;
 	let measuring = false;
@@ -34,10 +34,10 @@ test('A08 streaming TIGER drain resolves private bank headers in one level', () 
 		measuring = false;
 		assert.ok(result);
 		for (let stem = 0; stem < 3; stem++) {
-			const expected = expectedSamples[stem]!.map(sample => sample / 3);
-			assert.deepEqual(result[stem]![0], expected);
-			assert.deepEqual(stems[stem]![0]!.subarray(0, 16), expectedSamples[stem]);
-			assert.ok(!privateBuffers.includes(result[stem]![0]!.buffer));
+			const expected = expectedSamples[stem].map(sample => sample / 3);
+			assert.deepEqual(result[stem][0], expected);
+			assert.deepEqual(stems[stem][0].subarray(0, 16), expectedSamples[stem]);
+			assert.ok(!privateBuffers.includes(result[stem][0].buffer));
 			assert.ok(Object.isFrozen(result[stem]));
 		}
 		assert.ok(Object.isFrozen(result));

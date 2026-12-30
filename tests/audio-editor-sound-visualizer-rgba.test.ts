@@ -89,7 +89,7 @@ test('spectrum FFT snapshots stay evenly spaced and include the view center', ()
 		assert.equal(starts.at(-1), frameCount - SOUND_VISUALIZER_SPECTRUM_SIZE);
 		assert.ok(starts.some((start) => start <= center
 			&& center < start + SOUND_VISUALIZER_SPECTRUM_SIZE), `${frameCount} misses its center`);
-		const gaps = starts.slice(1).map((start, index) => start - starts[index]!);
+		const gaps = starts.slice(1).map((start, index) => start - starts[index]);
 		assert.ok(Math.max(...gaps) - Math.min(...gaps) <= 1);
 	}
 	const longStarts = soundVisualizerSpectrumWindowStarts(10_000);

@@ -24,10 +24,10 @@ test('ADL menu action packages odd-length mono BWF audio and publishes the repor
 		store: { loadMediaAsset: async () => null, async *readSourceChunks(id) { assert.equal(id, 'pcm'); yield [new Float32Array(frames).fill(.25)]; } } });
 	const result = await actions.exportAdl();
 	assert.ok(result); assert.equal(state.deliveryReport, result.report);
-	assert.equal(saved[0]!.suggestedName, 'ADL-voice.adl.zip');
-	const document = await readAdlPackage(saved[0]!.blob as Blob);
-	assert.equal(document.tracks[0]!.clips[0]!.name, 'Phrase');
-	const pcm = await inspectWavBlobPcm(document.media[0]!.blob!);
+	assert.equal(saved[0].suggestedName, 'ADL-voice.adl.zip');
+	const document = await readAdlPackage(saved[0].blob as Blob);
+	assert.equal(document.tracks[0].clips[0].name, 'Phrase');
+	const pcm = await inspectWavBlobPcm(document.media[0].blob!);
 	assert.equal(pcm.frameCount, frames); assert.equal(pcm.channelCount, 1);
 	assert.equal(pcm.bext?.timeReference, '0'); assert.ok(pcm.bext?.originatorReference);
 });
@@ -100,8 +100,8 @@ test('ADL export streams a complete ZIP before commit and honors save cancellati
 		let committed = false, reads = 0;
 		const actions = createExportActionGroup({ getProject: () => project, state: {}, persistSetting: () => undefined, handleExportAction: () => undefined,
 			fileService: { prepareSave: async () => cancelled ? { mode: 'cancelled' } : { mode: 'stream',
-				createWritable: async () => new WritableStream<Uint8Array>({ write(chunk) { output.push(new Uint8Array(chunk)); } }),
-				commit: async () => { const document = await readAdlPackage(new Blob(output)); assert.equal(document.tracks[0]!.clips[0]!.name, 'Phrase'); committed = true; return {}; },
+				createWritable: async () => new WritableStream({ write(chunk) { output.push(new Uint8Array(chunk)); } }),
+				commit: async () => { const document = await readAdlPackage(new Blob(output)); assert.equal(document.tracks[0].clips[0].name, 'Phrase'); committed = true; return {}; },
 				abort: async () => assert.fail('a valid stream must not abort') } },
 			store: { loadMediaAsset: async () => null, async *readSourceChunks() { reads++; yield [new Float32Array(48_000).fill(.25)]; } } });
 		const result = await actions.exportAdl();

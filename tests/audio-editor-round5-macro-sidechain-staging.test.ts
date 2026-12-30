@@ -63,6 +63,6 @@ for (const native of [false, true]) test(`${native ? 'source' : 'mixed timeline'
 	];
 	const actual = await runner.runSegments(planEffectMacroChain(steps), [input], target);
 	assert.deepEqual(reads, [[target.track.id, 0, sampleRate], ['voice-track', 0, sampleRate * 3]]);
-	assert.equal(actual[0]!.length, input.length);
-	assert.ok(Math.abs(actual[0]![Math.round(sampleRate * 0.75)]!) < 0.1);
+	assert.equal(actual[0].length, input.length);
+	assert.ok(Math.abs(actual[0][Math.round(sampleRate * 0.75)]) < 0.1);
 });

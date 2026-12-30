@@ -17,7 +17,7 @@ test('a source editor selection keeps its material when a clip is resampled', ()
 	let authored = createAudioEditorProjectV17({ sampleRate: 48_000, sources: [source], clips: [clip],
 		tracks: [createAudioTrack({ id: 'track', clipIds: [clip.id] })] });
 	const project = (): EffectSelectionProject => {
-		const current = authored.clips[0]!;
+		const current = authored.clips[0];
 		assert.ok(current.kind === 'audio');
 		return { ...authored, tracks: authored.tracks.map(track => ({ ...track })),
 			clips: [{ ...current, timelineStartFrame: 0, durationFrames: 48_000 }] };

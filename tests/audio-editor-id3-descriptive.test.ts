@@ -89,8 +89,8 @@ test('artwork embeds its literal image bytes and malformed data is refused', () 
 	const artwork = [{ mimeType: 'image/png', pictureType: 3, description: '東京 cover', data: image }];
 	const frames = readFrames(createAudioMetadataId3Tag({ id3Artwork: JSON.stringify(artwork) }));
 	assert.equal(frames.length, 1);
-	assert.equal(frames[0]!.id, 'APIC');
-	assert.ok(Buffer.from(frames[0]!.payload).includes(Buffer.from(image, 'base64')));
+	assert.equal(frames[0].id, 'APIC');
+	assert.ok(Buffer.from(frames[0].payload).includes(Buffer.from(image, 'base64')));
 	assert.throws(() => createAudioMetadataId3Tag({ id3Artwork: JSON.stringify([{ ...artwork[0], pictureType: 21 }]) }), /picture type/u);
 	assert.throws(() => createAudioMetadataId3Tag({ id3Artwork: JSON.stringify([{ ...artwork[0], data: 'abcd' }]) }), /Artwork/u);
 	assert.throws(() => createAudioMetadataId3Tag({ id3Artwork: JSON.stringify([artwork[0], artwork[0]]) }), /unique description/u);

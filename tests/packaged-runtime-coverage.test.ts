@@ -39,7 +39,7 @@ test('packaged coverage records renderer, preload, and a final worker delta bank
 		coverageEntry('15', 'chrome-error://chromewebdata/', 40),
 	], [coverageEntry('21', workerUrl, 50)]);
 	let releaseReloadReadiness!: () => void;
-	page.reloadReadiness = new Promise<void>((resolve) => { releaseReloadReadiness = resolve; });
+	page.reloadReadiness = new Promise((resolve) => { releaseReloadReadiness = resolve; });
 	const diagnosticPage = new FakePage(
 		'http://127.0.0.1:4567/',
 		[coverageEntry('31', diagnosticUrl, 60)],

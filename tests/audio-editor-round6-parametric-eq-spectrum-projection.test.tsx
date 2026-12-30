@@ -76,7 +76,7 @@ for (const nativeRate of [44_100, 48_000]) test(`a narrow EQ peak fills its pool
 	assert.ok(peak.some(([x, y], index) => peak[index + 1]?.[0] === x + 2 && peak[index + 1]?.[1] === y),
 		'the entire two-pixel FFT interval must paint at its retained peak height');
 	const expected = Math.log((1667 * nativeRate / 4096) / 10) / Math.log(23_520 / 10) * 879;
-	assert.ok(Math.abs((peak[0]![0] + peak.at(-1)![0]) / 2 - expected) < 4);
+	assert.ok(Math.abs((peak[0][0] + peak.at(-1)![0]) / 2 - expected) < 4);
 });
 
 test('EQ spectrum peak columns clip at both canvas edges', async () => {

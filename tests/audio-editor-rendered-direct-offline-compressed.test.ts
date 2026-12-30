@@ -41,12 +41,12 @@ test('rendered direct compressed output resamples then stages unmapped mono and 
 		assert.equal(output.byteLength, 5, entry.format);
 		assert.equal(evidence.legacyEncodes, 0, entry.format);
 		assert.equal(evidence.mappingCalls, 0, entry.format);
-		assert.equal(evidence.stagedChannels[0]!.length, 2, entry.format);
-		assert.equal(evidence.stagedChannels[0]![0]!.length, plan.outputFrames, entry.format);
-		assert.equal(evidence.ffmpegSettings[0]!.inputChannelCount, 2, entry.format);
-		assert.equal(evidence.ffmpegSettings[0]!.channelCount, entry.expectedChannels, entry.format);
+		assert.equal(evidence.stagedChannels[0].length, 2, entry.format);
+		assert.equal(evidence.stagedChannels[0][0].length, plan.outputFrames, entry.format);
+		assert.equal(evidence.ffmpegSettings[0].inputChannelCount, 2, entry.format);
+		assert.equal(evidence.ffmpegSettings[0].channelCount, entry.expectedChannels, entry.format);
 		assert.equal(
-			(evidence.ffmpegSettings[0]!.channelMapping as Readonly<{ mode: string }>).mode,
+			(evidence.ffmpegSettings[0].channelMapping as Readonly<{ mode: string }>).mode,
 			entry.expectedMode,
 			entry.format,
 		);

@@ -46,7 +46,7 @@ test('snapshot comparison checks all bytes of offset views and their remaining t
 		assert.equal(sameProjectSnapshot(left, right), true);
 		copy[offset + 20] = 255;
 		assert.equal(sameProjectSnapshot(left, right), false);
-		copy[offset + 20] = reference[offset + 20]!;
+		copy[offset + 20] = reference[offset + 20];
 		copy[offset + 66] = 255;
 		assert.equal(sameProjectSnapshot(left, right), false);
 	}

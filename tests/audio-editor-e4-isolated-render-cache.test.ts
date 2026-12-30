@@ -39,8 +39,8 @@ for (const otherPitch of [0, -1200]) test(`an isolated mix render cannot retire 
 		sourceResolver: cache.createEngineSourceResolver(), sourceChunkProviders: new Map<string, unknown>(),
 		getProject: () => project as ProjectVisualProject,
 		captureProject: id => generation.capture(id), assertProject: token => generation.assertCurrent(token),
-		createBufferFromChannels: async (channels, sampleRate) => ({ length: channels[0]!.length,
-			numberOfChannels: channels.length, sampleRate, getChannelData: channel => channels[channel]! }),
+		createBufferFromChannels: async (channels, sampleRate) => ({ length: channels[0].length,
+			numberOfChannels: channels.length, sampleRate, getChannelData: channel => channels[channel] }),
 		createRenderEngine: () => ({ dispose: () => undefined }), applyProjectToPlaybackEngine: async () => undefined,
 		getPlaybackState: () => 'playing', handleError: error => { throw error; },
 	});

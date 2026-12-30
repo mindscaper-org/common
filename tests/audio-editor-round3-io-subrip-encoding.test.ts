@@ -9,9 +9,9 @@ test('SubRip byte import accepts a normal Western ANSI caption from Subtitle Edi
 	const before = new Uint8Array(bytes);
 	const imported = parseAudioEditorLabels(bytes, { filename: 'western-captions.srt', sampleRate: 48_000 });
 	assert.equal(imported.labels.length, 1);
-	assert.equal(imported.labels[0]!.title, 'Élodie au café');
-	assert.equal(imported.labels[0]!.startFrame, 4_800);
-	assert.equal(imported.labels[0]!.endFrame, 24_000);
+	assert.equal(imported.labels[0].title, 'Élodie au café');
+	assert.equal(imported.labels[0].startFrame, 4_800);
+	assert.equal(imported.labels[0].endFrame, 24_000);
 	assert.deepEqual(imported.warnings, []);
 	assert.deepEqual(new Uint8Array(bytes), before);
 });
@@ -21,7 +21,7 @@ test('SubRip keeps valid UTF-8 text and decodes only the supplied byte window', 
 	const wrapped = Buffer.concat([Buffer.from('ignored'), Buffer.from(text), Buffer.from('ignored')]);
 	const bytes = wrapped.subarray(7, wrapped.length - 7);
 	const imported = parseAudioEditorLabels(bytes, { format: '.SRT' });
-	assert.equal(imported.labels[0]!.title, 'Élodie 🎵');
+	assert.equal(imported.labels[0].title, 'Élodie 🎵');
 	assert.equal(imported.labels.length, 1);
 });
 

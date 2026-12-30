@@ -48,7 +48,7 @@ test('active REAPER take gain retains its native sign and leaves source PCM unch
 		const rendered = await renderer.renderMix({ startFrame: 28_000, endFrame: 30_000 });
 		assert.ok(rendered instanceof AudioBuffer);
 		const expected = -.25 * .25 * .5 * .75 * Math.cos(Math.PI / 8);
-		assert.ok(Math.abs(rendered.getChannelData(0)[1000]! - expected) < 1e-8);
+		assert.ok(Math.abs(rendered.getChannelData(0)[1000] - expected) < 1e-8);
 	} finally { await renderer.dispose(); }
 });
 
@@ -112,8 +112,8 @@ for (const rate of [RATE, 44_100]) test(`a short ${rate} Hz REAPER source retain
 		} finally { await renderer.dispose(); }
 	};
 	const fullPcm = await render(full, 48_000);
-	assert.ok(fullPcm[12_000]! > 0);
-	assert.ok(fullPcm[23_990]! < fullPcm[12_000]! / 20);
+	assert.ok(fullPcm[12_000] > 0);
+	assert.ok(fullPcm[23_990] < fullPcm[12_000] / 20);
 	for (const { seconds, durationFrames } of [{ seconds: .255, durationFrames: 240 }, { seconds: .5, durationFrames: 12_000 }, { seconds: .74, durationFrames: 23_520 }]) {
 		const retainedSourceFrames = Math.round(rate * seconds);
 		const endFrame = 24_000 + durationFrames;

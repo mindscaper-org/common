@@ -18,7 +18,7 @@ for (const format of ['alaw', 'ulaw'] as const) for (const frames of [4800, 4801
 		async bufferFromChannels() { assert.fail('No alternate PCM producer is needed.'); },
 	});
 	assert.equal(calls.length, 1); assert.equal(result.decoded.length, frames);
-	const encoded = calls[0]!;
+	const encoded = calls[0];
 	assert.equal(encoded.byteLength, original.byteLength + (frames % 2 ? 8 : 0));
 	if (frames % 2) assert.equal(new TextDecoder().decode(encoded.slice(-8, -4)), 'JUNK');
 	assertPcmSamplesEqual(new Uint8Array(encoded).subarray(8, original.byteLength), new Uint8Array(original).subarray(8), 'Encoded RIFF bytes');

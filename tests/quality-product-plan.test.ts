@@ -19,7 +19,7 @@ const current = new Map([...nodeTests, ...browserTests, catalog, 'src/motionscap
 const base = new Map(current).set('tests/shared-consumer.test.ts', "import '../src/lightscaper/catalog.ts';");
 const graphs = [buildModuleGraph(current), buildModuleGraph(base)];
 function select(changedPaths: string[], snapshot = current) {
-	return productQualityPlan({ policy, changedPaths, current: snapshot, base, nodeTests, browserTests }, [buildModuleGraph(snapshot), graphs[1]!]);
+	return productQualityPlan({ policy, changedPaths, current: snapshot, base, nodeTests, browserTests }, [buildModuleGraph(snapshot), graphs[1]]);
 }
 
 test('a catalog push selects its complete owner and previously importing tests', () => {
@@ -41,9 +41,9 @@ test('one push unions products, cross-product workflows and reverse production c
 
 test('independent product checks exclude sibling tests and retain cross-product consumers', () => {
 	const changes = [catalog, 'src/motionscaper/layer.ts', 'src/framescaper/link.ts'];
-	const snapshot = new Map(current).set(changes[2]!, '');
+	const snapshot = new Map(current).set(changes[2], '');
 	const plans = splitProductQualityPlans({ policy, changedPaths: changes, current: snapshot, base, nodeTests, browserTests },
-		[buildModuleGraph(snapshot), graphs[1]!]);
+		[buildModuleGraph(snapshot), graphs[1]]);
 	assert.deepEqual(plans?.get('lightscaper')?.nodeTests, ['tests/lightscaper-unit.test.ts', 'tests/shared-consumer.test.ts']);
 	assert.deepEqual(plans?.get('lightscaper')?.browserTests, ['tests/browser/lightscaper-editor.spec.ts']);
 	assert.deepEqual(plans?.get('motionscaper')?.browserTests, ['tests/browser/linked.spec.ts', 'tests/browser/motionscaper-editor.spec.ts']);
@@ -63,7 +63,7 @@ test('a fixture origin does not assign an unrelated browser workflow to that pro
 	const path = 'src/framescaper/link.ts';
 	const snapshot = new Map(current).set(path, '');
 	const plans = splitProductQualityPlans({ policy: configured, changedPaths: [path, 'src/motionscaper/layer.ts'],
-		current: snapshot, base, nodeTests, browserTests }, [buildModuleGraph(snapshot), graphs[1]!]);
+		current: snapshot, base, nodeTests, browserTests }, [buildModuleGraph(snapshot), graphs[1]]);
 	assert.ok(!plans?.get('framescaper')?.browserTests.includes(motionBrowser));
 	assert.ok(plans?.get('framescaper')?.browserTests.includes('tests/browser/linked.spec.ts'));
 	assert.ok(plans?.get('motionscaper')?.products.includes('framescaper'));

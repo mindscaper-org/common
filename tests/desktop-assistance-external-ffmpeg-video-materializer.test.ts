@@ -65,7 +65,7 @@ test('the admitted FFmpeg materializer decodes exact ordinals into bounded visua
 	const packs = await materializer.materializeFramePack!(frameRequest());
 	assert.ok(packs);
 	assert.equal(packs.length, 1);
-	const reviewed = reviewAssistanceVisualFramePackV2(packs[0]!);
+	const reviewed = reviewAssistanceVisualFramePackV2(packs[0]);
 	assert.deepEqual({ sourceWidth: reviewed.sourceWidth, sourceHeight: reviewed.sourceHeight,
 		rasterWidth: reviewed.rasterWidth, rasterHeight: reviewed.rasterHeight,
 		frameCount: reviewed.frameCount }, {
@@ -112,7 +112,7 @@ test('the admitted FFmpeg materializer emits ordered strict packs beyond 341 lon
 	assert.deepEqual(packs.map((pack) => reviewAssistanceVisualFramePackV2(pack).frameCount),
 		[1_024, 2]);
 	assert.deepEqual(calls.map(({ sourceFrames }) => sourceFrames.length), [1_024, 2]);
-	assert.equal(reviewAssistanceVisualFramePackV2(packs[1]!).frame(0).sourceFrame, 10_240);
+	assert.equal(reviewAssistanceVisualFramePackV2(packs[1]).frame(0).sourceFrame, 10_240);
 });
 
 function visualTagMatrix(): Uint8Array {

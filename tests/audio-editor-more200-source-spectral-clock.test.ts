@@ -13,9 +13,9 @@ for (const sourceRate of [24_000, 48_000, 96_000]) test(`Source Editor frequency
 		sourceStartFrame: 0, sourceDurationFrames: source.length, waveformStartFrame: 0, waveformEndFrame: sampleRate },
 	{ project: { sampleRate, tempoMap: { mode: 'musical', events: [{ beat: { num: 0, den: 1 }, bpm: { num: 120, den: 1 } }] } } });
 	await preparePffftSpectrogram(2048);
-	const columns = pffftSpectrogramBandEnergies(views[0]!, 4, { fftWindowSize: 2048, frequencyBands: 1024 });
+	const columns = pffftSpectrogramBandEnergies(views[0], 4, { fftWindowSize: 2048, frequencyBands: 1024 });
 	assert.ok(columns);
-	const middle: readonly number[] = columns[2]!;
+	const middle: readonly number[] = columns[2];
 	const peak = middle.indexOf(Math.max(...middle));
 	const options = clipSourceSpectrogramOptions(sampleRate, sourceRate);
 	const displayedFrequency = (peak + .5) * options.sampleRate / 2 / middle.length;

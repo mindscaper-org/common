@@ -140,7 +140,7 @@ export async function createCycleProducedTakeFixture(
 			project,
 			pcm: Object.freeze(project.sources.map((source, index) => Object.freeze({
 				source: source as CycleProducedAudioSource,
-				channels: Object.freeze([CHANNELS[index]!]),
+				channels: Object.freeze([CHANNELS[index]]),
 			}))),
 			store,
 			productionPath,
@@ -173,7 +173,7 @@ function createComposition(input: CompositionInput) {
 		describeSource: () => ({
 			name: 'Cycle take', sampleRate: 48_000, channelCount: 1, chunkFrames: 8, frameCount: 8,
 		}),
-		readPassChunks: input.readPassChunks ?? ((operation) => oneChunk(CHANNELS[operation.entryIndex]!)),
+		readPassChunks: input.readPassChunks ?? ((operation) => oneChunk(CHANNELS[operation.entryIndex])),
 		createCompRegionId: () => 'cycle-produced-comp-region',
 		publishCurrentProject: input.publishCurrentProject,
 		now: () => NOW,

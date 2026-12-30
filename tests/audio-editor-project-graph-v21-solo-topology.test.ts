@@ -110,7 +110,7 @@ test('an all-silent route cannot make a track audible through a soloed bus', () 
 			kind: 'strip', strip: { kind, id }, parameterId: 'mute',
 		});
 		return target?.binding.kind === 'audio-param'
-			? (target.binding.params[0]!.param as unknown as FakeParam).value
+			? (target.binding.params[0].param as unknown as FakeParam).value
 			: undefined;
 	};
 	assert.equal(gateValue('mixer-node', 'solo-bus'), 1);

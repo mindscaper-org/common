@@ -15,7 +15,7 @@ test('spectrum zoom anchors each axis independently and pan stays within the plo
 
 test('spectrum peak picking selects the nearest visible local maximum', () => {
 	const values = [-100, -90, -15, -90, -80, -70, -5, -50, -90];
-	const read = (index: number) => values[index]!;
+	const read = (index: number) => values[index];
 	assert.equal(nearestSpectrumPeak(values.length, read, 0.42, DEFAULT_SPECTRUM_VIEW), 2);
 	assert.equal(nearestSpectrumPeak(values.length, read, 0.75, { frequency: [0.8, 1], level: [0, 1] }), 6);
 	assert.equal(nearestSpectrumPeak(values.length, read, 0.75, { frequency: [0.8, 1], level: [0.5, 1] }), null);

@@ -34,10 +34,10 @@ test('neutral/disabled chroma preserves every gray byte and alpha while prepared
 });
 
 test('all256 multichannel samples agree with an independent integer reference for fractional parameters', () => {
-	const source = createFixtureArray(256, (n) => [n,(17*n)%256,255-n,[0,1,127,255][n%4]!]).flat();
+	const source = createFixtureArray(256, (n) => [n,(17*n)%256,255-n,[0,1,127,255][n%4]]).flat();
 	for (const [saturation, vibrance] of [[100,100],[-100,-100],[12.5,-37.125],[-33.3,73.25],[0,100]]) {
 		const expected: number[] = [];
-		for (let i = 0; i < source.length; i += 4) expected.push(...reference(source.slice(i,i+3), saturation!, vibrance!), source[i+3]!);
+		for (let i = 0; i < source.length; i += 4) expected.push(...reference(source.slice(i,i+3), saturation, vibrance), source[i+3]);
 		assert.deepEqual(render({ saturation, vibrance }, source), expected);
 	}
 });
@@ -58,7 +58,7 @@ test('chroma admission rejects hostile accessors, future fields, invalid ranges 
 function reference(input: number[], saturation: number, vibrance: number): number[] {
 	const Q = 65536n, sat = BigInt(Math.round((1+saturation/100)*65536)), vib = BigInt(Math.round(vibrance/100*65536));
 	const step = (rgb: bigint[], factor: bigint) => {
-		const y = (54n*rgb[0]!+183n*rgb[1]!+19n*rgb[2]!+128n)/256n;
+		const y = (54n*rgb[0]+183n*rgb[1]+19n*rgb[2]+128n)/256n;
 		return rgb.map(c => { const value = y*Q+(c-y)*factor+Q/2n; return value <= 0n ? 0n : value >= 255n*Q ? 255n : value/Q; });
 	};
 	const first = step(input.map(BigInt), sat), range = first.reduce((a,b)=>a>b?a:b)-first.reduce((a,b)=>a<b?a:b);

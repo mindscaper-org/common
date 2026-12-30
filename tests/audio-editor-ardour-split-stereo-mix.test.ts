@@ -21,8 +21,8 @@ test('split stereo Ardour imports keep their shared fader, balance and pan autom
 	assert.equal(bus.gain, .5); assert.equal(bus.pan, -.5); assert.equal(bus.solo, true);
 	assert.deepEqual(project.tracks.map(track => track.gain), [1, 1]);
 	assert.equal(project.automationLanes.length, 1);
-	assert.deepEqual(project.automationLanes[0]!.address, { kind: 'strip', strip: { kind: 'mixer-node', id: bus.id }, parameterId: 'pan' });
-	assert.equal(evaluateAutomationLaneAtFrameV21(project.automationLanes[0]!, 24000, { sampleRate: 48000 }), 0);
+	assert.deepEqual(project.automationLanes[0].address, { kind: 'strip', strip: { kind: 'mixer-node', id: bus.id }, parameterId: 'pan' });
+	assert.equal(evaluateAutomationLaneAtFrameV21(project.automationLanes[0], 24000, { sampleRate: 48000 }), 0);
 	for (const track of project.tracks) assert.ok(project.mixer.edges.some(edge => edge.source.kind === 'track' && edge.source.id === track.id
 		&& edge.destination.kind === 'mixer-node' && edge.destination.id === bus.id));
 });

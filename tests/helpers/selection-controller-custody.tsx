@@ -32,7 +32,7 @@ export function selectionWav(
 		const sample = frequency === undefined ? 0 : Math.round(
 			Math.sin(2 * Math.PI * frequency * frame / sampleRate + (channel ? Math.PI / 3 : 0)) * .35 * gain * 32_767,
 		);
-		bytes.writeInt16LE(sample, 44 + (frame * channels + channel) * 2); pcm[channel]![frame] = (sample || 0) / 32_768;
+		bytes.writeInt16LE(sample, 44 + (frame * channels + channel) * 2); pcm[channel][frame] = (sample || 0) / 32_768;
 	}
 	return { file: new File([bytes], name, { type: 'audio/wav' }), pcm, sampleRate };
 }

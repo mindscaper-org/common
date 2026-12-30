@@ -16,7 +16,7 @@ function assertOriginalProgramme(actual: readonly Float32Array[], expected: Floa
 	for (const [channelIndex, channel] of actual.entries()) {
 		assert.equal(channel.length, FRAMES);
 		for (let frame = 0; frame < FRAMES; frame++) {
-			if (!(Math.abs(channel[frame]! - expected[frame]!) < .0001))
+			if (!(Math.abs(channel[frame] - expected[frame]) < .0001))
 				assert.fail(`${label} channel${channelIndex}/frame${frame}: ${channel[frame]} versus ${expected[frame]}`);
 		}
 	}
@@ -46,7 +46,7 @@ for (const microfades of [true, false]) test(`actual Flatten comp retains all or
 	const flattened = clipboardProject(controller.project), clip = flattened.clips[0]; assert.ok(clip?.kind === 'audio');
 	const rendered = flattened.sources.find(value => value.id === clip.sourceId); assert.ok(rendered?.kind === 'audio');
 	assert.equal(flattened.takeGroups.length, 0); assert.equal(flattened.clips.length, 1);
-	assert.equal(flattened.tracks.length, before.tracks.length); assert.deepEqual(flattened.tracks[0]!.clipIds, [clip.id]);
+	assert.equal(flattened.tracks.length, before.tracks.length); assert.deepEqual(flattened.tracks[0].clipIds, [clip.id]);
 	assert.notEqual(rendered.id, source.id);
 	assert.deepEqual([rendered.frameCount, rendered.channelCount, rendered.sampleRate, rendered.chunkFrames, rendered.sampleFormat], [FRAMES, 2, 48_000, 65_536, 'float32']);
 	assert.deepEqual([clip.timelineStartFrame, clip.sourceStartFrame, clip.durationFrames, clip.sourceDurationFrames,

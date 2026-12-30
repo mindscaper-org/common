@@ -73,5 +73,5 @@ for (const [edge, delta, expected] of [
 		return changes.loop.periodFrames;
 	});
 	assert.deepEqual(periods, expected);
-	if (edge === 'left') assert.equal(clips[1]!.sourceStartFrame, 4, 'the authored sources remain untouched');
+	if (edge === 'left') assert.equal(clips[1].sourceStartFrame, 4, 'the authored sources remain untouched');
 });

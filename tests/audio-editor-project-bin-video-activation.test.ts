@@ -70,7 +70,7 @@ test('required replacement activation failure restores the original and retires 
 test('cancelling required activation cannot publish a staged replacement', async () => {
 	const started = deferred();
 	const cleanupStarted = deferred(), releaseCleanup = deferred();
-	const harness = replacementHarness((_sourceId, { signal }) => new Promise<void>((_resolve, reject) => {
+	const harness = replacementHarness((_sourceId, { signal }) => new Promise((_resolve, reject) => {
 		started.resolve();
 		signal.addEventListener('abort', () => { reject(signal.reason); }, { once: true });
 	}), { revokeVideoVisual: async () => { cleanupStarted.resolve(); await releaseCleanup.promise; } });

@@ -60,7 +60,7 @@ function originalTone(name: string, frequency: number, frames: number, channels:
 	bytes.writeUInt16LE(channels * 2, 32); bytes.writeUInt16LE(16, 34); bytes.write('data', 36); bytes.writeUInt32LE(bytes.length - 44, 40);
 	for (let frame = 0; frame < frames; frame += 1) for (let channel = 0; channel < channels; channel += 1) {
 		const sample = Math.round(Math.sin(2 * Math.PI * frequency * frame / 48_000 + (channel ? Math.PI / 3 : 0)) * .35 * 32_767);
-		bytes.writeInt16LE(sample, 44 + (frame * channels + channel) * 2); pcm[channel]![frame] = (sample || 0) / 32_768;
+		bytes.writeInt16LE(sample, 44 + (frame * channels + channel) * 2); pcm[channel][frame] = (sample || 0) / 32_768;
 	}
 	return { file: new File([bytes], name, { type: 'audio/wav' }), pcm };
 }

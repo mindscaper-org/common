@@ -14,11 +14,11 @@ const global = () => globalDevelopPreviewPassV1({ id: 'wb', type: 'white-balance
 
 test('wheel and global passes serially reuse one nearest texture with exact owner-sensitive lookup bytes', () => {
 	const gpu = fixture(), wheel = pass(); bindVideoColorWheelsGpu(gpu.gl, gpu.location, wheel);
-	assert.deepEqual([...gpu.uploads[0]!.subarray(64 * 4, 64 * 4 + 4)], [90, 90, 90, 255]);
+	assert.deepEqual([...gpu.uploads[0].subarray(64 * 4, 64 * 4 + 4)], [90, 90, 90, 255]);
 	assert.equal(gpu.transferred!.every(byte => byte === 0), true); assert.equal(gpu.created, 1);
 	bindVideoColorWheelsGpu(gpu.gl, gpu.location, wheel); assert.equal(gpu.uploads.length, 1);
 	bindVideoGlobalDevelopGpu(gpu.gl, gpu.location, global());
-	assert.deepEqual([...gpu.uploads[1]!.subarray(64 * 4, 64 * 4 + 4)], [90, 64, 44, 255]);
+	assert.deepEqual([...gpu.uploads[1].subarray(64 * 4, 64 * 4 + 4)], [90, 64, 44, 255]);
 	bindVideoColorWheelsGpu(gpu.gl, gpu.location, wheel); assert.equal(gpu.uploads.length, 3); assert.equal(gpu.created, 1);
 	disposeVideoColorWheelsGpu(gpu.gl); disposeVideoGlobalDevelopGpu(gpu.gl); assert.equal(gpu.deleted, 1);
 });
@@ -62,14 +62,14 @@ test('planning retains recipes rather than lookup bytes; the sole upload allocat
 		const plans = [pass(), pass(), colorWheelsPreviewPassV1({ id: 'shadow', type: 'color-wheels-v1', enabled: true, params: { midtonesLuminance: 100 } })!];
 		assert.equal(allocations.length, 0, 'Creating planned passes must not retain a private table per effect.');
 		gpu.beforeUpload = () => {
-			assert.equal(allocations.length, 1); assert.equal(allocations[0]![64 * 4], 90);
+			assert.equal(allocations.length, 1); assert.equal(allocations[0][64 * 4], 90);
 			assert.throws(() => bindVideoColorWheelsGpu(gpu.gl, gpu.location, plans[1]), /already active/u);
 			assert.throws(() => disposeVideoColorWheelsGpu(gpu.gl), /already active/u); throw failure;
 		};
 		assert.throws(() => bindVideoColorWheelsGpu(gpu.gl, gpu.location, plans[0]), error => error === failure);
-		assert.equal(allocations.length, 1); assert.equal(allocations[0]!.every(byte => byte === 0), true);
+		assert.equal(allocations.length, 1); assert.equal(allocations[0].every(byte => byte === 0), true);
 		gpu.beforeUpload = null; bindVideoColorWheelsGpu(gpu.gl, gpu.location, plans[0]);
-		assert.equal(allocations.length, 2); assert.equal(allocations[1]!.every(byte => byte === 0), true);
+		assert.equal(allocations.length, 2); assert.equal(allocations[1].every(byte => byte === 0), true);
 		bindVideoColorWheelsGpu(gpu.gl, gpu.location, plans[0]); assert.equal(allocations.length, 2); assert.equal(gpu.created, 1);
 	} finally { globalThis.Uint8Array = NativeBytes; disposeVideoColorWheelsGpu(gpu.gl); }
 });

@@ -45,7 +45,7 @@ for (const bpm of [123, 127, 137]) test(`Play from the rounded ${bpm} BPM bar bo
 	await controller.actions.transport.playPause();
 	for (let turn = 0; turn < 30; turn++) await Promise.resolve();
 	assert.equal(clicks.length, 1, 'starting on the stored sample-frame downbeat must not skip to beat two');
-	assert.equal(clicks[0]!.frequency, 1320, 'the first click is the bar accent');
+	assert.equal(clicks[0].frequency, 1320, 'the first click is the bar accent');
 	const schedule = calculateAudioEditorMetronomeSchedule({ bpm, sampleRate: 48_000,
 		positionFrame: barFrame, timeSignature: { numerator: 4, denominator: 4 } });
 	assert.equal(schedule.delaySeconds, 0);

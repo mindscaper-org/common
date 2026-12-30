@@ -109,7 +109,7 @@ test('fractional ruler positions resolve from the sequence origin through a scro
 	for (const tick of ticks) {
 		assert.equal(tick.frame, sequenceFrameBoundarySample(tick.sequenceFrame, timing.rate, SAMPLE_RATE));
 	}
-	assert.deepEqual(createSequenceRulerTicks({ ...options, startFrame: ticks[5]!.frame }), ticks.slice(5));
+	assert.deepEqual(createSequenceRulerTicks({ ...options, startFrame: ticks[5].frame }), ticks.slice(5));
 });
 
 test('a late custom-rate viewport retains exact ticks beyond a safe intermediate product', () => {

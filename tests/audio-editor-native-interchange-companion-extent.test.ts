@@ -37,7 +37,7 @@ function fixture() {
 	const samples: number[] = [];
 	const committed: string[] = [];
 	runtime.store.beginSourceWrite = async id => ({
-		write: async channels => { samples.push(channels[0]![0]!); },
+		write: async channels => { samples.push(channels[0][0]); },
 		commit: async () => { committed.push(id); },
 		abort: async () => undefined,
 	});
@@ -133,7 +133,7 @@ for (const [format, file, path, extraPath] of [
 			readProfile: 'linked-audio-range-v1', mimeType: 'audio/wav', size: inFolder ? full.size : adjacent.size, lastModified: 0 } };
 	};
 	runtime.fileService.withReadDescriptors = async (descriptors, _options, consume) => {
-		const id = descriptors[0]!.id;
+		const id = descriptors[0].id;
 		try { return await consume([id === 'folder' ? full : adjacent]); }
 		finally { released.push(id); }
 	};

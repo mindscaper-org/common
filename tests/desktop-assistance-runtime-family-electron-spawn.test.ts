@@ -79,9 +79,9 @@ function harness(overrides: Record<string, unknown> = {}) {
 
 async function spawnReady(rig: ReturnType<typeof harness>) {
 	const spawning = rig.spawns['onnxruntime-node'](descriptor());
-	await waitFor(() => rig.children.length === 1 && rig.children[0]!.sent.length === 1,
+	await waitFor(() => rig.children.length === 1 && rig.children[0].sent.length === 1,
 		'the spawned child to receive its descriptor');
-	const child = rig.children[0]!;
+	const child = rig.children[0];
 	assert.deepEqual(child.sent[0], { protocolVersion: 1, type: 'initialize', descriptor: descriptor() });
 	child.emit('spawn');
 	child.emit('message', {
@@ -159,15 +159,15 @@ test('handshake mismatch and timeout never expose a process to the family router
 	const mismatch = harness();
 	const wrong = mismatch.spawns['onnxruntime-node'](descriptor());
 	await waitFor(() => mismatch.children.length === 1, 'the mismatched runtime child to spawn');
-	mismatch.children[0]!.emit('message', {
+	mismatch.children[0].emit('message', {
 		protocolVersion: 1, type: 'ready', familyId: 'whisper-cpp', runtimeVersion: 'v1.9.3',
 	});
 	await assert.rejects(wrong, /family|handshake/iu);
-	assert.equal(mismatch.children[0]!.kills, 1);
+	assert.equal(mismatch.children[0].kills, 1);
 
 	const timeout = harness({ handshakeTimeoutMs: 5 });
 	await assert.rejects(timeout.spawns['onnxruntime-node'](descriptor()), /handshake|timeout/iu);
-	assert.equal(timeout.children[0]!.kills, 1);
+	assert.equal(timeout.children[0].kills, 1);
 });
 
 test('process termination resolves on Electron exit and forwards one normalized exit event', async () => {
@@ -253,5 +253,5 @@ test('an operating system that refuses background priority still yields a usable
 	});
 	const { process } = await spawnReady(rig);
 	assert.equal(process.familyId, 'onnxruntime-node');
-	assert.equal(rig.children[0]!.kills, 0);
+	assert.equal(rig.children[0].kills, 0);
 });

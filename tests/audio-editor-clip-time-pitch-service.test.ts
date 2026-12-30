@@ -169,7 +169,7 @@ test('stale playback refreshes apply only while generation, project, and playbac
 	assert.equal(harness.service.hasPlaybackCachePreparation(), false);
 	assert.equal(harness.state.playbackCacheRefreshAbort, null);
 	staleRefresh.resolve(cacheEntry('too-late', { channels: [new Float32Array(4)] }));
-	await assert.rejects(staleRefreshes[0]!, { name: 'AbortError' });
+	await assert.rejects(staleRefreshes[0], { name: 'AbortError' });
 	await Promise.resolve();
 	assert.deepEqual(harness.appliedProjects, ['project']);
 });
@@ -407,7 +407,7 @@ function audioBufferFixture(
 		length: channels[0]?.length ?? 0,
 		numberOfChannels: channels.length,
 		sampleRate,
-		getChannelData: (channel: number) => channels[channel]!,
+		getChannelData: (channel: number) => channels[channel],
 	} as AudioBuffer;
 }
 

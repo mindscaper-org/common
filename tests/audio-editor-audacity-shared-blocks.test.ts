@@ -51,7 +51,7 @@ test('ten clips sharing a two-GiB recording require two GiB of backing PCM', () 
 
 test('mixed-rate channels retain streaming resampling and silence plans remain bounded', () => {
 	const mixed = { ...source('mixed', [1]), channelPlans: [
-		{ ...source('mixed', [1]).channelPlans[0]!, sampleRate: 44_100 },
+		{ ...source('mixed', [1]).channelPlans[0], sampleRate: 44_100 },
 	] };
 	const plan = planAudacitySampleBlockStorage([mixed], 'pool');
 	assert.deepEqual(plan.backingSources, [mixed]);
@@ -77,7 +77,7 @@ test('shared block sources survive reopening, read across chunk boundaries, and 
 	assert.deepEqual(await readPcm(store, 'two'), [[4, 5, 6, 1, 2, 3, 0, 0, 0]]);
 	const session = await store.openSourceReadSession('two');
 	assert.ok(session);
-	assert.deepEqual(Array.from((await session.chunk(1)).channels[0]!), [2, 3, 0, 0]);
+	assert.deepEqual(Array.from((await session.chunk(1)).channels[0]), [2, 3, 0, 0]);
 	await session.release();
 	await assert.rejects(store.deleteSource('pool'), /retained/u);
 	const edited = await store.writeDerivedSource('edited', 'two', [{ index: 1, channels: [Float32Array.of(8, 8, 8, 8)] }]);

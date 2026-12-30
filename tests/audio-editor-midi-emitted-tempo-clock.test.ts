@@ -46,8 +46,8 @@ test('ordinary MIDI import and re-export retain the emitted conductor clock', as
 	assert.ok(Math.abs(note.startFrame + note.durationFrames - desired.startFrame - desired.durationFrames) <= Math.ceil(halfTick));
 	assert.equal(output.tempos.length, document.tempos.length);
 	for (const [index, tempo] of output.tempos.entries()) {
-		assert.ok(Math.abs(tempo.frame - document.tempos[index]!.frame) <= Math.ceil(halfTick), `tempo ${index}`);
-		assert.equal(Math.round(60_000_000 / tempo.bpm), Math.round(60_000_000 / document.tempos[index]!.bpm));
+		assert.ok(Math.abs(tempo.frame - document.tempos[index].frame) <= Math.ceil(halfTick), `tempo ${index}`);
+		assert.equal(Math.round(60_000_000 / tempo.bpm), Math.round(60_000_000 / document.tempos[index].bpm));
 	}
 });
 

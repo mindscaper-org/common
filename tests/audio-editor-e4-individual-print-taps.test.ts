@@ -26,13 +26,13 @@ function fixture(width = 2, enabled = true, mixed = false) {
 		timebase: 'absolute-samples', points: [{ id: 'point', position: 0, value: .25 }], segments: [] }] });
 }
 const native = (project: ReturnType<typeof fixture>) => project as unknown as ControllerProject;
-const track = (project: ReturnType<typeof fixture>) => project.tracks[0]! as ControllerTrack;
+const track = (project: ReturnType<typeof fixture>) => project.tracks[0] as ControllerTrack;
 
 for (const width of [1, 2, 6]) test(`pre-fader individual print captures ${width} channels before authored strip controls`, () => {
 	const project = fixture(width), before = JSON.stringify(project);
 	const snapshot = createMixRenderSnapshot(native(project), [track(project)], { mixDown: false, renderEffects: true });
-	assert.equal(snapshot.tracks[0]!.gain, 1);
-	assert.equal(snapshot.tracks[0]!.pan, 0);
+	assert.equal(snapshot.tracks[0].gain, 1);
+	assert.equal(snapshot.tracks[0].pan, 0);
 	assert.deepEqual(snapshot.automationLanes, []);
 	assert.equal(predictIndividualMixRenderOutputChannelCount(native(project), track(project)), width);
 	assert.equal(JSON.stringify(project), before);
@@ -44,7 +44,7 @@ for (const replaceOriginals of [true, false]) test(`pre-fader print retains stri
 		source: createAudioSource({ id: 'printed', sampleRate: 48_000, frameCount: 48_000, channelCount: 2 }), startFrame: 0, name: 'Print' }],
 		normalizeMixRenderOptions({ mixDown: false, renderEffects: true, replaceOriginals }), { createId: prefix => `${prefix}-${++sequence}` });
 	const applied = applySoundscaperProjectCommand(project, prepared.command);
-	const id = prepared.results[0]!.trackId;
+	const id = prepared.results[0].trackId;
 	const output = applied.tracks.find(value => value.id === id)!;
 	assert.equal(output.gain, .5); assert.equal(output.pan, -.2);
 	const lane = applied.automationLanes.find(value => value.address.kind === 'strip' && value.address.strip.kind === 'track' && value.address.strip.id === id);
@@ -55,7 +55,7 @@ for (const replaceOriginals of [true, false]) test(`pre-fader print retains stri
 test('disabled pre-fader routes keep existing post-fader individual print semantics', () => {
 	const project = fixture(1, false);
 	const snapshot = createMixRenderSnapshot(native(project), [track(project)], { mixDown: false });
-	assert.equal(snapshot.tracks[0]!.gain, .5);
+	assert.equal(snapshot.tracks[0].gain, .5);
 	assert.equal(predictIndividualMixRenderOutputChannelCount(native(project), track(project)), 2);
 });
 
@@ -80,7 +80,7 @@ test('pre-fader capture bakes rack automation but preserves only strip lanes on 
 		normalizeMixRenderOptions({ mixDown: false, renderEffects: true, replaceOriginals: true }), { createId: prefix => `${prefix}-${++sequence}` });
 	const applied = applySoundscaperProjectCommand(project, prepared.command);
 	assert.deepEqual(applied.automationLanes.map(lane => lane.id), ['fader']);
-	assert.deepEqual(applied.tracks[0]!.effects, []);
+	assert.deepEqual(applied.tracks[0].effects, []);
 });
 
 test('an enabled zero-level pre-fader edge with authored level automation still retains both taps', () => {
@@ -90,7 +90,7 @@ test('an enabled zero-level pre-fader edge with authored level automation still 
 	}, automationLanes: [...base.automationLanes, { id: 'send-level', address: { kind: 'edge', edgeId: 'pre', parameterId: 'level' },
 		timebase: 'absolute-samples', points: [{ id: 'send-start', position: 0, value: .2 }], segments: [] }] });
 	const snapshot = createMixRenderSnapshot(native(project), [track(project)], { mixDown: false });
-	assert.equal(snapshot.tracks[0]!.gain, 1);
+	assert.equal(snapshot.tracks[0].gain, 1);
 });
 
 test('mono stereo-reverb refusal is limited to operative pre-fader processing', () => {
@@ -111,6 +111,6 @@ test('mono pre-fader capture respects the suspended pan policy of authored ADM',
 	const project = createSoundscaperProject({ ...base, metadata: { ...base.metadata, adm: createDefaultAdmMetadata(base, 'stereo') } });
 	const snapshot = createMixRenderSnapshot(native(project), [track(project)], { mixDown: false });
 	assert.equal(snapshot.masterChannels, 1);
-	assert.equal(snapshot.tracks[0]!.gain, 1);
+	assert.equal(snapshot.tracks[0].gain, 1);
 	assert.equal(snapshot.metadata && (snapshot.metadata as { adm: unknown }).adm, null);
 });

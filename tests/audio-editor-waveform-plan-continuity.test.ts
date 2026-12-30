@@ -90,7 +90,7 @@ test('zooming out preserves the covered part in place without stretching it into
 });
 
 test('multichannel retained summaries share column boundaries at the same resolution', context => {
-	const first = plan.channels[0]!;
+	const first = plan.channels[0];
 	const channels = createFixtureArray(8, () => first);
 	const floor = context.mock.method(Math, 'floor');
 	const result = reprojectPendingWaveform({ ...plan, channels }, clip, 100, 16);

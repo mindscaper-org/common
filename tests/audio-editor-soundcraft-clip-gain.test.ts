@@ -19,7 +19,7 @@ async function openSoundcraft(context: TestContext) {
 	const media = new File([Uint8Array.from(encodeWav([pcm], { sampleRate: RATE, float: true }))], 'voice.wav');
 	return async (gain: number, gains?: readonly [number, number]) => {
 		const session = soundcraftSession();
-		const authored = session.tracks[0]!.playlists[1]!.clips[0]!;
+		const authored = session.tracks[0].playlists[1].clips[0];
 		Object.assign(authored, {
 			gain_db: 20 * Math.log10(gain),
 			...(!!gains && { gain_env: [[0, 20 * Math.log10(gains[0])], [authored.length, 20 * Math.log10(gains[1])]] }),
@@ -60,7 +60,7 @@ for (const gains of [undefined, [.5, 1.5] as const]) {
 		assert.ok(!imported.report.items.some(item => item.code === 'soundcraft.gain-clamped'));
 		if (!gains) assertPcmSamplesEqual(imported.samples, equivalent.samples);
 		else for (let frame = 0; frame < equivalent.samples.length; frame++) {
-			assert.ok(Math.abs(imported.samples[frame]! - equivalent.samples[frame]!) < 2e-6, `rendered sample ${frame}`);
+			assert.ok(Math.abs(imported.samples[frame] - equivalent.samples[frame]) < 2e-6, `rendered sample ${frame}`);
 		}
 	});
 }

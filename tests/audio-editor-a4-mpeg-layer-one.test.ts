@@ -17,7 +17,7 @@ for (const generic of [false, true]) test(`File Import retains native LayerI PCM
 	const file = generic ? new File([original], 'Reference.bin', { type: 'application/octet-stream' }) : original;
 	const { store } = await createTwoTrackFixture(`native-layer-one-${generic}`, new Map<string, Float32Array>(), 48_000);
 	const input = new MockAudioBuffer(2, 18_816, 32_000); let decodes = 0;
-	for (let channel = 0; channel < 2; channel++) input.getChannelData(channel).set(channels[channel]!);
+	for (let channel = 0; channel < 2; channel++) input.getChannelData(channel).set(channels[channel]);
 	const engine = Object.assign(createMemoryEngine(), { async getAudioContext() { return { sampleRate: 44_100,
 		createBuffer: (count: number, frames: number, rate: number) => new MockAudioBuffer(count, frames, rate) }; },
 	async decodeAudioData(bytes: ArrayBuffer, options: Readonly<{ sampleRate: number | null }>) {
@@ -29,9 +29,9 @@ for (const generic of [false, true]) test(`File Import retains native LayerI PCM
 	try {
 		await controller.ready; await controller.actions.project.importFiles([file]); assert.equal(decodes, 1);
 		const project = controller.getSnapshot().project; assert.ok(validateAudioEditorProjectV17(project)); assert.equal(project.sources.length, 1);
-		const source = project.sources[0]!; assert.equal(source.sampleRate, 32_000); assert.equal(source.frameCount, 18_816); assert.equal(source.channelCount, 2);
+		const source = project.sources[0]; assert.equal(source.sampleRate, 32_000); assert.equal(source.frameCount, 18_816); assert.equal(source.channelCount, 2);
 		const actual: number[][] = [[], []];
-		for await (const chunk of store.readSourceChunks(source.storageKey)) for (let channel = 0; channel < 2; channel++) actual[channel]!.push(...chunk.channels[channel]!);
+		for await (const chunk of store.readSourceChunks(source.storageKey)) for (let channel = 0; channel < 2; channel++) actual[channel].push(...chunk.channels[channel]);
 		assertPcmChannelsEqual(actual, channels.map(channel => [...channel]));
 	} finally { await controller.dispose(); }
 });
@@ -57,12 +57,12 @@ for (const kind of ['sync', 'version', 'layer', 'rate', 'bitrate', 'emphasis', '
 	test(`unqualified ${kind} MPEG input retains its existing decoder decision`, async () => {
 		let bytes = new Uint8Array(await nativeMpegLayerOneFixture().file.arrayBuffer());
 		if (kind === 'sync') bytes[576] = 0;
-		if (kind === 'version') bytes[577] = bytes[577]! ^ 8;
-		if (kind === 'layer') bytes[577] = bytes[577]! ^ 2;
-		if (kind === 'rate') bytes[578] = bytes[578]! ^ 4;
-		if (kind === 'bitrate') bytes[578] = bytes[578]! | 0xf0;
-		if (kind === 'emphasis') bytes[579] = bytes[579]! & 0xfc | 2;
-		if (kind === 'channels') bytes[579] = bytes[579]! | 0xc0;
+		if (kind === 'version') bytes[577] = bytes[577] ^ 8;
+		if (kind === 'layer') bytes[577] = bytes[577] ^ 2;
+		if (kind === 'rate') bytes[578] = bytes[578] ^ 4;
+		if (kind === 'bitrate') bytes[578] = bytes[578] | 0xf0;
+		if (kind === 'emphasis') bytes[579] = bytes[579] & 0xfc | 2;
+		if (kind === 'channels') bytes[579] = bytes[579] | 0xc0;
 		if (kind === 'truncated') bytes = bytes.subarray(0, bytes.length - 1);
 		if (kind === 'single') bytes = bytes.subarray(0, 576);
 		const file = new Blob([bytes, ...(kind === 'trailing' ? [Uint8Array.of(0)] : [])]);

@@ -10,8 +10,8 @@ const clip = { kind: 'audio', anchor: 'sample', timelineStartFrame: 96_000, sour
 test('the source timeline retains full media around the retimed active span', () => {
 	assert.deepEqual(clipSourceDisplayRange(clip, source, project.sampleRate), { startFrame: 48_000, endFrame: 240_000, totalFrames: 576_000 });
 	for (const [media, display] of [[0, 0], [12_000, 24_000], [24_000, 48_000], [48_000, 144_000], [72_000, 240_000], [240_000, 576_000]]) {
-		assert.equal(clipSourceFrameToDisplay(project, clip, source, media!), display);
-		assert.equal(clipDisplayFrameToSource(project, clip, source, display!), media);
+		assert.equal(clipSourceFrameToDisplay(project, clip, source, media), display);
+		assert.equal(clipDisplayFrameToSource(project, clip, source, display), media);
 	}
 });
 

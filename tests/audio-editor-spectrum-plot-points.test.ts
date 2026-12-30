@@ -8,7 +8,7 @@ import { DEFAULT_SPECTRUM_VIEW, spectrumViewColumns } from '../src/common/editor
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const points = (bins: readonly Readonly<{ db: number }>[]) => spectrumPlotPoints(
-	spectrumViewColumns(bins.length, index => bins[index]!.db, DEFAULT_SPECTRUM_VIEW));
+	spectrumViewColumns(bins.length, index => bins[index].db, DEFAULT_SPECTRUM_VIEW));
 
 test('the logarithmic curve retains measured narrow-band peaks across the audio range', () => {
 	for (const frequency of [100, 440, 1_000, 10_000, 22_000]) {

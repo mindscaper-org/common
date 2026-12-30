@@ -44,7 +44,7 @@ test('streams variable compressed entries through one retained stem and commits 
 			events.push(`render:${output.fileName}`);
 			return {
 				bytes: entries[index],
-				byteLength: entries[index]!.byteLength,
+				byteLength: entries[index].byteLength,
 				cleanup: async () => {
 					retained -= 1;
 					cleaned.push(output.fileName);
@@ -55,7 +55,7 @@ test('streams variable compressed entries through one retained stem and commits 
 	});
 	const actualLayout = inspectZip32Layout(contract.outputs.map(({ fileName }, index) => ({
 		fileName,
-		byteLength: entries[index]!.byteLength,
+		byteLength: entries[index].byteLength,
 	})));
 	assert.equal(result.byteLength, actualLayout.archiveByteLength);
 	assert.ok(result.byteLength < contract.maximumZip32.archiveByteLength);
@@ -63,16 +63,16 @@ test('streams variable compressed entries through one retained stem and commits 
 	assert.equal(retained, 0);
 	assert.deepEqual(cleaned, contract.outputs.map(({ fileName }) => fileName));
 	assert.ok(events.indexOf('open') < events.findIndex((event) => event.startsWith('render:')));
-	assert.ok(events.indexOf(`cleanup:${contract.outputs[0]!.fileName}`)
-		< events.indexOf(`render:${contract.outputs[1]!.fileName}`));
+	assert.ok(events.indexOf(`cleanup:${contract.outputs[0].fileName}`)
+		< events.indexOf(`render:${contract.outputs[1].fileName}`));
 	assert.equal(events.at(-1), 'close');
 	const partialPublishedOutputs = target.commits();
 	assert.equal(partialPublishedOutputs, 0);
 
 	const archive = unzipSync(target.bytes());
 	assert.deepEqual(Object.keys(archive), contract.outputs.map(({ fileName }) => fileName));
-	assert.deepEqual(archive[contract.outputs[0]!.fileName], entries[0]);
-	assert.deepEqual(archive[contract.outputs[1]!.fileName], entries[1]);
+	assert.deepEqual(archive[contract.outputs[0].fileName], entries[0]);
+	assert.deepEqual(archive[contract.outputs[1].fileName], entries[1]);
 	const published = await commitPreparedDirectStemArchiveDestination(
 		preparation.destination, plan, result.byteLength, () => { events.push('current:commit'); },
 	);

@@ -58,7 +58,7 @@ function assertAdmitted(graph: Metafile, inputs: readonly Input[]): void {
 			assert.ok(NIGHTLY_TEST_RUNTIME_PACKAGE_ROOTS.includes(packageOf(path.slice('node_modules/'.length))), path); continue;
 		}
 		const row = inputs.find(row => row.kind === 'file' ? path === row.source
-			: path.startsWith(`${row.source}/`) && !row.exclude?.has(path.slice(row.source.length + 1).split('/')[0]!));
+			: path.startsWith(`${row.source}/`) && !row.exclude?.has(path.slice(row.source.length + 1).split('/')[0]));
 		if (!row) { missing.push(path); continue; }
 		assert.equal(row.kind === 'file' ? row.destination : row.destination + path.slice(row.source.length), path);
 		assert.ok(payload.filter.some(pattern => matchesGlob(path, pattern)), `Package drops native geometry file ${path}`);
@@ -70,4 +70,4 @@ function assertAdmitted(graph: Metafile, inputs: readonly Input[]): void {
 	}
 	assert.deepEqual(missing, [], `Missing native geometry payload: ${missing.join(', ')}`);
 }
-function packageOf(path: string): string { return path.startsWith('@') ? path.split('/').slice(0, 2).join('/') : path.split('/')[0]!; }
+function packageOf(path: string): string { return path.startsWith('@') ? path.split('/').slice(0, 2).join('/') : path.split('/')[0]; }

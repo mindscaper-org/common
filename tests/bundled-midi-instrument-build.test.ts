@@ -30,9 +30,9 @@ test('native instrument recipes build only VST3 instruments on every maintained 
 		const plan = createBundledMidiInstrumentBuildPlan({ target, sourceRoots: { 'surge-xt': '/sources/surge', dexed: '/sources/dexed' },
 			buildRoot: '/work/instruments', installRoot: '/install', macosSdkPath: '/sdk' });
 		assert.deepEqual(plan.engines.map(engine => engine.targetName), ['surge-xt_VST3', 'Dexed_VST3']);
-		assert.ok(plan.engines[0]!.configure.includes('-DSURGE_BUILD_FX=OFF'));
-		assert.ok(plan.engines[0]!.configure.includes('-DSURGE_COPY_AFTER_BUILD=OFF'));
-		assert.ok(plan.engines[0]!.configure.includes('-DCMAKE_POLICY_VERSION_MINIMUM=3.5'));
+		assert.ok(plan.engines[0].configure.includes('-DSURGE_BUILD_FX=OFF'));
+		assert.ok(plan.engines[0].configure.includes('-DSURGE_COPY_AFTER_BUILD=OFF'));
+		assert.ok(plan.engines[0].configure.includes('-DCMAKE_POLICY_VERSION_MINIMUM=3.5'));
 		for (const engine of plan.engines) {
 			assert.deepEqual(engine.build.slice(-2), ['--parallel', target === 'mac-arm64' ? '1' : '2']);
 			assert.ok(engine.configure.includes('-DBUILD_TESTING=OFF'));
@@ -78,9 +78,9 @@ test('Windows Surge XT factory data stages an installer-safe preset name without
 		const { engines: [surge], installRoot } = createBundledMidiInstrumentBuildPlan({ target,
 			sourceRoots: { 'surge-xt': sourceRoot, dexed: join(root, 'dexed') },
 			buildRoot: join(root, target, 'build'), installRoot: join(root, target, 'install') });
-		await writeFixture(surge!.output, 'module', 'instrument');
-		stageBundledMidiInstrument(surge!, installRoot);
-		stageBundledMidiInstrument(surge!, installRoot);
+		await writeFixture(surge.output, 'module', 'instrument');
+		stageBundledMidiInstrument(surge, installRoot);
+		stageBundledMidiInstrument(surge, installRoot);
 		const staged = join(installRoot, 'runtime', BUNDLED_SURGE_DATA_PATH, directory);
 		const expected = target.startsWith('win-') ? normal : original;
 		assert.deepEqual(await readdir(staged), [expected]);
@@ -88,7 +88,7 @@ test('Windows Surge XT factory data stages an installer-safe preset name without
 		if (target.startsWith('win-')) {
 			const collidingSource = join(sourceRoot, 'resources/data', directory, normal);
 			await writeFile(collidingSource, 'different preset');
-			assert.throws(() => stageBundledMidiInstrument(surge!, installRoot), /presets collide/u);
+			assert.throws(() => stageBundledMidiInstrument(surge, installRoot), /presets collide/u);
 			await rm(collidingSource);
 		}
 	}
@@ -105,7 +105,7 @@ test('Windows Surge XT patches LuaJIT enum operands and UTF-8 paths in the priva
 	await writeFixture(sourceRoot, luaPath, lua, 0o400);
 	for (const path of [sourceRoot, join(sourceRoot, 'src'), join(sourceRoot, 'src/common')]) await chmod(path, 0o500);
 	const engine = createBundledMidiInstrumentBuildPlan({ target: 'win-x64', sourceRoots: { 'surge-xt': sourceRoot, dexed: join(root, 'unused') },
-		buildRoot: join(root, 'build'), installRoot: join(root, 'install') }).engines[0]!;
+		buildRoot: join(root, 'build'), installRoot: join(root, 'install') }).engines[0];
 	prepareBundledMidiInstrumentSources(engine);
 	assert.equal(await readFile(join(sourceRoot, 'src/common/SurgeStorage.cpp'), 'utf8'), STORAGE);
 	assert.equal(await readFile(join(sourceRoot, luaPath), 'utf8'), lua);
@@ -149,7 +149,7 @@ test('macOS Surge XT orders the native LuaJIT archive before VST3 linking and gu
 	await writeFixture(sourceRoot, path, cmake);
 	const { engines } = createBundledMidiInstrumentBuildPlan({ target: 'mac-arm64', sourceRoots: { 'surge-xt': sourceRoot, dexed: join(root, 'dexed') },
 		buildRoot: join(root, 'build'), installRoot: join(root, 'install'), macosSdkPath: join(root, 'sdk') });
-	const engine = engines[0]!;
+	const engine = engines[0];
 	prepareBundledMidiInstrumentSources(engine);
 	assert.equal(await readFile(join(sourceRoot, path), 'utf8'), cmake);
 	assert.ok((await readFile(join(engine.workSourceRoot, path), 'utf8'))
@@ -198,30 +198,30 @@ test('Windows ARM64 Surge XT links the pinned SIMDe headers and preserves floati
 	await writeFixture(sourceRoot, path, cpu);
 	const { engines } = createBundledMidiInstrumentBuildPlan({ target: 'win-arm64', sourceRoots: { 'surge-xt': sourceRoot, dexed: join(root, 'dexed') },
 		buildRoot: join(root, 'build'), installRoot: join(root, 'install') });
-	prepareBundledMidiInstrumentSources(engines[0]!);
+	prepareBundledMidiInstrumentSources(engines[0]);
 	assert.equal(await readFile(join(sourceRoot, cmakePath), 'utf8'), cmake);
-	assert.match(await readFile(join(engines[0]!.workSourceRoot, cmakePath), 'utf8'),
+	assert.match(await readFile(join(engines[0].workSourceRoot, cmakePath), 'utf8'),
 		/elseif\(WIN32\)\n {2}target_link_libraries\(\$\{PROJECT_NAME\} PUBLIC surge::simde\)/u);
 	assert.equal(await readFile(join(sourceRoot, juceCmakePath), 'utf8'), juceCmake);
-	assert.equal(await readFile(join(engines[0]!.workSourceRoot, juceCmakePath), 'utf8'),
+	assert.equal(await readFile(join(engines[0].workSourceRoot, juceCmakePath), 'utf8'),
 		'_juce_create_windows_package(${shared_code_target} ${target_name} vst3 "" x86-win arm64-win)\n');
 	assert.equal(await readFile(join(sourceRoot, oscillatorPath), 'utf8'), oscillator);
-	assert.match(await readFile(join(engines[0]!.workSourceRoot, oscillatorPath), 'utf8'),
+	assert.match(await readFile(join(engines[0].workSourceRoot, oscillatorPath), 'utf8'),
 		/#if defined\(_MSC_VER\) && !defined\(_M_ARM64\)\n {4}const auto c\{__emulu\(a, b\)\};/u);
 	for (const file of interpolationFiles) {
 		assert.equal(await readFile(join(sourceRoot, file), 'utf8'), `${interpolation}\n`);
-		assert.equal(await readFile(join(engines[0]!.workSourceRoot, file), 'utf8'),
+		assert.equal(await readFile(join(engines[0].workSourceRoot, file), 'utf8'),
 			'__m128 lipol128 = _mm_cvtsi32_ss(_mm_setzero_ps(), lipolui16);\n');
 	}
 	assert.equal(await readFile(join(sourceRoot, mathPath), 'utf8'), math);
-	assert.match(await readFile(join(engines[0]!.workSourceRoot, mathPath), 'utf8'),
+	assert.match(await readFile(join(engines[0].workSourceRoot, mathPath), 'utf8'),
 		/^#if defined\(_MSC_VER\) && defined\(__cplusplus\)\n {2}#include <cmath>\n {2}#define SIMDE_MATH_HAVE_CMATH\n#elif defined\(HUGE_VAL\)/u);
 	assert.equal(await readFile(join(sourceRoot, ssePath), 'utf8'), sse);
-	const patchedSse = await readFile(join(engines[0]!.workSourceRoot, ssePath), 'utf8');
+	const patchedSse = await readFile(join(engines[0].workSourceRoot, ssePath), 'utf8');
 	assert.match(patchedSse, /#if defined\(_M_ARM64\)\n {4}#include <intrin\.h>\n {2}#else\n {4}#include <windows\.h>/u);
 	assert.match(patchedSse, /#elif defined\(_MSC_VER\) && defined\(_M_ARM64\)\n {4}__dmb\(_ARM64_BARRIER_SY\);\n {2}#elif defined\(_MSC_VER\)\n {4}MemoryBarrier\(\);/u);
 	assert.equal(await readFile(join(sourceRoot, path), 'utf8'), cpu);
-	const patched = await readFile(join(engines[0]!.workSourceRoot, path), 'utf8');
+	const patched = await readFile(join(engines[0].workSourceRoot, path), 'utf8');
 	assert.doesNotMatch(patched, /Windows only works on X86/u);
 	assert.match(patched, /#if defined\(_WIN32\) && USING_X86\n#include <intrin.h>/u);
 	assert.match(patched, /_controlfp\(0, 0\) & _MCW_DN/u);

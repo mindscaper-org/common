@@ -116,7 +116,7 @@ test('Whisper workflow projection carries the exact selected language into opera
 
 test('primitive projection refuses ambiguous multi-source authority without touching custody', async () => {
 	const request = enhancementWorkflow();
-	const second = { ...request.fence.sourceRanges[0]!, slotId: 'secondary-audio',
+	const second = { ...request.fence.sourceRanges[0], slotId: 'secondary-audio',
 		sourceId: 'source-b', sourceSha256: '13'.repeat(32), occurrenceIds: ['occurrence-b'] };
 	const multi = validateAssistanceWorkflow({ ...request,
 		fence: { ...request.fence, sourceRanges: [...request.fence.sourceRanges, second] } });
@@ -230,11 +230,11 @@ function highlightsWorkflow(): AssistanceWorkflowV1 {
 	];
 	const single = assistanceWorkflowFixture({ workflowId: 'make-highlights', stageIds,
 		models, inputs, outputs });
-	const video = { ...single.fence.sourceRanges[0]!, slotId: 'primary-video',
+	const video = { ...single.fence.sourceRanges[0], slotId: 'primary-video',
 		mediaKind: 'video' as const, sourceId: 'source-video', sourceSha256: '13'.repeat(32),
 		sourceSampleRate: null, occurrenceIds: ['occurrence-video'], sourceEndFrame: 100,
 		linkMembershipSha256: '35'.repeat(32), timingAuthoritySha256: '57'.repeat(32) };
-	const audio = { ...single.fence.sourceRanges[0]!, sourceEndFrame: 96_000 };
+	const audio = { ...single.fence.sourceRanges[0], sourceEndFrame: 96_000 };
 	return validateAssistanceWorkflow({ ...single,
 		fence: { ...single.fence, sourceRanges: [audio, video] } });
 }
@@ -249,7 +249,7 @@ function workflowClaim(
 function stageExecution(
 	request: AssistanceWorkflowV1,
 	progress: (completed: number, total: number) => void,
-	stageId = request.stageIds[0]!,
+	stageId = request.stageIds[0],
 ): AssistanceWorkflowStageExecutionV1 {
 	const stage = assistanceWorkflowStageGraph(request.workflowId)
 		.find((candidate) => candidate.stageId === stageId)!;

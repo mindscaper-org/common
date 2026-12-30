@@ -45,5 +45,5 @@ test('EQ retains input and complete WASM output validation without rescanning th
 		assert.deepEqual(output, [input]);
 		scans.push(checks);
 	}
-	assert.equal(scans[1]! - scans[0]!, 2 * (31 - 17), 'exactly one input and one complete output finite scan');
+	assert.equal(scans[1] - scans[0], 2 * (31 - 17), 'exactly one input and one complete output finite scan');
 });

@@ -49,7 +49,7 @@ for (const [fromWidth, toWidth, start, occupied, expected] of [
 	assert.ok(recorder && frameStart !== undefined);
 	const channels = createFixtureArray(4, (channel) => new Float32Array(4).fill((channel + 1) / 10));
 	await recorder.onChunk({ frameStart, frames: 4, channels });
-	assert.deepEqual(capture.writerRecords[0]!.writes[0], channels.slice(expected, expected + toWidth),
+	assert.deepEqual(capture.writerRecords[0].writes[0], channels.slice(expected, expected + toWidth),
 		'the next take must retain the selected physical microphone rather than silently recording input one');
-	assert.equal(capture.state.recordingRouting.routes['track-1']!.channelStart, expected);
+	assert.equal(capture.state.recordingRouting.routes['track-1'].channelStart, expected);
 });

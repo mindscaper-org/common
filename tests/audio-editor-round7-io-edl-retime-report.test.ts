@@ -27,7 +27,7 @@ for (const mode of ['continuous', 'frozen', 'reversed', 'ramped'] as const) test
 	const project = command ? applyFramescaperProjectCommand(PROFILE, original, command) : original;
 	const before = structuredClone(project);
 	if (mode === 'frozen') {
-		const preview = projectBinVideoPreviewModel(project, project.clips[0]!, source);
+		const preview = projectBinVideoPreviewModel(project, project.clips[0], source);
 		assert.equal(preview?.sourceTimeAtFrame?.(0), 2 / 30);
 		assert.equal(preview?.sourceTimeAtFrame?.(47_999), 2 / 30);
 	}

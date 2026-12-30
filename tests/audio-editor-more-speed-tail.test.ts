@@ -31,7 +31,7 @@ function fixture(seconds = 1, rate = 48_000) {
 		} });
 	engine.loadProject(project(seconds, rate));
 	const pitchPreserver: NonNullable<NonNullable<Parameters<typeof engine.playAtSpeed>[1]>['pitchPreserver']> =
-		(channels, _rate, speed) => Promise.resolve(channels.map(channel => createFixtureSamples(Math.ceil(channel.length / speed), (frame) => channel[Math.min(channel.length - 1, Math.floor(frame * speed))]!)));
+		(channels, _rate, speed) => Promise.resolve(channels.map(channel => createFixtureSamples(Math.ceil(channel.length / speed), (frame) => channel[Math.min(channel.length - 1, Math.floor(frame * speed))])));
 	return { engine, device, requests, pitchPreserver };
 }
 

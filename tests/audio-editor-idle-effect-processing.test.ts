@@ -25,10 +25,10 @@ test('idle gate clears reused output, stays alive and wakes on the first nonzero
 		assert.equal(gate.before([[]], output, 100), true);
 		gate.after(output, 100);
 	}
-	output[0]!.fill(7);
+	output[0].fill(7);
 	assert.equal(gate.before([[]], output, 100), false);
 	assert.equal(resets, 1);
-	assert.ok(output[0]!.every(sample => sample === 0));
+	assert.ok(output[0].every(sample => sample === 0));
 	assert.equal(gate.before([[]], output, 100), false);
 	assert.equal(resets, 1);
 	const tiny = new Float32Array(100); tiny[99] = 1e-12;
@@ -37,17 +37,17 @@ test('idle gate clears reused output, stays alive and wakes on the first nonzero
 
 test('latent echoes survive silent gaps and useful output prevents suspension', () => {
 	const gate = new IdleEffectGate(1000, 1000, () => undefined);
-	const input = [new Float32Array(100)]; input[0]![0] = 1;
+	const input = [new Float32Array(100)]; input[0][0] = 1;
 	const output = [new Float32Array(100)];
 	assert.equal(gate.before([input], output, 100), true);
 	gate.after(output, 100);
-	input[0]!.fill(0);
+	input[0].fill(0);
 	for (let i = 0; i < 10; i++) {
 		assert.equal(gate.before([input], output, 100), true);
-		output[0]!.fill(i === 9 ? 0.5 : 0);
+		output[0].fill(i === 9 ? 0.5 : 0);
 		gate.after(output, 100);
 	}
-	output[0]!.fill(0);
+	output[0].fill(0);
 	for (let i = 0; i < 10; i++) {
 		assert.equal(gate.before([input], output, 100), true);
 		gate.after(output, 100);

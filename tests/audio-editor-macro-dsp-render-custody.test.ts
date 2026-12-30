@@ -63,9 +63,9 @@ for (const [name, program, stageSigns] of SIMPLE_PROGRAMS) test(`real macro DSP 
 		const expectedForSign = (sign: number) => before.map(channel => Float32Array.from(channel, sample => sign * sample));
 		assert.equal(writes.length, stageSigns.length);
 		for (const [index, sign] of stageSigns.entries()) {
-			const packets = writes[index]!;
+			const packets = writes[index];
 			assert.equal(packets.length, 1);
-			assertMacroPcm(packets[0]!, expectedForSign(sign), `macro stage ${index + 1}`);
+			assertMacroPcm(packets[0], expectedForSign(sign), `macro stage ${index + 1}`);
 		}
 		const expected = expectedForSign(stageSigns.at(-1)!);
 		assertMacroPcm(await readCustodyPcm(store, printed), expected, 'real macro sourcewriter');
@@ -83,10 +83,10 @@ test('real step-list Invert rewrites both tracks selected by Select all', { time
 		const recordings = [macroRecording('browser-tone-a.wav', 330), macroRecording('browser-tone-b.wav', 660)];
 		await controller.actions.project.importFiles(recordings.map(recording => recording.file));
 		const imported = clipboardProject(controller.project); assert.equal(imported.clips.length, 2);
-		for (const [index, source] of imported.sources.entries()) await custody.source(source, recordings[index]!.pcm);
-		const independent = independentlyFaded(recordings[0]!.pcm).map((channel, index) => {
-			const partner = independentlyFaded(recordings[1]!.pcm)[index]!;
-			return Float32Array.from(channel, (sample, frame) => sample + partner[frame]!);
+		for (const [index, source] of imported.sources.entries()) await custody.source(source, recordings[index].pcm);
+		const independent = independentlyFaded(recordings[0].pcm).map((channel, index) => {
+			const partner = independentlyFaded(recordings[1].pcm)[index];
+			return Float32Array.from(channel, (sample, frame) => sample + partner[frame]);
 		});
 		const before = await custody.render(FRAMES); assertMacroPcm(before, independent, 'independent two-track programme', .7);
 		controller.actions.timeline.selectAll();
@@ -104,12 +104,12 @@ test('real step-list Invert rewrites both tracks selected by Select all', { time
 			const originalOwner = imported.tracks.find(track => track.id === owner.id); assert.ok(originalOwner?.type === 'audio');
 			const originalIndex = imported.clips.findIndex(original => originalOwner.clipIds.includes(original.id));
 			assert.ok(originalIndex >= 0);
-			assertMacroPcm(await readCustodyPcm(store, source), independentlyFaded(recordings[originalIndex]!.pcm).map(channel => Float32Array.from(channel, sample => -sample)), 'each selected track source', .35);
+			assertMacroPcm(await readCustodyPcm(store, source), independentlyFaded(recordings[originalIndex].pcm).map(channel => Float32Array.from(channel, sample => -sample)), 'each selected track source', .35);
 		}
 		const expected = before.map(channel => Float32Array.from(channel, sample => -sample));
 		assertMacroPcm(await custody.render(FRAMES), expected, 'both selected tracks are inverted');
 		await custody.history(baseline, changed, before, expected);
-		for (const [index, source] of imported.sources.entries()) await custody.source(source, recordings[index]!.pcm);
+		for (const [index, source] of imported.sources.entries()) await custody.source(source, recordings[index].pcm);
 		await custody.assertPrograms([], []);
 	} finally { await custody.dispose(); }
 });
@@ -134,9 +134,9 @@ for (const [gainDb, cropped] of [[0, false], [6, false], [6, true]] as const) te
 		await assert.doesNotReject(controller.actions.macros.runScript({ name: 'Delay baseline', source: directProgram }));
 		const direct = await custody.render(96_000);
 		const independent = (gain: number) => createFixtureArray(2, () => createFixtureSamples(96_000, (frame) => {
-			if (frame < 48_000) return cropped ? 0 : input[frame]! * Math.SQRT1_2;
+			if (frame < 48_000) return cropped ? 0 : input[frame] * Math.SQRT1_2;
 			const origin = frame - 9600;
-			return (cropped && origin < 48_000 ? 0 : input[origin]!) * Math.SQRT1_2 * (origin >= 48_000 ? gain : 1);
+			return (cropped && origin < 48_000 ? 0 : input[origin]) * Math.SQRT1_2 * (origin >= 48_000 ? gain : 1);
 		}));
 		assertMacroPcm(direct, independent(1), 'independent direct Delay with pre-range history');
 		controller.actions.edit.undo();
@@ -159,7 +159,7 @@ test('macro thread ownership joins actual failing and naturally exited Workers',
 		const owner = createMacroThreadOwner();
 		try {
 			const worker = owner.createWorker(source, 'macro-resource-failure');
-			const failure = await new Promise<unknown>(resolve => { worker.addEventListener('error', resolve); });
+			const failure = await new Promise(resolve => { worker.addEventListener('error', resolve); });
 			assert.ok(failure && typeof failure === 'object' && 'message' in failure);
 			assert.match(String(failure.message), /actual macro worker (?:import failure|rejection|uncaught failure)|exited unexpectedly \(0\)/u);
 			await owner.dispose(); const record = owner.snapshot()[0]; assert.ok(record);
@@ -171,7 +171,7 @@ test('macro thread ownership joins actual failing and naturally exited Workers',
 	await assert.rejects(async () => {
 		try {
 			const worker = owner.createWorker('self.addEventListener("message", () => {}); self.postMessage("owner-active");', 'macro-owner-failure');
-			const observed = await new Promise<unknown>(resolve => { worker.addEventListener('message', resolve); });
+			const observed = await new Promise(resolve => { worker.addEventListener('message', resolve); });
 			assert.ok(observed && typeof observed === 'object' && 'data' in observed && observed.data === 'owner-active');
 			throw new Error('actual owner failure after thread entry');
 		} finally { await owner.dispose(); }

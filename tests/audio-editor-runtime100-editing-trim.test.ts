@@ -32,7 +32,7 @@ test('trim participant indexing retains ordinary results and stable lookup traci
 			for (const clip of project.clips) clip.groupId = 'group';
 			let reads = 0;
 			if (variant === 'getter') {
-				const track = project.tracks[1]!, original = track.clipIds;
+				const track = project.tracks[1], original = track.clipIds;
 				Object.defineProperty(track, 'clipIds', { enumerable: true, get() { reads++; return original; } });
 			}
 			if (variant === 'custom-find') Object.defineProperty(project.clips, 'find', { value: (predicate: (value: unknown) => boolean) => Array.prototype.find.call(project.clips, predicate) as unknown });

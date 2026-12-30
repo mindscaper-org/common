@@ -73,7 +73,7 @@ test('Freesound search uses the owned proxy contract', async () => {
 	assert.equal(page.results[0]?.id, 42);
 	assert.deepEqual(page.results[0]?.waveform, SOUND.waveform);
 	assert.equal(requests.length, 1);
-	const url = new URL(requests[0]!.url);
+	const url = new URL(requests[0].url);
 	assert.equal(url.pathname, '/api/freesound/search');
 	assert.equal(url.searchParams.get('q'), 'rain');
 	assert.equal(url.searchParams.get('page'), '2');

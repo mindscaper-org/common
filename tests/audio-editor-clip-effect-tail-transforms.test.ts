@@ -32,15 +32,15 @@ for (const mixDown of [false, true]) test(`${mixDown ? 'combined' : 'individual'
 	const project = clipboardProject(controller.project), clip = project.clips.find(clip => clip.id === printed.clipId)!;
 	const source = project.sources.find(source => source.id === clip.sourceId)!; assert.ok(source.kind === 'audio');
 	const pcm = await readCustodyPcm(store, source);
-	assert.ok(pcm[0]!.subarray(4800).some(value => Math.abs(value) > .1), 'the echo after the last clip must survive printing');
+	assert.ok(pcm[0].subarray(4800).some(value => Math.abs(value) > .1), 'the echo after the last clip must survive printing');
 });
 
 test('Make stereo retains clip effect tails from the mono tracks it replaces', async context => {
 	const { controller, store } = await fixture(context, true);
 	await controller.actions.track.makeStereo('left', 'right');
-	const project = clipboardProject(controller.project), clip = project.clips[0]!;
+	const project = clipboardProject(controller.project), clip = project.clips[0];
 	const source = project.sources.find(source => source.id === clip.sourceId)!; assert.ok(source.kind === 'audio');
 	assert.equal(source.channelCount, 2);
 	const pcm = await readCustodyPcm(store, source);
-	assert.ok(pcm[0]!.subarray(4800).some(value => Math.abs(value) > .1), 'merging the tracks must not cut their clip echo tails');
+	assert.ok(pcm[0].subarray(4800).some(value => Math.abs(value) > .1), 'merging the tracks must not cut their clip echo tails');
 });

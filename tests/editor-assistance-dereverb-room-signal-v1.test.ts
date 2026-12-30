@@ -72,11 +72,11 @@ test('dereverb-room extraction reflects the border and the reflect-padded tail',
 	assert.equal(first[plan.borderFrames - 1], channel[1]);
 	assert.equal(first[plan.borderFrames], channel[0]);
 	const reflectTail = extractDereverbRoomChunkV1({ schemaVersion: 1, plan, chunkIndex: 3, channel });
-	const available = plan.chunks[3]!.availableFrameCount;
+	const available = plan.chunks[3].availableFrameCount;
 	assert.equal(reflectTail[available], reflectTail[available - 2]);
 	assert.equal(reflectTail[available + 5], reflectTail[available - 7]);
 	const zeroTail = extractDereverbRoomChunkV1({ schemaVersion: 1, plan, chunkIndex: 4, channel });
-	assert.equal(zeroTail[plan.chunks[4]!.availableFrameCount], 0);
+	assert.equal(zeroTail[plan.chunks[4].availableFrameCount], 0);
 	assert.equal(zeroTail[ASSISTANCE_DEREVERB_ROOM_CHUNK_FRAMES - 1], 0);
 });
 
@@ -93,7 +93,7 @@ test('dereverb-room fade merge is an exact identity over pass-through chunks', (
 		const merged = mergeDereverbRoomChunksV1({ schemaVersion: 1, plan, chunks });
 		assert.equal(merged.length, frameCount);
 		for (let frame = 0; frame < frameCount; frame += 1) {
-			assert.ok(Math.abs(merged[frame]! - channel[frame]!) < 1e-6,
+			assert.ok(Math.abs(merged[frame] - channel[frame]) < 1e-6,
 				`frame ${frame} of ${frameCount}`);
 		}
 	}
@@ -124,7 +124,7 @@ test('dereverb-room streaming overlap equals the batch merge exactly', () => {
 	assert.equal(drained.length, plan.paddedFrameCount);
 	for (let frame = 0; frame < frameCount; frame += 1) {
 		const padded = plan.borderFrames + frame;
-		assert.ok(Math.abs(drained[padded]! - batch[frame]!) < 1e-7,
+		assert.ok(Math.abs(drained[padded] - batch[frame]) < 1e-7,
 			`streaming frame ${frame}`);
 	}
 });
@@ -153,7 +153,7 @@ test('owned dereverb-room STFT/ISTFT round-trips the pinned centered Hann geomet
 	assert.equal(spectrum.timeFrameCount, 9);
 	const restored = dereverbRoomIstftV1({ schemaVersion: 1, spectrum, sourceFrameCount: 4_096 });
 	for (let frame = 0; frame < channel.length; frame += 1) {
-		assert.ok(Math.abs(restored[frame]! - channel[frame]!) < 2e-4, `frame ${frame}`);
+		assert.ok(Math.abs(restored[frame] - channel[frame]) < 2e-4, `frame ${frame}`);
 	}
 });
 

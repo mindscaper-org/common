@@ -147,7 +147,7 @@ test('re-listing projects cannot replace the selection named by a pending confir
 				loadRuntime: async () => runtime,
 				openStore: async () => ({
 					id: 'fake', label: 'Fake',
-					store: [firstListing, secondListing][opened++]!,
+					store: [firstListing, secondListing][opened++],
 					close: async () => undefined,
 				}) as never,
 			},

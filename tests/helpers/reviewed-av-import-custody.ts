@@ -86,7 +86,7 @@ export async function reviewedAvImportCustody(context: TestContext, fixture: Rev
 	const importVideo = createImportVideoFile(runtime);
 	const result = await importVideo(new File([fixture.bytes], fixture.name, { type: fixture.mimeType }));
 	assert.equal(decoded.length, 1); assert.equal(result.notice, undefined);
-	return { ...editor, result, decoded: decoded[0]!, buffers, saved, async reopen() {
+	return { ...editor, result, decoded: decoded[0], buffers, saved, async reopen() {
 		await editor.controller.actions.project.flush();
 		const project = currentReviewedVideoProject(editor.controller.project);
 		assert.deepEqual(currentReviewedVideoProject(await editor.environment.store.loadProject(project.id)), project);

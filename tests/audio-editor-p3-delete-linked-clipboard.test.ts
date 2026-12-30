@@ -104,7 +104,7 @@ test('linked clipboard preservation keeps every bounded packet and the short fin
 	await controller.actions.project.remove();
 	assert.equal(packetFrames.reduce((sum, frames) => sum + frames, 0), pcm.length);
 	assert.ok(packetFrames.length > 1);
-	assert.ok(packetFrames.at(-1)! < packetFrames[0]!);
+	assert.ok(packetFrames.at(-1)! < packetFrames[0]);
 	const restored = new Float32Array(pcm.length);
 	let offset = 0;
 	for await (const chunk of store.readSourceChunks(source.storageKey)) {

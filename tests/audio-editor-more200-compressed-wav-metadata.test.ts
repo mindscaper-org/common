@@ -64,7 +64,7 @@ test('compressed WAV metadata does not relax RIFF bounds or cancellation', async
 	const bytes = recording('mp3'); new DataView(bytes.buffer).setUint32(4, bytes.length, true);
 	const invalid = await inspectImportedMediaMetadata(new Blob([bytes]));
 	assert.deepEqual(invalid.metadata, {});
-	assert.match(invalid.warnings[0]!, /container size is invalid/);
+	assert.match(invalid.warnings[0], /container size is invalid/);
 	const abort = new AbortController(); abort.abort();
 	await assert.rejects(inspectImportedMediaMetadata(new Blob([recording('mp3')]), { signal: abort.signal }), { name: 'AbortError' });
 });

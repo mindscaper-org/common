@@ -77,7 +77,7 @@ test('a stalled model fetch is bounded even when it ignores abort and its late b
 		fetchImpl: (_url, init) => {
 			if (++attempts === 1) {
 				firstSignal = init?.signal ?? undefined;
-				return new Promise<Response>(resolve => { late = resolve; });
+				return new Promise(resolve => { late = resolve; });
 			}
 			return Promise.resolve(new Response(PAYLOAD));
 		},
@@ -124,7 +124,7 @@ test('caller cancellation promptly ends a stalled model request without retrying
 		signal: abort.signal, fetchImpl: () => {
 			attempts += 1;
 			queueMicrotask(() => abort.abort(reason));
-			return new Promise<Response>(() => undefined);
+			return new Promise(() => undefined);
 		},
 	});
 	await assert.rejects(download, error => error === reason);

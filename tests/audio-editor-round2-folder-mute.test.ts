@@ -47,7 +47,7 @@ test('Unmute all restores a muted folder with one Undo and Redo', async (context
 	controller.actions.trackFolders.update(folderId, { mute: true });
 	controller.actions.track.unmuteAll();
 	const muted = () => {
-		const folder = createDocumentTrackFolderSnapshot(controller.getSnapshot().project).sequences[0]!.rows
+		const folder = createDocumentTrackFolderSnapshot(controller.getSnapshot().project).sequences[0].rows
 			.find(row => row.id === folderId)!;
 		assert.equal(folder.kind, 'folder');
 		return folder.kind === 'folder' ? folder.mute : null;

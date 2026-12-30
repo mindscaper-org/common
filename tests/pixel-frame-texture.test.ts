@@ -9,7 +9,7 @@ const limits={maximumSidePixels:1024,maximumPixels:262144,maximumBytes:1048576};
 const effect=()=>({id:'texture',type:'texture-v1',enabled:true,params:{amount:100}});
 function frame(large=false){const width=large?512:3,height=large?256:1;
 	return {descriptor:{schemaVersion:1,width,height,sampleFormat:'unorm8',primaries:'srgb',transfer:'srgb'},
-		pixels:new Uint8Array(large?Array.from({length:width*height},(_,n)=>{const v=[96,128,160,128][n%4]!;return[v,v,v,127];}).flat()
+		pixels:new Uint8Array(large?Array.from({length:width*height},(_,n)=>{const v=[96,128,160,128][n%4];return[v,v,v,127];}).flat()
 			:[64,64,64,255,128,128,128,255,192,192,192,255])};}
 
 test('Texture scopes both backings through held consumer success and opaque failure',async()=>{

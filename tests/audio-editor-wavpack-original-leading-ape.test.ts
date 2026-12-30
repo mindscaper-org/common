@@ -51,8 +51,8 @@ for (const footer of [true, false]) test(`File Import retains Original WavPack p
 			await controller.ready;
 			await controller.actions.project.importFiles([file], { destination: 'timeline' });
 			const project = controller.getSnapshot().project; assert.ok(validateAudioEditorProjectV17(project));
-			assert.equal(project.sources[0]!.frameCount, pcm.length);
-			assert.deepEqual(await storedChannel(store, project.sources[0]!.id, 0), pcm);
+			assert.equal(project.sources[0].frameCount, pcm.length);
+			assert.deepEqual(await storedChannel(store, project.sources[0].id, 0), pcm);
 			assert.equal(controller.actions.export.overwriteOriginalAvailable(), true);
 			const [menu] = createOriginalFileOverwriteMenuItems({ originalFile: controller.actions.export.originalFile,
 				available: controller.actions.export.overwriteOriginalAvailable, overwrite: controller.actions.export.overwriteOriginal },

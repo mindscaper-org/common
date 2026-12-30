@@ -272,11 +272,11 @@ test('tampered, malformed, and accessor-backed cache records fail closed as corr
 	const identity = identityForAnalysis(analysis);
 	const record = createTransientAnalysisCacheRecord(identity, analysis);
 	const payloadTamper = cloneRecord(record);
-	payloadTamper.transients[0]!.strength /= 2;
+	payloadTamper.transients[0].strength /= 2;
 	const bindingTamper = cloneRecord(record);
 	bindingTamper.sourceRange.startFrame += 1;
 	const duplicateFrame = cloneRecord(record);
-	duplicateFrame.transients[1]!.sourceFrame = duplicateFrame.transients[0]!.sourceFrame;
+	duplicateFrame.transients[1].sourceFrame = duplicateFrame.transients[0].sourceFrame;
 
 	for (const corrupt of [payloadTamper, bindingTamper, duplicateFrame, { ...record, extra: true }]) {
 		assert.deepEqual(inspectTransientAnalysisCacheRecord(corrupt, identity), {

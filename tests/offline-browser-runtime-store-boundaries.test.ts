@@ -39,7 +39,7 @@ test('malformed runtime release metadata is rejected before touching CacheStorag
 		[{ ...candidate, releaseId: 'invalid' }, /releaseId is invalid/u],
 		[{ ...candidate, manifestSha256: 'b'.repeat(64) }, /manifest digest disagrees with its release ID/u],
 		[{ ...candidate, files: [] }, /file inventory is invalid/u],
-		[{ ...candidate, files: [{ ...files[0]!, url: 'https://example.test/ffmpeg-core.js' }, files[1]!] }, /identity is invalid/u],
+		[{ ...candidate, files: [{ ...files[0], url: 'https://example.test/ffmpeg-core.js' }, files[1]] }, /identity is invalid/u],
 		[candidate, /candidate identifier is invalid/u],
 	] as const) {
 		await assert.rejects(store.begin(invalid), expected);
@@ -88,7 +88,7 @@ test('a bad stream probe readback falls back to bounded staging and refuses inva
 	});
 	const candidate = release('d');
 	const transaction = await store.begin(candidate);
-	const file = candidate.files[0]!;
+	const file = candidate.files[0];
 	await assert.rejects(transaction.put(file, new Response('wrong headers')), /staged response is invalid/u);
 
 	const emptyChunk = new Response(new ReadableStream<Uint8Array>({
@@ -117,7 +117,7 @@ test('cached runtime read errors or impossible body lengths fall back to the ret
 	const current = release('f');
 	await install(store, prior);
 	await install(store, current);
-	const file = current.files[0]!;
+	const file = current.files[0];
 	const currentCache = cacheStorage.caches.get(`${BROWSER_FFMPEG_RUNTIME_CACHE_PREFIX}${current.releaseId}`)!;
 	const match = currentCache.match.bind(currentCache);
 
@@ -159,7 +159,7 @@ test('reactivating the retained release reuses its verified cache and keeps the 
 	const priorCache = `${BROWSER_FFMPEG_RUNTIME_CACHE_PREFIX}${prior.releaseId}`;
 	assert.equal(cacheStorage.events.some((event) => event.includes(priorCache)), false);
 
-	const file = prior.files[0]!;
+	const file = prior.files[0];
 	cacheStorage.replaceEntry(file.url, runtimeResponse(file, new Uint8Array(file.byteLength)));
 	assert.equal((await store.readActive())?.releaseId, current.releaseId);
 });

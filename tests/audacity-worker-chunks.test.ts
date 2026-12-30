@@ -42,7 +42,7 @@ test('Audacity lazy recovery and import chunks cannot execute the worker registr
 		assert.equal(chunks.filter(chunk => chunk.facadeModuleId === worker).length, 1);
 		const registrations = chunks.filter(chunk => Object.hasOwn(chunk.modules, worker));
 		assert.equal(registrations.length, 1, 'the production registration module must be emitted exactly once');
-		const registration = registrations[0]!;
+		const registration = registrations[0];
 		if (registration !== entry) assert.ok(entry.imports.includes(registration.fileName), 'the root facade directly initializes its isolated registration owner');
 		const byFile = new Map(chunks.map(chunk => [chunk.fileName, chunk]));
 		const initial = new Set([entry.fileName]);

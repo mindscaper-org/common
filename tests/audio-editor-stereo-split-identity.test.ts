@@ -75,7 +75,7 @@ test('channel splitting refuses saved alternatives before allocating media and r
 	await assert.rejects(f.service.splitStereoTrack('detector'), /playlist/iu);
 	assert.equal(f.getProject(), before);
 	assert.equal(f.getPreflights(), 0);
-	assert.equal(readTrackPlaylists(f.getProject())[0]!.playlists.length, 2);
+	assert.equal(readTrackPlaylists(f.getProject())[0].playlists.length, 2);
 });
 
 for (const scope of ['clip', 'track'] as const) test(`stereo split preserves an active stereo ${scope} rack before allocating media`, async () => {

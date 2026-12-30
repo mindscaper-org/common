@@ -11,9 +11,9 @@ test('A08 TIGER merge accumulates only the published source range', () => {
 	const expected = new Float32Array(frames);
 	for (const chunk of plan.chunks) for (let frame = 0; frame < frames; frame++) {
 		const local = plan.cropStartFrame + frame - chunk.paddedStartFrame;
-		if (local >= 0 && local < chunk.availableFrameCount) expected[frame] = Math.fround(expected[frame]! + chunks[chunk.chunkIndex]!.channels[0]![local]!);
+		if (local >= 0 && local < chunk.availableFrameCount) expected[frame] = Math.fround(expected[frame] + chunks[chunk.chunkIndex].channels[0][local]);
 	}
-	for (let frame = 0; frame < frames; frame++) expected[frame] = expected[frame]! / 3;
+	for (let frame = 0; frame < frames; frame++) expected[frame] = expected[frame] / 3;
 	const original = globalThis.Float32Array;
 	let allocated = 0;
 	globalThis.Float32Array = new Proxy(original, { construct(target, args) {
@@ -26,6 +26,6 @@ test('A08 TIGER merge accumulates only the published source range', () => {
 		assert.deepEqual(actual[0], expected);
 		assert.equal(allocated, frames * 4);
 	} finally { globalThis.Float32Array = original; }
-	chunks[0]!.channels[0]![0] = NaN;
+	chunks[0].channels[0][0] = NaN;
 	assert.throws(() => mergeTigerDnrStemV1({ schemaVersion: 1, plan, channelCount: 1, chunks }), /finite/);
 });

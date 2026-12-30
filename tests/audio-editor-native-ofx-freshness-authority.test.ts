@@ -35,7 +35,7 @@ test('V26 freshness is derived from authored state, source identities, plan inte
 	const changedEffect = changed.nodes.find((node) => node.kind === 'openfx') as
 		| MutableOpenFxFixtureNode | undefined;
 	if (!changedEffect) throw new Error('effect fixture unavailable');
-	changedEffect.state.parameters[0]!.value = [0.25];
+	changedEffect.state.parameters[0].value = [0.25];
 	const changedPlan = createUnifiedExactRenderPlan(changed);
 	assert.notEqual(
 		deriveUnifiedExactOfxFreshnessV26(changedPlan, 'ofx-1', descriptor()).authoredStateSha256,
@@ -45,7 +45,7 @@ test('V26 freshness is derived from authored state, source identities, plan inte
 		observed.authoredStateSha256);
 
 	const changedTrack = structuredClone(raw);
-	changedTrack.tracks[0]!.mute = true;
+	changedTrack.tracks[0].mute = true;
 	assert.notEqual(
 		deriveUnifiedExactOfxFreshnessV26(
 			createUnifiedExactRenderPlan(changedTrack), 'ofx-1', descriptor(),

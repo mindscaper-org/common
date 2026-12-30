@@ -117,7 +117,7 @@ function createFixture(options: { readonly timelineDurationFrames?: number;
 		findClip: (value, clipId) => value.clips.find((clip) => clip.id === clipId) || null,
 		findClipTrack: (value, clipId) => value.tracks.find((track) => track.clipIds?.includes(clipId)) || null,
 		findNearestAudioZeroCrossing: (channels, frame) => options.clampZeroCrossing
-			? Math.max(0, Math.min(channels[0]!.length - 1, Math.round(frame))) : frame,
+			? Math.max(0, Math.min(channels[0].length - 1, Math.round(frame))) : frame,
 		findTrack: (value, trackId) => value.tracks.find((track) => track.id === trackId),
 		getProject: () => project,
 		handleError: (error) => { handledErrors.push(error); },

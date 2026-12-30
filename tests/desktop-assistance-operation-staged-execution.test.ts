@@ -40,10 +40,10 @@ test('main-owned aggregate custody can execute a staged primitive without claimi
 			] }),
 			listInstalled: async () => [{ modelId: 'parakeet-tdt-0.6b-v3', version: '3.0.0',
 				totalBytes: 4, artifacts: [
-					{ fileName: 'encoder.int8.onnx', byteLength: 1, sha256: DIGESTS[0]! },
-					{ fileName: 'decoder.int8.onnx', byteLength: 1, sha256: DIGESTS[1]! },
-					{ fileName: 'joiner.int8.onnx', byteLength: 1, sha256: DIGESTS[2]! },
-					{ fileName: 'tokens.txt', byteLength: 1, sha256: DIGESTS[3]! },
+					{ fileName: 'encoder.int8.onnx', byteLength: 1, sha256: DIGESTS[0] },
+					{ fileName: 'decoder.int8.onnx', byteLength: 1, sha256: DIGESTS[1] },
+					{ fileName: 'joiner.int8.onnx', byteLength: 1, sha256: DIGESTS[2] },
+					{ fileName: 'tokens.txt', byteLength: 1, sha256: DIGESTS[3] },
 				] }],
 			resolveModelPaths: async () => ({ encoder: '/models/encoder', decoder: '/models/decoder',
 				joiner: '/models/joiner', tokens: '/models/tokens' }),
@@ -66,7 +66,7 @@ test('main-owned aggregate custody can execute a staged primitive without claimi
 
 	assert.equal(outcome.outcome, 'completed');
 	if (outcome.outcome !== 'completed') return;
-	const path = await registry.resolveOutputClaimPathForMain(jobId, outcome.result.outputs[0]!);
+	const path = await registry.resolveOutputClaimPathForMain(jobId, outcome.result.outputs[0]);
 	assert.equal(await readFile(path, 'utf8'), JSON.stringify(recognized));
 	await registry.releaseJob(jobId);
 });

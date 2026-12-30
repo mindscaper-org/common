@@ -25,15 +25,15 @@ function legacyOrder(tasks: readonly ParallelStackTask[], workers: number): read
 	while (order.length < tasks.length) {
 		let advanced = false;
 		for (let index = 0; index < tasks.length; index += 1) {
-			if (seen.has(index) || !tasks[index]!.dependencies.every(dependency => seen.has(dependency))) continue;
+			if (seen.has(index) || !tasks[index].dependencies.every(dependency => seen.has(dependency))) continue;
 			seen.add(index); order.push(index); advanced = true;
 		}
 		if (!advanced) throw new Error('Parallel stack graph contains a cycle.');
 	}
 	const indexes = new Map(order.map((old, index) => [old, index]));
-	return order.map((old, index) => ({ ...tasks[old]!, worker: index % workers,
-		dependencies: tasks[old]!.dependencies.map(dependency => indexes.get(dependency)!),
-		edges: tasks[old]!.edges.map(edge => ({ ...edge, sourceTask: indexes.get(edge.sourceTask)! })),
+	return order.map((old, index) => ({ ...tasks[old], worker: index % workers,
+		dependencies: tasks[old].dependencies.map(dependency => indexes.get(dependency)!),
+		edges: tasks[old].edges.map(edge => ({ ...edge, sourceTask: indexes.get(edge.sourceTask)! })),
 	}));
 }
 
@@ -45,7 +45,7 @@ test('indexed task readiness preserves the original pass order and worker assign
 		const next = () => { random = (Math.imul(random, 1664525) + 1013904223) >>> 0; return random; };
 		for (let index = size - 1; index > 0; index -= 1) {
 			const other = next() % (index + 1);
-			[permutation[index], permutation[other]] = [permutation[other]!, permutation[index]!];
+			[permutation[index], permutation[other]] = [permutation[other], permutation[index]];
 		}
 		const positions = new Map(permutation.map((value, index) => [value, index]));
 		const tasks = createFixtureArray(size, (index) => task(index,

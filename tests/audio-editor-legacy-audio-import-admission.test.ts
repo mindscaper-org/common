@@ -192,7 +192,7 @@ test('desktop DTS proof reads bounded ranges and accepts both 16-bit byte orders
 	assert.equal(await inspectLegacyAudioImportFormat(big, { desktop: true }), 'dts');
 	assert.ok(largestRange <= 256 * 1024, `Read ${largestRange} bytes at once.`);
 	for (let offset = 0; offset < reference.length; offset += 2) {
-		[reference[offset], reference[offset + 1]] = [reference[offset + 1]!, reference[offset]!];
+		[reference[offset], reference[offset + 1]] = [reference[offset + 1], reference[offset]];
 	}
 	assert.equal(await inspectLegacyAudioImportFormat(file('LittleEndian.dts', reference), { desktop: true }), 'dts');
 	assert.equal(await inspectLegacyAudioImportFormat(file('Incomplete.dts', reference.subarray(0, -2)), { desktop: true }), null);

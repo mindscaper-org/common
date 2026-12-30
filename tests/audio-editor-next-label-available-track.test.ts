@@ -32,8 +32,8 @@ for (const available of [true, false]) test(`NP049: implicit Add label skips loc
 	controller.actions.labels.add();
 	const result: unknown = controller.project; assert.ok(validateSoundscaperProject(result));
 	const labeled = result.tracks.filter(track => Array.isArray(track.labels) && track.labels.length === 1);
-	assert.equal(labeled.length, 1); assert.notEqual(labeled[0]!.id, 'locked');
-	if (available) assert.equal(labeled[0]!.id, 'writable');
+	assert.equal(labeled.length, 1); assert.notEqual(labeled[0].id, 'locked');
+	if (available) assert.equal(labeled[0].id, 'writable');
 	else assert.equal(result.tracks.length, project.tracks.length + 1);
 	controller.actions.edit.undo();
 	assert.deepEqual({ ...controller.project, revision: 0, updatedAt: '' }, { ...before, revision: 0, updatedAt: '' });

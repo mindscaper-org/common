@@ -44,18 +44,18 @@ for (const [version, artifactName, numeric] of [
 			calls.push([command, args]);
 			if (command === '/usr/libexec/PlistBuddy') return { stdout: '12.0\n' };
 			if (command === 'pkgbuild' && args.includes('--nopayload')) {
-				const scripts = args[args.indexOf('--scripts') + 1]!;
+				const scripts = args[args.indexOf('--scripts') + 1];
 				postinstall = await readFile(join(scripts, 'postinstall'), 'utf8');
 			}
 			if (command === 'pkgutil' && args[0] === '--expand') {
-				await mkdir(args[2]!);
-				await writeFile(join(args[2]!, 'PackageInfo'), '<pkg-info><scripts><postinstall file="./postinstall" timeout="600"/></scripts></pkg-info>');
+				await mkdir(args[2]);
+				await writeFile(join(args[2], 'PackageInfo'), '<pkg-info><scripts><postinstall file="./postinstall" timeout="600"/></scripts></pkg-info>');
 			}
 			if (command === 'pkgutil' && args[0] === '--flatten') {
-				packageInfo = await readFile(join(args[1]!, 'PackageInfo'), 'utf8');
+				packageInfo = await readFile(join(args[1], 'PackageInfo'), 'utf8');
 			}
 			if (command === 'productbuild') {
-				distribution = await readFile(args[args.indexOf('--distribution') + 1]!, 'utf8');
+				distribution = await readFile(args[args.indexOf('--distribution') + 1], 'utf8');
 				await writeFile(args.at(-1)!, 'pkg fixture');
 			}
 			return { stdout: '' };
@@ -63,12 +63,12 @@ for (const [version, artifactName, numeric] of [
 	});
 	assert.equal(artifact, join(root, `${artifactName}-mac-arm64.pkg`));
 	assert.deepEqual(calls.map(([command]) => command), ['/usr/libexec/PlistBuddy', 'ditto', 'pkgbuild', 'pkgbuild', 'pkgutil', 'pkgutil', 'productbuild']);
-	const application = calls[2]![1];
+	const application = calls[2][1];
 	assert.equal(application[application.indexOf('--version') + 1], numeric);
 	assert.equal(application.includes('--scripts'), false);
 	assert.equal(application[application.indexOf('--compression') + 1], 'legacy');
 	assert.equal(application[application.indexOf('--install-location') + 1], '/Applications');
-	assert.equal(calls[3]![1].includes('--nopayload'), true);
+	assert.equal(calls[3][1].includes('--nopayload'), true);
 	assert.match(postinstall, /PRODUCT_NAME='Framescaper'/u);
 	assert.equal(postinstall.includes('@PRODUCT_NAME@'), false);
 	assert.match(distribution, /start_selected="false"/u);

@@ -43,13 +43,13 @@ test('File Open keeps the MP3 gapless range after consecutive leading ID3 tags',
 		const reference = await prepareStreamedAudioImport(new Blob([encoded], { type: 'audio/mpeg' }));
 		const expected = new Float32Array(reference.descriptor.frameCount);
 		let position = 0;
-		await reference.stream({ chunkFrames: 65_536, onChunk(channels) { expected.set(channels[0]!, position); position += channels[0]!.length; } });
+		await reference.stream({ chunkFrames: 65_536, onChunk(channels) { expected.set(channels[0], position); position += channels[0].length; } });
 		await controller.ready;
 		await controller.actions.project.importFiles([new File([...tags, encoded], 'Tagged recording.mp3', { type: 'audio/mpeg' })], { destination: 'timeline' });
 		const project = controller.getSnapshot().project;
 		assert.ok(validateAudioEditorProjectV17(project));
 		assert.equal(project.sources.length, 1);
-		const source = project.sources[0]!;
+		const source = project.sources[0];
 		assert.equal(source.frameCount, 48_001, 'metadata must not turn encoder delay and padding into source audio');
 		assert.deepEqual(await storedChannel(store, source.id, 0), expected);
 	} finally { await controller.dispose(); globalThis.fetch = originalFetch; }
@@ -62,7 +62,7 @@ test('a real streamed MP3 plus one leading ID3 tag retains the default stereo480
 	// recording. These identical authored channels qualify that codec geometry;
 	// they are encoder input, never a substitute for the native renderer.
 	const staged = new Blob([Uint8Array.from(encodeWav([pcm, pcm.slice()], { sampleRate: 48_000, bitDepth: 32, float: true }))]);
-	const interleaved = createFixtureSamples(96_000, (sample) => pcm[Math.floor(sample / 2)]!);
+	const interleaved = createFixtureSamples(96_000, (sample) => pcm[Math.floor(sample / 2)]);
 	const project = createSoundscaperProject({ sampleRate: 48_000 });
 	assert.equal(project.masterChannels, 2);
 	const initial = createExportDialogInitialSettings(project);
@@ -98,9 +98,9 @@ test('a real streamed MP3 plus one leading ID3 tag retains the default stereo480
 		assert.equal(frames, 48_000);
 		const encoded = new Uint8Array(await output.blob.arrayBuffer());
 		assert.equal(new TextDecoder().decode(encoded.subarray(0, 3)), 'ID3');
-		const mpegOffset = 10 + encoded.subarray(6, 10).reduce((size, byte) => size * 128 + byte, 0) + (encoded[5]! & 16 ? 10 : 0);
-		assert.equal((encoded[mpegOffset + 1]! >> 3) & 3, 3, 'the browser default is MPEG1');
-		assert.notEqual(encoded[mpegOffset + 3]! >> 6, 3, 'the actual encoded frame is stereo');
+		const mpegOffset = 10 + encoded.subarray(6, 10).reduce((size, byte) => size * 128 + byte, 0) + (encoded[5] & 16 ? 10 : 0);
+		assert.equal((encoded[mpegOffset + 1] >> 3) & 3, 3, 'the browser default is MPEG1');
+		assert.notEqual(encoded[mpegOffset + 3] >> 6, 3, 'the actual encoded frame is stereo');
 		assert.equal(new TextDecoder().decode(encoded.subarray(mpegOffset + 36, mpegOffset + 40)), 'Xing', 'default VBR uses the32-byte stereo side information');
 		const extra = createAudioMetadataId3Tag({ artist: 'Session artist' });
 		const options = { codecRuntime: createReviewedAudioCodecRuntime() };
@@ -120,8 +120,8 @@ test('a real streamed MP3 plus one leading ID3 tag retains the default stereo480
 				assert.equal(channel.length, 48_000);
 				let energy = 0, crossings = 0;
 				for (let frame = 500; frame < 47_500; frame++) {
-					energy += channel[frame]! ** 2;
-					if (channel[frame - 1]! <= 0 && channel[frame]! > 0) crossings++;
+					energy += channel[frame] ** 2;
+					if (channel[frame - 1] <= 0 && channel[frame] > 0) crossings++;
 				}
 				const rms = Math.sqrt(energy / 47_000);
 				assert.ok(rms > .12 && rms < .16, 'each independent authored channel has real440Hz tone energy');

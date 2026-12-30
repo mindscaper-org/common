@@ -26,7 +26,7 @@ test('shipping effect worker overlaps one normalization read while awaiting each
 				releaseRead();
 			}
 			await new Promise<void>(resolve => setImmediate(resolve));
-			for (const sample of channels[0]!) assert.equal(sample, written++ < 65536 ? Math.fround(.2) : 1);
+			for (const sample of channels[0]) assert.equal(sample, written++ < 65536 ? Math.fround(.2) : 1);
 			active--;
 		},
 	}, new AbortController().signal, () => workers.createWorker(new URL('./helpers/streamed-effect-worker-entry.ts', import.meta.url)));

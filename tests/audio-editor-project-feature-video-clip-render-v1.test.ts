@@ -167,7 +167,7 @@ test('a clip-local video-effects render replaces only its target in a transient 
 
 test('clip-local projection rejects ambiguous video fallbacks and exact binding drift', () => {
 	const { project, report } = fixture();
-	const item = report.items[0]!;
+	const item = report.items[0];
 	assert.throws(
 		() => projectFeatureVideoRenderedFallbackPlayback(project, {
 			...report,
@@ -204,7 +204,7 @@ test('clip-local projection rejects ambiguous video fallbacks and exact binding 
 
 test('an unknown feature cannot activate the first-party clip-local video role', () => {
 	const { project, report } = fixture();
-	const item = report.items[0]!;
+	const item = report.items[0];
 	const result = projectFeatureVideoRenderedFallbackPlayback(project, {
 		...report,
 		counts: { available: 0, unavailable: 0, unknown: 1 },

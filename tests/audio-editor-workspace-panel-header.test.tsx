@@ -149,9 +149,9 @@ test('a grouped header exposes one roving tab stop and activates tabs with point
 		assert.equal(mounted.menuButton.getAttribute('aria-label'), 'Panel menu: History');
 		assert.equal(mounted.dom.container.querySelectorAll('[data-workspace-panel-drag-handle]').length, 2);
 
-		await act(async () => reactProps(tabs[1]!).onClick({}));
+		await act(async () => reactProps(tabs[1]).onClick({}));
 		let prevented = 0;
-		await act(async () => reactProps(tabs[0]!).onKeyDown({
+		await act(async () => reactProps(tabs[0]).onKeyDown({
 			key: 'ArrowRight',
 			currentTarget: tabs[0],
 			preventDefault: () => { prevented += 1; },
@@ -226,7 +226,7 @@ test('the panel menu offers target-relative stacking, tabs, and side-by-side arr
 			['Before', 'As tab', 'After', 'Left', 'Right'].includes(item.querySelector('.context-menu-item-label')?.textContent ?? '')
 		));
 		assert.deepEqual(relationItems.map((item) => item.textContent), ['Before', 'As tab', 'After', 'Left', 'Right']);
-		await act(async () => reactProps(relationItems[1]!).onClick({}));
+		await act(async () => reactProps(relationItems[1]).onClick({}));
 		assert.deepEqual(arrangements, [['metadata', 'tab']]);
 		assert.ok(!mounted.findMenu(), 'choosing a placement closes the complete menu tree');
 	} finally {
@@ -263,7 +263,7 @@ test('the menu lists every dock with the current one checked and disabled, then 
 			'menu items are direct children of the menu so its keyboard navigation reaches them',
 		);
 
-		await act(async () => reactProps(items[4]!).onClick({}));
+		await act(async () => reactProps(items[4]).onClick({}));
 		assert.deepEqual(docks, ['floating']);
 		assert.ok(!mounted.findMenu(), 'choosing a dock closes the menu');
 		assert.equal(menuButton.getAttribute('aria-expanded'), 'false');
@@ -301,7 +301,7 @@ test('a header without dock support offers Close only', async () => {
 		await mounted.openMenu();
 		assert.deepEqual(mounted.menuItemLabels(), ['Close']);
 		assert.equal(mounted.menu().querySelectorAll('[role="separator"]').length, 0);
-		await act(async () => reactProps(mounted.menuItems()[0]!).onClick({}));
+		await act(async () => reactProps(mounted.menuItems()[0]).onClick({}));
 		assert.equal(closes.length, 1);
 	} finally {
 		await mounted.unmount();
@@ -323,7 +323,7 @@ test('meter position menus retain panel commands without rendering a heading row
 		assert.equal(mounted.dom.find('[data-workspace-panel-drag-handle]'), null);
 		await mounted.openMenu();
 		assert.deepEqual(mounted.menuItemLabels(), ['Left', 'Right', 'Top', 'Bottom', 'Floating', 'Close']);
-		await act(async () => reactProps(mounted.menuItems()[2]!).onClick({}));
+		await act(async () => reactProps(mounted.menuItems()[2]).onClick({}));
 		assert.deepEqual(docks, ['top']);
 	} finally {
 		await mounted.unmount();
@@ -339,7 +339,7 @@ test('a keyboard-opened menu focuses its first enabled item while a pointer-open
 		await act(async () => { await delay(5); });
 		assert.equal(ownerDocument.activeElement, menuButton, 'pointer opening keeps focus on the trigger');
 		const items = mounted.menuItems();
-		await act(async () => reactProps(items[1]!).onClick({}));
+		await act(async () => reactProps(items[1]).onClick({}));
 		assert.ok(!mounted.findMenu(), 'choosing Right closes the menu');
 
 		await mounted.openMenu(0);

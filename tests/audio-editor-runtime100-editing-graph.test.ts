@@ -16,15 +16,15 @@ const edge = (id: string, source: { kind: 'track' | 'mixer-node'; id: string }, 
 function folderFixture(count = 200) {
 	const tracks = createFixtureArray(count, (index) => ({ id: `track-${index}`, type: 'audio' }));
 	const folders = tracks.map((_, index) => ({ id: `folder-${index}`, name: `folder-${index}` }));
-	const sequences = [{ id: 'sequence', trackNodes: tracks.flatMap((track, index) => [{ kind: 'folder', id: folders[index]!.id, parentFolderId: null }, { kind: 'track', id: track.id, parentFolderId: folders[index]!.id }]) }];
+	const sequences = [{ id: 'sequence', trackNodes: tracks.flatMap((track, index) => [{ kind: 'folder', id: folders[index].id, parentFolderId: null }, { kind: 'track', id: track.id, parentFolderId: folders[index].id }]) }];
 	const base = createDefaultMixerGraphV21(tracks);
-	const graph = normalizeMixerGraphV21({ ...base, groups: folders.map(folder => strip(folder.id)), edges: [base.edges.at(-1)!, ...tracks.map((track, index) => edge(`assignment:track:${track.id}:mixer-node:${folders[index]!.id}`, { kind: 'track', id: track.id }, { kind: 'mixer-node', id: folders[index]!.id })), ...folders.map(folder => edge(`assignment:mixer-node:${folder.id}:master`, { kind: 'mixer-node', id: folder.id }, { kind: 'master' }))] });
+	const graph = normalizeMixerGraphV21({ ...base, groups: folders.map(folder => strip(folder.id)), edges: [base.edges.at(-1)!, ...tracks.map((track, index) => edge(`assignment:track:${track.id}:mixer-node:${folders[index].id}`, { kind: 'track', id: track.id }, { kind: 'mixer-node', id: folders[index].id })), ...folders.map(folder => edge(`assignment:mixer-node:${folder.id}:master`, { kind: 'mixer-node', id: folder.id }, { kind: 'master' }))] });
 	return { masterChannels: 2, tracks, trackFolders: folders, sequences, graph };
 }
 
 test('E01 take lane normalization indexes normalized lane records in authored order', context => {
 	const lanes = createFixtureArray(400, (index) => ({ id: `lane-${index}` }));
-	const value = { id: 'group', startSample: 0, endSample: 10, lanes, laneOrder: lanes.map(lane => lane.id).reverse(), takes: [{ id: 'take', laneId: lanes[0]!.id }], compRegions: [] };
+	const value = { id: 'group', startSample: 0, endSample: 10, lanes, laneOrder: lanes.map(lane => lane.id).reverse(), takes: [{ id: 'take', laneId: lanes[0].id }], compRegions: [] };
 	let result: ReturnType<typeof normalizeTakeCompGroup> | undefined;
 	const count = visits('find', () => { result = normalizeTakeCompGroup(value); });
 	assert.deepEqual(result?.lanes.map(lane => lane.id), value.laneOrder);
@@ -36,7 +36,7 @@ test('E01 take lane normalization indexes normalized lane records in authored or
 
 test('E02 legacy folder bus validation indexes bus-owning membership once', context => {
 	const fixture = folderFixture();
-	const routes = Object.fromEntries(fixture.tracks.map((track, index) => [track.id, { groupId: fixture.trackFolders[index]!.id }]));
+	const routes = Object.fromEntries(fixture.tracks.map((track, index) => [track.id, { groupId: fixture.trackFolders[index].id }]));
 	const project = { ...fixture, mixer: { groups: fixture.graph.groups, sends: [], routes } };
 	const count = visits('includes', () => validateFolderBusesV13(project));
 	context.diagnostic(`E02 bus membership slots: ${count}`);

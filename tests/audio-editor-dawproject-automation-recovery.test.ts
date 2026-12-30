@@ -17,7 +17,7 @@ function automation(timelines: string) {
 	const plan = buildDawprojectProject(parseDawprojectDocument(xml), { sampleRate, media: new Map(),
 		createStableId: prefix => `${prefix}-${++ordinal}` });
 	const tracks = plan.project.tracks as readonly { gain: number; envelope: readonly { frame: number; value: number }[] }[];
-	return { lane: (plan.project.automationLanes as readonly AutomationLaneV21[])[0], legacy: tracks[0]!, report: plan.report };
+	return { lane: (plan.project.automationLanes as readonly AutomationLaneV21[])[0], legacy: tracks[0], report: plan.report };
 }
 
 function points(unit: string, events: string): string {

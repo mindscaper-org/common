@@ -39,7 +39,7 @@ function observeSourceWrites(runtime: ReturnType<typeof createFixture>['runtime'
 	const commits: string[] = [];
 	const deletes: string[] = [];
 	runtime.store.beginSourceWrite = async sourceId => ({
-		write: async channels => { staged.push(channels[0]![0]!); },
+		write: async channels => { staged.push(channels[0][0]); },
 		commit: async () => { commits.push(sourceId); },
 		abort: async () => undefined,
 	});

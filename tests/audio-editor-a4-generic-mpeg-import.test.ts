@@ -21,7 +21,7 @@ for (const generic of [false, true]) test(`File Import preserves the MPEG progra
 	try {
 		await controller.ready; await controller.actions.project.importFiles([file], { destination: 'timeline' });
 		const project = controller.getSnapshot().project; assert.ok(validateAudioEditorProjectV17(project));
-		assert.equal(project.sources.length, 1); assert.equal(project.sources[0]!.frameCount, 4800);
+		assert.equal(project.sources.length, 1); assert.equal(project.sources[0].frameCount, 4800);
 		assert.equal(nativeCalls, 0, 'The existing packet route owns MPEG gapless geometry regardless of filename.');
 	} finally { globalThis.fetch = originalFetch; await controller.dispose(); }
 });
@@ -37,7 +37,7 @@ test('generic MPEG sniffing skips bounded ID3 payloads and validates a matching 
 	} }
 	const file = new Measured([header, payload, footer, original], 'Download.bin');
 	assert.equal(await inspectStreamedAudioImportFile(file), true); assert.ok(largest <= 10);
-	footer[9] = footer[9]! ^ 1;
+	footer[9] = footer[9] ^ 1;
 	assert.equal(await inspectStreamedAudioImportFile(new File([header, payload, footer, original], file.name)), false);
 	assert.equal(await inspectStreamedAudioImportFile(new File([header.subarray(0, 9)], file.name)), false);
 });
@@ -46,11 +46,11 @@ test('generic MPEG sniffing preserves explicit identities, free-format and malfo
 	const { inspectStreamedAudioImportFile } = await import('../src/common/editor/streamed-audio-content-admission.ts');
 	const bytes = new Uint8Array(await (await crcOffsetMp3Fixture('unprotected')).arrayBuffer());
 	for (const [name, type] of [['Recording.wav', ''], ['Recording.aiff', ''], ['Recording.bin', 'audio/aiff']]) {
-		assert.equal(await inspectStreamedAudioImportFile(new File([bytes], name!, { type })), false);
+		assert.equal(await inspectStreamedAudioImportFile(new File([bytes], name, { type })), false);
 	}
 	assert.equal(await inspectStreamedAudioImportFile(new File([], 'Recording.mp3')), true, 'Existing named admission remains the decoder’s decision.');
 	for (const [index, value] of [[1, 0xe9], [2, 0], [3, 2], [577, 0xe9], [578, 0x9c], [579, 0]]) {
-		const changed = bytes.slice(); changed[index!] = value!;
+		const changed = bytes.slice(); changed[index] = value;
 		assert.equal(await inspectStreamedAudioImportFile(new File([changed], 'Recording.bin')), false);
 	}
 	assert.equal(await inspectStreamedAudioImportFile(new File([bytes.subarray(0, 580)], 'Short.bin')), false);

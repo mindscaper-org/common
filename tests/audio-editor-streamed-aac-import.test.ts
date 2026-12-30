@@ -106,15 +106,15 @@ test('fragmented native AAC import trims its validated priming and partial final
 	const values: number[] = [];
 	await prepared.stream({ chunkFrames: 127, onChunk(channels) {
 		assert.equal(channels.length, 2);
-		assert.ok(channels[0]!.length <= 127);
+		assert.ok(channels[0].length <= 127);
 		assert.deepEqual(channels[0], channels[1]);
-		values.push(...channels[0]!);
+		values.push(...channels[0]);
 	} });
 	assert.deepEqual(values, createFixtureArray(1030, (index) => index + 1024));
 	assert.equal(seen.packets, 3); assert.equal(seen.closedData, 3); assert.equal(seen.closedDecoders, 1); assert.equal(seen.flushes, 1);
 	const noPriming = await prepareStreamedAudioImport(await encodedFixture(1030, { packets: 2 }));
 	const unshifted: number[] = [];
-	await noPriming.stream({ chunkFrames: 127, onChunk(channels) { unshifted.push(...channels[0]!); } });
+	await noPriming.stream({ chunkFrames: 127, onChunk(channels) { unshifted.push(...channels[0]); } });
 	assert.deepEqual(unshifted, createFixtureArray(1030, (index) => index));
 	assert.equal(seen.packets, 5); assert.equal(seen.closedData, 5); assert.equal(seen.closedDecoders, 2); assert.equal(seen.flushes, 2);
 }));
@@ -147,7 +147,7 @@ test('desktop AAC prefers the main provider and preserves validated priming and 
 	assert.equal(calls, 0);
 	assert.equal(prepared.descriptor.frameCount, 1030);
 	const values: number[] = [];
-	await prepared.stream({ chunkFrames: 127, onChunk(channels) { values.push(...channels[0]!); } });
+	await prepared.stream({ chunkFrames: 127, onChunk(channels) { values.push(...channels[0]); } });
 	assert.deepEqual(values, createFixtureArray(1030, (index) => index + 1024));
 	assert.equal(calls, 1);
 	assert.equal(seen.constructors, 0);
@@ -157,7 +157,7 @@ test('desktop AAC prefers the main provider and preserves validated priming and 
 test('desktop AAC uses packet decoding when no main provider is supplied', async () => withNativeAacFixture(async seen => {
 	const prepared = await prepareStreamedAudioImport(await encodedFixture(1030), { desktop: true, reviewedFallback: false });
 	let frames = 0;
-	await prepared.stream({ chunkFrames: 127, onChunk(channels) { frames += channels[0]!.length; } });
+	await prepared.stream({ chunkFrames: 127, onChunk(channels) { frames += channels[0].length; } });
 	assert.equal(frames, 1030);
 	assert.equal(seen.constructors, 1);
 	assert.equal(seen.packets, 3);
@@ -171,7 +171,7 @@ test('desktop AAC with encoded timeline gaps retains packet decoding without inv
 		} },
 	});
 	const pcm: number[] = [];
-	await prepared.stream({ chunkFrames: 127, onChunk(channels) { pcm.push(...channels[0]!); } });
+	await prepared.stream({ chunkFrames: 127, onChunk(channels) { pcm.push(...channels[0]); } });
 	assert.equal(pcm.length, 3172);
 	assert.equal(pcm[1023], 1023);
 	assert.deepEqual(pcm.slice(1024, 1124), new Array<number>(100).fill(0));
@@ -203,7 +203,7 @@ test('a full presentation edit does not subtract tagged AAC priming twice', asyn
 	view.setInt32(edit + 16, 0);
 	const prepared = await prepareStreamedAudioImport(new Blob([edited]));
 	const values: number[] = [];
-	await prepared.stream({ chunkFrames: 127, onChunk(channels) { values.push(...channels[0]!); } });
+	await prepared.stream({ chunkFrames: 127, onChunk(channels) { values.push(...channels[0]); } });
 	assert.equal(prepared.descriptor.frameCount, 1030);
 	assert.deepEqual(values, createFixtureArray(1030, (index) => index + 1024));
 }));

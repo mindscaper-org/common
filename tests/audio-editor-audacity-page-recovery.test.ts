@@ -25,9 +25,9 @@ test('normal Audacity recovery salvages broken overflow prefixes and streams exa
 			() => assert.fail('planning must not read PCM'), { planAudio: true, recover: true });
 		assert.equal(decoded.project.clips[0].timelineStartFrame, 96000);
 		const samples: number[] = [];
-		const plan = decoded.sources[0]!;
+		const plan = decoded.sources[0];
 		assert.ok('channelPlans' in plan);
-		for await (const channels of streamAup4SourceAudio(plan, recovered.readSamples)) samples.push(...channels[0]!);
+		for await (const channels of streamAup4SourceAudio(plan, recovered.readSamples)) samples.push(...channels[0]);
 		assert.equal(samples.length, 8192);
 		const firstSilent = samples.indexOf(0);
 		assert.ok(firstSilent > 0 && firstSilent < 8192);
@@ -49,12 +49,12 @@ for (const clipFrames of [8192, 64]) test(`Audacity recovery does not claim reco
 		const decoded = await decodeAudacityProjectTree(recovered.validation.document.root,
 			() => assert.fail('planning must not read PCM'), { planAudio: true, recover: true });
 		assert.deepEqual([decoded.project.clips[0].timelineStartFrame, decoded.project.clips[0].durationFrames], [96_000, clipFrames]);
-		const plan = decoded.sources[0]!;
+		const plan = decoded.sources[0];
 		assert.ok('channelPlans' in plan);
 		let count = 0;
 		for await (const chunk of streamAup4SourceAudio(plan, recovered.readSamples)) {
-			assert.ok(chunk[0]!.every(sample => sample === 0));
-			count += chunk[0]!.length;
+			assert.ok(chunk[0].every(sample => sample === 0));
+			count += chunk[0].length;
 		}
 		assert.equal(count, clipFrames);
 		assert.equal(recovered.validation.compatibilityReport.items.find(item => item.code === 'RECOVERED_AUDIO_SILENCE')?.data.silentFrames, clipFrames);
@@ -77,7 +77,7 @@ for (const damageOverflow of [false, true]) test(`Audacity recovery reports exac
 		for (const plan of decoded.sources) {
 			assert.ok('channelPlans' in plan);
 			const pcm: number[] = [];
-			for await (const chunk of streamAup4SourceAudio(plan, recovered.readSamples)) pcm.push(...chunk[0]!);
+			for await (const chunk of streamAup4SourceAudio(plan, recovered.readSamples)) pcm.push(...chunk[0]);
 			assert.deepEqual(pcm, createFixtureArray(plan.frameCount, (index) => index >= 64 && index % 4 === 0
 				? 0 : index % 2 ? -0.125 : 0.25));
 		}
@@ -101,11 +101,11 @@ test('raw-page recovery restores readable audio inside an originally grouped los
 		const decoded = await decodeAudacityProjectTree(recovered.validation.document.root,
 			() => assert.fail('planning must not read PCM'), { planAudio: true, recover: true });
 		assert.equal(decoded.project.clips[0]?.durationFrames, 8195);
-		const plan = decoded.sources[0]!;
+		const plan = decoded.sources[0];
 		assert.ok('channelPlans' in plan);
 		assert.deepEqual(plan.channelPlans[0]?.blocks.map(({ blockId, start, frameCount }) => [blockId, start, frameCount]), [[1, 0, 8192], [-3, 8192, 3]]);
 		const samples: number[] = [];
-		for await (const channels of streamAup4SourceAudio(plan, recovered.readSamples)) samples.push(...channels[0]!);
+		for await (const channels of streamAup4SourceAudio(plan, recovered.readSamples)) samples.push(...channels[0]);
 		const firstSilent = samples.indexOf(0);
 		assert.ok(firstSilent > 0 && firstSilent < 8192);
 		assert.deepEqual(samples.slice(0, firstSilent), createFixtureArray(firstSilent, (index) => index % 2 ? -0.5 : 0.25));
@@ -140,10 +140,10 @@ for (const authoredMiddleLength of [true, false]) test(`ordinary Audacity recove
 		assert.deepEqual([clip.timelineStartFrame, clip.durationFrames], [96_000, 18_195]);
 		assert.ok(!recovered.validation.compatibilityReport.items.some(item => item.code === 'RECOVERY_CLIP_OMITTED'));
 		assert.equal(recovered.validation.compatibilityReport.items.find(item => item.code === 'RECOVERED_SQLITE_PAGE_AUDIO')?.data.blocks, 2);
-		const plan = decoded.sources[0]!;
+		const plan = decoded.sources[0];
 		assert.ok('channelPlans' in plan);
 		const samples: number[] = [];
-		for await (const channels of streamAup4SourceAudio(plan, recovered.readSamples)) samples.push(...channels[0]!);
+		for await (const channels of streamAup4SourceAudio(plan, recovered.readSamples)) samples.push(...channels[0]);
 		assert.equal(samples.length, 18_195);
 		assert.equal(samples[0], 0);
 		assert.deepEqual(samples.slice(8193, 8195), [0.125, -0.125]);

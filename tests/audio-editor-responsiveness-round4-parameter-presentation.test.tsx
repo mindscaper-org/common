@@ -72,7 +72,7 @@ test('Soundscaper Audacity enum option localization is retained across live valu
 		}
 		assert.equal(labelReads, first, 'live numeric changes must not relocalize immutable enum choices');
 		assert.equal(Number(dom.one('[data-effect-param="targetLufs"]').querySelector('input')?.value), -42);
-		copy = { ...ENGLISH_COPY, [options[0]!.labelKey]: 'Localized loudness' };
+		copy = { ...ENGLISH_COPY, [options[0].labelKey]: 'Localized loudness' };
 		await act(async () => root.render(<EffectParameterEditor {...editorProps} copy={copy} effect={effect} />));
 		assert.match(dom.one('[data-effect-param="mode"]').textContent, /Localized loudness/u);
 		effect = { id: 'selection-effect', type: 'audacity-distortion', params: audioSelectionEffectDefaults('audacity-distortion') };

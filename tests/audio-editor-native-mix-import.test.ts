@@ -34,7 +34,7 @@ test('SoundCraft imports gain/pan/mute/send curves, clip envelopes, buses and op
 	assert.equal(project.mixer.groups[0]?.name, 'Reverb');
 	assert.equal(project.mixer.edges.filter(edge => edge.kind === 'send').length, 1);
 	assert.equal((project.automationLanes as readonly AutomationLaneV21[]).length, 4);
-	assert.ok(Math.abs(evaluateAutomationLaneAtFrameV21(project.automationLanes[0]!, 24000, { sampleRate: 48000 })! - 10 ** (-10 / 20)) < 2e-5);
+	assert.ok(Math.abs(evaluateAutomationLaneAtFrameV21(project.automationLanes[0], 24000, { sampleRate: 48000 }) - 10 ** (-10 / 20)) < 2e-5);
 	assert.equal((project.tracks[0] as AudioTrackLeaf).effects[0]?.type, 'missing');
 	assert.match(JSON.stringify((project.tracks[0] as AudioTrackLeaf).effects[0]), /AQID/u);
 	const envelope = (project.clips[0] as AudioClipLeaf).envelope;
@@ -50,7 +50,7 @@ test('Ardour imports track gain/pan/mute automation, region envelopes, bus routi
 	const { project } = read('Mix.ardour', xml);
 	assert.equal(project.mixer.groups[0]?.name, 'Bus');
 	assert.equal((project.automationLanes as readonly AutomationLaneV21[]).length, 1);
-	assert.equal(evaluateAutomationLaneAtFrameV21(project.automationLanes[0]!, 24000, { sampleRate: 48000 }), .5);
+	assert.equal(evaluateAutomationLaneAtFrameV21(project.automationLanes[0], 24000, { sampleRate: 48000 }), .5);
 	assert.equal((project.tracks[0] as AudioTrackLeaf).effects[0]?.type, 'missing');
 	assert.equal((project.clips[0] as AudioClipLeaf).envelope[0]?.value, .1);
 	assert.ok(project.mixer.edges.some(edge => edge.source.kind === 'track' && edge.destination.kind === 'mixer-node'));
@@ -69,22 +69,22 @@ for (const held of [false, true]) test(`Ardour combines active ${held ? 'held' :
 	const { project, plan } = read('Mix.ardour', ardourTrimAndFader(held ? '0 .5\n24000 1' : '0 .5\n48000 1', held ? 'Discrete' : 'Linear'));
 	assert.equal(project.tracks[0]?.gain, .05);
 	assert.equal(project.automationLanes.length, 1);
-	const lane = project.automationLanes[0]!;
+	const lane = project.automationLanes[0];
 	assert.equal(lane.address.kind, 'strip');
 	assert.equal(lane.address.parameterId, 'gain');
 	for (const frame of [0, 12005, 23999, 24000, 36011, 48000]) {
 		const trim = held ? frame < 24000 ? .5 : 1 : .5 + frame / 96000;
 		const fader = .25 + frame / 96000;
-		assert.ok(Math.abs(evaluateAutomationLaneAtFrameV21(lane, frame, { sampleRate: 48000 })! - .8 * trim * fader) < 1e-5, `frame ${frame}`);
+		assert.ok(Math.abs(evaluateAutomationLaneAtFrameV21(lane, frame, { sampleRate: 48000 }) - .8 * trim * fader) < 1e-5, `frame ${frame}`);
 	}
 	assert.ok(!plan.report.items.some(item => item.code === 'ardour.combined-gain-automation-omitted'));
 });
 
 test('Ardour combined gain retains a discrete jump on a higher-rate project grid', () => {
 	const { project } = read('Mix.ardour', ardourTrimAndFader('0 .5\n24000 1', 'Discrete'), 96000);
-	const lane = project.automationLanes[0]!;
-	assert.ok(Math.abs(evaluateAutomationLaneAtFrameV21(lane, 47999, { sampleRate: 96000 })! - .2) < 1e-5);
-	assert.ok(Math.abs(evaluateAutomationLaneAtFrameV21(lane, 48000, { sampleRate: 96000 })! - .4) < 1e-5);
+	const lane = project.automationLanes[0];
+	assert.ok(Math.abs(evaluateAutomationLaneAtFrameV21(lane, 47999, { sampleRate: 96000 }) - .2) < 1e-5);
+	assert.ok(Math.abs(evaluateAutomationLaneAtFrameV21(lane, 48000, { sampleRate: 96000 }) - .4) < 1e-5);
 });
 
 test('Ardour retains readable fader automation when trim automation has no usable clock', () => {
@@ -93,8 +93,8 @@ test('Ardour retains readable fader automation when trim automation has no usabl
 	assert.equal(project.automationLanes.length, 2);
 	const gain = project.automationLanes.find(lane => lane.address.parameterId === 'gain')!;
 	assert.deepEqual(gain.points.map(point => point.position), [0, 48000]);
-	assert.ok(Math.abs(gain.points[0]!.value - .025) < 1e-8);
-	assert.ok(Math.abs(gain.points[1]!.value - .075) < 1e-8);
+	assert.ok(Math.abs(gain.points[0].value - .025) < 1e-8);
+	assert.ok(Math.abs(gain.points[1].value - .075) < 1e-8);
 	assert.ok(plan.report.items.some(item => item.code === 'ardour.automation-clock-unsupported'));
 	assert.ok(!plan.report.items.some(item => item.code === 'ardour.combined-gain-automation-omitted'));
 });
@@ -106,7 +106,7 @@ function denseArdourEvents(repeat: number, count = 4200) {
 test('Ardour imports a dense held gain curve when redundant held points can be removed exactly', () => {
 	const list = `<Automation><AutomationList automation-id="gain" interpolation-style="Discrete" state="Play"><events>${denseArdourEvents(2)}</events></AutomationList></Automation>`;
 	const { project, plan } = read('Mix.ardour', ardourSession().replace('</Processor>', `${list}</Processor>`));
-	const lane = project.automationLanes[0]!;
+	const lane = project.automationLanes[0];
 	assert.ok(lane.points.length <= 4096);
 	for (let frame = 0; frame < 16804; frame += 1) {
 		const heldPoint = Math.min(2099, Math.floor(frame / 8));
@@ -123,7 +123,7 @@ test('Ardour imports the remaining mix and preserves an irreducible bus curve in
 	assert.equal(project.clips.length, 1);
 	const bus = project.mixer.groups.find(strip => strip.name === 'Dense bus')!;
 	assert.equal(bus.gain, .125);
-	assert.deepEqual(project.automationLanes.map(lane => lane.address), [{ kind: 'strip', strip: { kind: 'track', id: project.tracks[0]!.id }, parameterId: 'gain' }]);
+	assert.deepEqual(project.automationLanes.map(lane => lane.address), [{ kind: 'strip', strip: { kind: 'track', id: project.tracks[0].id }, parameterId: 'gain' }]);
 	const warning = plan.report.items.find(item => item.code === 'ardour.automation-capacity-omitted');
 	assert.equal(warning?.severity, 'warning');
 	assert.equal(warning.data.retainedCurve, true);
@@ -164,7 +164,7 @@ test('Ardour preserves a cut when its envelope alone exceeds the project travers
 
 test('Framescaper retains the same native mix graph and automation during product construction', () => {
 	const session = soundcraftSession();
-	const track = session.tracks[0]!;
+	const track = session.tracks[0];
 	const authored = { ...session, tracks: [{ ...track, automation: [{ param: 'Volume', enabled: true, points: [{ at: 0, value: -20 }, { at: 48000, value: 0 }] }] }] };
 	const { plan } = read('Mix.scraft', JSON.stringify(authored));
 	const project = createFramescaperProject(undefined, plan.project);
@@ -173,7 +173,7 @@ test('Framescaper retains the same native mix graph and automation during produc
 });
 
 test('SoundCraft recovers aux/master strips, marker ranges and stepped tempo metadata', () => {
-	const session = soundcraftSession(); const source = session.tracks[0]!;
+	const session = soundcraftSession(); const source = session.tracks[0];
 	const { project } = read('Mix.scraft', JSON.stringify({ ...session,
 		busses: [{ id: 80, name: 'Wet input', format: 'Stereo' }],
 		tempo: { tempos: [{ tick: 0, bpm: 100 }, { tick: 1920, bpm: 140 }], meters: [{ tick: 0, numerator: 3, denominator: 4 }, { tick: 5760, numerator: 5, denominator: 8 }] },
@@ -190,7 +190,7 @@ test('SoundCraft recovers aux/master strips, marker ranges and stepped tempo met
 });
 
 test('SoundCraft folders retain ancestry and a single structural mute gate', () => {
-	const session = soundcraftSession(), track = session.tracks[0]!;
+	const session = soundcraftSession(), track = session.tracks[0];
 	const { project } = read('Folders.scraft', JSON.stringify({ ...session, tracks: [
 		{ ...track, folder: 90 }, { ...track, id: 90, kind: 'Folder', name: 'Dialogue folder', playlists: [], mixer: { ...track.mixer, mute: true } },
 	] }));

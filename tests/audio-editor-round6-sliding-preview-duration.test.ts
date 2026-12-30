@@ -67,10 +67,10 @@ for (const scenario of [
 		setStatus() {},
 	});
 	assert.equal(await preview(), true);
-	assert.equal(played[0]!.length, Math.min(sampleRate * 6, expected.length));
+	assert.equal(played[0].length, Math.min(sampleRate * 6, expected.length));
 	let residual = 0;
-	for (let frame = sampleRate; frame < Math.min(sampleRate * 3, played[0]!.length); frame++) {
-		residual = Math.max(residual, Math.abs(played[0]![frame]! - expected[frame]!));
+	for (let frame = sampleRate; frame < Math.min(sampleRate * 3, played[0].length); frame++) {
+		residual = Math.max(residual, Math.abs(played[0][frame] - expected[frame]!));
 	}
 	assert.ok(residual < 1e-6, `the actual preview PCM differs from Apply by ${residual}`);
 	const processingFrames = scenario.complete ? frames : Math.min(frames, sampleRate * 6);

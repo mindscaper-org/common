@@ -15,7 +15,7 @@ test('left trimming retains independently held controller and program state for 
 			{ frame: 8000, status: 255, metaType: 0x21, data: [0] },
 		] }] });
 	const created = await f.service.importDocument(parseMidiFile(input, { sampleRate: 8000 }));
-	await f.service.resizeClip(created[0]!.clipId, { timelineStartFrame: 0, sourceStartFrame: 4000, durationFrames: 16_000 });
+	await f.service.resizeClip(created[0].clipId, { timelineStartFrame: 0, sourceStartFrame: 4000, durationFrames: 16_000 });
 	await f.service.exportFile('midi');
 	const bytes = f.saves[0]?.bytes;
 	assert.ok(bytes instanceof Uint8Array);
@@ -23,9 +23,9 @@ test('left trimming retains independently held controller and program state for 
 	let port = 0;
 	const volumes = new Map<number, number>(), programs = new Map<number, number>();
 	for (const event of track.events ?? []) {
-		if (event.metaType === 0x21) port = event.data[0]!;
-		if (event.status === 0xb0 && event.data[0] === 7) volumes.set(port, event.data[1]!);
-		if (event.status === 0xc0) programs.set(port, event.data[0]!);
+		if (event.metaType === 0x21) port = event.data[0];
+		if (event.status === 0xb0 && event.data[0] === 7) volumes.set(port, event.data[1]);
+		if (event.status === 0xc0) programs.set(port, event.data[0]);
 	}
 	assert.deepEqual([...volumes], [[0, 0], [1, 127]]);
 	assert.deepEqual([...programs], [[0, 40], [1, 16]]);
@@ -40,7 +40,7 @@ test('a pedal on another port cannot invent a sustained note after trimming past
 			{ frame: 0, status: 255, metaType: 0x21, data: [0] },
 		] }] });
 	const created = await f.service.importDocument(parseMidiFile(bytes, { sampleRate: 8000 }));
-	await f.service.resizeClip(created[0]!.clipId, { timelineStartFrame: 0, sourceStartFrame: 8000, durationFrames: 8000 });
+	await f.service.resizeClip(created[0].clipId, { timelineStartFrame: 0, sourceStartFrame: 8000, durationFrames: 8000 });
 	await f.service.exportFile('midi');
 	const output = f.saves[0]?.bytes;
 	assert.ok(output instanceof Uint8Array);

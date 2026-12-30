@@ -33,9 +33,9 @@ for (const action of ['paste', 'import', 'generate'] as const) test(`${action} p
 	const clip = edited.clips[0], source = edited.sources[0], track = edited.tracks[0];
 	assert.ok(clip?.kind === 'audio' && source?.kind === 'audio' && track);
 	assert.deepEqual([clip.timelineStartFrame, clip.sourceStartFrame, clip.durationFrames, clip.sourceDurationFrames],
-		[0, 0, action === 'generate' ? 720_000 : 24_000, action === 'generate' ? 720_000 : pcm[0]!.length]);
+		[0, 0, action === 'generate' ? 720_000 : 24_000, action === 'generate' ? 720_000 : pcm[0].length]);
 	assert.deepEqual([source.sampleRate, source.frameCount, source.channelCount],
-		[action === 'paste' ? 48_000 : 24_000, action === 'generate' ? 720_000 : pcm[0]!.length, 1]);
+		[action === 'paste' ? 48_000 : 24_000, action === 'generate' ? 720_000 : pcm[0].length, 1]);
 	assert.equal(clip.sourceId, source.id); assert.deepEqual(track.clipIds, [clip.id]);
 	assert.ok(track.spectrogram && typeof track.spectrogram === 'object' && 'maximumFrequency' in track.spectrogram);
 	assert.equal(track.spectrogram.maximumFrequency, 12_000);
@@ -47,7 +47,7 @@ for (const action of ['paste', 'import', 'generate'] as const) test(`${action} p
 			assert.equal(channels.length, 1); assert.equal(channels[0]?.length, 720_000);
 			let maximumError = 0;
 			for (let frame = 0; frame < 720_000; frame++) maximumError = Math.max(maximumError,
-				Math.abs(channels[0][frame]! - .8 * Math.sin(2 * Math.PI * 440 * frame / 24_000)));
+				Math.abs(channels[0][frame] - .8 * Math.sin(2 * Math.PI * 440 * frame / 24_000)));
 			assert.ok(maximumError < 1e-6, `independent default Tone PCM error ${maximumError}`);
 		}
 	});

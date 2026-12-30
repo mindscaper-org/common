@@ -35,12 +35,12 @@ test('one body-custody operation admits its external plan once across all source
 	assert.equal(framescaperNativeProjectPlanBodyMetadataMatches(plan, inputs, bodies), true);
 	assert.equal(planClones, 1, 'source count does not multiply complete canonical plan clones');
 	context.mock.restoreAll();
-	assert.equal(framescaperNativeProjectPlanBodyMetadataMatches(plan, inputs, [...bodies, bodies[0]!]), false);
+	assert.equal(framescaperNativeProjectPlanBodyMetadataMatches(plan, inputs, [...bodies, bodies[0]]), false);
 	assert.equal(framescaperNativeProjectPlanBodyMetadataMatches(plan, inputs, bodies.slice(1)), false);
-	const original = bodies[0]!.sha256; bodies[0]!.sha256 = 'ff'.repeat(32);
+	const original = bodies[0].sha256; bodies[0].sha256 = 'ff'.repeat(32);
 	assert.equal(framescaperNativeProjectPlanBodyMetadataMatches(plan, inputs, bodies), false, 'new calls observe mutable caller inventories');
-	bodies[0]!.sha256 = original;
-	assert.deepEqual(framescaperNativeOriginalBodyForInput(plan, inputs[0]!, bodies), bodies[0]);
+	bodies[0].sha256 = original;
+	assert.deepEqual(framescaperNativeOriginalBodyForInput(plan, inputs[0], bodies), bodies[0]);
 });
 
 

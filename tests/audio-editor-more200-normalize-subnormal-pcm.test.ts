@@ -20,9 +20,9 @@ for (const independent of [false, true]) for (const removeDc of [false, true]) {
 			{ peakDb: -1, applyGain: true, removeDc, stereoIndependent: independent });
 		assert.ok(output.every(channel => channel.every(Number.isFinite)), 'normalization must deliver finite PCM');
 		const target = 10 ** (-1 / 20);
-		assert.ok(Math.abs(output[0]![1]! - target) < 1e-6);
-		assert.ok(Math.abs(output[1]![1]! - target * (independent ? 1 : input[1]![1]! / input[0]![1]!)) < 1e-6);
-		assert.equal(output[0]![0], 0); assert.equal(output[0]![2], 0);
+		assert.ok(Math.abs(output[0][1] - target) < 1e-6);
+		assert.ok(Math.abs(output[1][1] - target * (independent ? 1 : input[1][1] / input[0][1])) < 1e-6);
+		assert.equal(output[0][0], 0); assert.equal(output[0][2], 0);
 		assert.deepEqual(channels, before);
 	});
 }
@@ -32,7 +32,7 @@ test('Normalize retains its ordinary single-precision output and silent-channel 
 	const output = applyAudacityEffect('audacity-normalize', input, 48_000,
 		{ peakDb: -1, applyGain: true, removeDc: false, stereoIndependent: true });
 	const multiplier = Math.fround(10 ** (-1 / 20) / .5);
-	assert.deepEqual(output, [Float32Array.from(input[0]!, sample => sample * multiplier), new Float32Array(4)]);
+	assert.deepEqual(output, [Float32Array.from(input[0], sample => sample * multiplier), new Float32Array(4)]);
 });
 
 test('Normalize can raise the smallest finite Float32 samples without amplifying silence', () => {
@@ -57,6 +57,6 @@ test('Normalize retains a representable quiet target when the gain rounds down t
 	assert.deepEqual(channels, [input]);
 	const output = applyAudacityEffect('audacity-normalize', channels, 48_000,
 		{ peakDb: -145, applyGain: true, removeDc: false });
-	assert.ok(Math.abs(output[0]![1]! / (10 ** (-145 / 20)) - 1) < 1e-6);
-	assert.equal(output[0]![3], -output[0]![1]!);
+	assert.ok(Math.abs(output[0][1] / (10 ** (-145 / 20)) - 1) < 1e-6);
+	assert.equal(output[0][3], -output[0][1]);
 });

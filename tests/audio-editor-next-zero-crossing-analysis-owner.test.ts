@@ -34,9 +34,9 @@ test('NP006: retired zero-crossing cleanup cannot clear a newer Levels analysis 
 	const current = controller.actions.analysis.run('master');
 	await waitForRequests(2);
 	assert.equal(controller.getSnapshot().analysisProcessing, true);
-	requests[0]!(); await retired;
+	requests[0](); await retired;
 	assert.equal(controller.getSnapshot().analysisProcessing, true, 'the newer Analyze Levels request still owns busy state');
-	requests[1]!(); await current;
+	requests[1](); await current;
 	assert.equal(controller.getSnapshot().analysisProcessing, false);
 
 	async function waitForRequests(count: number) {

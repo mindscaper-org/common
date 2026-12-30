@@ -15,7 +15,7 @@ test('opening nested SoundCraft folders builds a contiguous track tree', () => {
 	const parent = project.trackFolders.find(folder => folder.name === 'Parent')!;
 	const child = project.trackFolders.find(folder => folder.name === 'Child')!;
 	assert.ok(parent); assert.ok(child);
-	const nodes = project.sequences[0]!.trackNodes;
+	const nodes = project.sequences[0].trackNodes;
 	assert.equal(nodes.find(node => node.id === child.id)?.parentFolderId, parent.id);
 	const childTrack = project.tracks.find(track => track.name === 'Child audio')!;
 	assert.equal(nodes.find(node => node.id === childTrack.id)?.parentFolderId, child.id);

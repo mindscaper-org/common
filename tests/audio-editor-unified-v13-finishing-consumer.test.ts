@@ -353,8 +353,8 @@ test('a grade on a later clip is excluded from a selected range in both exact pl
 	const options = framescaperV20Options();
 	const clips = options.clips as Record<string, unknown>[];
 	const tracks = options.tracks as { clipIds: string[] }[];
-	clips.push({ ...clips[0]!, id: 'later-clip', sequenceStartFrame: 12 });
-	tracks[0]!.clipIds.push('later-clip');
+	clips.push({ ...clips[0], id: 'later-clip', sequenceStartFrame: 12 });
+	tracks[0].clipIds.push('later-clip');
 	const authored = finishing({ processors: [], grade: null });
 	const project = createFramescaperProjectFinishing(PROFILE, {
 		...options, videoTransitionsByTrackId: { 'video-track': [] },
@@ -428,7 +428,7 @@ function scaledGrayRgba(frame: ReturnType<typeof square>, scale: number) {
 	const values = createFixtureArray(width * height, (index) => {
 		const x = index % width;
 		const y = Math.floor(index / width);
-		return Math.round(frame.samples[Math.floor(y / scale) * frame.width + Math.floor(x / scale)]! * 255);
+		return Math.round(frame.samples[Math.floor(y / scale) * frame.width + Math.floor(x / scale)] * 255);
 	});
 	return rgba(width, height, values);
 }
@@ -438,7 +438,7 @@ function centroidX(frame: Readonly<{ width: number; height: number; pixels: Uint
 	let total = 0;
 	for (let y = 0; y < frame.height; y += 1) {
 		for (let x = 0; x < frame.width; x += 1) {
-			const value = frame.pixels[(y * frame.width + x) * 4]!;
+			const value = frame.pixels[(y * frame.width + x) * 4];
 			weighted += value * x;
 			total += value;
 		}

@@ -25,7 +25,7 @@ for (const slotKind of ['static', 'timeline', 'event'] as const) test(`independe
 
 test('independently written linked AAF MIDI locators resolve companion bytes', () => {
 	const document = parseAafDocument(createReferenceMidiAaf({ embedded: false }));
-	const reference = document.media[0]!;
+	const reference = document.media[0];
 	assert.equal(reference.path, 'file:///MIDI/Score.mid');
 	assert.equal(reference.blob, undefined);
 	let id = 0;

@@ -44,9 +44,9 @@ test('the main operation route gives Sherpa exact model, input and output custod
 			sourceStartFrame: 0, sourceEndFrame: 8, linkMembershipSha256: 'b'.repeat(64), timingAuthoritySha256: 'c'.repeat(64) },
 		models: [{ modelId: 'gtcrn', version: '1.0.0', artifactSha256s: [pin.sha256] }], inputs: [input], outputs: [output] });
 	assert.equal(outcome.outcome, 'completed'); assert.equal(requests.length, 1);
-	assert.equal(requests[0]!.jobId, jobId); assert.equal(requests[0]!.modelId, 'gtcrn');
-	assert.deepEqual(requests[0]!.models, [{ modelId: 'gtcrn', version: '1.0.0', artifactRole: 'gtcrn_simple',
+	assert.equal(requests[0].jobId, jobId); assert.equal(requests[0].modelId, 'gtcrn');
+	assert.deepEqual(requests[0].models, [{ modelId: 'gtcrn', version: '1.0.0', artifactRole: 'gtcrn_simple',
 		path: '/models/verified-gtcrn', byteLength: 1, sha256: pin.sha256 }]);
 	if (outcome.outcome !== 'completed') throw new Error('Expected completion');
-	assert.equal(outcome.result.outputs[0]!.sha256, fixtureSha256(body));
+	assert.equal(outcome.result.outputs[0].sha256, fixtureSha256(body));
 });

@@ -42,7 +42,7 @@ test('AAF File Open keeps linear SourceClip fades on the composition edit clock'
 	], 'Voice fades.aaf'));
 	assert.ok(result);
 	assert.ok(validateCurrentAudioEditorProject(result.project));
-	const clip = result.project.clips[0]!;
+	const clip = result.project.clips[0];
 	assert.ok(clip.kind === 'audio');
 	assert.deepEqual([clip.timelineStartFrame, clip.durationFrames, clip.sourceStartFrame], [24000, 24000, 11025]);
 	assert.deepEqual([clip.fadeInFrames, clip.fadeOutFrames], [4800, 7200]);

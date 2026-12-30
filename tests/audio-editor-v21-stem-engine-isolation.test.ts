@@ -248,7 +248,7 @@ class TestAudioBuffer {
 		this.channels = createFixtureArray(numberOfChannels, () => new Float32Array(length));
 	}
 
-	getChannelData(channel: number): Float32Array { return this.channels[channel]!; }
+	getChannelData(channel: number): Float32Array { return this.channels[channel]; }
 
 	copyToChannel(sourceValue: Float32Array, channel: number, offset = 0): void {
 		this.getChannelData(channel).set(sourceValue, offset);

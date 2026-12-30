@@ -116,7 +116,7 @@ test('aborting interrupts a body read that has not produced another chunk', asyn
 	const cancelled: unknown[] = [];
 	const response = new Response(new ReadableStream<Uint8Array>({
 		start(controller) { closeStream = () => { controller.close(); }; },
-		pull: () => new Promise<void>(() => {}),
+		pull: () => new Promise(() => {}),
 		cancel(reason) { cancelled.push(reason); },
 	}));
 	const abort = new AbortController();

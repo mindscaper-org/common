@@ -45,7 +45,7 @@ test('Auto-Tune preparation coalesces loads, retries failures, and admits every 
 				: { mixer: { [scope === 'group' ? 'groups' : 'sends']: [owner] } };
 			await ensureProjectWorklets(scoped as unknown as BaseAudioContext, project);
 			assert.equal(scoped.audioWorkletModules.length, 0);
-			owner.effects[0]!.enabled = true;
+			owner.effects[0].enabled = true;
 			owner.effectsActive = false;
 			await ensureProjectWorklets(scoped as unknown as BaseAudioContext, project);
 			assert.equal(scoped.audioWorkletModules.length, 0);

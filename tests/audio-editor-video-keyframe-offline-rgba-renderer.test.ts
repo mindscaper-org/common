@@ -93,8 +93,8 @@ test('offline renderer delegates resolved source layers to an exact product comp
 		},
 		compose(request) {
 			calls.push(request);
-			assert.equal(request.layers[0]!.trackIndex, 0);
-			const entry = (request.layers[0]!.entries as readonly Readonly<Record<string, unknown>>[])[0]!;
+			assert.equal(request.layers[0].trackIndex, 0);
+			const entry = (request.layers[0].entries as readonly Readonly<Record<string, unknown>>[])[0];
 			assert.equal(entry.sourceId, 'source-1');
 			assert.equal(entry.clipId, 'clip-1');
 			request.rgba.fill(41);

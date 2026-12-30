@@ -45,7 +45,7 @@ test('direct displays refuse excess contexts and pixels before allocating, and r
 		const plan = { mode: 'summary', channels: [] };
 		for (const canvas of canvases) assert.equal(lease.drawFrame({ canvas } as CanvasRenderingContext2D, plan, []), false);
 		assert.equal(surfaces.length, large ? 2 : 8);
-		lease.releaseOwner(canvases[0]!);
+		lease.releaseOwner(canvases[0]);
 		assert.equal(surfaces[0]?.removed, true);
 		assert.equal(lease.drawFrame({ canvas: canvases.at(-1)! } as CanvasRenderingContext2D, plan, []), false);
 		assert.equal(surfaces.length, large ? 3 : 9);

@@ -45,9 +45,9 @@ test('media and project transitions are exact, ordered, immutable, and idempoten
 	const first = transitionTakeCycleRecoveryEnvelopeMedia(staged, {
 		entryIndex: 0,
 		currentGeneration: 7,
-		evidence: staged.entries[0]!.journal.binding,
+		evidence: staged.entries[0].journal.binding,
 	});
-	assert.equal(staged.entries[0]!.journal.state, 'staged');
+	assert.equal(staged.entries[0].journal.state, 'staged');
 	assert.equal(first.state, 'staged');
 	assert.deepEqual(first.entries.map(({ journal }) => journal.state), ['published', 'staged', 'staged']);
 
@@ -56,7 +56,7 @@ test('media and project transitions are exact, ordered, immutable, and idempoten
 		published = transitionTakeCycleRecoveryEnvelopeMedia(published, {
 			entryIndex,
 			currentGeneration: 7,
-			evidence: published.entries[entryIndex]!.journal.binding,
+			evidence: published.entries[entryIndex].journal.binding,
 		});
 	}
 	assert.equal(published.state, 'published');
@@ -139,7 +139,7 @@ test('recovery promotes exact staged media and replays one complete lane project
 
 test('incomplete or discarded lanes clean only exact stage and media ownership before removal', () => {
 	const envelope = stagedEnvelope();
-	const mediaEvidence = [envelope.entries[0]!.journal.binding, null, null];
+	const mediaEvidence = [envelope.entries[0].journal.binding, null, null];
 	for (const decision of ['recover', 'discard'] as const) {
 		const plan = planTakeCycleEnvelopeRecovery(envelope, {
 			currentGeneration: 7, decision, mediaEvidence,

@@ -49,7 +49,7 @@ void test('U20 custom action search reuses bounded frozen action text over repea
 	let reads = 0; const actions = Object.freeze(createFixtureArray(200, (i) => { const path = Object.freeze(['Edit', `Action ${i}`]); return new Proxy(Object.freeze({ actionId: `a${i}`, path, label: `Action ${i}`, disabled: false }), { get(target, key, receiver) { if (key === 'path') reads++; return Reflect.get(target, key, receiver) as unknown; } }); }));
 	const find = prepareCustomToolbarActionSearch(actions); for (let i = 0; i < 30; i++) assert.equal(find('  Action 199  ')[0]?.actionId, 'a199');
 	t.diagnostic(`action path reads ${reads}`); assert.ok(reads <= 400);
-	const mutable = [{ actionId: 'x', path: ['Before'], label: 'Before', disabled: false }]; const fresh = prepareCustomToolbarActionSearch(mutable); mutable[0]!.path[0] = 'After'; assert.equal(fresh('After').length, 1);
+	const mutable = [{ actionId: 'x', path: ['Before'], label: 'Before', disabled: false }]; const fresh = prepareCustomToolbarActionSearch(mutable); mutable[0].path[0] = 'After'; assert.equal(fresh('After').length, 1);
 });
 void test('U21 symbol searches reuse bounded normalized glyph names', t => {
 	let replacements = 0; const original = String.prototype.replaceAll;
@@ -73,7 +73,7 @@ void test('U26 ADM bed rows share assignment lookup and preserve first duplicate
 	let reads = 0; const assignments = createFixtureArray(200, (i) => ({ stripKind: 'track' as const, get stripId() { reads++; return `t${i}`; }, sourceChannel: 0, bedChannel: 'L' as const, gain: 0.5 }));
 	const read = createAdmBedAssignmentReader(assignments); for (let i = 0; i < 200; i++) assert.equal(read({ stripKind: 'track', stripId: `t${i}`, sourceChannel: 0 })?.gain, 0.5);
 	t.diagnostic(`assignment strip ID reads ${reads}`); assert.ok(reads <= 400);
-	assert.equal(createAdmBedAssignmentReader([{ ...assignments[0]!, gain: 0.2 }, { ...assignments[0]!, gain: 0.8 }])({ stripKind: 'track', stripId: 't0', sourceChannel: 0 })?.gain, 0.2);
+	assert.equal(createAdmBedAssignmentReader([{ ...assignments[0], gain: 0.2 }, { ...assignments[0], gain: 0.8 }])({ stripKind: 'track', stripId: 't0', sourceChannel: 0 })?.gain, 0.2);
 });
 
 void test('prepared dialog search respects mutable, accessor and entry/character capacity fallbacks', () => {

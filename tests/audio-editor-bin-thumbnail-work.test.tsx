@@ -19,7 +19,7 @@ for (const kind of ['generator', 'video'] as const) test(`${kind} bin thumbnails
 	const runtime = createProductVideoVisualPreviewRuntime(async () => null, async ({ signal }) => { requests++; signal?.addEventListener('abort', () => aborts++); return null; }, undefined, { ownsSource: () => kind === 'video', createFrame: async () => null });
 	const controller = { actions: { projectBin: { getVisualData: () => ({ available: true }), instanceCount: () => 0 } } };
 	bindProductVideoVisualPreviewRuntime(controller, runtime);
-	const clip = { ...project.projectBin.clips[0]!, kind };
+	const clip = { ...project.projectBin.clips[0], kind };
 	const source = project.sources.find(source => source.id === clip.sourceId)!;
 	const noop = () => undefined;
 	const view = (value: unknown, displayedSource = source) => <ProjectBinCard clip={clip} itemClips={[clip]} source={displayedSource} sources={[displayedSource]} project={value} controller={controller} copy={ENGLISH_COPY} locale="en" mutationBlocked={false} missing={false} selectedMediaTrack={null} preview={null} run={noop} onOpenMenu={noop} onDragEnd={noop} />;

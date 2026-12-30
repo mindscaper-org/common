@@ -182,7 +182,7 @@ test('a visual publication during a retiring PCM read retries after that read se
 		await waitFor(() => retiringReads.length === 1);
 		await act(async () => publish());
 		assert.equal(calls, 1, 'a newer publication does not restart a read before it settles');
-		await act(async () => retiringReads[0]!(null));
+		await act(async () => retiringReads[0](null));
 		await waitFor(() => latest.has(CLIP.id));
 		assert.ok(calls > 1, 'retirement after a publication retries without another user action');
 	} finally {
@@ -275,7 +275,7 @@ test('a changed spectral width aborts stale tiles and unmount aborts the replace
 		actions: { timeline: { requestWaveformPcmWindow: (
 			_clipId: string,
 			options: { startFrame: number; endFrame: number; signal?: AbortSignal },
-		) => new Promise<unknown>((resolve) => {
+		) => new Promise((resolve) => {
 			pending.push({ signal: options.signal, resolve });
 		}) } },
 	};
@@ -325,7 +325,7 @@ test('FFT context over the PCM cap uses tiles even when a narrow window covers t
 		actions: { timeline: { requestWaveformPcmWindow: (
 			_clipId: string,
 			options: { startFrame: number; endFrame: number; signal?: AbortSignal },
-		) => new Promise<unknown>(() => { requests.push(options); }) } },
+		) => new Promise(() => { requests.push(options); }) } },
 	};
 	function Harness() {
 		useSpectrogramPcmTiles({

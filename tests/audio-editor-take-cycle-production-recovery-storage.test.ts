@@ -53,8 +53,8 @@ test('production recovery cleans a mixed envelope and re-finalizes its exact raw
 	assert.equal(serializeScapeProjectDocument(persisted), crashed.targetProjectDocument);
 	assert.deepEqual(persisted.takeGroups[0]?.laneOrder, crashed.laneIds);
 	assert.deepEqual(persisted.takeGroups[0]?.takes.map(({ sourceId }) => sourceId), crashed.mediaIds);
-	assert.deepEqual(await readPcm(reopened.sources, crashed.mediaIds[0]!), [[...FIRST]]);
-	assert.deepEqual(await readPcm(reopened.sources, crashed.mediaIds[1]!), [[...SECOND]]);
+	assert.deepEqual(await readPcm(reopened.sources, crashed.mediaIds[0]), [[...FIRST]]);
+	assert.deepEqual(await readPcm(reopened.sources, crashed.mediaIds[1]), [[...SECOND]]);
 	assert.deepEqual(activated.map(({ mediaId }) => mediaId), crashed.mediaIds);
 	assert.equal(activated.some(({ sourceToken }) => sourceToken === crashed.publishedSourceToken), false,
 		'stale mixed-envelope media is never activated');
@@ -155,9 +155,9 @@ async function createMixedCrash(label: string): Promise<MixedCrash> {
 	assert.deepEqual((await fixture.rawPcmSpools.list(PROJECT_ID)).map(({ state, frameCount }) => ({
 		state, frameCount,
 	})), [{ state: 'sealed', frameCount: 8 }]);
-	assert.deepEqual((await fixture.sources.list()).map(({ id }) => id), [envelope.entries[0]!.journal.binding.mediaId]);
+	assert.deepEqual((await fixture.sources.list()).map(({ id }) => id), [envelope.entries[0].journal.binding.mediaId]);
 	assert.deepEqual((await fixture.projects.load(PROJECT_ID))?.takeGroups, []);
-	const published = await fixture.sources.getMetadata(envelope.entries[0]!.journal.binding.mediaId);
+	const published = await fixture.sources.getMetadata(envelope.entries[0].journal.binding.mediaId);
 	assert.ok(published?.sourceToken);
 	const initialChunkTokens = chunkTokens(indexedDB, databaseName);
 	assert.equal(initialChunkTokens.length, 3, 'raw, published, and staged PCM roots survive process loss');
@@ -315,7 +315,7 @@ async function assertTerminalRoots(
 
 async function readPcm(sources: SourceRepository, mediaId: string): Promise<number[][]> {
 	const result: number[][] = [];
-	for await (const chunk of sources.chunks(mediaId)) result.push([...chunk.channels[0]!]);
+	for await (const chunk of sources.chunks(mediaId)) result.push([...chunk.channels[0]]);
 	return result;
 }
 

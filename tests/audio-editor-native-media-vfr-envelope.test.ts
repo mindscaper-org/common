@@ -37,7 +37,7 @@ test('declarative timing inventory rejects duplicate and future-generation refer
 	const fixture = unifiedExactVfrPlanFixture(9);
 	const duplicate = structuredClone(fixture.plan);
 	duplicate.sources.push({
-		...duplicate.sources[0]!, inputIndex: 1, nodeId: 'duplicate-node', sourceId: 'duplicate-source',
+		...duplicate.sources[0], inputIndex: 1, nodeId: 'duplicate-node', sourceId: 'duplicate-source',
 	});
 	assert.throws(
 		() => nativeMediaPlanVideoTimingAssetInputs(duplicate),
@@ -79,7 +79,7 @@ test('VFR queue records retain declarative timing identity and require authentic
 	const tamperedPlan = JSON.parse(record.planPayload) as {
 		tracks: Array<{ sequenceOrder: number }>;
 	};
-	tamperedPlan.tracks[0]!.sequenceOrder = -1;
+	tamperedPlan.tracks[0].sequenceOrder = -1;
 	const tamperedFingerprint = fingerprintNativeMediaPlan(tamperedPlan);
 	assert.throws(
 		() => assertNativeQueueRecordV2({

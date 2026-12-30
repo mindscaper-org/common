@@ -250,7 +250,7 @@ export function createFixture() {
 					const channels = createFixtureArray(channelCount, () => new Float32Array(length));
 					return {
 						length, numberOfChannels: channelCount, sampleRate,
-						getChannelData: (channel: number) => channels[channel]!,
+						getChannelData: (channel: number) => channels[channel],
 					};
 				},
 			}),

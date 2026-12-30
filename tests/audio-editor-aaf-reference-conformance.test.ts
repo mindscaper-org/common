@@ -44,13 +44,13 @@ with aaf2.open(sys.argv[1], 'r') as f:
 for (const scenario of ['pcm', 'effect', 'missing', 'legacy']) test(`imports independent ${scenario} AAF through real mob chains`, async () => {
 	const document = parseAafDocument(createReferenceAaf(scenario));
 	assert.equal(document.title, 'Independent AAF');
-	assert.equal(document.tracks[0]!.name, 'Dialogue');
-	assert.deepEqual(document.tracks[0]!.clips.map(clip => [clip.start, clip.duration, clip.sourceStart]), [
+	assert.equal(document.tracks[0].name, 'Dialogue');
+	assert.deepEqual(document.tracks[0].clips.map(clip => [clip.start, clip.duration, clip.sourceStart]), [
 		[{ num: 1, den: 2 }, { num: 1, den: 2 }, { num: 1, den: 4 }],
 	]);
 	if (scenario === 'missing') assert.ok(document.issues.some(issue => issue.disposition === 'missing'));
 	else {
-		const audio = await inspectWavBlobPcm(document.media[0]!.blob);
+		const audio = await inspectWavBlobPcm(document.media[0].blob);
 		assert.equal(audio.frameCount, 44_100); assert.equal(audio.sampleRate, 44_100); assert.equal(audio.channelCount, 1);
 		if (scenario === 'effect') assert.ok(document.issues.some(issue => issue.code === 'aaf.effect-omitted'));
 	}

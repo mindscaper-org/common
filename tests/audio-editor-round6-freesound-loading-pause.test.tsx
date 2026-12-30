@@ -54,7 +54,7 @@ class PendingAudio extends EventTarget {
 	rejectOnPause = true;
 	constructor(source = '') { super(); this.src = source; }
 	play(): Promise<void> {
-		return new Promise<void>((resolve, reject) => { this.requests.push({ resolve, reject }); });
+		return new Promise((resolve, reject) => { this.requests.push({ resolve, reject }); });
 	}
 	pause(): void {
 		if (this.rejectOnPause) this.requests.at(-1)?.reject(new DOMException('Playback was interrupted by pause', 'AbortError'));
@@ -116,30 +116,30 @@ async function withPreview(run: (fixture: Readonly<{
 
 test('pausing a pending native preview preserves its source, seek position and resume owner', async () => {
 	await withPreview(async ({ audios, press, previewLeft }) => {
-		await act(async () => audios[0]!.dispatchEvent(new Event('timeupdate')));
+		await act(async () => audios[0].dispatchEvent(new Event('timeupdate')));
 		await press();
-		assert.match(audios[0]!.src, /\/sounds\/42\/preview/u);
+		assert.match(audios[0].src, /\/sounds\/42\/preview/u);
 		assert.equal(previewLeft(), '25%');
 		await press();
 		assert.equal(audios.length, 1);
-		assert.equal(audios[0]!.requests.length, 2);
+		assert.equal(audios[0].requests.length, 2);
 	});
 });
 
 test('late rejection of interrupted playback cannot destroy its resumed preview', async () => {
 	await withPreview(async ({ audios, press }) => {
-		audios[0]!.rejectOnPause = false;
+		audios[0].rejectOnPause = false;
 		await press();
 		await press();
-		await act(async () => audios[0]!.requests[0]!.reject(new DOMException('Playback was interrupted', 'AbortError')));
-		assert.match(audios[0]!.src, /\/sounds\/42\/preview/u);
+		await act(async () => audios[0].requests[0].reject(new DOMException('Playback was interrupted', 'AbortError')));
+		assert.match(audios[0].src, /\/sounds\/42\/preview/u);
 	});
 });
 
 test('a genuine current playback failure still clears its unavailable preview', async () => {
 	await withPreview(async ({ audios, previewLeft }) => {
-		await act(async () => audios[0]!.requests[0]!.reject(new DOMException('Media unavailable', 'NotSupportedError')));
-		assert.equal(audios[0]!.src, '');
+		await act(async () => audios[0].requests[0].reject(new DOMException('Media unavailable', 'NotSupportedError')));
+		assert.equal(audios[0].src, '');
 		assert.equal(previewLeft(), undefined);
 	});
 });
@@ -147,7 +147,7 @@ test('a genuine current playback failure still clears its unavailable preview', 
 test('hiding the Freesound panel still stops and clears a pending preview', async () => {
 	await withPreview(async ({ audios, hide, previewLeft }) => {
 		await hide();
-		assert.equal(audios[0]!.src, '');
+		assert.equal(audios[0].src, '');
 		assert.equal(previewLeft(), undefined);
 	});
 });

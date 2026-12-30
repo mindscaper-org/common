@@ -29,17 +29,17 @@ for (const direction of ['ltr', 'rtl']) test(`source tabs follow physical horizo
 		const tabs = dom.container.querySelectorAll('[role="tab"]');
 		assert.equal(tabs.length, 3);
 		const key = async (value: string, ctrlKey = false) => {
-			await act(async () => { reactProps(tabs[1]!).onKeyDown?.({ key: value, ctrlKey, currentTarget: tabs[1], preventDefault() {} }); });
+			await act(async () => { reactProps(tabs[1]).onKeyDown?.({ key: value, ctrlKey, currentTarget: tabs[1], preventDefault() {} }); });
 		};
-		tabs[1]!.focus();
+		tabs[1].focus();
 		await key(direction === 'rtl' ? 'ArrowLeft' : 'ArrowRight');
 		assert.equal(document.activeElement, tabs[2]);
-		assert.equal(tabs[2]!.getAttribute('aria-selected'), 'true');
+		assert.equal(tabs[2].getAttribute('aria-selected'), 'true');
 		await key(direction === 'rtl' ? 'ArrowRight' : 'ArrowLeft');
 		assert.equal(document.activeElement, tabs[0]);
 		await key('Home'); assert.equal(document.activeElement, tabs[0]);
 		await key('End'); assert.equal(document.activeElement, tabs[2]);
-		tabs[1]!.focus(); await key('ArrowLeft', true); assert.equal(document.activeElement, tabs[1]);
+		tabs[1].focus(); await key('ArrowLeft', true); assert.equal(document.activeElement, tabs[1]);
 	} finally {
 		await act(async () => { root.unmount(); });
 		restoreReact();

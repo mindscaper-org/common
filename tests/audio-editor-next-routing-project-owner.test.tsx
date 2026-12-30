@@ -40,7 +40,7 @@ test('NP020: routing delete confirmation cannot delete a node in another native 
 	};
 	const confirmation = () => dom.container.querySelectorAll('button').find(button => button.textContent === copy.confirmDelete);
 	const requestDeletion = async () => {
-		const cue = dom.one(`[data-routing-node="mixer-node:${current().mixer.cues[0]!.id}"]`).querySelector('button'); assert.ok(cue);
+		const cue = dom.one(`[data-routing-node="mixer-node:${current().mixer.cues[0].id}"]`).querySelector('button'); assert.ok(cue);
 		await act(async () => reactProps(cue).onKeyDown({ key: 'Delete', preventDefault() {}, stopPropagation() {} }));
 	};
 	try {

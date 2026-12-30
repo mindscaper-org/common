@@ -134,7 +134,7 @@ test('wav2vec2 normalizes each segment, runs the exact CPU graph, and publishes 
 		let released = 0;
 		const seen: Array<Readonly<{ dims: readonly number[]; mean: number; variance: number }>> = [];
 		const runtime = fakeRuntime(['input_values'], ['logits'], async (feeds) => {
-			const input = feeds.input_values!;
+			const input = feeds.input_values;
 			const values = input.data as Float32Array;
 			const mean = values.reduce((total, candidate) => total + candidate, 0) / values.length;
 			const variance = values.reduce(
@@ -154,9 +154,9 @@ test('wav2vec2 normalizes each segment, runs the exact CPU graph, and publishes 
 		});
 
 		assert.equal(seen.length, 1);
-		assert.deepEqual(seen[0]!.dims, [1, 1_360]);
-		assert.ok(Math.abs(seen[0]!.mean) < 1e-6);
-		assert.ok(Math.abs(seen[0]!.variance - 1) < 1e-5);
+		assert.deepEqual(seen[0].dims, [1, 1_360]);
+		assert.ok(Math.abs(seen[0].mean) < 1e-6);
+		assert.ok(Math.abs(seen[0].variance - 1) < 1e-5);
 		const result = JSON.parse(await readFile(value.paths.output, 'utf8')) as {
 			words: Array<{ text: string; startSample: number; endSample: number;
 				confidence: number | null }>;
@@ -189,7 +189,7 @@ test('Advanced stored-transcript projection reaches the strict wav2vec2 runtime 
 	let calls = 0;
 	const runtime = fakeRuntime(['input_values'], ['logits'], async (feeds) => {
 		calls += 1;
-		assert.deepEqual(feeds.input_values!.dims, [1, 1_360]);
+		assert.deepEqual(feeds.input_values.dims, [1, 1_360]);
 		const logits = new Float32Array(4 * 32).fill(-10);
 		for (const [frame, token] of [[0, 0], [1, 7], [2, 24], [3, 0]] as const) {
 			logits[frame * 32 + token] = 0;
@@ -199,7 +199,7 @@ test('Advanced stored-transcript projection reaches the strict wav2vec2 runtime 
 	const result = await runAssistanceRuntimeFamilyWorkerJobV1({ job: value.job,
 		execute: createAssistanceOnnxRuntimeWorkerAdapterV1({ loadRuntime: async () => runtime }),
 	});
-	assert.equal(result.outputs[0]!.mediaType, 'application/json');
+	assert.equal(result.outputs[0].mediaType, 'application/json');
 	assert.equal(calls, 1);
 	const output = JSON.parse(await readFile(value.paths.output, 'utf8')) as {
 		words: Array<{ text: string; startSample: number; endSample: number }>;
@@ -217,7 +217,7 @@ test('wav2vec2 chunks a long selection by exact ordered Whisper segment authorit
 		const value = await fixture(context, { transcript, samples: samples(4_000) });
 		const seen: number[] = [];
 		const runtime = fakeRuntime(['input_values'], ['logits'], async (feeds) => {
-			seen.push(feeds.input_values!.dims[1]!);
+			seen.push(feeds.input_values.dims[1]);
 			const logits = new Float32Array(4 * 32).fill(-10);
 			const token = seen.length === 1 ? 7 : 24;
 			for (const [frame, tokenId] of [[0, 0], [1, token], [2, 0], [3, 0]] as const) {

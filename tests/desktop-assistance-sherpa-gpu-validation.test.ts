@@ -86,7 +86,7 @@ for (const cpuOnly of [false, true]) test(`Sherpa validates flushed native work 
 		assert.deepEqual(await run.completion, { sampleRate: 16000, segments: [] });
 		const names = await readdir(root);
 		assert.equal(names.length, 1);
-		const receipt = JSON.parse(await readFile(join(root, names[0]!), 'utf8')) as {
+		const receipt = JSON.parse(await readFile(join(root, names[0]), 'utf8')) as {
 			jobId: string; modelIds: string[]; gpuWorkCount: number; processIds?: number[];
 		};
 		assert.equal(receipt.jobId, jobId);

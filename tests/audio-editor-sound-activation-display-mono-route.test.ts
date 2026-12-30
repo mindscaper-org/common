@@ -11,9 +11,9 @@ for (const enabled of [false, true]) test(`mono desktop audio routed to Right re
 		'track-1': { kind: 'display', channelStart: 1, channelCount: 1 },
 	}, offsets: {} };
 	await createRoutedRecordingCaptureService(fixture.runtime).capture({ trackId: 'track-1' }, createScope(() => true));
-	await fixture.recorderOptionsList[0]!.onChunk({ frameStart: fixture.recorderStartOptions[0]!.startFrame!, frames: 3,
+	await fixture.recorderOptionsList[0].onChunk({ frameStart: fixture.recorderStartOptions[0]!.startFrame!, frames: 3,
 		channels: [Float32Array.of(0, 0.5, 0)] });
-	const samples = fixture.writerRecords[0]!.writes.flatMap(channels => [...channels[0]!]);
+	const samples = fixture.writerRecords[0].writes.flatMap(channels => [...channels[0]]);
 	assert.deepEqual(samples, enabled ? [0.5] : [0, 0.5, 0]);
 	await fixture.state.recorder?.stop();
 });

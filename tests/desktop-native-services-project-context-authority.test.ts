@@ -49,7 +49,7 @@ test('project context authenticates V12 and V14 OpenFX timing assets', async () 
 		const { plan } = fixture;
 		const input = Object.freeze({
 			inputIndex: 0,
-			sourceId: plan.sources[0]!.sourceId,
+			sourceId: plan.sources[0].sourceId,
 			...fixture.publication.reference,
 		});
 		const body = Object.freeze({
@@ -65,9 +65,9 @@ test('project context authenticates V12 and V14 OpenFX timing assets', async () 
 		});
 		const assets = await authority.openFxTimingAssets(plan);
 		assert.equal(assets.length, 1);
-		assert.deepEqual(assets[0]!.input, input);
-		assert.deepEqual(assets[0]!.bytes, fixture.publication.bytes);
-		assert.notEqual(assets[0]!.bytes, fixture.publication.bytes);
+		assert.deepEqual(assets[0].input, input);
+		assert.deepEqual(assets[0].bytes, fixture.publication.bytes);
+		assert.notEqual(assets[0].bytes, fixture.publication.bytes);
 	}
 });
 
@@ -121,7 +121,7 @@ function v14TimingPlan() {
 		finalFrameDurationTicks: 100n,
 	});
 	const options = structuredClone(framescaperV20Options());
-	const source = (options.sources as Record<string, unknown>[])[0]!;
+	const source = (options.sources as Record<string, unknown>[])[0];
 	source.timingAsset = publication.reference;
 	source.timingDecision = {
 		mode: 'exact', rate: { num: 10, den: 1 }, backend: 'demuxer',

@@ -142,15 +142,15 @@ test('Kokoro adapter consumes offline phonemes and publishes authenticated mono 
 		phonemizeKokoro: async () => ['hɑ!'],
 	});
 	const result = await runAssistanceRuntimeFamilyWorkerJobV1({ job, execute: adapter });
-	assert.deepEqual(Array.from(seen!.input_ids!.data as BigInt64Array), [0n, 50n, 69n, 5n, 0n]);
-	assert.deepEqual(seen!.input_ids!.dims, [1, 5]);
-	assert.deepEqual(seen!.style!.dims, [1, 256]);
-	const style = seen!.style!.data as Float32Array;
-	assert.ok(Math.abs(style[0]! - (-0.24315392971038818)) < 1e-7);
-	assert.ok(Math.abs(style[1]! - 0.2263384312391281) < 1e-7);
-	assert.ok(Math.abs(style[2]! - 0.005672020372003317) < 1e-7);
-	assert.ok(Math.abs(style[3]! - (-0.12876363098621368)) < 1e-7);
-	assert.deepEqual(Array.from(seen!.speed!.data as Float32Array), [1]);
+	assert.deepEqual(Array.from(seen!.input_ids.data as BigInt64Array), [0n, 50n, 69n, 5n, 0n]);
+	assert.deepEqual(seen!.input_ids.dims, [1, 5]);
+	assert.deepEqual(seen!.style.dims, [1, 256]);
+	const style = seen!.style.data as Float32Array;
+	assert.ok(Math.abs(style[0] - (-0.24315392971038818)) < 1e-7);
+	assert.ok(Math.abs(style[1] - 0.2263384312391281) < 1e-7);
+	assert.ok(Math.abs(style[2] - 0.005672020372003317) < 1e-7);
+	assert.ok(Math.abs(style[3] - (-0.12876363098621368)) < 1e-7);
+	assert.deepEqual(Array.from(seen!.speed.data as Float32Array), [1]);
 	const wav = await readFile(outputPath);
 	assert.equal(wav.toString('ascii', 0, 4), 'RIFF');
 	assert.equal(wav.toString('ascii', 8, 12), 'WAVE');
@@ -187,7 +187,7 @@ test('Kokoro snapshots reused ONNX waveform buffers into bounded encoded chunks'
 
 test('every published language group admits its own selected voice and phonemizer request', async (t) => {
 	for (const [language, voices] of Object.entries(KOKORO_VOICES_BY_LANGUAGE)) {
-		const voice = voices[0]!;
+		const voice = voices[0];
 		const { job, outputPath } = await fixture(t, { language, voice });
 		const requests: unknown[] = [];
 		await runAssistanceRuntimeFamilyWorkerJobV1({

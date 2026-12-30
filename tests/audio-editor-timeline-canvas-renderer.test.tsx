@@ -144,7 +144,7 @@ test('scale changes repaint cached waveforms and pending zoom aligns changed vie
 		const unchangedClips = [{ ...clipBase, audacityWaveform: plan }];
 		await render(unchangedClips, 100, 'logarithmic-db');
 		assert.equal(clears, 2, 'changing only the scale repaints the cached linear plan');
-		assert.ok(fillHeights.at(-1)! > originalHeight!, 'dB spacing enlarges a quiet waveform');
+		assert.ok(fillHeights.at(-1)! > originalHeight, 'dB spacing enlarges a quiet waveform');
 		assert.strictEqual(canvas.__kwWaveformPlan, plan, 'the display scale never alters source amplitudes');
 		assert.equal(canvas.dataset.waveformAmplitudeScale, 'db');
 		await render(unchangedClips, 100, 'linear-amp');

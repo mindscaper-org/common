@@ -29,17 +29,17 @@ test('external EDML rebases source/sequence origins and retains channel selectio
 	const document = parseAdlDocument(adl);
 	assert.equal(document.title, 'Dialogue & atmosphere');
 	assert.equal(document.startFrameCount, 90_000);
-	assert.deepEqual(document.media[0]!.channelIndices, [1]);
-	const clip = document.tracks[0]!.clips[0]!;
+	assert.deepEqual(document.media[0].channelIndices, [1]);
+	const clip = document.tracks[0].clips[0];
 	assert.equal(clip.name, 'Phrase');
 	let id = 0;
 	const { project } = buildTimelineInterchangeProject(document, { createStableId: prefix => `${prefix}-${++id}` });
 	const clips = project.clips as Record<string, unknown>[];
-	assert.equal(clips[0]!.timelineStartFrame, 7);
-	assert.equal(clips[0]!.sourceStartFrame, 17);
-	assert.equal(clips[0]!.durationFrames, 48_003);
-	assert.equal(clips[0]!.fadeInFrames, 100);
-	assert.ok(Math.abs(Number(clips[0]!.gain) - .5) < 1e-12);
+	assert.equal(clips[0].timelineStartFrame, 7);
+	assert.equal(clips[0].sourceStartFrame, 17);
+	assert.equal(clips[0].durationFrames, 48_003);
+	assert.equal(clips[0].fadeInFrames, 100);
+	assert.ok(Math.abs(Number(clips[0].gain) - .5) < 1e-12);
 });
 
 test('malformed references, ranges, oversized documents and future ADL versions fail closed', () => {
@@ -67,8 +67,8 @@ test('ADL export keeps exact edits, splits overlaps and reports unsupported proc
 	assert.ok(exported.report.items.some(item => item.code === 'adl.track-processing-omitted'));
 	const document = parseAdlDocument(exported.text);
 	assert.equal(document.tracks.length, 2);
-	assert.equal(document.media[0]!.name, 'audio-0001.wav');
-	assert.equal(document.tracks[0]!.clips[0]!.sourceStart.num / document.tracks[0]!.clips[0]!.sourceStart.den, 17 / 48_000);
+	assert.equal(document.media[0].name, 'audio-0001.wav');
+	assert.equal(document.tracks[0].clips[0].sourceStart.num / document.tracks[0].clips[0].sourceStart.den, 17 / 48_000);
 });
 
 test('ADL reports modern master processing and graph routing losses', () => {

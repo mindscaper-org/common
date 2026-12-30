@@ -285,12 +285,12 @@ test('a keyed frame is placed by the fit its delivery canvas states', () => {
 
 	// `contain` fits inside and leaves bars; `cover` fills the height and
 	// overhangs; `stretch` abandons the aspect. Each scale is the fit's own.
-	assert.ok(cover[0]! > contain[0]!, 'cover scales past the contain fit rather than matching it');
-	assert.ok(cover[4]! < 0, 'and hangs off the left edge, which is the crop');
+	assert.ok(cover[0] > contain[0], 'cover scales past the contain fit rather than matching it');
+	assert.ok(cover[4] < 0, 'and hangs off the left edge, which is the crop');
 	assert.equal(contain[4], 0);
-	assert.ok(contain[5]! > 0, 'contain centres the picture between its bars');
+	assert.ok(contain[5] > 0, 'contain centres the picture between its bars');
 	// Rounding the fitted extents to whole pixels leaves the two axes a fraction
 	// apart; the fit is what makes them near-equal at all.
-	assert.ok(Math.abs(contain[0]! - contain[3]!) < 0.001, 'contain keeps the aspect');
-	assert.ok(Math.abs(stretch[0]! - stretch[3]!) > 0.5, 'stretch does not');
+	assert.ok(Math.abs(contain[0] - contain[3]) < 0.001, 'contain keeps the aspect');
+	assert.ok(Math.abs(stretch[0] - stretch[3]) > 0.5, 'stretch does not');
 });

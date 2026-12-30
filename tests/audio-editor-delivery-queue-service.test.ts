@@ -144,7 +144,7 @@ test('cancelling a queued member leaves the running one alone', async () => {
 	// The cancel reached whichever member happened to be rendering, which is a
 	// different job than the one the operator pointed at.
 	let releaseFirst: () => void = () => undefined;
-	const { service, calls } = harness(() => new Promise<unknown>((resolve) => {
+	const { service, calls } = harness(() => new Promise((resolve) => {
 		releaseFirst = () => resolve(delivered());
 	}));
 	const first = service.enqueue({ label: 'A', settings: { format: 'wav' } });

@@ -71,11 +71,11 @@ for (const scenario of [
 		setStatus() {},
 	});
 	assert.equal(await preview(), true);
-	const expected = applyAudacityEffect(scenario.type, [input], scenario.sampleRate, scenario.params, { controlChannels: [control] })[0]!;
-	assert.equal(played[0]!.length, Math.min(scenario.sampleRate * 6, expected.length));
+	const expected = applyAudacityEffect(scenario.type, [input], scenario.sampleRate, scenario.params, { controlChannels: [control] })[0];
+	assert.equal(played[0].length, Math.min(scenario.sampleRate * 6, expected.length));
 	let residual = 0;
-	for (let frame = 0; frame < played[0]!.length; frame++) {
-		residual = Math.max(residual, Math.abs(played[0]![frame]! - expected[frame]!));
+	for (let frame = 0; frame < played[0].length; frame++) {
+		residual = Math.max(residual, Math.abs(played[0][frame] - expected[frame]));
 	}
 	assert.ok(residual < 1e-6, `the preview differs from Apply by ${residual}`);
 	assert.equal(peakEstimateFrames, scenario.type === 'audacity-invert' ? scenario.sampleRate * 6 : frames);

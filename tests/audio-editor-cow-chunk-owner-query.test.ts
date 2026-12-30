@@ -15,8 +15,8 @@ for (const backend of ['memory', 'indexeddb'] as const) test(`${backend} finds t
 	const memory = getMemoryDatabase(name);
 	const records = new SourceRecordRepository({ memory, database: async () => database });
 	const tokens = createFixtureArray(100, (index) => `generation-${index}`);
-	await records.writeChunk({ key: `${tokens[88]}:0000000003`, sourceToken: tokens[88]!, index: 3, payload: Uint8Array.of(1, 2, 3).buffer });
-	await records.writeChunk({ key: `${tokens[99]}:0000000003`, sourceToken: tokens[99]!, index: 3, payload: Uint8Array.of(4).buffer });
+	await records.writeChunk({ key: `${tokens[88]}:0000000003`, sourceToken: tokens[88], index: 3, payload: Uint8Array.of(1, 2, 3).buffer });
+	await records.writeChunk({ key: `${tokens[99]}:0000000003`, sourceToken: tokens[99], index: 3, payload: Uint8Array.of(4).buffer });
 	const transactions = database ? t.mock.method(database, 'transaction') : null;
 	const presence = database ? null : t.mock.method(memory.sourceChunks, 'has');
 	const padding = t.mock.method(String.prototype, 'padStart');
@@ -29,10 +29,10 @@ for (const backend of ['memory', 'indexeddb'] as const) test(`${backend} finds t
 	if (transactions) assert.equal(transactions.mock.callCount(), 2, 'two <=64-key transactions instead of 89 serialized full-payload lookups');
 	if (presence) assert.equal(presence.mock.callCount(), 89, 'memory stops at the first present owner');
 	new Uint8Array(owner.record.payload as ArrayBuffer).fill(9);
-	assert.deepEqual(new Uint8Array((await records.chunk(tokens[88]!, 3))?.payload as ArrayBuffer), Uint8Array.of(1, 2, 3));
+	assert.deepEqual(new Uint8Array((await records.chunk(tokens[88], 3))?.payload as ArrayBuffer), Uint8Array.of(1, 2, 3));
 	assert.equal(await records.firstChunk(tokens, 4), null);
 	// A freshly added newer record must never be hidden by an absence/owner memo.
-	await records.writeChunk({ key: `${tokens[2]}:0000000003`, sourceToken: tokens[2]!, index: 3, payload: Uint8Array.of(5).buffer });
+	await records.writeChunk({ key: `${tokens[2]}:0000000003`, sourceToken: tokens[2], index: 3, payload: Uint8Array.of(5).buffer });
 	assert.equal((await records.firstChunk(tokens, 3))?.ownerIndex, 2);
 	await assert.rejects(records.firstChunk(createFixtureArray(4_095, () => 'token'), 0), /bounded|generation/iu);
 });

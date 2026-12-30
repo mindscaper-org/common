@@ -65,7 +65,7 @@ for (const ids of [['master'], ['voice', 'voice:volume'], ['voice', 'voice:pan',
 	test(`DAWproject service and portable reopen retain every source occurrence for ${ids.join()}`, async () => {
 		const fixture = recording(ids);
 		const result = await dawprojectArchiveCustody(fixture.project, fixture.channels);
-		unprocessedStereo(result.project, fixture.pcm[0]!.length);
+		unprocessedStereo(result.project, fixture.pcm[0].length);
 		assert.deepEqual(result.document.tracks.filter(track => track.channel?.role === 'regular').map(track => track.name),
 			ids.map((_, index) => `Voice ${index + 1}`));
 		assert.equal(result.project.clips.length, ids.length);
@@ -82,7 +82,7 @@ for (const uppercase of [false, true]) for (const comments of [' Ordinary commen
 		const project = createSoundscaperProject({ ...fixture.project, metadata: { title: 'Credits', artist: 'Performer', album: 'Album',
 			year: '2026', comments, tags } });
 		const result = await dawprojectArchiveCustody(project, fixture.channels);
-		unprocessedStereo(result.project, fixture.pcm[0]!.length);
+		unprocessedStereo(result.project, fixture.pcm[0].length);
 		assert.equal(result.document.metadata.comment, comments);
 		assert.deepEqual(result.project.metadata.tags, CREDIT_TAGS);
 		assert.deepEqual([result.project.metadata.title, result.project.metadata.artist, result.project.metadata.album,
@@ -122,7 +122,7 @@ for (const sender of ['track', 'bus'] as const) for (const mode of ['master', 'b
 			],
 		} });
 		const result = await dawprojectArchiveCustody(project, fixture.channels);
-		unprocessedStereo(result.project, fixture.pcm[0]!.length);
+		unprocessedStereo(result.project, fixture.pcm[0].length);
 		const channel = result.document.tracks.find(track => track.name === (sender === 'bus' ? 'Dry bus' : 'Voice 1'))?.channel;
 		assert.ok(channel);
 		const target = result.document.tracks.find(track => track.channel?.id === channel.destination)?.channel;
@@ -156,7 +156,7 @@ for (const sender of ['track', 'bus'] as const) for (const mode of ['master', 'b
 for (const route of MASTER_ROUTES) test(`DAWproject Master route custody: ${route}`, async () => {
 	const fixture = dawprojectMasterRoute(route);
 	const result = await dawprojectArchiveCustody(fixture.project, fixture.channels);
-	unprocessedStereo(result.project, fixture.pcm[0]!.length);
+	unprocessedStereo(result.project, fixture.pcm[0].length);
 	const master = result.document.tracks.find(track => track.name === 'Master')?.channel;
 	const voice = result.document.tracks.find(track => track.name === 'Voice')?.channel;
 	const terminal = result.document.tracks.find(track => track.channel?.role === 'master')?.channel;
@@ -223,7 +223,7 @@ for (const automated of [false, true]) for (const route of FOREIGN_ROUTES) {
 	test(`DAWproject foreign route custody: ${route}, automated=${automated}`, async () => {
 		const fixture = dawprojectForeignRoute(route, automated);
 		const result = await dawprojectArchiveCustody(fixture.project, fixture.channels);
-		unprocessedStereo(result.project, fixture.pcm[0]!.length);
+		unprocessedStereo(result.project, fixture.pcm[0].length);
 		const names = result.document.tracks.map(track => track.name);
 		assert.equal(names.includes('Other sequence recording'), false);
 		assert.equal(names.includes('Foreign bus'), route.startsWith('foreign'));

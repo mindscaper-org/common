@@ -37,8 +37,8 @@ test('switching playlists saves ongoing edits and preserves other tracks and the
 	const mixer = structuredClone(project.mixer);
 	project = applySoundscaperProjectCommand(project, activate);
 	assert.notEqual(project.clips.find(clip => clip.id === 'spoken')!.title, 'Edited voice');
-	assert.equal(project.tracks[0]!.gain, 0.25);
-	assert.equal(project.tracks[0]!.pan, 0.5);
+	assert.equal(project.tracks[0].gain, 0.25);
+	assert.equal(project.tracks[0].pan, 0.5);
 	assert.deepEqual(project.tracks[1], otherTrack);
 	assert.deepEqual(project.clips.find(clip => clip.id === 'bed'), music);
 	assert.deepEqual(project.mixer, mixer);
@@ -50,12 +50,12 @@ test('switching playlists saves ongoing edits and preserves other tracks and the
 test('empty playlists retain the original material; activation is one undoable edit', () => {
 	let history = createSoundscaperProjectHistory(fixture());
 	history = executeSoundscaperProjectCommand(history, { ...create, mode: 'empty' });
-	assert.deepEqual(history.present.tracks[0]!.clipIds, []);
+	assert.deepEqual(history.present.tracks[0].clipIds, []);
 	assert.equal(history.present.clips.length, 1);
 	history = executeSoundscaperProjectCommand(history, activate);
-	assert.deepEqual(history.present.tracks[0]!.clipIds, ['spoken']);
-	assert.deepEqual(undoSoundscaperProjectCommand(history).present.tracks[0]!.clipIds, []);
-	assert.equal(readTrackPlaylists(history.present)[0]!.activeId, 'original');
+	assert.deepEqual(history.present.tracks[0].clipIds, ['spoken']);
+	assert.deepEqual(undoSoundscaperProjectCommand(history).present.tracks[0].clipIds, []);
+	assert.equal(readTrackPlaylists(history.present)[0].activeId, 'original');
 });
 
 test('activating the current playlist does not add a revision or an undo entry', () => {
@@ -71,13 +71,13 @@ test('activating the current playlist does not add a revision or an undo entry',
 test('stored playlists preserve persisted musical timing without runtime sample caches', () => {
 	const original = fixture();
 	const musical = structuredClone(original) as Record<string, unknown>;
-	const clip = (musical.clips as Record<string, unknown>[])[0]!;
+	const clip = (musical.clips as Record<string, unknown>[])[0];
 	Object.assign(clip, { anchor: 'musical', musicalStartBeat: { num: 4, den: 1 }, musicalExtent: 'fixedSamples' });
 	delete clip.timelineStartFrame;
 	musical.featureRequirements = reconcileProjectOwnedFeatureRequirements(musical, original.featureRequirements);
 	validateSoundscaperProject(musical);
 	const project = applySoundscaperProjectCommand(musical, create);
-	const saved = readTrackPlaylists(project)[0]!.playlists[0]!.state!.clips[0]!;
+	const saved = readTrackPlaylists(project)[0].playlists[0].state!.clips[0];
 	assert.deepEqual(saved, clip);
 	const restored = applySoundscaperProjectCommand(project, activate);
 	assert.deepEqual(restored.clips.find(value => value.id === 'spoken'), clip);
@@ -89,7 +89,7 @@ test('playlist commands compose with clip edits in one batch revision', () => {
 		{ type: 'clip/update', clipId: 'spoken', changes: { title: 'Batch edit' } }, activate] });
 	assert.equal(project.revision, original.revision + 1);
 	assert.notEqual(project.clips.find(clip => clip.id === 'spoken')!.title, 'Batch edit');
-	assert.equal(readTrackPlaylists(project)[0]!.playlists[1]!.state!.clips[0]!.title, 'Batch edit');
+	assert.equal(readTrackPlaylists(project)[0].playlists[1].state!.clips[0].title, 'Batch edit');
 });
 
 test('inactive media stays reachable and cannot be removed until its playlist is deleted', () => {
@@ -141,10 +141,10 @@ test('activating an old arrangement leaves clips moved to another track intact',
 	const moved = structuredClone(project.clips.find(clip => clip.id === 'spoken'));
 	project = applySoundscaperProjectCommand(project, activate);
 	assert.deepEqual(project.clips.find(clip => clip.id === 'spoken'), moved);
-	const id = (project.tracks[0]!.clipIds as readonly string[])[0]!;
+	const id = (project.tracks[0].clipIds as readonly string[])[0];
 	assert.notEqual(id, 'spoken');
 	assert.equal(project.clips.find(clip => clip.id === id)!.timelineStartFrame, 0);
-	assert.ok((project.tracks[1]!.clipIds as readonly string[]).includes('spoken'));
+	assert.ok((project.tracks[1].clipIds as readonly string[]).includes('spoken'));
 });
 
 test('recalling a grouped playlist keeps the recalled and moved copies independently editable', async context => {
@@ -202,7 +202,7 @@ test('session snapshots retain the active playlist and its independently saved a
 	project = applySoundscaperProjectCommand(project, activate);
 	project = applySoundscaperProjectCommand(project, { type: 'track/playlist-remove', trackId: 'voice', id: 'edit' });
 	project = applySoundscaperProjectCommand(project, { type: 'project/snapshot-restore', id: 'snapshot' });
-	assert.equal(readTrackPlaylists(project)[0]!.activeId, 'edit');
+	assert.equal(readTrackPlaylists(project)[0].activeId, 'edit');
 	assert.equal(project.clips.find(clip => clip.id === 'spoken')!.title, 'Snapshot edit');
 	project = applySoundscaperProjectCommand(project, activate);
 	assert.notEqual(project.clips.find(clip => clip.id === 'spoken')!.title, 'Snapshot edit');
@@ -221,7 +221,7 @@ test('playlist names, active deletion, locked tracks, missing media and removed 
 	(missing as unknown as { sources: unknown[]; clips: unknown[] }).clips = [];
 	assert.throws(() => validateSoundscaperProject(missing));
 	const renamed = applySoundscaperProjectCommand(project, { type: 'track/playlist-rename', trackId: 'voice', id: 'original', name: ' Raw ' });
-	assert.equal(readTrackPlaylists(renamed)[0]!.playlists[0]!.name, 'Raw');
+	assert.equal(readTrackPlaylists(renamed)[0].playlists[0].name, 'Raw');
 	const removed = applySoundscaperProjectCommand(renamed, { type: 'track/remove', trackId: 'voice' });
 	assert.deepEqual(readTrackPlaylists(removed), []);
 });
@@ -230,12 +230,12 @@ test('stored playlists reject duplicate clip identities and take groups belongin
 	const project = applySoundscaperProjectCommand(fixture(), create);
 	const duplicate = structuredClone(project);
 	const duplicateWire = duplicate.metadata.trackPlaylists as ReturnType<typeof readTrackPlaylists>;
-	const clips = duplicateWire[0]!.playlists[0]!.state!.clips as Record<string, unknown>[];
-	clips.push(structuredClone(clips[0]!));
+	const clips = duplicateWire[0].playlists[0].state!.clips as Record<string, unknown>[];
+	clips.push(structuredClone(clips[0]));
 	assert.throws(() => validateSoundscaperProject(duplicate), /unique/iu);
 	const foreign = structuredClone(project);
 	const foreignWire = foreign.metadata.trackPlaylists as ReturnType<typeof readTrackPlaylists>;
-	const groups = foreignWire[0]!.playlists[0]!.state!.takeGroups as Record<string, unknown>[];
+	const groups = foreignWire[0].playlists[0].state!.takeGroups as Record<string, unknown>[];
 	groups.push({ trackId: 'music' });
 	assert.throws(() => validateSoundscaperProject(foreign), /belong/iu);
 });
@@ -261,9 +261,9 @@ test('Scape round trips retain inactive clips and remap shared media on import c
 	const restored = applySoundscaperProjectCommand(snapshot, activate);
 	const clip = restored.clips.find(value => value.id === 'spoken')!;
 	assert.notEqual(clip.sourceId, 'source');
-	assert.equal(clip.sourceId, restored.sources[0]!.id);
+	assert.equal(clip.sourceId, restored.sources[0].id);
 	assert.equal(clip.durationFrames, 8);
 	const chunks = [];
-	for await (const chunk of recipient.readSourceChunks(restored.sources[0]!.storageKey)) chunks.push(chunk.channels[0]);
+	for await (const chunk of recipient.readSourceChunks(restored.sources[0].storageKey)) chunks.push(chunk.channels[0]);
 	assert.deepEqual(chunks, [new Float32Array(16).fill(0.5)]);
 });

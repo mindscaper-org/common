@@ -10,9 +10,9 @@ import { inspectPafPcmSourceGeometry } from '../src/common/editor/paf-pcm-source
 function nativeBuffer(channels: readonly Float32Array[], frames = 5120, rate = 48_000): AudioBuffer {
 	const planes = channels.map(input => { const output = new Float32Array(frames); output.set(input.subarray(0, frames)); return output; });
 	return { length: frames, duration: frames / rate, numberOfChannels: planes.length, sampleRate: rate,
-		getChannelData: channel => planes[channel]!,
-		copyFromChannel(destination, channel, offset = 0) { destination.set(planes[channel]!.subarray(offset, offset + destination.length)); },
-		copyToChannel(source, channel, offset = 0) { planes[channel]!.set(source, offset); },
+		getChannelData: channel => planes[channel],
+		copyFromChannel(destination, channel, offset = 0) { destination.set(planes[channel].subarray(offset, offset + destination.length)); },
+		copyToChannel(source, channel, offset = 0) { planes[channel].set(source, offset); },
 	};
 }
 
@@ -26,7 +26,7 @@ test('PARIS canonical storage excludes only bounded native zero padding and reti
 	const view = normalizeNativeContainerAudio(native, null, encoded);
 	assert.equal(view.length, 4800); assert.equal(view.duration, .1);
 	assert.equal(isNativeContainerAudioView(view), true); assert.equal(isNativeContainerAudioView(native), false);
-	for (let channel = 0; channel < 2; channel++) assertPcmSamplesEqual(view.getChannelData(channel), channels[channel]!);
+	for (let channel = 0; channel < 2; channel++) assertPcmSamplesEqual(view.getChannelData(channel), channels[channel]);
 	const exact = nativeBuffer(channels, 4800); assert.ok(normalizeNativeContainerAudio(exact, null, encoded) === exact);
 });
 
@@ -51,7 +51,7 @@ test('PARIS fixed header authority respects byte views and nonstructural recordi
 test('unqualified encodings, versions, byte orders, widths and incomplete PARIS payloads do not claim geometry', async () => {
 	const original = new Uint8Array(await nativePafFixture().file.arrayBuffer());
 	for (const [offset, value] of [[0, 0], [4, 1], [8, 1], [12, 1000], [12, 768_000], [16, 1], [16, 2], [20, 0], [20, 6]]) {
-		const bytes = Uint8Array.from(original); new DataView(bytes.buffer).setUint32(offset!, value!, false);
+		const bytes = Uint8Array.from(original); new DataView(bytes.buffer).setUint32(offset, value, false);
 		assert.equal(inspectEncodedAudioSampleRate(bytes), null); assert.equal(inspectDecodedAudioSampleRate(bytes), null);
 	}
 	const little = Uint8Array.from(original); little.set(new TextEncoder().encode('fap '));

@@ -16,7 +16,7 @@ void test('freeze install shares exact clip/source proofs instead of inspecting 
 	context.diagnostic(`120 inputs / 120 sources: ${work.reads()} original record ID descriptor reads`);
 	assert.ok(work.reads() <= 600, String(work.reads()));
 	assert.equal((after.sources as unknown[]).length, 121);
-	assert.equal(Object.hasOwn(project.tracks[0]!, 'audioFreeze'), false);
+	assert.equal(Object.hasOwn(project.tracks[0], 'audioFreeze'), false);
 	assert.ok(Object.isFrozen(after));
 });
 
@@ -51,7 +51,7 @@ void test('freeze commit reuses the proven editable clip records and IDs when re
 void test('freeze refresh reuses the exact source snapshot and expected current freeze admission', context => {
 	const { project, freeze, derivedSource, sourceContentIdentities } = freezeWorkFixture(120, true);
 	const sources = descriptorReadCounter([project.sources], '0');
-	const current = descriptorReadCounter([project.tracks[0]!.audioFreeze as object], 'derivedSourceId');
+	const current = descriptorReadCounter([project.tracks[0].audioFreeze as object], 'derivedSourceId');
 	try { installAudioTrackFreezeCandidateV21(project, { trackId: 'target', expectedFreeze: freeze, replacementFreeze: freeze,
 		derivedSource, sourceContentIdentities }); }
 	finally { current.restore(); sources.restore(); }

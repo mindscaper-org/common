@@ -24,8 +24,8 @@ for (const collision of [false, true]) test(`desktop File Open retains an Ardour
 		await hardware.fileService.withReadDescriptors(choices, {}, async (files: readonly File[]) => {
 			assert.ok(files[0]); const opened = await controller.actions.project.openInterchange(files[0]); assert.ok(opened);
 		});
-		const pcm = audioBufferChannels(await engine.renderMix({ startFrame: 0, endFrame: 4800, includeTail: false }))[0]!;
-		assert.ok(Math.abs(pcm[1200]! - .125 / Math.sqrt(2)) < .00001, `linked recording must win over unused same-name media (sample: ${pcm[1200]})`);
+		const pcm = audioBufferChannels(await engine.renderMix({ startFrame: 0, endFrame: 4800, includeTail: false }))[0];
+		assert.ok(Math.abs(pcm[1200] - .125 / Math.sqrt(2)) < .00001, `linked recording must win over unused same-name media (sample: ${pcm[1200]})`);
 		assert.equal(hardware.releasedSessions.length, 1);
 	} finally { await controller.dispose(); await native.dispose(); }
 });

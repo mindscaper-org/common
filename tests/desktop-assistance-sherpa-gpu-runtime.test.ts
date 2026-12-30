@@ -121,7 +121,7 @@ test('Sherpa receipts require exact GPU runtime libraries, source proof, and per
 		const manifest = structuredClone(native);
 		const target = { status: 'built', executionProviders: plan.executionProviders, package: {
 			name: `sherpa-onnx-${targetId === 'mac-arm64' ? 'darwin-arm64' : targetId}`, version: '2.0.1',
-			sourceUrl: recipe.sources[0]!.url, integrity: recipe.sources[0]!.integrity,
+			sourceUrl: recipe.sources[0].url, integrity: recipe.sources[0].integrity,
 			sourceBuild: desktopSherpaGpuRecipeSourceBuild(), files,
 		} };
 		manifest.targets[targetId] = target;
@@ -139,7 +139,7 @@ test('Sherpa receipts require exact GPU runtime libraries, source proof, and per
 		assert.throws(() => validateDesktopAssistanceSherpaGpuBuildReceipt(receipt), /providers/iu);
 		target.executionProviders = original;
 		const plugin = closure.files.find(({ path }: { path: string }) => path.includes('providers_webgpu'))!.path;
-		const saved = target.package.files[plugin]!;
+		const saved = target.package.files[plugin];
 		delete target.package.files[plugin];
 		assert.throws(() => validateDesktopAssistanceSherpaGpuBuildReceipt(receipt), /package/iu);
 		target.package.files[plugin] = { ...saved, sha256: '0'.repeat(64) };
@@ -176,7 +176,7 @@ test('Sherpa staging rejects corrupt cached sources before invoking a compiler o
 		sources: { sha256: string }[];
 	};
 	await mkdir(join(fixture, 'sherpa-gpu-sources'));
-	await writeFile(join(fixture, 'sherpa-gpu-sources', recipe.sources[0]!.sha256), 'corrupt');
+	await writeFile(join(fixture, 'sherpa-gpu-sources', recipe.sources[0].sha256), 'corrupt');
 	await assert.rejects(prepareDesktopAssistanceSherpaGpu({
 		repositoryRoot: fileURLToPath(new URL('../', import.meta.url)), targetId: 'linux-x64', cacheRoot: fixture,
 		platform: 'linux', architecture: 'x64', fetchImpl: () => { throw new Error('Download must not run'); },

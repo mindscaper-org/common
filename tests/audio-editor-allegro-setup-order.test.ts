@@ -26,8 +26,8 @@ test('Allegro export keeps an initial mode reset before the first sounding note'
 	const file = new File([Uint8Array.from([77, 84, 104, 100, 0, 0, 0, 6, 0, 0, 0, 1, 1, 224,
 		77, 84, 114, 107, 0, 0, 0, track.length, ...track])], 'Initial clear.mid');
 	const fixture = await imported(file);
-	const clip = fixture.project().clips[0]!;
-	assert.ok(fixture.pcm.get(clip.sourceId)![0]!.some(value => Math.abs(value) > 0.02));
+	const clip = fixture.project().clips[0];
+	assert.ok(fixture.pcm.get(clip.sourceId)![0].some(value => Math.abs(value) > 0.02));
 	const text = await exported(fixture);
 	// Independently verified with Audacity 3.7.7 PortSMF: the reverse order
 	// sends CC123 after NoteOn and kills this voice at its onset.
@@ -56,7 +56,7 @@ test('Allegro controls between note onsets retain their ordinary timing', async 
 	const fixture = await imported(new File(['#track 0 Later clear\nT0 -tempor:120\nT0 V0 P60 U0.25 L90\nT0.25 V0 -control123r:0\nT0.5 V0 P62 U0.5 L90\n'], 'Later clear.gro'));
 	const text = await exported(fixture);
 	assert.ok(text.indexOf('K60 P60') < text.indexOf('-control123r:0') && text.indexOf('-control123r:0') < text.indexOf('K62 P62'), text);
-	const track = parseAllegroFile(text, { sampleRate: 8000 }).tracks[0]!;
+	const track = parseAllegroFile(text, { sampleRate: 8000 }).tracks[0];
 	assert.deepEqual(track.notes.map(note => [note.startFrame, note.durationFrames]), [[0, 2000], [4000, 4000]]);
 	assert.equal(track.events?.find(event => event.data[0] === 123)?.frame, 2000);
 });

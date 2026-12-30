@@ -28,7 +28,7 @@ test('AAF imports an embedded standard MIDI auxiliary attachment with tempo, tra
 
 test('OTIO referenced SMFs retain source trims and placement while expanding authored MIDI tracks', () => {
 	const document = parseOtioTimeline(midiReferenceOtio());
-	const plan = buildTimelineInterchangeProject(document, { createStableId: ids(), midiFiles: new Map([[document.media[0]!.id, exchangeMidiBytes()]]) });
+	const plan = buildTimelineInterchangeProject(document, { createStableId: ids(), midiFiles: new Map([[document.media[0].id, exchangeMidiBytes()]]) });
 	const project = createCurrentAudioEditorProject(plan.project);
 	assert.equal(project.tracks.length, 2);
 	assert.deepEqual(project.sources.map(source => source.frameCount), [168000, 168000]);
@@ -63,7 +63,7 @@ for (const [label, bytes] of [
 ] as const) test(`OTIO MIDI companions ${label} retain the declared placement and trim offline`, () => {
 	const document = parseOtioTimeline(midiReferenceOtio());
 	const plan = buildTimelineInterchangeProject(document, {
-		createStableId: ids(), midiFiles: new Map([[document.media[0]!.id, bytes()]]),
+		createStableId: ids(), midiFiles: new Map([[document.media[0].id, bytes()]]),
 	});
 	const project = createCurrentAudioEditorProject(plan.project);
 	assert.ok(readMidiTrack(project.tracks[0]));
@@ -75,7 +75,7 @@ for (const [label, bytes] of [
 test('malformed AAF MIDI attachments retain the empty authored track', () => {
 	const document = parseAafDocument(midiAttachmentAaf());
 	const plan = buildTimelineInterchangeProject(document, {
-		createStableId: ids(), midiFiles: new Map([[document.media[0]!.id, exchangeMidiBytes().subarray(0, 20)]]),
+		createStableId: ids(), midiFiles: new Map([[document.media[0].id, exchangeMidiBytes().subarray(0, 20)]]),
 	});
 	const project = createCurrentAudioEditorProject(plan.project);
 	assert.ok(readMidiTrack(project.tracks[0]));
@@ -103,14 +103,14 @@ test('AAF repeats of one auxiliary file are imported once and missing attachment
 
 test('OTIO file-clock MIDI metadata resamples together with notes and SMPTE timing stays independent of tempo', () => {
 	const document = parseOtioTimeline(midiReferenceOtio());
-	const options = { createStableId: ids(), sampleRate: 24000, midiFiles: new Map([[document.media[0]!.id, exchangeMidiBytes()]]) };
+	const options = { createStableId: ids(), sampleRate: 24000, midiFiles: new Map([[document.media[0].id, exchangeMidiBytes()]]) };
 	const project = createCurrentAudioEditorProject(buildTimelineInterchangeProject(document, options).project);
 	const data = readMidiClip(project.clips[0])!;
 	assert.equal(data.notes[0]?.startFrame, 12000);
 	assert.equal(data.notes[0]?.durationFrames, 24000);
 	assert.deepEqual(data.interchange?.tempos, [{ frame: 0, bpm: 120 }, { frame: 12000, bpm: 60 }]);
 	const bytes = exchangeMidiBytes(); bytes[12] = 0xe7; bytes[13] = 40;
-	const smpte = createCurrentAudioEditorProject(buildTimelineInterchangeProject(document, { createStableId: ids(), midiFiles: new Map([[document.media[0]!.id, bytes]]) }).project);
+	const smpte = createCurrentAudioEditorProject(buildTimelineInterchangeProject(document, { createStableId: ids(), midiFiles: new Map([[document.media[0].id, bytes]]) }).project);
 	assert.equal(readMidiClip(smpte.clips[0])?.notes[0]?.startFrame, 23040);
 	assert.equal(readMidiClip(smpte.clips[0])?.notes[0]?.durationFrames, 23040);
 });

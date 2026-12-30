@@ -65,12 +65,12 @@ test('complementary split bands reconstruct samples and retain state across arbi
 	const channels = [tone(83, 4_321, 0.7), tone(7_000, 4_321, 0.4, 0.2)];
 	const whole = new FrequencyWaveformBandSplitter(SAMPLE_RATE, channels.length, CROSSOVERS).process(channels);
 	for (let channel = 0; channel < channels.length; channel += 1) {
-		for (let frame = 0; frame < channels[channel]!.length; frame += 1) {
+		for (let frame = 0; frame < channels[channel].length; frame += 1) {
 			assert.ok(Math.abs(
-				whole.low[channel]![frame]!
-				+ whole.mid[channel]![frame]!
-				+ whole.high[channel]![frame]!
-				- channels[channel]![frame]!
+				whole.low[channel][frame]
+				+ whole.mid[channel][frame]
+				+ whole.high[channel][frame]
+				- channels[channel][frame]
 			) < 1e-6);
 		}
 	}
@@ -81,13 +81,13 @@ test('complementary split bands reconstruct samples and retain state across arbi
 		const chunk = streamedSplitter.process(channels.map((channel) => channel.slice(start, end)));
 		for (const band of ['low', 'mid', 'high'] as const) {
 			for (let channel = 0; channel < channels.length; channel += 1) {
-				streamed[band][channel]!.push(...chunk[band][channel]!);
+				streamed[band][channel].push(...chunk[band][channel]);
 			}
 		}
 	}
 	for (const band of ['low', 'mid', 'high'] as const) {
 		for (let channel = 0; channel < channels.length; channel += 1) {
-			assert.deepEqual(Float32Array.from(streamed[band][channel]!), whole[band][channel]);
+			assert.deepEqual(Float32Array.from(streamed[band][channel]), whole[band][channel]);
 		}
 	}
 	const lowRateInput = [Float32Array.of(0.25, -0.5, 0.75)];
@@ -109,14 +109,14 @@ test('three-band pyramid distinguishes bass, mid, and treble tones', async () =>
 		const analysis = await generateFrequencyWaveformAnalysis(
 			[tone(frequency, 16_384, 0.8)], SAMPLE_RATE, { crossovers: CROSSOVERS },
 		);
-		const level = analysis.levels[0]!;
+		const level = analysis.levels[0];
 		const bandPeaks = Object.fromEntries((['low', 'mid', 'high'] as const).map((band) => [
 			band,
-			maximumAbsolute(level.bands[band][0]!.minimums, level.bands[band][0]!.maximums, 2),
+			maximumAbsolute(level.bands[band][0].minimums, level.bands[band][0].maximums, 2),
 		]));
 		const otherPeak = Math.max(...Object.entries(bandPeaks)
 			.filter(([band]) => band !== expectedBand).map(([, peak]) => peak));
-		assert.ok(bandPeaks[expectedBand]! > otherPeak, `${frequency} Hz should emphasize ${expectedBand}`);
+		assert.ok(bandPeaks[expectedBand] > otherPeak, `${frequency} Hz should emphasize ${expectedBand}`);
 	}
 });
 
@@ -144,21 +144,21 @@ test('rainbow centroid uses centered Hann FFTs and combines stereo magnitudes wi
 	const mono = await generateFrequencyWaveformAnalysis(
 		[tone(lowFrequency, 16_384, 0.7)], SAMPLE_RATE, { crossovers: CROSSOVERS },
 	);
-	assert.ok(Math.abs(interiorCentroid(mono.levels[0]!, 4) - lowFrequency) < 10);
+	assert.ok(Math.abs(interiorCentroid(mono.levels[0], 4) - lowFrequency) < 10);
 	const phaseOpposed = await generateFrequencyWaveformAnalysis([
 		tone(lowFrequency, 16_384, 0.7),
 		tone(lowFrequency, 16_384, 0.7, Math.PI),
 	], SAMPLE_RATE, { crossovers: CROSSOVERS });
-	assert.ok(Math.abs(interiorCentroid(phaseOpposed.levels[0]!, 4) - lowFrequency) < 10);
-	assert.ok(totalCentroidWeight(phaseOpposed.levels[0]!) > totalCentroidWeight(mono.levels[0]!) * 1.9);
+	assert.ok(Math.abs(interiorCentroid(phaseOpposed.levels[0], 4) - lowFrequency) < 10);
+	assert.ok(totalCentroidWeight(phaseOpposed.levels[0]) > totalCentroidWeight(mono.levels[0]) * 1.9);
 
 	const stereo = await generateFrequencyWaveformAnalysis([
 		tone(lowFrequency, 16_384, 0.7),
 		tone(highFrequency, 16_384, 0.7, Math.PI),
 	], SAMPLE_RATE, { crossovers: CROSSOVERS });
-	assert.ok(Math.abs(interiorCentroid(stereo.levels[0]!, 4) - (lowFrequency + highFrequency) / 2) < 20);
-	assert.equal(stereo.levels[0]!.centroid.weights.length,
-		Math.ceil(stereo.frameCount / stereo.levels[0]!.blockSize));
+	assert.ok(Math.abs(interiorCentroid(stereo.levels[0], 4) - (lowFrequency + highFrequency) / 2) < 20);
+	assert.equal(stereo.levels[0].centroid.weights.length,
+		Math.ceil(stereo.frameCount / stereo.levels[0].blockSize));
 });
 
 test('bounded window generation retains pre-roll state and aligned centroid samples', () => {
@@ -172,7 +172,7 @@ test('bounded window generation retains pre-roll state and aligned centroid samp
 	assert.equal(validateFrequencyWaveformWindow(window), window);
 	assert.equal(window.startFrame, 11_024);
 	assert.equal(window.frameCount, 2_000);
-	assert.equal(window.bands.mid[0]!.length, 2_000);
+	assert.equal(window.bands.mid[0].length, 2_000);
 	assert.equal(window.centroid.firstCenterFrame, 11_008);
 	assert.equal(window.centroid.weights.length, 8);
 	assert.ok(window.centroid.weights.every((weight) => weight > 0));
@@ -186,7 +186,7 @@ test('bounded window generation retains pre-roll state and aligned centroid samp
 	assert.equal(validateFrequencyWaveformWindow(boundary), boundary);
 	assert.equal(boundary.centroid.firstCenterFrame, 0);
 	assert.equal(boundary.centroid.weights.length, 1);
-	assert.ok(boundary.centroid.weights[0]! > 0);
+	assert.ok(boundary.centroid.weights[0] > 0);
 });
 
 test('bounded rainbow centroids remain on the source-global hop grid while panning', () => {
@@ -214,14 +214,14 @@ test('bounded rainbow centroids remain on the source-global hop grid while panni
 	const firstBucket = first.centroid.firstCenterFrame / FREQUENCY_WAVEFORM_HOP_SIZE;
 	assert.deepEqual(
 		first.centroid.numerators,
-		full.levels[0]!.centroid.numerators.slice(
+		full.levels[0].centroid.numerators.slice(
 			firstBucket,
 			firstBucket + first.centroid.numerators.length,
 		),
 	);
 	assert.deepEqual(
 		first.centroid.weights,
-		full.levels[0]!.centroid.weights.slice(
+		full.levels[0].centroid.weights.slice(
 			firstBucket,
 			firstBucket + first.centroid.weights.length,
 		),
@@ -280,11 +280,11 @@ test('frequency workers copy only visual channels while retaining source channel
 	try {
 		const analysis = await generateStoredFrequencyWaveformAnalysis({
 			async *readSourceChunks() {
-				yield { channels, frames: channels[0]!.length };
+				yield { channels, frames: channels[0].length };
 			},
 		}, {
 			id: 'surround-source',
-			frameCount: channels[0]!.length,
+			frameCount: channels[0].length,
 			channelCount: channels.length,
 			sampleRate: SAMPLE_RATE,
 		}, { crossovers: CROSSOVERS });
@@ -313,8 +313,8 @@ test('frequency workers copy only visual channels while retaining source channel
 		{ type: 'window', channelCount: 2, transferCount: 2, transferMatches: true },
 	]);
 	for (const transport of transports) {
-		assert.notEqual(transport.buffers[0], channels[0]!.buffer);
-		assert.notEqual(transport.buffers[1], channels[1]!.buffer);
+		assert.notEqual(transport.buffers[0], channels[0].buffer);
+		assert.notEqual(transport.buffers[1], channels[1].buffer);
 	}
 });
 
@@ -324,7 +324,7 @@ test('streaming analyzer and worker protocol exactly match the direct fallback',
 	const analyzer = new FrequencyWaveformAnalyzer({
 		channelCount: channels.length,
 		crossovers: CROSSOVERS,
-		frameCount: channels[0]!.length,
+		frameCount: channels[0].length,
 		sampleRate: SAMPLE_RATE,
 	}, fft);
 	for (const [start, end] of [[0, 13], [13, 2_049], [2_049, 2_305], [2_305, 7_111]]) {
@@ -339,7 +339,7 @@ test('streaming analyzer and worker protocol exactly match the direct fallback',
 	await protocol({ type: 'start', options: {
 		channelCount: channels.length,
 		crossovers: CROSSOVERS,
-		frameCount: channels[0]!.length,
+		frameCount: channels[0].length,
 		sampleRate: SAMPLE_RATE,
 	} });
 	assert.equal(messages.at(-1)?.type, 'ready');
@@ -392,7 +392,7 @@ test('contract validation, level selection, and Freesound palette mapping are de
 		levels: [{ ...analysis.levels[0], blockSize: 3 }],
 	}), /pyramid/);
 	assert.equal(selectFrequencyWaveformLevel(analysis.levels, 1), analysis.levels[0]);
-	assert.equal(selectFrequencyWaveformLevel(analysis.levels, analysis.levels[2]!.blockSize), analysis.levels[2]);
+	assert.equal(selectFrequencyWaveformLevel(analysis.levels, analysis.levels[2].blockSize), analysis.levels[2]);
 
 	const maximum = 22_050;
 	const oneThird = Math.exp(Math.log(100) + (Math.log(maximum) - Math.log(100)) / 3);
@@ -424,7 +424,7 @@ function totalCentroidWeight(level: Readonly<{
 function maximumAbsolute(minimums: Float32Array, maximums: Float32Array, skip: number): number {
 	let maximum = 0;
 	for (let index = skip; index < minimums.length; index += 1) {
-		maximum = Math.max(maximum, Math.abs(minimums[index]!), Math.abs(maximums[index]!));
+		maximum = Math.max(maximum, Math.abs(minimums[index]), Math.abs(maximums[index]));
 	}
 	return maximum;
 }
@@ -435,8 +435,8 @@ function interiorCentroid(level: Readonly<{
 	let numerator = 0;
 	let weight = 0;
 	for (let index = skip; index < level.centroid.weights.length - skip; index += 1) {
-		numerator += level.centroid.numerators[index]!;
-		weight += level.centroid.weights[index]!;
+		numerator += level.centroid.numerators[index];
+		weight += level.centroid.weights[index];
 	}
 	return numerator / weight;
 }

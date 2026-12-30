@@ -140,7 +140,7 @@ test('the production runner uses the private cwd, curated environment, and detac
 		environment: { PATH: '/host/bin', SystemRoot: 'C:\\Windows' }, spawn,
 	});
 	assert.equal(launches.length, 1);
-	const launch = launches[0]!;
+	const launch = launches[0];
 	assert.equal(launch.executable, FFPROBE_PATH);
 	assert.equal(launch.options.cwd, WORKING_DIRECTORY);
 	assert.equal(launch.options.shell, false);

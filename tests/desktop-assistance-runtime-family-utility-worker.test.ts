@@ -96,7 +96,7 @@ test('the utility process authenticates once, then runs one family-bound worker 
 	const result = { resultVersion: 1, jobId: JOB_ID, familyId: 'onnxruntime-node',
 		task: 'shot-detection', outputs: [{ claimId: '4'.repeat(40), role: 'shot-boundaries',
 			mediaType: 'application/vnd.soundscaper.shot-boundaries+json', byteLength: 10, sha256: SHA }] };
-	rig.workers[0]!.resolve(result);
+	rig.workers[0].resolve(result);
 	await waitFor(() => rig.messages.length === 3, 'all three utility-worker messages');
 	assert.deepEqual(rig.messages[2], {
 		protocolVersion: 1, type: 'result', jobId: JOB_ID,
@@ -111,12 +111,12 @@ test('terminate-worker acknowledges only after the per-job worker terminates', a
 	rig.worker.handleMessage({ protocolVersion: 1, type: 'job', request: request() });
 	rig.worker.handleMessage({ protocolVersion: 1, type: 'terminate-worker', jobId: JOB_ID });
 	await waitFor(() => rig.messages.length === 2, 'both utility-worker messages');
-	assert.equal(rig.workers[0]!.terminations, 1);
+	assert.equal(rig.workers[0].terminations, 1);
 	assert.deepEqual(rig.messages[1], {
 		protocolVersion: 1, type: 'worker-terminated', jobId: JOB_ID,
 		familyId: 'onnxruntime-node', task: 'shot-detection',
 	});
-	rig.workers[0]!.reject(new DOMException('terminated', 'AbortError'));
+	rig.workers[0].reject(new DOMException('terminated', 'AbortError'));
 	await Promise.resolve();
 	assert.deepEqual(rig.exits, []);
 });

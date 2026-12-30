@@ -33,7 +33,7 @@ test('one owned chunk reads each interleaved range once across dereverb channels
 		for (let channel = 0; channel < 6; channel += 1) {
 			for (const range of ranges) {
 				const read = await group.readFrames({ ...range, channelStart: channel, channelCount: 1 });
-				assert.deepEqual(read[0], channels[channel]!.subarray(range.startFrame, range.startFrame + range.frameCount));
+				assert.deepEqual(read[0], channels[channel].subarray(range.startFrame, range.startFrame + range.frameCount));
 			}
 		}
 		assert.equal(readBytes, 384_000 * 6 * 4);
@@ -41,7 +41,7 @@ test('one owned chunk reads each interleaved range once across dereverb channels
 		const nextChunk = prepareAssistanceWaveChannelGroup(source);
 		for (let channelStart = 0; channelStart < 6; channelStart += 2) {
 			const read = await nextChunk.readFrames({ startFrame: 0, frameCount: 176_400, channelStart, channelCount: 2 });
-			for (let index = 0; index < 2; index += 1) assert.deepEqual(read[index], channels[channelStart + index]!.subarray(0, 176_400));
+			for (let index = 0; index < 2; index += 1) assert.deepEqual(read[index], channels[channelStart + index].subarray(0, 176_400));
 		}
 		assert.equal(readBytes, 176_400 * 6 * 4);
 		const controller = new AbortController(); controller.abort();

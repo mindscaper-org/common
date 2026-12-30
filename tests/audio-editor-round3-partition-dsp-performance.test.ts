@@ -18,7 +18,7 @@ test('partitioned equalization transforms directly into owned spectral history a
 	const output = input.map(channel => new Float32Array(channel.length));
 	const set = context.mock.method(Float64Array.prototype, 'set');
 	const fill = context.mock.method(Float64Array.prototype, 'fill');
-	for (let start = 0; start < input[0]!.length; start += 127) {
+	for (let start = 0; start < input[0].length; start += 127) {
 		processor.process(input.map(channel => channel.subarray(start, start + 127)), output.map(channel => channel.subarray(start, start + 127)));
 	}
 	assert.equal(set.mock.calls.filter(call => call.this instanceof Float64Array && (call.arguments[0] as ArrayLike<number>).length === EQ_PARTITION_SIZE * 2).length, 0);

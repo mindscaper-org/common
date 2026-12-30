@@ -17,7 +17,7 @@ test('ordinary constant-tempo source bars retain readable labels and exact origi
 	assert.equal(ticks[0]?.frame, 0);
 	assert.ok(ticks.length > 1);
 	for (let index = 1; index < ticks.length; index += 1) {
-		assert.ok((ticks[index]!.frame - ticks[index - 1]!.frame) / options.endFrame * options.width >= 64);
+		assert.ok((ticks[index].frame - ticks[index - 1].frame) / options.endFrame * options.width >= 64);
 	}
 });
 
@@ -29,7 +29,7 @@ test('source bar labels remain readable through an ordinary authored tempo chang
 	assert.equal(ticks[0]?.label, '1');
 	assert.ok(ticks.length > 1);
 	for (let index = 1; index < ticks.length; index += 1) {
-		const distance = (ticks[index]!.frame - ticks[index - 1]!.frame) / options.endFrame * options.width;
+		const distance = (ticks[index].frame - ticks[index - 1].frame) / options.endFrame * options.width;
 		assert.ok(distance >= 64, `source labels overlap at ${distance} pixels`);
 	}
 });

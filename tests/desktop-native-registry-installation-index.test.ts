@@ -42,13 +42,13 @@ for (const kind of ['effect', 'vamp'] as const) test(`${kind} allowance replay r
 	assert.ok(lookups <= ids.length * 2, `allowance replay performed ${lookups} installation lookups`);
 	context.mock.restoreAll();
 	assert.ok(registry.describe().entries.every(entry => entry.eligible));
-	assert.equal(registry.forget(ids[0]!), true); assert.equal(registry.forget(ids[0]!), false);
-	assert.throws(() => registry.allow(ids[0]!), /registered|Unknown/iu);
+	assert.equal(registry.forget(ids[0]), true); assert.equal(registry.forget(ids[0]), false);
+	assert.throws(() => registry.allow(ids[0]), /registered|Unknown/iu);
 	if (registry instanceof DesktopPluginRegistry) {
 		const admission = registry.record({ ...effect(0), binaryPath: '/moved/effect.vst3' }); assert.equal(admission.status, 'recorded');
-		registry.allow(ids[0]!); assert.equal(registry.hostGrantFor(ids[0]!).binaryPath, '/moved/effect.vst3');
+		registry.allow(ids[0]); assert.equal(registry.hostGrantFor(ids[0]).binaryPath, '/moved/effect.vst3');
 	} else {
 		const admission = registry.recordLibrary({ ...library(), libraryPath: '/moved/analyzers.so' }); assert.equal(admission.status, 'recorded');
-		registry.allow(ids[0]!); assert.equal(registry.executionGrantFor(ids[0]!).libraryPath, '/moved/analyzers.so');
+		registry.allow(ids[0]); assert.equal(registry.executionGrantFor(ids[0]).libraryPath, '/moved/analyzers.so');
 	}
 });

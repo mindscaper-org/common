@@ -55,7 +55,7 @@ for (const kind of ['error', 'opaque', 'null', 'nan'] as const) test(`actual Wav
 	if (result.rejected) assert.equal(Object.is(result.error, cancel.reason), true);
 	cancel.assertUnreflected(); assert.equal(f.actualDecodes(), 1);
 	const next = await f.pcm.decodeRecord(f.record(), f.source);
-	assert.deepEqual(new Uint8Array(next.channels[0]!.buffer), new Uint8Array(f.raw));
+	assert.deepEqual(new Uint8Array(next.channels[0].buffer), new Uint8Array(f.raw));
 	assert.equal(f.actualDecodes(), 2); cancel.assertUnreflected();
 });
 
@@ -71,6 +71,6 @@ test('a distinct real-decode failure racing cancellation remains a corruption fa
 	}
 	cancel.assertUnreflected(); assert.equal(f.actualDecodes(), 1);
 	const next = await f.pcm.decodeRecord(f.record(), f.source);
-	assert.deepEqual(new Uint8Array(next.channels[0]!.buffer), new Uint8Array(f.raw));
+	assert.deepEqual(new Uint8Array(next.channels[0].buffer), new Uint8Array(f.raw));
 	assert.equal(f.actualDecodes(), 2);
 });

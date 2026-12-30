@@ -24,9 +24,9 @@ void test('join preflight resolves selection and owners once while retaining exa
 		const project = commandFixture(120, 120);
 		// All selected clips share the same first owner, after an unrelated prefix.
 		const ids = project.clips.map(clip => clip.id);
-		for (let index = 0; index < project.tracks.length - 1; index += 1) project.tracks[index]!.clipIds = [];
+		for (let index = 0; index < project.tracks.length - 1; index += 1) project.tracks[index].clipIds = [];
 		project.tracks.at(-1)!.clipIds = ids;
-		for (let index = 0; index < project.clips.length; index += 1) project.clips[index]!.timelineStartFrame = index * 20;
+		for (let index = 0; index < project.clips.length; index += 1) project.clips[index].timelineStartFrame = index * 20;
 		const reads = property === 'identity' ? countPropertyReads(project.clips, 'id') : countPropertyReads(project.tracks, 'clipIds');
 		assert.equal(canJoinClips(project, ids), true);
 		context.diagnostic(`120-clip join ${property}: ${reads()} reads`);
@@ -38,11 +38,11 @@ void test('join preflight resolves selection and owners once while retaining exa
 
 void test('linked join preflight indexes A/V members rather than filtering the document per participant', context => {
 	const project = commandFixture(120, 2);
-	project.tracks[0]!.type = 'video';
-	project.tracks[0]!.laneGroupId = 'lane';
-	project.tracks[1]!.laneGroupId = 'lane';
+	project.tracks[0].type = 'video';
+	project.tracks[0].laneGroupId = 'lane';
+	project.tracks[1].laneGroupId = 'lane';
 	for (let index = 0; index < project.clips.length; index += 1) {
-		const clip = project.clips[index]!;
+		const clip = project.clips[index];
 		clip.kind = index % 2 ? 'audio' : 'video';
 		clip.timelineStartFrame = Math.floor(index / 2) * 20;
 		clip.sourceStartFrame = Math.floor(index / 2) * 20;
@@ -57,7 +57,7 @@ void test('linked join preflight indexes A/V members rather than filtering the d
 
 void test('join sorts selection once and publishes survivors in one pass', context => {
 	const project = commandFixture();
-	project.clips[1]!.timelineStartFrame = 20;
+	project.clips[1].timelineStartFrame = 20;
 	const originalClips = project.clips;
 	const originalSort = Array.prototype.sort;
 	const originalFilter = Array.prototype.filter;
@@ -79,8 +79,8 @@ void test('join sorts selection once and publishes survivors in one pass', conte
 	assert.equal(selectionSorts, 1);
 	assert.equal(publicationFilters, 0);
 	assert.equal(project.clips.length, 119);
-	assert.equal(project.clips[0]!.durationFrames, 40);
-	assert.deepEqual(project.tracks[0]!.clipIds.slice(0, 2), ['clip-0', 'clip-2']);
+	assert.equal(project.clips[0].durationFrames, 40);
+	assert.deepEqual(project.tracks[0].clipIds.slice(0, 2), ['clip-0', 'clip-2']);
 });
 
 void test('small command selections stop indexing before unrelated clip and track tails', () => {
@@ -93,9 +93,9 @@ void test('small command selections stop indexing before unrelated clip and trac
 	assert.throws(() => ungroupClips(grouped, []), { name: 'TypeError', message: 'clipIds must be a non-empty array.' });
 	assert.equal(reads(), 0);
 	const joined = commandFixture(120, 120);
-	joined.tracks[0]!.clipIds.push('clip-1');
-	joined.tracks[1]!.clipIds = [];
-	joined.clips[1]!.timelineStartFrame = 20;
+	joined.tracks[0].clipIds.push('clip-1');
+	joined.tracks[1].clipIds = [];
+	joined.clips[1].timelineStartFrame = 20;
 	const tracks = joined.tracks.slice(1);
 	const membershipReads = countPropertyReads(tracks, 'clipIds');
 	joined.tracks.splice(1, tracks.length, ...tracks);

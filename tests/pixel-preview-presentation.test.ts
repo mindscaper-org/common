@@ -58,7 +58,7 @@ test('a generation waits for its cancelled predecessor and refuses late stale pu
 	presentation.attach('old', 'thumbnail', null);
 	presentation.attach('new', 'thumbnail', nextCanvas);
 	presentation.setView({ readPreview, photoIds: ['new'], thumbnailsVisible: true, fitScreenPhotoId: null });
-	assert.equal(signals[0]!.aborted, true); assert.deepEqual(calls, ['old']);
+	assert.equal(signals[0].aborted, true); assert.deepEqual(calls, ['old']);
 	first.resolve(ready('old')); await presentation.drain();
 	assert.deepEqual(calls, ['old', 'new']); assert.equal(painted.length, 1);
 	assert.equal(oldCanvas.width, 0); assert.equal(nextCanvas.width, 1);
@@ -89,7 +89,7 @@ test('close joins a held body stage, preserves wipe and clears all surface backi
 
 test('thumbnail and loupe targets are bounded, independent and released before replacement', async () => {
 	const { presentation } = owner(), targets = createFixtureArray(64, () => canvas());
-	for (let index = 0; index < targets.length; index++) presentation.attach(`photo-${index}`, 'thumbnail', targets[index]!);
+	for (let index = 0; index < targets.length; index++) presentation.attach(`photo-${index}`, 'thumbnail', targets[index]);
 	assert.throws(() => presentation.attach('photo-64', 'thumbnail', canvas()), /64/u);
 	const loupe = canvas(); presentation.attach('photo-0', 'fit-screen', loupe);
 	assert.throws(() => presentation.attach('photo-1', 'fit-screen', canvas()), /one|1/u);
@@ -122,7 +122,7 @@ test('view and payload admission reject accessors, sparse IDs and original-beari
 	const originalBearing = { ...ready('photo-1'), original: Object.defineProperty({}, 'bytes', { get: () => { touched++; throw new Error('Original traversal'); } }) };
 	presentation.setView({ ...options, readPreview: () => Promise.resolve(originalBearing) });
 	await presentation.drain(); assert.equal(painted.length, 0); assert.equal(touched, 0);
-	assert.equal(presentation.snapshot().targets[0]!.status, 'failed');
+	assert.equal(presentation.snapshot().targets[0].status, 'failed');
 	await presentation.close();
 });
 
@@ -132,9 +132,9 @@ test('only bounded scalar persistence notices survive delivery and snapshots ret
 		notices: Object.freeze(['persistence-failed', 'cleanup-failed'] as const) }), photoIds: ['photo-1'], thumbnailsVisible: true, fitScreenPhotoId: null });
 	await presentation.drain();
 	const snapshot = presentation.snapshot();
-	assert.deepEqual(snapshot.targets[0]!.notices, ['persistence-failed', 'cleanup-failed']);
-	assert.deepEqual(Object.keys(snapshot.targets[0]!), ['photoId', 'tier', 'status', 'error', 'notices']);
-	assert.ok(Object.isFrozen(snapshot) && Object.isFrozen(snapshot.targets) && Object.isFrozen(snapshot.targets[0]!.notices));
+	assert.deepEqual(snapshot.targets[0].notices, ['persistence-failed', 'cleanup-failed']);
+	assert.deepEqual(Object.keys(snapshot.targets[0]), ['photoId', 'tier', 'status', 'error', 'notices']);
+	assert.ok(Object.isFrozen(snapshot) && Object.isFrozen(snapshot.targets) && Object.isFrozen(snapshot.targets[0].notices));
 	await presentation.close();
 });
 

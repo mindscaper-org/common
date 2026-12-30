@@ -20,16 +20,16 @@ for (const modern of [false, true]) test(`Ardour ${modern ? 'superclock' : 'samp
 	assert.equal(result.project.title, 'Native session');
 	assert.equal(result.project.sampleRate, 48000);
 	assert.equal(result.project.clips.length, 1);
-	const clip = result.project.clips[0]!;
+	const clip = result.project.clips[0];
 	assert.equal(clip.timelineStartFrame, 24000);
 	assert.equal(clip.durationFrames, 24000);
 	assert.equal(clip.sourceStartFrame, 12000);
 	assert.equal(clip.gain, 0.75);
-	assert.equal(result.project.tracks[0]!.name, 'Dialogue');
-	assert.equal(result.project.tracks[0]!.gain, 0.5);
-	assert.equal(result.project.tracks[0]!.pan, -0.5);
-	assert.equal(result.project.tracks[0]!.solo, true);
-	assert.equal(result.document.media[0]!.path, 'interchange/Native session/audiofiles/voice.wav');
+	assert.equal(result.project.tracks[0].name, 'Dialogue');
+	assert.equal(result.project.tracks[0].gain, 0.5);
+	assert.equal(result.project.tracks[0].pan, -0.5);
+	assert.equal(result.project.tracks[0].solo, true);
+	assert.equal(result.document.media[0].path, 'interchange/Native session/audiofiles/voice.wav');
 	assert.ok(result.plan.report.items.some(item => item.code === 'ardour.media-missing'));
 });
 
@@ -58,27 +58,27 @@ test('Ardour reports conversion of the unsupported true-30 fps drop-frame standa
 test('SoundCraft v1 retains active playlist, sample offsets, mix controls and fade lengths', () => {
 	const result = project('voice.SCRAFT', JSON.stringify(soundcraftSession()));
 	assert.equal(result.project.clips.length, 1);
-	const clip = result.project.clips[0]!;
+	const clip = result.project.clips[0];
 	assert.equal(clip.timelineStartFrame, 24000);
 	assert.equal(clip.durationFrames, 24000);
 	assert.equal(clip.sourceStartFrame, 12000);
 	assert.equal(clip.fadeInFrames, 240);
 	assert.equal(clip.fadeOutFrames, 480);
 	assert.ok(Math.abs(clip.gain - 10 ** (-3 / 20)) < 1e-6);
-	assert.ok(Math.abs(Number(result.project.tracks[0]!.gain) - 10 ** (-6 / 20)) < 1e-6);
-	assert.equal(result.project.tracks[0]!.pan, -0.5);
-	assert.equal(result.project.tracks[0]!.solo, true);
+	assert.ok(Math.abs(Number(result.project.tracks[0].gain) - 10 ** (-6 / 20)) < 1e-6);
+	assert.equal(result.project.tracks[0].pan, -0.5);
+	assert.equal(result.project.tracks[0].solo, true);
 	assert.deepEqual(result.document.rate, { num: 25, den: 1 });
 	assert.ok(result.plan.report.items.some(item => item.code === 'soundcraft.fade-curve-converted'));
 });
 
 test('SoundCraft keeps offline audio on its declared native sample clock and channel layout', () => {
 	const session = soundcraftSession();
-	Object.assign(session.sources[0]!, { frames: 44100, sample_rate: 44100 });
+	Object.assign(session.sources[0], { frames: 44100, sample_rate: 44100 });
 	const result = project('voice.scraft', JSON.stringify(session));
-	const source = result.project.sources[0]!;
+	const source = result.project.sources[0];
 	assert.deepEqual([source.sampleRate, source.frameCount, source.channelCount], [44100, 44100, 1]);
-	const clip = result.project.clips[0]!;
+	const clip = result.project.clips[0];
 	assert.deepEqual([clip.timelineStartFrame, clip.durationFrames, clip.sourceStartFrame, clip.sourceDurationFrames],
 		[24000, 24000, 11025, 22050]);
 	assert.ok(result.plan.report.items.some(item => item.code === 'soundcraft.media-missing'));
@@ -96,11 +96,11 @@ test('SoundCraft accepts a signed drop-frame timecode origin without moving audi
 
 test('SoundCraft retains an empty track when its selected playlist is missing', () => {
 	const session = soundcraftSession();
-	session.tracks.push({ ...session.tracks[0]!, id: 21, name: 'Unavailable take', active_playlist: 9 });
+	session.tracks.push({ ...session.tracks[0], id: 21, name: 'Unavailable take', active_playlist: 9 });
 	const result = project('voice.scraft', JSON.stringify(session));
 	assert.deepEqual(result.document.tracks.map(track => [track.name, track.clips.length]), [['Dialogue', 1], ['Unavailable take', 0]]);
 	assert.equal(result.project.clips.length, 1);
-	assert.ok(Math.abs(Number(result.project.tracks[1]!.gain) - 10 ** (-6 / 20)) < 1e-6);
+	assert.ok(Math.abs(Number(result.project.tracks[1].gain) - 10 ** (-6 / 20)) < 1e-6);
 	assert.ok(result.plan.report.items.some(item => item.code === 'soundcraft.active-playlist-unavailable' && item.data.trackId === '21'));
 });
 
@@ -109,10 +109,10 @@ test('SoundCraft rejects unknown versions, unsafe samples, duplicate sources and
 	const session = soundcraftSession();
 	assert.throws(() => read({ ...session, format_version: 2 }), /version/iu);
 	assert.throws(() => read({ ...session, sources: [...session.sources, ...session.sources] }), /duplicate/iu);
-	session.tracks[0]!.active_playlist = -1;
+	session.tracks[0].active_playlist = -1;
 	assert.throws(() => read(session), /playlist/iu);
-	session.tracks[0]!.active_playlist = 1;
-	session.tracks[0]!.playlists[1]!.clips[0]!.start = Number.MAX_SAFE_INTEGER + 1;
+	session.tracks[0].active_playlist = 1;
+	session.tracks[0].playlists[1].clips[0].start = Number.MAX_SAFE_INTEGER + 1;
 	assert.throws(() => read(session), /safe|sample/iu);
 });
 
@@ -150,7 +150,7 @@ test('Ardour resolves beat-authored audio, gain automation and locations through
 		.replace('</Processor>', '<Automation><AutomationList state="Play"><events>b3840 0.5\nb5760 0.75</events></AutomationList></Automation></Processor>')
 		.replace('</Session>', '<Locations><Location name="Cue" start="b5760" end="b5760"/></Locations></Session>');
 	const result = project('ramp.ardour', xml);
-	const clip = result.project.clips[0]!;
+	const clip = result.project.clips[0];
 	assert.deepEqual([clip.timelineStartFrame, clip.sourceStartFrame, clip.durationFrames], [55235, 12000, 77849]);
 	assert.deepEqual(result.document.markers, [{ name: 'Cue', frame: 90241 }]);
 	assert.deepEqual(result.document.tracks[0]?.automation?.[0]?.points.map(point => [point.frame, point.value]), [[55235, 0.5], [90241, 0.75]]);
@@ -199,12 +199,12 @@ test('legacy Ardour diskstream playlists use IO identity and sample trims', () =
 		+ '<Region id="4" name="Legacy phrase" source-0="1" start="11025" position="22050" length="22050" scale-gain="0.25"/>'
 		+ '</Playlist></Playlists></Session>';
 	const result = project('voice.ardour', xml);
-	assert.equal(result.project.clips[0]!.timelineStartFrame, 22050);
-	assert.equal(result.project.clips[0]!.sourceStartFrame, 11025);
-	assert.equal(result.project.clips[0]!.gain, 0.25);
-	assert.equal(result.project.tracks[0]!.name, 'Voice');
-	assert.equal(result.project.tracks[0]!.pan, -0.5);
-	assert.equal(result.project.tracks[0]!.solo, true);
+	assert.equal(result.project.clips[0].timelineStartFrame, 22050);
+	assert.equal(result.project.clips[0].sourceStartFrame, 11025);
+	assert.equal(result.project.clips[0].gain, 0.25);
+	assert.equal(result.project.tracks[0].name, 'Voice');
+	assert.equal(result.project.tracks[0].pan, -0.5);
+	assert.equal(result.project.tracks[0].solo, true);
 });
 
 test('Ardour keeps the selected physical channel when another declared channel has no reference', () => {
@@ -241,15 +241,15 @@ test('Ardour overlapping layers remain cuts with a reported mixing limitation', 
 test('SoundCraft omitted processing and automation are reported while muted clips stay silent', () => {
 	const session = soundcraftSession() as Record<string, unknown>;
 	const tracks = session.tracks as Record<string, unknown>[];
-	const track = tracks[0]!;
+	const track = tracks[0];
 	track.automation = [{}];
 	track.mixer = { ...(track.mixer as object), inserts: [{ plugin: 'eq7' }], mute: true };
 	const playlists = track.playlists as { clips: Record<string, unknown>[] }[];
-	playlists[1]!.clips[0]!.muted = true;
+	playlists[1].clips[0].muted = true;
 	session.markers = [{ name: 'Verse' }];
 	const result = project('voice.scraft', JSON.stringify(session));
-	assert.equal(result.project.clips[0]!.gain, 0);
-	assert.equal(result.project.tracks[0]!.mute, true);
+	assert.equal(result.project.clips[0].gain, 0);
+	assert.equal(result.project.tracks[0].mute, true);
 	for (const code of ['soundcraft.effect-state-preserved', 'soundcraft.markers-omitted']) {
 		assert.ok(result.plan.report.items.some(item => item.code === code));
 	}
@@ -257,15 +257,15 @@ test('SoundCraft omitted processing and automation are reported while muted clip
 
 test('SoundCraft gain limiting is reported and decoded source rate controls trim frames', () => {
 	const session = soundcraftSession();
-	session.tracks[0]!.mixer.volume_db = 60;
+	session.tracks[0].mixer.volume_db = 60;
 	const document = parseTimelineInterchange('voice.scraft', JSON.stringify(session));
 	let next = 0;
 	const plan = buildTimelineInterchangeProject(document, { createStableId: prefix => `${prefix}-${++next}`,
 		media: new Map([['10', { kind: 'audio', sampleRate: 96000, frameCount: 96000, channelCount: 1 }]]) });
 	const imported = createCurrentAudioEditorProject(plan.project);
-	assert.equal(imported.clips[0]!.sourceStartFrame, 24000);
-	assert.equal(imported.clips[0]!.durationFrames, 24000);
-	assert.equal(imported.tracks[0]!.gain, 4);
+	assert.equal(imported.clips[0].sourceStartFrame, 24000);
+	assert.equal(imported.clips[0].durationFrames, 24000);
+	assert.equal(imported.tracks[0].gain, 4);
 	assert.ok(plan.report.items.some(item => item.code === 'soundcraft.gain-clamped'));
 });
 

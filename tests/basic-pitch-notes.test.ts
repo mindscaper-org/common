@@ -24,9 +24,9 @@ test('Basic Pitch decodes simultaneous notes with independent durations and velo
 		{ pitch: 67, startSample: 1280, durationSamples: 12800, velocity: 102 },
 	]);
 	const midi = musicTranscriptionMidiDocument(result, 48_000, 'Piano');
-	assert.deepEqual(midi.tracks[0]!.notes.map(n => n.pitch), [60, 64, 67]);
-	assert.equal(midi.tracks[0]!.durationFrames, 48_000);
-	assert.equal(midi.tracks[0]!.notes[0]!.startFrame, 2786);
+	assert.deepEqual(midi.tracks[0].notes.map(n => n.pitch), [60, 64, 67]);
+	assert.equal(midi.tracks[0].durationFrames, 48_000);
+	assert.equal(midi.tracks[0].notes[0].startFrame, 2786);
 });
 
 test('onsets split repeated pitches while brief activation gaps retain a sustained note', () => {
@@ -54,8 +54,8 @@ test('window stitching keeps a long note continuous and does not accumulate timi
 	const input = { ...activations(300), sampleCount: 80_000 }; note(input, 60, 5, 299);
 	const result = decodeBasicPitchNotes(input);
 	assert.equal(result.notes.length, 1);
-	assert.equal(result.notes[0]!.startSample, 1280);
-	assert.equal(result.notes[0]!.durationSamples, basicPitchFrameSample(299) - 1280);
+	assert.equal(result.notes[0].startSample, 1280);
+	assert.equal(result.notes[0].durationSamples, basicPitchFrameSample(299) - 1280);
 });
 
 test('chunked Basic Pitch decoding keeps onset lookahead across borrowed inference packets', () => {

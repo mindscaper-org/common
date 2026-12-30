@@ -69,7 +69,7 @@ test('owned direct fingerprints change for canonical execution-field mutations',
 			record(plan.render).totalBytes = 2 * 1024 ** 3 + 9;
 		}).plan,
 		changedPlan(base, 'output filename', (plan) => {
-			records(plan.outputs)[0]!.fileName = 'changed.mp3';
+			records(plan.outputs)[0].fileName = 'changed.mp3';
 		}).plan,
 	];
 

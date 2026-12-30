@@ -30,7 +30,7 @@ test('a project-bin owner also retains the original generator source', () => {
 	const left = project.clips.shift();
 	assert.ok(left);
 	project.projectBin.clips.push(left);
-	project.tracks[0]!.clipIds = ['right'];
+	project.tracks[0].clipIds = ['right'];
 	applyInspector(project);
 	assert.equal(project.projectBin.clips[0]?.sourceId, 'title-source');
 	const retained = project.sources.find(({ id }) => id === 'title-source');

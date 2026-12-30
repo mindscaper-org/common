@@ -17,7 +17,7 @@ for (const format of ['Edl', 'Otio', 'Fcpxml'] as const) {
 		const result: unknown = await controller.actions.export[`export${format}`]();
 		assert.ok(result);
 		assert.equal(saved.length, 1);
-		const text = await saved[0]!.text();
+		const text = await saved[0].text();
 		if (format === 'Fcpxml') assert.match(text, /start="1\/10s"/u);
 		else if (format === 'Edl') assert.match(text, /00:00:00:03 00:00:01:03/u);
 		else {
@@ -35,7 +35,7 @@ test('default EDL skips an empty picture overlay and loads the populated trackâ€
 	const result = await controller.actions.export.exportEdl();
 	assert.ok(result);
 	assert.equal(saved.length, 1);
-	assert.match(await saved[0]!.text(), /^001\s+\S+\s+V\s+C\s+00:00:00:03 00:00:01:03/mu);
+	assert.match(await saved[0].text(), /^001\s+\S+\s+V\s+C\s+00:00:00:03 00:00:01:03/mu);
 	assert.equal(registeredVideoTimingIndex(camera), undefined);
 });
 

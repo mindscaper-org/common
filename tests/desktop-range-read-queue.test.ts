@@ -34,7 +34,7 @@ async function fixture(context: TestContext, kind: Kind, count = 1) {
 			}));
 	}
 	const handler = createProtocolHandler({ rendererRoot: directory, runtimeRoot: directory, readCapabilities: store });
-	const request = (index = 0, signal?: AbortSignal) => handler(new Request(descriptors[index]!.url, {
+	const request = (index = 0, signal?: AbortSignal) => handler(new Request(descriptors[index].url, {
 		headers: { Range: 'bytes=0-3' }, ...(!!signal && { signal }),
 	}));
 	return { owner, store, descriptors, request };
@@ -69,7 +69,7 @@ test('linked media waits when the sixteen-request pool is occupied', async (cont
 	const active = await Promise.all(createFixtureArray(16, (index) => request(index)));
 	const queued = request(16);
 	assert.equal(await remainsPending(queued), true);
-	await active[0]!.arrayBuffer();
+	await active[0].arrayBuffer();
 	const next = await queued;
 	assert.equal(next.status, 206);
 	await Promise.all([...active.slice(1), next].map((response) => response.arrayBuffer()));
@@ -77,10 +77,10 @@ test('linked media waits when the sixteen-request pool is occupied', async (cont
 
 test('releasing a queued capability settles it while unrelated archive reads remain active', async (context) => {
 	const { store, descriptors, owner } = await fixture(context, 'archive', 2);
-	const first = store.acquireRequest(descriptors[0]!.id, descriptors[0]!.readProfile);
+	const first = store.acquireRequest(descriptors[0].id, descriptors[0].readProfile);
 	assert.ok(first);
-	const queued = store.acquireQueuedRequest(descriptors[1]!.id, descriptors[1]!.readProfile, new AbortController().signal);
-	await store.release(descriptors[1]!.id, { owner });
+	const queued = store.acquireQueuedRequest(descriptors[1].id, descriptors[1].readProfile, new AbortController().signal);
+	await store.release(descriptors[1].id, { owner });
 	assert.equal(await remainsPending(queued), false);
 	assert.equal(await queued, null);
 	await first.close();
@@ -88,7 +88,7 @@ test('releasing a queued capability settles it while unrelated archive reads rem
 
 test('the desktop read queue bounds pending requests and cancelled waiters return their places', async (context) => {
 	const { store, descriptors } = await fixture(context, 'archive');
-	const descriptor = descriptors[0]!;
+	const descriptor = descriptors[0];
 	const active = store.acquireRequest(descriptor.id, descriptor.readProfile);
 	assert.ok(active);
 	const controller = new AbortController();

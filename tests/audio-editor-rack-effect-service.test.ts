@@ -235,8 +235,8 @@ test('rack gestures never configure a switched project or a replaced target', ()
 	harness.setProject({
 		...harness.project,
 		tracks: [{
-			...harness.project.tracks[0]!,
-			effects: [replacement, harness.project.tracks[0]!.effects![1]!],
+			...harness.project.tracks[0],
+			effects: [replacement, harness.project.tracks[0].effects![1]],
 		}],
 	});
 	assert.throws(
@@ -359,7 +359,7 @@ test('write-authority loss restores previews and fences the old gesture after re
 
 test('rack stack validation and materialization preserve metadata and degraded effects', () => {
 	const harness = createHarness();
-	const delay = harness.project.tracks[0]!.effects![0]!;
+	const delay = harness.project.tracks[0].effects![0];
 	harness.setProject({
 		...harness.project,
 		tracks: [
@@ -463,7 +463,7 @@ test('effect stack copy and paste materializes independent effect identities', (
 
 test('copying one rack effect inserts an independent configured clone after its source', () => {
 	const harness = createHarness();
-	const original = harness.project.tracks[0]!.effects![0]!;
+	const original = harness.project.tracks[0].effects![0];
 	const source = {
 		...original,
 		context: { routing: 'parallel' },
@@ -472,8 +472,8 @@ test('copying one rack effect inserts an independent configured clone after its 
 	harness.setProject({
 		...harness.project,
 		tracks: [{
-			...harness.project.tracks[0]!,
-			effects: [source, harness.project.tracks[0]!.effects![1]!],
+			...harness.project.tracks[0],
+			effects: [source, harness.project.tracks[0].effects![1]],
 		}],
 	});
 	const copiedId = harness.service.copyRackEffect('track', 'track-1', source.id);

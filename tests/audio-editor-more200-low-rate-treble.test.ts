@@ -14,10 +14,10 @@ for (const rate of [6000, 7350, 8000]) for (const trebleDb of [-6, 6]) test(`Bas
 	const descriptor = await inspectWavBlobPcm(file);
 	const { channels } = await createWavBlobPcmChunkReader(file, { descriptor }).readChunk(0);
 	const output = applyAudacityEffect('audacity-bass-treble', channels, rate, { bassDb: 6, trebleDb, volumeDb: -3 });
-	assert.ok(output[0]!.every(Number.isFinite));
-	assert.ok(Math.max(...output[0]!.map(Math.abs)) < .2);
+	assert.ok(output[0].every(Number.isFinite));
+	assert.ok(Math.max(...output[0].map(Math.abs)) < .2);
 	const reference = applyAudacityEffect('audacity-bass-treble', channels, rate, { bassDb: 6, trebleDb: 0, volumeDb: -3 });
-	assert.ok(output[0]!.every((sample, frame) => Math.abs(sample - reference[0]![frame]!) < 1e-6), 'a high shelf beyond the Nyquist boundary must retain the in-band bass and volume result');
+	assert.ok(output[0].every((sample, frame) => Math.abs(sample - reference[0][frame]) < 1e-6), 'a high shelf beyond the Nyquist boundary must retain the in-band bass and volume result');
 	assert.deepEqual(channels, [input]);
 });
 

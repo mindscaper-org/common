@@ -78,7 +78,7 @@ async function fixture(gain: number, name: string, draft?: string, disabled = fa
 		await act(async () => root.render(<SoundscaperRoutingGraphInspector project={project} graph={project.mixer}
 			selection={{ kind: 'vca', id: 'vca' }} copy={copy} disabled={disabled} confirmingDelete={false}
 			onConfirmingDelete={() => undefined} onError={cause => { throw cause; }} onCandidate={(_kind, candidate) => {
-				savedName = candidate.graph.vcas[0]!.name; savedGain = candidate.graph.vcas[0]!.gain;
+				savedName = candidate.graph.vcas[0].name; savedGain = candidate.graph.vcas[0].gain;
 			}} />));
 		const form = dom.one('form');
 		const inputs = form.querySelectorAll('input');

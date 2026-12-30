@@ -31,7 +31,7 @@ test('stereo meter leaves retain the silent channel for tracks, master and buses
 	for (const strip of [{ kind: 'track', id: 'track' }, { kind: 'master' }, { kind: 'mixer-node', id: 'bus' }] as const) {
 		const scales = [...renderedMeter([0.8, 0], strip).matchAll(/transform:scaleY\(([\d.]+)\)/gu)].map((match) => Number(match[1]));
 		assert.equal(scales.length, 2);
-		assert.ok(scales[0]! > 0.8);
+		assert.ok(scales[0] > 0.8);
 		assert.equal(scales[1], 0);
 	}
 });

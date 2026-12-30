@@ -55,7 +55,7 @@ for (const centered of [false, true]) for (const gain of [0, .5, 1]) test(`MIDI 
 	if (typeof source.sampleRate !== 'number' || typeof source.storageKey !== 'string') assert.fail('Expected stored native PCM.');
 	const instrument = readMidiTrack(edited.tracks.find(track => track.id === split.leftTrackId)); assert.ok(instrument);
 	const expected = renderMidiFrames(readMidiClip(editedClip)!.notes, instrument.instrument, source.sampleRate, 1234, 1);
-	assert.ok(Math.abs(expected[0]!) > .001, 'the raw synthesis comparison uses an audible sample');
+	assert.ok(Math.abs(expected[0]) > .001, 'the raw synthesis comparison uses an audible sample');
 	assert.equal(await storedChannelSample(store, source.storageKey, 0, 1234), expected[0]);
 	const right = edited.clips.find(clip => clip.id !== midi.clipId && readMidiClip(clip)); assert.ok(right);
 	assert.equal(right.sourceId, original.sourceId); assert.equal(readMidiClip(right)?.notes[0]?.velocity, 100);

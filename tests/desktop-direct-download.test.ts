@@ -119,7 +119,7 @@ test('direct downloads only trust uploaded package names that match the release 
 	assert.equal((await download('soundscaper-windows-x64.exe', [poisoned])).headers.get('location'),
 		`${RELEASES}/tag/${published.tag_name}`);
 	const available = release('soundscaper', '1.0.0-rc.2', ['win-x64.exe']);
-	Object.assign(available.assets[0]!, { browser_download_url: 'https://attacker.example/installer.exe' });
+	Object.assign(available.assets[0], { browser_download_url: 'https://attacker.example/installer.exe' });
 	assert.equal((await download('soundscaper-windows-x64.exe', [available])).headers.get('location'),
 		`${RELEASES}/download/${available.tag_name}/Soundscaper-1.0.0-rc.2-win-x64.exe`);
 });

@@ -23,7 +23,7 @@ for (const [label, invalid, reason] of [
 		await writer.close();
 		const file = new Blob(parts);
 		const index = await parsePcmContainerIndex(file, { expectedChunkCount: 1, expectedFrameCount: 2 });
-		const data = await readPcmContainerPayload(file, index.entries[0]!);
+		const data = await readPcmContainerPayload(file, index.entries[0]);
 		assert.deepEqual([...new Float32Array(data.buffer, data.byteOffset, data.byteLength / Float32Array.BYTES_PER_ELEMENT)], [-0, -0.5]);
 	});
 }

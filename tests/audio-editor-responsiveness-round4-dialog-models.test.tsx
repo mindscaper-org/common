@@ -45,12 +45,12 @@ test('Morse preview invalidates every encoding input and localized formatters re
 	try {
 		await act(async () => root.render(<Harness revision={0} />)); const initial = summary!, initialFormatters = formatters!;
 		for (let revision = 1; revision <= 30; revision++) await act(async () => root.render(<Harness revision={revision} />));
-		assert.equal(summary!, initial); assert.equal(formatters!, initialFormatters); assert.equal(formatters!.number, null); assert.equal(constructors, 1);
-		assert.equal(formatters!.seconds?.format(0.06), new originalNumberFormat('en', { maximumFractionDigits: 3, style: 'unit', unit: 'second', unitDisplay: 'short' }).format(0.06));
+		assert.equal(summary!, initial); assert.equal(formatters!, initialFormatters); assert.equal(formatters.number, null); assert.equal(constructors, 1);
+		assert.equal(formatters.seconds?.format(0.06), new originalNumberFormat('en', { maximumFractionDigits: 3, style: 'unit', unit: 'second', unitDisplay: 'short' }).format(0.06));
 		text = 'A?'; speed = 10; locale = 'de'; await act(async () => root.render(<Harness revision={31} />));
-		assert.deepEqual(summary, summarizeMorseCode(text, speed)); assert.notEqual(summary, initial); assert.notEqual(formatters!, initialFormatters); assert.equal(constructors, 2);
-		type = 'dtmf'; await act(async () => root.render(<Harness revision={32} />)); assert.equal(summary, null); assert.ok(formatters!.number); assert.ok(formatters!.seconds); assert.equal(constructors, 4);
-		const dtmf = formatters!; text = 'invalid'; speed = 50; await act(async () => root.render(<Harness revision={33} />)); assert.equal(formatters!, dtmf); assert.equal(constructors, 4);
-		type = 'tone'; await act(async () => root.render(<Harness revision={34} />)); assert.equal(formatters!.number, null); assert.equal(formatters!.seconds, null); assert.equal(constructors, 4);
+		assert.deepEqual(summary, summarizeMorseCode(text, speed)); assert.notEqual(summary, initial); assert.notEqual(formatters, initialFormatters); assert.equal(constructors, 2);
+		type = 'dtmf'; await act(async () => root.render(<Harness revision={32} />)); assert.equal(summary, null); assert.ok(formatters.number); assert.ok(formatters.seconds); assert.equal(constructors, 4);
+		const dtmf = formatters; text = 'invalid'; speed = 50; await act(async () => root.render(<Harness revision={33} />)); assert.equal(formatters, dtmf); assert.equal(constructors, 4);
+		type = 'tone'; await act(async () => root.render(<Harness revision={34} />)); assert.equal(formatters.number, null); assert.equal(formatters.seconds, null); assert.equal(constructors, 4);
 	} finally { await act(async () => root.unmount()); Object.defineProperty(Intl, 'NumberFormat', priorNumberFormat); dom.restore(); }
 });

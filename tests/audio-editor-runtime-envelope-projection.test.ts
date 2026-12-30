@@ -42,7 +42,7 @@ void test('projection preserves point order, duplicates, bounds and validation w
 	}
 	const first = projectTimelineEnvelopeDesignPoints(owner, envelope, 1, range);
 	assert.ok(Object.isFrozen(first) && first.every(Object.isFrozen));
-	assert.equal(Reflect.set(first[0]!, 'db', 99), false); assert.equal(Reflect.set(first, 'length', 0), false);
+	assert.equal(Reflect.set(first[0], 'db', 99), false); assert.equal(Reflect.set(first, 'length', 0), false);
 	assert.equal(projectTimelineEnvelopeDesignPoints(owner, envelope, 1, range), first);
 	const changedRate = projectTimelineEnvelopeDesignPoints(owner, envelope, 2, range);
 	assert.notEqual(changedRate, first);

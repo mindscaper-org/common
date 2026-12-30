@@ -19,7 +19,7 @@ function folderProject(count: number) {
 test('R08 export shares immutable foreign-folder reachability across structure and automation', context => {
 	const results: ReturnType<typeof createDawprojectExport>[] = [];
 	const count = visits('filter', () => { results.push(createDawprojectExport({ project: folderProject(200) })); });
-	const result = results[0]!;
+	const result = results[0];
 	const digest = createHash('sha256').update(result.projectXml).update(JSON.stringify(result.report)).digest('hex');
 	context.diagnostic(`R08 filter visits: ${count}; exact XML/report digest: ${digest}`);
 	assert.equal(digest, '585268d198d7436bb1095e35212fe5db535f8b1b6f6c2dfeb585bbfbb48faafd');
@@ -33,7 +33,7 @@ test('R08 foreign-folder readers preserve mutable ownership changes and live ID 
 	const structure = dawprojectStructureTree(project);
 	const read = createDawprojectFolderBusReader(context, structure);
 	assert.deepEqual(read(), dawprojectAdditionalFolderBusIds(context, structure));
-	assert.equal(Reflect.set(project.trackFolders[2]!, 'id', 'changed'), true);
+	assert.equal(Reflect.set(project.trackFolders[2], 'id', 'changed'), true);
 	assert.deepEqual(read(), dawprojectAdditionalFolderBusIds(context, structure));
 	const immutable = folderProject(3);
 	const current = { project: { ...immutable }, routing: readDawprojectMixerRouting(immutable) };

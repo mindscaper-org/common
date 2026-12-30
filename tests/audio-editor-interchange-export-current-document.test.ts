@@ -62,7 +62,7 @@ test('every interchange profile exports a current document that carries a video 
 			media_reference?: { target_url: string };
 		}[] }[] };
 	};
-	const videoTrack = otioDocument.tracks.children[0]!;
+	const videoTrack = otioDocument.tracks.children[0];
 	assert.deepEqual(videoTrack.children.map(({ OTIO_SCHEMA, name, source_range }) => ({
 		schema: OTIO_SCHEMA,
 		name,
@@ -79,7 +79,7 @@ test('every interchange profile exports a current document that carries a video 
 	assert.ok(fcpxml);
 	const assetClips = [...walkXml(parseXmlDocument(fcpxml.text))].filter((element) => element.name === 'asset-clip');
 	assert.equal(assetClips.length, 1);
-	assert.deepEqual(assetClips[0]!.attributes, {
+	assert.deepEqual(assetClips[0].attributes, {
 		ref: 'r2', name: 'Wide', srcEnable: 'video', offset: '1s', start: '0s', duration: '2s', videoRole: 'video',
 	});
 });
@@ -94,7 +94,7 @@ test('a musically anchored audio clip is exported where the tempo map puts it', 
 			source_range: { duration: { value: number; rate: number } };
 		}[] }[] };
 	};
-	const audioTrack = otioDocument.tracks.children[0]!;
+	const audioTrack = otioDocument.tracks.children[0];
 	// Four beats at 120bpm is two seconds of leader, which OTIO states as a Gap
 	// before the clip. Reading the missing sample alias as zero wrote the clip at
 	// the top of the timeline instead.

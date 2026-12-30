@@ -121,7 +121,7 @@ for (const matchesDigest of [true, false]) test(`a thin archive retries the wron
 	const decoder = createExternalMediaAudioDecoder({
 		async decodeNative() {
 			nativeCalls++;
-			const decoded = matchesDigest ? channels[0]! : new Float32Array(4);
+			const decoded = matchesDigest ? channels[0] : new Float32Array(4);
 			return { sampleRate: 48_000, channels: nativeCalls === 1 ? [decoded, decoded] : [decoded] };
 		},
 		async decodeCodec() { throw new Error('The saved programme is decodable through the native route.'); },
@@ -149,7 +149,7 @@ test('a missing external source releases grants and rolls back earlier restored 
 	const target = memoryStore();
 	let released = 0;
 	try {
-		const second = { ...project.sources[0]!, id: 'second', storageKey: 'second' };
+		const second = { ...project.sources[0], id: 'second', storageKey: 'second' };
 		const exported = await exportScapeProject({ ...project, sources: [...project.sources, second] }, store, { externalMedia: true });
 		await assert.rejects(importBaselineScapeProject(exported.blob, target, {
 			resolveExternalMedia: async (_reference: ExternalMedia, sourceId: string) => {
@@ -173,8 +173,8 @@ test('consolidating removes references and the next desktop save embeds media', 
 	try {
 		const commands = await prepareExternalMediaConsolidation(project, store, () => {});
 		assert.equal(commands.length, 1);
-		const source = project.sources[0]!;
-		Object.assign(source, commands[0]!.changes);
+		const source = project.sources[0];
+		Object.assign(source, commands[0].changes);
 		assert.equal(externalMediaForSource(source), null);
 		const exported = await exportScapeProject(project, store, { externalMedia: true });
 		assert.equal(exported.manifest.assets[0]?.encoding, 'audio-f32le-chunks-v1');
@@ -195,11 +195,11 @@ test('external descriptor entries retain the export planner collision guard', as
 test('processing an imported source cannot save a reference that restores its original samples', async () => {
 	const { project, store } = await fixture();
 	try {
-		const processed = { ...project.sources[0]!, contentSha256: 'f'.repeat(64) };
+		const processed = { ...project.sources[0], contentSha256: 'f'.repeat(64) };
 		assert.equal(externalMediaForSource(processed), null);
 		const exported = await exportScapeProject({ ...project, sources: [processed] }, store, { externalMedia: true });
 		assert.equal(exported.manifest.assets[0]?.encoding, 'audio-f32le-chunks-v1');
-		assert.equal(externalMediaForSource({ ...project.sources[0]!, sampleRate: 44_100 }), null);
+		assert.equal(externalMediaForSource({ ...project.sources[0], sampleRate: 44_100 }), null);
 		assert.equal(consolidateExternalMediaCommands([processed], new Set([processed.id])).length, 0);
 	} finally { await store.close(); }
 });
@@ -222,7 +222,7 @@ test('external video reopens and a consolidated copy opens without its original'
 		const imported = await importBaselineScapeProject(exported.blob, store, { resolveExternalMedia: async () => video });
 		const commands = await prepareExternalMediaConsolidation(imported.project, store, () => {});
 		assert.equal(commands.length, 1);
-		Object.assign(imported.project.sources[0], commands[0]!.changes);
+		Object.assign(imported.project.sources[0], commands[0].changes);
 		const consolidated = await exportScapeProject(imported.project, store, { externalMedia: true });
 		assert.equal(consolidated.manifest.assets[0]?.encoding, 'original');
 		const restored = await importBaselineScapeProject(consolidated.blob, fresh);

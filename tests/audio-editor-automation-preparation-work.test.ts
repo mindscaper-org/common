@@ -32,12 +32,12 @@ test('public project validation admits each external automation curve once befor
 test('automation descriptor reuse preserves public malformed-value and missing-owner refusals', () => {
 	type MutableLane = { points: { value: number }[]; address: { strip: { id: string } } };
 	for (const [mutate, expected] of [
-		[(lane: MutableLane) => { lane.points[0]!.value = 99; }, RangeError],
-		[(lane: MutableLane) => { lane.points[0]!.value = Infinity; }, TypeError],
+		[(lane: MutableLane) => { lane.points[0].value = 99; }, RangeError],
+		[(lane: MutableLane) => { lane.points[0].value = Infinity; }, TypeError],
 		[(lane: MutableLane) => { lane.address.strip.id = 'missing'; }, ReferenceError],
 	] as const) {
 		const project = structuredClone(DENSE_PROJECT) as unknown as { automationLanes: MutableLane[] };
-		mutate(project.automationLanes[0]!);
+		mutate(project.automationLanes[0]);
 		assert.throws(() => validateSoundscaperProject(project), expected);
 	}
 });
@@ -70,8 +70,8 @@ test('musical viewport projection prepares tempo evaluation once and keeps every
 		assert.ok(preparations <= 8, `${preparations} complete tempo preparations for one viewport`);
 	} finally { Array.prototype.entries = original; }
 	assert.equal(projection.spans.length, 1);
-	assert.ok(projection.spans[0]!.samples.length >= 200);
-	for (const sample of projection.spans[0]!.samples) {
+	assert.ok(projection.spans[0].samples.length >= 200);
+	for (const sample of projection.spans[0].samples) {
 		assert.equal(sample.value, evaluateAutomationLaneAtFrameV21(target.lane, sample.frame, { sampleRate, tempoMap: project.tempoMap }));
 	}
 });

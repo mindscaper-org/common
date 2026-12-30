@@ -42,7 +42,7 @@ test('private rendered fallback publishes an admitted offline compressed mix dir
 	const globalProvider = chunkProvider('global');
 	const verifiedProvider = chunkProvider('verified');
 	const sourceBuffers = new Map<string, unknown>([[CANONICAL_SOURCE_ID, globalBuffer]]);
-	const sourceChunkProviders = new Map<string, EngineChunkSource>([[CANONICAL_SOURCE_ID, globalProvider]]);
+	const sourceChunkProviders = new Map([[CANONICAL_SOURCE_ID, globalProvider]]);
 	const store = Object.freeze({ owner: 'project-store' });
 	const state = {
 		exportGeneration: 0, exportAbort: null, mobile: false, outputUrl: null,
@@ -92,7 +92,7 @@ test('private rendered fallback publishes an admitted offline compressed mix dir
 		encodeWav(channels: readonly Float32Array[]) {
 			events.push('stage');
 			assert.equal(channels.length, 2);
-			assert.equal(channels[0]!.length, plan.outputFrames);
+			assert.equal(channels[0].length, plan.outputFrames);
 			return Uint8Array.of(82, 73, 70, 70);
 		},
 		ffmpeg: {

@@ -86,7 +86,7 @@ test('track analysis renders the track captured for its cache key while selectio
 	releaseLookup();
 	assert.deepEqual(await pending, { rmsDbfs: -12 });
 	assert.deepEqual(renderedTracks, ['track-a']);
-	assert.match(keys[0]!, /:track:track-a:0:4$/u);
+	assert.match(keys[0], /:track:track-a:0:4$/u);
 });
 
 test('analysis does not render or publish a cache entry after the project revision changes', async () => {
@@ -194,7 +194,7 @@ for (const cachedLevels of [false, true]) {
 		if (cachedLevels) await service.run(); else await service.plotSpectrum();
 		const completion = observed.slice(-3);
 		assert.deepEqual(completion.map(value => value.kind), ['show', 'success', 'idle']);
-		assert.ok(completion[0]!.batch > 0);
+		assert.ok(completion[0].batch > 0);
 		assert.equal(new Set(completion.map(value => value.batch)).size, 1);
 		assert.equal(observed.filter(value => value.kind === 'idle').length, 1);
 	});

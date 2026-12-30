@@ -46,7 +46,7 @@ for (const chunkFrames of [2, 4096]) test(`Archive Open keeps ${chunkFrames}-fra
 	const { controller, store } = custody;
 	await custody.open(createSoundscaperProject({ id: `sample-edit-${chunkFrames}`, sources: [source], clips: [clip], tracks: [track] }), new Map([[source.id, [input]]]));
 	assert.equal(clipboardProject(controller.project).sources[0]?.chunkFrames, chunkFrames);
-	assert.ok((await custody.render(frames))[0]!.some(sample => sample !== 0));
+	assert.ok((await custody.render(frames))[0].some(sample => sample !== 0));
 	controller.actions.timeline.selectClip(clip.id);
 	controller.actions.timeline.setZoom(192_000);
 	assert.equal(controller.getSnapshot().sampleEdit.available, true);
@@ -99,7 +99,7 @@ test('streamed smoothing reads the full radius around tiny chunks and at both so
 	const output = new Float32Array(input.length);
 	for await (const chunk of smoothSampleReplacementChunks(inMemorySource(input, chunkFrames), source,
 		[{ startFrame: 0, endFrame: input.length }], null, 9, null)) {
-		output.set(chunk.channels[0]!, chunk.index * chunkFrames);
+		output.set(chunk.channels[0], chunk.index * chunkFrames);
 	}
 	assertPcmChannelsEqual([output], [expectedSmoothedPcm(input, 0, input.length, 9)]);
 });
@@ -117,8 +117,8 @@ test('long Smooth keeps sparse chunk geometry when the selected radius spans sev
 		assert.equal(baseId, source.id);
 		assert.equal(metadata.chunkFrames, chunkFrames);
 		for await (const chunk of chunks) {
-			assert.ok(chunk.channels[0]!.length <= chunkFrames);
-			output.set(chunk.channels[0]!, chunk.index * chunkFrames);
+			assert.ok(chunk.channels[0].length <= chunkFrames);
+			output.set(chunk.channels[0], chunk.index * chunkFrames);
 		}
 		return { baseSourceId: baseId };
 	};

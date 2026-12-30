@@ -14,11 +14,11 @@ for (const [compositionRate, sourceRate] of [[48000, 44100], [48000, 48000], [44
 			await controller.actions.project.importFiles([new File([Uint8Array.from(omfCompositionClockBytes(compositionRate, sourceRate))], 'Native clocks.omf', { type: 'application/octet-stream' })]);
 			const project = controller.project; assert.ok(project);
 			assert.equal(project.sampleRate, compositionRate, 'native source geometry must not replace the declared composition sample clock');
-			assert.equal(project.sources[0]!.sampleRate, sourceRate);
-			assert.equal(project.clips[0]!.timelineStartFrame, 1);
-			assert.equal(project.clips[0]!.durationFrames, compositionRate / 10);
-			const pcm = audioBufferChannels(await engine.renderMix({ startFrame: 0, endFrame: compositionRate / 10 + 1, includeTail: false }))[0]!;
-			assert.ok(Math.abs(pcm[Math.round(compositionRate / 20)]! - .25 / Math.sqrt(2)) < .00001);
+			assert.equal(project.sources[0].sampleRate, sourceRate);
+			assert.equal(project.clips[0].timelineStartFrame, 1);
+			assert.equal(project.clips[0].durationFrames, compositionRate / 10);
+			const pcm = audioBufferChannels(await engine.renderMix({ startFrame: 0, endFrame: compositionRate / 10 + 1, includeTail: false }))[0];
+			assert.ok(Math.abs(pcm[Math.round(compositionRate / 20)] - .25 / Math.sqrt(2)) < .00001);
 		} finally { await controller.dispose(); await native.dispose(); }
 	});
 }

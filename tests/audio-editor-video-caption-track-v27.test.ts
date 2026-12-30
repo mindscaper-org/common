@@ -79,33 +79,33 @@ test('caption timing and references are closed and exact', () => {
 	const track = captionTrack();
 	assert.throws(() => normalizeVideoCaptionTrackV1({
 		...track,
-		cues: [{ ...track.cues[0]!, styleId: 'missing-style' }],
+		cues: [{ ...track.cues[0], styleId: 'missing-style' }],
 	}), /style.*missing|unknown.*style/iu);
 	assert.throws(() => normalizeVideoCaptionTrackV1({
 		...track,
-		cues: [{ ...track.cues[0]!, endFrame: 47_999 }],
+		cues: [{ ...track.cues[0], endFrame: 47_999 }],
 	}), /cue.*timing|end.*start/iu);
 	assert.throws(() => normalizeVideoCaptionTrackV1({
 		...track,
 		cues: [{
-			...track.cues[0]!,
+			...track.cues[0],
 			words: [{ startFrame: 47_999, endFrame: 60_000, text: 'outside' }],
 		}],
 	}), /word.*cue|within/iu);
 	assert.throws(() => normalizeVideoCaptionTrackV1({
 		...track,
-		cues: [{ ...track.cues[0]!, text: 'unsafe\u202e' }],
+		cues: [{ ...track.cues[0], text: 'unsafe\u202e' }],
 	}), /caption.*text|unsafe/iu);
 	assert.throws(() => normalizeVideoCaptionTrackV1({
 		...track,
-		cues: [{ ...track.cues[0]!, text: 'unpaired\ud800' }],
+		cues: [{ ...track.cues[0], text: 'unpaired\ud800' }],
 	}), /caption.*text|unsafe/iu);
 });
 
 test('caption cue order is canonical and identities cannot collide', () => {
 	const track = captionTrack();
 	const earlier = {
-		...track.cues[0]!,
+		...track.cues[0],
 		id: 'cue-0',
 		startFrame: 0,
 		endFrame: 24_000,
@@ -125,7 +125,7 @@ test('caption cue order is canonical and identities cannot collide', () => {
 test('caption cues with identical times keep their authored order', () => {
 	const track = captionTrack();
 	const tied = (id: string) => ({
-		...track.cues[0]!, id, startFrame: 0, endFrame: 24_000, words: [],
+		...track.cues[0], id, startFrame: 0, endFrame: 24_000, words: [],
 	});
 	const normalized = normalizeVideoCaptionTrackV1({
 		...track,

@@ -108,7 +108,7 @@ function runtimeBody(seed: string, name: string): Uint8Array {
 export function runtimeBodyForFile(fileValue: VerifiedRuntimeFile): Uint8Array {
 	const match = /\/releases\/([a-f\d]{64})\/(ffmpeg-core\.(?:js|wasm))$/u.exec(fileValue.url);
 	if (!match?.[1] || !match[2]) throw new Error('Test runtime URL is invalid.');
-	return runtimeBody(match[1][0]!, match[2]);
+	return runtimeBody(match[1][0], match[2]);
 }
 
 export function sequence(...values: string[]): () => string {

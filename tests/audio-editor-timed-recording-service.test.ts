@@ -168,7 +168,7 @@ for (const deadline of ['before activation', 'during activation']) {
 		});
 		await service.scheduleTimedRecording(5_000, { endTimeMs: 8_000 });
 		now = deadline === 'before activation' ? 8_000 : 5_000;
-		const activating = Promise.resolve(timers[0]!());
+		const activating = Promise.resolve(timers[0]());
 		if (deadline === 'during activation') {
 			await began.promise;
 			now = 8_001;
@@ -210,13 +210,13 @@ for (const naturalStop of [false, true]) {
 		});
 		await service.scheduleTimedRecording(5_000, { endTimeMs: 8_000 });
 		now = 5_000;
-		await timers[0]!.callback();
+		await timers[0].callback();
 		assert.equal(timers.length, 2);
 		assert.equal(state.activeTimedRecording?.startTimeMs, 5_000);
-		assert.ok(timers[1]!.delay > 3_000, 'the worklet has first claim on the sample-aligned stop');
+		assert.ok(timers[1].delay > 3_000, 'the worklet has first claim on the sample-aligned stop');
 		if (naturalStop) await finalizeRecording();
 		now = 9_000;
-		await timers[1]!.callback();
+		await timers[1].callback();
 		assert.equal(recorder.stopCalls, naturalStop ? 0 : 1);
 		assert.equal(finalizations, 1);
 		assert.equal(cleanups, 1);
@@ -419,7 +419,7 @@ test('cancelling while scheduled activation awaits invalidates and discards the 
 
 	await service.scheduleTimedRecording(5_000);
 	now = 5_000;
-	const activating = Promise.resolve(timers[0]!());
+	const activating = Promise.resolve(timers[0]());
 	await settle();
 	assert.equal(state.activeTimedRecording?.startTimeMs, 5_000);
 

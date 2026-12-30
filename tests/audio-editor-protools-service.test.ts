@@ -38,12 +38,12 @@ for (const extension of ['ptx', 'ptf', 'pts']) {
 		let frames = 0, committed = false;
 		const fixture = createFixture({ createStableId: ids() });
 		fixture.runtime.store.beginSourceWrite = async () => ({
-			write: async channels => { frames += channels[0]!.length; assert.equal(channels[0]![0], 0.25); },
+			write: async channels => { frames += channels[0].length; assert.equal(channels[0][0], 0.25); },
 			commit: async () => { committed = true; }, abort: async () => undefined,
 		});
 		const result = await createNativeProjectService(fixture.runtime).openInterchange(session(extension), { mediaFiles: [audio()] });
 		assert.ok(result); assert.equal(frames, 48000); assert.equal(committed, true);
-		const clip = result.project.clips[0]!;
+		const clip = result.project.clips[0];
 		assert.ok('sourceStartFrame' in clip && 'durationFrames' in clip && 'timelineStartFrame' in clip);
 		assert.equal(clip.sourceStartFrame, 12000); assert.equal(clip.durationFrames, 24000); assert.equal(clip.timelineStartFrame, 24000);
 		assert.equal(result.report.items.some(item => item.disposition === 'missing'), false);

@@ -58,7 +58,7 @@ test('current annotations retain validated selection without derived coordinates
 		timelineAnnotations: [input],
 		selection: { annotationIds: ['annotation-1'] },
 	});
-	const annotation = project.timelineAnnotations[0]!;
+	const annotation = project.timelineAnnotations[0];
 
 	assert.deepEqual(annotation, input);
 	assert.notStrictEqual(annotation, input);

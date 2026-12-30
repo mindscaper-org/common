@@ -70,7 +70,7 @@ test('resolved parameters, decoded frames and source texture owners invalidate i
 	const target = complete(request);
 	assert.equal(cache.get({ ...request, frameVersion: 2 }), null);
 	assert.equal(cache.get({ ...request, texture: {} }), null);
-	request.passes[0]!.params0[0] = 0.3;
+	request.passes[0].params0[0] = 0.3;
 	assert.equal(cache.get(request), null, 'in-place parameter edits invalidate the snapshot');
 	assert.equal(complete(request), target);
 	assert.equal(allocated.length, 1);

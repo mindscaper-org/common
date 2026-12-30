@@ -45,12 +45,12 @@ test('backward traversal reaches the preceding video clip fade controls before i
 		});
 		const fade = document.createElement('button');
 		fade.setAttribute('data-video-clip-fade-handle', 'in');
-		clips[0]!.appendChild(fade);
+		clips[0].appendChild(fade);
 		const disabled = document.createElement('button');
 		disabled.setAttribute('data-video-clip-fade-handle', 'out');
 		disabled.setAttribute('disabled', '');
 		disabled.disabled = true;
-		clips[0]!.appendChild(disabled);
+		clips[0].appendChild(disabled);
 		const root = dom.container as unknown as ParentNode;
 		assert.equal(focusAdjacentVideoClip(root, 'image', -1), true);
 		assert.equal(document.activeElement, fade);

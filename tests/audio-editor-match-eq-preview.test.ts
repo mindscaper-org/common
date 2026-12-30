@@ -86,7 +86,7 @@ test('target analysis, original A/B, and corrected preview share full targets an
 	assert.deepEqual(f.renders, [f.frames, f.frames, f.frames]);
 	assert.deepEqual(f.processingModes, ['dry', 'dry', 'dry']);
 	assert.equal(f.played[1]?.[0]?.length, f.rate * 6);
-	assert.equal('source' in f.jobs[1]!.params!, false);
+	assert.equal('source' in f.jobs[1].params!, false);
 	assert.equal(f.state.audacityEffectProcessing, false);
 });
 
@@ -110,7 +110,7 @@ test('reference capture refuses multiple targets and cancelled renders cannot la
 });
 
 test('preview compensation changes only temporary PCM and context/report admission rejects malformed values', () => {
-	const input = [Float32Array.of(.1, -.2, .3)], output = [input[0]!.map(value => value * 2)];
+	const input = [Float32Array.of(.1, -.2, .3)], output = [input[0].map(value => value * 2)];
 	assert.deepEqual(levelMatchEqPreview(output, input, 3), input);
 	assert.deepEqual(output[0], Float32Array.of(.2, -.4, .6));
 	assert.deepEqual(normalizeSelectionEffectWorkerContext({ matchEqCaptureReference: true, matchEqAnalyzeOnly: 'true', onMatchEqAnalysis() {} }), { matchEqCaptureReference: true });

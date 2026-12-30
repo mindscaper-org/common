@@ -21,8 +21,8 @@ test('a horizontal pointer stroke stays horizontal through authored gain, fades,
 			tracks: [{ id: 'track', clipIds: ['clip'] }],
 		});
 		const project = projectForRuntimeConsumers(current);
-		const clip = project.clips[0]!;
-		const source = project.sources[0]!;
+		const clip = project.clips[0];
+		const source = project.sources[0];
 		assert.ok(source.kind === 'audio');
 		const lane = { dataset: { waveformRulerFormat: 'linear-amp' }, getBoundingClientRect: () => ({ top: 0, height: 100 }) };
 		const points = [1, 3].map(frame => samplePointAtPointer({ clientX: frame * 4, clientY: 45 }, lane, clip, source, (x: number) => x / 4));
@@ -33,10 +33,10 @@ test('a horizontal pointer stroke stays horizontal through authored gain, fades,
 			const gain = (inverted ? -1 : 1) * Number(clip.gain)
 				* evaluateClipFadeAt(frame, clip.durationFrames, Number(clip.fadeInFrames), 'in', Number(clip.fadeInShape))
 				* envelopeValueAtFrame(clip.envelope, frame, clip.durationFrames);
-			const rendered = edited[0]![reversed ? 7 - frame : frame]! * gain;
+			const rendered = edited[0][reversed ? 7 - frame : frame] * gain;
 			assert.ok(Math.abs(rendered - 0.1) < 1e-7, `frame ${frame}: rendered ${rendered}`);
 		}
-		assert.equal(original[0]!.every(sample => sample === 0), true);
+		assert.equal(original[0].every(sample => sample === 0), true);
 	}
 });
 
@@ -53,8 +53,8 @@ test('warped and repeating Pencil strokes undo gain at the interpolated timeline
 			}], tracks: [{ id: 'track', clipIds: ['clip'] }],
 		});
 		const project = projectForRuntimeConsumers(current);
-		const clip = project.clips[0]!;
-		const source = project.sources[0]!;
+		const clip = project.clips[0];
+		const source = project.sources[0];
 		assert.ok(source.kind === 'audio');
 		const lane = { dataset: { waveformRulerFormat: 'linear-amp' }, getBoundingClientRect: () => ({ top: 0, height: 100 }) };
 		const points = (warped ? [16, 48] : [47, 49]).map(frame => samplePointAtPointer(

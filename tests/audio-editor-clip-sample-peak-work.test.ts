@@ -22,7 +22,7 @@ test('actual Normalize Peak emits the exact gain without instantiating the K-wei
 	const channels = [new Float32Array(frames).fill(0.25), new Float32Array(frames).fill(-0.75)];
 	const commits: AudioEditorCommand[] = [];
 	const service = createClipPropertyService({ lifetime, copy: ENGLISH_COPY,
-		sourceBuffers: new Map([['source', { sampleRate: 48_000, length: frames, numberOfChannels: 2, getChannelData: (channel: number) => channels[channel]! }]]),
+		sourceBuffers: new Map([['source', { sampleRate: 48_000, length: frames, numberOfChannels: 2, getChannelData: (channel: number) => channels[channel] }]]),
 		getProject: () => view as ClipTransformProject, getSelectedClipId: () => 'clip', editingBlocked: () => false,
 		captureProject: () => generation.capture(project.id), assertProject: token => generation.assertCurrent(token), createId: prefix => prefix,
 		commit: command => { commits.push(command); }, analyzeChannels: (pcm, rate, signal, peakOnly) => analyzeClipNormalizationChannels(pcm, rate, ENGLISH_COPY, signal, peakOnly) });
@@ -31,7 +31,7 @@ test('actual Normalize Peak emits the exact gain without instantiating the K-wei
 	await service.handleClipAction('normalize-peak');
 	assert.deepEqual(commits, [{ type: 'clip/update', clipId: 'clip', changes: { gain: 10 ** (-1 / 20) / 0.75 } }]);
 	assert.equal(instantiate.mock.calls.some(call => call.arguments[0] === weightingModule), false);
-	assert.equal(project.clips[0]!.gain, 0.4);
+	assert.equal(project.clips[0].gain, 0.4);
 });
 
 test('peak-only analysis preserves silence, mono and multichannel finite-sample admission', async () => {

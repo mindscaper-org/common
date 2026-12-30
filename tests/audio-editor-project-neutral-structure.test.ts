@@ -59,7 +59,7 @@ test('the neutral retime step preserves exact current authority', () => {
 
 test('ordinary Bin clips pass through without copies or a second restoration array', context => {
 	const options = retimeOptions();
-	const template = options.clips[0]!;
+	const template = options.clips[0];
 	const ordinaryClips = createFixtureArray(64, (index) => ({
 		...template, id: `ordinary-bin-${index}`, binItemId: `item-${index}`, retimeMap: null,
 	}));

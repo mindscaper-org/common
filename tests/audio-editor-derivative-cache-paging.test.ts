@@ -110,7 +110,7 @@ test('IndexedDB cursor projection has a non-raiseable page cap and closes after 
 	}
 
 	const page = await transact(database, VIDEO_DERIVATIVE_STORE_NAME, 'readonly', ({ videoDerivatives }) => (
-		readCursorPage<Readonly<{ key: string; size: number }>>(videoDerivatives, {
+		readCursorPage(videoDerivatives, {
 			limit: Number.MAX_SAFE_INTEGER,
 			project(value, primaryKey) {
 				const stored = value as Readonly<{ size: number }>;

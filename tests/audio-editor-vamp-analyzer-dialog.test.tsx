@@ -52,7 +52,7 @@ test('the lazy Vamp dialog builds a canonical request and publishes only validat
 		});
 
 		await act(async () => {
-			pending.resolve(resultFor(requests[0]!, 'Kick'));
+			pending.resolve(resultFor(requests[0], 'Kick'));
 			await pending.promise;
 			await Promise.resolve();
 		});
@@ -116,7 +116,7 @@ test('Vamp note results offer MIDI creation and cancel its pending publication w
 		await click(mounted.dom.container, 'Create MIDI track');
 		assert.equal(signals.length, 1);
 		await click(mounted.dom.container, 'Cancel');
-		assert.equal(signals[0]!.aborted, true);
+		assert.equal(signals[0].aborted, true);
 		completion.resolve();
 		await act(async () => { await completion.promise; });
 		assert.equal(mounted.closes(), 1);

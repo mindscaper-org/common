@@ -51,9 +51,9 @@ for (const type of ['silence', 'tone', 'chirp', 'noise', 'dtmf', 'morse']) {
 		const actual = createFixtureArray(stream.channelCount, () => new Float32Array(stream.frameCount));
 		let frames = 0;
 		for await (const block of stream.chunks()) {
-			assert.ok(block[0]!.length <= 65_536);
-			block.forEach((channel, index) => actual[index]!.set(channel, frames));
-			frames += block[0]!.length;
+			assert.ok(block[0].length <= 65_536);
+			block.forEach((channel, index) => actual[index].set(channel, frames));
+			frames += block[0].length;
 			const count: number = worker.requests.length;
 			await Promise.resolve();
 			assert.equal(worker.requests.length, count, 'consumer persistence applies backpressure');
@@ -87,8 +87,8 @@ for (const stage of ['allocate', 'append', 'finish'] as const) {
 		const actual = expected.channels.map((channel) => new Float32Array(channel.length));
 		let frames = 0;
 		for await (const channels of stream.chunks()) {
-			channels.forEach((channel, index) => actual[index]!.set(channel, frames));
-			frames += channels[0]!.length;
+			channels.forEach((channel, index) => actual[index].set(channel, frames));
+			frames += channels[0].length;
 		}
 		assert.equal(frames, stream.frameCount);
 		assert.deepEqual(actual, expected.channels);

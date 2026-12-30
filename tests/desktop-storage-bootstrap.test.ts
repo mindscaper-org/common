@@ -13,7 +13,7 @@ async function fixture(t: test.TestContext, platform: NodeJS.Platform = 'linux',
 	const home = await createTestTempDirectory(t, 'scape-xdg-bootstrap-');
 	const appData = join(home, '.config');
 	const userData = join(appData, 'Soundscaper');
-	const paths = new Map<string, string>([
+	const paths = new Map([
 		['home', home], ['appData', appData], ['userData', userData], ['exe', join(home, 'application', 'Soundscaper')],
 	]);
 	const switches = new Map<string, string>();

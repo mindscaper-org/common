@@ -90,7 +90,7 @@ test('guided highlight transcript evidence refuses source mismatch and cancellat
 });
 
 function segment(startFrame: number, endFrame: number, text: string, speaker: string | null) {
-	return { startFrame, endFrame, text, speaker, words: [{ text: text.split(' ')[0]!,
+	return { startFrame, endFrame, text, speaker, words: [{ text: text.split(' ')[0],
 		startFrame, endFrame: startFrame + 100, confidence: 0.9 }] };
 }
 

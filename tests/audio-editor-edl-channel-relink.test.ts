@@ -57,7 +57,7 @@ for (const [selector, expected] of [['A1', [left]], ['A2', [right]], ['AA', [lef
 		const selected = await readCustodyPcm(store, rebound.source);
 		for (const [index, plane] of selected.entries()) {
 			assert.equal(plane.length, left.length);
-			assert.equal(plane.findIndex((sample, frame) => !Object.is(sample, expected[index]![frame])), -1);
+			assert.equal(plane.findIndex((sample, frame) => !Object.is(sample, expected[index][frame])), -1);
 		}
 		controller.actions.edit.undo();
 		assert.deepEqual(controller.project?.clips, original.project.clips);

@@ -106,7 +106,7 @@ function request() {
 		},
 	});
 	return {
-		source: plan.sources[0]!,
+		source: plan.sources[0],
 		bytes: SOURCE,
 		frameRate: RATE,
 		container: 'mp4',

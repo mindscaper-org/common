@@ -27,12 +27,12 @@ test('graph edge geometry avoids repeat track, mixer, output and group scans and
 	const group = { ...strip('group'), get id() { groupReads += 1; return 'group'; },
 		get channelCount() { mixerReads += 1; return groupWidth; } };
 	const mixer = { ...graph, groups: [group], sends: [strip('send', 4)], outputs: [{
-		...graph.outputs[0]!, get channelCount() { outputReads += 1; return 8; },
+		...graph.outputs[0], get channelCount() { outputReads += 1; return 8; },
 	}] };
 	const widths = new Map([['track-99', 4]]);
 	const prepared = prepareProjectEdgeGeometryV21(mixer, tracks, widths, 2);
 	const initial = [trackReads, mixerReads, outputReads, groupReads];
-	const template = graph.edges[0]!;
+	const template = graph.edges[0];
 	for (let iteration = 0; iteration < 100; iteration += 1) {
 		assert.equal(prepared.destinationWidth({ ...template, kind: 'sidechain', source: { kind: 'track', id: 'track-0' }, destination: { kind: 'effect-sidechain',
 			strip: { kind: 'track', id: 'track-99' }, effectId: 'effect' } }), 4);
@@ -68,14 +68,14 @@ test('prepared edge geometry matches direct lookup semantics for every destinati
 		{ kind: 'effect-sidechain', strip: { kind: 'mixer-node', id: 'group' }, effectId: 'fx' },
 	];
 	for (const destination of destinations) {
-		const edge: MixerEdgeV21 = { ...graph.edges[0]!, destination,
+		const edge: MixerEdgeV21 = { ...graph.edges[0], destination,
 			...(destination.kind === 'effect-sidechain' && {
 				kind: 'sidechain', source: { kind: 'track', id: 'two' },
 			}),
 		};
 		assert.equal(prepared.destinationWidth(edge), edgeDestinationWidth(edge, project.mixer, project.tracks, widths, project.masterChannels));
 	}
-	for (const source of [graph.edges[0]!.source, { kind: 'master' as const },
+	for (const source of [graph.edges[0].source, { kind: 'master' as const },
 		{ kind: 'mixer-node' as const, id: 'group' }, { kind: 'mixer-node' as const, id: 'send' }]) {
 		assert.deepEqual(prepared.admTerminal(source), admTerminalStrip(graph, source));
 	}
@@ -98,7 +98,7 @@ test('VCA gain preparation retains authored multiplication order and visits memb
 		assert.equal(prepared({ kind: 'track', id: 'absent' }, true), 1);
 	}
 	assert.equal(reads, initialReads);
-	assert.equal(createProjectVcaGainResolverV21([{ ...vcas[0]!, mute: true }])({ kind: 'track', id: 'one' }, true), 0);
+	assert.equal(createProjectVcaGainResolverV21([{ ...vcas[0], mute: true }])({ kind: 'track', id: 'one' }, true), 0);
 });
 
 test('solo audibility retains a bounded graph result instead of retraversing routing on every parameter update', (context) => {

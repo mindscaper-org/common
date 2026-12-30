@@ -76,7 +76,7 @@ test('engine source resolution uses the same effective musical rate as cache pre
 });
 
 test('processed spectrogram preparation acquires the same tempo-derived cache', async () => {
-	const project = document(240, 0), clip = project.clips[0]!, source = project.sources[0]!;
+	const project = document(240, 0), clip = project.clips[0], source = project.sources[0];
 	const rates: unknown[] = [];
 	const prepare = processedSpectrogramPreparation({ getProject: () => project, captureAuthority: () => () => {},
 		cache: { async prepareCommittedOutput(actual) { rates.push(actual.speedRatio); return { cacheKey: 'musical', sampleRate: 48_000 }; } },
@@ -91,7 +91,7 @@ test('processed spectrogram preparation acquires the same tempo-derived cache', 
 });
 
 test('scalar projection respects source clocks and leaves other timing owners untouched', () => {
-	const project = document(240), clip = project.clips[0]!;
+	const project = document(240), clip = project.clips[0];
 	const halfRate = clipTimePitchPlaybackProjection(project, { ...clip, sourceDurationFrames: 24_000 }, { sampleRate: 24_000 });
 	assert.equal(halfRate.speedRatio, 2);
 	for (const other of [{ ...clip, anchor: 'samples' }, { ...clip, musicalExtent: 'seconds' },
@@ -176,7 +176,7 @@ test('tempo-derived rate changes cache identity and output length without changi
 });
 
 test('source audition retains the effective scalar when detaching a beat clip from its original anchor', () => {
-	const canonical = document(240, 0), original = canonical.clips[0]!;
+	const canonical = document(240, 0), original = canonical.clips[0];
 	const resolved = resolveRuntimeClipProjection(canonical, original);
 	const preview = createClipSourcePreviewProject({ id: canonical.id, sampleRate: 48_000,
 		tempoMap: canonical.tempoMap, sources: [{ id: 'source', sampleRate: 48_000, frameCount: 48_000, channelCount: 1 }],
@@ -187,7 +187,7 @@ test('source audition retains the effective scalar when detaching a beat clip fr
 
 for (const bpm of [60, 120, 240]) test(`normalization retains the prepared ${bpm}bpm musical rate after anchor detachment`, async () => {
 	const project = document(bpm, 0);
-	const original = project.clips[0]!;
+	const original = project.clips[0];
 	const clip = { ...resolveRuntimeClipProjection(project, original), id: 'clip', sourceId: 'source' };
 	let loaded: EngineProject | null = null;
 	let disposed = false;

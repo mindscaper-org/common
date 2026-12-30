@@ -32,13 +32,13 @@ for (const [type, params] of cases) test(`streamed ${type} retains complete-sele
 	const expected = await applyAudioSelectionEffectAsync(type, input, sampleRate, params);
 	const actual = input.map(channel => new Float32Array(channel.length));
 	let offset = 0, largestRead = 0;
-	await runStreamedSelectionProcessing({ effects: [{ type, params }], sampleRate, channelCount: 2, frameCount: input[0]!.length }, {
+	await runStreamedSelectionProcessing({ effects: [{ type, params }], sampleRate, channelCount: 2, frameCount: input[0].length }, {
 		assertCurrent: () => undefined,
 		read: async (start, end) => { largestRead = Math.max(largestRead, end - start); return input.map(channel => channel.slice(start, end)); },
-		write: async channels => { assert.ok(channels[0]!.length <= 65536); channels.forEach((channel, index) => actual[index]!.set(channel, offset)); offset += channels[0]!.length; },
+		write: async channels => { assert.ok(channels[0].length <= 65536); channels.forEach((channel, index) => actual[index].set(channel, offset)); offset += channels[0].length; },
 	});
 	assert.ok(largestRead <= 65536);
-	assert.equal(offset, input[0]!.length);
+	assert.equal(offset, input[0].length);
 	assert.deepEqual(actual, expected);
 });
 
@@ -84,9 +84,9 @@ test('finite click removal retains the offline last-window rule, including an im
 	for (const channel of channels) for (let f = 1000; f < channel.length; f += 2500) channel[f] = 1;
 	const expected = await applyAudioSelectionEffectAsync('audacity-click-removal', channels, sampleRate, {});
 	const actual = channels.map(channel => new Float32Array(channel.length)); let offset = 0;
-	await runStreamedSelectionProcessing({ effects: [{ type: 'audacity-click-removal', params: {} }], sampleRate, channelCount: 2, frameCount: channels[0]!.length }, {
+	await runStreamedSelectionProcessing({ effects: [{ type: 'audacity-click-removal', params: {} }], sampleRate, channelCount: 2, frameCount: channels[0].length }, {
 		assertCurrent: () => undefined, read: async (start, end) => channels.map(channel => channel.slice(start, end)),
-		write: async chunk => { chunk.forEach((channel, c) => actual[c]!.set(channel, offset)); offset += chunk[0]!.length; },
+		write: async chunk => { chunk.forEach((channel, c) => actual[c].set(channel, offset)); offset += chunk[0].length; },
 	});
 	assert.deepEqual(actual, expected);
 });
@@ -101,7 +101,7 @@ for (const frames of [17, 4097, 65539]) test(`noise reduction preserves finite e
 	const actual = new Float32Array(frames); let offset = 0;
 	await runStreamedSelectionProcessing({ effects: [{ type: 'audacity-noise-reduction', params, context: { noiseProfile: profile } }], sampleRate, channelCount: 1, frameCount: frames }, {
 		assertCurrent: () => undefined, read: async (start, end) => channels.map(channel => channel.slice(start, end)),
-		write: async chunk => { actual.set(chunk[0]!, offset); offset += chunk[0]!.length; },
+		write: async chunk => { actual.set(chunk[0], offset); offset += chunk[0].length; },
 	});
 	assert.deepEqual(actual, expected[0]);
 });
@@ -115,14 +115,14 @@ test('stream memory admission charges Echo history beyond one packet and skips o
 
 test('Auto Duck streams its detector and finishes an active region at the finite selection boundary', async () => {
 	const frames = 24003, rate = 8000, program = [new Float32Array(frames).fill(.5)], detector = [new Float32Array(frames)];
-	detector[0]!.fill(.5, 1300, 5000); detector[0]!.fill(.5, frames - 2300);
+	detector[0].fill(.5, 1300, 5000); detector[0].fill(.5, frames - 2300);
 	const params = { maximumPause: .2, outerFadeDown: .1, outerFadeUp: .1, innerFadeDown: .05, innerFadeUp: .05 };
 	const expected = await applyAudioSelectionEffectAsync('audacity-auto-duck', program, rate, params, { controlChannels: detector });
 	const actual = new Float32Array(frames); let offset = 0;
 	await runStreamedSelectionProcessing({ effects: [{ type: 'audacity-auto-duck', params }], sampleRate: rate, channelCount: 1, frameCount: frames }, {
 		assertCurrent: () => undefined, read: async (start, end) => program.map(channel => channel.slice(start, end)),
 		readControl: async (start, end) => detector.map(channel => channel.slice(start, end)),
-		write: async chunk => { actual.set(chunk[0]!, offset); offset += chunk[0]!.length; },
+		write: async chunk => { actual.set(chunk[0], offset); offset += chunk[0].length; },
 	});
 	assert.deepEqual(actual, expected[0]);
 });

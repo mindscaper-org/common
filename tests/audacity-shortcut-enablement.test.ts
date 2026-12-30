@@ -108,7 +108,7 @@ test('selection, draw, and pitch tools expose the state they can actually operat
 	assert.equal(evaluateAudacityActionEnablement('draw-tool', readOnly), false);
 	assert.equal(evaluateAudacityActionEnablement('realtime-effect-move-up', readOnly), false);
 	const videoClip = structuredClone(editableClipContext);
-	videoClip.snapshot.project.clips[0]!.kind = 'video';
+	videoClip.snapshot.project.clips[0].kind = 'video';
 	videoClip.snapshot.sampleEdit = { available: true, mode: null };
 	assert.equal(evaluateAudacityActionEnablement('draw-tool', videoClip), false);
 	assert.equal(evaluateAudacityActionEnablement('realtime-effect-move-up', videoClip), false);
@@ -116,7 +116,7 @@ test('selection, draw, and pitch tools expose the state they can actually operat
 
 test('focused realtime effects take exclusive priority over selected-clip pitch', () => {
 	const effectContext = structuredClone(editableClipContext);
-	effectContext.snapshot.project.tracks[0]!.effects = [{ id: 'first' }, { id: 'second' }];
+	effectContext.snapshot.project.tracks[0].effects = [{ id: 'first' }, { id: 'second' }];
 	assert.equal(evaluateAudacityActionEnablement('realtime-effect-move-up', {
 		...effectContext,
 		realtimeEffectId: 'first',
@@ -135,11 +135,11 @@ test('focused realtime effects take exclusive priority over selected-clip pitch'
 	}), false, 'the bottom effect does not fall through to pitch-down');
 
 	const upperPitchLimit = structuredClone(editableClipContext);
-	upperPitchLimit.snapshot.project.clips[0]!.pitchCents = 1_150;
+	upperPitchLimit.snapshot.project.clips[0].pitchCents = 1_150;
 	assert.equal(evaluateAudacityActionEnablement('realtime-effect-move-up', upperPitchLimit), false);
 	assert.equal(evaluateAudacityActionEnablement('realtime-effect-move-down', upperPitchLimit), true);
 	const lowerPitchLimit = structuredClone(editableClipContext);
-	lowerPitchLimit.snapshot.project.clips[0]!.pitchCents = -1_150;
+	lowerPitchLimit.snapshot.project.clips[0].pitchCents = -1_150;
 	assert.equal(evaluateAudacityActionEnablement('realtime-effect-move-up', lowerPitchLimit), true);
 	assert.equal(evaluateAudacityActionEnablement('realtime-effect-move-down', lowerPitchLimit), false);
 });

@@ -48,7 +48,7 @@ async function fixture() {
 		ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
 	});
 	await controller.ready;
-	const first = snapshot(controller).project.tracks[0]!.id;
+	const first = snapshot(controller).project.tracks[0].id;
 	const second = controller.actions.track.add({ name: 'Second' })!;
 	const unrelated = controller.actions.track.add({ name: 'Unrelated' })!;
 	controller.actions.edit.commit({ type: 'batch', commands: [
@@ -82,8 +82,8 @@ void test('Duplicate puts the selected clip on a new track at its original posit
 	assert.equal(copy.timelineStartFrame, 500);
 	assert.equal(copy.sourceStartFrame, 100);
 	assert.equal(copy.durationFrames, 1_000);
-	assert.deepEqual(duplicated.project.tracks[3]!.clipIds, [copy.id]);
-	assert.equal(duplicated.selectedTrackId, duplicated.project.tracks[3]!.id);
+	assert.deepEqual(duplicated.project.tracks[3].clipIds, [copy.id]);
+	assert.equal(duplicated.selectedTrackId, duplicated.project.tracks[3].id);
 	assert.deepEqual(duplicated.project.selection.clipIds, ['first-clip', copy.id]);
 	assert.deepEqual(duplicated.project.clips.find((clip) => clip.id === 'first-clip'), before.clips[0]);
 	controller.actions.edit.undo();
@@ -107,7 +107,7 @@ void test('Duplicate copies a drawn range despite empty clip IDs and preserves i
 	assert.ok(copied);
 	assert.deepEqual([copied.timelineStartFrame, copied.sourceStartFrame, copied.durationFrames], [750, 350, 500]);
 	assert.deepEqual([project.selection.startFrame, project.selection.endFrame], [750, 1_250]);
-	assert.deepEqual(project.selection.trackIds, [first, project.tracks[3]!.id]);
+	assert.deepEqual(project.selection.trackIds, [first, project.tracks[3].id]);
 	assert.deepEqual(project.selection.clipIds, []);
 	assert.deepEqual(project.selection.frequencyRange, frequencyRange);
 });
@@ -123,8 +123,8 @@ void test('Duplicate creates one new track per selected source in project order,
 	const project = snapshot(controller).project;
 	assert.equal(project.tracks.length, 5);
 	assert.equal(snapshot(controller).history.hasClipboard, clipboard);
-	const firstCopy = project.clips.find((clip) => project.tracks[3]!.clipIds.includes(clip.id));
-	const secondCopy = project.clips.find((clip) => project.tracks[4]!.clipIds.includes(clip.id));
+	const firstCopy = project.clips.find((clip) => project.tracks[3].clipIds.includes(clip.id));
+	const secondCopy = project.clips.find((clip) => project.tracks[4].clipIds.includes(clip.id));
 	assert.ok(firstCopy);
 	assert.ok(secondCopy);
 	assert.deepEqual([firstCopy.timelineStartFrame, firstCopy.durationFrames], [750, 750]);
@@ -151,14 +151,14 @@ void test('Duplicate retains the source track mixer, envelope and independent ef
 	controller.actions.timeline.selectClip('first-clip');
 	const source = snapshot(controller).project.tracks.find((track) => track.id === first)!;
 	controller.actions.edit.duplicate();
-	const copied = snapshot(controller).project.tracks[3]!;
+	const copied = snapshot(controller).project.tracks[3];
 	assert.deepEqual(
 		[copied.name, copied.gain, copied.pan, copied.mute, copied.solo, copied.effectsActive, copied.displayMode, copied.color, copied.envelope],
 		[source.name, source.gain, source.pan, source.mute, source.solo, source.effectsActive, source.displayMode, source.color, source.envelope],
 	);
 	assert.equal(copied.effects.length, 1);
-	assert.notEqual(copied.effects[0]!.id, source.effects[0]!.id);
-	assert.deepEqual({ ...copied.effects[0], id: source.effects[0]!.id }, source.effects[0]);
+	assert.notEqual(copied.effects[0].id, source.effects[0].id);
+	assert.deepEqual({ ...copied.effects[0], id: source.effects[0].id }, source.effects[0]);
 	assert.deepEqual(snapshot(controller).project.tracks.find((track) => track.id === first), source);
 });
 
@@ -175,7 +175,7 @@ void test('Duplicate includes selected label tracks and clips region labels to t
 	controller.actions.edit.duplicate();
 	const project = snapshot(controller).project;
 	assert.equal(project.tracks.length, 6);
-	const copied = project.tracks[5]!;
+	const copied = project.tracks[5];
 	assert.equal(copied.type, 'label');
 	for (const field of ['clipIds', 'effects', 'armed']) {
 		assert.equal(Object.hasOwn(copied, field), false, `Label copies must omit the audio-only ${field} field`);
@@ -185,8 +185,8 @@ void test('Duplicate includes selected label tracks and clips region labels to t
 	]);
 	assert.equal(copied.labels.some((label) => before.labels.some((original) => original.id === label.id)), false);
 	assert.deepEqual(project.tracks.find((track) => track.id === labels), before);
-	assert.deepEqual(project.selection.trackIds, [first, labels, project.tracks[4]!.id, copied.id]);
-	assert.deepEqual(selectLabeledAudioEditTrackIds(project, [copied.id]), [first, second, unrelated, project.tracks[4]!.id],
+	assert.deepEqual(project.selection.trackIds, [first, labels, project.tracks[4].id, copied.id]);
+	assert.deepEqual(selectLabeledAudioEditTrackIds(project, [copied.id]), [first, second, unrelated, project.tracks[4].id],
 		'Labeled audio edits from a duplicated label track still target every audio track');
 });
 
@@ -202,7 +202,7 @@ void test('Duplicate preserves overlapping clips on one source track without alt
 	controller.actions.edit.duplicate();
 	const project = snapshot(controller).project;
 	assert.equal(project.tracks.length, 4, JSON.stringify(snapshot(controller).status));
-	const copiedIds = project.tracks[3]!.clipIds;
+	const copiedIds = project.tracks[3].clipIds;
 	assert.equal(copiedIds.length, 2);
 	assert.deepEqual(project.clips.filter((clip) => copiedIds.includes(clip.id)).map((clip) => [clip.timelineStartFrame, clip.durationFrames]), [[500, 1_000], [900, 300]]);
 	assert.deepEqual(project.clips.filter((clip) => !copiedIds.includes(clip.id)), before.clips);

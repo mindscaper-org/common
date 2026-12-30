@@ -28,11 +28,11 @@ test('preset2 uses the unchanged scalar identity and independently binds exact s
 		assert.deepEqual(preset.settings.develop.effects[0]?.params.lut, ref());
 		assert.equal(preset.settings.develop.effects[0]?.enabled, false);
 		const changed = JSON.parse(JSON.stringify(preset)) as typeof preset;
-		(changed.settings.develop.effects[0]!.params.lut as { byteLength: number }).byteLength++;
+		(changed.settings.develop.effects[0].params.lut as { byteLength: number }).byteLength++;
 		assert.throws(() => normalizeImageDevelopPresetV2(changed), /digest/iu);
 		for (const lut of [{ ...ref(), size: 3 }, { ...ref(), domainMin: [-1, 0, 0] }, { ...ref(), domainMax: [2, 1, 1] }, null]) {
 			const settings = copyImageDevelopSettingsV2({ schemaVersion: 2, selection, develop: { ...develop(),
-				effects: [{ ...develop().effects[0]!, params: { lut } }] } });
+				effects: [{ ...develop().effects[0], params: { lut } }] } });
 			assert.throws(() => normalizeImageDevelopPresetV2({ ...preset, settings }), /digest/iu);
 		}
 		assert.deepEqual(parseImageDevelopPresetV2(serializeImageDevelopPresetV2(preset)), preset);
@@ -60,7 +60,7 @@ test('full and partial application preserve target order and promote only actual
 	assert.deepEqual(applyImageDevelopPresetV2({ schemaVersion: 2, target: partialResult, preset: create(partial) }), partialResult);
 	assert.deepEqual(applyImageDevelopPresetV2({ schemaVersion: 2, target, preset: create() }), create().settings.develop);
 	const neutral = createImageDevelopPresetV2({ schemaVersion: 2, id: 'neutral', name: 'Neutral',
-		settings: copyImageDevelopSettingsV2({ schemaVersion: 2, selection: all, develop: { ...develop(), effects: [{ ...develop().effects[0]!, params: { lut: null } }] } }) });
+		settings: copyImageDevelopSettingsV2({ schemaVersion: 2, selection: all, develop: { ...develop(), effects: [{ ...develop().effects[0], params: { lut: null } }] } }) });
 	assert.equal(parseImageDevelopPresetV2(serializeImageDevelopPresetV2(neutral)).settings.develop.effects[0]?.params.lut, null);
 });
 

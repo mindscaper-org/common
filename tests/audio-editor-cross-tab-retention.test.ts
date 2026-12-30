@@ -261,7 +261,7 @@ test('session release waits for marker registration before removing its marker',
 			if (!name.startsWith('audio-editor-retention-session-v1:')) {
 				return Promise.resolve(callback({ name, mode: 'exclusive' }));
 			}
-			return new Promise<void>((resolve, reject) => {
+			return new Promise((resolve, reject) => {
 				grant = () => {
 					void Promise.resolve(callback({ name, mode: 'exclusive' })).then(resolve, reject);
 				};

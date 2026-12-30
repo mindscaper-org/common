@@ -44,7 +44,7 @@ test('prepared MIDI windows detach note geometry and retain independent random-a
 	notes.length = 0;
 	events.length = 0;
 	for (const [start, count] of [[1500, 500], [0, 100], [1800, 200], [99, 903], [400, 1000]]) {
-		assert.deepEqual(render(start!, count!), expected.slice(start, start! + count!));
+		assert.deepEqual(render(start, count), expected.slice(start, start + count));
 	}
 	assert.equal(geometryReads, 0, 'independent windows must reuse prepared note geometry');
 	assert.throws(() => render(-1, 100), RangeError);
@@ -71,8 +71,8 @@ test('MIDI synthesis retains exact PCM for unsorted polyphony, expression and so
 		const render = createMidiRenderer(notes, instrument, 8000, events);
 		assert.equal(createHash('sha256').update(new Uint8Array(samples.buffer)).digest('hex'), digests[instrument]);
 		for (const [start, count] of [[100_001, 17_911], [0, 18_003], [65_534, 34_467]]) {
-			assert.deepEqual(renderMidiFrames(notes, instrument, 8000, start!, count!, events), samples.slice(start, start! + count!));
-			assert.deepEqual(render(start!, count!), samples.slice(start, start! + count!));
+			assert.deepEqual(renderMidiFrames(notes, instrument, 8000, start, count, events), samples.slice(start, start + count));
+			assert.deepEqual(render(start, count), samples.slice(start, start + count));
 		}
 	}
 });

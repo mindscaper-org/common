@@ -22,16 +22,16 @@ test('MSI table reconstruction resolves long names and refuses paths outside the
 		{ id: 'mainExecutable', path: 'Soundscaper.exe', size: 3 }, { id: 'payload', path: 'resources/app.asar', size: 4 },
 	]);
 	for (const name of ['../escape', '..', 'x:y', 'a\\b', 'name.']) {
-		const data = fixture(); data.files[1]!.name = name;
+		const data = fixture(); data.files[1].name = name;
 		assert.throws(() => planMsiPayload(data, 'Soundscaper'), /path/u);
 	}
-	const outside = fixture(); outside.components[0]!.directory = 'ProgramFiles64Folder';
+	const outside = fixture(); outside.components[0].directory = 'ProgramFiles64Folder';
 	assert.throws(() => planMsiPayload(outside, 'Soundscaper'), /escapes/u);
-	const cycle = fixture(); cycle.directories[1]!.parent = 'resources';
+	const cycle = fixture(); cycle.directories[1].parent = 'resources';
 	assert.throws(() => planMsiPayload(cycle, 'Soundscaper'), /Cyclic/u);
-	const duplicate = fixture(); duplicate.files.push({ ...duplicate.files[0]!, id: 'other', name: 'soundscaper.exe' });
+	const duplicate = fixture(); duplicate.files.push({ ...duplicate.files[0], id: 'other', name: 'soundscaper.exe' });
 	assert.throws(() => planMsiPayload(duplicate, 'Soundscaper'), /Duplicate/u);
-	const wrongRoot = fixture(); wrongRoot.directories[0]!.parent = 'LocalAppDataFolder';
+	const wrongRoot = fixture(); wrongRoot.directories[0].parent = 'LocalAppDataFolder';
 	assert.throws(() => planMsiPayload(wrongRoot, 'Soundscaper'), /per-machine/u);
 });
 
@@ -74,7 +74,7 @@ test('Linux reads MSI tables and embedded cabinets for the same installed-file a
 	};
 	const execute = async (command: string, args: readonly string[]) => {
 		if (command === 'msiinfo') {
-			const stdout = args[0] === 'tables' ? Object.keys(tables).join('\n') : tables[args[2]!]!;
+			const stdout = args[0] === 'tables' ? Object.keys(tables).join('\n') : tables[args[2]];
 			return { stdout, stderr: '' };
 		}
 		if (args[0] === 'l') return { stdout: 'Path = mainExecutable\nSize = 3\n', stderr: '' };

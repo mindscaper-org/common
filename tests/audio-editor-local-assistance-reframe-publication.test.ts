@@ -176,7 +176,7 @@ test('Reframe publishes one ordinary F31 batch, preserves unrelated curves, and 
 	assert.equal(session.history.undoStack.length, 1);
 	const clip = records(session.history.present.clips).find(({ id }) => id === 'video-clip')!;
 	const composition = clip.videoComposition as Record<string, unknown>;
-	assert.deepEqual(composition.crop, result().path.keyframes[0]!.crop);
+	assert.deepEqual(composition.crop, result().path.keyframes[0].crop);
 	const keyframes = clip.videoKeyframes as Readonly<{
 		curves: readonly Readonly<{
 			target: Readonly<{ parameterId: string }>;

@@ -83,10 +83,10 @@ test('a supported configuration selects the tier and states the codec it probed'
 	assert.deepEqual({ ...support }, { tier: 'webcodecs', codec: 'avc1.4d001f', reason: null });
 	// The production browser muxer consumes description-bearing AVC, so this
 	// probe must not admit an Annex-B configuration that execution never uses.
-	assert.deepEqual(probes[0]!.avc, { format: 'avc' });
-	assert.equal(probes[0]!.width, 1_280);
-	assert.equal(probes[0]!.framerate, 30);
-	assert.equal(probes[0]!.bitrate, 2_764_800);
+	assert.deepEqual(probes[0].avc, { format: 'avc' });
+	assert.equal(probes[0].width, 1_280);
+	assert.equal(probes[0].framerate, 30);
+	assert.equal(probes[0].bitrate, 2_764_800);
 });
 
 test('VP9 is probed without an H.264 bitstream-format option it has no meaning for', async () => {
@@ -95,8 +95,8 @@ test('VP9 is probed without an H.264 bitstream-format option it has no meaning f
 		isConfigSupported: async (config) => { probes.push(config); return { supported: true }; },
 	});
 
-	assert.equal(Object.hasOwn(probes[0]!, 'avc'), false);
-	assert.equal(probes[0]!.bitrate, 1_935_360);
+	assert.equal(Object.hasOwn(probes[0], 'avc'), false);
+	assert.equal(probes[0].bitrate, 1_935_360);
 });
 
 function codec(videoCodec: string, width: number, height: number, frameRate: { num: number; den: number }) {

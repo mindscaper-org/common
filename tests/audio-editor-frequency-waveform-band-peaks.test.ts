@@ -37,8 +37,8 @@ test('frequency pyramid extrema match direct band scans through partial chunks a
 	for (const level of analyzer.finish().levels) {
 		for (const band of ['low', 'mid', 'high'] as const) {
 			for (let channel = 0; channel < channels.length; channel++) {
-				const values = bands[band][channel]!;
-				const peaks = level.bands[band][channel]!;
+				const values = bands[band][channel];
+				const peaks = level.bands[band][channel];
 				for (let bucket = 0; bucket < peaks.minimums.length; bucket++) {
 					const source = values.subarray(bucket * level.blockSize, (bucket + 1) * level.blockSize);
 					assert.equal(peaks.minimums[bucket], Math.min(...source));

@@ -43,7 +43,7 @@ test('prepared inverse reads no authored events after preparation and owns its t
 		assert.deepEqual(project(query * 24_000), { num: query, den: 1 });
 	}
 	assert.equal(reads, 0);
-	raw[0]!.bpm.num = 60;
+	raw[0].bpm.num = 60;
 	assert.deepEqual(project(12_000), { num: 1, den: 2 });
 });
 
@@ -91,7 +91,7 @@ test('scheduling reuses privately produced frozen lanes while rechecking descrip
 	});
 	assert.equal(prepareAutomationLaneForSchedulingV21(lane), lane);
 	assert.notEqual(normalizeAutomationLaneV21(lane), lane, 'public normalization retains detached-result semantics');
-	const changed = { ...lane, points: [lane.points[0]!, { ...lane.points[1]!, value: 0.5 }] };
+	const changed = { ...lane, points: [lane.points[0], { ...lane.points[1], value: 0.5 }] };
 	const normalized = prepareAutomationLaneForSchedulingV21(changed);
 	assert.notEqual(normalized, changed);
 	assert.equal(normalized.points[1]?.value, 0.5);

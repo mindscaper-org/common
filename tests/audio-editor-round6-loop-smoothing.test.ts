@@ -51,7 +51,7 @@ test('persisted wrapped smoothing leaves the unselected middle phase byte-identi
 	const store: SampleEditStore = {
 		async *readSourceChunks() { yield { index: 0, frames: input.length, channels: [input] }; },
 		beginSourceWrite() { return {
-			write(channels) { output = channels[0]!.slice(); },
+			write(channels) { output = channels[0].slice(); },
 			commit() { return {}; }, abort() {},
 		}; },
 		deleteSource() {},

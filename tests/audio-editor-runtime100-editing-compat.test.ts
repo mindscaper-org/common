@@ -18,7 +18,7 @@ test('immutable punch reads preserve ordinary output and stable lookup tracing',
 			let idReads = 0, arrayReads = 0, next = 0;
 			for (const clip of project.clips) { clip.timelineStartFrame = 0; clip.durationFrames = 20; }
 			if (variant === 'get-id') {
-				const clip = project.clips[0]!, id = clip.id;
+				const clip = project.clips[0], id = clip.id;
 				Object.defineProperty(clip, 'id', { enumerable: true, get() { idReads++; return id; } });
 			}
 			if (variant === 'custom-find') Object.defineProperty(project.clips, 'find', { value: (predicate: (clip: object) => unknown) => Array.prototype.find.call(project.clips, predicate) as unknown });
@@ -40,7 +40,7 @@ test('immutable punch reads preserve ordinary output and stable lookup tracing',
 test('assignment index does not invoke enabled getters', () => {
 	const graph = createDefaultMixerGraphV21([{ id: 'track' }]);
 	let reads = 0;
-	const edge = { ...graph.edges[0]!, get enabled() { reads++; return true; } };
+	const edge = { ...graph.edges[0], get enabled() { reads++; return true; } };
 	assert.equal(mixerAssignmentIndex([edge]), null);
 	assert.equal(reads, 0);
 });
@@ -50,7 +50,7 @@ test('E13 media new-track planning preserves authored track inventory accessor r
 	const tracks = project.tracks;
 	let reads = 0;
 	Object.defineProperty(project, 'tracks', { get() { reads++; return tracks; } });
-	assert.equal(prepareMediaNewTrackPlan(project, [project.clips[0]!], () => 'new-track', 'Audio').commands.length, 1);
+	assert.equal(prepareMediaNewTrackPlan(project, [project.clips[0]], () => 'new-track', 'Audio').commands.length, 1);
 	// The audio name also reads project.tracks.length inside its authored creation branch.
 	assert.equal(reads, 3);
 });

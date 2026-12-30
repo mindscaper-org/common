@@ -97,7 +97,7 @@ test('merging files retains each translation author independently of the handoff
 	const handoff = parseTranslationContribution(serializeTranslationContribution({ ...merged, contributor: 'Submitter' }));
 	const edited = updateTranslationDraft(handoff, snapshot, 'open', 'Ajouter {name}');
 	assert.equal(edited.entries.find(({ key }) => key === 'open')?.contributor, 'Jane');
-	assert.equal(Object.hasOwn(jane.entries[0]!, 'contributor'), false);
+	assert.equal(Object.hasOwn(jane.entries[0], 'contributor'), false);
 });
 
 test('an explicit entry author takes precedence over a file submitter during a merge', () => {

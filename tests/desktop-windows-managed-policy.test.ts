@@ -94,9 +94,9 @@ test('Windows reads machine/user policy and MSI ownership through a bounded nati
 	assert.equal(policy.msi, true);
 	assert.equal(policy.allows('WebVcrAllowed'), false);
 	assert.equal(calls.length, 1);
-	assert.equal(calls[0]![0], 'C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe');
-	assert.equal((calls[0]![2] as { timeout: number }).timeout, 30_000);
-	const args = calls[0]![1] as string[];
+	assert.equal(calls[0][0], 'C:\\Windows\\System32\\WindowsPowerShell\\v1.0\\powershell.exe');
+	assert.equal((calls[0][2] as { timeout: number }).timeout, 30_000);
+	const args = calls[0][1] as string[];
 	assert.equal(args.at(-2), '-Command');
 	const script = args.at(-1)!;
 	assert.match(script, /Registry64/u);
@@ -123,7 +123,7 @@ test('a clean Windows profile starts without PowerShell when the native 64-bit r
 				'HKEY_LOCAL_MACHINE\\Software\\Mindscaper\\Soundscaper': [],
 			};
 			assert.ok(Object.hasOwn(children, key), `Unexpected registry key ${key}`);
-			return { stdout: children[key]!.map(child => `${key}\\${child}`.toUpperCase()).join('\r\n') };
+			return { stdout: children[key].map(child => `${key}\\${child}`.toUpperCase()).join('\r\n') };
 		} });
 	assert.equal(policy.msi, false);
 	assert.equal(policy.allows('ApplicationUpdatesAllowed'), true);

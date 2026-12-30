@@ -86,7 +86,7 @@ test('the CLI exports both compressed batch formats', enabled, async context => 
 		assert.equal(result.code, 0, `${format}: ${result.stdout || result.stderr}`);
 		const output = await readFile(join(cwd, 'processed', `take-processed.${format}`));
 		if (format === 'flac') assert.equal(output.toString('ascii', 0, 4), 'fLaC');
-		else assert.ok(output.toString('ascii', 0, 3) === 'ID3' || (output[0] === 255 && (output[1]! & 224) === 224));
+		else assert.ok(output.toString('ascii', 0, 3) === 'ID3' || (output[0] === 255 && (output[1] & 224) === 224));
 	}
 });
 

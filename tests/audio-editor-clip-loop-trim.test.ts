@@ -102,29 +102,29 @@ test('controller trimming resizes ordinary clips before and after a loop is expa
 		commit: command => { document = applySoundscaperProjectCommand(document, command); return document; },
 	});
 	service.trimClips('clip', { durationFrames: 80 });
-	assert.equal(document.clips[0]!.durationFrames, 80);
-	assert.equal(document.clips[0]!.sourceDurationFrames, 160);
+	assert.equal(document.clips[0].durationFrames, 80);
+	assert.equal(document.clips[0].sourceDurationFrames, 160);
 	document = applySoundscaperProjectCommand(document, { type: 'clip/update', clipId: 'clip', changes: { loop: { periodFrames: 80, durationFrames: 320 } } });
 	service.trimClips('clip', { durationFrames: 300 });
-	assert.equal(document.clips[0]!.durationFrames, 320);
-	assert.equal(readClipLoop(document.clips[0]!)?.periodFrames, 60);
+	assert.equal(document.clips[0].durationFrames, 320);
+	assert.equal(readClipLoop(document.clips[0])?.periodFrames, 60);
 	document = applySoundscaperProjectCommand(document, { type: 'clip/update', clipId: 'clip', changes: { loop: { periodFrames: 60, durationFrames: 60 } } });
 	service.trimClips('clip', { durationFrames: 40 });
-	assert.equal(document.clips[0]!.durationFrames, 40);
-	assert.equal(document.clips[0]!.sourceDurationFrames, 80);
-	assert.equal(readClipLoop(document.clips[0]!), null);
+	assert.equal(document.clips[0].durationFrames, 40);
+	assert.equal(document.clips[0].sourceDurationFrames, 80);
+	assert.equal(readClipLoop(document.clips[0]), null);
 });
 
 test('legacy single-pass clip trims remove stale metadata and preserve the audible source speed', () => {
 	const document = projectFixture(legacyLoop(50, 25));
 	const trimmed = applySoundscaperProjectCommand(document, { type: 'clip/trim', clipId: 'clip', durationFrames: 25 });
-	assert.equal(trimmed.clips[0]!.durationFrames, 25);
-	assert.equal(trimmed.clips[0]!.sourceStartFrame, 70);
-	assert.equal(trimmed.clips[0]!.sourceDurationFrames, 50);
-	assert.equal(readClipLoop(trimmed.clips[0]!), null);
+	assert.equal(trimmed.clips[0].durationFrames, 25);
+	assert.equal(trimmed.clips[0].sourceStartFrame, 70);
+	assert.equal(trimmed.clips[0].sourceDurationFrames, 50);
+	assert.equal(readClipLoop(trimmed.clips[0]), null);
 	const sourceTrimmed = applySoundscaperProjectCommand(document, { type: 'clip/trim', clipId: 'clip', sourceRange: true, durationFrames: 25, sourceStartFrame: 70, sourceDurationFrames: 50 });
-	assert.equal(sourceTrimmed.clips[0]!.durationFrames, 25);
-	assert.equal(readClipLoop(sourceTrimmed.clips[0]!), null);
+	assert.equal(sourceTrimmed.clips[0].durationFrames, 25);
+	assert.equal(readClipLoop(sourceTrimmed.clips[0]), null);
 });
 
 test('legacy single-pass controller geometry uses its audible media when trimming either edge', () => {
@@ -138,10 +138,10 @@ test('legacy single-pass controller geometry uses its audible media when trimmin
 			commit: command => { document = applySoundscaperProjectCommand(document, command); return document; },
 		});
 		service.trimClips('clip', { durationFrames: 25, ...(!!left && { timelineStartFrame: 125 }) });
-		assert.equal(document.clips[0]!.durationFrames, 25);
-		assert.equal(document.clips[0]!.sourceDurationFrames, 50);
-		assert.equal(document.clips[0]!.sourceStartFrame, left ? 120 : 70);
-		assert.equal(readClipLoop(document.clips[0]!), null);
+		assert.equal(document.clips[0].durationFrames, 25);
+		assert.equal(document.clips[0].sourceDurationFrames, 50);
+		assert.equal(document.clips[0].sourceStartFrame, left ? 120 : 70);
+		assert.equal(readClipLoop(document.clips[0]), null);
 	}
 });
 
@@ -160,7 +160,7 @@ test('ordinary trim previews replace legacy single-pass metadata and match the c
 		assert.equal(readClipLoop(projected), null);
 		assert.equal(projected.opaqueExtensions.other, 'kept');
 		const committedDocument = applySoundscaperProjectCommand(projectFixture(clip), { type: 'clip/trim', clipId: 'clip', durationFrames: 25 });
-		const committed = resolveRuntimeProjectProjection(committedDocument).clips[0]!;
+		const committed = resolveRuntimeProjectProjection(committedDocument).clips[0];
 		assert.ok(committed.kind === 'audio');
 		assert.deepEqual(projectUnwarpedClipSourceRange(projected, 0, 25), projectUnwarpedClipSourceRange(committed, 0, 25));
 	}
@@ -169,23 +169,23 @@ test('ordinary trim previews replace legacy single-pass metadata and match the c
 test('moving and stretching a legacy single-pass clip normalize its phase before transforming', () => {
 	const document = projectFixture(legacyLoop(50, 25));
 	const moved = applySoundscaperProjectCommand(document, { type: 'clip/transform-many', transforms: [{ clipId: 'clip', trackId: 'track', changes: { timelineStartFrame: 0 } }] });
-	assert.equal(moved.clips[0]!.sourceStartFrame, 70);
-	assert.equal(moved.clips[0]!.sourceDurationFrames, 100);
-	assert.equal(readClipLoop(moved.clips[0]!), null);
+	assert.equal(moved.clips[0].sourceStartFrame, 70);
+	assert.equal(moved.clips[0].sourceDurationFrames, 100);
+	assert.equal(readClipLoop(moved.clips[0]), null);
 	const stretched = applySoundscaperProjectCommand(document, { type: 'clip/transform-many', transforms: [{ clipId: 'clip', trackId: 'track', changes: { durationFrames: 100 } }] });
-	assert.equal(stretched.clips[0]!.durationFrames, 100);
-	assert.equal(stretched.clips[0]!.sourceDurationFrames, 100);
-	assert.equal(readClipLoop(stretched.clips[0]!), null);
+	assert.equal(stretched.clips[0].durationFrames, 100);
+	assert.equal(stretched.clips[0].sourceDurationFrames, 100);
+	assert.equal(readClipLoop(stretched.clips[0]), null);
 });
 
 test('split segments confined to one pass trim normally while crossing segments keep their repetition phase', () => {
 	const document = projectFixture(looped);
 	const split = applySoundscaperProjectCommand(document, { type: 'clip/split', clipId: 'clip', atFrame: 150, rightClipId: 'right' });
-	assert.equal(split.clips[0]!.durationFrames, 50);
-	assert.equal(split.clips[0]!.sourceDurationFrames, 100);
-	assert.equal(readClipLoop(split.clips[0]!), null);
-	assert.deepEqual(readClipLoop(split.clips[1]!), { periodFrames: 100, offsetFrames: 50 });
+	assert.equal(split.clips[0].durationFrames, 50);
+	assert.equal(split.clips[0].sourceDurationFrames, 100);
+	assert.equal(readClipLoop(split.clips[0]), null);
+	assert.deepEqual(readClipLoop(split.clips[1]), { periodFrames: 100, offsetFrames: 50 });
 	const trimmed = applySoundscaperProjectCommand(split, { type: 'clip/trim', clipId: 'clip', durationFrames: 25 });
-	assert.equal(trimmed.clips[0]!.sourceDurationFrames, 50);
-	assert.equal(readClipLoop(trimmed.clips[0]!), null);
+	assert.equal(trimmed.clips[0].sourceDurationFrames, 50);
+	assert.equal(readClipLoop(trimmed.clips[0]), null);
 });

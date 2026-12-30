@@ -59,8 +59,8 @@ for (const retirement of ['pagehide', 'unmount', 'pagehide-rerender', 'pagehide-
 			onOpenMenu={() => undefined} onRename={undefined} renameRequestId={undefined} onRenameFinished={undefined} />); };
 	try {
 		await act(async () => { render(); });
-		assert.equal(requests.length, 1); assert.equal(requests[0]!.frames.length, 2);
-		const signal = requests[0]!.signal; assert.ok(signal); assert.equal(signal.aborted, false);
+		assert.equal(requests.length, 1); assert.equal(requests[0].frames.length, 2);
+		const signal = requests[0].signal; assert.ok(signal); assert.equal(signal.aborted, false);
 		if (retirement !== 'unmount') {
 			await act(async () => { events.dispatchEvent(new Event('pagehide')); });
 			assert.equal(signal.aborted, true, 'native document retirement must cancel the still-mounted old batch');

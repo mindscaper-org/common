@@ -48,7 +48,7 @@ function fixture(sidechain: boolean) {
 	}));
 	const project = createSoundscaperProject({ id: 'isolated-adm', title: 'Isolated ADM',
 		now: '2026-10-09T12:00:00.000Z', sources, clips,
-		tracks: ['left', 'right'].map((id, index) => createAudioTrack({ id, name: id, clipIds: [clips[index]!.id],
+		tracks: ['left', 'right'].map((id, index) => createAudioTrack({ id, name: id, clipIds: [clips[index].id],
 			effects: sidechain && id === 'right' ? [createEffect('gate', { id: 'right-gate' })] : [] })),
 	});
 	const adm = setAdmEditorAssignment(createDefaultAdmMetadata(project, 'stereo'), {

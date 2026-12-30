@@ -41,7 +41,7 @@ test('Silence labeled audio stores only the occupied duration for each channel w
 		for await (const chunk of store.readSourceChunks(source.storageKey)) {
 			assert.equal(chunk.channels.length, source.channelCount);
 			for (const channel of chunk.channels) assert.ok(channel.every(sample => sample === 0));
-			frames += chunk.channels[0]!.length;
+			frames += chunk.channels[0].length;
 		}
 		assert.equal(frames, source.frameCount);
 	}

@@ -40,7 +40,7 @@ for (const [file, id, matrixName] of [
 		const steps = job.steps.map(record);
 		const node = steps.findIndex(step => String(step.uses).startsWith('actions/setup-node@'));
 		assert.ok(node >= 0);
-		assert.equal(record(steps[node]!.with).architecture, id === 'package' ? '${{ matrix.target.node_arch }}' : '${{ matrix.node_arch }}');
+		assert.equal(record(steps[node].with).architecture, id === 'package' ? '${{ matrix.target.node_arch }}' : '${{ matrix.node_arch }}');
 		const native = steps.findIndex(step => step.uses === './.github/actions/setup-native-tooling');
 		const npm = steps.findIndex(step => step.run === 'npm install --global npm@12.0.1');
 		const install = steps.findIndex(step => step.run === 'npm ci');

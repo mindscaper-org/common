@@ -84,11 +84,11 @@ test('PNG eXIf has literal TIFF and CRC while compressed pixels/sRGB/chunk bytes
 	const source = png(), before = source.slice(), output = await compose(request('png', source, 'all'));
 	const chunks = pngChunks(output), original = pngChunks(source);
 	assert.deepEqual(chunks.map(item => item.type), ['IHDR', 'sRGB', 'eXIf', 'IDAT', 'IEND']);
-	assert.deepEqual(chunks[2]!.data, new Uint8Array(TIFF));
-	assert.deepEqual(chunks[2]!.raw.subarray(0, 8), Uint8Array.of(0, 0, 0, 92, 101, 88, 73, 102));
-	assert.deepEqual(chunks[2]!.raw.subarray(-4), Uint8Array.of(0x32, 0x11, 0xb5, 0x6a));
+	assert.deepEqual(chunks[2].data, new Uint8Array(TIFF));
+	assert.deepEqual(chunks[2].raw.subarray(0, 8), Uint8Array.of(0, 0, 0, 92, 101, 88, 73, 102));
+	assert.deepEqual(chunks[2].raw.subarray(-4), Uint8Array.of(0x32, 0x11, 0xb5, 0x6a));
 	assert.deepEqual(chunks.filter(item => item.type !== 'eXIf').map(item => item.raw), original.map(item => item.raw));
-	assert.deepEqual(new Uint8Array(inflateSync(chunks[3]!.data)), ROWS); assert.deepEqual(source, before);
+	assert.deepEqual(new Uint8Array(inflateSync(chunks[3].data)), ROWS); assert.deepEqual(source, before);
 	assert.equal(readImageMetadataV1(output).exif?.orientation, 1);
 });
 
@@ -120,11 +120,11 @@ test('PNG refuses duplicate metadata/critical chunks, wrong dimensions/profile, 
 	const source = png(), chunks = pngChunks(source), signature = source.subarray(0, 8);
 	const badCrc = source.slice(); badCrc[29] ^= 1;
 	const variants = [badCrc, source.subarray(0, source.length - 1), concat(source, Uint8Array.of(0)),
-		png(chunk('eXIf', TIFF)), png(chunk('tEXt', Uint8Array.of(1))), png(chunks[0]!.raw), png(chunks[1]!.raw),
-		concat(signature, chunks[0]!.raw, chunks[2]!.raw, chunks[1]!.raw, chunks[3]!.raw)];
+		png(chunk('eXIf', TIFF)), png(chunk('tEXt', Uint8Array.of(1))), png(chunks[0].raw), png(chunks[1].raw),
+		concat(signature, chunks[0].raw, chunks[2].raw, chunks[1].raw, chunks[3].raw)];
 	for (const bytes of variants) await assert.rejects(compose(request('png', bytes, 'all')));
 	for (const [index, value] of [[3, 3], [8, 16], [9, 2], [12, 1]] as const) {
-		const header = chunks[0]!.data.slice(); header[index] = value;
+		const header = chunks[0].data.slice(); header[index] = value;
 		await assert.rejects(compose(request('png', concat(signature, chunk('IHDR', header), ...chunks.slice(1).map(item => item.raw)), 'all')));
 	}
 });
@@ -203,7 +203,7 @@ test('large valid PNG IDAT CRC/copy continuation yields and preserves every comp
 	let yielded = false; setTimeout(() => { yielded = true; }, 0);
 	const output = await compose({ ...request('png', source, 'all'), width: 128, height: 128 });
 	assert.equal(yielded, true); const chunks = pngChunks(output);
-	assert.deepEqual(chunks[3]!.data, compressed); assert.deepEqual(new Uint8Array(inflateSync(chunks[3]!.data)), rows);
+	assert.deepEqual(chunks[3].data, compressed); assert.deepEqual(new Uint8Array(inflateSync(chunks[3].data)), rows);
 	assert.deepEqual(chunks.filter(item => item.type !== 'eXIf').map(item => item.raw), pngChunks(source).map(item => item.raw));
 	const invalid = source.slice(); invalid[invalid.length - 17] ^= 1;
 	await assert.rejects(compose({ ...request('png', invalid), width: 128, height: 128 }));

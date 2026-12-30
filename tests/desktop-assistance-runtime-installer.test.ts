@@ -61,8 +61,8 @@ test('version lookup admits a different signed build and reuses the installed co
 	const original = tar([{ path: 'bin/runtime', bytes: PAYLOAD }]);
 	const replacement = Buffer.from('new build of this version');
 	const archive = tar([{ path: 'bin/runtime', bytes: replacement }]);
-	const published = distribution(archive, sha256(replacement)).bundles[0]!;
-	published.files[0]!.byteLength = replacement.byteLength;
+	const published = distribution(archive, sha256(replacement)).bundles[0];
+	published.files[0].byteLength = replacement.byteLength;
 	const { publicKey, privateKey } = generateKeyPairSync('ed25519');
 	const payload = JSON.stringify({ schemaVersion: 1, targetId: 'linux-x64', bundle: published,
 		manifest: { runtimeVersion: '1.29.0' } });
@@ -136,7 +136,7 @@ test('runtime installer keeps archives in its explicit cache and reuses them aft
 	const pinned = distribution(archive);
 	const runtimeRoot = join(root, 'data', 'runtime');
 	const archiveCacheRoot = join(root, 'cache', 'runtime-archives');
-	const installedRoot = join(runtimeRoot, pinned.bundles[0]!.installPath);
+	const installedRoot = join(runtimeRoot, pinned.bundles[0].installPath);
 	let fetches = 0;
 	const options = {
 		distribution: pinned, runtimeRoot, archiveCacheRoot,
@@ -169,7 +169,7 @@ test('runtime installer accepts the pinned Kokoro directory depth on Windows', a
 	const path = `${Array.from({ length: 17 }, (_, index) => String.fromCharCode(97 + index)).join('/')}/runtime`;
 	const archive = tar([{ path, bytes: PAYLOAD }]);
 	const pinned = distribution(archive);
-	const bundle = pinned.bundles[0]!;
+	const bundle = pinned.bundles[0];
 	const windowsDistribution = {
 		...pinned, targetId: 'win-x64', bundles: [{
 			...bundle, familyId: 'kokoro-g2p', runtimeVersion: '0.9.4',
@@ -187,7 +187,7 @@ test('runtime installer accepts the pinned Kokoro directory depth on Windows', a
 	});
 	await installer.ensure('kokoro-g2p');
 	assert.equal(await installer.isInstalled('kokoro-g2p'), true);
-	assert.deepEqual(await readFile(join(root, 'runtime', windowsDistribution.bundles[0]!.installPath, path)), PAYLOAD);
+	assert.deepEqual(await readFile(join(root, 'runtime', windowsDistribution.bundles[0].installPath, path)), PAYLOAD);
 });
 
 test('runtime installer refuses an archive whose extracted file differs from its pin', async (t) => {

@@ -72,7 +72,7 @@ test('the build patches a working copy for local factory lookup and immediate re
 	context.after(() => rmSync(root, { force: true, recursive: true }));
 	const sourceRoots = Object.fromEntries(ORBITAMP_SOURCE_IDS.map(id => [id, join(root, id)]));
 	for (const directory of Object.values(sourceRoots)) mkdirSync(directory);
-	const upstream = sourceRoots['orbit-amp']!;
+	const upstream = sourceRoots['orbit-amp'];
 	mkdirSync(join(upstream, 'src/device'), { recursive: true });
 	mkdirSync(join(upstream, 'src/core'));
 	const factory = '    static juce::File location()\n    {\n        const auto places = installedPlaces();\n'

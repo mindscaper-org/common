@@ -41,7 +41,7 @@ test('Cancel releases an encoded upload before its uncancellable native decoder 
 		describe: async () => ({ status: 'pending_moderation' }),
 	});
 	const [encoded, wav] = queue.enqueueFiles([new File(['encoded'], 'first.m4a'), new File(['PCM'], 'second.wav')]);
-	queue.cancel(encoded!);
+	queue.cancel(encoded);
 	await tick();
 	assert.equal(queue.getSnapshot().items.find(item => item.id === encoded)?.status, 'cancelled');
 	assert.equal(queue.getSnapshot().items.find(item => item.id === wav)?.status, 'ready-to-publish');

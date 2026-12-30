@@ -19,8 +19,8 @@ const makeIds = () => { let index = 0; return (prefix: string) => `${prefix}-${+
 function gainAt(points: readonly GainPoint[], frame: number, logarithmic = false): number {
 	const rightIndex = points.findIndex((point) => point.frame >= frame);
 	if (rightIndex < 0) return points.at(-1)?.value ?? 1;
-	if (rightIndex === 0) return points[0]!.value;
-	const left = points[rightIndex - 1]!, right = points[rightIndex]!;
+	if (rightIndex === 0) return points[0].value;
+	const left = points[rightIndex - 1], right = points[rightIndex];
 	const fraction = (frame - left.frame) / (right.frame - left.frame);
 	return logarithmic ? Math.exp(Math.log(left.value) * (1 - fraction) + Math.log(right.value) * fraction)
 		: left.value + (right.value - left.value) * fraction;
@@ -43,13 +43,13 @@ for (const format of ['aup3', 'aup4', 'legacy'] as const) {
 				])]),
 			]);
 			const imported = await decodeAudacityProjectTree(root, async () => null, { idFactory: makeIds(), planAudio: true, sourceGeneration: format });
-			points = imported.project.clips[0]!.envelope as GainPoint[];
+			points = imported.project.clips[0].envelope as GainPoint[];
 		} else {
 			const decoded = await decodeLegacyAupProject(new File([`<project rate="48000"><wavetrack><waveclip>
 				<sequence numsamples="48000"><waveblock start="0"><silentblockfile len="48000"/></waveblock></sequence>
 				<envelope><controlpoint t="0" val="1"/><controlpoint t="1" val="0.25"/></envelope>
 				</waveclip></wavetrack></project>`], 'envelope.aup'), []);
-			points = convertLegacyAupToProject(decoded, { idFactory: makeIds() }).project.clips[0]!.envelope as GainPoint[];
+			points = convertLegacyAupToProject(decoded, { idFactory: makeIds() }).project.clips[0].envelope as GainPoint[];
 		}
 		for (const frame of [RATE / 4, RATE / 2, RATE * 3 / 4]) {
 			assert.ok(Math.abs(gainAt(points, frame) - 0.25 ** (frame / RATE)) < 0.0002,

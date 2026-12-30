@@ -363,10 +363,10 @@ test('a project switch cannot compose a replacement clipboard with the previous 
 	const replacement: AudioEditorClipboard = {
 		...audioClipboard(),
 		tracks: [{
-			...audioClipboard().tracks[0]!,
+			...audioClipboard().tracks[0],
 			sourceTrackId: 'replacement-origin',
 			clips: [{
-				...audioClipboard().tracks[0]!.clips[0]!,
+				...audioClipboard().tracks[0].clips[0],
 				key: 'replacement:0:20',
 				sourceId: 'replacement-source',
 			}],

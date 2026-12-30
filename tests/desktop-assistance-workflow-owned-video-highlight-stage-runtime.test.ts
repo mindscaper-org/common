@@ -91,7 +91,7 @@ test('the main bridge executes all seven closed transforms through authenticated
 		const frameBytes = await readFile(index.outputPath('sample-shot-frames', 'frame-pack'));
 		const reviewedFrames = reviewAssistanceVisualFramePackInventory(frameBytes);
 		assert.equal(reviewedFrames.length, 1);
-		assert.equal(reviewedFrames[0]!.frameCount, 1);
+		assert.equal(reviewedFrames[0].frameCount, 1);
 		assert.equal(new TextDecoder().decode(frameBytes).includes('frame-pack-plan'), false);
 		assert.deepEqual(await indexHandlers['publish-video-index'](
 			index.execution('publish-video-index'),

@@ -38,7 +38,7 @@ for (const [sampleRate, channelCount] of [[48_000, 1], [24_000, 2]] as const) {
 		assert.deepEqual(properties.TRACK.CLIPS, channelCount === 1 ? [[0, 1]] : [[[0, 1]], [[0, 1]]]);
 		assert.deepEqual(properties.TRACK.INCLIPS, properties.TRACK.CLIPS);
 		assert.equal(properties.SELECTION.START, 0); assert.equal(properties.SELECTION.END, 1);
-		const timelineTarget = { ...target, track: project.tracks[0]!, sourceId: undefined,
+		const timelineTarget = { ...target, track: project.tracks[0], sourceId: undefined,
 			sourceClipId: undefined, sourceSampleRate: undefined, sourceFrameCount: undefined };
 		const timeline = host.nyquistHostProperties(timelineTarget, [timelineTarget], 0, channels, {});
 		assert.deepEqual(timeline.TRACK.CLIPS, channelCount === 1 ? [[5, 5.6]] : [[[5, 5.6]], [[5, 5.6]]]);

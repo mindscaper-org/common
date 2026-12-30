@@ -47,9 +47,9 @@ for (const [format, settings] of profiles) {
 				while (page < output.length) {
 					const view = new DataView(output.buffer, page);
 					assert.equal(view.getUint32(18, true), sequence++);
-					const count = output[page + 26]!;
+					const count = output[page + 26];
 					let body = 0;
-					for (let segment = 0; segment < count; segment++) body += output[page + 27 + segment]!;
+					for (let segment = 0; segment < count; segment++) body += output[page + 27 + segment];
 					page += 27 + count + body;
 				}
 				assert.equal(page, output.length);

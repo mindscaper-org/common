@@ -50,12 +50,12 @@ test('offline compressed staging preserves input PCM and exact format dither own
 		assert.strictEqual(output.directDestination, evidence.destination, entry.format);
 		assert.equal(output.byteLength, 5, entry.format);
 		assert.strictEqual(evidence.stagedChannels[0], channels, entry.format);
-		const staging = evidence.stagingSettings[0]!;
+		const staging = evidence.stagingSettings[0];
 		assert.equal(staging.sampleRate, plan.sampleRate, entry.format);
 		assert.equal(staging.float, entry.format !== 'flac', entry.format);
 		assert.equal(staging.bitDepth, entry.format === 'flac' ? 16 : 32, entry.format);
 		assert.equal(staging.dither, entry.format === 'flac' ? plan.ditherMode : 'none', entry.format);
-		const transcode = evidence.ffmpegSettings[0]!;
+		const transcode = evidence.ffmpegSettings[0];
 		assert.deepEqual(transcode.channelMapping, plan.encoding.channelMapping, entry.format);
 		assert.equal(transcode.inputChannelCount, plan.encoding.inputChannelCount, entry.format);
 		assert.equal(transcode.channelCount, plan.channelCount, entry.format);

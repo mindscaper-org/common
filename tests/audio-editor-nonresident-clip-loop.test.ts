@@ -37,8 +37,8 @@ for (const reversed of [false, true]) test(`nonresident ${reversed ? 'reversed' 
 	for (const channel of [result.getChannelData(0), result.getChannelData(1)]) {
 		for (let frame = 256; frame < channel.length - 256; frame++) {
 			const position = (phase + fromFrame + frame) % period;
-			const input = samples[start + (reversed ? period - 1 - position : position)]!;
-			maximumError = Math.max(maximumError, Math.abs(channel[frame]! - input * Math.SQRT1_2));
+			const input = samples[start + (reversed ? period - 1 - position : position)];
+			maximumError = Math.max(maximumError, Math.abs(channel[frame] - input * Math.SQRT1_2));
 		}
 	}
 	assert.ok(maximumError < 1e-6, `loop PCM error ${maximumError}`);
@@ -77,8 +77,8 @@ test('a 44.1 kHz nonresident loop on a 48 kHz timeline retains the authored sinc
 	const reference = originalPeriod.getChannelData(0);
 	const channel = actual.getChannelData(0);
 	for (let frame = 512; frame < channel.length - 512; frame++) {
-		const expected = reference[(phase + fromFrame + frame) % outputPeriod]! * Math.SQRT1_2;
-		assert.ok(Math.abs(channel[frame]! - expected) < 1e-6, `mixed-rate phase at frame ${frame}`);
+		const expected = reference[(phase + fromFrame + frame) % outputPeriod] * Math.SQRT1_2;
+		assert.ok(Math.abs(channel[frame] - expected) < 1e-6, `mixed-rate phase at frame ${frame}`);
 	}
 	assert.equal(reads.length, 2, 'mixed-rate rendering should read the original sinc period once');
 	assert.deepEqual(reads, [0, 1]);

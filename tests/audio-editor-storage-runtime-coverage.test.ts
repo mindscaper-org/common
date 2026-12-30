@@ -110,7 +110,7 @@ test('deleteByIndex deletes primary keys without materializing matching values',
 
 test('database opening reports request failures and invokes its default version-change closer', async () => {
 	const failed = {
-		...requestHarness<IDBDatabase>(null as unknown as IDBDatabase),
+		...requestHarness(null as unknown as IDBDatabase),
 		onupgradeneeded: null as (() => void) | null,
 		onblocked: null as (() => void) | null,
 	};

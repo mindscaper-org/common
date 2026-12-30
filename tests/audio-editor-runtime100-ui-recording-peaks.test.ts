@@ -32,11 +32,11 @@ test('U39 public recording preview avoids copying its native peak windows before
 	assert.equal(output.spectrogramWaveform?.length, 8);
 	const values = output.spectrogramWaveform?.[0];
 	assert.ok(Array.isArray(values));
-	assert.deepEqual(values, Array.from(channels[0]!));
-	channels[0]![0] = 0.5;
+	assert.deepEqual(values, Array.from(channels[0]));
+	channels[0][0] = 0.5;
 	assert.equal(values[0], -1);
 	values[1] = 0.25;
-	assert.notEqual(channels[0]![1], 0.25);
+	assert.notEqual(channels[0][1], 0.25);
 	assert.equal(copiedBytes, 0);
 });
 
@@ -45,7 +45,7 @@ test('U39 recording peak windows preserve bounds, sparse arrays and unusual nume
 	const sparse = [1, 2, 3, 4]; delete sparse[1]; channels.push(sparse);
 	for (const channel of channels) for (const durationFrames of [0, -0, 1, 100]) {
 		for (const [waveformStartFrame, waveformEndFrame] of [[0, 100], [-20, 30], [200, 500], [30.3, 55.8], [Number.NaN, Infinity], [-Infinity, Number.NaN]]) {
-			const clip = { durationFrames, waveformStartFrame: waveformStartFrame!, waveformEndFrame: waveformEndFrame! };
+			const clip = { durationFrames, waveformStartFrame: waveformStartFrame, waveformEndFrame: waveformEndFrame };
 			assert.deepEqual(recordingPreviewWaveformWindow(channel, clip), legacyWindow(channel, clip));
 		}
 	}

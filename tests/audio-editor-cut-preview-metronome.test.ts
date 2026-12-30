@@ -25,7 +25,7 @@ function fixture(t: TestContext, gapFrames = 2400) {
 	t.after(() => { service.stopMetronome(); });
 	return { starts, service, segments, async at(time: number) {
 		context.currentTime = time;
-		const segment = [...segments].reverse().find(segment => segment.contextStartTime <= time) ?? segments[0]!;
+		const segment = [...segments].reverse().find(segment => segment.contextStartTime <= time) ?? segments[0];
 		f.setPositionFrame(Math.min(segment.endFrame, segment.startFrame + Math.round(Math.max(0, time - segment.contextStartTime) * 48000)));
 		await service.runMetronomeScheduler();
 		clearTimeout(f.state.metronomeTimer); f.state.metronomeTimer = 0;

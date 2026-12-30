@@ -23,14 +23,14 @@ test('the media helper pool defaults to two workers and never overlaps jobs on o
 	assert.equal(harness.pool.snapshot().activeJobs, 2);
 	assert.equal(harness.pool.snapshot().queuedJobs, 1);
 
-	harness.workers[0]!.settleNext({ worker: 0 });
+	harness.workers[0].settleNext({ worker: 0 });
 	assert.deepEqual(await first, { worker: 0 });
 	await tick();
-	assert.equal(harness.workers[0]!.calls.length, 2);
-	assert.equal(harness.workers[0]!.maximumActive, 1);
+	assert.equal(harness.workers[0].calls.length, 2);
+	assert.equal(harness.workers[0].maximumActive, 1);
 
-	harness.workers[1]!.settleNext({ worker: 1 });
-	harness.workers[0]!.settleNext({ worker: 0, third: true });
+	harness.workers[1].settleNext({ worker: 1 });
+	harness.workers[0].settleNext({ worker: 0, third: true });
 	assert.deepEqual(await second, { worker: 1 });
 	assert.deepEqual(await third, { worker: 0, third: true });
 	assert.equal(harness.pool.snapshot().activeJobs, 0);
@@ -54,7 +54,7 @@ test('only probe and the four closed media operations enter the pool', async () 
 	] as const) {
 		const result = harness.pool.runJob(request(kind));
 		await tick();
-		harness.workers[0]!.settleNext(kind);
+		harness.workers[0].settleNext(kind);
 		assert.equal(await result, kind);
 	}
 	await assert.rejects(
@@ -71,8 +71,8 @@ test('a queued abort never reaches a worker and cancellation remains typed', asy
 	await tick();
 	abort.abort();
 	await assert.rejects(queued, (error: unknown) => poolCause(error) === 'cancelled');
-	assert.equal(harness.workers[0]!.calls.length, 1);
-	harness.workers[0]!.settleNext('done');
+	assert.equal(harness.workers[0].calls.length, 1);
+	harness.workers[0].settleNext('done');
 	assert.equal(await running, 'done');
 });
 
@@ -92,7 +92,7 @@ test('cancellation while a reserved worker self-tests rejects before it starts a
 	harness.pool.dispose();
 	await outcome;
 	assert.equal(causeBeforeReady, 'cancelled');
-	assert.equal(harness.workers[0]!.calls.length, 0);
+	assert.equal(harness.workers[0].calls.length, 0);
 });
 
 test('pool disposal settles a job reserved behind a pending self-test', async () => {
@@ -108,7 +108,7 @@ test('pool disposal settles a job reserved behind a pending self-test', async ()
 	ready.resolve();
 	await outcome;
 	assert.equal(causeBeforeReady, 'disposed');
-	assert.equal(harness.workers[0]!.calls.length, 0);
+	assert.equal(harness.workers[0].calls.length, 0);
 });
 
 test('every worker self-tests before its first job and a failed worker is quarantined', async () => {
@@ -122,14 +122,14 @@ test('every worker self-tests before its first job and a failed worker is quaran
 
 	await assert.rejects(failed, (error: unknown) => poolCause(error) === 'self-test-failed');
 	await tick();
-	harness.workers[1]!.settleNext('healthy');
+	harness.workers[1].settleNext('healthy');
 	assert.equal(await healthy, 'healthy');
 	assert.deepEqual(selfTests.sort(), [0, 1]);
 	assert.equal(harness.pool.snapshot().quarantinedWorkers, 1);
-	assert.equal(harness.workers[0]!.calls.length, 0);
+	assert.equal(harness.workers[0].calls.length, 0);
 
 	harness.pool.clearQuarantine(0);
-	assert.equal(harness.workers[0]!.cleared, 1);
+	assert.equal(harness.workers[0].cleared, 1);
 	assert.equal(harness.pool.snapshot().quarantinedWorkers, 0);
 });
 
@@ -155,7 +155,7 @@ test('disposing the pool rejects queued work and disposes every supervisor', asy
 	harness.pool.dispose();
 	await assert.rejects(queued, (error: unknown) => poolCause(error) === 'disposed');
 	await assert.rejects(running, /worker disposed/u);
-	assert.equal(harness.workers[0]!.disposed, 1);
+	assert.equal(harness.workers[0].disposed, 1);
 	await assert.rejects(
 		harness.pool.runJob(request('media-decode')),
 		(error: unknown) => poolCause(error) === 'disposed',

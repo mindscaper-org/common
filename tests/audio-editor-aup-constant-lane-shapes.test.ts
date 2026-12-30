@@ -54,8 +54,8 @@ for (const [label, timebase, positions, segments] of [
 	const rendered = await fixture.render(frameCount);
 	for (let frame = 0; frame < frameCount; frame++) assert.equal(evaluate(frame), gain);
 	for (const [channel, received] of rendered.entries()) {
-		const physical = pcm[channel]!;
-		assert.equal(received.findIndex((value, frame) => !Object.is(value, physical[frame]! * .5 * gain)), -1);
+		const physical = pcm[channel];
+		assert.equal(received.findIndex((value, frame) => !Object.is(value, physical[frame] * .5 * gain)), -1);
 	}
 	for (const generation of ['aup3', 'aup4'] as const) {
 		const database = new SQL.Database();
@@ -89,7 +89,7 @@ for (const control of ['control1', 'control2'] as const) test(`equal automation 
 	assert.equal(evaluate(0), gain);
 	assert.ok(evaluate(1024) > gain);
 	const [left] = await fixture.render(frameCount);
-	assert.ok(left && left[1024]! > pcm[0]![1024]! * .5 * gain);
+	assert.ok(left && left[1024] > pcm[0][1024] * .5 * gain);
 	for (const generation of ['aup3', 'aup4'] as const) {
 		const plan = createAup4ExportPlan(current, { targetGeneration: generation });
 		assert.equal(plan.project.tracks[0]?.gain, .75);

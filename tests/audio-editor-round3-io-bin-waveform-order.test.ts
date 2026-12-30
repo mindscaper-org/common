@@ -10,9 +10,9 @@ const clip = { id: 'phrase-then-pause', sourceStartFrame: 2, sourceDurationFrame
 for (const precomputed of [false, true]) {
 	test(`reversed bin waveform follows its retained source window with ${precomputed ? 'cached peaks' : 'PCM fallback'}`, () => {
 		const visual = precomputed
-			? { peaks: { levels: [{ blockSize: 1, channels: [{ minimums: channels[0]!, maximums: channels[0]! }] }] } }
-			: { buffer: { length: 10, numberOfChannels: 1, getChannelData: () => channels[0]! } };
-		const before = new Float32Array(channels[0]!);
+			? { peaks: { levels: [{ blockSize: 1, channels: [{ minimums: channels[0], maximums: channels[0] }] }] } }
+			: { buffer: { length: 10, numberOfChannels: 1, getChannelData: () => channels[0] } };
+		const before = new Float32Array(channels[0]);
 		const forward = projectBinPeakRanges(visual, { ...clip, reversed: false }, 6);
 		const reversed = projectBinPeakRanges(visual, clip, 6);
 		assert.deepEqual(reversed, [...forward].reverse());

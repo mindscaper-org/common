@@ -160,7 +160,7 @@ test('neutral video leaves retain exact source and sequence authority in current
 	assert.equal(Object.hasOwn(clip, 'timelineStartFrame'), false);
 	assert.equal(clip.sequenceStartFrame, 1);
 	assert.equal(clip.sourceInFrame, 0);
-	const resolved = resolveRuntimeClipProjection(project, project.clips[0]!);
+	const resolved = resolveRuntimeClipProjection(project, project.clips[0]);
 	assert.deepEqual([resolved.timelineStartFrame, resolved.durationFrames], [1_838, 1_837]);
 	assert.equal(validateAudioEditorProjectV17(project), true);
 });
@@ -216,7 +216,7 @@ test('musical audio authority and breakpoint maps survive current clone and comm
 		clips: [clip],
 		tracks: [track],
 	});
-	const resolved = resolveRuntimeClipProjection(project, project.clips[0]!);
+	const resolved = resolveRuntimeClipProjection(project, project.clips[0]);
 	assert.deepEqual([resolved.timelineStartFrame, resolved.timelineEndFrame], [72_000, 120_000]);
 
 	const cloned = cloneAudioEditorProjectV17(project);

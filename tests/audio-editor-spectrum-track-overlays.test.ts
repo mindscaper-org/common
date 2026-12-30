@@ -58,8 +58,8 @@ test('multi-track spectrum retains isolated peaks, track colors and cached repea
 	assert.deepEqual(report.tracks.map(track => [track.trackId, track.name, track.color, track.peak.frequency]),
 		[['low', 'Bass', 'blue', 750], ['high', 'Lead', 'orange', 6000]]);
 	for (const track of report.tracks) assert.ok(Math.abs(track.peak.db - 20 * Math.log10(0.25)) < 0.01);
-	assert.ok(report.tracks[0]!.bins[256]!.db < -90, 'the bass curve must not contain the lead tone');
-	assert.ok(report.tracks[1]!.bins[32]!.db < -90, 'the lead curve must not contain the bass tone');
+	assert.ok(report.tracks[0].bins[256].db < -90, 'the bass curve must not contain the lead tone');
+	assert.ok(report.tracks[1].bins[32].db < -90, 'the lead curve must not contain the bass tone');
 	assert.deepEqual(f.rendered, [{ scope: 'master', trackId: null }, { scope: 'track', trackId: 'low' }, { scope: 'track', trackId: 'high' }]);
 	assert.equal(await f.service.repeatLast(), report);
 	assert.equal(f.rendered.length, 3);

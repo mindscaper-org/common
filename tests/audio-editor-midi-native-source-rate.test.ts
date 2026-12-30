@@ -29,14 +29,14 @@ function fixture() {
 test('MIDI edits after cross-rate paste preserve the native source sample clock', async () => {
 	const f = fixture();
 	await f.service.updateNote('clip', 'n', { pitch: 67 });
-	const clip = f.project().clips[0]!;
+	const clip = f.project().clips[0];
 	const source = f.project().sources.find(source => source.id === clip.sourceId)!;
 	assert.equal(source.sampleRate, 16000);
 	assert.equal(clip.durationFrames, 8000);
 	assert.equal(clip.sourceDurationFrames, 16000);
 	assert.deepEqual(f.pcm.get(source.id)![0], renderMidiFrames([{ ...note, pitch: 67 }], 'triangle', 16000, 0, 16000));
 	await f.service.setInstrument('track', 'square');
-	const next = f.project().sources.find(source => source.id === f.project().clips[0]!.sourceId)!;
+	const next = f.project().sources.find(source => source.id === f.project().clips[0].sourceId)!;
 	assert.equal(next.sampleRate, 16000);
 	assert.deepEqual(f.pcm.get(next.id)![0], renderMidiFrames(readMidiClip(f.project().clips[0])!.notes, 'square', 16000, 0, 16000));
 });

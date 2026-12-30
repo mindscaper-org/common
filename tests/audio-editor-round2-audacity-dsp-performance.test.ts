@@ -19,7 +19,7 @@ test('Normalize preserves borrowed PCM and returns owned channels with or withou
 test('Repeat preserves exact PCM and signed zero across a long repeated output', () => {
 	const input = Float32Array.of(-0, .2, -.7, .9);
 	const result = applyAudacityRepeat([input], 48000, { count: 127 })[0];
-	assert.deepEqual(result, createFixtureSamples(512, (frame) => input[frame % 4]!));
+	assert.deepEqual(result, createFixtureSamples(512, (frame) => input[frame % 4]));
 });
 
 test('offline and realtime Phaser reuse the fixed LFO shape denominator', (context) => {

@@ -124,7 +124,7 @@ function withBom(text: string, encoding: 'utf-8' | 'utf-16le' | 'utf-16be') {
 async function selectFile(input: ReactTestElement, name: string, content: BlobPart) {
 	const file = new File([content], name);
 	await act(async () => {
-		reactProps(input).onChange!({ currentTarget: { value: file.name, files: [file] } });
+		reactProps(input).onChange({ currentTarget: { value: file.name, files: [file] } });
 		await waitForImmediate();
 	});
 }

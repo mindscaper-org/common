@@ -60,8 +60,8 @@ for (const fixture of [
 
 	assert.equal(await controller.actions.effects.previewSelection(request), true);
 	assert.equal(previews.length, 1);
-	assert.equal(previews[0]!.sampleRate, sampleRate);
-	assertPcmSamplesEqual(previews[0]!.getChannelData(0), repairedSelection, 'audition');
+	assert.equal(previews[0].sampleRate, sampleRate);
+	assertPcmSamplesEqual(previews[0].getChannelData(0), repairedSelection, 'audition');
 	assert.equal(controller.project?.clips[0]?.sourceId, source.id);
 	controller.actions.effects.cancelPreview();
 

@@ -57,7 +57,7 @@ test('transient renders remove freeze authority without discarding unrelated pub
 
 	projectTransientRenderFeatures(project);
 
-	assert.equal(Object.hasOwn(project.tracks[0]!, 'audioFreeze'), false);
+	assert.equal(Object.hasOwn(project.tracks[0], 'audioFreeze'), false);
 	assert.equal(Object.hasOwn(authoredTrack, 'audioFreeze'), true, 'shared authored tracks remain untouched');
 	assert.equal(project.featureRequirements.schemaVersion, 2);
 	assert.equal(

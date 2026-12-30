@@ -27,7 +27,7 @@ test('clip normalization measures the stereo output of a mono clip reverb', asyn
 	const input = runtime as ClipTransformProject;
 	const measured = await renderClipNormalizationAudio({ createEngine: native.createEngine, sourceChunkProviders: new Map(),
 		prepare: async () => {},
-	}, input, input.clips[0]!, buffer, new AbortController().signal);
+	}, input, input.clips[0], buffer, new AbortController().signal);
 	assert.equal(measured.numberOfChannels, expected.length, 'normalization must not fold stereo to mono');
 	const peak = (channels: readonly Float32Array[]) => channels.reduce((maximum, channel) => {
 		for (const sample of channel) maximum = Math.max(maximum, Math.abs(sample)); return maximum;

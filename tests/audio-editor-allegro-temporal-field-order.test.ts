@@ -31,13 +31,13 @@ test('Allegro next interval before T evaluates against its original cursor clock
 test('ordinary time-first and numeric duration fields retain their supported timing', () => {
 	for (const [fields, duration, next] of [['T1 Q', 4000, 12000], ['U0.25 T1', 2000, 10000]] as const) {
 		const parsed = parseAllegroFile(`${conductor}${fields} V0 P60 L100\nP62 U0.125\n`, { sampleRate: 8000 });
-		assert.deepEqual(values(parsed.tracks[0]!.notes), [[8000, duration], [next, 1000]]);
+		assert.deepEqual(values(parsed.tracks[0].notes), [[8000, duration], [next, 1000]]);
 	}
 });
 
 test('lexical durations retain exact offsets and a consistent authored anchor clock', () => {
 	const parsed = parseAllegroFile('#offset 0.125\n#track 0 Anchored\nT0 -beatr:0\nT0 -tempor:60\nT1 -tempor:120\nT2 -beatr:3\nT0\nUQ T1 V0 P60 L100\nP62 U0.125\n', { sampleRate: 8000 });
-	assert.deepEqual(values(parsed.tracks[0]!.notes), [[9000, 8000], [17000, 1000]]);
+	assert.deepEqual(values(parsed.tracks[0].notes), [[9000, 8000], [17000, 1000]]);
 });
 
 test('a repeated explicit Allegro time remains an admission error', () => {

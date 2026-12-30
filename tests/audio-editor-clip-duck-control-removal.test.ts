@@ -18,7 +18,7 @@ for (const multiple of [false, true]) test(`deleting ${multiple ? 'a control fol
 	});
 	let current = original;
 	if (multiple) {
-		const sequenceId = current.sequences[0]!.id;
+		const sequenceId = current.sequences[0].id;
 		current = apply(current, { type: 'track-folder/add', sequenceId, folder: { id: 'controls', name: 'Controls' } });
 		for (const nodeId of controls) current = apply(current, { type: 'track-node/move', sequenceId, nodeId, parentFolderId: 'controls', index: 100 });
 	}
@@ -31,9 +31,9 @@ for (const multiple of [false, true]) test(`deleting ${multiple ? 'a control fol
 	try {
 		engine.loadProject(projectForRuntimeConsumers(project), new Map([['source', buffer]]));
 		await engine.renderMix({ startFrame: 0, endFrame: 512, includeTail: false });
-		const effect = (project.clips[0]!.effects as readonly EngineEffect[])[0]!;
+		const effect = (project.clips[0].effects as readonly EngineEffect[])[0];
 		assert.equal(effect.enabled, false);
 		assert.equal(effect.context?.controlTrackId, null);
-		assert.equal((original.clips[0]!.effects as readonly EngineEffect[])[0]!.enabled, true);
+		assert.equal((original.clips[0].effects as readonly EngineEffect[])[0].enabled, true);
 	} finally { await engine.dispose(); }
 });

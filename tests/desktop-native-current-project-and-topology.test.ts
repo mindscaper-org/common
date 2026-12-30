@@ -28,7 +28,7 @@ test('offline plug-in probes use the opened instance input and output topology',
 			pluginAudioTopology(value: unknown) { assert.equal(value, instance); return { inputChannels, outputChannels }; },
 			processPluginBlock(value: unknown, frames: number, input: Float32Array[], output: Float32Array[]) {
 				assert.equal(value, instance); assert.equal(input.length, inputChannels); assert.equal(output.length, outputChannels);
-				for (let channel = 0; channel < outputChannels; channel += 1) output[channel]!.set(input[channel % inputChannels]!);
+				for (let channel = 0; channel < outputChannels; channel += 1) output[channel].set(input[channel % inputChannels]);
 				assert.equal(frames, 256); blocks += 1;
 			},
 			savePluginState: () => new Uint8Array(0), closePluginInstance() { closed = true; },

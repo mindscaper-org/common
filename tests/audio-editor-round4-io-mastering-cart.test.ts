@@ -59,10 +59,10 @@ test('a shared boundary between adjoining regions uses one CART timer slot in th
 	const timers = [4_000, 8_000, 12_000, 20_000, 24_000, 28_000, 32_000, 40_000]
 		.map((value, index) => ({ usage: `SEC${index + 1}`, value }));
 	const base = radioProject([{ id: 'first', annotationId: 'middle' }], timers);
-	const first = { ...base.timelineAnnotations[0]!, startFrame: 0, endFrame: 24_000 };
+	const first = { ...base.timelineAnnotations[0], startFrame: 0, endFrame: 24_000 };
 	const project = createSoundscaperProject({ ...base,
 		timelineAnnotations: [first, { ...first, id: 'right', name: 'Right', startFrame: 24_000, endFrame: 48_000 }],
-		masteringSequences: [{ ...base.masteringSequences[0]!, entries: [
+		masteringSequences: [{ ...base.masteringSequences[0], entries: [
 			{ id: 'one', annotationId: 'middle' }, { id: 'two', annotationId: 'right' },
 		] }],
 	});

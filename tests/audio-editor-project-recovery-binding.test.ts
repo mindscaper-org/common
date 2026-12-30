@@ -182,7 +182,7 @@ test('repairing a damaged project reconnects its durable recording checkpoints t
 	const pending = await restartedRecording.inspect(result.project.id);
 	assert.equal(pending?.checkpointCount, 1);
 	const pcm: number[] = [];
-	for await (const chunk of store.readSourceChunks(source.id)) pcm.push(...chunk.channels[0]!);
+	for await (const chunk of store.readSourceChunks(source.id)) pcm.push(...chunk.channels[0]);
 	assert.deepEqual(pcm, [0.125, 0.25, 0.375, 0.5]);
 });
 
@@ -202,7 +202,7 @@ test('retrying activation keeps the recording checkpoint snapshot already copied
 	});
 	const inspection = await binding.inspect(project.id);
 	await assert.rejects(binding.recover(inspection, 0), error => error === failure);
-	const recoveredId = opened[0]!;
+	const recoveredId = opened[0];
 	const copied = await journals.load(recoveredId);
 	assert.ok(copied);
 	await journals.addLane(original, 'late-lane', {

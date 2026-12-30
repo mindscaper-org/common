@@ -50,7 +50,7 @@ test('aligned scrolls reuse only identical FFT centers and analyze the newly exp
 	assert.equal(analyzed, 64, 'three quarters of the requested centers already have exact bands');
 	assert.ok(reads < 10, 'cached columns do not require PCM reads');
 	assert.ok(first && next);
-	assert.equal(next.channels[0]![0], first.channels[0]![64], 'cached band arrays remain borrowed');
+	assert.equal(next.channels[0][0], first.channels[0][64], 'cached band arrays remain borrowed');
 	const uncached = await generateSpectrogramPcmTiles({ ...options, clip: shifted, columnCache: undefined });
 	assert.deepEqual(next, uncached);
 	analyzed = 0;

@@ -327,7 +327,7 @@ test('a mixed watch folder only reads metadata for matching regular files', asyn
 	}, { ...root, revokedAtMs: null }).finally(() => { hook.disable(); });
 	assert.ok(filesystemRequests <= 8, `unexpected filesystem requests during the scan: ${filesystemRequests}`);
 	assert.deepEqual(entries.map(({ name }) => name), ['CAMERA.MOV']);
-	assert.deepEqual(await ports.watchProbe(entries[0]!), {
+	assert.deepEqual(await ports.watchProbe(entries[0]), {
 		succeeded: true, contentSha256: fixtureSha256('camera'),
 	});
 });

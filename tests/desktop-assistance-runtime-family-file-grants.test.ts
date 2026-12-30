@@ -68,11 +68,11 @@ function capture(paths: Awaited<ReturnType<typeof fixture>>) {
 test('main captures and the worker re-authenticates exact regular input, model, and output grants', async (context) => {
 	const paths = await fixture(context);
 	const grant = await capture(paths);
-	assert.equal(grant.inputs[0]!.path, paths.input);
-	assert.equal(grant.models[0]!.sha256, digest(MODEL));
-	assert.equal(grant.outputs[0]!.initialByteLength, 0);
-	assert.notEqual(grant.inputs[0]!.identity.ino, grant.outputs[0]!.identity.ino);
-	assert.deepEqual(grant.inputs[0]!.identity,
+	assert.equal(grant.inputs[0].path, paths.input);
+	assert.equal(grant.models[0].sha256, digest(MODEL));
+	assert.equal(grant.outputs[0].initialByteLength, 0);
+	assert.notEqual(grant.inputs[0].identity.ino, grant.outputs[0].identity.ino);
+	assert.deepEqual(grant.inputs[0].identity,
 		nativeChildFileIdentityFromStat(await lstat(paths.input, { bigint: true })));
 	assert.deepEqual(await authenticateAssistanceRuntimeFamilyJobGrantFilesV1(grant), grant);
 });

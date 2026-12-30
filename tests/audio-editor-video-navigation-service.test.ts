@@ -280,7 +280,7 @@ test('Previous Edit from a programme audio tail lands on the last picture bounda
 	const project = document();
 	const audio = { id: 'music', kind: 'audio', sequenceId: 'main', sequenceStartFrame: 0,
 		sequenceFrameCount: 40, timelineStartFrame: 0, sampleFrameCount: sequenceFrameBoundarySample(40, RATE, 48_000) };
-	project.sequences[0]!.trackIds.push('audio-tail');
+	project.sequences[0].trackIds.push('audio-tail');
 	project.tracks.push({ id: 'audio-tail', type: 'audio', clipIds: [audio.id] });
 	project.clips.push(audio);
 	const endOfPicture = sequenceFrameBoundarySample(20, RATE, 48_000);
@@ -333,7 +333,7 @@ test('live shuttle reuses programme geometry until the immutable project generat
 	}
 	assert.equal(clipIdReads, geometryReads);
 	const replacement = document();
-	replacement.clips[0]!.sequenceFrameCount = 25;
+	replacement.clips[0].sequenceFrameCount = 25;
 	context.setProject(replacement);
 	const replaced = context.service.view();
 	assert.equal(replaced.rate, 0);
@@ -345,6 +345,6 @@ test('live shuttle still reads fresh programme geometry for mutable callers', ()
 	const project = document();
 	const context = harness({ project });
 	context.service.shuttleForward();
-	project.clips[0]!.sequenceFrameCount = 25;
+	project.clips[0].sequenceFrameCount = 25;
 	assert.equal(context.service.view().programEndFrame, sequenceFrameBoundarySample(25, RATE, 48_000));
 });

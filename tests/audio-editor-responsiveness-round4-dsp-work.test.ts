@@ -29,9 +29,9 @@ test('offline multiband selection omits unconsumed peak telemetry while live tel
 	const input = [Float32Array.from({ length: 2049 }, (_, index) => Math.sin(index * .071))];
 	assert.equal(countMathCalls('abs', () => { applyMultibandCompressor(input, 8000); }), 0);
 	const processor = createMultibandCompressorProcessor({ sampleRate: 8000, channelCount: 1 });
-	const output = [new Float32Array(input[0]!.length)];
-	assert.equal(countMathCalls('abs', () => processor.processBlock(input, output, input[0]!.length)), input[0]!.length * 2);
-	assert.equal(processor.readAnalysis()?.frames, input[0]!.length);
+	const output = [new Float32Array(input[0].length)];
+	assert.equal(countMathCalls('abs', () => processor.processBlock(input, output, input[0].length)), input[0].length * 2);
+	assert.equal(processor.readAnalysis()?.frames, input[0].length);
 	assert.equal(processor.readAnalysis(), null);
 });
 
@@ -64,7 +64,7 @@ test('synchronous spectrum workspaces are reused without retaining or aliasing c
 	try { second = calculateAudioSpectrum(input, 8000, { size: 256 }); } finally { globalThis.Float64Array = original; }
 	assert.equal(count, 0);
 	assert.deepEqual(second, first);
-	input[0]!.fill(0);
+	input[0].fill(0);
 	const silent = calculateAudioSpectrum(input, 8000, { size: 256 });
 	assert.ok(silent.bins.every(bin => bin.amplitude === 0));
 	assert.ok(first.bins.some(bin => bin.amplitude > 0));

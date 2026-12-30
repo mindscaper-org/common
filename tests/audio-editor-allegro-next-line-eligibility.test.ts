@@ -39,7 +39,7 @@ test('public Allegro import, PCM publication and MIDI delivery retain the native
 	const clip = project.clips[0]; assert.ok(clip);
 	assert.equal(readMidiClip(clip)?.notes[0]?.startFrame, 0);
 	const chunks = fixture.pcm.get(clip.sourceId); assert.ok(chunks);
-	assert.ok(chunks[0]!.slice(0, 1000).some(value => Math.abs(value) > .01));
+	assert.ok(chunks[0].slice(0, 1000).some(value => Math.abs(value) > .01));
 	assert.equal(project.sources.find(source => source.id === clip.sourceId)?.frameCount, 2000);
 	await fixture.service.exportFile('midi');
 	const bytes = fixture.saves[0]?.bytes; assert.ok(bytes instanceof Uint8Array);

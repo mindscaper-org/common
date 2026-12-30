@@ -92,7 +92,7 @@ test('the real archive runtime carries Soundscaper PCM into a writable Framescap
 
 test('the real archive runtime retains mixed Framescaper PCM while dropping visual-only state', async (context) => {
 	const samples = createFixtureArray(48_000, (index) => (
-		[0.125, -0.25, 0.5, -1][index % 4]!
+		[0.125, -0.25, 0.5, -1][index % 4]
 	));
 	const videoBytes = Uint8Array.of(0x00, 0x00, 0x00, 0x18, 0x66, 0x74, 0x79, 0x70);
 	const sourceStore = memoryStore(context, 'editable-copy-frame-source');

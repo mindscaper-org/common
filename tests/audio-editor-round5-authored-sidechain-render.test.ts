@@ -34,7 +34,7 @@ function fixture(mode: 'track' | 'bus' | 'master' | 'disabled' = 'track') {
 			members: [{ kind: 'track', id: programme.id }, { kind: 'track', id: detector.id }] }],
 		edges: [...mixer.edges.filter(edge => !(mode === 'master' && edge.source.kind === 'track'
 			&& edge.source.id === programme.id)),
-			...(mode === 'master' ? [{ ...mixer.edges[0]!, source: { kind: 'track' as const, id: programme.id },
+			...(mode === 'master' ? [{ ...mixer.edges[0], source: { kind: 'track' as const, id: programme.id },
 				destination: { kind: 'output' as const, id: 'main' } }] : []),
 			...(mode === 'bus' ? [{ id: 'control-send', kind: 'send' as const,
 				source: { kind: 'track' as const, id: detector.id }, destination: { kind: 'mixer-node' as const, id: bus.id },

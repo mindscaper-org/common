@@ -29,15 +29,15 @@ export function round3CommandParity(modules: Modules): ParityCase[] {
 	const fixture = (variant: typeof variants[number]): CommandFixture => {
 		const project = commandFixture(8, 3);
 		modules.prepareProject?.(project);
-		if (variant === 'duplicate-clip') project.clips[5]!.id = 'clip-0';
-		if (variant === 'duplicate-track') project.tracks[2]!.id = 'track-0';
-		if (variant === 'duplicate-owner') project.tracks[1]!.clipIds.push('clip-0');
-		if (variant === 'missing') project.tracks[0]!.clipIds.push('missing');
-		if (variant === 'unowned') project.tracks[0]!.clipIds = project.tracks[0]!.clipIds.filter(id => id !== 'clip-0');
-		if (variant === 'unsorted') project.tracks[0]!.clipIds.reverse();
+		if (variant === 'duplicate-clip') project.clips[5].id = 'clip-0';
+		if (variant === 'duplicate-track') project.tracks[2].id = 'track-0';
+		if (variant === 'duplicate-owner') project.tracks[1].clipIds.push('clip-0');
+		if (variant === 'missing') project.tracks[0].clipIds.push('missing');
+		if (variant === 'unowned') project.tracks[0].clipIds = project.tracks[0].clipIds.filter(id => id !== 'clip-0');
+		if (variant === 'unsorted') project.tracks[0].clipIds.reverse();
 		if (variant === 'av-chain') for (let index = 0; index < 6; index += 2) {
-			project.clips[index]!.avLinkId = `pair-${index}`;
-			project.clips[index + 1]!.avLinkId = `pair-${index}`;
+			project.clips[index].avLinkId = `pair-${index}`;
+			project.clips[index + 1].avLinkId = `pair-${index}`;
 		}
 		return project;
 	};
@@ -72,8 +72,8 @@ export function round3CommandParity(modules: Modules): ParityCase[] {
 		for (const operation of ['group', 'ungroup', 'join', 'can-join', 'bin-move']) {
 			for (const ids of [['clip-0', 'clip-3'], ['clip-0', 'missing'], ['clip-0', 'clip-0'], ['clip-0']]) {
 				const project = fixture(variant);
-				project.clips[3]!.timelineStartFrame = 20;
-				project.clips[3]!.sourceStartFrame = 20;
+				project.clips[3].timelineStartFrame = 20;
+				project.clips[3].sourceStartFrame = 20;
 				record(`${operation}/${variant}/${ids.join('+')}`, project, () => {
 					if (operation === 'group') return modules.link.groupClips(project, ids, 'group');
 					if (operation === 'ungroup') return modules.link.ungroupClips(project, ids);

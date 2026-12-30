@@ -110,7 +110,7 @@ test('projecting a timeline indexes its sequences once and keeps the first match
 	const projected = resolveRuntimeTimelineClips(project);
 	assert.equal(projected.at(-1)?.timelineEndFrame, 4_000_000);
 	assert.ok(sequenceVisits <= sequences.length, `${sequenceVisits} sequence reads for ${sequences.length} sequences`);
-	assert.equal(resolveRuntimeClipProjection(project, clips[0]!).durationFrames, 2_000);
+	assert.equal(resolveRuntimeClipProjection(project, clips[0]).durationFrames, 2_000);
 	assert.throws(() => resolveRuntimeTimelineClips({ ...project, sequences: [] }), /Video clip sequence selected is missing/u);
 });
 
@@ -165,7 +165,7 @@ test('shared V11 projection resolves annotations in document order and brands th
 	}, {
 		start: 24_000, end: 24_000, duration: 0, domain: 'resolved-samples',
 	}]);
-	assert.equal(Object.hasOwn(project.timelineAnnotations[0]!, 'timelineStartFrame'), false);
+	assert.equal(Object.hasOwn(project.timelineAnnotations[0], 'timelineStartFrame'), false);
 
 	const derived = structuredClone(projected);
 	const poisoned = derived.timelineAnnotations?.[0] as unknown as Record<string, unknown>;

@@ -20,7 +20,7 @@ async function pitch(data: MidiClipData, start = 4000): Promise<number> {
 test('reversed MIDI retains an onset RPN pitch range before the first delivered note', async () => {
 	const f = midiServiceFixture();
 	await f.service.importDocument(parseMidiFile(writeMidiFile(midiPitchRangeSetup()), { sampleRate: 8000 }));
-	const clip = f.project().clips[0]!;
+	const clip = f.project().clips[0];
 	const original = await pitch(readMidiClip(clip)!);
 	assert.ok(original > 500 && original < 540, `source octave bend ${original}`);
 	f.apply({ type: 'clip/update', clipId: clip.id, changes: { reversed: true } });
@@ -34,7 +34,7 @@ test('reversed MIDI retains an onset RPN pitch range before the first delivered 
 test('a reversed changing RPN programme is refused instead of delivering the wrong sounding pitch', async () => {
 	const f = midiServiceFixture();
 	await f.service.importDocument(parseMidiFile(writeMidiFile(midiPitchRangeSetup(true)), { sampleRate: 8000 }));
-	const clip = f.project().clips[0]!, data = readMidiClip(clip)!;
+	const clip = f.project().clips[0], data = readMidiClip(clip)!;
 	assert.ok((await pitch(data, 1000)) < 300);
 	assert.ok((await pitch(data, 10000)) > 500);
 	f.apply({ type: 'clip/update', clipId: clip.id, changes: { reversed: true } });

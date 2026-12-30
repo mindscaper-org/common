@@ -11,7 +11,7 @@ export async function midiControllerPcmFixture() {
 	let onWrite = () => {};
 	const store = { ...memory, async beginSourceWrite(id: string) {
 		const chunks: Float32Array[] = [];
-		return { async write(channels: readonly Float32Array[]) { onWrite(); await writeGate; chunks.push(channels[0]!); },
+		return { async write(channels: readonly Float32Array[]) { onWrite(); await writeGate; chunks.push(channels[0]); },
 			commit() { pcm.set(id, chunks); memory.audioSources.set(id, chunks); }, abort() {} };
 	}, async deleteSource(id: string) { pcm.delete(id); memory.audioSources.delete(id); } };
 	const controller = createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY,

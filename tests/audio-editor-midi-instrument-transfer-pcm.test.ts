@@ -24,7 +24,7 @@ test('moving MIDI into an existing instrument lane keeps playable PCM consistent
 	const owner = readMidiTrack(destination)!;
 	assert.equal(owner.instrument, 'sine');
 	const expected = renderMidiFrames(readMidiClip(clip)!.notes, owner.instrument, 8_000, 0, 2_000);
-	const actual = f.pcm.get(clip.sourceId)![0]!.subarray(0, 2_000);
+	const actual = f.pcm.get(clip.sourceId)![0].subarray(0, 2_000);
 	assert.ok(actual.every((sample, index) => Object.is(sample, expected[index])),
 		'the audible fallback must use the instrument shown by the destination lane');
 });
@@ -46,7 +46,7 @@ for (const route of ['timeline', 'inspector'] as const) test(`a normal ${route} 
 	assert.equal(clip.timelineStartFrame, 8000);
 	assert.ok(controller.project!.tracks.some(track => track.id === second.trackId && Array.isArray(track.clipIds) && track.clipIds.includes(first.clipId)));
 	const expected = renderMidiFrames(readMidiClip(clip)!.notes, 'sine', Number(source.sampleRate), 0, 2000);
-	assert.ok(pcm.get(clip.sourceId)![0]!.subarray(0, 2000).every((sample, index) => Object.is(sample, expected[index])));
+	assert.ok(pcm.get(clip.sourceId)![0].subarray(0, 2000).every((sample, index) => Object.is(sample, expected[index])));
 	const replacement = clip.sourceId;
 	await controller.actions.edit.undo();
 	const restored = controller.project!.clips.find(value => value.id === first.clipId)!;
@@ -82,7 +82,7 @@ for (const route of ['duplicate', 'clipboard', 'project-bin'] as const) test(`${
 	assert.ok(clip, 'the normal transfer publishes an editable note clip');
 	const source = controller.project!.sources.find(value => value.id === clip.sourceId)!;
 	const expected = renderMidiFrames(readMidiClip(clip)!.notes, 'sine', Number(source.sampleRate), 0, 2000);
-	assert.ok(pcm.get(clip.sourceId)![0]!.subarray(0, 2000).every((sample, index) => Object.is(sample, expected[index])), route);
+	assert.ok(pcm.get(clip.sourceId)![0].subarray(0, 2000).every((sample, index) => Object.is(sample, expected[index])), route);
 	await controller.actions.edit.undo();
 	assert.deepEqual(controller.project!.clips, before.clips);
 	assert.deepEqual(controller.project!.tracks, before.tracks);
@@ -98,14 +98,14 @@ test('MIDI transfer compilation preserves a foreign native source clock and musi
 	});
 	await f.service.commitTransfer({ type: 'clip/move', clipId: 'clip', trackId: 'sine', timelineStartFrame: 16000 },
 		command => applyEditorCommand(f.project(), command));
-	const clip = f.project().clips[0]!;
+	const clip = f.project().clips[0];
 	const source = f.project().sources.find(value => value.id === clip.sourceId)!;
 	assert.equal(source.sampleRate, 16000);
 	assert.equal(source.frameCount, 16000);
 	assert.deepEqual(clip.musicalDurationBeats, { num: 4, den: 1 });
 	assert.equal(clip.sourceDurationFrames, 16000);
 	const expected = renderMidiFrames(readMidiClip(clip)!.notes, 'sine', 16000, 0, 4000);
-	assert.ok(f.pcm.get(clip.sourceId)![0]!.subarray(0, 4000).every((sample, index) => Object.is(sample, expected[index])));
+	assert.ok(f.pcm.get(clip.sourceId)![0].subarray(0, 4000).every((sample, index) => Object.is(sample, expected[index])));
 });
 
 test('Save and later note edits join the same pending MIDI transfer queue', async context => {
@@ -131,7 +131,7 @@ test('Save and later note edits join the same pending MIDI transfer queue', asyn
 	assert.ok(controller.project!.tracks.some(value => value.id === second.trackId && Array.isArray(value.clipIds) && value.clipIds.includes(first.clipId)));
 	const source = controller.project!.sources.find(value => value.id === clip.sourceId)!;
 	const expected = renderMidiFrames(readMidiClip(clip)!.notes, 'sine', Number(source.sampleRate), 0, 2000);
-	assert.ok(pcm.get(clip.sourceId)![0]!.subarray(0, 2000).every((sample, index) => Object.is(sample, expected[index])));
+	assert.ok(pcm.get(clip.sourceId)![0].subarray(0, 2000).every((sample, index) => Object.is(sample, expected[index])));
 	const saved = await fixture.store.loadProject(controller.project!.id);
 	assert.equal(saved.clips.find((value: { id: string }) => value.id === first.clipId)?.sourceId, clip.sourceId);
 });
@@ -177,7 +177,7 @@ for (const rate of [48000, 24000]) test(`cross-project MIDI paste into an ordina
 	const source = controller.project!.sources.find(value => value.id === clip.sourceId)!;
 	assert.equal(source.sampleRate, 48000);
 	const expected = renderMidiFrames(readMidiClip(clip)!.notes, 'square', 48000, 0, 2000);
-	assert.ok(pcm.get(clip.sourceId)![0]!.subarray(0, 2000).every((sample, index) => Object.is(sample, expected[index])));
+	assert.ok(pcm.get(clip.sourceId)![0].subarray(0, 2000).every((sample, index) => Object.is(sample, expected[index])));
 	await controller.actions.edit.undo();
 	assert.equal(controller.project!.clips.length, 0);
 	assert.ok(controller.project!.tracks.every(track => !readMidiTrack(track)));

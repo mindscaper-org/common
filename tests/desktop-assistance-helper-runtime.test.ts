@@ -55,10 +55,10 @@ test('main grants exact digest-bound audio and model artifacts to the speech hel
 	assert.deepEqual(await runtime.recognize({
 		jobId: 'cd'.repeat(20),
 		modelId: 'parakeet-tdt-0.6b-v2',
-		audioPath: paths.audio!,
-		voiceActivityPath: paths['voice-activity']!,
+		audioPath: paths.audio,
+		voiceActivityPath: paths['voice-activity'],
 		model: {
-			encoder: paths.encoder!, decoder: paths.decoder!, joiner: paths.joiner!, tokens: paths.tokens!,
+			encoder: paths.encoder, decoder: paths.decoder, joiner: paths.joiner, tokens: paths.tokens,
 		},
 		language: 'en', threads: 4,
 	}), RESULT);
@@ -299,9 +299,9 @@ test('recognition carries progress and AbortSignal to the supervised helper run'
 		},
 	});
 	await runtime.recognize({
-		audioPath: paths.audio!,
+		audioPath: paths.audio,
 		model: {
-			encoder: paths.encoder!, decoder: paths.decoder!, joiner: paths.joiner!, tokens: paths.tokens!,
+			encoder: paths.encoder, decoder: paths.decoder, joiner: paths.joiner, tokens: paths.tokens,
 		},
 		signal: controller.signal,
 		onProgress: (value) => progress.push(value),
@@ -337,9 +337,9 @@ test('a signal aborted before grant capture refuses without reading into helper 
 	const reason = new DOMException('Grant capture was cancelled.', 'AbortError');
 	controller.abort(reason);
 	await assert.rejects(runtime.recognize({
-		audioPath: paths.audio!,
+		audioPath: paths.audio,
 		model: {
-			encoder: paths.encoder!, decoder: paths.decoder!, joiner: paths.joiner!, tokens: paths.tokens!,
+			encoder: paths.encoder, decoder: paths.decoder, joiner: paths.joiner, tokens: paths.tokens,
 		},
 		signal: controller.signal,
 	}), (error: unknown) => error === reason);
@@ -383,9 +383,9 @@ test('abort during grant hashing destroys every open stream before helper admiss
 	const controller = new AbortController();
 	const reason = new DOMException('Stop capturing grants.', 'AbortError');
 	const recognition = runtime.recognize({
-		audioPath: paths.audio!,
+		audioPath: paths.audio,
 		model: {
-			encoder: paths.encoder!, decoder: paths.decoder!, joiner: paths.joiner!, tokens: paths.tokens!,
+			encoder: paths.encoder, decoder: paths.decoder, joiner: paths.joiner, tokens: paths.tokens,
 		},
 		signal: controller.signal,
 	});

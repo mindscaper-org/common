@@ -35,10 +35,10 @@ test('uncounted message targets retain per-event standalone conversion and compl
 	const events = createFixtureArray(1000, (frame) => ({ kind: 'set' as const, frame, value: 0 }));
 	target.schedule(events, { fromFrame: 0, contextStartTime: 0, sampleRate: 44_100, contextSampleRate: 48_000, transportRate: 1.2 });
 	assert.equal(packets.length, 1);
-	const packet = packets[0]!;
+	const packet = packets[0];
 	assert.ok(Object.isFrozen(packet) && Object.isFrozen(packet.events) && packet.events.every(Object.isFrozen));
 	assert.deepEqual(packet.events[0], { kind: 'set', frameOffset: 32, value: 0 });
 	assert.deepEqual(packet.events.at(-1), { kind: 'set', frameOffset: 938, value: 0 });
-	events[0]!.value = .5;
+	events[0].value = .5;
 	assert.equal(packet.events[0].value, 0);
 });

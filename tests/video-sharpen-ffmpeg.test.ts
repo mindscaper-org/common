@@ -75,7 +75,7 @@ function reference(source: Uint8Array, width: number, amount: number, threshold:
 		const x = pixel % width, y = Math.floor(pixel / width);
 		const samples = neighbors.map(([dx,dy,w]) => {
 			const n = 4 * (Math.min(height-1,Math.max(0,y+dy))*width+Math.min(width-1,Math.max(0,x+dx)));
-			return { weight: BigInt(w * source[n+3]!), value: BigInt(source[n+channel]!) };
+			return { weight: BigInt(w * source[n+3]), value: BigInt(source[n+channel]) };
 		});
 		const denominator = samples.reduce((total,n) => total+n.weight,0n), numerator = samples.reduce((total,n) => total+n.value*n.weight,0n);
 		const blur = (2n*numerator+denominator)/(2n*denominator), delta = BigInt(original)-blur;

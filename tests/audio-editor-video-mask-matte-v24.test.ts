@@ -61,8 +61,8 @@ test('V24 freezes the exact mask/matte graph bounds and all maintained node fami
 
 test('mask/matte graphs are detached, idempotent, closed, and retain vector handles', () => {
 	const input = graph();
-	const pathNode = (input.nodes as Record<string, unknown>[])[1]!;
-	const path = (pathNode.paths as Record<string, unknown>[])[0]!;
+	const pathNode = (input.nodes as Record<string, unknown>[])[1];
+	const path = (pathNode.paths as Record<string, unknown>[])[0];
 	(path.points as Record<string, unknown>[])[1] = {
 		position: { x: 1, y: 0 },
 		inHandle: { x: 0.75, y: -0.25 },

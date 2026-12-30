@@ -44,7 +44,7 @@ test('DAWproject clips starting beyond source EOF are omitted instead of repeati
 
 test('source audio before file origin is trimmed from the clip head without moving later audio earlier', () => {
 	const plan = build(clip('time="0" duration="1" contentTimeUnit="seconds" playStart="-0.25"'));
-	const imported = (plan.project.clips as Record<string, unknown>[])[0]!;
+	const imported = (plan.project.clips as Record<string, unknown>[])[0];
 	assert.equal(imported.timelineStartFrame, 12_000);
 	assert.equal(imported.sourceStartFrame, 0);
 	assert.equal(imported.durationFrames, 36_000);
@@ -78,22 +78,22 @@ test('beat-based fade-outs use the tempo at the clip tail', () => {
 	const plan = build(`<Arrangement><TempoAutomation><RealPoint time="1" value="60"/></TempoAutomation>
 		<Lanes timeUnit="beats" track="track"><Clips><Clip time="0" duration="2" fadeOutTime="1" fadeTimeUnit="beats">
 		<Audio timeUnit="seconds"><File path="audio/take.wav"/></Audio></Clip></Clips></Lanes></Arrangement>`);
-	const imported = (plan.project.clips as Record<string, unknown>[])[0]!;
+	const imported = (plan.project.clips as Record<string, unknown>[])[0];
 	assert.equal(imported.fadeOutFrames, 48_000);
 });
 
 test('trimming a DAWproject clip at timeline origin keeps its existing fade gain at the retained head', () => {
 	const plan = build(clip('time="-1" duration="2" contentTimeUnit="seconds" fadeTimeUnit="seconds" fadeInTime="1.5"'));
-	const imported = (plan.project.clips as Record<string, unknown>[])[0]!;
+	const imported = (plan.project.clips as Record<string, unknown>[])[0];
 	assert.equal(imported.fadeInFrames, 0);
 	const envelope = imported.envelope as { frame: number; value: number }[];
-	assert.ok(Math.abs(envelope[0]!.value - 2 / 3) < 1e-10);
+	assert.ok(Math.abs(envelope[0].value - 2 / 3) < 1e-10);
 	createCurrentAudioEditorProject(plan.project);
 });
 
 test('shortening a DAWproject clip to source EOF does not move its later fade-out earlier', () => {
 	const plan = build(clip('time="0" duration="3" contentTimeUnit="seconds" fadeTimeUnit="seconds" fadeOutTime="1"'));
-	const imported = (plan.project.clips as Record<string, unknown>[])[0]!;
+	const imported = (plan.project.clips as Record<string, unknown>[])[0];
 	assert.equal(imported.fadeOutFrames, 0);
 	const envelope = imported.envelope as { frame: number; value: number }[];
 	assert.equal(envelope.at(-1)?.value, 1);

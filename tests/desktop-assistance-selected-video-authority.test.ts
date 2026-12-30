@@ -40,7 +40,7 @@ test('desktop materializes compact 5K authority beyond 100,000 rows without losi
 	assert.ok(authority.frames.length < 4, 'compact input must not expand into one object per frame');
 	assert.equal((authority.frames[0] as { kind?: string }).kind, 'source-time-rows');
 	assert.equal((authority.frames[0] as { bodyBase64?: string }).bodyBase64,
-		frames[0]!.bodyBase64, 'complete chunks must be retained without re-encoding');
+		frames[0].bodyBase64, 'complete chunks must be retained without re-encoding');
 	assert.equal((authority.frames.at(-1) as { rowCount?: number }).rowCount,
 		frames.at(-1)!.rowCount - 1, 'only the endpoint-bearing final chunk is rewritten');
 	const reviewed = reviewAssistanceSourceTimeRowsV1(authority.frames);
@@ -56,7 +56,7 @@ test('desktop refuses reordered compact source-time chunk custody', () => {
 		{ sourceFrame: 0, presentationTick: '1', timelineFrame: 0 },
 		{ sourceFrame: 1, presentationTick: '2', timelineFrame: 2_000 },
 	]);
-	const damaged = [{ ...chunks[0]!, firstSourceFrame: 1 }];
+	const damaged = [{ ...chunks[0], firstSourceFrame: 1 }];
 	assert.throws(() => materializeAssistanceSelectedVideoAuthorityV1({
 		value: { descriptorVersion: 1, kind: 'selected-video-source-time-authority',
 			schemaFamily: 'framescaper', schemaVersion: 1,

@@ -87,7 +87,7 @@ test('the shared mapper samples exact microsecond timing and holds the final fra
 	}), /reduced/iu);
 	assert.throws(() => mapFramescaperImageTimelineFrameV1({
 		clip, sequenceFrame: 10, sequenceRate: { num: 30, den: 1 },
-		timings: [timings[0]!, { presentationTicks: 34_000n, durationTicks: 1n }],
+		timings: [timings[0], { presentationTicks: 34_000n, durationTicks: 1n }],
 	}), /continuous/iu);
 });
 

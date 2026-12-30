@@ -107,7 +107,7 @@ test('Silence audio covers every selected track in one edit', async () => {
 	const activeProject = { ...base,
 		selection: { startFrame: 10, endFrame: 20, trackIds: ['track-a', 'track-b'] },
 		tracks: [...base.tracks, { id: 'track-b', type: 'audio' as const, clipIds: ['clip-b'] }],
-		clips: [...base.clips, { ...base.clips[0]!, id: 'clip-b' }],
+		clips: [...base.clips, { ...base.clips[0], id: 'clip-b' }],
 	};
 	const fixture = createFixture({ getProject: () => activeProject });
 	const service = createAudioGeneratorService(fixture.dependencies);

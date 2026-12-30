@@ -52,7 +52,7 @@ for (const [format, action] of [['otio', exportProjectOtio], ['fcpxml', exportPr
 			const opened = await native.importScapeProject(new File([archive.blob], 'Muted.sscape'), incoming); assert.equal(opened.readOnly, false);
 			const before = structuredClone(opened.project), files: Blob[] = [];
 			const exported = await action({ getProject: () => opened.project, state: {}, fileService: { saveFile(request) { assert.ok(request.blob instanceof Blob); files.push(request.blob); } } });
-			assert.ok(exported); assert.equal(files.length, 1); assert.equal(await files[0]!.text(), exported.text);
+			assert.ok(exported); assert.equal(files.length, 1); assert.equal(await files[0].text(), exported.text);
 			const clips = format === 'otio' ? (exported.text.match(/"OTIO_SCHEMA": "Clip.1"/gu) ?? []).length
 				: (exported.text.match(/<asset-clip /gu) ?? []).length;
 			assert.equal(clips, audible ? 1 : 0, 'the tap before mute/VCA still needs an open downstream path into the programme');

@@ -24,8 +24,8 @@ for (const [type, params] of effectCases) test(`${type} restores exact cold stat
 	parallel.reset();
 	const input = [new Float32Array(1024), new Float32Array(1024)];
 	for (let frame = 0; frame < 1024; frame++) {
-		input[0]![frame] = Math.sin(frame * .14) * .8;
-		input[1]![frame] = Math.sin(frame * .25) * .7;
+		input[0][frame] = Math.sin(frame * .14) * .8;
+		input[1][frame] = Math.sin(frame * .25) * .7;
 	}
 	const expected = input.map(() => new Float32Array(1024));
 	const actual = input.map(() => new Float32Array(1024));
@@ -53,8 +53,8 @@ for (const type of ['limiter', 'gate']) test(`${type} sidechain is sample-identi
 		const input = [new Float32Array(1024), new Float32Array(1024)];
 		const detector = [new Float32Array(1024), new Float32Array(1024)];
 		for (let frame = 0; frame < 1024; frame++) for (let channel = 0; channel < 2; channel++) {
-			input[channel]![frame] = Math.sin(frame * .17 + channel) * .9;
-			detector[channel]![frame] = frame > 400 && frame < 600 ? .001 : Math.sin(frame * .02) * .8;
+			input[channel][frame] = Math.sin(frame * .17 + channel) * .9;
+			detector[channel][frame] = frame > 400 && frame < 600 ? .001 : Math.sin(frame * .02) * .8;
 		}
 		const expected = input.map(() => new Float32Array(1024));
 		const actual = input.map(() => new Float32Array(1024));
@@ -83,7 +83,7 @@ test('live bitcrusher parameter updates preserve the running hold and dither his
 	const reference = createBitcrusherProcessor({ channelCount: 2, params });
 	const input = [new Float32Array(512), new Float32Array(512)];
 	for (let frame = 0; frame < 512; frame++) for (let channel = 0; channel < 2; channel++) {
-		input[channel]![frame] = Math.sin(frame * .13 + channel * .4) * .8;
+		input[channel][frame] = Math.sin(frame * .13 + channel * .4) * .8;
 	}
 	const expected = input.map(() => new Float32Array(512));
 	const actual = input.map(() => new Float32Array(512));
@@ -100,12 +100,12 @@ test('live delay parameter updates retain echoes from the preceding block', () =
 	const processor = createParallelStackEffect(compileParallelStackEffect({ id: 'echo', type: 'multi-tap-delay', params }, 48000, 1), 48000, 1);
 	const input = [new Float32Array(256)];
 	const output = [new Float32Array(256)];
-	input[0]![0] = 1;
+	input[0][0] = 1;
 	processor.processBlock(input, output, 256);
-	input[0]!.fill(0);
+	input[0].fill(0);
 	processor.updateParams?.({ ...params, echoGain: -3 });
 	processor.processBlock(input, output, 256);
-	assert.ok(Math.abs(output[0]![224]! - 10 ** (-3 / 20)) < 1e-6);
+	assert.ok(Math.abs(output[0][224] - 10 ** (-3 / 20)) < 1e-6);
 });
 
 test('parametric EQ uses the exact precompiled WASM processor with 128/256-frame parity', async () => {
@@ -130,7 +130,7 @@ test('parametric EQ uses the exact precompiled WASM processor with 128/256-frame
 		wasmModule: module, sampleRate: 48000, effectId: 'equalizer', channelCount: 2, params,
 	} });
 	const input = [new Float32Array(1024), new Float32Array(1024)];
-	for (let f = 0; f < 1024; f++) { input[0]![f] = Math.sin(f * .17) * .6; input[1]![f] = Math.sin(f * .11) * .2; }
+	for (let f = 0; f < 1024; f++) { input[0][f] = Math.sin(f * .17) * .6; input[1][f] = Math.sin(f * .11) * .2; }
 	const expected = input.map(() => new Float32Array(1024));
 	const actual = input.map(() => new Float32Array(1024));
 	for (let offset = 0; offset < 1024; offset += 128) reference.process(
@@ -152,5 +152,5 @@ test('live EQ updates retain its WASM instance and apply the latest update after
 	processor.processBlock(input, output, 256);
 	processor.updateParams?.(packet(-6), { transitionFrames: 0 });
 	for (let block = 0; block < 10; block++) processor.processBlock(input, output, 256);
-	assert.ok(Math.abs(output[0]![255]! - .25 * 10 ** (-6 / 20)) < 1e-3);
+	assert.ok(Math.abs(output[0][255] - .25 * 10 ** (-6 / 20)) < 1e-3);
 });

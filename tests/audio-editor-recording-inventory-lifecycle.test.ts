@@ -68,7 +68,7 @@ test('a superseded output reconciliation cannot overwrite the latest inventory s
 	const sinks: string[] = [];
 	let inventory = 0;
 	const f = createFixture({
-		enumerateDevices: async () => devices[inventory++]!,
+		enumerateDevices: async () => devices[inventory++],
 		setOutputDevice: async id => {
 			sinks.push(id);
 			if (id === 'speaker') { sinkRequested.resolve(); return speaker.promise; }

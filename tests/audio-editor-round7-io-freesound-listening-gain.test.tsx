@@ -54,7 +54,7 @@ for (const [initialGain, loadingGain] of [[0, 0], [1, 1], [1, .25], [1, 0]] as c
 		await act(async () => { reactProps(dom.one('form')).onSubmit({ preventDefault() {} }); await settle(); });
 		await clickPreview('Play preview');
 		assert.equal(audios.length, 1);
-		const audio = audios[0]!;
+		const audio = audios[0];
 		assert.equal(audio.volume, initialGain, 'the actual new preview inherits the current listening output');
 		assert.equal(audio.playCount, 1);
 		await render(loadingGain);

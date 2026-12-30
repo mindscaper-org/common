@@ -199,19 +199,19 @@ test('a plan whose canonical shape is not the exact graph contract is refused be
 			(plan.filterPlan as Record<string, unknown>).strategy = 'node-graph';
 		}, /layered-composition/u],
 		[(plan: Record<string, unknown>) => {
-			(plan.intervals as Record<string, unknown>[])[0]!.durationFrames = 400;
+			(plan.intervals as Record<string, unknown>[])[0].durationFrames = 400;
 		}, /exact frame span/u],
 		[(plan: Record<string, unknown>) => {
-			const input = (plan.inputs as Record<string, unknown>[])[0]!;
+			const input = (plan.inputs as Record<string, unknown>[])[0];
 			input.presentation = {
 				autorotate: false, decodedWidth: 1280, decodedHeight: 720,
 				sampleAspect: { num: 2, den: 1 }, scaledWidth: 2560, scaledHeight: 720,
 			};
 		}, /autorotate must be true/u],
 		[(plan: Record<string, unknown>) => {
-			const interval = (plan.intervals as Record<string, unknown>[])[0]!;
-			const layer = (interval.layers as Record<string, unknown>[])[0]!;
-			const clip = (layer.clips as Record<string, unknown>[])[0]!;
+			const interval = (plan.intervals as Record<string, unknown>[])[0];
+			const layer = (interval.layers as Record<string, unknown>[])[0];
+			const clip = (layer.clips as Record<string, unknown>[])[0];
 			clip.videoEffects = [{
 				id: 'hostile', type: 'pixelate', enabled: true,
 				params: { blockSize: 12, expression: 'movie=secret' },
@@ -237,7 +237,7 @@ test('intervals that do not actually tile their export range are refused', () =>
 		[],
 	]) {
 		const plan = JSON.parse(JSON.stringify(staticPlan())) as Record<string, unknown>;
-		const template = (plan.intervals as Record<string, unknown>[])[0]!;
+		const template = (plan.intervals as Record<string, unknown>[])[0];
 		plan.intervals = intervals.map((entry, index) => ({
 			...template,
 			index,
@@ -269,10 +269,10 @@ test('intervals that tile their export range exactly are admitted', () => {
 
 test('a gapped timeline the renderer really produces still tiles its export range', () => {
 	const project = singleClipProject();
-	project.clips[0]!.durationFrames = 300;
-	project.clips[0]!.sourceDurationFrames = 300;
-	project.clips.push({ ...project.clips[0]!, id: 'clip-2', timelineStartFrame: 600 });
-	project.tracks[0]!.clipIds = ['clip-1', 'clip-2'];
+	project.clips[0].durationFrames = 300;
+	project.clips[0].sourceDurationFrames = 300;
+	project.clips.push({ ...project.clips[0], id: 'clip-2', timelineStartFrame: 600 });
+	project.tracks[0].clipIds = ['clip-1', 'clip-2'];
 	const plan = createVideoExportPlan(project, {
 		includeAudio: false,
 		range: { startFrame: 0, endFrame: 1_000 },

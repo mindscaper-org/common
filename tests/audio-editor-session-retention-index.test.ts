@@ -21,7 +21,7 @@ test('a full undo history collects only the newly admitted project on each edit'
 	const documents = createFixtureArray(200, (index) => ({ ids: createFixtureArray(1_000, (source) => `source-${source}-${index % 2}`) }));
 	let collections = 0;
 	let visitedIds = 0;
-	const initial = documents[199]!;
+	const initial = documents[199];
 	const index = createIncrementalHistoryRoots(history(initial, documents.slice(0, -1)), (project) => {
 		collections += 1;
 		visitedIds += project.ids.length;

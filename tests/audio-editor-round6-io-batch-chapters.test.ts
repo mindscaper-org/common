@@ -25,7 +25,7 @@ test('a chapter preset can deliver stems without its inapplicable single-file op
 	const { project, preset } = fixture();
 	const original = structuredClone(preset);
 	const batch = createDeliveryBatch(project, { batchId: 'stems', presets: [preset], targets: [{ kind: 'project' }], mode: 'stems' });
-	const settings = batch.members[0]!.settings;
+	const settings = batch.members[0].settings;
 	assert.equal(settings.mode, 'stems');
 	assert.doesNotThrow(() => assertEmbeddedChapterRequest('mp3', settings));
 	assert.notEqual(settings.embedLabelChapters, true);
@@ -35,7 +35,7 @@ test('a chapter preset can deliver stems without its inapplicable single-file op
 test('the same chapter preset preserves the explicit option for an ordinary mixed batch', () => {
 	const { project, preset } = fixture();
 	const batch = createDeliveryBatch(project, { batchId: 'mix', presets: [preset], targets: [{ kind: 'project' }] });
-	const settings = batch.members[0]!.settings;
+	const settings = batch.members[0].settings;
 	assert.equal(settings.mode, 'mix');
 	assert.equal(settings.embedLabelChapters, true);
 	assert.doesNotThrow(() => assertEmbeddedChapterRequest('mp3', settings));

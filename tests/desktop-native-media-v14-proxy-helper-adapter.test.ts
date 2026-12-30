@@ -101,7 +101,7 @@ test('V14 proxy adapter grants one exact original and ProRes Proxy MOV recipe to
 				const planPath = join(directory, 'received-plan.json');
 				await receiveHelperDataPlaneFile({
 					binding: grant.plan,
-					port: request.dataPlaneTransfers![0]!.port as HelperDataPlaneIoPort,
+					port: request.dataPlaneTransfers![0].port as HelperDataPlaneIoPort,
 					path: planPath,
 				});
 				await writeFile(grant.output.temporaryPath, OUTPUT_BYTES, { flag: 'wx' });
@@ -217,7 +217,7 @@ test('V14 evaluated-carrier execution never materializes whole project originals
 				const grant = request.grant as HelperMediaEncodeJobGrant;
 				observedGrant = grant;
 				await receiveHelperDataPlaneFile({ binding: grant.plan,
-					port: request.dataPlaneTransfers![0]!.port as HelperDataPlaneIoPort,
+					port: request.dataPlaneTransfers![0].port as HelperDataPlaneIoPort,
 					path: join(directory, 'received-live-plan.json') });
 				await writeFile(grant.output.temporaryPath, OUTPUT_BYTES, { flag: 'wx' });
 				const outputDetails = await lstat(grant.output.temporaryPath);
@@ -305,10 +305,10 @@ test('V14 hardware refusal replays one authenticated live carrier exactly once o
 				attempts.push(grant.backend);
 				await receiveHelperDataPlaneFile({
 					binding: grant.plan,
-					port: request.dataPlaneTransfers![0]!.port as HelperDataPlaneIoPort,
+					port: request.dataPlaneTransfers![0].port as HelperDataPlaneIoPort,
 					path: join(directory, `received-${grant.backend}-plan.json`),
 				});
-				const source = grant.sources[0]!;
+				const source = grant.sources[0];
 				let carrier: Uint8Array;
 				if (source.type === 'file') {
 					carrierReadyResolve();
@@ -321,7 +321,7 @@ test('V14 hardware refusal replays one authenticated live carrier exactly once o
 					const chunks: Uint8Array[] = [];
 					const receiving = receiveHelperDataPlaneInputStream({
 						reservation: source.binding,
-						port: request.dataPlaneTransfers![1]!.port as HelperDataPlaneIoPort,
+						port: request.dataPlaneTransfers![1].port as HelperDataPlaneIoPort,
 						sink: {
 							write: (bytes) => { chunks.push(new Uint8Array(bytes)); },
 							complete: () => undefined, abort: () => undefined,

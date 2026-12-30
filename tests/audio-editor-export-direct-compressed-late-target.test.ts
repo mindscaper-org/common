@@ -25,7 +25,7 @@ import { fixtureError } from './helpers/fixture-error.ts';
 test('a desktop compressed export chooses its target only when FFmpeg opens the sink', async () => {
 	const plan = compressedPlan();
 	const events: string[] = [];
-	const target = preparedTarget(plan.outputs[0]!.fileName, events);
+	const target = preparedTarget(plan.outputs[0].fileName, events);
 	const signal = new AbortController().signal;
 
 	const preparation = await prepareDirectCompressedDestination({
@@ -69,7 +69,7 @@ test('a desktop compressed export chooses its target only when FFmpeg opens the 
 test('a browser compressed export still chooses its target before the render', async () => {
 	const plan = compressedPlan();
 	const events: string[] = [];
-	const target = preparedTarget(plan.outputs[0]!.fileName, events);
+	const target = preparedTarget(plan.outputs[0].fileName, events);
 
 	const preparation = await prepareDirectCompressedDestination({
 		prepareSave() { events.push('picker'); return target; },
@@ -153,7 +153,7 @@ function serviceFixture(mode: 'stream' | 'cancelled') {
 	const events: string[] = [];
 	const errors: unknown[] = [];
 	const statuses: string[] = [];
-	const target = preparedTarget(plan.outputs[0]!.fileName, events);
+	const target = preparedTarget(plan.outputs[0].fileName, events);
 	const project = realtimeProject();
 	const state = {
 		exportGeneration: 0, exportAbort: null, mobile: false, outputUrl: null,

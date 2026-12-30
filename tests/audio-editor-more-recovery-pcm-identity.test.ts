@@ -24,7 +24,7 @@ for (const changed of [false, true]) test(`MP58: File Recover verifies ${changed
 	await store.writeAudioBuffer(descriptor.storageKey, { sampleRate: 48_000, numberOfChannels: 2, length: 8,
 		getChannelData: (channel: number) => new Float32Array(8).fill(channel ? -.25 : .5) }, descriptor);
 	const digest = createScapeDigest();
-	await scapeAudioSourceStream(store, descriptor, digest, () => undefined).pipeTo(new WritableStream<Uint8Array>({ write() {} }));
+	await scapeAudioSourceStream(store, descriptor, digest, () => undefined).pipeTo(new WritableStream({ write() {} }));
 	const source = { ...descriptor, contentSha256: scapeHex(digest.digest()) };
 	const project = createSoundscaperProject({ id: `digest-recovery-${changed}`, sources: [source],
 		tracks: [createAudioTrack({ id: 'voice', clipIds: ['take'] })],
@@ -36,7 +36,7 @@ for (const changed of [false, true]) test(`MP58: File Recover verifies ${changed
 			for await (const chunk of read(key, options)) {
 				if (key !== source.storageKey) { yield chunk; continue; }
 				const channels = chunk.channels.map(channel => channel.slice());
-				channels[0]![0] = -.5;
+				channels[0][0] = -.5;
 				yield { ...chunk, channels };
 			}
 		};

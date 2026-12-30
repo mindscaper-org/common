@@ -25,14 +25,14 @@ test('desktop Blender publications atomically export numbered immutable media re
 		assert.deepEqual(await fixture.invoke('commit', { sessionId, ...publication }), { revision: 1 });
 		const directory = await fixture.directory();
 		const first = JSON.parse(await readFile(join(directory, 'soundscaper.json'), 'utf8')) as BlenderManifest;
-		assert.equal(first.tracks[0]!.startSeconds, 1.5);
-		assert.deepEqual(await readFile(join(directory, first.tracks[0]!.fileName)), Buffer.from(WAVE));
+		assert.equal(first.tracks[0].startSeconds, 1.5);
+		assert.deepEqual(await readFile(join(directory, first.tracks[0].fileName)), Buffer.from(WAVE));
 		const second = await fixture.invoke('begin', { sessionId, ...PROJECT }) as { publicationId: string };
 		await fixture.invoke('write', { sessionId, ...second, trackId: 'track-1', offset: 0, bytes: WAVE });
 		assert.deepEqual(await fixture.invoke('commit', { sessionId, ...second }), { revision: 2 });
 		const latest = JSON.parse(await readFile(join(directory, 'soundscaper.json'), 'utf8')) as BlenderManifest;
-		assert.notEqual(latest.tracks[0]!.fileName, first.tracks[0]!.fileName);
-		assert.deepEqual(await readFile(join(directory, first.tracks[0]!.fileName)), Buffer.from(WAVE));
+		assert.notEqual(latest.tracks[0].fileName, first.tracks[0].fileName);
+		assert.deepEqual(await readFile(join(directory, first.tracks[0].fileName)), Buffer.from(WAVE));
 		assert.equal((await readdir(directory)).some((name) => name.startsWith('.publication-')), false);
 	} finally { await fixture.dispose(); }
 });
@@ -117,7 +117,7 @@ test('desktop Blender rejects excess queued chunks to bound pending memory', asy
 		const results = await Promise.allSettled(createFixtureArray(5, () => fixture.invoke('write', {
 			sessionId, ...publication, trackId: 'track-1', offset: 0, bytes: WAVE,
 		})));
-		const last = results[4]!;
+		const last = results[4];
 		assert.equal(last.status, 'rejected');
 		if (last.status === 'rejected') assert.match(String(last.reason), /queue/iu);
 		await fixture.invoke('abort', { sessionId, ...publication });

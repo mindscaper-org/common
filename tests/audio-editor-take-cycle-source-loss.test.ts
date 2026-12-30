@@ -40,8 +40,8 @@ for (const end of ['user Stop', 'last input loss', 'shared context loss', 'proje
 			} else {
 				const result = await stopping;
 				assert.deepEqual(result.lanes.map(lane => lane.status), ['committed', 'committed']);
-				assert.deepEqual(spans.get('first')?.flatMap(span => [...span.channels[0]!]), firstPcm);
-				assert.deepEqual(spans.get('second')?.flatMap(span => [...span.channels[0]!]), [...secondPcm, ...followingPcm]);
+				assert.deepEqual(spans.get('first')?.flatMap(span => [...span.channels[0]]), firstPcm);
+				assert.deepEqual(spans.get('second')?.flatMap(span => [...span.channels[0]]), [...secondPcm, ...followingPcm]);
 				assert.deepEqual(spans.get('second')?.map(span => [span.startSample, span.endSample]), [[100, 104], [104, 108]]);
 				assert.equal(fixture.finalized(), 1);
 				if (end === 'user Stop') assert.deepEqual(errors, []);

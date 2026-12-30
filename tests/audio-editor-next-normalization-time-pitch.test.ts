@@ -111,7 +111,7 @@ test('normalization renders musical target ranges from projected geometry', asyn
 		} as unknown as Pick<ClipSourcePreviewResources, 'createEngine' | 'sourceChunkProviders' | 'prepare'>;
 		await renderClipNormalizationAudio(resources, project, target, null, new AbortController().signal);
 		assert.equal(rendered.length, 1);
-		return rendered[0]!;
+		return rendered[0];
 	};
 
 	const controlled = await renderRange(true);

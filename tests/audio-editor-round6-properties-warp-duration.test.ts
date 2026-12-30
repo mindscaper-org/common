@@ -18,7 +18,7 @@ const document = createSoundscaperProject({ id: 'recording', now: '2026-10-09T12
 			{ outer: 24_000, source: 36_000, mode: 'forward' },
 			{ outer: 48_000, source: 48_000, mode: 'forward' },
 		] } })], sources: [source], tracks: [createAudioTrack({ id: 'track', clipIds: ['clip'] })] });
-const clip = resolveRuntimeClipProjection(document, document.clips[0]!);
+const clip = resolveRuntimeClipProjection(document, document.clips[0]);
 const originalDocument = structuredClone(document);
 
 for (const [field, value, expectedStart, expectedSpan, expectedDuration] of [
@@ -28,7 +28,7 @@ for (const [field, value, expectedStart, expectedSpan, expectedDuration] of [
 	const changes = clipPropertiesMediaRange(clip, source.frameCount, field, value, { project: document, source });
 	assert.deepEqual(changes, { sourceStartFrame: expectedStart, sourceDurationFrames: expectedSpan, durationFrames: expectedDuration });
 	const edited = applySoundscaperProjectCommand(document, { type: 'clip/trim', clipId: clip.id, sourceRange: true, ...changes });
-	const result = resolveRuntimeClipProjection(edited, edited.clips[0]!);
+	const result = resolveRuntimeClipProjection(edited, edited.clips[0]);
 	assert.equal(result.timelineStartFrame, clip.timelineStartFrame);
 	const map = normalizeAudioWarpMap(result.warpMap);
 	const offset = field === 'sourceInFrame' ? 8000 : 0;
@@ -49,11 +49,11 @@ test('ordinary native-rate and reverse property trims retain their existing sour
 test('extending a Properties-trimmed warp restores its hidden source timing without a new source', () => {
 	const changes = clipPropertiesMediaRange(clip, source.frameCount, 'durationFrame', 24_000, { project: document, source });
 	const shortened = applySoundscaperProjectCommand(document, { type: 'clip/trim', clipId: clip.id, sourceRange: true, ...changes });
-	const shortClip = resolveRuntimeClipProjection(shortened, shortened.clips[0]!);
+	const shortClip = resolveRuntimeClipProjection(shortened, shortened.clips[0]);
 	const restoredChanges = clipPropertiesMediaRange(shortClip, source.frameCount, 'durationFrame', 48_000,
 		{ project: shortened, source });
 	assert.deepEqual(restoredChanges, { sourceStartFrame: 0, sourceDurationFrames: 48_000, durationFrames: 48_000 });
 	const restored = applySoundscaperProjectCommand(shortened, { type: 'clip/trim', clipId: clip.id, sourceRange: true, ...restoredChanges });
-	assert.deepEqual(normalizeAudioWarpMap(restored.clips[0]!.warpMap), normalizeAudioWarpMap(clip.warpMap));
+	assert.deepEqual(normalizeAudioWarpMap(restored.clips[0].warpMap), normalizeAudioWarpMap(clip.warpMap));
 	assert.deepEqual(restored.sources, document.sources);
 });

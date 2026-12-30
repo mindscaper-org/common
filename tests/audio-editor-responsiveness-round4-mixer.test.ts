@@ -22,8 +22,8 @@ void test('lane reorder buckets groups and records block positions instead of re
 	const project = commandFixture(120, 120);
 	let reads = 0;
 	for (let index = 0; index < project.tracks.length; index++) {
-		project.tracks[index]!.laneGroupId = `lane-${Math.floor(index / 2)}`;
-		project.tracks[index] = new Proxy(project.tracks[index]!, { get(track, property, receiver) {
+		project.tracks[index].laneGroupId = `lane-${Math.floor(index / 2)}`;
+		project.tracks[index] = new Proxy(project.tracks[index], { get(track, property, receiver) {
 			if (property === 'laneGroupId') reads++;
 			return Reflect.get(track, property, receiver) as unknown;
 		} });
@@ -40,7 +40,7 @@ void test('lane reorder buckets groups and records block positions instead of re
 	context.diagnostic(`60 lane blocks: ${reads} lane-group reads; ${blockSearches} block searches`);
 	assert.ok(reads <= 360, String(reads)); assert.equal(blockSearches, 0);
 	assert.deepEqual(project.tracks.slice(-2).map(track => track.id), ['track-0', 'track-1']);
-	assert.equal(project.tracks[0]!.id, 'track-2');
+	assert.equal(project.tracks[0].id, 'track-2');
 });
 
 void test('track update reuses its private type-specific field admission table', () => {
@@ -51,7 +51,7 @@ void test('track update reuses its private type-specific field admission table',
 	} });
 	try { handlers['track/update'](project, { trackId: 'track-0', changes: { name: 'renamed' } }); }
 	finally { globalThis.Set = original; }
-	assert.equal(constructions, 0); assert.equal(project.tracks[0]!.name, 'renamed');
+	assert.equal(constructions, 0); assert.equal(project.tracks[0].name, 'renamed');
 });
 
 void test('master update reuses its private field admission table', () => {

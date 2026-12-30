@@ -40,7 +40,7 @@ function specifiersInto(directory: string, segment: string): readonly string[] {
 	for (const path of sourcesUnder(directory)) {
 		const source = readFileSync(path, 'utf8');
 		for (const match of source.matchAll(SPECIFIER_PATTERN)) {
-			const specifier = (match[1] ?? match[2])!;
+			const specifier = (match[1] ?? match[2]);
 			if (!specifier.includes(segment)) continue;
 			found.push(`${relative(REPOSITORY_ROOT, path).split('\\').join('/')} -> ${specifier}`);
 		}

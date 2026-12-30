@@ -70,11 +70,11 @@ test('waveforms and source windows repeat the actual content instead of stretchi
 	const clip = { sourceStartFrame: 0, sourceDurationFrames: 4, durationFrames: 4, reversed: false };
 	const repeated = { ...clip, ...clipLoopUpdateFields({ ...clip, kind: 'audio' }, { periodFrames: 4, durationFrames: 10 }) };
 	const waveform = prepareBoundedWaveformWindow([Float32Array.of(0.2, 0.4, -0.2, -0.4)], repeated, { pixelWidth: 100 });
-	assert.deepEqual(Array.from(waveform.channels[0]!), [...Float32Array.of(0.2,0.4,-0.2,-0.4,0.2,0.4,-0.2,-0.4,0.2,0.4)]);
+	assert.deepEqual(Array.from(waveform.channels[0]), [...Float32Array.of(0.2,0.4,-0.2,-0.4,0.2,0.4,-0.2,-0.4,0.2,0.4)]);
 	assert.deepEqual(projectUnwarpedClipSourceRange(repeated, 5, 7), { startFrame: 1, endFrame: 3 });
 	assert.deepEqual(projectUnwarpedClipSourceRange(repeated, 3, 5), { startFrame: 0, endFrame: 4 });
 	const views = createSpectrogramSampleViews([Float32Array.of(0.2,0.4,-0.2,-0.4)], { ...repeated, timelineStartFrame: 0, waveformStartFrame: 0, waveformEndFrame: 10 }, {});
-	assert.deepEqual(createFixtureArray(10, (index) => views[0]!.sampleAt(index)), Array.from(waveform.channels[0]!));
+	assert.deepEqual(createFixtureArray(10, (index) => views[0].sampleAt(index)), Array.from(waveform.channels[0]));
 });
 
 test('loop commands persist, split with the correct phase, move, stretch, and replace rendered media', () => {
@@ -83,9 +83,9 @@ test('loop commands persist, split with the correct phase, move, stretch, and re
 			createAudioSource({ id: 'rendered', storageKey: 'rendered', sampleRate: 48000, channelCount: 1, frameCount: 350 })],
 		clips: [createAudioClip({ ...original, opaqueExtensions: { ...original.opaqueExtensions, aup4PitchAndSpeedPreset: { preset: 1 } } })], tracks: [createAudioTrack({ id: 'track', clipIds: ['clip'] })] });
 	const enabled = applySoundscaperProjectCommand(document, { type: 'clip/update', clipId: 'clip', changes: { loop: { periodFrames: 100, durationFrames: 350 }, preserveFormants: true } });
-	assert.equal(enabled.clips[0]!.durationFrames, 350);
-	assert.equal((enabled.clips[0]!.opaqueExtensions as Record<string, unknown>).aup4PitchAndSpeedPreset, undefined);
-	assert.equal(document.clips[0]!.durationFrames, 100);
+	assert.equal(enabled.clips[0].durationFrames, 350);
+	assert.equal((enabled.clips[0].opaqueExtensions as Record<string, unknown>).aup4PitchAndSpeedPreset, undefined);
+	assert.equal(document.clips[0].durationFrames, 100);
 	const split = applySoundscaperProjectCommand(enabled, { type: 'clip/split', clipId: 'clip', atFrame: 225, rightClipId: 'right' });
 	const right = resolveRuntimeClipProjection(split, split.clips.find(clip => clip.id === 'right')!);
 	assert.equal(readClipLoop(right)?.offsetFrames, 25);
@@ -94,16 +94,16 @@ test('loop commands persist, split with the correct phase, move, stretch, and re
 	const moved = applySoundscaperProjectCommand(split, { type: 'clip/transform-many', transforms: [{ clipId: 'right', trackId: 'track', changes: { timelineStartFrame: 0 } }] });
 	assert.equal(readClipLoop(moved.clips.find(clip => clip.id === 'right')!)?.offsetFrames, 25);
 	const stretched = applySoundscaperProjectCommand(enabled, { type: 'clip/transform-many', transforms: [{ clipId: 'clip', trackId: 'track', changes: { durationFrames: 700, speedRatio: 1, preserveFormants: false } }] });
-	assert.equal(readClipLoop(stretched.clips[0]!)?.periodFrames, 200);
+	assert.equal(readClipLoop(stretched.clips[0])?.periodFrames, 200);
 	const imported = applySoundscaperProjectCommand(document, { type: 'clip/update', clipId: 'clip', changes: { loop: true } });
 	const transformed = applySoundscaperProjectCommand(imported, { type: 'clip/transform-many', transforms: [{ clipId: 'clip', trackId: 'track', changes: { durationFrames: 200, preserveFormants: false } }] });
-	assert.equal((transformed.clips[0]!.opaqueExtensions as Record<string, unknown>).aup4PitchAndSpeedPreset, undefined);
+	assert.equal((transformed.clips[0].opaqueExtensions as Record<string, unknown>).aup4PitchAndSpeedPreset, undefined);
 	const trimmed = applySoundscaperProjectCommand(enabled, { type: 'clip/trim', clipId: 'clip', sourceRange: true, sourceStartFrame: 20, sourceDurationFrames: 150, durationFrames: 75 });
-	assert.equal(trimmed.clips[0]!.durationFrames, 350);
-	assert.equal(readClipLoop(trimmed.clips[0]!)?.periodFrames, 75);
+	assert.equal(trimmed.clips[0].durationFrames, 350);
+	assert.equal(readClipLoop(trimmed.clips[0])?.periodFrames, 75);
 	const rendered = applySoundscaperProjectCommand(enabled, { type: 'clip/transform-many', transforms: [{ clipId: 'clip', trackId: 'track', changes: { sourceId: 'rendered', sourceStartFrame: 0, sourceDurationFrames: 350 } }] });
-	assert.equal(readClipLoop(rendered.clips[0]!), null);
-	assert.equal(rendered.clips[0]!.durationFrames, 350);
+	assert.equal(readClipLoop(rendered.clips[0]), null);
+	assert.equal(rendered.clips[0].durationFrames, 350);
 });
 
 test('disabling a partial loop preserves its audible range and shrinking retains valid fades and envelopes', () => {
@@ -118,9 +118,9 @@ test('disabling a partial loop preserves its audible range and shrinking retains
 		tracks: [createAudioTrack({ id: 'track', clipIds: ['clip'] })],
 	});
 	const short = applySoundscaperProjectCommand(document, { type: 'clip/update', clipId: 'clip', changes: { loop: { periodFrames: 100, durationFrames: 50 } } });
-	assert.equal(short.clips[0]!.fadeInFrames, 50);
-	assert.equal(short.clips[0]!.fadeOutFrames, 50);
-	const envelope = short.clips[0]!.envelope as readonly { readonly frame: number }[];
+	assert.equal(short.clips[0].fadeInFrames, 50);
+	assert.equal(short.clips[0].fadeOutFrames, 50);
+	const envelope = short.clips[0].envelope as readonly { readonly frame: number }[];
 	assert.ok(envelope.every(point => point.frame <= 50));
 });
 
@@ -165,12 +165,12 @@ test('a selected single-pass clip can start looping and regain ordinary trim beh
 	const session = { kind: 'clip-loop', clipId: 'clip', trackId: 'track', startX: 0, original };
 	const doubled = loopPointerPreview(session, 1000, 100, 100, 100);
 	assert.equal(doubled?.durationFrames, 200);
-	assert.deepEqual(readClipLoop(doubled!), { periodFrames: 100, offsetFrames: 0 });
+	assert.deepEqual(readClipLoop(doubled), { periodFrames: 100, offsetFrames: 0 });
 	assert.equal(loopPointerPreview({ ...session, kind: 'trim-right' }, 1000, -25, 100, 100), null);
 	const single = loopPointerPreview({ ...session, original: looped }, 1000, -250, 100, 100);
 	assert.equal(single?.durationFrames, 100);
-	assert.equal(readClipLoop(single!), null);
-	assert.equal(loopPointerPreview({ ...session, kind: 'trim-right', original: { ...looped, ...single! } }, 1000, -25, 100, 100), null);
+	assert.equal(readClipLoop(single), null);
+	assert.equal(loopPointerPreview({ ...session, kind: 'trim-right', original: { ...looped, ...single } }, 1000, -25, 100, 100), null);
 });
 
 test('stretch previews scale the loop period and phase at both handles before commit', () => {
@@ -210,7 +210,7 @@ test('a held stretch gesture renders the same four repetitions as the committed 
 	const preview = clipStretchPointerPreview({ kind: 'stretch-right', clipId: 'clip', trackId: 'track', startX: 0, original: repeated }, 16, 100, 100);
 	const waveform = prepareBoundedWaveformWindow([Float32Array.of(0.1, 0.8, -0.1, -0.8)], { ...repeated, ...preview }, { pixelWidth: 100 });
 	assert.deepEqual(clipLoopBoundaries({ ...repeated, ...preview }, 0, 32), [8, 16, 24]);
-	const samples = Array.from(waveform.channels[0]!);
+	const samples = Array.from(waveform.channels[0]);
 	assert.equal(samples.length, 32);
 	for (let offset = 8; offset < 32; offset += 8) assert.deepEqual(samples.slice(offset, offset + 8), samples.slice(0, 8));
 });

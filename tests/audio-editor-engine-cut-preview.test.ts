@@ -15,8 +15,8 @@ import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 function fixture(multipleTracks = false, contextRate = 48_000) {
 	const context = new MockAudioContext({ sampleRate: contextRate });
 	const project = createProject();
-	project.clips[0]!.durationFrames = 480_000;
-	if (multipleTracks) project.tracks.unshift({ ...project.tracks[0]!, id: 'upper-track' });
+	project.clips[0].durationFrames = 480_000;
+	if (multipleTracks) project.tracks.unshift({ ...project.tracks[0], id: 'upper-track' });
 	const engine = createAudioEditorEngine({ audioContextFactory: () => context as unknown as EngineAudioContext });
 	engine.loadProject(project as EngineProject, new Map([
 		['source-1', new MockAudioBuffer(1, 480_000, 48_000) as unknown as AudioBuffer],
@@ -42,7 +42,7 @@ test('cut preview joins two seconds before and one second after the gap, with th
 	engine.setLoop({ enabled: true, startFrame: 0, endFrame: 48_000 });
 	await engine.playCutPreview({ startFrame: 144_000, endFrame: 240_000 });
 	assert.deepEqual(renders.map(({ startFrame, endFrame }) => [startFrame, endFrame]), [[48_000, 288_000]]);
-	assert.deepEqual(renders[0]!.joinedRanges, [{ startFrame: 48_000, endFrame: 144_000 }, { startFrame: 240_000, endFrame: 288_000 }]);
+	assert.deepEqual(renders[0].joinedRanges, [{ startFrame: 48_000, endFrame: 144_000 }, { startFrame: 240_000, endFrame: 288_000 }]);
 	assert.ok(renders.every(({ includeTail }) => includeTail === false));
 	assert.ok(renders.every(({ trackId }) => trackId === 'track-1'));
 	const buffer = context.bufferSources.at(-1)!.buffer as AudioBuffer;
@@ -130,7 +130,7 @@ test('cut preview auditions only the uppermost selected track regardless of sele
 	assert.ok(renders.every(({ trackId }) => trackId === 'upper-track'));
 	engine.stop();
 	await engine.playCutPreview({ startFrame: 144_000, endFrame: 240_000, trackIds: ['track-1'] });
-	assert.equal(renders[1]!.trackId, 'track-1');
+	assert.equal(renders[1].trackId, 'track-1');
 	engine.stop();
 	await engine.dispose();
 });
@@ -232,7 +232,7 @@ test('a second cut preview supersedes a pending render without letting the first
 test('cut preview skips selected video tracks and rejects video-only selections', async () => {
 	const { engine, project, renders } = fixture(true);
 	try {
-		Object.assign(project.tracks[0]!, { type: 'video' });
+		Object.assign(project.tracks[0], { type: 'video' });
 		engine.loadProject(project as EngineProject);
 		await engine.playCutPreview({ startFrame: 144_000, endFrame: 240_000, trackIds: ['upper-track', 'track-1'] });
 		assert.ok(renders.every(({ trackId }) => trackId === 'track-1'), 'the selected audio companion owns audition');
@@ -270,7 +270,7 @@ for (const burstFrame of [12000, 36000]) test(`cut preview keeps one continuous 
 	const raw = new Float32Array(480000); raw.fill(.25, burstFrame, burstFrame + 2400);
 	engine.renderMix = async (options = {}) => {
 		const ranges = options.joinedRanges ?? [{ startFrame: Number(options.startFrame), endFrame: Number(options.endFrame) }];
-		const prefix = ranges[0]!.startFrame;
+		const prefix = ranges[0].startFrame;
 		const frames = ranges.reduce((sum, range) => sum + range.endFrame - range.startFrame, 0);
 		const input = new Float32Array(prefix + frames); input.set(raw.subarray(0, prefix));
 		let at = prefix;

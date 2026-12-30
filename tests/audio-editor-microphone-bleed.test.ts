@@ -20,13 +20,13 @@ function voice(seed: number, seconds = 2): Float32Array {
 test('joint analysis ducks delayed, polarity-inverted bleed and preserves independent simultaneous speech', () => {
 	const a = voice(23), b = voice(701);
 	const spill = Float32Array.from(a, (_, i) => -.2 * (a[i - 32] ?? 0));
-	const overlap = Float32Array.from(spill, (sample, i) => sample + b[i]! * .15);
+	const overlap = Float32Array.from(spill, (sample, i) => sample + b[i] * .15);
 	const request = { sampleRate: rate, offsetFrames: 0, frameCount: a.length, options: {} };
 	const bleed = analyzeMicrophoneBleedBlock({ ...request, tracks: [[a], [spill, Float32Array.from(spill, x => -x)]] });
-	assert.ok(bleed[0]!.every(value => !value), 'the primary mic stays open');
-	assert.ok(bleed[1]!.slice(5, -5).every(Boolean), 'delayed copies are recognized without summing opposite stereo channels');
+	assert.ok(bleed[0].every(value => !value), 'the primary mic stays open');
+	assert.ok(bleed[1].slice(5, -5).every(Boolean), 'delayed copies are recognized without summing opposite stereo channels');
 	const talking = analyzeMicrophoneBleedBlock({ ...request, tracks: [[a], [overlap]] });
-	assert.ok(talking[1]!.filter(Boolean).length < talking[1]!.length * .05, 'a quieter independent speaker is protected');
+	assert.ok(talking[1].filter(Boolean).length < talking[1].length * .05, 'a quieter independent speaker is protected');
 });
 
 test('silence, constant signals, equally loud microphones and unrelated sounds do not trigger ducking', () => {
@@ -58,7 +58,7 @@ test('sparse curves hold speech open, anticipate interruptions, and join chunks 
 	assert.equal(value(8000 - 160), 1, 'opens before independent speech begins');
 	assert.equal(value(8800), 1, 'the interruption stays intact');
 	assert.equal(value(16000), 1, 'selection boundaries return to the original gain');
-	assert.ok(curves[0]!.length <= 10);
+	assert.ok(curves[0].length <= 10);
 	assert.deepEqual(buildMicrophoneBleedCurves([[false, true, false]], rate, 480, {}), [[{ frame: 0, value: 1 }, { frame: 480, value: 1 }]], 'short detections cannot chatter');
 });
 
@@ -106,7 +106,7 @@ test('48 kHz speech-shaped copies survive a non-grid delay and modest microphone
 	const a = createFixtureSamples(96000, () => { seed = Math.imul(seed, 1664525) + 1013904223 | 0; smooth = .98 * smooth + .02 * seed / 2 ** 31; return smooth; });
 	const b = Float32Array.from(a, (_, i) => .1 * ((a[i - 157] ?? 0) + (a[i - 159] ?? 0)));
 	const result = analyzeMicrophoneBleedBlock({ tracks: [[a], [b]], sampleRate: 48000, offsetFrames: 0, frameCount: a.length, options: {} });
-	assert.ok(result[1]!.slice(5, -5).filter(Boolean).length > result[1]!.slice(5, -5).length * .9);
+	assert.ok(result[1].slice(5, -5).filter(Boolean).length > result[1].slice(5, -5).length * .9);
 });
 
 test('the six-decibel dominance threshold counts a 6.01 dB reference but not 5.99 dB', () => {
@@ -119,7 +119,7 @@ test('the six-decibel dominance threshold counts a 6.01 dB reference but not 5.9
 	const decisions = (decibels: number) => analyzeMicrophoneBleedBlock({
 		tracks: [[reference], [Float32Array.from(reference, value => value * 10 ** (-decibels / 20))]],
 		sampleRate, offsetFrames: 0, frameCount: reference.length, options: {},
-	})[1]!;
+	})[1];
 	assert.ok(decisions(6.01).some(Boolean));
 	assert.ok(decisions(5.99).every(value => !value));
 });

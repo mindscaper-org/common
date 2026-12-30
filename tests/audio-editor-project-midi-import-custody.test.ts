@@ -24,7 +24,7 @@ for (const format of ['ardour', 'scraft'] as const) test(`${format} editable not
 	assert.equal(recipient.project.clips.length, 1);
 	assert.equal(recipient.project.sources.length, 1);
 	assert.equal(readMidiTrack(recipient.project.tracks[0])?.instrument, 'triangle');
-	const clip = recipient.project.clips[0]!;
+	const clip = recipient.project.clips[0];
 	const data = readMidiClip(clip)!;
 	assert.ok(data);
 	assert.deepEqual(data.notes.map(note => [note.pitch, note.channel, note.velocity, note.releaseVelocity, note.startFrame, note.durationFrames]),

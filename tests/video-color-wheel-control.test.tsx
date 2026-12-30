@@ -122,7 +122,7 @@ test('host gesture callback reentry cannot admit a second interaction or replace
 		isCurrent={() => true} onBegin={() => { begins++; reenter?.(); }} onPreview={next => { previews++; value = next; }}
 		onCommit={() => { commits++; }} onCancel={() => undefined} />);
 	try {
-		const handler = reactProps(mounted.dom.one('[data-video-color-wheel]')).onKeyDown!;
+		const handler = reactProps(mounted.dom.one('[data-video-color-wheel]')).onKeyDown;
 		reenter = () => { handler(key('ArrowUp')); };
 		await act(async () => { handler(key('ArrowRight')); });
 		assert.deepEqual(value, { hue: 1, saturation: 0, luminance: 0 }); assert.equal(begins, 1); assert.equal(previews, 1); assert.equal(commits, 1);

@@ -60,7 +60,7 @@ for (const kind of ['bext', 'adm-text', 'adm-number'] as const) test(`metadata E
 	const firstSource = listAdmEditorSourceChannels(project)[0]; assert.ok(firstSource);
 	function Fixture() {
 		const [bext, setBext] = useState(() => createBextMetadataEditorValue(project));
-		const [adm, setAdm] = useState(() => addAdmEditorObject(createDefaultAdmMetadata(project), firstSource!, () => 'object'));
+		const [adm, setAdm] = useState(() => addAdmEditorObject(createDefaultAdmMetadata(project), firstSource, () => 'object'));
 		return kind === 'bext' ? <BextMetadataFields copy={{}} value={bext} onCommit={value => { commits.push(value); setBext(value); }} />
 			: <AdmMetadataFields copy={{}} project={project} value={adm} onCommit={value => {
 				assert.ok(value?.mode === 'authored'); commits.push(value); setAdm(value);

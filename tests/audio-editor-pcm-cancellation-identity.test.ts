@@ -62,7 +62,7 @@ for (const kind of ['custom', 'opaque', 'native-abort'] as const) test(`required
 	assert.equal(next.encoding, PCM_ENCODING_WAVPACK_F32_V1);
 	assert.equal(encodes, 2, 'The cancelled verification must not open the codec circuit.');
 	const restored = await pcm.decodeRecord({ ...next, index: 0, frames: 1_024 }, { channelCount: 1, sampleRate: 48_000 });
-	assert.deepEqual(new Uint8Array(restored.channels[0]!.buffer), new Uint8Array(input));
+	assert.deepEqual(new Uint8Array(restored.channels[0].buffer), new Uint8Array(input));
 	opaque.assertUnreflected();
 });
 

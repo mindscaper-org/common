@@ -47,7 +47,7 @@ for (const cancelAtCommit of [false, true]) test(`SESX compressed import ${cance
 							timestamp: start / sampleRate, sampleRate, numberOfFrames: count, numberOfChannels: 2, duration: count / sampleRate,
 							copyTo(destination, { planeIndex, frameOffset = 0, frameCount = count }) {
 								const offset = start + frameOffset;
-								destination.set(channels[planeIndex]!.subarray(offset, offset + frameCount));
+								destination.set(channels[planeIndex].subarray(offset, offset + frameCount));
 							},
 							close() { closedSamples += 1; },
 						};
@@ -95,7 +95,7 @@ for (const cancelAtCommit of [false, true]) test(`SESX compressed import ${cance
 			const source = sources[index];
 			assert.ok(source && !isOfflineInterchangeAudioSource(source));
 			assert.deepEqual(writes.get(source.id), [0, 2, 4].map(start =>
-				selector.map(channel => channels[channel]!.slice(start, start + 2))));
+				selector.map(channel => channels[channel].slice(start, start + 2))));
 		}
 		assert.deepEqual(clips.slice(3).map(clip => {
 			assert.ok(clip.kind === 'audio');

@@ -32,7 +32,7 @@ function fixture(options: Readonly<Record<string, unknown>> = {}) {
 		store: {
 			beginSourceWrite: async id => {
 				const chunks: Float32Array[] = []; pcm.set(id, chunks);
-				return { write: channels => { chunks.push(channels[0]!); onWrite?.(); }, commit: () => undefined, abort: () => undefined };
+				return { write: channels => { chunks.push(channels[0]); onWrite?.(); }, commit: () => undefined, abort: () => undefined };
 			},
 			deleteSource: async id => { deleted.push(id); pcm.delete(id); },
 		},
@@ -96,7 +96,7 @@ test('editing a split MIDI clip preserves its boundaries and the neighboring cli
 		{ id: 'a', pitch: 60, startFrame: 0, durationFrames: 4000, velocity: 100, channel: 0 },
 		{ id: 'b', pitch: 64, startFrame: 24000, durationFrames: 8000, velocity: 100, channel: 0 },
 	] }], tempos: [{ frame: 0, bpm: 120 }], signatures: [{ frame: 0, numerator: 4, denominator: 4 }] });
-	const clipId = created[0]!.clipId;
+	const clipId = created[0].clipId;
 	f.apply({ type: 'clip/split', clipId, atFrame: 16000, rightClipId: 'right' });
 	const right = structuredClone(f.project().clips.find(clip => clip.id === 'right'));
 	await f.service.updateNote(clipId, 'a', { pitch: 67 });
@@ -143,7 +143,7 @@ test('imported All Notes Off releases keys while the sustain pedal keeps their P
 		'4d546864000000060000000101e04d54726b0000001b00b0407f009045648740b07b008360b04000836080450000ff2f00', 'hex'));
 	await f.service.importDocument(parseMidiFile(bytes, { sampleRate: 8000 }));
 	const sourceId = String(f.project().clips[0]?.sourceId);
-	const samples = f.pcm.get(sourceId)![0]!;
+	const samples = f.pcm.get(sourceId)![0];
 	assert.ok(samples.slice(8500, 11000).some(value => Math.abs(value) > 0.01), 'pedal-held notes must survive All Notes Off');
 	assert.ok(samples.slice(12000).every(value => value === 0), 'pedal-up must release keys already stopped by All Notes Off');
 	assert.equal(readMidiClip(f.project().clips[0])?.notes[0]?.durationFrames, 8000);
@@ -160,20 +160,20 @@ test('type-1 MIDI channel controls on a separate track affect the imported note 
 		assert.ok(samples.slice(1000, 3000).every(value => value === 0), 'channel-volume controls belong to the shared MIDI channel');
 		assert.ok(samples.slice(5000, 7000).some(value => Math.abs(value) > 0.01));
 	};
-	assertVolume(f.pcm.get(clip.sourceId)![0]!);
+	assertVolume(f.pcm.get(clip.sourceId)![0]);
 	assert.equal(f.project().tracks.length, 1);
 	assert.equal(f.project().tracks[0]?.name, 'MIDI 2');
 	const expectedEvents = [{ frame: 0, status: 0xb0, data: [7, 0] }, { frame: 4000, status: 0xb0, data: [7, 127] }];
 	assert.deepEqual(readMidiClip(clip)?.interchange?.events, expectedEvents);
-	const noteId = readMidiClip(clip)!.notes[0]!.id;
+	const noteId = readMidiClip(clip)!.notes[0].id;
 	await f.service.updateNote(clip.id, noteId, { pitch: 67 });
-	assertVolume(f.pcm.get(String(f.project().clips[0]?.sourceId))![0]!);
+	assertVolume(f.pcm.get(String(f.project().clips[0]?.sourceId))![0]);
 	const reopened = fixture(structuredClone(f.project()));
 	await reopened.service.setInstrument(String(reopened.project().tracks[0]?.id), 'square');
-	assertVolume(reopened.pcm.get(String(reopened.project().clips[0]?.sourceId))![0]!);
+	assertVolume(reopened.pcm.get(String(reopened.project().clips[0]?.sourceId))![0]);
 	assert.deepEqual(readMidiClip(reopened.project().clips[0])?.interchange?.events, expectedEvents);
 	await reopened.service.exportFile('midi');
-	const exported = parseMidiFile(reopened.saves[0]!.bytes as Uint8Array, { sampleRate: 8000 });
+	const exported = parseMidiFile(reopened.saves[0].bytes as Uint8Array, { sampleRate: 8000 });
 	assert.deepEqual(exported.tracks.flatMap(track => track.events ?? []), expectedEvents);
 });
 

@@ -31,6 +31,6 @@ test('a saved audio subproject can render its mix with a reference video in the 
 	const channels: (readonly Float32Array[])[] = [];
 	for await (const chunk of store.readSourceChunks(String(output.source.storageKey))) channels.push(chunk.channels);
 	assert.equal(output.source.frameCount, 12000, 'the longer reference video does not extend the audio placement');
-	assert.ok(channels[0]![0]!.some(value => Math.abs(value) > .01), 'the audio mix remains audible');
+	assert.ok(channels[0][0].some(value => Math.abs(value) > .01), 'the audio mix remains audible');
 	assert.equal(child.clips.length, 2, 'rendering leaves the child picture intact');
 });

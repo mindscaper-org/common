@@ -42,7 +42,7 @@ test('the issue 17 imported macro processes a selection above the one-shot cap a
 	let offset = 0;
 	for await (const chunk of store.readSourceChunks(resultSource.storageKey)) {
 		for (let channel = 0; channel < 2; channel++) for (let frame = 0; frame < chunk.frames; frame++) {
-			if (Math.abs(chunk.channels[channel]![frame]! - expected[channel]![offset + frame]!) > 1e-6) assert.fail(`Output differs at channel ${channel}, frame ${offset + frame}: ${chunk.channels[channel]![frame]} vs ${expected[channel]![offset + frame]}`);
+			if (Math.abs(chunk.channels[channel][frame] - expected[channel]![offset + frame]!) > 1e-6) assert.fail(`Output differs at channel ${channel}, frame ${offset + frame}: ${chunk.channels[channel][frame]} vs ${expected[channel]![offset + frame]}`);
 		}
 		offset += chunk.frames;
 	}

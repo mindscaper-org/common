@@ -29,7 +29,7 @@ test('a durable MIDI score publishes without PCM; streamed and reopened reads sy
 		const first = await session.chunk(0);
 		const again = await session.chunk(0);
 		assert.deepEqual(first.channels, again.channels);
-		assert.notEqual(first.channels[0]!.buffer, again.channels[0]!.buffer);
+		assert.notEqual(first.channels[0].buffer, again.channels[0].buffer);
 		await session.release();
 		await store.close();
 		store = createProjectStore(options);
@@ -46,10 +46,10 @@ test('MIDI edits publish immediately into the real store without allocating a sy
 	const service = createMidiService({ ...fixture.dependencies, store });
 	try {
 		const { clipId, trackId } = await service.addTrack();
-		await service.addNote(clipId, { ...data.notes[0]!, durationFrames: 8000 * 3600 });
+		await service.addNote(clipId, { ...data.notes[0], durationFrames: 8000 * 3600 });
 		await service.setInstrument(trackId, 'square');
 		assert.equal(store.memory.sourceChunks.size, 0);
-		assert.equal(fixture.project().clips[0]!.sourceDurationFrames, 8000 * 3600);
+		assert.equal(fixture.project().clips[0].sourceDurationFrames, 8000 * 3600);
 		assert.ok([...store.memory.sources.values()].every(value => (value as { storage: string }).storage === 'midi-generated-v1'));
 	} finally { await store.close(); }
 });
@@ -57,7 +57,7 @@ test('MIDI edits publish immediately into the real store without allocating a sy
 test('point reads honor live seek origins without changing canonical export samples', async () => {
 	const original = globalThis.Worker; globalThis.Worker = NodeMidiWorker as unknown as typeof Worker;
 	const store = createProjectStore({ indexedDB: null, databaseName: `midi-origins-${crypto.randomUUID()}` });
-	const score = { ...data, notes: [{ ...data.notes[0]!, durationFrames: 48000 * 3600 }] };
+	const score = { ...data, notes: [{ ...data.notes[0], durationFrames: 48000 * 3600 }] };
 	try {
 		await store.writeMidiSource('fluid', { data: score, instrument: 'fluidsynth', sampleRate: 48000 }, { frameCount: 48000 * 3600 });
 		const session = await store.openSourceReadSession('fluid'); assert.ok(session);
@@ -69,7 +69,7 @@ test('point reads honor live seek origins without changing canonical export samp
 		const independent = await openMidiAudioRenderer(score, 'fluidsynth', 48000);
 		try {
 			const expected = await independent.render(0, 2048);
-			assert.deepEqual(canonical.channels[0], expected[0]!.subarray(1024));
+			assert.deepEqual(canonical.channels[0], expected[0].subarray(1024));
 			assert.notDeepEqual(live.channels[0], canonical.channels[0], 'a chased attack is distinct from a continuously rendered voice');
 		} finally { await independent.close(); }
 		await session.release();

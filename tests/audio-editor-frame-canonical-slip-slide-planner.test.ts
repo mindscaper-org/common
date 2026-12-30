@@ -168,8 +168,8 @@ test('VFR slip maps both shifted PTS boundaries independently', () => {
 		clipId: 'video', trackId: 'video-track',
 		changes: { sourceStartFrame: 2, sourceDurationFrames: 4 },
 	}]);
-	assert.deepEqual(sourceRange(plan.previews[0]!), [2, 6]);
-	assert.deepEqual(programRange(plan.previews[0]!), [boundary(10, PAL), boundary(14, PAL)]);
+	assert.deepEqual(sourceRange(plan.previews[0]), [2, 6]);
+	assert.deepEqual(programRange(plan.previews[0]), [boundary(10, PAL), boundary(14, PAL)]);
 });
 
 test('linked CFR slip shifts mismatched-rate audio by the shared source-time span', () => {

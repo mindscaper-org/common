@@ -89,7 +89,7 @@ test('GPU evidence retains observed native process IDs for physical adapter corr
 		await withAssistanceGpuValidationJob(job, async () =>
 			recordAssistanceGpuValidation({ ...proof, processIds: [4312] }));
 		const [file] = await readdir(directory);
-		const receipt = JSON.parse(await readFile(join(directory, file!), 'utf8')) as Record<string, unknown>;
+		const receipt = JSON.parse(await readFile(join(directory, file), 'utf8')) as Record<string, unknown>;
 		assert.deepEqual(receipt.processIds, [4312]);
 	});
 });

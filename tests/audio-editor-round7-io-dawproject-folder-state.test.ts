@@ -91,7 +91,7 @@ for (const [mute, leafMute] of [[false, false], [true, false], [false, true], [t
 	});
 	await service.saveDawproject();
 	assert.equal(saved.length, 1);
-	const archive = await readDawprojectArchive(saved[0]!);
+	const archive = await readDawprojectArchive(saved[0]);
 	try {
 		const document = parseDawprojectDocument(archive.projectXml, archive.metadataXml);
 		const folder = document.tracks.find(track => track.name === 'Dialogue');

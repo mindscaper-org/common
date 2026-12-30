@@ -29,7 +29,7 @@ test('actual pinned WASM generated monochrome graph retains independent baseline
 });
 
 test('actual pinned WASM matches all256 multichannel pixels and ordered authored monochrome/global/chroma stacks',async()=>{
-	const source=new Uint8Array(createFixtureArray(256, (n)=>[n,(17*n)%256,255-n,[0,1,127,255][n%4]!]).flat());
+	const source=new Uint8Array(createFixtureArray(256, (n)=>[n,(17*n)%256,255-n,[0,1,127,255][n%4]]).flat());
 	const mono=()=>createVideoEffect('black-white-mix-v1',{params:{red:12.5,orange:-37.125,yellow:33.3,green:-73.25,aqua:50,blue:100,purple:-100,magenta:25}});
 	for(const effects of [[mono()],[createVideoEffect('white-balance-v1',{params:{temperature:73}}),mono()],
 		[mono(),createVideoEffect('white-balance-v1',{params:{temperature:73}})],

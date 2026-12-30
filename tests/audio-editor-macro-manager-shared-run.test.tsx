@@ -25,7 +25,7 @@ test('the footer Run macro button runs the selected program and then the selecte
 		assert.equal(reactProps(fixture.button(ENGLISH_COPY.runMacro)).disabled, true);
 		assert.equal(fixture.buttonLabels().filter((label) => label === 'Cancel run').length, 1);
 		await act(async () => {
-			fixture.scriptRuns[0]!.settlement.resolve({ log: [] });
+			fixture.scriptRuns[0].settlement.resolve({ log: [] });
 			await Promise.resolve();
 		});
 		assert.equal(fixture.find('[data-macro-script-log]')?.getAttribute('data-outcome'), 'completed');
@@ -56,7 +56,7 @@ test('the footer disables an empty program and cancels a running program', async
 		await click(fixture.button('Cancel run'));
 		assert.equal(fixture.cancels(), 1);
 		await act(async () => {
-			fixture.scriptRuns[0]!.settlement.reject(fixtureError('Cancelled', { name: 'AbortError' }));
+			fixture.scriptRuns[0].settlement.reject(fixtureError('Cancelled', { name: 'AbortError' }));
 			await Promise.resolve();
 		});
 		assert.equal(fixture.find('[data-macro-script-log]')?.getAttribute('data-outcome'), 'cancelled');
@@ -78,7 +78,7 @@ test('selecting a program preserves the footer cancellation for a pending step m
 		assert.equal(reactProps(fixture.button(ENGLISH_COPY.runMacro)).disabled, true);
 		assert.equal(fixture.buttonLabels().filter((label) => label === 'Cancel run').length, 1);
 		await act(async () => {
-			fixture.runs[0]!.settlement.resolve(true);
+			fixture.runs[0].settlement.resolve(true);
 			await Promise.resolve();
 		});
 		assert.equal(reactProps(fixture.button(ENGLISH_COPY.runMacro)).disabled, false);

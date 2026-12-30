@@ -86,22 +86,22 @@ test('switching project cancels a prepared timer without leaking capture into ei
 
 		assert.equal(staleTimer.delay, 10_000);
 		assert.equal(recorders.length, 1);
-		assert.equal(recorders[0]!.startCalls, 1, 'the first take is prepared before its deadline');
-		assert.equal(openedTracks[0]!.stopCount, 0);
+		assert.equal(recorders[0].startCalls, 1, 'the first take is prepared before its deadline');
+		assert.equal(openedTracks[0].stopCount, 0);
 		assert.equal(controller.getSnapshot().recording, false);
 
 		await controller.actions.project.create({ title: 'Timer destination guard' });
 		const secondProjectId = requiredProject(controller).id;
 		assert.notEqual(secondProjectId, firstProjectId);
 		assert.equal(staleTimer.cleared, true);
-		assert.equal(openedTracks[0]!.stopCount, 1, 'switching releases the prepared input');
-		assert.equal(recorders[0]!.stopCalls, 1, 'switching joins the prepared recorder stop');
+		assert.equal(openedTracks[0].stopCount, 1, 'switching releases the prepared input');
+		assert.equal(recorders[0].stopCalls, 1, 'switching joins the prepared recorder stop');
 		assert.equal(pool.size, 0);
 
 		clock.now = firstStartMs;
 		await timers.invokeEvenIfCleared(staleTimer.id);
 		assert.equal(recorders.length, 1, 'a stale deadline cannot create another recorder');
-		assert.equal(recorders[0]!.startCalls, 1, 'a stale deadline cannot restart the prepared recorder');
+		assert.equal(recorders[0].startCalls, 1, 'a stale deadline cannot restart the prepared recorder');
 		assert.equal(controller.getSnapshot().recording, false);
 		assert.equal(requiredProject(controller).clips.length, 0);
 		assert.equal(clipCount(await store.loadProject(firstProjectId)), 0);
@@ -113,12 +113,12 @@ test('switching project cancels a prepared timer without leaking capture into ei
 		const liveTimer = timers.latest();
 		assert.equal(liveTimer.delay, 5_000);
 		assert.equal(openedTracks.length, 2, 'a later timer opens a fresh input');
-		assert.equal(openedTracks[1]!.stopCount, 0);
+		assert.equal(openedTracks[1].stopCount, 0);
 
 		clock.now = secondStartMs;
 		await timers.invoke(liveTimer.id);
 		assert.equal(controller.getSnapshot().recording, true);
-		const activeRecorder = recorders[1]!;
+		const activeRecorder = recorders[1];
 		assert.ok(activeRecorder.startOptions);
 		await activeRecorder.onChunk(captureChunk(activeRecorder.startOptions.startFrame ?? 0));
 		await controller.actions.recording.stop();
@@ -157,7 +157,7 @@ test('a timed take records to its deadline after backing playback fails', async 
 		const end = start + 5_000;
 		assert.ok(await controller.actions.recording.schedule(start, { trackId, endTimeMs: end }));
 		const timer = timers.latest();
-		const recorder = recorders[0]!;
+		const recorder = recorders[0];
 		assert.equal(recorder.startCalls, 1);
 		assert.ok(recorder.startOptions?.startFrame && recorder.startOptions.stopFrame);
 		assert.equal(recorder.startOptions.stopFrame - recorder.startOptions.startFrame, 240_000);
@@ -188,7 +188,7 @@ test('a timed take records to its deadline after backing playback fails', async 
 		const source: unknown = sources[0];
 		assert.ok(source && typeof source === 'object' && 'id' in source && typeof source.id === 'string');
 		const committed = await store.readSourceChunk(source.id, 0);
-		assert.deepEqual(committed?.channels[0], Float32Array.of(...firstChunk.channels[0]!, ...secondChunk.channels[0]!));
+		assert.deepEqual(committed?.channels[0], Float32Array.of(...firstChunk.channels[0], ...secondChunk.channels[0]));
 	} finally {
 		await controller.dispose();
 	}

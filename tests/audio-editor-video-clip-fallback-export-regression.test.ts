@@ -448,7 +448,7 @@ function recordById(
 ): Readonly<Record<string, unknown>> {
 	const matches = values.filter((value) => value.id === id);
 	assert.equal(matches.length, 1, `Expected one record ${id}.`);
-	return matches[0]!;
+	return matches[0];
 }
 
 function capturedValue<Value>(value: Value | null, label: string): Value {

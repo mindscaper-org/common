@@ -53,9 +53,9 @@ test('Morse duration totals equal actual keying including character and word gap
 test('generator leaves unselected audio between separately selected clips untouched', async () => {
 	const base = project();
 	const clips = [0, 100, 200].map((timelineStartFrame, index) => ({
-		...base.clips[0]!, id: `clip-${index}`, timelineStartFrame,
+		...base.clips[0], id: `clip-${index}`, timelineStartFrame,
 	}));
-	const selected = { ...base, clips, tracks: [{ ...base.tracks[0]!, clipIds: clips.map(clip => clip.id) }],
+	const selected = { ...base, clips, tracks: [{ ...base.tracks[0], clipIds: clips.map(clip => clip.id) }],
 		selection: { startFrame: 0, endFrame: 0, trackIds: ['track-a'], clipIds: ['clip-0', 'clip-2'] } };
 	const fixture = createFixture({ getProject: () => selected,
 		generateChannels: async () => { throw new Error('Generation reached DSP'); } });
@@ -67,7 +67,7 @@ test('generator rejects a spectral edit and cursor insertion on a locked track b
 	const base = project();
 	const frequencyLimited = { ...base, selection: { ...base.selection!, frequencyRange: { minimumFrequency: 100, maximumFrequency: 200 } } };
 	const locked = { ...base, selection: { startFrame: 0, endFrame: 0, trackIds: ['track-a'] }, clips: [],
-		tracks: [{ ...base.tracks[0]!, clipIds: [], locked: true }] };
+		tracks: [{ ...base.tracks[0], clipIds: [], locked: true }] };
 	for (const [selection, message] of [[frequencyLimited, /frequency selection/u], [locked, /unlock/iu]] as const) {
 		const fixture = createFixture({ getProject: () => selection,
 			generateChannels: async () => { throw new Error('Generation reached DSP'); } });

@@ -136,7 +136,7 @@ function harness(editing: Readonly<Record<string, unknown>>, options: Readonly<{
 
 test('trim outside selected clips reuses the project clip index for a track’s full extent', () => {
 	const fixture = harness({}, { selectedClip: true });
-	fixture.project.tracks[0]!.clipIds!.push('clip-tail');
+	fixture.project.tracks[0].clipIds!.push('clip-tail');
 	fixture.project.clips.push({ id: 'clip-tail', timelineStartFrame: 300, durationFrames: 20, sourceId: 'source-a' });
 	fixture.handleEdit('trim-outside-selection');
 	assert.deepEqual(fixture.commits[0], { type: 'range/delete', options: {

@@ -157,7 +157,7 @@ test('retrying a short frame goes earlier without touching its exact start', asy
 	video.presentFrame(.0408);
 	video.drain();
 	assert.equal(video.seeks.length, 2);
-	assert.ok(video.seeks[1]! > .04 && video.seeks[1]! < .0404);
+	assert.ok(video.seeks[1] > .04 && video.seeks[1] < .0404);
 	video.presentFrame(.04);
 	video.drain();
 	assert.deepEqual(await result, { value: { mediaTime: .04 } });

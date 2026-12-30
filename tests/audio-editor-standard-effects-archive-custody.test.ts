@@ -95,20 +95,20 @@ function checkOutput(type: typeof cases[number]['type'], channels: readonly Floa
 			// A 4Hz triangle runs from .3 at its trough to1 at its peak, identically on both channels.
 			const phase = frame % 12000 / 12000;
 			const expected = value * (.3 + .7 * (1 - Math.abs(2 * phase - 1)));
-			assert.ok(Math.abs(channels[channel]![frame]! - expected) < 1e-7);
+			assert.ok(Math.abs(channels[channel][frame] - expected) < 1e-7);
 		}
 	} else if (type === 'noise-gate') {
 		for (const [channel, value] of [.001 * 10 ** (-24 / 20), .2].entries()) {
-			for (const sample of channels[channel]!.subarray(RATE / 2)) assert.ok(Math.abs(sample - value) < 1e-7);
+			for (const sample of channels[channel].subarray(RATE / 2)) assert.ok(Math.abs(sample - value) < 1e-7);
 		}
 	} else if (type === 'vocoder') {
-		assertPcmChannelsEqual([channels[0]!], [channels[1]!], 'Vocoded-audio mode replaces both channels with the right carrier result');
-		const wanted = amplitude(channels[0]!, 1000), rejected = amplitude(channels[0]!, 5000);
+		assertPcmChannelsEqual([channels[0]], [channels[1]], 'Vocoded-audio mode replaces both channels with the right carrier result');
+		const wanted = amplitude(channels[0], 1000), rejected = amplitude(channels[0], 5000);
 		// Twenty analysis bands retain the modulator band and reject an equal-amplitude distant carrier by>14dB.
 		assert.ok(wanted > .08, `wanted band ${wanted}`); assert.ok(wanted > rejected * 5, `wanted ${wanted}, rejected ${rejected}`);
 	} else {
 		for (const [channel, inputAmplitude] of [.25, .125].entries()) {
-			const rms = Math.sqrt(channels[channel]!.subarray(RATE / 2).reduce((sum, value) => sum + value * value, 0) / (RATE / 2));
+			const rms = Math.sqrt(channels[channel].subarray(RATE / 2).reduce((sum, value) => sum + value * value, 0) / (RATE / 2));
 			const expected: number = type === 'notch-filter' ? 0 : inputAmplitude / Math.SQRT2
 				* (type === 'shelf-filter' ? 10 ** (-12 / 40) : Math.SQRT1_2);
 			assert.ok(Math.abs(rms - expected) < 1e-6, `${type} RMS ${rms}, expected ${expected}`);
@@ -120,7 +120,7 @@ function amplitude(samples: Float32Array, frequency: number): number {
 	let real = 0, imaginary = 0;
 	for (let frame = RATE / 2; frame < RATE; frame++) {
 		const phase = 2 * Math.PI * frequency * frame / RATE;
-		real += samples[frame]! * Math.cos(phase); imaginary += samples[frame]! * Math.sin(phase);
+		real += samples[frame] * Math.cos(phase); imaginary += samples[frame] * Math.sin(phase);
 	}
 	return 4 * Math.hypot(real, imaginary) / RATE;
 }

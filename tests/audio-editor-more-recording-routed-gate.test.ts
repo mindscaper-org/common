@@ -19,16 +19,16 @@ for (const assigned of [[2], [2, 3]]) test(`sound activation ignores unused hard
 	const start = fixture.recorderStartOptions[0]?.startFrame;
 	assert.equal(start, 204_000);
 	const unused = createFixtureArray(4, () => new Float32Array(3));
-	unused[0]!.fill(.5);
+	unused[0].fill(.5);
 	await recorder.onChunk({ frameStart: start, frames: 3, channels: unused });
 	assert.equal(fixture.writerRecords.every(record => record.writer.framesWritten === 0), true,
 		'an unassigned microphone cannot start persistence of silent assigned inputs');
 	const selected = createFixtureArray(4, () => new Float32Array(3));
-	selected[assigned.at(-1)!]!.set([.5, 0, .25]);
+	selected[assigned.at(-1)!].set([.5, 0, .25]);
 	await recorder.onChunk({ frameStart: start + 3, frames: 3, channels: selected });
 	assert.equal(fixture.writerRecords.every(record => record.writer.framesWritten === 2), true);
 	for (const [index, record] of fixture.writerRecords.entries()) {
-		assert.deepEqual(record.writes.map(channels => [...channels[0]!]), [index === assigned.length - 1 ? [.5, .25] : [0, 0]]);
+		assert.deepEqual(record.writes.map(channels => [...channels[0]]), [index === assigned.length - 1 ? [.5, .25] : [0, 0]]);
 	}
 	assert.equal(fixture.recorderCreations(), 1);
 });

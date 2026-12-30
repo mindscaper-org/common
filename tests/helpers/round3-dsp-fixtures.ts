@@ -34,9 +34,9 @@ function render(processor: BlockProcessor, input: readonly Float32Array[], block
 	updates: readonly Readonly<Record<string, unknown>>[] = []): Float32Array[] {
 	const result = input.map(channel => new Float32Array(channel.length));
 	let block = 0;
-	for (let start = 0; start < input[0]!.length; start += blockSize) {
-		if (updates[block]) processor.updateParams(updates[block]!);
-		const end = Math.min(input[0]!.length, start + blockSize);
+	for (let start = 0; start < input[0].length; start += blockSize) {
+		if (updates[block]) processor.updateParams(updates[block]);
+		const end = Math.min(input[0].length, start + blockSize);
 		processor.processBlock(input.map(channel => channel.subarray(start, end)), result.map(channel => channel.subarray(start, end)), end - start);
 		block++;
 	}
@@ -56,7 +56,7 @@ export async function collectRound3DspFixtures(): Promise<Record<string, string>
 	}
 	for (const frames of [4097, 8192, 12289, 20113]) for (const maximumWidth of [1, 4, 20, 40]) {
 		const input = [round3Audio(frames), round3Audio(frames, 1)];
-		input[0]![2048] = .99; input[1]![3077] = -.99;
+		input[0][2048] = .99; input[1][3077] = -.99;
 		result[`click-${frames}-${maximumWidth}`] = round3Digest(spectral.applyAudacityClickRemoval(input, 8000, { maximumWidth }));
 	}
 	for (const frames of [1025, 5099]) {
@@ -84,7 +84,7 @@ export async function collectRound3DspFixtures(): Promise<Record<string, string>
 		if (!(live instanceof LiveProcessor)) throw new TypeError('Expected Audacity live processor.');
 		const input = [round3Audio(12817), round3Audio(12817, 1)];
 		const output = input.map(channel => new Float32Array(channel.length));
-		for (let start = 0; start < input[0]!.length; start += 127) {
+		for (let start = 0; start < input[0].length; start += 127) {
 			live.process(input.map(channel => channel.subarray(start, start + 127)), output.map(channel => channel.subarray(start, start + 127)));
 		}
 		result[`live-eq-${filterLength}`] = round3Digest(output);

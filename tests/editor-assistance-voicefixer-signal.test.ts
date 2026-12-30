@@ -9,7 +9,7 @@ test('VoiceFixer uses periodic Hann magnitude, linear mel projection and exact 5
 	const mel = signal.analyze(new Float32Array(240_000).fill(0.125));
 	assert.equal(mel.length, 501 * 128);
 	for (let time = 0; time < 501; time += 1) {
-		assert.ok(Math.abs(mel[time * 128]! - 128) < 1e-4);
+		assert.ok(Math.abs(mel[time * 128] - 128) < 1e-4);
 		assert.equal(mel[time * 128 + 1], 0);
 	}
 });

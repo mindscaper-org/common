@@ -264,7 +264,7 @@ test('terminal disposal aborts the saved-project load before project activation'
 		loadStarted.resolve();
 		const signal = loadSignal;
 		if (!signal) return loadGate.promise;
-		return new Promise<TestProject | null>((resolve, reject) => {
+		return new Promise((resolve, reject) => {
 			signal.addEventListener('abort', () => { reject(signal.reason); }, { once: true });
 			void loadGate.promise.then(resolve, reject);
 		});

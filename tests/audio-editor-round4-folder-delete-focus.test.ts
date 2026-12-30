@@ -37,7 +37,7 @@ function removalFixture(context: TestContext, levels: readonly number[], removed
 	const model = createTimelineMenuModel({
 		controller: { actions: { trackFolders: { remove(id: string, disposition: string) {
 			assert.equal(id, folderId); dispositions.push(disposition);
-			editor.removeChild(rows[removedIndex]!); editor.removeChild(menu);
+			editor.removeChild(rows[removedIndex]); editor.removeChild(menu);
 		} } } },
 		copy: COPY, snapshot: { timeline: {}, capabilities: {} }, state: {
 			trackMenu: { folderId }, waveformRulerState: {},
@@ -46,7 +46,7 @@ function removalFixture(context: TestContext, levels: readonly number[], removed
 	} as unknown as Parameters<typeof createTimelineMenuModel>[0]);
 	const remove = (disposition: 'promote' | 'delete-contents' = 'promote') => {
 		const index = disposition === 'promote' ? model.folderMenuItems.length - 2 : model.folderMenuItems.length - 1;
-		model.folderMenuItems[index]!.onClick?.();
+		model.folderMenuItems[index].onClick?.();
 	};
 	return { document, editor, rows, item, frames, dispositions, remove };
 }

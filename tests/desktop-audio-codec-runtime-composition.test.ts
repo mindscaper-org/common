@@ -98,7 +98,7 @@ test('capability status preserves bundled then operating-system provider priorit
 		externalFfmpegPreferences: preferences(() => opusAdmission('/private/ffmpeg')),
 	});
 	const query = capabilityQuery();
-	const result = await service.capabilities({ ...query, operations: [query.operations[0]!] });
+	const result = await service.capabilities({ ...query, operations: [query.operations[0]] });
 	assert.equal(result.capabilities[0]?.provider, 'operating-system');
 	assert.deepEqual(trace, ['preflight:bundled', 'preflight:operating-system']);
 });

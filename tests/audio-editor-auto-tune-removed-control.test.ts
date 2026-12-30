@@ -30,6 +30,6 @@ for (const scope of ['track', 'clip', 'master'] as const) test(`deleting MIDI co
 	try {
 		engine.loadProject(projectForRuntimeConsumers(project), new Map([['source', buffer]]));
 		const rendered = await engine.renderMix({ startFrame: 0, endFrame: 8192, includeTail: false });
-		assert.ok(audioBufferChannels(rendered)[0]!.some(value => Math.abs(value) > .01));
+		assert.ok(audioBufferChannels(rendered)[0].some(value => Math.abs(value) > .01));
 	} finally { await engine.dispose(); }
 });

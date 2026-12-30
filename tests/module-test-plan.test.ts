@@ -258,6 +258,6 @@ test('policy validates dependencies, paths and ambiguity instead of silently ass
 	assert.equal(matchesModulePattern('config/runtime.js', 'config/**/*.json'), false);
 	assert.throws(() => parseModulePolicy({ schemaVersion: 1, modules: [{ id: 'x', sourcePrefixes: ['../outside'], nodeTests: [], products: [] }] }), /relative/iu);
 	assert.throws(() => parseModulePolicy({ schemaVersion: 1, modules: [{ id: 'x', sourcePrefixes: ['src/'], nodeTests: [], products: [], dependencies: ['missing'] }] }), /unknown module/iu);
-	const ambiguous: ModulePolicy = { ...policy, modules: [...policy.modules, { ...policy.modules[0]!, id: 'duplicate' }] };
+	const ambiguous: ModulePolicy = { ...policy, modules: [...policy.modules, { ...policy.modules[0], id: 'duplicate' }] };
 	assert.throws(() => ownerOfModulePath(ambiguous, 'src/common/imaging/pixels.ts'), /ambiguous/iu);
 });

@@ -33,7 +33,7 @@ test('generated native plug-in controls read and write bounded normalized parame
 				minimumValue: 0, maximumValue: 1, flags: 9,
 			}),
 		]),
-		readParameter: async (_instanceId: string, index: number) => values[index]!,
+		readParameter: async (_instanceId: string, index: number) => values[index],
 		writeParameter: async (_instanceId: string, index: number, value: number) => {
 			writes.push(Object.freeze({ index, value }))
 			values[index] = value

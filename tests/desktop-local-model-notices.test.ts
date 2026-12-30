@@ -75,7 +75,7 @@ test('distribution status does not suppress catalog notices', () => {
 	const pendingCatalog = Object.freeze({
 		...CATALOG,
 		entries: Object.freeze([Object.freeze({
-			...CATALOG.entries[0]!,
+			...CATALOG.entries[0],
 			licensingEvidence: Object.freeze({
 				id: 'model-v1', sha256: localModelEvidenceSha256(pendingEvidence),
 			}),
@@ -89,7 +89,7 @@ test('distribution status does not suppress catalog notices', () => {
 test('stale or altered installations cannot inherit a current catalog notice', () => {
 	for (const installed of [
 		{ ...INSTALLED, version: '0' },
-		{ ...INSTALLED, artifacts: [{ ...INSTALLED.artifacts[0]!, sha256: 'b'.repeat(64) }] },
+		{ ...INSTALLED, artifacts: [{ ...INSTALLED.artifacts[0], sha256: 'b'.repeat(64) }] },
 	]) {
 		assert.throws(
 			() => createInstalledLocalModelNotices({

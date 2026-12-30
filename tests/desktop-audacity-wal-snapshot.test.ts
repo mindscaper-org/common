@@ -85,7 +85,7 @@ test('a corrupt WAL checksum is refused instead of silently losing its committed
 	const path = join(folder, 'project.aup4'), db = new DatabaseSync(path);
 	try {
 		db.exec('PRAGMA journal_mode=WAL; PRAGMA wal_autocheckpoint=0; CREATE TABLE test(value); INSERT INTO test VALUES(9)');
-		const wal = await readFile(`${path}-wal`); wal[wal.length - 1] = wal[wal.length - 1]! ^ 1;
+		const wal = await readFile(`${path}-wal`); wal[wal.length - 1] = wal[wal.length - 1] ^ 1;
 		await writeFile(`${path}-wal`, wal);
 		await assert.rejects(prepareAudacityWalSnapshot(path), /checksum/u);
 		assert.deepEqual(await readFile(`${path}-wal`), wal);
@@ -100,7 +100,7 @@ for (const damage of ['checksum', 'truncation']) test(`desktop Audacity recovery
 		db.exec('PRAGMA journal_mode=WAL; PRAGMA wal_autocheckpoint=0; CREATE TABLE test(value);');
 		db.exec('PRAGMA wal_checkpoint(TRUNCATE); INSERT INTO test VALUES(42); INSERT INTO test VALUES(99);');
 		const wal = await readFile(`${path}-wal`);
-		if (damage === 'checksum') wal[wal.length - 1] = wal[wal.length - 1]! ^ 1;
+		if (damage === 'checksum') wal[wal.length - 1] = wal[wal.length - 1] ^ 1;
 		await writeFile(`${path}-wal`, damage === 'truncation' ? wal.subarray(0, -7) : wal);
 		const originals = await Promise.all(['', '-wal', '-shm'].map(suffix => readFile(path + suffix)));
 
@@ -129,7 +129,7 @@ test('desktop Audacity recovery refuses a WAL prefix when a later checkpoint cou
 		db.exec('PRAGMA wal_checkpoint(TRUNCATE); INSERT INTO test VALUES(42); INSERT INTO test VALUES(99);');
 		db.exec('PRAGMA wal_checkpoint(FULL);');
 		const wal = await readFile(`${path}-wal`);
-		wal[wal.length - 1] = wal[wal.length - 1]! ^ 1;
+		wal[wal.length - 1] = wal[wal.length - 1] ^ 1;
 		await writeFile(`${path}-wal`, wal);
 		await assert.rejects(prepareAudacityWalSnapshot(path, { recover: true }), /WAL.*checksum/u);
 		assert.deepEqual(await readFile(`${path}-wal`), wal);

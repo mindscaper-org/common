@@ -24,7 +24,7 @@ for (const action of ['selectNextClip', 'selectPreviousClip', 'selectCursorToNex
 		assert.ok(healthy);
 		const withTitle: ClipSelectionNavigationProject = { ...project,
 			clips: [...audio, { id: 'title', kind: 'generator', sequenceId: 'main', sequenceStartFrame: 0, sequenceFrameCount: 150 }],
-			tracks: [project.tracks[0]!, { id: 'pictures', type: 'video', clipIds: ['title'] }],
+			tracks: [project.tracks[0], { id: 'pictures', type: 'video', clipIds: ['title'] }],
 		};
 		const before = structuredClone(withTitle);
 		assert.deepEqual(perform(withTitle), healthy);

@@ -27,7 +27,7 @@ function nativeProject(gain: number, { withClips = false, withRack = false } = {
 		{ name: 'Imported fader', gain, ...(!!withClips && { clips: [{ samples: [0.125], offset: 1 }] }) },
 	] });
 	const { root } = decodeAudacityBinaryXml(data.dictionary, data.document);
-	if (withRack) xmlChildren(root, 'wavetrack')[1]!.content.push({ kind: 'node',
+	if (withRack) xmlChildren(root, 'wavetrack')[1].content.push({ kind: 'node',
 		node: createAup4EffectsNode([createEffect('audacity-compressor', { id: 'imported-compressor' })]),
 	});
 	let nextId = 0;

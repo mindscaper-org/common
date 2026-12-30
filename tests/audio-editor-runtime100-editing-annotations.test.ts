@@ -11,7 +11,7 @@ function fixture() {
 	const tracks = Object.freeze(createFixtureArray(200, (index) => Object.freeze({ id: `track-${index}`, type: 'audio' })));
 	const sequences = Object.freeze(tracks.map((track, index) => Object.freeze({ id: `sequence-${index}`, trackIds: Object.freeze([track.id]) })));
 	const project = { tracks, sequences, sampleRate: 48000, primarySequenceId: 'sequence-0' };
-	const clipboard = { schemaVersion: 3, tracks: tracks.map((track, index) => ({ sourceTrackId: track.id, sourceSequenceId: sequences[index]!.id, clips: [] })), annotations: [] } as unknown as AudioEditorClipboard;
+	const clipboard = { schemaVersion: 3, tracks: tracks.map((track, index) => ({ sourceTrackId: track.id, sourceSequenceId: sequences[index].id, clips: [] })), annotations: [] } as unknown as AudioEditorClipboard;
 	return { project, clipboard };
 }
 

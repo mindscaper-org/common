@@ -64,8 +64,8 @@ test('normalization captures canonical stable identities and authoritative lane 
 	assert.equal(Object.isFrozen(group.takes), true);
 	assert.equal(Object.isFrozen(group.compRegions), true);
 
-	(source.lanes as MutableRecord[])[0]!.id = 'changed-lane';
-	(source.takes as MutableRecord[])[0]!.id = 'changed-take';
+	(source.lanes as MutableRecord[])[0].id = 'changed-lane';
+	(source.takes as MutableRecord[])[0].id = 'changed-take';
 	assert.equal(group.lanes[1]?.id, 'lane-a');
 	assert.equal(group.takes[2]?.id, 'take-c');
 });
@@ -242,9 +242,9 @@ test('region edits keep the admitted lanes, takes and untouched regions', () => 
 		assert.equal(normalizeTakeCompGroup(nextGroup), nextGroup);
 		assert.deepEqual(normalizeTakeCompGroup(structuredClone(nextGroup)), nextGroup);
 	}
-	assert.equal(plans[0]!.nextGroup.compRegions[1], group.compRegions[1]);
-	assert.equal(plans[1]!.nextGroup.compRegions[0], group.compRegions[0]);
-	assert.equal(plans[2]!.nextGroup.compRegions[0], group.compRegions[0]);
+	assert.equal(plans[0].nextGroup.compRegions[1], group.compRegions[1]);
+	assert.equal(plans[1].nextGroup.compRegions[0], group.compRegions[0]);
+	assert.equal(plans[2].nextGroup.compRegions[0], group.compRegions[0]);
 	assert.throws(() => planCompRegionBoundaryEdit(group, {
 		regionId: 'region-a', edge: 'end', boundarySample: 251,
 	}), /must not overlap/u);
@@ -431,8 +431,8 @@ test('flatten planning is explicit, deterministic, exact over the group extent, 
 	assert.equal(Object.isFrozen(first.segments[0]), true);
 	assert.equal(Object.isFrozen(first.preFlattenSnapshot), true);
 
-	(mutable.takes as MutableRecord[])[0]!.id = 'mutated-after-plan';
-	(mutable.compRegions as MutableRecord[])[0]!.endSample = 150;
+	(mutable.takes as MutableRecord[])[0].id = 'mutated-after-plan';
+	(mutable.compRegions as MutableRecord[])[0].endSample = 150;
 	assert.equal(first.preFlattenSnapshot.takes[2]?.id, 'take-c');
 	assert.equal(first.preFlattenSnapshot.compRegions[0]?.endSample, 200);
 

@@ -116,7 +116,7 @@ test('declining the prompt closes it without reloading', async () => {
 	try {
 		await context.render();
 		await context.retire();
-		await act(async () => { click(actions(context.dom)[0]!); });
+		await act(async () => { click(actions(context.dom)[0]); });
 		assert.equal(staleBuildSnapshot().status, 'dismissed');
 		assert.equal(context.dom.find('[data-stale-build-overlay]'), null);
 		assert.deepEqual(context.reloads, []);

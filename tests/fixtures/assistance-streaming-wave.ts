@@ -81,7 +81,7 @@ export function virtualWaveStorage(options: Readonly<{
 								const expected = sourceSample(options, state.writtenFrames + frame, channel)
 									* options.expectedFactor;
 								state.maximumSampleError = Math.max(state.maximumSampleError,
-									Math.abs(channels[channel]![frame]! - expected));
+									Math.abs(channels[channel][frame] - expected));
 							}
 						}
 					}

@@ -10,8 +10,8 @@ import { createFixture, videoFile } from './helpers/audio-editor-source-import-f
 function decodedBuffer(sampleRate: number) {
 	const channels = [Float32Array.of(0, 0.1, 0.2, 0.3, 0.4, 0.3, 0.2, 0.1)];
 	return {
-		sampleRate, length: channels[0]!.length, numberOfChannels: channels.length,
-		getChannelData: (channel: number) => channels[channel]!,
+		sampleRate, length: channels[0].length, numberOfChannels: channels.length,
+		getChannelData: (channel: number) => channels[channel],
 	};
 }
 

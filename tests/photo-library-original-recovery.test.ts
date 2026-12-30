@@ -119,7 +119,7 @@ test('pages are detached, deeply frozen and reject invalid authority, sparse arr
 	if ('status' in result) throw new Error('Unexpected cancellation');
 	assert.notEqual(result.rows, raw.rows); assert.ok(Object.isFrozen(result.rows[0]?.binding));
 	assert.ok(Object.isFrozen(result.rows[0]?.inspection)); assert.ok(Object.isFrozen(result.startupFailure));
-	Object.assign(raw.rows[0]!.binding, { name: 'Changed after publication.png' }); assert.equal(result.rows[0]?.binding.name, binding.name);
+	Object.assign(raw.rows[0].binding, { name: 'Changed after publication.png' }); assert.equal(result.rows[0]?.binding.name, binding.name);
 	for (const invalid of [{ ...page(), schemaVersion: 2 }, { ...page(), rows: Array(1) },
 		{ ...page(), rows: createFixtureArray(65, () => page().rows[0]) }, { ...page(), scanned: 0 },
 		{ ...page(), rows: [{ ...page().rows[0], photoId: 'wrong-photo' }] },

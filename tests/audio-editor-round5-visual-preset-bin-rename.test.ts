@@ -45,7 +45,7 @@ test('renaming a saved generator model preserves its exact preset binding in one
 	};
 	updateTitle('Saved title', 40, '#ff0000ff');
 	await runPreset('save-visual', { name: 'Saved title' });
-	const selectedPreset = presets(controller.project?.videoVisualPresets)[0]!;
+	const selectedPreset = presets(controller.project?.videoVisualPresets)[0];
 	const donorClip = normalizeVideoGeneratorClipV1(controller.project?.projectBin.clips.at(-1));
 	const originalDonor = normalizeVideoGeneratorSourceV1(controller.project?.sources.find(source => source.id === donorClip.sourceId));
 	await runPreset('save-visual', { name: 'Unrelated preset' });

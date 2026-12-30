@@ -12,8 +12,8 @@ import { createAudioClip, createAudioSource, createAudioTrack } from '../src/com
 test('PCM conversion changes sample precision without changing the channel/frame layout', () => {
 	const input = [Float32Array.of(-1, -0.1234567, 0, 0.1234567, 1.5)];
 	const output = convertPcmPrecision(input, 'int16');
-	assert.deepEqual([...output[0]!], [-1, -4045 / 32768, 0, 4045 / 32768, 32767 / 32768]);
-	assert.equal(input[0]![4], 1.5);
+	assert.deepEqual([...output[0]], [-1, -4045 / 32768, 0, 4045 / 32768, 32767 / 32768]);
+	assert.equal(input[0][4], 1.5);
 	assert.equal(convertPcmPrecision(input, 'float32'), input);
 });
 
@@ -72,7 +72,7 @@ test('PCM reinterpretation resolves an exact half-sample duration on the shared 
 		frameCount: 3, channelCount: 1, sampleRate: 24_000, originalSampleRate: 24_000, sampleFormat: 'int16' };
 	const channels = reinterpretPcmChannels([Float32Array.of(0, 0, 0)], 'int16', 'int24');
 	const replacement: ControllerSource = { ...original, id: 'replacement', storageKey: 'replacement',
-		frameCount: channels[0]!.length, channelCount: channels.length, sampleRate: 32_000, sampleFormat: 'int24' };
+		frameCount: channels[0].length, channelCount: channels.length, sampleRate: 32_000, sampleFormat: 'int24' };
 	assert.equal(replacement.frameCount, 2);
 	assert.equal(replacement.channelCount, original.channelCount);
 	const clip: ControllerClip = { id: 'clip', sourceId: original.id, timelineStartFrame: 50,

@@ -106,8 +106,8 @@ test('current Scape collision-copy preserves and exactly remaps take-only PCM', 
 });
 
 function collisionSource(source: CycleProducedAudioSource): CycleProducedAudioSource {
-	return { ...source, storageKey: source.id, frameCount: COLLIDING_CHANNELS[0]!.length,
-		chunkFrames: COLLIDING_CHANNELS[0]!.length };
+	return { ...source, storageKey: source.id, frameCount: COLLIDING_CHANNELS[0].length,
+		chunkFrames: COLLIDING_CHANNELS[0].length };
 }
 
 function dataString(value: Readonly<Record<string, unknown>>, key: string): string {

@@ -57,13 +57,13 @@ test('fresh installs discover and allow only authenticated app-owned plug-ins wi
 			} },
 	});
 	await startup.ready();
-	assert.deepEqual(registry.describe().entries.map(entry => [entry.name, entry.installations[0]!.allowed]),
+	assert.deepEqual(registry.describe().entries.map(entry => [entry.name, entry.installations[0].allowed]),
 		[['Soundscaper JUCE effects', true], ['OrbitAmp', true], ['Surge XT', true], ['Dexed', true]]);
 	assert.equal(roots.length, 3);
 	assert.ok(roots.every(path => path.startsWith(join(root, 'runtime'))));
-	const synth = registry.describe().entries.find(entry => entry.name === 'Surge XT')!.installations[0]!;
+	const synth = registry.describe().entries.find(entry => entry.name === 'Surge XT')!.installations[0];
 	await startup.setAllowed(synth.installationId, false);
-	assert.deepEqual(JSON.parse(writes[0]!), { schemaVersion: 1, disabled: ['surge-xt:surge-xt'] });
+	assert.deepEqual(JSON.parse(writes[0]), { schemaVersion: 1, disabled: ['surge-xt:surge-xt'] });
 	await startup.ready(); assert.equal(roots.length, 3);
 	startup.dispose();
 });

@@ -131,7 +131,7 @@ test('check-all preview children select each product independently of their pare
 	}
 	assert.equal(spawned.length, 4);
 	for (const [index, product] of ['soundscaper', 'framescaper', 'lightscaper', 'motionscaper'].entries()) {
-		const launch = spawned[index]!;
+		const launch = spawned[index];
 		assert.equal(launch.command, process.execPath);
 		assert.equal(launch.args[0], resolve(import.meta.dirname, '../node_modules/vite/bin/vite.js'));
 		assert.equal(launch.args[launch.args.indexOf('--outDir') + 1], `.wrangler/browser-products/${product}`);

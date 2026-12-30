@@ -51,7 +51,7 @@ test('prepares fresh frozen exact relationships with opaque source bytes and ign
 		override slice(): Blob { throw new Error('subclass slice must not run'); }
 	}(['canonical-proxy'], { type: 'video/webm' });
 	const fixture = createVideoProxyFixture({ candidate: adversarialCandidate });
-	(fixture.project().sources as Record<string, unknown>[])[0]!.opaqueBytes = Uint8Array.of(1, 2, 3);
+	(fixture.project().sources as Record<string, unknown>[])[0].opaqueBytes = Uint8Array.of(1, 2, 3);
 
 	const first = await proveVideoProxyRelationship(fixture.authority, {
 		sourceId: ORIGINAL_SOURCE_ID,
@@ -182,7 +182,7 @@ test('enforces genuine nonempty video Blob and independently reachable byte/prob
 	let elementReads = 0;
 	const bounded = createVideoProxyFixture();
 	const oversizedProbes = new Proxy(
-		createFixtureArray(VIDEO_PROXY_CANDIDATE_MAXIMUM_TIMING_PROBES + 1, () => bounded.candidateDependencies.probes[0]!,
+		createFixtureArray(VIDEO_PROXY_CANDIDATE_MAXIMUM_TIMING_PROBES + 1, () => bounded.candidateDependencies.probes[0],
 		),
 		{
 			getOwnPropertyDescriptor(target, key) {
@@ -269,11 +269,11 @@ test('rejects project, task, source, membership, retime, and original drift afte
 		}],
 		['same-revision source drift', (fixture) => {
 			const project = fixture.project();
-			(project.sources as Record<string, unknown>[])[0]!.name = 'changed';
+			(project.sources as Record<string, unknown>[])[0].name = 'changed';
 		}],
 		['same-revision clip drift', (fixture) => {
 			const project = fixture.project();
-			(project.clips as Record<string, unknown>[])[0]!.title = 'changed';
+			(project.clips as Record<string, unknown>[])[0].title = 'changed';
 		}],
 		['membership drift', (fixture) => {
 			const project = fixture.project();
@@ -281,7 +281,7 @@ test('rejects project, task, source, membership, retime, and original drift afte
 		}],
 		['retime drift', (fixture) => {
 			const project = fixture.project();
-			(project.clips as Record<string, unknown>[])[0]!.retimeMap = retimeCurve();
+			(project.clips as Record<string, unknown>[])[0].retimeMap = retimeCurve();
 		}],
 		['original generation drift', (fixture) => fixture.setOriginalCurrent(false)],
 		['fingerprint drift', (fixture) => fixture.setFingerprint({ generationToken: 'generation-2' })],
@@ -452,7 +452,7 @@ test('closes factories and requests, authenticates tokens before getter reads, a
 	const prepared = await proveVideoProxyRelationship(fixture.authority, { sourceId: ORIGINAL_SOURCE_ID });
 	assert.deepEqual(fixture.project(), projectBefore);
 	const invalid = createVideoProxyFixture();
-	((invalid.project().sources as Record<string, unknown>[])[0]!).evil = () => {};
+	((invalid.project().sources as Record<string, unknown>[])[0]).evil = () => {};
 	assert.throws(() => proveVideoProxyRelationship(invalid.authority, { sourceId: ORIGINAL_SOURCE_ID }),
 		/JSON|scalar|serializable|project/iu);
 	const split = createVideoProxyFixture();

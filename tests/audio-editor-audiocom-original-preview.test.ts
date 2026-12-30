@@ -32,7 +32,7 @@ test('an Audiocity AIFF original becomes a temporary playable WAV with its actua
 	const descriptor = await inspectWavBlobPcm(playable!);
 	assert.equal(descriptor.frameCount, pcm.length);
 	const decoded = await createWavBlobPcmChunkReader(playable!, { descriptor }).readChunk(0);
-	for (let frame = 0; frame < pcm.length; frame++) assert.ok(Math.abs(decoded.channels[0]![frame]! - pcm[frame]!) < 1 / 32768);
+	for (let frame = 0; frame < pcm.length; frame++) assert.ok(Math.abs(decoded.channels[0][frame] - pcm[frame]) < 1 / 32768);
 	prepared.dispose(); prepared.dispose();
 	assert.deepEqual(revoked, ['blob:aiff-preview']);
 });

@@ -38,12 +38,12 @@ for (const state of ['empty', 'blocked', 'active'] as const) test(`Selection too
 				await act(async () => reactProps(input).onKeyDown({ key: 'Escape', preventDefault() {}, stopPropagation() {} }));
 			} else assert.equal(input, null, 'disabled start/end must not offer a discarded text edit');
 		}
-		const duration = fields[2]!;
+		const duration = fields[2];
 		assert.equal(duration.getAttribute('aria-disabled'), 'false', 'duration remains a view control');
 		const format = duration.querySelector('.timecode__format-button'); assert.ok(format);
 		assert.equal(format.hasAttribute('disabled'), false);
 		if (state === 'active') {
-			const end = fields[1]!, display = end.querySelector('.timecode__display'); assert.ok(display);
+			const end = fields[1], display = end.querySelector('.timecode__display'); assert.ok(display);
 			await act(async () => reactProps(display).onDoubleClick());
 			const input = end.querySelector('input'); assert.ok(input);
 			await act(async () => reactProps(input).onChange({ currentTarget: { value: '00:00:00.500' } }));

@@ -29,7 +29,7 @@ for (const mode of ['take', 'lane'] as const) for (const colliding of [false, tr
 			takeGroups: groupIds.map((id, index) => ({ id, sequenceId: 'main', trackId: 'voice',
 				startSample: index * 48_000, endSample: (index + 1) * 48_000,
 				laneOrder: [laneIds[index]], lanes: [{ id: laneIds[index] }],
-				takes: [{ id: takeIds[index], laneId: laneIds[index], sourceId: sources[index]!.id,
+				takes: [{ id: takeIds[index], laneId: laneIds[index], sourceId: sources[index].id,
 					startSample: index * 48_000, endSample: (index + 1) * 48_000, sourceStartSample: 0 }], compRegions: [],
 			})), sequences: [{ id: 'main', trackIds: ['voice'] }], primarySequenceId: 'main' });
 		const archive = await exportScapeProject(project, store); assert.ok(archive.blob instanceof Blob);
@@ -41,13 +41,13 @@ for (const mode of ['take', 'lane'] as const) for (const colliding of [false, tr
 		await controller.actions.project.openScapeFile(new File([archive.blob], 'Takes.sscape'), () => 'copy');
 		assert.equal(controller.getSnapshot().readOnly, false);
 		const audition = mode === 'take' ? controller.actions.takeComp.auditionTake : controller.actions.takeComp.auditionLane;
-		await audition(groupIds[0]!, memberIds[0]!);
-		const next: unknown = await audition(groupIds[1]!, memberIds[1]!);
+		await audition(groupIds[0], memberIds[0]);
+		const next: unknown = await audition(groupIds[1], memberIds[1]);
 		assert.ok(next && typeof next === 'object' && 'state' in next && 'groupId' in next);
 		assert.equal(next.state, 'playing', 'choosing another group starts its requested media rather than pausing the previous group');
 		assert.equal(next.groupId, groupIds[1]);
 		assert.equal(previews[0]?.loadedProjects.length, 2);
-		const paused: unknown = await audition(groupIds[1]!, memberIds[1]!);
+		const paused: unknown = await audition(groupIds[1], memberIds[1]);
 		assert.ok(paused && typeof paused === 'object' && 'state' in paused);
 		assert.equal(paused.state, 'paused', 'the exact same group/member still toggles playback');
 	});

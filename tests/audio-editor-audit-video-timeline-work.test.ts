@@ -36,7 +36,7 @@ test('video preview and full composition share admitted ordering and bounded act
 				resolveClipPresentation() { presentations++; return null; },
 			})
 				: timeline.resolveActiveVideoLayers(runtime, index * 4_800);
-			assert.equal(layers.length, 1); assert.equal(layers[0]!.clips.length, 1);
+			assert.equal(layers.length, 1); assert.equal(layers[0].clips.length, 1);
 		}
 		if (prepared) {
 			assert.equal(presentations, 30, 'presentation callbacks must be evaluated for every frame');
@@ -48,7 +48,7 @@ test('video preview and full composition share admitted ordering and bounded act
 		}
 		const intervals = timeline.resolveVideoCompositionIntervals(runtime, { startFrame: 0, endFrame: count * 48_000 });
 		assert.equal(intervals.length, count);
-		assert.deepEqual(intervals.map(interval => interval.layers[0]!.clips[0]!.clipId), createFixtureArray(count, (index) => `v${index}`));
+		assert.deepEqual(intervals.map(interval => interval.layers[0].clips[0]!.clipId), createFixtureArray(count, (index) => `v${index}`));
 	} finally {
 		Object.defineProperty(Array.prototype, 'sort', { configurable: true, writable: true, value: sort });
 		Object.defineProperty(Array.prototype, 'filter', { configurable: true, writable: true, value: filter });

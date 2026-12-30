@@ -15,7 +15,7 @@ async function exported(events: readonly number[]) {
 	const f = midiServiceFixture();
 	await f.service.importDocument(parseMidiFile(file(events), { sampleRate: 8000 }));
 	await f.service.exportFile('midi');
-	const bytes = f.saves[0]!.bytes;
+	const bytes = f.saves[0].bytes;
 	assert.ok(bytes instanceof Uint8Array);
 	return { f, bytes };
 }
@@ -30,7 +30,7 @@ test('MIDI export keeps a same-tick pedal press before key release, preserving t
 		0x83, 0x60, 0xb0, 64, 0]);
 	const pcm = f.pcm.values().next().value;
 	assert.ok(pcm);
-	assert.ok(pcm[0]!.slice(5000, 6000).reduce((sum, value) => sum + value * value, 0) > 1,
+	assert.ok(pcm[0].slice(5000, 6000).reduce((sum, value) => sum + value * value, 0) > 1,
 		'the admitted original sounds after key release while sustain is held');
 	const down = messageIndex(bytes, [0xb0, 64, 127]);
 	const off = messageIndex(bytes, [0x80, 60, 0]);

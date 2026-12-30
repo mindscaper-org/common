@@ -18,7 +18,7 @@ test('one admitted range supplies exact owned selection and clipped neighboring 
 		assert.ok(result);
 		assert.deepEqual(calls, [[Math.max(0, startFrame - 128), Math.min(projectEnd, endFrame + 128)]]);
 		assert.deepEqual(result.channels[0], createFixtureSamples(endFrame - startFrame, (index) => (startFrame + index) / 1_000));
-		assert.equal(result.context.beforeChannels[0]!.length, Math.min(startFrame, 128));
+		assert.equal(result.context.beforeChannels[0].length, Math.min(startFrame, 128));
 		assert.equal(result.context.afterChannels?.[0]!.length, Math.min(projectEnd - endFrame, 128));
 		const all = [...result.channels, ...result.context.beforeChannels, ...result.context.afterChannels ?? []];
 		assert.equal(new Set(all.map((channel) => channel.buffer)).size, all.length);

@@ -43,7 +43,7 @@ for (const warmFrames of [8192, WARM_FRAMES]) {
 		const following = recording(actual.length, warmFrames);
 		changed.process([following], [actual]); control.process([following], [expected]);
 		assert.ok(expected.some(sample => Math.abs(sample) > .01));
-		if (warmFrames === 8192) assert.ok(Math.abs(expected[4999]!) < .1, 'The overlap already repaired the original full-scale click.');
+		if (warmFrames === 8192) assert.ok(Math.abs(expected[4999]) < .1, 'The overlap already repaired the original full-scale click.');
 		assert.deepEqual(actual, expected, 'Previously repaired overlap and each pending Float32 word must survive.');
 	});
 }

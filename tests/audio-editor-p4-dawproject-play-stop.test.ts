@@ -35,7 +35,7 @@ for (const [name, attributes, expectedStart, expectedDuration, stop, contentUnit
 	const written: number[] = [];
 	const fixture = createFixture({ adaptAudacityProject: importSoundscaperAudacityProject,
 		store: { estimateStorage: async () => ({ usage: 0, quota: 1e8 }), beginSourceWrite: async () => ({
-			write: async channels => { for (const sample of channels[0]!) written.push(sample); },
+			write: async channels => { for (const sample of channels[0]) written.push(sample); },
 			commit: async () => undefined, abort: async () => undefined,
 		}), deleteSource: async () => undefined },
 	});

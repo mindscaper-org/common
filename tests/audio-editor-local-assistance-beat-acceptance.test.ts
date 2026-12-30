@@ -134,8 +134,8 @@ test('beat points and tempo are initially unchecked and accept as one atomic ord
 	});
 
 	await session.accept([
-		review.proposals[0]!.id,
-		review.proposals[1]!.id,
+		review.proposals[0].id,
+		review.proposals[1].id,
 		review.tempoMapChoice.id,
 	]);
 
@@ -147,7 +147,7 @@ test('beat points and tempo are initially unchecked and accept as one atomic ord
 	assert.deepEqual(batch.commands.map(({ type }) => type), [
 		'track/add', 'tempo-event/remove', 'tempo-event/update', 'tempo-event/add',
 	]);
-	const track = batch.commands[0]!.track as Readonly<{
+	const track = batch.commands[0].track as Readonly<{
 		id: string; name: string; labels: readonly Readonly<Record<string, unknown>>[];
 	}>;
 	assert.match(track.id, /^assistance-beats:[a-f\d]{64}$/u);
@@ -168,7 +168,7 @@ test('beat points and tempo are initially unchecked and accept as one atomic ord
 	assert.ok(batch.commands.every(({ type }) => !String(type).includes('signature')
 		&& !String(type).toLowerCase().includes('midi')));
 	assert.deepEqual(session.snapshot().selectedProposalIds, [
-		review.proposals[0]!.id, review.proposals[1]!.id, review.tempoMapChoice.id,
+		review.proposals[0].id, review.proposals[1].id, review.tempoMapChoice.id,
 	]);
 });
 
@@ -182,7 +182,7 @@ test('label-track and tempo decisions are independent and an empty decision is m
 		commit: (command: Readonly<Record<string, unknown>>) => commits.push(command),
 	};
 	const labels = createLocalAssistanceBeatReviewSession(dependencies, request());
-	await labels.accept([labels.snapshot().proposals[2]!.id]);
+	await labels.accept([labels.snapshot().proposals[2].id]);
 	assert.equal(commits[0]?.type, 'track/add');
 
 	const tempo = createLocalAssistanceBeatReviewSession(dependencies, request());
@@ -217,8 +217,8 @@ test('a reviewed beat that rounds to the selection end clamps to its final timel
 		points: [{ sample: 660_124, kind: 'beat', confidence: 1 }],
 		tempoProposal: null,
 	}));
-	await session.accept([session.snapshot().proposals[0]!.id]);
-	const track = commits[0]!.track as Readonly<{
+	await session.accept([session.snapshot().proposals[0].id]);
+	const track = commits[0].track as Readonly<{
 		labels: readonly Readonly<{
 			id: string; title: string; startFrame: number; endFrame: number;
 		}>[];
@@ -277,7 +277,7 @@ test('constant and sample-locked proposals preserve held-map mode and exact rati
 	};
 	const held = createLocalAssistanceBeatReviewSession(dependencies, request());
 	await held.accept([held.snapshot().tempoMapChoice!.id]);
-	const heldCommands = commits[0]!.commands as readonly Readonly<Record<string, unknown>>[];
+	const heldCommands = commits[0].commands as readonly Readonly<Record<string, unknown>>[];
 	assert.deepEqual(heldCommands.map(({ type }) => type), [
 		'tempo-event/remove', 'tempo-event/update', 'tempo-event/add',
 	]);
@@ -294,7 +294,7 @@ test('constant and sample-locked proposals preserve held-map mode and exact rati
 		request(fence(), { tempoProposal: { kind: 'constant', bpm: 128.5 } }),
 	);
 	await constant.accept([constant.snapshot().tempoMapChoice!.id]);
-	const constantCommands = commits[1]!.commands as readonly Readonly<Record<string, unknown>>[];
+	const constantCommands = commits[1].commands as readonly Readonly<Record<string, unknown>>[];
 	assert.deepEqual(constantCommands.at(-1), {
 		type: 'tempo-event/update', eventId: 'tempo-root', changes: { bpm: { num: 257, den: 2 } },
 	});
@@ -367,7 +367,7 @@ test('exact Beat This identity, authenticated role, bounds, and current request 
 	));
 
 	const wrongRole = request();
-	wrongRole.outputs[0]!.claim.role = 'audio-tags';
+	wrongRole.outputs[0].claim.role = 'audio-tags';
 	assert.throws(() => createLocalAssistanceBeatReviewSession(dependencies, wrongRole), /claim/iu);
 	const outside = request(fence(), { points: [{
 		sample: 88_200, kind: 'beat', confidence: 1,
@@ -377,8 +377,8 @@ test('exact Beat This identity, authenticated role, bounds, and current request 
 
 	const mutable = request();
 	const session = createLocalAssistanceBeatReviewSession(dependencies, mutable);
-	mutable.models[0]!.artifactSha256s[0] = '56'.repeat(32);
-	await assert.rejects(session.accept([session.snapshot().proposals[0]!.id]),
+	mutable.models[0].artifactSha256s[0] = '56'.repeat(32);
+	await assert.rejects(session.accept([session.snapshot().proposals[0].id]),
 		/no longer matches/iu);
 });
 
@@ -392,12 +392,12 @@ test('fence, tempo-map, and owned-track state are revalidated before one replace
 		commit: (command: Readonly<Record<string, unknown>>) => commits.push(command),
 	};
 	const first = createLocalAssistanceBeatReviewSession(dependencies, request());
-	await first.accept([first.snapshot().proposals[0]!.id]);
-	const added = commits[0]!.track as Readonly<Record<string, unknown>>;
+	await first.accept([first.snapshot().proposals[0].id]);
+	const added = commits[0].track as Readonly<Record<string, unknown>>;
 
 	current = authority({ revision: 5, tracks: [added] });
 	const rerun = createLocalAssistanceBeatReviewSession(dependencies, request(fence(5)));
-	await rerun.accept([rerun.snapshot().proposals[1]!.id]);
+	await rerun.accept([rerun.snapshot().proposals[1].id]);
 	assert.equal(commits[1]?.type, 'batch');
 	assert.deepEqual((commits[1]?.commands as readonly Readonly<Record<string, unknown>>[])
 		.map(({ type }) => type), ['track/remove', 'track/add']);
@@ -405,7 +405,7 @@ test('fence, tempo-map, and owned-track state are revalidated before one replace
 	current = authority();
 	const staleFence = createLocalAssistanceBeatReviewSession(dependencies, request());
 	current = authority({ revision: 5 });
-	await assert.rejects(staleFence.accept([staleFence.snapshot().proposals[0]!.id]),
+	await assert.rejects(staleFence.accept([staleFence.snapshot().proposals[0].id]),
 		/no longer matches/iu);
 
 	current = authority();

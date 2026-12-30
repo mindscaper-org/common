@@ -127,7 +127,7 @@ test('an historical 8 GiB sparse desktop Scape is range-inspected and rejected b
 		},
 		fetch: fetchRange,
 	});
-	const projectService = createScapeProjectFileService<SparseScapeInspection, never>({
+	const projectService = createScapeProjectFileService({
 		lifetime: new EditorControllerLifetime(),
 		store: {
 			async loadProject(id: string) {

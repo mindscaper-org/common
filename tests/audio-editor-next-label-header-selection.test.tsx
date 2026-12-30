@@ -48,7 +48,7 @@ test('a plain label-track header retires the prior audio selection before Delete
 		for (const modifier of ['ctrlKey', 'metaKey', 'shiftKey']) {
 			controller.actions.timeline.selectClip(clip.id);
 			await act(async () => { reactProps(header).onClick?.({ target: name, currentTarget: header, [modifier]: true }); });
-			assert.deepEqual(controller.project?.selection.trackIds, [project.tracks[0]!.id, track.id], modifier);
+			assert.deepEqual(controller.project?.selection.trackIds, [project.tracks[0].id, track.id], modifier);
 			assert.equal(controller.project?.selection.endFrame, 9600, 'modified header selection preserves the effective audio range');
 		}
 		await act(async () => { reactProps(header).onClick?.({ target: name, currentTarget: header }); });

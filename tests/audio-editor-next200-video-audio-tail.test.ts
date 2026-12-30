@@ -31,7 +31,7 @@ for (const route of ['native', 'container', 'fallback'] as const) for (const pic
 		assert.ok(audio); assert.equal(audio.frameCount, 96_000);
 		const stored = fixture.sourceBuffers.get(String(audio.id)) as AudioBufferLike;
 		assert.equal(stored.getChannelData(0)[95_999], .25); assert.equal(stored.length, 96_000);
-		const commands = fixture.commits[0]!.command.commands as readonly Readonly<Record<string, unknown>>[];
+		const commands = fixture.commits[0].command.commands as readonly Readonly<Record<string, unknown>>[];
 		const clips = commands.filter(command => command.type === 'clip/add').map(command => command.clip as Readonly<Record<string, unknown>>);
 		const audioClip = clips.find(clip => clip.kind === 'audio'), videoClip = clips.find(clip => clip.kind === 'video');
 		assert.equal(audioClip?.durationFrames, 48_000 * picture);
@@ -41,6 +41,6 @@ for (const route of ['native', 'container', 'fallback'] as const) for (const pic
 }
 
 function buffer(channels: readonly Float32Array[]): AudioBufferLike {
-	return { length: channels[0]!.length, sampleRate: 48_000, numberOfChannels: channels.length,
-		getChannelData: channel => channels[channel]! };
+	return { length: channels[0].length, sampleRate: 48_000, numberOfChannels: channels.length,
+		getChannelData: channel => channels[channel] };
 }

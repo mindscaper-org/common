@@ -136,16 +136,16 @@ test('unreported video characteristics are explicit and do not claim ownership',
 test('current validation rejects source-characteristic drift instead of repairing it', () => {
 	const project = folderProject();
 	const missing = structuredClone(project) as Record<string, unknown>;
-	delete ((missing.sources as Record<string, unknown>[])[0]!).characteristics;
+	delete ((missing.sources as Record<string, unknown>[])[0]).characteristics;
 	assert.throws(() => validateVideoSourceCharacteristicsV14(missing), /characteristics.*required/iu);
 	assert.throws(() => validateCurrentAudioEditorProject(missing), /owned feature|characteristics/iu);
 
 	const codecDrift = structuredClone(project) as Record<string, unknown>;
-	(codecDrift.sources as Record<string, unknown>[])[0]!.videoCodec = 'hevc';
+	(codecDrift.sources as Record<string, unknown>[])[0].videoCodec = 'hevc';
 	assert.throws(() => validateCurrentAudioEditorProject(codecDrift), /videoCodec.*disagrees/iu);
 
 	const nonCanonical = structuredClone(project) as Record<string, unknown>;
-	const characteristics = (nonCanonical.sources as Record<string, unknown>[])[0]!
+	const characteristics = (nonCanonical.sources as Record<string, unknown>[])[0]
 		.characteristics as Record<string, unknown>;
 	characteristics.pixelAspectRatio = { num: 2, den: 2 };
 	assert.throws(() => validateCurrentAudioEditorProject(nonCanonical), /canonical reported form/iu);
@@ -153,7 +153,7 @@ test('current validation rejects source-characteristic drift instead of repairin
 
 test('hierarchy projection and metadata order remain exact current authority', () => {
 	const project = folderProject();
-	const sequence = project.sequences[0]!;
+	const sequence = project.sequences[0];
 	assert.throws(
 		() => validateCurrentAudioEditorProject({ ...project, trackFolderStateProjectionVersion: 1 }),
 		/persisted project.*runtime projection marker/iu,

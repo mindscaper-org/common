@@ -183,13 +183,13 @@ test('fs.watch is only a hint and the coordinator always schedules an authoritat
 	assert.deepEqual(watchers.map(({ path, recursive }) => ({ path, recursive })), [{ path: ROOT, recursive: false }]);
 	assert.deepEqual(delays, [NATIVE_WATCH_RECONCILE_INTERVAL_MS]);
 
-	watchers[0]!.hint();
+	watchers[0].hint();
 	assert.deepEqual(delays, [NATIVE_WATCH_RECONCILE_INTERVAL_MS, 0]);
 	await coordinator.reconcileNow();
 	assert.equal(sweeps, 2);
 	assert.equal(delays.at(-1), NATIVE_WATCH_RECONCILE_INTERVAL_MS);
 	coordinator.stop();
-	assert.equal(watchers[0]!.closed, true);
+	assert.equal(watchers[0].closed, true);
 	database.close();
 });
 
@@ -365,7 +365,7 @@ test('publication verifies a temporary sibling and recognizes the same completed
 	const plan = createNativeMediaPublicationPlan({
 		jobId: jobId('1a'), relativeDestination: 'exports/reel.mp4', planFingerprint: SHA_A,
 	});
-	const files = new Map<string, { byteLength: number; sha256: string; symbolicLink: boolean }>([
+	const files = new Map([
 		[plan.temporaryRelativePath, { byteLength: 5, sha256: SHA_B, symbolicLink: false }],
 	]);
 	let renames = 0;

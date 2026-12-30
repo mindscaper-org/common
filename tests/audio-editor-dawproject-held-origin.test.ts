@@ -21,7 +21,7 @@ test('a gain point dragged away from the origin survives own DAWproject File Ope
     const descriptor = stripParameterDescriptor(address);
     let i = 0;
     let lane = createAutomationLaneAtFrameV21({ address, descriptor, sampleRate: 8000, currentValue: 1, frame: 0, value: 0.5, createId: () => `automation-${++i}` });
-    lane = moveAutomationLanePointV21(lane, { descriptor, sampleRate: 8000, pointId: lane.points[0]!.id, frame: 8000, value: 0.5 });
+    lane = moveAutomationLanePointV21(lane, { descriptor, sampleRate: 8000, pointId: lane.points[0].id, frame: 8000, value: 0.5 });
     let project = createSoundscaperProject({ sampleRate: 8000,
         sources: [createAudioSource({ id: 'source', storageKey: 'source', sampleRate: 8000, channelCount: 1, frameCount: 16000 })],
         tracks: [createAudioTrack({ id: 'voice', name: 'Voice', clipIds: ['clip'] }, 8000)],

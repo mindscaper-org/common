@@ -110,7 +110,7 @@ test('two clips sharing one source read distinct PCM windows after a single meta
 	assert.equal(f.createdProviders(), 1);
 	assert.equal(f.readProviders.length, 2);
 	assert.strictEqual(f.readProviders[0], f.readProviders[1]);
-	assert.doesNotThrow(() => f.readProviders[0]!.readStorageChunk(0));
+	assert.doesNotThrow(() => f.readProviders[0].readStorageChunk(0));
 });
 
 test('an oversized peak window and an exact PCM window share their source lookup', async () => {

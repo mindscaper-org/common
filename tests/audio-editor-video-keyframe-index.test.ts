@@ -70,7 +70,7 @@ test('aligning runs only ever retains more, never less', () => {
 			],
 		},
 	});
-	const source = plan.sources[0]!;
+	const source = plan.sources[0];
 	const aligned = alignTrimMediaRunsToKeyframes(source, [0, 10, 20]);
 
 	assert.deepEqual(aligned, [
@@ -100,7 +100,7 @@ test('runs that meet after widening are merged rather than left as two cuts', ()
 			],
 		},
 	});
-	const aligned = alignTrimMediaRunsToKeyframes(plan.sources[0]!, [0, 10, 20]);
+	const aligned = alignTrimMediaRunsToKeyframes(plan.sources[0], [0, 10, 20]);
 
 	// Widened but still separated by a gap, so both runs survive as two cuts.
 	assert.deepEqual(aligned, [
@@ -120,7 +120,7 @@ test('runs that meet after widening are merged rather than left as two cuts', ()
 	// Here the first run reaches 10 and the second widens back to it, so the two
 	// become one: a boundary between frames the file treats as a single run is
 	// exactly what a merge exists to prevent.
-	assert.deepEqual(alignTrimMediaRunsToKeyframes(touching.sources[0]!, [0, 10, 20]), [
+	assert.deepEqual(alignTrimMediaRunsToKeyframes(touching.sources[0], [0, 10, 20]), [
 		{ startFrame: 0, endFrame: 14 },
 	]);
 });
@@ -132,5 +132,5 @@ test('aligning without a keyframe index is refused rather than guessed', () => {
 			clips: [{ id: 'c1', sourceId: 'a', sourceStartFrame: 5, sourceDurationFrames: 5 }],
 		},
 	});
-	assert.throws(() => alignTrimMediaRunsToKeyframes(plan.sources[0]!, []), /keyframe index/u);
+	assert.throws(() => alignTrimMediaRunsToKeyframes(plan.sources[0], []), /keyframe index/u);
 });

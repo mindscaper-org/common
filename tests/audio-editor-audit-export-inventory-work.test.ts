@@ -59,7 +59,7 @@ test('assistance asset binding retains every digest and range check with one sou
 	}));
 	assert.equal(validateAssistanceAssetSourceBindingsV1(assets, measured), true);
 	assert.ok(descriptorReads <= count * 2, `received ${descriptorReads} source ID descriptor reads`);
-	assert.throws(() => validateAssistanceAssetSourceBindingsV1([{ ...assets[0]!, sourceSha256: 'cd'.repeat(32) }], measured), /digest does not match/u);
+	assert.throws(() => validateAssistanceAssetSourceBindingsV1([{ ...assets[0], sourceSha256: 'cd'.repeat(32) }], measured), /digest does not match/u);
 });
 
 test('native Audacity saving collects referenced audio source IDs before storage preflight', async () => {

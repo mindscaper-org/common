@@ -38,7 +38,7 @@ export async function legacyIndependentAudioCustody(context: TestContext, option
 		? createFixtureSamples(9600, (frame) => (frame % 31 - 15) / 32) : new Float32Array(4800).fill(-.5);
 	const independentAu = new Uint8Array(await dataFile.arrayBuffer());
 	const view = new DataView(independentAu.buffer);
-	if (options.format === 'au') for (let frame = 0; frame < independentPcm.length; frame++) view.setFloat32(24 + frame * 4, independentPcm[frame]!);
+	if (options.format === 'au') for (let frame = 0; frame < independentPcm.length; frame++) view.setFloat32(24 + frame * 4, independentPcm[frame]);
 	const independent = new File([options.format === 'wav'
 		? Uint8Array.from(encodeWav([independentPcm], { sampleRate: 48_000, bitDepth: 32, float: true, dither: false })) : independentAu],
 	'Independent.au', { type: options.format === 'wav' ? 'audio/wav' : 'audio/basic' });

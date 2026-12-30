@@ -43,10 +43,10 @@ test('audio comparison reports maximum error and exact PDC impulse positions', (
 
 	const shifted = fixture.reference.map((channel) => channel.slice());
 	const expected = M4_PRODUCTION_PARITY_SPECIFICATION.outputImpulseFrames[0];
-	shifted[0]![expected + 1] = shifted[0]![expected]!;
-	shifted[0]![expected] = 0;
+	shifted[0][expected + 1] = shifted[0][expected];
+	shifted[0][expected] = 0;
 	assert.equal(compareM4ProductionParityAudio(shifted, fixture.reference).pdcErrorSamples, 1);
-	shifted[1]![123] += 0.01;
+	shifted[1][123] += 0.01;
 	assert.ok(compareM4ProductionParityAudio(shifted, fixture.reference).maximumAbsoluteSampleError >= 0.01);
 });
 
@@ -54,14 +54,14 @@ test('audio comparison finds gross impulse shifts outside the former local searc
 	const fixture = createM4ProductionParityAudioFixture();
 	const shifted = fixture.reference.map((channel) => channel.slice());
 	const expected = M4_PRODUCTION_PARITY_SPECIFICATION.outputImpulseFrames[0];
-	shifted[0]![expected] = 0.001;
-	shifted[0]![expected + 100] = 1;
+	shifted[0][expected] = 0.001;
+	shifted[0][expected + 100] = 1;
 
 	assert.equal(compareM4ProductionParityAudio(
 		shifted,
 		fixture.reference,
 	).pdcErrorSamples, 100);
-	shifted[0]![expected + 110] = -1;
+	shifted[0][expected + 110] = -1;
 	assert.equal(compareM4ProductionParityAudio(
 		shifted,
 		fixture.reference,
@@ -177,12 +177,12 @@ function projectFixtureFromProductionPlan(
 	const output = input.map((channel) => new Float32Array(channel.length));
 	const rate = M4_PRODUCTION_PARITY_SPECIFICATION.sampleRate;
 	const events = plan.gainEvents.map((event) => ({ ...event, frame: Math.round(event.time * rate) }));
-	for (let inputFrame = 0; inputFrame + plan.pdcLatencyFrames < output[0]!.length; inputFrame += 1) {
+	for (let inputFrame = 0; inputFrame + plan.pdcLatencyFrames < output[0].length; inputFrame += 1) {
 		const outputFrame = inputFrame + plan.pdcLatencyFrames;
 		const edgeLevel = scheduledGainAtFrame(events, outputFrame);
 		const gain = 0.75 * (0.5 + 0.5 * edgeLevel);
 		for (let channel = 0; channel < output.length; channel += 1) {
-			output[channel]![outputFrame] = Math.fround(input[channel]![inputFrame]! * gain);
+			output[channel][outputFrame] = Math.fround(input[channel][inputFrame] * gain);
 		}
 	}
 	return output;
@@ -192,7 +192,7 @@ function scheduledGainAtFrame(
 	events: readonly { readonly kind: 'set' | 'linear'; readonly value: number; readonly frame: number }[],
 	frame: number,
 ): number {
-	let previous = events[0]!;
+	let previous = events[0];
 	for (const event of events.slice(1)) {
 		if (frame > event.frame) {
 			previous = event;

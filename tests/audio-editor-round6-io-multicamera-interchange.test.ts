@@ -32,7 +32,7 @@ for (const mode of ['ordinary', 'initial', 'switched'] as const) {
 			assert.equal(Boolean(disclosure), mode !== 'ordinary');
 			if (disclosure) assert.deepEqual(disclosure.data, { activeSourceId: expected, memberCount: 2, outputClipId: 'take' });
 			assert.equal(saved.length, 1);
-			assert.equal(await saved[0]!.text(), result.text);
+			assert.equal(await saved[0].text(), result.text);
 			assert.deepEqual(project, before);
 		});
 	}

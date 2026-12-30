@@ -178,7 +178,7 @@ test('all capture plans and global identities validate before project, receipt, 
 	const fixture = serviceFixture();
 	const invalid = request();
 	const lanes = [...invalid.lanes];
-	lanes[1] = { ...lanes[1]!, publications: [publication('b-1', 100, SHA_B)] };
+	lanes[1] = { ...lanes[1], publications: [publication('b-1', 100, SHA_B)] };
 	await assert.rejects(
 		fixture.service.finalize({ ...invalid, lanes }),
 		/requires exactly 2 caller-supplied take IDs/u,
@@ -188,7 +188,7 @@ test('all capture plans and global identities validate before project, receipt, 
 	const collision = request();
 	const collisionLanes = [...collision.lanes];
 	collisionLanes[1] = {
-		...collisionLanes[1]!,
+		...collisionLanes[1],
 		publications: [
 			{ ...publication('b-1', 100, SHA_B), mediaId: 'take-a-1' },
 			publication('b-2', 100, SHA_B),
@@ -203,10 +203,10 @@ test('all capture plans and global identities validate before project, receipt, 
 	const malformed = request();
 	const malformedLanes = [...malformed.lanes];
 	malformedLanes[0] = {
-		...malformedLanes[0]!,
+		...malformedLanes[0],
 		publications: [
-			{ ...malformedLanes[0]!.publications[0]!, sha256: 'NOT-A-DIGEST' },
-			...malformedLanes[0]!.publications.slice(1),
+			{ ...malformedLanes[0].publications[0], sha256: 'NOT-A-DIGEST' },
+			...malformedLanes[0].publications.slice(1),
 		],
 	};
 	await assert.rejects(
@@ -219,7 +219,7 @@ test('all capture plans and global identities validate before project, receipt, 
 test('finalization snapshots mutable publication descriptors before its first await', async () => {
 	const fixture = serviceFixture();
 	const input = request();
-	const first = input.lanes[0]!.publications[0] as {
+	const first = input.lanes[0].publications[0] as {
 		mediaId: string;
 		byteLength: number;
 		sha256: string;
@@ -361,7 +361,7 @@ function serviceFixture(overrides: FixtureOverrides = {}): Fixture {
 		async stageMedia(operation) {
 			operation.ownership.assertCurrent();
 			staged.push(operation);
-			stages.add(operation.envelope.entries[operation.entryIndex]!.stageReceipt.sourceToken);
+			stages.add(operation.envelope.entries[operation.entryIndex].stageReceipt.sourceToken);
 			events.push(`stage:${operation.pass.takeId}`);
 			await overrides.stageMedia?.(operation, fixtureRef.current!);
 		},
@@ -369,7 +369,7 @@ function serviceFixture(overrides: FixtureOverrides = {}): Fixture {
 			operation.ownership.assertCurrent();
 			events.push(`media:publish:${operation.pass.takeId}`);
 			await overrides.publishMedia?.(operation, fixtureRef.current!);
-			const entry = operation.envelope.entries[operation.entryIndex]!;
+			const entry = operation.envelope.entries[operation.entryIndex];
 			stages.delete(entry.stageReceipt.sourceToken);
 			media.set(entry.journal.binding.mediaId, entry.journal.binding);
 			return entry.journal.binding;

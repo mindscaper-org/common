@@ -112,11 +112,11 @@ test('hold segments project an exact horizontal then vertical step', () => {
 		width: 112,
 		height: 100,
 	});
-	const boundary = projection.spans[0]!.samples.filter(({ frame }) => frame === 50);
+	const boundary = projection.spans[0].samples.filter(({ frame }) => frame === 50);
 	assert.deepEqual(boundary.map(({ x, y, value }) => [x, y, value]), [
 		[62, 100, -1], [62, 20, 1],
 	]);
-	assert.match(trackAutomationPathData(projection.spans[0]!.samples), /L 62 100 L 62 20/u);
+	assert.match(trackAutomationPathData(projection.spans[0].samples), /L 62 100 L 62 20/u);
 });
 
 test('musical-beat edits retain beat positions while projecting and evaluating in frames', () => {

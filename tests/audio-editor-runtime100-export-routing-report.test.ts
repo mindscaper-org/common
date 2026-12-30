@@ -19,7 +19,7 @@ function routingProject(count: number) {
 test('R03 routing diagnostics index immutable output identities instead of rescanning per edge', context => {
 	const results: ReturnType<typeof createDawprojectExport>[] = [];
 	const count = visits('find', () => { results.push(createDawprojectExport({ project: routingProject(200) })); });
-	const result = results[0]!;
+	const result = results[0];
 	const digest = createHash('sha256').update(result.projectXml).update(JSON.stringify(result.report)).digest('hex');
 	context.diagnostic(`R03 find visits: ${count}; exact XML/report digest: ${digest}`);
 	assert.equal(digest, '087d88de5f490c8c11b51d5497367aa9ff1555a82833d04731d127c05eb14f5b');

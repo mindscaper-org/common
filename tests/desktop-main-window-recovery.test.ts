@@ -15,13 +15,13 @@ for (const quitting of [false, true]) test(`renderer replacement retires the pen
 	if (quitting) close.beginQuit();
 	close.intercept(event, true, send);
 	assert.equal(close.isIntentionalShutdown, false);
-	const original = requests[0]!;
+	const original = requests[0];
 	assert.equal(original.reason, quitting ? 'quit' : 'window-close');
 
 	close.retireRenderer();
 	assert.equal(close.isIntentionalShutdown, false);
 	close.intercept(event, true, send);
-	const replacement = requests[1]!;
+	const replacement = requests[1];
 	assert.equal(replacement.reason, 'window-close');
 	assert.notEqual(replacement.requestId, original.requestId);
 	assert.equal(close.respond({ requestId: original.requestId, allow: true }), null);

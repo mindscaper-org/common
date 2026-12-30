@@ -33,7 +33,7 @@ test('reviewed FLAC, Vorbis and MP3 ignore native support advertisements before 
 			}, { loadPayload: async (_format, url) => new Uint8Array(await readFile(url)) });
 			const prepared = await prepareStreamedAudioImport(new File([encoded], `native.${entry.extension}`, { type: entry.type }));
 			let frames = 0;
-			await prepared.stream({ chunkFrames: 2048, onChunk(channels) { frames += channels[0]!.length; } });
+			await prepared.stream({ chunkFrames: 2048, onChunk(channels) { frames += channels[0].length; } });
 			assert.equal(frames, 4800, entry.format);
 		}
 		assert.equal(nativeOpened, 0);
@@ -70,10 +70,10 @@ for (const entry of cases) test(`reviewed ${entry.format} fallback decodes packe
 		let firstSample: number | undefined;
 		await prepared.stream({ chunkFrames: 16_384, onChunk(channels) {
 			assert.equal(channels.length, 2);
-			decodedFrames += channels[0]!.length;
-			maximumChunkFrames = Math.max(maximumChunkFrames, channels[0]!.length);
-			firstSample ??= channels[1]![0];
-			for (const sample of channels[0]!) energy += sample * sample;
+			decodedFrames += channels[0].length;
+			maximumChunkFrames = Math.max(maximumChunkFrames, channels[0].length);
+			firstSample ??= channels[1][0];
+			for (const sample of channels[0]) energy += sample * sample;
 		} });
 		assert.equal(decodedFrames, prepared.descriptor.frameCount);
 		assert.ok(decodedFrames >= frames - 1 && decodedFrames <= frames + 2304);
@@ -89,14 +89,14 @@ test('reviewed Opus packet decoding preserves the OpusHead output gain', async (
 		frameCount: 48_000, channelCount: 2, sampleRate: 48_000, settings: { bitrateKbps: 128, vbrMode: 1 }, maximumOutputBytes: 2 * 1024 ** 2,
 	}, { loadPayload: async (_format, url) => new Uint8Array(await readFile(url)) });
 	const adjusted = encoded.slice();
-	const segments = adjusted[26]!;
+	const segments = adjusted[26];
 	const body = 27 + segments;
 	new DataView(adjusted.buffer).setInt16(body + 16, 6 * 256, true);
 	let pageSize = body;
-	for (let index = 0; index < segments; index += 1) pageSize += adjusted[27 + index]!;
+	for (let index = 0; index < segments; index += 1) pageSize += adjusted[27 + index];
 	let checksum = 0;
 	for (let index = 0; index < pageSize; index += 1) {
-		checksum ^= (index >= 22 && index < 26 ? 0 : adjusted[index]!) << 24;
+		checksum ^= (index >= 22 && index < 26 ? 0 : adjusted[index]) << 24;
 		for (let bit = 0; bit < 8; bit += 1) checksum = (checksum << 1) ^ (checksum & 0x8000_0000 ? 0x04c1_1db7 : 0);
 	}
 	new DataView(adjusted.buffer).setUint32(22, checksum >>> 0, true);
@@ -107,13 +107,13 @@ test('reviewed Opus packet decoding preserves the OpusHead output gain', async (
 			const prepared = await prepareStreamedAudioImport(new File([input], 'gain.opus', { type: 'audio/ogg' }));
 			let total = 0;
 			await prepared.stream({ chunkFrames: 16_384, onChunk(channels) {
-				for (const sample of channels[0]!) total += sample * sample;
+				for (const sample of channels[0]) total += sample * sample;
 			} });
 			return total;
 		};
 		assert.ok(Math.abs((await energy(adjusted)) / (await energy(encoded)) - 10 ** 0.6) < 0.0001);
 		const damaged = encoded.slice();
-		damaged[damaged.length - 1]! ^= 1;
+		damaged[damaged.length - 1] ^= 1;
 		await assert.rejects(prepareStreamedAudioImport(new File([damaged], 'damaged.opus', { type: 'audio/ogg' })), /Ogg source page checksum failed/);
 	} finally { globalThis.fetch = originalFetch; }
 });

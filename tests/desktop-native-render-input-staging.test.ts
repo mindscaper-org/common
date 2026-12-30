@@ -52,7 +52,7 @@ test('V7 evaluated RGBA and WAV staging survives restart and materializes exact 
 				stageId: STAGE_ID, inputIndex: index, binding: descriptor.binding,
 			}, receiver);
 			await sendHelperDataPlaneFile({
-				binding: descriptor.binding, port: sender, path: sources[index]!,
+				binding: descriptor.binding, port: sender, path: sources[index],
 			});
 			await received;
 		}
@@ -74,7 +74,7 @@ test('V7 evaluated RGBA and WAV staging survives restart and materializes exact 
 			'evaluated-rgba-frame-pack', 'staged-audio-mix',
 		]);
 		assert.deepEqual(grants.map(({ type }) => type), ['file', 'file']);
-		if (grants[0]!.type !== 'file' || grants[1]!.type !== 'file')
+		if (grants[0].type !== 'file' || grants[1].type !== 'file')
 			throw new Error('Durable render-input staging must materialize file grants.');
 		assert.deepEqual(await readFile(grants[0].path), carrier);
 		assert.deepEqual(await readFile(grants[1].path), audio);
@@ -106,9 +106,9 @@ test('V8 stages audio only, rejects carriers, and silent V8 has no durable stage
 		assert.deepEqual(admission.inputs.map(({ role }) => role), ['staged-audio-mix']);
 		const [sender, receiver] = portPair();
 		const received = staging.receive(OWNER, {
-			stageId: admission.stageId, inputIndex: 0, binding: admission.inputs[0]!.binding,
+			stageId: admission.stageId, inputIndex: 0, binding: admission.inputs[0].binding,
 		}, receiver);
-		await sendHelperDataPlaneFile({ binding: admission.inputs[0]!.binding, port: sender, path: source! });
+		await sendHelperDataPlaneFile({ binding: admission.inputs[0].binding, port: sender, path: source });
 		await received;
 		await staging.finalize(OWNER, { stageId: admission.stageId });
 		await staging.claim(OWNER, claimRequest(envelope));
@@ -162,7 +162,7 @@ test('V7 staging rejects wrong owners, replayed streams, and tampered durable by
 		const admission = await staging.begin(OWNER, beginRequest(envelope, [
 			input('evaluated-rgba-frame-pack', carrier),
 		]));
-		const binding = admission.inputs[0]!.binding;
+		const binding = admission.inputs[0].binding;
 		const [, refused] = portPair();
 		await assert.rejects(() => staging.receive({}, {
 			stageId: STAGE_ID, inputIndex: 0, binding,
@@ -171,7 +171,7 @@ test('V7 staging rejects wrong owners, replayed streams, and tampered durable by
 		const received = staging.receive(OWNER, {
 			stageId: STAGE_ID, inputIndex: 0, binding,
 		}, receiver);
-		await sendHelperDataPlaneFile({ binding, port: sender, path: source! });
+		await sendHelperDataPlaneFile({ binding, port: sender, path: source });
 		await received;
 		const [, replay] = portPair();
 		await assert.rejects(() => staging.receive(OWNER, {
@@ -226,7 +226,7 @@ test('V7 staging bounds pending stages and aggregate declared durable bytes befo
 		await assert.rejects(() => staging.begin(OWNER, beginRequest(envelope, [
 			input('evaluated-rgba-frame-pack', carrier),
 		])), /pending.*ceiling/iu);
-		await staging.abandon(OWNER, { stageId: admissions[0]!.stageId });
+		await staging.abandon(OWNER, { stageId: admissions[0].stageId });
 		await staging.begin(OWNER, beginRequest(envelope, [
 			input('evaluated-rgba-frame-pack', carrier),
 		]));
@@ -291,7 +291,7 @@ test('a claim rollback racing renderer loss settles the now-ownerless stage', as
 		const carrier = framePack(envelope);
 		const [source] = await sourceFiles(senderRoot, [carrier]);
 		const staging = new FramescaperNativeRenderInputStaging({ root, mintStageId: () => STAGE_ID });
-		await stageExact(staging, OWNER, envelope, carrier, source!);
+		await stageExact(staging, OWNER, envelope, carrier, source);
 		await staging.claim(OWNER, claimRequest(envelope));
 		assert.equal(await staging.abandonOwner(OWNER), 0);
 		await staging.rollbackClaim(OWNER, { stageId: STAGE_ID });
@@ -324,8 +324,8 @@ test('V7 staging reclaims expired, finalized, and claimed-without-queue owned st
 		});
 		await assert.rejects(() => access(join(root, `stage-${expired.stageId}`)), /ENOENT/u);
 
-		const finalized = await stageExact(staging, OWNER, envelope, carrier, source!);
-		const claimed = await stageExact(staging, OWNER, envelope, carrier, source!);
+		const finalized = await stageExact(staging, OWNER, envelope, carrier, source);
+		const claimed = await stageExact(staging, OWNER, envelope, carrier, source);
 		await staging.claim(OWNER, claimRequest(envelope, claimed.stageId));
 		await mkdir(join(root, `stage-${'ff'.repeat(20)}`));
 		await writeFile(join(root, `stage-${'ff'.repeat(20)}`, 'foreign.txt'), 'foreign');
@@ -353,7 +353,7 @@ test('V7 staging preserves an exact live restart stage and remove is authenticat
 		const carrier = framePack(envelope);
 		const [source] = await sourceFiles(senderRoot, [carrier]);
 		const staging = new FramescaperNativeRenderInputStaging({ root, mintStageId: () => STAGE_ID });
-		await stageExact(staging, OWNER, envelope, carrier, source!);
+		await stageExact(staging, OWNER, envelope, carrier, source);
 		await staging.claim(OWNER, claimRequest(envelope));
 		assert.equal(await staging.abandonOwner(OWNER), 0,
 			'a claimed stage belongs to its durable queue row, not the lost renderer');
@@ -389,7 +389,7 @@ test('paused V7 cleanup preserves the durable stage while cancellation removes i
 		const carrier = framePack(envelope);
 		const [source] = await sourceFiles(senderRoot, [carrier]);
 		const staging = new FramescaperNativeRenderInputStaging({ root, mintStageId: () => STAGE_ID });
-		await stageExact(staging, OWNER, envelope, carrier, source!);
+		await stageExact(staging, OWNER, envelope, carrier, source);
 		await staging.claim(OWNER, claimRequest(envelope));
 		const record = queueRecord(envelope);
 
@@ -489,9 +489,9 @@ async function stageExact(
 	]));
 	const [sender, receiver] = portPair();
 	const received = staging.receive(owner, {
-		stageId: admission.stageId, inputIndex: 0, binding: admission.inputs[0]!.binding,
+		stageId: admission.stageId, inputIndex: 0, binding: admission.inputs[0].binding,
 	}, receiver);
-	await sendHelperDataPlaneFile({ binding: admission.inputs[0]!.binding, port: sender, path: source });
+	await sendHelperDataPlaneFile({ binding: admission.inputs[0].binding, port: sender, path: source });
 	await received;
 	await staging.finalize(owner, { stageId: admission.stageId });
 	return admission;

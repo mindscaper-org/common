@@ -22,8 +22,8 @@ test('MP4 native YUV midtones apply independent709 matrix and inverse transfer b
 		assert.deepEqual(result.classifications, ['native-yuv-bt709-to-srgb', 'native-yuv-bt709-to-srgb']);
 		for (const pixels of result.colors) {
 			for (const [index, expected] of [[183.87976385987335, 46.29020941056953, 6.7434172243966035], [7.643378871493786, 46.023733739313364, 184.38137274931458]].entries()) {
-				for (let channel = 0; channel < 3; channel++) assert.ok(Math.abs(pixels[index]![channel]! - expected[channel]!) < 1e-8);
-				assert.equal(pixels[index]![3], 255);
+				for (let channel = 0; channel < 3; channel++) assert.ok(Math.abs(pixels[index][channel] - expected[channel]) < 1e-8);
+				assert.equal(pixels[index][3], 255);
 			}
 		}
 	}
@@ -33,8 +33,8 @@ test('MP4 same-plane Canvas agreement cannot replace the authored file-color ora
 	const report = observation();
 	for (const frame of report.frames) for (const pixel of frame.pixels) { pixel.yuv = [16, 128, 128]; pixel.canvas = [0, 0, 0, 255]; pixel.control = [0, 0, 0, 255]; }
 	const result = avc64SrgbColors(report, plan);
-	assert.throws(() => { for (const frame of result.colors) assert.ok(Math.abs(frame[0]![0]! - 191) <= 20, 'authored sRGB20 fidelity'); }, /authored sRGB20/u);
-	assert.throws(() => { for (const frame of result.colors) assert.ok(Math.abs(frame[0]![0]! - 255) <= 12, 'authored sRGB12 fidelity'); }, /authored sRGB12/u);
+	assert.throws(() => { for (const frame of result.colors) assert.ok(Math.abs(frame[0][0] - 191) <= 20, 'authored sRGB20 fidelity'); }, /authored sRGB20/u);
+	assert.throws(() => { for (const frame of result.colors) assert.ok(Math.abs(frame[0][0] - 255) <= 12, 'authored sRGB12 fidelity'); }, /authored sRGB12/u);
 });
 
 test('MP4 native RGB outputs are explicitly classified and strictly measured in their declared transfer', () => {
@@ -46,7 +46,7 @@ test('MP4 native RGB outputs are explicitly classified and strictly measured in 
 		}
 		const result = avc64SrgbColors(report, plan);
 		assert.ok(result.classifications.every(value => value.includes('native-rgb') && value.endsWith('no-yuv-proof')));
-		assert.throws(() => { for (const frame of result.colors) assert.ok(Math.abs(frame[0]![0]! - 191) <= 20, 'authored RGB fidelity'); }, /authored RGB/u);
+		assert.throws(() => { for (const frame of result.colors) assert.ok(Math.abs(frame[0][0] - 191) <= 20, 'authored RGB fidelity'); }, /authored RGB/u);
 	}
 });
 
@@ -85,20 +85,20 @@ test('MP4 native RGB refuses unknown transfer, conflicting primaries/matrix/rang
 test('MP4 file-color measurement refuses changed metadata, frame order/count/geometry, invalid samples or presentation', () => {
 	const changes: ((report: Avc64ColorObservation) => void)[] = [
 		r => { r.fileColorSpace.transfer = null; }, r => { r.fileColorSpace.fullRange = true; },
-		r => { r.frames[0]!.colorSpace.matrix = 'smpte170m'; }, r => { r.frames[0]!.colorSpace.transfer = 'smpte170m'; },
-		r => { r.frames[0]!.pixels[0]!.yuv = [16, Number.NaN, 128]; }, r => { r.frames[0]!.pixels[0]!.yuv = [16, 128]; },
-		r => { r.frames[1]!.timestamp = 499_999; }, r => { r.frames[0]!.duration = 499_999; }, r => { r.frames.reverse(); },
-		r => { r.frames[0]!.width = 65; }, r => { r.frames.pop(); }, r => { r.frames[0]!.format = 'I422'; },
-		r => { r.frames[0]!.pixels.pop(); }, r => { r.frames[0]!.pixels[0]!.control = [175, 31, 5, 255]; },
-		r => { r.frames[0]!.pixels[0]!.canvas[3] = 254; },
+		r => { r.frames[0].colorSpace.matrix = 'smpte170m'; }, r => { r.frames[0].colorSpace.transfer = 'smpte170m'; },
+		r => { r.frames[0].pixels[0].yuv = [16, Number.NaN, 128]; }, r => { r.frames[0].pixels[0].yuv = [16, 128]; },
+		r => { r.frames[1].timestamp = 499_999; }, r => { r.frames[0].duration = 499_999; }, r => { r.frames.reverse(); },
+		r => { r.frames[0].width = 65; }, r => { r.frames.pop(); }, r => { r.frames[0].format = 'I422'; },
+		r => { r.frames[0].pixels.pop(); }, r => { r.frames[0].pixels[0].control = [175, 31, 5, 255]; },
+		r => { r.frames[0].pixels[0].canvas[3] = 254; },
 	];
 	for (const change of changes) { const report = observation(); change(report); assert.throws(() => avc64SrgbColors(report, plan)); }
 });
 
 test('MP4 image mode proves only first1fps frame and refuses an implicit extra-frame downgrade', () => {
 	const firstPlan: Avc64PixelPlan = { mode: 'first-at-1fps', points: [{ x: 32, y: 32 }] };
-	const report = observation(); report.frames = [report.frames[0]!]; report.frames[0]!.duration = 1_000_000;
-	report.frames[0]!.pixels = [report.frames[0]!.pixels[0]!];
+	const report = observation(); report.frames = [report.frames[0]]; report.frames[0].duration = 1_000_000;
+	report.frames[0].pixels = [report.frames[0].pixels[0]];
 	assert.equal(avc64SrgbColors(report, firstPlan).colors.length, 1);
 	assert.throws(() => avc64SrgbColors(report, plan), /decoded frame count/u);
 	assert.throws(() => avc64SrgbColors(report, { ...firstPlan, points: [{ x: 64, y: 32 }] }));

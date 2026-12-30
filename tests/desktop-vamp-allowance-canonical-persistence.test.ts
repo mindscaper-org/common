@@ -36,7 +36,7 @@ test('Vamp allowance persistence stores each complete authenticated catalog once
 		const admission = registry.recordLibrary(observation); assert.equal(admission.status, 'recorded');
 		if (admission.status !== 'recorded') return;
 		store.observe(observation, admission);
-		selected = admission.analyzers[0]!.installationId;
+		selected = admission.analyzers[0].installationId;
 		registry.allow(selected); registry.select(selected);
 	}
 	await store.capture(registry);
@@ -60,7 +60,7 @@ test('legacy allowance decisions migrate to canonical catalogs and catalog tampe
 	const registry = new DesktopVampAnalyzerRegistry({ isQuarantined: () => false });
 	const admission = registry.recordLibrary(observation); assert.equal(admission.status, 'recorded');
 	if (admission.status !== 'recorded') return;
-	const { analyzerId, installationId } = admission.analyzers[0]!;
+	const { analyzerId, installationId } = admission.analyzers[0];
 	let contents = JSON.stringify({ schemaVersion: 1, records: [{ digest: observation.librarySha256, analyzerId, installationId,
 		allowed: true, selected: true, observation }] });
 	const fileSystem = { statSync: () => ({ size: Buffer.byteLength(contents) }), readFileSync: () => contents,
@@ -74,7 +74,7 @@ test('legacy allowance decisions migrate to canonical catalogs and catalog tampe
 	await store.capture(restored);
 	const saved = JSON.parse(contents) as { schemaVersion: number; libraries: { observation: { libraryPath: string } }[] };
 	assert.equal(saved.schemaVersion, 2);
-	saved.libraries[0]!.observation.libraryPath = '/vamp/forged.so'; contents = JSON.stringify(saved);
+	saved.libraries[0].observation.libraryPath = '/vamp/forged.so'; contents = JSON.stringify(saved);
 	assert.equal(await createVampAnalyzerAllowanceStore(options).rebind(restored, installationId), false);
 	assert.equal(errors.length, 1, 'a changed catalog cannot reuse an authenticated hash reference');
 });

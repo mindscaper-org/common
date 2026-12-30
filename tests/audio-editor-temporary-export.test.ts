@@ -143,7 +143,7 @@ test('a transient temporary export scan failure retries during the same session'
 });
 
 test('startup recovery skips files still owned by a live export', async () => {
-	const files = new Map<string, Blob>([['old.wav', new Blob([Uint8Array.of(1)])]]);
+	const files = new Map([['old.wav', new Blob([Uint8Array.of(1)])]]);
 	const heldLocks = new Set<string>();
 	const directory = {
 		async *entries(): AsyncGenerator<[string, { kind: 'file' }]> {

@@ -57,7 +57,7 @@ test('linear spatial navigation exactly matches the original stable sorts over 3
 	}
 	for (let fixture = 0; fixture < 500; fixture++) {
 		const nodes = createFixtureArray(1 + fixture % 70, (index) => node(String(index), ((index * 31 + fixture * 13) % 17 - 8) * 40, ((index * 17 + fixture * 31) % 13 - 6) * 40));
-		const from = fixture % 7 === 0 ? 'missing' : nodes[fixture % nodes.length]!.key;
+		const from = fixture % 7 === 0 ? 'missing' : nodes[fixture % nodes.length].key;
 		for (const direction of directions) assert.equal(routingNavigationTarget(nodes, from, direction), reference(nodes, from, direction));
 	}
 });

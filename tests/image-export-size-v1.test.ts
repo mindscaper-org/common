@@ -67,12 +67,12 @@ test('a reflected sizing record cannot widen the captured target capacity', () =
 test('generated fit, long-edge and megapixel plans stay within their requested bounds', () => {
 	for (const [width, height] of [[1, 65_536], [65_536, 1], [137, 911], [911, 137], [3, 2], [2, 3], [1, 1]]) {
 		for (const ceiling of [1, 2, 7, 101, 1_000]) {
-			const fit = size(width!, height!, { kind: 'fit', width: ceiling, height: ceiling, allowUpscale: false });
+			const fit = size(width, height, { kind: 'fit', width: ceiling, height: ceiling, allowUpscale: false });
 			assert.ok(fit.width <= ceiling && fit.height <= ceiling);
-			assert.ok(fit.width <= width! && fit.height <= height!);
-			const edge = size(width!, height!, { kind: 'long-edge', pixels: ceiling, allowUpscale: false });
+			assert.ok(fit.width <= width && fit.height <= height);
+			const edge = size(width, height, { kind: 'long-edge', pixels: ceiling, allowUpscale: false });
 			assert.ok(Math.max(edge.width, edge.height) <= ceiling);
-			const mp = size(width!, height!, { kind: 'megapixels', megapixels: ceiling / 1_000_000, allowUpscale: true });
+			const mp = size(width, height, { kind: 'megapixels', megapixels: ceiling / 1_000_000, allowUpscale: true });
 			assert.ok(mp.width >= 1 && mp.height >= 1 && mp.width * mp.height <= ceiling);
 		}
 	}

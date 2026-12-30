@@ -20,8 +20,8 @@ test('concurrent graceful shutdown calls share one unresolved exit barrier', asy
 	const { router, processes } = routerHarness();
 	const result = router.run(request());
 	await untilRuntime(() => processes['onnxruntime-node'][0]?.workers.length === 1);
-	const process = processes['onnxruntime-node'][0]!;
-	process.workers[0]!.resolve('cuts');
+	const process = processes['onnxruntime-node'][0];
+	process.workers[0].resolve('cuts');
 	await result;
 	let release!: () => void;
 	process.shutdownImpl = () => new Promise((resolve) => { release = resolve; });
@@ -91,8 +91,8 @@ test('shutdown awaits an in-flight idle retirement and retains its failure', asy
 	});
 	const running = router.run(request());
 	await untilRuntime(() => processes['onnxruntime-node'][0]?.workers.length === 1);
-	const process = processes['onnxruntime-node'][0]!;
-	process.workers[0]!.resolve('cuts');
+	const process = processes['onnxruntime-node'][0];
+	process.workers[0].resolve('cuts');
 	await running;
 	let fail!: (error: Error) => void;
 	process.shutdownImpl = () => new Promise((_resolve, reject) => { fail = reject; });
@@ -115,10 +115,10 @@ test('shutdown all-settles every warm family before reporting graceful failures'
 	const whisper = router.run(request('whisper-cpp', 'speech-recognition', 'cd'.repeat(20)));
 	await untilRuntime(() => processes['onnxruntime-node'][0]?.workers.length === 1
 		&& processes['whisper-cpp'][0]?.workers.length === 1);
-	const first = processes['onnxruntime-node'][0]!;
-	const second = processes['whisper-cpp'][0]!;
-	first.workers[0]!.resolve('cuts');
-	second.workers[0]!.resolve('words');
+	const first = processes['onnxruntime-node'][0];
+	const second = processes['whisper-cpp'][0];
+	first.workers[0].resolve('cuts');
+	second.workers[0].resolve('words');
 	await Promise.all([onnx, whisper]);
 	first.shutdownImpl = () => Promise.reject(new Error('first flush failed'));
 	let release!: () => void;

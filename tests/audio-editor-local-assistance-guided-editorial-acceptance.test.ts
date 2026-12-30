@@ -79,8 +79,8 @@ test('editorial acceptance correlates the exact workflow, review, and terminal c
 		workflow, reviewedResult: { ...review, jobId: 'ff'.repeat(20) },
 		selectedChoiceIds: [FIRST_ID],
 	}), /correlate|authority|workflow/iu);
-	const alteredClaim = { ...review.outputs[0]!, claim: {
-		...review.outputs[0]!.claim, claimId: 'ff'.repeat(20),
+	const alteredClaim = { ...review.outputs[0], claim: {
+		...review.outputs[0].claim, claimId: 'ff'.repeat(20),
 	} };
 	assert.throws(() => acknowledgeLocalAssistanceGuidedEditorialSelection({
 		workflow, reviewedResult: { ...review, outputs: [alteredClaim] },
@@ -91,10 +91,10 @@ test('editorial acceptance correlates the exact workflow, review, and terminal c
 test('editorial acceptance re-admits reviewed semantics against exact candidate authority', () => {
 	const workflow = editorialWorkflow();
 	const review = editorialReview(workflow);
-	const candidates = (review.outputs[0]!.semantic as Readonly<{
+	const candidates = (review.outputs[0].semantic as Readonly<{
 		candidates: readonly unknown[];
 	}>).candidates;
-	const omittedCandidate = { ...review.outputs[0]!, semantic: {
+	const omittedCandidate = { ...review.outputs[0], semantic: {
 		schemaVersion: 1, candidates: [candidates[0]],
 	} } as unknown;
 	assert.throws(() => acknowledgeLocalAssistanceGuidedEditorialSelection({
@@ -134,7 +134,7 @@ function editorialReview(workflow: AssistanceWorkflowV1): LocalAssistanceGuidedR
 	const body = new Blob([JSON.stringify(semantic)], {
 		type: 'application/vnd.soundscaper.editorial-proposal+json',
 	});
-	const claimValue = workflow.outputs[0]!;
+	const claimValue = workflow.outputs[0];
 	return Object.freeze({
 		reviewVersion: 1, jobId: workflow.jobId, workflowId: 'generate-editorial-text',
 		outputs: Object.freeze([Object.freeze({

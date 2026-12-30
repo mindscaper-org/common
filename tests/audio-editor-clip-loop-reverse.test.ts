@@ -153,9 +153,9 @@ async function reverseInClipProperties(controller: Awaited<ReturnType<typeof aud
 
 function assertReversedInterior(actual: readonly Float32Array[], forward: readonly Float32Array[], start: number, end: number) {
 	for (const [channel, pcm] of actual.entries()) {
-		const original = forward[channel]!;
+		const original = forward[channel];
 		for (let frame = start + 256; frame < end - 256; frame++) {
-			assert.ok(Math.abs(pcm[frame]! - original[end - 1 - (frame - start)]!) < 1e-6,
+			assert.ok(Math.abs(pcm[frame] - original[end - 1 - (frame - start)]) < 1e-6,
 				`channel ${channel}, reversed sample ${frame}`);
 		}
 	}

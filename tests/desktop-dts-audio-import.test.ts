@@ -61,8 +61,8 @@ test('Coherent Acoustics is import-only and uses fixed input arguments with exte
 	wrapper[15] = 4;
 	wrapper.set(new TextEncoder().encode('STRMDATA'), 20);
 	wrapper[35] = 4;
-	wrapper.set(RAW_SYNC_WORDS[0]!, 36);
-	for (const [format, input] of [['dts', Uint8Array.from(RAW_SYNC_WORDS[0]!)], ['dtshd', wrapper]] as const) {
+	wrapper.set(RAW_SYNC_WORDS[0], 36);
+	for (const [format, input] of [['dts', Uint8Array.from(RAW_SYNC_WORDS[0])], ['dtshd', wrapper]] as const) {
 		const request = normalizeDesktopAudioCodecRequest({
 			operation: 'audio-decode', format, input, sampleRate: null, channelCount: null,
 			settings: { sampleFormat: 'f32le' }, maximumOutputBytes: 8192,

@@ -301,8 +301,8 @@ function bestAlignedSnr(
 		let error = 0;
 		for (let frame = maximumLag; frame + lag < frameCount; frame++) {
 			for (let channel = 0; channel < channelCount; channel++) {
-				const source = expected[frame * channelCount + channel]!;
-				const decoded = actual[(frame + lag) * channelCount + channel]!;
+				const source = expected[frame * channelCount + channel];
+				const decoded = actual[(frame + lag) * channelCount + channel];
 				signal += source * source;
 				error += (source - decoded) ** 2;
 			}

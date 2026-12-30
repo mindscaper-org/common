@@ -103,7 +103,7 @@ test('the edge level node sits after the edge compensation delay', () => {
 		plan.automationLatencyFrames({ kind: 'edge', edgeId: 'a-master', parameterId: 'level' }),
 		'the registered latency stays the output-referred plan value',
 	);
-	const levelNode = target.binding.params[0]!.param.node;
+	const levelNode = target.binding.params[0].param.node;
 	const upstream = connections.filter(({ to }) => to === levelNode).map(({ from }) => from);
 	const compensationDelay = upstream.find((node) => node.kind === 'delay');
 	assert.ok(

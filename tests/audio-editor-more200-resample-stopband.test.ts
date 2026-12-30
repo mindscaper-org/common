@@ -46,12 +46,12 @@ for (const [inputRate, outputRate] of [[96_000, 8_000], [192_000, 8_000], [96_00
 		assert.equal(replacement.sampleRate, outputRate); assert.equal(replacement.frameCount, outputRate / 2);
 		const channels: number[][] = [[], []];
 		for await (const chunk of store.readSourceChunks(replacement.storageKey)) {
-			for (const [index, channel] of chunk.channels.entries()) for (const value of channel) channels[index]!.push(value);
+			for (const [index, channel] of chunk.channels.entries()) for (const value of channel) channels[index].push(value);
 		}
 		const levels = channels.map(channel => rms(channel.slice(outputRate / 10, outputRate * .4)));
-		if (outputRate === 8000) assert.ok(levels[0]! < 1e-4, `6kHz must not fold into audible 2kHz: ${levels[0]}`);
-		else assert.ok(Math.abs(levels[0]! - .25 / Math.SQRT2) < 1e-4);
-		assert.ok(Math.abs(levels[1]! - .25 / Math.SQRT2) < 1e-4, `the supported 1kHz tone remains audible: ${levels[1]}`);
+		if (outputRate === 8000) assert.ok(levels[0] < 1e-4, `6kHz must not fold into audible 2kHz: ${levels[0]}`);
+		else assert.ok(Math.abs(levels[0] - .25 / Math.SQRT2) < 1e-4);
+		assert.ok(Math.abs(levels[1] - .25 / Math.SQRT2) < 1e-4, `the supported 1kHz tone remains audible: ${levels[1]}`);
 		controller.actions.edit.undo(); assert.deepEqual(controller.project?.clips, before?.clips);
 		controller.actions.edit.redo(); assert.deepEqual(controller.project?.clips, after.clips);
 	});

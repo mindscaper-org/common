@@ -38,7 +38,7 @@ test('source trimming changes one grouped instance without moving its timeline a
 		tracks: [createAudioTrack({ id: 'track', clipIds: ['clip', 'sibling'] })],
 	});
 	const result = applySoundscaperProjectCommand(document, { type: 'clip/trim', clipId: 'clip', sourceRange: true, sourceStartFrame: 150, sourceDurationFrames: 150, durationFrames: 50 });
-	const edited = resolveRuntimeClipProjection(result, result.clips[0]!);
+	const edited = resolveRuntimeClipProjection(result, result.clips[0]);
 	assert.equal(edited.timelineStartFrame, 1000);
 	assert.equal(edited.durationFrames, 50);
 	assert.equal(edited.sourceStartFrame, 150);
@@ -70,7 +70,7 @@ test('musical source trims keep the beat anchor and sample marker through comman
 		tracks: [createAudioTrack({ id: 'track', clipIds: ['clip'] })],
 	});
 	const result = applySoundscaperProjectCommand(document, { type: 'clip/trim', clipId: 'clip', sourceRange: true, sourceStartFrame: 150, sourceDurationFrames: 150, durationFrames: 50 });
-	const persisted = result.clips[0]!;
+	const persisted = result.clips[0];
 	const edited = resolveRuntimeClipProjection(result, persisted);
 	assert.equal(edited.timelineStartFrame, 1000);
 	assert.equal(edited.durationFrames, 50);

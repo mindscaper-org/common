@@ -22,10 +22,10 @@ for (const layout of ['mono', 'split', 'interleaved'] as const) for (const gains
 			assert.equal(controller.project?.clips.length, layout === 'split' || layout === 'interleaved' && gains[0] !== gains[1] ? 2 : 1,
 				'equal interleaved channel gains retain the single stereo source view');
 			const pcm = audioBufferChannels(await engine.renderMix({ startFrame: 0, endFrame: 4800, includeTail: false }));
-			const left = .5 * .5 * gains[0]! * (layout === 'mono' ? Math.SQRT1_2 : 1);
-			assert.ok(Math.abs(pcm[0]![1200]! - left) < .00001, `normalized archive left sample ${pcm[0]![1200]} must equal ${left}`);
-			const right = layout === 'mono' ? left : -.5 * .5 * gains[1]!;
-			assert.ok(Math.abs(pcm[1]![1200]! - right) < .00001, `normalized archive right sample ${pcm[1]![1200]} must equal ${right}`);
+			const left = .5 * .5 * gains[0] * (layout === 'mono' ? Math.SQRT1_2 : 1);
+			assert.ok(Math.abs(pcm[0][1200] - left) < .00001, `normalized archive left sample ${pcm[0][1200]} must equal ${left}`);
+			const right = layout === 'mono' ? left : -.5 * .5 * gains[1];
+			assert.ok(Math.abs(pcm[1][1200] - right) < .00001, `normalized archive right sample ${pcm[1][1200]} must equal ${right}`);
 		} finally { globalThis.fetch = originalFetch; await controller.dispose(); await native.dispose(); }
 	});
 }

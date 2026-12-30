@@ -45,7 +45,7 @@ test('cancelling a block spanning both links stops all further PCM delivery', as
 	const abort = new AbortController();
 	let frames = 0;
 	await assert.rejects(prepared.stream({ chunkFrames: 16_384, signal: abort.signal, onChunk(channels) {
-		frames += channels[0]!.length;
+		frames += channels[0].length;
 		if (frames > 48_001) abort.abort(new DOMException('Cancelled across the link boundary.', 'AbortError'));
 	} }), /Cancelled across the link boundary/u);
 	assert.equal(frames, 49_152);
@@ -55,7 +55,7 @@ test('cancelling a block spanning both links stops all further PCM delivery', as
 test('File Import retains no partial source when a later Opus link is corrupt', async () => {
 	const fixture = await chainedOpusFixture();
 	const corrupted = fixture.chained.slice();
-	corrupted[corrupted.length - 1] = corrupted[corrupted.length - 1]! ^ 1;
+	corrupted[corrupted.length - 1] = corrupted[corrupted.length - 1] ^ 1;
 	const originalFetch = globalThis.fetch;
 	globalThis.fetch = async (value, init) => value instanceof URL && value.protocol === 'file:'
 		? new Response(Uint8Array.from(await readFile(value))) : originalFetch(value, init);

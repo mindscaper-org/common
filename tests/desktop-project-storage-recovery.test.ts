@@ -155,7 +155,7 @@ for (const existing of ['absent', 'cleared'] as const) {
 			assert.equal((await restarted.restore('saved', owner))?.baseline, baseline);
 			const rows = await restarted.references.recent();
 			assert.deepEqual(rows.map(row => row.title), ['project.sscape']);
-			id = rows[0]!.id;
+			id = rows[0].id;
 			assert.deepEqual(await restarted.references.recent(), rows);
 			assert.equal((await restarted.references.resolve(id))?.path, join(root, 'project.sscape'));
 			await assert.rejects(readFile(registry), { code: 'ENOENT' });
@@ -285,7 +285,7 @@ for (const moveStarted of [false, true]) test(`startup preserves both libraries 
 	} else {
 		assert.equal(await startup, active);
 		assert.equal(refused.length, 1);
-		assert.match(refused[0]!.message, /verification conflict/iu);
+		assert.match(refused[0].message, /verification conflict/iu);
 		assert.deepEqual(restarted.status(), { folder: active, selectedFolder: active, restartRequired: false });
 		assert.equal(await new TemporaryProjectStorage(configuration, active, 'Soundscaper').prepare(), active);
 	}

@@ -78,7 +78,7 @@ test('desktop WAV staging exports fractional bitrate and reimports the wideband 
 	assert.equal(result.extension, '.awb');
 	assert.equal(result.mimeType, 'audio/amr-wb');
 	assert.ok(result.bytes);
-	assert.equal((result.bytes[9]! >> 3) & 15, 1);
+	assert.equal((result.bytes[9] >> 3) & 15, 1);
 	const input = new File([Uint8Array.from(result.bytes)], 'wideband.amr', { type: 'audio/amr' });
 	const decoded = await runtime.decode(input);
 	assert.equal(decoded.sampleRate, 16_000);

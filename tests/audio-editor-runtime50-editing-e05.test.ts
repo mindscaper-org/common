@@ -10,11 +10,11 @@ test('E05 take clipboard region normalization avoids quadratic identity searches
 	const before = structuredClone(input);
 	let output: ReturnType<typeof normalizeTakeCompClipboardGroups> = [];
 	const count = visits('find', () => { output = normalizeTakeCompClipboardGroups([input]); });
-	assert.equal(output[0]!.compRegions.length, 120);
-	assert.deepEqual(output[0]!.compRegions.map(region => region.key), input.compRegions.map(region => region.key));
+	assert.equal(output[0].compRegions.length, 120);
+	assert.deepEqual(output[0].compRegions.map(region => region.key), input.compRegions.map(region => region.key));
 	assert.ok(count <= 240, `region search work ${count}`);
 	context.diagnostic(`E05 region find visits: ${count}`);
-	assert.ok(Object.isFrozen(output[0]!.compRegions[0]));
+	assert.ok(Object.isFrozen(output[0].compRegions[0]));
 	assert.deepEqual(input, before);
 	assert.throws(() => normalizeTakeCompClipboardGroups([{ ...input, compRegions: [input.compRegions[0], input.compRegions[0]] }]), /duplicate|unique|identity/iu);
 });

@@ -52,8 +52,8 @@ test('reframe planning uses tracked subjects, then saliency, then a centered fal
 		assert.equal(keyframe.crop.bottom, 0);
 		assert.ok(Math.abs(1 - keyframe.crop.left - keyframe.crop.right - 0.31640625) < 1e-12);
 	}
-	assert.equal(path[0]!.crop.right, 0);
-	assert.ok(path[1]!.crop.left < path[2]!.crop.left);
+	assert.equal(path[0].crop.right, 0);
+	assert.ok(path[1].crop.left < path[2].crop.left);
 });
 
 test('reframe crop interpolation remains bounded and preserves its physical aspect', () => {
@@ -82,8 +82,8 @@ test('reframe crop interpolation remains bounded and preserves its physical aspe
 	const middle = interpolateAssistanceReframeCropV1(path, 10);
 	assert.ok(Math.abs(middle.left - middle.right) < 1e-12);
 	assert.ok(Math.abs((1 - middle.left - middle.right) * 1_920 / 1_080 - 9 / 16) < 1e-12);
-	assert.deepEqual(interpolateAssistanceReframeCropV1(path, -1), path[0]!.crop);
-	assert.deepEqual(interpolateAssistanceReframeCropV1(path, 21), path[1]!.crop);
+	assert.deepEqual(interpolateAssistanceReframeCropV1(path, -1), path[0].crop);
+	assert.deepEqual(interpolateAssistanceReframeCropV1(path, 21), path[1].crop);
 });
 
 test('reframe planning rejects invalid geometry, timing, and non-finite inference values', () => {

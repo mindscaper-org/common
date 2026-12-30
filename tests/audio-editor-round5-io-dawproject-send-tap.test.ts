@@ -55,8 +55,8 @@ for (const position of ['pre-fader', 'post-fader'] as const) {
 		const delivered = createDawprojectExport({ project: projectForRuntimeConsumers(project as never) as Readonly<Record<string, unknown>> });
 		const sends = [...walkXml(delivered.document)].filter(element => element.name === 'Send');
 		assert.equal(sends.length, 1);
-		assert.equal(sends[0]!.attributes.type, position === 'pre-fader' ? 'pre' : 'post');
-		assert.equal(sends[0]!.children.find(element => element.name === 'Volume')?.attributes.value, '0.5');
+		assert.equal(sends[0].attributes.type, position === 'pre-fader' ? 'pre' : 'post');
+		assert.equal(sends[0].children.find(element => element.name === 'Volume')?.attributes.value, '0.5');
 		assert.deepEqual(project, original);
 	});
 
@@ -75,8 +75,8 @@ for (const position of ['pre-fader', 'post-fader'] as const) {
 		const restored = importSoundscaperAudacityProject(decoded, plan.routingContext);
 		const sends = restored.mixer.edges.filter(edge => edge.kind === 'send');
 		assert.equal(sends.length, 1);
-		assert.equal(sends[0]!.position, position);
-		assert.equal(sends[0]!.level, 0.5);
+		assert.equal(sends[0].position, position);
+		assert.equal(sends[0].level, 0.5);
 		assert.equal(restored.tracks[0]?.gain, 0.001);
 		assert.deepEqual(decoded, original);
 	});

@@ -199,14 +199,14 @@ test('a complete authenticated trace deterministically derives all five metrics'
 
 test('zero-tolerance ledgers include warm-up failures while timing excludes warm-up', () => {
 	const measurement = makeMeasurement();
-	measurement.warmupRuns[0]!.networkObservation.requests.push({
+	measurement.warmupRuns[0].networkObservation.requests.push({
 		requestId: 'warmup-request', method: 'GET', transport: 'https',
 		destinationSha256: 'c'.repeat(64),
 	});
-	measurement.warmupRuns[0]!.mediaReads[2]!.opened = true;
-	measurement.warmupRuns[0]!.mediaReads[2]!.bytesRead = 17;
-	measurement.warmupRuns[0]!.acceptedOutputs[0]!.observedSha256 = 'd'.repeat(64);
-	measurement.warmupRuns[0]!.canonicalChecks[0]!.observedSha256 = 'e'.repeat(64);
+	measurement.warmupRuns[0].mediaReads[2].opened = true;
+	measurement.warmupRuns[0].mediaReads[2].bytesRead = 17;
+	measurement.warmupRuns[0].acceptedOutputs[0].observedSha256 = 'd'.repeat(64);
+	measurement.warmupRuns[0].canonicalChecks[0].observedSha256 = 'e'.repeat(64);
 	const computed = computeM7AssistancePrivacyMetrics(measurement, expectation());
 	assert.equal(computed.metrics['assistance.networkRequestsAfterInstall'], 1);
 	assert.equal(computed.metrics['assistance.unselectedMediaBytesRead'], 17);
@@ -225,8 +225,8 @@ test('nearest-rank p95 is stable and a 2001 ms miss is observational', () => {
 	measurement.runs.forEach((run, index) => {
 		run.cancellationSamplesMs = [10 + index, 20 + index, 30 + index, 40 + index];
 	});
-	measurement.runs[4]!.cancellationSamplesMs[2] = 2_001;
-	measurement.runs[4]!.cancellationSamplesMs[3] = 9_999;
+	measurement.runs[4].cancellationSamplesMs[2] = 2_001;
+	measurement.runs[4].cancellationSamplesMs[3] = 9_999;
 	const computed = computeM7AssistancePrivacyMetrics(measurement, expectation());
 	assert.equal(computed.metrics['assistance.cancellationP95Ms'], 2_001);
 	const result = createM7AssistancePrivacyResult(measurement, config);
@@ -248,11 +248,11 @@ test('fixture, identity, package, artifact, media, observation, and run shapes f
 	assert.throws(() => validateM7AssistancePrivacyMeasurement(unsupportedMode, expectation()), /observationMode is unsupported/iu);
 
 	const detachedPackage = makeMeasurement();
-	detachedPackage.runs[1]!.packageSha256 = 'f'.repeat(64);
+	detachedPackage.runs[1].packageSha256 = 'f'.repeat(64);
 	assert.throws(() => validateM7AssistancePrivacyMeasurement(detachedPackage, expectation()), /package digest/u);
 
 	const detachedCatalog = makeMeasurement();
-	detachedCatalog.runs[1]!.catalogSha256 = 'f'.repeat(64);
+	detachedCatalog.runs[1].catalogSha256 = 'f'.repeat(64);
 	assert.throws(() => validateM7AssistancePrivacyMeasurement(detachedCatalog, expectation()), /catalog digest/u);
 
 	const wrongTarget = makeMeasurement();
@@ -260,37 +260,37 @@ test('fixture, identity, package, artifact, media, observation, and run shapes f
 	assert.throws(() => validateM7AssistancePrivacyMeasurement(wrongTarget, expectation()), /package target/u);
 
 	const repeatedAsset = makeMeasurement();
-	repeatedAsset.mediaAssets[3]!.assetId = 'unselected-audio';
+	repeatedAsset.mediaAssets[3].assetId = 'unselected-audio';
 	assert.throws(() => validateM7AssistancePrivacyMeasurement(repeatedAsset, expectation()), /repeats asset/iu);
 
 	const wrongSelection = makeMeasurement();
-	wrongSelection.mediaAssets[1]!.selected = false;
+	wrongSelection.mediaAssets[1].selected = false;
 	assert.throws(() => validateM7AssistancePrivacyMeasurement(wrongSelection, expectation()), /exactly 2 selected.*2 unselected/iu);
 
 	const detachedRead = makeMeasurement();
-	detachedRead.runs[0]!.mediaReads[0]!.sha256 = 'f'.repeat(64);
+	detachedRead.runs[0].mediaReads[0].sha256 = 'f'.repeat(64);
 	assert.throws(() => validateM7AssistancePrivacyMeasurement(detachedRead, expectation()), /media identity/u);
 
 	const blindNetworkObserver = makeMeasurement();
-	blindNetworkObserver.runs[0]!.networkObservation.endedAfterWorkflow = false;
+	blindNetworkObserver.runs[0].networkObservation.endedAfterWorkflow = false;
 	assert.throws(() => validateM7AssistancePrivacyMeasurement(blindNetworkObserver, expectation()), /network observation.*whole workflow/iu);
 	const inventedNetworkObserver = makeMeasurement();
-	inventedNetworkObserver.runs[0]!.networkObservation.mechanism = 'asserted-offline';
+	inventedNetworkObserver.runs[0].networkObservation.mechanism = 'asserted-offline';
 	assert.throws(() => validateM7AssistancePrivacyMeasurement(inventedNetworkObserver, expectation()), /mechanism is unsupported/iu);
 	const installationTrafficHidden = makeMeasurement();
-	installationTrafficHidden.runs[0]!.networkObservation.modelsInstalledBeforeObservation = false;
+	installationTrafficHidden.runs[0].networkObservation.modelsInstalledBeforeObservation = false;
 	assert.throws(() => validateM7AssistancePrivacyMeasurement(installationTrafficHidden, expectation()), /installed before network observation/iu);
 
 	const retried = makeMeasurement();
-	retried.runs[0]!.retried = true;
+	retried.runs[0].retried = true;
 	assert.throws(() => validateM7AssistancePrivacyMeasurement(retried, expectation()), /forbids retry-to-pass/u);
 
 	const unsupportedWorkflow = makeMeasurement();
-	unsupportedWorkflow.runs[0]!.workflowId = 'download-a-model';
+	unsupportedWorkflow.runs[0].workflowId = 'download-a-model';
 	assert.throws(() => validateM7AssistancePrivacyMeasurement(unsupportedWorkflow, expectation()), /workflowId is not closed/iu);
 
 	const nonFinite = makeMeasurement();
-	nonFinite.runs[0]!.cancellationSamplesMs[0] = Number.NaN;
+	nonFinite.runs[0].cancellationSamplesMs[0] = Number.NaN;
 	assert.throws(() => validateM7AssistancePrivacyMeasurement(nonFinite, expectation()), /finite JSON data/u);
 
 	const oversizedArtifacts = makeMeasurement();
@@ -304,17 +304,17 @@ test('fixture, identity, package, artifact, media, observation, and run shapes f
 
 test('all observed assets are covered and selected input must exercise the real path', () => {
 	const missingRead = makeMeasurement();
-	missingRead.runs[2]!.mediaReads.pop();
+	missingRead.runs[2].mediaReads.pop();
 	assert.throws(() => validateM7AssistancePrivacyMeasurement(missingRead, expectation()), /exact media inventory/u);
 
 	const selectedUnread = makeMeasurement();
-	selectedUnread.runs[2]!.mediaReads[0]!.opened = false;
-	selectedUnread.runs[2]!.mediaReads[0]!.bytesRead = 0;
+	selectedUnread.runs[2].mediaReads[0].opened = false;
+	selectedUnread.runs[2].mediaReads[0].bytesRead = 0;
 	assert.throws(() => validateM7AssistancePrivacyMeasurement(selectedUnread, expectation()), /selected asset.*read/iu);
 
 	const impossibleRead = makeMeasurement();
-	impossibleRead.runs[2]!.mediaReads[3]!.opened = false;
-	impossibleRead.runs[2]!.mediaReads[3]!.bytesRead = 1;
+	impossibleRead.runs[2].mediaReads[3].opened = false;
+	impossibleRead.runs[2].mediaReads[3].bytesRead = 1;
 	assert.throws(() => validateM7AssistancePrivacyMeasurement(impossibleRead, expectation()), /bytes without opening/iu);
 });
 
@@ -333,7 +333,7 @@ test('collector retains a digest-bound raw diagnostic', async () => {
 		/unsupported status accepted/u,
 	);
 	const detached = makeMeasurement();
-	detached.runs[0]!.cancellationSamplesMs[0] = 999;
+	detached.runs[0].cancellationSamplesMs[0] = 999;
 	await assert.rejects(
 		writeM7AssistancePrivacyResult('/unused', result, detached),
 		/detached from its raw measurement/u,

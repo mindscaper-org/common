@@ -99,12 +99,12 @@ test('a stopped worker can prepare fresh shared buffers for the next playback ge
 	const owner = new AbortController();
 	try {
 		const first = await createParallelStackSession(request, plan, 768, new AbortController().signal, resources, owner.signal);
-		const generation = workers[0]!.generation;
+		const generation = workers[0].generation;
 		const acknowledge = (worker: WorkerPort) => worker.dispatchEvent(new MessageEvent('message', {
 			data: { type: 'stopped', generation, workerIndex: worker.workerIndex },
 		}));
 		stopParallelStackBuffers(port.shared!);
-		acknowledge(workers[0]!);
+		acknowledge(workers[0]);
 		first.abortController.abort();
 		assert.ok(workers.every(worker => !worker.terminated));
 		for (const worker of workers.slice(1)) acknowledge(worker);

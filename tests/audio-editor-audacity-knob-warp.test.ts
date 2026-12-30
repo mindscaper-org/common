@@ -7,10 +7,10 @@ import { audacityKnobPosition, audacityKnobValue } from '../src/common/editor/ui
 
 test('Audacity warped effect knobs place their factory default at noon and retain endpoints', () => {
 	for (const [minimum, middle, maximum] of [[0, 30, 200], [-60, -10, 0], [1, 10, 100], [0, 1, 1000]]) {
-		assert.equal(audacityKnobPosition(minimum!, minimum!, maximum!, middle), 0);
-		assert.equal(audacityKnobPosition(maximum!, minimum!, maximum!, middle), 1);
-		assert.ok(Math.abs(audacityKnobPosition(middle!, minimum!, maximum!, middle) - 0.5) < 1e-12);
-		assert.ok(Math.abs(audacityKnobValue(0.5, minimum!, maximum!, middle) - middle!) < 1e-10);
+		assert.equal(audacityKnobPosition(minimum, minimum, maximum, middle), 0);
+		assert.equal(audacityKnobPosition(maximum, minimum, maximum, middle), 1);
+		assert.ok(Math.abs(audacityKnobPosition(middle, minimum, maximum, middle) - 0.5) < 1e-12);
+		assert.ok(Math.abs(audacityKnobValue(0.5, minimum, maximum, middle) - middle) < 1e-10);
 	}
 });
 
@@ -23,8 +23,8 @@ test('Audacity exponential warp agrees with a known asymmetric three-quarter val
 test('Audacity knob warp round-trips both positive and negative parameter ranges', () => {
 	for (const [minimum, middle, maximum] of [[0, 3, 200], [-60, -12, 0], [-30, 0, 30]]) {
 		for (const position of [0, 0.01, 0.25, 0.5, 0.9, 1]) {
-			const value = audacityKnobValue(position, minimum!, maximum!, middle);
-			assert.ok(Math.abs(audacityKnobPosition(value, minimum!, maximum!, middle) - position) < 1e-10);
+			const value = audacityKnobValue(position, minimum, maximum, middle);
+			assert.ok(Math.abs(audacityKnobPosition(value, minimum, maximum, middle) - position) < 1e-10);
 		}
 	}
 });

@@ -54,7 +54,7 @@ for (const burst of [false, true]) test(`10000 real MIDI key releases burst=${bu
 for (const trim of [0, 24_000]) test(`literal RPN reset chronology survives real MIDI source trim${trim}, portable storage and delivery`, async context => {
 	const setup = [[0, 101, 0], [0, 100, 0], [6000, 121, 0], [12_000, 96, 0], [18_000, 121, 0]];
 	const bytes = writeMidiFile({ sampleRate: 48_000, tempos: [{ frame: 0, bpm: 120 }], signatures: [], tracks: [{ name: 'RPN reset boundaries',
-		events: setup.map(([frame, cc, value]) => ({ frame: frame!, status: 176, data: [cc!, value!] })),
+		events: setup.map(([frame, cc, value]) => ({ frame: frame, status: 176, data: [cc, value] })),
 		notes: [{ id: 'key', startFrame: 48_000, durationFrames: 48_000, pitch: 60, channel: 0, velocity: 100 }],
 	}] });
 	const runtime = await midiImportArchiveCustody(context, { sourcePcmExpectation: () => 'audible' });

@@ -25,7 +25,7 @@ test('Blender export and connection are localized opt-in menu entries', () => {
 	menu.tools[0]?.onClick();
 	assert.deepEqual(calls, ['export', 'sync']);
 	assert.equal(materializeApplicationMenu(menu.tools[0]).disabled, true);
-	assert.equal(materializeApplicationMenu(menu.tools[1]!).disabled, false);
+	assert.equal(materializeApplicationMenu(menu.tools[1]).disabled, false);
 	assert.equal(materializeApplicationMenu(menu.file[0]).disabled, true);
 	const german = createBlenderApplicationMenuItems(port, { ...context, copy: EDITOR_GERMAN_COPY });
 	assert.equal(german.file[0]?.label, 'Spurliste für Blender exportieren');
@@ -78,15 +78,15 @@ test('Blender commands retain their handlers when deferred menu availability cha
 		toggleLiveSync: () => { active = !active; calls.push(active ? 'start' : 'stop'); } };
 	const menu = createBlenderApplicationMenuItems(port, { copy: EDITOR_ENGLISH_COPY, blocked: false, materialAvailable: true });
 	const decorated = applyAudacityParityToMenus(menu.tools) as typeof menu.tools;
-	assert.equal(materializeApplicationMenu(decorated[0]!).disabled, true);
-	decorated[0]!.onClick?.();
+	assert.equal(materializeApplicationMenu(decorated[0]).disabled, true);
+	decorated[0].onClick?.();
 	assert.deepEqual(calls, [], 'the live predicate still prevents a disabled command from running');
 	busy = false;
-	const start = materializeApplicationMenu(decorated[0]!);
+	const start = materializeApplicationMenu(decorated[0]);
 	assert.equal(start.disabled, false);
 	assert.equal(typeof start.onClick, 'function', 'parity must preserve the deferred command callback');
 	start.onClick();
-	const stop = materializeApplicationMenu(decorated[1]!);
+	const stop = materializeApplicationMenu(decorated[1]);
 	assert.equal(stop.disabled, false);
 	assert.equal(typeof stop.onClick, 'function', 'the initially disabled stop command must also become actionable');
 	stop.onClick();

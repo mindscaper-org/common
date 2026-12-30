@@ -97,10 +97,10 @@ for (const mode of ['bus', 'direct', 'muted', 'none'] as const) {
 		assert.equal(control.mute, mode === 'muted' || mode === 'none');
 		assert.equal(control.gain, 0.25);
 		assert.equal(control.pan, -0.5);
-		assert.deepEqual(control.effects, project.tracks[1]!.effects);
-		assert.equal(snapshot.tracks[0]!.gain, 0.5);
-		assert.equal(snapshot.tracks[0]!.pan, 0.75);
-		assert.equal(snapshot.tracks[2]!.mute, true);
+		assert.deepEqual(control.effects, project.tracks[1].effects);
+		assert.equal(snapshot.tracks[0].gain, 0.5);
+		assert.equal(snapshot.tracks[0].pan, 0.75);
+		assert.equal(snapshot.tracks[2].mute, true);
 		for (const edge of snapshot.mixer.edges) {
 			const required = edge.source.kind === 'master' || edge.source.kind === 'track' && edge.source.id === 'programme'
 				|| mode !== 'none' && (edge.id === 'detector-input' || (mode === 'bus' || mode === 'muted')

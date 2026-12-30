@@ -28,7 +28,7 @@ function assertConstantPcm(channels: readonly Float32Array[], frames: number, fi
 		const expected = (channel + 1) / 16;
 		let bad = -1;
 		for (let frame = 0; frame < frames; frame++) {
-			const value = samples[frame]!;
+			const value = samples[frame];
 			// Clipped sinc windows can ring at the two source edges; the entire
 			// interior must retain this independently authored constant signal.
 			const valid = filtered && (frame < 48 || frame >= frames - 48)
@@ -91,6 +91,6 @@ test('NP059: wider source-edit reads preserve StaffPad default admission', async
 	await assert.rejects(loadStoredSourceChannels(store, source), /between 1 and 2/u);
 	const channels = await loadStoredSourceChannels(store, source, { maximumChannelCount: 64 });
 	assert.equal(channels.length, 6);
-	assert.deepEqual([...channels[5]!], [.25, .5]);
+	assert.deepEqual([...channels[5]], [.25, .5]);
 	await assert.rejects(loadStoredSourceChannels(store, source, { maximumChannelCount: 65 }), /between 1 and 64/u);
 });

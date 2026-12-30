@@ -30,7 +30,7 @@ for (const streaming of [false, true]) test(`relinking a mono proxy to a stereo 
 				const channels = audioBufferChannels(await engine.renderMix(options));
 				assert.equal(typeof options.sink, 'function');
 				if (typeof options.sink === 'function') await options.sink(channels, { sampleRate: 48000 });
-				return { sampleRate: 48000, channelCount: channels.length, frameCount: channels[0]!.length, chunkCount: 1 };
+				return { sampleRate: 48000, channelCount: channels.length, frameCount: channels[0].length, chunkCount: 1 };
 			},
 		} : engine;
 	},
@@ -40,6 +40,6 @@ for (const streaming of [false, true]) test(`relinking a mono proxy to a stereo 
 	assert.equal(output.source.channelCount, 1);
 	const channels: (readonly Float32Array[])[] = [];
 	for await (const chunk of store.readSourceChunks(String(output.source.storageKey))) channels.push(chunk.channels);
-	assert.equal(channels[0]!.length, 1);
-	assert.ok(Math.abs(channels[0]![0]![256]! - .375) < 1e-6);
+	assert.equal(channels[0].length, 1);
+	assert.ok(Math.abs(channels[0][0][256] - .375) < 1e-6);
 });

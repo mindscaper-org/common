@@ -116,11 +116,11 @@ test('IMSC tick timing remains exact at single-sample boundaries', () => {
 test('IMSC normalizes non-XML model identities and preserves every reference', () => {
 	const source = captionTrack({
 		id: '1:track',
-		styles: [{ ...captionTrack().styles[0]!, id: '1:style' }],
-		regions: [{ ...captionTrack().regions[0]!, id: '1:region' }],
-		speakers: [{ ...captionTrack().speakers[0]!, id: '1:speaker' }],
+		styles: [{ ...captionTrack().styles[0], id: '1:style' }],
+		regions: [{ ...captionTrack().regions[0], id: '1:region' }],
+		speakers: [{ ...captionTrack().speakers[0], id: '1:speaker' }],
 		cues: [{
-			...captionTrack().cues[0]!,
+			...captionTrack().cues[0],
 			id: '1:cue',
 			styleId: '1:style',
 			regionId: '1:region',
@@ -140,7 +140,7 @@ test('IMSC normalizes non-XML model identities and preserves every reference', (
 	const imported = importVideoCaptionTrackV1(exported.text, {
 		format: 'imsc1.1', sampleRate: 48_000, ...IMPORT_IDENTITY,
 	});
-	const cue = imported.track.cues[0]!;
+	const cue = imported.track.cues[0];
 	assert.equal(cue.styleId, imported.track.styles[0]?.id);
 	assert.equal(cue.regionId, imported.track.regions[0]?.id);
 	assert.equal(cue.speakerId, imported.track.speakers[0]?.id);
@@ -149,7 +149,7 @@ test('IMSC normalizes non-XML model identities and preserves every reference', (
 test('IMSC reports word timing it cannot map into cue text', () => {
 	const source = captionTrack({
 		cues: [{
-			...captionTrack().cues[0]!,
+			...captionTrack().cues[0],
 			words: [{ startFrame: 48_000, endFrame: 96_000, text: 'not present' }],
 		}],
 	});

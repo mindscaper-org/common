@@ -50,7 +50,7 @@ test('the real EBU core routes matching bed speakers and a front object to centr
 		assert.deepEqual(gains.object({ azimuth: 0, elevation: 0, distance: 1 }).map((gain) => Math.round(gain * 1e5) / 1e5),
 			[0, 0, 1, 0, 0, 0]);
 		const panned = gains.object({ azimuth: 15, elevation: 0, distance: 1 });
-		assert.ok(panned[0]! > 0 && panned[2]! > 0);
+		assert.ok(panned[0] > 0 && panned[2] > 0);
 		assert.ok(Math.abs(panned.reduce((sum, gain) => sum + gain * gain, 0) - 1) < 1e-5);
 	} finally { gains.close(); }
 });
@@ -58,9 +58,9 @@ test('the real EBU core routes matching bed speakers and a front object to centr
 test('height objects reach height channels and objects never feed the LFE', async () => {
 	const gains = await calculator('7.1.4');
 	try {
-		const speaker = admBedSpeakers('7.1.4')[8]!;
+		const speaker = admBedSpeakers('7.1.4')[8];
 		const actual = gains.object({ azimuth: speaker.azimuth, elevation: speaker.elevation, distance: 1 });
-		assert.ok(Math.abs(actual[8]! - 1) < 1e-5);
+		assert.ok(Math.abs(actual[8] - 1) < 1e-5);
 		assert.equal(actual[3], 0);
 	} finally { gains.close(); }
 });
@@ -69,15 +69,15 @@ test('EAR renders the full bed and object programme without changing input or du
 	const gains = await calculator();
 	try {
 		const channels = createFixtureArray(7, () => new Float32Array(4));
-		channels[0]![0] = 0.25;
-		channels[3]![1] = 0.5;
-		channels[6]![2] = 0.75;
+		channels[0][0] = 0.25;
+		channels[3][1] = 0.5;
+		channels[6][2] = 0.75;
 		const original = channels.map((channel) => channel.slice());
 		const output = renderEarProgramme(metadata, channels, gains);
 		assert.equal(output.length, 6);
-		assert.deepEqual(Array.from(output[0]!), [0.25, 0, 0, 0]);
-		assert.deepEqual(Array.from(output[3]!), [0, 0.5, 0, 0]);
-		assert.deepEqual(Array.from(output[2]!), [0, 0, 0.75, 0]);
+		assert.deepEqual(Array.from(output[0]), [0.25, 0, 0, 0]);
+		assert.deepEqual(Array.from(output[3]), [0, 0.5, 0, 0]);
+		assert.deepEqual(Array.from(output[2]), [0, 0, 0.75, 0]);
 		assert.deepEqual(channels, original);
 		assert.throws(() => renderEarProgramme(metadata, channels.slice(1), gains), /channel/u);
 		assert.throws(() => renderEarProgramme(metadata, [...channels.slice(0, 6), new Float32Array(3)], gains), /length/u);

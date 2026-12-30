@@ -107,7 +107,7 @@ test('imported fade drafts publish both coupled edges through the real command, 
 				});
 			}} /> : null;
 	}
-	const field = (edge: Edge) => fixture.dom.container.querySelectorAll('.number-stepper__input')[edge === 'in' ? 0 : 1]!;
+	const field = (edge: Edge) => fixture.dom.container.querySelectorAll('.number-stepper__input')[edge === 'in' ? 0 : 1];
 	const text = (edge: Edge) => String(reactProps(field(edge)).value);
 	const edit = async (edge: Edge, value: string) => { await act(async () => { reactProps(field(edge)).onChange({ target: { value } }); }); };
 	const open = async () => { await fixture.render(<Dialog key={++opened} />); };
@@ -170,7 +170,7 @@ async function withDialog(run: (fixture: {
 			clip={{ id: 'take', timelineStartFrame: 0, durationFrames: 48_000, fadeInFrames: 96, fadeOutFrames: 96 }}
 			portalHost={dom.container as unknown as Element} sampleRate={48_000} copy={ENGLISH_COPY} blocked={false}
 			onPreview={changes => { previews.push(changes); }} onApply={changes => { applied.push(changes); }} onClose={() => undefined} />));
-		const field = (edge: Edge) => dom.container.querySelectorAll('.number-stepper__input')[edge === 'in' ? 0 : 1]!;
+		const field = (edge: Edge) => dom.container.querySelectorAll('.number-stepper__input')[edge === 'in' ? 0 : 1];
 		const apply = dom.container.querySelectorAll('button').find(button => button.textContent === 'Apply');
 		assert.ok(apply);
 		await run({ applied, previews, text: edge => String(reactProps(field(edge)).value),

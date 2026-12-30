@@ -51,13 +51,13 @@ test('direct PCM estimates retain complete boundary chunks and transient storage
 
 test('sources outside the render window add no chunk allocations', () => {
 	const project = projectFixture();
-	project.clips[0]!.timelineStartFrame = RATE * 100;
+	project.clips[0].timelineStartFrame = RATE * 100;
 	assert.equal(estimate(project), 0);
 });
 
 test('small and unproven source geometries retain full decoded-size accounting', () => {
 	const project = projectFixture();
-	project.sources[0]!.frameCount = RATE;
+	project.sources[0].frameCount = RATE;
 	assert.equal(estimate(project, 0, RATE), bytes(RATE));
 	const unproven = projectFixture();
 	delete (unproven.sources[0] as { chunkFrames?: number }).chunkFrames;
@@ -66,7 +66,7 @@ test('small and unproven source geometries retain full decoded-size accounting',
 
 test('repeated clips allocate their own chunk buffers, including muted tracks', () => {
 	const project = projectFixture();
-	project.clips.push({ ...project.clips[0]!, id: 'second' });
+	project.clips.push({ ...project.clips[0], id: 'second' });
 	project.tracks.push({ id: 'muted', type: 'audio', clipIds: ['second'], effects: [], mute: true } as never);
 	assert.equal(estimate(project), estimate() * 2);
 });
@@ -81,7 +81,7 @@ test('chapter-sized ranges use the largest individual working set', () => {
 
 test('resampled chunk clips charge the output buffer and bounded input scratch', () => {
 	const project = projectFixture();
-	project.clips[0]!.sourceDurationFrames /= 2;
+	project.clips[0].sourceDurationFrames /= 2;
 	const value = estimate(project);
 	assert.ok(value >= bytes(RATE * 40));
 	assert.ok(value < bytes(RATE * 45));
@@ -89,7 +89,7 @@ test('resampled chunk clips charge the output buffer and bounded input scratch',
 
 test('reversal stays bounded for long chunked sources', () => {
 	const project = projectFixture();
-	Object.assign(project.clips[0]!, { reversed: true });
+	Object.assign(project.clips[0], { reversed: true });
 	assert.ok(estimate(project) < bytes(RATE * 20 + CHUNK * 5 + 8_192));
 });
 
@@ -104,8 +104,8 @@ test('explicit live PCM overrides still enforce the existing memory threshold', 
 
 test('scalar caches outside the export range retain conservative full-source exposure', () => {
 	const project = projectFixture();
-	project.clips[0]!.timelineStartFrame = RATE * 100;
-	Object.assign(project.clips[0]!, { pitchCents: 100 });
+	project.clips[0].timelineStartFrame = RATE * 100;
+	Object.assign(project.clips[0], { pitchCents: 100 });
 	assert.ok(estimate(project) >= bytes(RATE * 3_600) * 4);
 });
 
@@ -122,8 +122,8 @@ test('source PCM and context/crop PCM share the total-memory ceiling', () => {
 
 test('warped clips with scalar fields still account for the scalar cache preparation', () => {
 	const project = projectFixture();
-	project.clips[0]!.timelineStartFrame = RATE * 100;
-	Object.assign(project.clips[0]!, { pitchCents: 100, warpMap: { points: [] } });
+	project.clips[0].timelineStartFrame = RATE * 100;
+	Object.assign(project.clips[0], { pitchCents: 100, warpMap: { points: [] } });
 	assert.ok(estimate(project) >= bytes(RATE * 3_600) * 4);
 });
 
@@ -135,8 +135,8 @@ test('scalar cache admission encloses fractional source-rate extents without flo
 		[100_000_000_000_123, 91_875_000_000_114],
 	] as const) {
 		const project = projectFixture();
-		Object.assign(project.sources[0]!, { frameCount: 1, sampleRate: 44_100 });
-		Object.assign(project.clips[0]!, { durationFrames, sourceDurationFrames: 1, pitchCents: 100 });
+		Object.assign(project.sources[0], { frameCount: 1, sampleRate: 44_100 });
+		Object.assign(project.clips[0], { durationFrames, sourceDurationFrames: 1, pitchCents: 100 });
 		const scratch = STAFFPAD_CLIP_TIME_PITCH_WASM_BYTES
 			+ bytes(CHUNK + STAFFPAD_CLIP_TIME_PITCH_MAXIMUM_BLOCK_FRAMES);
 		assert.equal(estimateExportSourceWorkingSetBytes(project, []), bytes(1 + sourceRateFrames * 4) + scratch);

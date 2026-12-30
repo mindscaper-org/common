@@ -48,10 +48,10 @@ test('legacy coincident and crossed fades retain independently reachable targets
 			assert.ok(match);
 			return { left: Number(match[1]), width: Number(match[2]) };
 		};
-		const first = parse(renderHandle('in', incoming!, outgoing!, width));
-		const second = parse(renderHandle('out', outgoing!, incoming!, width));
+		const first = parse(renderHandle('in', incoming, outgoing, width));
+		const second = parse(renderHandle('out', outgoing, incoming, width));
 		assert.ok(first.left + first.width <= second.left || second.left + second.width <= first.left);
-		assert.ok(first.left >= 6 && first.left + first.width <= width! - 6);
-		assert.ok(second.left >= 6 && second.left + second.width <= width! - 6);
+		assert.ok(first.left >= 6 && first.left + first.width <= width - 6);
+		assert.ok(second.left >= 6 && second.left + second.width <= width - 6);
 	}
 });

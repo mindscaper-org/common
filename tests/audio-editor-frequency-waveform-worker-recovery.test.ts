@@ -24,7 +24,7 @@ test('an unreadable window reply recovers the exact visible waveform without det
 		queueMicrotask(() => worker.onmessageerror?.(new MessageEvent('messageerror')));
 	});
 	assert.deepEqual(await generateFrequencyWaveformWindowInWorker(channels, SAMPLE_RATE, options), expected);
-	assert.equal(channels[0]!.length, 2_048);
+	assert.equal(channels[0].length, 2_048);
 	assert.equal(terminated(), 1);
 });
 

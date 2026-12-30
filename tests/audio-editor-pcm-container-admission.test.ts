@@ -164,7 +164,7 @@ test('cancellation after one accepted index page leaves the following ranges unr
 	await assert.rejects(parsePcmContainerIndex(cancelling, { signal: stop.signal }),
 		(error: unknown) => error === reason);
 	assert.equal(ranges.length, 3);
-	assert.ok(ranges[2]! < 50_000 * 24);
+	assert.ok(ranges[2] < 50_000 * 24);
 });
 
 test('defensive planar unpack copies only the exact byte ranges of unaligned channels', (context) => {
@@ -186,12 +186,12 @@ test('defensive planar unpack copies only the exact byte ranges of unaligned cha
 	const channels = unpackPlanarFloat32(payload, 2, 2);
 	assert.deepEqual(readBits(channels), bits);
 	assert.deepEqual(lengths, [8, 8]);
-	assert.notEqual(channels[0]!.buffer, channels[1]!.buffer);
-	channels[0]!.fill(1);
+	assert.notEqual(channels[0].buffer, channels[1].buffer);
+	channels[0].fill(1);
 	assert.equal(payload.getUint32(0, true), bits[0]);
 	lengths.length = 0;
 	const owned = unpackOwnedPlanarFloat32(payload, 2, 2);
 	assert.deepEqual(readBits(owned), bits);
-	assert.equal(owned[0]!.buffer, owned[1]!.buffer);
+	assert.equal(owned[0].buffer, owned[1].buffer);
 	assert.deepEqual(lengths, [16]);
 });

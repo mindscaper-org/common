@@ -143,7 +143,7 @@ test('the real large-library collector fails closed when its diagnostic is absen
 	for (const consoleOutput of ['', '{"profile":"deterministic-photo-library-20000-v1","workloadId":"l3-photo-library-large"}']) {
 		const report = createCiDiagnosticsReport({ consoleOutput, sourceRevision: null, playwrightExit: PASSING_EXIT }, { collectors: [collector] });
 		assert.equal(report.passed, false); assert.equal(report.report.blockingWorkloadCount, 1);
-		assert.equal(report.report.failures.length, 1); assert.match(report.report.failures[0]!, /l3-photo-library-large/u);
+		assert.equal(report.report.failures.length, 1); assert.match(report.report.failures[0], /l3-photo-library-large/u);
 	}
 });
 

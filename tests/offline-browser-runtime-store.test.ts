@@ -58,11 +58,11 @@ test('browser runtime falls back when Cache.put settles at the declared length b
 	});
 	const installed = release('f');
 	const transaction = await store.begin(installed);
-	await transaction.put(installed.files[0]!, completionTrackedRuntimeResponse(
-		installed.files[0]!,
+	await transaction.put(installed.files[0], completionTrackedRuntimeResponse(
+		installed.files[0],
 		() => { runtimeStreamCompleted = true; },
 	));
-	await transaction.put(installed.files[1]!, runtimeResponse(installed.files[1]!));
+	await transaction.put(installed.files[1], runtimeResponse(installed.files[1]));
 	await transaction.commit();
 
 	assert.equal(cacheStorage.probeMatchCount, 0);
@@ -107,7 +107,7 @@ test('browser runtime stream probe does not mask CacheStorage quota failures', a
 	const transaction = await store.begin(candidate);
 
 	await assert.rejects(
-		transaction.put(candidate.files[0]!, runtimeResponse(candidate.files[0]!)),
+		transaction.put(candidate.files[0], runtimeResponse(candidate.files[0])),
 		(error: unknown) => error instanceof DOMException && error.name === 'QuotaExceededError',
 	);
 	await transaction.rollback();
@@ -127,7 +127,7 @@ test('browser runtime byte-backed fallback refuses a body beyond its declared bo
 	});
 	const candidate = release('f');
 	const transaction = await store.begin(candidate);
-	const runtimeFile = candidate.files[0]!;
+	const runtimeFile = candidate.files[0];
 	const expectedBody = runtimeBodyForFile(runtimeFile);
 	const oversizedBody = new Uint8Array(expectedBody.byteLength + 1);
 	oversizedBody.set(expectedBody);
@@ -151,8 +151,8 @@ test('browser runtime refuses candidates above the 64 MiB file bound before stag
 	const oversized = {
 		...candidate,
 		files: [
-			{ ...candidate.files[0]!, byteLength: 64 * 1024 * 1024 + 1 },
-			candidate.files[1]!,
+			{ ...candidate.files[0], byteLength: 64 * 1024 * 1024 + 1 },
+			candidate.files[1],
 		],
 	};
 
@@ -174,7 +174,7 @@ test('browser runtime commit publishes metadata last and retains one previous co
 	await install(store, second);
 
 	assert.equal((await store.readActive())?.releaseId, second.releaseId);
-	const activeFile = second.files[0]!;
+	const activeFile = second.files[0];
 	const alteredBody = runtimeBodyForFile(activeFile).map((value) => value ^ 0xff);
 	cacheStorage.replaceEntry(activeFile.url, runtimeResponse(activeFile, alteredBody));
 	assert.equal(
@@ -203,7 +203,7 @@ test('browser runtime commit refuses an incomplete candidate without replacing a
 
 	const candidate = release('4');
 	const transaction = await store.begin(candidate);
-	await transaction.put(candidate.files[0]!, runtimeResponse(candidate.files[0]!));
+	await transaction.put(candidate.files[0], runtimeResponse(candidate.files[0]));
 	await assert.rejects(transaction.commit(), /missing.*ffmpeg-core\.wasm/u);
 	await transaction.rollback();
 
@@ -223,7 +223,7 @@ test('encoded cached bodies are not accepted as normalized complete releases', a
 	const second = release('e');
 	await install(store, first);
 	await install(store, second);
-	const activeFile = second.files[0]!;
+	const activeFile = second.files[0];
 	const encoded = runtimeResponse(activeFile);
 	encoded.headers.set('content-encoding', 'gzip');
 	cacheStorage.replaceEntry(activeFile.url, encoded);
@@ -270,7 +270,7 @@ test('committing a candidate with a corrupted cached body preserves the previous
 	const candidate = release('6');
 	await install(store, previous);
 	const transaction = await stagedTransaction(store, candidate);
-	const file = candidate.files[0]!;
+	const file = candidate.files[0];
 	cacheStorage.replaceEntry(file.url, runtimeResponse(file, runtimeBodyForFile(file).map(value => value ^ 0xff)));
 	await assert.rejects(transaction.commit(), /verification/u);
 	await transaction.rollback();
@@ -288,7 +288,7 @@ test('an unreadable cached state body leaves the store available for reinstall',
 	});
 	await install(store, release('5'));
 	const cache = await cacheStorage.open(`${BROWSER_FFMPEG_RUNTIME_CACHE_PREFIX}state`);
-	const stateKey = [...cache.entries.keys()][0]!;
+	const stateKey = [...cache.entries.keys()][0];
 	cache.entries.set(stateKey, new Response(new ReadableStream({
 		pull(controller) { controller.error(new Error('Cached bytes became unreadable')); },
 	})));
@@ -307,10 +307,10 @@ test('browser runtime transactions reject unknown files and rollback only their 
 	});
 	const candidate = release('7');
 	const transaction = await store.begin(candidate);
-	const unknown = { ...candidate.files[0]!, name: 'other.js' };
+	const unknown = { ...candidate.files[0], name: 'other.js' };
 
 	await assert.rejects(
-		transaction.put(unknown, runtimeResponse(candidate.files[0]!)),
+		transaction.put(unknown, runtimeResponse(candidate.files[0])),
 		/does not belong to the candidate release/u,
 	);
 	await transaction.rollback();

@@ -264,7 +264,7 @@ test('video fallback playback requires one exact manifest binding and valid geom
 	assert.throws(
 		() => projectFeatureVideoRenderedFallbackPlayback(input, {
 			...report(), items: [...report().items, {
-				...report().items[0]!,
+				...report().items[0],
 				requirementId: 'publisher-video-compositing-render',
 				featureId: PROJECT_FEATURE_CAPABILITY_IDS.videoCompositing,
 			}],

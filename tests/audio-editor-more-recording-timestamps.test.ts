@@ -23,7 +23,7 @@ for (const kind of ['ordinary', 'routed'] as const) test(`${kind} sound-activate
 	assert.equal(startFrame, 204_000);
 	const recorder = fixture.recorderOptions();
 	assert.ok(recorder);
-	const channels = [new Float32Array(480)]; channels[0]![0] = .5;
+	const channels = [new Float32Array(480)]; channels[0][0] = .5;
 	// The capture queue handles old messages after a preceding storage ACK.
 	nowMs = 3000; audioContext.currentTime = 6;
 	await recorder.onChunk({ frameStart: startFrame, frames: 480, channels });

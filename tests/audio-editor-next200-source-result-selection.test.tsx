@@ -96,7 +96,7 @@ async function fixture(sampleRate: number, reversed: boolean) {
 		},
 		replace: async (extra: number) => {
 			project = { ...project, sources: [{ id: 'processed', sampleRate, channelCount: 1, frameCount: 1_000 + extra }],
-				clips: [{ ...project.clips[0]!, sourceId: 'processed', sourceDurationFrames: 800 + extra, durationFrames: (800 + extra) * ratio }] };
+				clips: [{ ...project.clips[0], sourceId: 'processed', sourceDurationFrames: 800 + extra, durationFrames: (800 + extra) * ratio }] };
 			await render();
 		},
 		undo: async () => { project = initial; await render(); },

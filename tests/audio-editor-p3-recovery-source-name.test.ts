@@ -43,7 +43,7 @@ for (const name of [null, { damaged: true }, '   ', 'Voice.wav'] as const) {
 		assert.deepEqual(result.project.sources, [{ ...source, name: name === 'Voice.wav' ? name : source.id }],
 			'only the invalid descriptive name changes; physical identity and geometry remain exact');
 		const recovered: number[] = [];
-		for await (const chunk of store.readSourceChunks(source.storageKey)) recovered.push(...chunk.channels[0]!);
+		for await (const chunk of store.readSourceChunks(source.storageKey)) recovered.push(...chunk.channels[0]);
 		assert.deepEqual(recovered, [...samples]);
 		assert.deepEqual(store.memory.projects.get(original.id), stored, 'the damaged saved row remains unchanged');
 		assert.equal(inspection.candidates[0]?.status, name === 'Voice.wav' ? 'usable' : 'repairable');

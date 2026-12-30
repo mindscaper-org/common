@@ -37,15 +37,15 @@ function reporterFixture(total = 3) {
 
 test('the nightly reporter counts completed logical tests without counting retries twice', () => {
 	const { reporter, tests, writes } = reporterFixture();
-	reporter.onTestBegin(tests[0]!, { retry: 0 });
-	reporter.onTestEnd(tests[0]!, { retry: 0, status: 'failed' });
-	const explicitlySkipped = { ...tests[1]!, expectedStatus: 'skipped' as const };
+	reporter.onTestBegin(tests[0], { retry: 0 });
+	reporter.onTestEnd(tests[0], { retry: 0, status: 'failed' });
+	const explicitlySkipped = { ...tests[1], expectedStatus: 'skipped' as const };
 	reporter.onTestBegin(explicitlySkipped, { retry: 0 });
 	reporter.onTestEnd(explicitlySkipped, { retry: 0, status: 'skipped' });
-	reporter.onTestBegin(tests[0]!, { retry: 1 });
-	reporter.onTestEnd(tests[0]!, { retry: 1, status: 'passed' });
-	reporter.onTestEnd(tests[0]!, { retry: 1, status: 'passed' });
-	reporter.onTestEnd(tests[2]!, { retry: 1, status: 'timedOut' });
+	reporter.onTestBegin(tests[0], { retry: 1 });
+	reporter.onTestEnd(tests[0], { retry: 1, status: 'passed' });
+	reporter.onTestEnd(tests[0], { retry: 1, status: 'passed' });
+	reporter.onTestEnd(tests[2], { retry: 1, status: 'timedOut' });
 	reporter.onEnd({ status: 'failed' });
 	const updates: DesktopNightlyTestsItemProgress[] = [];
 	const reader = createDesktopNightlyTestsItemProgressReader((value) => { updates.push(value); });
@@ -53,13 +53,13 @@ test('the nightly reporter counts completed logical tests without counting retri
 	reader.finish();
 	assert.deepEqual(updates.map(({ completed }) => completed), [0, 0, 0, 0, 1, 1, 2, 2, 3, 3]);
 	assert.ok(updates.every(({ total }) => total === 3));
-	assert.match(updates[5]!.label, /Test 0.*retry 1/u);
+	assert.match(updates[5].label, /Test 0.*retry 1/u);
 	assert.equal(updates.at(-1)!.label, 'Tests finished');
 });
 
 test('the reporter leaves interrupted tests incomplete and supports empty suites', () => {
 	const interrupted = reporterFixture(1);
-	interrupted.reporter.onTestEnd(interrupted.tests[0]!, { retry: 0, status: 'interrupted' });
+	interrupted.reporter.onTestEnd(interrupted.tests[0], { retry: 0, status: 'interrupted' });
 	interrupted.reporter.onEnd({ status: 'interrupted' });
 	assert.match(interrupted.writes.at(-1)!, /"completed":0,"total":1/u);
 	const empty = reporterFixture(0);
@@ -70,7 +70,7 @@ test('the reporter leaves interrupted tests incomplete and supports empty suites
 test('implicit skips stay pending until the run ends and aborted runs leave them incomplete', () => {
 	for (const status of ['failed', 'interrupted', 'timedout'] as const) {
 		const { reporter, tests, writes } = reporterFixture(1);
-		reporter.onTestEnd(tests[0]!, { retry: 0, status: 'skipped' });
+		reporter.onTestEnd(tests[0], { retry: 0, status: 'skipped' });
 		assert.match(writes.at(-1)!, /"completed":0,"total":1/u);
 		reporter.onEnd({ status });
 		assert.match(writes.at(-1)!, status === 'failed' ? /"completed":1/u : /"completed":0/u);
@@ -89,7 +89,7 @@ test('structured item updates survive chunk boundaries, UTF-8, malformed records
 		+ encoded({ completed: 9, total: 2, label: 'Invalid' })
 		+ encoded({ completed: 1, total: 2, label: 'Multiple\nlines' })
 		+ `${'x'.repeat(100_000)}\n`;
-	const bytes = Buffer.from(encoded(values[0]!) + noise + encoded(values[1]!) + encoded(values[2]!).trimEnd());
+	const bytes = Buffer.from(encoded(values[0]) + noise + encoded(values[1]) + encoded(values[2]).trimEnd());
 	for (let index = 0; index < bytes.length; index += 7) reader.write(bytes.subarray(index, index + 7));
 	reader.finish();
 	assert.deepEqual(updates, values);
@@ -158,7 +158,7 @@ test('final failure', () => { expect(1).toBe(2); });\n`);
 	assert.ok(updates.some(({ label }) => /retry then pass.*retry 1/u.test(label)));
 	assert.ok(updates.every(({ total }) => total === 4));
 	for (let index = 1; index < updates.length; index += 1) {
-		const delta = updates[index]!.completed - updates[index - 1]!.completed;
+		const delta = updates[index].completed - updates[index - 1].completed;
 		assert.ok(delta === 0 || delta === 1, 'logical completion is monotonic and retries cannot advance it twice');
 	}
 	const report = JSON.parse(await readFile(join(root, 'results.json'), 'utf8')) as {
@@ -202,9 +202,9 @@ test.describe.serial('serial group', () => {
 		'a later test skipped provisionally by a serial failure has not completed');
 	const secondRetryStart = updates.findIndex(({ label }) => /second follows.*retry 1/u.test(label));
 	assert.ok(secondRetryStart > firstRetryStart);
-	assert.equal(updates[secondRetryStart]!.completed, 1, 'the retried second test is still running');
+	assert.equal(updates[secondRetryStart].completed, 1, 'the retried second test is still running');
 	for (let index = 1; index < updates.length; index += 1) {
-		assert.ok(updates[index]!.completed >= updates[index - 1]!.completed);
+		assert.ok(updates[index].completed >= updates[index - 1].completed);
 	}
 });
 
@@ -233,10 +233,10 @@ test('the runtime attributes streamed item progress to each of its five phases',
 	assert.equal(updates.length, 15);
 	for (let phase = 0; phase < 5; phase += 1) {
 		const [started, preparing, finished] = updates.slice(phase * 3, phase * 3 + 3);
-		assert.equal(started!.completed, phase);
-		assert.equal(started!.items, undefined);
-		assert.equal(preparing!.label, started!.label);
-		assert.equal(finished!.label, started!.label);
-		assert.deepEqual(finished!.items, { completed: phase + 1, total: phase + 1, label: `Test ${phase + 1}` });
+		assert.equal(started.completed, phase);
+		assert.equal(started.items, undefined);
+		assert.equal(preparing.label, started.label);
+		assert.equal(finished.label, started.label);
+		assert.deepEqual(finished.items, { completed: phase + 1, total: phase + 1, label: `Test ${phase + 1}` });
 	}
 });

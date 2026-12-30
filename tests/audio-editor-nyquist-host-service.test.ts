@@ -38,7 +38,7 @@ function createHarness(options: Readonly<{ deferContext?: boolean; ownsPreview?:
 		audacityPreviewSource: null,
 	};
 	const target: EffectTarget = {
-		track: project.tracks[0]!, clipId: 'clip-a', clipIds: ['clip-a'], startFrame: 100, endFrame: 500,
+		track: project.tracks[0], clipId: 'clip-a', clipIds: ['clip-a'], startFrame: 100, endFrame: 500,
 		durationFrames: 400, channelCount: 1, hasAudio: true,
 	};
 	const projectGeneration = new EditorProjectGeneration();
@@ -278,7 +278,7 @@ test('preview setup cannot publish into a project that changed while audio conte
 test('preview completion publishes only while its project and source are current', async () => {
 	const harness = createHarness();
 	await harness.service.playNyquistPreview([Float32Array.of(0.5)], 1_000);
-	const source = harness.context.sources[0]!;
+	const source = harness.context.sources[0];
 	assert.equal(source.started, 1);
 	harness.switchProject();
 	const publications = harness.publications;

@@ -63,7 +63,7 @@ test('an offline report companion fails only its own archive', async () => {
 		{ title: 'First', outcome: 'failed', reasonCode: 'archive-unreadable' },
 		{ title: 'Second', outcome: 'imported', reasonCode: null },
 	]);
-	assert.match(result.entries[0]!.reason ?? '', /Offline report/u);
+	assert.match(result.entries[0].reason ?? '', /Offline report/u);
 	assert.deepEqual(archive.inspectCalls, ['Second']);
 	assert.deepEqual(archive.importCalls, ['Second']);
 });

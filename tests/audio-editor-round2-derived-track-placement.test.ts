@@ -93,15 +93,15 @@ test('duplicated tracks retain their source folder and follow their source among
 	assert.ok(folderId);
 	controller.actions.track.duplicate(sourceId);
 	const copyId = controller.getSnapshot().selectedTrackId!;
-	const rows = createDocumentTrackFolderSnapshot(controller.getSnapshot().project).sequences[0]!.rows;
+	const rows = createDocumentTrackFolderSnapshot(controller.getSnapshot().project).sequences[0].rows;
 	assert.equal(rows.find(row => row.id === copyId)?.parentFolderId, folderId);
 	assert.deepEqual(rows.filter(row => row.parentFolderId === folderId).map(row => row.id),
 		[sourceId, copyId, siblingId]);
 	controller.actions.edit.undo();
-	assert.equal(createDocumentTrackFolderSnapshot(controller.getSnapshot().project).sequences[0]!.rows
+	assert.equal(createDocumentTrackFolderSnapshot(controller.getSnapshot().project).sequences[0].rows
 		.some(row => row.id === copyId), false);
 	controller.actions.edit.redo();
-	assert.equal(createDocumentTrackFolderSnapshot(controller.getSnapshot().project).sequences[0]!.rows
+	assert.equal(createDocumentTrackFolderSnapshot(controller.getSnapshot().project).sequences[0].rows
 		.find(row => row.id === copyId)?.parentFolderId, folderId);
 });
 
@@ -125,14 +125,14 @@ for (const selection of ['clip', 'range']) {
 		controller.actions.edit.splitIntoNewTrack();
 		const copyId = controller.getSnapshot().selectedTrackId!;
 		assert.notEqual(copyId, sourceId);
-		const rows = createDocumentTrackFolderSnapshot(controller.getSnapshot().project).sequences[0]!.rows;
+		const rows = createDocumentTrackFolderSnapshot(controller.getSnapshot().project).sequences[0].rows;
 		assert.equal(rows.find(row => row.id === copyId)?.parentFolderId, folderId);
 		assert.deepEqual(rows.filter(row => row.parentFolderId === folderId).map(row => row.id), [sourceId, copyId]);
 		controller.actions.edit.undo();
-		assert.equal(createDocumentTrackFolderSnapshot(controller.getSnapshot().project).sequences[0]!.rows
+		assert.equal(createDocumentTrackFolderSnapshot(controller.getSnapshot().project).sequences[0].rows
 			.some(row => row.id === copyId), false);
 		controller.actions.edit.redo();
-		assert.equal(createDocumentTrackFolderSnapshot(controller.getSnapshot().project).sequences[0]!.rows
+		assert.equal(createDocumentTrackFolderSnapshot(controller.getSnapshot().project).sequences[0].rows
 			.find(row => row.id === copyId)?.parentFolderId, folderId);
 	});
 }

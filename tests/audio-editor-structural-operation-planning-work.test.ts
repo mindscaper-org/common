@@ -48,11 +48,11 @@ test('nearly sorted track order emits only the necessary move with the same atom
 	const project = createSoundscaperProject({ id: 'nearly-sorted', tracks: createFixtureArray(count, (index) => ({ id: `track-${index}`,
 		name: `Track ${String(index === count - 2 ? count - 1 : index === count - 1 ? count - 2 : index).padStart(4, '0')}`, clipIds: [] })) });
 	const commands = planTrackSort(project as unknown as ControllerProject, 'name');
-	const expected = { type: 'track-node/move' as const, sequenceId: project.sequences[0]!.id,
+	const expected = { type: 'track-node/move' as const, sequenceId: project.sequences[0].id,
 		nodeId: `track-${count - 1}`, parentFolderId: null, index: count - 2 };
 	assert.deepEqual(commands, [expected]);
 	const options = { now: '2026-10-26T00:00:00.000Z' };
 	const applied = applySoundscaperProjectCommand(project, { type: 'batch', commands }, options);
 	assert.deepEqual(applied, applySoundscaperProjectCommand(project, expected, options));
-	assert.equal(applied.tracks[count - 2]!.id, `track-${count - 1}`);
+	assert.equal(applied.tracks[count - 2].id, `track-${count - 1}`);
 });

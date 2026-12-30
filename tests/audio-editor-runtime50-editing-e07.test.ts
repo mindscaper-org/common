@@ -27,8 +27,8 @@ test('E07 derived routing resolves terminal widths and VCA ownership without rep
 	assert.ok(update?.type === 'mixer-graph/set');
 	const next = normalizeMixerGraphV21(update.mixer);
 	assert.equal(next.edges.length, size * 2);
-	assert.deepEqual(next.vcas[69]!.members, [{ kind: 'track', id: 'source-69' }, { kind: 'track', id: 'target-69' }]);
-	assert.deepEqual(next.edges[139]!.channelMap, [0, 1]);
+	assert.deepEqual(next.vcas[69].members, [{ kind: 'track', id: 'source-69' }, { kind: 'track', id: 'target-69' }]);
+	assert.deepEqual(next.edges[139].channelMap, [0, 1]);
 	assert.deepEqual(project, before);
 	assert.equal(preserveProductionTrackRouting(project, { type: 'batch', commands: [] }, [], () => staged, () => 'unused').commands.length, 0);
 });

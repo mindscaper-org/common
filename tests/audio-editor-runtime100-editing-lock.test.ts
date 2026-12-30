@@ -11,8 +11,8 @@ test('E25 protected track snapshots partition relationship members once per cont
 	const project = commandFixture(100, 100);
 	for (const track of project.tracks) track.locked = true;
 	for (let index = 0; index < project.clips.length; index++) {
-		project.clips[index]!.groupId = `group-${Math.floor(index / 2)}`;
-		project.clips[index]!.avLinkId = `link-${Math.floor(index / 2)}`;
+		project.clips[index].groupId = `group-${Math.floor(index / 2)}`;
+		project.clips[index].avLinkId = `link-${Math.floor(index / 2)}`;
 	}
 	let admission: ReturnType<typeof createTrackLockAdmission> | undefined;
 	const count = visits('filter', () => { admission = createTrackLockAdmission(project, project); });
@@ -20,7 +20,7 @@ test('E25 protected track snapshots partition relationship members once per cont
 	admission.afterCommand(project);
 	context.diagnostic(`E25 relationship filter visits: ${count}`);
 	assert.ok(count < 25000);
-	project.clips[0]!.groupId = 'changed';
+	project.clips[0].groupId = 'changed';
 	assert.throws(() => admission!.afterCommand(project), /is locked/u);
 });
 

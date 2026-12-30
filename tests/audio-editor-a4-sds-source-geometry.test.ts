@@ -30,10 +30,10 @@ test('native SDS import requests the authored clock rather than the current prog
 
 test('authenticated SDS extent removes only native zero padding and stays out of the resident native cache', async () => {
 	const { file, channels } = nativeSdsFixture(), encoded = await file.arrayBuffer();
-	const buffer = new MockAudioBuffer(1, 5120, 32_000); buffer.getChannelData(0).set(channels[0]!);
+	const buffer = new MockAudioBuffer(1, 5120, 32_000); buffer.getChannelData(0).set(channels[0]);
 	const view = normalizeNativeContainerAudio(buffer as unknown as AudioBuffer, null, encoded);
 	assert.equal(view.length, 4800); assert.equal(view.duration, .15); assert.equal(view.sampleRate, 32_000);
-	assertPcmSamplesEqual(view.getChannelData(0), channels[0]!); assert.equal(isNativeContainerAudioView(view), true);
+	assertPcmSamplesEqual(view.getChannelData(0), channels[0]); assert.equal(isNativeContainerAudioView(view), true);
 	assert.equal(isNativeContainerAudioView(buffer), false);
 });
 
@@ -44,14 +44,14 @@ for (const field of ['magic', 'command', 'bitwidth', 'period', 'count', 'loop', 
 		if (field === 'command') bytes[3] = 2;
 		if (field === 'bitwidth') bytes[6] = 24;
 		if (field === 'period') bytes.fill(0, 7, 10);
-		if (field === 'count') bytes[10] = bytes[10]! + 40;
+		if (field === 'count') bytes[10] = bytes[10] + 40;
 		if (field === 'loop') bytes[13] = 1;
 		if (field === 'header-end') bytes[20] = 0;
 		if (field === 'device') bytes[23] = 1;
 		if (field === 'packet-type') bytes[24] = 1;
 		if (field === 'sequence') bytes[21 + 127 + 4] = 2;
 		if (field === 'high-bit') bytes[26] = 128;
-		if (field === 'checksum') bytes[146] = bytes[146]! ^ 1;
+		if (field === 'checksum') bytes[146] = bytes[146] ^ 1;
 		if (field === 'packet-end') bytes[147] = 0;
 		if (field === 'truncated') bytes = bytes.subarray(0, bytes.length - 1);
 		const file = field === 'trailing' ? new Uint8Array([...bytes, 0]) : bytes;
@@ -79,7 +79,7 @@ test('SDS packet numbers wrap in seven bits while every packet keeps its checksu
 	bytes.set(original.subarray(0, 21)); bytes[10] = 5200 % 128; bytes[11] = Math.floor(5200 / 128); bytes[12] = 0;
 	for (let packet = 0; packet < 130; packet++) {
 		const start = 21 + packet * 127; bytes.set(original.subarray(21, 148), start); bytes[start + 4] = packet % 128;
-		let checksum = 0; for (let index = 1; index < 125; index++) checksum ^= bytes[start + index]!;
+		let checksum = 0; for (let index = 1; index < 125; index++) checksum ^= bytes[start + index];
 		bytes[start + 125] = checksum;
 	}
 	assert.deepEqual(inspectSdsPcmSourceGeometry(bytes), { sampleRate: 32_000, frameCount: 5200, channelCount: 1 });

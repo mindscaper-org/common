@@ -22,12 +22,12 @@ test('learning ignores gain, quiet pauses, DC, and stereo polarity without mutat
 	const source = noise(), copy = source.slice();
 	const profile = await learnMatchEqProfile([source], 48000);
 	const scaled = await learnMatchEqProfile([source.map(value => value * .1)], 48000);
-	assert.ok(profile.bands.every((db, index) => Math.abs(db - scaled.bands[index]!) < 1e-5));
+	assert.ok(profile.bands.every((db, index) => Math.abs(db - scaled.bands[index]) < 1e-5));
 	const paused = new Float32Array(source.length * 2);
 	paused.set(source.map(value => value * .1 + .04));
 	const withPause = await learnMatchEqProfile([paused, paused.map(value => -value)], 48000);
 	for (let index = 0; index < profile.bands.length; index++) {
-		assert.ok(Math.abs(profile.bands[index]! - withPause.bands[index]!) < 1);
+		assert.ok(Math.abs(profile.bands[index] - withPause.bands[index]) < 1);
 	}
 	assert.deepEqual(source, copy);
 	assert.equal(profile.version, 1);

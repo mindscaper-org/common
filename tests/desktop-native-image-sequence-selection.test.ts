@@ -37,21 +37,21 @@ test('the image-sequence broker exposes pathless exact bounded range reads to it
 	]);
 	const bytes = await broker.read(owner, {
 		selectionId: selected.selectionId,
-		fileId: selected.files[0]!.fileId,
+		fileId: selected.files[0].fileId,
 		offset: 1,
 		length: 2,
 	});
 	assert.deepEqual([...bytes], [2, 3]);
 	await assert.rejects(() => broker.read({}, {
 		selectionId: selected.selectionId,
-		fileId: selected.files[0]!.fileId,
+		fileId: selected.files[0].fileId,
 		offset: 0,
 		length: 1,
 	}), /owner/u);
 	assert.equal(await broker.release(owner, { selectionId: selected.selectionId }), true);
 	await assert.rejects(() => broker.read(owner, {
 		selectionId: selected.selectionId,
-		fileId: selected.files[0]!.fileId,
+		fileId: selected.files[0].fileId,
 		offset: 0,
 		length: 1,
 	}), /unavailable/u);
@@ -71,7 +71,7 @@ test('the image-sequence broker refuses changed, linked, duplicate, and mixed-fo
 	assert.ok(selected);
 	await writeFile(first, Uint8Array.of(9, 9, 9));
 	await assert.rejects(() => broker.read(owner, {
-		selectionId: selected.selectionId, fileId: selected.files[0]!.fileId,
+		selectionId: selected.selectionId, fileId: selected.files[0].fileId,
 		offset: 0, length: 1,
 	}), /changed/u);
 	for (const paths of [[first, first], [first, duplicate]]) {
@@ -83,7 +83,7 @@ test('the image-sequence broker refuses changed, linked, duplicate, and mixed-fo
 	await unlink(first);
 	await symlink(duplicate, first);
 	await assert.rejects(() => broker.read(owner, {
-		selectionId: selected.selectionId, fileId: selected.files[0]!.fileId,
+		selectionId: selected.selectionId, fileId: selected.files[0].fileId,
 		offset: 0, length: 1,
 	}), /changed|symbolic|ELOOP/iu,
 	'opening the selected pathname never follows a replacement symbolic link');
@@ -137,7 +137,7 @@ test('an in-flight image-sequence read cannot outlive its owner or selection', a
 	const first = await broker.select(owner);
 	assert.ok(first);
 	const readAfterOwnerRevocation = broker.read(owner, {
-		selectionId: first.selectionId, fileId: first.files[0]!.fileId, offset: 0, length: 1,
+		selectionId: first.selectionId, fileId: first.files[0].fileId, offset: 0, length: 1,
 	});
 	broker.disposeOwner(owner);
 	await assert.rejects(readAfterOwnerRevocation, /unavailable/u);
@@ -146,7 +146,7 @@ test('an in-flight image-sequence read cannot outlive its owner or selection', a
 	const second = await broker.select(otherOwner);
 	assert.ok(second);
 	const readAfterRelease = broker.read(otherOwner, {
-		selectionId: second.selectionId, fileId: second.files[0]!.fileId, offset: 0, length: 1,
+		selectionId: second.selectionId, fileId: second.files[0].fileId, offset: 0, length: 1,
 	});
 	assert.equal(await broker.release(otherOwner, { selectionId: second.selectionId }), true);
 	await assert.rejects(readAfterRelease, /unavailable/u);
@@ -154,7 +154,7 @@ test('an in-flight image-sequence read cannot outlive its owner or selection', a
 	const third = await broker.select(otherOwner);
 	assert.ok(third);
 	const readAfterDisposal = broker.read(otherOwner, {
-		selectionId: third.selectionId, fileId: third.files[0]!.fileId, offset: 0, length: 1,
+		selectionId: third.selectionId, fileId: third.files[0].fileId, offset: 0, length: 1,
 	});
 	broker.dispose();
 	await assert.rejects(readAfterDisposal, /unavailable/u);

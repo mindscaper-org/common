@@ -19,18 +19,18 @@ for (const handle of ['move', 'top-left'] as const) {
 			const event = (pointerId: number, clientX: number) => ({ pointerId, clientX, clientY: 0, button: 0,
 				isPrimary: pointerId === 1, currentTarget: { setPointerCapture(id: number) { captured.push(id); } },
 				preventDefault() {} });
-			await act(async () => props.onPointerDown!(event(1, 0)));
-			await act(async () => props.onPointerMove!(event(1, 10)));
+			await act(async () => props.onPointerDown(event(1, 0)));
+			await act(async () => props.onPointerMove(event(1, 10)));
 			assert.equal(crops.length, 1, 'ordinary owning-pointer movement publishes a crop');
-			await act(async () => props.onPointerDown!(event(2, 10)));
+			await act(async () => props.onPointerDown(event(2, 10)));
 			assert.deepEqual(captured, [1], 'secondary input must not replace the existing capture');
-			await act(async () => props.onPointerMove!(event(1, 20)));
+			await act(async () => props.onPointerMove(event(1, 20)));
 			assert.equal(crops.length, 2, 'the original pointer retains authority');
-			await act(async () => props.onPointerUp!(event(2, 10)));
-			await act(async () => props.onPointerMove!(event(1, 30)));
+			await act(async () => props.onPointerUp(event(2, 10)));
+			await act(async () => props.onPointerMove(event(1, 30)));
 			assert.equal(crops.length, 3);
-			await act(async () => props.onPointerUp!(event(1, 30)));
-			await act(async () => props.onPointerMove!(event(1, 40)));
+			await act(async () => props.onPointerUp(event(1, 30)));
+			await act(async () => props.onPointerMove(event(1, 40)));
 			assert.equal(crops.length, 3, 'completed owning gesture stops publishing');
 		});
 	});

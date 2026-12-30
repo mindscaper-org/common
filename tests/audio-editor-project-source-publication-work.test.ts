@@ -161,9 +161,9 @@ test('later publications read replacement metadata freshly and never create miss
 			assert.equal(published.contentSha256, 'replacement');
 			assert.deepEqual(published.metadata, { retained: store, content: Uint8Array.of(1, 2, 3) });
 		}
-		next.sources[0]!.storageKey = 'caller-mutation';
-		(committed.sources as Array<{ storageKey: string }>)[0]!.storageKey = 'returned-mutation';
-		assert.equal(((await f.ordinary.load(next.id))?.sources as Array<{ storageKey: string }>)[0]!.storageKey, 'physical-0');
+		next.sources[0].storageKey = 'caller-mutation';
+		(committed.sources as Array<{ storageKey: string }>)[0].storageKey = 'returned-mutation';
+		assert.equal(((await f.ordinary.load(next.id))?.sources as Array<{ storageKey: string }>)[0].storageKey, 'physical-0');
 	} finally { f.database.close(); }
 });
 

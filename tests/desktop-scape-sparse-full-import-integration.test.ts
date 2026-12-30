@@ -375,9 +375,7 @@ test('portable reference-scale gate: an exact 8 GiB sparse desktop Scape fully i
 		},
 		fetch: fetchRange,
 	});
-	const projectService = createScapeProjectFileService<SparseScapeInspection, Awaited<
-		ReturnType<typeof importScapeProject>
-	>>({
+	const projectService = createScapeProjectFileService({
 		lifetime: new EditorControllerLifetime(),
 		store: importStore,
 		productCapabilities: {},

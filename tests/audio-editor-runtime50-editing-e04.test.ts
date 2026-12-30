@@ -13,6 +13,6 @@ test('E04 take clipboard ownership visits each source track once across many tak
 	assertTakeCompClipboardTrackOwnership(groups, tracks);
 	assert.ok(reads <= 200, `ownership reads ${reads}`);
 	context.diagnostic(`E04 ownership source reads: ${reads}`);
-	assert.throws(() => assertTakeCompClipboardTrackOwnership([groups[0]!], [tracks[0], tracks[0]]), /missing source track/);
-	assert.throws(() => assertTakeCompClipboardTrackOwnership([groups[0]!], [{ sourceTrackId: 'track-0', sourceTrackType: 'video', sourceSequenceId: 'sequence' }]), /audio-track sequence/);
+	assert.throws(() => assertTakeCompClipboardTrackOwnership([groups[0]], [tracks[0], tracks[0]]), /missing source track/);
+	assert.throws(() => assertTakeCompClipboardTrackOwnership([groups[0]], [{ sourceTrackId: 'track-0', sourceTrackType: 'video', sourceSequenceId: 'sequence' }]), /audio-track sequence/);
 });

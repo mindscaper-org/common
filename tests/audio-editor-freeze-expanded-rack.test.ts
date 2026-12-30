@@ -24,7 +24,7 @@ test('freeze cannot silently collapse the stereo image of a mono clip reverb', a
 	buffer.getChannelData(0).set(input);
 	engine.loadProject(projectForRuntimeConsumers(project), new Map([['source', buffer]]));
 	const live = audioBufferChannels(await engine.renderMix({ startFrame: 0, endFrame: 4800, includeTail: false }));
-	assert.ok(live[0]!.some((sample, frame) => Math.abs(sample - live[1]![frame]!) > .001), 'the shipping mixer produces distinct stereo channels');
+	assert.ok(live[0].some((sample, frame) => Math.abs(sample - live[1][frame]) > .001), 'the shipping mixer produces distinct stereo channels');
 	await engine.dispose();
 	assert.throws(() => planFreezeRange(project, 'voice'), /channel widths/iu);
 	await assert.rejects(renderFreezeBody(store, { project }, () => factory.createEngine(), {

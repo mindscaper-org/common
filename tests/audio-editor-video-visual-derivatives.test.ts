@@ -211,5 +211,5 @@ test('stored filmstrip reads the first available thumbnail for each timestamp', 
 	assert.deepEqual(reads, ['missing', 'first available', 'another frame']);
 	assert.equal(ownedUrls.length, 2);
 	assert.deepEqual(visual?.thumbnails.map(({ timestampSeconds, width }) => [timestampSeconds, width]), [[1, 160], [3, 100]]);
-	assert.equal(await bodiesByUrl.get(visual.thumbnails[0]!.url)?.text(), 'first available');
+	assert.equal(await bodiesByUrl.get(visual.thumbnails[0].url)?.text(), 'first available');
 });

@@ -34,7 +34,7 @@ function resourceFork(): Buffer {
 		fork.writeUInt16BE(id, reference);
 		fork.writeUInt16BE(0xffff, reference + 2);
 		fork.writeUInt32BE(position - dataOffset, reference + 4);
-		const record = records[index]!;
+		const record = records[index];
 		fork.writeUInt32BE(record.length, position);
 		record.copy(fork, position + 4);
 		position += 4 + record.length;

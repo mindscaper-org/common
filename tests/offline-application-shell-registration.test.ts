@@ -145,7 +145,7 @@ test('registration scheduling waits for load, editor readiness, and an idle turn
 		serviceWorker: { register: async () => { registrations += 1; return {}; } },
 		waitForLoad: async () => { loaded = true; },
 		waitForEditor: async () => { assert.equal(loaded, true); ready = true; },
-		waitForIdle: () => new Promise<void>((resolve) => { idleCallback = resolve; }),
+		waitForIdle: () => new Promise((resolve) => { idleCallback = resolve; }),
 	});
 	await new Promise((resolve) => setTimeout(resolve, 0));
 	assert.equal(ready, true);

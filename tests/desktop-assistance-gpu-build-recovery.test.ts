@@ -73,13 +73,13 @@ test('Kokoro stages its authenticated native closure after freezing without rewr
 	const bytes = Buffer.from('signed native library');
 	const probe = Buffer.from('authenticated executable');
 	const files = [pin('libnative.dylib', bytes), { ...pin('probe', probe), executable: true }];
-	await writeFile(join(sourceRoot, files[0]!.path), bytes);
+	await writeFile(join(sourceRoot, files[0].path), bytes);
 	await writeFile(join(sourceRoot, 'probe'), probe);
 	await chmod(join(sourceRoot, 'probe'), 0o755);
 	await stageFrozenKokoroG2pGpu(sourceRoot, frozenRoot, files);
-	assert.deepEqual(await readFile(join(frozenRoot, files[0]!.path)), bytes);
+	assert.deepEqual(await readFile(join(frozenRoot, files[0].path)), bytes);
 	if (process.platform !== 'win32') assert.equal((await stat(join(frozenRoot, 'probe'))).mode & 0o777, 0o755);
 	await assert.rejects(stageFrozenKokoroG2pGpu(sourceRoot, frozenRoot, files), /EEXIST/u);
-	await writeFile(join(sourceRoot, files[0]!.path), 'replaced native bytes');
+	await writeFile(join(sourceRoot, files[0].path), 'replaced native bytes');
 	await assert.rejects(stageFrozenKokoroG2pGpu(sourceRoot, join(root, 'corrupt'), files), /authenticated/u);
 });

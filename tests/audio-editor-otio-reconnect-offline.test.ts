@@ -50,7 +50,7 @@ async function openOffline(context: TestContext) {
 
 test('reconnecting an imported offline OTIO original preserves its timeline uses in one Undo', async context => {
 	const { controller, store, engine, native, project, source } = await openOffline(context);
-	const first = project.clips[0]!;
+	const first = project.clips[0];
 	const { prepareReplacement, applyReplacement } = controller.actions.projectBin;
 	const stage = await prepareReplacement(first.id, wav, 'unbound-timeline-audio');
 	assert.ok(stage && !stage.requiresChoice);
@@ -77,7 +77,7 @@ test('reconnecting an imported offline OTIO original preserves its timeline uses
 	const audio = await renderer.renderMix({ startFrame: 24_000, endFrame: 60_000 });
 	assert.ok(audio instanceof AudioBuffer);
 	for (let channel = 0; channel < audio.numberOfChannels; channel++) {
-		const mismatch = audio.getChannelData(channel).findIndex((sample, frame) => Math.abs(sample - pcm[12_000 + frame]!) > 1e-7);
+		const mismatch = audio.getChannelData(channel).findIndex((sample, frame) => Math.abs(sample - pcm[12_000 + frame]) > 1e-7);
 		assert.equal(mismatch, -1, `Channel ${channel} first differs at ${mismatch}`);
 	}
 	controller.actions.edit.undo();
@@ -87,7 +87,7 @@ test('reconnecting an imported offline OTIO original preserves its timeline uses
 
 test('reconnect retires cancelled, short and mismatched staged audio', async context => {
 	const { controller, store, project } = await openOffline(context);
-	const first = project.clips[0]!;
+	const first = project.clips[0];
 	const retired = context.mock.method(store, 'deleteSource');
 	const { prepareReplacement, cancelReplacement } = controller.actions.projectBin;
 	const audio = (channels: readonly Float32Array[], rate = sampleRate) =>
@@ -97,14 +97,14 @@ test('reconnect retires cancelled, short and mismatched staged audio', async con
 		const prior = retired.mock.callCount();
 		await assert.rejects(prepareReplacement(first.id, file, 'unbound-timeline-audio'), /original sample rate and channel layout.*covers every cut/iu);
 		assert.equal(retired.mock.callCount(), prior + 1);
-		assert.equal(await store.getSourceMetadata(retired.mock.calls[prior]!.arguments[0]), null);
+		assert.equal(await store.getSourceMetadata(retired.mock.calls[prior].arguments[0]), null);
 		assert.deepEqual(controller.project?.clips, project.clips);
 		assert.deepEqual(controller.project?.sources, project.sources);
 	}
 	const stage = await prepareReplacement(first.id, wav, 'unbound-timeline-audio');
 	assert.ok(stage && await cancelReplacement(stage.token));
 	assert.equal(retired.mock.callCount(), 4);
-	assert.equal(await store.getSourceMetadata(retired.mock.calls[3]!.arguments[0]), null);
+	assert.equal(await store.getSourceMetadata(retired.mock.calls[3].arguments[0]), null);
 	assert.deepEqual(controller.project?.clips, project.clips);
 	assert.deepEqual(controller.project?.sources, project.sources);
 });
@@ -133,7 +133,7 @@ test('relinking an OTIO clip tail preserves the playable prefix and exact source
 	const native = createNodeWebAudioEngineFactory(context);
 	const engine = native.createEngine();
 	const { controller, store } = await controllerSession(context, { engine, engineFactory: native.createEngine });
-	const track = edit.tracks.children[0]!;
+	const track = edit.tracks.children[0];
 	const timeline = { ...edit, tracks: { ...edit.tracks, children: [{ ...track, children: track.children.slice(0, 2) }] } };
 	const short = pcm.subarray(0, 18_000);
 	const companion = new File([Uint8Array.from(encodeWav([short, short], { sampleRate, float: true }))], wav.name, { type: wav.type });
@@ -168,7 +168,7 @@ test('relinking an OTIO clip tail preserves the playable prefix and exact source
 	const rendered = await renderer.renderMix({ startFrame: 24_000, endFrame: 48_000 });
 	assert.ok(rendered instanceof AudioBuffer);
 	for (let channel = 0; channel < rendered.numberOfChannels; channel++) {
-		assert.equal(rendered.getChannelData(channel).findIndex((sample, frame) => Math.abs(sample - pcm[12_000 + frame]!) > 1e-7), -1);
+		assert.equal(rendered.getChannelData(channel).findIndex((sample, frame) => Math.abs(sample - pcm[12_000 + frame]) > 1e-7), -1);
 	}
 	controller.actions.edit.undo();
 	assert.deepEqual(controller.project?.clips, original.clips);
@@ -224,7 +224,7 @@ test('Relink recovers an undeclared OTIO source clock when its current native bo
 
 test('OTIO retains offline source timing when an authored or rounded clock cannot establish its native replacement', async context => {
 	const { controller } = await controllerSession(context);
-	const track = edit.tracks.children[0]!;
+	const track = edit.tracks.children[0];
 	const cut = clip('First', 12_000, 24_000);
 	const declared = { ...cut, media_reference: { ...cut.media_reference, metadata: { 'media.kw.soundscaper': {
 		audioGeometry: { sampleRate, channelCount: 2 },
@@ -252,7 +252,7 @@ test('OTIO retains offline source timing when an authored or rounded clock canno
 
 test('OTIO clock recovery preserves a trimmed cut and the separate original on its track', async context => {
 	const { controller } = await controllerSession(context);
-	const track = edit.tracks.children[0]!;
+	const track = edit.tracks.children[0];
 	const room = clip('Room', 12_000, 12_000);
 	const timeline = { ...edit, tracks: { ...edit.tracks, children: [{ ...track, children: [
 		...track.children, { ...room, media_reference: { ...room.media_reference, target_url: 'media/Room.wav' } },

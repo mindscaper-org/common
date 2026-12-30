@@ -29,7 +29,7 @@ export function independentlyHashPcm(channels: readonly Float32Array[], chunkFra
 		const end = Math.min(frames, start + chunkFrames), count = end - start;
 		const bytes = Buffer.alloc(4 + count * channels.length * 4); bytes.writeUInt32LE(count, 0);
 		for (const [channelIndex, channel] of channels.entries()) for (let frame = 0; frame < count; frame++)
-			bytes.writeFloatLE(channel[start + frame]!, 4 + (channelIndex * count + frame) * 4);
+			bytes.writeFloatLE(channel[start + frame], 4 + (channelIndex * count + frame) * 4);
 		hash.update(bytes);
 	}
 	return hash.digest('hex');

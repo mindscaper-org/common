@@ -95,11 +95,11 @@ function fixture() {
 		}],
 		sources: [{ kind: 'video', id: 'src', name: 'CAM', storageKey: 'media/cam.mp4' }],
 		clips: [
-			cut('c1', CUT_STARTS[0]!, { speedRatio: 1 }),
+			cut('c1', CUT_STARTS[0], { speedRatio: 1 }),
 			// A speed change no profile in this family can carry.
-			cut('c2', CUT_STARTS[1]!, { speedRatio: 0.5 }),
+			cut('c2', CUT_STARTS[1], { speedRatio: 0.5 }),
 			// A transition, which the EDL and OTIO profiles must itemize.
-			cut('c3', CUT_STARTS[2]!, { speedRatio: 1, transition: 'cross-dissolve' }),
+			cut('c3', CUT_STARTS[2], { speedRatio: 1, transition: 'cross-dissolve' }),
 		],
 		tracks: [{ type: 'video', id: 'v1', name: 'V1', clipIds: ['c1', 'c2', 'c3'], hidden: false }],
 	};
@@ -134,14 +134,14 @@ function edlRecordStarts(text: string): number[] {
 
 function timecodeFrames(value: string): number {
 	const [hours, minutes, seconds, frames] = value.split(':').map(Number);
-	return ((hours! * 60 + minutes!) * 60 + seconds!) * RATE.num + frames!;
+	return ((hours * 60 + minutes) * 60 + seconds) * RATE.num + frames;
 }
 
 function otioRecordStarts(document: Readonly<Record<string, unknown>>): number[] {
 	const tracks = document.tracks as { children: { children: Record<string, unknown>[] }[] };
 	let start = 0;
 	const starts: number[] = [];
-	for (const child of tracks.children[0]!.children) {
+	for (const child of tracks.children[0].children) {
 		const range = child.source_range as { duration: { value: number } } | undefined;
 		if (String(child.OTIO_SCHEMA ?? '').startsWith('Gap')) {
 			start += range?.duration.value ?? 0;

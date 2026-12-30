@@ -46,24 +46,24 @@ for (const scope of ['track', 'master', 'group', 'send'] as const) {
 		assert.equal(engine.getState().state, 'playing');
 		const routes = () => normalizeMixerGraphV21(controller.project!.mixer).edges.filter(edge => edge.destination.kind === 'effect-sidechain');
 		assert.equal(routes().length, 1);
-		assert.deepEqual(routes()[0]!.source, { kind: 'track', id: 'control' });
+		assert.deepEqual(routes()[0].source, { kind: 'track', id: 'control' });
 		controller.actions.edit.undo();
 		assert.deepEqual(routes(), [], 'Undo removes both the rack addition and its control route');
 		controller.actions.edit.redo();
 		assert.equal(routes().length, 1);
 		const authored = normalizeMixerGraphV21(controller.project!.mixer);
-		const custom = { ...authored, edges: authored.edges.map(edge => edge.id === routes()[0]!.id
+		const custom = { ...authored, edges: authored.edges.map(edge => edge.id === routes()[0].id
 			? { ...edge, level: 0.25, channelMap: [1, 0] } : edge) };
 		controller.actions.edit.commit({ type: 'mixer-graph/set', expected: authored as unknown as Readonly<Record<string, unknown>>,
 			mixer: custom as Readonly<Record<string, unknown>> });
 		controller.actions.effects.setMasterGain(0.5);
-		assert.deepEqual(routes()[0], custom.edges.find(edge => edge.id === routes()[0]!.id), 'unrelated edits preserve advanced control routing');
+		assert.deepEqual(routes()[0], custom.edges.find(edge => edge.id === routes()[0].id), 'unrelated edits preserve advanced control routing');
 		controller.actions.effects.update(scope, targetId, effectId, { context: { controlTrackId: 'alternate' } });
-		assert.deepEqual(routes()[0]!.source, { kind: 'track', id: 'alternate' });
-		assert.equal(routes()[0]!.level, 0.25);
-		assert.deepEqual(routes()[0]!.channelMap, [1, 0]);
+		assert.deepEqual(routes()[0].source, { kind: 'track', id: 'alternate' });
+		assert.equal(routes()[0].level, 0.25);
+		assert.deepEqual(routes()[0].channelMap, [1, 0]);
 		controller.actions.edit.undo();
-		assert.deepEqual(routes()[0]!.source, { kind: 'track', id: 'control' });
+		assert.deepEqual(routes()[0].source, { kind: 'track', id: 'control' });
 		const routeBeforeClearing = routes()[0];
 		controller.actions.effects.update(scope, targetId, effectId, { context: { controlTrackId: null } });
 		assert.deepEqual(routes(), [], 'clearing Control Track disconnects the old detector');

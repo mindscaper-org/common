@@ -154,7 +154,7 @@ function captureDirectory({ beforeCreate, afterWrite }: Readonly<{
 	beforeCreate?: (path: string) => Promise<void>;
 	afterWrite?: () => Promise<void>;
 }> = {}) {
-	const files = new Map<string, File>([['framescaper-capture-orphan.blob', new File(['stale'], 'orphan', { lastModified: 1 })]]);
+	const files = new Map([['framescaper-capture-orphan.blob', new File(['stale'], 'orphan', { lastModified: 1 })]]);
 	const directory = {
 		async getDirectoryHandle() { return directory; },
 		async getFileHandle(path: string, options?: { create?: boolean }) {

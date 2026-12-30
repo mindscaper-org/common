@@ -28,7 +28,7 @@ for (const backend of ['memory', 'indexeddb'] as const) {
 		input.fill(0.75);
 		await writing;
 		await writer.commit();
-		assert.deepEqual([...(await store.readSourceChunk('source', 0)).channels[0]!], [-0, -0.5]);
+		assert.deepEqual([...(await store.readSourceChunk('source', 0)).channels[0]], [-0, -0.5]);
 	});
 
 	test(`${backend} PCM refuses a fixed grid contradicted by the stored chunks`, async (context) => {
@@ -57,7 +57,7 @@ for (const backend of ['memory', 'indexeddb'] as const) {
 		const source = await writer.commit();
 		assert.equal(source.channelCount, 1);
 		assert.equal(source.chunkFrames, 2);
-		assert.deepEqual([...(await store.readSourceChunk('source', 0)).channels[0]!], [-0.5, 0.25]);
+		assert.deepEqual([...(await store.readSourceChunk('source', 0)).channels[0]], [-0.5, 0.25]);
 	});
 }
 

@@ -6,7 +6,7 @@ import { registerHooks } from 'node:module';
 export function registerMockModuleUrls(urls: Readonly<Record<string, string>>): ReturnType<typeof registerHooks> {
 	return registerHooks({
 		resolve(specifier, context, nextResolve) {
-			if (Object.hasOwn(urls, specifier)) return { url: urls[specifier]!, shortCircuit: true };
+			if (Object.hasOwn(urls, specifier)) return { url: urls[specifier], shortCircuit: true };
 			return nextResolve(specifier, context);
 		},
 	});

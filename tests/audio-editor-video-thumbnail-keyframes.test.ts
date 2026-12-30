@@ -76,7 +76,7 @@ test('cancellation stops a pending keyframe lookup instead of waiting for media 
 	const abort = new AbortController();
 	const { promise: started, resolve: entered } = createTestDeferred<void>();
 	const selector = createVideoThumbnailKeyframeSelector(new Blob(['video']), {
-		openIndex: async () => ({ neighbours: () => { entered(); return new Promise<readonly number[]>(() => {}); }, dispose() {} }),
+		openIndex: async () => ({ neighbours: () => { entered(); return new Promise(() => {}); }, dispose() {} }),
 	});
 	const pending = selector.nearest(5, 10, abort.signal);
 	await started;

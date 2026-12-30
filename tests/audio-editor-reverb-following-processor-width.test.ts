@@ -26,9 +26,9 @@ for (const [reverbScope, scope] of [['clip', 'clip'], ['clip', 'track'], ['track
 		outputs.push(audioBufferChannels(await engine.renderMix({ startFrame: 0, endFrame: 4800, includeTail: false })).map(channel => channel.slice()));
 		await engine.dispose();
 	}
-	assert.ok(outputs[0]![0]!.some((sample, frame) => Math.abs(sample - outputs[0]![1]![frame]!) > .001), 'the reference must contain an actual stereo tail');
+	assert.ok(outputs[0][0].some((sample, frame) => Math.abs(sample - outputs[0][1][frame]) > .001), 'the reference must contain an actual stereo tail');
 	for (let channel = 0; channel < 2; channel++) for (let frame = 0; frame < 4800; frame++) {
-		assert.ok(Math.abs(outputs[0]![channel]![frame]! - outputs[1]![channel]![frame]!) < 1e-6,
+		assert.ok(Math.abs(outputs[0][channel][frame] - outputs[1][channel][frame]) < 1e-6,
 			`the transparent gate must retain channel ${channel} at frame ${frame}`);
 	}
 });

@@ -171,7 +171,7 @@ test('Speed mode keeps paged value reads for ordered IndexedDB COW', async (cont
 test('ordinary IndexedDB PCM keeps the paged value cursor when every chunk is needed', async (context) => {
 	const fixture = await storageFixture(context, 'indexeddb');
 	const samples: number[] = [];
-	for await (const chunk of fixture.reader.chunks('base')) samples.push(...chunk.channels[0]!);
+	for await (const chunk of fixture.reader.chunks('base')) samples.push(...chunk.channels[0]);
 	assert.deepEqual(samples, Array<number>(CHUNK_COUNT).fill(BASE_SAMPLE));
 	const { cursorRequests, getRequests, keyCursorRequests } = fixture.indexedDB.stats;
 	assert.ok(cursorRequests.filter(({ store }) => store === 'sourceChunks').length > 1);
@@ -201,7 +201,7 @@ for (const backend of ['memory', 'indexeddb'] as const) {
 			assert.equal(cursorRequests.filter(({ store }) => store === 'sourceChunks').length, 0);
 		}
 		const samples: number[] = [];
-		for await (const chunk of fixture.reader.chunks('flattened')) samples.push(...chunk.channels[0]!);
+		for await (const chunk of fixture.reader.chunks('flattened')) samples.push(...chunk.channels[0]);
 		assert.deepEqual(samples, createFixtureArray(CHUNK_COUNT, (index) =>
 			index === 0 ? inheritedSample : index === 1 ? authoredSample
 				: TOP_INDICES.includes(index) ? TOP_SAMPLE : MIDDLE_INDICES.includes(index) ? MIDDLE_SAMPLE : BASE_SAMPLE));
@@ -285,7 +285,7 @@ async function consume(reader: SourceReadRepository, onChunk?: () => void): Prom
 	const samples: number[] = [];
 	for await (const chunk of reader.chunks('top')) {
 		onChunk?.();
-		const channel = chunk.channels[0]!;
+		const channel = chunk.channels[0];
 		samples.push(...channel);
 		channel.fill(0);
 	}

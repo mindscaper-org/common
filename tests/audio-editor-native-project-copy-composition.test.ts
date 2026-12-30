@@ -44,7 +44,7 @@ for (const currentProjectSchemaFamily of ['soundscaper', 'framescaper'] as const
 		fixture.state.readOnly = true;
 		await service.saveScape({ saveCopy: true });
 		assert.equal(saved.length, 1);
-		assert.deepEqual(await saved[0]!.arrayBuffer(), await archive.arrayBuffer());
+		assert.deepEqual(await saved[0].arrayBuffer(), await archive.arrayBuffer());
 		assert.deepEqual(released, [originalFile.id], 'a Save Copy target does not need overwrite permission after publication');
 	});
 }

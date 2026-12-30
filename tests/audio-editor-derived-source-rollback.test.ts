@@ -16,7 +16,7 @@ test('derived-source rollback attempts every deletion and aggregates source-stor
 	const firstFailure = new Error('first source deletion failed');
 	const secondFailure = new Error('second source deletion failed');
 	const events: string[] = [];
-	const sourceBuffers = new Map<string, AudioBufferLike>([
+	const sourceBuffers = new Map([
 		['first', buffer()],
 		['second', buffer()],
 	]);

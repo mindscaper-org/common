@@ -85,7 +85,7 @@ function createFfmpeg() {
 			}
 			const frames = args.indexOf('-frames:v');
 			if (frames >= 0) cutFrames += Number(args[frames + 1]);
-			const output = args[args.length - 1]!;
+			const output = args[args.length - 1];
 			files.set(output, Uint8Array.of(1, 2, 3));
 			return { exitCode: 0, logs: [] };
 		},

@@ -99,7 +99,7 @@ function temporarySink(): TemporaryFileSink & { removed: boolean; aborted: boole
 	return {
 		persistent: true, removed: false, aborted: false,
 		async write(bytes) { parts.push(Uint8Array.from(bytes as Uint8Array)); },
-		async writeAt(offset, bytes) { assert.equal(offset, 0); parts[0]!.set(bytes as Uint8Array); },
+		async writeAt(offset, bytes) { assert.equal(offset, 0); parts[0].set(bytes as Uint8Array); },
 		async close(type) {
 			const blob = registerFileBackedExport(new Blob(parts, { type }));
 			blob.arrayBuffer = () => { throw new Error('Chapter packaging must keep staged audio in storage.'); };

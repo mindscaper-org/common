@@ -178,7 +178,7 @@ for (const generation of ['aup3', 'aup4'] as const) test(`File Export ${generati
 	assert.deepEqual(clipNames(host), [early.name, hidden.name]);
 	assert.deepEqual(clipNames(trackNamed(root, 'Main')), [live.name]);
 	assert.deepEqual(['gain', 'pan', 'mute'].map(name => audacityXmlAttribute(host, name)), [257, -0.5, true]);
-	const cut = audacityXmlChildren(host, 'waveclip')[1]!;
+	const cut = audacityXmlChildren(host, 'waveclip')[1];
 	assert.deepEqual(['offset', 'trimLeft', 'trimRight'].map(name => audacityXmlAttribute(cut, name)),
 		[hidden.offset, hidden.trimLeft, hidden.trimRight]);
 	for (const clip of [early, hidden, live]) assert.deepEqual(pcmByTitle.get(clip.name), [Float32Array.from(clip.samples)]);
@@ -198,12 +198,12 @@ for (const scenario of ['remove', 'remove owner', 're-bin copy'] as const) test(
 		edited = applySoundscaperProjectCommand(withoutEarly, { type: 'project-bin/remove-from-project', clipId: original.id });
 		assert.ok(!edited.sources.some(source => source.id === original.sourceId));
 	} else if (scenario === 'remove owner') {
-		edited = applySoundscaperProjectCommand(withoutEarly, { type: 'track/remove', trackId: project.tracks[1]!.id });
+		edited = applySoundscaperProjectCommand(withoutEarly, { type: 'track/remove', trackId: project.tracks[1].id });
 		assert.ok(edited.projectBin.clips.some(clip => clip.id === original.id));
 		omittedBinCount = 1;
 	} else {
 		const placed = applySoundscaperProjectCommand(withoutEarly, { type: 'project-bin/place', binClipId: original.id,
-			trackId: project.tracks[0]!.id, clipId: 'placed', timelineStartFrame: 100 });
+			trackId: project.tracks[0].id, clipId: 'placed', timelineStartFrame: 100 });
 		const deletedOriginal = applySoundscaperProjectCommand(placed, { type: 'project-bin/remove', clipId: original.id });
 		edited = applySoundscaperProjectCommand(deletedOriginal, { type: 'project-bin/move-from-timeline', clipIds: ['placed'] });
 		const copy = binCut(edited, hidden.name);
@@ -255,9 +255,9 @@ test('AUP4 export leaves a pre-origin Bin cut omitted after its source bytes are
 
 test('AUP4 keeps the visible source clock when the imported Bin cut returns on the same track', async context => {
 	const { project, audio } = await openNative('aup4', { visibleRate: 44_100 });
-	const liveCut = project.clips[0]!;
+	const liveCut = project.clips[0];
 	const moved = applySoundscaperProjectCommand(project, { type: 'clip/move', clipId: liveCut.id,
-		trackId: project.tracks[1]!.id, timelineStartFrame: 6000 });
+		trackId: project.tracks[1].id, timelineStartFrame: 6000 });
 	const { root, pcmByTitle, reopened, report } = await exportNative(context, 'aup4', moved, audio);
 	const host = trackNamed(root, 'Hidden host');
 	assert.equal(audacityXmlAttribute(host, 'rate'), 44_100);
@@ -282,7 +282,7 @@ test('AUP4 keeps a hidden cut in its native slot and applies its imported fader 
 	const host = trackNamed(root, 'Hidden host');
 	assert.equal(audacityXmlAttribute(host, 'gain'), 8);
 	assert.deepEqual(audacityXmlChildren(host).filter(node => node.name !== 'effects').map(node => node.name), ['extension', 'waveclip']);
-	const clip = audacityXmlChildren(host, 'waveclip')[0]!;
+	const clip = audacityXmlChildren(host, 'waveclip')[0];
 	assert.equal(audacityXmlAttribute(clip, 'name'), hidden.name);
 	assert.equal(audacityXmlChildren(audacityXmlChildren(clip, 'envelope')[0], 'controlpoint').length, 0);
 	assert.deepEqual(pcmByTitle.get(hidden.name), [Float32Array.from(hidden.samples)]);

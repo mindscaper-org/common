@@ -28,9 +28,9 @@ test('OpenFX custody snapshots the exact target bundle, resources, and native cl
 	assert.equal(admitted.custody.executableRelativePath,
 		'Contents/Linux-x86-64/Effect.ofx');
 	assert.equal(admitted.custody.runtimeClosure.length, 1);
-	assert.match(admitted.custody.runtimeClosure[0]!.path, /libEffectSupport\.so$/u);
+	assert.match(admitted.custody.runtimeClosure[0].path, /libEffectSupport\.so$/u);
 	assert.equal(admitted.custody.resources.length, 1);
-	assert.match(admitted.custody.resources[0]!.path, /preset\.json$/u);
+	assert.match(admitted.custody.resources[0].path, /preset\.json$/u);
 	assert.equal(String(await readFile(join(admitted.custody.rootPath, 'Contents/Resources/preset.json'))),
 		'{"gain":1}\n');
 	await reauthenticateFramescaperOpenFxPluginSnapshot(admitted);
@@ -90,15 +90,15 @@ test('helper reopening grants resources read-only and only native bundle code re
 	);
 	assert.equal(staged.path, admitted.executable.path);
 	assert.deepEqual(staged.resources.map(({ path, kind }) => ({ path, kind })), [{
-		path: admitted.custody.resources[0]!.path, kind: 'file',
+		path: admitted.custody.resources[0].path, kind: 'file',
 	}]);
 	assert.deepEqual(staged.runtimeClosure.map(({ path, kind }) => ({ path, kind })), [{
-		path: admitted.custody.runtimeClosure[0]!.path, kind: 'file',
+		path: admitted.custody.runtimeClosure[0].path, kind: 'file',
 	}]);
 	await staged.revalidate();
 	const cloned = structuredClone(admitted.executable);
-	const resource = cloned.custody!.resources[0]!;
-	const runtime = cloned.custody!.runtimeClosure[0]!;
+	const resource = cloned.custody!.resources[0];
+	const runtime = cloned.custody!.runtimeClosure[0];
 	const forged = { ...cloned, custody: {
 		...cloned.custody!, resources: [runtime], runtimeClosure: [resource],
 	} };

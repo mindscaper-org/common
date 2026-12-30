@@ -55,7 +55,7 @@ function fixture(twoTracks = false, speakers = false) {
 	return { actions, state, commands, get history() { return history; }, set history(value) { history = value; },
 		corrupt: () => { body = new Blob(['{}']); }, deferBody: () => {
 			let release!: () => void;
-			const pending = new Promise<unknown>(resolve => { release = () => resolve(body); });
+			const pending = new Promise(resolve => { release = () => resolve(body); });
 			loadBody = () => pending;
 			return release;
 		} };
@@ -111,7 +111,7 @@ test('speaker splitting requires attributed audio and rejects stale or locked ed
 
 test('a track-wide speaker split follows reversed audio across source and project rates', async () => {
 	const f = fixture(false, true);
-	const original = f.history.present, clip = original.clips[0]!;
+	const original = f.history.present, clip = original.clips[0];
 	f.history = createEditorHistory(createSoundscaperProject({ ...original, sampleRate: 96_000,
 		clips: [{ ...clip, durationFrames: 288_000, reversed: true },
 			{ ...clip, id: 'later', timelineStartFrame: 300_000, durationFrames: 288_000 }],
@@ -132,7 +132,7 @@ test('deleting a transcript word ripples audio once and undo/redo restores both 
 	const f = fixture();
 	const before = await f.actions.read('project');
 	assert.deepEqual(before.words.map(word => word.text), ['One', 'two', 'three.']);
-	await f.actions.remove('project', before.revision, [before.words[1]!.id]);
+	await f.actions.remove('project', before.revision, [before.words[1].id]);
 	assert.equal(f.commands.length, 1);
 	const after = await f.actions.read('project');
 	assert.deepEqual(after.words.map(word => [word.text, word.startFrame]), [['One', 0], ['three.', 48_000]]);
@@ -147,9 +147,9 @@ test('corrupt bodies, stale selections, unknown words and read-only documents ca
 	const f = fixture(), document = await f.actions.read('project');
 	await assert.rejects(f.actions.remove('project', document.revision, ['forged-word']), /unavailable/iu);
 	f.state.readOnly = true;
-	await assert.rejects(f.actions.remove('project', document.revision, [document.words[0]!.id]), /read-only/iu);
+	await assert.rejects(f.actions.remove('project', document.revision, [document.words[0].id]), /read-only/iu);
 	f.state.readOnly = false;
-	await assert.rejects(f.actions.remove('project', document.revision + 1, [document.words[0]!.id]), /no longer matches/iu);
+	await assert.rejects(f.actions.remove('project', document.revision + 1, [document.words[0].id]), /no longer matches/iu);
 	f.corrupt();
 	await assert.rejects(f.actions.read('project'), /integrity/iu);
 	assert.equal(f.commands.length, 0);
@@ -167,11 +167,11 @@ test('a text selection across overlapping tracks deletes only the selected passa
 
 test('deleting displayed passages preserves untranscribed audio between them on the same track', async () => {
 	const f = fixture();
-	const original = f.history.present, source = original.sources[0]!;
+	const original = f.history.present, source = original.sources[0];
 	const updated = createSoundscaperProject({ ...original,
 		sources: [...original.sources, { ...source, id: 'music', storageKey: 'music' }],
-		clips: [original.clips[0]!, createAudioClip({ id: 'bed', sourceId: 'music', timelineStartFrame: 144_000,
-			durationFrames: 144_000 }), { ...original.clips[0]!, id: 'second-passage', timelineStartFrame: 288_000 }],
+		clips: [original.clips[0], createAudioClip({ id: 'bed', sourceId: 'music', timelineStartFrame: 144_000,
+			durationFrames: 144_000 }), { ...original.clips[0], id: 'second-passage', timelineStartFrame: 288_000 }],
 		tracks: original.tracks.map(track => track.id === 'track' ? { ...track, clipIds: ['clip', 'bed', 'second-passage'] } : track),
 	});
 	f.history = createEditorHistory(updated);
@@ -202,7 +202,7 @@ test('an asynchronous read tolerates selection changes and refuses changed trans
 test('deleting the final transcript passage retires an empty track freeze and remains undoable', async () => {
 	const f = fixture();
 	const original = f.history.present;
-	const source = original.sources[0]!;
+	const source = original.sources[0];
 	const frozen = createSoundscaperProject({ ...original,
 		sources: [...original.sources, { ...source, id: 'frozen-source', storageKey: 'frozen-source' }],
 		tracks: original.tracks.map(track => track.id !== 'track' ? track : { ...track,

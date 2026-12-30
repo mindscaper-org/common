@@ -52,8 +52,8 @@ test('a short source-editor effect audition demand-loads only its window from a 
 	assert.ok(reads.length > 0 && reads.length <= 2);
 	assert.deepEqual([...new Set(reads)], [7, 8]);
 	assert.equal(played.length, 1);
-	assert.equal(played[0]!.length, 48_000);
-	assert.equal(played[0]!.getChannelData(0)[100], -0.25);
+	assert.equal(played[0].length, 48_000);
+	assert.equal(played[0].getChannelData(0)[100], -0.25);
 	reads.length = 0;
 	const amplify = await controller.actions.effects.setSelectionType('audacity-amplify');
 	assert.equal(Math.round(Number(amplify.gainDb) * 1000), 12_041, 'Amplify derives its default from the bounded selection peak');

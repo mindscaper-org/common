@@ -16,12 +16,12 @@ for (const destination of ['timeline', 'project-bin'] as const) {
 		assert.equal(document.tracks.find(track => track.notes.length)!.durationFrames, durationFrames);
 		await fixture.service.importDocument(document, { destination });
 		const project = fixture.project();
-		const clip = destination === 'timeline' ? project.clips[0]! : project.projectBin.clips[0]!;
+		const clip = destination === 'timeline' ? project.clips[0] : project.projectBin.clips[0];
 		assert.equal(clip.durationFrames, durationFrames, 'import must not append an unrequested bar of silence');
 		assert.equal(project.sources.find(source => source.id === clip.sourceId)!.frameCount, durationFrames);
 		if (destination === 'timeline') {
 			await fixture.service.exportFile('midi');
-			const delivered = parseMidiFile(fixture.saves[0]!.bytes as Uint8Array, { sampleRate: 8000 });
+			const delivered = parseMidiFile(fixture.saves[0].bytes as Uint8Array, { sampleRate: 8000 });
 			assert.equal(delivered.tracks.find(track => track.notes.length)!.durationFrames, durationFrames);
 		}
 	});
@@ -30,7 +30,7 @@ for (const destination of ['timeline', 'project-bin'] as const) {
 test('New MIDI track retains its existing four-bar authoring area', async () => {
 	const fixture = midiServiceFixture();
 	await fixture.service.addTrack();
-	assert.equal(fixture.project().clips[0]!.durationFrames, 64000);
+	assert.equal(fixture.project().clips[0].durationFrames, 64000);
 });
 
 test('An omitted empty conductor retains the song ending beyond its short note lane', async () => {
@@ -40,7 +40,7 @@ test('An omitted empty conductor retains the song ending beyond its short note l
 		{ name: 'Phrase', durationFrames: 4000, notes: [{ id: 'n', pitch: 60, velocity: 100, channel: 0, startFrame: 0, durationFrames: 2000 }] },
 	] });
 	assert.equal(fixture.project().clips.length, 1);
-	assert.equal(fixture.project().clips[0]!.durationFrames, 32000);
+	assert.equal(fixture.project().clips[0].durationFrames, 32000);
 });
 
 test('MIDI import classifies large track lists without rescanning the authored track array', () => {

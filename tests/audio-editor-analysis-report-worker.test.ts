@@ -59,8 +59,8 @@ for (const kind of ['spectrum', 'clipping', 'loudness'] as const) {
 		});
 		assert.deepEqual(result, expected);
 		assert.ok(Object.isFrozen(result));
-		assert.equal(channels[0]!.length, frameCount);
-		assert.equal(channels[0]![65_533], 1.25);
+		assert.equal(channels[0].length, frameCount);
+		assert.equal(channels[0][65_533], 1.25);
 	});
 }
 

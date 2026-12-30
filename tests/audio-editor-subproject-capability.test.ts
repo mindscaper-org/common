@@ -32,5 +32,5 @@ test('Audacity export explicitly reports flattening linked subprojects to their 
 	const codes = reportAup4OwnedFeatureOmissions({ featureRequirements: { requirements: [{ id: 'soundscaper.subprojects' }] } },
 		{ items: [] }, (_report, item) => items.push(item));
 	assert.deepEqual(codes, ['SUBPROJECT_LINKS_OMITTED']);
-	assert.match(String(items[0]!.message), /proxy audio.*ordinary audio/iu);
+	assert.match(String(items[0].message), /proxy audio.*ordinary audio/iu);
 });

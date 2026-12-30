@@ -39,7 +39,7 @@ test('compressed import packs bounded source chunks and awaits every storage wri
 	const gate = deferred<void>();
 	const chunks: number[][] = [];
 	const pending = prepared.stream({ chunkFrames: 2, async onChunk(channels) {
-		chunks.push(Array.from(channels[0]!));
+		chunks.push(Array.from(channels[0]));
 		if (chunks.length === 1) { started.resolve(); await gate.promise; }
 	} });
 	await started.promise;
@@ -133,7 +133,7 @@ test('a truncated decoded stream refuses instead of padding the declared long du
 	const { prepare, events } = fixture([1, 2, 3], { duration: 3600 });
 	const prepared = await prepare();
 	const writes: number[] = [];
-	await assert.rejects(prepared.stream({ chunkFrames: 2, onChunk(channels) { writes.push(channels[0]!.length); } }), /ended before/u);
+	await assert.rejects(prepared.stream({ chunkFrames: 2, onChunk(channels) { writes.push(channels[0].length); } }), /ended before/u);
 	assert.deepEqual(writes, [2]);
 	assert.equal(events.at(-1), 'dispose');
 });
@@ -154,7 +154,7 @@ test('a verified continuous stream preserves PCM when native sample timestamps r
 	}, { continuousTimeline: true });
 	const prepared = await prepareStreamedAudioImport(new Blob(['AAC']), { openSession: async () => session });
 	const values: number[] = [];
-	await prepared.stream({ chunkFrames: 8192, onChunk(channels) { values.push(...channels[0]!); } });
+	await prepared.stream({ chunkFrames: 8192, onChunk(channels) { values.push(...channels[0]); } });
 	assert.deepEqual(values, createFixtureArray(24000, (index) => index));
 });
 
@@ -223,7 +223,7 @@ test('an unverified timestamped stream retains real gaps and refuses overlapping
 	};
 	const prepared = await prepareStreamedAudioImport(new Blob(['AAC']), { openSession: async () => session });
 	const values: number[] = [];
-	await prepared.stream({ chunkFrames: 128, onChunk(channels) { values.push(...channels[0]!); } });
+	await prepared.stream({ chunkFrames: 128, onChunk(channels) { values.push(...channels[0]); } });
 	assert.deepEqual(values, [1, 2, 3, ...createFixtureArray(100, () => 0), 4, 5, 6]);
 	const overlap: StreamedAudioImportSession = { ...session, durationSeconds: 0.5,
 		async *samples() { for (let index = 0; index < 2; index++) yield { timestamp: 0, duration: 1024 / 48000,

@@ -29,7 +29,7 @@ test('borrowed aligned writes and owned partial boundaries preserve isolated cop
 		if (mode === 'partial') { await coalescer.writeOwned([input.subarray(0, 2)]); await coalescer.writeOwned([input.subarray(2)]); }
 		else await coalescer.write([input]);
 		await coalescer.finalize(); input.fill(9);
-		assert.notEqual(emitted[0]![0], input); assert.deepEqual(emitted[0]![0], Float32Array.of(1, 2, 3, 4));
+		assert.notEqual(emitted[0][0], input); assert.deepEqual(emitted[0][0], Float32Array.of(1, 2, 3, 4));
 	}
 });
 
@@ -39,6 +39,6 @@ test('new AudioBuffer slices use the owned coalescing path without sharing sourc
 	const writer = createCoalescingSourceWriter({ write: async (channels: Float32Array[]) => { received.push(channels); }, commit: async () => ({}), abort() {} });
 	await writeBuffer(writer, { length: input.length, numberOfChannels: 1, sampleRate: 48_000, getChannelData: () => input });
 	await writer.commit();
-	assert.equal(received[0]![0], copies[0]); assert.notEqual(received[0]![0], input);
-	input.fill(0); assert.equal(received[0]![0]![0], 0.25);
+	assert.equal(received[0][0], copies[0]); assert.notEqual(received[0][0], input);
+	input.fill(0); assert.equal(received[0][0][0], 0.25);
 });

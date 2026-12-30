@@ -40,7 +40,7 @@ for (const mode of ['individual', 'bypassed', 'mix-down'] as const) test(`pre-fa
 		assert.equal(output.channelCount, mode === 'mix-down' ? 2 : 1);
 		if (mode === 'mix-down') {
 			const channels = await readCustodyPcm(store, output);
-			assert.ok(channels[0]!.some((value, frame) => Math.abs(value - channels[1]![frame]!) > .001));
+			assert.ok(channels[0].some((value, frame) => Math.abs(value - channels[1][frame]) > .001));
 		}
 	}
 });
@@ -88,7 +88,7 @@ for (const state of ['wet', 'dry', 'disabled', 'effect-bypassed', 'rack-bypassed
 		}
 		const beforePre = await renderRoute(original, 'pre-fader');
 		const beforePost = await renderRoute(original, 'post-fader');
-		assert.ok(beforePre[0]!.some((sample, frame) => frame < monoFrames && Math.abs(sample - beforePre[1]![frame]!) > .001));
+		assert.ok(beforePre[0].some((sample, frame) => frame < monoFrames && Math.abs(sample - beforePre[1][frame]) > .001));
 		const result = await print();
 		assert.ok(result);
 		const committed = clipboardProject(controller.project);

@@ -14,9 +14,9 @@ test('both video export callers own independent immutable snapshots through the 
 		assert.equal(Object.isFrozen(snapshot), true);
 		assert.equal(Object.isFrozen(snapshot.rows), true);
 		assert.equal(Object.isFrozen(snapshot.rows[0]), true);
-		project.rows[0]!.name = 'changed';
+		project.rows[0].name = 'changed';
 		assert.equal(snapshot.rows[0]?.name, 'first');
-		project.rows[0]!.name = 'first';
+		project.rows[0].name = 'first';
 	}
 });
 

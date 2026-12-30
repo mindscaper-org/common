@@ -15,7 +15,7 @@ for (const active of [false, true]) test(`opening an Ardour ${active ? 'active' 
 	let ordinal = 0;
 	const plan = buildTimelineInterchangeProject(parseArdourDocument(xml), { createStableId: prefix => `${prefix}-${++ordinal}` });
 	const project = createSoundscaperProject({ ...plan.project, mixer: plan.production.mixer });
-	assert.equal(project.tracks[0]!.gain, active ? .0625 : .5);
+	assert.equal(project.tracks[0].gain, active ? .0625 : .5);
 	assert.equal(project.automationLanes.length, active ? 1 : 0);
-	if (active) assert.deepEqual(project.automationLanes[0]!.points.map(point => point.value), [.125, .25]);
+	if (active) assert.deepEqual(project.automationLanes[0].points.map(point => point.value), [.125, .25]);
 });

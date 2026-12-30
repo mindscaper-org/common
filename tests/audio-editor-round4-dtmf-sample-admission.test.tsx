@@ -51,7 +51,7 @@ test('DTMF timing admission guards the native footer and form submission, and re
 		// The declared default programme is keys 1/2/3, three 16-sample tones, duty 100, amplitude .8.
 		// Each tone resets phase; the short-tone 8-sample edge ramp is independently evaluated.
 		const expected = createFixtureSamples(48, (frame) => {
-			const tone = Math.floor(frame / 16), local = frame % 16, high = [1209, 1336, 1477][tone]!;
+			const tone = Math.floor(frame / 16), local = frame % 16, high = [1209, 1336, 1477][tone];
 			const fade = Math.min(1, (local + 1) / 8, (16 - local) / 8);
 			return .4 * fade * (Math.sin(2 * Math.PI * 697 * local / 48_000) + Math.sin(2 * Math.PI * high * local / 48_000));
 		});

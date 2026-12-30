@@ -16,7 +16,7 @@ test('desktop effect inventory ships the emitted dependencies of realtime effect
 	const queued = [`${EFFECT_ROOT}live.js`, `${EFFECT_ROOT}live-capabilities.js`];
 	const emitted = new Set(queued);
 	for (let index = 0; index < queued.length; index += 1) {
-		const member = queued[index]!;
+		const member = queued[index];
 		const source = await readEffectSource(member);
 		const output = ts.transpileModule(source.text, {
 			fileName: source.path,

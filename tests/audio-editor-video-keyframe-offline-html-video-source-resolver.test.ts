@@ -103,7 +103,7 @@ test('resolver owns one digest-bound paused video lifecycle and exact ordinary p
 	});
 	await first.present(entry({ sourceTimeSeconds: 9_999 }), { signal });
 	assert.equal(harness.seekRequests.length, 1);
-	const seekRequest = harness.seekRequests[0]!;
+	const seekRequest = harness.seekRequests[0];
 	assert.deepEqual({ ...seekRequest, signal: undefined }, {
 		drawableSourceFrame: 0,
 		intervalStartSeconds: 0,

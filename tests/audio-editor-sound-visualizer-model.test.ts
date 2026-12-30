@@ -88,7 +88,7 @@ test('a sound visualizer survives exact visual plan normalization with its canon
 test('Framescaper projects project placed sound visualizers into exact visual nodes', () => {
 	const options = visualProjectOptions();
 	const visualModel = options.visualModel as Record<string, unknown>;
-	const generatorSource = (visualModel.generatorSources as Record<string, unknown>[])[0]!;
+	const generatorSource = (visualModel.generatorSources as Record<string, unknown>[])[0];
 	generatorSource.generator = { ...generator, sourceIds: ['audio-source'] };
 	const project = createFramescaperProjectVisual(
 		FRAMESCAPER_VISUAL_PROJECT_CANDIDATE_PROFILE, options,

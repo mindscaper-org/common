@@ -23,11 +23,11 @@ for (const retainTag of [true, false]) for (const padding of [0, 16, 4096, 131_0
 	try {
 		assert.equal(prepared.descriptor.frameCount, 4800);
 		await prepared.stream({ chunkFrames: 1024, onChunk(channels) {
-			for (let frame = 0; frame < channels[0]!.length; frame++) {
-				assert.equal(channels[0]![frame], Math.fround(Math.sin((position + frame) * .1) * .2));
-				assert.equal(channels[1]![frame], Math.fround(Math.cos((position + frame) * .03) * .1));
+			for (let frame = 0; frame < channels[0].length; frame++) {
+				assert.equal(channels[0][frame], Math.fround(Math.sin((position + frame) * .1) * .2));
+				assert.equal(channels[1][frame], Math.fround(Math.cos((position + frame) * .03) * .1));
 			}
-			position += channels[0]!.length;
+			position += channels[0].length;
 		} });
 		assert.equal(position, 4800);
 	} finally { prepared.dispose(); }
@@ -38,7 +38,7 @@ test('terminal zero padding also retains the bounded unseekable encoder frame in
 	const bytes = new Uint8Array(await file.arrayBuffer()); const raw = withWavPackTotalFrames(new Uint8Array(await audio.arrayBuffer()), 0xffff_ffff);
 	const selected = new File([raw, bytes.subarray(audio.size)], file.name);
 	const prepared = await prepareStreamedAudioImport(selected, { desktopCodec: decoder }); let frames = 0;
-	try { await prepared.stream({ chunkFrames: 1024, onChunk(channels) { frames += channels[0]!.length; } }); assert.equal(frames, 4800); }
+	try { await prepared.stream({ chunkFrames: 1024, onChunk(channels) { frames += channels[0].length; } }); assert.equal(frames, 4800); }
 	finally { prepared.dispose(); }
 });
 

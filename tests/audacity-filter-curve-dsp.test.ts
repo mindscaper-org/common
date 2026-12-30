@@ -30,9 +30,9 @@ test('Filter Curve EQ matches Audacity kernel taps at subsonic frequencies and N
 		});
 		for (let tap = 0; tap < length; tap += 1) {
 			const offset = tap - (length - 1) / 2;
-			let sum = spectrum[0]! + spectrum[8_192]! * Math.cos(Math.PI * offset);
+			let sum = spectrum[0] + spectrum[8_192] * Math.cos(Math.PI * offset);
 			for (let bin = 1; bin < 8_192; bin += 1) {
-				sum += 2 * spectrum[bin]! * Math.cos(2 * Math.PI * bin * offset / 16_384);
+				sum += 2 * spectrum[bin] * Math.cos(2 * Math.PI * bin * offset / 16_384);
 			}
 			const blackman = 0.42 - 0.5 * Math.cos(2 * Math.PI * tap / (length - 1))
 				+ 0.08 * Math.cos(4 * Math.PI * tap / (length - 1));
@@ -61,8 +61,8 @@ test('the displayed response agrees with the applied impulse and reveals short-f
 			imaginary -= kernel![tap]! * Math.sin(angle);
 		}
 		const expected = 20 * Math.log10(Math.hypot(real, imaginary));
-		assert.ok(Math.abs(response[index]!.gain - expected) < 1e-4);
+		assert.ok(Math.abs(response[index].gain - expected) < 1e-4);
 		assert.ok(Math.abs(filterCurveKernelGain(kernel, frequency, sampleRate) - expected) < 1e-4);
 	}
-	assert.ok(response[3]!.gain < 10, 'a 101-tap filter cannot realize a narrow 20 dB peak');
+	assert.ok(response[3].gain < 10, 'a 101-tap filter cannot realize a narrow 20 dB peak');
 });

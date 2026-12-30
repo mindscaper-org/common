@@ -298,7 +298,7 @@ function createFixture(options: FixtureOptions = {}) {
 	if (options.multiSource) plan.inputs.splice(1, 0, {
 		kind: 'video-source', inputIndex: 1, sourceId: 'second-video', storageKey: 'second-video-storage', mimeType: 'video/mp4',
 	});
-	if (options.multiSource) { plan.inputs[2]!.inputIndex = 2; plan.filterPlan.audio.inputIndex = 2; }
+	if (options.multiSource) { plan.inputs[2].inputIndex = 2; plan.filterPlan.audio.inputIndex = 2; }
 	if (options.captionSidecar) {
 		plan.captions = { trackId: 'caption-track', sidecarFormat: 'vtt' };
 	}

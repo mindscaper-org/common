@@ -66,7 +66,7 @@ for (const variant of variants) test(`Consolidate retries only the same managed 
 	const project = createSoundscaperProject({ id: 'consolidate-readback', title: 'Linked WAVs', sources, clips,
 		tracks: [createAudioTrack({ id: 'track', clipIds: clips.map(clip => clip.id) })] });
 	const bindings = await Promise.all(sources.map(async (source, index) => {
-		await store.bindLinkedAudioOriginal(project.id, source, originalLocators[index]!, { expectedSnapshot: originals[index]! });
+		await store.bindLinkedAudioOriginal(project.id, source, originalLocators[index], { expectedSnapshot: originals[index] });
 		const binding = await store.getLinkedOriginalBinding(project.id, source.id);
 		assert.ok(binding);
 		return binding;
@@ -94,8 +94,8 @@ for (const variant of variants) test(`Consolidate retries only the same managed 
 			if (faultCount === 1) {
 				if (variant === 'persistent') armReadFailure();
 				if (variant === 'cancelled') abort.abort();
-				if (variant === 'relinked') relink = store.relinkLinkedAudioOriginal(project.id, sources[1]!, relinkedLocator,
-					{ expectedBindingToken: bindings[1]!.bindingToken, expectedSnapshot: originals[1]! });
+				if (variant === 'relinked') relink = store.relinkLinkedAudioOriginal(project.id, sources[1], relinkedLocator,
+					{ expectedBindingToken: bindings[1].bindingToken, expectedSnapshot: originals[1] });
 				if (variant === 'replaced generation') {
 					const current = indexedDB.records(databaseName, 'mediaAssets').find((row: { sourceId: string }) => row.sourceId === 'second');
 					assert.ok(current);
@@ -170,12 +170,12 @@ for (const variant of variants) test(`Consolidate retries only the same managed 
 	else assert.deepEqual(binding, success ? null : bindings[1]);
 	for (const [index, source] of sources.entries()) {
 		const stored = await loadMediaAsset(source.id);
-		assert.deepEqual(await stored?.arrayBuffer(), await originals[index]!.arrayBuffer());
+		assert.deepEqual(await stored?.arrayBuffer(), await originals[index].arrayBuffer());
 	}
 	if (!success) return;
 	const recipient = createProjectStore({ indexedDB: createInstrumentedIndexedDB(), memoryFallback: false, preferOpfs: false });
 	context.after(async () => { await recipient.close(); });
-	const archive = await native.importScapeProject(delivered[0]!, recipient);
+	const archive = await native.importScapeProject(delivered[0], recipient);
 	assert.equal(archive.readOnly, false);
 	assert.deepEqual(archive.project.clips.map(({ timelineStartFrame }: { timelineStartFrame: number }) => timelineStartFrame), [100, 150]);
 	assert.ok(archive.manifest.assets.every(({ encoding }: { encoding: string }) => encoding === 'audio-f32le-chunks-v1'));

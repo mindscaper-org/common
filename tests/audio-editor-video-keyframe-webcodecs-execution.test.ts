@@ -109,9 +109,9 @@ test('a WebCodecs delivery encodes the same audio at the same tier as the FFmpeg
 			return args.slice(start, start + 4);
 		};
 
-		assert.deepEqual(audioArguments(vectors[0]!), audioArguments(vectors[1]!), format);
+		assert.deepEqual(audioArguments(vectors[0]), audioArguments(vectors[1]), format);
 		for (const shared of ['-map_metadata', '-map_chapters', '-sn', '-dn']) {
-			assert.ok(vectors[0]!.includes(shared) && vectors[1]!.includes(shared), shared);
+			assert.ok(vectors[0].includes(shared) && vectors[1].includes(shared), shared);
 		}
 	}
 });

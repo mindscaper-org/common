@@ -21,7 +21,7 @@ for (const scope of ['track', 'master'] as const) {
 		const original = structuredClone(decoded);
 		const imported = importSoundscaperAudacityProject(decoded);
 		assert.equal(imported.automationLanes.length, 1);
-		const lane = imported.automationLanes[0]!;
+		const lane = imported.automationLanes[0];
 		assert.deepEqual(lane.address, { kind: 'strip', strip: scope === 'track'
 			? { kind: 'track', id: 'voice' } : { kind: 'master' }, parameterId: 'gain' });
 		const gain = scope === 'track' ? 0.5 : 0.25;
@@ -48,7 +48,7 @@ for (const scope of ['track', 'master'] as const) {
 		});
 		const imported = importSoundscaperAudacityProject(createAudioEditorProjectV17(plan.project as never));
 		assert.equal(imported.automationLanes.length, 1);
-		assert.deepEqual(imported.automationLanes[0]!.points.map(({ position, value }) => [position, value]),
+		assert.deepEqual(imported.automationLanes[0].points.map(({ position, value }) => [position, value]),
 			[[0, 0.5], [24_000, 0.2]]);
 		assert.deepEqual(source, original);
 	});
@@ -65,6 +65,6 @@ test('legacy multiplicative envelopes export absolute DAWproject parameter value
 test('native imports with no envelope leave the static fader and lane inventory alone', () => {
 	const decoded = createAudioEditorProjectV17({ tracks: [createAudioTrack({ id: 'voice', gain: 0.5 })] });
 	const imported = importSoundscaperAudacityProject(decoded);
-	assert.equal(imported.tracks[0]!.gain, 0.5);
+	assert.equal(imported.tracks[0].gain, 0.5);
 	assert.deepEqual(imported.automationLanes, []);
 });

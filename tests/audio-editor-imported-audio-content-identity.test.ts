@@ -67,7 +67,7 @@ function canonicalIdentity(chunks: readonly (readonly Float32Array[])[]): Readon
 	let byteLength = 0;
 	for (const channels of chunks) {
 		const header = new Uint8Array(4);
-		new DataView(header.buffer).setUint32(0, channels[0]!.length, true);
+		new DataView(header.buffer).setUint32(0, channels[0].length, true);
 		const pcm = new Uint8Array(packPlanarFloat32(channels));
 		digest.update(header);
 		digest.update(pcm);

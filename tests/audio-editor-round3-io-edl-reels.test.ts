@@ -14,7 +14,7 @@ function events(reels: readonly string[]): readonly EdlEvent[] {
 function exportedReels(reels: readonly string[]) {
 	const result = createEdlExport({ title: 'Camera takes', rate: { num: 25, den: 1 }, events: events(reels) });
 	return { result, names: result.text.split('\n').filter((line) => /^\d{3}\s/u.test(line))
-		.map((line) => line.trim().split(/\s+/u)[1]!) };
+		.map((line) => line.trim().split(/\s+/u)[1]) };
 }
 
 test('ordinary camera takes sharing the eight-character prefix keep separate source identities', () => {

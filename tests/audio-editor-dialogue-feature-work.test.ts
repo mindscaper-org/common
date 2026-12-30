@@ -12,10 +12,10 @@ test('dialogue feature extraction reuses fixed coefficients across every frame',
 		const voice = dialogueFixture([.453, .607, .351, .5], rate);
 		return voice.subarray(0, voice.length - 3);
 	});
-	dialogueFeatures([clips[0]!], 8_000);
+	dialogueFeatures([clips[0]], 8_000);
 	const cosine = t.mock.method(Math, 'cos');
 	const digests = ([8_000, 44_100, 48_000] as const).map((rate, index) => {
-		const features = dialogueFeatures([clips[index]!], rate);
+		const features = dialogueFeatures([clips[index]], rate);
 		assert.equal(features.count, 192);
 		return createHash('sha256').update(new Uint8Array(features.vectors.buffer)).update(features.active).digest('hex');
 	});

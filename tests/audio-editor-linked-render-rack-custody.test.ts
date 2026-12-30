@@ -23,11 +23,11 @@ test('Render pitch and speed leaves the retained clip delay out of its new sourc
 	const resources = { createEngine: native.createEngine, sourceChunkProviders: new Map(),
 		sourceBuffers: new Map([['source', buffer]]),
 	};
-	const output = await renderLinkedClipAudio(resources, runtime, runtime.clips[0]!, runtime.sources[0]!, new AbortController().signal);
-	const dry = await renderLinkedClipAudio(resources, runtime, { ...runtime.clips[0]!, effects: [] }, runtime.sources[0]!, new AbortController().signal);
-	const pcm = output.getChannelData(0), peak = pcm.reduce((best, sample, frame) => Math.abs(sample) > Math.abs(pcm[best]!) ? frame : best, 0);
-	assert.ok(pcm[peak]! > .7, 'the ordinary retimed source remains audible');
+	const output = await renderLinkedClipAudio(resources, runtime, runtime.clips[0], runtime.sources[0], new AbortController().signal);
+	const dry = await renderLinkedClipAudio(resources, runtime, { ...runtime.clips[0], effects: [] }, runtime.sources[0], new AbortController().signal);
+	const pcm = output.getChannelData(0), peak = pcm.reduce((best, sample, frame) => Math.abs(sample) > Math.abs(pcm[best]) ? frame : best, 0);
+	assert.ok(pcm[peak] > .7, 'the ordinary retimed source remains audible');
 	assert.deepEqual(pcm, dry.getChannelData(0), 'the authored rack must not change the new retimed source');
-	assert.ok(Array.isArray(project.clips[0]!.effects));
-	assert.equal(project.clips[0]!.effects.length, 1, 'the authored rack remains on the replacement clip');
+	assert.ok(Array.isArray(project.clips[0].effects));
+	assert.equal(project.clips[0].effects.length, 1, 'the authored rack remains on the replacement clip');
 });

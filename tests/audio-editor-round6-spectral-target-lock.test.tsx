@@ -49,7 +49,7 @@ for (const selectedLocked of [false, true]) test(`spectral mutation admission fo
 		const selection = { startFrame: 0, endFrame: 48000, trackIds: selectedLocked ? ['track', 'other'] : ['track'],
 			frequencyRange: { minimumFrequency: 100, maximumFrequency: 1000 } };
 		const snapshot = { project: { id: 'project', sampleRate: 48_000, tracks, selection,
-			clips: tracks.map((track) => ({ id: track.clipIds[0]!, kind: 'audio', timelineStartFrame: 0, durationFrames: 48000 })) },
+			clips: tracks.map((track) => ({ id: track.clipIds[0], kind: 'audio', timelineStartFrame: 0, durationFrames: 48000 })) },
 			selectedTrackId: 'track', selection };
 
 		await act(async () => { root.render(<SpectralSelectionDialog controller={controller} snapshot={snapshot}

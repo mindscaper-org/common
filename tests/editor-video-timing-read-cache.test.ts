@@ -22,7 +22,7 @@ test('nearby container headers share bounded reads and later scans reuse their b
 	const padding = createVideoTimingDemuxReader(file, { maximumTotalBytes: 16 * 1024 ** 2 });
 	assert.deepEqual(await padding.read(130, 13), bytes.slice(130, 143));
 	assert.equal(reads.length, 1, 'Tiny header reads and the second scan must not each perform file I/O.');
-	assert.ok(reads[0]! <= 1024 ** 2);
+	assert.ok(reads[0] <= 1024 ** 2);
 });
 
 test('cached bytes are privately owned across readers and page boundaries', async () => {

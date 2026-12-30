@@ -73,7 +73,7 @@ test('stopped or superseded spectral preparation cannot start playback or instal
 	for (const cancellation of ['stop', 'retire', 'project-switch']) {
 		const fixture = spectralFixture();
 		let finish!: () => void;
-		fixture.setBeginPreparation(() => new Promise<void>((resolve) => { finish = resolve; }));
+		fixture.setBeginPreparation(() => new Promise((resolve) => { finish = resolve; }));
 		const playing = fixture.service.handleTransport('play-spectral-selection');
 		if (cancellation === 'stop') await fixture.service.handleTransport('stop');
 		else if (cancellation === 'retire') fixture.service.retireTimelinePlayback();
@@ -200,7 +200,7 @@ test('repeating Play cancels spectral cache preparation before a listening filte
 	const fixture = spectralFixture();
 	let finish!: () => void;
 	fixture.state.playbackCacheAbort = new AbortController();
-	fixture.setBeginPreparation(() => new Promise<void>((resolve) => { finish = resolve; }));
+	fixture.setBeginPreparation(() => new Promise((resolve) => { finish = resolve; }));
 	const first = fixture.service.handleTransport('play-spectral-selection');
 	await fixture.service.handleTransport('play-spectral-selection');
 	finish();
@@ -214,7 +214,7 @@ test('Stop while retiring project-bin preview cancels the pending spectral audit
 	const fixture = spectralFixture();
 	fixture.state.projectBinPreview = {};
 	let finish!: () => void;
-	fixture.setStopPreview(() => new Promise<void>((resolve) => { finish = resolve; }));
+	fixture.setStopPreview(() => new Promise((resolve) => { finish = resolve; }));
 	const first = fixture.service.handleTransport('play-spectral-selection');
 	await fixture.service.handleTransport('stop');
 	finish();
@@ -228,7 +228,7 @@ test('moving the playhead while ordinary Play prepares audio preserves the reque
 	for (const action of ['jump-start', 'jump-end', 'rewind', 'forward']) {
 		const fixture = createTransportFixture();
 		let finish!: () => void;
-		fixture.setBeginPreparation(() => new Promise<void>((resolve) => { finish = resolve; }));
+		fixture.setBeginPreparation(() => new Promise((resolve) => { finish = resolve; }));
 		const first = fixture.service.handleTransport('play');
 		await fixture.service.handleTransport(action);
 		finish();

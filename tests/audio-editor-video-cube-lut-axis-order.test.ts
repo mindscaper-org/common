@@ -53,9 +53,9 @@ test('a spec-order identity cube LUT samples every corner unchanged', () => {
 test('a spec-order identity cube LUT samples interior points unchanged', () => {
 	const lut = parseCubeLutV1(IDENTITY_CUBE);
 	const output = sampleCubeLut(lut, [0.25, 0.5, 0.75]);
-	close(output[0]!, 0.25);
-	close(output[1]!, 0.5);
-	close(output[2]!, 0.75);
+	close(output[0], 0.25);
+	close(output[1], 0.5);
+	close(output[2], 0.75);
 });
 
 test('cube LUT sampling reads the red axis as the fastest-varying one', () => {

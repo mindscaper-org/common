@@ -40,7 +40,7 @@ test('the hidden-point projection follows the sorted preview instead of hiding t
 	await withEnvelope(original, async fixture => {
 		await fixture.begin(0); await fixture.move(.6);
 		assert.deepEqual(fixture.hidden(), [0]);
-		assert.equal(fixture.points()[fixture.hidden()[0]!]!.time, .4);
+		assert.equal(fixture.points()[fixture.hidden()[0]].time, .4);
 	});
 });
 
@@ -132,7 +132,7 @@ async function withEnvelope(initial: readonly EnvelopePoint[], check: (fixture: 
 		const layer = dom.find('div'); assert.equal(Boolean(layer), enabled);
 		if (layer) layer.getBoundingClientRect = () => ({ left: 0, top: 0, width: 100, height: 100 });
 		await check({ points: () => latest, hidden: () => hidden,
-			async begin(index) { if (!layer) return; const point = latest[index]!; await act(async () => { reactProps(layer).onMouseDown?.({ button: 0, clientX: point.time * 100, clientY: pointY(point.db), stopPropagation() {} }); }); },
+			async begin(index) { if (!layer) return; const point = latest[index]; await act(async () => { reactProps(layer).onMouseDown?.({ button: 0, clientX: point.time * 100, clientY: pointY(point.db), stopPropagation() {} }); }); },
 			move: (time, db = 0) => dispatch('mousemove', { buttons: 1, clientX: time * 100, clientY: pointY(db) }),
 			release: (button = 0) => dispatch('mouseup', { button }),
 			escape: () => dispatch('keydown', { key: 'Escape', preventDefault() {}, stopPropagation() {} }),

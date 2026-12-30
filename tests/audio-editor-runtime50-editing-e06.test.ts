@@ -17,11 +17,11 @@ test('E06 sidechain derivation indexes copies and effect racks within one invoca
 	context.diagnostic(`E06 copy source reads: ${copyReads}`);
 	assert.ok(trackReads <= 400, `rack track reads ${trackReads}`);
 	context.diagnostic(`E06 rack track reads: ${trackReads}`);
-	assert.deepEqual(routes[99]!.route.destination, { kind: 'effect-sidechain', strip: { kind: 'track', id: 'target-99' }, effectId: 'copied-99' });
-	staged.tracks[99]!.effects[0]!.id = 'edited-effect';
-	assert.equal((derivedTrackSidechainRoutes(original, staged, [edges[99]!], copies)[0]!.route.destination as { effectId: string }).effectId, 'edited-effect');
+	assert.deepEqual(routes[99].route.destination, { kind: 'effect-sidechain', strip: { kind: 'track', id: 'target-99' }, effectId: 'copied-99' });
+	staged.tracks[99].effects[0].id = 'edited-effect';
+	assert.equal((derivedTrackSidechainRoutes(original, staged, [edges[99]], copies)[0].route.destination as { effectId: string }).effectId, 'edited-effect');
 	const duplicate = { tracks: [{ id: 'target-0', effects: [{ id: 'first', type: 'compressor' }] }, ...staged.tracks] };
-	assert.equal((derivedTrackSidechainRoutes(original, duplicate, [edges[0]!], copies)[0]!.route.destination as { effectId: string }).effectId, 'first');
+	assert.equal((derivedTrackSidechainRoutes(original, duplicate, [edges[0]], copies)[0].route.destination as { effectId: string }).effectId, 'first');
 	assert.equal(derivedTrackSidechainRoutes(original, { tracks: [] }, edges, copies).length, 0);
 });
 

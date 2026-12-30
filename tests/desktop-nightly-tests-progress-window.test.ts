@@ -346,12 +346,12 @@ async function rendererFixture() {
 	class ProgressElement extends Element {
 		max = 1;
 		value = 0;
-		#attributes = new Set<string>(['value']);
+		#attributes = new Set(['value']);
 		removeAttribute(name: string) { this.#attributes.delete(name); }
 		setAttribute(name: string) { this.#attributes.add(name); }
 		hasAttribute(name: string) { return this.#attributes.has(name); }
 	}
-	const elements = new Map<string, Element>([
+	const elements = new Map([
 		['status', new Element()], ['count', new Element()],
 		['current-item', new Element()], ['progress', new ProgressElement()],
 	]);

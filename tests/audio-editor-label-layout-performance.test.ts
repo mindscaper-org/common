@@ -97,14 +97,14 @@ void test('mutable labels retain fresh geometry and title authority', () => {
 		const labels = [{ id: 'a', title: 'first', startFrame: 0, endFrame: 0 },
 			{ id: 'b', title: 'second', startFrame: 100, endFrame: 100 }];
 		assert.equal(timelineLabelTrackContentHeight(labels, 100, 100), 42);
-		labels[1]!.startFrame = 0; labels[1]!.endFrame = 0;
+		labels[1].startFrame = 0; labels[1].endFrame = 0;
 		assert.equal(timelineLabelTrackContentHeight(labels, 100, 100), 66);
 		const frozenContainer = Object.freeze(labels);
-		labels[1]!.startFrame = 100; labels[1]!.endFrame = 100;
+		labels[1].startFrame = 100; labels[1].endFrame = 100;
 		assert.equal(timelineLabelTrackContentHeight(frozenContainer, 100, 100), 42);
-		labels[1]!.startFrame = 0; labels[1]!.endFrame = 0;
+		labels[1].startFrame = 0; labels[1].endFrame = 0;
 		assert.equal(timelineLabelTrackContentHeight(frozenContainer, 100, 100), 66);
-		document.setWidth(200); labels[1]!.title = 'a different title';
+		document.setWidth(200); labels[1].title = 'a different title';
 		assert.equal(layoutTimelineLabels(frozenContainer, 100, 100, getLabelMetrics()).get('b')?.width, 208);
 	} finally { document.restore(); }
 });
@@ -164,11 +164,11 @@ void test('track height reuse never trusts mutable containers or changed label d
 		{ id: 'b', title: 'Second', startFrame: 100, endFrame: 100 }];
 	try {
 		assert.equal(read([{ id: 'labels', type: 'label', labels }], 100, 100, 9).get('labels'), 42);
-		labels[1]!.startFrame = 0; labels[1]!.endFrame = 0;
+		labels[1].startFrame = 0; labels[1].endFrame = 0;
 		assert.equal(read([{ id: 'labels', type: 'label', labels }], 100, 100, 9).get('labels'), 66);
 		const frozen = Object.freeze(labels.map(label => Object.freeze({ ...label })));
 		assert.equal(read([{ id: 'labels', type: 'label', labels: frozen }], 100, 100, 9).get('labels'), 66);
-		const changed = Object.freeze([frozen[0]!, point('b', 100)]);
+		const changed = Object.freeze([frozen[0], point('b', 100)]);
 		assert.equal(read([{ id: 'labels', type: 'label', labels: changed }], 100, 100, 9).get('labels'), 42);
 		assert.equal(read([], 100, 100, 9).size, 0, 'removed tracks retire their height');
 	} finally { document.restore(); }

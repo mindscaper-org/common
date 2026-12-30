@@ -25,7 +25,7 @@ test('MIDI import routes uniquely owned channel setup and retains unrelated auxi
 	const before = structuredClone(tracks);
 	const result = routeMidiImportControls(tracks);
 	assert.deepEqual(result[0]?.events, retained);
-	assert.deepEqual(result[1]?.events, [routedVolume, ...patch, ...tracks[1]!.events!, routedBend]);
+	assert.deepEqual(result[1]?.events, [routedVolume, ...patch, ...tracks[1].events!, routedBend]);
 	assert.strictEqual(result[2], tracks[2]);
 	assert.strictEqual(result[3], tracks[3]);
 	assert.deepEqual(result.map(track => track.name), tracks.map(track => track.name));

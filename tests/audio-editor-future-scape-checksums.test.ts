@@ -31,12 +31,12 @@ test('opaque Save Copy finishes before its selected browser file is read and exp
 		assert.ok('method' in receipt && receipt.method === 'file-system-access');
 		await waitFor(() => reads === 1, 'readback through the selected handle');
 		assert.equal(fixture.controller.getSnapshot().archiveManifest?.manifest, undefined);
-		assert.deepEqual(await readFile(fixture.paths[0]!), Buffer.from(await fixture.future.arrayBuffer()));
+		assert.deepEqual(await readFile(fixture.paths[0]), Buffer.from(await fixture.future.arrayBuffer()));
 
 		await fixture.controller.actions.project.saveScape({ saveCopy: true });
 		await waitFor(() => Boolean(fixture.controller.getSnapshot().archiveManifest?.manifest), 'current Save Copy checksums');
 		assert.equal(reads, 2);
-		const expected = await createScapeArchiveManifest(await savedFile(fixture.paths[1]!), { signal });
+		const expected = await createScapeArchiveManifest(await savedFile(fixture.paths[1]), { signal });
 		assert.deepEqual(fixture.controller.getSnapshot().archiveManifest?.manifest?.members, expected.members);
 		assert.equal(fixture.controller.getSnapshot().archiveManifest?.fileName, 'Selected Copy 2.sscape');
 	} finally { releaseFirst.resolve(); await saving; }
@@ -48,7 +48,7 @@ test('opaque Save Copy withholds a report when another valid same-size archive i
 	assert.ok('method' in committed && committed.method === 'file-system-access');
 	assert.equal(committed.size, fixture.future.size);
 	assert.deepEqual(fixture.committed[0], Buffer.from(await fixture.future.arrayBuffer()));
-	const actual = await savedFile(fixture.paths[0]!);
+	const actual = await savedFile(fixture.paths[0]);
 	assert.equal(actual.size, fixture.future.size);
 	const [source, replacement] = await Promise.all([
 		createScapeArchiveManifest(fixture.future, { signal }), createScapeArchiveManifest(actual, { signal }),

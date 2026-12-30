@@ -19,7 +19,7 @@ function fixture(name = 'Voice') {
 		apply: async (result) => {
 			calls.push('apply')
 			publicationNames.push(result.name ?? '')
-			assert.deepEqual(Array.from(result.channels[0]!), [0.5, 0.5, 0.5])
+			assert.deepEqual(Array.from(result.channels[0]), [0.5, 0.5, 0.5])
 			return { trackId: 'new-track', clipId: 'new-clip', sourceId: 'new-source' }
 		},
 	}

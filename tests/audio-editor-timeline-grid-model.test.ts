@@ -65,8 +65,8 @@ function assertWithinOnePixel(
 ): void {
 	assert.equal(actual.length, ideal.length);
 	for (const [index, [x, major]] of actual.entries()) {
-		assert.ok(Math.abs(x - ideal[index]![0]) <= 1, `column ${index}: ${x} vs ${ideal[index]![0]}`);
-		assert.equal(major, ideal[index]![1], `column ${index} major`);
+		assert.ok(Math.abs(x - ideal[index][0]) <= 1, `column ${index}: ${x} vs ${ideal[index][0]}`);
+		assert.equal(major, ideal[index][1], `column ${index} major`);
 	}
 }
 
@@ -139,7 +139,7 @@ test('a scrolled or fractionally zoomed viewport keeps whole-pixel columns on th
 		createFixtureArray(22, (step) => Math.floor(CLIP_CONTENT_OFFSET + step * 0.2 * 133.7)),
 	);
 	assert.ok(fractional.every(([x]) => Number.isInteger(x)));
-	assert.ok(fractional.every(([x], index) => index === 0 || x > fractional[index - 1]![0]));
+	assert.ok(fractional.every(([x], index) => index === 0 || x > fractional[index - 1][0]));
 	assert.deepEqual(fractional.filter(([, major]) => major).map(([x]) => x), [12, 145, 279, 413, 546]);
 });
 
@@ -173,7 +173,7 @@ test('timecode and musical-map scales project their ruler ticks to columns', () 
 		}), 200, scrollX));
 		assert.equal(actual.length, 74);
 		assert.deepEqual(actual.map(([, major]) => major), actual.map((_, index) => index % 10 === (scrollX ? 5 : 0)));
-		assert.ok(actual.every(([x], index) => index === 0 || x - actual[index - 1]![0] >= 7));
+		assert.ok(actual.every(([x], index) => index === 0 || x - actual[index - 1][0] >= 7));
 	}
 	const musical: TimelineRulerScale = { kind: 'musical-map', tempoMap: TEMPO_MAP, signatureMap: SIGNATURE_MAP };
 	assert.deepEqual(lines(musical, 120), [

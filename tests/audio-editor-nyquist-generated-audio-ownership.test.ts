@@ -158,7 +158,7 @@ function createGeneratedAudioHarness(options: GeneratedAudioHarnessOptions = {})
 	};
 	const state: NyquistGeneratedAudioState = { selectedTrackId: 'track-a' };
 	const target: EffectTarget = {
-		track: project.tracks[0]!, startFrame: 100, endFrame: 200, durationFrames: 100,
+		track: project.tracks[0], startFrame: 100, endFrame: 200, durationFrames: 100,
 		channelCount: 1, hasAudio: true,
 	};
 	const projectGeneration = new EditorProjectGeneration();
@@ -194,7 +194,7 @@ function createGeneratedAudioHarness(options: GeneratedAudioHarnessOptions = {})
 			numberOfChannels: channels.length,
 			length: channels[0]?.length ?? 0,
 			sampleRate,
-			getChannelData: (index: number) => channels[index]!,
+			getChannelData: (index: number) => channels[index],
 		}),
 		store: {
 			beginSourceWrite: async () => {

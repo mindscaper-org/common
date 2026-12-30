@@ -90,7 +90,7 @@ async function withRelinkPanel(exercise: (fixture: {
 					await waitFor(() => pending.length > index, 'linked-video picker');
 				});
 				const started = operation;
-				return { async finish(choice) { await act(async () => { pending[index]!.resolve(choice); await started; }); } };
+				return { async finish(choice) { await act(async () => { pending[index].resolve(choice); await started; }); } };
 			},
 			confirm: () => clickChoice(ENGLISH_COPY.projectBinRelinkChangedReplace),
 			cancel: () => clickChoice(ENGLISH_COPY.projectBinRelinkChangedCancel),

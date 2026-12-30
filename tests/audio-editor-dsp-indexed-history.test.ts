@@ -25,7 +25,7 @@ test('true peak FIR keeps the same taps across wraparound, block boundaries and 
 	const reference = createFixtureSamples(frames * factor, (frame) => {
 		let value = 0;
 		for (let tap = frame % factor, age = 0; tap < length; tap += factor, age++) {
-			value += weights[tap]! * (input[Math.floor(frame / factor) - age] ?? 0);
+			value += weights[tap] * (input[Math.floor(frame / factor) - age] ?? 0);
 		}
 		return value * factor;
 	});
@@ -41,7 +41,7 @@ test('true peak FIR keeps the same taps across wraparound, block boundaries and 
 		assert.deepEqual(downsampled, createFixtureSamples(count, (frame) => {
 			const end = (offset + frame) * factor + phase;
 			let value = 0;
-			for (let tap = 0; tap < length; tap++) value += weights[tap]! * (reference[end - tap] ?? 0);
+			for (let tap = 0; tap < length; tap++) value += weights[tap] * (reference[end - tap] ?? 0);
 			return value;
 		}));
 		offset += count;

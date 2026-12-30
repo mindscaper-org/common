@@ -147,7 +147,7 @@ test('an uncompleted v1 claim times out, releases, and can be retried', async ()
 	const first = fixture.broker.offer(offer());
 	await fixture.locatorCreated();
 	assert.ok(fixture.broker.claim(OWNER, claimRequest()));
-	callbacks[0]!();
+	callbacks[0]();
 	assert.equal(await first, false);
 	assert.deepEqual(fixture.releases, [LOCATOR_ID]);
 	const second = fixture.broker.offer(offer());

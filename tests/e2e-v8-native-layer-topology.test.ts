@@ -26,7 +26,7 @@ function actual(context: TestContext, source: string, owner: (row: number, colum
 	context.after(() => rmSync(root, { recursive: true, force: true }));
 	mkdirSync(join(root, 'raw')); writeFileSync(join(root, 'module.mjs'), source);
 	execFileSync(process.execPath, [join(root, 'module.mjs')], { env: { ...process.env, NODE_V8_COVERAGE: join(root, 'raw') } });
-	const rawPath = join(root, 'raw', readdirSync(join(root, 'raw'))[0]!);
+	const rawPath = join(root, 'raw', readdirSync(join(root, 'raw'))[0]);
 	const rawBytes = readFileSync(rawPath), raw = JSON.parse(rawBytes.toString('utf8')) as { result: Entry[] };
 	const entry = raw.result.find(value => value.url === pathToFileURL(join(root, 'module.mjs')).href); assert.ok(entry);
 	let previousSource = 0, previousLine = 0, previousColumn = 0;
@@ -56,23 +56,23 @@ function vlq(value: number): string {
 
 test('native-only implicit member code keeps its containing explicit function in the original denominator', context => {
 	const value = fixture(context); assert.deepEqual(value.run(), []);
-	const omitted = structuredClone(value.profile); omitted.result[0]!.functions = omitted.result[0]!.functions.filter(fn => fn.functionName !== 'container');
+	const omitted = structuredClone(value.profile); omitted.result[0].functions = omitted.result[0].functions.filter(fn => fn.functionName !== 'container');
 	assert.match(value.run(omitted).join('\n'), /missing the source-derived explicit function span/u);
 	assert.deepEqual(readFileSync(value.rawPath), value.rawBytes, 'the original actual V8 profile remains unchanged');
 });
 
 test('an unrelated qualified source cannot change the native-only source-derived owner inventory', context => {
 	const value = fixture(context); const omitted = structuredClone(value.profile);
-	omitted.result[0]!.functions = omitted.result[0]!.functions.filter(fn => fn.functionName !== 'container');
+	omitted.result[0].functions = omitted.result[0].functions.filter(fn => fn.functionName !== 'container');
 	assert.match(value.run(omitted, new Set(['src/unrelated.ts'])).join('\n'), /missing the source-derived explicit function span/u);
 });
 
 test('a mixed script retains the native wrapper while a qualified sibling function may have partial native branches', context => {
 	const value = fixture(context, true); const qualified = new Set([nodePath]);
 	assert.deepEqual(value.run(value.profile, qualified), []);
-	const omitted = structuredClone(value.profile); omitted.result[0]!.functions = omitted.result[0]!.functions.filter(fn => fn.functionName !== 'container');
+	const omitted = structuredClone(value.profile); omitted.result[0].functions = omitted.result[0].functions.filter(fn => fn.functionName !== 'container');
 	assert.match(value.run(omitted, qualified).join('\n'), /missing the source-derived explicit function span/u);
-	const missingRoot = structuredClone(value.profile); missingRoot.result[0]!.functions = missingRoot.result[0]!.functions.filter(fn => fn.ranges[0]!.endOffset !== readFileSync(join(value.root, 'module.mjs'), 'utf8').length);
+	const missingRoot = structuredClone(value.profile); missingRoot.result[0].functions = missingRoot.result[0].functions.filter(fn => fn.ranges[0].endOffset !== readFileSync(join(value.root, 'module.mjs'), 'utf8').length);
 	assert.match(value.run(missingRoot, qualified).join('\n'), /missing the source-derived root/u);
 });
 
@@ -90,6 +90,6 @@ test('mixed native roots keep their full branches while wholly qualified roots r
 	nodeOnly.script.sources = [nodePath];
 	nodeOnly.script.coverageKey = e2eExecutableCoverageKey(nodeOnly.script);
 	assert.deepEqual(nodeOnly.run(nodeOnly.profile, new Set([nodePath])), []);
-	const missingRoot = structuredClone(nodeOnly.profile); missingRoot.result[0]!.functions = [];
+	const missingRoot = structuredClone(nodeOnly.profile); missingRoot.result[0].functions = [];
 	assert.match(nodeOnly.run(missingRoot, new Set([nodePath])).join('\n'), /missing the source-derived root/u);
 });

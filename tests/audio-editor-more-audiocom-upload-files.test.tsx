@@ -33,8 +33,8 @@ for (const name of [`${'a'.repeat(199)}😀tail.wav`, '.wav']) {
 			await act(async () => reactProps(dom.one('form')).onSubmit({ preventDefault() {} }));
 			assert.equal(submissions.length, 1, 'the default title must pass the real upload queue admission');
 			assert.ok(submissions[0]?.title.trim());
-			assert.ok(submissions[0]!.title.length <= 200);
-			assert.equal([...submissions[0]!.title].some(character => {
+			assert.ok(submissions[0].title.length <= 200);
+			assert.equal([...submissions[0].title].some(character => {
 				const scalar = character.codePointAt(0)!;
 				return scalar >= 0xd800 && scalar <= 0xdfff;
 			}), false);

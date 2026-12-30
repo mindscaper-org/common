@@ -157,7 +157,7 @@ test('destructive Mix and Render preflight rejects locked and linked A/V targets
 	const project = fixture({
 		tracks: [locked, linked, track({ id: 'video', type: 'video', laneGroupId: 'av-lanes' })],
 		clips: [{
-			...fixture().clips[0]!, id: 'linked-clip', avLinkId: 'av-link',
+			...fixture().clips[0], id: 'linked-clip', avLinkId: 'av-link',
 		}],
 	});
 	assert.throws(

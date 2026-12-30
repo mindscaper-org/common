@@ -239,7 +239,7 @@ test('desktop metering computes on a worker without blocking the renderer tick o
 		assert.equal(reads, 1);
 		sampleProductionMeterSessionV21(owner, project, banks, null);
 		assert.equal(reads, 1, 'a busy worker causes the next tick to skip PCM sampling');
-		workers[0]!.reply();
+		workers[0].reply();
 		const completed = sampleProductionMeterSessionV21(owner, project, banks, null);
 		assert.equal(completed.productionMeters[0]?.channels[0]?.peak, 1);
 		assert.equal(reads, 2);

@@ -56,10 +56,10 @@ test('sequential ZIP32 streams preserve entry order and report their exact layou
 	].reduce(extendZip32Layout, EMPTY_ZIP32_LAYOUT));
 	const entries = unzipSync(first.output);
 	assert.deepEqual(Object.keys(entries), ['blob.raw', 'bytes.raw', 'view.raw', 'buffer.raw']);
-	assert.deepEqual(Array.from(entries['blob.raw']!), [1, 2, 3]);
-	assert.deepEqual(Array.from(entries['bytes.raw']!), [4]);
-	assert.deepEqual(Array.from(entries['view.raw']!), [8, 9]);
-	assert.deepEqual(Array.from(entries['buffer.raw']!), [11, 12]);
+	assert.deepEqual(Array.from(entries['blob.raw']), [1, 2, 3]);
+	assert.deepEqual(Array.from(entries['bytes.raw']), [4]);
+	assert.deepEqual(Array.from(entries['view.raw']), [8, 9]);
+	assert.deepEqual(Array.from(entries['buffer.raw']), [11, 12]);
 	assert.equal(sink.closeCount, 1);
 	await assert.rejects(() => archive.add('late.raw', Uint8Array.of(1)), /ZIP32 stream is closed/u);
 	await archive.abort();

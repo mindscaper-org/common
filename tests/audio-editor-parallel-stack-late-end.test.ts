@@ -20,7 +20,7 @@ test('a late finite endpoint faults visibly and silences the next quantum withou
 	// Source scheduling can finish after a short range's audible endpoint.
 	collector.setEndFrame(700);
 	assert.equal(collector.process([], output, 768), false);
-	assert.ok(output[0]![0]!.every((sample) => sample === 0));
+	assert.ok(output[0][0].every((sample) => sample === 0));
 	const views = createParallelStackViews(shared);
 	assert.equal(views.status(), ParallelStackStatus.Faulted);
 	assert.equal(views.fault(), ParallelStackFault.Clock);

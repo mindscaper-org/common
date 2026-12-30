@@ -23,7 +23,7 @@ test('one private packet exactly matches actual serial DSP and channel matching 
 		for (const step of steps) expected = matchAudacitySelectionChannels(await applyAudioSelectionEffectAsync(step.effectType, expected, 48000, step.params), expected.length);
 		const actual = await runSelectionEffectChain(steps, channels.map((channel) => channel.slice()), 48000, applyAudioSelectionEffectAsync);
 		assert.deepEqual(actual, expected);
-		for (const [index, channel] of actual.entries()) assert.deepEqual(new Uint8Array(channel.buffer), new Uint8Array(expected[index]!.buffer));
+		for (const [index, channel] of actual.entries()) assert.deepEqual(new Uint8Array(channel.buffer), new Uint8Array(expected[index].buffer));
 	}
 });
 
@@ -39,7 +39,7 @@ test('actual reverse and repeat DSP retain signed zero, subnormal PCM and owned 
 		let lastRendered: Float32Array[] = [];
 		const actual = await runSelectionEffectChain(preservingSteps, channels, 48000, async (...args) => {
 			if (calls === 1) for (const [index, channel] of args[1].entries()) {
-				assert.deepEqual(new Uint8Array(channel.buffer, channel.byteOffset, channel.byteLength), new Uint8Array(reversed[index]!.buffer));
+				assert.deepEqual(new Uint8Array(channel.buffer, channel.byteOffset, channel.byteLength), new Uint8Array(reversed[index].buffer));
 				assert.notEqual(channel, lastRendered[index], 'the next effect owns its matched PCM');
 			}
 			calls += 1;
@@ -49,7 +49,7 @@ test('actual reverse and repeat DSP retain signed zero, subnormal PCM and owned 
 		assert.equal(calls, 2);
 		assert.equal(actual.length, original.length);
 		for (const [index, channel] of actual.entries()) {
-			const expected = createFixtureSamples(reversed[index]!.length * 3, (frame) => reversed[index]![frame % reversed[index]!.length]!);
+			const expected = createFixtureSamples(reversed[index].length * 3, (frame) => reversed[index][frame % reversed[index].length]);
 			assert.deepEqual(new Uint8Array(channel.buffer, channel.byteOffset, channel.byteLength), new Uint8Array(expected.buffer));
 			assert.notEqual(channel, lastRendered[index]);
 			assert.deepEqual(channels[index], original[index], 'the borrowed input remains unchanged');
@@ -62,7 +62,7 @@ test('closed packets reject context, realtime and reviewed effects before any DS
 		assert.equal(isBatchableSelectionEffectStep({ effectType, params: {} }), false);
 		await assert.rejects(runSelectionEffectChain([{ effectType, params: {} }], input, 48000, async () => { throw new Error('DSP must not start'); }), /Unsupported selection effect chain/);
 	}
-	await assert.rejects(runSelectionEffectChain(createFixtureArray(33, () => steps[0]!), input, 48000, applyAudioSelectionEffectAsync), /one to 32/);
+	await assert.rejects(runSelectionEffectChain(createFixtureArray(33, () => steps[0]), input, 48000, applyAudioSelectionEffectAsync), /one to 32/);
 });
 
 test('headless chain fallback fences each individual DSP completion and worker packets retain each step timeout', async () => {
@@ -72,14 +72,14 @@ test('headless chain fallback fences each individual DSP completion and worker p
 		captureProject: () => ({ projectId: 'project', generation: 1 }), assertProject: () => { if (!current) throw reason; },
 		loadParametricEqWasmModule: async () => null, initializePffft: async () => null, captureNoiseProfile: () => null,
 		applySelectionEffect: async (_type: string, channels: Float32Array[]) => { calls++; current = false; return channels; }, applySpectralGain: (channels: Float32Array[]) => channels };
-	await assert.rejects(createSelectionEffectWorkerService(runtime).runSelectionEffectWorker({ operation: 'apply-chain', steps: steps.slice(0, 2), channels: [input[0]!.slice()], sampleRate: 48000, params: undefined }), (error: unknown) => error === reason);
+	await assert.rejects(createSelectionEffectWorkerService(runtime).runSelectionEffectWorker({ operation: 'apply-chain', steps: steps.slice(0, 2), channels: [input[0].slice()], sampleRate: 48000, params: undefined }), (error: unknown) => error === reason);
 	assert.equal(calls, 1);
 	current = true;
 	const callbacks: Array<() => void> = []; const cleared: unknown[] = [];
 	const worker: import('../src/common/editor/controller/effects/internal/selection-effect-worker-service.ts').EffectWorkerLike = { onmessage: null, onerror: null, onmessageerror: null, postMessage() {}, terminate() {} };
 	const service = createSelectionEffectWorkerService({ ...runtime, workerAvailable: () => true, createSelectionWorker: () => worker,
 		setTimeout: (callback) => { callbacks.push(callback); return callbacks.length as unknown as ReturnType<typeof globalThis.setTimeout>; }, clearTimeout: (handle) => { cleared.push(handle); } });
-	const running = service.runSelectionEffectWorker({ operation: 'apply-chain', steps: steps.slice(0, 2), channels: [input[0]!.slice()], sampleRate: 48000, params: undefined });
+	const running = service.runSelectionEffectWorker({ operation: 'apply-chain', steps: steps.slice(0, 2), channels: [input[0].slice()], sampleRate: 48000, params: undefined });
 	void running.catch(() => undefined);
 	assert.equal(callbacks.length, 1);
 	worker.onmessage!({ data: { type: 'chain-step', completed: 1 } });
@@ -87,7 +87,7 @@ test('headless chain fallback fences each individual DSP completion and worker p
 	worker.onmessage!({ data: { type: 'chain-step', completed: 1 } });
 	worker.onmessage!({ data: { type: 'chain-step', completed: 9 } });
 	assert.equal(callbacks.length, 2, 'duplicate and out-of-order completions cannot extend the deadline');
-	callbacks[1]!(); await assert.rejects(running, { name: 'TimeoutError' });
+	callbacks[1](); await assert.rejects(running, { name: 'TimeoutError' });
 });
 
 

@@ -114,7 +114,7 @@ test('V17 range copy clips take geometry and retains take-owned session source r
 
 test('copy keeps the take source offset exact near the timeline sample limit', () => {
 	const source = project();
-	const group = source.takeGroups[0]!;
+	const group = source.takeGroups[0];
 	const endSample = Number.MAX_SAFE_INTEGER;
 	const startSample = endSample - 3;
 	const shifted = createAudioEditorProjectV17({
@@ -193,7 +193,7 @@ test('insert paste shifts a later take graph by the inserted frames without chan
 	const pasted = applyEditorCommand(target, command as AudioEditorCommand, { now: NOW });
 	assert.equal(pasted.revision, target.revision + 1);
 	assert.deepEqual(pasted.clips.map(({ timelineStartFrame, durationFrames }) => [timelineStartFrame, durationFrames]), [[100, 100]]);
-	const group = pasted.takeGroups[0]!;
+	const group = pasted.takeGroups[0];
 	assert.deepEqual([group.id, group.startSample, group.endSample], ['group-a', 200, 600]);
 	assert.deepEqual(group.laneOrder, ['lane-a', 'lane-b']);
 	assert.deepEqual(group.takes.map(({ id, laneId, startSample, endSample, sourceStartSample }) =>
@@ -205,7 +205,7 @@ test('insert paste shifts a later take graph by the inserted frames without chan
 		['region-a', 'take-a', 200, 400],
 		['region-b', 'take-b', 400, 575],
 	]);
-	assert.equal(target.takeGroups[0]!.startSample, 100);
+	assert.equal(target.takeGroups[0].startSample, 100);
 });
 
 test('insert paste after the end of a take graph leaves it at the same samples', () => {
@@ -336,7 +336,7 @@ test('V4 normalization is closed, bounded, and refuses incomplete identity autho
 	assert.throws(() => normalizeAudioEditorClipboardDescriptor(unknown), /unsupported field|exact fields/iu);
 
 	const dangling = structuredClone(clipboard);
-	(dangling.takeGroups?.[0] as { takes: Array<{ laneKey: string }> }).takes[0]!.laneKey = 'missing';
+	(dangling.takeGroups?.[0] as { takes: Array<{ laneKey: string }> }).takes[0].laneKey = 'missing';
 	assert.throws(
 		() => normalizeAudioEditorClipboardDescriptor(dangling),
 		/missing take lane|references missing lane/iu,

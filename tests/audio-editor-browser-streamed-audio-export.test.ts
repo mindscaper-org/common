@@ -140,7 +140,7 @@ function sinkFixture(): TemporaryFileSink & { parts: Uint8Array<ArrayBuffer>[]; 
 	return {
 		persistent: true, parts, removed: false, aborted: false,
 		async write(bytes) { parts.push(Uint8Array.from(bytes as Uint8Array)); },
-		async writeAt(position, bytes) { assert.equal(position, 0); parts[0]!.set(bytes as Uint8Array); },
+		async writeAt(position, bytes) { assert.equal(position, 0); parts[0].set(bytes as Uint8Array); },
 		async close(type) { return new Blob(parts, { type }); },
 		async remove() { this.removed = true; },
 		async abort() { this.aborted = true; },

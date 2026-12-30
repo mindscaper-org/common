@@ -45,9 +45,9 @@ const options = { referenceClipId: 'reference', replacementClipId: 'replacement'
 
 for (const active of [false, true]) test(`aligned copies retain the replacement clip rack and owner bypass, active=${active}`, async () => {
 	const f = fixture(), effect = createEffect('delay', { params: { time: .1, mix: 1, feedback: 0 } });
-	Object.assign(f.project.clips[1]!, { effects: [effect], effectsActive: active });
+	Object.assign(f.project.clips[1], { effects: [effect], effectsActive: active });
 	const service = createDialogueAlignmentService(f.deps), review = await service.prepare(options);
-	const id = await service.apply(review.id), command = f.commits[0]!;
+	const id = await service.apply(review.id), command = f.commits[0];
 	const original = createSoundscaperProject({ id: f.project.id, sampleRate: 8000,
 		sources: f.project.sources.map(value => createAudioSource(value)), clips: f.project.clips.map(value => createAudioClip(value)),
 		tracks: f.project.tracks.map(value => createAudioTrack(value, 8000)) });
@@ -61,10 +61,10 @@ test('dialogue review is private, then publishes one new track and source in one
 	const f = fixture(), before = structuredClone(f.project), service = createDialogueAlignmentService(f.deps);
 	const review = await service.prepare(options);
 	assert.equal(f.commits.length, 0); assert.deepEqual(f.reads, ['reference', 'replacement']);
-	assert.equal(service.previewAudio(review.id, 'aligned').channels[0]!.length, 8000);
+	assert.equal(service.previewAudio(review.id, 'aligned').channels[0].length, 8000);
 	await service.apply(review.id);
 	assert.deepEqual(f.project, before); assert.equal(f.commits.length, 1);
-	const command = f.commits[0]!;
+	const command = f.commits[0];
 	assert.equal(command.type, 'batch');
 	if (command.type !== 'batch') return;
 	assert.deepEqual(command.commands.map(value => value.type), ['source/add', 'track/add', 'clip/add']);
@@ -74,8 +74,8 @@ test('dialogue review is private, then publishes one new track and source in one
 		tracks: f.project.tracks.map(value => createAudioTrack(value, 8000)) });
 	const reopened = createSoundscaperProject(applySoundscaperProjectCommand(persisted, command));
 	assert.equal(reopened.tracks.length, 3); assert.equal(reopened.sources.length, 3);
-	assert.equal(reopened.clips[2]!.sourceId, 'aligned-source');
-	assert.equal(reopened.clips[2]!.durationFrames, 8000);
+	assert.equal(reopened.clips[2].sourceId, 'aligned-source');
+	assert.equal(reopened.clips[2].durationFrames, 8000);
 	await assert.rejects(service.apply(review.id)); assert.equal(f.commits.length, 1);
 	assert.deepEqual(f.processing, [true, false, true, false]);
 });
@@ -117,9 +117,9 @@ test('stale acceptance and cancellation after source persistence roll back witho
 
 test('locked, identical and missing dialogue targets are rejected without reading audio', async () => {
 	const f = fixture(), service = createDialogueAlignmentService(f.deps);
-	f.project.tracks[0]!.locked = true;
+	f.project.tracks[0].locked = true;
 	await assert.rejects(service.prepare(options));
-	f.project.tracks[0]!.locked = false;
+	f.project.tracks[0].locked = false;
 	await assert.rejects(service.prepare({ ...options, referenceClipId: 'replacement' }));
 	await assert.rejects(service.prepare({ ...options, referenceClipId: 'missing' }));
 	assert.deepEqual(f.reads, []);

@@ -52,6 +52,6 @@ function document(events: readonly MidiFileEvent[]): MidiFileDocument {
 function midiRoundtrip(value: MidiFileDocument): MidiFileDocument { return parseMidiFile(writeMidiFile(value), { sampleRate: value.sampleRate }); }
 function allegroRoundtrip(value: MidiFileDocument): MidiFileDocument { return parseAllegroFile(writeAllegroFile(value), { sampleRate: value.sampleRate }); }
 function stateAt(events: readonly MidiFileEvent[], frame: number) {
-	const states = compileMidiExpression(events)[2]!.states;
-	return states[midiExpressionStateIndex(states, frame)]!;
+	const states = compileMidiExpression(events)[2].states;
+	return states[midiExpressionStateIndex(states, frame)];
 }

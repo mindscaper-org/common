@@ -29,14 +29,14 @@ for (const action of ['same-format', 'different-format', 'save-as', 'explicit-nu
 	const original = presets.apply('flac-delivery'); const settings = { ...createExportDialogInitialSettings({ sampleRate: 48_000 }), ...dialogSettingsFromPreset(original) };
 	assert.equal(original.licensingRowId, 'flac-1-5-0-desktop-wasm'); assert.equal(original.fallbackPresetId, 'wav-delivery');
 	await actionsFor(original.id, original.label, settings).onExport(); assert.equal(files.length, 1);
-	const imported = createDeliveryPresetState(JSON.parse(await files[0]!.text())).presets[0]; assert.ok(imported);
+	const imported = createDeliveryPresetState(JSON.parse(await files[0].text())).presets[0]; assert.ok(imported);
 	assert.equal(imported.licensingRowId, 'flac-1-5-0-desktop-wasm'); assert.equal(imported.fallbackPresetId, 'wav-delivery');
 	if (action === 'different-format') settings.format = 'wav';
 	if (action === 'explicit-null') await presets.save({ id: original.id, label: original.label, kind: 'audio', format: original.format, settings: original.settings, licensingRowId: null, fallbackPresetId: null });
 	else await actionsFor(original.id, original.label, settings).onSave(action === 'save-as' ? 'New delivery' : undefined);
 	const saved = action === 'save-as' ? presets.list().find(preset => preset.label === 'New delivery') : presets.apply(original.id); assert.ok(saved);
 	await actionsFor(saved.id, saved.label, settings).onExport(); assert.equal(files.length, 2);
-	const exported = createDeliveryPresetState(JSON.parse(await files[1]!.text())).presets[0]; assert.ok(exported);
+	const exported = createDeliveryPresetState(JSON.parse(await files[1].text())).presets[0]; assert.ok(exported);
 	assert.equal(exported.licensingRowId, action === 'same-format' ? 'flac-1-5-0-desktop-wasm' : null);
 	assert.equal(exported.fallbackPresetId, action === 'same-format' ? 'wav-delivery' : null);
 	const durable = createDeliveryPresetState(await store.loadSetting(DELIVERY_PRESETS_SETTING_KEY)).presets.find(preset => preset.id === saved.id);

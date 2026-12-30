@@ -446,7 +446,7 @@ test('monitor program availability follows the playhead and the receiving lane',
 test('source monitor updates reuse an immutable programme until its playhead or target changes', () => {
 	const settings = onAir({ immutableProjectGenerations: true });
 	let positionReads = 0;
-	Object.defineProperty(settings.project.clips[0]!, 'sequenceStartFrame', { get() { positionReads += 1; return 25; } });
+	Object.defineProperty(settings.project.clips[0], 'sequenceStartFrame', { get() { positionReads += 1; return 25; } });
 	const { service } = harness(settings);
 	assert.deepEqual(service.sourceMonitorProgramAvailability(), { matchFrame: true, replace: true });
 	assert.ok(positionReads > 0);

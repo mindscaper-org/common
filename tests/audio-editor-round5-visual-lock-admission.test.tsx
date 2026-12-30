@@ -45,19 +45,19 @@ test('the production adjustment dialog refuses a locked owner and resumes after 
 		assert.equal(reactProps(dom.one('fieldset')).disabled, true, 'the current locked owner refuses adjustment fields');
 		await act(async () => { reactProps(dom.one('[data-framescaper-authoring-apply]')).onClick(); });
 		assert.equal(commits.length, 0);
-		project = { ...project, tracks: [{ ...project.tracks[0]!, locked: false }] };
+		project = { ...project, tracks: [{ ...project.tracks[0], locked: false }] };
 		await act(async () => { render(); });
 		assert.equal(reactProps(dom.one('fieldset')).disabled, false);
 		await act(async () => { reactProps(dom.one('[data-framescaper-authoring-apply]')).onClick(); });
 		assert.equal(commits.length, 1, 'an unlocked selected occurrence still reaches its real command builder');
-		project = { ...project, tracks: [{ ...project.tracks[0]!, locked: true }] };
+		project = { ...project, tracks: [{ ...project.tracks[0], locked: true }] };
 		await act(async () => { render(); });
 		await act(async () => { reactProps(dom.one('[data-framescaper-authoring-apply]')).onClick(); });
 		assert.equal(commits.length, 1, 'a later lock publication also refuses the action handler');
 		await act(async () => { root.render(<FramescaperSelectedVisualAuthoringDialog
 			surface="video-visual-preset" controller={controller} project={project} selectedClipId="picture"
 			playheadSample={0} editingBlocked={false} readOnly={false} run={operation => operation()} onClose={() => {}} />); });
-		assert.equal(reactProps(dom.container.querySelectorAll('fieldset')[1]!).disabled, false, 'preset-library operations retain their existing admission');
+		assert.equal(reactProps(dom.container.querySelectorAll('fieldset')[1]).disabled, false, 'preset-library operations retain their existing admission');
 	} finally {
 		await act(async () => { root.unmount(); });
 		restoreReact();

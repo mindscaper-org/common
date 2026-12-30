@@ -131,7 +131,7 @@ test('normal composition retains aliased and overlapping plane traversal with ex
 		const backing = new Float64Array(68);
 		const values = [Number.NaN, Number.POSITIVE_INFINITY, Number.NEGATIVE_INFINITY, -0, 0, 1, 0.5, 1e-13];
 		for (let index = 0; index < backing.length; index += 1) {
-			backing[index] = values[(index + variant) % values.length]!;
+			backing[index] = values[(index + variant) % values.length];
 		}
 		const target = { width: 4, height: 4, pixels: backing.subarray(shift < 0 ? 4 : 0, shift < 0 ? 68 : 64) };
 		const source = { width: 4, height: 4, pixels: backing.subarray(shift > 0 ? 4 : 0, shift > 0 ? 68 : 64) };
@@ -152,7 +152,7 @@ function frame(variant: number): UnifiedExactLinearPremultipliedFrameV13 {
 	const pixels = new Float64Array(4 * 4 * 4);
 	const alphas = variant % 3 === 0 ? [1] : variant % 3 === 1 ? [0] : [0, 1, 0.5, 1e-13, 1e-10, 1e-12, -0];
 	for (let offset = 0; offset < pixels.length; offset += 4) {
-		const alpha = alphas[(offset / 4) % alphas.length]!;
+		const alpha = alphas[(offset / 4) % alphas.length];
 		for (let channel = 0; channel < 3; channel += 1) {
 			pixels[offset + channel] = ((offset * 73 + channel * 19 + variant * 29) % 256) / 255 * alpha;
 		}

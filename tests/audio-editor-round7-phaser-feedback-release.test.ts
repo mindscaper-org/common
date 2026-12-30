@@ -47,8 +47,8 @@ test('depth-zero Phaser follows the independently delayed feedback transfer', ()
 		processor.process([input], [output]);
 		let expected = 0;
 		for (let frame = 0; frame < input.length; frame++) {
-			expected = input[frame]! + feedbackPercent / 101 * expected;
-			assert.ok(Math.abs(output[frame]! - expected) < .000001,
+			expected = input[frame] + feedbackPercent / 101 * expected;
+			assert.ok(Math.abs(output[frame] - expected) < .000001,
 				'Even depth-zero all-pass stages are identity; the feedback still delays one sample.');
 		}
 	}

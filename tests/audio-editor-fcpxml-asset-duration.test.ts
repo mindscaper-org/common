@@ -16,7 +16,7 @@ for (const explicit of [false, true]) test(`FCPXML File Import resolves asset-cl
 			new File([Uint8Array.from(encodeWav([new Float32Array(6 * 48000).fill(.25)], { sampleRate: 48000, float: true }))], 'dialogue.wav', { type: 'audio/wav' }),
 		]);
 		assert.equal(controller.project?.clips[0]?.durationFrames, 6 * 48000);
-		const pcm = audioBufferChannels(await engine.renderMix({ startFrame: 0, endFrame: 6 * 48000, includeTail: false }))[0]!;
-		assert.ok(Math.abs(pcm[5 * 48000]! - .25 / Math.sqrt(2)) < .00001, 'the implicit duration must reach actual audio delivery');
+		const pcm = audioBufferChannels(await engine.renderMix({ startFrame: 0, endFrame: 6 * 48000, includeTail: false }))[0];
+		assert.ok(Math.abs(pcm[5 * 48000] - .25 / Math.sqrt(2)) < .00001, 'the implicit duration must reach actual audio delivery');
 	} finally { await controller.dispose(); await native.dispose(); }
 });

@@ -22,7 +22,7 @@ test('Speed renders the following stem during archive backpressure with identica
 	assert.deepEqual(accelerated.bytes, sequential.bytes); assert.equal(accelerated.bytes.byteLength, speed.plan.archive!.expectedByteLength);
 	assert.deepEqual(speed.preflightBytes, [speed.entryBytes, admitDirectStemPipeline(speed.plan, { sampleRate: 48000, masterChannels: 2 }, 'speed')!.temporaryBytes]);
 	assert.deepEqual(memory.preflightBytes, [memory.entryBytes]); assert.deepEqual(speed.errors, []);
-	assert.ok(speed.progress.every((value, index, values) => index === 0 || value >= values[index - 1]!));
+	assert.ok(speed.progress.every((value, index, values) => index === 0 || value >= values[index - 1]));
 });
 
 test('default supplied renderer exposes the private capability while custom supplied renderer retains sequential semantics', async () => {

@@ -25,10 +25,10 @@ test('OMF keeps sequential mono and stereo cuts in separate width-preserving lan
 	assert.equal(result.report.items.some(item => item.code === 'omf.overlapping-track-split'), false);
 	const file = readOmfBento(result.bytes);
 	const composition = file.refs(1, 'OMFI:HEAD:Mobs', true).find(id => file.text(id, 'OMFI:OOBJ:ObjClass') === 'CMOB')!;
-	const dataKind = (id: number) => file.text(file.refs(id, 'OMFI:CPNT:DataKind')[0]!, 'OMFI:DDEF:DataKindID');
+	const dataKind = (id: number) => file.text(file.refs(id, 'OMFI:CPNT:DataKind')[0], 'OMFI:DDEF:DataKindID');
 	const kinds: string[] = [];
 	for (const slot of file.refs(composition, 'OMFI:MOBJ:Slots', true)) {
-		const sequence = file.refs(slot, 'OMFI:MSLT:Segment')[0]!;
+		const sequence = file.refs(slot, 'OMFI:MSLT:Segment')[0];
 		kinds.push(dataKind(sequence));
 		for (const component of file.refs(sequence, 'OMFI:SEQU:Components', true)) assert.equal(dataKind(component), dataKind(sequence));
 	}
@@ -71,5 +71,5 @@ test('FCPXML orders connected picture lanes by layer rather than XML encounter o
 		+ '<asset-clip ref="a0" duration="2s"><asset-clip ref="a2" lane="2" offset="0s" duration="2s"/><asset-clip ref="a1" lane="1" offset="0s" duration="2s"/></asset-clip>'
 		+ '</spine></sequence></project></fcpxml>';
 	const document = parseFcpxmlTimeline(xml);
-	assert.deepEqual(document.tracks.filter(track => track.kind === 'video').map(track => track.clips[0]!.name), ['Top', 'Middle', 'Base']);
+	assert.deepEqual(document.tracks.filter(track => track.kind === 'video').map(track => track.clips[0].name), ['Top', 'Middle', 'Base']);
 });

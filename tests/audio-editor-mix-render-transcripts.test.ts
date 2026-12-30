@@ -170,13 +170,13 @@ test('a transcript write failure rolls back the staged mix and any previously wr
 	assert.equal(keys.length, 2);
 	assert.deepEqual(clipboardProject(controller.project), baseline);
 	assert.deepEqual((await store.listSources()).map(source => source.id).sort(), sourceIds);
-	assert.equal(await store.getMediaAssetMetadata(keys[0]!), null);
+	assert.equal(await store.getMediaAssetMetadata(keys[0]), null);
 	assert.equal((await controller.actions.transcript.read(project.id)).words.length, 2);
 });
 
 test('Mix and Render only reads transcript bodies that intersect the rendered source ranges', async context => {
 	const { controller, project, store } = await fixture(context, false, 450);
-	const unavailable = project.assistanceAssets[0]!.body.storageKey;
+	const unavailable = project.assistanceAssets[0].body.storageKey;
 	const loadMediaAsset = store.loadMediaAsset.bind(store);
 	store.loadMediaAsset = async (id, options) => id === unavailable ? null : loadMediaAsset(id, options);
 	const result = await controller.actions.track.mixAndRender({ mixDown: true, renderEffects: false, replaceOriginals: true });

@@ -321,7 +321,7 @@ test('local reset closes save admission synchronously and drains an admitted aut
 	assert.ok(origin);
 	let project: Project | null = origin;
 	const replacement: Project = { id: 'replacement', title: 'Replacement', revision: 0 };
-	const catalog = new Map<string, Project>([[origin.id, origin]]);
+	const catalog = new Map([[origin.id, origin]]);
 	const timers = new Map<number, () => void>();
 	const saveStarted = deferred();
 	const saveGate = deferred();

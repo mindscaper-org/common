@@ -49,8 +49,8 @@ test('an old rack-effect completion cannot close the current project picker', as
 		await fixture.render(effectProject('project-b'));
 		await fixture.openTrackPicker();
 		await act(async () => {
-			fixture.addCalls[0]!.completion.resolve('project-a-effect');
-			await fixture.addCalls[0]!.completion.promise;
+			fixture.addCalls[0].completion.resolve('project-a-effect');
+			await fixture.addCalls[0].completion.promise;
 			await Promise.resolve();
 		});
 

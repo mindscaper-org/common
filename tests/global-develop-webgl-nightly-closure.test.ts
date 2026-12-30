@@ -22,7 +22,7 @@ test('native global renderer entry bundles the real Frame authoring and composit
 		forEachChild(node, visit);
 	}
 	visit(source); assert.deepEqual(entries, ['../helpers/global-develop-webgl-native-fixture.ts']);
-	const bundle = await build({ absWorkingDir: ROOT, entryPoints: [resolve(ROOT, 'tests/browser', entries[0]!)], bundle: true, write: false,
+	const bundle = await build({ absWorkingDir: ROOT, entryPoints: [resolve(ROOT, 'tests/browser', entries[0])], bundle: true, write: false,
 		format: 'esm', platform: 'browser', metafile: true, logLevel: 'silent' });
 	for (const path of ['src/framescaper/editor-project-finishing-commands.ts',
 		'src/framescaper/editor-video-exact-browser-effects-finishing.ts', 'src/common/editor/ui/video-preview-compositor.js',

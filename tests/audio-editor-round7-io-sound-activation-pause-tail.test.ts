@@ -43,7 +43,7 @@ async function createCapture(enabled = true) {
 		},
 		stream: { getTracks: () => [] }, nodeFactory: () => node,
 		onChunk(chunk: RecordingCaptureChunk) {
-			for (const segment of session.process(chunk)) saved.push(...segment.channels[0]!);
+			for (const segment of session.process(chunk)) saved.push(...segment.channels[0]);
 			firstWrite?.();
 		},
 		onError(error: unknown) { errors.push(error); },

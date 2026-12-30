@@ -28,7 +28,7 @@ for (const kind of ['band', 'output'] as const) test(`Parametric ${kind} complet
 		await f.send('onPointerMove', { pointerType: 'mouse', pointerId: 1, button: 0, buttons: 4,
 			clientX: 240, clientY: 60 });
 		assert.equal(f.commits.length, 1, 'Primary completion must commit before native capture retirement.');
-		assert.equal(committedValue(f.commits[0]!, kind), kind === 'band' ? 24 - 60 / 220 * 48 : accepted);
+		assert.equal(committedValue(f.commits[0], kind), kind === 'band' ? 24 - 60 / 220 * 48 : accepted);
 		await f.send('onLostPointerCapture', { pointerId: 1 });
 		assert.equal(f.cancellations.length, 0);
 		await f.send('onPointerMove', { pointerType: 'mouse', pointerId: 1, button: -1, buttons: 4,
@@ -49,7 +49,7 @@ test('Parametric modifier-Q completion retains its final accepted value', async 
 		await f.send('onPointerMove', { pointerType: 'mouse', pointerId: 1, button: 0, buttons: 4,
 			clientX: 100, clientY: 40, ctrlKey: true });
 		assert.equal(f.commits.length, 1);
-		assert.equal(f.commits[0]!.bands[0]!.q, 2 ** .25);
+		assert.equal(f.commits[0].bands[0].q, 2 ** .25);
 		await f.send('onLostPointerCapture', { pointerId: 1 });
 		assert.equal(f.cancellations.length, 0);
 	});
@@ -91,7 +91,7 @@ async function update(f: Fixture, kind: Kind, pointerId = 1): Promise<void> {
 }
 
 function committedValue(params: Params, kind: Kind): number {
-	return kind === 'band' ? params.bands[0]!.gain : params.outputGain;
+	return kind === 'band' ? params.bands[0].gain : params.outputGain;
 }
 
 async function withEditor(kind: Kind, run: (f: Fixture) => Promise<void>): Promise<void> {

@@ -49,8 +49,8 @@ test('bounded offline windows feed sequential acknowledged packets without a liv
 	const result = await renderStatelessOfflineToSink(engine, { startFrame: 123, endFrame: 100_123,
 		chunkFrames: 4_096, onChunk: async (channels, metadata) => {
 			assert.equal(metadata.frameOffset, frames);
-			assert.equal(channels[0]![0], frames + 123);
-			await Promise.resolve(); frames += channels[0]!.length;
+			assert.equal(channels[0][0], frames + 123);
+			await Promise.resolve(); frames += channels[0].length;
 		} });
 	assert.equal(frames, 100_000);
 	assert.equal(result.frameCount, frames);

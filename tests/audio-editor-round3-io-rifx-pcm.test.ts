@@ -21,12 +21,12 @@ for (const format of ['s16', 's24', 'f32', 'f64'] as const) {
 			const output: number[] = [];
 			await prepared.stream({ chunkFrames: 2, onChunk(channels) {
 				assert.equal(channels.length, 1);
-				assert.ok(channels[0]!.length <= 2);
-				output.push(...channels[0]!);
+				assert.ok(channels[0].length <= 2);
+				output.push(...channels[0]);
 			} });
 			assert.equal(output.length, 4);
 			for (const [index, value] of [0.25, -0.5, 0.75, -1].entries()) {
-				assert.ok(Math.abs(output[index]! - value) <= 1 / 32_768,
+				assert.ok(Math.abs(output[index] - value) <= 1 / 32_768,
 					`${format} sample ${index}: expected ${value}, received ${output[index]}`);
 			}
 			assert.deepEqual(bytes, original);
@@ -40,7 +40,7 @@ test('normal libsndfile little-endian WAV retains its original PCM decoding', as
 	const prepared = await prepareStreamedAudioImport(new Blob([bytes], { type: 'audio/wav' }));
 	try {
 		const output: number[] = [];
-		await prepared.stream({ chunkFrames: 2, onChunk: (channels) => { output.push(...channels[0]!); } });
+		await prepared.stream({ chunkFrames: 2, onChunk: (channels) => { output.push(...channels[0]); } });
 		assert.deepEqual(output, [0.25, -0.5, 0.75, -1]);
 		assert.deepEqual(bytes, original);
 	} finally { prepared.dispose(); }

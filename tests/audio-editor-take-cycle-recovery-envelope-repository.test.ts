@@ -31,7 +31,7 @@ for (const backend of ['memory', 'indexeddb'] as const) {
 		const published = transitionTakeCycleRecoveryEnvelopeMedia(loaded, {
 			entryIndex: 0,
 			currentGeneration: 7,
-			evidence: loaded.entries[0]!.journal.binding,
+			evidence: loaded.entries[0].journal.binding,
 		});
 		await restarted.replace(loaded, published);
 		assert.deepEqual(await repository.load('project-cycle'), published);
@@ -50,7 +50,7 @@ test('the durable envelope repository refuses competing create and stale transit
 	const published = transitionTakeCycleRecoveryEnvelopeMedia(staged, {
 		entryIndex: 0,
 		currentGeneration: 7,
-		evidence: staged.entries[0]!.journal.binding,
+		evidence: staged.entries[0].journal.binding,
 	});
 	await repository.replace(staged, published);
 	await assert.rejects(

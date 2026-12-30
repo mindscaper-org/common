@@ -35,14 +35,14 @@ for (const extension of ['ardour', 'scraft', 'scraftz']) {
 		let frames = 0, committed = false;
 		const fixture = createFixture({ createStableId: ids() });
 		fixture.runtime.store.beginSourceWrite = async () => ({
-			write: async channels => { frames += channels[0]!.length; assert.equal(channels[0]![0], 0.25); },
+			write: async channels => { frames += channels[0].length; assert.equal(channels[0][0], 0.25); },
 			commit: async () => { committed = true; }, abort: async () => undefined,
 		});
 		const result = await createNativeProjectService(fixture.runtime).openInterchange(await session(extension), { mediaFiles: extension === 'scraftz' ? [] : [audio()] });
 		assert.ok(result);
 		assert.equal(frames, 48000); assert.equal(committed, true);
 		assert.equal(result.project.clips.length, 1);
-		const clip = result.project.clips[0]!;
+		const clip = result.project.clips[0];
 		assert.ok('sourceStartFrame' in clip && 'durationFrames' in clip);
 		assert.equal(clip.sourceStartFrame, 12000);
 		assert.equal(clip.durationFrames, 24000);
@@ -71,7 +71,7 @@ for (const includeRender of [true, false]) test(`Ardour retains a stretched and 
 	const fixture = createFixture({ createStableId: ids() });
 	const samples: number[] = [];
 	fixture.runtime.store.beginSourceWrite = async () => ({
-		write: async channels => { samples.push(channels[0]![0]!); },
+		write: async channels => { samples.push(channels[0][0]); },
 		commit: async () => undefined, abort: async () => undefined,
 	});
 	const result = await createNativeProjectService(fixture.runtime).openInterchange(new File([xml], 'rendered.ardour'), {
@@ -81,7 +81,7 @@ for (const includeRender of [true, false]) test(`Ardour retains a stretched and 
 	assert.deepEqual(result.companionFiles, includeRender ? [render] : []);
 	assert.deepEqual(samples, includeRender ? [.375] : []);
 	assert.equal(result.project.clips.length, 1);
-	const clip = result.project.clips[0]!;
+	const clip = result.project.clips[0];
 	assert.ok('timelineStartFrame' in clip && 'sourceStartFrame' in clip && 'durationFrames' in clip);
 	assert.deepEqual([clip.timelineStartFrame, clip.sourceStartFrame, clip.durationFrames], [24000, 12000, 24000]);
 	assert.equal(result.project.sources[0]?.name, renderName);
@@ -98,7 +98,7 @@ test('Ardour stereo regions stage physical channels in the authored order', asyn
 	const fixture = createFixture({ createStableId: ids() });
 	const samples: number[][] = [];
 	fixture.runtime.store.beginSourceWrite = async () => ({
-		write: async channels => { samples.push(channels.map(channel => channel[0]!)); },
+		write: async channels => { samples.push(channels.map(channel => channel[0])); },
 		commit: async () => undefined, abort: async () => undefined,
 	});
 	const result = await createNativeProjectService(fixture.runtime).openInterchange(new File([xml], 'swapped.ardour'), {
@@ -118,7 +118,7 @@ for (const missingLeft of [true, false]) test(`Ardour keeps the missing ${missin
 	const fixture = createFixture({ createStableId: ids() });
 	const samples: number[][] = [];
 	fixture.runtime.store.beginSourceWrite = async () => ({
-		write: async channels => { samples.push(channels.map(channel => channel[0]!)); },
+		write: async channels => { samples.push(channels.map(channel => channel[0])); },
 		commit: async () => undefined, abort: async () => undefined,
 	});
 	const voice = audio();
@@ -157,7 +157,7 @@ for (const useAlias of [false, true]) test(`Ardour handles an incompatible selec
 	const fixture = createFixture({ createStableId: ids() });
 	const writtenChannels: number[][] = [];
 	fixture.runtime.store.beginSourceWrite = async () => ({
-		write: async channels => { writtenChannels.push(channels.map(channel => channel[0]!)); },
+		write: async channels => { writtenChannels.push(channels.map(channel => channel[0])); },
 		commit: async () => undefined, abort: async () => undefined,
 	});
 	const file = new File([ardourInterleavedMonoSession(true)], 'Channels.ardour');

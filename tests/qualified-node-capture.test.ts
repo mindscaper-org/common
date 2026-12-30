@@ -70,14 +70,14 @@ function profiles(f: ReturnType<typeof fixture>): QualifiedNodeProfile[] {
 test('selected real Node child captures exact prepared code, untouched raw data, and its actual passed exit', context => {
 	const f = fixture(context), result = execute(f); assert.equal(result.status, 0, result.stderr || result.stdout);
 	const captures = profiles(f); assert.equal(captures.length, 1);
-	const profile = captures[0]!; assert.equal(profile.result.length, 1);
+	const profile = captures[0]; assert.equal(profile.result.length, 1);
 	assert.equal(profile.qualifiedNode.status, 'passed'); assert.equal(profile.qualifiedNode.exitCode, 0);
 	assert.equal(profile.qualifiedNode.threadId, 0); assert.equal(profile.qualifiedNode.isMainThread, true);
 	assert.equal(profile.qualifiedNode.nodeTestPath, selectedTest);
-	assert.equal(f.prepared.manifest.selectedTests[0]!.sha256, qualifiedNodeHash(readFileSync(join(f.root, selectedTest))));
-	const module = f.prepared.manifest.modules[0]!;
+	assert.equal(f.prepared.manifest.selectedTests[0].sha256, qualifiedNodeHash(readFileSync(join(f.root, selectedTest))));
+	const module = f.prepared.manifest.modules[0];
 	assert.equal(profile['script-source-cache'][module.sourceUrl], readFileSync(join(f.outputRoot, module.codeFile), 'utf8'));
-	assert.equal(profile.qualifiedNode.observations[0]!.actualSha256, module.generatedSha256);
+	assert.equal(profile.qualifiedNode.observations[0].actualSha256, module.generatedSha256);
 	for (const raw of profile.qualifiedNode.rawFiles) {
 		const bytes = readFileSync(join(f.outputRoot, raw.path));
 		assert.equal(qualifiedNodeHash(bytes), raw.sha256); assert.equal(bytes.byteLength, raw.byteLength);
@@ -91,7 +91,7 @@ test('selected real Node child captures exact prepared code, untouched raw data,
 test('a failing real test cannot publish a passed receipt even after executing the complete source', context => {
 	const f = fixture(context), result = execute(f, 'failed-test'); assert.equal(result.status, 1);
 	const captures = profiles(f); assert.equal(captures.length, 1);
-	assert.equal(captures[0]!.qualifiedNode.status, 'failed'); assert.equal(captures[0]!.qualifiedNode.exitCode, 1);
+	assert.equal(captures[0].qualifiedNode.status, 'failed'); assert.equal(captures[0].qualifiedNode.exitCode, 1);
 });
 
 test('same original URL with authentic inline map cannot credit a mocked implementation', context => {
@@ -101,7 +101,7 @@ test('same original URL with authentic inline map cannot credit a mocked impleme
 
 test('an unselected test keeps its ordinary mock and cannot capture qualified source', context => {
 	const f = fixture(context);
-	f.write('tests/unselected.test.ts', `import assert from 'node:assert/strict';\nimport test from 'node:test';\nimport {registerHooks} from 'node:module';\nconst sourceUrl=${JSON.stringify(f.prepared.manifest.modules[0]!.sourceUrl)};\nconst hooks=registerHooks({load(url,context,nextLoad){return url===sourceUrl?{format:'module',shortCircuit:true,source:'export const ordinary=37;'}:nextLoad(url,context);}});\ntest('ordinary mock remains',async()=>{try{assert.equal((await import(sourceUrl)).ordinary,37);}finally{hooks.deregister();}});\n`);
+	f.write('tests/unselected.test.ts', `import assert from 'node:assert/strict';\nimport test from 'node:test';\nimport {registerHooks} from 'node:module';\nconst sourceUrl=${JSON.stringify(f.prepared.manifest.modules[0].sourceUrl)};\nconst hooks=registerHooks({load(url,context,nextLoad){return url===sourceUrl?{format:'module',shortCircuit:true,source:'export const ordinary=37;'}:nextLoad(url,context);}});\ntest('ordinary mock remains',async()=>{try{assert.equal((await import(sourceUrl)).ordinary,37);}finally{hooks.deregister();}});\n`);
 	const env: NodeJS.ProcessEnv = { ...process.env, NODE_OPTIONS: '--max-old-space-size=2048', NODE_V8_COVERAGE: f.raw,
 		[QUALIFIED_NODE_MANIFEST_ENV]: f.prepared.manifestPath, [QUALIFIED_NODE_OUTPUT_ENV]: f.outputRoot,
 		[QUALIFIED_NODE_TESTS_ENV]: JSON.stringify([join(f.root, selectedTest)]) };
@@ -111,11 +111,11 @@ test('an unselected test keeps its ordinary mock and cannot capture qualified so
 });
 
 test('a genuine same-PID worker without its own Inspector capture cannot borrow the main receipt', context => {
-	const f = fixture(context), module = f.prepared.manifest.modules[0]!;
+	const f = fixture(context), module = f.prepared.manifest.modules[0];
 	f.write('worker.mjs', `import{readFileSync}from'node:fs';import{registerHooks}from'node:module';import{takeCoverage}from'node:v8';import{workerData}from'node:worker_threads';const source=readFileSync(workerData.code,'utf8');const hook=registerHooks({load(url,context,nextLoad){return url===workerData.url?{format:'module',shortCircuit:true,source}:nextLoad(url,context);}});try{const actual=await import(workerData.url);actual.throwIfAborted(undefined,'worker');actual.createAbortGuard('worker')();takeCoverage();}finally{hook.deregister();}\n`);
 	const result = execute(f, 'worker-only'); assert.equal(result.status, 0, result.stderr || result.stdout);
-	const captures = profiles(f); assert.equal(captures.length, 1); assert.deepEqual(captures[0]!.result, []);
-	assert.deepEqual(captures[0]!.qualifiedNode.observations, []);
+	const captures = profiles(f); assert.equal(captures.length, 1); assert.deepEqual(captures[0].result, []);
+	assert.deepEqual(captures[0].qualifiedNode.observations, []);
 	const workerNames = readdirSync(f.raw).filter(name => /-[1-9][0-9]*\.json$/u.test(name));
 	assert.ok(workerNames.length > 0);
 	assert.ok(workerNames.some(name => {
@@ -125,7 +125,7 @@ test('a genuine same-PID worker without its own Inspector capture cannot borrow 
 });
 
 test('prepared source tampering and changed selected test bytes fail before source execution', context => {
-	const f = fixture(context), module = f.prepared.manifest.modules[0]!;
+	const f = fixture(context), module = f.prepared.manifest.modules[0];
 	const path = join(f.outputRoot, module.codeFile), original = readFileSync(path, 'utf8');
 	writeFileSync(path, `${original}\n// altered\n`);
 	assert.equal(execute(f).status, 1); assert.deepEqual(profiles(f), []);
@@ -169,7 +169,7 @@ test('actual prepared, native stripped, and tsx layouts keep separate geometry t
 		`--temp-directory=${compactedDirectory}`, `--reports-dir=${reports}`], { cwd: f.root, env: reportEnv, encoding: 'utf8' });
 	assert.ifError(reported.error); assert.equal(reported.status, 0, reported.stderr);
 	const summary = JSON.parse(readFileSync(join(reports, 'coverage-summary.json'), 'utf8')) as { total: Record<string, { pct: number }> };
-	for (const metric of ['lines', 'statements', 'functions', 'branches']) assert.equal(summary.total[metric]!.pct, 100, metric);
+	for (const metric of ['lines', 'statements', 'functions', 'branches']) assert.equal(summary.total[metric].pct, 100, metric);
 });
 
 function fixtureTestSource(): string {

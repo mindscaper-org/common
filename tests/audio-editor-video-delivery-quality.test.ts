@@ -120,9 +120,9 @@ function knobs(args: readonly string[]) {
 	const captured: string[] = [];
 	for (const [index, argument] of args.entries()) {
 		if (['-preset', '-crf', '-deadline', '-cpu-used'].includes(argument)) {
-			captured.push(argument, args[index + 1]!);
+			captured.push(argument, args[index + 1]);
 		}
-		if (argument === '-b:a') captured.push(args[index + 1]!);
+		if (argument === '-b:a') captured.push(args[index + 1]);
 	}
 	return captured;
 }

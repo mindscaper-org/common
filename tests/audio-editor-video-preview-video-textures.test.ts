@@ -229,7 +229,7 @@ test('a rejected frame callback implementation falls back to conservative upload
 test('a late cancelled callback cannot keep a released element alive', () => {
 	const { video, gl, textures, upload } = fixture();
 	upload();
-	const pending = [...video.callbacks.values()][0]!;
+	const pending = [...video.callbacks.values()][0];
 	releaseVideoTexture(gl, textures, video);
 	pending(0, { mediaTime: 1, presentedFrames: 1 });
 	video.dispatchEvent(new Event('seeked'));

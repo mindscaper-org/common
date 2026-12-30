@@ -19,7 +19,7 @@ import { framescaperModelOptions } from './helpers/framescaper-model-fixture-com
 test('normal frozen video retains its authored source picture after moving to Project bin', () => {
 	let project = createFramescaperProject(PROFILE, framescaperModelOptions({ id: 'bin-freeze', title: 'Bin freeze', now: '2026-10-10T00:00:00Z' }));
 	const source = project.sources.find(candidate => candidate.id === 'video-source')!;
-	const normal = projectBinVideoPreviewModel(project, project.projectBin.clips[0]!, source);
+	const normal = projectBinVideoPreviewModel(project, project.projectBin.clips[0], source);
 	assert.equal(normal?.startSeconds, 0);
 	assert.equal(normal?.endSeconds, 1);
 	assert.equal(normal?.playbackRate, 1);
@@ -62,7 +62,7 @@ test('a retimed bin occurrence uses its rounded absolute sequence origin', () =>
 		sequenceId: 'main-sequence', sequenceStartFrame: 1, sequenceFrameCount: 10, sourceInFrame: 0, sourceFrameCount: 10, retimeMap: null, binItemId: 'bin-video' }] };
 	const project = applyFramescaperProjectCommand(PROFILE, createFramescaperProject(PROFILE, options),
 		createFramescaperVideoRetimeReverseCommandRetime({ scope: 'project-bin', clipId: 'bin-video', expectedRetimeMap: null }));
-	const preview = projectBinVideoPreviewModel(project, project.projectBin.clips[0]!, project.sources.find(source => source.id === 'video-source')!);
+	const preview = projectBinVideoPreviewModel(project, project.projectBin.clips[0], project.sources.find(source => source.id === 'video-source')!);
 	assert.equal(preview?.sourceTimeAtFrame?.(1_600), 0.9);
 	assert.equal(preview?.sourceTimeAtFrame?.(1_601), 0.8);
 });
@@ -192,7 +192,7 @@ test('frozen bin clock retries metadata, settles pending seeks, and releases all
 	assert.equal(harness.media.currentTime, 0.2);
 	harness.advance(700);
 	assert.equal(harness.media.currentTime, 0.2);
-	const staleTick = [...harness.frames.values()][0]!;
+	const staleTick = [...harness.frames.values()][0];
 	playback.dispose(); playback.dispose();
 	staleTick(); harness.emit('loadedmetadata');
 	assert.equal(harness.completions, 0);

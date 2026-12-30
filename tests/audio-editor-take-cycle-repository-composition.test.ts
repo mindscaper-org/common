@@ -221,7 +221,7 @@ test('routed capture publishes two tracks as separate groups in real V17 command
 			readonly envelope: TakeCycleRecoveryEnvelope;
 			readonly entryIndex: number;
 		}) => (
-			routedCapture.current!.readPassChunks(envelope.entries[entryIndex]!.journal.binding.mediaId)
+			routedCapture.current!.readPassChunks(envelope.entries[entryIndex].journal.binding.mediaId)
 		),
 	});
 	let identity = 0;
@@ -419,10 +419,10 @@ function routedLane(
 				for (const channels of chunks) {
 					yield {
 						startSample,
-						endSample: startSample + channels[0]!.length,
+						endSample: startSample + channels[0].length,
 						channels,
 					};
-					startSample += channels[0]!.length;
+					startSample += channels[0].length;
 				}
 			})(),
 		},

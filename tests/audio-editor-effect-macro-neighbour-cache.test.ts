@@ -23,10 +23,10 @@ function fixture(contextCacheBytes: number, cancelAfterFirst = false) {
 			jobs += 1;
 			const before = context.beforeChannels as Float32Array[];
 			const after = context.afterChannels as Float32Array[];
-			neighbours.push([...before[0]!, ...after[0]!]);
+			neighbours.push([...before[0], ...after[0]]);
 			// A worker consuming or modifying its inputs must never poison a retained range.
-			before[0]!.fill(-9);
-			after[0]!.fill(-9);
+			before[0].fill(-9);
+			after[0].fill(-9);
 			if (cancelAfterFirst) current = false;
 			return { channels: channels.map((channel) => channel.map((sample) => sample + 1)) };
 		},

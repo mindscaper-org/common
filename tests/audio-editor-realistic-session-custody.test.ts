@@ -22,7 +22,7 @@ for (const row of MIXED_SESSION_CASES) test(`mixed ${row.action} preserves indep
 	if (row.action === 'trim-redo') windows = [[0, s - 4800, I], [s, D - s, I + s]];
 	if (row.action === 'second-split') { const at = Math.round(s * .52); windows = [[0, at, I], [at, s - at, I + at], [s, D - s, I + s]]; }
 	if (row.action === 'ripple-delete') { const a = Math.round(s * .2), b = Math.round(s * .52); windows = [[0, a, I], [a, s - b, I + b], [s - (b - a), D - s, I + s]]; }
-	const sort = (rows: number[][]) => rows.sort((a, b) => a[0]! - b[0]! || a[2]! - b[2]!);
+	const sort = (rows: number[][]) => rows.sort((a, b) => a[0] - b[0] || a[2] - b[2]);
 	assert.deepEqual(sort(main.map(clip => [clip.timelineStartFrame, clip.durationFrames, clip.sourceStartFrame])), sort(windows));
 	assert.equal(new Set(project.clips.map(clip => clip.id)).size, project.clips.length);
 	for (const clip of main) {

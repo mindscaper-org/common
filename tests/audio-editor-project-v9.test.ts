@@ -41,7 +41,7 @@ test('the current project normalizes and owns its feature-requirements manifest'
 	assert.equal(Object.isFrozen(project.featureRequirements.requirements), true);
 	assert.equal(validateAudioEditorProjectV17(project), true);
 
-	input.requirements[0]!.displayName = 'Changed input';
+	input.requirements[0].displayName = 'Changed input';
 	assert.equal(project.featureRequirements.requirements[0]?.displayName, 'Spectral repair');
 
 	const cloned = cloneAudioEditorProjectV17(project);

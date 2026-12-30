@@ -43,14 +43,14 @@ test('Project Bin Play preserves a moved clip external detector without mixing i
 			options: { context: { controlTrackId: 'guide' }, params: { outerFadeDown: .1, outerFadeUp: .1, maximumPause: .1 } } });
 		await waitFor(() => detectorApplied, 'the authored detector rack to reach the playback engine');
 		const options = { startFrame: 12000, endFrame: 60000, includeTail: false, includeMaster: false, includeTrackPan: false, preRollFrames: 0 } as const;
-		const expected = new Float32Array(audioBufferChannels(await engines[0]!.renderMix(options))[0]!);
+		const expected = new Float32Array(audioBufferChannels(await engines[0].renderMix(options))[0]);
 		assert.ok(expected.some(sample => sample > .2) && expected.some(sample => sample > 0 && sample < .1), 'timeline music must actually duck');
 		controller.actions.projectBin.moveFromTimeline('main-clip');
 		await controller.actions.projectBin.playPause('main-clip');
 		assert.equal(controller.getSnapshot().projectBinPreview?.state, 'playing');
 		assert.equal(previews.size, 1, 'observe the actual Bin preview project, independently of other renderer creation');
-		const measured = audioBufferChannels(await [...previews][0]!.renderMix(options))[0]!;
-		const error = measured.reduce((maximum, sample, frame) => Math.max(maximum, Math.abs(sample - expected[frame]!)), 0);
+		const measured = audioBufferChannels(await [...previews][0].renderMix(options))[0];
+		const error = measured.reduce((maximum, sample, frame) => Math.max(maximum, Math.abs(sample - expected[frame])), 0);
 		assert.ok(error < 1e-6, `the moved clip must retain authored ducking without guide audio; error ${error}`);
 	} finally { await controller.dispose(); }
 });
@@ -68,7 +68,7 @@ test('Bin audition retains external MIDI guide notes at the moved clip authored 
 	const runtime = projectForRuntimeConsumers(project);
 	const moved = { ...runtime, tracks: runtime.tracks.map(track => track.id === 'music' ? { ...track, clipIds: [] } : track),
 		clips: runtime.clips.filter(clip => clip.id !== 'music'), projectBin: { clips: runtime.clips.filter(clip => clip.id === 'music') } } as ProjectBinProject;
-	const clip = moved.projectBin!.clips[0]!, source = moved.sources.find(candidate => candidate.id === clip.sourceId)!;
+	const clip = moved.projectBin!.clips[0], source = moved.sources.find(candidate => candidate.id === clip.sourceId)!;
 	const preview = createProjectBinAudioPreviewProject(moved, clip, source, 'bin-audition');
 	assert.equal(preview.startFrame, 12000);
 	assert.deepEqual(autoTuneControlNotes(preview.project, 'guide', 12000, 24000, 48000), [{ startFrame: 1000, endFrame: 8000, pitch: 69 }]);

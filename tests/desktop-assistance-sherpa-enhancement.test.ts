@@ -67,7 +67,7 @@ for (const modelId of ['gtcrn', 'voxlock'] as const) test(`${modelId} receives e
 	const bytes = await readFile(grant.output.path);
 	assert.equal(bytes.length, 44 + frames * 8);
 	const output = new Float32Array(bytes.buffer.slice(bytes.byteOffset + 44, bytes.byteOffset + bytes.length));
-	assert.ok(output.every((sample, index) => Math.abs(sample - pcm[index]! / 2) < 1e-6));
+	assert.ok(output.every((sample, index) => Math.abs(sample - pcm[index] / 2) < 1e-6));
 });
 
 test('streaming enhancement preserves stereo planes, partial final chunks and exact 48 kHz duration', async (context) => {
@@ -90,7 +90,7 @@ test('streaming enhancement preserves stereo planes, partial final chunks and ex
 	const output = new Float32Array(bytes.buffer.slice(bytes.byteOffset + 44, bytes.byteOffset + bytes.length));
 	assert.deepEqual(output, pcm.map((sample) => sample / 2));
 	assert.equal(released, 2); assert.equal(configurations.length, 2);
-	const derived = configurations[0]!.model.dpdfnet.model;
+	const derived = configurations[0].model.dpdfnet.model;
 	assert.ok(derived.endsWith('dpdfnet2-webgpu.onnx'));
 	assert.ok(configurations.every(({ model }) => model.provider === 'webgpu' && model.dpdfnet.model === derived));
 	await assert.rejects(access(derived), { code: 'ENOENT' });
@@ -101,7 +101,7 @@ test('native GPU construction failure cleans up before retrying the same channel
 	class Denoiser {
 		readonly sampleRate = 48_000;
 		constructor({ model }: Config) { providers.push(model.provider); if (model.provider === 'webgpu') throw new Error('GPU unavailable');
-			assert.equal(model.dpdfnet.model, grant.models[0]!.path);
+			assert.equal(model.dpdfnet.model, grant.models[0].path);
 			assert.ok(released >= 1); }
 		run({ samples }: { samples: Float32Array }) { return { samples: samples.map((sample) => sample / 2), sampleRate: 48_000 }; }
 		flush() { return { samples: new Float32Array(), sampleRate: 48_000 }; }
@@ -164,5 +164,5 @@ test('a mid-stream GPU failure replays the same audio without duplicate samples 
 	assert.deepEqual(new Float32Array(bytes.buffer.slice(bytes.byteOffset + 44, bytes.byteOffset + bytes.length)), pcm.map((sample) => sample / 2));
 	assert.deepEqual(providers, ['webgpu', 'cpu', 'cpu']);
 	assert.equal(progress.at(-1), 1);
-	assert.ok(progress.every((value, index) => index === 0 || value >= progress[index - 1]!));
+	assert.ok(progress.every((value, index) => index === 0 || value >= progress[index - 1]));
 });

@@ -30,7 +30,7 @@ test('stereo split preserves VCA memberships and adds the right channel in one U
 	const after = controller.getSnapshot().project!.mixer as MixerGraphV21;
 	assert.equal(split.leftTrackId, trackId);
 	assert.deepEqual(after.vcas[0], { ...before.vcas[0], members: [
-		...before.vcas[0]!.members, { kind: 'track', id: split.rightTrackId }] });
+		...before.vcas[0].members, { kind: 'track', id: split.rightTrackId }] });
 	assert.deepEqual(after.vcas[1], before.vcas[1]);
 	assert.equal(controller.getSnapshot().history.undoEntries.length, historyCount + 1);
 	controller.actions.edit.undo();

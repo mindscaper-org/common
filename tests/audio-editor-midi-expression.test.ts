@@ -48,7 +48,7 @@ test('MIDI pitch bend changes frequency while preserving the accumulated oscilla
 	const frame = 3_001;
 	const phase = (2_400 + (frame - 2_400) * ratio) * 440 / RATE;
 	const expected = Math.tanh(Math.sin(phase * 2 * Math.PI) * (100 / 127) * 0.18);
-	assert.ok(Math.abs(rendered[frame]! - expected) < 1e-6);
+	assert.ok(Math.abs(rendered[frame] - expected) < 1e-6);
 	const before = renderMidiFrames([held], 'sine', RATE, 0, 2_400);
 	assert.deepEqual(rendered.slice(0, 2_400), before);
 });
@@ -69,7 +69,7 @@ test('MIDI channel volume and expression apply independently and reset restores 
 	const ratio = 2 ** (1 / 12);
 	const phase = (2_400 * ratio + (3_001 - 2_400)) * 440 / RATE;
 	const expected = Math.tanh(Math.sin(phase * 2 * Math.PI) * (100 / 127) * 0.18 * (80 / 127));
-	assert.ok(Math.abs(resetPitch[3_001]! - expected) < 1e-6);
+	assert.ok(Math.abs(resetPitch[3_001] - expected) < 1e-6);
 });
 
 test('sustain and expressive MIDI events produce identical PCM for independently rendered windows', () => {
@@ -80,7 +80,7 @@ test('sustain and expressive MIDI events produce identical PCM for independently
 	const whole = renderMidiFrames([note], 'triangle', RATE, 0, 3_000, events);
 	const chunks = new Float32Array(3_000);
 	for (const [start, count] of [[0, 617], [617, 791], [1_408, 1_592]]) {
-		chunks.set(renderMidiFrames([note], 'triangle', RATE, start!, count!, events), start);
+		chunks.set(renderMidiFrames([note], 'triangle', RATE, start, count, events), start);
 	}
 	assert.deepEqual(chunks, whole);
 	assert.ok(energy(whole.slice(1_100, 2_000)) > 0);
@@ -91,7 +91,7 @@ test('stored MIDI source chunks retain sustain and extend through auxiliary temp
 	const dependencies: MidiServiceDependencies = {
 		getProject: () => null, editingBlocked: () => false, commit: () => undefined,
 		createId: () => 'source', trackName: () => 'MIDI', clipName: () => 'MIDI',
-		store: { beginSourceWrite: async () => ({ write: channels => { chunks.push(channels[0]!); },
+		store: { beginSourceWrite: async () => ({ write: channels => { chunks.push(channels[0]); },
 			commit: () => undefined, abort: () => undefined }), deleteSource: async () => undefined },
 		previewNote: async () => undefined, saveFile: () => undefined,
 	};

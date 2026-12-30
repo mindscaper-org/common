@@ -23,7 +23,7 @@ for (const channels of [2, 4]) test(`a ${channels}-channel input offers no Stere
 	const stereo = width.options[1];
 	assert.ok(stereo);
 	assert.equal(stereo.hasAttribute('disabled'), true);
-	assert.equal(width.options[0]!.hasAttribute('disabled'), false);
+	assert.equal(width.options[0].hasAttribute('disabled'), false);
 	// A queued native change must not synthesize a conflicting input-one fallback.
 	await act(async () => { reactProps(width).onChange?.({ currentTarget: { value: '2' } }); });
 	assert.equal(fixture.attempts.length, 0);
@@ -39,7 +39,7 @@ for (const [start, occupied, expected] of [[2, 1, 2], [2, 3, 0]] as const) test(
 	const fixture = await mount(context, 4, [occupied], start);
 	const width = fixture.dom.container.querySelectorAll('select')[1];
 	assert.ok(width);
-	assert.equal(width.options[1]!.hasAttribute('disabled'), false);
+	assert.equal(width.options[1].hasAttribute('disabled'), false);
 	await act(async () => { reactProps(width).onChange?.({ currentTarget: { value: '2' } }); });
 	assert.deepEqual([fixture.routing.routes.track?.channelStart, fixture.routing.routes.track?.channelCount], [expected, 2]);
 });
@@ -49,8 +49,8 @@ test('hardware Mono limits and whole-selector editing admission remain intact', 
 	const selects = fixture.dom.container.querySelectorAll('select');
 	assert.equal(selects.length, 3);
 	for (const select of selects) assert.equal(select.hasAttribute('disabled'), true);
-	assert.equal(selects[1]!.options[1]!.hasAttribute('disabled'), true);
-	await act(async () => { reactProps(selects[1]!).onChange?.({ currentTarget: { value: '1' } }); });
+	assert.equal(selects[1].options[1].hasAttribute('disabled'), true);
+	await act(async () => { reactProps(selects[1]).onChange?.({ currentTarget: { value: '1' } }); });
 	assert.equal(fixture.attempts.length, 0);
 });
 

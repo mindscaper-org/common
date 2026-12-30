@@ -27,7 +27,7 @@ test('ordinary OMF export and import preserve off-grid 96 kHz trims at a 48 kHz 
 	});
 	const source = createAudioSource({ id: 'source', name: 'Voice.wav', sampleRate: 96_000, frameCount: 2048, channelCount: 1 });
 	const writer = await store.beginSourceWrite(source.storageKey, source);
-	await writer.write([createFixtureSamples(2048, (frame) => [0, .25, -.25, .75][frame % 4]!)]);
+	await writer.write([createFixtureSamples(2048, (frame) => [0, .25, -.25, .75][frame % 4])]);
 	await writer.commit();
 	const clips = [1, 3, 2].map((sourceStartFrame, index) => createAudioClip({
 		id: `clip-${index}`, title: `Take ${index}`, sourceId: source.id, timelineStartFrame: 1 + index * 480,
@@ -46,10 +46,10 @@ test('ordinary OMF export and import preserve off-grid 96 kHz trims at a 48 kHz 
 	assert.equal(document.media.length, 1);
 	assert.ok(!exported.report.items.some(item => item.code === 'omf.source-offset-rounded'));
 	const bento = readOmfBento(bytes);
-	const primary = bento.refs(1, 'OMFI:HEAD:PrimaryMobs', true)[0]!;
+	const primary = bento.refs(1, 'OMFI:HEAD:PrimaryMobs', true)[0];
 	const [lane] = bento.refs(primary, 'OMFI:MOBJ:Slots', true);
 	assert.ok(lane);
-	const sequence = bento.refs(lane, 'OMFI:MSLT:Segment')[0]!;
+	const sequence = bento.refs(lane, 'OMFI:MSLT:Segment')[0];
 	const cuts = bento.refs(sequence, 'OMFI:SEQU:Components', true).filter(id => bento.text(id, 'OMFI:OOBJ:ObjClass') === 'SCLP');
 	assert.deepEqual(cuts.map(id => bento.integer(id, 'OMFI:SCLP:StartTime')), [0, 1, 1]);
 	const heads = cuts.map(id => bento.value(id, 'OMFI:SCLP:SourceID'));
@@ -57,8 +57,8 @@ test('ordinary OMF export and import preserve off-grid 96 kHz trims at a 48 kHz 
 	assert.notDeepEqual(heads[0], heads[2], 'the exact trim still uses the original direct master link');
 	const phaseMob = bento.refs(1, 'OMFI:HEAD:Mobs', true).find(id => Buffer.from(bento.value(id, 'OMFI:MOBJ:MobID')!).equals(Buffer.from(heads[0]!)));
 	assert.ok(phaseMob);
-	const phaseSlot = bento.refs(phaseMob, 'OMFI:MOBJ:Slots', true)[0]!;
-	const phaseClip = bento.refs(phaseSlot, 'OMFI:MSLT:Segment')[0]!;
+	const phaseSlot = bento.refs(phaseMob, 'OMFI:MOBJ:Slots', true)[0];
+	const phaseClip = bento.refs(phaseSlot, 'OMFI:MSLT:Segment')[0];
 	const phaseRate = bento.value(phaseSlot, 'OMFI:MSLT:EditRate')!;
 	assert.equal(dataViewOf(phaseRate).getUint32(0, true), 96_000);
 	assert.equal(bento.integer(phaseClip, 'OMFI:SCLP:StartTime'), 1);

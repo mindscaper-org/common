@@ -212,7 +212,7 @@ function preparedMedia(
 			const mediaType = LOCAL_ASSISTANCE_INPUT_MEDIA_TYPES[role][0];
 			return { role, mediaType, bytes: new Blob(['x'], { type: mediaType }) };
 		}),
-		outputs: preparedOutputs(entry.operation, entry.outputs[0]!),
+		outputs: preparedOutputs(entry.operation, entry.outputs[0]),
 	};
 }
 

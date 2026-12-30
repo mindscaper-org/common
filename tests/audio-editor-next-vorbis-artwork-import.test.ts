@@ -56,13 +56,13 @@ test('File Open decodes an exported Vorbis recording with an ordinary cover imag
 	try {
 		const reference = await prepareStreamedAudioImport(new File([bytes], 'Reference.ogg', { type: 'audio/ogg' }));
 		const referencePcm: Float32Array[] = [];
-		await reference.stream({ chunkFrames: 65_536, onChunk(channels) { referencePcm.push(channels[0]!); } });
+		await reference.stream({ chunkFrames: 65_536, onChunk(channels) { referencePcm.push(channels[0]); } });
 		await controller.ready;
 		await controller.actions.project.importFiles([new File([output], 'Programme.ogg', { type: 'audio/ogg' })], { destination: 'timeline' });
 		const project = controller.getSnapshot().project;
 		assert.ok(validateAudioEditorProjectV17(project));
 		assert.equal(project.sources.length, 1, 'the exported recording must reopen successfully');
-		const source = project.sources[0]!;
+		const source = project.sources[0];
 		assert.equal(source.frameCount, pcm.length);
 		assert.deepEqual(await storedChannel(store, source.id, 0), Float32Array.from(referencePcm.flatMap(channel => [...channel])),
 			'album art must not change any decoded PCM sample');

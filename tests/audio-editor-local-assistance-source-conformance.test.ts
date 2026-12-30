@@ -28,14 +28,14 @@ test('model audio is stored at exact project geometry in bounded canonical PCM c
 	}, { id: 'canonical', name: 'Canonical', sampleRate: 48_000,
 		frameCount: projectFrames, originalSampleRate: 44_100,
 		contentSha256: result.claim.sha256, byteLength: result.claim.byteLength }, result, 65_536);
-	assert.deepEqual(chunks.map(channels => channels[0]!.length), [65_536, projectFrames - 65_536]);
-	assert.ok(Math.abs(chunks[0]![0]![30_000]! - 0.5) < 0.001);
-	assert.ok(Math.abs(chunks[0]![1]![30_000]! + 0.25) < 0.001);
+	assert.deepEqual(chunks.map(channels => channels[0].length), [65_536, projectFrames - 65_536]);
+	assert.ok(Math.abs(chunks[0][0][30_000] - 0.5) < 0.001);
+	assert.ok(Math.abs(chunks[0][1][30_000] + 0.25) < 0.001);
 	const digest = createHash('sha256');
 	let byteLength = 0;
 	for (const channels of chunks) {
 		const header = Buffer.alloc(4);
-		header.writeUInt32LE(channels[0]!.length);
+		header.writeUInt32LE(channels[0].length);
 		digest.update(header); byteLength += header.length;
 		for (const channel of channels) {
 			const bytes = Buffer.alloc(channel.length * 4);

@@ -95,9 +95,9 @@ test('PANNs Cnn10 runs exact one-second CPU windows and publishes excitement tag
 	const value = await fixture(context, 'audio-tagging', samples, { outputMediaType: 'application/json' });
 	const seen: Array<Readonly<{ dims: readonly number[]; first: number; last: number }>> = [];
 	const runtime = fakeRuntime(['waveform'], ['clipwise_probabilities', 'embedding'], async (feeds) => {
-		const waveform = feeds.waveform!;
+		const waveform = feeds.waveform;
 		const data = waveform.data as Float32Array;
-		seen.push({ dims: waveform.dims, first: data[0]!, last: data[data.length - 1]! });
+		seen.push({ dims: waveform.dims, first: data[0], last: data[data.length - 1] });
 		const probabilities = new Float32Array(527);
 		probabilities[16] = seen.length === 1 ? 0.25 : 0.5;
 		probabilities[18] = seen.length === 1 ? 0.75 : 0.125;
@@ -135,7 +135,7 @@ test('Beat This runs pinned padded log-mel chunks and publishes the deterministi
 	const seen: Array<Readonly<{ dims: readonly number[]; finite: boolean }>> = [];
 	const runtime = fakeRuntime(['log_mel_spectrogram'], ['beat_logits', 'downbeat_logits'],
 		async (feeds) => {
-			const spectrogram = feeds.log_mel_spectrogram!;
+			const spectrogram = feeds.log_mel_spectrogram;
 			seen.push({ dims: spectrogram.dims, finite: spectrogram.data.every(Number.isFinite) });
 			const beat = new Float32Array(15).fill(-10);
 			const downbeat = new Float32Array(15).fill(-10);
@@ -177,7 +177,7 @@ test('Beat This excludes reflect-padded endpoint peaks before downbeat and tempo
 			});
 			const runtime = fakeRuntime(['log_mel_spectrogram'], ['beat_logits', 'downbeat_logits'],
 				async (feeds) => {
-					const frames = feeds.log_mel_spectrogram!.dims[1]!;
+					const frames = feeds.log_mel_spectrogram.dims[1];
 					const beats = new Float32Array(frames).fill(-10);
 					const downbeats = new Float32Array(frames).fill(-10);
 					for (const frame of [25, 75, 100]) beats[frame + 6] = 2;
@@ -296,7 +296,7 @@ test('Beat This long-media execution retains overlap authority without a whole s
 		let closed = 0;
 		const runtime = fakeRuntime(['log_mel_spectrogram'], ['beat_logits', 'downbeat_logits'],
 			async (feeds) => {
-				const frames = feeds.log_mel_spectrogram!.dims[1]!;
+				const frames = feeds.log_mel_spectrogram.dims[1];
 				return { beat_logits: tensorValue(new Float32Array(frames).fill(-10), [1, frames]),
 					downbeat_logits: tensorValue(new Float32Array(frames).fill(-10), [1, frames]) };
 			});

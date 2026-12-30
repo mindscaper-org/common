@@ -60,7 +60,7 @@ function runtime(overrides: Record<string, unknown> = {}) {
 			create: (regions: readonly { startFrame: number; endFrame: number }[], trackIds: readonly string[]) => ({
 				schemaVersion: 2,
 				sampleRate: 48_000,
-				durationFrames: regions.at(-1)!.endFrame - regions[0]!.startFrame,
+				durationFrames: regions.at(-1)!.endFrame - regions[0].startFrame,
 				tracks: trackIds.map((sourceTrackId) => ({ sourceTrackId, clips: regions.length })),
 			}),
 		},
@@ -89,7 +89,7 @@ interface DeleteCommand {
 /** The delete a labelled edit commits, whether or not it collapsed the selection too. */
 function deleteCommand(committed: unknown): DeleteCommand {
 	const command = committed as DeleteCommand & { readonly commands?: readonly DeleteCommand[] };
-	return command.type === 'batch' ? command.commands![0]! : command;
+	return command.type === 'batch' ? command.commands![0] : command;
 }
 
 test('the labelled action names are recognised and nothing else is', () => {

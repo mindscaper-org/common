@@ -13,7 +13,7 @@ function page(ids = ['a', 'b', 'c']): PhotoLibraryPageV1 {
 }
 function setup(ids?: string[]) {
 	const initial = page(ids), selection = new PhotoLibrarySelectionV1();
-	selection.setPage(initial.rows.map(row => row.id), { generation: 'library', pageIdentity: initial }); selection.select(initial.rows[0]!.id);
+	selection.setPage(initial.rows.map(row => row.id), { generation: 'library', pageIdentity: initial }); selection.select(initial.rows[0].id);
 	return { selection, culling: new PhotoLibraryCullingV1(selection), initial };
 }
 const saved = (published: PhotoLibraryPageV1, photoId = 'a'): PhotoLibraryCullReceiptV1 => ({ outcome: 'saved', photoId, page: published, notice: null });

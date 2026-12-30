@@ -22,7 +22,7 @@ test('owned visual frames retain preset availability and track visibility from t
 		clips.push({ ...generator, id: `generator-${index}`, sequenceStartFrame: 0 });
 		tracks.push({ ...track, id: `visual-track-${index}`, name: `Visual ${index}`, clipIds: [`generator-${index}`], solo: false, hidden: false });
 	}
-	(options.sequences as Record<string, unknown>[])[0]!.trackIds = tracks.map(item => item.id);
+	(options.sequences as Record<string, unknown>[])[0].trackIds = tracks.map(item => item.id);
 	const model = options.visualModel as { adjustmentLayers: Record<string, unknown>[]; presets: Record<string, unknown>[] };
 	const sha256 = fingerprintNativeMediaPlan(model.adjustmentLayers[0]).sha256;
 	model.presets = createFixtureArray(count, (index) => ({ ...model.presets[0], id: `preset-${index}`, authoredStateSha256: sha256 }));

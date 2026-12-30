@@ -80,7 +80,7 @@ function reference(source:Uint8Array,width:number,p:{amount:number;midpoint:numb
 		const rx=q(x,width,width),ry=q(y,height,height),ellipse=rx*rx+ry*ry,square=rx*rx>ry*ry?rx*rx:ry*ry,side=Math.min(width,height);
 		const cx=clamp(q(x,width,side),-512n,512n),cy=clamp(q(y,height,side),-512n,512n),circle=clamp(cx*cx+cy*cy,0n,131072n);
 		const distance=(ellipse*(256n-r)+(p.roundness<0?square:circle)*r+128n)/256n,t=clamp(floor((distance-midpoint)*256n,feather),0n,256n);
-		const weight=(t*t*(768n-2n*t)+32768n)/65536n,maximum=BigInt(Math.max(source[pixel*4]!,source[pixel*4+1]!,source[pixel*4+2]!));
+		const weight=(t*t*(768n-2n*t)+32768n)/65536n,maximum=BigInt(Math.max(source[pixel*4],source[pixel*4+1],source[pixel*4+2]));
 		const protection=gain<0n?(maximum*highlights+127n)/255n:0n,coverage=(weight*(256n-protection)+128n)/256n,target=gain<0n?0n:255n;
 		return Number(clamp(BigInt(byte)+floor((target-BigInt(byte))*(gain<0n?-gain:gain)*coverage+32768n,65536n),0n,255n));
 	});

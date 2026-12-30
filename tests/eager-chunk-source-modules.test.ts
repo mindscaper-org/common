@@ -42,7 +42,7 @@ test('the eager crossing scan reads each module once and excludes worker roots',
 	});
 	const crossings = eagerImportsOfLazyOwners([editor]);
 	assert.equal(crossings.length, 1);
-	assert.match(crossings[0]!, /video-retime-runtime-mapping\.ts \[editor-domain\] -> .*export-service\.ts \[editor-optional-export\]$/u);
+	assert.match(crossings[0], /video-retime-runtime-mapping\.ts \[editor-domain\] -> .*export-service\.ts \[editor-optional-export\]$/u);
 	const moduleReads = reads.mock.calls.map(({ arguments: [path] }) => path)
 		.filter((path): path is string => typeof path === 'string' && path.startsWith(`${editor}${sep}`));
 	assert.deepEqual(moduleReads.sort(), [main, worker, deferred].sort());

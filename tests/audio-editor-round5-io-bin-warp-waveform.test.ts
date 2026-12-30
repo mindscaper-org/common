@@ -17,7 +17,7 @@ test('bin warp columns retain musical tempo authority and unavailable media draw
 			warpMap: { feature: 'audio-warp', points: [{ outer: 0, source: 0, mode: 'forward' },
 				{ outer: { num: 1, den: 2 }, source: 12, mode: 'forward' }, { outer: 1, source: 16, mode: 'forward' }] } }] },
 	});
-	const clip = project.projectBin.clips[0]!;
+	const clip = project.projectBin.clips[0];
 	const owned = { ...clip, binItemId: clip.binItemId ?? undefined };
 	const samples = createFixtureSamples(16, (index) => index >= 4 && index < 8 ? 0 : 0.5);
 	const visual = { buffer: { length: 16, numberOfChannels: 1, getChannelData: () => samples } };
@@ -41,7 +41,7 @@ for (const cached of [false, true]) {
 		});
 		project = applySoundscaperProjectCommand(project, { type: 'project-bin/move-from-timeline', clipIds: ['excerpt'] });
 		const original = structuredClone(project);
-		const clip = project.projectBin.clips[0]!;
+		const clip = project.projectBin.clips[0];
 		const samples = createFixtureSamples(16, (index) => index >= 4 && index < 8 ? 0 : 0.5);
 		const visual = cached ? { peaks: { levels: [{ blockSize: 1,
 			channels: [{ minimums: samples, maximums: samples }] }] } }

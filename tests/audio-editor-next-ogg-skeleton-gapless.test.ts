@@ -46,14 +46,14 @@ for (const format of ['opus', 'ogg-vorbis'] as const) test(`File Open retains th
 		// The ordinary primary-stream recording provides a PCM authority for the multiplexed copy.
 		const reference = await prepareStreamedAudioImport(new File([bytes], 'Reference.ogg', { type: 'audio/ogg' }));
 		let firstSample: number | undefined;
-		await reference.stream({ chunkFrames: 65_536, onChunk(channels) { firstSample ??= channels[0]![0]; } });
+		await reference.stream({ chunkFrames: 65_536, onChunk(channels) { firstSample ??= channels[0][0]; } });
 		await controller.ready;
 		const file = new File([skeletonPage(), bytes], 'Multiplexed.ogg', { type: 'audio/ogg' });
 		await controller.actions.project.importFiles([file], { destination: 'timeline' });
 		const project = controller.getSnapshot().project;
 		assert.ok(validateAudioEditorProjectV17(project));
 		assert.equal(project.sources.length, 1, 'File Open must publish the healthy audio stream');
-		const source = project.sources[0]!;
+		const source = project.sources[0];
 		assert.equal(source.frameCount, frames, 'codec end padding must not extend the authored programme');
 		assert.equal(project.clips[0]?.durationFrames, frames);
 		assert.equal(await storedSample(store, source.id, 0), firstSample);

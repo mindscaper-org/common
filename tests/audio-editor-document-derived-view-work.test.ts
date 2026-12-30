@@ -34,10 +34,10 @@ function runtime(getProject: () => SnapshotProject): EditorDocumentSnapshotRunti
 }
 
 test('preference publications reuse immutable derived views until the project generation changes', () => {
-	let current: SnapshotProject = PROJECT as SnapshotProject;
+	let current: SnapshotProject = PROJECT;
 	const ports = runtime(() => current), first = createEditorDocumentSnapshot(ports);
 	assert.equal(first.timelineAnnotations.length, COUNT);
-	assert.equal(first.trackFolders.sequences[0]!.rows.length, COUNT + 1);
+	assert.equal(first.trackFolders.sequences[0].rows.length, COUNT + 1);
 	assert.equal(first.masteringSequences.sequences.length, ORDERS);
 	const original = Array.prototype.map;
 	let annotationVisits = 0;
@@ -83,7 +83,7 @@ test('one mastering document snapshot shares a region lookup across every order'
 	} finally { Array.prototype.map = original; }
 	assert.equal(snapshot.sequences.length, ORDERS);
 	for (const [index, sequence] of snapshot.sequences.entries()) {
-		const expected = validateMasteringSequenceV23(PROJECT.masteringSequences[index]!, snapshot.regions);
+		const expected = validateMasteringSequenceV23(PROJECT.masteringSequences[index], snapshot.regions);
 		assert.equal(sequence.deliverable, expected.valid);
 		assert.deepEqual(sequence.issues, expected.issues);
 		assert.equal(sequence.totalFrames, 64);
@@ -93,8 +93,8 @@ test('one mastering document snapshot shares a region lookup across every order'
 test('standalone annotation snapshot builders keep generic mutable callers fresh', () => {
 	const project = { ...PROJECT, timelineAnnotations: PROJECT.timelineAnnotations.map(annotation => ({ ...annotation })) };
 	const before = createDocumentTimelineAnnotationSnapshot(project);
-	project.timelineAnnotations[0]!.name = 'Changed region';
+	project.timelineAnnotations[0].name = 'Changed region';
 	const after = createDocumentTimelineAnnotationSnapshot(project);
-	assert.equal(before[0]!.name, 'Region 0');
-	assert.equal(after[0]!.name, 'Changed region');
+	assert.equal(before[0].name, 'Region 0');
+	assert.equal(after[0].name, 'Changed region');
 });

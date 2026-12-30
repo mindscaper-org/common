@@ -64,7 +64,7 @@ class FakeSyncAccessHandle {
 }
 
 function fakeDirectory(initial: Record<string, Uint8Array> = {}) {
-	const files = new Map<string, FakeSyncAccessHandle>(
+	const files = new Map(
 		Object.entries(initial).map(([path, bytes]) => [path, new FakeSyncAccessHandle(bytes)]),
 	);
 	const opens: string[] = [];

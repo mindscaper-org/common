@@ -40,7 +40,7 @@ test('pitch bend sensitivity follows RPN selection, updates a held bend, and pre
 test('mono mode sounds the latest key alone while poly mode restores overlapping voices', () => {
 	const notes = [note(60, 1000, 8000), note(69, 2000, 5000)];
 	const mono = [cc(0, 126, 1)];
-	assert.deepEqual(renderMidiFrames(notes, 'triangle', 48000, 3000, 512, mono), renderMidiFrames([notes[1]!], 'triangle', 48000, 3000, 512, mono));
+	assert.deepEqual(renderMidiFrames(notes, 'triangle', 48000, 3000, 512, mono), renderMidiFrames([notes[1]], 'triangle', 48000, 3000, 512, mono));
 	const poly = [...mono, cc(9500, 127, 0)];
 	const later = [note(60, 10000, 8000), note(69, 11000, 5000)];
 	assert.deepEqual(renderMidiFrames(later, 'triangle', 48000, 12000, 512, poly), renderMidiFrames(later, 'triangle', 48000, 12000, 512));
@@ -52,8 +52,8 @@ for (const pan of [0, 127]) test(`built-in pan ${pan} renders the correct stereo
 	try {
 		assert.equal(renderer.channelCount, 2);
 		const planes = await renderer.render(0, 6000);
-		assert.ok(audible(planes[pan === 0 ? 0 : 1]!));
-		assert.ok(!audible(planes[pan === 0 ? 1 : 0]!));
+		assert.ok(audible(planes[pan === 0 ? 0 : 1]));
+		assert.ok(!audible(planes[pan === 0 ? 1 : 0]));
 		assert.deepEqual(await renderer.render(2000, 512), planes.map(plane => plane.slice(2000, 2512)));
 	} finally { await renderer.close(); }
 });
@@ -67,7 +67,7 @@ test('new panned recipes publish stereo while existing mono geometry stays reada
 	assert.equal(ready.channelCount, 1);
 	const rendered = await worker({ id: 'pcm', start: 1000, frames: 512 });
 	assert.equal(rendered.channels!.length, 1);
-	assert.ok(audible(rendered.channels![0]!));
+	assert.ok(audible(rendered.channels![0]));
 });
 
 test('pitch sensitivity reset preserves its assignment, null/NRPN selection blocks data entry, and inc/dec use semitones', () => {
@@ -83,7 +83,7 @@ test('pitch sensitivity reset preserves its assignment, null/NRPN selection bloc
 test('mono voices remain independent across ports/channels and resume a held earlier key', () => {
 	const notes = [note(60, 1000, 8000), note(69, 2000, 3000)];
 	const events = [cc(0, 126, 1)];
-	assert.deepEqual(renderMidiFrames(notes, 'triangle', 48000, 6000, 512, events), renderMidiFrames([notes[0]!], 'triangle', 48000, 6000, 512, events));
+	assert.deepEqual(renderMidiFrames(notes, 'triangle', 48000, 6000, 512, events), renderMidiFrames([notes[0]], 'triangle', 48000, 6000, 512, events));
 	const otherChannel = notes.map(value => ({ ...value, channel: 1 }));
 	const otherPort = notes.map(value => ({ ...value, midiPort: 1 }));
 	for (const isolated of [otherChannel, otherPort]) assert.deepEqual(renderMidiFrames(isolated, 'triangle', 48000, 3000, 512, events), renderMidiFrames(isolated, 'triangle', 48000, 3000, 512));
@@ -96,17 +96,17 @@ test('mid-note pan changes and reset controllers retain port-local pan and absol
 	const renderer = await openMidiAudioRenderer(data([note(69, 0, 10000)], events), 'sine', 48000);
 	try {
 		const full = await renderer.render(0, 8000);
-		assert.ok(audible(full[0]!.slice(500, 2000)));
-		assert.ok(!audible(full[1]!.slice(500, 2000)));
-		assert.ok(!audible(full[0]!.slice(4500, 6000)));
-		assert.ok(audible(full[1]!.slice(4500, 6000)));
+		assert.ok(audible(full[0].slice(500, 2000)));
+		assert.ok(!audible(full[1].slice(500, 2000)));
+		assert.ok(!audible(full[0].slice(4500, 6000)));
+		assert.ok(audible(full[1].slice(4500, 6000)));
 		assert.deepEqual(await renderer.render(2999, 2400), full.map(plane => plane.slice(2999, 5399)));
 	} finally { await renderer.close(); }
 	const isolated = await openMidiAudioRenderer(data([{ ...note(), midiPort: 1 }], [cc(0, 10, 0)]), 'sine', 48000);
 	try {
 		const planes = await isolated.render(1000, 512);
 		assert.deepEqual(planes[0], planes[1]);
-		assert.ok(audible(planes[0]!));
+		assert.ok(audible(planes[0]));
 	} finally { await isolated.close(); }
 });
 
@@ -119,6 +119,6 @@ test('stereo synthesis shares pan calculations across voices, controller spans a
 	for (const [start, frames] of [[1700, 700], [300, 1024], [1300, 1024]] as const) {
 		assert.deepEqual(render(start, frames), whole.map(plane => plane.slice(start, start + frames)));
 	}
-	assert.ok(audible(whole[0]!) && audible(whole[1]!));
+	assert.ok(audible(whole[0]) && audible(whole[1]));
 	assert.equal(cosine.mock.callCount(), 2, 'only the two distinct pan values require trigonometry');
 });

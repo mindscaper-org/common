@@ -55,7 +55,7 @@ async function fixture(t: TestContext, { enabled = true, fromFrame = 0, clockSte
 for (const action of ['play', 'play-selection'] as const) test(`enabled ${action} queues the initial pulse before audible source frame zero`, async t => {
 	const f = await fixture(t); await f.service.handleTransport(action); await settle(4);
 	assert.deepEqual(f.context.starts, [f.engine.getPlaybackAudibleStartTime()]);
-	assert.ok(f.context.starts[0]! > f.context.currentTime);
+	assert.ok(f.context.starts[0] > f.context.currentTime);
 	assert.equal(f.context.starts[0], clockedPlaybackStartLeadSeconds(false));
 });
 

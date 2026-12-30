@@ -48,7 +48,7 @@ test('Resume waits for the current graph and schedules input on its audible nati
 
 test('Resume uses the new graph PDC and context rate rather than the disposed graph hint or project clock',async()=>{
 	const f=fixture(4800,96000);f.setLatency(9600);const pending=f.service.toggleRecordingPause();f.ready.resolve();await pending;
-	assert.equal(f.scheduled.length,1);assert.ok(f.scheduled[0]!>=113280&&f.scheduled[0]!<=113281);assert.equal(f.audible[0],(f.scheduled[0]!-9600)/96000);
+	assert.equal(f.scheduled.length,1);assert.ok(f.scheduled[0]>=113280&&f.scheduled[0]<=113281);assert.equal(f.audible[0],(f.scheduled[0]-9600)/96000);
 });
 
 test('zero-PDC Resume retains the synchronous capture path',()=>{

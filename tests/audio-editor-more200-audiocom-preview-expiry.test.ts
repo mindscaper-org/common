@@ -52,7 +52,7 @@ test('a retired original401 cannot disconnect the replacement preview', async co
 	const audio = { src: '', volume: 1, pause() {}, load() {}, play: async () => undefined, addEventListener() {}, removeEventListener() {} };
 	const session = createAudiocomPanelSession({ client, createAudio: () => audio,
 		preparePreview: async (selected, signal) => await prepareAudiocomPreview(selected, signal, {
-			fetch: async () => await new Promise<Response>(resolve => { release = resolve; started(); }),
+			fetch: async () => await new Promise(resolve => { release = resolve; started(); }),
 		}) });
 	context.after(() => session.dispose());
 	await session.initialize(); await session.search({ query: 'recording', page: 1 });

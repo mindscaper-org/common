@@ -23,12 +23,12 @@ test('AAF preserves cut placement, source trims, track names, linked media and e
 	assert.deepEqual([...result.bytes.subarray(0, 8)], [0xd0, 0xcf, 0x11, 0xe0, 0xa1, 0xb1, 0x1a, 0xe1]);
 	const imported = parseAafDocument(result.bytes);
 	assert.equal(imported.title, 'Sound edit');
-	assert.equal(imported.tracks[0]!.name, 'Dialogue');
-	assert.deepEqual(imported.tracks[0]!.clips.map(clip => [clip.start, clip.duration, clip.sourceStart]), [
+	assert.equal(imported.tracks[0].name, 'Dialogue');
+	assert.deepEqual(imported.tracks[0].clips.map(clip => [clip.start, clip.duration, clip.sourceStart]), [
 		[{ num: 1, den: 1 }, { num: 1, den: 2 }, { num: 1, den: 4 }],
 		[{ num: 3, den: 1 }, { num: 1, den: 2 }, { num: 1, den: 2 }],
 	]);
-	assert.equal(imported.media[0]!.path, 'Dialogue.wav');
+	assert.equal(imported.media[0].path, 'Dialogue.wav');
 	assert.deepEqual(imported.rate, { num: 30_000, den: 1_001 });
 	assert.equal(imported.startFrameCount, 107_892);
 	assert.equal(imported.dropFrame, true);
@@ -38,12 +38,12 @@ test('AAF embeds playable whole-source PCM without exposing storage keys', async
 	const wav = encodeWav([new Float32Array(48_000).fill(.25), new Float32Array(48_000).fill(-.25)], { sampleRate: 48_000, bitDepth: 24 });
 	const result = createAafExport({ project: project(), media: new Map([['a', wav]]) });
 	const imported = parseAafDocument(result.bytes);
-	assert.deepEqual(new Uint8Array(await imported.media[0]!.blob!.arrayBuffer()), wav);
+	assert.deepEqual(new Uint8Array(await imported.media[0].blob!.arrayBuffer()), wav);
 	assert.ok(result.report.items.some(item => item.code === 'aaf.sample-format-converted'));
 });
 
 test('AAF preserves overlaps on separate tracks and reports omitted processing and picture', () => {
-	const p = project(); p.clips[1]!.timelineStartFrame = 60_000;
+	const p = project(); p.clips[1].timelineStartFrame = 60_000;
 	const result = createAafExport({ project: { ...p, tracks: [{ ...p.tracks[0], gain: .5 }, { id: 'picture', type: 'video', clipIds: ['v'] }] } });
 	assert.equal(parseAafDocument(result.bytes).tracks.length, 2);
 	for (const code of ['overlapping-track-split', 'track-processing-omitted', 'track-kind-omitted']) {
@@ -52,7 +52,7 @@ test('AAF preserves overlaps on separate tracks and reports omitted processing a
 });
 
 test('AAF refuses invalid timing, truncated containers and mismatched embedded PCM', () => {
-	const p = project(); p.clips[0]!.durationFrames = -1;
+	const p = project(); p.clips[0].durationFrames = -1;
 	assert.throws(() => createAafExport({ project: p }), /duration/iu);
 	assert.throws(() => parseAafDocument(new Uint8Array(512)), /compound|AAF/iu);
 	const result = createAafExport({ project: project() });

@@ -66,9 +66,9 @@ for (const change of ['none', 'rename', 'delete', 'delete-and-undo'] as const) {
 			});
 			assert.equal(updates.length, change.startsWith('delete') ? 0 : 1);
 			if (change === 'delete') assert.equal(history.present.clips.length, 0);
-			else if (change === 'delete-and-undo') assert.deepEqual(history.present.clips[0]!.envelope, initial.clips[0]!.envelope);
+			else if (change === 'delete-and-undo') assert.deepEqual(history.present.clips[0].envelope, initial.clips[0].envelope);
 			else {
-				const envelope: unknown = history.present.clips[0]!.envelope;
+				const envelope: unknown = history.present.clips[0].envelope;
 				assert.ok(Array.isArray(envelope));
 				assert.ok(envelope.some((point: unknown) => isObjectValue(point)
 					&& 'value' in point && typeof point.value === 'number' && point.value < .3));

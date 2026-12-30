@@ -49,6 +49,6 @@ test('an update footer replaces matching artwork and retains differently describ
 	try {
 		const images = (await input.getMetadataTags()).images;
 		assert.deepEqual(images?.map(image => image.description), ['Reviewed cover', 'Back retained']);
-		assert.equal(Buffer.from(images[0]!.data).toString('base64'), 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGMQkTsBAAFEAPtKtXAbAAAAAElFTkSuQmCC');
+		assert.equal(Buffer.from(images[0].data).toString('base64'), 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAIAAACQd1PeAAAADElEQVR4nGMQkTsBAAFEAPtKtXAbAAAAAElFTkSuQmCC');
 	} finally { input.dispose(); }
 });

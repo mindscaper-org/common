@@ -15,13 +15,13 @@ test('ordinary AAF import persists independent embedded PCM before activating th
 	let frames = 0, committed = false;
 	const fixture = createFixture({ createStableId: ids() });
 	fixture.runtime.store.beginSourceWrite = async () => ({
-		write: async channels => { frames += channels[0]!.length; },
+		write: async channels => { frames += channels[0].length; },
 		commit: async () => { committed = true; }, abort: async () => undefined,
 	});
 	const result = await createNativeProjectService(fixture.runtime).openInterchange(aafFile());
 	assert.ok(result); assert.equal(committed, true); assert.equal(frames, 44_100);
 	assert.equal(result.project.clips.length, 1); assert.equal(result.project.sources.length, 1);
-	const source = result.project.sources[0]!, clip = result.project.clips[0]!;
+	const source = result.project.sources[0], clip = result.project.clips[0];
 	assert.ok('sampleRate' in source); assert.equal(source.sampleRate, 44_100);
 	assert.ok('sourceStartFrame' in clip); assert.equal(clip.sourceStartFrame, 11_025);
 	assert.equal(result.report.items.some(item => item.disposition === 'missing'), false);

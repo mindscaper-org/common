@@ -93,7 +93,7 @@ for (const width of [1, 3, 6, 32]) test(`Relink recovers an undeclared ${width}-
 	const rows: unknown = Reflect.get(exported.report, 'items');
 	assert.ok(Array.isArray(rows));
 	assert.ok(!rows.some(row => row?.code === 'dawproject.routing-features-omitted'));
-	const archive = await readDawprojectArchive(saved[0]!);
+	const archive = await readDawprojectArchive(saved[0]);
 	try {
 		const [audio] = archive.entryNames.filter(name => name.endsWith('.wav'));
 		assert.ok(audio);

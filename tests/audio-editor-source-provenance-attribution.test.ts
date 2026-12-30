@@ -219,14 +219,14 @@ test('project admission rejects unsafe envelopes before deferred attribution sem
 	assert.deepEqual(loadAudioEditorProjectV17(structuredClone(project)).project, project);
 	const malformed = structuredClone(project) as Record<string, unknown>;
 	const sources = malformed.sources as Record<string, unknown>[];
-	sources[0]!.provenance = { schemaVersion: 9, classification: 'imported', contributions: [] };
+	sources[0].provenance = { schemaVersion: 9, classification: 'imported', contributions: [] };
 	assert.throws(() => validateAudioEditorProjectV17(malformed), /provenance\.schemaVersion/iu);
 
 	const unsafeUrl = structuredClone(project) as Record<string, unknown>;
 	const unsafeSources = unsafeUrl.sources as Record<string, unknown>[];
-	const unsafeProvenance = unsafeSources[0]!.provenance as Record<string, unknown>;
+	const unsafeProvenance = unsafeSources[0].provenance as Record<string, unknown>;
 	const unsafeContributions = unsafeProvenance.contributions as Record<string, unknown>[];
-	const unsafeOrigin = unsafeContributions[0]!.origin as Record<string, unknown>;
+	const unsafeOrigin = unsafeContributions[0].origin as Record<string, unknown>;
 	unsafeOrigin.kind = 'freesound';
 	Object.assign(unsafeOrigin, {
 		soundId: 42,
@@ -243,9 +243,9 @@ test('project admission rejects unsafe envelopes before deferred attribution sem
 
 	const unsafeMetadata = structuredClone(project) as Record<string, unknown>;
 	const metadataSources = unsafeMetadata.sources as Record<string, unknown>[];
-	const metadataProvenance = metadataSources[0]!.provenance as Record<string, unknown>;
+	const metadataProvenance = metadataSources[0].provenance as Record<string, unknown>;
 	const metadataContributions = metadataProvenance.contributions as Record<string, unknown>[];
-	const metadata = metadataContributions[0]!.metadata as Record<string, unknown>;
+	const metadata = metadataContributions[0].metadata as Record<string, unknown>;
 	metadata.raw = { artwork: Uint8Array.of(1, 2, 3) };
 	assert.equal(validateAudioEditorProjectV17(unsafeMetadata), true);
 	assert.throws(() => createProjectAttributionReport(unsafeMetadata), /plain record|JSON-compatible|binary/iu);
@@ -427,7 +427,7 @@ function mutableMetadata(provenance: ReturnType<typeof createImportedSourceProve
 	raw: Record<string, unknown>;
 	namespaces: Record<string, unknown>;
 } {
-	return provenance.contributions[0]!.metadata as {
+	return provenance.contributions[0].metadata as {
 		normalized: Record<string, unknown>;
 		raw: Record<string, unknown>;
 		namespaces: Record<string, unknown>;

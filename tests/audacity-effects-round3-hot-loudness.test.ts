@@ -11,12 +11,12 @@ const sampleRate = 48_000;
 function square(): Float32Array {
 	return generateAudioEditorSignal('tone', {
 		sampleRate, frequency: 10_000, amplitude: 0.8, waveform: 'square', durationSeconds: 1,
-	}).channels[0]!;
+	}).channels[0];
 }
 
 test('perceived-loudness normalization measures a high-frequency square below sample clipping', () => {
 	const input = [square()];
-	assert.ok(input[0]!.every(sample => Math.abs(sample) < 1));
+	assert.ok(input[0].every(sample => Math.abs(sample) < 1));
 	const normalized = applyAudacityLoudnessNormalization(input, sampleRate, {
 		targetLufs: -23, dualMono: false,
 	});

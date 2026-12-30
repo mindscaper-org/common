@@ -31,7 +31,7 @@ void test('inspector membership, image targeting, spectrum geometry and masterin
 		await act(async () => root.render(<Harness revision={0} />)); const first = result; const work = { membershipReads, imageReads, binReads, metadataReads };
 		for (let revision = 1; revision <= 30; revision++) { project = { ...project }; await act(async () => root.render(<Harness revision={revision} />)); }
 		assert.deepEqual({ membershipReads, imageReads, binReads, metadataReads }, work); result.forEach((value, index) => assert.equal(value, first[index]));
-		assert.deepEqual(result[2], spectrumViewColumns(curves[0]!.count, curves[0]!.readDb, DEFAULT_SPECTRUM_VIEW));
+		assert.deepEqual(result[2], spectrumViewColumns(curves[0].count, curves[0].readDb, DEFAULT_SPECTRUM_VIEW));
 		curves = [{ count: 1, readDb: () => -60 }]; entries = [{ ...entry, title: 'Changed' }]; await act(async () => root.render(<Harness revision={31} />));
 		assert.notEqual(result[2], first[2]); assert.notEqual(result[3], first[3]);
 	} finally { await act(async () => root.unmount()); globals.IS_REACT_ACT_ENVIRONMENT = previous; dom.restore(); }

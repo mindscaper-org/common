@@ -92,11 +92,11 @@ test('an entry form refreshes when the document updates the same entry id', asyn
 	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
 	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 	const initial = createDocumentMasteringSequenceSnapshot(albumProject());
-	const entry = initial.sequences[0]!.entries[0]!;
+	const entry = initial.sequences[0].entries[0];
 	const updated = Object.freeze({
 		...initial,
 		sequences: Object.freeze([Object.freeze({
-			...initial.sequences[0]!,
+			...initial.sequences[0],
 			entries: Object.freeze([Object.freeze({
 				...entry,
 				title: 'Document title',
@@ -338,7 +338,7 @@ test('applying one entry submits title, timing, and metadata as one atomic comma
 	assert.deepEqual(committed, [operation], 'the dialog operation lock sees one commit, not three competing calls');
 
 	const updated = applySoundscaperProjectCommand(albumProject(), operation, { now: NOW });
-	const entry = updated.masteringSequences[0]!.entries[0]!;
+	const entry = updated.masteringSequences[0].entries[0];
 	assert.equal(entry.title, 'Overture');
 	assert.equal(entry.gapBeforeFrames, 48_000);
 	assert.equal(entry.fadeInFrames, 2_400);

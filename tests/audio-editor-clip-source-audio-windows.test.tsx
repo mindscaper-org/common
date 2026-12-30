@@ -64,7 +64,7 @@ async function fixture() {
 			await act(async () => { root.render(<Subject />); });
 		},
 		complete: async (index: number, result?: null) => {
-			const request = requests[index]!;
+			const request = requests[index];
 			await act(async () => { request.response.resolve(result === null ? null : { sourceId: source.id,
 				startFrame: request.startFrame, endFrame: request.endFrame, channels: [new Float32Array(request.endFrame - request.startFrame).fill(0.4)] }); });
 		},

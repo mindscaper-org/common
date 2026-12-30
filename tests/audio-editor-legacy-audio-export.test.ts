@@ -90,7 +90,7 @@ test('MLP and TrueHD preserve both rails of signed 24-bit PCM', async () => {
 	for (const format of ['mlp', 'truehd'] as const) {
 		const values = [-1, -8_388_607 / 8_388_608, 0, 4_194_305 / 8_388_608, 8_388_607 / 8_388_608];
 		const frames = 800;
-		const input = createFixtureSamples(frames, (index) => values[index % values.length]!);
+		const input = createFixtureSamples(frames, (index) => values[index % values.length]);
 		const settings = { format, frameCount: frames, sampleRate: 48_000, channelCount: 1, bitrateKbps: 0 };
 		const encoder = await openLegacyAudioEncoder(settings, legacyPayload);
 		let bytes: Buffer;

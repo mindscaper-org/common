@@ -64,7 +64,7 @@ test('clip export renders the authored ducking without adding its loud detector 
 		try {
 			engine.loadProject(projectForRuntimeConsumers(value), buffers);
 			return audioBufferChannels(await engine.renderMix({ startFrame: 12_000, endFrame: 48_000,
-				includeMaster: false, includeTrackPan: false, includeTail: false, preRollFrames: 0 }))[0]!.slice();
+				includeMaster: false, includeTrackPan: false, includeTail: false, preRollFrames: 0 }))[0].slice();
 		} finally { await engine.dispose(); }
 	};
 	const reference = await render(project);
@@ -73,6 +73,6 @@ test('clip export renders the authored ducking without adding its loud detector 
 	const exported = createExportClipProject(stemProject(audibleDetector, 'music'), { trackId: 'music', clipId: 'music' });
 	const actual = await render(exported);
 	assert.equal(actual.length, reference.length);
-	const error = actual.reduce((maximum, sample, index) => Math.max(maximum, Math.abs(sample - reference[index]!)), 0);
+	const error = actual.reduce((maximum, sample, index) => Math.max(maximum, Math.abs(sample - reference[index])), 0);
 	assert.ok(error < 1e-6, `authored clip ducking differs by ${error}`);
 });

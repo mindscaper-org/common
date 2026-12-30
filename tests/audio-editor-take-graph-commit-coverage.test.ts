@@ -96,10 +96,10 @@ test('take material coverage uses the resolved timeline index without copying th
 test('audio-only validation skips clip indexes when no video track or take uses them', context => {
 	const original = takeProject();
 	const project = { ...original, takeGroups: [] };
-	const clips = createFixtureArray(256, (index) => ({ ...project.clips[0]!,
+	const clips = createFixtureArray(256, (index) => ({ ...project.clips[0],
 		id: `ordinary-${index}`, timelineStartFrame: index * 64,
 	}));
-	const tracks = [{ ...project.tracks[0]!, clipIds: clips.map(({ id }) => id) }, project.tracks[1]!];
+	const tracks = [{ ...project.tracks[0], clipIds: clips.map(({ id }) => id) }, project.tracks[1]];
 	const media = { sources: project.sources, tracks, clips, binClips: [] };
 	const set = Map.prototype.set;
 	const writes = { resolved: 0, sequence: 0 };

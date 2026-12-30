@@ -54,7 +54,7 @@ test('manifest binding rejects every base and relationship mismatch', () => {
 			const project = projectFor(binding) as {
 				featureRequirements: { requirements: Array<Record<string, unknown>> };
 			};
-			const requirement = project.featureRequirements.requirements[0]!;
+			const requirement = project.featureRequirements.requirements[0];
 			const fallback = requirement.fallback as Record<string, unknown>;
 			if (field === 'featureId' || field === 'disposition') requirement[field] = 'wrong';
 			else fallback[field] = 'wrong';
@@ -73,7 +73,7 @@ test('manifest binding rejects every base and relationship mismatch', () => {
 			const project = projectFor(binding) as {
 				featureRequirements: { requirements: Array<Record<string, unknown>> };
 			};
-			(project.featureRequirements.requirements[0]!.fallback as Record<string, unknown>)[relationship] = 'wrong';
+			(project.featureRequirements.requirements[0].fallback as Record<string, unknown>)[relationship] = 'wrong';
 			assert.throws(
 				() => assertProjectFeatureRenderedFallbackManifestBinding(project, binding),
 				/does not match the project manifest/u,
@@ -84,11 +84,11 @@ test('manifest binding rejects every base and relationship mismatch', () => {
 });
 
 test('manifest binding requires one data-backed matching requirement', () => {
-	const binding = bindings[0]!;
+	const binding = bindings[0];
 	const absent = projectFor(binding) as {
 		featureRequirements: { requirements: Array<Record<string, unknown>> };
 	};
-	absent.featureRequirements.requirements[0]!.id = 'different-requirement';
+	absent.featureRequirements.requirements[0].id = 'different-requirement';
 	assert.throws(
 		() => assertProjectFeatureRenderedFallbackManifestBinding(absent, binding),
 		/does not match one project manifest requirement/u,
@@ -98,7 +98,7 @@ test('manifest binding requires one data-backed matching requirement', () => {
 		featureRequirements: { requirements: Array<Record<string, unknown>> };
 	};
 	duplicate.featureRequirements.requirements.push({
-		...duplicate.featureRequirements.requirements[0]!,
+		...duplicate.featureRequirements.requirements[0],
 	});
 	assert.throws(
 		() => assertProjectFeatureRenderedFallbackManifestBinding(duplicate, binding),
@@ -108,7 +108,7 @@ test('manifest binding requires one data-backed matching requirement', () => {
 	const accessor = projectFor(binding) as {
 		featureRequirements: { requirements: Array<Record<string, unknown>> };
 	};
-	Object.defineProperty(accessor.featureRequirements.requirements[0]!, 'id', {
+	Object.defineProperty(accessor.featureRequirements.requirements[0], 'id', {
 		enumerable: true,
 		get: () => binding.requirementId,
 	});

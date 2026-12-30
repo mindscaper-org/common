@@ -43,7 +43,7 @@ function recorded(registry: DesktopVampAnalyzerRegistry, value = observation()) 
 	const result = registry.recordLibrary(value);
 	assert.equal(result.status, 'recorded', JSON.stringify(result));
 	if (result.status !== 'recorded') throw new Error('unreachable');
-	return result.analyzers[0]!;
+	return result.analyzers[0];
 }
 
 function strings(value: unknown, result: string[] = []): string[] {

@@ -10,7 +10,7 @@ const KEYS = ['red','orange','yellow','green','aqua','blue','purple','magenta'];
 const CENTERS = [[254,0,0],[254,127,0],[254,254,0],[0,254,0],[0,254,254],[0,0,254],[127,0,254],[254,0,254]];
 const BASE = [54,144,235,182,200,19,46,72];
 const effect = (params = {}, enabled = true) => ({ id: 'mono', type: 'black-white-mix-v1', enabled, params });
-function render(params = {}, source = CENTERS.flatMap((rgb,i) => [...rgb,[0,1,127,255][i%4]!]), enabled = true) {
+function render(params = {}, source = CENTERS.flatMap((rgb,i) => [...rgb,[0,1,127,255][i%4]]), enabled = true) {
 	const prepared = prepareBlackWhiteMixEffectV1(effect(params, enabled)), pixels = new Uint8Array(source);
 	for (let offset=0;offset<pixels.length;offset+=4) applyBlackWhiteMixPixelV1(prepared,pixels,offset);
 	return [...pixels];
@@ -18,7 +18,7 @@ function render(params = {}, source = CENTERS.flatMap((rgb,i) => [...rgb,[0,1,12
 
 test('enabled zero controls convert to the independent Rec709 gray baseline; disabled keeps every byte', () => {
 	assert.equal(BLACK_WHITE_MIX_PROCESS_V1, 'srgb-bw-hue-q16-v1');
-	assert.deepEqual(render(), BASE.flatMap((gray,i) => [gray,gray,gray,[0,1,127,255][i%4]!]));
+	assert.deepEqual(render(), BASE.flatMap((gray,i) => [gray,gray,gray,[0,1,127,255][i%4]]));
 	assert.equal(blackWhiteMixPreviewPassV1(effect())?.code,22);
 	const source = [254,127,0,0,0,0,254,1];
 	assert.deepEqual(render({orange:100},source,false),source);
@@ -28,7 +28,7 @@ test('enabled zero controls convert to the independent Rec709 gray baseline; dis
 test('each of eight independently constructed hue centers owns its authored control and exact alpha', () => {
 	for (const [index,key] of KEYS.entries()) {
 		const expected = BASE.map((gray,i) => i===index ? Math.min(255,gray+64) : gray);
-		assert.deepEqual(render({[key]:25}),expected.flatMap((gray,i) => [gray,gray,gray,[0,1,127,255][i%4]!]),key);
+		assert.deepEqual(render({[key]:25}),expected.flatMap((gray,i) => [gray,gray,gray,[0,1,127,255][i%4]]),key);
 	}
 	assert.deepEqual(render({orange:-25},[254,127,0,127]),[81,81,81,127]); // -63.5 rounds toward +infinity.
 	assert.deepEqual(render({orange:25},[254,127,0,127]),[208,208,208,127]);
@@ -45,10 +45,10 @@ test('all gray levels remain unchanged regardless of hue controls and prepared c
 });
 
 test('all256 multichannel samples match an independent BigInt hue/interpolation reference', () => {
-	const source=createFixtureArray(256, (n)=>[n,(17*n)%256,255-n,[0,1,127,255][n%4]!]).flat();
+	const source=createFixtureArray(256, (n)=>[n,(17*n)%256,255-n,[0,1,127,255][n%4]]).flat();
 	for(const controls of [[100,-100,100,-100,100,-100,100,-100],[12.5,-37.125,33.3,-73.25,50,100,-100,0],[-25,-25,-25,-25,-25,-25,-25,-25]]) {
-		const params=Object.fromEntries(KEYS.map((key,i)=>[key,controls[i]!])),expected:number[]=[];
-		for(let i=0;i<source.length;i+=4){const gray=reference(source.slice(i,i+3),controls);expected.push(gray,gray,gray,source[i+3]!);}
+		const params=Object.fromEntries(KEYS.map((key,i)=>[key,controls[i]])),expected:number[]=[];
+		for(let i=0;i<source.length;i+=4){const gray=reference(source.slice(i,i+3),controls);expected.push(gray,gray,gray,source[i+3]);}
 		assert.deepEqual(render(params,source),expected);
 	}
 });
@@ -67,9 +67,9 @@ function reference(rgb:number[],controls:number[]):number {
 	const y=(54n*r+183n*g+19n*b+128n)/256n;if(c===0n)return Number(y);
 	let n=max===r?g-b:max===g?b-r+2n*c:r-g+4n*c;if(n<0n)n+=6n*c;
 	const h=((n*512n+c)/(2n*c))%1536n,centers=[0n,128n,256n,512n,768n,1024n,1152n,1280n,1536n];
-	const left=centers.findIndex((_,i)=>i<8&&h<centers[i+1]!);
-	const p=controls.map(value=>BigInt(Math.round(value/100*65536))),width=centers[left+1]!-centers[left]!,distance=h-centers[left]!;
-	const a=p[left]!,z=p[(left+1)%8]!,mix=a+floor((z-a)*distance+width/2n,width);
+	const left=centers.findIndex((_,i)=>i<8&&h<centers[i+1]);
+	const p=controls.map(value=>BigInt(Math.round(value/100*65536))),width=centers[left+1]-centers[left],distance=h-centers[left];
+	const a=p[left],z=p[(left+1)%8],mix=a+floor((z-a)*distance+width/2n,width);
 	const result=y+floor(c*mix+32768n,65536n);return Number(result<0n?0n:result>255n?255n:result);
 }
 function floor(n:bigint,d:bigint):bigint{return n>=0n?n/d:-((-n+d-1n)/d);}

@@ -38,7 +38,7 @@ async function withEditor(run: (fixture: { handle(index?: number): ReactTestElem
 		onGestureBegin={(next: Params) => { starts.push(next); }}
 		onCancel={(next: Params) => { params = next; cancellations.push(next); }}
 		onCommit={(next: Params) => { params = next; commits.push(next); render(); }} />);
-	const handle = (index = 0): ReactTestElement => dom.container.querySelectorAll('.audio-editor-parametric-eq__handle')[index]!;
+	const handle = (index = 0): ReactTestElement => dom.container.querySelectorAll('.audio-editor-parametric-eq__handle')[index];
 	try {
 		await act(async () => render());
 		await run({ handle, commits, cancellations, starts,
@@ -70,9 +70,9 @@ test('one primary EQ drag commits once and retains the other band', async () => 
 	await withEditor(async f => {
 		await f.begin(0, 1); await f.move(0, 1); await f.end(0, 1);
 		assert.equal(f.commits.length, 1); assert.equal(f.starts.length, 1);
-		assert.equal(f.commits[0]!.bands[1]!.frequency, 500);
-		assert.equal(f.commits[0]!.bands[1]!.gain, 0);
-		assert.notEqual(f.commits[0]!.bands[0]!.frequency, 100);
+		assert.equal(f.commits[0].bands[1].frequency, 500);
+		assert.equal(f.commits[0].bands[1].gain, 0);
+		assert.notEqual(f.commits[0].bands[0].frequency, 100);
 	});
 });
 
@@ -81,8 +81,8 @@ test('a second EQ touch cannot replace the primary drag', async () => {
 		await f.begin(0, 1); await f.move(0, 1); await f.begin(1, 2, false);
 		await f.move(0, 1); await f.end(0, 1);
 		assert.equal(f.starts.length, 1); assert.equal(f.commits.length, 1);
-		assert.equal(f.commits[0]!.bands[1]!.frequency, 500);
-		assert.equal(f.commits[0]!.bands[1]!.gain, 0);
+		assert.equal(f.commits[0].bands[1].frequency, 500);
+		assert.equal(f.commits[0].bands[1].gain, 0);
 	});
 });
 

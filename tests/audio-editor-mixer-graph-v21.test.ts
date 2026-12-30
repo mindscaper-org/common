@@ -180,9 +180,9 @@ test('normalizes nested buses, multiple assignments, sends, cues, VCAs, outputs,
 	assert.equal(validateMixerGraphV21(graph, { ...context, masterChannels: 6 }), true);
 	assert.equal(Object.isFrozen(graph), true);
 	assert.equal(Object.isFrozen(graph.edges), true);
-	assert.equal(Object.isFrozen(graph.edges[3]!.channelMap), true);
-	assert.equal(graph.edges[5]!.position, 'pre-fader');
-	assert.equal(graph.edges[5]!.level, 0.5);
+	assert.equal(Object.isFrozen(graph.edges[3].channelMap), true);
+	assert.equal(graph.edges[5].position, 'pre-fader');
+	assert.equal(graph.edges[5].level, 0.5);
 });
 
 test('explicit sidechains admit only effects implemented by the runtime contract', () => {
@@ -242,7 +242,7 @@ test('rejects cycles across assignments, sends, and sidechains without repairing
 test('rejects dangling identities, duplicate IDs, wrong endpoint roles, and unreachable tracks', () => {
 	const valid = createDefaultMixerGraphV21(context.audioTracks);
 	const cases: readonly [unknown, RegExp][] = [
-		[{ ...valid, edges: [...valid.edges, { ...valid.edges[0], id: valid.edges[1]!.id }] }, /duplicate.*edge/iu],
+		[{ ...valid, edges: [...valid.edges, { ...valid.edges[0], id: valid.edges[1].id }] }, /duplicate.*edge/iu],
 		[{ ...valid, edges: valid.edges.map((value, index) => index ? value : { ...value, source: { kind: 'track', id: 'missing' } }) }, /missing.*track/iu],
 		[{ ...valid, edges: valid.edges.map((value, index) => index ? value : { ...value, source: { kind: 'output', id: 'main' } }) }, /source|output/iu],
 		[{ ...valid, edges: valid.edges.filter((edgeValue) => edgeValue.source.kind !== 'track' || edgeValue.source.id !== 'voice') }, /voice.*output|output.*voice|reachable/iu],

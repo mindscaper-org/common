@@ -54,7 +54,7 @@ test('File Export DAWproject carries the native source label separately from its
 	fixture.replaceProject(project.id); await createNativeProjectService(fixture.runtime).saveDawproject();
 	assert.equal(delivered.length, 1);
 	const reader = createFixture({ adaptAudacityProject: importSoundscaperAudacityProject });
-	const opened = await createNativeProjectService(reader.runtime).openDawproject(new File([delivered[0]!], 'Round trip.dawproject'));
+	const opened = await createNativeProjectService(reader.runtime).openDawproject(new File([delivered[0]], 'Round trip.dawproject'));
 	assert.ok(opened); assert.ok(validateSoundscaperProject(opened.project));
 	assert.equal(opened.project.sources[0]?.name, 'Room microphone 🎙️.wav');
 	const clip = opened.project.clips[0]; assert.ok(clip?.kind === 'audio'); assert.equal(clip.title, 'Authored occurrence');

@@ -23,7 +23,7 @@ for (const [controller, value, expected] of [[7, 0, 127], [11, 64, 127], [64, 12
 	const rows = [row(0, 8000, [cc(6000, controller, value)]), row(16000, 20000, [])];
 	const { document, apply, reserved } = fixture(rows);
 	const output = apply();
-	assert.deepEqual(output.tracks[0]?.events, [...document.tracks[0]!.events!, cc(16000, controller, expected)]);
+	assert.deepEqual(output.tracks[0]?.events, [...document.tracks[0].events!, cc(16000, controller, expected)]);
 	assert.equal(reserved(), 1);
 	if (controller === 7) {
 		for (const recovered of [parseMidiFile(writeMidiFile(output), { sampleRate: 8000 }), parseAllegroFile(writeAllegroFile(output), { sampleRate: 8000 })]) {
@@ -51,7 +51,7 @@ for (const value of [64, 127]) test(`an owner-provided startup volume ${value} i
 
 test('startup Reset All Controllers establishes expression, bend and pedal but leaves volume to reset', () => {
 	const f = fixture([row(0, 8000, [cc(6000, 7, 0), cc(6100, 11, 12), cc(6200, 64, 127), { frame: 6300, status: 224, data: [0, 96] }]), row(16000, 20000, [cc(16000, 121, 0)])]);
-	assert.deepEqual(f.apply().tracks[0]?.events, [...f.document.tracks[0]!.events!, cc(16000, 7, 127)]);
+	assert.deepEqual(f.apply().tracks[0]?.events, [...f.document.tracks[0].events!, cc(16000, 7, 127)]);
 	assert.equal(f.reserved(), 1);
 });
 
@@ -84,7 +84,7 @@ test('a foreign same-channel occurrence blocks a reset even when the final donor
 
 test('a foreign voice on a different channel does not block its independent quiet reset', () => {
 	const f = fixture([row(0, 7500, [cc(7000, 7, 0)]), row(8000, 12000, []), row(6000, 16000, [cc(6000, 7, 64, 1)], { track: 1, notes: [{ ...note, channel: 1, pitch: 72, startFrame: 6000, durationFrames: 9000 }] })]);
-	const output = f.apply(); assert.deepEqual(output.tracks[0]?.events?.at(-1), cc(8000, 7, 127)); assert.deepEqual(writeMidiFile({ ...output, tracks: [output.tracks[1]!] }), writeMidiFile({ ...f.document, tracks: [f.document.tracks[1]!] }));
+	const output = f.apply(); assert.deepEqual(output.tracks[0]?.events?.at(-1), cc(8000, 7, 127)); assert.deepEqual(writeMidiFile({ ...output, tracks: [output.tracks[1]] }), writeMidiFile({ ...f.document, tracks: [f.document.tracks[1]] }));
 });
 
 test('a last nondefault donor from another output track is not rewritten', () => {

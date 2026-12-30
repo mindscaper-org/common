@@ -19,12 +19,12 @@ test('a batch folder grant mints targets as needed and never replaces an existin
 	const write = await saves.begin({ owner, targetId: target.id, size: 3 });
 	await saves.writeChunk({ owner, writeId: write.writeId, offset: 0, bytes: Uint8Array.of(1, 2, 3) });
 	await saves.finish(write.writeId, { owner });
-	assert.deepEqual(await readFile(join(directory, batch.files[0]!)), Buffer.from([1, 2, 3]));
+	assert.deepEqual(await readFile(join(directory, batch.files[0])), Buffer.from([1, 2, 3]));
 	const target2 = service.prepare(owner, batch.id, 0);
 	const next = await saves.begin({ owner, targetId: target2.id, size: 1 });
 	await saves.writeChunk({ owner, writeId: next.writeId, offset: 0, bytes: Uint8Array.of(9) });
 	await assert.rejects(saves.finish(next.writeId, { owner }));
-	assert.deepEqual(await readFile(join(directory, batch.files[0]!)), Buffer.from([1, 2, 3]));
+	assert.deepEqual(await readFile(join(directory, batch.files[0])), Buffer.from([1, 2, 3]));
 	assert.deepEqual(await readdir(directory), [batch.files[0]]);
 	service.release(owner, batch.id);
 });

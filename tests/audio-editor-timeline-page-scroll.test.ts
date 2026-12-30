@@ -14,7 +14,7 @@ test('PageUp and PageDown dispatch timeline paging through the configurable comm
 	const performed: string[] = [];
 	for (const [index, key] of ['PageUp', 'PageDown'].entries()) {
 		let prevented = false;
-		const actionId = actionIds[index]!;
+		const actionId = actionIds[index];
 		assert.deepEqual(AUDIO_EDITOR_DEFAULT_SHORTCUTS[actionId], [key]);
 		handleWorkspaceKeyboard({ key, code: key, ctrlKey: false, altKey: false, metaKey: false, shiftKey: false,
 			target: null, defaultPrevented: false, preventDefault() { prevented = true; } },

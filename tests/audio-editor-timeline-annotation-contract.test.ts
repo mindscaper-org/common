@@ -90,7 +90,7 @@ test('sample-only collections validate tempo events without allocating a beat in
 	assert.equal(indexedRows, 0);
 	assert.equal(validateTimelineAnnotationsV11([musicalMarker()], options), true);
 	assert.equal(indexedRows, 128);
-	Reflect.set(tempoMap.events[127]!.bpm, 'num', 0);
+	Reflect.set(tempoMap.events[127].bpm, 'num', 0);
 	assert.throws(() => createTimelineAnnotationsV11(collection, options), /bpm must be positive/u);
 	assert.throws(() => validateTimelineAnnotationsV11(collection, options), /bpm must be positive/u);
 });

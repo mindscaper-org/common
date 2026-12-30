@@ -18,7 +18,7 @@ for (const width of [1, 2, 6]) test(`clip upload admits the exact ${width}-chann
 	let renders = 0;
 	const renderClip = async () => {
 		renders += 1;
-		return { sampleRate: 48_000, length: 11, numberOfChannels: width, getChannelData: (channel: number) => channels[channel]! };
+		return { sampleRate: 48_000, length: 11, numberOfChannels: width, getChannelData: (channel: number) => channels[channel] };
 	};
 	const exact = createFreesoundClipUploadMaterializer({ getProject: () => project, maximumBytes, renderClip });
 	assert.equal((await exact.materialize({ projectId: project.id, clipId: clip.id })).file.size, maximumBytes);

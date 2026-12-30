@@ -71,7 +71,7 @@ test('real musical label Copy and Paste share one inverse projector and preserve
 		endBeat: sampleFrameToBeat(atFrame + label.endOffsetFrame, PROJECT.tempoMap, PROJECT.sampleRate),
 	} })) };
 	assert.deepEqual(commands, [expected]);
-	const applied = applySoundscaperProjectCommand(PROJECT, commands[0]!);
+	const applied = applySoundscaperProjectCommand(PROJECT, commands[0]);
 	const track = applied.tracks[0];
 	assert.ok(track?.type === 'label');
 	assert.equal(track.labels.length, LABEL_COUNT * 2);

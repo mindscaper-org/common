@@ -95,7 +95,7 @@ test('sample-locked geometry prepares equal held tempos once without trusting mu
 	const map = { mode: 'sampleLocked' as const, events };
 	validateTempoMapGeometry(map, 48_000);
 	assert.equal(exactTempos, 1);
-	events[0]!.bpm.num = 90;
+	events[0].bpm.num = 90;
 	assert.throws(() => validateTempoMapGeometry(map, 48_000), /exact sample authority/u);
 });
 

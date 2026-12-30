@@ -16,7 +16,7 @@ test('workspace tabs leave modified navigation keys for configured editor shortc
 		for (const modifier of ['ctrlKey', 'metaKey', 'altKey'] as const) {
 			for (const key of ['ArrowLeft', 'ArrowRight', 'Home', 'End']) {
 				let prevented = false;
-				await act(async () => { reactProps(tabs[0]!).onKeyDown?.({ key, [modifier]: true,
+				await act(async () => { reactProps(tabs[0]).onKeyDown?.({ key, [modifier]: true,
 					currentTarget: tabs[0], preventDefault: () => { prevented = true; } }); });
 				assert.equal(prevented, false, `${modifier} ${key} belongs to the editor shortcut map`);
 				assert.deepEqual(selected, []);
@@ -29,7 +29,7 @@ test('unmodified workspace navigation retains arrow and endpoint selection', asy
 	await mountedTabs(async ({ tabs, selected }) => {
 		for (const key of ['ArrowRight', 'ArrowLeft', 'End', 'Home']) {
 			let prevented = false;
-			await act(async () => { reactProps(tabs[0]!).onKeyDown?.({ key,
+			await act(async () => { reactProps(tabs[0]).onKeyDown?.({ key,
 				currentTarget: tabs[0], preventDefault: () => { prevented = true; } }); });
 			assert.equal(prevented, true);
 		}

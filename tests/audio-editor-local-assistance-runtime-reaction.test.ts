@@ -74,16 +74,16 @@ test('Guided reaction acceptance publishes labels before retaining authenticated
 			outputs: [{ stageId: terminal.stageId, slotId: terminal.slotId, claim: terminal,
 				mediaType: terminalBody.type, byteLength: terminalBody.size, sha256: '56'.repeat(32),
 				body: terminalBody, semantic }],
-			choices: [{ id: semantic.ranges[0]!.id, kind: 'reaction', label: 'Reaction range 1',
+			choices: [{ id: semantic.ranges[0].id, kind: 'reaction', label: 'Reaction range 1',
 				selected: false, enabled: true }],
 		},
-		selectedChoiceIds: [semantic.ranges[0]!.id],
+		selectedChoiceIds: [semantic.ranges[0].id],
 		readOutput: async ({ claim }) => {
 			assert.equal(`${claim.stageId}:${claim.slotId}`, 'tag-reactions:audio-tags');
 			return new Blob([JSON.stringify(audioTags())], { type: MEDIA_TYPE });
 		},
 	});
-	assert.deepEqual(result, { outcome: 'accepted', selectedIds: [semantic.ranges[0]!.id] });
+	assert.deepEqual(result, { outcome: 'accepted', selectedIds: [semantic.ranges[0].id] });
 	assert.equal(commands.length, 1);
 	assert.deepEqual((await repository.listProject(project.id)).map(({ kind }) => kind),
 		['audio-tags']);

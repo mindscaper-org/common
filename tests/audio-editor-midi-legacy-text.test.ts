@@ -20,7 +20,7 @@ test('extended-byte SMF track names and text survive import and MIDI or Allegro 
 	assert.equal(parseMidiFile(writeMidiFile(document)).tracks.find(track => track.notes.length)?.name, 'Café');
 	const allegro = parseAllegroFile(writeAllegroFile(document));
 	assert.equal(allegro.tracks[0]?.name, 'Café');
-	assert.equal(new TextDecoder().decode(Uint8Array.from(allegro.tracks[0].events![0]!.data)), 'Café');
+	assert.equal(new TextDecoder().decode(Uint8Array.from(allegro.tracks[0].events![0].data)), 'Café');
 });
 
 test('SMF UTF-8 text remains exact when decoding legacy text is supported', () => {

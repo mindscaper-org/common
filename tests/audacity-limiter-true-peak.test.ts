@@ -15,7 +15,7 @@ const params = { thresholdDb: 0, makeupTargetDb: -1, kneeWidthDb: 0, lookaheadMs
 
 function render(input: Float32Array[], rate: number, blockSize: number, limitTruePeaks = true, lookaheadMs = 1): Float32Array[] {
 	const processor = createAudacityLiveProcessor('audacity-limiter', rate, { ...params, limitTruePeaks, lookaheadMs });
-	const length = input[0]!.length;
+	const length = input[0].length;
 	const result = input.map(() => new Float32Array(length));
 	for (let offset = 0; offset < length + processor.latencyFrames; offset += blockSize) {
 		const count = Math.min(blockSize, length + processor.latencyFrames - offset);
@@ -28,7 +28,7 @@ function render(input: Float32Array[], rate: number, blockSize: number, limitTru
 		processor.process(source, output);
 		for (let channel = 0; channel < output.length; channel++) {
 			const start = Math.max(0, processor.latencyFrames - offset);
-			if (start < count) result[channel]!.set(output[channel]!.subarray(start), Math.max(0, offset - processor.latencyFrames));
+			if (start < count) result[channel].set(output[channel].subarray(start), Math.max(0, offset - processor.latencyFrames));
 		}
 	}
 	return result;
@@ -48,7 +48,7 @@ for (const rate of [44_100, 48_000, 96_000]) {
 		const peak = (channels: Float32Array[]) => analyzeAudioChannels(channels.map(channel => channel.subarray(1024, -1024)), rate).truePeakDbtp;
 		assert.ok(peak(sampleLimited) > -.5, 'fixture must exceed the output ceiling between samples');
 		assert.ok(peak(trueLimited) <= -.85, `true peak output: ${peak(trueLimited)} dBTP`);
-		assert.equal(trueLimited[0]!.length, input[0]!.length);
+		assert.equal(trueLimited[0]!.length, input[0].length);
 	});
 }
 
@@ -60,19 +60,19 @@ test('live and selection true peak limiting agree across block boundaries and re
 	for (const blockSize of [1, 37, 128, 511]) {
 		const actual = render(input, 44_100, blockSize);
 		for (let frame = 0; frame < left.length; frame++) {
-			assert.ok(Math.abs(actual[0]![frame]! - expected[0]![frame]!) < 2e-6, `block ${blockSize}, frame ${frame}`);
-			assert.ok(Math.abs(actual[1]![frame]! - actual[0]![frame]! * .25) < 2e-6);
+			assert.ok(Math.abs(actual[0][frame] - expected[0]![frame]!) < 2e-6, `block ${blockSize}, frame ${frame}`);
+			assert.ok(Math.abs(actual[1][frame] - actual[0][frame] * .25) < 2e-6);
 		}
 	}
 });
 
 test('true peak latency includes both resampling filters, aligns impulses and declares their release', () => {
-	const input = [new Float32Array(1024)]; input[0]![200] = .1;
+	const input = [new Float32Array(1024)]; input[0][200] = .1;
 	for (const [rate, lookaheadMs, expectedLatency] of [[44_100, 1, 76], [44_100, .1, 36], [48_000, .1, 36], [48_000, 0, 32]] as const) {
 		const latency = audacityLiveEffectLatencyFrames('audacity-limiter', rate, { ...params, lookaheadMs, limitTruePeaks: true });
 		assert.equal(latency, expectedLatency);
 		assert.ok(audacityLiveEffectTailFrames('audacity-limiter', rate, { limitTruePeaks: true }) > 0);
-		const output = render(input, rate, 37, true, lookaheadMs)[0]!;
+		const output = render(input, rate, 37, true, lookaheadMs)[0];
 		assert.equal(output.indexOf(Math.max(...output)), 200);
 	}
 });
@@ -91,7 +91,7 @@ test('enabled limiter edits retain queued audio and reset clears both resampling
 	assert.equal(edited.readAnalysis()?.frames, 256);
 	assert.equal(edited.readAnalysis(), null);
 	edited.reset(); edited.process(silence, actual);
-	assert.ok(actual[0]!.every(value => value === 0));
+	assert.ok(actual[0].every(value => value === 0));
 	edited.updateParams({ limitTruePeaks: false });
 	assert.equal(edited.latencyFrames, 48);
 	edited.updateParams({ limitTruePeaks: true });

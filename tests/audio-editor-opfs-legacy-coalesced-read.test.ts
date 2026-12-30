@@ -48,7 +48,7 @@ test('an ordered COW stream reads legacy headers but skips replaced OPFS payload
 	const samples: number[] = [];
 	for await (const chunk of overlay.reader.chunks('overlay')) {
 		frames.push(chunk.frames);
-		samples.push(...chunk.channels[0]!);
+		samples.push(...chunk.channels[0]);
 	}
 	assert.deepEqual(frames, [2, 1]);
 	assert.deepEqual(samples, [-0.5, -0.25, 0.75]);

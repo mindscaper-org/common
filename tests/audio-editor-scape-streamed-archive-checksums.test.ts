@@ -33,7 +33,7 @@ test('Soundscaper saves checksums independently read from its selected streamed 
 	assert.deepEqual(controller.getSnapshot().archiveManifest?.manifest, expected);
 	assert.equal((await controller.actions.media.saveArchiveManifest()).saved, true);
 	assert.equal(fixture.downloads.length, 1);
-	assert.deepEqual(parseArchiveManifest(await fixture.downloads[0]!.text()), expected);
+	assert.deepEqual(parseArchiveManifest(await fixture.downloads[0].text()), expected);
 });
 
 test('a same-size different project read from the selected destination cannot become its checksums', async context => {

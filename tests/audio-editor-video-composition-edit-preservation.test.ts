@@ -197,23 +197,23 @@ test('clipboard V5 and V6 require composition only on video while V1 through V4 
 		{ startFrame: 0, endFrame: 48_000, trackIds: ['video-track'] },
 	);
 	const missing = structuredClone(descriptor) as unknown as Record<string, unknown>;
-	delete (((missing.tracks as Record<string, unknown>[])[0]!.clips as Record<string, unknown>[])[0]!
+	delete (((missing.tracks as Record<string, unknown>[])[0].clips as Record<string, unknown>[])[0]
 		.videoComposition);
 	assert.throws(
 		() => normalizeAudioEditorClipboardDescriptor(missing),
 		/videoComposition.*required|required.*videoComposition/iu,
 	);
 	const onAudio = structuredClone(descriptor) as unknown as Record<string, unknown>;
-	const track = (onAudio.tracks as Record<string, unknown>[])[0]!;
+	const track = (onAudio.tracks as Record<string, unknown>[])[0];
 	track.sourceTrackType = 'audio';
-	((track.clips as Record<string, unknown>[])[0]!).kind = 'audio';
+	((track.clips as Record<string, unknown>[])[0]).kind = 'audio';
 	assert.throws(
 		() => normalizeAudioEditorClipboardDescriptor(onAudio),
 		/audio.*videoComposition|videoComposition.*audio/iu,
 	);
 	const disguised = structuredClone(descriptor) as unknown as Record<string, unknown>;
-	const disguisedClip = (((disguised.tracks as Record<string, unknown>[])[0]!
-		.clips as Record<string, unknown>[])[0]!);
+	const disguisedClip = (((disguised.tracks as Record<string, unknown>[])[0]
+		.clips as Record<string, unknown>[])[0]);
 	let reads = 0;
 	Object.defineProperty(disguisedClip, 'videoComposition', {
 		enumerable: true,

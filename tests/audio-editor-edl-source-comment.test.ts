@@ -17,8 +17,8 @@ for (const fileFirst of [false, true]) for (const keyword of ['SOURCE FILE', 'FR
 				new File([edlSourceComments(fileFirst, keyword)], 'Programme.edl', { type: 'text/plain' }),
 				new File([Uint8Array.from(encodeWav([new Float32Array(48000).fill(.25)], { sampleRate: 48000, float: true }))], 'Actual.wav', { type: 'audio/wav' }),
 			]);
-			const pcm = audioBufferChannels(await engine.renderMix({ startFrame: 0, endFrame: 48000, includeTail: false }))[0]!;
-			assert.ok(Math.abs(pcm[24000]! - .25 / Math.sqrt(2)) < .00001, 'the referenced companion must remain decoded and audible');
+			const pcm = audioBufferChannels(await engine.renderMix({ startFrame: 0, endFrame: 48000, includeTail: false }))[0];
+			assert.ok(Math.abs(pcm[24000] - .25 / Math.sqrt(2)) < .00001, 'the referenced companion must remain decoded and audible');
 			assert.equal(controller.project?.clips[0]?.title, 'Dialogue edit.NEW.01');
 		} finally { await controller.dispose(); await native.dispose(); }
 	});

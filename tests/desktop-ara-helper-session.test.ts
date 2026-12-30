@@ -63,7 +63,7 @@ test('ARA helper closes its editor before rendering and disposes its supervised 
 	await backend.write({ startFrame: 0, channels: [new Float32Array(4)] })
 	await backend.bind()
 	await backend.openEditor()
-	assert.deepEqual(Array.from((await backend.render({ startFrame: 0, frameCount: 4, channelCount: 1 }))[0]!), [0.5, 0.5, 0.5, 0.5])
+	assert.deepEqual(Array.from((await backend.render({ startFrame: 0, frameCount: 4, channelCount: 1 }))[0]), [0.5, 0.5, 0.5, 0.5])
 	await backend.close(); await backend.close()
 	assert.deepEqual(f.calls, ['configure', 'ara-capabilities', 'ara-configure', 'ara-write', 'ara-bind',
 		'open-vendor-ui', 'close-vendor-ui', 'ara-render', 'port-close'])

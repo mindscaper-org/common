@@ -374,7 +374,7 @@ test('active cancellation settles production before renderer disposal', async ()
 	const started = new Promise<void>((resolve) => { notifyStarted = resolve; });
 	const producer = exactProducer(
 		frameSource,
-		(_frame, _target, options) => new Promise<void>((_resolve, reject) => {
+		(_frame, _target, options) => new Promise((_resolve, reject) => {
 			active = true;
 			notifyStarted?.();
 			options.signal?.addEventListener('abort', () => {

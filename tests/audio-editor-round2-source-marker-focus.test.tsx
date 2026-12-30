@@ -30,7 +30,7 @@ test('source-marker deletion focuses its waveform after publishing the replaceme
 	const controller: ClipSourceController = { getClipVisualData: () => null, actions: {
 		clip: { update() {} }, timeline: {}, effects: { setSourceSelection() {} },
 		audioWarp: { addSourceMarker() {}, moveSourceMarker() {}, deleteSourceMarker() {
-			project = { ...project, clips: [{ ...project.clips[0]!, warpMap: null }] };
+			project = { ...project, clips: [{ ...project.clips[0], warpMap: null }] };
 			render();
 		} },
 		clipSourcePreview: { focus() {}, blur() {}, playPause() {}, stop() {}, seek() {},

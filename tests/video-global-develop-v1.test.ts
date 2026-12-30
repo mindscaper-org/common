@@ -53,7 +53,7 @@ test('the admitted Lightscaper recipe retains the identical shared version and s
 	const effects = [createVideoEffect('white-balance-v1', { id: 'white', params: { temperature: -40, tint: 30 } }),
 		createVideoEffect('tone-ladder-v1', { id: 'tone', params: { exposure: 0.5, highlights: -20, blacks: 10 } })];
 	const develop = normalizePhotoDevelopV1({ ...defaultPhotoDevelopV1(), effects });
-	assert.deepEqual(develop.effects, effects); Object.assign(effects[0]!.params, { temperature: 100 });
+	assert.deepEqual(develop.effects, effects); Object.assign(effects[0].params, { temperature: 100 });
 	assert.equal(develop.effects[0]?.params.temperature, -40);
 });
 
@@ -89,8 +89,8 @@ test('export expressions use the same linear coefficients and preserve alpha exp
 		assert.match(operation.expression, /0\.04045/u); assert.match(operation.expression, /0\.0031308/u);
 		assert.match(operation.expression, /floor\(255\*clip/u);
 	}
-	assert.match(operations[0]!.expression, /ld\(0\)\*2/u); assert.match(operations[0]!.expression, /ld\(0\)\*0\.5/u);
-	assert.match(operations[1]!.expression, /\(ld\(0\)\*2-0\.18\)\*2\+0\.18/u);
+	assert.match(operations[0].expression, /ld\(0\)\*2/u); assert.match(operations[0].expression, /ld\(0\)\*0\.5/u);
+	assert.match(operations[1].expression, /\(ld\(0\)\*2-0\.18\)\*2\+0\.18/u);
 	assert.deepEqual(serializeVideoEffectsToFfmpegOperations([createVideoEffect('tone-ladder-v1')]), []);
 	assert.throws(() => serializeVideoEffectsToFfmpegOperations([{ ...effects[1], params: { exposure: 'movie=untrusted' } }]));
 });

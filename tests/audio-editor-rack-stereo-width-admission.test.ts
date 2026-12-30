@@ -23,7 +23,7 @@ function originalSurround() {
 	bytes.writeUInt16LE(16, 34); bytes.write('data', 36); bytes.writeUInt32LE(bytes.length - 44, 40);
 	for (let frame = 0; frame < 4800; frame += 1) {
 		const sample = Math.round(Math.sin(2 * Math.PI * 440 * frame / 48000 + Math.PI / 3) * .5 * 32767);
-		bytes.writeInt16LE(sample, 44 + (frame * 6 + 4) * 2); pcm[4]![frame] = (sample || 0) / 32768;
+		bytes.writeInt16LE(sample, 44 + (frame * 6 + 4) * 2); pcm[4][frame] = (sample || 0) / 32768;
 	}
 	return { file: new File([bytes], 'Surround.wav', { type: 'audio/wav' }), pcm };
 }
@@ -61,7 +61,7 @@ for (const operation of ['add', 'replace', 'enable'] as const) test(`manual ${op
 		try {
 			await fixture.render(React.createElement(LiveRack, { controller, trackId }));
 			const trigger = fixture.dom.one('.effects-stack-header__add-button');
-			await act(async () => { reactProps(trigger).onClick!({ currentTarget: trigger }); });
+			await act(async () => { reactProps(trigger).onClick({ currentTarget: trigger }); });
 			const item = (label: string) => { const node = fixture.dom.container.querySelectorAll('[role="menuitem"]').find(row => row.textContent === label); assert.ok(node, label); return node; };
 			assert.equal(item('Reverb').hasAttribute('disabled'), true); assert.equal(item('Feedback delay').hasAttribute('disabled'), false);
 			assert.equal(fixture.dom.container.querySelectorAll('[role="alert"]').length, 0);

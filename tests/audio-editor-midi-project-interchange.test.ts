@@ -147,7 +147,7 @@ test('MIDI project export refuses loop expansion beyond the interchange event bu
 });
 
 function loopingFixtureClip(project: ReturnType<typeof fixture>) {
-	const clip = project.clips[0]!;
+	const clip = project.clips[0];
 	assert.ok(typeof clip.durationFrames === 'number');
 	return { ...clip, durationFrames: clip.durationFrames };
 }

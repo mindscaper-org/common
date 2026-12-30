@@ -121,7 +121,7 @@ test('provider identities and admitted capabilities are immutable copies', () =>
 	const capabilities = [videoCapability('apple-hevc', 'hevc', 'main', 'p010le')];
 	const provider = createOperatingSystemDesktopCodecProvider({
 		target: 'mac-arm64', osVersion: '15.4', capabilityGeneration: 'canary-88',
-		canaryVerifiedCapabilities: [{ capability: capabilities[0]!, implementation: 'video-toolbox-hevc' }],
+		canaryVerifiedCapabilities: [{ capability: capabilities[0], implementation: 'video-toolbox-hevc' }],
 	});
 	capabilities.splice(0);
 	assert.equal(provider.kind, 'operating-system');

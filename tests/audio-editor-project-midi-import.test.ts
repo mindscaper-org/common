@@ -20,7 +20,7 @@ test('SoundCraft imports editable MIDI beside audio using the session tempo at t
 	assert.equal(project.tracks.length, 2);
 	assert.equal(project.clips.length, 2);
 	assert.equal(readMidiTrack(project.tracks[1])?.instrument, 'triangle');
-	const clip = project.clips[1]!;
+	const clip = project.clips[1];
 	assert.equal(clip.timelineStartFrame, 24000);
 	assert.equal(clip.durationFrames, 96000);
 	const data = readMidiClip(clip)!;
@@ -55,7 +55,7 @@ for (const accelerating of [false, true]) test(`Ardour preserves editable MIDI a
 	const document = parseTimelineInterchange('ramp.ardour', ardourMidiSession(ardourTempoRamp(accelerating)));
 	const plan = buildTimelineInterchangeProject(document, { createStableId: ids(), midiFiles: new Map([[document.media[0]?.id ?? 'keys', ardourMidiBytes()]]) });
 	const project = createCurrentAudioEditorProject(plan.project);
-	const clip = project.clips[0]!;
+	const clip = project.clips[0];
 	const [start, trim, duration, noteDuration, releaseControl] = accelerating
 		? [77849, 35006, 55235, 29597, 90241] : [55235, 29597, 77849, 35006, 107446];
 	assert.deepEqual([clip.timelineStartFrame, clip.sourceStartFrame, clip.durationFrames], [start, trim, duration]);
@@ -78,9 +78,9 @@ for (const [label, bytes] of [['single-track', ardourMidiBytes], ['multi-track',
 	const document = parseTimelineInterchange('notes.ardour', ardourMidiSession(
 		'<Tempo npm="120" enpm="120" note-type="4" quarters="0:0" sclock="0"/>'
 		+ '<Tempo npm="60" enpm="60" note-type="4" quarters="2:0" sclock="282240000"/>'));
-	const plan = buildTimelineInterchangeProject(document, { createStableId: ids(), midiFiles: new Map([[document.media[0]!.id, bytes()]]) });
+	const plan = buildTimelineInterchangeProject(document, { createStableId: ids(), midiFiles: new Map([[document.media[0].id, bytes()]]) });
 	const project = createCurrentAudioEditorProject(plan.project);
-	const clip = project.clips[0]!;
+	const clip = project.clips[0];
 	assert.equal(clip.timelineStartFrame, 48000);
 	assert.equal(clip.sourceStartFrame, 24000);
 	assert.equal(clip.durationFrames, 96000);
@@ -105,8 +105,8 @@ test('SoundCraft malformed MIDI values fail admission before source staging', ()
 
 test('exceeding the editable MIDI event limit keeps later cuts offline and preserves earlier MIDI', () => {
 	const document = parseTimelineInterchange('mixed.scraft', JSON.stringify(soundcraftMidiSession()));
-	const track = document.tracks[1]!;
-	const clip = track.clips[0]!;
+	const track = document.tracks[1];
+	const clip = track.clips[0];
 	const events = createFixtureArray(125_000, (frame) => ({ frame, status: 0xb2, data: [64, 0] }));
 	const data = { ...clip.midi!, interchange: { events, tempos: [], signatures: [] } };
 	const later = { ...clip, id: 'later', start: { num: 3, den: 1 } };
@@ -115,7 +115,7 @@ test('exceeding the editable MIDI event limit keeps later cuts offline and prese
 	] }, { createStableId: ids() }, document.sampleRate);
 	assert.equal(prepared.midiSources.length, 2);
 	assert.equal(prepared.midiSources[0]?.data.interchange?.events.length, events.length);
-	const [online, offline, smaller] = prepared.document.tracks[0]!.clips;
+	const [online, offline, smaller] = prepared.document.tracks[0].clips;
 	assert.ok(online?.midi);
 	assert.ok(smaller?.midi);
 	assert.deepEqual(offline?.start, later.start);

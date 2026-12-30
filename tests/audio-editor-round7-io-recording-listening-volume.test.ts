@@ -32,7 +32,7 @@ for (const routed of [false, true]) test(`${routed ? 'routed' : 'default'} recor
 		await controller.actions.recording.setMonitoring(true);
 		await controller.actions.recording.start({ trackId });
 		assert.equal(created.length, 1);
-		const request = created[0]!;
+		const request = created[0];
 		assert.equal(request.monitor, true);
 		assert.equal('monitorDestination' in request ? request.monitorDestination : undefined, destination);
 		const samples = new Float32Array(8_192).fill(0.25);
@@ -43,7 +43,7 @@ for (const routed of [false, true]) test(`${routed ? 'routed' : 'default'} recor
 		const source = sources[0] as Readonly<{ id?: unknown }> | undefined;
 		assert.ok(typeof source?.id === 'string');
 		const stored = await store.readSourceChunk(source.id, 0);
-		assert.equal(stored.channels[0]![0], 0.25, 'listening mute leaves the captured PCM untouched');
+		assert.equal(stored.channels[0][0], 0.25, 'listening mute leaves the captured PCM untouched');
 	} finally { await controller.dispose(); }
 });
 

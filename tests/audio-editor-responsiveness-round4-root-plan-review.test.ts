@@ -13,16 +13,16 @@ function originalOrder(tasks: readonly ParallelStackTask[], workers: number): re
 	while (order.length < tasks.length) {
 		let advanced = false;
 		for (let index = 0; index < tasks.length; index++) {
-			if (seen.has(index) || !tasks[index]!.dependencies.every(dependency => seen.has(dependency))) continue;
+			if (seen.has(index) || !tasks[index].dependencies.every(dependency => seen.has(dependency))) continue;
 			seen.add(index); order.push(index); advanced = true;
 		}
 		if (!advanced) throw new Error('Parallel stack graph contains a cycle.');
 	}
 	const indexes = new Map(order.map((old, index) => [old, index]));
 	return order.map((old, index) => ({
-		...tasks[old]!, worker: index % workers,
-		dependencies: tasks[old]!.dependencies.map(dependency => indexes.get(dependency)!),
-		edges: tasks[old]!.edges.map(edge => ({ ...edge, sourceTask: indexes.get(edge.sourceTask)! })),
+		...tasks[old], worker: index % workers,
+		dependencies: tasks[old].dependencies.map(dependency => indexes.get(dependency)!),
+		edges: tasks[old].edges.map(edge => ({ ...edge, sourceTask: indexes.get(edge.sourceTask)! })),
 	}));
 }
 

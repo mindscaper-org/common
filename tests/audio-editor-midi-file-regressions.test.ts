@@ -26,7 +26,7 @@ test('a MIDI track with complete events can end at its chunk boundary', () => {
 	const bytes = singleTrack(events);
 	assert.throws(() => parseMidi(bytes), /missing its end-of-track event/u);
 	const imported = parseMidiFile(bytes);
-	const track = imported.tracks[0]!;
+	const track = imported.tracks[0];
 	assert.equal(track.durationFrames, 24_000);
 	assert.deepEqual(track.notes.map(note => [note.pitch, note.startFrame, note.durationFrames, note.releaseVelocity]),
 		[[60, 0, 24_000, 81]]);
@@ -56,7 +56,7 @@ test('MIDI export preserves edited clip extent and encloses quantized note-off e
 	// All three deltas are zero: EOT encloses the actual release, while the model keeps its one-sample placeholder.
 	assert.deepEqual([...tinyBytes.slice(-12)], [0, 144, 60, 90, 0, 128, 60, 0, 0, 255, 47, 0]);
 	assert.equal(tiny.durationFrames, 0);
-	assert.equal(tiny.notes[0]!.durationFrames, 1);
+	assert.equal(tiny.notes[0].durationFrames, 1);
 });
 
 test('Allegro unqualified named pitches use the format octave rather than the preceding note octave', () => {
@@ -120,7 +120,7 @@ test('MIDI note-off release velocity survives import, project export, and file r
 		const parsed = parseMidiFile(singleTrack([0, 0x90, 60, 90, 0x83, 0x60, 0x80, 60, velocity, 0, 0xff, 0x2f, 0]));
 		assert.equal(parsed.tracks[0]?.notes[0]?.releaseVelocity, velocity || undefined);
 		const clip = createMidiClip({ id: 'clip', sourceId: 'source', title: 'Imported', timelineStartFrame: 0, sourceStartFrame: 0,
-			sourceDurationFrames: 24_000, durationFrames: 24_000, notes: parsed.tracks[0]!.notes });
+			sourceDurationFrames: 24_000, durationFrames: 24_000, notes: parsed.tracks[0].notes });
 		const track = createMidiTrack({ id: 'track', name: 'MIDI', clipIds: ['clip'] });
 		const exported = midiDocumentFromProject({ sampleRate: 48_000, tracks: [{ ...track }], clips: [{ ...clip }] });
 		assert.equal(parseMidiFile(writeMidiFile(exported)).tracks.find(track => track.notes.length)?.notes[0]?.releaseVelocity, velocity || undefined);

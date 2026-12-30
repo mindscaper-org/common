@@ -40,7 +40,7 @@ test('play starts again after playback ended while a background cache refresh is
 
 test('play cancels a foreground cache preparation that the previous press is still awaiting', async () => {
 	const harness = createPlaybackHarness({
-		resolveForPlayback: (signal) => new Promise<ClipTimePitchCacheEntry>((_resolve, reject) => {
+		resolveForPlayback: (signal) => new Promise((_resolve, reject) => {
 			signal?.addEventListener('abort', () => {
 				reject(fixtureError('Aborted', { name: 'AbortError' }));
 			});
@@ -61,7 +61,7 @@ test('play supersedes a foreground cache preparation started by project hydratio
 	const harness = createPlaybackHarness({
 		resolveForPlayback: (signal) => {
 			if (++preparations > 1) return Promise.resolve(cacheEntry('ready'));
-			return new Promise<ClipTimePitchCacheEntry>((_resolve, reject) => {
+			return new Promise((_resolve, reject) => {
 				signal?.addEventListener('abort', () => {
 					reject(fixtureError('Aborted', { name: 'AbortError' }));
 				});
@@ -161,7 +161,7 @@ function staleEntry(signal: AbortSignal | null | undefined): ClipTimePitchCacheE
 		audioBuffer: audioBufferFixture(),
 		stale: true,
 		// A StaffPad render that is still running when playback ends.
-		pending: new Promise<ClipTimePitchCacheEntry>((_resolve, reject) => {
+		pending: new Promise((_resolve, reject) => {
 			signal?.addEventListener('abort', () => {
 				reject(fixtureError('Aborted', { name: 'AbortError' }));
 			});

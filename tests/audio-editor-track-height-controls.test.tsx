@@ -59,6 +59,6 @@ test('track visual controls form one group and height edits dispatch to the clic
 	const height = model.trackMenuItems.findIndex(item => item.id === 'local://track-height');
 	assert.equal(model.trackMenuItems[height - 1]?.id, 'track-label-text-size');
 	assert.equal(model.trackMenuItems[height + 1]?.divider, true);
-	for (const item of model.trackMenuItems[height]!.items ?? []) item.onClick?.();
+	for (const item of model.trackMenuItems[height].items ?? []) item.onClick?.();
 	assert.deepEqual(calls, [['decrease', 'track'], ['increase', 'track'], ['fit', ['track'], 600]]);
 });

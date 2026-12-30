@@ -35,7 +35,7 @@ test('paste target queues preserve first media IDs, ordering, sequence scopes, a
 	assert.equal(plan[0]?.[0]?.target, tracks[2]);
 	const paired = planClipboardPasteTargets(tracks, 'sound', clipboard.slice(2, 4));
 	assert.deepEqual(paired.map(group => group.map(entry => entry.target?.id)), [['picture', 'sound']]);
-	tracks[2]!.id = 'renamed';
+	tracks[2].id = 'renamed';
 	assert.equal(planClipboardPasteTargets(tracks, null, [copied('duplicate')])[0]?.[0]?.target, tracks[3]);
 });
 

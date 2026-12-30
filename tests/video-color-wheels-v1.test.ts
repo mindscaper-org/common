@@ -32,7 +32,7 @@ test('three wheels derive only the existing closed managed SDR lift/gamma/gain g
 	const neutral = colorWheelsGradeV1({}); assert.deepEqual(neutral, normalizeVideoColorGradeV1());
 	assert.deepEqual(colorWheelsGradeV1({ shadowsHue: 0, shadowsSaturation: 100 }).lift, [0.19685, -0.05315, -0.05315]);
 	colorWheelsGradeV1({ shadowsHue: 120, shadowsSaturation: 100 }).lift.forEach((value, index) => {
-		assert.ok(Math.abs(value - [-0.1788, 0.0712, -0.1788][index]!) < 1e-15);
+		assert.ok(Math.abs(value - [-0.1788, 0.0712, -0.1788][index]) < 1e-15);
 	});
 	assert.deepEqual(colorWheelsGradeV1({ shadowsHue: -120, shadowsSaturation: 100 }).lift, [-0.01805, -0.01805, 0.23195]);
 	assert.deepEqual(colorWheelsGradeV1({ midtonesLuminance: 100 }).gamma, [2, 2, 2]);
@@ -69,10 +69,10 @@ for (const [luminance, green, blue, legacy, wheel] of [[-9.310940439148165, 0, 2
 	test(`new scalar wheels explicitly differ from unchanged legacy mixed-RGB rounding at luminance ${luminance}`, () => {
 		const params = { highlightsLuminance: luminance }, grade = colorWheelsGradeV1(params);
 		const prepared = prepareManagedSdrGradeStackV1({ interpretation, grades: [grade] });
-		const linear = applyPreparedManagedSdrGradeStackLinearChannelsV1(prepared, 8 / 255, green! / 255, blue! / 255, 1);
+		const linear = applyPreparedManagedSdrGradeStackLinearChannelsV1(prepared, 8 / 255, green / 255, blue / 255, 1);
 		const output = encodeManagedSdrLinearChannelsV1(...linear, 'srgb');
 		assert.equal(Math.round(output[0] * 255), legacy);
-		assert.equal(rendered(params, [8, green!, blue!, 77])[0], wheel);
+		assert.equal(rendered(params, [8, green, blue, 77])[0], wheel);
 	});
 }
 
@@ -202,14 +202,14 @@ test('current CPU table and recipe-only preview binding retire once their held l
 	try { prepared = prepareColorWheelsEffectV1(effect({ highlightsLuminance: 100 })); pass = colorWheelsPreviewPassV1(effect({ highlightsLuminance: 100 })); }
 	finally { globalThis.Uint8Array = nativeArray; }
 	assert.ok(pass); assert.equal(tables.length, 1, 'Only the currently prepared CPU stage owns a lookup table.');
-	assert.equal(tables[0]![128 * 4], 176);
+	assert.equal(tables[0][128 * 4], 176);
 	const { promise: held, resolve: release } = createTestDeferred<void>();
 	const stop = new AbortController(), reason = new DOMException('held wheel render canceled', 'AbortError');
 	const pending = (async () => {
 		try { await held; Reflect.apply(AbortSignal.prototype.throwIfAborted, stop.signal, []); }
 		finally { releaseColorWheelsEffectV1(prepared); releaseColorWheelsPreviewPassV1(pass); }
 	})();
-	stop.abort(reason); await Promise.resolve(); assert.equal(tables[0]![128 * 4], 176); release();
+	stop.abort(reason); await Promise.resolve(); assert.equal(tables[0][128 * 4], 176); release();
 	await assert.rejects(pending, error => error === reason);
 	assert.equal(tables.every(table => table.every(value => value === 0)), true);
 	assert.throws(() => colorWheelsByteChannelV1(prepared, 128, 0)); assert.throws(() => copyColorWheelsPreviewLookupV1(pass));

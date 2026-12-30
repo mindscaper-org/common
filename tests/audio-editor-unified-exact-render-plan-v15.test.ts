@@ -143,7 +143,7 @@ test('V15 refuses hidden caption substitutions and unclosed companion audio', ()
 		/caption sidecar\.documentSha256 is required/iu,
 		/outside the closed built-in registry/iu,
 		/file name does not match its format/iu,
-	][index]!] as const)) {
+	][index]] as const)) {
 		// Each candidate pins its own refusal: a union regex over seven causes
 		// would accept the wrong branch dying for the wrong reason.
 		assert.throws(() => createUnifiedExactRenderPlan(candidate[0]), candidate[1]);
@@ -231,7 +231,7 @@ test('companion audio file names carry the export catalog extension', async () =
 	for (const format of PLATFORM_IMAGE_SEQUENCE_COMPANION_AUDIO_FORMATS_V1) {
 		assert.equal(
 			framescaperImageSequenceCompanionAudioFileNameV15(format),
-			`audio.${(MEDIA_EXPORT_FORMATS as unknown as Record<string, { extension: string }>)[format]!.extension}`,
+			`audio.${(MEDIA_EXPORT_FORMATS as unknown as Record<string, { extension: string }>)[format].extension}`,
 			format,
 		);
 	}

@@ -44,8 +44,8 @@ test('owned OPFS sessions bind and release one positional read view', async () =
 	const f = fixture();
 	const session = await f.reader.openSession('source');
 	assert.ok(session);
-	assert.deepEqual([...(await session.chunk(1)).channels[0]!], [Math.fround(0.1)]);
-	assert.deepEqual([...(await session.chunk(0)).channels[0]!], [0]);
+	assert.deepEqual([...(await session.chunk(1)).channels[0]], [Math.fround(0.1)]);
+	assert.deepEqual([...(await session.chunk(0)).channels[0]], [0]);
 	await session.release();
 	await session.release();
 	assert.deepEqual(f.counts(), { openings: 1, releases: 1, reads: [1, 0] });

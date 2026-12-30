@@ -55,7 +55,7 @@ for (const [sourceOut, recordOut, mediaOffset, expected, code] of [
 	const edl = ['* FPS: 25/1', `001 CAMERA V C 00:59:59:23 ${sourceOut} 00:00:10:00 ${recordOut}`, '* SOURCE FILE: camera.webm',
 		...(mediaOffset ? ['* SCAPE SOURCE OFFSET: 0/1'] : [])].join('\n');
 	const document = parseTimelineInterchange('camera.edl', edl);
-	const reference = document.media[0]!;
+	const reference = document.media[0];
 	const staged = await stageTimelineInterchangeVideo({ ...value.request, reference }, value.ports);
 	assert.ok(staged);
 	try {
@@ -115,7 +115,7 @@ for (const [probeReportsClock, authoredFrameDuration, expectedHours] of [
 		</asset></resources><library><event name="Rushes"><project name="Cut"><sequence format="programme">
 		<spine><asset-clip ref="asset" offset="0s" start="90001/25s" duration="1/25s" tcFormat="NDF"/></spine>
 		</sequence></project></event></library></fcpxml>`);
-	const reference = document.media[0]!;
+	const reference = document.media[0];
 	const staged = await stageTimelineInterchangeVideo({ ...value.request, reference }, value.ports);
 	assert.ok(staged);
 	try {
@@ -125,7 +125,7 @@ for (const [probeReportsClock, authoredFrameDuration, expectedHours] of [
 		let next = 0;
 		const plan = buildTimelineInterchangeProject(document, { createStableId: prefix => `${prefix}-${++next}`, media: new Map([[reference.id, observed]]) });
 		const project = createCurrentAudioEditorProject(plan.project);
-		const source = project.sources[0]!;
+		const source = project.sources[0];
 		assert.ok(source.kind === 'video');
 		const { characteristics } = source;
 		const startTimecode = characteristics && typeof characteristics === 'object' && 'startTimecode' in characteristics

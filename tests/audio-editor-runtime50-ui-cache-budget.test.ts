@@ -23,9 +23,9 @@ void test('split hit-test caches evict old owners while undo snapshots remain li
 
 void test('split clip maps and boundary points share an aggregate entry budget', () => {
 	const snapshots = createFixtureArray(3, () => frozenClips(20_000));
-	const first = splitToolClipIndex(snapshots[0]!);
+	const first = splitToolClipIndex(snapshots[0]);
 	for (const clips of snapshots.slice(1)) splitToolClipIndex(clips);
-	const clips = snapshots[0]!; const tracks = frozenTracks(clips);
+	const clips = snapshots[0]; const tracks = frozenTracks(clips);
 	assert.equal(resolveSplitToolGuidelineFrame({ project: { clips, tracks }, frame: 149, pixelsPerSecond: 1, sampleRate: 1 }), 150);
 	assert.notEqual(splitToolClipIndex(clips), first, '60,000 map entries plus 40,000 points cannot remain retained together');
 });

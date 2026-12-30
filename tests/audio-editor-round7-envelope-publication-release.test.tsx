@@ -56,7 +56,7 @@ for (const button of [1, 2]) {
 				context.mock.timers.runAll();
 			});
 			assert.equal(updates.length, 0);
-			assert.deepEqual(history.present.clips[0]!.envelope, initial.clips[0]!.envelope);
+			assert.deepEqual(history.present.clips[0].envelope, initial.clips[0].envelope);
 			await act(async () => {
 				const event = Object.assign(new Event('mouseup'), { button: 0 });
 				for (const listener of listeners.get('mouseup') ?? []) {
@@ -65,7 +65,7 @@ for (const button of [1, 2]) {
 				context.mock.timers.runAll();
 			});
 			assert.equal(updates.length, 1);
-			const envelope: unknown = history.present.clips[0]!.envelope;
+			const envelope: unknown = history.present.clips[0].envelope;
 			assert.ok(Array.isArray(envelope));
 			assert.ok(envelope.some((point: unknown) => isObjectValue(point)
 				&& 'value' in point && typeof point.value === 'number' && point.value < .3));

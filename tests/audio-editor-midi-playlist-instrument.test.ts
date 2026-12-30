@@ -16,7 +16,7 @@ for (const mode of ['empty', 'duplicate'] as const) test(`instrument changes als
 		trackName: () => 'Keys', clipName: () => 'Notes', previewNote: async () => undefined, saveFile: () => undefined,
 		store: { beginSourceWrite: async id => {
 			const chunks: Float32Array[] = []; pcm.set(id, chunks);
-			return { write: channels => { chunks.push(channels[0]!.slice()); }, commit: () => undefined, abort: () => undefined };
+			return { write: channels => { chunks.push(channels[0].slice()); }, commit: () => undefined, abort: () => undefined };
 		}, deleteSource: async id => { pcm.delete(id); } } };
 	const service = createMidiService(deps), { trackId, clipId } = await service.addTrack();
 	await service.addNote(clipId, { id: 'note', startFrame: 0, durationFrames: 4000, pitch: 69, velocity: 100, channel: 0 });
@@ -27,5 +27,5 @@ for (const mode of ['empty', 'duplicate'] as const) test(`instrument changes als
 	project = apply(project, { type: 'track/playlist-activate', trackId, id: 'original' });
 	assert.equal(readMidiTrack(project.tracks.find(track => track.id === trackId))?.instrument, 'square');
 	const clip = project.clips.find(clip => clip.id === clipId)!;
-	assert.deepEqual(pcm.get(clip.sourceId)![0]!.subarray(0, 1000), renderMidiFrames(readMidiClip(clip)!.notes, 'square', 8000, 0, 1000));
+	assert.deepEqual(pcm.get(clip.sourceId)![0].subarray(0, 1000), renderMidiFrames(readMidiClip(clip)!.notes, 'square', 8000, 0, 1000));
 });

@@ -21,11 +21,11 @@ for (const format of ['flac', 'ogg-vorbis', 'opus'] as const) test(`${format} re
 	assert.deepEqual(result.contribution.metadata.raw.PERFORMER, { 0: 'First chair', 1: 'Second chair' });
 	assert.equal(result.contribution.metadata.normalized.trackNumber, 2);
 	// The authored source is .15*sin(frame*.04), not a memory-engine placeholder.
-	const channel = result.channels[0]!;
+	const channel = result.channels[0];
 	const rms = Math.sqrt(channel.slice(500, 4300).reduce((sum, sample) => sum + sample ** 2, 0) / 3800);
 	assert.ok(rms > .08 && rms < .13);
 	let crossings = 0;
-	for (let frame = 501; frame < 4300; frame++) if (channel[frame - 1]! <= 0 && channel[frame]! > 0) crossings++;
+	for (let frame = 501; frame < 4300; frame++) if (channel[frame - 1] <= 0 && channel[frame] > 0) crossings++;
 	assert.ok(Math.abs(crossings - 3800 * .04 / (2 * Math.PI)) <= 1);
 });
 
@@ -58,7 +58,7 @@ for (const [header, legacy] of [[true, false], [false, true]] as const) test(`MP
 	const result = await importAndReopenAudio(context, await apePreviewMp3Fixture(header, legacy), options);
 	assertFormat(result, 48_000, 4800, 1);
 	assertNearChannels(result.channels, control.channels, 1e-8);
-	assertTone(result.channels[0]!, .03, .1, .17);
+	assertTone(result.channels[0], .03, .1, .17);
 });
 
 for (const kind of ['multiplexed', 'cropped'] as const) test(`Opus ${kind} stream retains primary programme extent through Scape`, async context => {
@@ -71,7 +71,7 @@ for (const kind of ['multiplexed', 'cropped'] as const) test(`Opus ${kind} strea
 	const result = await importAndReopenAudio(context, new File([variantBytes], `${kind}.opus`, { type: 'audio/ogg' }), options);
 	assertFormat(result, 48_000, 48_001, 1);
 	assertNearChannels(result.channels, control.channels, 1e-8);
-	assertTone(result.channels[0]!, .03, .05, .09);
+	assertTone(result.channels[0], .03, .05, .09);
 });
 
 async function imported(context: TestContext, file: File, wavpackWorkerTransport = false) {
@@ -94,7 +94,7 @@ function assertNearChannels(actual: readonly Float32Array[], expected: readonly 
 		const values = actual[channel]; assert.ok(values);
 		assert.equal(values.length, reference.length);
 		for (const [frame, value] of reference.entries()) {
-			assert.ok(Math.abs(values[frame]! - value) < tolerance, `channel${channel} frame${frame}: ${values[frame]} must match ${value}`);
+			assert.ok(Math.abs(values[frame] - value) < tolerance, `channel${channel} frame${frame}: ${values[frame]} must match ${value}`);
 		}
 	}
 }
@@ -103,8 +103,8 @@ function assertTone(channel: Float32Array, radiansPerFrame: number, minimumRms: 
 	const first = 500, end = channel.length - 500, frames = end - first;
 	let energy = 0, crossings = 0;
 	for (let frame = first; frame < end; frame++) {
-		energy += channel[frame]! ** 2;
-		if (frame > first && channel[frame - 1]! <= 0 && channel[frame]! > 0) crossings++;
+		energy += channel[frame] ** 2;
+		if (frame > first && channel[frame - 1] <= 0 && channel[frame] > 0) crossings++;
 	}
 	const rms = Math.sqrt(energy / frames);
 	assert.ok(rms > minimumRms && rms < maximumRms, `independent authored programme RMS ${rms}`);

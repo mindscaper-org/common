@@ -21,7 +21,7 @@ function fixture() {
 		if (fail) throw new Error('Failed analyser');
 		const channel = created++;
 		return Object.assign(node(), { frequencyBinCount: 2048, getFloatFrequencyData(target: Float32Array) {
-			target.fill(-Infinity); target[channel < 2 ? 64 : 512] = levels[channel]!;
+			target.fill(-Infinity); target[channel < 2 ? 64 : 512] = levels[channel];
 		} });
 	} } as BaseAudioContext;
 	const graph = () => ({ nodes: [], abortController: new AbortController(),

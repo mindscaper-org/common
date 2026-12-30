@@ -58,7 +58,7 @@ test('Advanced alignment composes authenticated transcript and audio into one pr
 	}) as Readonly<Record<string, unknown>>;
 	assert.deepEqual((prepared.inputs as Array<Readonly<Record<string, unknown>>>).map(({ role }) => role),
 		['audio', 'transcript']);
-	const alignment = (prepared as unknown as Prepared).inputs[1]!;
+	const alignment = (prepared as unknown as Prepared).inputs[1];
 	assert.deepEqual(JSON.parse(await alignment.bytes.text()), {
 		language: 'en', segments: [{ startSeconds: 0, endSeconds: 0.5,
 			text: 'Selected words for editorial generation' }],
@@ -85,7 +85,7 @@ test('Advanced transcript embedding and editorial generation stage bounded inert
 	}) as Prepared;
 	assert.deepEqual(editorial.inputs.map(({ role }) => role), ['editorial-context']);
 	const plan = reviewAssistanceEditorialGenerationPlanV1(
-		JSON.parse(await editorial.inputs[0]!.bytes.text()) as unknown,
+		JSON.parse(await editorial.inputs[0].bytes.text()) as unknown,
 	);
 	assert.deepEqual(plan.fields, ['title', 'hook', 'chapters', 'explanation']);
 	assert.equal(plan.evidence[0]?.transcriptExcerpt,
@@ -181,14 +181,14 @@ function timedTranscriptFixture() {
 		segments: Array<{ words: Array<{ text: string; startFrame: number;
 			endFrame: number; confidence: null }> }>;
 	};
-	body.segments[0]!.words = ['Selected', 'words', 'for', 'editorial', 'generation']
+	body.segments[0].words = ['Selected', 'words', 'for', 'editorial', 'generation']
 		.map((text, index) => ({ text, startFrame: 24_000 + index * 4_800,
 			endFrame: 28_800 + index * 4_800, confidence: null }));
 	const transcriptBytes = new TextEncoder().encode(JSON.stringify(body));
 	const sha256 = fixtureSha256(transcriptBytes);
 	const storageKey = `assistance-transcript-sha256:${sha256}`;
 	const references = original.transcriptProject.assistanceAssets as readonly Readonly<Record<string, unknown>>[];
-	const reference = references[0]!;
+	const reference = references[0];
 	return { transcriptBytes, storageKey, transcriptProject: {
 		...original.transcriptProject, assistanceAssets: [{ ...reference,
 			body: { ...(reference.body as Record<string, unknown>), storageKey,

@@ -38,7 +38,7 @@ for (const action of cuts) test(`${action} publishes clipboard media only after 
 	await f.open(createSoundscaperProject({ id: `atomic-${action}`, sources,
 		tracks: [createAudioTrack({ id: 'prior', clipIds: ['clip-a'] }), createAudioTrack({ id: 'protected', clipIds: ['clip-b'] })],
 		clips: sources.map((source, index) => createAudioClip({ id: index ? 'clip-b' : 'clip-a', sourceId: source.id, durationFrames: 4800, sourceDurationFrames: 4800 })) }),
-	new Map(sources.map((source, index) => [source.id, pcm[index]!])));
+	new Map(sources.map((source, index) => [source.id, pcm[index]])));
 	await controller.actions.timeline.selectClip('clip-a'); await controller.actions.edit.copy();
 	const labeled = action === 'labeledCut' || action === 'labeledCutLeaveGap';
 	if (labeled) {
@@ -80,6 +80,6 @@ for (const action of cuts) test(`${action} publishes clipboard media only after 
 	await controller.actions.edit.undo(); assert.deepEqual(clipboardDocument(clipboardProject(controller.project)), clipboardDocument(cut));
 	await controller.actions.edit.redo(); assert.deepEqual(clipboardDocument(clipboardProject(controller.project)), clipboardDocument(edited));
 	await f.archive((name, channels) => {
-		const index = sources.findIndex(source => source.name === name); assert.notEqual(index, -1); assertPcmChannelsEqual(channels, pcm[index]!);
+		const index = sources.findIndex(source => source.name === name); assert.notEqual(index, -1); assertPcmChannelsEqual(channels, pcm[index]);
 	});
 });

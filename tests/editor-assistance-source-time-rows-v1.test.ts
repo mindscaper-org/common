@@ -18,20 +18,20 @@ test('compact source-time chunks reject truncation, noncanonical base64, mixed f
 	assert.equal(chunks.length, 2);
 	assert.equal(reviewAssistanceSourceTimeRowsV1(chunks).rowCount, 65_538);
 	assert.throws(() => reviewAssistanceSourceTimeRowsV1([
-		{ ...chunks[0]!, bodyBase64: chunks[0]!.bodyBase64.slice(0, -4) }, chunks[1]!,
+		{ ...chunks[0], bodyBase64: chunks[0].bodyBase64.slice(0, -4) }, chunks[1],
 	]), /byte geometry|truncated|base64/iu);
 	const padded = createAssistanceSourceTimeRowChunksV1([
 		{ sourceFrame: 0, presentationTick: '1', timelineFrame: 0 },
 		{ sourceFrame: 1, presentationTick: '2', timelineFrame: 1 },
-	])[0]!;
+	])[0];
 	assert.ok(padded.bodyBase64.endsWith('=='));
 	assert.throws(() => reviewAssistanceSourceTimeRowsV1([{
 		...padded, bodyBase64: `${padded.bodyBase64.slice(0, -3)}B==`,
 	}]), /base64|canonical/iu);
 	assert.throws(() => reviewAssistanceSourceTimeRowsV1([
-		{ sourceFrame: 0, presentationTick: '1', timelineFrame: 0 }, chunks[0]!,
+		{ sourceFrame: 0, presentationTick: '1', timelineFrame: 0 }, chunks[0],
 	]), /fields|row|authority/iu);
-	assert.throws(() => reviewAssistanceSourceTimeRowsV1([chunks[1]!, chunks[0]!]),
+	assert.throws(() => reviewAssistanceSourceTimeRowsV1([chunks[1], chunks[0]]),
 		/order|forward|summary/iu);
 });
 
@@ -41,6 +41,6 @@ test('compact source-time chunks reject endpoint-summary substitution', () => {
 		{ sourceFrame: 30, presentationTick: '200', timelineFrame: 4_000 },
 	]);
 	assert.throws(() => reviewAssistanceSourceTimeRowsV1([
-		{ ...chunks[0]!, lastSourceFrame: 29 },
+		{ ...chunks[0], lastSourceFrame: 29 },
 	]), /summary/iu);
 });

@@ -28,7 +28,7 @@ test('REAPER materializes independent mono left and right views of one stereo co
 	const fixture = createFixture({ createStableId: prefix => `${prefix}-${++next}` });
 	const firstSamples = new Map<string, number[]>();
 	fixture.runtime.store.beginSourceWrite = async sourceId => ({
-		write: async channels => { firstSamples.set(sourceId, channels.map(channel => channel[0]!)); },
+		write: async channels => { firstSamples.set(sourceId, channels.map(channel => channel[0])); },
 		commit: async () => undefined, abort: async () => undefined,
 	});
 	const result = await createNativeProjectService(fixture.runtime).openInterchange(new File([session], 'Dialogue.RPP'), { mediaFiles: [stereo] });

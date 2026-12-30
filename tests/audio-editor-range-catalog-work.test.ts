@@ -49,7 +49,7 @@ test('range catalog staging preserves untouched order followed by each authored 
 	const result = projectForRuntimeConsumers(applySoundscaperProjectCommand(project, command, { now: NOW }));
 	// The producer orders affected tracks by the authored track catalog, independent of the selection order.
 	assert.deepEqual(result.clips.map(clip => clip.id), ['clip-1', 'clip-3', 'clip-0', 'split-0', 'clip-2', 'split-1']);
-	assert.deepEqual(result.tracks[0]!.clipIds, ['clip-0', 'split-0']);
-	assert.deepEqual(result.tracks[2]!.clipIds, ['clip-2', 'split-1']);
+	assert.deepEqual(result.tracks[0].clipIds, ['clip-0', 'split-0']);
+	assert.deepEqual(result.tracks[2].clipIds, ['clip-2', 'split-1']);
 	assert.deepEqual(result.clips.filter(clip => clip.id.startsWith('split-')).map(clip => [clip.timelineStartFrame, clip.sourceStartFrame, clip.durationFrames]), [[32, 32, 32], [32, 32, 32]]);
 });

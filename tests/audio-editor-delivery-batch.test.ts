@@ -73,9 +73,9 @@ test('stems batches omit a saved mix-only loudness target without changing the p
 	const stems = createDeliveryBatch(project, {
 		batchId: 'stems', presets: [streaming], targets: [{ kind: 'project' }], mode: 'stems',
 	});
-	assert.equal(Object.hasOwn(stems.members[0]!.settings, 'loudnessNormalization'), false);
+	assert.equal(Object.hasOwn(stems.members[0].settings, 'loudnessNormalization'), false);
 	assert.equal(streaming.settings.loudnessNormalization, 'streaming');
-	assert.doesNotThrow(() => createExportPlan(project, normalizeEditorExportSettings(stems.members[0]!.settings, project.sampleRate)));
+	assert.doesNotThrow(() => createExportPlan(project, normalizeEditorExportSettings(stems.members[0].settings, project.sampleRate)));
 });
 
 test('a loop rendering preset folds tails only for the queued mixed loop', () => {
@@ -99,7 +99,7 @@ test('a queued mastering sequence does not inherit an MP3 preset’s timeline la
 		batchId: 'chaptered-master', presets: [mp3], targets: [{ kind: 'project' }, { kind: 'mastering-sequence', id: 'album-order' }],
 	});
 	assert.deepEqual(batch.members.map(member => member.settings.embedLabelChapters), [true, undefined]);
-	assert.doesNotThrow(() => createExportPlan(project, normalizeEditorExportSettings(batch.members[1]!.settings, project.sampleRate)));
+	assert.doesNotThrow(() => createExportPlan(project, normalizeEditorExportSettings(batch.members[1].settings, project.sampleRate)));
 	assert.equal(mp3.settings.embedLabelChapters, true);
 });
 

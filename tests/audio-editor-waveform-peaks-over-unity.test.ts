@@ -30,7 +30,7 @@ function levelAt(peaks: { levels: readonly { blockSize: number; channels: readon
 	minimums: Float32Array; maximums: Float32Array; rms: Float32Array }[] }[] }) {
 	const level = peaks.levels.find((entry) => entry.blockSize === BLOCK);
 	assert.ok(level, `the peak pyramid carries a ${BLOCK}-sample level`);
-	return level.channels[0]!;
+	return level.channels[0];
 }
 
 test('in-memory peaks bound a block that never comes back inside unity', () => {

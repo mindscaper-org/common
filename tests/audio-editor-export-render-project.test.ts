@@ -137,7 +137,7 @@ function folderedProject() {
 
 function frozenFixture() {
 	const options = baseOptions();
-	const clip = options.clips[0]!;
+	const clip = options.clips[0];
 	const bare = createAudioTrack({ id: 'voice', name: 'Voice', clipIds: ['voice-clip'], effects: [] });
 	const derivedSource = createAudioSource({
 		id: 'voice-freeze', storageKey: 'derived:voice-freeze', contentSha256: DERIVED_SHA256,

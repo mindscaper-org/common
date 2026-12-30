@@ -25,7 +25,7 @@ for (const original of ['Opening\nRoom tone', 'Single line']) test(`macro progra
 			<button data-switch onClick={() => setScript({ id: 'second', name: 'Second program', source: '' })}>Second program</button></>;
 	}
 	const nameField = () => {
-		const label = dom.one('[data-macro-script]').querySelectorAll('label')[0]!;
+		const label = dom.one('[data-macro-script]').querySelectorAll('label')[0];
 		return { label, field: label.querySelector('input') ?? label.querySelector('textarea')! };
 	};
 	try {

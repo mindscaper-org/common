@@ -28,9 +28,9 @@ for (const kind of ['headers', 'range'] as const) test(`ordinary ${kind} removal
 	const edited = executeSoundscaperProjectCommand(initial, prepared);
 	assert.equal(edited.undoStack.length, 1);
 	assert.equal(edited.present.clips.length, 0);
-	assert.equal(Object.hasOwn(edited.present.tracks[0]!, 'audioFreeze'), false);
+	assert.equal(Object.hasOwn(edited.present.tracks[0], 'audioFreeze'), false);
 	assert.equal(edited.present.sources.some(source => source.id === 'voice-freeze'), false);
-	assert.deepEqual(edited.present.tracks[0]!.effects, before.tracks[0]!.effects);
+	assert.deepEqual(edited.present.tracks[0].effects, before.tracks[0].effects);
 	assert.deepEqual(edited.present.mixer, before.mixer);
 	assert.equal(edited.present.featureRequirements.requirements.some(requirement =>
 		requirement.featureId === PROJECT_FEATURE_CAPABILITY_IDS.audioTrackFreeze), false);
@@ -49,7 +49,7 @@ test('partial editing retains the stale freeze and untouched commands retain the
 	assert.equal(prepareFrozenTrackEditCommand(before, command), command);
 	const after = applySoundscaperProjectCommand(before, command);
 	assert.equal(after.clips.length, 1);
-	assert.deepEqual(after.tracks[0]!.audioFreeze, before.tracks[0]!.audioFreeze);
+	assert.deepEqual(after.tracks[0].audioFreeze, before.tracks[0].audioFreeze);
 	const rename = { type: 'project/rename' as const, title: 'Still frozen' };
 	assert.equal(prepareFrozenTrackEditCommand(before, rename), rename);
 });
@@ -66,7 +66,7 @@ function frozenProject() {
 	const freeze = { schemaVersion: 1 as const, derivedSourceId: 'voice-freeze', renderStartFrame: 0,
 		renderFrameCount: 1024, capturePosition: 'post-insert-pre-strip' as const,
 		...computeAudioTrackFreezeDigestsV1({ sampleRate: project.sampleRate,
-			renderStartFrame: 0, renderFrameCount: 1024, track: project.tracks[0]!,
+			renderStartFrame: 0, renderFrameCount: 1024, track: project.tracks[0],
 			clips: project.clips, sourceContentIdentities, automationLanes: project.automationLanes,
 			tempoMap: project.tempoMap ?? null }) };
 	const derivedSource = createAudioSource({ id: 'voice-freeze', frameCount: 1024,

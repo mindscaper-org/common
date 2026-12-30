@@ -290,7 +290,7 @@ function workflow(workflowId: AssistanceWorkflowId): AssistanceWorkflowV1 {
 }
 
 function videoAuthority(request: AssistanceWorkflowV1): AssistanceWorkflowV1 {
-	const source = request.fence.sourceRanges[0]!;
+	const source = request.fence.sourceRanges[0];
 	return validateAssistanceWorkflow({ ...request, fence: { ...request.fence, sourceRanges: [{ ...source,
 		slotId: 'primary-video', mediaKind: 'video', sourceSampleRate: null }] } });
 }

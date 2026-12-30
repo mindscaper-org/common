@@ -363,8 +363,8 @@ test('stereo splitting detaches a media lane and its A/V links without removing 
 for (const operation of ['splitStereoTrack', 'makeStereoTrack'] as const) {
 	test(`${operation} preserves the replaced track's folder placement`, async () => {
 		const clips = [clipFixture('left-clip', 'source'), clipFixture('right-clip', 'source')];
-		const left = trackFixture({ id: 'left', clipIds: [clips[0]!.id], channelCount: operation === 'splitStereoTrack' ? 2 : 1 });
-		const right = trackFixture({ id: 'right', clipIds: [clips[1]!.id] });
+		const left = trackFixture({ id: 'left', clipIds: [clips[0].id], channelCount: operation === 'splitStereoTrack' ? 2 : 1 });
+		const right = trackFixture({ id: 'right', clipIds: [clips[1].id] });
 		const fixture = createTransformFixture(projectFixture({
 			tracks: [left, right, trackFixture({ id: 'outside' })], clips,
 			sources: [sourceFixture('source', { channelCount: Number(left.channelCount) })],

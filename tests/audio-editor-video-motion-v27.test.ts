@@ -306,9 +306,9 @@ test('temporal denoise shares owned planes and snapshots unowned input', async (
 		accelerator: {
 			kind: 'webgl2',
 			async temporalDenoise(request) {
-				const mutableInput = request.neighbors[1]!.frame;
+				const mutableInput = request.neighbors[1].frame;
 				mutableNeighbor.samples[0] = 1;
-				admitted = [request.current, request.neighbors[0]!.frame, mutableInput, mutableInput.samples[0]];
+				admitted = [request.current, request.neighbors[0].frame, mutableInput, mutableInput.samples[0]];
 				return cachedNeighbor;
 			},
 		},

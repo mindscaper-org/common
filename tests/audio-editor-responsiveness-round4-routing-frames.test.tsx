@@ -14,7 +14,7 @@ test('static routing wires do not rebuild during unrelated connection-preview re
 		for (let revision = 0; revision < 30; revision++) await act(async () => root.render(<svg data-revision={revision}><RoutingGraphWires edges={edges} /></svg>));
 		assert.equal(reads, 1);
 		assert.equal(dom.one('path').getAttribute('d'), 'M 0 0 L 1 1');
-		await act(async () => root.render(<svg><RoutingGraphWires edges={[{ ...edges[0]!, path: 'M 2 2 L 3 3' }]} /></svg>));
+		await act(async () => root.render(<svg><RoutingGraphWires edges={[{ ...edges[0], path: 'M 2 2 L 3 3' }]} /></svg>));
 		assert.equal(dom.one('path').getAttribute('d'), 'M 2 2 L 3 3');
 	} finally { await act(async () => root.unmount()); dom.restore(); }
 });

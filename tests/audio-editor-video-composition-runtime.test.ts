@@ -42,8 +42,8 @@ function command(clipId = 'timeline-video'): VideoCompositionCommand {
 test('composition edits target timeline and Project Bin clips without sharing mutable command data', () => {
 	for (const location of ['timeline', 'bin'] as const) {
 		const project = projectFixture();
-		const target = location === 'timeline' ? project.clips[0]! : project.projectBin.clips[0]!;
-		const other = location === 'timeline' ? project.projectBin.clips[0]! : project.clips[0]!;
+		const target = location === 'timeline' ? project.clips[0] : project.projectBin.clips[0];
+		const other = location === 'timeline' ? project.projectBin.clips[0] : project.clips[0];
 		const otherBefore = structuredClone(other);
 		const keyframesBefore = target.videoKeyframes;
 		const edit = command(target.id);
@@ -74,9 +74,9 @@ test('an optimistic composition edit refuses to overwrite a newer edit', () => {
 	assert.deepEqual(project, before);
 
 	apply(project, {
-		...stale, expectedComposition: project.clips[0]!.videoComposition,
+		...stale, expectedComposition: project.clips[0].videoComposition,
 	});
-	assert.equal(project.clips[0]!.videoComposition.opacity, 0.4);
+	assert.equal(project.clips[0].videoComposition.opacity, 0.4);
 });
 
 test('an invalid replacement composition is rejected before any clip data changes', () => {

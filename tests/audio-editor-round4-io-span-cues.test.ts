@@ -30,8 +30,8 @@ test('each archived chapter derives and hands off the markers in its own file cl
 	const project = markedProject();
 	const plan = createExportPlan(project, { format: 'wav', mode: 'chapters', chapterSource: 'markers', sampleRate: 96_000 });
 	assert.equal(plan.outputs.length, 2);
-	const first = createExportChapterPlan(plan, plan.outputs[0]!);
-	const second = createExportChapterPlan(plan, plan.outputs[1]!);
+	const first = createExportChapterPlan(plan, plan.outputs[0]);
+	const second = createExportChapterPlan(plan, plan.outputs[1]);
 	assert.deepEqual(second.markers.map(({ label, sampleOffset }) => ({ label, sampleOffset })), [{ label: 'Second', sampleOffset: 0 }]);
 	assert.deepEqual(first.markers.map(({ label, sampleOffset }) => ({ label, sampleOffset })), [{ label: 'First', sampleOffset: 0 }]);
 	assert.equal(second.markerInterchangeReport.source, 'timeline-annotations');
@@ -48,15 +48,15 @@ test('each archived chapter derives and hands off the markers in its own file cl
 
 test('individual clip WAVs retain markers and explicit marker exclusion still applies', () => {
 	const plan = createExportPlan(markedProject(), { format: 'wav', mode: 'clips' });
-	const clip = createExportChapterPlan(plan, plan.outputs[0]!);
+	const clip = createExportChapterPlan(plan, plan.outputs[0]);
 	assert.deepEqual(clip.markers.map(({ sampleOffset }) => sampleOffset), [0, 24_000]);
 	const excluded = createExportPlan(markedProject(), { format: 'wav', mode: 'chapters', chapterSource: 'markers', markerSource: 'none' });
-	assert.deepEqual(createExportChapterPlan(excluded, excluded.outputs[0]!).markers, []);
+	assert.deepEqual(createExportChapterPlan(excluded, excluded.outputs[0]).markers, []);
 });
 
 test('AIFF chapter size admission counts exactly the per-file marker chunks', () => {
 	const plan = createExportPlan(markedProject(), { format: 'aiff', mode: 'chapters', chapterSource: 'markers' });
-	const chapter = createExportChapterPlan(plan, plan.outputs[1]!);
+	const chapter = createExportChapterPlan(plan, plan.outputs[1]);
 	assert.deepEqual(chapter.markers.map(({ label, sampleOffset }) => ({ label, sampleOffset })), [{ label: 'Second', sampleOffset: 0 }]);
 	assert.equal(chapter.outputFileBytesPerRender, inspectAiffLayout({ sampleRate: chapter.sampleRate,
 		channelCount: chapter.channelCount, totalFrames: chapter.outputFrames, sampleFormat: chapter.encoding.sampleFormat,

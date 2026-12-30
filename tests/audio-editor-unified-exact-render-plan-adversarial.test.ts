@@ -89,7 +89,7 @@ test('unified graph references must target an allowed identity family', () => {
 	const openFx = mutate(unifiedExactPlanFixture(12), (plan) => {
 		const state = record(node(plan, 'openfx').state);
 		record(state.attachment).targetId = 'project-1';
-		(state.inputs as Record<string, unknown>[])[0]!.sourceRef = 'track-1';
+		(state.inputs as Record<string, unknown>[])[0].sourceRef = 'track-1';
 	});
 	for (const candidate of [externalGenerator, mask, openFx]) {
 		assert.throws(() => createUnifiedExactRenderPlan(candidate), /identity|target|input|binding|family/iu);
@@ -107,7 +107,7 @@ test('V11 permits at most one professional-media authority per source', () => {
 
 test('context-free VFR unified admission fails closed without verified timing sidecars', () => {
 	const candidate = mutate(unifiedExactPlanFixture(9), (plan) => {
-		const source = (plan.sources as Record<string, unknown>[])[0]!;
+		const source = (plan.sources as Record<string, unknown>[])[0];
 		source.timing = {
 			kind: 'vfr',
 			reference: {
@@ -139,7 +139,7 @@ function wallClockRow(plan: Record<string, unknown>): Record<string, unknown> {
 		candidate.kind === 'clip' && record(candidate.sourceTimeMapping).retimeMap === null
 	));
 	if (!clip) throw new RangeError('Missing wall-clock clip fixture.');
-	return (record(record(clip.sourceTimeMapping).intent).intersections as Record<string, unknown>[])[0]!;
+	return (record(record(clip.sourceTimeMapping).intent).intersections as Record<string, unknown>[])[0];
 }
 
 function curveIntent(plan: Record<string, unknown>): Record<string, unknown> {

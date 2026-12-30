@@ -82,7 +82,7 @@ export async function transferFreesoundFile(original: File, expectedName: string
 	assert.equal(item.sourceKind, 'file'); assert.equal(item.uploadFilename, 'remote.wav');
 	assert.equal(files.length, 1); assert.equal(transferred.length, 1);
 	const file = files[0]; assert.ok(file);
-	assert.ok(Buffer.from(transferred[0]!).includes(Buffer.from(await file.arrayBuffer())), 'the endpoint forwards every prepared WAV byte');
+	assert.ok(Buffer.from(transferred[0]).includes(Buffer.from(await file.arrayBuffer())), 'the endpoint forwards every prepared WAV byte');
 	assert.equal(file.lastModified, original.lastModified);
 	return { file, preparations, item };
 }
@@ -99,7 +99,7 @@ export async function independentUploadedWav(file: File, sampleRate: number, fra
 	const pcm = new Float32Array(frames);
 	for (let frame = 0; frame < frames; frame++) {
 		pcm[frame] = bytes.readIntLE(44 + frame * bitDepth / 8, bitDepth / 8) / 2 ** (bitDepth - 1);
-		assert.ok(Math.abs(pcm[frame]! - expected[frame]!) <= tolerance, `independent sample ${frame}`);
+		assert.ok(Math.abs(pcm[frame] - expected[frame]) <= tolerance, `independent sample ${frame}`);
 	}
 	return [pcm];
 }

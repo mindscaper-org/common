@@ -50,8 +50,8 @@ test('rack preset listing retains an owned unchanged catalog and detaches all pu
 	assert.equal(sorts, 0);
 	const curves = actions.list('audacity-filter-curve-eq');
 	const first = curves[0]!.params.points as { frequency: number; gain: number }[];
-	first[0]!.gain = 23;
-	assert.notEqual((actions.list('audacity-filter-curve-eq')[0]!.params.points as { gain: number }[])[0]!.gain, 23);
+	first[0].gain = 23;
+	assert.notEqual((actions.list('audacity-filter-curve-eq')[0]!.params.points as { gain: number }[])[0].gain, 23);
 	ports.bootstrap.resetLibraries(createAudioEditorEffectPresets());
 	assert.ok(!actions.list('audacity-filter-curve-eq').some(preset => preset.id === 'curve-0'));
 });

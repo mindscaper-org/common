@@ -24,12 +24,12 @@ for (const split of [false, true]) test(`opening an Ardour ${split ? 'split ster
 	if (split) {
 		assert.deepEqual(project.tracks.map(track => track.pan), [-1, 1]);
 		assert.equal(project.mixer.groups.find(bus => bus.name === 'Dialogue')?.pan, 0);
-	} else assert.equal(project.tracks[0]!.pan, 0);
+	} else assert.equal(project.tracks[0].pan, 0);
 	assert.deepEqual(project.automationLanes, [], 'bypassed pan automation must not move the imported signal');
 });
 
 test('an active main panner retains its controls even when a send panner is bypassed', () => {
 	const document = parseArdourDocument(session(false, false).replace('</Route>', '<Processor type="intsend" send-to="bus" active="0"><PannerShell bypassed="1"/></Processor></Route>'));
-	assert.equal(document.tracks[0]!.pan, -.5);
-	assert.equal(document.tracks[0]!.automation?.length, 1);
+	assert.equal(document.tracks[0].pan, -.5);
+	assert.equal(document.tracks[0].automation?.length, 1);
 });

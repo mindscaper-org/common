@@ -23,7 +23,7 @@ for (const { fail, historyEdit, mode } of scenarios) test(`selection during repl
 		contentSha256: '34'.repeat(32), sampleFrameCount: 12_960, sourceFrameCount: 4, frameRate: { num: 400, den: 27 }, width: 96, height: 54 });
 	const clip = createVideoClip({ id: 'temporary-bin', binItemId: 'temporary-item', sourceId: source.id, title: 'Temporary',
 		sequenceStartFrame: 0, sequenceFrameCount: 3, sourceInFrame: 0, sourceFrameCount: 4 },
-	{ projectSampleRate: base.sampleRate, sequence: base.sequences[0]!, source });
+	{ projectSampleRate: base.sampleRate, sequence: base.sequences[0], source });
 	const imported = applyFramescaperProjectCommand(PROFILE, base, { type: 'batch', commands: [
 		{ type: 'source/add', source }, { type: 'project-bin/add', clip },
 	] });

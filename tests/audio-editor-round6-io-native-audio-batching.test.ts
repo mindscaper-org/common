@@ -21,7 +21,7 @@ class NativeAudioBlock implements FramescaperAudioDataLike {
 	}
 	copyTo(target: Float32Array, options: Readonly<{ planeIndex: number; frameOffset?: number; frameCount?: number }>): void {
 		const offset = options.frameOffset ?? 0;
-		target.set(this.channels[options.planeIndex]!.subarray(offset, offset + (options.frameCount ?? 480)));
+		target.set(this.channels[options.planeIndex].subarray(offset, offset + (options.frameCount ?? 480)));
 	}
 	close(): void { assert.equal(this.closed, false); this.closed = true; }
 }
@@ -80,8 +80,8 @@ test('normal native ten-millisecond AudioData uses the advertised PCM storage bu
 			{ frameStart: 17344, frames: 2816 },
 		]);
 		for (const channel of [0, 1]) {
-			const expected = blocks.flatMap(block => [...block.channels[channel]!].map(value => Math.fround(value * 0.5)));
-			assert.deepEqual(chunks.flatMap(chunk => [...chunk.channels[channel]!]), expected);
+			const expected = blocks.flatMap(block => [...block.channels[channel]].map(value => Math.fround(value * 0.5)));
+			assert.deepEqual(chunks.flatMap(chunk => [...chunk.channels[channel]]), expected);
 		}
 		assert.ok(blocks.every(block => block.closed));
 		assert.equal(processor.releaseCalls(), 1);
@@ -113,6 +113,6 @@ test('native partial chunks flush before Pause so skipped input stays an exact g
 	assert.deepEqual(chunks.map(({ frameStart, frames }) => ({ frameStart, frames })), [
 		{ frameStart: 0, frames: 480 }, { frameStart: 960, frames: 480 },
 	]);
-	assert.deepEqual([...chunks[1]!.channels[0]!], [...after.channels[0]!]);
+	assert.deepEqual([...chunks[1].channels[0]], [...after.channels[0]]);
 	await recorder.dispose();
 });

@@ -81,8 +81,8 @@ function amplitude(samples: Float32Array, frequency: number): number {
 	let imaginary = 0;
 	for (let frame = 9600; frame < 38_400; frame++) {
 		const phase = 2 * Math.PI * frequency * frame / sampleRate;
-		real += samples[frame]! * Math.cos(phase);
-		imaginary += samples[frame]! * Math.sin(phase);
+		real += samples[frame] * Math.cos(phase);
+		imaginary += samples[frame] * Math.sin(phase);
 	}
 	return 2 * Math.hypot(real, imaginary) / 28_800;
 }

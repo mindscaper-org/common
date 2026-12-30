@@ -71,7 +71,7 @@ test('cancelling during a lookahead read closes the packet channel and ignores i
 	const fixture = createFixture();
 	try {
 		fixture.serviceMainThread(1);
-		const request = fixture.storageRequests()[1]!;
+		const request = fixture.storageRequests()[1];
 		fixture.server.cancel('lookahead', 'stopped');
 		assert.equal(fixture.server.size, 0);
 		assert.equal(fixture.packets.onmessage, null);
@@ -99,7 +99,7 @@ for (const reply of ['storage-chunk', 'storage-error']) {
 				blocks += 1;
 			}
 			assert.ok(blocks < 1_000, 'the current chunk finishes the resampled output without the lookahead read');
-			const request = fixture.storageRequests()[1]!;
+			const request = fixture.storageRequests()[1];
 			fixture.dispatch({ type: reply, streamId: 'lookahead', requestId: request.requestId,
 				chunkIndex: request.chunkIndex, channels: [], message: 'The retired source read failed.' });
 			assert.equal(fixture.messages.some((message) => message.type === 'stream-error'), false);

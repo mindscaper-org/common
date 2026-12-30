@@ -17,21 +17,21 @@ for (const complete of [false, true]) {
 			await fixture.render(macroSnapshot('project'));
 			const slots = fixture.find('[data-macro-effect-stack]')!.querySelectorAll('.effect-slot');
 			await act(async () => {
-				reactProps(slots[0]!).onDragStart({ dataTransfer: { setData: () => undefined } });
+				reactProps(slots[0]).onDragStart({ dataTransfer: { setData: () => undefined } });
 			});
 			await act(async () => {
-				reactProps(slots[2]!).onDragOver({ preventDefault: () => undefined });
+				reactProps(slots[2]).onDragOver({ preventDefault: () => undefined });
 			});
 			assert.deepEqual(fixture.effectNames(), ['Invert', 'Fade In', 'Fade Out']);
-			assert.equal((reactProps(slots[2]!).style as unknown as { outline: string }).outline, '1px solid var(--accent)');
-			assert.deepEqual(fixture.library()[0]!.effects.map(({ id }) => id), ['step-0', 'step-1', 'step-2']);
+			assert.equal((reactProps(slots[2]).style as unknown as { outline: string }).outline, '1px solid var(--accent)');
+			assert.deepEqual(fixture.library()[0].effects.map(({ id }) => id), ['step-0', 'step-1', 'step-2']);
 			await act(async () => {
 				const current = fixture.find('[data-macro-effect-stack]')!.querySelectorAll('.effect-slot');
 				if (complete) reactProps(fixture.find('[data-macro-effect-stack]')!).onDrop({ preventDefault: () => undefined, dataTransfer: {} });
-				else reactProps(current[2]!).onDragEnd({});
+				else reactProps(current[2]).onDragEnd({});
 			});
 			assert.deepEqual(fixture.effectNames(), complete ? ['Fade In', 'Fade Out', 'Invert'] : ['Invert', 'Fade In', 'Fade Out']);
-			assert.deepEqual(fixture.library()[0]!.effects.map(({ id }) => id), complete ? ['step-1', 'step-2', 'step-0'] : ['step-0', 'step-1', 'step-2']);
+			assert.deepEqual(fixture.library()[0].effects.map(({ id }) => id), complete ? ['step-1', 'step-2', 'step-0'] : ['step-0', 'step-1', 'step-2']);
 		} finally {
 			fixture.settlePending();
 			await fixture.cleanup();

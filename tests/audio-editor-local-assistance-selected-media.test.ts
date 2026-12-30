@@ -137,7 +137,7 @@ test('two-second mono and stereo audio at a different source rate remains availa
 		const prepared = await preparation.prepareSelectedMedia({ sourceId: 'voice-source', operation: 'dereverberation' });
 		assert.equal(prepared.selectionFence.sourceStartFrame, 22_050);
 		assert.equal(prepared.selectionFence.sourceEndFrame, 110_250);
-		const wav = new DataView(await prepared.inputs[0]!.bytes.arrayBuffer());
+		const wav = new DataView(await prepared.inputs[0].bytes.arrayBuffer());
 		assert.equal(wav.getUint32(24, true), 44_100);
 		assert.equal(wav.getUint16(22, true), channelCount);
 		assert.equal(wav.getUint32(40, true), 88_200 * channelCount * 4);
@@ -204,7 +204,7 @@ test('audio preparation conforms each inference family without discarding requir
 		const result = await preparation.prepareSelectedMedia({
 			sourceId: 'voice-source', operation,
 		});
-		const bytes = new Uint8Array(await result.inputs[0]!.bytes.arrayBuffer());
+		const bytes = new Uint8Array(await result.inputs[0].bytes.arrayBuffer());
 		const view = dataViewOf(bytes);
 		assert.equal(view.getUint16(22, true), channelCount, operation);
 		assert.equal(view.getUint32(24, true), sampleRate, operation);

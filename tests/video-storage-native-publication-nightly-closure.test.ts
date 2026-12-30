@@ -51,7 +51,7 @@ void test('nightly staging retains both actual helper bytes and a missing source
 		try {
 			await assert.rejects(stageDesktopNightlyTests(fixture), error => error instanceof Error && error.message.includes(path));
 			for (const [at, retained] of HELPERS.entries()) assert.deepEqual(await readFile(resolve(fixture.outputRoot, retained)), originals[at]);
-		} finally { await writeFile(resolve(fixture.repositoryRoot, path), originals[index]!); }
+		} finally { await writeFile(resolve(fixture.repositoryRoot, path), originals[index]); }
 	}
 });
 
@@ -59,12 +59,12 @@ async function readClosure(): Promise<string[]> {
 	const spec = createSourceFile(SPEC, await readFile(resolve(ROOT, SPEC), 'utf8'), ScriptTarget.Latest, true), entries: string[] = [];
 	function visit(node: Node): void {
 		if (isNewExpression(node) && isIdentifier(node.expression) && node.expression.text === 'URL'
-			&& node.arguments?.length === 2 && isStringLiteralLike(node.arguments[0]!)
-			&& node.arguments[1]!.getText() === 'import.meta.url') entries.push(node.arguments[0].text);
+			&& node.arguments?.length === 2 && isStringLiteralLike(node.arguments[0])
+			&& node.arguments[1].getText() === 'import.meta.url') entries.push(node.arguments[0].text);
 		forEachChild(node, visit);
 	}
 	visit(spec); assert.deepEqual(entries, ['../helpers/video-storage-native-publication-fixture.ts']);
-	const bundle = await build({ absWorkingDir: ROOT, entryPoints: [resolve(ROOT, 'tests/browser', entries[0]!)],
+	const bundle = await build({ absWorkingDir: ROOT, entryPoints: [resolve(ROOT, 'tests/browser', entries[0])],
 		bundle: true, write: false, platform: 'browser', format: 'esm', metafile: true, external: BROWSER_EXTERNALS, logLevel: 'silent' });
 	for (const output of Object.values(bundle.metafile.outputs)) assert.ok(output.imports.every(value => value.external && BROWSER_EXTERNALS.includes(value.path)));
 	return physicalEsbuildInputPaths(bundle.metafile);
@@ -73,6 +73,6 @@ function assertAdmitted(paths: readonly string[], inputs: typeof NIGHTLY_TEST_PA
 	for (const path of paths.filter(value => !value.startsWith('node_modules/'))) {
 		assert.ok(inputs.some(input => input.kind === 'file' ? input.source === path && input.destination === path
 			: path.startsWith(`${input.source}/`) && input.source === input.destination
-				&& !('exclude' in input && input.exclude.has(path.slice(input.source.length + 1).split('/')[0]!))), `nightly graph omits ${path}`);
+				&& !('exclude' in input && input.exclude.has(path.slice(input.source.length + 1).split('/')[0]))), `nightly graph omits ${path}`);
 	}
 }

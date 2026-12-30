@@ -83,7 +83,7 @@ function createHarness(options: Partial<{
 				return Promise.reject(new Error(message));
 			}
 			if (!options.manual) return Promise.resolve(process);
-			return new Promise<PluginHostProcess>((resolve, reject) => {
+			return new Promise((resolve, reject) => {
 				pending.push({ launch, resolve: () => { resolve(process); }, reject });
 			});
 		},
@@ -379,7 +379,7 @@ test('the host fault window is the durable store\'s window, not a second one bes
 });
 
 test('a digest the durable quarantine already holds is refused without a second ledger', async () => {
-	const quarantined = new Set<string>([REVERB]);
+	const quarantined = new Set([REVERB]);
 	const harness = createHarness({ isDigestQuarantined: (digest) => quarantined.has(digest) });
 	assert.equal(refusal(await acquire(harness, {}, REVERB)).code, 'digest-quarantined');
 	assert.equal(harness.launches.length, 0, 'a durably quarantined binary must never be spawned');

@@ -51,7 +51,7 @@ test('loop duration edits preserve the source period and a split within the firs
 	await controller.actions.timeline.setExactSelection(19_200, 19_200, { trackIds: ['voice'] }); await controller.actions.transport.seek(19_200);
 	await controller.actions.edit.split();
 	const split = clipboardProject(controller.project); assert.equal(split.clips.length, 2);
-	await controller.actions.timeline.selectClip(split.clips[0]!.id); await controller.actions.timeline.selectClip(split.clips[1]!.id, { additive: true });
+	await controller.actions.timeline.selectClip(split.clips[0].id); await controller.actions.timeline.selectClip(split.clips[1].id, { additive: true });
 	await controller.actions.edit.join();
 	const joined = clipboardProject(controller.project); assert.equal(joined.clips.length, 1);
 	assert.deepEqual(readClipLoop(clip(joined)), { periodFrames: 38_400, offsetFrames: 0 });

@@ -22,7 +22,7 @@ for (const setup of ['program', 'sostenuto'] as const) test(`SMF import plays ${
 	const actual = await openMidiAudioRenderer(imported(true), 'fluidsynth', 8000);
 	try {
 		const reference = await expected.render(0, 4000);
-		assert.ok(reference[0]!.some(value => Math.abs(value) > .001));
+		assert.ok(reference[0].some(value => Math.abs(value) > .001));
 		assert.deepEqual(await actual.render(0, 4000), reference, 'separating setup from notes must preserve the channel performance');
 	} finally { await actual.close(); await expected.close(); }
 });

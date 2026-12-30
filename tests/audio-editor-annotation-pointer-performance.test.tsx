@@ -34,9 +34,9 @@ void test('annotation drags publish one latest preview per frame, skip repeated 
 		const before = commits;
 		await act(async () => { for (const x of [101, 110, 120]) reactProps(row).onPointerMove?.(event(x)); });
 		assert.equal(commits, before); assert.equal(frames.size, 1);
-		await act(async () => { const [id, callback] = [...frames][0]!; frames.delete(id); callback(0); });
+		await act(async () => { const [id, callback] = [...frames][0]; frames.delete(id); callback(0); });
 		assert.equal(commits, before + 1);
-		await act(async () => { reactProps(row).onPointerMove?.(event(120)); const [id, callback] = [...frames][0]!; frames.delete(id); callback(0); });
+		await act(async () => { reactProps(row).onPointerMove?.(event(120)); const [id, callback] = [...frames][0]; frames.delete(id); callback(0); });
 		assert.equal(commits, before + 1, 'same quantized delta performs no extra React commit');
 		await act(async () => { reactProps(row).onPointerMove?.(event(130)); reactProps(row).onPointerUp?.(event(130)); });
 		assert.deepEqual(moves, [30]); assert.equal(frames.size, 0);

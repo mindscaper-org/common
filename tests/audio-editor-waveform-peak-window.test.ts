@@ -60,7 +60,7 @@ test('waveform peak windows stream exact extrema and RMS across storage chunks',
 		chunkFrames: 4,
 		readStorageChunk(chunkIndex) {
 			reads.push(chunkIndex);
-			return { channels: [chunks[chunkIndex]!] };
+			return { channels: [chunks[chunkIndex]] };
 		},
 	}, { startFrame: 2, endFrame: 11 }, { pixelWidth: 3 });
 
@@ -69,16 +69,16 @@ test('waveform peak windows stream exact extrema and RMS across storage chunks',
 	assert.equal(window.endFrame, 11);
 	assert.equal(window.blockSize, 3);
 	assert.equal(window.blockSize * window.pixelsPerSample, 1);
-	assert.deepEqual([...window.channels[0]!.minimums], [-1, -2, -0.5]);
-	assert.deepEqual([...window.channels[0]!.maximums], [1, 2, 0.5]);
-	assert.ok(Math.abs(window.channels[0]!.rms[0]! - Math.sqrt(2 / 3)) < 1e-6);
-	assert.ok(Math.abs(window.channels[0]!.rms[1]! - Math.sqrt(3)) < 1e-6);
-	assert.ok(Math.abs(window.channels[0]!.rms[2]! - Math.sqrt(0.1875)) < 1e-6);
+	assert.deepEqual([...window.channels[0].minimums], [-1, -2, -0.5]);
+	assert.deepEqual([...window.channels[0].maximums], [1, 2, 0.5]);
+	assert.ok(Math.abs(window.channels[0].rms[0] - Math.sqrt(2 / 3)) < 1e-6);
+	assert.ok(Math.abs(window.channels[0].rms[1] - Math.sqrt(3)) < 1e-6);
+	assert.ok(Math.abs(window.channels[0].rms[2] - Math.sqrt(0.1875)) < 1e-6);
 });
 
 test('waveform readers keep the native chunk positions when a chunk has trailing padding', async () => {
 	const chunks = [Float32Array.of(1, 2, 3, 4, 99), Float32Array.of(5, 6, 7, 8)];
-	const provider = { channelCount: 1, chunkFrames: 4, readStorageChunk: (index: number) => [chunks[index]!] };
+	const provider = { channelCount: 1, chunkFrames: 4, readStorageChunk: (index: number) => [chunks[index]] };
 	const range = { startFrame: 0, endFrame: 8 };
 	const pcm = await readWaveformPcmWindow(provider, range);
 	assert.deepEqual(pcm, [Float32Array.of(1, 2, 3, 4, 5, 6, 7, 8)]);
@@ -89,7 +89,7 @@ test('waveform readers keep the native chunk positions when a chunk has trailing
 
 test('an oversized chunk cannot mask a later waveform read gap', async () => {
 	const chunks = [Float32Array.of(1, 2, 3, 4, 99), Float32Array.of(5, 6, 7)];
-	const provider = { channelCount: 1, chunkFrames: 4, readStorageChunk: (index: number) => [chunks[index]!] };
+	const provider = { channelCount: 1, chunkFrames: 4, readStorageChunk: (index: number) => [chunks[index]] };
 	const range = { startFrame: 0, endFrame: 8 };
 	await Promise.all([
 		assert.rejects(readWaveformPcmWindow(provider, range), /PCM window is incomplete/u),
@@ -111,10 +111,10 @@ test('waveform peak windows keep output bounded beyond the raw PCM window cap', 
 	}, { startFrame: 0, endFrame: frameCount }, { pixelWidth });
 
 	assert.ok(window.blockSize * window.pixelsPerSample <= 1);
-	assert.ok(window.channels[0]!.minimums.length <= pixelWidth * 2);
-	assert.equal(window.channels[0]!.minimums.length, window.channels[1]!.minimums.length);
-	assert.equal(window.channels[0]!.minimums[0], -0.25);
-	assert.equal(window.channels[1]!.maximums.at(-1), 0.5);
+	assert.ok(window.channels[0].minimums.length <= pixelWidth * 2);
+	assert.equal(window.channels[0].minimums.length, window.channels[1].minimums.length);
+	assert.equal(window.channels[0].minimums[0], -0.25);
+	assert.equal(window.channels[1].maximums.at(-1), 0.5);
 });
 
 test('peak summaries finalize buckets without a second array per channel and pass the live read signal', async () => {

@@ -15,13 +15,13 @@ test('a focused realtime-effect slot owns Alt+Up/Down before clip pitch dispatch
 		[{ id: 'master-a' }, { id: 'master-b' }],
 	);
 
-	const trackEvent = shortcutEvent(trackStack.slots[1]!, 'ArrowUp');
+	const trackEvent = shortcutEvent(trackStack.slots[1], 'ArrowUp');
 	assert.equal(handler(trackEvent), true);
 	assert.deepEqual(calls, [['track', 'track-1', 'track-b', 0]]);
 	assert.equal(trackEvent.prevented, true);
 	assert.equal(trackEvent.stopped, true);
 
-	const masterEvent = shortcutEvent(masterStack.slots[0]!, 'ArrowDown');
+	const masterEvent = shortcutEvent(masterStack.slots[0], 'ArrowDown');
 	assert.equal(handler(masterEvent), true);
 	assert.deepEqual(calls.at(-1), ['master', null, 'master-a', 1]);
 });
@@ -34,13 +34,13 @@ test('focused effect boundaries consume the chord without reordering or pitching
 		{ effects: [{ id: 'only' }], scope: 'track', targetId: 'track-1' },
 		[],
 	);
-	const event = shortcutEvent(rack.slots[0]!, 'ArrowUp');
+	const event = shortcutEvent(rack.slots[0], 'ArrowUp');
 
 	assert.equal(handler(event), true);
 	assert.equal(calls.length, 0);
 	assert.equal(event.prevented, true);
 	assert.equal(event.stopped, true);
-	assert.equal(handler(shortcutEvent(rack.slots[0]!, 'ArrowUp', { altKey: false })), false);
+	assert.equal(handler(shortcutEvent(rack.slots[0], 'ArrowUp', { altKey: false })), false);
 	const blockedHandler = createAudacityRealtimeEffectShortcutHandler(
 		(...args) => calls.push(args),
 		{ effects: [{ id: 'first' }, { id: 'second' }], scope: 'track', targetId: 'track-1' },
@@ -48,7 +48,7 @@ test('focused effect boundaries consume the chord without reordering or pitching
 		undefined,
 		true,
 	);
-	assert.equal(blockedHandler(shortcutEvent(rack.slots[1]!, 'ArrowUp')), true);
+	assert.equal(blockedHandler(shortcutEvent(rack.slots[1], 'ArrowUp')), true);
 	assert.equal(calls.length, 0, 'a blocked editor consumes effect movement without mutating the rack');
 });
 
@@ -65,8 +65,8 @@ test('focused effect routing follows the live configured canonical binding', () 
 		},
 	);
 
-	assert.equal(handler(shortcutEvent(rack.slots[1]!, 'ArrowUp')), false, 'the retired default bubbles');
-	assert.equal(handler(shortcutEvent(rack.slots[1]!, 'u', {
+	assert.equal(handler(shortcutEvent(rack.slots[1], 'ArrowUp')), false, 'the retired default bubbles');
+	assert.equal(handler(shortcutEvent(rack.slots[1], 'u', {
 		altKey: false, ctrlKey: true, shiftKey: true,
 	})), true);
 	assert.deepEqual(calls, [['track', 'track-1', 'second', 0]]);

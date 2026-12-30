@@ -39,8 +39,8 @@ test('keeps proxy and timing attachments in the unified format 1', () => {
 	assert.equal(planScapeVideoProxyArchiveAssets([reference({ byteLength: 512 * 1024 * 1024 + 1 })]).assets[0]?.size, 512 * 1024 * 1024 + 1);
 	assert.ok(plan.assets.every((asset) => Object.isFrozen(asset)));
 	assert.notEqual(plan.assets[0], input);
-	assert.deepEqual(Object.keys(plan.assets[0]!), DESCRIPTOR_FIELDS);
-	assert.deepEqual(Object.keys(plan.assets[1]!), DESCRIPTOR_FIELDS);
+	assert.deepEqual(Object.keys(plan.assets[0]), DESCRIPTOR_FIELDS);
+	assert.deepEqual(Object.keys(plan.assets[1]), DESCRIPTOR_FIELDS);
 
 	(input as unknown as MutableRecord).mimeType = 'video/webm';
 	(input.timingAsset as unknown as MutableRecord).timescale = 90_000;

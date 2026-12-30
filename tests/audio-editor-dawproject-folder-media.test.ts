@@ -11,19 +11,19 @@ import { createFixture } from './helpers/native-project-service-fixture.ts';
 test('opening a DAWproject folder with its own media keeps the subtree before following tracks', async () => {
 	const project = await openFolder();
 	assert.deepEqual(project.tracks.map(track => track.name), ['Folder', 'Child', 'Outside']);
-	const folder = project.trackFolders[0]!;
-	assert.deepEqual(project.sequences[0]!.trackNodes.map(node => [node.kind, node.parentFolderId]), [
+	const folder = project.trackFolders[0];
+	assert.deepEqual(project.sequences[0].trackNodes.map(node => [node.kind, node.parentFolderId]), [
 		['folder', null], ['track', folder.id], ['track', folder.id], ['track', null],
 	]);
 	assert.equal(project.clips.length, 1);
 	const track = project.tracks[0];
 	assert.ok(track?.type === 'audio');
-	assert.equal(track.clipIds[0], project.clips[0]!.id);
+	assert.equal(track.clipIds[0], project.clips[0].id);
 });
 
 test('folder devices continue processing all children when the folder has its own media', async () => {
 	const project = await openFolder('<Devices><Compressor deviceRole="audioFX"><Threshold value="-18" unit="decibel"/></Compressor></Devices>');
-	const bus = project.mixer.groups.find(bus => bus.id === project.trackFolders[0]!.id)!;
+	const bus = project.mixer.groups.find(bus => bus.id === project.trackFolders[0].id)!;
 	assert.deepEqual(bus.effects.map(effect => effect.type), ['compressor']);
 	assert.ok(project.tracks.every(track => track.type !== 'audio' || !track.effects.length));
 });

@@ -27,7 +27,7 @@ for (const selectAudio of [false, true]) {
 		host.state.selectedTrackId = 'labels';
 		await createAudioGeneratorService(host.dependencies).generateSignal('tone', { durationSeconds: 0.4 });
 		assert.equal(host.commits.length, 1);
-		const applied = applySoundscaperProjectCommand(project, host.commits[0]!.command, { now });
+		const applied = applySoundscaperProjectCommand(project, host.commits[0].command, { now });
 		assert.deepEqual(applied.tracks.find(track => track.id === 'labels'), project.tracks[1]);
 		if (selectAudio) {
 			assert.equal(applied.tracks.length, 2);

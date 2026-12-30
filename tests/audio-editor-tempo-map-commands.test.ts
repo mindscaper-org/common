@@ -141,7 +141,7 @@ test('locking a dense musical map reads each held boundary once', () => {
 	assert.deepEqual(locked.tempoMap.events.map(({ samplePosition }) => samplePosition), expected);
 	const overlapping = createCurrentAudioEditorProject({
 		now: CREATED_AT, tempoMap: { mode: 'musical', events: [
-			events[0]!, { ...events[1]!, beat: { num: 1, den: 480_000 } },
+			events[0], { ...events[1], beat: { num: 1, den: 480_000 } },
 		] },
 	});
 	assert.throws(() => apply(overlapping, createSetTempoMapModeCommand('sampleLocked')), /positions must increase/u);
@@ -164,7 +164,7 @@ test('sample-locked reconciliation validates the sample in the beat derivation p
 	assert.equal(reads, 2 * 63);
 	assert.deepEqual(tempoMap.events[63]?.beat, { num: 125, den: 2 });
 	const malformed = { ...tempoMap, events: [
-		tempoMap.events[0]!, { ...tempoMap.events[1]!, samplePosition: '24000' },
+		tempoMap.events[0], { ...tempoMap.events[1], samplePosition: '24000' },
 	] };
 	assert.throws(() => set({ ...project, tempoMap: malformed }, { type: 'tempo/set', bpm: 90 }), /positions must increase|samplePosition/u);
 });
@@ -241,7 +241,7 @@ test('a musical batch proves exact inverse closure at each changed tempo event',
 	assert.ok(exactQuanta < 5 * size, `checked ${exactQuanta} sample quanta across ${size} events`);
 	assert.deepEqual(edited.tempoMap.events.slice(1).map(({ beat }) => beat), commands.map(({ event }) => event.beat));
 	assert.throws(() => apply(project, { type: 'batch', commands: [
-		commands[0]!,
+		commands[0],
 		createAddTempoEventCommand({ id: 'overflow', beat: { num: 1, den: Number.MAX_SAFE_INTEGER }, bpm }),
 		createRemoveTempoEventCommand('overflow'),
 	] }), /safe rational denominator/u);

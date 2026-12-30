@@ -95,8 +95,8 @@ test('frame conversion preserves alpha, authored grades, cancellation and canoni
 			const pixels = applyPreparedManagedSdrByteFrameV1(prepared, { width: 16, height: 16, pixels: original }, output);
 			for (let offset = 0; offset < pixels.length; offset += 4) {
 				const linear = applyPreparedManagedSdrGradeStackLinearChannelsV1(prepared,
-					original[offset]! / 255, original[offset + 1]! / 255,
-					original[offset + 2]! / 255, original[offset + 3]! / 255);
+					original[offset] / 255, original[offset + 1] / 255,
+					original[offset + 2] / 255, original[offset + 3] / 255);
 				const expected = encodeManagedSdrLinearChannelsV1(linear[0], linear[1], linear[2], linear[3], output);
 				assert.deepEqual([...pixels.slice(offset, offset + 4)], expected.map((value) => Math.round(value * 255)));
 			}

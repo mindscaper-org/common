@@ -39,7 +39,7 @@ test('musical extent and inverse closure use the same validated tempo boundaries
 	const reads = watchBeats(events);
 	assert.equal(validateProjectFoundation(project, MEDIA), true);
 	assert.equal(reads(), 2 * events.length);
-	const root = events[0]!;
+	const root = events[0];
 	const last = events.at(-1)!;
 	assert.throws(() => validateProjectFoundation({
 		...project, tempoMap: { mode: 'musical', events: [
@@ -58,7 +58,7 @@ test('sample-locked inverse closure shares held-beat authority validation', () =
 	const reads = watchBeats(events);
 	assert.equal(validateProjectFoundation(project, MEDIA), true);
 	assert.equal(reads(), 2 * events.length);
-	const root = events[0]!;
+	const root = events[0];
 	const final = { id: 'terminal', beat: { num: Number.MAX_SAFE_INTEGER, den: 24_000 },
 		bpm: { num: 997, den: 1 }, samplePosition: Number.MAX_SAFE_INTEGER };
 	assert.throws(() => validateProjectFoundation({
@@ -83,11 +83,11 @@ test('tempo and signature stable IDs are admitted once per persisted map', conte
 	assert.equal(validateProjectFoundation(project, MEDIA), true);
 	assert.deepEqual(reads, { tempo: events.length, signature: events.length });
 	assert.throws(() => validateProjectFoundation({
-		...project, tempoMap: { mode: 'musical', events: [events[0]!, { ...events[1]!, id: events[0]!.id }] },
+		...project, tempoMap: { mode: 'musical', events: [events[0], { ...events[1], id: events[0].id }] },
 	}, MEDIA), /duplicate ID/u);
 	const signatures = project.signatureMap.events;
 	assert.throws(() => validateProjectFoundation({
-		...project, signatureMap: { events: [signatures[0]!, { ...signatures[1]!, id: signatures[0]!.id }] },
+		...project, signatureMap: { events: [signatures[0], { ...signatures[1], id: signatures[0].id }] },
 	}, MEDIA), /duplicate ID/u);
 });
 
@@ -103,7 +103,7 @@ test('musical labels reuse the tempo lookup throughout foundation validation', (
 	assert.equal(validateProjectFoundation({ ...withLabels, tempoMap: project.tempoMap },
 		{ ...MEDIA, tracks: withLabels.tracks }), true);
 	assert.ok(reads() <= 4 * events.length, `read ${reads()} tempo beats`);
-	const collapsedLabel = { ...labels[0]!, endBeat: { num: 1, den: 1_000_000 } };
+	const collapsedLabel = { ...labels[0], endBeat: { num: 1, den: 1_000_000 } };
 	assert.throws(() => validateProjectFoundation({ ...withLabels, tempoMap: project.tempoMap },
 		{ ...MEDIA, tracks: [{ ...withLabels.tracks[0], labels: [collapsedLabel] }] }), /ordered positive runtime range/u);
 });
@@ -120,7 +120,7 @@ test('foundation validation uses one read of each authoritative sample-locked ev
 	assert.equal(reads, events.length);
 	for (const samplePosition of [0, -1, 24_000.5, '24000', Number.MAX_SAFE_INTEGER + 1]) {
 		assert.throws(() => validateProjectFoundation({
-			...project, tempoMap: { mode: 'sampleLocked', events: [events[0]!, { ...events[1]!, samplePosition }] },
+			...project, tempoMap: { mode: 'sampleLocked', events: [events[0], { ...events[1], samplePosition }] },
 		}, MEDIA), /sample.*(position|integer)/iu);
 	}
 });
@@ -138,10 +138,10 @@ test('foundation tempo ordering uses the exact geometry of canonically reduced b
 	assert.equal(validateProjectFoundation(project, MEDIA), true);
 	assert.ok(exactBeats <= 3, `created ${exactBeats} exact records for beat 64`);
 	assert.throws(() => validateProjectFoundation({
-		...project, tempoMap: { mode: 'musical', events: [events[0]!, events[2]!, events[1]!] },
+		...project, tempoMap: { mode: 'musical', events: [events[0], events[2], events[1]] },
 	}, MEDIA), /beats must.*increas/iu);
 	assert.throws(() => validateProjectFoundation({
-		...project, tempoMap: { mode: 'musical', events: [events[0]!, { ...events[1]!, beat: { num: 2, den: 2 } }] },
+		...project, tempoMap: { mode: 'musical', events: [events[0], { ...events[1], beat: { num: 2, den: 2 } }] },
 	}, MEDIA), /canonically reduced/u);
 });
 

@@ -70,7 +70,7 @@ for (const custom of [false, true, 'send-only'] as const) for (const channelCoun
 				for (const [channel, samples] of channels.entries()) {
 					assert.equal(samples.length, 4800);
 					const expected = name === 'Original.wav' ? channel ? -.125 : .25 : programme(channel);
-					for (let frame = 256; frame < 4544; frame++) assert.ok(Math.abs(samples[frame]! - expected) < 1e-6);
+					for (let frame = 256; frame < 4544; frame++) assert.ok(Math.abs(samples[frame] - expected) < 1e-6);
 				}
 			});
 		} finally { await controller.dispose(); await native.dispose(); }
@@ -80,7 +80,7 @@ for (const custom of [false, true, 'send-only'] as const) for (const channelCoun
 			const output = await renderStoredProject(native, store, clipboardProject(controller.project), 4800);
 			assert.equal(output.numberOfChannels, 2);
 			for (let channel = 0; channel < 2; channel++) for (let frame = 256; frame < 4544; frame++)
-				assert.ok(Math.abs(output.getChannelData(channel)[frame]! - programme(channel)) < 1e-6, `channel ${channel}, frame ${frame}`);
+				assert.ok(Math.abs(output.getChannelData(channel)[frame] - programme(channel)) < 1e-6, `channel ${channel}, frame ${frame}`);
 		}
 	});
 }

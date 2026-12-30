@@ -69,7 +69,7 @@ test('memoized digest is revalidated against the stored content authority', asyn
 		'project-a', fixture.source, new AbortController().signal,
 	);
 	fixture.metadata = { ...fixture.metadata, sourceToken: 'generation-b' };
-	fixture.chunks[0]!.channels[0]![0] = 42;
+	fixture.chunks[0].channels[0][0] = 42;
 	const relinked = await access.resolveSourceSha256(
 		'project-a', fixture.source, new AbortController().signal,
 	);
@@ -94,8 +94,8 @@ test('bounded range reading opens only intersecting exact-generation chunks', as
 	);
 
 	assert.deepEqual(fixture.randomReads, [0, 1]);
-	assert.deepEqual([...channels[0]!], [3, 4, 5, 6]);
-	assert.deepEqual([...channels[1]!], [103, 104, 105, 106]);
+	assert.deepEqual([...channels[0]], [3, 4, 5, 6]);
+	assert.deepEqual([...channels[1]], [103, 104, 105, 106]);
 	assert.equal(fixture.sessionReleases, 1);
 	assert.equal(fixture.expectedMetadata, fixture.metadata);
 	access.dispose();

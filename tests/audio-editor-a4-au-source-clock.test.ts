@@ -32,7 +32,7 @@ test('AU source-clock probing retains unknown-length recordings and rejects unqu
 	const bytes = new Uint8Array(await sunPcmAu48_000Fixture().arrayBuffer()), view = new DataView(bytes.buffer);
 	view.setUint32(8, 0xffff_ffff); assert.equal(inspectDecodedAudioSampleRate(bytes), 48_000);
 	for (const [offset, value] of [[4, 23], [4, bytes.length + 1], [8, bytes.length], [12, 8], [16, 0], [20, 0], [20, 65]]) {
-		const changed = bytes.slice(); new DataView(changed.buffer).setUint32(offset!, value!);
+		const changed = bytes.slice(); new DataView(changed.buffer).setUint32(offset, value);
 		assert.equal(inspectDecodedAudioSampleRate(changed), null, `Invalid AU header at ${offset} cannot pin a native clock.`);
 	}
 	assert.equal(inspectDecodedAudioSampleRate(bytes.subarray(0, 23)), null);

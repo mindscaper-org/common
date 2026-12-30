@@ -185,7 +185,7 @@ test('capture spans form one positive contiguous stream beginning at the loop bo
 test('planning snapshots caller arrays and records without mutation or aliasing', () => {
 	const mutable = request();
 	const plan = planExactTakeCycleCapture(mutable);
-	((mutable.captureSpans as Record<string, unknown>[])[1]!).endSample = 151;
+	((mutable.captureSpans as Record<string, unknown>[])[1]).endSample = 151;
 	(mutable.takeIds as string[])[0] = 'changed';
 	assert.equal(plan.passes[0]?.fragments[1]?.captureEndSample, 200);
 	assert.equal(plan.passes[0]?.takeId, 'take-1');

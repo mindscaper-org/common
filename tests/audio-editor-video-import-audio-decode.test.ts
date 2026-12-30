@@ -39,7 +39,7 @@ test('a QuickTime signed-16 PCM programme retains its full decoded audio beyond 
 	assert.equal(programmeFrameCount, 57_600);
 	assert.equal(decodedAudio.sampleRate, 48_000);
 	assert.equal(decodedAudio.channels?.length, 1);
-	const plane = decodedAudio.channels[0]!;
+	const plane = decodedAudio.channels[0];
 	assert.equal(plane.length, 57_600);
 	const signed = Buffer.alloc(plane.length * 2);
 	for (const [frame, value] of plane.entries()) signed.writeInt16LE(Math.round(value * 32768), frame * 2);

@@ -14,7 +14,7 @@ test('an explicitly silent detector cannot fall back to programme audio', () => 
 			const gate = new DynamicsProcessor({ processorOptions: { type: 'gate', params } });
 			const output = [new Float32Array(128)];
 			gate.process([[programme], detector], [output]);
-			assert.ok(output[0]!.every(value => Math.abs(value - .00005) < 1e-9));
+			assert.ok(output[0].every(value => Math.abs(value - .00005) < 1e-9));
 		}
 		const selfDetected = new DynamicsProcessor({ processorOptions: { type: 'gate', params } });
 		const output = [new Float32Array(128)];

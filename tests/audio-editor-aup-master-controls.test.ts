@@ -85,7 +85,7 @@ async function renderComparison(context: TestContext, inputs: readonly { project
 		for (const input of inputs) {
 			const buffers = new Map<string, AudioBuffer>();
 			for (const [id, channels] of input.pcm) {
-				const buffer = audio.createBuffer(channels.length, channels[0]!.length, RATE);
+				const buffer = audio.createBuffer(channels.length, channels[0].length, RATE);
 				channels.forEach((channel, index) => buffer.getChannelData(index).set(channel));
 				buffers.set(id, buffer);
 			}
@@ -114,9 +114,9 @@ function audacityStereoPlayback(project: ReturnType<typeof programme>, samples: 
 			const channels = samples.get(clip.sourceId);
 			assert.equal(channels?.length, 2);
 			for (const [channel, destination] of output.entries()) {
-				const source = channels[channel]!;
+				const source = channels[channel];
 				for (let frame = 0; frame < clip.sourceDurationFrames; frame++) {
-					destination[start + frame] = destination[start + frame]! + Math.fround(gain * source[clip.sourceStartFrame + frame]!);
+					destination[start + frame] = destination[start + frame] + Math.fround(gain * source[clip.sourceStartFrame + frame]);
 				}
 			}
 		}
@@ -127,10 +127,10 @@ function audacityStereoPlayback(project: ReturnType<typeof programme>, samples: 
 function assertPlaybackSamples(actual: readonly Float32Array[], expected: readonly Float32Array[]) {
 	assert.equal(actual.length, expected.length);
 	for (const [channel, received] of actual.entries()) {
-		const reference = expected[channel]!;
+		const reference = expected[channel];
 		assert.equal(received.length, reference.length);
 		for (const [frame, sample] of received.entries()) {
-			assert.ok(Math.abs(sample - reference[frame]!) < 1e-8, `channel ${channel}, frame ${frame}: ${sample} versus ${reference[frame]}`);
+			assert.ok(Math.abs(sample - reference[frame]) < 1e-8, `channel ${channel}, frame ${frame}: ${sample} versus ${reference[frame]}`);
 		}
 	}
 }
@@ -157,7 +157,7 @@ for (const generation of ['aup3', 'aup4'] as const) for (const [gain, mute] of [
 		assert.ok(expected && actual);
 		assertPlaybackSamples(actual, expected);
 		assertPlaybackSamples(audacityStereoPlayback(reopened.project, reopened.pcm), expected);
-		assert.equal(actual[0]!.some(sample => Math.abs(sample) >= 1e-8), !mute);
+		assert.equal(actual[0].some(sample => Math.abs(sample) >= 1e-8), !mute);
 	});
 }
 
@@ -181,7 +181,7 @@ test('ordinary master mute exports silent native tracks with imported WAV fades 
 		const track = reopened.project.tracks.find(track => track.type === 'audio' && track.clipIds.length);
 		assert.ok(track?.mute && !track.solo);
 		assert.equal(track.gain, 1);
-		assert.deepEqual(reopened.pcm.get(reopened.project.clips[0]!.sourceId), stereo);
+		assert.deepEqual(reopened.pcm.get(reopened.project.clips[0].sourceId), stereo);
 		const reports = new Map(reopened.report.items.map(item => [item.code, item.disposition]));
 		assert.equal(reports.get('MASTER_MUTE_CONVERTED'), 'converted');
 		assert.equal(reports.has('MASTER_MUTE_OMITTED'), false);
@@ -196,7 +196,7 @@ test('ordinary master mute exports silent native tracks with imported WAV fades 
 test('master mute reaches every retained overlap lane while leaving independent controls and empty tracks intact', async () => {
 	const initial = programme(1, true, 1);
 	const project = createSoundscaperProject({ id: initial.id, sampleRate: initial.sampleRate, master: initial.master, sources: initial.sources,
-		clips: [...initial.clips, { ...initial.clips[0]!, id: 'overlap', timelineStartFrame: 40 }],
+		clips: [...initial.clips, { ...initial.clips[0], id: 'overlap', timelineStartFrame: 40 }],
 		tracks: [{ ...initial.tracks[0], clipIds: ['clip-a', 'overlap'] }, initial.tracks[1],
 			{ id: 'empty', clipIds: [], gain: 4, opaqueExtensions: { aup4EmptyTrackGain: 12 } }],
 	});

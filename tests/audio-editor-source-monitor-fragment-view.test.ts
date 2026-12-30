@@ -80,10 +80,10 @@ test('Programme disposal still releases later picture URLs when an earlier revoc
 });
 
 test('owned Programme can normalize a complete video-only fragment picture clock', async () => {
-	const [fragment, fragmentWithAudio] = [videoOnlyFragmentedAvcFixture(), sourceMonitorFragmentedMedia()[1]!]
+	const [fragment, fragmentWithAudio] = [videoOnlyFragmentedAvcFixture(), sourceMonitorFragmentedMedia()[1]]
 		.map(({ buffer, mimeType }) => new Blob([Uint8Array.from(buffer)], { type: mimeType }));
-	const original = fragment!;
-	const withAudio = fragmentWithAudio!;
+	const original = fragment;
+	const withAudio = fragmentWithAudio;
 	const blobs = new Map<string, Blob>();
 	const playback = createVideoPicturePlaybackUrls({
 		createObjectURL(body) { blobs.set('fragment-picture', body); return 'fragment-picture'; },
@@ -143,7 +143,7 @@ test('hybrid AV1 playback keeps all authored packets and requires its original d
 	const flags = av1Configuration + 7;
 	const obu = av1Configuration + 10;
 	assert.equal(await prepareFragmentPlaybackView(patched(flags, 0x10), timing, signal), null);
-	assert.equal(await prepareFragmentPlaybackView(patched(obu, buffer[obu]! ^ 1), timing, signal), null);
+	assert.equal(await prepareFragmentPlaybackView(patched(obu, buffer[obu] ^ 1), timing, signal), null);
 });
 
 test('a decoder failure can retire the exact Programme picture URL and its underlying source', async () => {

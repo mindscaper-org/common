@@ -46,10 +46,10 @@ test('Scape size approval preserves STORE consistency and exact streamed metadat
 	const input = fixture();
 	let prompts = 0;
 	const options = { confirmFileSizeWarning: async () => { prompts += 1; return true; } };
-	input.entries[0]!.compressedSize -= 1;
+	input.entries[0].compressedSize -= 1;
 	await assert.rejects(readScapeArchiveEnvelope(input.entries, { maximumExpandedBytes: 1 }, undefined, [], false, options), /inconsistent/);
 	assert.equal(prompts, 0);
-	input.entries[0]!.uncompressedSize -= 1;
+	input.entries[0].uncompressedSize -= 1;
 	await assert.rejects(readScapeArchiveEnvelope(input.entries, { maximumManifestBytes: 1 }, undefined, [], false, options), /read limit/);
 	assert.equal(input.reads(), 1);
 });

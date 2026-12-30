@@ -26,7 +26,7 @@ test('actual pinned WASM generated chroma graph retains independent RGB goldens 
 });
 
 test('actual pinned WASM graph exactly matches bounded CPU over all256 mixed RGB/alpha and ordered chroma/global operations',async()=>{
-	const source=new Uint8Array(createFixtureArray(256, (n)=>[n,(n*17)%256,255-n,[0,1,127,255][n%4]!]).flat());
+	const source=new Uint8Array(createFixtureArray(256, (n)=>[n,(n*17)%256,255-n,[0,1,127,255][n%4]]).flat());
 	for(const effects of [[createVideoEffect('chroma-v1',{params:{saturation:12.5,vibrance:-37.125}})],
 		[createVideoEffect('chroma-v1',{params:{vibrance:73.25,saturation:-33.3}})],
 		[createVideoEffect('white-balance-v1',{params:{temperature:73}}),createVideoEffect('chroma-v1',{params:{vibrance:100}})],

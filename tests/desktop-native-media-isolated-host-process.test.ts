@@ -40,8 +40,8 @@ test('the media invoker uses its machine-authenticated loader closure, fd3, and 
 		'evaluated-rgba-frame-pack', 'staged-audio-mix',
 	]);
 	await Promise.all([
-		writeInput(handle.inputs[0]!.sink, Buffer.from('video-body')),
-		writeInput(handle.inputs[1]!.sink, Buffer.from('audio-body')),
+		writeInput(handle.inputs[0].sink, Buffer.from('video-body')),
+		writeInput(handle.inputs[1].sink, Buffer.from('audio-body')),
 	]);
 	const result = await handle.completion;
 	assert.equal(result.exitCode, 0, result.stderr);
@@ -52,8 +52,8 @@ test('the media invoker uses its machine-authenticated loader closure, fd3, and 
 
 	const duplicate = createIsolatedNativeMediaHostProcessInvoker(fixture.descriptor)(invocation);
 	await Promise.all([
-		writeInput(duplicate.inputs![0]!.sink, Buffer.from('changed-video')),
-		writeInput(duplicate.inputs![1]!.sink, Buffer.from('changed-audio')),
+		writeInput(duplicate.inputs![0].sink, Buffer.from('changed-video')),
+		writeInput(duplicate.inputs![1].sink, Buffer.from('changed-audio')),
 	]);
 	assert.notEqual((await duplicate.completion).exitCode, 0);
 	assert.equal(String(await readFile(outputPath)), 'video-body|audio-body');
@@ -88,8 +88,8 @@ test('WebM verification reads only its private output directory and preserves no
 	for (const duplicate of [false, true]) {
 		const handle = invoke(invocation);
 		await Promise.all([
-			writeInput(handle.inputs![0]!.sink, Buffer.from(duplicate ? 'changed' : 'video-body')),
-			writeInput(handle.inputs![1]!.sink, Buffer.from('audio-body')),
+			writeInput(handle.inputs![0].sink, Buffer.from(duplicate ? 'changed' : 'video-body')),
+			writeInput(handle.inputs![1].sink, Buffer.from('audio-body')),
 		]);
 		if (duplicate) await assert.rejects(handle.completion, /EEXIST/u);
 		else {
@@ -165,7 +165,7 @@ test('the linked WebM encoders verify their output under machine isolation', {
 				liveInput: { transport: 'native-pipe' as const, byteLength: carrier.length } }],
 		};
 		const handle = createIsolatedNativeMediaHostProcessInvoker(fixture.descriptor)(invocation);
-		await writeInput(handle.inputs![0]!.sink, carrier);
+		await writeInput(handle.inputs![0].sink, carrier);
 		const result = await handle.completion;
 		assert.equal(result.exitCode, 0, result.stdout + result.stderr);
 		const identity = JSON.parse(result.stdout) as { sha256: string };
@@ -279,7 +279,7 @@ async function stageElfClosure(executable: string, runtime: string): Promise<voi
 	]);
 	const interpreter = /Requesting program interpreter:\s*([^\]]+)/u.exec(programHeaders)?.[1];
 	if (!interpreter) throw new Error('The dynamic media fixture has no ELF interpreter.');
-	const paths = new Set<string>([interpreter]);
+	const paths = new Set([interpreter]);
 	for (const match of dependencies.matchAll(/\/[^\s()]+/gu)) {
 		try { await access(match[0]); paths.add(match[0]); } catch { /* virtual dependency */ }
 	}

@@ -71,7 +71,7 @@ for (const { label, channels, map } of [
 	assert.equal(admitted.sampleRate, 48_000); assert.equal(admitted.masterChannels, 2);
 	assert.deepEqual([source.name, source.sampleRate, source.channelCount, source.frameCount], ['Stereo.wav', 48_000, selection.length, 4800]);
 	assert.deepEqual([admitted.clips[0]?.timelineStartFrame, admitted.clips[0]?.sourceStartFrame, admitted.clips[0]?.sourceDurationFrames], [0, 0, 4800]);
-	const selectedPcm = selection.map(index => pcm[index]!);
+	const selectedPcm = selection.map(index => pcm[index]);
 	assertPcmChannelsEqual(await readCustodyPcm(store, source), selectedPcm, 'the selected SESX source samples');
 	const contribution = normalizeSourceProvenance(source.provenance).contributions[0]; assert.ok(contribution);
 	assert.deepEqual(contribution.origin, { kind: 'local-file', originalFileName: 'Stereo.wav', byteLength: wave.byteLength,

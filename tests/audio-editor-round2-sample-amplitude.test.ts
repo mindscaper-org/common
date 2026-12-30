@@ -12,7 +12,7 @@ test('a pencil screen displacement accounts for linear waveform vertical magnifi
 					getBoundingClientRect: () => ({ height: 120, top: 0 }) };
 				const point = samplePointAtPointer({ clientX: 10, clientY }, lane,
 					{ timelineStartFrame: 0, durationFrames: 10 }, { channelCount: 1 }, () => 5);
-				assert.equal(point.value, value! / 2 ** zoom);
+				assert.equal(point.value, value / 2 ** zoom);
 				assert.equal(point.timelineFrame, 5);
 			}
 		}

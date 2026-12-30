@@ -49,7 +49,7 @@ test('guided highlight preparation authenticates linked A/V and emits bounded JS
 	assert.ok(result.audioWave);
 	assert.equal(result.embeddings, null);
 	assert.equal(result.reviewVideo.mediaType, 'video/mp4');
-	assert.equal(result.reviewVideo.bytes, fixture.preparedVideo.inputs[0]!.bytes);
+	assert.equal(result.reviewVideo.bytes, fixture.preparedVideo.inputs[0].bytes);
 	assert.deepEqual(result.reviewVideo.fence, fixture.videoFence);
 	assert.equal(result.video.mediaType,
 		'application/vnd.soundscaper.highlight-video-signals+json');

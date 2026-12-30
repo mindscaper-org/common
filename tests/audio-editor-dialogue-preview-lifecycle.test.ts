@@ -10,7 +10,7 @@ import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 test('a real dialogue preview survives the initial stopped state while loading its project', async context => {
 	const native = createNodeWebAudioEngineFactory(context), lifetime = new EditorControllerLifetime(); lifetime.markReady();
 	const preview = createDialogueAlignmentPreview(lifetime, native.createEngine, async () => {}, async audio => {
-		const buffer = new AudioBuffer({ numberOfChannels: audio.channels.length, sampleRate: audio.sampleRate, length: audio.channels[0]!.length });
+		const buffer = new AudioBuffer({ numberOfChannels: audio.channels.length, sampleRate: audio.sampleRate, length: audio.channels[0].length });
 		for (const [index, channel] of audio.channels.entries()) buffer.getChannelData(index).set(channel);
 		return buffer;
 	});

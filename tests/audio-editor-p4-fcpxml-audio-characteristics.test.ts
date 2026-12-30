@@ -21,7 +21,7 @@ for (const [sampleRate, channels, rate, layout] of [
 	const result = await exportProjectFcpxml({ getProject: () => project, state: {}, fileService: { saveFile(request) {
 		assert.equal(request.purpose, 'interchange'); assert.ok(request.blob instanceof Blob); files.push(request.blob);
 	} } });
-	assert.ok(result); assert.equal(files.length, 1); assert.equal(await files[0]!.text(), result.text);
+	assert.ok(result); assert.equal(files.length, 1); assert.equal(await files[0].text(), result.text);
 	const root = parseXmlDocument(result.text, { maximumBytes: 1_000_000, maximumDepth: 16, maximumElements: 1000, maximumTextBytes: 1_000_000 }, { allowedSimpleDoctype: 'fcpxml' });
 	const library = childElement(root, 'library'); assert.ok(library);
 	const event = childElement(library, 'event'); assert.ok(event);

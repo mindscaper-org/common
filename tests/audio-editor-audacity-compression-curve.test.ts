@@ -16,8 +16,8 @@ function points(path: string): Point[] {
 function yAt(line: readonly Point[], x: number): number {
 	const upper = line.findIndex(point => point[0] >= x);
 	assert.ok(upper > 0, 'the plotted curve spans the requested input');
-	const [leftX, leftY] = line[upper - 1]!;
-	const [rightX, rightY] = line[upper]!;
+	const [leftX, leftY] = line[upper - 1];
+	const [rightX, rightY] = line[upper];
 	return leftY + (rightY - leftY) * (x - leftX) / (rightX - leftX);
 }
 
@@ -26,7 +26,7 @@ test('Audacity compression curve uses dB axes and closes its fill at the graph f
 	const line = points(curve.line);
 	assert.deepEqual(line[0], [0, 100]);
 	assert.deepEqual(line.at(-1), [100, 25]);
-	assert.ok(line.every(([x, y], index) => index === 0 || x > line[index - 1]![0] && y <= line[index - 1]![1]));
+	assert.ok(line.every(([x, y], index) => index === 0 || x > line[index - 1][0] && y <= line[index - 1][1]));
 	assert.deepEqual(points(curve.area), [[0, 100], ...line, [100, 100]]);
 	assert.ok(curve.area.endsWith(' Z'));
 });

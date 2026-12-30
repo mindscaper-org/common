@@ -56,7 +56,7 @@ for (const authenticated of [false, true]) for (const edit of ['none', 'pencil',
 	const active = result.sources.find(item => item.id === result.clips[0]?.sourceId); assert.ok(active);
 	const edited = (await store.readSourceChunk(active.storageKey, 0))?.channels[0]; assert.ok(edited);
 	if (edit === 'pencil') assert.equal(edited[1], .75);
-	if (edit !== 'none') assert.ok(edited.some((value, frame) => Math.abs(value - pcm[frame]!) > .01), 'the public edit must change physical PCM');
+	if (edit !== 'none') assert.ok(edited.some((value, frame) => Math.abs(value - pcm[frame]) > .01), 'the public edit must change physical PCM');
 	const saved = await exportScapeProject(result, store, { externalMedia: true }); assert.ok(saved.blob);
 	assert.equal(saved.manifest.assets.find(asset => asset.sourceId === active.id)?.encoding, edit === 'none' ? 'external-file-v1' : 'audio-f32le-chunks-v1');
 	if (edit !== 'none') {

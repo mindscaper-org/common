@@ -56,7 +56,7 @@ for (const buttons of [2, 4]) test(`the mounted workspace resize completes its p
 		await begin(1, 450);
 		dispatch('pointermove', 1, 460);
 		dispatch('pointerup', 1, 460, 0, 0);
-		assert.equal(saved[0]!.geometry.width, 370, 'healthy primary completion publishes its ordinary geometry');
+		assert.equal(saved[0].geometry.width, 370, 'healthy primary completion publishes its ordinary geometry');
 		await begin(2, 460);
 		dispatch('pointermove', 2, 472);
 		assert.equal(style.width, '382px');
@@ -64,7 +64,7 @@ for (const buttons of [2, 4]) test(`the mounted workspace resize completes its p
 		assert.equal(saved.length, 1, 'another pointer cannot finish the active primary resize');
 		dispatch('pointermove', 2, 472, 0, buttons);
 		assert.equal(saved.length, 2, 'native primary release is a pointermove while another mouse button remains held');
-		assert.equal(saved[1]!.geometry.width, 382);
+		assert.equal(saved[1].geometry.width, 382);
 		dispatch('pointermove', 2, 492, -1, buttons);
 		dispatch('pointerup', 2, 492, buttons === 4 ? 1 : 2, 0);
 		assert.equal(style.width, '382px', 'later auxiliary movement cannot change the completed resize');
@@ -72,7 +72,7 @@ for (const buttons of [2, 4]) test(`the mounted workspace resize completes its p
 		await begin(4, 472);
 		dispatch('pointermove', 4, 482, -1, 1, 'touch');
 		dispatch('pointerup', 4, 482, 0, 0, 'touch');
-		assert.equal(saved[2]!.geometry.width, 392, 'a subsequent ordinary touch resize still publishes once');
+		assert.equal(saved[2].geometry.width, 392, 'a subsequent ordinary touch resize still publishes once');
 	} finally {
 		await act(async () => root.unmount());
 		restoreReact();

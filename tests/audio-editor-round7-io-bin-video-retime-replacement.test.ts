@@ -39,7 +39,7 @@ for (const curve of ['reverse', 'ramp', 'bin-freeze'] as const) test(`ordinary r
 			sourceStartFrame: { num: 0, den: 1 }, startVelocity: { num: 0, den: 1 }, endVelocity: { num: 2, den: 1 } })
 			: createFramescaperVideoRetimeFreezeCommandRetime({ ...base, scope: 'project-bin', sourceFrame: { num: 2, den: 1 } });
 	const { replaced, source } = replace('keep-spacing', command);
-	const video = curve === 'bin-freeze' ? replaced.projectBin.clips[0]! : replaced.clips.find(clip => clip.id === 'video-clip')!;
+	const video = curve === 'bin-freeze' ? replaced.projectBin.clips[0] : replaced.clips.find(clip => clip.id === 'video-clip')!;
 	const preview = projectBinVideoPreviewModel(replaced, video, replaced.sources.find(candidate => candidate.id === source.id)!);
 	assert.ok(preview?.sourceTimeAtFrame);
 	assert.equal(preview.sourceTimeAtFrame(0), curve === 'ramp' ? 0 : 0.2);
@@ -53,7 +53,7 @@ function replace(mode: 'keep-spacing' | 'contract-gaps', command: FramescaperVid
 		contentSha256: '34'.repeat(32), sampleFrameCount: 12_800, sourceFrameCount: 4, frameRate: { num: 15, den: 1 }, width: 96, height: 54 });
 	const template = createVideoClip({ id: 'template', sourceId: source.id, title: 'Short camera', binItemId: 'replacement',
 		sequenceStartFrame: 0, sequenceFrameCount: 3, sourceInFrame: 0, sourceFrameCount: 4 },
-	{ projectSampleRate: project.sampleRate, sequence: project.sequences[0]!, source });
+	{ projectSampleRate: project.sampleRate, sequence: project.sequences[0], source });
 	const replaced = applyFramescaperProjectCommand(PROFILE, project, { type: 'batch', commands: [
 		{ type: 'source/add', source },
 		{ type: 'project-bin/replace-media', clipId: 'bin-video', replacements: [{ oldSourceId: 'video-source', newSourceId: source.id }],

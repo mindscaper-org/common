@@ -9,11 +9,11 @@ test('source effects persist full media without changing the main timeline selec
 	const commits: Array<{ command: AudioEditorCommand; options: EffectResultCommitOptions }> = [];
 	let written: Float32Array | null = null;
 	const service = createSelectionEffectResultService({
-		expandSourceResult: async (_target, channels) => [Float32Array.of(1, ...channels[0]!, 6)],
+		expandSourceResult: async (_target, channels) => [Float32Array.of(1, ...channels[0], 6)],
 		SOURCE_CHUNK_FRAMES: 65_536,
 		assertAudacityEffectOutput: () => {}, audioSelectionEffectLabel: () => 'Effect',
-		bufferFromChannels: async (channels, sampleRate) => ({ length: channels[0]!.length, sampleRate,
-			numberOfChannels: channels.length, getChannelData: (index: number) => channels[index]!,
+		bufferFromChannels: async (channels, sampleRate) => ({ length: channels[0].length, sampleRate,
+			numberOfChannels: channels.length, getChannelData: (index: number) => channels[index],
 		}),
 		cacheSourceBuffer: () => {}, commit: (command, options) => { commits.push({ command, options }); },
 		copy: { audioAnalysisFailed: '', audioAnalysisWorkerFailed: '', audioBufferUnsupported: '', audacityProjectTooLong: '',
@@ -39,11 +39,11 @@ test('source effects persist full media without changing the main timeline selec
 		}, channels: [Float32Array.of(2, 3, 4, 5)],
 	}], 'audacity-amplify');
 	assert.deepEqual(written, Float32Array.of(1, 2, 3, 4, 5, 6));
-	const commit = commits[0]!;
+	const commit = commits[0];
 	assert.equal(commit.command.type, 'batch');
 	if (commit.command.type !== 'batch') return;
 	assert.equal(commit.command.commands.length, 1);
-	const command = commit.command.commands[0]!;
+	const command = commit.command.commands[0];
 	assert.equal(command.type, 'source/process-audio');
 	if (command.type !== 'source/process-audio') return;
 	assert.equal(command.source.frameCount, 6);

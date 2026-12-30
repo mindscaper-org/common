@@ -135,7 +135,7 @@ async function mountDialog() {
 	return { dom, running, imports, button, unmount, closes: () => closes,
 		settings: () => [...dom.container.querySelectorAll('select').map(select => Reflect.get(reactProps(select), 'value')), ...numbers().map(input => input.value)],
 		async choose(file: File) { await act(async () => { reactProps(dom.one('input')).onChange({ currentTarget: { files: [file] } }); }); },
-		async number(index: number, value: string) { await act(async () => { reactProps(numbers()[index]!).onChange({ currentTarget: { value } }); }); },
+		async number(index: number, value: string) { await act(async () => { reactProps(numbers()[index]).onChange({ currentTarget: { value } }); }); },
 		async click(label: string) { await act(async () => { reactProps(button(label)).onClick(); await Promise.all(running); }); },
 		async submit() { await act(async () => { reactProps(dom.one('form')).onSubmit({ preventDefault() {} }); await Promise.all(running); }); },
 		async replaceProject() { generation += 1; await render(); },

@@ -55,7 +55,7 @@ test('Project Bin native Import offers source media without CUE sheets or label 
 		assert.ok(importButton);
 		await act(async () => { reactProps(importButton).onClick(); await operation; });
 		assert.equal(panels.length, 1);
-		const offered = panels[0]!.filters.flatMap(filter => filter.extensions);
+		const offered = panels[0].filters.flatMap(filter => filter.extensions);
 		for (const extension of ['wav', 'aifc', 'wave', 'bw64', 'flac', 'wv', 'mp4', 'm4v', 'webm']) {
 			assert.ok(offered.includes(extension), `Project Bin must still offer ${extension}`);
 			assert.equal(acceptsFile(purpose, `recording.${extension}`), true);

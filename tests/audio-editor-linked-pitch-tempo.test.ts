@@ -67,9 +67,9 @@ test('buffered, streamed, and source preview plans bypass cached pitch renders f
 				sourceResolver: () => { throw new Error('Linked playback must not use a StaffPad cache.'); },
 			});
 			assert.equal(plans.length, 1);
-			assert.equal(plans[0]!.playbackRate, 2);
-			assert.equal(plans[0]!.segmentDuration, 1);
-			assert.equal(plans[0]!.offsetFrame, 0);
+			assert.equal(plans[0].playbackRate, 2);
+			assert.equal(plans[0].segmentDuration, 1);
+			assert.equal(plans[0].offsetFrame, 0);
 		}
 	}
 });
@@ -110,7 +110,7 @@ test('fast linked rates preserve adjacent sample markers as distinct rational po
 	const point = (outer: number, source: number) => ({ outer: { num: outer, den: 1 }, source: { num: source, den: 1 }, mode: 'forward' as const });
 	const harness = createHarness({ warpMap: { feature: 'audio-warp', points: [point(0, 0), point(1, 1), point(96_000, 48_000)] } });
 	harness.service.setClipTimePitch('clip', { linkPitchAndTempo: true, speedRatio: 1_000 });
-	const marker = normalizeAudioWarpMap(harness.clip().warpMap).points[1]!;
+	const marker = normalizeAudioWarpMap(harness.clip().warpMap).points[1];
 	assert.deepEqual(marker.outer, { num: 1, den: 1_000 });
 	assert.deepEqual(marker.source, { num: 1, den: 1 });
 });
@@ -135,5 +135,5 @@ function createHarness(clipChanges: Readonly<Record<string, unknown>> = {}, temp
 		analyzeChannels: async () => ({ peakAmplitude: 1, integratedLufs: -14 }), sourceBuffers: new Map(), createId: (prefix) => `${prefix}-id`,
 		commit: (command: AudioEditorCommand) => { project = applyEditorCommand(project, command); return project; },
 	});
-	return { service, project: () => project, clip: () => projectForRuntimeConsumers(project).clips[0]! };
+	return { service, project: () => project, clip: () => projectForRuntimeConsumers(project).clips[0] };
 }

@@ -76,7 +76,7 @@ export async function importAndReopenAudio(context: TestContext, file: File, opt
 		const samples = createFixtureArray(descriptor.channelCount, () => [] as number[]);
 		for await (const chunk of store.readSourceChunks(descriptor.storageKey)) {
 			assert.equal(chunk.channels.length, samples.length);
-			for (let channel = 0; channel < samples.length; channel++) samples[channel]!.push(...chunk.channels[channel]!);
+			for (let channel = 0; channel < samples.length; channel++) samples[channel].push(...chunk.channels[channel]);
 		}
 		return samples.map(channel => Float32Array.from(channel));
 	}

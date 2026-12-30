@@ -136,11 +136,11 @@ test('project admission validates MIDI carriers before accepting a persisted doc
 	const track = createMidiTrack({ id: 'track', clipIds: [clip.id] });
 	const project = createAudioEditorProjectV17({ sources: [source], clips: [{ ...clip }], tracks: [{ ...track }] });
 	const invalid = structuredClone(project) as unknown as { clips: { opaqueExtensions: Record<string, unknown> }[] };
-	invalid.clips[0]!.opaqueExtensions[MIDI_EXTENSION_KEY] = { version: 1, notes: [{ ...note, pitch: 200 }] };
+	invalid.clips[0].opaqueExtensions[MIDI_EXTENSION_KEY] = { version: 1, notes: [{ ...note, pitch: 200 }] };
 	assert.throws(() => validateAudioEditorProjectV17(invalid), /pitch/iu);
-	invalid.clips[0]!.opaqueExtensions[MIDI_EXTENSION_KEY] = { version: 1, notes: [{ ...note, startFrame: 95_000 }] };
+	invalid.clips[0].opaqueExtensions[MIDI_EXTENSION_KEY] = { version: 1, notes: [{ ...note, startFrame: 95_000 }] };
 	assert.throws(() => validateAudioEditorProjectV17(invalid), /fallback/iu);
-	invalid.clips[0]!.opaqueExtensions[MIDI_EXTENSION_KEY] = null;
+	invalid.clips[0].opaqueExtensions[MIDI_EXTENSION_KEY] = null;
 	assert.throws(() => validateAudioEditorProjectV17(invalid), /object/iu);
 });
 

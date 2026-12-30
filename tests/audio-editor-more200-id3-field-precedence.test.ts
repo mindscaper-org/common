@@ -34,7 +34,7 @@ for (const format of ['wav', 'mp3', 'flac', 'ogg-vorbis', 'opus', 'wavpack'] as 
 			? new Blob([Uint8Array.from(encodeWav([samples], { sampleRate: 48_000, metadata: requestMetadata }))])
 			: await embedAudioFileMetadata(new Blob([await encodeDedicatedAudioPcm({ format,
 				input: new Uint8Array(samples.buffer), frameCount: samples.length, sampleRate: 48_000, channelCount: 1,
-				settings: settingsByFormat[format]!, maximumOutputBytes: 1024 ** 2 }, { loadPayload: async (_format: BrowserDedicatedAudioFormat, url: URL) => new Uint8Array(await readFile(url)) })]), format, requestMetadata);
+				settings: settingsByFormat[format], maximumOutputBytes: 1024 ** 2 }, { loadPayload: async (_format: BrowserDedicatedAudioFormat, url: URL) => new Uint8Array(await readFile(url)) })]), format, requestMetadata);
 		const input = format === 'wavpack' ? null : new Input({ source: new BlobSource(body), formats: ALL_FORMATS });
 		try {
 			const tags = input ? await input.getMetadataTags() : await readApeMetadataTags(body);

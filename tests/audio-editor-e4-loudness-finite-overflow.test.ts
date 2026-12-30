@@ -20,10 +20,10 @@ for (const frequency of [1000, 8000]) test(`LUFS normalizes finite hot float WAV
 		48_000, { targetLufs: -23, dualMono: false });
 	const output = applyAudacityEffect('audacity-loudness-normalization', channels, 48_000,
 		{ targetLufs: -23, dualMono: false });
-	assert.ok(output[0]!.every(Number.isFinite));
-	const peak = Math.max(...output[0]!.map(Math.abs));
+	assert.ok(output[0].every(Number.isFinite));
+	const peak = Math.max(...output[0].map(Math.abs));
 	assert.ok(peak > .04 && peak < .11, `normalization should produce ordinary audible PCM, got ${peak}`);
-	const error = Math.max(...output[0]!.map((sample, frame) => Math.abs(sample - reference[0]![frame]!)));
+	const error = Math.max(...output[0].map((sample, frame) => Math.abs(sample - reference[0][frame])));
 	assert.ok(error < .0001, `uniform amplitude must not change the normalized waveform: ${error}`);
 	assertPcmChannelsEqual(channels, [before], 'the original immutable source is not changed');
 });

@@ -14,7 +14,7 @@ interface Bridge {
 }
 
 function preload(invoke: (channel: string, value: unknown) => Promise<unknown>): Promise<Bridge> {
-	return desktopCodecPreloadContext<Bridge>(invoke);
+	return desktopCodecPreloadContext(invoke);
 }
 
 test('save declarations reach main-process warning admission above 65 GiB while unsafe counts fail before IPC', async () => {

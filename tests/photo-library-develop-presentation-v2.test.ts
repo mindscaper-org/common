@@ -55,7 +55,7 @@ for (const resolution of ['proxy', 'full'] as const) test(`current ${resolution}
 
 test('complete prepared requests are detached before waits and strict legacy admission never upgrades', async () => {
 	const barrier = deferred<void>(), develop = recipe(), sourceTargets = targets(), request = { photoId: 'photo', develop, ...sourceTargets };
-	const prepared = preparePhotoDevelopPresentationViewV2(request); develop.effects[0]!.enabled = false; develop.effects[0]!.params.lut.size = 3; request.photoId = 'mutated';
+	const prepared = preparePhotoDevelopPresentationViewV2(request); develop.effects[0].enabled = false; develop.effects[0].params.lut.size = 3; request.photoId = 'mutated';
 	let received = ''; const owner = new PhotoLibraryDevelopPresentationV2({ beforePresent: barrier.promise,
 		readPreview: async id => { received = id; return { outcome: 'missing' }; }, loadProxy: async () => createPhotoDevelopRenderRuntimeV2(), clear() {} });
 	owner.setView(prepared); barrier.resolve(); await owner.drain(); assert.equal(received, 'photo');

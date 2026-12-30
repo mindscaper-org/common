@@ -25,7 +25,7 @@ test('OTIO import keeps exact sample placement and source trims with fractional 
 	assert.equal(document.dropFrame, true);
 	assert.deepEqual(document.tracks[0]?.clips[0]?.start, { num: 48001, den: 48000 });
 	assert.deepEqual(document.tracks[0]?.clips[0]?.sourceStart, { num: 4001, den: 16000 });
-	const plan = buildTimelineInterchangeProject(document, { createStableId: ids(), media: new Map([['media/sound.wav', audioProject.sources[0]!]]) });
+	const plan = buildTimelineInterchangeProject(document, { createStableId: ids(), media: new Map([['media/sound.wav', audioProject.sources[0]]]) });
 	const project = createCurrentAudioEditorProject(plan.project);
 	assert.equal(project.clips[0]?.timelineStartFrame, 48001);
 	assert.equal(project.clips[0]?.durationFrames, 24002);
@@ -197,7 +197,7 @@ test('paired EDL A/V selectors retain source comments on both imported tracks', 
 
 test('EDL camera source timecode is rebased to the probed media origin before binding its trims', () => {
 	const document = parseTimelineInterchange('camera.edl', '* FPS: 25/1\n001 CAMERA V C 01:00:01:00 01:00:02:00 01:00:00:00 01:00:01:00\n* SOURCE FILE: camera.mov\n');
-	const mediaId = document.media[0]!.id;
+	const mediaId = document.media[0].id;
 	const plan = buildTimelineInterchangeProject(document, { createStableId: ids(), media: new Map([[mediaId, {
 		kind: 'video', id: 'camera', storageKey: 'camera', sampleRate: 48000, sampleFrameCount: 480000, sourceFrameCount: 250,
 		width: 320, height: 180, frameRate: { num: 25, den: 1 }, characteristics: { startTimecode: { negative: false, hours: 1, minutes: 0, seconds: 0, frames: 0, dropFrame: false } },

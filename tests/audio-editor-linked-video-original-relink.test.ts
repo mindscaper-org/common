@@ -356,7 +356,7 @@ async function relinkFixture(
 	source: LinkedVideoOriginalSource = videoSource(),
 ) {
 	const databaseName = `linked-video-relink-${Date.now()}-${Math.random()}`;
-	const snapshots = new Map<string, Readonly<{ blob: Blob; locatorRevision: string }>>([
+	const snapshots = new Map([
 		[OLD_LOCATOR_ID, snapshot(originalBody, OLD_LOCATOR_REVISION)],
 	]);
 	const loads: Array<Readonly<{ locatorId: string; expectedRevision: string | null }>> = [];

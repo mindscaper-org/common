@@ -24,12 +24,12 @@ for (const mode of [123, 124, 125, 126, 127]) for (const sustain of [false, true
 		const { controller, pcm } = await midiControllerPcmFixture();
 		context.after(async () => { await controller.dispose(); });
 		await controller.actions.project.importFiles([channelModeFile(mode, sustain)]);
-		const clip = controller.project!.clips[0]!;
-		const note = readMidiClip(clip)!.notes[0]!;
+		const clip = controller.project!.clips[0];
+		const note = readMidiClip(clip)!.notes[0];
 		assert.equal(note.durationFrames, 24_000, 'the admitted file already releases its key at half a second');
 		await controller.actions.midi.updateNote(clip.id, note.id, { durationFrames: 96_000 });
 		const updated = controller.project!.clips.find(value => value.id === clip.id)!;
-		assert.equal(readMidiClip(updated)!.notes[0]!.durationFrames, 96_000, 'the authored edit remains intact');
+		assert.equal(readMidiClip(updated)!.notes[0].durationFrames, 96_000, 'the authored edit remains intact');
 		const samples = Float32Array.from(pcm.get(updated.sourceId)!.flatMap(chunk => [...chunk]));
 		assert.ok(peak(samples, 4800, 9600) > 0.02, 'the original key onset remains audible');
 		if (sustain) assert.ok(peak(samples, 30_000, 40_000) > 0.02, 'pedal-held sound survives key release');

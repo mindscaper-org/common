@@ -53,7 +53,7 @@ function fixture(options: Readonly<{ withoutLane?: boolean }> = {}) {
 			timebase: 'absolute-samples', points: [{ id: 'a', position: 0, value: .2 },
 				{ id: 'b', position: 192_000, value: .8 }, { id: 'c', position: 480_000, value: .8 }],
 			segments: [{ kind: 'hold' }, { kind: 'hold' }] }] });
-	const lane = project.automationLanes[0]!, events: Event[] = [];
+	const lane = project.automationLanes[0], events: Event[] = [];
 	if (options.withoutLane) project = createSoundscaperProject({ ...project, automationLanes: [] });
 	const context = { currentTime: 1, sampleRate: 48_000 };
 	const registry = new ScheduledParameterRegistry();
@@ -61,7 +61,7 @@ function fixture(options: Readonly<{ withoutLane?: boolean }> = {}) {
 		setValueAtTime(value: number, time: number) { events.push({ value, time }); },
 		linearRampToValueAtTime(value: number, time: number) { events.push({ value, time }); },
 		cancelScheduledValues(time: number) {
-			for (let index = events.length - 1; index >= 0; index--) if (events[index]!.time >= time) events.splice(index, 1);
+			for (let index = events.length - 1; index >= 0; index--) if (events[index].time >= time) events.splice(index, 1);
 		},
 	} as AudioParam);
 	scheduleAutomationLaneV21(lane, registry, { fromFrame: 0, toFrame: 480_000, contextStartTime: 0,

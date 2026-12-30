@@ -43,23 +43,23 @@ test('Ardour File Open restores explicitly named stereo port maps on a single au
 		assert.deepEqual(edge.channelMap, expectedMap);
 		return audioBufferChannels(await engine.renderMix({ startFrame: 28_000, endFrame: 32_000, includeTail: false })).map(channel => channel.slice());
 	};
-	const expected = await openAndRender(session([[targetNames[0]!], [targetNames[1]!]], [[sourceNames[0]!], [sourceNames[1]!]]), [0, 1]);
-	assert.ok(expected[1]![1000]! > expected[0]![1000]!);
-	const crossed = [expected[1]!, expected[0]!];
-	const crossedSession = session([[targetNames[1]!], [targetNames[0]!]], [[sourceNames[1]!], [sourceNames[0]!]]);
+	const expected = await openAndRender(session([[targetNames[0]], [targetNames[1]]], [[sourceNames[0]], [sourceNames[1]]]), [0, 1]);
+	assert.ok(expected[1][1000] > expected[0][1000]);
+	const crossed = [expected[1], expected[0]];
+	const crossedSession = session([[targetNames[1]], [targetNames[0]]], [[sourceNames[1]], [sourceNames[0]]]);
 	assertPcmChannelsEqual(await openAndRender(crossedSession, [1, 0]), crossed);
-	assertPcmChannelsEqual(await openAndRender(session([[targetNames[1]!], []], [[sourceNames[1]!], []]), [1, 0]), crossed);
-	assertPcmChannelsEqual(await openAndRender(session([[], []], [[sourceNames[1]!], [sourceNames[0]!]]), [1, 0]), crossed);
-	const leftOnly = session([[targetNames[0]!], []], [[sourceNames[0]!], []]);
+	assertPcmChannelsEqual(await openAndRender(session([[targetNames[1]], []], [[sourceNames[1]], []]), [1, 0]), crossed);
+	assertPcmChannelsEqual(await openAndRender(session([[], []], [[sourceNames[1]], [sourceNames[0]]]), [1, 0]), crossed);
+	const leftOnly = session([[targetNames[0]], []], [[sourceNames[0]], []]);
 	assertPcmChannelsEqual(await openAndRender(leftOnly, [0, -1]),
-		[expected[0]!, new Float32Array(expected[0]!.length)]);
+		[expected[0], new Float32Array(expected[0].length)]);
 	assertPcmChannelsEqual(await openAndRender(leftOnly.replace(`<Port name="${targetNames[1]}" type="audio"></Port>`, ''), [0, 1]), expected);
 	const additionalInputClaim = `<Route id="100" name="Other" default-type="audio"><IO direction="Input">
 		<Port name="Other/audio_in 1" type="audio"><Connection other="${sourceNames[0]}"/></Port></IO></Route>`;
 	assertPcmChannelsEqual(await openAndRender(crossedSession.replace('</Routes>', `${additionalInputClaim}</Routes>`), [0, 1]), expected);
-	assertPcmChannelsEqual(await openAndRender(session([[targetNames[0]!], [targetNames[0]!]], [[sourceNames[0]!, sourceNames[1]!], []]), [0, 1]), expected);
-	assertPcmChannelsEqual(await openAndRender(session([[targetNames[0]!], ['Return/unrecognized']], [[sourceNames[0]!], []]), [0, 1]), expected);
-	const twoAux = session([[targetNames[0]!], [targetNames[1]!]], [[sourceNames[0]!], [sourceNames[1]!]])
+	assertPcmChannelsEqual(await openAndRender(session([[targetNames[0]], [targetNames[0]]], [[sourceNames[0], sourceNames[1]], []]), [0, 1]), expected);
+	assertPcmChannelsEqual(await openAndRender(session([[targetNames[0]], ['Return/unrecognized']], [[sourceNames[0]], []]), [0, 1]), expected);
+	const twoAux = session([[targetNames[0]], [targetNames[1]]], [[sourceNames[0]], [sourceNames[1]]])
 		.replace('</IO></Route></Routes>', `</IO><IO direction="Output">
 			<Port name="Return/audio_out 1" type="audio"/><Port name="Return/audio_out 2" type="audio"/>
 		</IO></Route><Route id="100" name="Other" default-type="audio"><IO direction="Input">

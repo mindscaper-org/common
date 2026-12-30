@@ -32,7 +32,7 @@ for (const change of ['track', 'activation', 'instrument'] as const) test(`Instr
 	host.close();
 	if (change === 'track') selectedTrackId = 'second';
 	else if (change === 'activation') generation.activate('project');
-	else controller.project = { ...controller.project, tracks: [createMidiTrack({ id: 'first', instrument: 'square' }), controller.project.tracks[1]!] };
+	else controller.project = { ...controller.project, tracks: [createMidiTrack({ id: 'first', instrument: 'square' }), controller.project.tracks[1]] };
 	host.open('native-instrument-manage');
 	assert.notEqual(host.dialogRuntime, original);
 	assert.equal(host.dialogRuntime.getState().pluginInstance, null, 'another owner must not inherit the old editor controls');

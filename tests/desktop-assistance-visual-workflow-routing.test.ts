@@ -200,7 +200,7 @@ function visualWorkflow(
 	const draft = assistanceWorkflowFixture({ jobId, workflowId: stageCase.workflowId,
 		settings, stageIds, models, inputs, outputs });
 	return validateAssistanceWorkflow({ ...draft, fence: { ...draft.fence, sourceRanges: [{
-		...draft.fence.sourceRanges[0]!, slotId: 'primary-video', mediaKind: 'video',
+		...draft.fence.sourceRanges[0], slotId: 'primary-video', mediaKind: 'video',
 		sourceSampleRate: null,
 	}] } });
 }
@@ -251,7 +251,7 @@ async function createModelService(
 		resolveModelPaths: async (modelId: string) => {
 			const fixture = MODELS.find((candidate) => candidate.modelId === modelId)!;
 			return Object.fromEntries(fixture.artifacts.map(({ fileName }) => [
-				fileName.split('.')[0]!, join(root, fixture.modelId, fileName),
+				fileName.split('.')[0], join(root, fixture.modelId, fileName),
 			]));
 		},
 	});
@@ -264,11 +264,11 @@ function writingRuntime(
 		seen.push(request);
 		const body = request.task === 'image-text-embedding'
 			? Uint8Array.of(1, 2, 3, 4) : new TextEncoder().encode('{"frames":[]}');
-		await writeFile(request.outputs[0]!.path, body);
+		await writeFile(request.outputs[0].path, body);
 		return Object.freeze({ outcome: 'completed' as const, outputs: Object.freeze([
-			Object.freeze({ claimId: request.outputs[0]!.reservation.claimId,
-				role: request.outputs[0]!.reservation.role,
-				mediaType: request.outputs[0]!.reservation.mediaType,
+			Object.freeze({ claimId: request.outputs[0].reservation.claimId,
+				role: request.outputs[0].reservation.role,
+				mediaType: request.outputs[0].reservation.mediaType,
 				byteLength: body.byteLength,
 				sha256: fixtureSha256(body) }),
 		]) });

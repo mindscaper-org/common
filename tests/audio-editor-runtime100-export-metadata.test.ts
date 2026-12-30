@@ -12,7 +12,7 @@ test('R07 DAWproject metadata prepares only requested folded tag names in one tr
 	Object.assign(tags, { Producer: 'First producer', PRODUCER: 'Later producer', COMPOSER: 'Composer' });
 	const captured: ReturnType<typeof createDawprojectExport>[] = [];
 	const count = visits('find', () => { captured.push(createDawprojectExport({ project: { sampleRate: 48_000, tracks: [], clips: [], sources: [], metadata: { tags } } })); });
-	const result = captured[0]!;
+	const result = captured[0];
 	const digest = createHash('sha256').update(result.metadataXml).digest('hex');
 	context.diagnostic(`R07 tag find visits: ${count}; metadata digest: ${digest}`);
 	assert.equal(digest, 'eeb1f544744279500a7d3ed080ab501cb717c83633fbae7f1c8e64684401ea85');

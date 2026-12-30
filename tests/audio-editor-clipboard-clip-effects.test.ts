@@ -34,14 +34,14 @@ for (const transfer of ['paste', 'duplicate'] as const) for (const bypassed of [
 	} else await controller.actions.edit.duplicate();
 	const result = clipboardProject(controller.project), pasted = result.clips.find(clip => clip.id !== 'clip');
 	assert.ok(pasted);
-	assert.deepEqual(pasted.effects, project.clips[0]!.effects);
+	assert.deepEqual(pasted.effects, project.clips[0].effects);
 	assert.equal(pasted.effectsActive, !bypassed);
 	const start = Number(pasted.timelineStartFrame);
 	const rendered = await engine.renderMix({ startFrame: start, endFrame: start + 4800, includeTail: false });
-	const output = audioBufferChannels(rendered)[0]!;
+	const output = audioBufferChannels(rendered)[0];
 	const expectedPeak = bypassed ? 250 : 2650;
-	assert.ok(Math.abs(output[expectedPeak]!) > .2, 'the pasted audio must keep its original echo timing');
-	assert.ok(Math.abs(output[bypassed ? 2650 : 250]!) < .001);
+	assert.ok(Math.abs(output[expectedPeak]) > .2, 'the pasted audio must keep its original echo timing');
+	assert.ok(Math.abs(output[bypassed ? 2650 : 250]) < .001);
 });
 
 for (const mode of ['local', 'missing', 'mapped'] as const) test(`pasted clip controls preserve playable ${mode} guide state`, async context => {
@@ -59,7 +59,7 @@ for (const mode of ['local', 'missing', 'mapped'] as const) test(`pasted clip co
 	controller.actions.timeline.clearSelection(); controller.actions.transport.seek(9600);
 	await controller.actions.edit.paste();
 	const project = clipboardProject(controller.project), pasted = project.clips.find(clip => clip.id !== 'clip')!;
-	const effect = (pasted.effects as readonly EngineEffect[])[0]!;
+	const effect = (pasted.effects as readonly EngineEffect[])[0];
 	assert.equal(effect.enabled, mode !== 'missing');
 	const guideId = mode === 'missing' ? null : mode === 'local' ? 'guide' : project.tracks.find(track => track.name === 'Guide')!.id;
 	assert.equal(effect.context?.controlTrackId, guideId);
@@ -69,10 +69,10 @@ for (const mode of ['local', 'missing', 'mapped'] as const) test(`pasted clip co
 	const sourceDescriptor = project.sources.find(source => source.id === pasted.sourceId)!;
 	assert.ok(sourceDescriptor.kind === 'audio');
 	const channels = await readCustodyPcm(store, sourceDescriptor);
-	const buffer = new AudioBuffer({ numberOfChannels: channels.length, length: channels[0]!.length, sampleRate: sourceDescriptor.sampleRate });
+	const buffer = new AudioBuffer({ numberOfChannels: channels.length, length: channels[0].length, sampleRate: sourceDescriptor.sampleRate });
 	channels.forEach((channel, index) => buffer.copyToChannel(new Float32Array(channel), index));
 	engine.loadProject(projectForRuntimeConsumers(project), new Map([[pasted.sourceId, buffer]]));
 	const start = Number(pasted.timelineStartFrame);
 	const rendered = await engine.renderMix({ startFrame: start, endFrame: start + 4800, includeTail: false });
-	assert.ok(audioBufferChannels(rendered)[0]!.some(value => Math.abs(value) > .1));
+	assert.ok(audioBufferChannels(rendered)[0].some(value => Math.abs(value) > .1));
 });

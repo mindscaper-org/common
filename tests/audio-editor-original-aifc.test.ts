@@ -26,8 +26,8 @@ test('desktop Overwrite Original retains the AIFF-C profile and mono programme l
 	let classicPcm: Float32Array | undefined;
 	const variants = [
 		...files.map(file => ({ file, name: file.name, edit: 'none' as const })),
-		{ file: files[1]!, name: 'hard-right pan and half gain', edit: 'pan' as const },
-		{ file: files[2]!, name: 'authored stereo reverb', edit: 'reverb' as const },
+		{ file: files[1], name: 'hard-right pan and half gain', edit: 'pan' as const },
+		{ file: files[2], name: 'authored stereo reverb', edit: 'reverb' as const },
 	];
 	for (const { file, name, edit } of variants) await context.test(name, async subtest => {
 		const native = await nativeOriginalImportFixture(file);
@@ -68,9 +68,9 @@ test('desktop Overwrite Original retains the AIFF-C profile and mono programme l
 				return (await createWavBlobPcmChunkReader(blob, { descriptor: format }).readChunk(0)).channels;
 			};
 			const [left, right] = await render('preserve');
-			assert.ok(left && right && left.some((sample, frame) => Math.abs(sample - right[frame]!) > .0001));
+			assert.ok(left && right && left.some((sample, frame) => Math.abs(sample - right[frame]) > .0001));
 			const [folded] = await render('mono');
-			assert.ok(folded?.some((sample, frame) => Math.abs(sample - samples[frame]!) > .0001));
+			assert.ok(folded?.some((sample, frame) => Math.abs(sample - samples[frame]) > .0001));
 			expected = folded;
 		}
 		assert.equal(controller.actions.export.overwriteOriginalAvailable(), true);
@@ -87,7 +87,7 @@ test('desktop Overwrite Original retains the AIFF-C profile and mono programme l
 		assert.ok(pcm);
 		// Compare the programme interior beyond the renderer's existing boundary fades.
 		const error = pcm.slice(256, -256).reduce((maximum, sample, frame) =>
-			Math.max(maximum, Math.abs(sample - expected[frame + 256]!)), 0);
+			Math.max(maximum, Math.abs(sample - expected[frame + 256])), 0);
 		assert.ok(error <= 2 ** -23, `interior PCM differs by ${error}`);
 		if (edit === 'none') {
 			if (!classicPcm) classicPcm = pcm;

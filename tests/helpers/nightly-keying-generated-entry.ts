@@ -38,13 +38,13 @@ export function nightlyKeyingGeneratedEntry(source: string, specPath: string): s
 				|| !isArrayLiteralExpression(declaration.initializer) || declaration.initializer.elements.length !== 1) {
 				throw new TypeError('The generated keying fixture requires exactly one literal entry point.');
 			}
-			entries.push(readEntry(declaration.initializer.elements[0]!, specPath));
+			entries.push(readEntry(declaration.initializer.elements[0], specPath));
 		}
 		forEachChild(node, visit);
 	}
 	visit(parsed);
 	if (entries.length !== 1) throw new TypeError('The generated keying fixture requires exactly one maintained build.');
-	return entries[0]!;
+	return entries[0];
 }
 
 function readEntry(value: Expression, specPath: string): string {

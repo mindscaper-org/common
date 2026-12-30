@@ -36,7 +36,7 @@ test('SigLIP visual prototypes produce canonical non-biometric tags and strip pr
 	assert.deepEqual(classified.tags.map((tags) => tags.map(({ tag }) => tag)), [
 		['person'], ['outdoor'],
 	]);
-	assert.ok(classified.tags.every((tags) => tags[0]!.score === 1));
+	assert.ok(classified.tags.every((tags) => tags[0].score === 1));
 });
 
 test('visual tag classification rejects absent, malformed, or non-versioned prototype custody', () => {

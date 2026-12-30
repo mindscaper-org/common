@@ -357,7 +357,7 @@ test('canonicalization preserves simple buffers and downmixes multichannel input
 	const downmixed = await canonicalizeBuffer(surround, audioContextFixture(), null, copy);
 	assert.equal(downmixed.numberOfChannels, 2);
 	assert.ok([...downmixed.getChannelData(0), ...downmixed.getChannelData(1)]
-		.every((value, index) => Math.abs(value - [1, 0, 0, 1][index]!) < 1e-7));
+		.every((value, index) => Math.abs(value - [1, 0, 0, 1][index]) < 1e-7));
 	const centre = await canonicalizeBuffer(bufferFixture([
 		Float32Array.of(0), Float32Array.of(0), Float32Array.of(1),
 	]), audioContextFixture(), null, copy);
@@ -377,8 +377,8 @@ test('canonicalization uses the declared L/R/C/LFE/Ls/Rs layout for 5.1 input', 
 		Float32Array.of(0), Float32Array.of(0), Float32Array.of(1),
 		Float32Array.of(0), Float32Array.of(0), Float32Array.of(0),
 	]), audioContextFixture(), null, copy);
-	assert.ok(Math.abs(centre.getChannelData(0)[0]! - Math.SQRT1_2 * 0.5) < 1e-7);
-	assert.ok(Math.abs(centre.getChannelData(1)[0]! - Math.SQRT1_2 * 0.5) < 1e-7);
+	assert.ok(Math.abs(centre.getChannelData(0)[0] - Math.SQRT1_2 * 0.5) < 1e-7);
+	assert.ok(Math.abs(centre.getChannelData(1)[0] - Math.SQRT1_2 * 0.5) < 1e-7);
 
 	const lfe = await canonicalizeBuffer(bufferFixture([
 		Float32Array.of(0), Float32Array.of(0), Float32Array.of(0),

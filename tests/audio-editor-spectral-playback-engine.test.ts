@@ -87,10 +87,10 @@ test('frequency audition filters the listening mix after metering without changi
 		assert.deepEqual(path.slice(1, 5).map((node) => [node.type, node.frequency?.value]), [
 			['highpass', 500], ['highpass', 500], ['lowpass', 2_000], ['lowpass', 2_000],
 		]);
-		assert.equal(path[0]!.gain?.value, 0.4);
+		assert.equal(path[0].gain?.value, 0.4);
 		assert.equal(path.at(-1), context.destination);
-		assert.ok(path[1]!.Q!.value < 0, 'Web Audio high/low pass Q uses decibels');
-		assert.ok(path[2]!.Q!.value > 0);
+		assert.ok(path[1].Q!.value < 0, 'Web Audio high/low pass Q uses decibels');
+		assert.ok(path[2].Q!.value > 0);
 		assert.deepEqual(project, original);
 	} finally {
 		await engine.dispose();
@@ -134,12 +134,12 @@ test('narrow frequency rectangles have unity peak and equal minus-three-dB edges
 		try {
 			await engine.play();
 			for (const [minimumFrequency, maximumFrequency] of [[500, 524], [sampleRate * 0.44, sampleRate * 0.48]]) {
-				engine.setPlaybackFrequencyRange({ minimumFrequency: minimumFrequency!, maximumFrequency: maximumFrequency! });
+				engine.setPlaybackFrequencyRange({ minimumFrequency: minimumFrequency, maximumFrequency: maximumFrequency });
 				const filters = listeningPath(host).slice(1, -1);
-				const center = filters[0]!.frequency!.value;
-				assert.ok(center > minimumFrequency! && center < maximumFrequency!);
+				const center = filters[0].frequency!.value;
+				assert.ok(center > minimumFrequency && center < maximumFrequency);
 				assert.ok(Math.abs(listeningResponseDb(host, center)) < 1e-8, 'the center must have unity gain');
-				for (const edge of [minimumFrequency!, maximumFrequency!]) {
+				for (const edge of [minimumFrequency, maximumFrequency]) {
 					assert.ok(Math.abs(listeningResponseDb(host, edge) + 10 * Math.log10(2)) < 1e-7,
 						`the ${edge} Hz edge must stay at -3 dB at ${sampleRate} Hz`);
 				}
@@ -172,7 +172,7 @@ test('Stop and Pause cancel staged audition while asynchronous playback startup 
 	for (const action of ['stop', 'pause'] as const) {
 		const { context, engine, host } = fixture();
 		let release!: () => void;
-		context.resume = () => new Promise<void>((resolve) => { release = resolve; });
+		context.resume = () => new Promise((resolve) => { release = resolve; });
 		try {
 			engine.setPlaybackFrequencyRange(BAND);
 			const pending = engine.play();
@@ -231,7 +231,7 @@ test('a band above the device Nyquist produces silence rather than restoring the
 		await engine.play();
 		const path = listeningPath(host);
 		assert.deepEqual(path.map((node) => node.kind), ['gain', 'gain', 'destination']);
-		assert.equal(path[1]!.gain?.value, 0);
+		assert.equal(path[1].gain?.value, 0);
 	} finally {
 		await engine.dispose();
 	}
@@ -279,7 +279,7 @@ test('loudness metering stays upstream of the listening filter', async () => {
 		engine.setPlaybackFrequencyRange(BAND);
 		await engine.play();
 		assert.equal(meter.connections[0], host.playbackOutputNode);
-		assert.equal(listeningPath(host)[1]!.kind, 'biquad');
+		assert.equal(listeningPath(host)[1].kind, 'biquad');
 	} finally {
 		await engine.dispose();
 	}
@@ -357,7 +357,7 @@ test('offline delivery retains the full mix while frequency audition is running'
 test('a canceled old startup cannot clear a newer audition', async () => {
 	const { context, engine, host } = fixture();
 	const releases: (() => void)[] = [];
-	context.resume = () => new Promise<void>((resolve) => { releases.push(resolve); });
+	context.resume = () => new Promise((resolve) => { releases.push(resolve); });
 	try {
 		engine.setPlaybackFrequencyRange(BAND);
 		const old = engine.play();
@@ -367,9 +367,9 @@ test('a canceled old startup cannot clear a newer audition', async () => {
 		engine.setPlaybackFrequencyRange(nextBand);
 		const next = engine.play();
 		await Promise.resolve();
-		releases[0]!();
+		releases[0]();
 		await old;
-		releases[1]!();
+		releases[1]();
 		await next;
 		assert.deepEqual(listeningPath(host).slice(1, -1).map((node) => node.frequency?.value), [100, 100, 1_000, 1_000]);
 	} finally {

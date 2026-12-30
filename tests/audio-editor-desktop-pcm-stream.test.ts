@@ -32,8 +32,8 @@ function bridge(writes: Uint8Array[], afterWrite: () => void = () => undefined) 
 }
 function samples() {
 	const channels = [new Float32Array(frames), new Float32Array(frames)];
-	for (let channel = 0; channel < 2; channel++) for (let index = 0; index < frames; index++) channels[channel]![index] = Math.sin(index * 0.17 + channel) * 1.25;
-	channels[0]!.set([-0, 2 ** -149, -(2 ** -149), NaN, Infinity, -Infinity], 127);
+	for (let channel = 0; channel < 2; channel++) for (let index = 0; index < frames; index++) channels[channel][index] = Math.sin(index * 0.17 + channel) * 1.25;
+	channels[0].set([-0, 2 ** -149, -(2 ** -149), NaN, Infinity, -Infinity], 127);
 	return channels;
 }
 
@@ -46,7 +46,7 @@ test('direct PCM packets equal float WAV staging bytes across arbitrary producer
 	const result = await encodeDesktopAudioStreamFile({ ...common, async producePcm(write) {
 		for (let first = 0; first < frames; first += 128) await write(channels.map((channel) => channel.subarray(first, Math.min(frames, first + 128))));
 	} }, native.stream);
-	assert.equal(directWrites.length, 3); assert.equal(directWrites[0]!.length, 16384 * 8);
+	assert.equal(directWrites.length, 3); assert.equal(directWrites[0].length, 16384 * 8);
 	assert.deepEqual(Buffer.concat(directWrites), Buffer.concat(baselineWrites));
 	assert.equal(native.deletes, 0); await result.cleanup(); await oldResult.cleanup(); assert.equal(native.deletes, 1);
 });

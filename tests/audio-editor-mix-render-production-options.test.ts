@@ -74,7 +74,7 @@ test('individual V21 prints retain their rack sidechain but exclude downstream b
 
 test('a frozen production track is atomically unfrozen and neutralized by an in-place individual print', () => {
 	const project = frozenProductionProject();
-	const voice = project.tracks[0]! as ControllerTrack;
+	const voice = project.tracks[0] as ControllerTrack;
 	let sequence = 0;
 	const prepared = prepareMixRenderOperationCommit(
 		project as unknown as ControllerProject,
@@ -90,7 +90,7 @@ test('a frozen production track is atomically unfrozen and neutralized by an in-
 	const applied = applySoundscaperProjectCommand(project, prepared.command, { now: NOW });
 	const printed = applied.tracks.find(({ id }) => id === 'voice')!;
 	assert.equal(Object.hasOwn(printed, 'audioFreeze'), false);
-	assert.deepEqual(printed.clipIds, [prepared.results[0]!.clipId]);
+	assert.deepEqual(printed.clipIds, [prepared.results[0].clipId]);
 	assert.deepEqual(printed.effects, []);
 	assert.deepEqual(applied.automationLanes, []);
 	assert.deepEqual(
@@ -123,15 +123,15 @@ test('two individual siblings execute immediately after their originals in one f
 	);
 	const applied = applyEditorCommand(project, prepared.command as AudioEditorCommand, { now: NOW });
 	assert.deepEqual(applied.tracks.map(({ id }) => id), [
-		'first', prepared.results[0]!.trackId, 'second', prepared.results[1]!.trackId, 'outside',
+		'first', prepared.results[0].trackId, 'second', prepared.results[1].trackId, 'outside',
 	]);
-	const nodes = applied.sequences[0]!.trackNodes;
+	const nodes = applied.sequences[0].trackNodes;
 	assert.deepEqual(nodes.map(({ id, parentFolderId }) => ({ id, parentFolderId })), [
 		{ id: 'folder', parentFolderId: null },
 		{ id: 'first', parentFolderId: 'folder' },
-		{ id: prepared.results[0]!.trackId, parentFolderId: 'folder' },
+		{ id: prepared.results[0].trackId, parentFolderId: 'folder' },
 		{ id: 'second', parentFolderId: 'folder' },
-		{ id: prepared.results[1]!.trackId, parentFolderId: 'folder' },
+		{ id: prepared.results[1].trackId, parentFolderId: 'folder' },
 		{ id: 'outside', parentFolderId: null },
 	]);
 });
@@ -150,8 +150,8 @@ test('combined folder renders are rehomed after the folder and route only to mas
 		);
 		prepared = routedCommit(project, prepared, () => ++sequence);
 		const applied = applySoundscaperProjectCommand(project, prepared.command, { now: NOW });
-		const trackId = prepared.results[0]!.trackId;
-		assert.deepEqual(applied.sequences[0]!.trackNodes.map(({ id, parentFolderId }) => ({
+		const trackId = prepared.results[0].trackId;
+		assert.deepEqual(applied.sequences[0].trackNodes.map(({ id, parentFolderId }) => ({
 			id, parentFolderId,
 		})), [
 			{ id: 'folder', parentFolderId: null },
@@ -167,7 +167,7 @@ test('combined folder renders are rehomed after the folder and route only to mas
 
 test('a destructive single combined folder print moves its compatible identity to the root', () => {
 	const project = folderedProductionProject();
-	const target = project.tracks[0]! as ControllerTrack;
+	const target = project.tracks[0] as ControllerTrack;
 	let sequence = 0;
 	let prepared = prepareMixRenderOperationCommit(
 		project as unknown as ControllerProject,
@@ -178,8 +178,8 @@ test('a destructive single combined folder print moves its compatible identity t
 	);
 	prepared = routedCommit(project, prepared, () => ++sequence);
 	const applied = applySoundscaperProjectCommand(project, prepared.command, { now: NOW });
-	assert.equal(prepared.results[0]!.trackId, 'first');
-	assert.deepEqual(applied.sequences[0]!.trackNodes.map(({ id, parentFolderId }) => ({
+	assert.equal(prepared.results[0].trackId, 'first');
+	assert.deepEqual(applied.sequences[0].trackNodes.map(({ id, parentFolderId }) => ({
 		id, parentFolderId,
 	})), [
 		{ id: 'folder', parentFolderId: null },
@@ -216,7 +216,7 @@ test('production route restatement removes combined sidechains and widens indivi
 	assert.equal(combinedOutgoing[0]?.destination.kind, 'master');
 
 	const individual = stage(false, false);
-	const siblingId = individual.prepared.results[0]!.trackId;
+	const siblingId = individual.prepared.results[0].trackId;
 	const siblingRoutes = individual.applied.mixer.edges.filter((edge) => edge.source.kind === 'track'
 		&& edge.source.id === siblingId);
 	assert.equal(siblingRoutes.some(({ destination }) => destination.kind === 'effect-sidechain'), true);

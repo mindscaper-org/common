@@ -33,7 +33,7 @@ function records() {
 		})),
 		ocr: [{
 			recordVersion: 1,
-			...AUTHORITY[0]!,
+			...AUTHORITY[0],
 			text: 'Quarterly launch plan',
 			confidence: 0.95,
 		}],
@@ -96,26 +96,26 @@ test('versioned records retain one exact jump through transcript, visual, and OC
 
 test('visual search records reject biometric tags, invented jumps, row aliases, and unsafe OCR', () => {
 	const biometric = records();
-	biometric.visual[0]!.tags = [{ tag: 'face-identity', score: 1 }] as never;
+	biometric.visual[0].tags = [{ tag: 'face-identity', score: 1 }] as never;
 	assert.throws(() => reviewAssistanceVisualSearchRecordsV1(biometric, AUTHORITY),
 		/non-biometric|tag|taxonomy/iu);
 
 	const extraIdentity = records();
-	Object.assign(extraIdentity.visual[0]!, { personName: 'Alice' });
+	Object.assign(extraIdentity.visual[0], { personName: 'Alice' });
 	assert.throws(() => reviewAssistanceVisualSearchRecordsV1(extraIdentity, AUTHORITY),
 		/field|record/iu);
 
 	const wrongJump = records();
-	wrongJump.visual[0]!.timelineFrame = 999;
+	wrongJump.visual[0].timelineFrame = 999;
 	assert.throws(() => reviewAssistanceVisualSearchRecordsV1(wrongJump, AUTHORITY),
 		/authority|timeline|jump/iu);
 
 	const wrongRow = records();
-	wrongRow.visual[1]!.embeddingRow = 0;
+	wrongRow.visual[1].embeddingRow = 0;
 	assert.throws(() => reviewAssistanceVisualSearchRecordsV1(wrongRow, AUTHORITY),
 		/embedding|row/iu);
 
 	const unsafeOcr = records();
-	unsafeOcr.ocr[0]!.text = 'unsafe\u0000text';
+	unsafeOcr.ocr[0].text = 'unsafe\u0000text';
 	assert.throws(() => reviewAssistanceVisualSearchRecordsV1(unsafeOcr, AUTHORITY), /OCR|text/iu);
 });

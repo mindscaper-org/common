@@ -200,7 +200,7 @@ test('explicit immutable history adoption shares hardened entries but keeps publ
 		});
 		assert.equal(historyClones, 0);
 		assert.equal(Object.isFrozen(first), true);
-		assert.equal(Object.isFrozen(first.undoStack[0]!.project.clips[0]), true);
+		assert.equal(Object.isFrozen(first.undoStack[0].project.clips[0]), true);
 		assert.throws(() => { first.present.title = 'Caller mutation'; }, TypeError);
 		const second = { ...first, present: project('first', 'Second', 'second-new') };
 		session.updateProjectHistory(initial.id, second, {

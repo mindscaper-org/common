@@ -25,7 +25,7 @@ void test('compatibility owner and requirement queries use prepared indexes and 
 		const work = { ownerReads, requirementReads, objectReads };
 		for (let revision = 1; revision <= 30; revision++) { await act(async () => root.render(<Harness revision={revision} />)); assert.equal(owners!('track', 'track3999')?.name, 'Track 3999'); assert.equal(affected!.get('requirement999')?.objects.length, 1); }
 		assert.deepEqual({ ownerReads, requirementReads, objectReads }, work); assert.equal(owners!('timeline', 'missing'), undefined);
-		index = { ...index, requirements: [{ ...index.requirements[0]!, omittedObjectCount: 3 }] }; await act(async () => root.render(<Harness revision={31} />));
+		index = { ...index, requirements: [{ ...index.requirements[0], omittedObjectCount: 3 }] }; await act(async () => root.render(<Harness revision={31} />));
 		assert.equal(affected!.get('requirement0')?.omittedObjectCount, 3);
 	} finally { await act(async () => root.unmount()); globals.IS_REACT_ACT_ENVIRONMENT = previous; dom.restore(); }
 });

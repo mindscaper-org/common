@@ -21,8 +21,8 @@ function nativeBuffer(channelCount = 6): AudioBuffer {
 	const channels = createFixtureArray(channelCount, (channel) => Float32Array.of(channel + .125, channel + .5));
 	return { length: 2, duration: 2 / 48_000, sampleRate: 48_000, numberOfChannels: channelCount,
 		getChannelData: channel => { assert.ok(channels[channel]); return channels[channel]; },
-		copyFromChannel(destination, channel, start = 0) { destination.set(channels[channel]!.subarray(start, start + destination.length)); },
-		copyToChannel(source, channel, start = 0) { channels[channel]!.set(source, start); },
+		copyFromChannel(destination, channel, start = 0) { destination.set(channels[channel].subarray(start, start + destination.length)); },
+		copyToChannel(source, channel, start = 0) { channels[channel].set(source, start); },
 	};
 }
 
@@ -50,7 +50,7 @@ test('other native backends, widths and codec headers keep their original channe
 	await backend(FIREFOX, async () => {
 		assert.equal(normalizeNativeContainerAudio(nativeBuffer(2), null, encoded).numberOfChannels, 2);
 		for (const offset of [0, 4, 5, 26, 27, 28, 29, 35, 39, 40]) {
-			const changed = encoded.slice(0); new Uint8Array(changed)[offset]! ^= 1;
+			const changed = encoded.slice(0); new Uint8Array(changed)[offset] ^= 1;
 			assert.ok(normalizeNativeContainerAudio(native, null, changed) === native);
 		}
 		assert.ok(normalizeNativeContainerAudio(native, null, encoded.slice(0, 57)) === native);
@@ -84,6 +84,6 @@ test('packet normalization preserves window geometry and original sample/iterato
 
 test('packet normalization retains unsupported width validation and upstream failures', async () => backend(FIREFOX, async () => {
 	const failure = new DOMException('Decode retired', 'AbortError');
-	const source = { async *[Symbol.asyncIterator](): AsyncGenerator<BrowserContainerAudioSample> { yield await Promise.reject<BrowserContainerAudioSample>(failure); } };
+	const source = { async *[Symbol.asyncIterator](): AsyncGenerator<BrowserContainerAudioSample> { yield await Promise.reject(failure); } };
 	await assert.rejects(async () => { for await (const sample of canonicalVorbisSamples(source, 6)) sample.close(); }, error => error === failure);
 }));

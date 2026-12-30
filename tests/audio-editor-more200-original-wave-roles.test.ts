@@ -41,7 +41,7 @@ for (const [channelCount, channelMask] of [[2, 5], [2, 9], [2, 0x30], [1, 1], [2
 		const required = new Set(['chooseFiles', 'releaseRead', 'releaseOriginalFile', 'prepareOriginalOverwrite', 'releaseSaveTarget', 'beginWrite', 'writeChunk', 'patchFinalPrefix', 'finishWrite', 'abortWrite']);
 		const service = createAudioEditorFileService({ bridge: Object.fromEntries(Object.entries(native.bridge).filter(([key]) => required.has(key))), fetch: native.fetch });
 		type Options = NonNullable<Parameters<typeof controllerSession>[1]>;
-		const pannerSide = Float32Array.from(channels[0]!, sample => sample * Math.SQRT1_2);
+		const pannerSide = Float32Array.from(channels[0], sample => sample * Math.SQRT1_2);
 		const { controller } = await controllerSession(context, { fileService: service, engineFactory: (() => ({ ...createMemoryRenderEngine(),
 			renderMix: async () => audioBuffer(channelCount === 1 ? [pannerSide, pannerSide] : channels, 48_000),
 		})) as unknown as Options['engineFactory'] });

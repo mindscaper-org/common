@@ -9,7 +9,7 @@ import { createFixtureArray, createFixtureSamples } from './helpers/generated-fi
 for (const mode of ['native', 'container']) for (const channelCount of [1, 2, 6, 8]) test(`${mode} video extraction retains all ${channelCount} authored channels`, async () => {
 	const fixture = createFixture();
 	const channels = Array.from({ length: channelCount }, (_, channel) => createFixtureSamples(8, (frame) => (channel + 1) / 64 + frame / 128));
-	const input = { sampleRate: 48_000, length: 8, numberOfChannels: channelCount, getChannelData: (channel: number) => channels[channel]! };
+	const input = { sampleRate: 48_000, length: 8, numberOfChannels: channelCount, getChannelData: (channel: number) => channels[channel] };
 	const persisted: Float32Array[][] = [];
 	const runtime: ImportVideoRuntime = { ...fixture.runtime,
 		engine: { ...fixture.runtime.engine, decodeAudioData: () => mode === 'native' ? Promise.resolve(input) : Promise.reject(new DOMException('Use container decoder', 'EncodingError')) },

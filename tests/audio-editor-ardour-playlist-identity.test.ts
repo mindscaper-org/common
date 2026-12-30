@@ -18,8 +18,8 @@ for (const legacy of [false, true]) for (const collision of [false, true]) {
 				new File([Uint8Array.from(encodeWav([channel], { sampleRate: 48000, float: true }))], 'voice.wav', { type: 'audio/wav' }),
 			]);
 			assert.equal(controller.project?.clips[0]?.title, 'Programme');
-			const pcm = audioBufferChannels(await engine.renderMix({ startFrame: 0, endFrame: 2400, includeTail: false }))[0]!;
-			assert.ok(Math.abs(pcm[1200]! - .125 / Math.sqrt(2)) < .00001, 'active playlist media must be selected by the native reference namespace');
+			const pcm = audioBufferChannels(await engine.renderMix({ startFrame: 0, endFrame: 2400, includeTail: false }))[0];
+			assert.ok(Math.abs(pcm[1200] - .125 / Math.sqrt(2)) < .00001, 'active playlist media must be selected by the native reference namespace');
 		} finally { await controller.dispose(); await native.dispose(); }
 	});
 }

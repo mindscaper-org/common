@@ -138,14 +138,14 @@ function writingRuntime(
 ): AssistanceRuntimeFamilyOperationAdapter {
 	return Object.freeze({ async run(request: AssistanceRuntimeFamilyOperationRequest) {
 		seen.push(request);
-		inputBodies.push(await readFile(request.inputs[0]!.path, 'utf8'));
+		inputBodies.push(await readFile(request.inputs[0].path, 'utf8'));
 		request.signal?.throwIfAborted();
 		const vector = new Float32Array(768);
 		vector[0] = 1;
 		const body = createAssistanceEmbeddingMatrixV1({ dimensions: 768, vectors: [vector] });
-		await writeFile(request.outputs[0]!.path, body);
+		await writeFile(request.outputs[0].path, body);
 		return Object.freeze({ outcome: 'completed' as const, outputs: [Object.freeze({
-			claimId: request.outputs[0]!.reservation.claimId, role: 'embeddings' as const,
+			claimId: request.outputs[0].reservation.claimId, role: 'embeddings' as const,
 			mediaType: 'application/vnd.soundscaper.embedding-matrix-v1',
 			byteLength: body.byteLength, sha256: sha256(body),
 		})] });

@@ -19,7 +19,7 @@ for (const [currentVersion, version, tag, name] of [
 	await build({ entryPoints: ['desktop/update-registration.mjs'], outfile: output, platform: 'node', format: 'esm', bundle: true,
 		plugins: [{ name: 'update-runtime-source', setup(builder) {
 			builder.onResolve({ filter: /\/project-library-runtime\/(?:desktop\/update-[a-z]+|src\/common\/release\/release-version)\.js$/ }, args => ({
-				path: fileURLToPath(new URL(`../${args.path.split('/project-library-runtime/')[1]!.replace('.js', '.ts')}`, import.meta.url)),
+				path: fileURLToPath(new URL(`../${args.path.split('/project-library-runtime/')[1].replace('.js', '.ts')}`, import.meta.url)),
 			}));
 		} }],
 	});
@@ -32,7 +32,7 @@ for (const [currentVersion, version, tag, name] of [
 	const opened: string[] = [];
 	const messages: string[] = [];
 	const handlers = new Map<string, (event: unknown, value?: boolean) => Promise<unknown>>();
-	const ports = { app: { getVersion: () => currentVersion!.startsWith('Soundscaper') ? '2026.1110.3' : currentVersion }, currentVersion,
+	const ports = { app: { getVersion: () => currentVersion.startsWith('Soundscaper') ? '2026.1110.3' : currentVersion }, currentVersion,
 		appName: 'Soundscaper', tagPrefix: 'soundscaper-v',
 		storage: { stateRoot: root, portable: false }, settings, platform: 'win32', arch: 'x64', appImage: undefined, windowsStore: false,
 		shell: { openPath: async (path: string) => { opened.push(path); return ''; } },
@@ -41,7 +41,7 @@ for (const [currentVersion, version, tag, name] of [
 		fetchImpl: async (url: string) => {
 			if (url.startsWith('https://api.github.com/')) {
 				requests++;
-				const unavailable = currentVersion!.startsWith('Soundscaper') ? 'Soundscaper.2026.Nov.12.a' : 'soundscaper-v999.0.0';
+				const unavailable = currentVersion.startsWith('Soundscaper') ? 'Soundscaper.2026.Nov.12.a' : 'soundscaper-v999.0.0';
 				return Response.json([{ tag_name: unavailable, assets: [] }, { tag_name: tag, prerelease: true, assets: [{ name, size: bytes.length,
 					digest: `sha256:${fixtureSha256(bytes)}`,
 					browser_download_url: `https://github.com/LeoWattenberg/Soundscaper/releases/download/${tag}/${name}`,
@@ -53,7 +53,7 @@ for (const [currentVersion, version, tag, name] of [
 	};
 	const updates = createDesktopUpdates(ports);
 	assert.equal((await updates.check(true)).status, 'available');
-	assert.deepEqual(messages, [`${version!.startsWith('Soundscaper') ? version : `Soundscaper ${version}`} is available.`]);
+	assert.deepEqual(messages, [`${version.startsWith('Soundscaper') ? version : `Soundscaper ${version}`} is available.`]);
 	assert.deepEqual(opened, []);
 	assert.equal(downloads, 1);
 	assert.deepEqual(await readFile(join(root, 'updates', name)), bytes);

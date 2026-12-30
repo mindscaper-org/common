@@ -13,7 +13,7 @@ test('owned live output intervals exactly match complete offline Noise Reduction
 		const right = 2048 + (3 + Math.floor(0.02 * sampleRate / 512)) * 512;
 		const frames = left + 4096 + right;
 		const channels = [createFixtureSamples(frames, (frame) => 0.2 * Math.sin(frame * 0.03) + 0.01 * Math.cos(frame * 0.19))];
-		const profile = captureAudacityNoiseProfile([channels[0]!.subarray(0, 8192)], sampleRate);
+		const profile = captureAudacityNoiseProfile([channels[0].subarray(0, 8192)], sampleRate);
 		const prepared = createPreparedLiveNoiseReduction(profile, sampleRate, frames);
 		for (const params of [{ reductionDb: 12, sensitivity: 6, frequencySmoothingBands: 3, output: 'reduce' },
 			{ reductionDb: 9, sensitivity: 8, frequencySmoothingBands: 5, output: 'residue' },

@@ -96,7 +96,7 @@ function recording(level: number, channelCount = 1, silenceLength = 24_000) {
 	});
 	assert.ok(validateSoundscaperProject(project));
 	return { clip, project, buffer: { sampleRate: 48_000, numberOfChannels: channelCount,
-		getChannelData: (channel: number) => channels[channel]! } };
+		getChannelData: (channel: number) => channels[channel] } };
 }
 
 function editFixture(level: number) {

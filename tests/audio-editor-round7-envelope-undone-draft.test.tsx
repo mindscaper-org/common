@@ -57,7 +57,7 @@ for (const change of ['none', 'rename', 'same-points', 'replace-points', 'undo']
 					});
 				await act(async () => { render(); });
 			}
-			const authoritative = history.present.clips[0]!.envelope;
+			const authoritative = history.present.clips[0].envelope;
 
 			await act(async () => {
 				for (const listener of listeners.get('mouseup') ?? []) {
@@ -68,9 +68,9 @@ for (const change of ['none', 'rename', 'same-points', 'replace-points', 'undo']
 			});
 			const changed = change === 'undo' || change === 'replace-points';
 			assert.equal(updates.length, changed ? 0 : 1);
-			if (changed) assert.deepEqual(history.present.clips[0]!.envelope, authoritative);
+			if (changed) assert.deepEqual(history.present.clips[0].envelope, authoritative);
 			else {
-				const envelope: unknown = history.present.clips[0]!.envelope;
+				const envelope: unknown = history.present.clips[0].envelope;
 				assert.ok(Array.isArray(envelope));
 				assert.ok(envelope.some((point: unknown) => isObjectValue(point)
 					&& 'value' in point && typeof point.value === 'number' && point.value < .3));

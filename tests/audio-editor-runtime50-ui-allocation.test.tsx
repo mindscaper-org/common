@@ -67,7 +67,7 @@ void test('U12 spreadsheet rows share column descriptors by editability shape an
 		assert.equal(labelReads, 1);
 		assert.equal(presentation[0]?.cells, presentation[499]?.cells);
 		const first = presentation[0]?.cells;
-		rows = [{ ...rows[0]!, pitchLinked: true }, rows[1]!];
+		rows = [{ ...rows[0], pitchLinked: true }, rows[1]];
 		await act(async () => root.render(<Harness />));
 		assert.equal(presentation[0]?.cells.find(cell => cell.id === 'pitch')?.editable, false);
 		assert.equal(presentation[1]?.cells.find(cell => cell.id === 'pitch')?.editable, true);

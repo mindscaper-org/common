@@ -38,7 +38,7 @@ test('the actual pinned FFmpeg engine renders independent crop, quarter-turn and
 	for (const [index, fixture] of cases.entries()) {
 		const effect = createVideoEffect('develop-geometry-v1', { params: fixture.params }), filters: string[] = [];
 		const operations = serializeVideoEffectsToFfmpegOperations([effect]); assert.equal(operations.length, 1);
-		appendVideoEffectOperation({ filters, inputLabel: '0:v', outputLabel: 'geometry', operation: operations[0]!, width: fixture.width, height: fixture.height });
+		appendVideoEffectOperation({ filters, inputLabel: '0:v', outputLabel: 'geometry', operation: operations[0], width: fixture.width, height: fixture.height });
 		const input = `geometry-${index}.rgba`, output = `geometry-output-${index}.rgba`, logs: string[] = [];
 		core.FS.writeFile(input, fixture.source); core.setLogger(({ message }) => { if (logs.length < 64) logs.push(message); });
 		try {

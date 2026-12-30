@@ -38,7 +38,7 @@ function render(profileRate: number, deviceRate: number, blocks: readonly number
 	const output = new Float32Array(input.length);
 	let offset = 0; let block = 0;
 	while (offset < input.length) {
-		const count = Math.min(blocks[block++ % blocks.length]!, input.length - offset);
+		const count = Math.min(blocks[block++ % blocks.length], input.length - offset);
 		processor.process([input.subarray(offset, offset + count)], [output.subarray(offset, offset + count)]);
 		offset += count;
 	}
@@ -49,7 +49,7 @@ for (const [profileRate, deviceRate] of [[48_000, 44_100], [44_100, 48_000], [24
 	test(`a ${profileRate} Hz noise profile remains audible and time aligned on a ${deviceRate} Hz device`, () => {
 		const { source, output } = render(profileRate, deviceRate, [128]);
 		let error = 0;
-		for (let frame = 1000; frame < source.length - 1000; frame++) error = Math.max(error, Math.abs(source[frame]! - output[frame]!));
+		for (let frame = 1000; frame < source.length - 1000; frame++) error = Math.max(error, Math.abs(source[frame] - output[frame]));
 		assert.ok(error < .0001, `clock conversion changed the 1 kHz signal or its compensated position: ${error}`);
 	});
 }
@@ -78,7 +78,7 @@ test('a lower-rate profile preserves device audio above its Nyquist and neutral 
 		for (let start = 0; start < input.length; start += 128) processor.process([input.subarray(start, start + 128)], [output.subarray(start, start + 128)]);
 		const aligned = output.subarray(processor.latencyFrames);
 		let error = 0;
-		for (let frame = 1000; frame < 25_000; frame++) error = Math.max(error, Math.abs(input[frame]! - aligned[frame]!));
+		for (let frame = 1000; frame < 25_000; frame++) error = Math.max(error, Math.abs(input[frame] - aligned[frame]));
 		assert.ok(error < .0001, `a learned low-rate profile must not remove unprofiled high frequencies: ${error}`);
 		if (reductionDb === 0) assert.deepEqual(aligned.subarray(0, 30_000), input.subarray(0, 30_000));
 	}
@@ -89,18 +89,18 @@ test('device-rate Reduce and Residue remain complementary without changing the c
 	const saved = profile.meanPowers.slice();
 	const processors = ['reduce', 'residue'].map(output => createAudacityLiveProcessor('audacity-noise-reduction', 48_000,
 		{ reductionDb: 24, output }, { noiseProfile: profile }));
-	const latency = processors[0]!.latencyFrames;
+	const latency = processors[0].latencyFrames;
 	const input = new Float32Array(48_000); input.set(tone(48_000, 20_000));
 	const outputs = processors.map(() => new Float32Array(input.length));
 	for (let start = 0; start < input.length; start += 128) processors.forEach((processor, index) => {
-		processor.process([input.subarray(start, start + 128)], [outputs[index]!.subarray(start, start + 128)]);
+		processor.process([input.subarray(start, start + 128)], [outputs[index].subarray(start, start + 128)]);
 	});
 	let error = 0;
 	for (let frame = 0; frame < input.length - latency; frame++) error = Math.max(error,
-		Math.abs(outputs[0]![frame + latency]! + outputs[1]![frame + latency]! - input[frame]!));
+		Math.abs(outputs[0][frame + latency] + outputs[1][frame + latency] - input[frame]));
 	assert.ok(error < .00000003, `Reduce plus Residue must recover the device's original samples: ${error}`);
 	assert.deepEqual(profile.meanPowers, saved);
-	assert.throws(() => processors[0]!.updateParams({ output: 'invalid' }), /output/u);
+	assert.throws(() => processors[0].updateParams({ output: 'invalid' }), /output/u);
 });
 
 test('Get Noise Profile then Play uses the project profile on the ordinary device clock and compensates parallel tracks', { timeout: 10_000 }, async (context) => {
@@ -156,6 +156,6 @@ test('Get Noise Profile then Play uses the project profile on the ordinary devic
 	assert.equal((await controller.engine.getAudioContext({ resume: false })).sampleRate, 44_100);
 	assert.equal(processors.length, 1, 'the menu-added effect reaches the production listening graph');
 	const plan = compileProjectPathPdcPlanV21(controller.project!, { sampleRate: 44_100 });
-	assert.equal(plan.latencyFrames, processors[0]!.latencyFrames);
-	assert.ok([...plan.edgeCompensationFrames.values()].includes(processors[0]!.latencyFrames), 'the dry parallel path receives the complete converted delay');
+	assert.equal(plan.latencyFrames, processors[0].latencyFrames);
+	assert.ok([...plan.edgeCompensationFrames.values()].includes(processors[0].latencyFrames), 'the dry parallel path receives the complete converted delay');
 });

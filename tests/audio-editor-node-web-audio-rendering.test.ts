@@ -43,8 +43,8 @@ async function renderCurrent(controller: Controller, store: Store, backend: Node
 
 function assertScaled(actual: readonly Float32Array[], reference: readonly Float32Array[], factor: number) {
 	for (let channel = 0; channel < 2; channel++) for (let frame = 0; frame < FRAMES; frame++) {
-		const expected = reference[channel]![frame]! * factor;
-		assert.ok(Math.abs(actual[channel]![frame]! - expected) < 1e-7,
+		const expected = reference[channel][frame] * factor;
+		assert.ok(Math.abs(actual[channel][frame] - expected) < 1e-7,
 			`independent scalar at channel ${channel}, frame ${frame}`);
 	}
 }
@@ -64,10 +64,10 @@ test('the real Node backend renders shipping fades, controller Invert and the sh
 		for (let channel = 0; channel < 2; channel++) for (let frame = 0; frame < FRAMES; frame++) {
 			const fadeIn = frame < 96 ? Math.sin(frame / 96 * Math.PI / 2) : 1;
 			const fadeOut = frame > FRAMES - 96 ? Math.sin((FRAMES - frame) / 96 * Math.PI / 2) : 1;
-			const expected = input.pcm[0]![frame]! * Math.SQRT1_2 * fadeIn * fadeOut;
+			const expected = input.pcm[0][frame] * Math.SQRT1_2 * fadeIn * fadeOut;
 			// Web Audio's sampled value curves interpolate the analytic edge shape.
 			const tolerance = frame < 96 || frame > FRAMES - 96 ? .0003 : 1e-7;
-			assert.ok(Math.abs(before[channel]![frame]! - expected) < tolerance,
+			assert.ok(Math.abs(before[channel][frame] - expected) < tolerance,
 				`independent fade/panner at channel ${channel}, frame ${frame}`);
 		}
 		controller.actions.timeline.selectClip(clip.id);

@@ -64,7 +64,7 @@ for (const condition of ['healthy', 'narrow-last', 'wide-last', 'narrow-first'] 
 		}
 		for (const id of ['first', 'last']) {
 			const read: number[][] = [[], []];
-			for await (const chunk of store.readSourceChunks(id)) chunk.channels.forEach((channel: Float32Array, index: number) => read[index]!.push(...channel));
+			for await (const chunk of store.readSourceChunks(id)) chunk.channels.forEach((channel: Float32Array, index: number) => read[index].push(...channel));
 			assert.deepEqual(read, channels.map(channel => [...channel]), 'recovery never rewrites the original checkpoint PCM');
 		}
 	});

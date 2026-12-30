@@ -20,7 +20,7 @@ test('project save options snapshot and deterministically unite kindful caller r
 		protectedLinkedOriginalSourceReferences: requested,
 		protectedLinkedVideoSourceIds: ['legacy-source', 'shared-source'],
 	});
-	requested[0]!.sourceId = 'changed-after-admission';
+	requested[0].sourceId = 'changed-after-admission';
 
 	assert.deepEqual(roots, [
 		{ kind: 'audio', sourceId: 'shared-source' },

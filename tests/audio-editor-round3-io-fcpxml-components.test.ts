@@ -34,14 +34,14 @@ for (const keepAudio of [true, false]) {
 		const project = cameraProject(keepAudio);
 		const before = structuredClone(project);
 		const document = parseXmlDocument(createFcpxmlExport({ project, sequenceRate: { num: 25, den: 1 } }).text);
-		const assets = new Map(elements(document, 'asset').map(asset => [asset.attributes.id!, asset.attributes]));
+		const assets = new Map(elements(document, 'asset').map(asset => [asset.attributes.id, asset.attributes]));
 		const clips = elements(document, 'asset-clip');
-		const enabledAudio = clips.filter(clip => assets.get(clip.attributes.ref!)?.hasAudio === '1'
+		const enabledAudio = clips.filter(clip => assets.get(clip.attributes.ref)?.hasAudio === '1'
 			&& (clip.attributes.srcEnable || 'all') !== 'video');
 		assert.equal(enabledAudio.length, keepAudio ? 1 : 0);
-		assert.equal(clips[0]!.attributes.srcEnable, 'video');
-		assert.equal(assets.get(clips[0]!.attributes.ref!)!.hasAudio, '1', 'original media metadata stays truthful');
-		if (keepAudio) assert.equal(clips[1]!.attributes.srcEnable, 'audio');
+		assert.equal(clips[0].attributes.srcEnable, 'video');
+		assert.equal(assets.get(clips[0].attributes.ref)!.hasAudio, '1', 'original media metadata stays truthful');
+		if (keepAudio) assert.equal(clips[1].attributes.srcEnable, 'audio');
 		assert.deepEqual(project, before);
 	});
 }

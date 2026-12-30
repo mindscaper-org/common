@@ -40,7 +40,7 @@ for (const factor of [.5, 2, 1]) for (const reversed of [false, true]) {
 		}
 		await output.commit();
 		// The Source Editor effect result publishes this exact command after its PCM write.
-		controller.actions.edit.commit({ type: 'source/process-audio', sourceId: before.clips[0]!.sourceId, source: processed,
+		controller.actions.edit.commit({ type: 'source/process-audio', sourceId: before.clips[0].sourceId, source: processed,
 			startFrame: 0, endFrame: source.frameCount });
 		const after: unknown = controller.project; assert.ok(validateSoundscaperProject(after));
 		for (const result of [...after.clips, ...after.projectBin.clips]) {
@@ -77,13 +77,13 @@ for (const reversed of [false, true]) for (const trimmed of [false, true]) {
 		const processed = createAudioSource({ ...source, id: 'processed', storageKey: 'processed', frameCount: 80 });
 		const output = await store.beginSourceWrite(processed.storageKey, processed);
 		await output.write([new Float32Array(80).fill(.25)]); await output.commit();
-		controller.actions.edit.commit({ type: 'source/process-audio', sourceId: before.clips[0]!.sourceId, source: processed,
+		controller.actions.edit.commit({ type: 'source/process-audio', sourceId: before.clips[0].sourceId, source: processed,
 			startFrame: 20, endFrame: 60 });
 		const after: unknown = controller.project; assert.ok(validateSoundscaperProject(after));
 		const oldBoundaries = [20, 60].map(frame => reversed
 			? (sourceStartFrame + sourceDurationFrames - frame) * 2 : (frame - sourceStartFrame) * 2).sort(compareNumbersAscending);
-		const first = oldBoundaries[0]!, second = oldBoundaries[1]!;
-		assert.deepEqual(after.clips[0]!.envelope, [
+		const first = oldBoundaries[0], second = oldBoundaries[1];
+		assert.deepEqual(after.clips[0].envelope, [
 			{ frame: 0, value: 0 }, { frame: first, value: first / durationFrames },
 			{ frame: second - 40, value: second / durationFrames }, { frame: durationFrames - 40, value: 1 },
 		]);

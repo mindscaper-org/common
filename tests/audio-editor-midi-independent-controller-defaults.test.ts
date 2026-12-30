@@ -21,7 +21,7 @@ for (const instrument of ['fluidsynth', 'libadlmidi'] as const) for (const scena
 	const f = midiServiceFixture();
 	const importTrack = async (name: string, events: readonly MidiFileEvent[]) => (await f.service.importDocument({ sampleRate: 8000,
 		tempos: [], signatures: [], tracks: [{ name, notes: [note], durationFrames: 16000,
-			events: [{ frame: 0, status: 192, data: [40] }, ...events] }] }))[0]!;
+			events: [{ frame: 0, status: 192, data: [40] }, ...events] }] }))[0];
 	const first = await importTrack('First', scenario.first), second = await importTrack('Second', scenario.second);
 	assert.ok(first.trackId && second.trackId);
 	await f.service.setInstrument(first.trackId, instrument);
@@ -38,7 +38,7 @@ for (const instrument of ['fluidsynth', 'libadlmidi'] as const) for (const scena
 		const boundary = (delivered.events ?? []).filter(event => event.frame >= 32000).map(event => ({ ...event, frame: event.frame - 32000 }));
 		const fresh = await openMidiAudioRenderer({ version: 1, notes: [note], interchange: { tempos: [], signatures: [], events: boundary } }, instrument, 8000);
 		try {
-			const reset = (await fresh.render(0, 16000))[0]!;
+			const reset = (await fresh.render(0, 16000))[0];
 			assert.deepEqual(reset, native, 'the delivered reset must match the actual fresh FM source default');
 		} finally { await fresh.close(); }
 		return;
@@ -46,8 +46,8 @@ for (const instrument of ['fluidsynth', 'libadlmidi'] as const) for (const scena
 	const renderer = await openMidiAudioRenderer({ version: 1, notes: delivered.notes,
 		interchange: { tempos: [], signatures: [], events: delivered.events ?? [] } }, instrument, 8000);
 	try {
-		const exported = (await renderer.render(0, 48000))[0]!.subarray(32000);
-		const error = exported.subarray(512, 12000).reduce((maximum, value, index) => Math.max(maximum, Math.abs(value - native[index + 512]!)), 0);
+		const exported = (await renderer.render(0, 48000))[0].subarray(32000);
+		const error = exported.subarray(512, 12000).reduce((maximum, value, index) => Math.max(maximum, Math.abs(value - native[index + 512])), 0);
 		assert.ok(native.some(value => Math.abs(value) > .001));
 		assert.ok(error < .000001, `${scenario.name} must retain the independent source PCM; error ${error}`);
 	} finally { await renderer.close(); }

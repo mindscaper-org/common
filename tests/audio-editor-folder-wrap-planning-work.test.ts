@@ -12,7 +12,7 @@ test('wrapping selected tracks shares one hierarchy position index for every str
 	const commands: AudioEditorCommand[] = [];
 	const service = createTrackFolderService({ lifetime: { assertActive() {} }, getProject: () => project,
 		editingBlocked: () => false, createId: () => 'new-folder', commit: command => { commands.push(command); }, publishProjectState() {} });
-	const nodes = project.sequences[0]!.trackNodes;
+	const nodes = project.sequences[0].trackNodes;
 	const original = Array.prototype.findIndex;
 	let visits = 0;
 	Array.prototype.findIndex = function<T>(this: T[], predicate: (value: T, index: number, array: T[]) => unknown, receiver?: unknown): number {

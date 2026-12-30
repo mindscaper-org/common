@@ -111,7 +111,7 @@ test('video delivery refuses an offline linked original despite its proxy, then 
 	assert.equal(encodedSources.length, 1);
 	assert.strictEqual(encodedSources[0]?.get('linked-video'), original);
 	assert.notStrictEqual(encodedSources[0]?.get('linked-video'), proxy);
-	assert.deepEqual(new Uint8Array(await downloads[0]!.arrayBuffer()), ENCODED_MP4);
+	assert.deepEqual(new Uint8Array(await downloads[0].arrayBuffer()), ENCODED_MP4);
 	assert.equal(errors.length, 1);
 });
 

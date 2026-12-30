@@ -130,7 +130,7 @@ test('VFR sidecar admission rejects missing, unused, mismatched, and lookalike t
 		/reference|plan source identity|disagrees/iu,
 	);
 	const digestMismatch = structuredClone(raw);
-	digestMismatch.sources[0]!.contentSha256 = 'b2'.repeat(32);
+	digestMismatch.sources[0].contentSha256 = 'b2'.repeat(32);
 	assert.throws(
 		() => createUnifiedExactRenderPlanWithTimingSidecars(
 			digestMismatch, new Map([['vfr-source', timing]]),
@@ -247,7 +247,7 @@ function candidateVfrFixture() {
 		finalFrameDurationTicks: 100n,
 	});
 	const options = structuredClone(framescaperV20Options());
-	const source = (options.sources as Record<string, unknown>[])[0]!;
+	const source = (options.sources as Record<string, unknown>[])[0];
 	source.timingAsset = publication.reference;
 	source.timingDecision = { mode: 'exact', rate: { num: 10, den: 1 }, backend: 'demuxer' };
 	const project = createFramescaperProjectTransitions(
@@ -260,6 +260,6 @@ function candidateVfrFixture() {
 	});
 	const baseAuthority = renderAuthority(project, 10);
 	const authority = { ...baseAuthority, timingViews: new Map([['video-source', view]]) };
-	const timing = bindVideoSourceTimingView(authority.timingViews, project.sources[0]!);
+	const timing = bindVideoSourceTimingView(authority.timingViews, project.sources[0]);
 	return { project, authority, timing };
 }

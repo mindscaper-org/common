@@ -20,7 +20,7 @@ test('the caption font staged for the encoder is a container its FreeType reads'
 	// report still states the picture carries one.
 	const source = await readFile(new URL('src/common/editor/video-burn-in-font.ts', PROJECT_ROOT), 'utf8');
 	const files = [...source.matchAll(/@fontsource\/inter\/files\/(?<file>[\w.-]+)/gu)]
-		.map((match) => match.groups!.file!);
+		.map((match) => match.groups!.file);
 
 	assert.equal(files.length, 4, 'one file per subset the burn-in rule can choose');
 	for (const file of files) {

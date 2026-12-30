@@ -43,9 +43,9 @@ test('mix lookup projections are local to each invocation and retain fallback se
 	const project = fixture(tracks, clips, ['label', 'missing']);
 	assert.deepEqual(selectAudioTracksForMix(project, null, 'clip'), [tracks[1]]);
 	assert.deepEqual(selectAudioTracksForMix(project, 'audio', null), [tracks[1]]);
-	assert.equal(createMixRenderPlan(project, [tracks[1]!], 0, 1_000)?.endFrame, 12);
-	clips[0] = { ...clips[0]!, timelineStartFrame: 20 };
-	tracks[1] = { ...tracks[1]!, id: 'replacement' };
+	assert.equal(createMixRenderPlan(project, [tracks[1]], 0, 1_000)?.endFrame, 12);
+	clips[0] = { ...clips[0], timelineStartFrame: 20 };
+	tracks[1] = { ...tracks[1], id: 'replacement' };
 	assert.deepEqual(selectAudioTracksForMix(project, 'audio', null), []);
 	assert.deepEqual(selectAudioTracksForMix(project, null, 'clip'), [tracks[1]]);
 	assert.equal(createMixRenderPlan(project, [tracks[1]], 0, 1_000)?.endFrame, 24);

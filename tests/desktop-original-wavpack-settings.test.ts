@@ -14,7 +14,7 @@ for (const recording of WAVPACK_SPEAKER_ROLE_RECORDINGS) test(`Original role pro
 	assert.equal(header !== null, recording.available);
 	assert.ok(ranges.every(([start, end]) => end - start <= 32));
 	// Every fixture contains an ordinary native RIFF wrapper as its first metadata.
-	const wrapperEnd = 34 + bytes[33]! * 2;
+	const wrapperEnd = 34 + bytes[33] * 2;
 	assert.ok(ranges.every(([start, end]) => start >= wrapperEnd || end <= 34), 'wrapper payload is never loaded');
 	assert.ok(ranges.length < 32);
 });

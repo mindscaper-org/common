@@ -23,7 +23,7 @@ test('portable raw profiles remap executed built functions without reading synth
 	for (const [index, path] of paths.entries()) {
 		const original = join(root, path); await ensureTestFileParent(original); await writeFile(original, source);
 		await writeFile(join(outputDirectory, `assets/gpu-${index}.js`), source);
-		maps[result[index]!.url] = { data: { version: 3, names: [], sources: [`file:///__soundscaper_repo__/${path}`], sourcesContent: [source], mappings: 'AAAA;AACA' } };
+		maps[result[index].url] = { data: { version: 3, names: [], sources: [`file:///__soundscaper_repo__/${path}`], sourcesContent: [source], mappings: 'AAAA;AACA' } };
 	}
 	const hits = await assertBuiltLightscaperGpuCoverage({ result, 'source-map-cache': maps }, { repositoryRoot: root, outputDirectory });
 	assert.deepEqual(hits.map(hit => hit.path), paths); assert.ok(hits.every(hit => hit.executedFunctions > 0 && hit.executedStatements > 0));

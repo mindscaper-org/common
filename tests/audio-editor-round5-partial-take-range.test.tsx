@@ -54,7 +54,7 @@ for (const partialFirst of [true, false]) {
 			assert.deepEqual(range(), ['200', '300'], 'unrelated comp publications retain valid range drafts');
 			await act(async () => { reactProps(button('Select Partial')).onClick({}); });
 			assert.deepEqual(range(), ['200', '300']);
-			assert.equal(dom.container.querySelectorAll('[data-timecode-direct-entry]')[1]!.getAttribute('max'), '300',
+			assert.equal(dom.container.querySelectorAll('[data-timecode-direct-entry]')[1].getAttribute('max'), '300',
 				'field admission uses the selected take rather than the larger group');
 		} finally {
 			await act(async () => { root.unmount(); }); dom.restore();

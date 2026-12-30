@@ -54,34 +54,34 @@ for (const backend of ['memory', 'indexeddb'] as const) {
 			maximumAgeMs: 60_000,
 		}, () => now);
 
-		await fixture.repository.save(records[0]!.key, records[0]);
+		await fixture.repository.save(records[0].key, records[0]);
 		now += 1;
-		await fixture.repository.save(records[1]!.key, records[1]);
+		await fixture.repository.save(records[1].key, records[1]);
 		now += 1;
-		assert.equal((await fixture.repository.load(records[0]!.key))?.key, records[0]!.key);
+		assert.equal((await fixture.repository.load(records[0].key))?.key, records[0].key);
 		now += 1;
-		await fixture.repository.save(records[2]!.key, records[2]);
+		await fixture.repository.save(records[2].key, records[2]);
 
-		assert.equal(await fixture.repository.load(records[1]!.key), null);
-		assert.equal((await fixture.repository.load(records[0]!.key))?.key, records[0]!.key);
-		assert.equal((await fixture.repository.load(records[2]!.key))?.key, records[2]!.key);
-		assert.deepEqual(fixture.transientPayloadKeys(), [records[0]!.key, records[2]!.key].sort());
+		assert.equal(await fixture.repository.load(records[1].key), null);
+		assert.equal((await fixture.repository.load(records[0].key))?.key, records[0].key);
+		assert.equal((await fixture.repository.load(records[2].key))?.key, records[2].key);
+		assert.deepEqual(fixture.transientPayloadKeys(), [records[0].key, records[2].key].sort());
 		assert.equal(fixture.transientEntryKeys().length, 2);
 	});
 
 	test(`${backend} transient cache accounts exact payload bytes rather than metadata overhead`, async () => {
 		const records = [cacheRecord(4, 1), cacheRecord(5, 5)];
 		const fixture = await repositoryFixture(backend, {
-			maximumBytes: records[0]!.payloadByteLength + records[1]!.payloadByteLength,
+			maximumBytes: records[0].payloadByteLength + records[1].payloadByteLength,
 			maximumEntries: 2,
 			maximumAgeMs: 60_000,
 		}, () => 5_000);
 
-		await fixture.repository.save(records[0]!.key, records[0]);
-		await fixture.repository.save(records[1]!.key, records[1]);
+		await fixture.repository.save(records[0].key, records[0]);
+		await fixture.repository.save(records[1].key, records[1]);
 
-		assert.equal((await fixture.repository.load(records[0]!.key))?.key, records[0]!.key);
-		assert.equal((await fixture.repository.load(records[1]!.key))?.key, records[1]!.key);
+		assert.equal((await fixture.repository.load(records[0].key))?.key, records[0].key);
+		assert.equal((await fixture.repository.load(records[1].key))?.key, records[1].key);
 		assert.equal(fixture.analysisRecords().length, 4, 'each useful payload has one scalar LRU companion');
 	});
 
@@ -117,8 +117,8 @@ for (const backend of ['memory', 'indexeddb'] as const) {
 
 		for (const record of records) await fixture.repository.save(record.key, record);
 
-		assert.deepEqual(fixture.transientPayloadKeys(), [records[1]!.key, records[2]!.key]);
-		assert.equal(await fixture.repository.load(records[0]!.key), null);
+		assert.deepEqual(fixture.transientPayloadKeys(), [records[1].key, records[2].key]);
+		assert.equal(await fixture.repository.load(records[0].key), null);
 	});
 }
 

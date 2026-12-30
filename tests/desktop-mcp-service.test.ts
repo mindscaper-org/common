@@ -76,13 +76,13 @@ test('desktop MCP exposes four tools and forwards validated reads and commands',
 			'soundscaper://commands',
 		]);
 		const reference = await callMcp(connection, 6, 'resources/read', { uri: 'soundscaper://commands' });
-		assert.deepEqual(JSON.parse((reference.result as { contents: Array<{ text: string }> }).contents[0]!.text), {
+		assert.deepEqual(JSON.parse((reference.result as { contents: Array<{ text: string }> }).contents[0].text), {
 			operation: 'list_editor_commands', revision: 8,
 		});
 		const read = await callMcp(connection, 2, 'tools/call', {
 			name: 'read_project_document', arguments: { projectId: 'project-1', expectedRevision: 7, cursor: 'next' },
 		});
-		assert.deepEqual(JSON.parse((read.result as { content: Array<{ text: string }> }).content[0]!.text), {
+		assert.deepEqual(JSON.parse((read.result as { content: Array<{ text: string }> }).content[0].text), {
 			operation: 'read_project_document', revision: 8,
 		});
 		const command = { type: 'batch', commands: [{ type: 'project/rename', name: 'New name' }] };
@@ -113,10 +113,10 @@ test('desktop MCP bounds dispatch errors and oversized results', async () => {
 	try {
 		const error = await callMcp(connection, 1, 'tools/call', { name: 'get_active_project', arguments: {} });
 		assert.equal((error.result as { isError: boolean }).isError, true);
-		assert.equal((error.result as { content: Array<{ text: string }> }).content[0]!.text.length, 300);
+		assert.equal((error.result as { content: Array<{ text: string }> }).content[0].text.length, 300);
 		const oversized = await callMcp(connection, 2, 'tools/call', { name: 'list_editor_commands', arguments: {} });
 		assert.equal((oversized.result as { isError: boolean }).isError, true);
-		assert.match((oversized.result as { content: Array<{ text: string }> }).content[0]!.text, /response limit/);
+		assert.match((oversized.result as { content: Array<{ text: string }> }).content[0].text, /response limit/);
 	} finally {
 		await service.dispose();
 	}

@@ -35,7 +35,7 @@ for (const options of cases) test(`timeline wheel preserves ${options.name}`, as
 	const controller = { actions: { timeline: { zoomIn: () => { zooms.push('in'); return 200; }, zoomOut: () => { zooms.push('out'); return 50; } } } };
 	const snapshot = { timeline: { pixelsPerSecond: 100 }, preferences: { editing: { zoomPrecision: 1 } } };
 	function Harness() {
-		const editorRef = useRef<HTMLElement>(dom.container as unknown as HTMLElement);
+		const editorRef = useRef(dom.container as unknown as HTMLElement);
 		useTimelineNavigation({ controller, editorRef, workspaceRef: editorRef, project: { sampleRate: 48_000 }, snapshot,
 			run: (operation: () => unknown) => operation() });
 		return <><div className="audio-editor-timeline-scroll" /><div data-wheel-target className={'ruler' in options ? 'audio-editor-vertical-ruler' : ''} /></>;

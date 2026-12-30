@@ -43,11 +43,11 @@ for (const production of [false, true]) for (const transitive of production ? [f
 					['source', buffer], ['detector', detector],
 					['control', control],
 				]));
-				outputs.push(audioBufferChannels(await engine.renderMix({ startFrame: 0, endFrame: frames, includeTail: false }))[0]!.slice());
+				outputs.push(audioBufferChannels(await engine.renderMix({ startFrame: 0, endFrame: frames, includeTail: false }))[0].slice());
 			} finally { await engine.dispose(); }
 		}
-		assert.ok(outputs[0]!.some(value => value > .17) && outputs[0]!.some(value => value > 0 && value < .05), 'the reference must contain audible gain reduction');
-		const error = outputs[0]!.reduce((maximum, value, index) => Math.max(maximum, Math.abs(value - outputs[1]![index]!)), 0);
+		assert.ok(outputs[0].some(value => value > .17) && outputs[0].some(value => value > 0 && value < .05), 'the reference must contain audible gain reduction');
+		const error = outputs[0].reduce((maximum, value, index) => Math.max(maximum, Math.abs(value - outputs[1][index])), 0);
 		assert.ok(error < 1e-6, `clip processing must preserve the detector timing; sample error ${error}`);
 	});
 }

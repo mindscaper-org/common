@@ -62,7 +62,7 @@ function fixture(owned = true, headroom = 1_000_000, simplePcm: 'admit' | 'fallb
 			return { channels };
 		},
 		persistAudacityEffectResults: async (results: Array<{ channels: Float32Array[] }>) => {
-			retained.push(results[0]!.channels);
+			retained.push(results[0].channels);
 		},
 	});
 	return { service, lifetime, input, retained, simpleCalls, jobContexts, presentationEvents, renders: () => renders,
@@ -88,8 +88,8 @@ test('Apply reads selection and Repair neighbors once only when neutral PCM and 
 		assert.equal(value.renders(), admission === 'admit' ? 0 : 3);
 		if (admission === 'admit') {
 			assert.deepEqual(value.retained[0], [Float32Array.of(0.01, 0.011, 0.012, 0.013)]);
-			assert.equal(value.jobContexts[0]!.beforeChannels![0]!.length, 10);
-			assert.equal(value.jobContexts[0]!.afterChannels![0]!.length, 128);
+			assert.equal(value.jobContexts[0].beforeChannels![0].length, 10);
+			assert.equal(value.jobContexts[0].afterChannels![0].length, 128);
 		}
 	}
 });
@@ -114,5 +114,5 @@ test('Apply presents synchronous busy and completion mutations together without 
 	assert.equal(value.presentationEvents.length, 4);
 	assert.equal(value.presentationEvents.every((event) => event.depth > 0), true);
 	assert.deepEqual(value.presentationEvents.filter((event) => event.kind === 'publish').map((event) => event.processing), [true, false]);
-	assert.equal(value.presentationEvents[3]!.last !== null, true);
+	assert.equal(value.presentationEvents[3].last !== null, true);
 });

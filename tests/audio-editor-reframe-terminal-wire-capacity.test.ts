@@ -30,7 +30,7 @@ test('packed Reframe tuples preserve every crop, sample tick, authority and comp
 	const packed = packAssistanceReframePathV1(expected);
 	assert.equal(packed.trackSets.length, 2);
 	assert.deepEqual(decodeAssistanceReframePathWireV1(JSON.parse(JSON.stringify(packed)) as unknown), expected);
-	const corrupted = structuredClone(packed); corrupted.frames[0]![3] = 9;
+	const corrupted = structuredClone(packed); corrupted.frames[0][3] = 9;
 	assert.throws(() => decodeAssistanceReframePathWireV1(corrupted), /track set/iu);
 	assert.deepEqual(JSON.parse(new TextDecoder().decode(encodeAssistanceReframePathWireV1(expected))), expected,
 		'small legacy results retain their existing JSON representation');
@@ -53,6 +53,6 @@ test('the original 60000-sample center Reframe publishes and reviews every sampl
 		const reviewed = await reviewLocalAssistanceGuidedResult({ workflow,
 			result: { contractVersion: 1, jobId: workflow.jobId, workflowId: workflow.workflowId, stageIds: workflow.stageIds, outputs: workflow.outputs },
 			readOutput: async () => new Blob([bytes], { type: 'application/json' }) });
-		assert.deepEqual(reviewed.outputs[0]!.semantic, expected);
+		assert.deepEqual(reviewed.outputs[0].semantic, expected);
 	});
 });

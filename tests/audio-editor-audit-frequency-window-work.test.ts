@@ -16,7 +16,7 @@ test('detailed frequency windows retain exact bands and centroids without a disc
 	const accumulate = FrequencyWaveformBandSplitter.prototype.accumulatePeaks;
 	let discardedFrames = 0;
 	FrequencyWaveformBandSplitter.prototype.accumulatePeaks = function (...args) {
-		discardedFrames += args[0][0]!.length; return accumulate.apply(this, args);
+		discardedFrames += args[0][0].length; return accumulate.apply(this, args);
 	};
 	const hashes: string[] = [];
 	try {

@@ -31,11 +31,11 @@ test('Spectral Delete on an exact clip selection preserves samples outside its t
 	assert.equal(voice.durationFrames, frameCount);
 	const output = new Float32Array(frameCount);
 	let written = 0;
-	for await (const chunk of store.readSourceChunks(voice.sourceId)) { output.set(chunk.channels[0]!, written); written += chunk.frames; }
+	for await (const chunk of store.readSourceChunks(voice.sourceId)) { output.set(chunk.channels[0], written); written += chunk.frames; }
 	assert.equal(written, frameCount);
 	const editStart = selection.startFrame - clipStart;
 	const editEnd = selection.endFrame - clipStart;
-	const original = inputs.get('voice-pcm')![0]!;
+	const original = inputs.get('voice-pcm')![0];
 	assert.ok(output.slice(0, editStart).every((value, frame) => value === original[frame]), 'samples before the time selection are exact');
 	assert.ok(output.slice(editStart, editEnd).every(value => Math.abs(value) < 1e-6));
 	assert.ok(output.slice(editEnd).every((value, frame) => value === original[editEnd + frame]), 'samples after the time selection are exact');

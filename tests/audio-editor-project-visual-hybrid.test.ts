@@ -16,7 +16,7 @@ for (const [name, videoOnly, reportsAudioStreams] of [
 	['a source with embedded audio and no Bin audio member', false, true],
 	['a source whose audio inventory is unknown', false, false],
 ] as const) test(`Project Bin playback preserves the right source for ${name}`, async () => {
-	const fixture = videoOnly ? videoOnlyFragmentedAvcFixture() : sourceMonitorFragmentedMedia()[2]!;
+	const fixture = videoOnly ? videoOnlyFragmentedAvcFixture() : sourceMonitorFragmentedMedia()[2];
 	const original = new Blob([Uint8Array.from(fixture.buffer)], { type: fixture.mimeType });
 	const sourceSha256 = createHash('sha256').update(fixture.buffer).digest('hex');
 	const timing = await demuxVideoTiming(original);

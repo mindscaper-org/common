@@ -30,8 +30,8 @@ test('cloud restore preserves full-size Audacity int16 blocks and their original
 	const database = { exec: (statement: { sql: string; bind: unknown[] }) => inserts.push(statement) };
 	restoreNativeCloudBlock(database, { id: 32, pcm, samples, format: 0x00020001 });
 	assert.equal(inserts.length, 1);
-	assert.match(inserts[0]!.sql, /^INSERT INTO sampleblocks/u);
-	const [id, format, minimum, maximum, rms, summary256, summary64k, stored] = inserts[0]!.bind;
+	assert.match(inserts[0].sql, /^INSERT INTO sampleblocks/u);
+	const [id, format, minimum, maximum, rms, summary256, summary64k, stored] = inserts[0].bind;
 	assert.deepEqual([id, format, minimum, maximum, rms], [32, 0x00020001, -0.25, -0.25, 0.25]);
 	assert.equal(stored, samples);
 	assert.equal((summary256 as Uint8Array).byteLength, 8 * 256 * 3 * 4);

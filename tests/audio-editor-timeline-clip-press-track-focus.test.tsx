@@ -86,7 +86,7 @@ async function mountPointerStart(locked = false, companionLocked = false) {
 			{ id: 'track-b', type: 'audio', clipIds: ['clip-b'], locked },
 		],
 	};
-	if (companionLocked) project.clips.push({ ...project.clips[0]!, id: 'clip-a' });
+	if (companionLocked) project.clips.push({ ...project.clips[0], id: 'clip-a' });
 
 	function Harness() {
 		onPointerDown = useTimelinePointerStart({

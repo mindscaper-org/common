@@ -60,7 +60,7 @@ test('a direct push publishes its matrix and must meet the real product coverage
 	for (const [event, ref, comparison] of [
 		['push', 'refs/heads/main', 'full'], ['schedule', 'refs/heads/main', base],
 		['workflow_dispatch', 'refs/heads/next', base], ['push', 'refs/tags/motionscaper-v1', base],
-	]) assert.equal(plan(event!, ref!, comparison!).mode, 'full');
+	]) assert.equal(plan(event, ref, comparison).mode, 'full');
 	for (const branch of ['main', 'next']) {
 		assert.deepEqual(plan('push', `refs/heads/${branch}`, base).nodeTests, ['tests/lightscaper.test.js']);
 	}
@@ -74,7 +74,7 @@ test('a direct push publishes its matrix and must meet the real product coverage
 	execFileSync(process.execPath, ['tests/lightscaper.test.js'], { cwd: root, env: { ...process.env, NODE_V8_COVERAGE: raw } });
 	const shards = join(root, 'coverage/shards');
 	mkdirSync(shards);
-	copyFileSync(join(raw, readdirSync(raw)[0]!), join(shards, 'common-1.json'));
+	copyFileSync(join(raw, readdirSync(raw)[0]), join(shards, 'common-1.json'));
 	// The catalog target also requires the dedicated browser GPU proof.
 	write('coverage/shards/browser-chromium-lightscaper-gpu.json', '{"result":[]}');
 	const score = () => spawnSync(process.execPath, ['scripts/check-shard-coverage.mjs'], { cwd: root,

@@ -59,7 +59,7 @@ test('accurate selected-video preparation emits bounded exact RGBA packs with so
 	assert.deepEqual(captures, [0.42, 0.46, 0.53]);
 	assert.equal(packs.length, 2);
 	assert.ok(packs.every((pack) => pack.type === 'application/vnd.soundscaper.frame-pack'));
-	const first = reviewAssistanceFramePackV1(new Uint8Array(await packs[0]!.arrayBuffer()));
+	const first = reviewAssistanceFramePackV1(new Uint8Array(await packs[0].arrayBuffer()));
 	assert.equal(first.width, 48);
 	assert.equal(first.height, 27);
 	assert.equal(first.timescale, 1_000);
@@ -73,7 +73,7 @@ test('accurate selected-video preparation emits bounded exact RGBA packs with so
 		sourceFrame: 7, presentationTick: '400',
 		firstPixel: [1, 2, 3, 255], lastPixel: [5, 6, 7, 255],
 	});
-	const second = reviewAssistanceFramePackV1(new Uint8Array(await packs[1]!.arrayBuffer()));
+	const second = reviewAssistanceFramePackV1(new Uint8Array(await packs[1].arrayBuffer()));
 	assert.equal(second.frameCount, 1);
 	assert.equal(second.frame(0).sourceFrame, 9);
 });
@@ -158,7 +158,7 @@ test('visual packing chunks long timing without retaining one unbounded RGBA inv
 
 test('5K model video retains source geometry through bounded packing and subject review', async () => {
 	const rows = [{ sourceFrame: 7, presentationTick: '45000' }];
-	const timing = { timescale: 90_000, frames: [{ ...rows[0]!, timestampSeconds: 0.75 }] };
+	const timing = { timescale: 90_000, frames: [{ ...rows[0], timestampSeconds: 0.75 }] };
 	const prepared = await createLocalAssistanceSelectedVideoModelFramePack({
 		createFramePack: request => createLocalAssistanceSelectedVideoVisualFramePackV2(request, {
 			createDecoder: () => ({
@@ -170,7 +170,7 @@ test('5K model video retains source geometry through bounded packing and subject
 		operation: 'subject-detection', body: BODY, timing, sourceWidth: 5_120, sourceHeight: 2_880,
 		signal: new AbortController().signal, assertCurrent() {}, maximumInputBytes: 1024 * 1024,
 	});
-	const pack = reviewAssistanceVisualFramePackV2(new Uint8Array(await prepared.inputs[0]!.bytes.arrayBuffer()));
+	const pack = reviewAssistanceVisualFramePackV2(new Uint8Array(await prepared.inputs[0].bytes.arrayBuffer()));
 	assert.deepEqual([pack.sourceWidth, pack.sourceHeight, pack.rasterWidth, pack.rasterHeight],
 		[5120, 2880, 320, 180]);
 	assert.deepEqual(pack.frameTiming(0), rows[0]);

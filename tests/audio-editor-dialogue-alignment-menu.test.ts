@@ -25,12 +25,12 @@ test('dialogue menu is Soundscaper-only and requires two eligible clips and writ
 test('dialogue admission excludes frozen, locked, linked, missing and oversized clips', () => {
 	assert.equal(dialogueAlignmentTargets(project).length, 2);
 	for (const changes of [{ locked: true }, { audioFreeze: {} }]) {
-		assert.equal(dialogueAlignmentTargets({ ...project, tracks: [{ ...project.tracks[0]!, ...changes }] }).length, 0);
+		assert.equal(dialogueAlignmentTargets({ ...project, tracks: [{ ...project.tracks[0], ...changes }] }).length, 0);
 	}
 	for (const changes of [{ avLinkId: 'linked' }, { durationFrames: 8000 * 31 }, { kind: 'video' }, { anchor: 'musical' }]) {
 		assert.equal(dialogueAlignmentTargets({ ...project, clips: project.clips.map(clip => ({ ...clip, ...changes })) }).length, 0);
 	}
-	assert.equal(dialogueAlignmentTargets({ ...project, sources: [{ ...project.sources[0]!, missing: true }] }).length, 0);
+	assert.equal(dialogueAlignmentTargets({ ...project, sources: [{ ...project.sources[0], missing: true }] }).length, 0);
 });
 
 test('the dialogue menu indexes sources and track membership for densely edited sessions', () => {

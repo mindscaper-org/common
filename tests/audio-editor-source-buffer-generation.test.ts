@@ -74,9 +74,9 @@ function destination(channelCount: number, frameCount: number, sampleRate: numbe
 	const channels = createFixtureArray(channelCount, () => new Float32Array(frameCount));
 	return {
 		sampleRate,
-		getChannelData: (channel: number) => channels[channel]!,
+		getChannelData: (channel: number) => channels[channel],
 		copyToChannel: (samples: Float32Array, channel: number, offset = 0) => {
-			channels[channel]!.set(samples.subarray(0, frameCount - offset), offset);
+			channels[channel].set(samples.subarray(0, frameCount - offset), offset);
 		},
 	};
 }

@@ -47,12 +47,12 @@ test('router isolates mixed owners and dispatches claims, abandonment, and settl
 		const [, wrongOwnerPort] = portPair();
 		await assert.rejects(router.receive(LIVE_OWNER, {
 			stageId: DURABLE_STAGE_ID, inputIndex: 0,
-			binding: durableAdmission.inputs[0]!.binding,
+			binding: durableAdmission.inputs[0].binding,
 		}, wrongOwnerPort), /owner/iu);
 		const [, refusedLivePort] = portPair();
 		await assert.rejects(router.receive(LIVE_OWNER, {
 			stageId: LIVE_STAGE_ID, inputIndex: 0,
-			binding: durableAdmission.inputs[0]!.binding,
+			binding: durableAdmission.inputs[0].binding,
 		}, refusedLivePort), /live V14 stage.*refuses pre-staged input/iu);
 		await assert.rejects(
 			router.finalize(DURABLE_OWNER, { stageId: LIVE_STAGE_ID }), /owner/iu,
@@ -66,10 +66,10 @@ test('router isolates mixed owners and dispatches claims, abandonment, and settl
 		const [sender, receiver] = portPair();
 		const received = router.receive(DURABLE_OWNER, {
 			stageId: DURABLE_STAGE_ID, inputIndex: 0,
-			binding: durableAdmission.inputs[0]!.binding,
+			binding: durableAdmission.inputs[0].binding,
 		}, receiver);
 		await sendHelperDataPlaneFile({
-			binding: durableAdmission.inputs[0]!.binding, port: sender, path: source,
+			binding: durableAdmission.inputs[0].binding, port: sender, path: source,
 		});
 		await received;
 		await router.finalize(DURABLE_OWNER, { stageId: DURABLE_STAGE_ID });
@@ -153,10 +153,10 @@ test('router restart preserves durable queue authority and reclaims live memory 
 		const [sender, receiver] = portPair();
 		const received = router.receive(DURABLE_OWNER, {
 			stageId: DURABLE_STAGE_ID, inputIndex: 0,
-			binding: durableAdmission.inputs[0]!.binding,
+			binding: durableAdmission.inputs[0].binding,
 		}, receiver);
 		await sendHelperDataPlaneFile({
-			binding: durableAdmission.inputs[0]!.binding, port: sender, path: source,
+			binding: durableAdmission.inputs[0].binding, port: sender, path: source,
 		});
 		await received;
 		await router.finalize(DURABLE_OWNER, { stageId: DURABLE_STAGE_ID });

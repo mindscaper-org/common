@@ -20,10 +20,10 @@ for (const container of ['clip', 'sync-clip'] as const) for (const trimHead of [
 				new File([Uint8Array.from(encodeWav([channel], { sampleRate: 48000, float: true }))], 'dialogue.wav', { type: 'audio/wav' }),
 			]);
 			assert.equal(controller.project?.clips.length, 1, 'the trimmed container must import successfully');
-			const clip = controller.project.clips[0]!;
-			const output = audioBufferChannels(await engine.renderMix({ startFrame: 0, endFrame: 3 * 48000, includeTail: false }))[0]!;
-			assert.ok(Math.abs(output[24000]! - (trimHead ? .12 : .1) / Math.sqrt(2)) < .00001, 'contained source trim must reach the mixer');
-			assert.ok(Math.abs(output[120000]!) < .00001, 'audio after the container out point must remain silent');
+			const clip = controller.project.clips[0];
+			const output = audioBufferChannels(await engine.renderMix({ startFrame: 0, endFrame: 3 * 48000, includeTail: false }))[0];
+			assert.ok(Math.abs(output[24000] - (trimHead ? .12 : .1) / Math.sqrt(2)) < .00001, 'contained source trim must reach the mixer');
+			assert.ok(Math.abs(output[120000]) < .00001, 'audio after the container out point must remain silent');
 			assert.equal(clip.timelineStartFrame, 0);
 			assert.equal(clip.durationFrames, 96000);
 			assert.equal(clip.sourceStartFrame, trimHead ? 96000 : 0);
@@ -33,12 +33,12 @@ for (const container of ['clip', 'sync-clip'] as const) for (const trimHead of [
 
 test('FCPXML connected audio can outlive its immediate anchor', () => {
 	const document = parseFcpxmlTimeline(fcpxmlTrimDocument('<clip offset="0s" start="0s" duration="1s"><audio lane="-1" ref="a" offset="0s" start="0s" duration="3s"/></clip>'));
-	assert.deepEqual(document.tracks[0]!.clips[0]!.duration, { num: 3, den: 1 });
+	assert.deepEqual(document.tracks[0].clips[0].duration, { num: 3, den: 1 });
 });
 
 test('FCPXML a containing ancestor limits audio anchored to its contained child', () => {
 	const document = parseFcpxmlTimeline(fcpxmlTrimDocument('<clip offset="0s" start="1s" duration="1s"><clip offset="0s" start="0s" duration="3s"><audio lane="-1" ref="a" offset="0s" start="0s" duration="6s"/></clip></clip>'));
-	const clip = document.tracks[0]!.clips[0]!;
+	const clip = document.tracks[0].clips[0];
 	assert.deepEqual(clip.start, { num: 0, den: 1 });
 	assert.deepEqual(clip.duration, { num: 1, den: 1 });
 	assert.deepEqual(clip.sourceStart, { num: 1, den: 1 });

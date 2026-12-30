@@ -243,7 +243,7 @@ test('real controller exposes reviewed Parakeet cleanup as one explicit undoable
 		)), [{ kind: 'filler', text: 'um' }]);
 		const revisionBeforeCleanup = currentProject(controller).revision;
 		await controller.selectedMediaPreparation.acceptTranscriptCleanup?.([
-			cleanup.proposals[0]!.id,
+			cleanup.proposals[0].id,
 		]);
 
 		assert.equal(currentProject(controller).revision, revisionBeforeCleanup + 1);

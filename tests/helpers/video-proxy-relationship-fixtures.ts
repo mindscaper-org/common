@@ -224,7 +224,7 @@ export function createFinalMutationAuthority(
 		if (mutated) return;
 		mutated = true;
 		const clips = fixture.project().clips as Record<string, unknown>[];
-		clips[0]!.title = `mutated-by-${callback}`;
+		clips[0].title = `mutated-by-${callback}`;
 	};
 	return createVideoProxyRelationshipAuthority({
 		candidateObserver: fixture.candidateObserver,
@@ -284,7 +284,7 @@ export function createSplitReadProjectAuthority(
 ): ReturnType<typeof createVideoProxyRelationshipAuthority> {
 	const live = fixture.project();
 	const changedSources = structuredClone(live.sources) as Record<string, unknown>[];
-	changedSources[0]!.storageKey = 'split-read-storage';
+	changedSources[0].storageKey = 'split-read-storage';
 	let sourceReads = 0;
 	const project = new Proxy(live, { getOwnPropertyDescriptor(target, key) {
 		const descriptor = Reflect.getOwnPropertyDescriptor(target, key);

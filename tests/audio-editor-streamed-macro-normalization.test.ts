@@ -53,10 +53,10 @@ test('streamed macro normalization persists bounded PCM before one batch publica
 	const fixtureState = fixture(); await fixtureState.run();
 	assert.equal(fixtureState.largestRead(), 65_536);
 	const chunks = fixtureState.writes.get('printed-1')!;
-	assert.deepEqual(chunks.map(chunk => chunk[0]!.length), [65_536, 65_536, 8_928]);
+	assert.deepEqual(chunks.map(chunk => chunk[0].length), [65_536, 65_536, 8_928]);
 	const gain = Math.fround(10 ** (-6 / 20) / Math.fround(.2));
-	assert.equal(chunks[0]![0]![0], Math.fround(Math.fround(.1) * gain));
-	assert.equal(chunks.at(-1)![1]!.at(-1), Math.fround(-Math.fround(.2) * gain));
+	assert.equal(chunks[0][0][0], Math.fround(Math.fround(.1) * gain));
+	assert.equal(chunks.at(-1)![1].at(-1), Math.fround(-Math.fround(.2) * gain));
 	assert.equal(fixtureState.publications.length, 1);
 	assert.deepEqual(fixtureState.aborted, []); assert.deepEqual(fixtureState.deleted, []);
 });

@@ -6,7 +6,7 @@ import { FrequencyWaveformAnalyzer } from '../src/common/editor/frequency-wavefo
 
 function analyzer(frames = 4097): FrequencyWaveformAnalyzer {
 	return new FrequencyWaveformAnalyzer({ sampleRate: 8000, frameCount: frames, channelCount: 2 }, (real, imaginary) => {
-		for (let index = 0; index < real.length; index++) { real[index] *= .7; imaginary[index] = real[index]! * .13; }
+		for (let index = 0; index < real.length; index++) { real[index] *= .7; imaginary[index] = real[index] * .13; }
 	});
 }
 
@@ -17,7 +17,7 @@ test('frequency analysis accumulates rounded band peaks without full chunk PCM i
 	try { owner.push(input); } finally { globalThis.Float32Array = original; }
 	assert.equal(count, 0);
 	const output = owner.finish();
-	assert.ok(output.levels[0]!.bands.low.every(channel => channel.minimums.every(value => value === 0)));
+	assert.ok(output.levels[0].bands.low.every(channel => channel.minimums.every(value => value === 0)));
 });
 
 test('centroid history uses circular ownership without copying retained halves or clearing overwritten tails', () => {

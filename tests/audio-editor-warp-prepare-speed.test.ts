@@ -76,7 +76,7 @@ test('stock pitch-preserving speed plays a nonidentity warp without realtime acc
 		const tone = listened.subarray(16_000, 20_000);
 		assert.ok(rms(tone) > .1, 'the prepared Warp mix is audible');
 		const rising = (samples: Float32Array) => samples.reduce((sum, value, index) => sum
-			+ Number(index > 0 && value > 0 && samples[index - 1]! <= 0), 0);
+			+ Number(index > 0 && value > 0 && samples[index - 1] <= 0), 0);
 		const warpedTone = signal.subarray(32_000, 36_000);
 		assert.ok(Math.abs(rising(tone) - rising(warpedTone)) <= 2, 'tempo preserves the pitch of the authored Warp mix');
 		assert.deepEqual(clipboardProject(controller.project).clips[0], authored);

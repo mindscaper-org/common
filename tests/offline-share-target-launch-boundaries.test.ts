@@ -353,7 +353,7 @@ test('concurrent collectors let only the manifest claimant read and deliver a st
 	const manifestUrl = sharedFilesManifestUrl(token);
 	const bodyUrl = sharedFilesBodyUrl(token, 0);
 	const contents = 'one delivery';
-	const entries = new Map<string, Response>([
+	const entries = new Map([
 		[manifestUrl, new Response(JSON.stringify({
 			schemaVersion: 1,
 			files: [{ name: 'Once.wav', type: 'audio/wav', byteLength: contents.length }],

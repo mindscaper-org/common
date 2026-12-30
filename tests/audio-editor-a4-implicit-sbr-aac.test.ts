@@ -87,8 +87,8 @@ test('primed reconstructed geometry precedes canonical storage without dropping 
 	assert.deepEqual(prepared.descriptor, { container: 'compressed-audio', sampleRate: 48_000, channelCount: 2, frameCount: 4096, mimeType: 'audio/mpeg' });
 	let frames = 0;
 	await prepared.stream({ chunkFrames: 1024, onChunk(channels) {
-		frames += channels[0]!.length; assert.ok(channels[0]!.every(value => Math.abs(value - .1) < 1e-7));
-		assert.ok(channels[1]!.every(value => Math.abs(value - .2) < 1e-7));
+		frames += channels[0].length; assert.ok(channels[0].every(value => Math.abs(value - .1) < 1e-7));
+		assert.ok(channels[1].every(value => Math.abs(value - .2) < 1e-7));
 	} });
 	assert.equal(frames, 4096); assert.equal(current.closed.size, 2); assert.equal(current.decoderClosed, 1);
 });
@@ -105,9 +105,9 @@ for (const encodedOrigin of [0, 3, -1024 / 48_000]) {
 		}) });
 		let frames = 0;
 		await prepared.stream({ chunkFrames: 1024, onChunk(channels) {
-			frames += channels[0]!.length;
-			assert.ok(channels[0]!.every(value => Math.abs(value - .1) < 1e-7), 'decoder latency must not become source silence');
-			assert.ok(channels[1]!.every(value => Math.abs(value - .2) < 1e-7));
+			frames += channels[0].length;
+			assert.ok(channels[0].every(value => Math.abs(value - .1) < 1e-7), 'decoder latency must not become source silence');
+			assert.ok(channels[1].every(value => Math.abs(value - .2) < 1e-7));
 		} });
 		assert.equal(frames, sourceFrames);
 		assert.equal(current.closed.size, 5);

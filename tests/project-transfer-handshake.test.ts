@@ -444,7 +444,7 @@ test('a payload that contradicts its declared byte length is refused', async () 
 test('a peer that floods unanswered messages overruns the bounded mailbox', async () => {
 	let release: (() => void) | null = null;
 	const { peer, receiver } = receiverAgainstPeer({
-		acceptEntry: () => new Promise<void>((resolve) => {
+		acceptEntry: () => new Promise((resolve) => {
 			release = resolve;
 		}),
 	});

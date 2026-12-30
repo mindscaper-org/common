@@ -163,7 +163,7 @@ test('check:architecture cruises every maintained source tree', () => {
 	assert.ok(script, 'check:architecture must exist');
 	const cruise = /dependency-cruiser ([^&|]+)/u.exec(script);
 	assert.ok(cruise, `check:architecture must run dependency-cruiser, got ${script}`);
-	assert.deepEqual(cruise[1]!.trim().split(/\s+/u), ['src', 'desktop', 'native']);
+	assert.deepEqual(cruise[1].trim().split(/\s+/u), ['src', 'desktop', 'native']);
 	assert.match(script, /node scripts\/check-controller-domains\.mjs/u);
 });
 

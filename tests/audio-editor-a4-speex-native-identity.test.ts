@@ -26,14 +26,14 @@ test('identified native Speex keeps its full-file route under the normal Ogg MIM
 function pageRanges(bytes: Uint8Array): Readonly<{ start: number; end: number }>[] {
 	const result = [];
 	for (let start = 0; start < bytes.length;) {
-		const count = bytes[start + 26]!, end = start + 27 + count + bytes.subarray(start + 27, start + 27 + count).reduce((sum, byte) => sum + byte, 0);
+		const count = bytes[start + 26], end = start + 27 + count + bytes.subarray(start + 27, start + 27 + count).reduce((sum, byte) => sum + byte, 0);
 		result.push({ start, end }); start = end;
 	}
 	return result;
 }
 
 function corrected(bytes: Uint8Array<ArrayBuffer>, index: number): Uint8Array<ArrayBuffer> {
-	const range = pageRanges(bytes)[index]!;
+	const range = pageRanges(bytes)[index];
 	new DataView(bytes.buffer).setUint32(range.start + 22, oggPageCrc(bytes.subarray(range.start, range.end)), true);
 	return bytes;
 }
@@ -54,9 +54,9 @@ test('malformed, truncated, checksum-bad and unqualified Speex headers never tak
 	for (const end of [0, 27, 80, 107, original.length - 1]) malformed.push(original.subarray(0, end));
 	for (const [offset, value] of [[0, 0], [4, 1], [5, 0], [18, 1], [28, 0], [56, 2], [60, 81], [64, 48_000],
 		[68, 3], [72, 3], [76, 2], [84, 0], [92, 0], [96, 1]]) {
-		const bytes = Uint8Array.from(original); new DataView(bytes.buffer).setUint32(offset!, value!, true); malformed.push(corrected(bytes, 0));
+		const bytes = Uint8Array.from(original); new DataView(bytes.buffer).setUint32(offset, value, true); malformed.push(corrected(bytes, 0));
 	}
-	const crc = Uint8Array.from(original); crc[crc.length - 1]! ^= 1; malformed.push(crc);
+	const crc = Uint8Array.from(original); crc[crc.length - 1] ^= 1; malformed.push(crc);
 	for (const bytes of malformed) {
 		assert.equal(inspectOggSpeexSampleRate(bytes), null);
 		assert.equal(await inspectStreamedAudioImportFile(new File([Uint8Array.from(bytes)], 'Voice.spx', { type: 'audio/ogg' })), true);
@@ -66,11 +66,11 @@ test('malformed, truncated, checksum-bad and unqualified Speex headers never tak
 test('multiplexed/chained streams, incomplete EOS and malformed comment extents retain prior ownership', async () => {
 	const original = new Uint8Array(await nativeSpeexFixture().file.arrayBuffer()), ranges = pageRanges(original), bad: Uint8Array[] = [];
 	for (const [page, field, value] of [[1, 14, 123], [1, 18, 99], [1, 5, 2], [2, 5, 0], [1, 28, 0xffff_ffff]] as const) {
-		const bytes = Uint8Array.from(original), offset = ranges[page]!.start + field;
+		const bytes = Uint8Array.from(original), offset = ranges[page].start + field;
 		if (field === 5) bytes[offset] = value; else new DataView(bytes.buffer).setUint32(offset, value, true);
 		bad.push(corrected(bytes, page));
 	}
-	const huge = Uint8Array.from(original); new DataView(huge.buffer).setBigInt64(ranges[2]!.start + 6, 2n ** 54n, true); bad.push(corrected(huge, 2));
+	const huge = Uint8Array.from(original); new DataView(huge.buffer).setBigInt64(ranges[2].start + 6, 2n ** 54n, true); bad.push(corrected(huge, 2));
 	const chained = new Uint8Array(original.length * 2); chained.set(original); chained.set(original, original.length); bad.push(chained);
 	for (const bytes of bad) {
 		assert.equal(inspectOggSpeexSampleRate(bytes), null);

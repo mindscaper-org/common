@@ -47,10 +47,10 @@ async function receivedStage(context: test.TestContext, suffix: string) {
 	const channel = new MessageChannel();
 	context.after(() => { channel.port1.close(); channel.port2.close(); });
 	const received = staging.receive(OWNER, {
-		stageId: STAGE_ID, inputIndex: 0, binding: admission.inputs[0]!.binding,
+		stageId: STAGE_ID, inputIndex: 0, binding: admission.inputs[0].binding,
 	}, channel.port2 as HelperDataPlaneIoPort);
 	await sendHelperDataPlaneFile({
-		binding: admission.inputs[0]!.binding,
+		binding: admission.inputs[0].binding,
 		port: channel.port1 as HelperDataPlaneIoPort, path: source,
 	});
 	await received;

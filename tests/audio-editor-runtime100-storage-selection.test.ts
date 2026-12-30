@@ -43,6 +43,6 @@ void test('R20 memory chunk streams compact one membership snapshot and retain s
 	for (let i = 0; i < 497; i++) memory.sourceChunks.set(`other${i}`, { key: `other${i}`, sourceToken: 'other', index: i, channels: [Float32Array.of(1)] });
 	for (const [key, index] of [['late', 8], ['first', 3], ['second', 3]] as const) memory.sourceChunks.set(key, { key, sourceToken: 'target', index, channels: [Float32Array.of(index)] });
 	const { result, visits } = await inventoryWork(async () => { const iterator = records.chunks('target'); const first = await iterator.next(); assert.equal(first.value?.key, 'first'); memory.sourceChunks.set('new', { key: 'new', sourceToken: 'target', index: 0 }); const rest = []; for await (const record of iterator) rest.push(record); return [first.value, ...rest]; });
-	assert.deepEqual(result.map(record => record?.key), ['first', 'second', 'late']); const channels = result[0]?.channels as Float32Array[]; channels[0]![0] = -1; assert.equal(((memory.sourceChunks.get('first') as { channels: Float32Array[] }).channels[0]![0]), 3);
+	assert.deepEqual(result.map(record => record?.key), ['first', 'second', 'late']); const channels = result[0]?.channels as Float32Array[]; channels[0][0] = -1; assert.equal(((memory.sourceChunks.get('first') as { channels: Float32Array[] }).channels[0][0]), 3);
 	t.diagnostic(`full chunk inventory map visits ${visits}`); assert.equal(visits, 0);
 });

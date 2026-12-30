@@ -15,7 +15,7 @@ test('waveform storage stays bounded for hour-long and much larger audio sources
 	] as const) {
 		for (const [index, channels] of [1, 2, 32].entries()) {
 			const sizes = waveformPeakBlockSizes(frames, channels);
-			assert.deepEqual(sizes, expectedBlockRatios.map((ratio) => ratio * expectedFirstBlocks[index]!));
+			assert.deepEqual(sizes, expectedBlockRatios.map((ratio) => ratio * expectedFirstBlocks[index]));
 			assert.ok(sizes.reduce((total, size) => total + Math.ceil(frames / size) * channels * 12, 0) <= WAVEFORM_PEAK_MAX_SOURCE_BYTES);
 		}
 	}
@@ -40,9 +40,9 @@ test('bounded stored and buffered pyramids preserve extrema and RMS and remain r
 	assert.equal(waveformPeaksHaveRms(stored, source), true);
 	assert.equal(waveformPeaksHaveRms(stored), true);
 	assert.equal(validateWaveformPeakLevels(stored).levels.length, stored.levels.length);
-	const level = stored.levels[0]!;
+	const level = stored.levels[0];
 	assert.equal(level.blockSize, 16);
-	assert.equal(level.channels[0]!.minimums[Math.floor(65_535 / level.blockSize)], -1.5);
-	assert.equal(level.channels[0]!.maximums[Math.floor(65_536 / level.blockSize)], 1.75);
+	assert.equal(level.channels[0].minimums[Math.floor(65_535 / level.blockSize)], -1.5);
+	assert.equal(level.channels[0].maximums[Math.floor(65_536 / level.blockSize)], 1.75);
 	assert.equal(waveformPeaksHaveRms({ ...stored, levels: stored.levels.map((item) => ({ ...item, blockSize: item.blockSize * 2 })) }, source), false);
 });

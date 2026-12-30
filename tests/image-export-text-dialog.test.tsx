@@ -69,7 +69,7 @@ test('Photo Save captures valid glyph settings before the native picker; unsuppo
 		await entered.promise; assert.deepEqual(seen, [TEXT]);
 		await m.event('[data-image-export-text-value]', 'onChange', { currentTarget: { value: 'Changed after picker' } });
 		release.resolve(); await act(async () => { await settle(); }); assert.deepEqual(seen, [TEXT]); assert.ok(mask.every(value => value === 0));
-		const bytes = outputs[0]!; const view = dataViewOf(bytes), idat: Uint8Array[] = []; let cursor = 8;
+		const bytes = outputs[0]; const view = dataViewOf(bytes), idat: Uint8Array[] = []; let cursor = 8;
 		while (cursor < bytes.length) { const size = view.getUint32(cursor), kind = Buffer.from(bytes.subarray(cursor + 4, cursor + 8)).toString('ascii');
 			if (kind === 'IDAT') idat.push(bytes.subarray(cursor + 8, cursor + 8 + size)); cursor += size + 12; }
 		// IEC sRGB: encode((decode(40 / 255) + 1) / 2) × 255 = 189.287…
@@ -119,7 +119,7 @@ for (const mode of ['single', 'batch'] as const) test(`${mode}: selected Photo S
 		await m.event('[data-photo-export-preset-name]', 'onChange', { currentTarget: { value: 'Readable' } }); await m.event('[data-photo-export-preset-save]', 'onClick');
 		await waitFor(async () => { await act(async () => { await settle(); }); return m.dom.find('[data-photo-export-preset-message]')?.textContent.includes('saved') === true; }, 'actual text preset CAS acknowledgment');
 		const port = await session.exportPresets!.open(), saved = await port.list({ schemaVersion: 1 });
-		assert.equal(saved.presets.length, 1); const id = saved.presets[0]!.id;
+		assert.equal(saved.presets.length, 1); const id = saved.presets[0].id;
 		assert.deepEqual((await port.read({ schemaVersion: 1, presetId: id, expectedRevision: saved.revision })).preset.output.textWatermark, TEXT);
 		await m.dispose(); await session.close(); session = new PhotoLibrarySessionV2(ports);
 		m = await mountPhotoImportUi(render); await ready();

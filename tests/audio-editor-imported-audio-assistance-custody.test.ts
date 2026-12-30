@@ -119,7 +119,7 @@ function importFixture(storageEvidence: Record<string, unknown> = {}) {
 	};
 	const audio = {
 		length: 4, numberOfChannels: 1, sampleRate: 48_000,
-		getChannelData: () => channels[0]!,
+		getChannelData: () => channels[0],
 	};
 	const runtime: ProjectImportRuntime = {
 		SHORT_SOURCE_AUDIO_BUFFER_MAX_BYTES: 32 * 1024 * 1024,

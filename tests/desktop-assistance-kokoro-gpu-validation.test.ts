@@ -50,7 +50,7 @@ test('strict English G2P binds observed native MatMul kernels to the pronunciati
 	assert.equal(actual, output);
 	const names = await readdir(root);
 	assert.equal(names.length, 1);
-	const receipt = JSON.parse(await readFile(join(root, names[0]!), 'utf8')) as Record<string, unknown>;
+	const receipt = JSON.parse(await readFile(join(root, names[0]), 'utf8')) as Record<string, unknown>;
 	assert.equal(receipt.familyId, 'kokoro-g2p');
 	assert.equal(receipt.jobId, job.jobId);
 	assert.equal(receipt.gpuWorkCount, 1);

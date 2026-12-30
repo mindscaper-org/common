@@ -13,7 +13,7 @@ test('MIDI export retains the audible sustained tail after trimming away the rel
 		events: [{ frame: 0, status: 0xb0, data: [64, 127] }, { frame: 16_000, status: 0xb0, data: [64, 0] }] }] }), { sampleRate: 8000 });
 	const f = midiServiceFixture();
 	const created = await f.service.importDocument(imported);
-	const { clipId } = created[0]!;
+	const { clipId } = created[0];
 	assert.ok(clipId);
 	await f.service.resizeClip(clipId, { timelineStartFrame: 0, sourceStartFrame: 8000, durationFrames: 12_000 });
 	assert.equal(f.project().clips[0]?.sourceStartFrame, 8000);

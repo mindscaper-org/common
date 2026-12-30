@@ -194,7 +194,7 @@ test('a pre-fader send still spreads the mono strip across its stereo destinatio
 	assert.equal(narrow.length, 1, 'only the pre-fader send reads the strip at its declared mono width');
 	const merger = context.created.find((node) => node.kind.startsWith('merger-'));
 	assert.ok(merger);
-	assert.deepEqual(narrow[0]!.connections.map(({ target, output, input }) => (
+	assert.deepEqual(narrow[0].connections.map(({ target, output, input }) => (
 		[target === merger, output, input]
 	)), [[true, 0, 0], [true, 0, 1]]);
 });

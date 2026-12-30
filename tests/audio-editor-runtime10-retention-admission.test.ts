@@ -16,7 +16,7 @@ test('cold history admission shares one clip and assistance traversal per owned 
 		projectBin: Object.freeze({ clips: Object.freeze(createFixtureArray(100, (clip) => countedClip(`bin-${clip}`))) }),
 		assistanceAssets: Object.freeze([{ get sourceId() { assistanceReads++; return `assistance-${snapshot}`; } }]),
 	}));
-	const first = documents[199]!;
+	const first = documents[199];
 	const initial = { present: first, undoStack: documents.slice(0, -1).map(project => ({ project })) };
 	const index = createSessionRetentionIndex(initial);
 	assert.equal(clipReads, 0, 'optional views must stay lazy');
@@ -27,7 +27,7 @@ test('cold history admission shares one clip and assistance traversal per owned 
 	assert.equal(assistanceReads, 600, 'one collector performs three validated sourceId reads per asset');
 
 	index.getRetentionRoots();
-	index.update({ present: documents[198]!, undoStack: initial.undoStack.slice(0, -1), redoStack: [{ project: first }] });
+	index.update({ present: documents[198], undoStack: initial.undoStack.slice(0, -1), redoStack: [{ project: first }] });
 	assert.deepEqual(index.getRetentionRoots(), roots);
 	assert.equal(clipReads, 220_000, 'undo and repeated reads reuse admitted projections');
 	const next = Object.freeze({ clips: Object.freeze([countedClip('new-clip')]), assistanceAssets: Object.freeze([{ sourceId: 'new-assistance' }]) });

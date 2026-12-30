@@ -27,7 +27,7 @@ function pcm16Wave(samples: readonly number[], sampleRate = 24_000): Blob {
 	view.setUint16(34, 16, true);
 	view.setUint32(40, samples.length * 2, true);
 	for (let index = 0; index < samples.length; index += 1) {
-		view.setInt16(44 + index * 2, samples[index]!, true);
+		view.setInt16(44 + index * 2, samples[index], true);
 	}
 	return new Blob([bytes], { type: 'audio/wav' });
 }
@@ -76,7 +76,7 @@ function fixture(options: Readonly<{
 		store: {
 			beginSourceWrite: async () => ({
 				framesWritten: options.reportedFramesWritten,
-				write: (channels: readonly Float32Array[]) => { bytesWritten += channels[0]!.length * 4; },
+				write: (channels: readonly Float32Array[]) => { bytesWritten += channels[0].length * 4; },
 				commit: (metadata) => {
 					if (options.sourceCommitFailure) throw new Error('source already exists');
 					sourceMetadata = metadata;
@@ -115,13 +115,13 @@ test('reviewed speech publishes a new track at the playhead with script only in 
 	assert.equal(await state.port.loadInitial(), null);
 	await state.port.accept(REVIEWED);
 	assert.equal(state.commands.length, 1);
-	const command = state.commands[0]!;
+	const command = state.commands[0];
 	assert.equal(command.type, 'assistance-asset/upsert');
 	assert.equal(command.expectedReference, null);
 	const edits = command.commands as readonly Record<string, unknown>[];
 	assert.deepEqual(edits.map(({ type }) => type), ['source/add', 'track/add', 'clip/add']);
-	assert.equal((edits[2]!.clip as { timelineStartFrame: number }).timelineStartFrame, 960);
-	assert.equal((edits[2]!.clip as { durationFrames: number }).durationFrames, 8);
+	assert.equal((edits[2].clip as { timelineStartFrame: number }).timelineStartFrame, 960);
+	assert.equal((edits[2].clip as { durationFrames: number }).durationFrames, 8);
 	assert.equal(state.bytesWritten, 16);
 	assert.equal(JSON.stringify(command).includes('Hello'), false);
 });
@@ -130,7 +130,7 @@ test('adding reviewed speech uses the playhead when the user confirms', async ()
 	const state = fixture({ playheadFrame: 960, playheadFrameAfterPreflight: 48_960 });
 	await state.port.loadInitial();
 	await state.port.accept(REVIEWED);
-	const commands = state.commands[0]!.commands as readonly { clip?: { timelineStartFrame: number } }[];
+	const commands = state.commands[0].commands as readonly { clip?: { timelineStartFrame: number } }[];
 	assert.equal(commands.at(-1)?.clip?.timelineStartFrame, 960);
 });
 
@@ -145,7 +145,7 @@ test('new speech binds the committed PCM digest and keeps the reviewed WAV ident
 	}
 	const pcmSha256 = fixtureSha256(packet);
 	const wavSha256 = createHash('sha256').update(new Uint8Array(await REVIEWED.audio.arrayBuffer())).digest('hex');
-	const command = state.commands[0]!;
+	const command = state.commands[0];
 	const [add] = command.commands as readonly Readonly<{ source: Readonly<Record<string, unknown>> }>[];
 	assert.ok(add);
 	assert.equal(add.source.contentSha256, pcmSha256);
@@ -252,7 +252,7 @@ test('regenerating one of two clips sharing speech source retains the old script
 		existingBodyBytes: prior.bytes });
 	assert.equal((await state.port.loadInitial())?.text, 'Original voice');
 	await state.port.accept(REVIEWED);
-	const command = state.commands[0]!;
+	const command = state.commands[0];
 	assert.equal(command.expectedReference, null);
 	assert.notEqual((command.reference as { id: string }).id, prior.reference.id);
 	assert.deepEqual(project.assistanceAssets, [prior.reference]);

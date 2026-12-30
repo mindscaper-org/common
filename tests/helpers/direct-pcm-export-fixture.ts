@@ -130,7 +130,7 @@ export function createPreparedStream(options: PreparedStreamOptions = {}): Prepa
 		mode: 'stream' as const,
 		async createWritable(byteLength: number, sizeMode: 'exact'): Promise<WritableStream<Uint8Array>> {
 			admissions.push([byteLength, sizeMode]);
-			return new WritableStream<Uint8Array>({
+			return new WritableStream({
 				async write(chunk) {
 					await options.onWrite?.(chunk);
 					if (chunk[0] === options.writeErrorByte) {

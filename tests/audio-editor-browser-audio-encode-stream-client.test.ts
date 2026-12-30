@@ -103,7 +103,7 @@ test('a stalled stream request times out and terminates its worker', async () =>
 		const opening = openBrowserAudioEncodeStreamSession(request, { createWorker: () => worker });
 		assert.equal(worker.requests.length, 1);
 		assert.equal(deadlines.length, 1);
-		deadlines[0]!();
+		deadlines[0]();
 		await assert.rejects(opening, { name: 'TimeoutError' });
 		assert.equal(worker.terminated, true);
 	} finally {

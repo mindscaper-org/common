@@ -114,7 +114,7 @@ test('an ordered COW stream decodes only the winning record across stacked overr
 		chunkRecord('base-token', 0, 0.125), chunkRecord('base-token', 1, 0.25), chunkRecord('base-token', 2, 0.5),
 	]);
 	const samples: number[] = [];
-	for await (const chunk of fixture.reader.chunks('top')) samples.push(...chunk.channels[0]!);
+	for await (const chunk of fixture.reader.chunks('top')) samples.push(...chunk.channels[0]);
 	assert.deepEqual(samples, [-0.5, -0.75, 0.5]);
 	assert.deepEqual(fixture.decoded, ['top-token:0', 'middle-token:1', 'base-token:2']);
 });

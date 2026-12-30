@@ -428,7 +428,7 @@ test('captures decoder-rotated geometry separately from PAR display geometry', a
 	const fixture = await exportFixture({ rotationDegrees: 90 });
 	const dependencies = harnessDependencies([]);
 	const project = structuredClone(fixture.project) as Record<string, unknown>;
-	const source = (project.sources as Array<Record<string, unknown>>)[0]!;
+	const source = (project.sources as Array<Record<string, unknown>>)[0];
 	// This decoder applies the PAR horizontally after rotating the source.
 	source.width = 40;
 	source.height = 64;
@@ -468,9 +468,9 @@ test('snapshots mutable request ports and canonical source identity before diges
 		signal: new AbortController().signal,
 		assertCurrent: () => undefined,
 	}, dependencies);
-	((project.sources as Array<Record<string, unknown>>)[0]!).contentSha256 = 'ff'.repeat(32);
+	((project.sources as Array<Record<string, unknown>>)[0]).contentSha256 = 'ff'.repeat(32);
 	timing.clear();
-	sources[0]!.sourceId = 'mutated-source';
+	sources[0].sourceId = 'mutated-source';
 	canvas.width = 1_282;
 	editor.runVideoKeyframeEncoderOperation = async () => { throw new Error('mutated editor'); };
 	dependencies.createResolver = () => { throw new Error('mutated resolver'); };

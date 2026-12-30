@@ -38,7 +38,7 @@ test('ordinary legacy AUP import recovers known missing block and alias spans ar
 	const source = project.sources.find(item => item.id === clip.sourceId);
 	assert.ok(source?.kind === 'audio');
 	const [pcm] = await readPcm(store, source.storageKey);
-	assert.deepEqual([...pcm!], [0.25, -0.25, 0, 0, 0, 0, 0, 0, 0.25, -0.25]);
+	assert.deepEqual([...pcm], [0.25, -0.25, 0, 0, 0, 0, 0, 0, 0.25, -0.25]);
 	assert.partialDeepStrictEqual(project.opaqueExtensions, { legacyAupMissingAudioSamples: 5 });
 	assert.match(controller.getSnapshot().status.message, /silence for 5 missing audio samples/u);
 	assert.deepEqual(await store.loadProject(project.id), project);
@@ -75,7 +75,7 @@ for (const damage of ['truncated samples', 'unreadable header'] as const) test(`
 	assert.ok(source?.kind === 'audio');
 	const [pcm] = await readPcm(store, source.storageKey);
 	const readablePrefix = damage === 'truncated samples';
-	assert.deepEqual([...pcm!], [readablePrefix ? 0.25 : 0, readablePrefix ? -0.25 : 0, 0, 0, 0.25, -0.25]);
+	assert.deepEqual([...pcm], [readablePrefix ? 0.25 : 0, readablePrefix ? -0.25 : 0, 0, 0, 0.25, -0.25]);
 	assert.partialDeepStrictEqual(project.opaqueExtensions, { legacyAupMissingAudioSamples: readablePrefix ? 2 : 4 });
 });
 

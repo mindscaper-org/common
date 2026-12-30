@@ -15,7 +15,7 @@ import { withTestTempDirectory } from './helpers/test-temp-directory.ts';
 const root = resolve(import.meta.dirname, '..');
 
 void test('neutral desktop runtime modules close every bare package import into a bundled leaf', async () => {
-	const leaves = new Set<string>(DESKTOP_RUNTIME_BUNDLED_LEAF_FILES);
+	const leaves = new Set(DESKTOP_RUNTIME_BUNDLED_LEAF_FILES);
 	for (const file of DESKTOP_EXPECTED_RUNTIME_FILES) {
 		if (!/^src\/common\/(?:foundation|imaging|media|scape)\//u.test(file)) continue;
 		const source = await readFile(resolve(root, file.replace(/\.js$/u, '.ts')), 'utf8');
@@ -31,7 +31,7 @@ void test('the extracted media digest runs from a staged module without any node
 			bundle: true, platform: 'node', format: 'esm', target: 'node26', write: false, logLevel: 'silent' });
 		assert.equal(result.outputFiles.length, 1);
 		const destination = join(directory, 'bytes.mjs');
-		await writeFile(destination, result.outputFiles[0]!.contents);
+		await writeFile(destination, result.outputFiles[0].contents);
 		await assertStagedDesktopImportsResolve(directory);
 		const staged = await import(pathToFileURL(destination).href) as { digestBytes(bytes: Uint8Array): string };
 		assert.equal(staged.digestBytes(Uint8Array.of(97, 98, 99)), 'ba7816bf8f01cfea414140de5dae2223b00361a396177a9cb410ff61f20015ad');

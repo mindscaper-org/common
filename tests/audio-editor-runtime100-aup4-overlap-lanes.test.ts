@@ -55,7 +55,7 @@ function linearOracle(clips: readonly InputClip[]): unknown[][] {
 		const end = start + frame(clip.durationFrames, `clip ${clip.id as string} durationFrames`, true);
 		let lane = ends.findIndex(previous => previous <= start);
 		if (lane === -1) { lane = lanes.length; lanes.push([]); ends.push(0); }
-		lanes[lane]!.push(clip.id); ends[lane] = end;
+		lanes[lane].push(clip.id); ends[lane] = end;
 	}
 	return lanes.length ? lanes : [[]];
 }
@@ -117,7 +117,7 @@ test('overlap admission does not invoke numeric accessors on custom sorted array
 		const trace: string[] = [];
 		const clips = createFixtureArray(160, (index) => ({ id: `clip-${String(index).padStart(3, '0')}`, timelineStartFrame: 0, durationFrames: 100 }));
 		Object.defineProperty(clips, 'slice', { value: () => {
-			const sorted = [...clips], observed = sorted[63]!;
+			const sorted = [...clips], observed = sorted[63];
 			Object.defineProperty(sorted, 'sort', { value: () => {
 				Object.defineProperty(sorted, '63', { get() { trace.push('numeric entry'); return observed; }, enumerable: true });
 				return sorted;

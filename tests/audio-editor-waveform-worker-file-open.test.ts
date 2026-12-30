@@ -51,7 +51,7 @@ test('File Open keeps verified PCM and computes waveform peaks when the worker c
 	const loaded = controller.project; assert.ok(loaded); assert.equal(loaded.clips.length, 1);
 	const loadedSource = loaded.sources[0]; assert.ok(loadedSource);
 	const channels: Float32Array[] = [];
-	for await (const chunk of rawStore.readSourceChunks(loadedSource.storageKey)) channels.push(chunk.channels[0]!);
+	for await (const chunk of rawStore.readSourceChunks(loadedSource.storageKey)) channels.push(chunk.channels[0]);
 	assert.equal(channels[0]?.[0], .25, 'the original recording is still physically readable');
 	assert.equal(attempts, 1, 'the selected recording exercised the unavailable worker');
 	assert.equal(terminated, 1);

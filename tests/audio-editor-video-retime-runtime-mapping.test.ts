@@ -192,7 +192,7 @@ test('reads raw curve arrays once, snapshots caller state, and never revisits it
 		{ outerFrame: 0, sourceFrame: { num: 10, den: 1 } },
 		{ outerFrame: 2, sourceFrame: { num: 12, den: 1 } },
 	]);
-	const segments = trackedArray<{ mode: string }>([{ mode: 'constant-forward' }]);
+	const segments = trackedArray([{ mode: 'constant-forward' }]);
 	const retimeMap: Record<string, unknown> = {
 		feature: 'video-retime', version: 2, points: points.proxy, segments: segments.proxy,
 	};

@@ -15,7 +15,7 @@ test('disabled Ardour region fades and envelopes remain bypassed after File Open
 			<Envelope><AutomationList><events>0 .1\n24000 .1</events></AutomationList></Envelope></Region>`);
 		let ordinal = 0;
 		const plan = buildTimelineInterchangeProject(parseArdourDocument(xml), { createStableId: prefix => `${prefix}-${++ordinal}` });
-		const clip = createSoundscaperProject({ ...plan.project, mixer: plan.production.mixer }).clips[0]!;
+		const clip = createSoundscaperProject({ ...plan.project, mixer: plan.production.mixer }).clips[0];
 		assert.equal(clip.fadeInFrames, 0, `fade-in-active=${inactive}`);
 		assert.equal(clip.fadeOutFrames, 0, `fade-out-active=${inactive}`);
 		assert.deepEqual(clip.envelope, [], `envelope-active=${inactive}`);

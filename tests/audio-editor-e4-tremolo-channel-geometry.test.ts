@@ -41,10 +41,10 @@ test('one Tremolo oscillator keeps its exact phase while native output narrows a
 		const output = input.map(() => new Float32Array(frames));
 		const reference = [new Float32Array(frames)];
 		adaptive.processBlock(input, output, frames);
-		mono.processBlock([input[0]!], reference, frames);
-		assertPcmSamplesEqual(output[0], reference[0]!);
+		mono.processBlock([input[0]], reference, frames);
+		assertPcmSamplesEqual(output[0], reference[0]);
 		for (let channel = 1; channel < width; channel++) {
-			assert.ok(output[channel]!.every((sample, frame) => Math.abs(sample - reference[0]![frame]! * (channel + 1)) < 1e-7));
+			assert.ok(output[channel].every((sample, frame) => Math.abs(sample - reference[0][frame] * (channel + 1)) < 1e-7));
 		}
 	}
 });

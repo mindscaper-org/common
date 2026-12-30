@@ -31,13 +31,13 @@ for (const modifier of ['ctrlKey', 'altKey', 'metaKey', 'handled'] as const) tes
 			showFormatSelector={false} onChange={(value) => { values.push(value); }}
 			onCommit={() => { commits += 1; }} />); });
 		const digits = dom.container.querySelectorAll('.timecode-digit');
-		const digit = digits[digits.length - 1]!;
+		const digit = digits[digits.length - 1];
 		digit.focus();
 		await act(async () => { reactProps(digit).onClick(); });
 		const ordinary = Object.assign(new Event('keydown', { cancelable: true }), { key: 'ArrowUp' });
 		await dispatch(ordinary);
 		assert.equal(ordinary.defaultPrevented, true);
-		assert.ok(Math.abs(values[0]! - 30.001) < 1e-9);
+		assert.ok(Math.abs(values[0] - 30.001) < 1e-9);
 		values.length = 0;
 		const modified = Object.assign(new Event('keydown', { cancelable: true }), {
 			key: modifier === 'ctrlKey' ? '1' : 'ArrowUp', ctrlKey: modifier === 'ctrlKey', altKey: modifier === 'altKey', metaKey: modifier === 'metaKey',

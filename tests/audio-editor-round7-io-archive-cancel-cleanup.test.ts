@@ -55,8 +55,8 @@ for (const cancellation of ['before-add', 'after-close', 'none'] as const) test(
 		assert.equal(retained, true, 'successful delivery transfers the finished file to its caller');
 		assert.equal(cleanupCount, 0);
 		const entries = unzipSync(new Uint8Array(await result.blob.arrayBuffer()));
-		assert.deepEqual(Object.keys(entries), [plan.outputs[0]!.fileName]);
-		assert.deepEqual(entries[plan.outputs[0]!.fileName], wav);
+		assert.deepEqual(Object.keys(entries), [plan.outputs[0].fileName]);
+		assert.deepEqual(entries[plan.outputs[0].fileName], wav);
 		await result.cleanup();
 		assert.equal(cleanupCount, 1);
 		assert.equal(retained, false);

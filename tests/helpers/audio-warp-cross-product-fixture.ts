@@ -52,12 +52,12 @@ export function createAudioWarpProjectFixture(): AudioWarpProjectFixture {
 		storageKey: WARP_STORAGE_KEY,
 		name: 'Warped ramp.wav',
 		mimeType: 'audio/wav',
-		frameCount: WARP_CHANNELS[0]!.length,
+		frameCount: WARP_CHANNELS[0].length,
 		channelCount: 1,
 		sampleRate: 48_000,
 		originalSampleRate: 48_000,
 		sampleFormat: 'float32',
-		chunkFrames: WARP_CHANNELS[0]!.length,
+		chunkFrames: WARP_CHANNELS[0].length,
 	}) as AudioWarpSource;
 	const clip = createAudioClip({
 		id: 'audio-warp-cross-product-clip',

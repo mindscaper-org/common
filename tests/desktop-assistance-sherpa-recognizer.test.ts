@@ -75,11 +75,11 @@ test('transducer duration rounding cannot extend a word past the next word', () 
 		text: 'One two three', tokens: [' One', ' two', ' three'], timestamps,
 		durations: [0.08, 0.12, 0.08].map(Math.fround),
 	}, 2);
-	const words = recognizer.segments[0]!.words!;
+	const words = recognizer.segments[0].words!;
 	assert.deepEqual(words.map(({ text }) => text), ['One', 'two', 'three']);
-	assert.equal(words[0]!.endSeconds, timestamps[1]);
-	assert.equal(words[1]!.endSeconds, timestamps[2]);
-	assert.equal(words[2]!.endSeconds, timestamps[2]! + Math.fround(0.08));
+	assert.equal(words[0].endSeconds, timestamps[1]);
+	assert.equal(words[1].endSeconds, timestamps[2]);
+	assert.equal(words[2].endSeconds, timestamps[2] + Math.fround(0.08));
 });
 
 test('misaligned runtime output is refused rather than zipped together', () => {
@@ -223,7 +223,7 @@ test('the factory decodes only reviewed VAD ranges and restores absolute word ti
 
 			decode() { decoded += 1; }
 
-			getResult() { return results[decoded]!; }
+			getResult() { return results[decoded]; }
 		},
 		readWave() { assert.fail('Reviewed speech must use only the selected PCM ranges.'); },
 	};

@@ -14,7 +14,7 @@ test('check-all keeps four slots occupied and waits for dependencies', async () 
 	const started: string[] = [];
 	const run = runCheckTasks([
 		...['a', 'b', 'c', 'd', 'e'].map(id => task(id)), task('report', ['a', 'e']),
-	], job => new Promise<number>(resolve => {
+	], job => new Promise(resolve => {
 		started.push(job.id);
 		releases.set(job.id, resolve);
 	}));

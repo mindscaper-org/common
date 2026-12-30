@@ -48,7 +48,7 @@ for (const instrument of ['triangle', 'square'] as const) test(`an earlier same-
 test('public MIDI import and export do not create a sustained tone from a quantized panic', async () => {
 	const f = midiServiceFixture({ sampleRate: 48_000 });
 	await f.service.importDocument(parseMidiFile(panicMidi(1)));
-	const source = f.pcm.get(f.project().clips[0]!.sourceId); assert.ok(source);
+	const source = f.pcm.get(f.project().clips[0].sourceId); assert.ok(source);
 	assert.equal(source.reduce((sum, chunk) => sum + chunk.reduce((energy, value) => energy + value * value, 0), 0), 0);
 	await f.service.exportFile('midi');
 	const bytes = f.saves[0]?.bytes; assert.ok(bytes instanceof Uint8Array);

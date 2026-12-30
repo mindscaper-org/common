@@ -130,19 +130,19 @@ function mixerScenarios(_container: ReactTestElement): readonly Readonly<{
 	return [{
 		name: 'gain',
 		address: { kind: 'strip', strip: { kind: 'track', id: 'voice' }, parameterId: 'gain' },
-		edit: (root) => reactProps(root.querySelectorAll('.mixer-fader')[0]!).onKeyDown?.(keyEvent('ArrowUp')),
+		edit: (root) => reactProps(root.querySelectorAll('.mixer-fader')[0]).onKeyDown?.(keyEvent('ArrowUp')),
 	}, {
 		name: 'pan',
 		address: { kind: 'strip', strip: { kind: 'track', id: 'voice' }, parameterId: 'pan' },
 		edit: (root) => {
-			const knob = root.querySelectorAll('.mixer-channel__pan-row')[0]!.querySelector('.knob')!;
+			const knob = root.querySelectorAll('.mixer-channel__pan-row')[0].querySelector('.knob')!;
 			reactProps(knob).onKeyDown?.(keyEvent('ArrowRight'));
 			reactProps(knob).onKeyUp?.(keyEvent('ArrowRight'));
 		},
 	}, {
 		name: 'mute',
 		address: { kind: 'strip', strip: { kind: 'track', id: 'voice' }, parameterId: 'mute' },
-		edit: (root) => reactProps(root.querySelectorAll('.mixer-channel__toggle-btn')[0]!).onClick?.({}),
+		edit: (root) => reactProps(root.querySelectorAll('.mixer-channel__toggle-btn')[0]).onClick?.({}),
 	}, {
 		name: 'send',
 		address: { kind: 'edge', edgeId: 'send:track:voice:mixer-node:reverb', parameterId: 'level' },

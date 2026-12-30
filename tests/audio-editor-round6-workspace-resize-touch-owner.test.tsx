@@ -65,12 +65,12 @@ for (const secondary of [false, true]) test(`the mounted resize retains ${second
 		}
 		dispatch('pointerup', 1, 462);
 		assert.equal(saved.length, 1);
-		assert.equal(saved[0]!.id, 'history');
-		assert.equal(saved[0]!.geometry.width, 372);
+		assert.equal(saved[0].id, 'history');
+		assert.equal(saved[0].geometry.width, 372);
 		await begin(3, 460, true);
 		dispatch('pointermove', 3, 470);
 		dispatch('pointerup', 3, 470);
-		assert.equal(saved[1]!.geometry.width, 382, 'a subsequent ordinary resize still completes');
+		assert.equal(saved[1].geometry.width, 382, 'a subsequent ordinary resize still completes');
 	} finally {
 		await act(async () => root.unmount());
 		restoreReact();

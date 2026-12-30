@@ -28,13 +28,13 @@ for (const { trim, send, enabled, discrete } of profiles) {
 		const native = createNodeWebAudioEngineFactory(context);
 		const buffer = new AudioBuffer({ numberOfChannels: 1, length: 48000, sampleRate: 48000 }); buffer.getChannelData(0).fill(.25);
 		const engine = native.createEngine();
-		engine.loadProject(projectForRuntimeConsumers(project), new Map([[project.sources[0]!.id, buffer]]));
-		const pcm = audioBufferChannels(await engine.renderMix({ startFrame: 0, endFrame: 48000, includeTail: false }))[0]!;
+		engine.loadProject(projectForRuntimeConsumers(project), new Map([[project.sources[0].id, buffer]]));
+		const pcm = audioBufferChannels(await engine.renderMix({ startFrame: 0, endFrame: 48000, includeTail: false }))[0];
 		await engine.dispose();
 		for (const frame of [12000, 23999, 24000, 36000]) {
 			const trimGain = enabled ? trim ? discrete === 'trim' ? frame < 24000 ? .5 : 1 : .5 + .5 * frame / 48000 : .5 : 1;
 			const sendGain = send ? discrete === 'send' ? frame < 24000 ? .5 : 1 : .5 + .5 * frame / 48000 : .5;
-			assert.ok(Math.abs(pcm[frame]! - .25 * trimGain * sendGain) < .00001, `sample ${frame} must include upstream trim, got ${pcm[frame]}`);
+			assert.ok(Math.abs(pcm[frame] - .25 * trimGain * sendGain) < .00001, `sample ${frame} must include upstream trim, got ${pcm[frame]}`);
 		}
 	});
 }
@@ -48,10 +48,10 @@ test('Ardour File Import retains pre-fader trim and send automation on decoded m
 			new File([Uint8Array.from(encodeWav([new Float32Array(48000).fill(.25)], { sampleRate: 48000, float: true }))], 'voice.wav', { type: 'audio/wav' }),
 		]);
 		assert.equal(controller.project?.sources[0]?.channelCount, 1);
-		const pcm = audioBufferChannels(await engine.renderMix({ startFrame: 0, endFrame: 48000, includeTail: false }))[0]!;
+		const pcm = audioBufferChannels(await engine.renderMix({ startFrame: 0, endFrame: 48000, includeTail: false }))[0];
 		for (const frame of [12000, 24000, 36000]) {
 			const gain = .5 + .5 * frame / 48000;
-			assert.ok(Math.abs(pcm[frame]! - .25 * gain * gain) < .00001, `decoded mono cue sample ${frame}: ${pcm[frame]}`);
+			assert.ok(Math.abs(pcm[frame] - .25 * gain * gain) < .00001, `decoded mono cue sample ${frame}: ${pcm[frame]}`);
 		}
 	} finally { await controller.dispose(); await native.dispose(); }
 });

@@ -220,7 +220,7 @@ test('whole-track clip selection publishes one final grouped selection', async c
 			{ id: 'other', type: 'audio', name: 'Other', clipIds: ['companion', 'unrelated'] },
 		],
 		clips: [
-			{ ...clips[0]!, groupId: 'pair' }, ...clips.slice(1),
+			{ ...clips[0], groupId: 'pair' }, ...clips.slice(1),
 			{ id: 'companion', groupId: 'pair', sourceId: 'audio', timelineStartFrame: 0, sourceStartFrame: 0, durationFrames: 8 },
 			{ id: 'unrelated', sourceId: 'audio', timelineStartFrame: 16, sourceStartFrame: 0, durationFrames: 8 },
 		],

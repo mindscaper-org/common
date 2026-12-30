@@ -19,7 +19,7 @@ test('unchanged libsndfile float32 AIFF-C bytes preserve their sample clock and 
 	const reader = createAiffBlobPcmChunkReader(blob, { descriptor, chunkFrames: 4_800 });
 	const chunk = await reader.readChunk(0);
 	assert.equal(chunk.frames, 4_800);
-	for (const [index, sample] of chunk.channels[0]!.entries()) {
+	for (const [index, sample] of chunk.channels[0].entries()) {
 		assert.ok(Math.abs(sample - 0.25 * Math.sin(2 * Math.PI * 440 * index / 48_000)) < 1e-7);
 	}
 });

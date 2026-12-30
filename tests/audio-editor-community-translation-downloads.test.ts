@@ -43,21 +43,21 @@ for (const format of ['json', 'zip'] as const) test(`community ${format} export 
 	else await exportCommunityTranslationPo(service, snapshot, 'Return this kit with its notices.', draft);
 	assert.deepEqual(names, [`soundscaper-translations-de.${format}`]);
 	assert.equal(blobs.length, 1); assert.equal(anchors.length, 1);
-	assert.equal(anchors[0]!.hidden, true); assert.equal(anchors[0]!.href, 'blob:translation-1');
-	const blob = blobs[0]!;
+	assert.equal(anchors[0].hidden, true); assert.equal(anchors[0].href, 'blob:translation-1');
+	const blob = blobs[0];
 	assert.equal(blob.type, format === 'json' ? 'application/json' : 'application/zip');
 	if (format === 'json') assert.deepEqual(JSON.parse(await blob.text()), draft);
 	else {
 		const files = unzipSync(new Uint8Array(await blob.arrayBuffer()));
 		assert.deepEqual(Object.keys(files).sort(), ['LICENSE.txt', 'NOTICE.md', 'README.txt', 'manifest.json', 'messages.po', 'messages.pot']);
-		assert.equal(JSON.parse(strFromU8(files['manifest.json']!)).snapshotId, snapshot.snapshotId);
-		assert.match(strFromU8(files['messages.po']!), /msgstr "Probe play"/u);
-		assert.match(strFromU8(files['messages.pot']!), /msgid "Play"/u);
-		assert.equal(strFromU8(files['README.txt']!), 'Return this kit with its notices.\n');
-		assert.equal(strFromU8(files['NOTICE.md']!), readFileSync(noticeUrl, 'utf8'));
-		assert.equal(strFromU8(files['LICENSE.txt']!), readFileSync(licenseUrl, 'utf8'));
+		assert.equal(JSON.parse(strFromU8(files['manifest.json'])).snapshotId, snapshot.snapshotId);
+		assert.match(strFromU8(files['messages.po']), /msgstr "Probe play"/u);
+		assert.match(strFromU8(files['messages.pot']), /msgid "Play"/u);
+		assert.equal(strFromU8(files['README.txt']), 'Return this kit with its notices.\n');
+		assert.equal(strFromU8(files['NOTICE.md']), readFileSync(noticeUrl, 'utf8'));
+		assert.equal(strFromU8(files['LICENSE.txt']), readFileSync(licenseUrl, 'utf8'));
 	}
-	assert.deepEqual(revoked, []); assert.equal(timers.length, 1); timers[0]!();
+	assert.deepEqual(revoked, []); assert.equal(timers.length, 1); timers[0]();
 	assert.deepEqual(revoked, ['blob:translation-1']);
 	await assert.rejects(service.saveFile({ purpose: 'unknown', text: 'refused' }), /Unsupported file purpose: unknown/u);
 	assert.equal(blobs.length, 1); assert.equal(anchors.length, 1);

@@ -53,8 +53,8 @@ test('centered assistance STFT/ISTFT retains the pinned spectrum and overlap-add
 	const [restored] = centeredPeriodicHannIstftChannelsV1(
 		[spectrum], spectrum.timeFrameCount, source.length,
 	);
-	assert.equal(restored![0], 0.30000001192092896);
-	assert.equal(restored![17], 0.16829419136047363);
-	assert.equal(restored![1_024], -0.10368938744068146);
-	assert.equal(restored![2_048], 0.1773316115140915);
+	assert.equal(restored[0], 0.30000001192092896);
+	assert.equal(restored[17], 0.16829419136047363);
+	assert.equal(restored[1_024], -0.10368938744068146);
+	assert.equal(restored[2_048], 0.1773316115140915);
 });

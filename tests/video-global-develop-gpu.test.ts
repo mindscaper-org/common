@@ -22,7 +22,7 @@ test('forged or copied pass identities refuse before reflecting caller values or
 test('one context owns one nearest lookup texture, serial uploads, transient wipe and exact retirement', () => {
 	const gpu = fixture(), first = pass(); bindVideoGlobalDevelopGpu(gpu.gl, gpu.location, first);
 	assert.equal(gpu.created, 1); assert.equal(gpu.uploads.length, 1); assert.equal(gpu.transferred!.every(byte => byte === 0), true);
-	assert.deepEqual(Array.from(gpu.uploads[0]!.slice(64 * 4, 64 * 4 + 4)), [90,64,44,255]);
+	assert.deepEqual(Array.from(gpu.uploads[0].slice(64 * 4, 64 * 4 + 4)), [90,64,44,255]);
 	bindVideoGlobalDevelopGpu(gpu.gl, gpu.location, first); assert.equal(gpu.uploads.length, 1);
 	bindVideoGlobalDevelopGpu(gpu.gl, gpu.location, globalDevelopPreviewPassV1(createVideoEffect('tone-ladder-v1', { params: { exposure: 1 } }))!);
 	assert.equal(gpu.created, 1); assert.equal(gpu.uploads.length, 2); assert.deepEqual(gpu.samplers, [2,2,2]);

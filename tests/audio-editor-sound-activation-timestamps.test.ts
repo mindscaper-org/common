@@ -110,8 +110,8 @@ test('activation labels show local dates across midnight', () => {
 		assert.equal(command.type, 'label/add');
 		return String(command.label.title);
 	});
-	assert.match(titles[0]!, /^2026-09-27T23:59:59\.900[+-]\d{2}:\d{2}$/u);
-	assert.match(titles[1]!, /^2026-09-28T00:00:00\.100[+-]\d{2}:\d{2}$/u);
+	assert.match(titles[0], /^2026-09-27T23:59:59\.900[+-]\d{2}:\d{2}$/u);
+	assert.match(titles[1], /^2026-09-28T00:00:00\.100[+-]\d{2}:\d{2}$/u);
 });
 
 function recordingPreview(trackId: string): RecordingPreview {

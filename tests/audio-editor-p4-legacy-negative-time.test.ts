@@ -18,7 +18,7 @@ for (const [sourceRate, offset] of [[48_000, -.1], [96_000, -.1], [48_000, 0], [
 		const envelope = [[0, .2], [frames / 2, .6], [frames, .8]];
 		const xml = `<project rate="48000"><wavetrack name="Voice" channel="2" rate="${sourceRate}"><waveclip name="Voice" offset="${offset}">`
 			+ `<sequence numsamples="${frames}"><waveblock start="0"><simpleblockfile filename="e0000.au" len="${frames}"/></waveblock></sequence>`
-			+ `<envelope numpoints="3">${envelope.map(([frame, value]) => `<controlpoint t="${frame! / sourceRate}" val="${value}"/>`).join('')}</envelope>`
+			+ `<envelope numpoints="3">${envelope.map(([frame, value]) => `<controlpoint t="${frame / sourceRate}" val="${value}"/>`).join('')}</envelope>`
 			+ '</waveclip></wavetrack></project>';
 		const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name });
 		const runtime = createSoundscaperProjectRuntimeSelection();

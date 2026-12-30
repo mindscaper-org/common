@@ -60,7 +60,7 @@ test('reciprocal-rank fusion combines transcript, visual, and OCR without score-
 		{ resultId: 'transcript-only', timelineFrame: 20, providers: ['transcript'] },
 		{ resultId: 'ocr-only', timelineFrame: 40, providers: ['ocr'] },
 	]);
-	assert.ok(fused[0]!.score > fused[1]!.score);
+	assert.ok(fused[0].score > fused[1].score);
 });
 
 test('reciprocal-rank fusion resolves equal-score positions by code-unit result ID', () => {

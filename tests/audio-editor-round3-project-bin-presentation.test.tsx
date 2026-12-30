@@ -31,7 +31,7 @@ void test('bin grouping, source joins, PCM paths, badges, durations and instance
 	let result: readonly unknown[] = []; let durationFrames = 48000;
 	function Harness({ revision }: { revision: number }) {
 		const items = useProjectBinItems(clips); const joined = useProjectBinSources(items, sources);
-		result = [items, joined, useProjectBinWaveformPath(visual, clip), useProjectBinTransformBadges(items[0]!.clips, joined.itemSources.get('item')!, copy),
+		result = [items, joined, useProjectBinWaveformPath(visual, clip), useProjectBinTransformBadges(items[0].clips, joined.itemSources.get('item')!, copy),
 			useProjectBinDuration(durationFrames, 48000, 'en'), useProjectBinInstanceCount(count, 'clip', timelineClips, clips), useProjectBinMediaTiming(project, null, null, visualClip).visualDuration];
 		return <span>{revision}</span>;
 	}
@@ -48,7 +48,7 @@ void test('bin grouping, source joins, PCM paths, badges, durations and instance
 		assert.equal(result[6], 192000);
 		durationFrames = 96000; await act(async () => root.render(<Harness revision={31} />));
 		assert.equal(result[4], formatProjectBinDuration(96000, 48000, 'en'));
-		project = { ...project, sequences: [{ ...project.sequences[0]!, rate: { num: 50, den: 1 } }] };
+		project = { ...project, sequences: [{ ...project.sequences[0], rate: { num: 50, den: 1 } }] };
 		await act(async () => root.render(<Harness revision={32} />)); assert.equal(result[6], 96000);
 	} finally { await act(async () => root.unmount()); Intl.NumberFormat = numberFormat; globals.IS_REACT_ACT_ENVIRONMENT = previous; dom.restore(); }
 });
@@ -127,7 +127,7 @@ void test('open bin Source properties reuses the panel source index on unrelated
 		for (let position = 1; position <= 32; position++) await act(async () => root.render(<Harness position={position} />));
 		assert.equal(sourceIdReads - observed, 0);
 		assert.match(dom.one(`[data-source-properties="${sourceId}"]`).textContent, /Camera 1200\.webm/u);
-		project = { ...project, sources: [...sources.slice(0, -1), { ...sources[1_200]!, name: 'Updated camera.webm' }] };
+		project = { ...project, sources: [...sources.slice(0, -1), { ...sources[1_200], name: 'Updated camera.webm' }] };
 		await act(async () => root.render(<Harness position={33} />));
 		assert.match(dom.one(`[data-source-properties="${sourceId}"]`).textContent, /Updated camera\.webm/u);
 		activation++;

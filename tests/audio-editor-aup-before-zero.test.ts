@@ -76,7 +76,7 @@ for (const gain of [1, 100, 257]) for (const planAudio of [false, true]) test(`s
 		assert.equal(decoded.project.projectBin.clips.length, 1);
 		assert.equal(decoded.project.sources.length, 1);
 		assert.equal(decoded.sources.length, 1);
-		const clip = decoded.project.projectBin.clips[0]!;
+		const clip = decoded.project.projectBin.clips[0];
 		assert.deepEqual([clip.timelineStartFrame, clip.sourceStartFrame, clip.sourceDurationFrames, clip.durationFrames], [0, 0, 4, 4]);
 		assert.equal(clip.gain, 1);
 		assert.equal(decoded.project.mixer.groups.length, 0);
@@ -91,7 +91,7 @@ for (const gain of [1, 100, 257]) for (const planAudio of [false, true]) test(`s
 			const source = decoded.sources[0] as Aup4ImportSourcePlan;
 			const actual: number[] = [];
 			for await (const chunk of streamAup4SourceAudio(source, (block, offset, frames) => readAup4ImportSamples(database, block, offset, frames))) {
-				actual.push(...chunk[0]!);
+				actual.push(...chunk[0]);
 			}
 			channel = Float32Array.from(actual);
 		} else {
@@ -134,7 +134,7 @@ for (const gain of [256, 257]) test(`an Audacity fader of ${gain} with a clip cr
 			return { sourceId, sampleRate, channels };
 		});
 		assertNativeExport(project, inputs, 256, [
-			originals[0]!, { ...originals[1]!, trimLeft: 2 / sampleRate },
+			originals[0], { ...originals[1], trimLeft: 2 / sampleRate },
 		]);
 	} finally { database.close(); }
 });

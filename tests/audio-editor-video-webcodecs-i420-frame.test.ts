@@ -48,7 +48,7 @@ test('exact geometry keeps the admitted RGBA ceiling and bounds the extra plane'
 	assert.equal(VIDEO_KEYFRAME_ENCODER_MAXIMUM_FRAME_BYTES, 8_388_608);
 	assert.deepEqual(admitVideoWebCodecsI420Frame(2048,1024,8_388_608), { byteLength: 3_145_728, rgbaByteLength: 8_388_608 });
 	for (const [width,height,length] of [[1,2,8],[2,3,24],[2,2,15],[4096,4096,67_108_864],[2,2.5,20],[2,2,NaN],[32_768,2,262_144]]) {
-		assert.throws(() => admitVideoWebCodecsI420Frame(width!,height!,length!));
+		assert.throws(() => admitVideoWebCodecsI420Frame(width,height,length));
 	}
 });
 

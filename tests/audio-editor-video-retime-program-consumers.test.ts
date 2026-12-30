@@ -79,7 +79,7 @@ test('match-frame and source timecode consume exact CFR reverse, freeze, and ram
 
 test('match-frame and source timecode retain exact NTSC frame addressing', () => {
 	const options = framescaperV20Options();
-	const source = (options.sources as Record<string, unknown>[])[0]!;
+	const source = (options.sources as Record<string, unknown>[])[0];
 	(options.sources as Record<string, unknown>[])[0] = {
 		...source,
 		frameRate: NTSC,

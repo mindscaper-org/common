@@ -31,22 +31,22 @@ for (const duration of [.001, .01, 1]) {
 			'The authored crescendo must have a real ending intersample peak.');
 		assert.ok(Math.abs(actual.truePeakDbtp - complete.truePeakDbtp) < 1e-12,
 			`Analyze must include the final reconstructed peak: ${actual.truePeakDbtp} versus ${complete.truePeakDbtp} dBTP.`);
-		assert.equal(actual.frameCount, channels[0]!.length);
+		assert.equal(actual.frameCount, channels[0].length);
 		assert.equal(actual.frameCount / actual.sampleRate, duration);
-		const squares = channels[0]!.reduce((sum, sample) => sum + sample * sample, 0);
-		assert.ok(Math.abs(actual.rmsDbfs - 20 * Math.log10(Math.sqrt(squares / channels[0]!.length))) < 1e-12);
+		const squares = channels[0].reduce((sum, sample) => sum + sample * sample, 0);
+		assert.ok(Math.abs(actual.rmsDbfs - 20 * Math.log10(Math.sqrt(squares / channels[0].length))) < 1e-12);
 	});
 }
 
 test('finishing arbitrarily chunked analysis resolves the same ending peak once', () => {
 	const channels = fadingTone(.01);
-	const padded = new Float32Array(channels[0]!.length + 12);
-	padded.set(channels[0]!);
+	const padded = new Float32Array(channels[0].length + 12);
+	padded.set(channels[0]);
 	const expected = analyzeAudioChannels([padded], RATE).truePeakDbtp;
 	for (const size of [1, 7, 127, 480]) {
 		const analyzer = createStreamingAudioAnalyzer({ sampleRate: RATE, channelCount: 1 });
-		for (let frame = 0; frame < channels[0]!.length; frame += size) {
-			analyzer.push([channels[0]!.subarray(frame, frame + size)]);
+		for (let frame = 0; frame < channels[0].length; frame += size) {
+			analyzer.push([channels[0].subarray(frame, frame + size)]);
 		}
 		const result = analyzer.finish();
 		assert.ok(Math.abs(result.truePeakDbtp - expected) < 1e-12,

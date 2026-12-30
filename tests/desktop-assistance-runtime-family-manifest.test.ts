@@ -72,9 +72,9 @@ test('manifest admission is closed, CPU-only, complete, and binds every entrypoi
 	const admitted = validateAssistanceRuntimeFamilyManifestV1(manifest());
 	assert.equal(admitted.familyId, 'onnxruntime-node');
 	assert.equal(admitted.targets.length, 5);
-	assert.equal(admitted.targets[0]!.status, 'authenticated');
-	if (admitted.targets[0]!.status === 'authenticated') {
-		assert.equal(admitted.targets[0]!.files[0]!.sha256, SHA256);
+	assert.equal(admitted.targets[0].status, 'authenticated');
+	if (admitted.targets[0].status === 'authenticated') {
+		assert.equal(admitted.targets[0].files[0].sha256, SHA256);
 	}
 
 	const invalid = [
@@ -96,7 +96,7 @@ test('manifest admission is closed, CPU-only, complete, and binds every entrypoi
 
 test('package-generated targets describe build behavior without inventing payload bytes', () => {
 	const admitted = validateAssistanceRuntimeFamilyManifestV1(manifest('whisper-cpp', 'package-generated'));
-	assert.equal(admitted.targets[0]!.status, 'package-generated');
+	assert.equal(admitted.targets[0].status, 'package-generated');
 	assert.throws(() => validateAssistanceRuntimeFamilyManifestV1({
 		...manifest('whisper-cpp', 'package-generated'),
 		targets: manifest('whisper-cpp', 'package-generated').targets.map((target, index) => index === 0

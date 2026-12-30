@@ -140,9 +140,9 @@ test('take names interpolate literally and drafts survive unrelated snapshot reb
 	);
 	assert.notEqual(takeCompDialogDraftIdentity(first.selectedGroup), takeCompDialogDraftIdentity(null));
 	const moved = structuredClone(project());
-	const movedRegions = moved.takeGroups[0]!.compRegions as unknown as Array<{ startSample: number; endSample: number }>;
-	movedRegions[0]!.endSample = 350;
-	movedRegions[1]!.startSample = 350;
+	const movedRegions = moved.takeGroups[0].compRegions as unknown as Array<{ startSample: number; endSample: number }>;
+	movedRegions[0].endSample = 350;
+	movedRegions[1].startSample = 350;
 	assert.notEqual(
 		takeCompDialogDraftIdentity(createTakeCompDialogModel({
 			productId: 'soundscaper', project: moved, snapshot: {},

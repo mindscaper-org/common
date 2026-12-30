@@ -36,7 +36,7 @@ void test('annotation viewport queries preserve minimum-width regions, marker hi
 	for (const annotation of annotations) Object.defineProperty(annotation, 'timelineStartFrame', { get() { geometryReads++; return Number(annotation.id) * 100; } });
 	assert.equal(reader.query(100, 100, 1000, 320, []).length, 4);
 	assert.ok(geometryReads < 20, `exact geometry checks touch only candidates (${geometryReads}), instead of 10,000 annotations`);
-	const finalMarker = { ...annotations[1]!, id: 'far-marker', positionFrame: Number.MAX_SAFE_INTEGER,
+	const finalMarker = { ...annotations[1], id: 'far-marker', positionFrame: Number.MAX_SAFE_INTEGER,
 		timelineStartFrame: Number.MAX_SAFE_INTEGER, timelineEndFrame: Number.MAX_SAFE_INTEGER, durationFrames: 0 } as RuntimeTimelineAnnotationProjection;
 	assert.deepEqual(createTimelineAnnotationViewportIndex([finalMarker]).query(1, 1, Number.MAX_SAFE_INTEGER, 100, []), [finalMarker],
 		'a legal marker at the last safe sample never overflows the interval-index carrier');

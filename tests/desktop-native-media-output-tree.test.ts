@@ -82,9 +82,9 @@ test('tree sealing refuses symlinks, traversal, missing/extra files, and manifes
 			const manifest = JSON.parse(String(await readFile(join(fixture.output, 'manifest.json')))) as {
 				frames: Array<Record<string, unknown>>;
 			};
-			if (scenario === 'traversal') manifest.frames[0]!.fileName = '../outside.bin';
-			if (scenario === 'missing') manifest.frames[0]!.fileName = 'frame-00000001.png';
-			if (scenario === 'digest') manifest.frames[0]!.sha256 = '00'.repeat(32);
+			if (scenario === 'traversal') manifest.frames[0].fileName = '../outside.bin';
+			if (scenario === 'missing') manifest.frames[0].fileName = 'frame-00000001.png';
+			if (scenario === 'digest') manifest.frames[0].sha256 = '00'.repeat(32);
 			await writeFile(join(fixture.output, 'manifest.json'), JSON.stringify(manifest));
 		}
 		await assert.rejects(() => sealNativeMediaOutputTree({

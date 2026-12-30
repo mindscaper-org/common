@@ -15,7 +15,7 @@ for (const active of [false, true]) test(`opening an Ardour ${active ? 'active' 
 	let ordinal = 0;
 	const plan = buildTimelineInterchangeProject(parseArdourDocument(xml), { createStableId: prefix => `${prefix}-${++ordinal}` });
 	const project = createSoundscaperProject({ ...plan.project, mixer: plan.production.mixer });
-	assert.equal(project.tracks[0]!.mute, !active);
+	assert.equal(project.tracks[0].mute, !active);
 	assert.equal(project.mixer.groups.find(bus => bus.name === 'Return')!.mute, !active);
 	assert.equal(project.automationLanes.filter(lane => lane.address.kind === 'strip' && lane.address.parameterId === 'mute').length, active ? 2 : 0,
 		'inactive route automation must not re-enable the route');

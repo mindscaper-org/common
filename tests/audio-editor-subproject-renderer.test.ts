@@ -56,10 +56,10 @@ async function fixture(context: TestContext, hooks: {
 						return Array.isArray(chunk) ? chunk as readonly Float32Array[] : (chunk as { channels: readonly Float32Array[] }).channels;
 					}));
 					assert.equal(typeof options.sink, 'function');
-					const packet = channels[0]!.map((channel, index) => {
+					const packet = channels[0].map((channel, index) => {
 						const copy = new Float32Array(channel);
 						for (const other of channels.slice(1)) {
-							for (let frame = 0; frame < copy.length; frame += 1) copy[frame] += other[index]![frame]!;
+							for (let frame = 0; frame < copy.length; frame += 1) copy[frame] += other[index][frame];
 						}
 						const slice = copy.slice.bind(copy);
 						copy.slice = (start, end) => { pcmCopies++; return slice(start, end); };
@@ -114,7 +114,7 @@ test('an unavailable new child recording leaves the saved parent mix usable unti
 	const [installed] = readSubprojectLinks(parent);
 	assert.ok(installed);
 	child = applySoundscaperProjectCommand(child, { type: 'batch', commands: [
-		{ type: 'source/add', source: { ...child.sources[0]!, id: 'new-recording', storageKey: 'new-recording' } },
+		{ type: 'source/add', source: { ...child.sources[0], id: 'new-recording', storageKey: 'new-recording' } },
 		{ type: 'clip/replace-source', clipId: 'clip', sourceId: 'new-recording' },
 	] }) as SubprojectDocument;
 	await actions.refresh();
@@ -133,7 +133,7 @@ test('an unavailable grandchild recording keeps its own proxy without delaying a
 	let middle = { ...f.child, id: 'middle' };
 	const sibling = { ...f.child, id: 'sibling' };
 	const documents = new Map([[f.child.id, f.child], [sibling.id, sibling]]);
-	const original = f.child.sources[0]!;
+	const original = f.child.sources[0];
 	for (const [document, sourceId] of [[f.child, 'original'], [sibling, 'sibling-proxy']] as const) {
 		middle = applySoundscaperProjectCommand(middle, { type: 'subproject/install', expected: null,
 			source: { ...original, id: sourceId },
@@ -143,7 +143,7 @@ test('an unavailable grandchild recording keeps its own proxy without delaying a
 		}) as SubprojectDocument;
 	}
 	middle = applySoundscaperProjectCommand(middle, { type: 'clip/add', trackId: 'track',
-		clip: { ...middle.clips[0]!, id: 'sibling-clip', sourceId: 'sibling-proxy' },
+		clip: { ...middle.clips[0], id: 'sibling-clip', sourceId: 'sibling-proxy' },
 	}) as SubprojectDocument;
 	documents.set('middle', middle);
 	let serial = 0;
@@ -169,8 +169,8 @@ test('an unavailable grandchild recording keeps its own proxy without delaying a
 		const [link] = readSubprojectLinks(parent);
 		const source = parent.sources.find(source => source.id === link?.sourceId);
 		const chunks: Float32Array[] = [];
-		for await (const chunk of f.store.readSourceChunks(String(source?.storageKey))) chunks.push(chunk.channels[0]!);
-		return Array.from(chunks[0]!);
+		for await (const chunk of f.store.readSourceChunks(String(source?.storageKey))) chunks.push(chunk.channels[0]);
+		return Array.from(chunks[0]);
 	}
 	await actions.add('middle');
 	assert.deepEqual(await parentSamples(), [0.5, -1]);
@@ -202,11 +202,11 @@ test('a parent plays a new immutable proxy for the second consecutive child upda
 		prepare: () => Promise.resolve(), reportError: error => { throw error; }, wait: () => Promise.resolve(),
 	});
 	await actions.add(child.id);
-	const generations = [readSubprojectLinks(parent)[0]!.sourceId];
+	const generations = [readSubprojectLinks(parent)[0].sourceId];
 	for (const gain of [0.5, 0.25]) {
 		child = applySoundscaperProjectCommand(child, { type: 'track/update', trackId: 'track', changes: { gain } }) as SubprojectDocument;
 		await actions.refresh();
-		generations.push(readSubprojectLinks(parent)[0]!.sourceId);
+		generations.push(readSubprojectLinks(parent)[0].sourceId);
 	}
 	assert.equal(new Set(generations).size, 3);
 	assert.equal(parent.clips[0]?.sourceId, generations.at(-1));
@@ -233,7 +233,7 @@ test('a failed engine teardown retires its already written but unpublished proxy
 
 test('nested rendering uses current descendant PCM through valid temporary sources without rewriting the saved parent', async context => {
 	const f = await fixture(context);
-	const original = f.child.sources[0]!;
+	const original = f.child.sources[0];
 	const middle = applySoundscaperProjectCommand({ ...f.child, id: 'middle' }, { type: 'subproject/install', expected: null,
 		source: original, link: { id: 'link', projectId: 'child', libraryId: 'library', title: 'Child', sourceId: 'original',
 			followLatest: true, revision: 0, contentDigest: 'a'.repeat(64), sampleRate: 48000, channelCount: 1, frameCount: 2 } }) as SubprojectDocument;
@@ -249,7 +249,7 @@ test('nested rendering uses current descendant PCM through valid temporary sourc
 	const chunks = [];
 	for await (const chunk of f.store.readSourceChunks(String(output.source.storageKey))) chunks.push(chunk.channels[0]);
 	assert.deepEqual(chunks, [Float32Array.of(-0.25, 0.125)]);
-	assert.equal(middle.sources[0]!.storageKey, 'original');
+	assert.equal(middle.sources[0].storageKey, 'original');
 	assert.deepEqual((await f.store.listSources()).map(source => source.id).sort(), ['changed', 'original', output.source.id].sort());
 });
 
@@ -257,7 +257,7 @@ test('nested links share identical child output while other geometries render in
 	const f = await fixture(context);
 	let parent = { ...f.child, id: 'parent' };
 	for (const [sourceId, frameCount] of [['original', 2], ['second', 2], ['longer', 4]] as const) {
-		const source = { ...f.child.sources[0]!, id: sourceId, storageKey: sourceId, frameCount };
+		const source = { ...f.child.sources[0], id: sourceId, storageKey: sourceId, frameCount };
 		parent = applySoundscaperProjectCommand(parent, { type: 'subproject/install', expected: null, source,
 			link: { id: `link-${sourceId}`, projectId: f.child.id, libraryId: 'library', title: f.child.title, sourceId,
 				followLatest: true, revision: 0, contentDigest: 'a'.repeat(64), sampleRate: 48000, channelCount: 1, frameCount },
@@ -281,7 +281,7 @@ test('failed retirement of one child proxy still retires its sibling and their u
 	} });
 	let parent = { ...f.child, id: 'parent' };
 	for (const [sourceId, frameCount] of [['original', 2], ['longer', 4]] as const) {
-		const source = { ...f.child.sources[0]!, id: sourceId, storageKey: sourceId, frameCount };
+		const source = { ...f.child.sources[0], id: sourceId, storageKey: sourceId, frameCount };
 		parent = applySoundscaperProjectCommand(parent, { type: 'subproject/install', expected: null, source,
 			link: { id: `link-${sourceId}`, projectId: f.child.id, libraryId: 'library', title: f.child.title, sourceId,
 				followLatest: true, revision: 0, contentDigest: 'a'.repeat(64), sampleRate: 48000, channelCount: 1, frameCount },

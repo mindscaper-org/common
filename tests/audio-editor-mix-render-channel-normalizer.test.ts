@@ -30,7 +30,7 @@ test('buffered and streamed Mix and Render use identical chosen multichannel lay
 		assert.equal(packets.length, 2);
 		for (let channel = 0; channel < outputChannelCount; channel += 1) {
 			assert.deepEqual(
-				Float32Array.from([...packets[0]![channel]!, ...packets[1]![channel]!]),
+				Float32Array.from([...packets[0][channel], ...packets[1][channel]]),
 				buffered[channel],
 			);
 		}

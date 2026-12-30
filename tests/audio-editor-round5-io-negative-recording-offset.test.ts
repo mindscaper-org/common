@@ -134,8 +134,8 @@ for (const routed of [false, true]) {
 			assert.ok(start !== undefined);
 			starts.push(start);
 		}
-		assert.equal(starts[0]! - starts[1]!, 4_800);
-		assert.equal(starts[0]! - starts[2]!, 5_184);
+		assert.equal(starts[0] - starts[1], 4_800);
+		assert.equal(starts[0] - starts[2], 5_184);
 	});
 	for (const offset of [-500, -400, 0, 500]) {
 		test(`${owner} capture preserves signed ${offset} ms alignment`, async () => {

@@ -174,7 +174,7 @@ test('hostile nested fields and broken cross-generation references fail closed',
 		mutate(base, (plan) => {
 			const effect = node(plan, 'openfx');
 			const inputs = record(effect.state).inputs as Record<string, unknown>[];
-			inputs[0]!.sourceRef = 'missing';
+			inputs[0].sourceRef = 'missing';
 		}),
 		mutate(base, (plan) => {
 			const sourceValue = record((plan.sources as unknown[])[0]);
@@ -234,7 +234,7 @@ test('graph identities cannot collide across project, source, node, track, and f
 		mutate(base, (plan) => {
 			const clips = (plan.nodes as Record<string, unknown>[])
 				.filter((candidate) => candidate.kind === 'clip');
-			clips[1]!.nodeId = clips[0]!.nodeId;
+			clips[1].nodeId = clips[0].nodeId;
 		}),
 		mutate(base, (plan) => {
 			const clip = node(plan, 'clip');
@@ -310,7 +310,7 @@ test('transition nodes normalize to the frozen deterministic V22 order', () => {
 	const reversed = {
 		...raw,
 		nodes: raw.nodes.map((nodeValue) => (
-			nodeValue.kind === 'transition' ? transitions[index++]! : nodeValue
+			nodeValue.kind === 'transition' ? transitions[index++] : nodeValue
 		)),
 	};
 	const normalized = createUnifiedExactRenderPlan(reversed);

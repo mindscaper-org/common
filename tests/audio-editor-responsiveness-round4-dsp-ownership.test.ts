@@ -33,7 +33,7 @@ test('frequency waveform retained history is private after each supplied chunk i
 	const input = [round4Audio(4097), round4Audio(4097, 1)];
 	function analyze(overwrite: boolean): string {
 		const owner = new FrequencyWaveformAnalyzer({ sampleRate: 8000, channelCount: 2, frameCount: 4097 }, (real, imaginary) => {
-			for (let index = 0; index < real.length; index++) { imaginary[index] = real[index]! * .3; real[index] *= .7; }
+			for (let index = 0; index < real.length; index++) { imaginary[index] = real[index] * .3; real[index] *= .7; }
 		});
 		for (let start = 0; start < 4097; start += 127) {
 			const chunk = input.map(channel => channel.slice(start, start + 127));

@@ -32,11 +32,11 @@ void test('pointer frames retain outside drags, flush the final movement and dis
 	const root = createRoot(dom.container as unknown as Element);
 	try {
 		await act(async () => root.render(<Harness />));
-		const move = reactProps(dom.one('[data-pointer-frame]')).onPointerMove!;
+		const move = reactProps(dom.one('[data-pointer-frame]')).onPointerMove;
 		await act(async () => { for (const clientX of [1, 2, 3]) move({ pointerId: 1, clientX, preventDefault() {} }); });
 		assert.equal(frames.size, 1);
 		assert.deepEqual(values, []);
-		await act(async () => { const entry = [...frames.entries()][0]!; frames.delete(entry[0]); entry[1](0); });
+		await act(async () => { const entry = [...frames.entries()][0]; frames.delete(entry[0]); entry[1](0); });
 		assert.deepEqual(values, [3]);
 		await act(async () => {
 			move({ pointerId: 1, clientX: 4, preventDefault() {} });

@@ -14,10 +14,10 @@ test('MSI versions preserve date/build/channel order within all three native fie
 		'Soundscaper.2026.Dec.31.a', 'Soundscaper-alpha.2027.Jan.1.a'];
 	const numbers = versions.map(value => msiPackageVersion(value).split('.').map(Number));
 	for (let i = 1; i < numbers.length; i++) {
-		const a = numbers[i - 1]!, b = numbers[i]!;
+		const a = numbers[i - 1], b = numbers[i];
 		const different = a.findIndex((part, index) => part !== b[index]);
-		assert.ok(different >= 0 && a[different]! < b[different]!);
-		assert.ok(b[0]! <= 255 && b[1]! <= 255 && b[2]! <= 65535);
+		assert.ok(different >= 0 && a[different] < b[different]);
+		assert.ok(b[0] <= 255 && b[1] <= 255 && b[2] <= 65535);
 	}
 	assert.throws(() => msiPackageVersion('Soundscaper.1999.Dec.31.a'), /range/u);
 	assert.throws(() => msiPackageVersion('Soundscaper.2180.Jan.1.a'), /range/u);

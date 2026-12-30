@@ -103,7 +103,7 @@ test('matching active SMPTE offsets deduplicate and a left trim refuses unsuppor
 	const bytes = f.saves[0]?.bytes;
 	assert.ok(bytes instanceof Uint8Array);
 	assert.equal(parseMidiFile(bytes).tracks.flatMap(track => track.events ?? []).filter(event => event.metaType === 0x54).length, 1);
-	await f.service.resizeClip(created[0]!.clipId, { timelineStartFrame: 0, sourceStartFrame: 1000, durationFrames: 8000 });
+	await f.service.resizeClip(created[0].clipId, { timelineStartFrame: 0, sourceStartFrame: 1000, durationFrames: 8000 });
 	await assert.rejects(f.service.exportFile('midi'), /SMPTE/iu);
 	assert.equal(f.saves.length, 1);
 });

@@ -15,7 +15,7 @@ test('a superseded assistance-search session contains disposal rejection and lea
 	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 	const openings = [deferred<Session>(), deferred<Session>()];
 	let openingIndex = 0;
-	const source = { open: () => openings[openingIndex++]!.promise };
+	const source = { open: () => openings[openingIndex++].promise };
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	try {
@@ -23,11 +23,11 @@ test('a superseded assistance-search session contains disposal rejection and lea
 		await act(async () => { reactProps(dom.one('[data-open-search="true"]')).onClick(); });
 		await act(async () => { reactProps(dom.one('[data-open-search="true"]')).onClick(); });
 		await act(async () => {
-			openings[0]!.resolve({
+			openings[0].resolve({
 				coordinator: { cancel() {} },
 				dispose: () => Promise.reject(new Error('revocation unavailable')),
 			});
-			openings[1]!.resolve({ coordinator: { cancel() {} }, dispose: async () => undefined });
+			openings[1].resolve({ coordinator: { cancel() {} }, dispose: async () => undefined });
 			await new Promise<void>((resolve) => setImmediate(resolve));
 		});
 		assert.equal(dom.one('[data-search-status="true"]').textContent, 'ready');

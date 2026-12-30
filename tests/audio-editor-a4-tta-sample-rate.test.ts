@@ -34,7 +34,7 @@ test('TTA clock authority declines corrupted headers and incomplete or inconsist
 		assert.equal(inspectEncodedAudioSampleRate(bytes), null); assert.equal(inspectDecodedAudioSampleRate(bytes), null);
 	}
 	for (const offset of [12, 18, 22, 26]) {
-		const bytes = Uint8Array.from(original); bytes[offset] = bytes[offset]! ^ 1;
+		const bytes = Uint8Array.from(original); bytes[offset] = bytes[offset] ^ 1;
 		assert.equal(inspectDecodedAudioSampleRate(bytes), null);
 	}
 	for (const size of [0, 3, original.length]) {

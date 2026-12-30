@@ -90,8 +90,8 @@ test('LAME output round-trips through the separately reviewed mpg123 decoder', a
 	let signalPower = 0;
 	let errorPower = 0;
 	for (let index = 0; index < source.length; index++) {
-		signalPower += source[index]! ** 2;
-		errorPower += (source[index]! - restored[index]!) ** 2;
+		signalPower += source[index] ** 2;
+		errorPower += (source[index] - restored[index]) ** 2;
 	}
 	assert.ok(10 * Math.log10(signalPower / errorPower) > 20);
 });

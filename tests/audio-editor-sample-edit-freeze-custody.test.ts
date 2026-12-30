@@ -66,9 +66,9 @@ for (const authenticated of [false, true]) test(`actual 96-sample pencil source 
 	assert.deepEqual([derived.channelCount, derived.sampleRate, derived.chunkFrames], [1, 48_000, 65_536]);
 	assert.equal(derived.frameCount, freezeRecord.renderFrameCount); assert.ok(derived.frameCount >= 96 && derived.frameCount < 48_000);
 	assert.equal(controller.getSnapshot().history.undoEntries.length, history + 2);
-	const body = (await readCustodyPcm(store, derived))[0]!, filtered = independentlyFiltered(expected, derived.frameCount);
+	const body = (await readCustodyPcm(store, derived))[0], filtered = independentlyFiltered(expected, derived.frameCount);
 	for (let frame = 0; frame < body.length; frame++) {
-		if (!(Math.abs(body[frame]! - filtered[frame]!) < 1e-6))
+		if (!(Math.abs(body[frame] - filtered[frame]) < 1e-6))
 			assert.fail(`independent actual Freeze filter/frame${frame}: ${body[frame]} versus ${filtered[frame]}`);
 	}
 	assert.equal(derived.contentSha256, independentlyHashPcm([body]));

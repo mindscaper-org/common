@@ -289,7 +289,7 @@ test('the professional plug-in RPC executes only in the enforced isolated child'
 	});
 	const descriptions = await plugin.inspectPluginCandidate(fixture.allowedPath, 'vst3', contextValue);
 	assert.deepEqual(descriptions.map(({ stableId }) => stableId), ['fixture:a', 'fixture:b']);
-	assert.equal(descriptions[1]!.inputChannels, 0);
+	assert.equal(descriptions[1].inputChannels, 0);
 	const instance = await plugin.openPluginInstance(
 		fixture.allowedPath, 48_000, 256, 'vst3', 'fixture:b', contextValue,
 	);

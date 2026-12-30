@@ -260,11 +260,11 @@ function descendants(root: ReactTestNode): ReactTestElement[] {
 
 function matches(node: ReactTestElement, selector: string): boolean {
 	const negated = /^(.*):not\((.*)\)$/u.exec(selector);
-	if (negated) return matches(node, negated[1]!) && !matches(node, negated[2]!);
+	if (negated) return matches(node, negated[1]) && !matches(node, negated[2]);
 	const attribute = /^\[([^=]+)="([^"]*)"\]$/u.exec(selector);
-	if (attribute) return node.getAttribute(attribute[1]!) === attribute[2]!;
+	if (attribute) return node.getAttribute(attribute[1]) === attribute[2];
 	const presentAttribute = /^\[([^\]]+)\]$/u.exec(selector);
-	if (presentAttribute) return node.hasAttribute(presentAttribute[1]!);
+	if (presentAttribute) return node.hasAttribute(presentAttribute[1]);
 	if (selector.startsWith('.')) {
 		return (node.getAttribute('class') ?? '').split(/\s+/u).includes(selector.slice(1));
 	}

@@ -46,7 +46,7 @@ for (const grouped of [true, false]) for (const operation of ['remove', 'replace
 			project = applyFramescaperProjectCommand(PROFILE, project, { type: 'batch', commands: [
 				{ type: 'source/add', source },
 				{ type: 'project-bin/replace-media', clipId: 'b', replacements: [{ oldSourceId: 'camera-b', newSourceId: source.id }],
-					templates: [{ ...project.projectBin.clips[0]!, id: 'replacement-bin', sourceId: source.id }], shortfallMode: 'keep-spacing' },
+					templates: [{ ...project.projectBin.clips[0], id: 'replacement-bin', sourceId: source.id }], shortfallMode: 'keep-spacing' },
 			] });
 			assert.equal(project.projectBin.clips[0]?.sourceId, source.id);
 		}
@@ -55,12 +55,12 @@ for (const grouped of [true, false]) for (const operation of ['remove', 'replace
 		if (grouped) {
 			const retained = project.sources.find(source => source.id === 'camera-b');
 			assert.deepEqual(retained, original);
-			const group = validateFramescaperMulticameraGroupsSequence(PROFILE, project, project.multicameraGroups)[0]!;
+			const group = validateFramescaperMulticameraGroupsSequence(PROFILE, project, project.multicameraGroups)[0];
 			const plan = planFramescaperMulticameraCommandSequence(PROFILE, project, project.multicameraGroups, {
 				type: 'multicamera/switch', projectId: project.id, expectedProjectRevision: project.revision,
-				groupId: group.id, expectedActiveMemberId: group.activeMemberId, memberId: group.members[1]!.id,
+				groupId: group.id, expectedActiveMemberId: group.activeMemberId, memberId: group.members[1].id,
 			});
-			assert.equal(plan?.after[0]?.activeMemberId, group.members[1]!.id);
+			assert.equal(plan?.after[0]?.activeMemberId, group.members[1].id);
 		}
 	});
 }

@@ -23,7 +23,7 @@ test('a DAWproject EQ band index does not bypass its high-pass filter or change 
 		const effect = track.effects[0]; assert.ok(effect?.type === 'eq');
 		assert.notEqual(effect.bypassed, true);
 		const bands = effect.params.bands as readonly { slope: number }[];
-		assert.equal(bands[0]!.slope, 12);
+		assert.equal(bands[0].slope, 12);
 	}
 });
 

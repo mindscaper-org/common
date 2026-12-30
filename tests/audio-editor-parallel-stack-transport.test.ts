@@ -191,7 +191,7 @@ test('clocked playback reserves normal source startup time with no clips after m
 	const context = new MockAudioContext({ sampleRate: 48_000 });
 	const project = createProject();
 	project.clips = [];
-	project.tracks[0]!.clipIds = [];
+	project.tracks[0].clipIds = [];
 	const engine = createAudioEditorEngine({ audioContextFactory: () => context as never });
 	engine.loadProject(project, new Map());
 	const runtime = engine as EngineRuntimeHost;

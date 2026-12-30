@@ -13,7 +13,7 @@ test('late Pencil and Smooth read only changed chunks and their smoothing contex
 	const frameCount = (chunks - 1) * SOURCE_CHUNK_FRAMES + 40;
 	const project = projectForRuntimeConsumers(createSoundscaperProject({ sources: [{ id: 'source', storageKey: 'source', name: 'Recording', sampleRate: 48_000, channelCount: 1, frameCount, chunkFrames: SOURCE_CHUNK_FRAMES }],
 		clips: [{ id: 'clip', sourceId: 'source', timelineStartFrame: 0, sourceStartFrame: frameCount - 32, sourceDurationFrames: 32, durationFrames: 32 }], tracks: [{ id: 'track', clipIds: ['clip'] }] }));
-	const source = project.sources[0]!;
+	const source = project.sources[0];
 	assert.equal(source.kind, 'audio');
 	if (source.kind !== 'audio') throw new Error('The Pencil fixture requires audio.');
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: 'bounded-sample-edit' });
@@ -32,17 +32,17 @@ test('late Pencil and Smooth read only changed chunks and their smoothing contex
 			if (!session) return null;
 			return { async chunk(index, options) { reads += 1; return session.chunk(index, options); }, async release() { releases += 1; await session.release(); } };
 		};
-		const edits = createPencilSampleEdits({ clip: project.clips[0]!, source, project, points: [{ timelineFrame: 1, value: 0.5 }] });
+		const edits = createPencilSampleEdits({ clip: project.clips[0], source, project, points: [{ timelineFrame: 1, value: 0.5 }] });
 		const pencil = await persistImmutableSampleEdit({ store, source, edits, sourceId: 'pencil' });
 		assert.equal(reads, 1); assert.equal(releases, 1);
 		assert.deepEqual(pencil.changedChunkIndices, [7]);
 		const last = await store.readSourceChunk('pencil', 7);
-		assert.equal(last.channels[0]![9], 0.5);
-		assert.equal(last.channels[0]![8], 0.25);
+		assert.equal(last.channels[0][9], 0.5);
+		assert.equal(last.channels[0][8], 0.25);
 		reads = 0;
 		await persistImmutableSampleEdit({ store, source, smooth: { startFrame: frameCount - 12, endFrame: frameCount - 8, channel: 0 }, sourceId: 'smooth' });
 		assert.equal(reads, 2, 'one context chunk and one changed chunk');
 		assert.equal(releases, 3, 'every scoped source session releases');
-		for await (const chunk of originalChunks('smooth')) assert.ok(chunk.channels[0]!.every(sample => sample === 0.25));
+		for await (const chunk of originalChunks('smooth')) assert.ok(chunk.channels[0].every(sample => sample === 0.25));
 	} finally { await store.close(); }
 });

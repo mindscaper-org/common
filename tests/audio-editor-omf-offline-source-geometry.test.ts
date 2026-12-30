@@ -18,11 +18,11 @@ test('a linked OMF with no companion retains its mono native WAV source clock', 
 	let next = 0;
 	const plan = buildTimelineInterchangeProject(document, { createStableId: prefix => `${prefix}-${++next}` });
 	const project = createCurrentAudioEditorProject(plan.project);
-	const source = project.sources[0]!;
+	const source = project.sources[0];
 	assert.ok(source.kind === 'audio');
 	assert.equal(project.sampleRate, 48000);
 	assert.deepEqual([source.sampleRate, source.frameCount, source.channelCount], [44100, 44100, 1]);
-	const clip = project.clips[0]!;
+	const clip = project.clips[0];
 	assert.ok(clip.kind === 'audio');
 	assert.deepEqual([clip.timelineStartFrame, clip.durationFrames, clip.sourceStartFrame, clip.sourceDurationFrames],
 		[4800, 9600, 4410, 8820]);

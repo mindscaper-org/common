@@ -35,7 +35,7 @@ function limiterImpulseDelayFrames(lookahead: number, blocks: number): number {
 		const channels = [new Float32Array(RENDER_QUANTUM)];
 		limiter.process([[input]], [channels]);
 		for (let frame = 0; frame < RENDER_QUANTUM; frame += 1) {
-			if (channels[0]![frame] !== 0) return (block * RENDER_QUANTUM) + frame;
+			if (channels[0][frame] !== 0) return (block * RENDER_QUANTUM) + frame;
 		}
 	}
 	return -1;

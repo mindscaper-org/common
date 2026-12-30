@@ -29,7 +29,7 @@ test('sample-locked validation shares each exact beat increment between forward 
 	validateTempoMapGeometry(map, 48_000);
 	assert.ok(quanta <= events.length + 1, `prepared ${quanta} exact beat increments`);
 	assert.throws(() => validateTempoMapGeometry({
-		...map, events: [{ ...events[0]!, beat: { num: 1, den: 1 } }, ...events.slice(1)],
+		...map, events: [{ ...events[0], beat: { num: 1, den: 1 } }, ...events.slice(1)],
 	}, 48_000), /exact sample authority/u);
 	assert.throws(() => deriveSampleLockedTempoEventBeats([
 		{ bpm: { num: 1, den: 4_000_000_000 }, samplePosition: 0 },
@@ -53,13 +53,13 @@ test('inverse closure reduces the result only when its numerator needs it', cont
 	validateTempoInverseRationalClosure(map, 48_000);
 	assert.equal(sums, 0);
 
-	const event = events[1]!;
+	const event = events[1];
 	const largeBeat = { num: Number.MAX_SAFE_INTEGER, den: 24_000 };
 	assert.doesNotThrow(() => validateTempoInverseRationalClosure({
-		...map, events: [events[0]!, { ...event, beat: largeBeat }],
+		...map, events: [events[0], { ...event, beat: largeBeat }],
 	}, 48_000));
 	assert.throws(() => validateTempoInverseRationalClosure({
-		...map, events: [events[0]!, { ...event, beat: { ...largeBeat, den: 1 } }],
+		...map, events: [events[0], { ...event, beat: { ...largeBeat, den: 1 } }],
 	}, 48_000), /safe rational value/u);
 });
 
@@ -80,12 +80,12 @@ test('sample-locked foundation creation shares beat authority and inverse closur
 	assert.deepEqual(foundation.tempoMap, { mode: 'sampleLocked', events });
 	assert.throws(() => createProjectFoundation({
 		now: NOW, tempoMap: { mode: 'sampleLocked', events: [
-			events[0]!, { ...events[1]!, beat: { num: 2, den: 1 } },
+			events[0], { ...events[1], beat: { num: 2, den: 1 } },
 		] },
 	}), /exact sample authority/u);
 	assert.throws(() => createProjectFoundation({
-		now: NOW, tempoMap: { mode: 'sampleLocked', events: [events[0]!, {
-			...events[1]!, samplePosition: Number.MAX_SAFE_INTEGER,
+		now: NOW, tempoMap: { mode: 'sampleLocked', events: [events[0], {
+			...events[1], samplePosition: Number.MAX_SAFE_INTEGER,
 			beat: { num: Number.MAX_SAFE_INTEGER, den: 24_000 }, bpm: { num: 997, den: 1 },
 		}] },
 	}), /safe rational value/u);

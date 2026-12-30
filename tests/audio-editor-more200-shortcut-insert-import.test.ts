@@ -12,7 +12,7 @@ for (const binding of ['Ins', 'Alt+Ins', 'Ctrl+Shift+Ins', 'Alt+Insert']) {
 			{ 'new-mono-track': ['Ctrl+Shift+N'] }, { availableActionIds: ['new-mono-track'] });
 		assert.equal(plan.importedCount, 1); assert.deepEqual(plan.skipped, []);
 		assert.deepEqual(plan.shortcuts['new-mono-track'], [binding.replace(/Ins$/u, 'Insert')]);
-		assert.equal(audioEditorShortcutConflictKey(plan.shortcuts['new-mono-track'][0]!),
+		assert.equal(audioEditorShortcutConflictKey(plan.shortcuts['new-mono-track'][0]),
 			audioEditorShortcutConflictKey(binding.replace(/Ins$/u, 'Insert')));
 	});
 }

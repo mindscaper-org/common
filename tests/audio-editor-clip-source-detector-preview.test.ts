@@ -28,13 +28,13 @@ test('source audition retains a moved clip detector input without leaking its pr
 	]);
 	const engine = native.createEngine(); engine.loadProject(runtime, buffers);
 	const options = { startFrame: 12000, endFrame: 36000, includeTail: false, includeMaster: false, includeTrackPan: false, preRollFrames: 0 } as const;
-	const expected = audioBufferChannels(await engine.renderMix(options))[0]!; await engine.dispose();
+	const expected = audioBufferChannels(await engine.renderMix(options))[0]; await engine.dispose();
 	const preview = createClipSourcePreviewProject(runtime as ClipSourcePreviewProject, 'music');
 	const audition = native.createEngine();
 	try {
 		audition.loadProject(preview, buffers);
-		const measured = audioBufferChannels(await audition.renderMix(options))[0]!;
-		const error = measured.reduce((maximum, sample, frame) => Math.max(maximum, Math.abs(sample - expected[frame]!)), 0);
+		const measured = audioBufferChannels(await audition.renderMix(options))[0];
+		const error = measured.reduce((maximum, sample, frame) => Math.max(maximum, Math.abs(sample - expected[frame])), 0);
 		assert.ok(expected.some(sample => sample > .2) && expected.some(sample => sample > 0 && sample < .1));
 		assert.ok(error < 1e-6, `source audition must preserve the authored ducking, error ${error}`);
 	} finally { await audition.dispose(); }

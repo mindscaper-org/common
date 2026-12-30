@@ -44,5 +44,5 @@ test('DeepFilter identity masks and centered filter coefficients retain multi-fr
 		}
 	}
 	const output = synthesizeAssistanceDeepFilterChannelV1(analysis, mask, coefficients);
-	for (let frame = 0; frame < output.length; frame += 1) assert.ok(Math.abs(output[frame]! - input[frame]!) < 1e-6);
+	for (let frame = 0; frame < output.length; frame += 1) assert.ok(Math.abs(output[frame] - input[frame]) < 1e-6);
 });

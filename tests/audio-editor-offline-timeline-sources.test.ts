@@ -99,9 +99,9 @@ test('overlapping recovery publishes one provider for a shared linked source', a
 	const second = recover(project, new AbortController().signal, () => undefined, new Set([audio.id]));
 	await nextTurn();
 	assert.equal(opened.length, 2);
-	opened[1]!();
+	opened[1]();
 	assert.equal(await second, true);
-	opened[0]!();
+	opened[0]();
 	assert.equal(await first, false);
 	assert.equal(releases, 2);
 	assert.equal(providers, 1);

@@ -29,8 +29,8 @@ for (const [locale, minimum, maximum] of [['en', 'Min', 'Max'], ['de', 'Untergre
 			const fields = dom.container.querySelectorAll('.number-stepper__input');
 			assert.equal(fields.length, 2);
 			assert.deepEqual(fields.map(field => field.getAttribute('aria-label')), [minimum, maximum]);
-			await act(async () => reactProps(fields[0]!).onChange({ target: { value: '500' } }));
-			await act(async () => reactProps(fields[1]!).onChange({ target: { value: '12000' } }));
+			await act(async () => reactProps(fields[0]).onChange({ target: { value: '500' } }));
+			await act(async () => reactProps(fields[1]).onChange({ target: { value: '12000' } }));
 			assert.deepEqual(writes, [], 'typing retains its own draft until confirmation');
 			for (const field of fields) {
 				const stepper = field.closest('.number-stepper'); assert.ok(stepper);

@@ -25,7 +25,7 @@ for (const scope of ['clip', 'track', 'group'] as const) test(`AI denoising prep
 	const ctx = Object.assign(new EventTarget(), { sampleRate: 48000, state: 'running', audioWorklet: { addModule: async () => {} } }) as unknown as BaseAudioContext;
 	const globals = { AudioWorkletNode: Worklet, scapeDesktop: {}, window: { location: { origin: 'https://soundscaper.test' },
 		postMessage(_message: unknown, _origin: string, transfers: import('node:worker_threads').MessagePort[]) {
-			ports.push(...transfers); transfers[0]!.postMessage({ type: 'ready' });
+			ports.push(...transfers); transfers[0].postMessage({ type: 'ready' });
 		} } };
 	const descriptors = Object.keys(globals).map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)] as const);
 	context.after(() => {

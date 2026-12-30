@@ -20,7 +20,7 @@ function rejectWorkerStartup(context: TestContext): () => number {
 test('tiny in-memory sources use the same bounded waveform path', async context => {
 	const starts = rejectWorkerStartup(context);
 	const peaks = await generateWaveformPeaks([Float32Array.of(-.5, .5)], copy);
-	assert.deepEqual([...peaks.levels[0]!.channels[0]!.rms], [.5]);
+	assert.deepEqual([...peaks.levels[0].channels[0].rms], [.5]);
 	assert.equal(starts(), 0);
 });
 
@@ -34,12 +34,12 @@ test('tiny stored sources retain exact stereo peaks without starting a worker pe
 	assert.equal(peaks.channelCount, 2);
 	assert.ok(peaks.levels.length > 0);
 	for (const level of peaks.levels) {
-		assert.deepEqual([...level.channels[0]!.minimums], [-.5]);
-		assert.deepEqual([...level.channels[0]!.maximums], [.5]);
-		assert.deepEqual([...level.channels[0]!.rms], [.5]);
-		assert.deepEqual([...level.channels[1]!.minimums], [-1]);
-		assert.deepEqual([...level.channels[1]!.maximums], [1]);
-		assert.deepEqual([...level.channels[1]!.rms], [1]);
+		assert.deepEqual([...level.channels[0].minimums], [-.5]);
+		assert.deepEqual([...level.channels[0].maximums], [.5]);
+		assert.deepEqual([...level.channels[0].rms], [.5]);
+		assert.deepEqual([...level.channels[1].minimums], [-1]);
+		assert.deepEqual([...level.channels[1].maximums], [1]);
+		assert.deepEqual([...level.channels[1].rms], [1]);
 	}
 	assert.deepEqual(channels.map(channel => [...channel]), [[-.5, .5], [1, -1]]);
 	assert.equal(starts(), 0);
@@ -52,8 +52,8 @@ test('local stored waveform work is bounded by samples across all channels', asy
 	} };
 	const source = { id: 'source', frameCount: 8_192, channelCount: 2 };
 	const peaks = await generateStoredWaveformPeaks(store, source, copy);
-	assert.equal(peaks.levels[0]!.channels[0]!.maximums[0], .25);
-	assert.equal(peaks.levels[0]!.channels[1]!.rms[0], .5);
+	assert.equal(peaks.levels[0].channels[0].maximums[0], .25);
+	assert.equal(peaks.levels[0].channels[1].rms[0], .5);
 	assert.equal(starts(), 0);
 	await assert.rejects(generateStoredWaveformPeaks(store, { ...source, channelCount: 3 }, copy), /Peak channel count changed/u);
 	assert.equal(starts(), 1);

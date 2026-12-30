@@ -351,14 +351,14 @@ test('authenticated llama.cpp GPU capability enables automatic layer fitting and
 		onProgress: () => undefined,
 	}).completion;
 	assert.equal(seen.length, 2);
-	assert.equal(seen[0]![seen[0]!.indexOf('--gpu-layers') + 1], 'auto');
-	assert.equal(seen[0]!.includes('--device'), false);
-	assert.equal(seen[0]!.includes('--no-kv-offload'), false);
-	assert.equal(seen[0]!.includes('--no-op-offload'), false);
-	assert.equal(seen[1]![seen[1]!.indexOf('--gpu-layers') + 1], '0');
-	assert.equal(seen[1]![seen[1]!.indexOf('--device') + 1], 'none');
-	assert.equal(seen[1]!.includes('--no-kv-offload'), true);
-	assert.equal(seen[1]!.includes('--no-op-offload'), true);
+	assert.equal(seen[0][seen[0].indexOf('--gpu-layers') + 1], 'auto');
+	assert.equal(seen[0].includes('--device'), false);
+	assert.equal(seen[0].includes('--no-kv-offload'), false);
+	assert.equal(seen[0].includes('--no-op-offload'), false);
+	assert.equal(seen[1][seen[1].indexOf('--gpu-layers') + 1], '0');
+	assert.equal(seen[1][seen[1].indexOf('--device') + 1], 'none');
+	assert.equal(seen[1].includes('--no-kv-offload'), true);
+	assert.equal(seen[1].includes('--no-op-offload'), true);
 	assert.deepEqual(JSON.parse((await readFile(paths.output)).toString()), VALID_PROPOSAL);
 });
 
@@ -415,5 +415,5 @@ test('a successful Metal llama.cpp job never starts a CPU process', async (conte
 		onProgress: () => undefined,
 	}).completion;
 	assert.equal(seen.length, 1);
-	assert.equal(seen[0]![seen[0]!.indexOf('--gpu-layers') + 1], 'auto');
+	assert.equal(seen[0][seen[0].indexOf('--gpu-layers') + 1], 'auto');
 });

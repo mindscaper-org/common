@@ -47,7 +47,7 @@ test('registered audio session crashes expose and clear one shared quarantine ac
 		for (let index = 0; index < 3; index += 1) {
 			const opened = await fixture.registration.sessions.open(fixture.owner, fixture.request('input'));
 			assert.equal(opened.status, 'opened');
-			fixture.workers[index + 1]!.latest().exit(1);
+			fixture.workers[index + 1].latest().exit(1);
 			await settled();
 			if (opened.status === 'opened') await fixture.registration.sessions.close(fixture.owner, opened.sessionId);
 		}

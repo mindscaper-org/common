@@ -20,7 +20,7 @@ for (const trackBypassed of [false, true]) test(`freeze preserves clip echo tail
 	});
 	const range = planFreezeRange(project, 'voice');
 	const rendered = await renderFreezeBody(store, { project }, () => factory.createEngine(), { project, trackId: 'voice', sampleRate: 48000, ...range });
-	assert.ok(rendered.body.channels[0]!.some((value, frame) => frame >= (trackBypassed ? 4800 : 7200) && Math.abs(value) > .1), 'the frozen PCM must contain the echo after the editable clip ends');
+	assert.ok(rendered.body.channels[0].some((value, frame) => frame >= (trackBypassed ? 4800 : 7200) && Math.abs(value) > .1), 'the frozen PCM must contain the echo after the editable clip ends');
 });
 
 test('freeze ends when the last audible clip release has finished', async context => {
@@ -48,6 +48,6 @@ test('freeze ends when the last audible clip release has finished', async contex
 	const rendered = await renderFreezeBody(store, { project }, () => factory.createEngine(), {
 		project, trackId: 'voice', sampleRate: 48000, ...range,
 	});
-	assert.equal(rendered.body.channels[0]!.length, 14400);
-	assert.ok(rendered.body.channels[0]!.some((value, frame) => frame >= 4800 && frame < 9600 && Math.abs(value) > .1));
+	assert.equal(rendered.body.channels[0].length, 14400);
+	assert.ok(rendered.body.channels[0].some((value, frame) => frame >= 4800 && frame < 9600 && Math.abs(value) > .1));
 });

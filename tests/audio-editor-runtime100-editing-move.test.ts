@@ -38,9 +38,9 @@ test('E19 moving a clip selection to fresh tracks indexes its original track spa
 test('E20 pointer duplicate carrier indexes original clip owners after descriptor preparation', context => {
 	const { project } = harness();
 	let next = 0;
-	const transforms = project.clips.map((clip, index) => ({ clipId: clip.id, trackId: project.tracks[index]!.id, changes: { timelineStartFrame: clip.timelineStartFrame + 1 } }));
+	const transforms = project.clips.map((clip, index) => ({ clipId: clip.id, trackId: project.tracks[index].id, changes: { timelineStartFrame: clip.timelineStartFrame + 1 } }));
 	const count = visits('find', () => {
-		const result = prepareClipPointerDuplicateCommand({ createId: prefix => `${prefix}-${next++}`, createDuplicateClipboard: () => ({ schemaVersion: 1, sampleRate: 48000, durationFrames: 1, tracks: [], sources: [] }) }, project as unknown as ClipTransformProject, project.clips[0]!, project.clips, transforms);
+		const result = prepareClipPointerDuplicateCommand({ createId: prefix => `${prefix}-${next++}`, createDuplicateClipboard: () => ({ schemaVersion: 1, sampleRate: 48000, durationFrames: 1, tracks: [], sources: [] }) }, project as unknown as ClipTransformProject, project.clips[0], project.clips, transforms);
 		assert.equal(result.command.type, 'batch');
 	});
 	context.diagnostic(`E20 duplicate owner find visits: ${count}`);

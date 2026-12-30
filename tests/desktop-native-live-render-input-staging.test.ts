@@ -55,10 +55,10 @@ test('live V14 staging durably authenticates one bounded carrier for repeat nati
 		const chunks = await carrierChunks(fixture);
 		let sequence = 0; let offset = 0;
 		await staging.writeLive(OWNER, {
-			stageId: STAGE_ID, role: 'evaluated-rgba-frame-pack', sequence, offset, bytes: chunks[0]!,
+			stageId: STAGE_ID, role: 'evaluated-rgba-frame-pack', sequence, offset, bytes: chunks[0],
 		});
 		assert.equal(materialized, false, 'native attempts wait for the authenticated trailer');
-		sequence += 1; offset += chunks[0]!.byteLength;
+		sequence += 1; offset += chunks[0].byteLength;
 		for (const bytes of chunks.slice(1)) {
 			await staging.writeLive(OWNER, {
 				stageId: STAGE_ID, role: 'evaluated-rgba-frame-pack', sequence, offset, bytes,
@@ -136,7 +136,7 @@ test('live V14 owner revocation cancels a pending replay', async () => {
 		const refused = assert.rejects(derived.materialize(root), /cancel|disposed|ended/iu);
 		const [first] = await carrierChunks(fixture);
 		await staging.writeLive(OWNER, {
-			stageId: STAGE_ID, role: 'evaluated-rgba-frame-pack', sequence: 0, offset: 0, bytes: first!,
+			stageId: STAGE_ID, role: 'evaluated-rgba-frame-pack', sequence: 0, offset: 0, bytes: first,
 		});
 		assert.equal(await staging.abandonOwner(OWNER), 1);
 		await refused;

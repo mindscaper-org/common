@@ -90,7 +90,7 @@ export async function workflowHarness(
 			&& stageIds.indexOf(candidate.stageId) < stageIds.indexOf(stageId));
 		const media = (producer ? assistanceWorkflowCustodySlotSpec(
 			workflowId, producer.stageId, 'output', producer.slotId,
-		) : assistanceWorkflowCustodySlotSpec(workflowId, stageId, 'input', slotId)).mediaTypes[0]!;
+		) : assistanceWorkflowCustodySlotSpec(workflowId, stageId, 'input', slotId)).mediaTypes[0];
 		inputRecords.set(`${stageId}:${slotId}`, { path, body, media });
 	}
 	const outputPaths = new Map(canonicalOutputs.map((candidate) => [
@@ -114,7 +114,7 @@ export async function workflowHarness(
 				) : assistanceWorkflowCustodySlotSpec(
 					workflowId, workflowClaim.stageId, workflowClaim.direction, workflowClaim.slotId,
 				);
-			const mediaType = custodySpec.mediaTypes[0]!;
+			const mediaType = custodySpec.mediaTypes[0];
 			const record = inputRecords.get(`${workflowClaim.stageId}:${workflowClaim.slotId}`);
 			return {
 				custodyVersion: 1 as const, workflowId, direction: workflowClaim.direction,

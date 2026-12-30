@@ -92,22 +92,22 @@ test('selection EQ audibly enters and leaves native buffered Audition while pres
 		const full = played[0]?.source.buffer;
 		assert.ok(full);
 		const expectedFull = (await nativeResponse(pcm, null)).subarray(500);
-		equalPcm(full.getChannelData(0), resampleChannelsWindowedSinc([expectedFull], sampleRate, playback.sampleRate, full.length)[0]!);
-		await waitFor(() => playback.currentTime > played[0]!.when + .04, 'running bounded EQ preview');
+		equalPcm(full.getChannelData(0), resampleChannelsWindowedSinc([expectedFull], sampleRate, playback.sampleRate, full.length)[0]);
+		await waitFor(() => playback.currentTime > played[0].when + .04, 'running bounded EQ preview');
 		assert.equal(await controller.actions.effects.auditionSelectionParametricEq('outside'), true);
 		assert.equal(controller.getSnapshot().effects.bufferedParametricEqAuditionBandId, 'outside');
 		const isolated = played[1]?.source.buffer;
 		assert.ok(isolated);
-		assert.ok(played[1]!.offset > 0);
+		assert.ok(played[1].offset > 0);
 		assert.equal(isolated.sampleRate, playback.sampleRate);
 		const expected = (await nativeResponse(pcm, 'outside')).subarray(500);
-		equalPcm(isolated.getChannelData(0), resampleChannelsWindowedSinc([expected], sampleRate, playback.sampleRate, isolated.length)[0]!);
+		equalPcm(isolated.getChannelData(0), resampleChannelsWindowedSinc([expected], sampleRate, playback.sampleRate, isolated.length)[0]);
 		assert.ok(isolated.getChannelData(0).some((sample, index) => sample !== full.getChannelData(0)[index]));
 		assert.equal(controller.actions.effects.readSelectionParametricEqSpectrum('output', new Float32Array(2)), null);
 
 		assert.equal(await controller.actions.effects.auditionSelectionParametricEq(null), true);
 		assert.equal(played[2]?.source.buffer, full);
-		assert.ok(played[2].offset >= played[1]!.offset);
+		assert.ok(played[2].offset >= played[1].offset);
 		assert.equal(controller.getSnapshot().effects.bufferedParametricEqAuditionBandId, null);
 		assert.deepEqual(controller.getSnapshot().effects.selectionParams, params);
 		assert.equal(controller.project?.clips[0]?.sourceId, original.id);
@@ -173,7 +173,7 @@ test('only the latest rendered band changes buffered EQ playback and reuses the 
 	clock.currentTime += 2;
 	const isolated = { duration: 6 } as AudioBuffer;
 	const oldEnded = nodes[0]?.onended;
-	requests[1]!.buffer.resolve(isolated);
+	requests[1].buffer.resolve(isolated);
 	assert.equal(await second, true);
 	requests[0].buffer.resolve({ duration: 6 } as AudioBuffer);
 	assert.equal(await first, false);
@@ -195,7 +195,7 @@ for (const reason of ['Stop', 'natural end', 'target change'] as const) test(`an
 	else if (reason === 'natural end') nodes[0]?.onended?.();
 	else invalidate();
 	if (reason !== 'target change') assert.equal(requests[0]?.signal.aborted, true);
-	requests[0]!.buffer.resolve({ duration: 6 } as AudioBuffer);
+	requests[0].buffer.resolve({ duration: 6 } as AudioBuffer);
 	assert.equal(await pending, false);
 	assert.equal(starts.length, 1);
 	assert.equal(published(), 0);

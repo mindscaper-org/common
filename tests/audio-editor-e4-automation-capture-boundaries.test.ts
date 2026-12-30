@@ -90,18 +90,18 @@ function createFixture(musical: boolean, kind: InterpolationShape['kind'], arbit
 		transportState: 'playing', positionFrame: 24_000, sampleRate: project.sampleRate, tempoMap: project.tempoMap };
 	const options = { sampleRate: project.sampleRate, tempoMap: project.tempoMap };
 	const session = createSoundscaperAutomationSession({ captureAuthority: () => authority,
-		resolveTarget: () => ({ lane: history.present.automationLanes[0]!,
-			descriptor: stripParameterDescriptor(history.present.automationLanes[0]!.address), controlValue: 1, locked: false }),
+		resolveTarget: () => ({ lane: history.present.automationLanes[0],
+			descriptor: stripParameterDescriptor(history.present.automationLanes[0].address), controlValue: 1, locked: false }),
 		commit: command => {
 			history = executeSoundscaperProjectCommand(history, command);
 			authority.projectRevision = history.present.revision; return history.present;
 		} });
 	return {
-		get lane() { return history.present.automationLanes[0]!; }, get history() { return history; },
+		get lane() { return history.present.automationLanes[0]; }, get history() { return history; },
 		value: (lane: AutomationLaneV21, frame: number) => evaluate(lane, frame, options),
 		capture(mode: AutomationWriteModeV21, cancel = false) {
 			session.setMode(mode, 'voice-gain');
-			const token = session.beginGesture('voice-gain', evaluate(project.automationLanes[0]!, 24_000, options));
+			const token = session.beginGesture('voice-gain', evaluate(project.automationLanes[0], 24_000, options));
 			authority.positionFrame = 36_000; session.previewGesture(token, .3);
 			authority.positionFrame = 48_000;
 			if (cancel) { session.cancelGesture(token); return; }

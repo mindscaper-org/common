@@ -46,7 +46,7 @@ test('one region produces the same clipboard the plain range copy would', () => 
 	const descriptor = describe([{ startFrame: 2_000, endFrame: 3_000 }])!;
 	assert.equal(descriptor.durationFrames, 1_000);
 	assert.deepEqual(
-		descriptor.tracks[0]!.clips.map((clip) => [clip.offsetFrame, clip.durationFrames]),
+		descriptor.tracks[0].clips.map((clip) => [clip.offsetFrame, clip.durationFrames]),
 		[[0, 1_000]],
 	);
 });
@@ -60,7 +60,7 @@ test('several regions keep the silence that separated them, as upstream does', (
 	// between left blank rather than copied.
 	assert.equal(descriptor.durationFrames, 4_500);
 	assert.deepEqual(
-		descriptor.tracks[0]!.clips.map((clip) => [clip.offsetFrame, clip.durationFrames]),
+		descriptor.tracks[0].clips.map((clip) => [clip.offsetFrame, clip.durationFrames]),
 		[[0, 1_000], [4_000, 500]],
 	);
 });

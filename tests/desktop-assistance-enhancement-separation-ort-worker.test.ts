@@ -65,7 +65,7 @@ function auxiliary(): Uint8Array {
 	const values = new Float32Array(481 * 32 * 2 + 960);
 	let frequencyStart = 0;
 	for (let band = 0; band < widths.length; band += 1) {
-		const width = widths[band]!;
+		const width = widths[band];
 		for (let frequency = frequencyStart; frequency < frequencyStart + width; frequency += 1) {
 			values[frequency * 32 + band] = 1 / width;
 			values[481 * 32 + band * 481 + frequency] = 1;
@@ -93,8 +93,8 @@ function deepFilterErbWidths(): readonly number[] {
 		widths.push(width);
 		previousBin = boundary;
 	}
-	widths[31]! += 1;
-	widths[31]! -= widths.reduce((total, width) => total + width, 0) - 481;
+	widths[31] += 1;
+	widths[31] -= widths.reduce((total, width) => total + width, 0) - 481;
 	return widths;
 }
 
@@ -132,7 +132,7 @@ async function enhancementFixture(
 			{ modelId: 'deepfilternet3', version: '3.0.0', artifactRole: 'config',
 				path: paths.config, byteLength: configBytes.byteLength, sha256: digest(configBytes) },
 		],
-		outputs: [{ reservation: { claimVersion: 1, claimId: OUTPUT_IDS[0]!, jobId: JOB_ID,
+		outputs: [{ reservation: { claimVersion: 1, claimId: OUTPUT_IDS[0], jobId: JOB_ID,
 			role: 'enhanced-audio', mediaType: 'audio/wav', maximumByteLength: 16 * 1024 * 1024 },
 		path: paths.output }],
 	});
@@ -159,7 +159,7 @@ async function separationFixture(context: TestContext) {
 		models: [{ modelId: 'tiger-dnr', version: '1.0.0', artifactRole: 'network',
 			path: model, byteLength: modelBytes.byteLength, sha256: digest(modelBytes) }],
 		outputs: outputs.map((path, index) => ({ reservation: { claimVersion: 1,
-			claimId: OUTPUT_IDS[index]!, jobId: JOB_ID, role: 'separated-audio' as const,
+			claimId: OUTPUT_IDS[index], jobId: JOB_ID, role: 'separated-audio' as const,
 			mediaType: 'audio/wav', maximumByteLength: 16 * 1024 * 1024 }, path })),
 	});
 	return Object.freeze({ job: job('source-separation', grant),
@@ -173,11 +173,11 @@ test('DeepFilterNet3 preserves exact 48 kHz multichannel geometry through its CP
 		let released = 0;
 		const runtime = fakeRuntime(['feat_erb', 'feat_spec'], ['erb_mask', 'df_coefs'],
 			async (feeds) => {
-				const frames = feeds.feat_erb!.dims[2]!;
-				seen.push(Object.freeze({ erb: feeds.feat_erb!.dims,
-					spectrum: feeds.feat_spec!.dims }));
-				assert.ok((feeds.feat_erb!.data as Float32Array).every(Number.isFinite));
-				assert.ok((feeds.feat_spec!.data as Float32Array).every(Number.isFinite));
+				const frames = feeds.feat_erb.dims[2];
+				seen.push(Object.freeze({ erb: feeds.feat_erb.dims,
+					spectrum: feeds.feat_spec.dims }));
+				assert.ok((feeds.feat_erb.data as Float32Array).every(Number.isFinite));
+				assert.ok((feeds.feat_spec.data as Float32Array).every(Number.isFinite));
 				return identityDeepFilterOutput(frames);
 			}, () => { released += 1; });
 		const progress: number[] = [];
@@ -196,14 +196,14 @@ test('DeepFilterNet3 preserves exact 48 kHz multichannel geometry through its CP
 		const output = inspectFloatWave(outputBytes);
 		const input = inspectFloatWave(fixture.inputBytes);
 		assert.deepEqual({ sampleRate: output.sampleRate, channelCount: output.channels.length,
-			frameCount: output.channels[0]!.length },
+			frameCount: output.channels[0].length },
 		{ sampleRate: 48_000, channelCount: 2, frameCount: 1_001 });
 		for (let channel = 0; channel < input.channels.length; channel += 1) {
-			const maximumError = input.channels[channel]!.reduce((maximum, sample, frame) =>
-				Math.max(maximum, Math.abs(sample - output.channels[channel]![frame]!)), 0);
+			const maximumError = input.channels[channel].reduce((maximum, sample, frame) =>
+				Math.max(maximum, Math.abs(sample - output.channels[channel][frame])), 0);
 			assert.ok(maximumError < 2e-4, `identity graph error ${maximumError}`);
 		}
-		assert.equal(result.outputs[0]!.sha256, digest(outputBytes));
+		assert.equal(result.outputs[0].sha256, digest(outputBytes));
 	});
 
 test('DeepFilterNet3 rejects substituted artifacts, graph signatures, and non-finite tensors',
@@ -230,7 +230,7 @@ test('DeepFilterNet3 rejects substituted artifacts, graph signatures, and non-fi
 			job: nan.job,
 			execute: createAssistanceOnnxRuntimeWorkerAdapterV1({ loadRuntime: async () =>
 				fakeRuntime(['feat_erb', 'feat_spec'], ['erb_mask', 'df_coefs'], async (feeds) => {
-					const output = identityDeepFilterOutput(feeds.feat_erb!.dims[2]!);
+					const output = identityDeepFilterOutput(feeds.feat_erb.dims[2]);
 					(output.erb_mask.data as Float32Array)[0] = Number.NaN;
 					return output;
 				}) }),
@@ -247,7 +247,7 @@ test('DeepFilterNet3 observes cancellation between channel graph calls without p
 			async (feeds) => {
 				calls += 1;
 				controller.abort(new DOMException('cancelled', 'AbortError'));
-				return identityDeepFilterOutput(feeds.feat_erb!.dims[2]!);
+				return identityDeepFilterOutput(feeds.feat_erb.dims[2]);
 			}, () => { released += 1; });
 		await assert.rejects(runAssistanceRuntimeFamilyWorkerJobV1({
 			job: fixture.job, signal: controller.signal,
@@ -263,8 +263,8 @@ test('authenticated WAV custody bounds every range read, spool write, and public
 		const fixture = await enhancementFixture(context, { audio: audio(140_000) });
 		const events: Array<Readonly<{ kind: string; byteLength: number }>> = [];
 		const storage = createNodeAssistanceFloat32WaveStorageV1((event) => events.push(event));
-		const input = fixture.job.grant.inputs[0]!;
-		const output = fixture.job.grant.outputs[0]!;
+		const input = fixture.job.grant.inputs[0];
+		const output = fixture.job.grant.outputs[0];
 		const source = await storage.openSource(input, 48_000);
 		const channels = await source.readFrames({ startFrame: 0,
 			frameCount: source.geometry.frameCount, channelStart: 0,
@@ -295,8 +295,8 @@ test('TIGER preserves exact 44.1 kHz multichannel geometry through owned D/M/E o
 			onProgress: (ratio) => progress.push(ratio),
 			execute: createAssistanceOnnxRuntimeWorkerAdapterV1({ loadRuntime: async () =>
 				fakeRuntime(['spectrum_ri'], ['complex_masks'], async (feeds) => {
-					feedGeometries.push([...feeds.spectrum_ri!.dims]);
-					return tigerMasks(feeds.spectrum_ri!, [1, 0.5, -0.25]);
+					feedGeometries.push([...feeds.spectrum_ri.dims]);
+					return tigerMasks(feeds.spectrum_ri, [1, 0.5, -0.25]);
 				}, () => { released += 1; }) }),
 		});
 		assert.equal(released, 1);
@@ -309,20 +309,20 @@ test('TIGER preserves exact 44.1 kHz multichannel geometry through owned D/M/E o
 		const stemBytes = await Promise.all(fixture.paths.outputs.map((path) => readFile(path)));
 		const stems = stemBytes.map(inspectFloatWave);
 		assert.deepEqual(stems.map((stem) => ({ sampleRate: stem.sampleRate,
-			channelCount: stem.channels.length, frameCount: stem.channels[0]!.length })), [
+			channelCount: stem.channels.length, frameCount: stem.channels[0].length })), [
 			{ sampleRate: 44_100, channelCount: 2, frameCount: 2_048 },
 			{ sampleRate: 44_100, channelCount: 2, frameCount: 2_048 },
 			{ sampleRate: 44_100, channelCount: 2, frameCount: 2_048 },
 		]);
 		for (let stem = 0; stem < stems.length; stem += 1) {
-			const factor = [1, 0.5, -0.25][stem]!;
+			const factor = [1, 0.5, -0.25][stem];
 			for (let channel = 0; channel < inputWave.channels.length; channel += 1) {
-				const error = inputWave.channels[channel]!.reduce((maximum, sample, frame) =>
+				const error = inputWave.channels[channel].reduce((maximum, sample, frame) =>
 					Math.max(maximum, Math.abs(sample * factor
-						- stems[stem]!.channels[channel]![frame]!)), 0);
+						- stems[stem].channels[channel][frame])), 0);
 				assert.ok(error < 3e-4, `stem ${stem} identity error ${error}`);
 			}
-			assert.equal(result.outputs[stem]!.sha256, digest(stemBytes[stem]!));
+			assert.equal(result.outputs[stem].sha256, digest(stemBytes[stem]));
 		}
 	});
 
@@ -333,7 +333,7 @@ test('TIGER rejects foreign graph output and cancellation without publishing ste
 			job: fixture.job,
 			execute: createAssistanceOnnxRuntimeWorkerAdapterV1({ loadRuntime: async () =>
 				fakeRuntime(['spectrum_ri'], ['complex_masks'], async (feeds) => {
-					const outputs = tigerMasks(feeds.spectrum_ri!, [1, 0.5, -0.25]);
+					const outputs = tigerMasks(feeds.spectrum_ri, [1, 0.5, -0.25]);
 					(outputs.complex_masks.data as Float32Array)[0] = Number.NaN;
 					return outputs;
 				}) }),
@@ -347,7 +347,7 @@ test('TIGER rejects foreign graph output and cancellation without publishing ste
 			execute: createAssistanceOnnxRuntimeWorkerAdapterV1({ loadRuntime: async () =>
 				fakeRuntime(['spectrum_ri'], ['complex_masks'], async (feeds) => {
 					controller.abort(new DOMException('cancelled', 'AbortError'));
-					return tigerMasks(feeds.spectrum_ri!, [1, 0.5, -0.25]);
+					return tigerMasks(feeds.spectrum_ri, [1, 0.5, -0.25]);
 				}, () => { released += 1; }) }),
 		}), { name: 'AbortError' });
 		assert.equal(released, 1);
@@ -366,20 +366,20 @@ test('DeepFilterNet3 streams a long four-channel source through bounded context 
 		const result = await createAssistanceOnnxEnhancementSeparationWorkerAdapterV1(
 			async () => fakeRuntime(['feat_erb', 'feat_spec'], ['erb_mask', 'df_coefs'],
 				async (feeds) => {
-					tensors.push([...feeds.feat_erb!.dims]);
-					return identityDeepFilterOutput(feeds.feat_erb!.dims[2]!);
+					tensors.push([...feeds.feat_erb.dims]);
+					return identityDeepFilterOutput(feeds.feat_erb.dims[2]);
 				}),
 			{ waveStorage: storage, deepFilterChunkFrames: 960,
 				deepFilterContextFrames: 480 },
 		)(workerContext(jobValue));
 
-		assert.equal(result.outputs[0]!.byteLength, storage.geometry.byteLength);
+		assert.equal(result.outputs[0].byteLength, storage.geometry.byteLength);
 		assert.ok(storage.reads.length > 1);
 		assert.ok(storage.reads.every(({ frameCount: frames }) => frames <= 1_920));
 		assert.ok(tensors.length > storage.geometry.channelCount);
-		assert.ok(tensors.every((dims) => dims[0] === 1 && dims[2]! <= 6));
-		assert.ok(storage.sinks[0]!.maximumSampleError < 2e-4,
-			`streaming identity error ${storage.sinks[0]!.maximumSampleError}`);
+		assert.ok(tensors.every((dims) => dims[0] === 1 && dims[2] <= 6));
+		assert.ok(storage.sinks[0].maximumSampleError < 2e-4,
+			`streaming identity error ${storage.sinks[0].maximumSampleError}`);
 		assert.deepEqual(storage.sinks.map(({ writtenFrames, published, rolledBack }) =>
 			({ writtenFrames, published, rolledBack })), [
 			{ writtenFrames: frameCount, published: true, rolledBack: false },
@@ -396,8 +396,8 @@ test('TIGER streams sparse four-channel chunks through bounded tensors and rolli
 		const tensors: number[][] = [];
 		const result = await createAssistanceOnnxEnhancementSeparationWorkerAdapterV1(
 			async () => fakeRuntime(['spectrum_ri'], ['complex_masks'], async (feeds) => {
-				tensors.push([...feeds.spectrum_ri!.dims]);
-				return tigerMasks(feeds.spectrum_ri!, [0, 0, 0]);
+				tensors.push([...feeds.spectrum_ri.dims]);
+				return tigerMasks(feeds.spectrum_ri, [0, 0, 0]);
 			}), { waveStorage: storage },
 		)(workerContext(jobValue));
 		assert.deepEqual(result.outputs.map(({ byteLength }) => byteLength),
@@ -407,7 +407,7 @@ test('TIGER streams sparse four-channel chunks through bounded tensors and rolli
 			frames <= ASSISTANCE_TIGER_DNR_CHUNK_FRAMES && channelCount === storage.geometry.channelCount
 			&& frames * channelCount * Float32Array.BYTES_PER_ELEMENT <= 192 * 1024 ** 2));
 		assert.ok(tensors.length > 1);
-		assert.ok(tensors.every((dims) => dims[0]! <= 2
+		assert.ok(tensors.every((dims) => dims[0] <= 2
 			&& JSON.stringify(dims.slice(1)) === JSON.stringify([2, 1_025, 1_034])));
 		assert.ok(storage.sinks.every(({ maximumSampleError }) => maximumSampleError < 3e-4));
 		assert.deepEqual(storage.sinks.map(({ writtenFrames, maximumWriteFrames,
@@ -436,14 +436,14 @@ test('enhancement and separation remove the 512 MiB WAV cap while cancellation s
 			const tensors: number[][] = [];
 			const runtime = candidate.task === 'speech-enhancement'
 				? fakeRuntime(['feat_erb', 'feat_spec'], ['erb_mask', 'df_coefs'], async (feeds) => {
-					tensors.push([...feeds.feat_erb!.dims]);
+					tensors.push([...feeds.feat_erb.dims]);
 					controller.abort(new DOMException('cancelled', 'AbortError'));
-					return identityDeepFilterOutput(feeds.feat_erb!.dims[2]!);
+					return identityDeepFilterOutput(feeds.feat_erb.dims[2]);
 				})
 				: fakeRuntime(['spectrum_ri'], ['complex_masks'], async (feeds) => {
-					tensors.push([...feeds.spectrum_ri!.dims]);
+					tensors.push([...feeds.spectrum_ri.dims]);
 					controller.abort(new DOMException('cancelled', 'AbortError'));
-					return tigerMasks(feeds.spectrum_ri!, [0, 0, 0]);
+					return tigerMasks(feeds.spectrum_ri, [0, 0, 0]);
 				});
 			await assert.rejects(createAssistanceOnnxEnhancementSeparationWorkerAdapterV1(
 				async () => runtime,
@@ -535,20 +535,20 @@ function tigerMasks(
 ): Readonly<Record<string, TensorValue>> {
 	const [batchChannels, components, frequencies, frames] = input.dims;
 	assert.equal(components, 2);
-	const values = new Float32Array(batchChannels! * factors.length * 2 * frequencies! * frames!);
-	for (let batchChannel = 0; batchChannel < batchChannels!; batchChannel += 1) {
+	const values = new Float32Array(batchChannels * factors.length * 2 * frequencies * frames);
+	for (let batchChannel = 0; batchChannel < batchChannels; batchChannel += 1) {
 		for (let stem = 0; stem < factors.length; stem += 1) {
-			for (let frequency = 0; frequency < frequencies!; frequency += 1) {
-				for (let frame = 0; frame < frames!; frame += 1) {
-					const index = ((((batchChannel * factors.length + stem) * 2) * frequencies!
-						+ frequency) * frames!) + frame;
-					values[index] = factors[stem]!;
+			for (let frequency = 0; frequency < frequencies; frequency += 1) {
+				for (let frame = 0; frame < frames; frame += 1) {
+					const index = ((((batchChannel * factors.length + stem) * 2) * frequencies
+						+ frequency) * frames) + frame;
+					values[index] = factors[stem];
 				}
 			}
 		}
 	}
 	return Object.freeze({ complex_masks: tensor(values,
-		[batchChannels!, factors.length, 2, frequencies!, frames!]) });
+		[batchChannels, factors.length, 2, frequencies, frames]) });
 }
 
 function tensor(data: Float32Array, dims: readonly number[]): TensorValue {
@@ -585,7 +585,7 @@ function inspectFloatWave(value: Uint8Array): Readonly<{
 	const channels = Array.from({ length: channelCount }, () => new Float32Array(frameCount));
 	for (let frame = 0; frame < frameCount; frame += 1) {
 		for (let channel = 0; channel < channelCount; channel += 1) {
-			channels[channel]![frame] = view.getFloat32(44 + (frame * channelCount + channel) * 4, true);
+			channels[channel][frame] = view.getFloat32(44 + (frame * channelCount + channel) * 4, true);
 		}
 	}
 	return Object.freeze({ sampleRate, channels: Object.freeze(channels) });

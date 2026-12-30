@@ -72,7 +72,7 @@ async function fixture(context: TestContext) {
 	const panel = await openProperties(session);
 	const project = clipboardProject(session.controller.project);
 	assert.equal(project.clips.length, 1); assert.equal(project.sources.length, 1);
-	const source = project.sources[0]!; assert.ok(source.kind === 'audio');
+	const source = project.sources[0]; assert.ok(source.kind === 'audio');
 	assert.deepEqual([source.sampleRate, source.channelCount, source.frameCount], [48_000, 1, 384_000]);
 	assertPcmChannelsEqual(await storedPcm(session, source), recording.pcm, 'actual unchanged original RIFF16 source');
 	return { session, recording, panel, source };

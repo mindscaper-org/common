@@ -34,7 +34,7 @@ async function fixture(run: (value: Fixture) => Promise<void>): Promise<void> {
 			{ index: 0, id: 'gain', name: 'Gain', label: '', defaultValue: .25, minimumValue: 0, maximumValue: 1, flags: 8 },
 			{ index: 1, id: 'invert', name: 'Invert', label: '', defaultValue: 0, minimumValue: 0, maximumValue: 1, flags: 9 },
 		],
-		readParameter: async (_instanceId, index) => { reads.push(index); return values[index]! },
+		readParameter: async (_instanceId, index) => { reads.push(index); return values[index] },
 		writeParameter: async (_instanceId, index, value) => { values[index] = value; return value },
 	}
 	const render = async (stateGeneration: number, disabled = false) => {

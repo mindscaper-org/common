@@ -100,7 +100,7 @@ test('bypass and full-project fallbacks avoid building timeline target indexes',
 	assert.throws(() => normalizeProjectFeatureRequirements(input,
 		{ ...options, tracks: [null as unknown as (typeof tracks)[number]] }), /project track.*object/iu);
 	const sparseTracks = new Array<(typeof tracks)[number]>(2);
-	sparseTracks[1] = tracks[0]!;
+	sparseTracks[1] = tracks[0];
 	assert.throws(() => normalizeProjectFeatureRequirements(input, { ...options, tracks: sparseTracks }), TypeError);
 });
 
@@ -193,8 +193,8 @@ test('normalization returns a deeply frozen clone of requirement and fallback st
 	assert.equal(Object.isFrozen(normalized.requirements[0]), true);
 	assert.equal(Object.isFrozen(normalized.requirements[0]?.fallback), true);
 
-	input.requirements[0]!.displayName = 'Changed after normalization';
-	(input.requirements[0]!.fallback as Record<string, unknown>).sourceId = 'changed-source';
+	input.requirements[0].displayName = 'Changed after normalization';
+	(input.requirements[0].fallback as Record<string, unknown>).sourceId = 'changed-source';
 	assert.equal(normalized.requirements[0]?.displayName, 'Linear phase EQ');
 	assert.equal(normalized.requirements[0]?.fallback?.sourceId, 'rendered-video');
 });
@@ -391,7 +391,7 @@ test('evaluation validates and defensively freezes its manifest input', () => {
 			availableFeatureIds: new Set(),
 		},
 	);
-	(input.requirements[0]!.fallback as Record<string, unknown>).sourceId = 'changed-after-evaluation';
+	(input.requirements[0].fallback as Record<string, unknown>).sourceId = 'changed-after-evaluation';
 	assert.equal(report.items[0]?.fallback?.sourceId, 'rendered-audio');
 	assert.equal(Object.isFrozen(report.items[0]?.fallback), true);
 	assert.throws(() => evaluateProjectFeatureRequirements(manifest([

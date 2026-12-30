@@ -49,7 +49,7 @@ test('the eight existing clip-focus key rows route linked audio to exact canonic
 		assert.deepEqual(rateStretchSteps, row.operation === 'rate-stretch' ? [expected] : [], row.key);
 		assert.equal(result, row.operation === 'trim' ? 'canonical-trim' : 'canonical-rate-stretch', row.key);
 		assert.equal(legacyCalls, 0, row.key);
-		assert.ok(Object.isFrozen((trimSteps[0] ?? rateStretchSteps[0])!), row.key);
+		assert.ok(Object.isFrozen((trimSteps[0] ?? rateStretchSteps[0])), row.key);
 	}
 });
 

@@ -309,7 +309,7 @@ test('save admission snapshots its destination classification before awaited met
 		writable?: WritableStream<Uint8Array>;
 	} = {
 		maximumBlobBytes: 1,
-		writable: new WritableStream<Uint8Array>({
+		writable: new WritableStream({
 			write(chunk) { chunks.push(chunk.slice()); },
 		}),
 	};

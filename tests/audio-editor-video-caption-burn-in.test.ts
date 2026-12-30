@@ -253,7 +253,7 @@ function args(plan: unknown) {
 
 function graph(plan: unknown) {
 	const command = args(plan);
-	return command[command.indexOf('-filter_complex') + 1]!;
+	return command[command.indexOf('-filter_complex') + 1];
 }
 
 function detached(plan: unknown) {
@@ -336,11 +336,11 @@ test('a burned line is sized and wrapped to fit the canvas it is drawn on', () =
 	]) {
 		const stage = resolveVideoBurnInStage([cue], canvas, SR)!;
 		assert.ok(
-			drawnWidth(stage.cues[0]!.text, stage.fontSizePx) <= canvas.width,
-			`${canvas.width}x${canvas.height} draws ${stage.cues[0]!.text} at ${stage.fontSizePx}px past its frame`,
+			drawnWidth(stage.cues[0].text, stage.fontSizePx) <= canvas.width,
+			`${canvas.width}x${canvas.height} draws ${stage.cues[0].text} at ${stage.fontSizePx}px past its frame`,
 		);
-		assert.ok(stage.cues[0]!.text.includes('\n'), 'a line too long for the frame wraps rather than overflowing');
-		for (const wrapped of stage.cues[0]!.text.split('\n')) {
+		assert.ok(stage.cues[0].text.includes('\n'), 'a line too long for the frame wraps rather than overflowing');
+		for (const wrapped of stage.cues[0].text.split('\n')) {
 			assert.ok(wrapped.length > 0, 'wrapping never emits an empty line');
 			assert.equal(wrapped.trim(), wrapped, 'wrapping never leaves an edge space');
 		}
@@ -352,7 +352,7 @@ test('a burned line is sized and wrapped to fit the canvas it is drawn on', () =
 	assert.equal(resolveVideoBurnInStage([cue], { width: 1_920, height: 1_080 }, SR)!.fontSizePx, 49);
 	// A short caption is left alone whatever the canvas.
 	const short = resolveVideoBurnInStage([{ ...cue, title: 'Short line.' }], { width: 1_080, height: 1_920 }, SR)!;
-	assert.equal(short.cues[0]!.text, 'Short line.');
+	assert.equal(short.cues[0].text, 'Short line.');
 });
 
 test('a cue with no time on screen is not drawn, so touching cues never share a frame', () => {

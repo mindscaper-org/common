@@ -118,13 +118,13 @@ test('V12 attempt admission refuses forged plan, plug-in, named input, transfer,
 	const cases: OfxUnifiedHostAttemptResourcesV1[] = [
 		{ ...valid, plan: { ...valid.plan, binding: { ...valid.plan.binding, sha256: '66'.repeat(32) } } },
 		{ ...valid, pluginBinary: { ...valid.pluginBinary, sha256: '66'.repeat(32) } },
-		{ ...valid, inputs: [{ ...valid.inputs[0]!, sourceRef: 'source-other' }] },
+		{ ...valid, inputs: [{ ...valid.inputs[0], sourceRef: 'source-other' }] },
 		{ ...valid, output: {
 			...valid.output,
 			transfer: { ...valid.output.transfer, streamId: '67'.repeat(20) },
 		} },
 		{ ...valid, outputOrdinal: plan.output.frameCount },
-		{ ...valid, inputs: [{ ...valid.inputs[0]!, width: 4, rowBytes: 16 }] },
+		{ ...valid, inputs: [{ ...valid.inputs[0], width: 4, rowBytes: 16 }] },
 		{ ...valid, retimerSourceTime: { ...valid.retimerSourceTime! } },
 	];
 	for (const resources of cases) {
@@ -242,8 +242,8 @@ test('CPU fallback preflight cannot change authenticated input or output authori
 			const resources = attemptResources(plan, backend);
 			return backend === 'cpu' ? {
 				...resources,
-				inputs: [{ ...resources.inputs[0]!, binding: {
-					...resources.inputs[0]!.binding, sha256: '88'.repeat(32),
+				inputs: [{ ...resources.inputs[0], binding: {
+					...resources.inputs[0].binding, sha256: '88'.repeat(32),
 				} }],
 			} : resources;
 		},

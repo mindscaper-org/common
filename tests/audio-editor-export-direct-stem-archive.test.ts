@@ -163,13 +163,13 @@ function ineligiblePlans(): Array<ReturnType<typeof eligiblePlan> & { label: str
 			label: 'mismatched native extension',
 			outputs: [
 				{ fileName: '01-dialogue.aif', trackId: 'track-0' },
-				base.outputs[1]!,
+				base.outputs[1],
 			],
 			archive: {
 				...base.archive,
 				entries: [
 					{ fileName: '01-dialogue.aif', expectedByteLength: 60 },
-					base.archive.entries[1]!,
+					base.archive.entries[1],
 				],
 			},
 		},
@@ -183,7 +183,7 @@ function ineligiblePlans(): Array<ReturnType<typeof eligiblePlan> & { label: str
 				...base.archive,
 				entries: [
 					{ fileName: 'wrong.wav', expectedByteLength: 60 },
-					base.archive.entries[1]!,
+					base.archive.entries[1],
 				],
 			},
 		},

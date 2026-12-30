@@ -39,7 +39,7 @@ test('reviewed Mark Cuts acceptance retains a normalized reusable shot table', a
 		readOutput: async () => { throw new Error('Mark Cuts needs no intermediate reread'); },
 		repository, resolveCurrentFence: () => acceptedFence(workflow) });
 	assert.deepEqual(records.map(({ kind }) => kind), ['shot-table']);
-	assert.deepEqual(JSON.parse(new TextDecoder().decode(records[0]!.bytes)), {
+	assert.deepEqual(JSON.parse(new TextDecoder().decode(records[0].bytes)), {
 		schemaVersion: 1, kind: 'shot-table', sourceId: 'video-source', result: {
 			schemaVersion: 1, detector: 'ffmpeg-scdet', timescale: 24, sourceFrameCount: 240,
 			boundaries: [{ sourceFrame: 120, presentationTick: '120', score: 0.9 }],
@@ -89,8 +89,8 @@ test('accepted Reframe retains only normalized saliency and deterministic tracke
 	await assert.rejects(retainLocalAssistanceGuidedReusableDerivatives({ workflow,
 		review: reviewed(workflow, 'plan-crops', 'reframe-path', terminal),
 		readOutput: async ({ claim }) => jsonBlob(claim.slotId === 'tracked-subjects'
-			? { ...tracked, frames: [{ ...tracked.frames[0]!, presentationTick: '1' },
-				tracked.frames[1]!] } : saliency, claim.slotId),
+			? { ...tracked, frames: [{ ...tracked.frames[0], presentationTick: '1' },
+				tracked.frames[1]] } : saliency, claim.slotId),
 		repository: corruptRepository, resolveCurrentFence: () => acceptedFence(workflow),
 	}), /authority|ordered|frame/iu);
 	assert.deepEqual(await corruptRepository.listProject('project-a'), []);
@@ -115,7 +115,7 @@ test('accepted Highlights retains its reviewed shot table and ranked proposal li
 					presentationTick: '120', score: 0.8 }] }, claim.slotId),
 		repository, resolveCurrentFence: () => acceptedFence(workflow) });
 	assert.deepEqual(records.map(({ kind }) => kind), ['shot-table', 'ranking-checkpoint']);
-	const body = JSON.parse(new TextDecoder().decode(records[1]!.bytes)) as
+	const body = JSON.parse(new TextDecoder().decode(records[1].bytes)) as
 		Readonly<{ kind: string; result: { candidates: readonly { id: string }[] } }>;
 	assert.equal(body.kind, 'ranking-checkpoint');
 	assert.deepEqual(body.result.candidates.map(({ id }) => id), ['highlight-a']);

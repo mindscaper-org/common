@@ -75,7 +75,7 @@ for (const scenario of ['gain', 'pan', 'dissolve', 'constant', 'held', 'two'] as
 	if (scenario === 'gain') { assert.equal((project.clips[0] as AudioClipLeaf).envelope[0]?.value, .25); assert.equal((project.clips[0] as AudioClipLeaf).envelope.at(-1)?.value, 1); }
 	if (scenario === 'constant') assert.equal((project.clips[0] as AudioClipLeaf).envelope[0]?.value, .5);
 	if (scenario === 'held') assert.ok((project.clips[0] as AudioClipLeaf).envelope.some(point => point.frame === 47999 && point.value === .25));
-	if (scenario === 'pan') { assert.equal(project.automationLanes.length, 1); assert.equal(evaluateAutomationLaneAtFrameV21(project.automationLanes[0]!, 24000, { sampleRate: 48000 }), 0); }
+	if (scenario === 'pan') { assert.equal(project.automationLanes.length, 1); assert.equal(evaluateAutomationLaneAtFrameV21(project.automationLanes[0], 24000, { sampleRate: 48000 }), 0); }
 	if (scenario === 'two') { assert.equal((project.clips[0] as AudioClipLeaf).envelope.at(-1)?.value, .2); assert.equal((project.clips[1] as AudioClipLeaf).envelope[0]?.value, .1); }
 	if (scenario === 'dissolve') {
 		assert.equal(project.clips.length, 2); assert.equal(project.clips[1]?.timelineStartFrame, 24000);

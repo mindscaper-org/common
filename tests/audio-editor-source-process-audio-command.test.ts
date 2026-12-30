@@ -42,7 +42,7 @@ test('source processing changes every source instance and keeps per-clip control
 		}
 	}
 	assert.deepEqual(after.selection, before.selection);
-	assert.equal(before.clips[0]!.sourceId, 'source');
+	assert.equal(before.clips[0].sourceId, 'source');
 });
 
 test('length-changing effects remap source spans without moving timeline anchors', () => {
@@ -52,9 +52,9 @@ test('length-changing effects remap source spans without moving timeline anchors
 	assert.deepEqual(after.clips.map((clip) => [clip.sourceStartFrame, clip.sourceDurationFrames, clip.durationFrames, clip.timelineStartFrame]), [
 		[100, 300, 300, 300], [700, 100, 100, 800],
 	]);
-	assert.equal(after.clips[0]!.gain, before.clips[0]!.gain);
-	assert.equal(after.clips[0]!.pitchCents, before.clips[0]!.pitchCents);
-	assert.equal(after.projectBin.clips[0]!.sourceDurationFrames, 1_100);
+	assert.equal(after.clips[0].gain, before.clips[0].gain);
+	assert.equal(after.clips[0].pitchCents, before.clips[0].pitchCents);
+	assert.equal(after.projectBin.clips[0].sourceDurationFrames, 1_100);
 });
 
 test('source processing refuses channel changes and invalid replacement bounds atomically', () => {
@@ -75,8 +75,8 @@ test('source processing carries audible and hidden stretch anchors to the replac
 	const before = createCurrentAudioEditorProject({ ...project, clips: [{ ...project.clips[0], warpMap, opaqueExtensions }, ...project.clips.slice(1)] });
 	const after = applyEditorCommand(before, command(1_100), { now: NOW });
 	assert.equal(validateCurrentAudioEditorProject(after), true);
-	assert.deepEqual(normalizeAudioWarpMap(after.clips[0]!.warpMap).points.map((item) => item.source.num / item.source.den), [100, 250, 400]);
-	const extensions = after.clips[0]!.opaqueExtensions as Readonly<Record<string, unknown>>;
+	assert.deepEqual(normalizeAudioWarpMap(after.clips[0].warpMap).points.map((item) => item.source.num / item.source.den), [100, 250, 400]);
+	const extensions = after.clips[0].opaqueExtensions as Readonly<Record<string, unknown>>;
 	const memory = extensions[CLIP_SOURCE_STRETCH_EXTENSION] as ClipSourceStretchMemory;
 	assert.equal(memory.sourceId, 'processed');
 	assert.equal(memory.sourceFrameCount, 1_100);
@@ -128,6 +128,6 @@ test('hidden markers retain their display timing after source effects on another
 		sourceStartFrame: 0, sourceDurationFrames: 1_100, durationFrames: 2_200,
 	});
 	assert.equal(validateCurrentAudioEditorProject(extended), true);
-	assert.deepEqual(normalizeAudioWarpMap(extended.clips[0]!.warpMap).points.map(({ outer, source: sample }) => [outer.num / outer.den, sample.num / sample.den]),
+	assert.deepEqual(normalizeAudioWarpMap(extended.clips[0].warpMap).points.map(({ outer, source: sample }) => [outer.num / outer.den, sample.num / sample.den]),
 		[[0, 0], [700, 350], [1_000, 500], [1_400, 700], [2_200, 1_100]]);
 });

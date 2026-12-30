@@ -32,7 +32,7 @@ test('whole-file shot counts equal to the selected source end still gather highl
 	assert.deepEqual(gathered.candidates.map(({ sourceStartFrame, sourceEndFrame }) =>
 		[sourceStartFrame, sourceEndFrame]), EXPECTED_SOURCE_RANGES);
 	assert.deepEqual(gathered.candidates.map(({ startFrame, endFrame }) => [startFrame, endFrame]),
-		EXPECTED_SOURCE_RANGES.map(([start, end]) => [start! * 1_000, end! * 1_000]));
+		EXPECTED_SOURCE_RANGES.map(([start, end]) => [start * 1_000, end * 1_000]));
 	assert.ok(gathered.candidates.every(({ shotStructure }) => shotStructure > 0));
 });
 

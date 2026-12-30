@@ -65,7 +65,7 @@ test('the workload fixes every curve shape at exact segment start, interior, and
 
 	for (const definition of cases) {
 		const project = createM4B2KeyframeParityProject(definition.id);
-		const clip = (project.clips as Record<string, unknown>[])[0]!;
+		const clip = (project.clips as Record<string, unknown>[])[0];
 		const provider = createVideoKeyframeRenderStateProvider();
 		for (const query of definition.queries) {
 			const state = provider.resolve({
@@ -86,7 +86,7 @@ test('each project build is detached and uses the pinned presentation identity',
 	assert.deepEqual(second, first);
 	assert.notStrictEqual(second, first);
 	assert.notStrictEqual(second.clips, first.clips);
-	const source = (first.sources as Record<string, unknown>[])[0]!;
+	const source = (first.sources as Record<string, unknown>[])[0];
 	assert.equal(source.contentSha256, M4B2_KEYFRAME_PARITY_SPECIFICATION.sourceSha256);
 	assert.deepEqual(source.timingDecision, {
 		mode: 'conform-cfr-at-ingest', rate: { num: 12, den: 1 },

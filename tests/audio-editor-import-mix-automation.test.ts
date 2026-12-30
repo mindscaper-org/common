@@ -30,14 +30,14 @@ test('DAWproject preserves held gain, pan and mute as editable absolute automati
 
 test('DAWproject dB curves retain their declared-unit interpolation and resolve duplicate sample anchors', () => {
 	const { project } = imported('<Points unit="decibel"><Target parameter="v"/><RealPoint time="0" value="-40" interpolation="linear"/><RealPoint time="1" value="0"/><RealPoint time="1" value="-6"/></Points>');
-	const lane = project.automationLanes[0]!;
+	const lane = project.automationLanes[0];
 	assert.ok(Math.abs(evaluateAutomationLaneAtFrameV21(lane, 4000, { sampleRate: 8000 }) - 10 ** (-23 / 20)) < 1e-5);
 	assert.equal(evaluateAutomationLaneAtFrameV21(lane, 8000, { sampleRate: 8000 }), 10 ** (-6 / 20));
 });
 
 test('DAWproject retains an explicit negative-infinity dB silence without nonfinite project values', () => {
 	const { project } = imported('<Points unit="decibel"><Target parameter="v"/><RealPoint time="0" value="-INF" interpolation="hold"/><RealPoint time="1" value="-6"/></Points>');
-	assert.equal(evaluateAutomationLaneAtFrameV21(project.automationLanes[0]!, 4000, { sampleRate: 8000 }), 0);
+	assert.equal(evaluateAutomationLaneAtFrameV21(project.automationLanes[0], 4000, { sampleRate: 8000 }), 0);
 	assert.equal(project.automationLanes[0]?.segments[0]?.kind, 'hold');
 });
 

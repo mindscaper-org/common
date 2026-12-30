@@ -36,7 +36,7 @@ test('folder editing resolves nested descendants in document order independently
 
 test('folder overview merges overlapping intervals without filling gaps or including outside tracks', () => {
 	assert.deepEqual(folderContentSpans(project, ['voice', 'room']), [{ startFrame: 10, endFrame: 45 }]);
-	assert.deepEqual(folderContentSpans({ ...project, clips: [project.clips[0]!, { ...project.clips[1]!, timelineStartFrame: 40 }] }, ['voice', 'room']), [
+	assert.deepEqual(folderContentSpans({ ...project, clips: [project.clips[0], { ...project.clips[1], timelineStartFrame: 40 }] }, ['voice', 'room']), [
 		{ startFrame: 10, endFrame: 30 }, { startFrame: 40, endFrame: 65 },
 	]);
 });

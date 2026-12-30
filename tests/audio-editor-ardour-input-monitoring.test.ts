@@ -109,8 +109,8 @@ test('Ardour input monitor group keeps the fader automation, mute, solo, and dow
 	assert.equal(send.position, 'post-fader');
 	assert.deepEqual(imported.project.automationLanes.map(lane => lane.address), [{ kind: 'strip', strip: { kind: 'mixer-node', id: receiver.id }, parameterId: 'gain' }]);
 	assertPcmChannelsEqual(imported.pcm, control.pcm);
-	assert.ok(imported.pcm[0]![1000]! > 0);
-	assert.equal(imported.pcm[0]![3000]!, imported.pcm[0]![1000]! * 2);
+	assert.ok(imported.pcm[0][1000] > 0);
+	assert.equal(imported.pcm[0][3000], imported.pcm[0][1000] * 2);
 	assertPcmChannelsEqual((await open(fixture({ mute: true, send: true }))).pcm, expectedPcm(0));
 });
 

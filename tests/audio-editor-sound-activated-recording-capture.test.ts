@@ -41,11 +41,11 @@ test('legacy capture gates worklet chunks on scheduled frames without changing m
 	const recorder = fixture.recorderOptionsList[0];
 	assert.ok(recorder);
 	await recorder.onChunk({
-		frameStart: fixture.recorderStartOptions[0]!.startFrame,
+		frameStart: fixture.recorderStartOptions[0].startFrame,
 		frames: 4,
 		channels: [Float32Array.of(0, 0.5, 0, 0.25)],
 	});
-	assert.deepEqual(writtenSamples(fixture.writerRecords[0]!), [
+	assert.deepEqual(writtenSamples(fixture.writerRecords[0]), [
 		[[0.5, 0.25]],
 	]);
 	assert.deepEqual(fixture.previewSegments.map(({ channels }) => channels.map((channel) => [...channel])), [
@@ -59,7 +59,7 @@ test('legacy capture gates worklet chunks on scheduled frames without changing m
 
 	assert.equal(fixture.state.recorder?.pause?.(), true);
 	await recorder.onChunk({
-		frameStart: fixture.recorderStartOptions[0]!.startFrame + 4,
+		frameStart: fixture.recorderStartOptions[0].startFrame + 4,
 		frames: 1,
 		channels: [Float32Array.of(1)],
 	});
@@ -67,7 +67,7 @@ test('legacy capture gates worklet chunks on scheduled frames without changing m
 	assert.equal(fixture.writerRecords[0]?.writer.framesWritten, 2);
 	assert.equal(fixture.state.recorder?.resume?.(), true);
 	await recorder.onChunk({
-		frameStart: fixture.recorderStartOptions[0]!.startFrame + 5,
+		frameStart: fixture.recorderStartOptions[0].startFrame + 5,
 		frames: 2,
 		channels: [Float32Array.of(0, 0.5)],
 	});
@@ -92,13 +92,13 @@ test('exact legacy and routed punch paths explicitly bypass compacting sound act
 		{ trackId: 'track-1' },
 		createScope(() => true),
 	);
-	await legacy.recorderOptionsList[0]!.onChunk({
+	await legacy.recorderOptionsList[0].onChunk({
 		frameStart: legacy.recorderStartOptions[0]!.startFrame!,
 		frames: 4,
 		channels: [Float32Array.of(0, 0.5, 0, 0.25)],
 	});
 	assert.deepEqual(legacy.recorderStartOptions, [{ startFrame: 204_000, stopFrame: 204_060 }]);
-	assert.deepEqual(writtenSamples(legacy.writerRecords[0]!), [[[0, 0.5, 0, 0.25]]]);
+	assert.deepEqual(writtenSamples(legacy.writerRecords[0]), [[[0, 0.5, 0, 0.25]]]);
 	assert.deepEqual(legacy.soundActivationStates, []);
 
 	const routed = createRecordingCaptureFixture({
@@ -115,13 +115,13 @@ test('exact legacy and routed punch paths explicitly bypass compacting sound act
 		{ trackId: 'track-1' },
 		createScope(() => true),
 	);
-	await routed.recorderOptionsList[0]!.onChunk({
+	await routed.recorderOptionsList[0].onChunk({
 		frameStart: routed.recorderStartOptions[0]!.startFrame!,
 		frames: 4,
 		channels: [Float32Array.of(0, 0.5, 0, 0.25)],
 	});
 	assert.deepEqual(routed.recorderStartOptions, [{ startFrame: 204_000, stopFrame: 204_060 }]);
-	assert.deepEqual(writtenSamples(routed.writerRecords[0]!), [[[0, 0.5, 0, 0.25]]]);
+	assert.deepEqual(writtenSamples(routed.writerRecords[0]), [[[0, 0.5, 0, 0.25]]]);
 	assert.deepEqual(routed.soundActivationStates, []);
 });
 
@@ -148,8 +148,8 @@ test('routed capture applies one input-wide decision before fan-out while every 
 		],
 	});
 
-	assert.deepEqual(writtenSamples(fixture.writerRecords[0]!), [[[0]]]);
-	assert.deepEqual(writtenSamples(fixture.writerRecords[1]!), [[[0.5]]]);
+	assert.deepEqual(writtenSamples(fixture.writerRecords[0]), [[[0]]]);
+	assert.deepEqual(writtenSamples(fixture.writerRecords[1]), [[[0.5]]]);
 	assert.equal(fixture.state.inputMeters['track-1'], -60);
 	assert.ok((fixture.state.inputMeters['track-2'] || -60) > -7);
 	assert.deepEqual(fixture.previewSegments.map(({ trackId, channels }) => ({
@@ -179,12 +179,12 @@ test('routed input sessions gate independently and controller disposal cancels e
 	await createRoutedRecordingCaptureService(fixture.runtime).capture({}, createScope(() => true));
 
 	assert.equal(fixture.recorderOptionsList.length, 2);
-	await fixture.recorderOptionsList[0]!.onChunk({
+	await fixture.recorderOptionsList[0].onChunk({
 		frameStart: fixture.recorderStartOptions[0]!.startFrame!,
 		frames: 2,
 		channels: [Float32Array.of(0, 0.5)],
 	});
-	await fixture.recorderOptionsList[1]!.onChunk({
+	await fixture.recorderOptionsList[1].onChunk({
 		frameStart: fixture.recorderStartOptions[1]!.startFrame!,
 		frames: 2,
 		channels: [Float32Array.of(0, 0)],
@@ -266,7 +266,7 @@ test('legacy and routed gating trim raw latency before compaction and retain zer
 					frames: samples.length,
 					channels: [samples],
 				});
-				assert.deepEqual(writtenSamples(fixture.writerRecords[0]!),
+				assert.deepEqual(writtenSamples(fixture.writerRecords[0]),
 					scenario === 'silent-before-cutoff' ? [] : [[[0.5]]]);
 				assert.equal(fixture.state.recordingStartFrame, 0);
 				if (mode === 'legacy') {

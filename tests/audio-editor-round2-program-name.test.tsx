@@ -26,7 +26,7 @@ test('a macro name keyboard draft cancels without a blur save and commits on Ent
 	try {
 		await act(async () => root.render(<Control />));
 		const input = dom.one('input');
-		const label = dom.container.querySelectorAll('label')[0]!;
+		const label = dom.container.querySelectorAll('label')[0];
 		await act(async () => reactProps(input).onFocus());
 		await act(async () => reactProps(input).onChange({ target: { value: 'Cancelled' } }));
 		await act(async () => reactProps(label).onKeyDown({ key: 'Escape', target: { blur() {} }, preventDefault() {}, stopPropagation() {} }));

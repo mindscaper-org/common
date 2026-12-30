@@ -80,7 +80,7 @@ for (const operation of ['selection', 'track', 'connected pair', 'stereo split',
 		if (operation === 'detector track') {
 			const copied = sidechains.find(edge => edge.id !== detector.id);
 			assert.ok(copied);
-			assert.deepEqual(copied.source, { kind: 'track', id: copies[0]!.id });
+			assert.deepEqual(copied.source, { kind: 'track', id: copies[0].id });
 			assert.deepEqual(copied.destination, detector.destination);
 		}
 		for (const programmeCopy of programmeCopies) {

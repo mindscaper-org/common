@@ -85,7 +85,7 @@ test('payload verification refuses symlinks, digest/size drift, and inspection-t
 		let index = 0;
 		await assert.rejects(verifyNativeHostPayload('/runtime/tool', PAYLOAD, {
 			readFile: async () => bytes,
-			stat: async () => observations[Math.min(index++, observations.length - 1)]!,
+			stat: async () => observations[Math.min(index++, observations.length - 1)],
 		}), /payload-digest-mismatch/u, label);
 	}
 });

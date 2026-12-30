@@ -32,7 +32,7 @@ for (const kind of ['wave', 'aifc'] as const) {
 		assert.equal(descriptor.bitDepth, 24);
 		let frames = 0;
 		await streamWavBlobPcm(output, { descriptor, onChunk: (packet: readonly Float32Array[]) => {
-			frames += packet[0]!.length;
+			frames += packet[0].length;
 			assert.ok(packet.every(channel => channel.every(Number.isFinite)));
 		} });
 		assert.equal(frames, expected.frameCount);

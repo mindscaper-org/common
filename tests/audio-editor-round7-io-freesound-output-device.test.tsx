@@ -58,7 +58,7 @@ for (const [initialOutput, delayed, replaceRejectedOutput] of [
 		await act(async () => { reactProps(dom.one('form')).onSubmit({ preventDefault() {} }); await settle(); });
 		await clickPreview('Play preview');
 		assert.equal(audios.length, 1);
-		const audio = audios[0]!;
+		const audio = audios[0];
 		if (delayed) {
 			assert.equal(audio.playCount, 0, 'native device routing must finish before preview starts');
 			if (replaceRejectedOutput) {

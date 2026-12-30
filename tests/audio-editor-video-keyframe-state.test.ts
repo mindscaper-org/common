@@ -78,7 +78,7 @@ test('compiled keyframe state evaluates composition and effect patches through o
 	assert.notStrictEqual(evaluated.videoEffects, videoEffects);
 	assertDeepFrozen(evaluated);
 
-	input.curves[0]!.curve.anchors[1]!.value = 0.6;
+	input.curves[0].curve.anchors[1].value = 0.6;
 	setEffectParameter(videoEffects[0], 'brightness', 0.5);
 	assert.equal(
 		evaluateVideoKeyframedClipState(compiled, rational(10)).composition.transform.positionX,

@@ -86,7 +86,7 @@ test('a GPU inference error releases that session and retries the same authentic
 	const events: string[] = [];
 	const accelerated = createAssistanceOnnxAcceleratedRuntimeV1(runtime(async (path, settings) => {
 		assert.equal(path, '/authenticated/model.onnx');
-		const selected = settings.executionProviders[0]!;
+		const selected = settings.executionProviders[0];
 		const provider = typeof selected === 'string' ? selected : selected.name;
 		events.push(`create:${provider}`);
 		return { ...session(() => { events.push(`release:${provider}`); }), run: async (feeds) => {
@@ -154,7 +154,7 @@ test('CPU retry rejects a changed graph surface and releases both native session
 	const gpuError = new Error('GPU device lost');
 	const released: string[] = [];
 	const accelerated = createAssistanceOnnxAcceleratedRuntimeV1(runtime(async (_path, settings) => {
-		const selected = settings.executionProviders[0]!;
+		const selected = settings.executionProviders[0];
 		const provider = typeof selected === 'string' ? selected : selected.name;
 		const native = session(() => { released.push(provider); });
 		return provider === 'cpu' ? { ...native, inputNames: ['foreign'] }
@@ -191,7 +191,7 @@ test('strict ONNX receipts preserve native GPU compute process IDs for hardware 
 	});
 	const names = await readdir(root);
 	assert.equal(names.length, 1);
-	const receipt = JSON.parse(await readFile(join(root, names[0]!), 'utf8')) as Record<string, unknown>;
+	const receipt = JSON.parse(await readFile(join(root, names[0]), 'utf8')) as Record<string, unknown>;
 	assert.deepEqual(receipt.processIds, [12345]);
 	assert.equal(receipt.gpuWorkCount, 1);
 });

@@ -48,7 +48,7 @@ test('two preregistered compare refs stage authentic independent asymmetric alph
 	assert.equal(maximum, 1); assert.equal(borrowed.length, 2); assert.ok(borrowed.every(bytes => bytes.every(byte => byte === 0)));
 	assert.equal(presentation.snapshot().fitScreenBytes, 32); assert.equal(presentation.snapshot().thumbnailBytes, 0);
 	assert.deepEqual(presentation.snapshot().targets.map(target => [target.photoId, target.tier, target.status]), [['reference', 'fit-screen', 'ready'], ['candidate', 'fit-screen', 'ready']]);
-	assert.deepEqual(Object.keys(presentation.snapshot().targets[0]!), ['photoId', 'tier', 'status', 'error', 'notices']);
+	assert.deepEqual(Object.keys(presentation.snapshot().targets[0]), ['photoId', 'tier', 'status', 'error', 'notices']);
 	await presentation.close(); assert.equal(painted.size, 0);
 });
 
@@ -78,7 +78,7 @@ test('compare verifies each digest, reports independent failure and continues th
 	presentation.attachCompare('reference', reference); presentation.attachCompare('candidate', candidate);
 	presentation.setCompareView({ readPreview: id => Promise.resolve(id === 'reference' ? { ...ready(id), preview: { ...ready(id).preview, outputSha256: 'f'.repeat(64) } } : ready(id)), photoIds: ['reference', 'candidate'] });
 	await presentation.drain(); assert.equal(painted.has(reference), false); assert.deepEqual(painted.get(candidate), samples.candidate);
-	assert.match(presentation.snapshot().targets[0]!.error ?? '', /digest/u); assert.equal(presentation.snapshot().targets[1]!.status, 'ready');
+	assert.match(presentation.snapshot().targets[0].error ?? '', /digest/u); assert.equal(presentation.snapshot().targets[1].status, 'ready');
 	await presentation.close();
 });
 

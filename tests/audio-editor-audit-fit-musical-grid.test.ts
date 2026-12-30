@@ -16,6 +16,6 @@ test('fitting a long labeled project keeps beats and measures readable at suppor
 		const lines = createTimelineGridLines({ scale, pixelsPerSecond, scrollX, viewportWidth: 1200, sampleRate: 48_000 });
 		assert.ok(lines.length > 1 && lines.length <= 21);
 		assert.ok(lines.every(line => line.major));
-		assert.ok(lines.every((line, index) => index === 0 || line.x - lines[index - 1]!.x >= 59));
+		assert.ok(lines.every((line, index) => index === 0 || line.x - lines[index - 1].x >= 59));
 	}
 });

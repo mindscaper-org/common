@@ -29,7 +29,7 @@ function fixture(options: { source?: boolean; clips?: boolean; failWrite?: numbe
 		},
 		process: async (request, ports) => runStreamedSelectionProcessing(request, ports),
 		store: { beginSourceWrite: async sourceId => { sources.set(sourceId, []); writes.set(sourceId, []); return {
-			write: async channels => { if (++writeCount === options.failWrite) throw new Error('write failed'); sources.get(sourceId)!.push(channels[0]!.slice()); writes.get(sourceId)!.push(channels[0]!.length); if (options.cancel) stale = true; },
+			write: async channels => { if (++writeCount === options.failWrite) throw new Error('write failed'); sources.get(sourceId)!.push(channels[0].slice()); writes.get(sourceId)!.push(channels[0].length); if (options.cancel) stale = true; },
 			commit: async () => undefined, abort: async () => { deleted.push(sourceId); sources.delete(sourceId); },
 		}; }, saveAnalysis: async () => undefined, deleteAnalysis: async () => undefined,
 			deleteSource: async sourceId => { deleted.push(sourceId); sources.delete(sourceId); } },
@@ -45,12 +45,12 @@ function fixture(options: { source?: boolean; clips?: boolean; failWrite?: numbe
 for (const mode of ['range', 'source', 'clips'] as const) test(`streamed ${mode} application publishes one edit and keeps regular bounded storage packets`, async () => {
 	const f = fixture({ source: mode === 'source', clips: mode === 'clips' }); await f.run();
 	assert.equal(f.publications.length, 1); assert.equal(f.activated.length, 1); assert.ok(f.maximumRead() <= 65536);
-	const chunks = f.sources.get(f.activated[0]!)!;
+	const chunks = f.sources.get(f.activated[0])!;
 	const output = Float32Array.from(chunks.flatMap(chunk => [...chunk]));
 	assert.equal(output.length, f.original.length);
 	if (mode === 'source') { assert.deepEqual(output.slice(0, 17), f.original.slice(0, 17)); assert.deepEqual(output.slice(f.target.endFrame), f.original.slice(f.target.endFrame)); }
-	const command = f.publications[0]! as { type: string; commands: Array<{ type: string }> };
-	assert.equal(command.commands[0]!.type, mode === 'source' ? 'source/process-audio' : mode === 'clips' ? 'clip/render-replace-many' : 'range/replace');
+	const command = f.publications[0] as { type: string; commands: Array<{ type: string }> };
+	assert.equal(command.commands[0].type, mode === 'source' ? 'source/process-audio' : mode === 'clips' ? 'clip/render-replace-many' : 'range/replace');
 	assert.ok([...f.writes.values()].every(sizes => sizes.slice(0, -1).every(size => size === 65536)));
 });
 test('mixed normalization and causal segments stage bounded intermediate media and remove it before one publication', async () => {

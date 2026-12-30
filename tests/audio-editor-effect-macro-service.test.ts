@@ -38,9 +38,9 @@ test('an effect macro renders every selected track before one atomic result batc
 	assert.equal(harness.snapshots.length, 2);
 	assert.equal(harness.persisted.length, 0);
 	assert.equal(harness.persistedBatches.length, 1);
-	const batch = harness.persistedBatches[0]!;
+	const batch = harness.persistedBatches[0];
 	assert.deepEqual(batch.map(({ target }) => target.track.id), ['track-a', 'track-b']);
-	assert.deepEqual(batch.map(({ channels }) => Array.from(channels[0]!)), [[0.25, 0.5], [0.25, 0.5]]);
+	assert.deepEqual(batch.map(({ channels }) => Array.from(channels[0])), [[0.25, 0.5], [0.25, 0.5]]);
 });
 
 test('multiple selected macro targets reuse their own neighbours before one atomic result batch', async () => {
@@ -56,8 +56,8 @@ test('multiple selected macro targets reuse their own neighbours before one atom
 	assert.equal(harness.selectionEffectCalls.length, 4);
 	assert.equal(harness.persisted.length, 0);
 	assert.equal(harness.persistedBatches.length, 1);
-	assert.deepEqual(harness.persistedBatches[0]!.map(({ target }) => target.track.id), ['track-a', 'track-b']);
-	assert.deepEqual(harness.persistedBatches[0]!.map(({ channels }) => [...channels[0]!]), [[3, 4], [3, 4]]);
+	assert.deepEqual(harness.persistedBatches[0].map(({ target }) => target.track.id), ['track-a', 'track-b']);
+	assert.deepEqual(harness.persistedBatches[0].map(({ channels }) => [...channels[0]]), [[3, 4], [3, 4]]);
 });
 
 test('a realtime macro renders only the selected clip on an overlapping track', async () => {
@@ -70,7 +70,7 @@ test('a realtime macro renders only the selected clip on an overlapping track', 
 	harness.render.resolve({ channels: [Float32Array.of(0.25, 0.5)] });
 	assert.equal(await pending, true);
 	const snapshot = harness.snapshots[0] as { tracks: Array<{ clipIds: string[] }> };
-	assert.deepEqual(snapshot.tracks[0]!.clipIds, ['selected']);
+	assert.deepEqual(snapshot.tracks[0].clipIds, ['selected']);
 });
 
 test('V21 macro rendering isolates the selected track through the exact engine graph', async () => {
@@ -88,7 +88,7 @@ test('V21 macro rendering isolates the selected track through the exact engine g
 	const pending = harness.service.runEffectMacro({
 		name: restoration.name,
 		trackId: 'track-a',
-		effects: [restoration.effects[0]!],
+		effects: [restoration.effects[0]],
 	});
 	harness.render.resolve({ channels: [Float32Array.of(0.25, 0.5)] });
 	assert.equal(await pending, true);
@@ -100,7 +100,7 @@ test('V21 macro rendering isolates the selected track through the exact engine g
 	};
 	assert.deepEqual(project, canonical);
 	assert.deepEqual(snapshot.tracks.map(({ id }) => id), ['track-a']);
-	assert.equal(Object.hasOwn(snapshot.tracks[0]!, 'envelope'), false);
+	assert.equal(Object.hasOwn(snapshot.tracks[0], 'envelope'), false);
 	assert.equal(snapshot.tracks[0]?.effectsActive, true);
 	assert.deepEqual(
 		(snapshot.tracks[0]?.effects as readonly Readonly<Record<string, unknown>>[]).map(({ type }) => type),
@@ -262,12 +262,12 @@ test('a macro that mixes realtime and offline steps chains one into the next', a
 	assert.deepEqual(harness.selectionEffectCalls.map(({ effectType }) => effectType), [
 		'audacity-amplify', 'audacity-normalize',
 	]);
-	assert.deepEqual([...harness.selectionEffectCalls[0]!.channels[0]!], [0.25, 0.5]);
-	assert.deepEqual([...harness.selectionEffectCalls[1]!.channels[0]!], [1.25, 1.5]);
+	assert.deepEqual([...harness.selectionEffectCalls[0].channels[0]], [0.25, 0.5]);
+	assert.deepEqual([...harness.selectionEffectCalls[1].channels[0]], [1.25, 1.5]);
 	assert.equal(harness.selectionEffectCalls[0]?.params.gainDb, 3);
 	assert.equal(harness.persisted.length, 1);
 	assert.deepEqual(
-		[...(harness.persisted[0] as [unknown, unknown, readonly Float32Array[]])[2][0]!],
+		[...(harness.persisted[0] as [unknown, unknown, readonly Float32Array[]])[2][0]],
 		[2.25, 2.5],
 	);
 });
@@ -281,7 +281,7 @@ test('a macro that starts offline reads the dry selection instead of a rack rend
 	assert.deepEqual(harness.dryRanges, [['track-a', 100, 300]]);
 	assert.equal(harness.snapshots.length, 0);
 	assert.deepEqual(harness.selectionEffectCalls.map(({ effectType }) => effectType), ['audacity-amplify']);
-	assert.deepEqual([...harness.selectionEffectCalls[0]!.channels[0]!], [1, 2]);
+	assert.deepEqual([...harness.selectionEffectCalls[0].channels[0]], [1, 2]);
 });
 
 test('a realtime run after an offline step renders through a staged one-clip project', async () => {
@@ -309,12 +309,12 @@ test('a realtime run after an offline step renders through a staged one-clip pro
 	assert.equal(staged.clips[0]?.durationFrames, 102);
 	assert.equal(staged.sources[0]?.frameCount, 102);
 	// The staged source carries the audio the offline step produced.
-	const stagedBuffer = [...harness.stagedSources[0]!.values()][0] as
+	const stagedBuffer = [...harness.stagedSources[0].values()][0] as
 		Readonly<{ channels: readonly Float32Array[] }>;
-	assert.deepEqual([...stagedBuffer.channels[0]!.subarray(0, 100)], Array(100).fill(0));
-	assert.deepEqual([...stagedBuffer.channels[0]!.subarray(100)], [2, 3]);
+	assert.deepEqual([...stagedBuffer.channels[0].subarray(0, 100)], Array(100).fill(0));
+	assert.deepEqual([...stagedBuffer.channels[0].subarray(100)], [2, 3]);
 	assert.deepEqual(
-		[...(harness.persisted[0] as [unknown, unknown, readonly Float32Array[]])[2][0]!],
+		[...(harness.persisted[0] as [unknown, unknown, readonly Float32Array[]])[2][0]],
 		[8, 12],
 	);
 });

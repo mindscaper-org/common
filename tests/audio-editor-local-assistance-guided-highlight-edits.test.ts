@@ -23,7 +23,7 @@ test('Guided highlight edits stay bounded to the authenticated proposal', () => 
 		'highlight-a', 12_000, 48_000, sourceTimeAuthority());
 	const edited = setLocalAssistanceGuidedHighlightCropV1(trimmed, 'highlight-a', 12,
 		{ left: 0.2, top: 0, right: 0.48359375, bottom: 0 }, sourceTimeAuthority());
-	const proposal = edited.proposals[0]!;
+	const proposal = edited.proposals[0];
 	assert.equal(proposal.title, 'A tighter opening');
 	assert.deepEqual({ startFrame: proposal.startFrame, endFrame: proposal.endFrame,
 		sourceStartFrame: proposal.sourceStartFrame, sourceEndFrame: proposal.sourceEndFrame }, {
@@ -90,7 +90,7 @@ test('Guided highlight drafts cannot rewrite evidence, identities, or unsafe tex
 		sourceTimeAuthority(),
 	), /target aspect/iu);
 	assert.throws(() => validateLocalAssistanceGuidedHighlightDraftV1(original, {
-		...draft, proposals: [{ ...draft.proposals[0]!, score: 1 }],
+		...draft, proposals: [{ ...draft.proposals[0], score: 1 }],
 	}, sourceTimeAuthority()), /evidence|authority|rewrite/iu);
 });
 
@@ -116,7 +116,7 @@ function crop(sourceFrame: number, left: number) {
 
 function sourceTimeAuthority(frames = [row(0, 0, 0), row(12, 12_000, 12_000),
 	row(48, 48_000, 48_000), row(96, 96_000, 96_000)]) {
-	const first = frames[0]!;
+	const first = frames[0];
 	const last = frames.at(-1)!;
 	return { descriptorVersion: 1 as const,
 		kind: 'selected-video-source-time-authority' as const,

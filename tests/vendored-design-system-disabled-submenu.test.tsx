@@ -13,7 +13,7 @@ for(const initiallyDisabled of [true,false])test(`submenu cannot expose actions 
 	// This one-parent fixture has no competing sibling hover listener.
 	Object.defineProperty(document,'dispatchEvent',{configurable:true,value:(_event:Event):boolean=>true});
 	const render=(disabled:boolean)=><ContextMenuItem label="Open recent" disabled={disabled} hasSubmenu><ContextMenuItem label="Other project" onClick={()=>undefined}/></ContextMenuItem>;
-	const parent=()=>dom.container.querySelectorAll('[role="menuitem"]')[0]!;
+	const parent=()=>dom.container.querySelectorAll('[role="menuitem"]')[0];
 	try{
 		await act(async()=>{root.render(render(initiallyDisabled));});
 		await act(async()=>{reactProps(parent()).onMouseEnter?.({});});

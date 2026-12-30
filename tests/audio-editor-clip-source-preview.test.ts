@@ -89,8 +89,8 @@ test('full-source preview keeps clip processing within its active span and owns 
 test('source transport translates a detector preview origin back to its own source clock', async () => {
 	const f = fixture();
 	Object.assign(f.project, { tracks: [{ id: 'owner', type: 'audio', clipIds: ['clip'] }, { id: 'guide', type: 'audio', clipIds: ['guide'] }] });
-	Object.assign(f.project.clips[0]!, { effects: [createEffect('audacity-auto-duck', { context: { controlTrackId: 'guide' } })] });
-	const guide = Object.assign({ ...f.project.clips[0]! }, { id: 'guide', timelineStartFrame: 0, effects: [] });
+	Object.assign(f.project.clips[0], { effects: [createEffect('audacity-auto-duck', { context: { controlTrackId: 'guide' } })] });
+	const guide = Object.assign({ ...f.project.clips[0] }, { id: 'guide', timelineStartFrame: 0, effects: [] });
 	f.project.clips.push(guide);
 	f.service.focus('clip');
 	await f.service.playPause('clip');
@@ -187,7 +187,7 @@ test('repeated focus preserves playing state and refreshes edited source duratio
 	assert.equal(events.length, eventCount);
 	service.setSelection({ startFrame: 250, endFrame: 300 });
 	service.seek(290);
-	project.clips[0]!.durationFrames = 50;
+	project.clips[0].durationFrames = 50;
 	service.focus('clip');
 	assert.equal(service.snapshot().durationFrames, 250);
 	assert.equal(service.snapshot().positionFrame, 250);

@@ -44,9 +44,9 @@ test('simultaneous MIDI destinations retain independent instruments and channel 
 	const expected = await openMidiAudioRenderer({ version: 1, notes: [note] }, 'fluidsynth', 8000);
 	try {
 		const result = await actual.render(0, 2000), reference = await expected.render(0, 2000);
-		assert.ok(reference[0]!.some(value => Math.abs(value) > .01));
+		assert.ok(reference[0].some(value => Math.abs(value) > .01));
 		// FluidSynth's muted voice retains a tiny gain floor.
-		assert.ok(result.every((plane, channel) => plane.every((value, frame) => Math.abs(value - reference[channel]![frame]!) < .00001)));
+		assert.ok(result.every((plane, channel) => plane.every((value, frame) => Math.abs(value - reference[channel][frame]) < .00001)));
 	}
 	finally { await actual.close(); await expected.close(); }
 });
@@ -62,7 +62,7 @@ for (const prepared of [false, true]) test(`native instrument port state is isol
 		opened++; let volume = 1, sounding = false;
 		return { channelCount: 1, latencyFrames: 0, async process(frames, events) {
 			for (const event of events) {
-				if (event.data[0] === 0xb0 && event.data[1] === 7) volume = event.data[2]! / 127;
+				if (event.data[0] === 0xb0 && event.data[1] === 7) volume = event.data[2] / 127;
 				if (event.data[0] === 0x90) sounding = true;
 			}
 			return [new Float32Array(frames).fill(sounding ? volume : 0)];
@@ -70,7 +70,7 @@ for (const prepared of [false, true]) test(`native instrument port state is isol
 	});
 	try {
 		const renderer = await openMidiAudioRenderer(data, instrument, 8000, 1000, prepared ? compileMidiAudioTimeline(data, 1000) : undefined);
-		try { assert.deepEqual([...(await renderer.render(1000, 8))[0]!], Array(8).fill(1)); assert.equal(opened, 2); }
+		try { assert.deepEqual([...(await renderer.render(1000, 8))[0]], Array(8).fill(1)); assert.equal(opened, 2); }
 		finally { await renderer.close(); }
 		assert.equal(closed, 2);
 	} finally { unregister(); }

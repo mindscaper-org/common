@@ -379,8 +379,8 @@ function asV12(
 		sequences: [{
 			...foundationSequence,
 			id: 'main',
-			trackNodes: hierarchy[0]!.trackNodes,
-			trackIds: hierarchy[0]!.trackIds,
+			trackNodes: hierarchy[0].trackNodes,
+			trackIds: hierarchy[0].trackIds,
 		}],
 		timelineAnnotations: [],
 		selection: { ...(base.selection as DataRecord), annotationIds: [] },

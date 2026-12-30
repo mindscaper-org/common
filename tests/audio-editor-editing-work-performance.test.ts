@@ -48,7 +48,7 @@ void test('single clip transforms preserve unaffected track memberships and avoi
 
 void test('non-ripple removal does not read or sort removed clip timing', () => {
 	const project = commandFixture();
-	project.tracks[0]!.clipIds = project.clips.map(clip => clip.id);
+	project.tracks[0].clipIds = project.clips.map(clip => clip.id);
 	project.tracks.splice(1);
 	let reads = 0;
 	for (const clip of project.clips) {
@@ -81,10 +81,10 @@ void test('rendered replacement resolves independent components without repeated
 
 void test('rendered duration changes scale related clips and ripple only their owned tracks', () => {
 	const project = commandFixture(5);
-	project.clips[0]!.groupId = 'related';
-	project.clips[1]!.groupId = 'related';
-	project.tracks[0]!.clipIds.push('clip-2');
-	project.tracks[2]!.clipIds = [];
+	project.clips[0].groupId = 'related';
+	project.clips[1].groupId = 'related';
+	project.tracks[0].clipIds.push('clip-2');
+	project.tracks[2].clipIds = [];
 	const untouched = project.clips[4];
 	replaceRenderedClips(project, { entries: [{ clipId: 'clip-0', source: {
 		id: 'shorter', storageKey: 'shorter', frameCount: 10, channelCount: 1,
@@ -175,22 +175,22 @@ void test('related selection and ownership follow mutations on the same caller-o
 	const tracks = [{ id: 'one', clipIds: ['a', 'b'] }, { id: 'two', clipIds: [] as string[] }];
 	const project = { clips, tracks, selection: { clipIds: ['a'] } };
 	assert.deepEqual(resolveEditingSelection(project)?.clipIds, ['a']);
-	clips[1]!.groupId = 'g';
-	tracks[0]!.clipIds = ['a'];
-	tracks[1]!.clipIds = ['b'];
+	clips[1].groupId = 'g';
+	tracks[0].clipIds = ['a'];
+	tracks[1].clipIds = ['b'];
 	assert.deepEqual(resolveEditingSelection(project)?.clipIds, ['a', 'b']);
 	assert.deepEqual(resolveEditingSelection(project)?.trackIds, ['one', 'two']);
 });
 
 void test('track ripple removal keeps overlap union and completed-boundary semantics', () => {
 	const project = commandFixture(5);
-	project.tracks[0]!.clipIds = project.clips.map(clip => clip.id);
+	project.tracks[0].clipIds = project.clips.map(clip => clip.id);
 	project.tracks.splice(1);
-	project.clips[0]!.timelineStartFrame = 0;
-	project.clips[1]!.timelineStartFrame = 10;
-	project.clips[2]!.timelineStartFrame = 30;
-	project.clips[3]!.timelineStartFrame = 45;
-	project.clips[4]!.timelineStartFrame = 80;
+	project.clips[0].timelineStartFrame = 0;
+	project.clips[1].timelineStartFrame = 10;
+	project.clips[2].timelineStartFrame = 30;
+	project.clips[3].timelineStartFrame = 45;
+	project.clips[4].timelineStartFrame = 80;
 	removeClips(project, ['clip-0', 'clip-1'], 'track');
 	assert.deepEqual(project.clips.map(clip => [clip.id, clip.timelineStartFrame]), [['clip-2', 0], ['clip-3', 15], ['clip-4', 50]]);
 	assert.deepEqual(project.tracks[0]?.clipIds, ['clip-2', 'clip-3', 'clip-4']);
@@ -206,12 +206,12 @@ void test('selection pruning only builds indexes for selected identity dimension
 void test('invocation-local indexes reflect clip edits and ownership changes between calls', () => {
 	const clips = [{ id: 'x', value: 1 }, { id: 'y', value: 2 }];
 	assert.equal(firstById(clips).get('x')?.value, 1);
-	clips[0]!.value = 3;
+	clips[0].value = 3;
 	assert.equal(firstById(clips).get('x')?.value, 3);
 	const tracks = [{ id: 'first', clipIds: ['x'] }, { id: 'second', clipIds: ['y'] }];
 	assert.equal(clipOwnerIndex(tracks).get('x')?.id, 'first');
-	tracks[0]!.clipIds = [];
-	tracks[1]!.clipIds = ['x', 'y'];
+	tracks[0].clipIds = [];
+	tracks[1].clipIds = ['x', 'y'];
 	assert.equal(clipOwnerIndex(tracks).get('x')?.id, 'second');
 });
 

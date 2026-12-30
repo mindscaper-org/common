@@ -32,7 +32,7 @@ for (const effects of [
 		assert.deepEqual(input, original);
 		const output = fixture.results[0]?.[0];
 		assert.ok(output);
-		const residual = output.map((sample, frame) => sample - original[frame]!);
+		const residual = output.map((sample, frame) => sample - original[frame]);
 		assert.ok(amplitude(residual, 6000) < .001, 'the unselected 6 kHz signal stays unchanged');
 		if (effects[0]?.type === 'audacity-amplify') {
 			assert.ok(amplitude(output, 1000) < .06, 'the selected 1 kHz signal is attenuated');
@@ -41,8 +41,8 @@ for (const effects of [
 		assert.equal(fixture.batchedCalls.length, 0, 'spectral context cannot cross the context-free batch port');
 		if (effects.length > 1 && effects.every(effect => effect.type === 'audacity-invert')) {
 			assert.equal(fixture.stagedInputs.length, 2, 'each realtime effect has its own spectral composition');
-			const secondInput = fixture.stagedInputs[1]![0]!;
-			assert.ok(amplitude(secondInput.map((sample, frame) => sample - input[frame]!), 6000) < .001);
+			const secondInput = fixture.stagedInputs[1][0];
+			assert.ok(amplitude(secondInput.map((sample, frame) => sample - input[frame]), 6000) < .001);
 		}
 	});
 }
@@ -94,8 +94,8 @@ function createFixture(input: Float32Array) {
 		renderSnapshot: snapshot => renderEffects(snapshot, [input]),
 		renderStagedSnapshot: (snapshot, range, sourceBuffers) => {
 			const sources = [...sourceBuffers.values()] as Buffer[];
-			stagedInputs.push(sources[0]!.channels.map(channel => channel.slice()));
-			return renderEffects(snapshot, sources[0]!.channels, String(range.trackId));
+			stagedInputs.push(sources[0].channels.map(channel => channel.slice()));
+			return renderEffects(snapshot, sources[0].channels, String(range.trackId));
 		},
 		persistAudacityEffectResult: async (_target, _type, channels) => { results.push(channels); },
 	};
@@ -122,7 +122,7 @@ function amplitude(samples: Float32Array, frequency: number): number {
 	let imaginary = 0;
 	for (let frame = 9600; frame < 38_400; frame++) {
 		const phase = 2 * Math.PI * frequency * frame / sampleRate;
-		real += samples[frame]! * Math.cos(phase); imaginary += samples[frame]! * Math.sin(phase);
+		real += samples[frame] * Math.cos(phase); imaginary += samples[frame] * Math.sin(phase);
 	}
 	return 2 * Math.hypot(real, imaginary) / 28_800;
 }

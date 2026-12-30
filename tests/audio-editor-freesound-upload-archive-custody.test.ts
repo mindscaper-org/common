@@ -25,7 +25,7 @@ for (const [name, expectedName] of [
 	assert.equal(preparations, converted ? 1 : 0); assert.equal(item.fileName, converted ? expectedName : name);
 	assert.equal(original.name, name); assert.equal(original.lastModified, 123);
 	assert.deepEqual(new Uint8Array(await original.arrayBuffer()), originalBytes);
-	const pcm = await independentUploadedWav(file, 48_000, 2, converted ? 24 : 16, Array.from(input[0]!), converted ? 2 / 8_388_608 : 0);
+	const pcm = await independentUploadedWav(file, 48_000, 2, converted ? 24 : 16, Array.from(input[0]), converted ? 2 / 8_388_608 : 0);
 	await importFreesoundCustody(context, file, pcm, 48_000);
 });
 
@@ -36,7 +36,7 @@ test('Freesound low-rate WAV alias uses the real CPU conversion and authenticate
 	const input = await independentUploadedWav(original, 1_000, 4, 16, expected);
 	const { file, preparations } = await transferFreesoundFile(original, 'measurement.wav', 1_000);
 	assert.equal(preparations, 1);
-	const pcm = await independentUploadedWav(file, 1_000, 4, 24, Array.from(input[0]!));
+	const pcm = await independentUploadedWav(file, 1_000, 4, 24, Array.from(input[0]));
 	await importFreesoundCustody(context, file, pcm, 1_000);
 	assert.deepEqual(new Uint8Array(await original.arrayBuffer()), bytes);
 });

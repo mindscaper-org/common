@@ -34,7 +34,7 @@ test('V6 renders the canonical crop, affine, authored opacity, and normal blend 
 		opacity: 0.4,
 	});
 	const plan = v6Plan([{ trackId: 'video', clips: [singleClip(0, description)] }]);
-	plan.intervals[0]!.layers[0]!.clips[0]!.videoEffects = [{
+	plan.intervals[0].layers[0].clips[0].videoEffects = [{
 		id: 'pixel', type: 'pixelate', enabled: true, params: { blockSize: 8 },
 	}];
 	const graph = filterGraph(plan);
@@ -141,11 +141,11 @@ test('V6 plans reject omitted or contradictory descriptors and layer order', () 
 	const orderOne = descriptionFor({ compositingOrder: 1 });
 	const orderZero = descriptionFor({ compositingOrder: 0 });
 	const missing = v6Plan([{ trackId: 'video', clips: [singleClip(0, normal)] }]);
-	delete missing.intervals[0]!.layers[0]!.clips[0]!.renderDescription;
+	delete missing.intervals[0].layers[0].clips[0].renderDescription;
 	assert.throws(() => filterGraph(missing), /renderDescription/);
 
 	const contradictory = v6Plan([{ trackId: 'video', clips: [singleClip(0, normal)] }]);
-	contradictory.intervals[0]!.layers[0]!.clips[0]!.opacityEnd = 1 - Number.EPSILON;
+	contradictory.intervals[0].layers[0].clips[0].opacityEnd = 1 - Number.EPSILON;
 	assert.throws(() => filterGraph(contradictory), /opacity endpoints must match/);
 
 	const transition = v6Plan([{
@@ -171,11 +171,11 @@ test('V6 plans require unique project track indexes and their canonical tie orde
 		{ trackId: 'foreground', trackIndex: 0, clips: [singleClip(1, tied)] },
 	]);
 	const intervals = normalizeVideoFfmpegCompositionIntervals(valid, valid.inputs, 1, CANVAS);
-	const layers = intervals[0]!.layers as readonly PlanLayer[];
+	const layers = intervals[0].layers as readonly PlanLayer[];
 	assert.deepEqual(layers.map(({ trackIndex }) => trackIndex), [2, 0]);
 
 	const missing = v6Plan([{ trackId: 'video', clips: [singleClip(0, tied)] }]);
-	delete (missing.intervals[0]!.layers[0]! as { trackIndex?: number }).trackIndex;
+	delete (missing.intervals[0].layers[0] as { trackIndex?: number }).trackIndex;
 	assert.throws(() => filterGraph(missing), /trackIndex/);
 
 	const fractional = v6Plan([{
@@ -183,7 +183,7 @@ test('V6 plans require unique project track indexes and their canonical tie orde
 	}]);
 	assert.throws(() => filterGraph(fractional), /trackIndex.*non-negative safe integer/);
 	const textual = v6Plan([{ trackId: 'video', clips: [singleClip(0, tied)] }]);
-	textual.intervals[0]!.layers[0]!.trackIndex = '0' as never;
+	textual.intervals[0].layers[0].trackIndex = '0' as never;
 	assert.throws(() => filterGraph(textual), /trackIndex.*finite/);
 
 	const duplicate = v6Plan([
@@ -215,9 +215,9 @@ test('the extracted interval normalizer preserves legacy V2-V5 numeric coercion'
 			}],
 		}],
 	}, [{ kind: 'video-source', inputIndex: 0, sourceId: 'source-0' }], 1, CANVAS);
-	const layers = intervals[0]!.layers as readonly PlanLayer[];
+	const layers = intervals[0].layers as readonly PlanLayer[];
 
-	assert.deepEqual(layers[0]!.clips[0], {
+	assert.deepEqual(layers[0].clips[0], {
 		role: 'single', inputIndex: 0, sourceStartTimeSeconds: 0, sourceEndTimeSeconds: 1,
 		playbackRate: 1, opacityStart: 1, opacityEnd: 1, videoEffects: [],
 	});
@@ -246,8 +246,8 @@ test('a clip authored at the exact scale bounds still exports once rotation comp
 		const overshot = {
 			...description,
 			sourceDisplayToCanvas: Object.freeze([
-				matrix[0]! * factor, matrix[1]! * factor, matrix[2]! * factor,
-				matrix[3]! * factor, matrix[4]!, matrix[5]!,
+				matrix[0] * factor, matrix[1] * factor, matrix[2] * factor,
+				matrix[3] * factor, matrix[4], matrix[5],
 			]),
 		} as typeof description;
 		const plan = v6Plan([{ trackId: 'video', clips: [singleClip(0, overshot)] }]);
@@ -360,7 +360,7 @@ function transformedCropCenter(description: VideoRenderDescription): readonly [n
 	const { x, y, width, height } = description.crop.sourcePixels;
 	const [a, b, c, d, e, f] = description.sourceDisplayToCanvas;
 	const points = [[x, y], [x + width, y], [x, y + height], [x + width, y + height]];
-	const mappedX = points.map(([pointX, pointY]) => a * pointX! + c * pointY! + e);
-	const mappedY = points.map(([pointX, pointY]) => b * pointX! + d * pointY! + f);
+	const mappedX = points.map(([pointX, pointY]) => a * pointX + c * pointY + e);
+	const mappedY = points.map(([pointX, pointY]) => b * pointX + d * pointY + f);
 	return [(Math.min(...mappedX) + Math.max(...mappedX)) / 2, (Math.min(...mappedY) + Math.max(...mappedY)) / 2];
 }

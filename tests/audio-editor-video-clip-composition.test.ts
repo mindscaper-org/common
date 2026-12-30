@@ -235,7 +235,7 @@ function withValue(
 ): Record<string, unknown> {
 	const result = structuredClone(base) as Record<string, unknown>;
 	const [parent, child] = path.split('.');
-	if (child === undefined) result[parent!] = value;
-	else (result[parent!] as Record<string, unknown>)[child] = value;
+	if (child === undefined) result[parent] = value;
+	else (result[parent] as Record<string, unknown>)[child] = value;
 	return result;
 }

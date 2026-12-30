@@ -14,15 +14,15 @@ for (const ownProgram of [undefined, 80]) test(`independent imported MIDI clips 
 	const f = midiServiceFixture();
 	const first = (await f.service.importDocument({ sampleRate: 8000, tempos: [], signatures: [], tracks: [{
 		name: 'First', notes: [note], events: [{ frame: 0, status: 192, data: [40] }], durationFrames: 16000,
-	}] }))[0]!;
+	}] }))[0];
 	const second = (await f.service.importDocument({ sampleRate: 8000, tempos: [], signatures: [], tracks: [{
 		name: 'Second', notes: [note], events: ownProgram === undefined ? [] : [{ frame: 0, status: 192, data: [ownProgram] }], durationFrames: 16000,
-	}] }))[0]!;
+	}] }))[0];
 	assert.ok(first.trackId && second.trackId);
 	await f.service.setInstrument(first.trackId, 'fluidsynth');
 	await f.service.setInstrument(second.trackId, 'fluidsynth');
 	const secondClip = f.project().clips.find(clip => clip.id === second.clipId)!;
-	const native = f.pcm.get(secondClip.sourceId)![0]!.slice(0, 4000);
+	const native = f.pcm.get(secondClip.sourceId)![0].slice(0, 4000);
 	f.apply({ type: 'clip/move', clipId: second.clipId, trackId: first.trackId, timelineStartFrame: 32000 });
 	await f.service.exportFile('midi');
 	assert.ok(f.saves[0]?.bytes instanceof Uint8Array);
@@ -31,9 +31,9 @@ for (const ownProgram of [undefined, 80]) test(`independent imported MIDI clips 
 		interchange: { tempos: [], signatures: [], events: delivered.events ?? [] },
 	}, 'fluidsynth', 8000);
 	try {
-		const exported = (await render.render(0, 36000))[0]!.subarray(32000);
+		const exported = (await render.render(0, 36000))[0].subarray(32000);
 		// Separate synth instances have their own attack startup; compare the settled tone.
-		const error = exported.subarray(512).reduce((maximum, sample, frame) => Math.max(maximum, Math.abs(sample - native[frame + 512]!)), 0);
+		const error = exported.subarray(512).reduce((maximum, sample, frame) => Math.max(maximum, Math.abs(sample - native[frame + 512])), 0);
 		assert.ok(native.some(sample => Math.abs(sample) > .001));
 		assert.ok(error < .000001, `MIDI export must retain the native second clip patch, PCM error ${error}`);
 		assert.equal(patchAt(delivered.events ?? [], 32000).program, ownProgram ?? 0);
@@ -76,10 +76,10 @@ async function mergedEvents(firstEvents: readonly MidiFileEvent[], secondEvents:
 	const f = midiServiceFixture();
 	const first = (await f.service.importDocument({ sampleRate: 8000, tempos: [], signatures: [], tracks: [{
 		name: 'First', notes: [note], events: firstEvents, program: firstProgram, durationFrames: 16000,
-	}] }))[0]!;
+	}] }))[0];
 	const second = (await f.service.importDocument({ sampleRate: 8000, tempos: [], signatures: [], tracks: [{
 		name: 'Second', notes: [note], events: secondEvents, durationFrames: 16000,
-	}] }))[0]!;
+	}] }))[0];
 	assert.ok(first.trackId);
 	f.apply({ type: 'clip/move', clipId: second.clipId, trackId: first.trackId, timelineStartFrame: 32000 });
 	await f.service.exportFile('midi'); assert.ok(f.saves[0]?.bytes instanceof Uint8Array);
@@ -89,9 +89,9 @@ async function mergedEvents(firstEvents: readonly MidiFileEvent[], secondEvents:
 function patchAt(events: readonly MidiFileEvent[], frame: number) {
 	let msb = 0, lsb = 0, program = 0, bank = [0, 0];
 	for (const event of events) if (event.frame <= frame) {
-		if (event.status === 176 && event.data[0] === 0) msb = event.data[1]!;
-		if (event.status === 176 && event.data[0] === 32) lsb = event.data[1]!;
-		if (event.status === 192) { program = event.data[0]!; bank = [msb, lsb]; }
+		if (event.status === 176 && event.data[0] === 0) msb = event.data[1];
+		if (event.status === 176 && event.data[0] === 32) lsb = event.data[1];
+		if (event.status === 192) { program = event.data[0]; bank = [msb, lsb]; }
 	}
 	return { program, bank, pending: [msb, lsb] };
 }

@@ -87,11 +87,11 @@ test('render provenance selects only sources that materially overlap an effect t
 
 test('derived provenance is detached, frozen and compares contribution metadata canonically', () => {
 	const first = structuredClone(importedProvenance('tracked', 'Tracked.wav'));
-	const contribution = first.contributions[0]!;
+	const contribution = first.contributions[0];
 	(contribution.metadata.raw as Record<string, unknown>).first = 1;
 	(contribution.metadata.raw as Record<string, unknown>).second = 2;
 	const reordered = structuredClone(first);
-	(reordered.contributions[0]!.metadata as { raw: Record<string, unknown> }).raw = { second: 2, first: 1 };
+	(reordered.contributions[0].metadata as { raw: Record<string, unknown> }).raw = { second: 2, first: 1 };
 
 	const derived = deriveSourceProvenance([{ provenance: first }, { provenance: reordered }]);
 	(contribution.metadata.raw as Record<string, unknown>).first = 9;
@@ -180,9 +180,9 @@ function importedContribution(id: string, originalFileName: string) {
 
 function audioBuffer(channels: readonly Float32Array[]): AudioBufferLike {
 	return {
-		length: channels[0]!.length,
+		length: channels[0].length,
 		numberOfChannels: channels.length,
 		sampleRate: 48_000,
-		getChannelData: (channel) => channels[channel]!,
+		getChannelData: (channel) => channels[channel],
 	};
 }

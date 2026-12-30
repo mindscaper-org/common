@@ -131,9 +131,9 @@ test('WMA desktop exports and reimports through authenticated scratch and bounde
 				packet.copyTo(right, { planeIndex: 1, format: 'f32-planar' });
 				const interleaved = new Float32Array(packet.numberOfFrames * 2);
 				for (let frame = 0; frame < packet.numberOfFrames; frame++) {
-					peak = Math.max(peak, Math.abs(left[frame]!));
-					interleaved[frame * 2] = left[frame]!;
-					interleaved[frame * 2 + 1] = right[frame]!;
+					peak = Math.max(peak, Math.abs(left[frame]));
+					interleaved[frame * 2] = left[frame];
+					interleaved[frame * 2 + 1] = right[frame];
 				}
 				stagedHash.update(new Uint8Array(interleaved.buffer));
 				frames += packet.numberOfFrames;

@@ -60,12 +60,12 @@ test('video-retime menu disables locked, blocked, and ambiguous selections', () 
 		editingBlocked: false, copy: {}, open: () => undefined,
 	};
 	const locked = project();
-	locked.tracks[0]!.locked = true;
+	locked.tracks[0].locked = true;
 	assert.equal(createVideoRetimeApplicationMenuItems({ ...base, project: locked })[0]?.disabled, true);
 	assert.equal(createVideoRetimeApplicationMenuItems({ ...base, project: project(), editingBlocked: true })[0]?.disabled, true);
 	const ambiguous = project();
-	ambiguous.clips.push({ ...ambiguous.clips[0]!, id: 'video-2' });
-	ambiguous.tracks[0]!.clipIds.push('video-2');
+	ambiguous.clips.push({ ...ambiguous.clips[0], id: 'video-2' });
+	ambiguous.tracks[0].clipIds.push('video-2');
 	ambiguous.selection.clipIds.push('video-2');
 	assert.equal(createVideoRetimeApplicationMenuItems({ ...base, project: ambiguous })[0]?.disabled, true);
 });
@@ -84,7 +84,7 @@ test('video-retime dialog model snapshots exact selected clip command authority'
 	assert.deepEqual(model.bounds, { outerFrameCount: 10, sourceFirstFrame: 3, sourceLastFrame: 13 });
 	assert.equal(Object.isFrozen(model.commandAuthority), true);
 
-	value.clips[0]!.retimeMap = {
+	value.clips[0].retimeMap = {
 		feature: 'video-retime', version: 2,
 		points: [
 			{ outerFrame: 0, sourceFrame: { num: 13, den: 1 } },
@@ -98,8 +98,8 @@ test('video-retime dialog model snapshots exact selected clip command authority'
 	});
 	assert.equal(mapped.hasRetimeMap, true);
 	assert.ok(mapped.commandAuthority);
-	assert.notEqual(mapped.commandAuthority.expectedRetimeMap, value.clips[0]!.retimeMap);
-	assert.deepEqual(mapped.commandAuthority.expectedRetimeMap, value.clips[0]!.retimeMap);
+	assert.notEqual(mapped.commandAuthority.expectedRetimeMap, value.clips[0].retimeMap);
+	assert.deepEqual(mapped.commandAuthority.expectedRetimeMap, value.clips[0].retimeMap);
 
 	const selected = createVideoRetimeDialogModel({
 		productId: 'framescaper', capability: true,

@@ -56,7 +56,7 @@ test('the CLI adapter emits only finalized closed arguments, with a role per sou
 	]);
 	assert.deepEqual(nativeMediaHostArguments({
 		...invocation, operation: 'probe-video-source', plan: null,
-		sources: [invocation.sources[0]!],
+		sources: [invocation.sources[0]],
 		maximumOutputBytes: 0, scratchPath: null, destinationRoot: null,
 		temporaryOutputPath: null, proxyRecipe: null, imageSequence: null,
 	}), [
@@ -136,7 +136,7 @@ test('the helper spools a canonical plan, verifies every identity/digest, and in
 				sha256: digest(OUTPUT_BYTES), identity: await identity(outputPath),
 			},
 		});
-		const admittedInvocation = invocations[0]!;
+		const admittedInvocation = invocations[0];
 		assert.deepEqual({
 			operation: admittedInvocation.operation,
 			planSha256: admittedInvocation.plan?.sha256,

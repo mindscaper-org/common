@@ -75,7 +75,7 @@ void test('batch mixer routing matches compact-route authority for advanced, dis
 	const base = createDefaultMixerGraphV21(tracks);
 	const send = { id: '__proto__', name: 'Send', color: '#000000', gain: 1, pan: 0, mute: false, solo: false, collapsed: false, effectsActive: true, effects: [], channelCount: 2 };
 	const edge: MixerEdgeV21 = { id: 'send:track:a:mixer-node:__proto__', kind: 'send', source: { kind: 'track', id: 'a' }, destination: { kind: 'mixer-node', id: '__proto__' }, position: 'post-fader', level: 0.25, enabled: true, channelMap: [0, 1] };
-	for (const edges of [[...base.edges, edge], [...base.edges, edge, { ...edge, id: 'advanced' }], [...base.edges, { ...edge, enabled: false }], [...base.edges, { ...edge, channelMap: [-1, 1] }], [{ ...base.edges[0]!, level: 0.5 }, ...base.edges.slice(1), edge]]) {
+	for (const edges of [[...base.edges, edge], [...base.edges, edge, { ...edge, id: 'advanced' }], [...base.edges, { ...edge, enabled: false }], [...base.edges, { ...edge, channelMap: [-1, 1] }], [{ ...base.edges[0], level: 0.5 }, ...base.edges.slice(1), edge]]) {
 		const project = { masterChannels: 2, tracks, clips: [{ id: 'c', sourceId: 's' }], sources: [{ id: 's', channelCount: 2 }], mixer: { ...base, sends: [send], edges } };
 		const model = prepareMixerPanelRouting(project, tracks);
 		for (const track of tracks) assert.deepEqual(model.routes[track.id], mixerTrackSurfaceRouteV21(project.mixer, track.id, { sourceChannels: 2, masterChannels: 2 }));
@@ -96,7 +96,7 @@ void test('batch mixer pan eligibility observes width and ADM edits with one inv
 	const project = { tracks, masterChannels: 2, clips: [{ id: 'c', sourceId: 's' }], sources: [{ id: 's', channelCount: 6 }], mixer: createDefaultMixerGraphV21(tracks, 2) };
 	const strip = { kind: 'track' as const, id: 'a' };
 	assert.equal(prepareMixerPanelRouting(project, tracks).panAvailable(strip), false);
-	project.sources[0]!.channelCount = 1;
+	project.sources[0].channelCount = 1;
 	assert.equal(prepareMixerPanelRouting(project, tracks).panAvailable(strip), true);
 	assert.equal(prepareMixerPanelRouting({ ...project, metadata: { adm: { mode: 'authored' } } }, tracks).panAvailable(strip), false);
 });

@@ -37,7 +37,7 @@ for (const variant of ['codec only', 'later read fails', 'stage cleanup fails', 
 			release() { return true; },
 		}, pcmCodec: {
 			async encode(input: ArrayBuffer, options: Record<string, unknown>) {
-				const first = new Float32Array(input)[0]!;
+				const first = new Float32Array(input)[0];
 				if (options.requireWavPack) attempts.push(first);
 				if (variant === 'linked cache fails' && first === linkedPcm[0] && options.requireWavPack) throw codecRefusal;
 				if (first === rawPcm[0] && options.requireWavPack) { linkedAvailable = false; throw codecRefusal; }
@@ -142,7 +142,7 @@ for (const variant of ['codec only', 'later read fails', 'stage cleanup fails', 
 	assert.deepEqual(result.run.report.items.map(({ code, disposition }) => [code, disposition]), [
 		['consolidate.copied', 'converted'], ['consolidate.pcm-wavpack', 'converted'], ['consolidate.pcm-retained', 'preserved'],
 	]);
-	const reopened = await native.importScapeProject(delivered[0]!, recipient);
+	const reopened = await native.importScapeProject(delivered[0], recipient);
 	assert.equal(reopened.readOnly, false);
 	assert.ok(reopened.manifest.assets.every((asset: { encoding: string }) => asset.encoding === 'audio-f32le-chunks-v1'));
 	assert.deepEqual(reopened.project.clips.map((clip: { timelineStartFrame: number }) => clip.timelineStartFrame), [100, 150, 200]);

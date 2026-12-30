@@ -41,7 +41,7 @@ void test('a child acquires its canvas root after host attachment and retains th
 		await act(async () => root.render(<Harness value={0} />));
 		assert.deepEqual(draws, [], 'child layout runs before its parent host ref attaches');
 		assert.equal(frames.size, 1, 'initial attachment owns one retry without needing another prop publication');
-		await act(async () => { const [frame, callback] = [...frames.entries()][0]!; frames.delete(frame); callback(0); });
+		await act(async () => { const [frame, callback] = [...frames.entries()][0]; frames.delete(frame); callback(0); });
 		assert.deepEqual(draws, [0], 'the attached parent paints the cached row on the first frame');
 		await act(async () => root.render(<Harness value={1} />));
 		await act(async () => root.render(<Harness value={2} />));
@@ -49,7 +49,7 @@ void test('a child acquires its canvas root after host attachment and retains th
 		assert.equal(observedRoots.length, 1, 'only the retained root is observed across child commits');
 		assert.equal(observedRoots[0], dom.container.firstChild);
 		assert.equal(frames.size, 1);
-		await act(async () => { const [frame, callback] = [...frames.entries()][0]!; frames.delete(frame); callback(0); });
+		await act(async () => { const [frame, callback] = [...frames.entries()][0]; frames.delete(frame); callback(0); });
 		assert.deepEqual(draws, [0, 3]);
 		await act(async () => root.render(<Harness value={4} />));
 		assert.equal(frames.size, 1);
@@ -102,7 +102,7 @@ void test('missing roots retain one cancellable retry and replaced roots release
 	try {
 		await act(async () => root.render(<Child rootRef={firstRef} value={0} />));
 		assert.equal(frames.size, 1);
-		const canceledRetry = [...frames.values()][0]!;
+		const canceledRetry = [...frames.values()][0];
 		await flush(); await flush();
 		assert.equal(frames.size, 0, 'a still-missing host gets only one retry per explicit draw request');
 		assert.equal(observedRoots.length, 0);
@@ -127,7 +127,7 @@ void test('missing roots retain one cancellable retry and replaced roots release
 		assert.deepEqual(draws, [1, 2, 3], 'a scheduled paint reacquires the current host');
 		assert.equal(observedRoots[2], thirdHost);
 		assert.equal(disconnects, 2);
-		resizeCallbacks[0]!();
+		resizeCallbacks[0]();
 		assert.equal(frames.size, 0, 'a released root cannot schedule another paint');
 		await act(async () => root.render(<Child rootRef={secondRef} value={4} />));
 		await act(async () => root.unmount());
@@ -166,7 +166,7 @@ void test('unmount cancels a missing-root retry before any observer or draw is a
 	try {
 		await act(async () => root.render(<Child />));
 		assert.equal(frames.size, 1);
-		const canceled = [...frames.values()][0]!;
+		const canceled = [...frames.values()][0];
 		await act(async () => root.unmount());
 		assert.equal(frames.size, 0);
 		rootRef.current = document.createElement('div');

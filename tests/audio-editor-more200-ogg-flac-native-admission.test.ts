@@ -27,8 +27,8 @@ for (const generic of [true, false]) test(`File Import Ogg-FLAC retains native P
 		await controller.ready; await controller.actions.project.importFiles([file], { destination: 'timeline' });
 		const project = controller.getSnapshot().project; assert.ok(validateAudioEditorProjectV17(project));
 		assert.equal(decodes, 1); assert.equal(project.sources.length, 1);
-		const source = project.sources[0]!; assert.equal(source.frameCount, 1024); assert.equal(source.sampleRate, 48_000);
-		const actual: number[] = []; for await (const chunk of store.readSourceChunks(source.storageKey)) actual.push(...chunk.channels[0]!);
+		const source = project.sources[0]; assert.equal(source.frameCount, 1024); assert.equal(source.sampleRate, 48_000);
+		const actual: number[] = []; for await (const chunk of store.readSourceChunks(source.storageKey)) actual.push(...chunk.channels[0]);
 		assert.deepEqual(actual, [...input.getChannelData(0)]);
 	} finally { await controller.dispose(); }
 });
@@ -56,7 +56,7 @@ test('incomplete, oversized and unauthenticated Ogg-FLAC extents do not opt into
 		view.setBigUint64(55, view.getBigUint64(55) & ~0xf_ffff_ffffn | count); view.setUint32(22, oggPageCrc(bytes.subarray(0, 79)), true);
 		assert.equal(await nativeOggFlacAdmission(new Blob([count === 0n ? bytes.subarray(0, -1) : bytes])), null);
 	}
-	const invalid = new Uint8Array(await file.arrayBuffer()); invalid[22] = invalid[22]! ^ 1;
+	const invalid = new Uint8Array(await file.arrayBuffer()); invalid[22] = invalid[22] ^ 1;
 	assert.equal(await nativeOggFlacAdmission(new Blob([invalid])), null);
 	const abort = new AbortController(); abort.abort(new DOMException('Canceled import', 'AbortError'));
 	await assert.rejects(nativeOggFlacAdmission(file, { signal: abort.signal }), { name: 'AbortError' });
@@ -88,7 +88,7 @@ test('File Import retains a complete write-only Ogg-FLAC recording with an unset
 		const project = controller.getSnapshot().project;
 		assert.ok(validateAudioEditorProjectV17(project));
 		assert.equal(project.sources.length, 1);
-		const source = project.sources[0]!;
+		const source = project.sources[0];
 		assert.deepEqual({ sampleRate: source.sampleRate, frameCount: source.frameCount, channelCount: source.channelCount },
 			{ sampleRate, frameCount, channelCount });
 		for await (const chunk of store.readSourceChunks(source.storageKey)) assert.deepEqual(chunk.channels, samples);
@@ -108,6 +108,6 @@ test('write-only Ogg-FLAC requires one closed stream with a checked EOS and a ma
 		assert.equal(await nativeOggFlacAdmission(new Blob([invalid])), null);
 	}
 	assert.equal(await nativeOggFlacAdmission(new Blob([bytes, bytes])), null);
-	bytes[bytes.length - 1] = bytes[bytes.length - 1]! ^ 1;
+	bytes[bytes.length - 1] = bytes[bytes.length - 1] ^ 1;
 	assert.equal(await nativeOggFlacAdmission(new Blob([bytes])), null);
 });

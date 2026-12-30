@@ -80,7 +80,7 @@ for (const semitones of [12, -3]) test(`MIDI File Export encodes a melodic ${sem
 	const before = structuredClone(midiProject(fixture.controller.project));
 	const sourceWrites = fixture.sourceWriteCount();
 	const offered = await deliver();
-	const expectation = noteFields(baseline).map(([pitch, ...rest]) => [pitch! + semitones, ...rest]);
+	const expectation = noteFields(baseline).map(([pitch, ...rest]) => [pitch + semitones, ...rest]);
 	assert.deepEqual(noteFields(offered), expectation);
 	assert.deepEqual(offered.tracks.map(({ notes: _notes, ...track }) => track), baseline.tracks.map(({ notes: _notes, ...track }) => track));
 	assert.deepEqual(offered.tempos, baseline.tempos);

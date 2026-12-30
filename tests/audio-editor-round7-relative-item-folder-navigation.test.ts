@@ -34,7 +34,7 @@ test('published chronological item navigation skips only collapsed ordinary trac
 	controller.actions.timeline.selectClip(clipIds[0]);
 	assert.equal(await runtime.actions.navigation.nextItem(), clipIds[1]);
 	assert.equal(await runtime.actions.navigation.previousItem(), clipIds[0]);
-	const folder = controller.actions.trackFolders.wrapSelection([trackIds[1]!]);
+	const folder = controller.actions.trackFolders.wrapSelection([trackIds[1]]);
 	assert.ok(folder);
 	controller.actions.trackFolders.toggleCollapsed(folder);
 	controller.actions.timeline.selectClip(clipIds[0]);

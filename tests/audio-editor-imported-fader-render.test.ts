@@ -64,7 +64,7 @@ for (const format of ['legacy-aup', 'aup3'] as const) for (const gain of [8, 10 
 				assert.deepEqual([output.sampleRate, output.length, output.numberOfChannels], [RATE, FRAMES, 2]);
 				const expected = Math.fround(.002) * gain * Math.SQRT1_2;
 				for (let channel = 0; channel < 2; channel++) for (let frame = 256; frame < FRAMES - 256; frame++) {
-					assert.ok(Math.abs(output.getChannelData(channel)[frame]! - expected) < 1e-7,
+					assert.ok(Math.abs(output.getChannelData(channel)[frame] - expected) < 1e-7,
 						`channel ${channel}, frame ${frame}: expected ${expected}`);
 				}
 			} finally { await renderer.dispose(); }

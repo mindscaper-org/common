@@ -27,7 +27,7 @@ test('Mix & Render presents checked defaults and selectable predicted output lay
 	const empty = project(1);
 	assert.match(renderDialog({
 		...empty,
-		tracks: [{ ...empty.tracks[0]!, clipIds: [] }],
+		tracks: [{ ...empty.tracks[0], clipIds: [] }],
 		clips: [],
 	}), /<button[^>]*class="[^"]*button--primary[^"]*button--disabled[^"]*"[^>]*disabled=""/u);
 });

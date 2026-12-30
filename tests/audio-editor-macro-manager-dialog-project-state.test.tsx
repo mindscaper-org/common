@@ -96,7 +96,7 @@ test('a project switch retires an in-flight macro run before the next project ca
 		assert.deepEqual(fixture.runs.map(({ projectId }) => projectId), ['project-a', 'project-b']);
 
 		await act(async () => {
-			fixture.runs[0]!.settlement.reject(new Error('project A was replaced'));
+			fixture.runs[0].settlement.reject(new Error('project A was replaced'));
 			await Promise.resolve();
 			await Promise.resolve();
 		});
@@ -104,7 +104,7 @@ test('a project switch retires an in-flight macro run before the next project ca
 		assert.equal(fixture.message(), ENGLISH_COPY.macroProcessing);
 
 		await act(async () => {
-			fixture.runs[1]!.settlement.resolve(true);
+			fixture.runs[1].settlement.resolve(true);
 			await Promise.resolve();
 			await Promise.resolve();
 		});
@@ -158,14 +158,14 @@ test('a stale macro export cannot replace the current project completion message
 		await click(fixture.menuItem('Audacity text macro (.txt)'));
 		assert.equal(fixture.exports.length, 2);
 		await act(async () => {
-			fixture.exports[1]!.settlement.resolve({ cancelled: false });
+			fixture.exports[1].settlement.resolve({ cancelled: false });
 			await Promise.resolve();
 			await Promise.resolve();
 		});
 		assert.equal(fixture.message(), ENGLISH_COPY.macroExported);
 
 		await act(async () => {
-			fixture.exports[0]!.settlement.reject(new Error('project A destination failed'));
+			fixture.exports[0].settlement.reject(new Error('project A destination failed'));
 			await Promise.resolve();
 			await Promise.resolve();
 		});
@@ -185,7 +185,7 @@ test('the default Restoration macro embeds its captured profile and only then ad
 		assert.equal(fixture.selectedMacroName(), 'Restoration');
 		assert.deepEqual(fixture.effectNames(), ['Click Removal', 'Noise Reduction', 'Filter Curve EQ']);
 		assert.deepEqual(
-			fixture.library()[0]!.effects.map(({ type }) => type),
+			fixture.library()[0].effects.map(({ type }) => type),
 			['audacity-invert'],
 			'selecting Restoration must preserve the macro that was open',
 		);
@@ -204,7 +204,7 @@ test('the default Restoration macro embeds its captured profile and only then ad
 
 		await click(fixture.button(ENGLISH_COPY.runMacro));
 		assert.equal(fixture.runs.length, 1);
-		const effects = fixture.runs[0]!.macro.effects as Array<Readonly<{
+		const effects = fixture.runs[0].macro.effects as Array<Readonly<{
 			type: string;
 			context?: Readonly<{ noiseProfile?: unknown }>;
 		}>>;
@@ -277,7 +277,7 @@ test('Add effect sits after the last step and opens the rack flyout rather than 
 		await click(fixture.menuItem('Echo'));
 		assert.deepEqual(fixture.effectNames(), ['Invert', 'Echo']);
 		assert.deepEqual(
-			fixture.library()[0]!.effects.map(({ type }) => type),
+			fixture.library()[0].effects.map(({ type }) => type),
 			['audacity-invert', 'audacity-echo'],
 			'the added step must reach the saved macro',
 		);
@@ -301,7 +301,7 @@ test('the picker offers the offline effects a macro runs, not only the rack', as
 		await click(fixture.menuItem('Normalize'));
 		assert.deepEqual(fixture.effectNames(), ['Invert', 'Normalize']);
 		assert.deepEqual(
-			fixture.library()[0]!.effects.map(({ type }) => type),
+			fixture.library()[0].effects.map(({ type }) => type),
 			['audacity-invert', 'audacity-normalize'],
 			'an offline step must reach the saved macro',
 		);
@@ -345,7 +345,7 @@ test('Restoration profile recapture replaces the embedded portable profile', asy
 		await click(fixture.button('Close'));
 		await click(fixture.button(ENGLISH_COPY.runMacro));
 
-		const effects = fixture.runs[0]!.macro.effects as Array<Readonly<{
+		const effects = fixture.runs[0].macro.effects as Array<Readonly<{
 			context?: Readonly<{ noiseProfile?: unknown }>;
 		}>>;
 		assert.deepEqual(effects[1]?.context?.noiseProfile, replacement);
@@ -375,7 +375,7 @@ test('a stale Restoration recapture cannot replace the surviving embedded profil
 		await click(fixture.button('Close'));
 		await click(fixture.button(ENGLISH_COPY.runMacro));
 
-		const effects = fixture.runs[0]!.macro.effects as Array<Readonly<{
+		const effects = fixture.runs[0].macro.effects as Array<Readonly<{
 			context?: Readonly<{ noiseProfile?: unknown }>;
 		}>>;
 		assert.deepEqual(effects[1]?.context?.noiseProfile, SERIALIZED_NOISE_PROFILE);
@@ -417,7 +417,7 @@ test('an imported program is ready for Run macro without a foreign-code warning 
 		assert.equal(fixture.buttonLabels().includes(MANAGER_COPY.enableProgram), false);
 		await click(fixture.button(ENGLISH_COPY.runMacro));
 		assert.equal(fixture.scriptRuns.length, 1);
-		await act(async () => { fixture.scriptRuns[0]!.settlement.resolve({ log: [] }); await Promise.resolve(); });
+		await act(async () => { fixture.scriptRuns[0].settlement.resolve({ log: [] }); await Promise.resolve(); });
 		const scriptName = fixture.scriptNameInput();
 		await act(async () => { reactProps(scriptName).onFocus?.(); });
 		await changeText(scriptName, '');

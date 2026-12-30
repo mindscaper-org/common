@@ -126,7 +126,7 @@ for (const timing of ['after-picker', 'during-commit', 'during-cleanup'] as cons
 					mode: 'stream', bytesWritten: () => writes,
 					createWritable: async () => {
 						if (timing === 'during-cleanup') throw writeFailure;
-						return new WritableStream<Uint8Array>({ write: bytes => { writes += bytes.byteLength; } });
+						return new WritableStream({ write: bytes => { writes += bytes.byteLength; } });
 					},
 					commit: async () => {
 						assert.ok(writes > 0);

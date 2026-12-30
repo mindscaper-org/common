@@ -63,7 +63,7 @@ async function fixture(run: (value: Fixture) => Promise<void>): Promise<void> {
 			{ index: 1, id: 'invert', name: 'Invert', label: '', defaultValue: 0, minimumValue: 0, maximumValue: 1, flags: 9 },
 		],
 		readParameter: async (_instanceId, index) => index === 0 ? .25 : 0,
-		writeParameter: (instanceId, index, value) => new Promise<number>((resolve, reject) => {
+		writeParameter: (instanceId, index, value) => new Promise((resolve, reject) => {
 			writes.push({ instanceId, index, value, resolve, reject })
 		}),
 	}
@@ -212,7 +212,7 @@ test('an actual native host rejection reports failure and discards later queued 
 		await change('gain', .4)
 		await change('gain', .9)
 		await close()
-		await act(async () => writes[0]!.reject(new Error('The host refused this write.')))
+		await act(async () => writes[0].reject(new Error('The host refused this write.')))
 		assert.equal(writes.length, 1)
 		assert.match(text(), /The host refused this write\./u)
 		assert.equal(closes(), 0)

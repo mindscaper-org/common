@@ -503,7 +503,7 @@ function onlyPaste(command: CurrentCommand): Extract<CurrentCommand, { readonly 
 		if (candidate.type === 'clipboard/paste') found.push(candidate);
 	});
 	assert.equal(found.length, 1);
-	return found[0]!;
+	return found[0];
 }
 
 function sourceAddIds(command: CurrentCommand): string[] {

@@ -147,8 +147,8 @@ async function mount(context: TestContext) {
 			const data = readMidiClip(clip); assert.ok(data);
 			clip = withMidiClipData(clip, updateMidiNotesData(data, [{ id: 'note', changes: { pitch } }])); render();
 		}); },
-		async resolve(index: number) { await act(async () => { requests[index]!.resolve(); await Promise.allSettled(tasks.slice(0, index + 1)); }); },
-		async reject(index: number) { await act(async () => { requests[index]!.reject(new Error('Write failed')); await Promise.allSettled(tasks.slice(0, index + 1)); }); },
+		async resolve(index: number) { await act(async () => { requests[index].resolve(); await Promise.allSettled(tasks.slice(0, index + 1)); }); },
+		async reject(index: number) { await act(async () => { requests[index].reject(new Error('Write failed')); await Promise.allSettled(tasks.slice(0, index + 1)); }); },
 	};
 }
 

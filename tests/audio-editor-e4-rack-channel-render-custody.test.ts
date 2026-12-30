@@ -35,8 +35,8 @@ function originalWav(width: Width, silent = false) {
 	const amplitudes = [.25, .125, .08, .04, .02, .01];
 	const pcm = createFixtureArray(width, () => new Float32Array(frames));
 	for (let frame = 0; frame < frames; frame++) for (let channel = 0; channel < width; channel++) {
-		const sample = silent ? 0 : Math.round(Math.sin(2 * Math.PI * 1000 * frame / SAMPLE_RATE + (channel ? Math.PI / 3 : 0)) * amplitudes[channel]! * 32_767);
-		bytes.writeInt16LE(sample, 44 + (frame * width + channel) * 2); pcm[channel]![frame] = (sample || 0) / 32_768;
+		const sample = silent ? 0 : Math.round(Math.sin(2 * Math.PI * 1000 * frame / SAMPLE_RATE + (channel ? Math.PI / 3 : 0)) * amplitudes[channel] * 32_767);
+		bytes.writeInt16LE(sample, 44 + (frame * width + channel) * 2); pcm[channel][frame] = (sample || 0) / 32_768;
 	}
 	if (silent) { assert.ok(width === 2 || width === 6); assert.equal(fixtureSha256(bytes), WIDE_HASHES[width]); }
 	else assert.equal(fixtureSha256(bytes), RECORDING_HASHES[width]);
@@ -45,7 +45,7 @@ function originalWav(width: Width, silent = false) {
 
 function rms(pcm: Float32Array): number {
 	let power = 0;
-	for (let frame = SAMPLE_RATE; frame < SAMPLE_RATE * 2; frame++) power += pcm[frame]! ** 2;
+	for (let frame = SAMPLE_RATE; frame < SAMPLE_RATE * 2; frame++) power += pcm[frame] ** 2;
 	return Math.sqrt(power / SAMPLE_RATE);
 }
 
@@ -93,7 +93,7 @@ for (const effectName of ['Tremolo', 'Invert'] as const) for (const topology of 
 			const sourceBuffers = new Map<string, AudioBuffer>();
 			for (const source of beforeProject.sources) {
 				assert.ok(source.kind === 'audio'); const input = inputs.find(input => input.file.name === source.name); assert.ok(input);
-				assert.deepEqual([source.sampleRate, source.channelCount, source.frameCount], [SAMPLE_RATE, input.pcm.length, input.pcm[0]!.length]);
+				assert.deepEqual([source.sampleRate, source.channelCount, source.frameCount], [SAMPLE_RATE, input.pcm.length, input.pcm[0].length]);
 				assertPcmChannelsEqual(await readCustodyPcm(store, source), input.pcm, `all original ${source.name} source samples`);
 				const clip = beforeProject.clips.find(clip => clip.sourceId === source.id); assert.ok(clip);
 				const visual = controller.getClipVisualData(clip.id);
@@ -113,12 +113,12 @@ for (const effectName of ['Tremolo', 'Invert'] as const) for (const topology of 
 					});
 				} finally { await renderer.dispose(); }
 			};
-			const before = await render(), beforeRms = before.map(rms); assert.ok(beforeRms[0]! > .12);
-			if (topology === 'mono' || topology === 'mixed-stereo') assert.ok(beforeRms[1]! / beforeRms[0]! > .99);
+			const before = await render(), beforeRms = before.map(rms); assert.ok(beforeRms[0] > .12);
+			if (topology === 'mono' || topology === 'mixed-stereo') assert.ok(beforeRms[1] / beforeRms[0] > .99);
 			// Static mono/stereo/front-pair geometry has an independent source/panner oracle.
 			if (!mixed) for (let channel = 0; channel < 2; channel++) for (let frame = SAMPLE_RATE; frame < SAMPLE_RATE * 2; frame++) {
-				const expected = recording.pcm[topology === 'mono' ? 0 : channel]![frame]! * (topology === 'mono' ? Math.SQRT1_2 : 1);
-				if (!(Math.abs(before[channel]![frame]! - expected) < 1e-6)) assert.fail(`Independent baseline channel${channel}/frame${frame}: ${before[channel]![frame]} versus ${expected}`);
+				const expected = recording.pcm[topology === 'mono' ? 0 : channel][frame] * (topology === 'mono' ? Math.SQRT1_2 : 1);
+				if (!(Math.abs(before[channel][frame] - expected) < 1e-6)) assert.fail(`Independent baseline channel${channel}/frame${frame}: ${before[channel][frame]} versus ${expected}`);
 			}
 			const effectType = effectName === 'Tremolo' ? 'tremolo' : 'audacity-invert';
 			const effectId = controller.actions.effects.add({ scope: 'track', trackId: targetTrackId, type: effectType }); assert.ok(effectId);
@@ -135,10 +135,10 @@ for (const effectName of ['Tremolo', 'Invert'] as const) for (const topology of 
 			assert.equal(controller.getSnapshot().history.undoEntries.length, beforeHistory + (effectName === 'Tremolo' ? 2 : 1));
 			const after = await render(), afterRms = after.map(rms);
 			for (let channel = 0; channel < 2; channel++) {
-				assert.ok(Math.abs(afterRms[channel]! - beforeRms[channel]!) < .005);
+				assert.ok(Math.abs(afterRms[channel] - beforeRms[channel]) < .005);
 				for (let frame = 0; frame < RECORDING_FRAMES; frame++) {
-					const expected = before[channel]![frame]! * (effectName === 'Invert' ? -1 : 1);
-					if (!(Math.abs(after[channel]![frame]! - expected) < 1e-6)) assert.fail(`Whole rendered ${effectName} channel${channel}/frame${frame}: ${after[channel]![frame]} versus ${expected}`);
+					const expected = before[channel][frame] * (effectName === 'Invert' ? -1 : 1);
+					if (!(Math.abs(after[channel][frame] - expected) < 1e-6)) assert.fail(`Whole rendered ${effectName} channel${channel}/frame${frame}: ${after[channel][frame]} versus ${expected}`);
 				}
 			}
 			const stats = native.snapshot(); assert.ok(stats.offlineContexts >= 2);

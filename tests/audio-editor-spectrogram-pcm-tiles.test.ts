@@ -77,7 +77,7 @@ test('spectrogram PCM tiles stay bounded, sequential, and aligned with global ca
 	assert.ok(requests.every(([start, end]) => end - start <= 124),
 		'leave room for the source requester\'s two-frame padding at both ends');
 	assert.deepEqual(analyzedPixels, createFixtureArray(16, (index) => index * 4));
-	const columns = result.channels[0]!;
+	const columns = result.channels[0];
 	assert.equal(columns.length, 16);
 	for (let index = 0; index < columns.length; index += 1) {
 		const center = index * 40;
@@ -122,7 +122,7 @@ test('spectrogram tile sizing follows stretched reverse source geometry', async 
 	assert.ok(result);
 	assert.ok(requests.length > 1);
 	assert.ok(requests.every(([start, end]) => end - start <= 124));
-	assert.deepEqual(result.channels[0]!.map((column) => column[0]),
+	assert.deepEqual(result.channels[0].map((column) => column[0]),
 		createFixtureArray(16, (index) => samples[1_279 - index * 80]));
 });
 
@@ -185,7 +185,7 @@ test('spectrogram tiles bound nonlinear warp requests by mapped source frames', 
 	assert.ok(result);
 	assert.ok(spans.length > 1);
 	assert.ok(spans.every((span) => span <= 252));
-	assert.deepEqual(result.channels[0]!.map((column) => column[0]),
+	assert.deepEqual(result.channels[0].map((column) => column[0]),
 		[0, 20 / 320, 40 / 320, 180 / 320].map(Math.fround));
 });
 
@@ -219,14 +219,14 @@ test('PFFFT retains a sustained tone through the first, middle, and last streame
 	assert.ok(result);
 	assert.ok(ranges.length > 1);
 	assert.ok(ranges.every(([start, end]) => end - start <= 262_140));
-	const columns = result.channels[0]!;
+	const columns = result.channels[0];
 	assert.equal(columns.length, 24);
-	assert.equal(columns[1]!.length, 256);
-	const toneEnergies = [columns[1]![10]!, columns[12]![10]!, columns[23]![10]!];
+	assert.equal(columns[1].length, 256);
+	const toneEnergies = [columns[1][10], columns[12][10], columns[23][10]];
 	assert.ok(toneEnergies.every((energy) => energy > 0.001));
 	assert.ok(Math.min(...toneEnergies) / Math.max(...toneEnergies) > 0.9,
 		`the same tone must retain comparable energy across PCM tiles: ${toneEnergies}`);
-	assert.ok(columns[0]![10]! > toneEnergies[0]! * 0.4,
+	assert.ok(columns[0][10] > toneEnergies[0] * 0.4,
 		'the actual clip start retains spectral energy with half a centered window');
 });
 
@@ -257,7 +257,7 @@ test('a highly zoomed projected slice reads centered FFT context without shiftin
 	});
 	assert.ok(result);
 	assert.deepEqual(requests, [[4_872, 5_176]]);
-	const columns = result.channels[0]!;
+	const columns = result.channels[0];
 	assert.equal(columns.length, 25);
 	assert.deepEqual(columns[0], [samples[4_872], samples[5_127]]);
 	assert.deepEqual(columns[24], [samples[4_920], samples[5_175]]);
@@ -290,7 +290,7 @@ test('a projected slice at the clip end keeps left FFT context inside the clip',
 	});
 	assert.ok(result);
 	assert.deepEqual(requests, [[9_822, 10_000]]);
-	const columns = result.channels[0]!;
+	const columns = result.channels[0];
 	assert.deepEqual(columns[0], [samples[9_822], 0]);
 	assert.deepEqual(columns[24], [samples[9_870], 0]);
 });
@@ -318,9 +318,9 @@ test('PFFFT paints a short projected tone at interior and final clip positions',
 			},
 		});
 		assert.ok(result);
-		const columns = result.channels[0]!;
+		const columns = result.channels[0];
 		assert.equal(columns.length, 25);
-		const energies = [columns[0]![0]!, columns[12]![0]!, columns[24]![0]!];
+		const energies = [columns[0][0], columns[12][0], columns[24][0]];
 		assert.ok(energies.every((energy) => energy > 0.001),
 			`short view ${startFrame}-${endFrame} lost tone energy: ${energies}`);
 		assert.ok(Math.min(...energies) / Math.max(...energies) > minimumRatio,
@@ -347,8 +347,8 @@ test('PFFFT completes every streamed column for a fractional clip width', async 
 	});
 	assert.ok(result);
 	assert.ok(requests > 1, 'the source must pass through several bounded PCM tiles');
-	const columns = result.channels[0]!;
+	const columns = result.channels[0];
 	assert.equal(columns.length, 97, 'the last partial display pixel still needs its FFT column');
-	assert.equal(columns[48]!.indexOf(Math.max(...columns[48]!)), 10, 'the tone stays at 937.5 Hz');
-	assert.ok(columns[96]![10]! > columns[48]![10]! * 0.4, 'the final partial pixel retains the tone');
+	assert.equal(columns[48].indexOf(Math.max(...columns[48])), 10, 'the tone stays at 937.5 Hz');
+	assert.ok(columns[96][10] > columns[48][10] * 0.4, 'the final partial pixel retains the tone');
 });

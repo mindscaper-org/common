@@ -44,8 +44,8 @@ test('legacy libraries keep their entries and receive defaults once', async () =
 
 test('renamed and deleted default macros stay changed after storage and initialization', async () => {
 	const library = await createDefaultEffectMacroLibrary();
-	const restoration = library.macros[0]!;
-	const fadeEnds = library.macros[1]!;
+	const restoration = library.macros[0];
+	const fadeEnds = library.macros[1];
 	const edited = saveEffectMacro(library, {
 		macro: { ...restoration, name: 'My restoration', effects: [{ type: 'audacity-invert' }] },
 	}).state as EffectMacroLibraryState;

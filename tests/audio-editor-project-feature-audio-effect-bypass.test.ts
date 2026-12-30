@@ -120,7 +120,7 @@ test('selected product schemas retain the inherited audio-effect playback projec
 
 test('the projector ignores unsupported dispositions, unknown IDs, future schemas, and missing effects', () => {
 	const input = project();
-	input.tracks[0]!.effects = [effect('missing-effect', 'missing', { bypassed: true })];
+	input.tracks[0].effects = [effect('missing-effect', 'missing', { bypassed: true })];
 	for (const candidate of [
 		report({ availability: 'unknown' }),
 		report({ declaredDisposition: 'rendered-fallback', disposition: 'rendered-fallback' }),

@@ -93,9 +93,9 @@ test('balanced execution partitions whole suite batches exactly once and determi
 	assert.deepEqual([...partition.values()].flat().sort(), nodeTests.sort());
 	assert.deepEqual(partition, partitionModuleTestSuites([...suites].reverse(), slots));
 	const weights = Object.assign({}, ...suites.map(suite => suite.weights)) as Record<string, number>;
-	const loads = [...partition.values()].map(files => files.reduce((sum, file) => sum + weights[file]!, 0));
+	const loads = [...partition.values()].map(files => files.reduce((sum, file) => sum + weights[file], 0));
 	assert.ok(Math.max(...loads) - Math.min(...loads) <= Math.max(...Object.values(weights)));
 	assert.throws(() => partitionModuleTestSuites(suites, []), /slot/iu);
 	assert.throws(() => partitionModuleTestSuites(suites, ['one', 'one']), /slot/iu);
-	assert.throws(() => buildModuleTestSuites({ policy, snapshot, nodeTests: [...nodeTests, nodeTests[0]!], browserTests: [] }), /duplicate/iu);
+	assert.throws(() => buildModuleTestSuites({ policy, snapshot, nodeTests: [...nodeTests, nodeTests[0]], browserTests: [] }), /duplicate/iu);
 });

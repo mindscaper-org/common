@@ -244,8 +244,8 @@ function twoAudioTrackOptions(): Record<string, unknown> {
 	const sources = options.sources as Record<string, unknown>[];
 	const clips = options.clips as Record<string, unknown>[];
 	const tracks = options.tracks as Record<string, unknown>[];
-	const sequence = (options.sequences as Record<string, unknown>[])[0]!;
-	tracks[1]!.id = 'alpha-track';
+	const sequence = (options.sequences as Record<string, unknown>[])[0];
+	tracks[1].id = 'alpha-track';
 	(sequence.trackIds as string[])[1] = 'alpha-track';
 	sources.push({
 		kind: 'audio', id: 'Z-source', name: 'Z', storageKey: 'Z-source',
@@ -270,9 +270,9 @@ function twoVideoSourceOptions(): Record<string, unknown> {
 	const sources = options.sources as Record<string, unknown>[];
 	const clips = options.clips as Record<string, unknown>[];
 	const projectBin = options.projectBin as { clips: Record<string, unknown>[] };
-	sources[0]!.id = 'alpha-source';
-	clips[0]!.sourceId = 'alpha-source';
-	projectBin.clips[0]!.sourceId = 'alpha-source';
+	sources[0].id = 'alpha-source';
+	clips[0].sourceId = 'alpha-source';
+	projectBin.clips[0].sourceId = 'alpha-source';
 	sources.push(createVideoSource({
 		id: 'Z-source', name: 'Z', storageKey: 'Z-source', mimeType: 'video/mp4',
 		contentSha256: '34'.repeat(32), frameCount: 48_000, sampleFrameCount: 48_000,

@@ -30,13 +30,13 @@ for (const [operation, modelRate, mono] of [
 			assert.equal(geometry.frameCount, Math.round(frames * modelRate / inputRate));
 			let offset = 0, squaredError = 0, count = 0;
 			await streamWavBlobPcm(body, { chunkFrames: 521, onChunk: (planes: Float32Array[]) => {
-				for (let c = 0; c < planes.length; c++) for (let i = 0; i < planes[c]!.length; i++) {
+				for (let c = 0; c < planes.length; c++) for (let i = 0; i < planes[c].length; i++) {
 					const frame = offset + i;
 					if (frame < 100 || frame >= geometry.frameCount - 100) continue;
 					const expected = (mono ? .3 : c === 0 ? .4 : .2) * Math.sin(2 * Math.PI * 997 * frame / modelRate);
-					squaredError += (planes[c]![i]! - expected) ** 2; count++;
+					squaredError += (planes[c][i] - expected) ** 2; count++;
 				}
-				offset += planes[0]!.length;
+				offset += planes[0].length;
 			} });
 			assert.equal(offset, geometry.frameCount);
 			assert.ok(Math.sqrt(squaredError / count) < .001, `${inputRate} Hz RMS ${Math.sqrt(squaredError / count)}`);
@@ -71,7 +71,7 @@ test('long assistance preparation writes bounded chunks to a disposable spool an
 
 	assert.equal(closed, 1);
 	assert.equal(aborted, 0);
-	assert.equal(writes[0]!.byteLength, 44);
+	assert.equal(writes[0].byteLength, 44);
 	assert.ok(writes.slice(1).every((chunk) => chunk.byteLength <= 65_536 * 4));
 	assert.equal((await inspectWavBlobPcm(body)).frameCount, 131_072);
 	await releaseLocalAssistancePreparedAudioWave(body);

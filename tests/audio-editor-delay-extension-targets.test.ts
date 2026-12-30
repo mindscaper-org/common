@@ -30,6 +30,6 @@ for (const duration of ['keep', 'extend'] as const) test(`Delay ${duration} admi
 	try {
 		await service.applySelectedAudacityEffect();
 		assert.deepEqual(processed.map(result => result.target.track.id), duration === 'extend' ? ['first', 'later'] : ['first']);
-		assert.deepEqual(processed.map(result => result.channels[0]!.length), duration === 'extend' ? [2 * rate, 2 * rate] : [rate]);
+		assert.deepEqual(processed.map(result => result.channels[0].length), duration === 'extend' ? [2 * rate, 2 * rate] : [rate]);
 	} finally { lifetime.beginDisposal(); lifetime.finishDisposal(); }
 });

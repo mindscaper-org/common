@@ -89,6 +89,6 @@ for (const type of ['audacity-phaser', 'audacity-wahwah'] as const) {
 		processor.process([input], [actual]);
 		reference.process([input], [expected]);
 		assert.ok(expected.some(sample => Math.abs(sample) > .001));
-		assert.ok(actual.every((sample, frame) => Math.abs(sample - expected[frame]!) < 1e-6));
+		assert.ok(actual.every((sample, frame) => Math.abs(sample - expected[frame]) < 1e-6));
 	});
 }

@@ -48,7 +48,7 @@ test('Survey preregistered refs stage one fit and independent asymmetric alpha t
 	assert.deepEqual(presentation.snapshot().targets.map(target => [target.photoId, target.tier, target.status]),
 		[['a', 'fit-screen', 'ready'], ['b', 'thumbnail', 'ready'], ['c', 'thumbnail', 'ready']]);
 	assert.equal(presentation.snapshot().thumbnailBytes, 32); assert.equal(presentation.snapshot().fitScreenBytes, 16);
-	assert.deepEqual(Object.keys(presentation.snapshot().targets[0]!), ['photoId', 'tier', 'status', 'error', 'notices']);
+	assert.deepEqual(Object.keys(presentation.snapshot().targets[0]), ['photoId', 'tier', 'status', 'error', 'notices']);
 	await presentation.close(); assert.equal(painted.size, 0);
 });
 
@@ -172,17 +172,17 @@ test('64 real staged Survey frames retain exactly79MiB, bounded to one2048fit an
 test('Survey refuses oversized, forged staging and lying paint receipts, and continues independent valid tiles', async () => {
 	const { presentation, painted } = owner(); presentation.attachSurvey('a', 'fit-screen', canvas()); presentation.attachSurvey('b', 'thumbnail', canvas());
 	presentation.setSurveyView({ readPreview: (id, tier) => Promise.resolve(id === 'a' ? ready(id, tier, 2049, 2048) : ready(id, tier)), photoIds: ['a', 'b'], focusedPhotoId: 'a' });
-	await presentation.drain(); assert.equal(painted.size, 1); assert.equal(presentation.snapshot().fitScreenBytes, 0); assert.equal(presentation.snapshot().targets[0]!.status, 'failed');
+	await presentation.drain(); assert.equal(painted.size, 1); assert.equal(presentation.snapshot().fitScreenBytes, 0); assert.equal(presentation.snapshot().targets[0].status, 'failed');
 	presentation.setSurveyView({ readPreview: (id, tier) => Promise.resolve(id === 'b' ? ready(id, tier, 513, 512) : ready(id, tier)), photoIds: ['a', 'b'], focusedPhotoId: 'a' });
-	await presentation.drain(); assert.equal(painted.size, 1); assert.equal(presentation.snapshot().thumbnailBytes, 0); assert.equal(presentation.snapshot().targets[1]!.status, 'failed'); await presentation.close();
+	await presentation.drain(); assert.equal(painted.size, 1); assert.equal(presentation.snapshot().thumbnailBytes, 0); assert.equal(presentation.snapshot().targets[1].status, 'failed'); await presentation.close();
 	let paints = 0;
 	const forged = new PixelPreviewPresentationV1({ stage: (_request, consume) => { consume({ descriptor: ready('a', 'fit-screen', 2049, 2048).preview.descriptor, pixels: new Uint8Array(2049 * 2048 * 4) }); return Promise.resolve(); },
 		paint: () => { paints++; return { width: 2, height: 2, byteLength: 16 }; }, clear: target => { target.width = 0; target.height = 0; } });
 	forged.attachSurvey('a', 'fit-screen', canvas()); forged.setSurveyView({ readPreview, photoIds: ['a'], focusedPhotoId: 'a' }); await forged.drain();
-	assert.equal(paints, 0); assert.equal(forged.snapshot().targets[0]!.status, 'failed'); await forged.close();
+	assert.equal(paints, 0); assert.equal(forged.snapshot().targets[0].status, 'failed'); await forged.close();
 	const lying = new PixelPreviewPresentationV1({ paint: () => ({ width: 2, height: 2, byteLength: 1 }), clear: target => { target.width = 0; target.height = 0; } });
 	lying.attachSurvey('a', 'fit-screen', canvas()); lying.setSurveyView({ readPreview, photoIds: ['a'], focusedPhotoId: 'a' }); await lying.drain();
-	assert.equal(lying.snapshot().fitScreenBytes, 0); assert.equal(lying.snapshot().targets[0]!.status, 'failed'); await lying.close();
+	assert.equal(lying.snapshot().fitScreenBytes, 0); assert.equal(lying.snapshot().targets[0].status, 'failed'); await lying.close();
 });
 
 test('Survey does not traverse original-bearing payloads and leaves other preview demand available', async () => {
@@ -190,7 +190,7 @@ test('Survey does not traverse original-bearing payloads and leaves other previe
 	presentation.attachSurvey('a', 'fit-screen', canvas()); presentation.attachSurvey('b', 'thumbnail', canvas());
 	presentation.setSurveyView({ readPreview: (id, tier) => Promise.resolve(id === 'a' ? { ...ready(id, tier), original: Object.defineProperty({}, 'bytes', { get: () => { originals++; throw new Error('Original traversal'); } }) } : ready(id, tier)),
 		photoIds: ['a', 'b'], focusedPhotoId: 'a' });
-	await presentation.drain(); assert.equal(originals, 0); assert.equal(painted.size, 1); assert.equal(presentation.snapshot().targets[0]!.status, 'failed'); await presentation.close();
+	await presentation.drain(); assert.equal(originals, 0); assert.equal(painted.size, 1); assert.equal(presentation.snapshot().targets[0].status, 'failed'); await presentation.close();
 });
 
 test('Survey close clears every target despite one native failure and joins held staging cleanup before rejection', async () => {

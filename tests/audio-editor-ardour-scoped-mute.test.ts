@@ -21,13 +21,13 @@ for (const { points, muted, post, automated, active } of profiles) test(`Ardour 
 			new File([ardourScopedMuteSession(points, muted, post, automated, active)], 'Scoped mute.ardour', { type: 'application/xml' }),
 			new File([Uint8Array.from(encodeWav([new Float32Array(4800).fill(.125), new Float32Array(4800)], { sampleRate: 48000, float: true }))], 'voice.wav', { type: 'audio/wav' }),
 		]);
-		const pcm = audioBufferChannels(await engine.renderMix({ startFrame: 0, endFrame: 4800, includeTail: false }))[0]!;
+		const pcm = audioBufferChannels(await engine.renderMix({ startFrame: 0, endFrame: 4800, includeTail: false }))[0];
 		for (const frame of [1200, 3600]) {
 			const mute = automated ? frame >= 2400 : muted;
 			const main = mute && points.includes('Main') ? 0 : .125;
 			const cue = mute && points.includes(post ? 'PostFader' : 'PreFader') ? 0 : .0625;
 			const expected = active ? main + cue : 0;
-			assert.ok(Math.abs(pcm[frame]! - expected) < .00001, `sample ${frame}: ${pcm[frame]} must equal ${expected}`);
+			assert.ok(Math.abs(pcm[frame] - expected) < .00001, `sample ${frame}: ${pcm[frame]} must equal ${expected}`);
 		}
 	} finally { await controller.dispose(); await native.dispose(); }
 });

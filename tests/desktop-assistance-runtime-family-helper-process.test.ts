@@ -138,14 +138,14 @@ test('the helper entry composes the authenticated utility shell with one worker-
 	await until(() => messages.length === 1);
 	helper.handleMessage({ protocolVersion: 1, type: 'job', request: request() });
 	assert.equal(starts.length, 1);
-	assert.ok(starts[0]![0] instanceof URL);
-	assert.match((starts[0]![0] as URL).pathname,
+	assert.ok(starts[0][0] instanceof URL);
+	assert.match((starts[0][0] as URL).pathname,
 		/assistance-runtime-family-inference-worker\.js$/u);
-	assert.deepEqual(starts[0]![1], { ...request(), descriptor: descriptor() });
-	threads[0]!.emit('message', { protocolVersion: 1, type: 'error', jobId: JOB_ID,
+	assert.deepEqual(starts[0][1], { ...request(), descriptor: descriptor() });
+	threads[0].emit('message', { protocolVersion: 1, type: 'error', jobId: JOB_ID,
 		familyId: 'onnxruntime-node', task: 'shot-detection',
 		error: { name: 'Error', message: 'adapter unavailable', code: 'ADAPTER_UNAVAILABLE' } });
-	threads[0]!.emit('exit', 0);
+	threads[0].emit('exit', 0);
 	await until(() => messages.length === 2);
 	assert.deepEqual(messages[1], { protocolVersion: 1, type: 'error', jobId: JOB_ID,
 		familyId: 'onnxruntime-node', task: 'shot-detection',

@@ -20,9 +20,9 @@ function wire() {
 	const sent: string[] = [];
 	const port = (index: number): ProjectTransferPort => ({
 		post: (data, targetOrigin) => { sent.push((data as { kind: string }).kind); queueMicrotask(() => {
-			for (const listener of subscribers[1 - index]!) listener({ origin: 'https://peer.example', data });
+			for (const listener of subscribers[1 - index]) listener({ origin: 'https://peer.example', data });
 		}); assert.equal(targetOrigin, 'https://peer.example'); },
-		subscribe: (listener) => { subscribers[index]!.add(listener); return () => { subscribers[index]!.delete(listener); }; },
+		subscribe: (listener) => { subscribers[index].add(listener); return () => { subscribers[index].delete(listener); }; },
 	});
 	return { sender: port(0), receiver: port(1), sent };
 }
@@ -70,7 +70,7 @@ test('peer abort cancels a downstream archive warning before project publication
 	const receiving = receiveTransferArchives({ runtime: { ...baseRuntime, importBundle: async (request) => {
 		importSignal = request.signal;
 		await confirmFileSizeWarning(bytes.byteLength, 1, 'Project document', {
-			signal: request.signal, confirmFileSizeWarning: () => new Promise<boolean>((resolve) => { approve = resolve; }),
+			signal: request.signal, confirmFileSizeWarning: () => new Promise((resolve) => { approve = resolve; }),
 		});
 		published += 1; return baseRuntime.importBundle(request);
 	} }, store: new FakeStore(), port: ports.receiver, targetOrigin: 'https://peer.example',

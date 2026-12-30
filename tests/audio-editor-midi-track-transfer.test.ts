@@ -33,7 +33,7 @@ for (const command of [
 		assert.deepEqual(destination.opaqueExtensions.unrelated, { kept: true });
 		assert.ok(midiDocumentFromProject(moved).tracks.some(track => track.notes.length === 1));
 		const edited = applyEditorCommand(moved, { type: 'midi/clip-set', clipId: 'clip', sourceId: 'source',
-			sourceDurationFrames: 96_000, data: { version: 1, notes: [{ ...readMidiClip(moved.clips[0])!.notes[0]!, pitch: 67 }] } });
+			sourceDurationFrames: 96_000, data: { version: 1, notes: [{ ...readMidiClip(moved.clips[0])!.notes[0], pitch: 67 }] } });
 		assert.equal(readMidiClip(edited.clips[0])?.notes[0]?.pitch, 67);
 		assert.equal(readMidiTrack(original.tracks[1]), null);
 	});
@@ -41,10 +41,10 @@ for (const command of [
 
 test('moving a clip preserves an existing target instrument and leaves ordinary audio untagged', () => {
 	const original = fixture();
-	const targetMidi = createAudioEditorProjectV17({ ...original, tracks: [original.tracks[0]!,
+	const targetMidi = createAudioEditorProjectV17({ ...original, tracks: [original.tracks[0],
 		{ ...createMidiTrack({ id: 'audio', instrument: 'sine' }) }] });
 	const move = { type: 'clip/move', clipId: 'clip', trackId: 'audio', timelineStartFrame: 0 } as const;
 	assert.equal(readMidiTrack(applyEditorCommand(targetMidi, move).tracks[1])?.instrument, 'sine');
-	const ordinary = createAudioEditorProjectV17({ ...original, clips: [removeMidiClipData(original.clips[0]!)] });
+	const ordinary = createAudioEditorProjectV17({ ...original, clips: [removeMidiClipData(original.clips[0])] });
 	assert.equal(readMidiTrack(applyEditorCommand(ordinary, move).tracks[1]), null);
 });

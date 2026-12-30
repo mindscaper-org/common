@@ -34,10 +34,10 @@ test(`looped spectrogram FFT context retains reverse=${reversed} offset=${offset
 	});
 	assert.ok(result);
 	assert.ok(spans.length > 1);
-	const reference = createSpectrogramSampleViews([samples], clip, {})[0]!;
-	for (const [pixel, column] of result.channels[0]!.entries()) {
+	const reference = createSpectrogramSampleViews([samples], clip, {})[0];
+	for (const [pixel, column] of result.channels[0].entries()) {
 		for (const [index, relative] of [-16, 0, 15].entries()) {
-			assert.ok(Math.abs(column[index]! - reference.sampleAt(pixel * 10 + relative)) < 1e-7,
+			assert.ok(Math.abs(column[index] - reference.sampleAt(pixel * 10 + relative)) < 1e-7,
 				`pixel ${pixel}, context ${relative} must match the complete source view`);
 		}
 	}

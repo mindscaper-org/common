@@ -59,7 +59,7 @@ test('Blender add-on imports and reloads actual WAV strips in a real Blender pro
 		stemProject: (source, trackId) => ({ ...source, tracks: source.tracks.filter(({ id }) => id === trackId) }),
 		tailFrames: () => 0, renderSnapshot: async (_source, range) => ({ channels: [new Float32Array(range.endFrame).fill(0.25)] }),
 	}, { bridge, sessionId, projectId: project.id, revision: project.revision });
-	const directory = join(parent, (await readdir(parent))[0]!);
+	const directory = join(parent, (await readdir(parent))[0]);
 	const actualBundle = spawnSync(process.env.BLENDER_EXECUTABLE ?? 'blender', [
 		'--background', '--factory-startup', '--python-exit-code', '1', '--python', FIXTURE, '--', ADDON, 'bundle', directory,
 	], { encoding: 'utf8', timeout: 60_000, env: { ...process.env, PYTHONDONTWRITEBYTECODE: '1' } });

@@ -25,17 +25,17 @@ const document = createSoundscaperProject({ id: 'source-trim', now: '2026-10-09T
 			{ outer: 48_000, source: 48_000, mode: 'forward' },
 		] } })],
 });
-const clip = resolveRuntimeClipProjection(document, document.clips[0]!);
+const clip = resolveRuntimeClipProjection(document, document.clips[0]);
 
 test('Source extension restores a hidden marker and its original output timing', () => {
 	const shortened = applySoundscaperProjectCommand(document, { type: 'clip/trim', clipId: clip.id,
 		sourceRange: true, ...clipSourceTrim(clip, source, document.sampleRate, 'end', 33_600, document) });
-	const shortClip = resolveRuntimeClipProjection(shortened, shortened.clips[0]!);
+	const shortClip = resolveRuntimeClipProjection(shortened, shortened.clips[0]);
 	const changes = clipSourceTrim(shortClip, source, document.sampleRate, 'end', source.frameCount, shortened);
 	assert.equal(changes.durationFrames, 48_000);
 	const restored = applySoundscaperProjectCommand(shortened, { type: 'clip/trim', clipId: clip.id,
 		sourceRange: true, ...changes });
-	const map = normalizeAudioWarpMap(restored.clips[0]!.warpMap);
+	const map = normalizeAudioWarpMap(restored.clips[0].warpMap);
 	for (const point of normalizeAudioWarpMap(clip.warpMap).points) assert.ok(map.points.some(candidate =>
 		candidate.outer.num === point.outer.num && candidate.outer.den === point.outer.den
 		&& candidate.source.num === point.source.num && candidate.source.den === point.source.den));
@@ -55,13 +55,13 @@ test('Source trimming resolves a musical warp through the project tempo authorit
 				{ outer: 2, source: 48_000, mode: 'forward' },
 			] } })],
 	});
-	const runtime = resolveRuntimeClipProjection(musical, musical.clips[0]!);
+	const runtime = resolveRuntimeClipProjection(musical, musical.clips[0]);
 	const changes = clipSourceTrim(runtime, source, musical.sampleRate, 'end', 43_200, musical);
 	assert.equal(changes.durationFrames, 38_400);
 	const edited = applySoundscaperProjectCommand(musical, { type: 'clip/trim', clipId: runtime.id,
 		sourceRange: true, ...changes });
-	assert.deepEqual(edited.clips[0]!.musicalDurationBeats, { num: 8, den: 5 });
-	assert.deepEqual(edited.clips[0]!.musicalStartBeat, { num: 0, den: 1 });
+	assert.deepEqual(edited.clips[0].musicalDurationBeats, { num: 8, den: 5 });
+	assert.deepEqual(edited.clips[0].musicalStartBeat, { num: 0, den: 1 });
 });
 
 test('source trimming a stretched clip preserves anchors within the same output sample', () => {
@@ -75,12 +75,12 @@ test('source trimming a stretched clip preserves anchors within the same output 
 				{ outer: 4, source: 4, mode: 'forward' },
 			] } })],
 	});
-	const runtime = resolveRuntimeClipProjection(short, short.clips[0]!);
+	const runtime = resolveRuntimeClipProjection(short, short.clips[0]);
 	const changes = clipSourceTrim(runtime, source, short.sampleRate, 'end', 3, short);
 	const edited = applySoundscaperProjectCommand(short, { type: 'clip/trim', clipId: runtime.id, sourceRange: true, ...changes });
-	const points = normalizeAudioWarpMap(edited.clips[0]!.warpMap).points;
+	const points = normalizeAudioWarpMap(edited.clips[0].warpMap).points;
 	assert.deepEqual(points.map(point => point.source.num), [0, 1, 2, 3]);
-	assert.ok(points[1]!.outer.num / points[1]!.outer.den < points[2]!.outer.num / points[2]!.outer.den);
+	assert.ok(points[1].outer.num / points[1].outer.den < points[2].outer.num / points[2].outer.den);
 	assert.equal(points.at(-1)?.outer.num, changes.durationFrames);
 });
 
@@ -93,7 +93,7 @@ for (const [edge, frame, expectedDuration, outputOffset] of [
 	assert.equal(changes.durationFrames, expectedDuration);
 	const edited = applySoundscaperProjectCommand(document, { type: 'clip/trim', clipId: clip.id,
 		sourceRange: true, ...changes });
-	const result = resolveRuntimeClipProjection(edited, edited.clips[0]!);
+	const result = resolveRuntimeClipProjection(edited, edited.clips[0]);
 	assert.equal(result.timelineStartFrame, clip.timelineStartFrame);
 	assert.equal(result.durationFrames, expectedDuration);
 	for (const outer of [0, 1200, 4800, 19_200]) {

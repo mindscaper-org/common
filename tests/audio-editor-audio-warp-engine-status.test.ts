@@ -89,7 +89,7 @@ test('missing realtime acceleration plays bounded exact PCM matching the shared 
 			const exactProject = project as ReturnType<typeof warpProject>;
 			return { channels: renderExactAudioWarpPcm(
 				exactProject,
-				exactProject.clips[0]! as Parameters<typeof renderExactAudioWarpPcm>[1],
+				exactProject.clips[0] as Parameters<typeof renderExactAudioWarpPcm>[1],
 				{ startFrame: Number(startFrame), endFrame: Number(endFrame), sourceSampleRate: 48_000 },
 				[sourcePcm],
 			), sampleRate: 48_000 };
@@ -102,10 +102,10 @@ test('missing realtime acceleration plays bounded exact PCM matching the shared 
 	assert.ok(initialRenders > 0);
 	assert.deepEqual(events, ['resume', 'start:0:0']);
 	const expectedLive = renderRealtimeAudioWarpPcmProjection(
-		warpProject(), warpProject().clips[0]! as Parameters<typeof renderRealtimeAudioWarpPcmProjection>[1],
+		warpProject(), warpProject().clips[0] as Parameters<typeof renderRealtimeAudioWarpPcmProjection>[1],
 		{ startFrame: 0, endFrame: 4, sourceSampleRate: 48_000 }, [sourcePcm],
-	)[0]!;
-	assertSignalWithinBudget(played[0]!, expectedLive);
+	)[0];
+	assertSignalWithinBudget(played[0], expectedLive);
 	assert.equal(engine.getState().state, 'playing');
 	engine.stop();
 	events.length = 0;
@@ -149,11 +149,11 @@ test('exact sink windows preserve late-range dry gain/pan continuity and stable 
 	assert.equal(whole.length, 2);
 	assert.equal(whole[0]?.length, 50_000);
 	assertSignalWithinBudget(whole[0], fixtureSignal(50_000, 0, 50_000));
-	assertSignalWithinBudget(whole[1]!, fixtureSignal(50_000, 1, 50_000));
+	assertSignalWithinBudget(whole[1], fixtureSignal(50_000, 1, 50_000));
 	assert.ok(renderCalls.length > 0);
 	for (let index = 0; index < renderCalls.length; index += 1) {
-		const call = renderCalls[index]!;
-		assert.equal(call.startFrame, index ? renderCalls[index - 1]!.endFrame : 50_000);
+		const call = renderCalls[index];
+		assert.equal(call.startFrame, index ? renderCalls[index - 1].endFrame : 50_000);
 		assert.equal(call.captureStartFrame, call.startFrame);
 		assert.ok(Number(call.endFrame) > Number(call.startFrame));
 	}
@@ -162,7 +162,7 @@ test('exact sink windows preserve late-range dry gain/pan continuity and stable 
 	renderCalls.length = 0;
 	const stem = await collectExactSink(engine, 'track', { startFrame: 50_000, endFrame: 100_000, preRollFrames: 80_000 });
 	assert.equal(stem.length, 1);
-	assertSignalWithinBudget(stem[0]!, fixtureSignal(50_000, 0, 50_000));
+	assertSignalWithinBudget(stem[0], fixtureSignal(50_000, 0, 50_000));
 	assert.ok(renderCalls.every((call) => call.trackId === 'track'));
 	await engine.dispose();
 });
@@ -247,14 +247,14 @@ test('exact playback retains only the current and one prefetched window', async 
 	assert.equal(scheduledSources.length, 2);
 
 	context.currentTime = 5;
-	scheduledSources[0]!.onended?.();
+	scheduledSources[0].onended?.();
 	await settleMicrotasks();
 	assert.equal(renders, 3, 'A cleanup admits exactly the next C window');
 	assert.equal(scheduledSources.length, 3);
 	assert.equal(scheduledSources.filter(({ active }) => active).length, 2);
 
 	context.currentTime = 10;
-	scheduledSources[1]!.onended?.();
+	scheduledSources[1].onended?.();
 	await settleMicrotasks();
 	assert.equal(renders, 4, 'B cleanup admits the final D window');
 	assert.equal(scheduledSources.filter(({ active }) => active).length, 2);
@@ -472,7 +472,7 @@ async function collectExactSink(
 	const output = Array.from({ length: result.channelCount }, () => new Float32Array(result.frameCount));
 	let offset = 0;
 	for (const chunk of chunks) {
-		for (let channel = 0; channel < output.length; channel += 1) output[channel]!.set(chunk[channel]!, offset);
+		for (let channel = 0; channel < output.length; channel += 1) output[channel].set(chunk[channel], offset);
 		offset += chunk[0]?.length ?? 0;
 	}
 	return output;
@@ -490,7 +490,7 @@ function filteredFixtureSample(frame: number, channel: number): number {
 function assertSignalWithinBudget(actual: ArrayLike<number>, expected: Float32Array): void {
 	assert.equal(actual.length, expected.length);
 	for (let frame = 0; frame < expected.length; frame += 1) {
-		assert.ok(Math.abs(actual[frame]! - expected[frame]!) <= AUDIO_WARP_PCM_AMPLITUDE_ERROR_BUDGET,
+		assert.ok(Math.abs(actual[frame] - expected[frame]) <= AUDIO_WARP_PCM_AMPLITUDE_ERROR_BUDGET,
 			`signal error at frame ${frame}`);
 	}
 }
@@ -535,8 +535,8 @@ function audioContext(
 			const data = Array.from({ length: channels }, () => new Float32Array(frames));
 			return {
 				numberOfChannels: channels, length: frames, sampleRate,
-				getChannelData: (channel: number) => data[channel]!,
-				copyToChannel: (values: Float32Array, channel: number) => { data[channel]!.set(values); },
+				getChannelData: (channel: number) => data[channel],
+				copyToChannel: (values: Float32Array, channel: number) => { data[channel].set(values); },
 			};
 		},
 		createBufferSource: () => {

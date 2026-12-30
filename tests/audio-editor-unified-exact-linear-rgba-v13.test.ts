@@ -23,11 +23,11 @@ test('straight 50-percent alpha is premultiplied once and composited in linear l
 		displayWidth: 1, displayHeight: 1, outputWidth: 1, outputHeight: 1,
 		renderDescription: description(1),
 	});
-	assert.ok(Math.abs(source.pixels[0]! - 128 / 255) < 1e-12);
+	assert.ok(Math.abs(source.pixels[0] - 128 / 255) < 1e-12);
 	compositeUnifiedExactLinearFrameV13(backdrop, source, 'normal');
 	const encoded = encodeUnifiedExactLinearFrameV13(backdrop, 'srgb');
-	assert.ok(encoded[0]! >= 187 && encoded[0]! <= 188);
-	assert.ok(encoded[2]! >= 187 && encoded[2]! <= 188);
+	assert.ok(encoded[0] >= 187 && encoded[0] <= 188);
+	assert.ok(encoded[2] >= 187 && encoded[2] <= 188);
 	assert.equal(encoded[3], 255);
 });
 
@@ -41,8 +41,8 @@ test('a canonical half dissolve adds graded premultiplied layers before one outp
 		}));
 	}
 	const encoded = encodeUnifiedExactLinearFrameV13(target, 'srgb');
-	assert.ok(encoded[0]! >= 187 && encoded[0]! <= 188);
-	assert.ok(encoded[1]! >= 187 && encoded[1]! <= 188);
+	assert.ok(encoded[0] >= 187 && encoded[0] <= 188);
+	assert.ok(encoded[1] >= 187 && encoded[1] <= 188);
 	assert.equal(encoded[2], 0);
 	assert.equal(encoded[3], 255);
 });
@@ -121,11 +121,11 @@ test('exact placement agrees with premultiplied bilinear sampling across affine 
 				frame, sx * frame.width / 7 - 0.5, sy * frame.height / 5 - 0.5, channel,
 			) / 255);
 			const pixel = y * 9 + x;
-			const alpha = rgba[3]! * (geometry.opacity * 0.8) * (mask[pixel]! / 255);
-			for (let channel = 0; channel < 3; channel += 1) expected[pixel * 4 + channel] = rgba[channel]! * alpha;
+			const alpha = rgba[3] * (geometry.opacity * 0.8) * (mask[pixel] / 255);
+			for (let channel = 0; channel < 3; channel += 1) expected[pixel * 4 + channel] = rgba[channel] * alpha;
 			expected[pixel * 4 + 3] = alpha;
 		}
-		assert.ok(actual.pixels.every((value, index) => Math.abs(value - expected[index]!) <= 1e-12));
+		assert.ok(actual.pixels.every((value, index) => Math.abs(value - expected[index]) <= 1e-12));
 		assert.deepEqual(encodeUnifiedExactLinearFrameV13(actual, 'srgb'),
 			encodeUnifiedExactLinearFrameV13({ width: 9, height: 6, pixels: expected }, 'srgb'));
 	}

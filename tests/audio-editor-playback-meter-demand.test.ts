@@ -65,7 +65,7 @@ test('hidden legacy strips also skip reads, while armed tracks and master contin
 	assert.equal(legacyHidden.reads(), 0);
 	assert.equal(master.reads(), 1);
 	assert.equal(armed.reads(), 1);
-	assert.deepEqual(Object.keys(readings[0]!.tracks), ['armed']);
+	assert.deepEqual(Object.keys(readings[0].tracks), ['armed']);
 	release();
 });
 

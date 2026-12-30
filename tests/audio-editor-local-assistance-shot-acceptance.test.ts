@@ -194,7 +194,7 @@ test('rerunning shot detection in another mode replaces the prior stable marker 
 	const initial = commits[0] as Readonly<{
 		commands: readonly Readonly<{ annotation: Readonly<Record<string, unknown>> }>[];
 	}>;
-	const marker = initial.commands[0]!.annotation;
+	const marker = initial.commands[0].annotation;
 	current = authority([marker]);
 
 	await acceptance.acceptValidatedResult(accurateReviewed([
@@ -315,7 +315,7 @@ test('shot acceptance refuses source mismatch, model authority, stale selection,
 	}), /model-free/iu);
 	await assert.rejects(acceptance.acceptValidatedResult({
 		...reviewed(), outputs: [{ ...reviewed().outputs[0], review: {
-			...reviewed().outputs[0]!.review, sourceFrameCount: 241,
+			...reviewed().outputs[0].review, sourceFrameCount: 241,
 		} }],
 	}), /source-frame count/iu);
 	current = Object.freeze({

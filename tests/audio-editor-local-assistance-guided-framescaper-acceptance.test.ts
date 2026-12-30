@@ -156,7 +156,7 @@ test('Guided Highlights revalidates bounded review edits separately from authent
 	await availability.session.accept(['highlight-b']);
 	assert.equal((calls[0] as { result: ReturnType<typeof highlightResult> }).result
 		.proposals[1]?.title, 'Edited title');
-	const hostile = { ...draft, proposals: [{ ...draft.proposals[0]!, score: 1 }, draft.proposals[1]!] };
+	const hostile = { ...draft, proposals: [{ ...draft.proposals[0], score: 1 }, draft.proposals[1]] };
 	assert.throws(() => createLocalAssistanceGuidedResultAcceptance({
 		currentSelectionFence: () => primitiveFence(workflow, true),
 		acceptHighlightResult: async () => undefined,

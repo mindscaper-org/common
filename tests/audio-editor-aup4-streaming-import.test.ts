@@ -64,7 +64,7 @@ for (const differentRates of [false, true]) {
 						assert.ok(values.length <= AUP4_IMPORT_CHUNK_FRAMES);
 						assert.deepEqual(values, expected[channel]!.subarray(frames, frames + values.length));
 					}
-					frames += chunk[0]!.length;
+					frames += chunk[0].length;
 				}
 				assert.equal(frames, source.frameCount);
 			}

@@ -163,7 +163,7 @@ test('track-render manifests reject targets that cannot carry the relationship',
 
 	assert.throws(() => {
 		const requirements = manifest();
-		(requirements.requirements[0]!.fallback as Record<string, unknown>).sourceId = 'dry-source';
+		(requirements.requirements[0].fallback as Record<string, unknown>).sourceId = 'dry-source';
 		fixture(requirements);
 	}, /frameCount must equal the target track extent/iu);
 
@@ -256,7 +256,7 @@ test('the projection rechecks source geometry and reserved identity', () => {
 
 test('the umbrella refuses ambiguity and manifest drift, and gates on availability', () => {
 	const { project, report } = fixture();
-	const item = report.items[0]!;
+	const item = report.items[0];
 	assert.throws(
 		() => projectFeatureAudioRenderedFallbackPlayback(project, {
 			...report,
@@ -318,7 +318,7 @@ test('the integrity snapshot binds the target rack, lane, and claim identity', (
 	grownTracks[0] = {
 		...grownTracks[0],
 		effects: [
-			...(grownTracks[0]!.effects as readonly unknown[]),
+			...(grownTracks[0].effects as readonly unknown[]),
 			{ id: 'second-fx', type: 'compressor', enabled: false, params: {} },
 		],
 	};
@@ -332,7 +332,7 @@ test('the integrity snapshot binds the target rack, lane, and claim identity', (
 	const reorderedTracks = laneReordered.tracks as Array<Record<string, unknown>>;
 	reorderedTracks[0] = {
 		...reorderedTracks[0],
-		clipIds: [...(reorderedTracks[0]!.clipIds as readonly string[])].reverse(),
+		clipIds: [...(reorderedTracks[0].clipIds as readonly string[])].reverse(),
 	};
 	assert.equal(
 		sameCapturedProjectFallbackIntegrity(captured, captureProjectFallbackIntegrity(laneReordered)),

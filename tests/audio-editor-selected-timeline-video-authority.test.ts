@@ -92,7 +92,7 @@ function resolve(options: Readonly<{
 	readonly admitTargetClip?: (clip: Clip) => boolean;
 }>) {
 	const tracks = options.tracks ?? TRACKS;
-	return resolveSelectedTimelineVideoAuthority<Clip, Track>({
+	return resolveSelectedTimelineVideoAuthority({
 		selectedClipIds: options.selectedClipIds,
 		focusedClipId: options.focusedClipId,
 		clipForId: (clipId) => CLIPS.find(({ id }) => id === clipId) ?? null,

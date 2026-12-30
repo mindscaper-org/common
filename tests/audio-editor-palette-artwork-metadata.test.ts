@@ -24,7 +24,7 @@ function descriptor(bytes: Uint8Array): readonly number[] {
 
 function flacPicture(bytes: Uint8Array): Uint8Array {
 	for (let offset = 4; offset + 4 <= bytes.length;) {
-		const header = bytes[offset]!, size = bytes[offset + 1]! * 65_536 + bytes[offset + 2]! * 256 + bytes[offset + 3]!;
+		const header = bytes[offset], size = bytes[offset + 1] * 65_536 + bytes[offset + 2] * 256 + bytes[offset + 3];
 		if ((header & 127) === 6) return bytes.subarray(offset + 4, offset + 4 + size);
 		if (header & 128) break;
 		offset += 4 + size;

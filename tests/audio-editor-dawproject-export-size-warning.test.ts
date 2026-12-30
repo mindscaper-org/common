@@ -12,7 +12,7 @@ test('DAWproject export acceptance enters streaming PCM and rejection leaves it 
 	const clip = createAudioClip({ id: 'audio-clip', sourceId: source.id, durationFrames: 1_000, sourceDurationFrames: 1_000 });
 	const track = createAudioTrack({ id: 'audio-track', clipIds: [clip.id] });
 	const project = createCurrentAudioEditorProject({ id: 'project-a', sources: [source], clips: [clip], tracks: [track] });
-	const huge = { ...project, sources: [{ ...project.sources[0]!, frameCount: DAWPROJECT_BLOB_EXPORT_BYTE_LIMIT / 8 + 1 }] };
+	const huge = { ...project, sources: [{ ...project.sources[0], frameCount: DAWPROJECT_BLOB_EXPORT_BYTE_LIMIT / 8 + 1 }] };
 	for (const accept of [true, false]) {
 		let reads = 0;
 		let warnings = 0;

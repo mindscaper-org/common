@@ -13,7 +13,7 @@ test('trimming imported MIDI retains its device and port destination before the 
 			{ frame: 0, status: 0xff, metaType: 0x21, data: [2] }] }] }), { sampleRate: 8000 });
 	const f = midiServiceFixture();
 	const created = await f.service.importDocument(imported);
-	await f.service.resizeClip(created[0]!.clipId, { timelineStartFrame: 0, sourceStartFrame: 4000, durationFrames: 16_000 });
+	await f.service.resizeClip(created[0].clipId, { timelineStartFrame: 0, sourceStartFrame: 4000, durationFrames: 16_000 });
 	const output = parseMidiFile(writeMidiFile(midiDocumentFromProject({ ...f.project() })), { sampleRate: 8000 });
 	const events = output.tracks.find(track => track.notes.length)!.events ?? [];
 	assert.deepEqual(events.filter(event => event.metaType === 9 || event.metaType === 0x21), [

@@ -15,7 +15,7 @@ for (const [sampleRate, cutoff] of [[8_000, 3_800], [16_000, 7_600], [32_000, 15
 		const input = createFixtureSamples(sampleRate, (frame) => .4 * Math.sin(2 * Math.PI * cutoff * frame / sampleRate));
 		const output = applyMultibandCompressor([input], sampleRate, {
 			highCrossover: cutoff, lowRatio: 1, midRatio: 1, highRatio: 1, lowGain: -12, midGain: -12,
-		})[0]!;
+		})[0];
 		const actual = rms(output.subarray(sampleRate / 4)) / rms(input.subarray(sampleRate / 4));
 		const expected = Math.sqrt((1 + 10 ** (-12 / 10)) / 2);
 		assert.ok(Math.abs(actual - expected) < 1e-6, `the ${cutoff} Hz setting delivers gain ${actual} instead of ${expected}`);
@@ -30,7 +30,7 @@ test('a live valid crossover change converges to its authored half-power frequen
 	const input = createFixtureSamples(sampleRate, (frame) => .4 * Math.sin(2 * Math.PI * frequency * frame / sampleRate));
 	const output = new Float32Array(input.length);
 	for (let frame = 0; frame < input.length; frame++) {
-		processor.tick(); output[frame] = processor.low(input[frame]!, 0);
+		processor.tick(); output[frame] = processor.low(input[frame], 0);
 	}
 	const actual = rms(output.subarray(sampleRate / 2)) / rms(input.subarray(sampleRate / 2));
 	assert.ok(Math.abs(actual - Math.SQRT1_2) < 1e-6, `the live cutoff's half-power gain is ${actual}`);

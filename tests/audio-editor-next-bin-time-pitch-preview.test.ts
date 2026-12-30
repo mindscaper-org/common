@@ -45,7 +45,7 @@ for (const mode of ['pitch', 'tempo'] as const) test(`Project Bin ${mode} auditi
 			if (mode === 'pitch' && renderedIds.length === 2) { resumeStarted(); await heldResume; }
 			const channels = normalized.channels.map(() => new Float32Array(normalized.outputFrames));
 			await renderStaffPad(normalized, runtime, { isCancelled: () => options.signal?.aborted === true,
-				onChunk(chunk: Float32Array[], offset: number) { for (let channel = 0; channel < channels.length; channel++) channels[channel]!.set(chunk[channel]!, offset); } });
+				onChunk(chunk: Float32Array[], offset: number) { for (let channel = 0; channel < channels.length; channel++) channels[channel].set(chunk[channel], offset); } });
 			return { channels, cacheKey: options.cacheKey };
 		} },
 	});
@@ -89,6 +89,6 @@ for (const mode of ['pitch', 'tempo'] as const) test(`Project Bin ${mode} auditi
 function crossingFrequency(samples: Float32Array, sampleRate: number): number {
 	const start = Math.floor(samples.length / 4), end = Math.floor(samples.length * 3 / 4);
 	let crossings = 0;
-	for (let frame = start + 1; frame < end; frame++) if (samples[frame - 1]! < 0 && samples[frame]! >= 0) crossings++;
+	for (let frame = start + 1; frame < end; frame++) if (samples[frame - 1] < 0 && samples[frame] >= 0) crossings++;
 	return crossings * sampleRate / (end - start);
 }

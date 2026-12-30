@@ -324,7 +324,7 @@ test('a bit-depth-only conversion quantizes samples without invoking the rate co
 	const fixture = createResampleFixture(projectFixture({ tracks: [trackFixture({ clipIds: [clip.id] })], clips: [clip], sources: [source] }), channels);
 	assert.equal(await fixture.service.resampleClip('clip', { sampleRate: 48_000, sampleFormat: 'int16' }), 'clip');
 	assert.equal(fixture.calls.persisted[0]?.sampleFormat, 'int16');
-	assert.deepEqual([...fixture.calls.persistedChannels[0]![0]!], [4045 / 32768, -4045 / 32768, 32767 / 32768, -1]);
+	assert.deepEqual([...fixture.calls.persistedChannels[0][0]], [4045 / 32768, -4045 / 32768, 32767 / 32768, -1]);
 	assert.deepEqual(fixture.calls.resamples, []);
 	assert.equal(fixture.calls.commits.length, 1);
 });
@@ -338,7 +338,7 @@ test('a rate reinterpretation retains exact samples, changes duration and never 
 	assert.equal(fixture.calls.persistedChannels[0], channels);
 	assert.equal(fixture.calls.persisted[0]?.sampleRate, 8000);
 	assert.deepEqual(fixture.calls.resamples, []);
-	const commands = (fixture.calls.commits[0]!.command as Extract<AudioEditorCommand, { type: 'batch' }>).commands;
+	const commands = (fixture.calls.commits[0].command as Extract<AudioEditorCommand, { type: 'batch' }>).commands;
 	const addition = commands.find(command => command.type === 'clip/add') as Extract<AudioEditorCommand, { type: 'clip/add' }>;
 	assert.equal(addition.clip.durationFrames, 24);
 	assert.equal(addition.clip.sourceDurationFrames, 4);

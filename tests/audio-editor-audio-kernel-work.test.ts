@@ -32,9 +32,9 @@ test('the built-in mixer reads only the written part of its output after synthes
 	const expected = render(note.startFrame, note.durationFrames);
 	const { value: output, reads } = observePcmReads(() => render(0, 8_192));
 	for (let channel = 0; channel < output.length; channel += 1) {
-		const plane = output[channel]!;
+		const plane = output[channel];
 		assert.deepEqual(Array.from({ length: note.durationFrames }, (_, index) => plane[note.startFrame + index]),
-			Array.from(expected[channel]!));
+			Array.from(expected[channel]));
 		assert.equal(plane[0], 0);
 		assert.equal(plane[plane.length - 1], 0);
 	}
@@ -45,17 +45,17 @@ test('library MIDI reuses whole PCM planes and slices partial spans', async t =>
 	const lengths: number[] = [];
 	const renderer = await openMidiLibraryRenderer({ version: 1, notes: [note] }, async () => ({
 		send: () => {}, close: () => {},
-		render(channels) { lengths.push(channels[0]!.length); channels[1]!.fill(.5); },
+		render(channels) { lengths.push(channels[0].length); channels[1].fill(.5); },
 	}));
 	const subarray = t.mock.method(Float32Array.prototype, 'subarray');
 	try {
 		const first = await renderer.render(2_048, 512);
-		assert.equal(first[1]!.at(-1), .5);
+		assert.equal(first[1].at(-1), .5);
 		assert.deepEqual(lengths, [1_024, 1_024, 512]);
 		assert.equal(subarray.mock.callCount(), 0);
 		const next = await renderer.render(3_850, 100);
 		assert.deepEqual(lengths.slice(-4), [1_024, 266, 50, 50]);
-		assert.equal(next[1]!.at(-1), .5);
+		assert.equal(next[1].at(-1), .5);
 		assert.equal(subarray.mock.callCount(), 6);
 	} finally { await renderer.close(); }
 });
@@ -63,16 +63,16 @@ test('library MIDI reuses whole PCM planes and slices partial spans', async t =>
 test('muted multi-tap delay retains future echoes while skipping current tap reads', () => {
 	const params = { time: .001, echoes: 30, echoGain: -3 };
 	const input = [Float32Array.from({ length: 256 }, (_, index) => (index + 1) / 256)];
-	const dry = [new Float32Array(input[0]!.length)];
+	const dry = [new Float32Array(input[0].length)];
 	const { value: processor, reads } = observePcmReads(() => {
 		const delay = createStandardDelayProcessor({ sampleRate: 8_000, channelCount: 1, params: { ...params, mix: 0 } });
-		delay.processBlock(input, dry, input[0]!.length);
+		delay.processBlock(input, dry, input[0].length);
 		return delay;
 	});
 	assert.deepEqual(dry, input);
-	assert.ok(reads <= input[0]!.length, `read ${reads} delay samples`);
+	assert.ok(reads <= input[0].length, `read ${reads} delay samples`);
 	const reference = createStandardDelayProcessor({ sampleRate: 8_000, channelCount: 1, params });
-	reference.processBlock(input, dry, input[0]!.length);
+	reference.processBlock(input, dry, input[0].length);
 	processor.updateParams({ mix: 1 });
 	const silence = [new Float32Array(400)];
 	const a = [new Float32Array(400)], b = [new Float32Array(400)];
@@ -86,9 +86,9 @@ test('a muted delay preserves the signed-zero result after wrapping its history'
 	for (const mix of [0, -0]) {
 		const delay = createStandardDelayProcessor({ sampleRate: 8_000, channelCount: 1,
 			params: { time: .000125, echoes: 1, mix } });
-		const output = [new Float32Array(input[0]!.length)];
-		delay.processBlock(input, output, input[0]!.length);
-		assert.equal(output[0]!.at(-1), -mix);
+		const output = [new Float32Array(input[0].length)];
+		delay.processBlock(input, output, input[0].length);
+		assert.equal(output[0].at(-1), -mix);
 	}
 });
 
@@ -100,7 +100,7 @@ test('linked noise gate stops measuring channels after a threshold crossing', t 
 	const output = Array.from({ length: channelCount }, () => new Float32Array(frames));
 	const absolute = t.mock.method(Math, 'abs');
 	gate.processBlock(input, output, frames);
-	assert.equal(output[7]!.at(-1), .25);
+	assert.equal(output[7].at(-1), .25);
 	assert.equal(absolute.mock.callCount(), frames);
 });
 

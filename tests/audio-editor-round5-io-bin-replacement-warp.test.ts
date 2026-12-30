@@ -80,7 +80,7 @@ test('a warped clip moved into the target bin retains a valid map on replacement
 
 test('same-rate replacement retains the map and ordinary replacement creates no warp', () => {
 	const original = fixture();
-	assert.deepEqual(replace(original, 'bin', 48_000).present.clips[0]!.warpMap, original.clips[0]!.warpMap);
+	assert.deepEqual(replace(original, 'bin', 48_000).present.clips[0]!.warpMap, original.clips[0].warpMap);
 	const ordinary = replace(fixture(false)).present.clips[0]!;
 	assert.equal(ordinary.warpMap, null);
 	assert.equal(ordinary.sourceDurationFrames, 24_000);

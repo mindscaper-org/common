@@ -24,8 +24,8 @@ test('CMX A2 stages only the second channel from a real stereo companion', async
 	const { runtime } = createFixture({ createStableId: prefix => `${prefix}-${++id}` });
 	runtime.store.beginSourceWrite = async () => ({ write: async channels => {
 		assert.equal(channels.length, 1);
-		assert.equal(channels[0]![0], .5);
-		frames += channels[0]!.length;
+		assert.equal(channels[0][0], .5);
+		frames += channels[0].length;
 	}, commit: async () => undefined, abort: async () => undefined });
 	const result = await createNativeProjectService(runtime).openInterchange(new File([cut], 'Dialogue.edl'), { mediaFiles: [companion] });
 	assert.ok(result);

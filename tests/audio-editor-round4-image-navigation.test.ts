@@ -27,7 +27,7 @@ function programme() {
 
 test('an image-only programme has its exact sequence tail and shuttle movement', () => {
 	const project = programme();
-	project.tracks[0]!.clipIds = ['poster'];
+	project.tracks[0].clipIds = ['poster'];
 	const geometry = resolveVideoProgramGeometry(project);
 	assert.equal(geometry.programEndSequenceFrame, 150);
 	assert.equal(geometry.programEndSample, 240_240);
@@ -53,8 +53,8 @@ test('picture edit navigation includes both exact image boundaries and adjacent 
 test('generators and legacy stills use the same programme clock without source frame assumptions', () => {
 	for (const kind of ['generator', 'still']) {
 		const project = programme();
-		project.tracks[0]!.clipIds = ['poster'];
-		project.clips[0]!.kind = kind;
+		project.tracks[0].clipIds = ['poster'];
+		project.clips[0].kind = kind;
 		assert.equal(resolveVideoProgramGeometry(project).programEndSequenceFrame, 150);
 		assert.equal(resolveAdjacentVideoEditPoint(project, 0, {
 			sequenceId: 'main', videoTrackId: 'pictures', explicit: true,

@@ -30,9 +30,9 @@ test('pYIN note frequencies become editable MIDI with selection-relative timing 
 test('Chordino preserves simultaneous chord tones without quantization or monophonic flattening', () => {
 	const value = result();
 	const chord = { ...value, request: { ...value.request, outputId: 'chordnotes' },
-		features: [60, 64, 67].map(pitch => ({ ...value.features[0]!, values: [pitch] })) };
+		features: [60, 64, 67].map(pitch => ({ ...value.features[0], values: [pitch] })) };
 	const document = midiDocumentFromVampNotes(chord, output('chordnotes', 'MIDI units'), 'Chords');
-	assert.deepEqual(document.tracks[0]!.notes.map(({ pitch, startFrame, durationFrames }) => ({ pitch, startFrame, durationFrames })),
+	assert.deepEqual(document.tracks[0].notes.map(({ pitch, startFrame, durationFrames }) => ({ pitch, startFrame, durationFrames })),
 		[60, 64, 67].map(pitch => ({ pitch, startFrame: 12_000, durationFrames: 24_000 })));
 });
 
@@ -51,7 +51,7 @@ test('malformed, empty and out-of-range note results never create MIDI', () => {
 	}
 	const value = result();
 	for (const duration of [null, { seconds: 0, nanoseconds: 0 }]) {
-		assert.throws(() => midiDocumentFromVampNotes({ ...value, features: [{ ...value.features[0]!, duration }] }, output(), 'Bad duration'));
+		assert.throws(() => midiDocumentFromVampNotes({ ...value, features: [{ ...value.features[0], duration }] }, output(), 'Bad duration'));
 	}
 	assert.throws(() => midiDocumentFromVampNotes({ ...value, features: [] }, output(), 'Empty'), /no notes/iu);
 	assert.throws(() => midiDocumentFromVampNotes(value, output(), '  '), /name/iu);
@@ -59,9 +59,9 @@ test('malformed, empty and out-of-range note results never create MIDI', () => {
 
 test('fractional Vamp times use the enclosing sample frames', () => {
 	const value = result();
-	const document = midiDocumentFromVampNotes({ ...value, features: [{ ...value.features[0]!,
+	const document = midiDocumentFromVampNotes({ ...value, features: [{ ...value.features[0],
 		timestamp: { seconds: 0, nanoseconds: 10_000 }, duration: { seconds: 0, nanoseconds: 20_000 },
 	}] }, output(), 'Short');
-	assert.equal(document.tracks[0]!.notes[0]!.startFrame, 0);
-	assert.equal(document.tracks[0]!.notes[0]!.durationFrames, 2);
+	assert.equal(document.tracks[0].notes[0].startFrame, 0);
+	assert.equal(document.tracks[0].notes[0].durationFrames, 2);
 });

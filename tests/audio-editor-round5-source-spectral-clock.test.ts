@@ -66,8 +66,8 @@ function toneAmplitude(samples: Float32Array, frequency: number, sampleRate: num
 	let sine = 0;
 	for (let frame = start; frame < end; frame++) {
 		const angle = 2 * Math.PI * frequency * frame / sampleRate;
-		cosine += samples[frame]! * Math.cos(angle);
-		sine += samples[frame]! * Math.sin(angle);
+		cosine += samples[frame] * Math.cos(angle);
+		sine += samples[frame] * Math.sin(angle);
 	}
 	return 2 * Math.hypot(cosine, sine) / (end - start);
 }

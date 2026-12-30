@@ -53,7 +53,7 @@ test('take-comp document projection has one core-domain authority', () => {
 });
 
 test('an admitted take document projects its already normalized planning group', () => {
-	const admitted = project().takeGroups[0]!;
+	const admitted = project().takeGroups[0];
 	const core = projectTakeCompDocumentGroupToCore(admitted);
 
 	assert.equal(projectTakeCompDocumentGroupToCore(admitted), core);
@@ -113,7 +113,7 @@ test('global take identity checks consume admitted collections directly', () => 
 
 test('take document arrays use captured own length instead of proxy property reads', () => {
 	const base = project();
-	const sequence = base.sequences[0]!;
+	const sequence = base.sequences[0];
 	let lengthReads = 0;
 	function ownDataArray<Value>(entries: readonly Value[]): readonly Value[] {
 		return new Proxy(entries, {

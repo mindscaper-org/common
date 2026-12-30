@@ -66,7 +66,7 @@ test('direct WAV export emits nonidentity exact-offline warp PCM at breakpoints 
 				return {
 					channels: renderExactAudioWarpPcm(
 						exactProject,
-						exactProject.clips[0]! as Parameters<typeof renderExactAudioWarpPcm>[1],
+						exactProject.clips[0] as Parameters<typeof renderExactAudioWarpPcm>[1],
 						{
 							startFrame: Number(captureStartFrame), endFrame: Number(endFrame),
 							sourceSampleRate: exactProject.sampleRate,
@@ -174,7 +174,7 @@ function decodeFloat32Wav(bytes: Uint8Array): Float32Array {
 function assertSignal(actual: Float32Array, expected: Float32Array): void {
 	assert.equal(actual.length, expected.length);
 	for (let frame = 0; frame < expected.length; frame += 1) {
-		assert.ok(Math.abs(actual[frame]! - expected[frame]!) <= 0.000_001, `frame ${frame}`);
+		assert.ok(Math.abs(actual[frame] - expected[frame]) <= 0.000_001, `frame ${frame}`);
 	}
 }
 

@@ -19,7 +19,7 @@ void test('hover indicators measure the latest pointer once per frame and skip r
 	const runtime = createTimelinePointerIndicatorRuntime({ panelRef: { current: panel as HTMLElement }, scrollRef: { current: scroll as unknown as HTMLElement },
 		timeIndicatorRef: { current: time as HTMLElement }, verticalIndicatorRef: { current: vertical as HTMLElement },
 		request: callback => { frames.set(++next, callback); return next; }, cancel: id => { frames.delete(id); } });
-	const flush = () => { const [id, callback] = [...frames][0]!; frames.delete(id); callback(0); };
+	const flush = () => { const [id, callback] = [...frames][0]; frames.delete(id); callback(0); };
 	for (let clientX = 11; clientX <= 20; clientX++) runtime.update({ pointerType: 'mouse', clientX, clientY: 390 });
 	assert.equal(measurements, 0); assert.equal(frames.size, 1);
 	flush(); assert.equal(measurements, 2); assert.equal(time.style.transform, 'translateX(10px)');

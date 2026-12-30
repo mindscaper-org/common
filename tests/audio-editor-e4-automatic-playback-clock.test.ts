@@ -70,10 +70,10 @@ test('an idle automatic context follows replacement projects without becoming an
 	assert.equal(device.sampleRate, 44_100);
 	f.engine.loadProject(project(96_000));
 	const high = await f.engine.getAudioContext({ resume: false });
-	assert.equal(high.sampleRate, 96_000); assert.equal(f.contexts[0]!.closeCalls, 1);
+	assert.equal(high.sampleRate, 96_000); assert.equal(f.contexts[0].closeCalls, 1);
 	f.engine.loadProject(project(48_000));
 	const ordinary = await f.engine.getAudioContext({ resume: false });
-	assert.equal(ordinary.sampleRate, 48_000); assert.equal(f.contexts[1]!.closeCalls, 1);
+	assert.equal(ordinary.sampleRate, 48_000); assert.equal(f.contexts[1].closeCalls, 1);
 	f.engine.loadProject(project(48_000));
 	assert.equal((await f.engine.getAudioContext({ resume: false })) === ordinary, true);
 });
@@ -83,7 +83,7 @@ test('explicit native or recording clock remains authoritative across project re
 	const selected = await f.engine.getAudioContext({ resume: false, sampleRate: 44_100 });
 	f.engine.loadProject(project(96_000));
 	assert.equal((await f.engine.getAudioContext({ resume: false })) === selected, true);
-	assert.equal(f.contexts[0]!.closeCalls, 0);
+	assert.equal(f.contexts[0].closeCalls, 0);
 	assert.equal((await f.engine.getAudioContext({ resume: false, sampleRate: 48_000 })).sampleRate, 48_000);
 	assert.equal((await f.engine.getAudioContext({ resume: false })).sampleRate, 48_000);
 });
@@ -110,14 +110,14 @@ for (const mode of ['ignore', 'unsupported'] as const) test(`automatic ${mode} r
 	assert.equal(current.sampleRate, 44_100);
 	for (let count = 0; count < 3; count++) assert.equal((await f.engine.getAudioContext({ resume: false })) === current, true);
 	assert.ok(f.requested.includes(96_000), 'the supported project clock is attempted before device fallback');
-	assert.equal(f.contexts.length, 1); assert.equal(f.contexts[0]!.closeCalls, 0);
+	assert.equal(f.contexts.length, 1); assert.equal(f.contexts[0].closeCalls, 0);
 });
 
 test('a later project owns automatic context creation while an earlier context finishes closing', async context => {
 	const f = fixture(); context.after(() => f.engine.dispose());
 	await f.engine.getAudioContext({ resume: false });
 	let finish!: () => void;
-	f.contexts[0]!.closeBarrier = new Promise<void>(resolve => { finish = resolve; });
+	f.contexts[0].closeBarrier = new Promise(resolve => { finish = resolve; });
 	f.engine.loadProject(project(96_000));
 	const outgoing = f.engine.getAudioContext({ resume: false });
 	f.engine.loadProject(project(48_000));
@@ -145,14 +145,14 @@ test('a pending output-device setup returns the incoming context after automatic
 	const incoming = await engine.getAudioContext({ resume: false });
 	finish();
 	assert.equal((await outgoing) === incoming, true, 'an input or processor caller must not adopt the closed outgoing context');
-	assert.equal(contexts[0]!.state, 'closed');
+	assert.equal(contexts[0].state, 'closed');
 	assert.equal(incoming.sampleRate, 96_000);
 });
 
 test('disposal during automatic context retirement cannot construct a replacement', async () => {
 	const f = fixture(); await f.engine.getAudioContext({ resume: false });
 	let finish!: () => void;
-	f.contexts[0]!.closeBarrier = new Promise<void>(resolve => { finish = resolve; });
+	f.contexts[0].closeBarrier = new Promise(resolve => { finish = resolve; });
 	f.engine.loadProject(project(96_000));
 	const operation = f.engine.getAudioContext({ resume: false });
 	const rejected = assert.rejects(operation, /disposed/iu);
@@ -173,7 +173,7 @@ test('automatic context reconciliation never orphans an attached native plug-in'
 	createNativePluginEffectNode(original, { params: { instanceId: 'automatic-rate-native' } });
 	f.engine.loadProject(project(96_000));
 	assert.equal((await f.engine.getAudioContext({ resume: false })) === original, true);
-	assert.equal(f.contexts[0]!.closeCalls, 0);
+	assert.equal(f.contexts[0].closeCalls, 0);
 	await assert.rejects(f.engine.getAudioContext({ resume: false, sampleRate: 96_000 }), /Remove native plug-in effects/u);
 });
 
@@ -189,7 +189,7 @@ for (const pinned of [false, true]) test(`public Play honors a valid project fil
 	f.engine.loadProject(project(96_000, true), new Map([['recording', new MockAudioBuffer(2, 4800, 96_000) as unknown as AudioBuffer]]));
 	if (pinned) {
 		await assert.rejects(f.engine.play(), /Nyquist/u);
-		assert.equal(f.contexts[0]!.closeCalls, 0);
+		assert.equal(f.contexts[0].closeCalls, 0);
 	} else {
 		await f.engine.play();
 		assert.equal(f.engine.getState().state, 'playing');
@@ -209,7 +209,7 @@ for (const action of ['play', 'scrub'] as const) test(`Stop retires ${action} ow
 	});
 	await f.engine.getAudioContext({ resume: false });
 	let finish!: () => void;
-	f.contexts[0]!.closeBarrier = new Promise<void>(resolve => { finish = resolve; });
+	f.contexts[0].closeBarrier = new Promise(resolve => { finish = resolve; });
 	f.engine.loadProject(project(96_000, true), new Map([['recording', new MockAudioBuffer(2, 4800, 96_000) as unknown as AudioBuffer]]));
 	const operation = action === 'play' ? f.engine.play() : f.engine.scrub(100);
 	f.engine.stop(); finish(); await operation;
@@ -230,5 +230,5 @@ test('disposal during automatic context construction closes its unadopted contex
 	engine.loadProject(project(96_000));
 	await assert.rejects(engine.getAudioContext({ resume: false }), /disposed/iu);
 	await disposed;
-	assert.equal(contexts.length, 1); assert.equal(contexts[0]!.closeCalls, 1);
+	assert.equal(contexts.length, 1); assert.equal(contexts[0].closeCalls, 1);
 });

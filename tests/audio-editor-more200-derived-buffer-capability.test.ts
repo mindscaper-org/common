@@ -17,7 +17,7 @@ for (const failure of [null, unsupported]) test(`derived PCM is durable independ
 	assert.equal(result.buffer === null, failure !== null);
 	assert.equal(fixture.buffers.size, failure ? 0 : 1);
 	assert.deepEqual(fixture.writes.map(chunk => chunk[0]?.length), [SOURCE_CHUNK_FRAMES, 5]);
-	assert.deepEqual(Float32Array.from(fixture.writes.flatMap(chunk => [...chunk[0]!])), pcm);
+	assert.deepEqual(Float32Array.from(fixture.writes.flatMap(chunk => [...chunk[0]])), pcm);
 	assert.equal(fixture.commits(), 1);
 	assert.equal(fixture.peaks.size, 1);
 	assert.equal(result.source.sampleRate, 768_000);
@@ -57,8 +57,8 @@ function createFixture(failure: Error | null, retireOnAllocation = false) {
 		createBufferFromChannels: async (channels, sampleRate) => {
 			if (retireOnAllocation) current = false;
 			if (failure) throw failure;
-			return { length: channels[0]!.length, numberOfChannels: channels.length, sampleRate,
-				getChannelData: channel => channels[channel]! };
+			return { length: channels[0].length, numberOfChannels: channels.length, sampleRate,
+				getChannelData: channel => channels[channel] };
 		},
 		loadSourceChannels: async () => [pcm], writeBuffer,
 		generateWaveformPeaks: async () => ({ levels: [] }), peakCacheKey: id => `peaks:${id}`,

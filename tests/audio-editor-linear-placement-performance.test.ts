@@ -39,7 +39,7 @@ test('axis-aligned alpha taps preserve affine output for opaque, hidden and sign
 		const scale = pixels instanceof Float32Array ? 1 : 255;
 		for (const alpha of [[scale], [0, -0, scale / 3, scale]]) {
 			for (let index = 0; index < pixels.length; index += 4) {
-				pixels[index + 3] = alpha[(index / 4) % alpha.length]!;
+				pixels[index + 3] = alpha[(index / 4) % alpha.length];
 			}
 			const affine = placeUnifiedExactLinearRgbaFrameV13({
 				...request, frame: { ...request.frame, get width() { return width; } },

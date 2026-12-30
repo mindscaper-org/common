@@ -21,7 +21,7 @@ test('piano-roll trimming a repeated MIDI clip preserves one repeat source windo
 	f.apply({ type: 'clip/update', clipId, changes: { loop: { periodFrames: 64000, durationFrames: 192000 } } });
 	await f.service.resizeClip(clipId, { timelineStartFrame: 0, sourceStartFrame: 0, durationFrames: 128000 });
 	assert.equal(f.project().clips[0]?.sourceDurationFrames, 64000);
-	assert.deepEqual(readClipLoop(f.project().clips[0]!), { periodFrames: 64000, offsetFrames: 0 });
+	assert.deepEqual(readClipLoop(f.project().clips[0]), { periodFrames: 64000, offsetFrames: 0 });
 });
 
 test('extending a repeated MIDI source with a new note preserves its repeat clock', async () => {
@@ -31,7 +31,7 @@ test('extending a repeated MIDI source with a new note preserves its repeat cloc
 	await f.service.addNote(clipId, { id: 'later', pitch: 60, startFrame: 80000, durationFrames: 4000, velocity: 100, channel: 0 });
 	assert.equal(f.project().clips[0]?.sourceDurationFrames, 84000);
 	assert.equal(f.project().clips[0]?.durationFrames, 252000);
-	assert.deepEqual(readClipLoop(f.project().clips[0]!), { periodFrames: 84000, offsetFrames: 0 });
+	assert.deepEqual(readClipLoop(f.project().clips[0]), { periodFrames: 84000, offsetFrames: 0 });
 });
 
 test('piano-roll trimming a warped MIDI clip follows its authored source boundary', async () => {

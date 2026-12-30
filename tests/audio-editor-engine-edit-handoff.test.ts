@@ -204,7 +204,7 @@ test('slow chunk priming reserves a new future frame and keeps old audio through
 		assert.equal(oldSource.stopped, undefined); assert.equal(host.graph, oldGraph);
 		primed.resolve(); await applying;
 		assert.equal(opened.length, 2, 'the missed start reopens the stream at the advancing frame');
-		assert.ok(opened[1]! >= 48_000);
+		assert.ok(opened[1] >= 48_000);
 		assert.deepEqual(cancelled, [0]);
 		assert.equal(starts.length, 1, 'the first candidate never becomes audible');
 		assert.equal(host.playbackStartFrame, starts[0]);

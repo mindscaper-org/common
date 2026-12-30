@@ -82,7 +82,7 @@ test('Blender publication refuses mismatched rendered geometry before writing an
 test('Blender track capacity is checked before preparing or publishing any stems', async () => {
 	const f = fixture();
 	const project = { ...f.project, tracks: createFixtureArray(129, (index) => ({
-		...f.project.tracks[0]!, id: `track-${index}`,
+		...f.project.tracks[0], id: `track-${index}`,
 	})) };
 	await assert.rejects(publishBlenderTracks({ getProject: () => project,
 		stemProject: () => { throw new Error('No stem should be prepared'); },

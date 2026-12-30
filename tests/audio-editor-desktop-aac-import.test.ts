@@ -42,8 +42,8 @@ test('desktop M4A import reaches the utility codec without browser AAC and trims
 		const values: number[] = [];
 		await prepared.stream({ chunkFrames: 127, onChunk(channels) {
 			assert.equal(channels.length, 2);
-			assert.ok(channels[0]!.length <= 127);
-			values.push(...channels[0]!);
+			assert.ok(channels[0].length <= 127);
+			values.push(...channels[0]);
 		} });
 		assert.deepEqual(values, createFixtureArray(2400, (index) => index));
 		assert.equal(calls, 1);
@@ -70,7 +70,7 @@ test('implicit HE-AAC and PS use the expanded FFmpeg PCM geometry before import 
 		let frames = 0;
 		await prepared.stream({ chunkFrames: 127, onChunk(chunk) {
 			assert.equal(chunk.length, 2);
-			assert.deepEqual(chunk[1], channels[1]!.slice(frames, frames + chunk[1]!.length));
+			assert.deepEqual(chunk[1], channels[1].slice(frames, frames + chunk[1].length));
 			frames += chunk[1].length;
 		} });
 		assert.equal(frames, frameCount);

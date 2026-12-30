@@ -33,7 +33,7 @@ test('CMX AA stages the declared stereo pair from a four-channel companion', asy
 	const { runtime } = createFixture({ createStableId: prefix => `${prefix}-${++id}` });
 	runtime.store.beginSourceWrite = async () => ({ write: async channels => {
 		assert.deepEqual(channels.map(channel => channel[0]), [.125, .25]);
-		frames += channels[0]!.length;
+		frames += channels[0].length;
 	}, commit: async () => undefined, abort: async () => undefined });
 	const result = await createNativeProjectService(runtime).openInterchange(new File([text], 'Dialogue.edl'), { mediaFiles: [audio] });
 	assert.ok(result);

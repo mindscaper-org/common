@@ -96,7 +96,7 @@ for (const ratio of [1, 2]) test(`actual linked MIDI speed${ratio} preserves edi
 	assert.deepEqual(readMidiClip(finished)?.notes.map(note => [note.pitch, note.durationFrames]), [[69, 96_000]]);
 	const source = recipient.project.sources.find(source => source.id === finished.sourceId); assert.ok(source?.kind === 'audio');
 	const samples = (await readCustodyPcm(recipient.store, source))[0]; assert.ok(samples);
-	let crossings = 0; for (let frame = 12_001; frame < 36_000; frame++) if (samples[frame - 1]! < 0 && samples[frame]! >= 0) crossings++;
+	let crossings = 0; for (let frame = 12_001; frame < 36_000; frame++) if (samples[frame - 1] < 0 && samples[frame] >= 0) crossings++;
 	assert.ok(crossings * 2 > 432 && crossings * 2 < 448, 'the stored editable source remains the independently authored440Hz note');
 	const before = structuredClone(midiProject(recipient.controller.project));
 	await recipient.controller.actions.midi.exportFile('midi');

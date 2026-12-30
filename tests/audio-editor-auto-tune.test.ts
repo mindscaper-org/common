@@ -92,25 +92,25 @@ test('real StaffPad rendering corrects pitch, keeps duration, links channels and
 	const output: Float32Array[] = await applyAudioSelectionEffectAsync(TYPE, [input, input.map(value => -value * .5)], RATE,
 		{ retune: 0 }, { staffPadRuntime });
 	assert.equal(output.length, 2);
-	assert.equal(output[0]!.length, input.length);
+	assert.equal(output[0].length, input.length);
 	assert.ok(output.every(channel => channel.every(Number.isFinite)));
-	assert.ok(Math.abs(frequency(output[0]!, RATE) - 440) < 1);
+	assert.ok(Math.abs(frequency(output[0], RATE) - 440) < 1);
 	let leftEnergy = 0, rightEnergy = 0, cross = 0;
 	for (let frame = RATE / 4; frame < RATE * .9; frame++) {
-		leftEnergy += output[0]![frame]! ** 2;
-		rightEnergy += output[1]![frame]! ** 2;
-		cross += output[0]![frame]! * output[1]![frame]!;
+		leftEnergy += output[0][frame] ** 2;
+		rightEnergy += output[1][frame] ** 2;
+		cross += output[0][frame] * output[1][frame];
 	}
 	// StaffPad's formant envelopes are nonlinear; allow their small gain difference
 	// while requiring the opposite-phase image and relative channel level to survive.
 	assert.ok(cross / Math.sqrt(leftEnergy * rightEnergy) < -.9999);
 	assert.ok(Math.abs(Math.sqrt(rightEnergy / leftEnergy) - .5) < .02);
 	const partial = await applyAutoTune([input], RATE, { retune: 0, amount: 50 }, { staffPadRuntime });
-	assert.ok(Math.abs(frequency(partial[0]!, RATE) - 440 * 2 ** (.2 / 12)) < 1);
+	assert.ok(Math.abs(frequency(partial[0], RATE) - 440 * 2 ** (.2 / 12)) < 1);
 	const mixed = await applyAutoTune([input], RATE, { retune: 0, mix: 25 }, { staffPadRuntime });
 	const wet = await applyAutoTune([input], RATE, { retune: 0 }, { staffPadRuntime });
 	for (let frame = 0; frame < input.length; frame++) {
-		assert.ok(Math.abs(mixed[0]![frame]! - (.75 * input[frame]! + .25 * wet[0]![frame]!)) < 1e-5);
+		assert.ok(Math.abs(mixed[0][frame] - (.75 * input[frame] + .25 * wet[0][frame])) < 1e-5);
 	}
 });
 
@@ -118,10 +118,10 @@ test('key/scale and retune speed change the rendered melody rather than its temp
 	const staffPadRuntime = await runtime();
 	const input = tone(280); // Slightly above C-sharp 4, outside C major.
 	const major = await applyAutoTune([input], RATE, { key: 'c', scale: 'major', retune: 0 }, { staffPadRuntime });
-	assert.ok(Math.abs(frequency(major[0]!, RATE) - 293.665) < 1);
+	assert.ok(Math.abs(frequency(major[0], RATE) - 293.665) < 1);
 	const slow = await applyAutoTune([tone(450)], RATE, { retune: 500 }, { staffPadRuntime });
 	const fast = await applyAutoTune([tone(450)], RATE, { retune: 0 }, { staffPadRuntime });
-	assert.ok(frequency(slow[0]!, RATE, .1, .3) > frequency(fast[0]!, RATE, .1, .3) + 3);
+	assert.ok(frequency(slow[0], RATE, .1, .3) > frequency(fast[0], RATE, .1, .3) + 3);
 });
 
 test('the contour follows successive notes with one timing and pitch decision across channel pairs', async () => {
@@ -136,7 +136,7 @@ test('the contour follows successive notes with one timing and pitch decision ac
 		assert.ok(Math.abs(frequency(channel, RATE, .3, .7) - 440) < 1);
 		assert.ok(Math.abs(frequency(channel, RATE, 1.3, 1.7) - 523.251) < 1);
 	}
-	assert.ok(output[3]!.every(sample => sample === 0));
+	assert.ok(output[3].every(sample => sample === 0));
 	assert.deepEqual(melody.subarray(0, RATE), tone(450), 'source PCM stays untouched');
 });
 
@@ -148,15 +148,15 @@ test('cancellation during native rendering releases the session and permits anot
 		onProgress: progress => { if (progress > .3) cancelled = true; },
 	}), { name: 'AbortError' });
 	const output = await applyAutoTune([tone(450)], RATE, { retune: 0 }, { staffPadRuntime });
-	assert.ok(Math.abs(frequency(output[0]!, RATE) - 440) < 1);
+	assert.ok(Math.abs(frequency(output[0], RATE) - 440) < 1);
 });
 
 function frequency(samples: Float32Array, rate: number, start = .3, end = .8): number {
 	const crossings: number[] = [];
 	for (let frame = Math.round(rate * start) + 1; frame < rate * end; frame++) {
-		const left = samples[frame - 1]!, right = samples[frame]!;
+		const left = samples[frame - 1], right = samples[frame];
 		if (left <= 0 && right > 0) crossings.push(frame - 1 - left / (right - left));
 	}
 	assert.ok(crossings.length > 2);
-	return (crossings.length - 1) * rate / (crossings.at(-1)! - crossings[0]!);
+	return (crossings.length - 1) * rate / (crossings.at(-1)! - crossings[0]);
 }

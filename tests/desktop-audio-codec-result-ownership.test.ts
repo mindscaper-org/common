@@ -23,7 +23,7 @@ for (const operation of ['audio-encode', 'audio-decode'] as const) test(`${opera
 			: { status: 'executed', output },
 	}));
 	assert.equal(runtimes.length, 3);
-	const broker = createDesktopAudioCodecBroker({ runtimes: [runtimes[0]!, runtimes[1]!, runtimes[2]!] });
+	const broker = createDesktopAudioCodecBroker({ runtimes: [runtimes[0], runtimes[1], runtimes[2]] });
 	const expectedDigest = fixtureSha256(output);
 	t.mock.method(globalThis, 'Uint8Array', Instrumented);
 	const { result, receipt } = await broker.execute(operation === 'audio-decode'

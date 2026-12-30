@@ -27,7 +27,7 @@ for (const sampleRate of [48_000, 768_000] as const) test(`${sampleRate} Hz impo
 	await controller.actions.project.flush();
 	await assertAudioProjectArchivePcm(context, store, controller.project, (_name, actual) => {
 		assert.equal(actual.length, expected.length);
-		for (const [channel, pcm] of actual.entries()) assertPcmSamplesEqual(pcm, expected[channel]!);
+		for (const [channel, pcm] of actual.entries()) assertPcmSamplesEqual(pcm, expected[channel]);
 	});
 	if (sampleRate === 48_000) return;
 	const track = original.tracks[0]; assert.ok(track);
@@ -48,8 +48,8 @@ for (const sampleRate of [48_000, 768_000] as const) test(`${sampleRate} Hz impo
 	await controller.actions.project.flush();
 	await assertAudioProjectArchivePcm(context, store, controller.project, (name, actual) => {
 		if (actual.length === 2) {
-			for (const [channel, pcm] of actual.entries()) assertPcmSamplesEqual(pcm, expected[channel]!);
-		} else { assert.equal(actual.length, 1); assertPcmSamplesEqual(actual[0], expected[name.endsWith('Right') ? 1 : 0]!); }
+			for (const [channel, pcm] of actual.entries()) assertPcmSamplesEqual(pcm, expected[channel]);
+		} else { assert.equal(actual.length, 1); assertPcmSamplesEqual(actual[0], expected[name.endsWith('Right') ? 1 : 0]); }
 	});
 });
 

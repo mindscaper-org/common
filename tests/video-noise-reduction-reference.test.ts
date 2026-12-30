@@ -92,7 +92,7 @@ test('bounded generated two-dimensional fixtures compare every control, fraction
 		const source = fixture(width, height);
 		for (const params of profiles) assert.deepEqual(await actual(source, width, params), noiseReductionReferenceV1(source, width, params),
 			`${width}x${height}: ${JSON.stringify(params)}`);
-		assert.deepEqual(await actual(source, width, profiles[1]!, false), source);
+		assert.deepEqual(await actual(source, width, profiles[1], false), source);
 	}
 });
 
@@ -120,7 +120,7 @@ function fixture(width: number, height: number): number[] {
 	const alpha = [0,1,127,175,254,255]; let seed = width * 8191 + height;
 	return createFixtureArray(width * height, (index) => {
 		seed = (Math.imul(seed, 1664525) + 1013904223) >>> 0;
-		const rgb = palette[(seed >>> 16) % palette.length]!;
-		return [...rgb, alpha[index % alpha.length]!];
+		const rgb = palette[(seed >>> 16) % palette.length];
+		return [...rgb, alpha[index % alpha.length]];
 	}).flat();
 }

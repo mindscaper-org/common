@@ -81,14 +81,14 @@ test('flat, linear and highest-frequency interiors preserve bytes while both alp
  * production coupled25-sample traversal or owning prepared/scalar helpers. */
 function reference(source:Uint8Array,width:number,amount:number):number[]{
 	const height=source.length/(4*width),gain=BigInt(Math.round(amount*256/100));
-	const luma=(n:number)=>(54n*BigInt(source[n]!)+183n*BigInt(source[n+1]!)+19n*BigInt(source[n+2]!)+128n)/256n;
+	const luma=(n:number)=>(54n*BigInt(source[n])+183n*BigInt(source[n+1])+19n*BigInt(source[n+2])+128n)/256n;
 	return [...source].map((byte,offset)=>{
 		const channel=offset%4,pixel=Math.floor(offset/4);if(channel===3||source[pixel*4+3]===0)return byte;
 		const x=pixel%width,y=Math.floor(pixel/width),mean=(bins:readonly bigint[])=>{
 			let sum=0n,weight=0n;const radius=Math.floor(bins.length/2);
 			for(let row=0;row<bins.length;row++)for(let column=0;column<bins.length;column++){
 				const n=4*(Math.min(height-1,Math.max(0,y+row-radius))*width+Math.min(width-1,Math.max(0,x+column-radius)));
-				const w=bins[row]!*bins[column]!*BigInt(source[n+3]!);weight+=w;sum+=w*luma(n);
+				const w=bins[row]*bins[column]*BigInt(source[n+3]);weight+=w;sum+=w*luma(n);
 			}return (2n*sum+weight)/(2n*weight);
 		};
 		const fine=mean([1n,2n,1n]),coarse=mean([1n,4n,6n,4n,1n]),difference=luma(pixel*4)-coarse;

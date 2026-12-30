@@ -57,7 +57,7 @@ for (const entry of CASES) {
 			assert.equal(new TextDecoder().decode(output.subarray(0, 4)), entry.signature);
 		} else {
 			assert.equal(output[0], 0xff);
-			assert.equal((output[1]! & 0xe0), 0xe0);
+			assert.equal((output[1] & 0xe0), 0xe0);
 		}
 		if (entry.format === 'opus') {
 			assert.notEqual(indexOfAscii(output, 'OpusHead'), -1);
@@ -79,7 +79,7 @@ for (const entry of CASES) {
 		if (entry.format === 'flac' || entry.format === 'wavpack') {
 			const source = new Float32Array(input.buffer);
 			const roundTrip = readInterleaved(decoded.interleaved);
-			assert.ok(Math.abs(roundTrip[17]! - source[17]!) < 0.000_001);
+			assert.ok(Math.abs(roundTrip[17] - source[17]) < 0.000_001);
 		}
 	});
 }
@@ -242,11 +242,11 @@ function frameBitrates(bytes: Uint8Array): readonly number[] {
 	const table = [0, 32, 40, 48, 56, 64, 80, 96, 112, 128, 160, 192, 224, 256, 320, 0];
 	const rates = new Set<number>();
 	for (let offset = 0; offset + 4 <= bytes.byteLength;) {
-		if (bytes[offset] !== 0xff || (bytes[offset + 1]! & 0xe0) !== 0xe0) { offset++; continue; }
-		const kbps = table[bytes[offset + 2]! >>> 4]!;
+		if (bytes[offset] !== 0xff || (bytes[offset + 1] & 0xe0) !== 0xe0) { offset++; continue; }
+		const kbps = table[bytes[offset + 2] >>> 4];
 		if (kbps === 0) { offset++; continue; }
 		rates.add(kbps);
-		offset += Math.floor(144 * kbps * 1_000 / 48_000) + (bytes[offset + 2]! >>> 1 & 1);
+		offset += Math.floor(144 * kbps * 1_000 / 48_000) + (bytes[offset + 2] >>> 1 & 1);
 	}
 	return [...rates].sort(compareNumbersAscending);
 }
@@ -257,9 +257,9 @@ function oggPageSizes(bytes: Uint8Array): ReadonlySet<number> {
 	let page = 0;
 	for (let offset = 0; offset + 27 <= bytes.byteLength;) {
 		if (String.fromCharCode(...bytes.subarray(offset, offset + 4)) !== 'OggS') { offset++; continue; }
-		const segments = bytes[offset + 26]!;
+		const segments = bytes[offset + 26];
 		let total = 0;
-		for (let index = 0; index < segments; index++) total += bytes[offset + 27 + index]!;
+		for (let index = 0; index < segments; index++) total += bytes[offset + 27 + index];
 		if (page >= 2) sizes.add(total);
 		page += 1;
 		offset += 27 + segments + total;

@@ -24,5 +24,5 @@ for (const factor of [1, 2]) test(`a rendered selection effect consumes baked re
 	assert.equal(readClipLoop(rendered), null, 'the replacement source already contains every repetition');
 	assert.equal(resolveRuntimeClipProjection(after, rendered).durationFrames, frameCount);
 	assert.deepEqual(rendered.opaqueExtensions, { retained: { value: 'authored' } });
-	assert.deepEqual(readClipLoop(project.clips[0]!), { periodFrames: 100, offsetFrames: 25 }, 'the undo snapshot retains authored phase');
+	assert.deepEqual(readClipLoop(project.clips[0]), { periodFrames: 100, offsetFrames: 25 }, 'the undo snapshot retains authored phase');
 });

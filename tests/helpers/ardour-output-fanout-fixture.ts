@@ -44,14 +44,14 @@ export function ardourOutputFanoutSession(settings: Case): string {
 	const names = FANOUT_BUSES.map(({ name }) => [`${name}/audio_in 1`, `${name}/audio_in 2`]);
 	const wire = (other: string) => `<Connection other="${other}"/>`;
 	const outPorts = sourceNames.map((name, source) => {
-		const links = FANOUT_BUSES.flatMap(({ map }, bus) => map.flatMap((channel, input) => channel === source ? [names[bus]![input]!] : []));
-		if (source === 0 && settings.ambiguous) links.push(names[0]![0]!);
+		const links = FANOUT_BUSES.flatMap(({ map }, bus) => map.flatMap((channel, input) => channel === source ? [names[bus][input]] : []));
+		if (source === 0 && settings.ambiguous) links.push(names[0][0]);
 		const external = source === 1 && settings.external ? `<ExtConnection for="JACK">${wire('ExternalClient/in')}</ExtConnection>` : '';
 		return `<Port name="${name}" type="audio">${settings.inputOnly ? '' : links.map(wire).join('')}${external}</Port>`;
 	}).join('');
 	const busState = FANOUT_BUSES.map(({ name, map, gain }, index) => {
 		const declared = index === 1 && settings.narrowReturn ? map.slice(0, 1) : map;
-		const ports = declared.map((source, input) => `<Port name="${names[index]![input]}" type="audio">${source === -1 ? '' : wire(sourceNames[source])}
+		const ports = declared.map((source, input) => `<Port name="${names[index][input]}" type="audio">${source === -1 ? '' : wire(sourceNames[source])}
 			${index === 0 && input === 0 && settings.ambiguous ? wire(sourceNames[0]) : ''}</Port>`).join('');
 		return `<Route id="${99 + index}" name="${name}" default-type="audio"><IO direction="Input">${ports}</IO>
 			<Controllable name="mute" value="${index === 0 && settings.firstReturnMute ? 1 : 0}"/>

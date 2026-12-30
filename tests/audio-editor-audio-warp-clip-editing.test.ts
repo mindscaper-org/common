@@ -328,7 +328,7 @@ test('a musical warped clip survives the beat position the projection writes for
 	// the clip's own persisted start made every warp edit throw a rational-domain
 	// error.
 	const project = oddTempoMusicalProject();
-	const clip = (project as AudioEditorProjectCurrent).clips[0]!;
+	const clip = (project as AudioEditorProjectCurrent).clips[0];
 	assert.deepEqual(clip.musicalStartBeat, { num: 6_576_137, den: 2_880_000 });
 
 	const authority = createAudioWarpClipAuthority(

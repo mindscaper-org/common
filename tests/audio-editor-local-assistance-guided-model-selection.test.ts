@@ -41,7 +41,7 @@ test('Guided Beat This preparation pins small0 while final0 remains explicit-onl
 	).map(({ modelId, version }) => ({ modelId, version })), [
 		{ modelId: 'beat-this-small0', version: '1.1.0' },
 	]);
-	assert.equal(localAssistanceGuidedModelMatches('beat-tracker', installed[0]!, settings), false);
+	assert.equal(localAssistanceGuidedModelMatches('beat-tracker', installed[0], settings), false);
 	assert.equal(localAssistanceGuidedModelMatches('beat-tracker',
 		model('beat-this-small0', '1.1.1', 'beat-tracking', 3), settings), false);
 });

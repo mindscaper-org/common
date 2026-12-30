@@ -12,7 +12,7 @@ test('flatten command admission checks fresh IDs without recreating the render p
 	const base = project();
 	const command = {
 		type: 'take-comp/flatten', groupId: 'group-a', operationId: 'flatten-op', outputId: 'flat-clip',
-		preFlattenSnapshot: commandObject(base.takeGroups[0]!), ...flattenPublication(),
+		preFlattenSnapshot: commandObject(base.takeGroups[0]), ...flattenPublication(),
 	} as const;
 	const freeze = Object.freeze;
 	let segments = 0;
@@ -37,7 +37,7 @@ test('flatten revalidates the submitted group snapshot without readmitting a sib
 	const base = project([group(), sibling]);
 	const command = {
 		type: 'take-comp/flatten', groupId: 'group-a', operationId: 'flatten-op', outputId: 'flat-clip',
-		preFlattenSnapshot: commandObject(structuredClone(base.takeGroups[0]!)), ...flattenPublication(),
+		preFlattenSnapshot: commandObject(structuredClone(base.takeGroups[0])), ...flattenPublication(),
 	} as const;
 	const set = Map.prototype.set;
 	let siblingEnrollments = 0;

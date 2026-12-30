@@ -110,10 +110,10 @@ async function mountedRegularIntervalFixture() {
 			/>));
 		},
 		switchControllerProject: (project: AnnotationProject) => { currentProject = project; },
-		startFrame: () => fields()[0]!,
-		endFrame: () => fields()[1]!,
-		intervalFrames: () => fields()[2]!,
-		namePrefix: () => fields()[3]!,
+		startFrame: () => fields()[0],
+		endFrame: () => fields()[1],
+		intervalFrames: () => fields()[2],
+		namePrefix: () => fields()[3],
 		submit: async () => {
 			await act(async () => {
 				reactProps(dom.one('form')).onSubmit({ preventDefault() {} });

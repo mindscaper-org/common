@@ -35,8 +35,8 @@ test('desktop-selected little-endian DTS Core produces the same PCM as its big-e
 	const bigEndian = new Uint8Array(await nativeDtsFixture().arrayBuffer());
 	const littleEndian = new Uint8Array(bigEndian.length);
 	for (let offset = 0; offset < bigEndian.length; offset += 2) {
-		littleEndian[offset] = bigEndian[offset + 1]!;
-		littleEndian[offset + 1] = bigEndian[offset]!;
+		littleEndian[offset] = bigEndian[offset + 1];
+		littleEndian[offset + 1] = bigEndian[offset];
 	}
 	const decode = async (input: Uint8Array) => {
 		const decoder = await openLegacyAudioDecoder(input.byteLength, 'dts', (offset, length) => input.subarray(offset, offset + length), payload);

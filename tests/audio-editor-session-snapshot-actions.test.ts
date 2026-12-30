@@ -22,8 +22,8 @@ test('snapshot actions prepare live state before capture and wait for durable pu
 	});
 	assert.equal(await actions.create('  Before edits  '), 'snapshot');
 	assert.equal(saved, 1);
-	assert.equal(actions.list()[0]!.name, 'Before edits');
-	assert.equal((snapshotProjectState(project, readSessionSnapshots(project)[0]!).metadata as Record<string, unknown>).recordingNotes, 'Prepared state');
+	assert.equal(actions.list()[0].name, 'Before edits');
+	assert.equal((snapshotProjectState(project, readSessionSnapshots(project)[0]).metadata as Record<string, unknown>).recordingNotes, 'Prepared state');
 });
 
 test('snapshot capture refuses an activation change even if the same project ID becomes active again', async () => {
@@ -92,9 +92,9 @@ test('the real controller refuses snapshot mutation for a read-only project', as
 test('snapshots are offered through File only for Soundscaper and respect edit blocking', () => {
 	let opened = 0;
 	const [item] = createSessionSnapshotMenuItems('soundscaper', {}, false, () => { opened++; });
-	assert.equal(item!.label, 'Session snapshots');
-	assert.equal(item!.tooltipKey, 'session-snapshots');
-	item!.onClick(); assert.equal(opened, 1);
-	assert.equal(createSessionSnapshotMenuItems('soundscaper', {}, true, () => {})[0]!.disabled, true);
+	assert.equal(item.label, 'Session snapshots');
+	assert.equal(item.tooltipKey, 'session-snapshots');
+	item.onClick(); assert.equal(opened, 1);
+	assert.equal(createSessionSnapshotMenuItems('soundscaper', {}, true, () => {})[0].disabled, true);
 	assert.deepEqual(createSessionSnapshotMenuItems('framescaper', {}, false, () => {}), []);
 });

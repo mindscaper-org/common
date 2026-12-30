@@ -56,7 +56,7 @@ test('paused Programme keeps its integer sample at the authored picture boundary
 			{ timelineStartFrame: 4_800, durationFrames: 46_400, sourceInFrame: 0, sourceStartFrame: 0, sourceDurationFrames: 4 },
 			{ timelineStartFrame: 4_800, durationFrames: 8_000, sourceInFrame: 1, sourceStartFrame: 1, sourceDurationFrames: 2 },
 		];
-		for (const [clip, boundary] of [[clips[0]!, 44_800], [clips[1]!, 6_800]] as const) {
+		for (const [clip, boundary] of [[clips[0], 44_800], [clips[1], 6_800]] as const) {
 			const targets = [boundary - 1, boundary, boundary + 1].map(timelineSample => {
 				const video = media();
 				const { sourceTimeSeconds } = mapVideoTimelineFrameToSource(clip, timelineSample, { source });

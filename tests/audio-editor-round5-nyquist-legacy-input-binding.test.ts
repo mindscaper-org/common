@@ -37,7 +37,7 @@ for (const channelCount of [1, 2]) {
 		for (let channel = 0; channel < channelCount; channel++) {
 			const output = result.channels[channel] as Float32Array;
 			assert.equal(output.length, input.length);
-			for (let frame = 0; frame < input.length; frame++) assert.ok(Math.abs(output[frame]! - channels[channel]![frame]!) < 1e-5);
+			for (let frame = 0; frame < input.length; frame++) assert.ok(Math.abs(output[frame] - channels[channel][frame]) < 1e-5);
 		}
 		assert.doesNotMatch(result.output, /error:/iu);
 		const boosted = runtime.evaluate({ source: archive, sampleRate, channels,

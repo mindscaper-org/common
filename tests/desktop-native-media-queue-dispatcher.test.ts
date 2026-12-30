@@ -87,8 +87,8 @@ test('unavailable native policy leaves queued work untouched', async () => {
 				publish: async () => undefined,
 			}),
 		});
-		await dispatcher.dispatch([record!]);
-		assert.equal(runtime.queue.read(record!.jobId)?.state, 'queued');
+		await dispatcher.dispatch([record]);
+		assert.equal(runtime.queue.read(record.jobId)?.state, 'queued');
 		assert.equal(executionCalls, 0);
 		await dispatcher.dispose();
 	} finally {
@@ -142,10 +142,10 @@ test('deferred work waits for an explicit wake and hardware reservations stay ex
 		const draining = dispatcher.dispatch(records);
 		await firstStarted;
 		const callsBeforeWake = capacityCalls;
-		const explicitlyWoken = dispatcher.dispatch([records[1]!]);
+		const explicitlyWoken = dispatcher.dispatch([records[1]]);
 		await waitFor(() => capacityCalls > callsBeforeWake,
 			'the woken dispatcher to ask for capacity again');
-		assert.equal(runtime.queue.read(records[1]!.jobId)?.state, 'queued');
+		assert.equal(runtime.queue.read(records[1].jobId)?.state, 'queued');
 		releaseFirst();
 		await Promise.all([draining, explicitlyWoken]);
 		assert.equal(maximumActive, 1);
@@ -181,10 +181,10 @@ test('reorder changes the next durable dispatch rather than only its displayed p
 		});
 		const draining = dispatcher.dispatch(records);
 		await waitForImmediate();
-		runtime.queue.reorder(records[2]!.jobId, 0, runtime.lease.lease(), ++now);
+		runtime.queue.reorder(records[2].jobId, 0, runtime.lease.lease(), ++now);
 		releaseFirst();
 		await draining;
-		assert.deepEqual(started, [records[0]!.jobId, records[2]!.jobId, records[1]!.jobId]);
+		assert.deepEqual(started, [records[0].jobId, records[2].jobId, records[1].jobId]);
 		await dispatcher.dispose();
 	} finally {
 		await runtime.close();
@@ -214,7 +214,7 @@ test('async dispatcher disposal aborts a running job and waits for authenticated
 				cleanup: async () => cleanupBarrier,
 			}),
 		});
-		void dispatcher.dispatch([record!]).catch(() => undefined);
+		void dispatcher.dispatch([record]).catch(() => undefined);
 		await helperStart;
 		let closed = false;
 		const closing = dispatcher.dispose().then((result) => { closed = true; return result; });
@@ -222,7 +222,7 @@ test('async dispatcher disposal aborts a running job and waits for authenticated
 		assert.equal(closed, false);
 		releaseCleanup();
 		assert.equal(await closing, true);
-		assert.equal(runtime.queue.read(record!.jobId)?.state, 'cancelled');
+		assert.equal(runtime.queue.read(record.jobId)?.state, 'cancelled');
 	} finally {
 		await runtime.close();
 	}
@@ -251,17 +251,17 @@ test('pausing a running selected V14 job reports paused cleanup for regenerated 
 				cleanup: async (outcome) => { outcomes.push(outcome); },
 			}),
 		});
-		const draining = dispatcher.dispatch([record!]);
+		const draining = dispatcher.dispatch([record]);
 		await started;
 		const paused = runtime.queue.control(
-			record!.jobId, { kind: 'pause' }, runtime.lease.lease(), ++now,
+			record.jobId, { kind: 'pause' }, runtime.lease.lease(), ++now,
 		);
 		await dispatcher.control(paused.record, 'pause');
 		await draining;
-		assert.equal(runtime.queue.read(record!.jobId)?.state, 'paused');
+		assert.equal(runtime.queue.read(record.jobId)?.state, 'paused');
 		assert.deepEqual(outcomes, ['paused']);
 		assert.equal(runtime.queue.control(
-			record!.jobId, { kind: 'resume' }, runtime.lease.lease(), ++now,
+			record.jobId, { kind: 'resume' }, runtime.lease.lease(), ++now,
 		).record.state, 'queued');
 		await dispatcher.dispose();
 	} finally {

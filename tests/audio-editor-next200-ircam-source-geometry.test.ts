@@ -10,9 +10,9 @@ import { nativeIrcamFixture } from './helpers/native-ircam-fixture.ts';
 function nativeBuffer(channels: readonly Float32Array[], frames = 5120, rate = 48_000): AudioBuffer {
 	const planes = channels.map(input => { const output = new Float32Array(frames); output.set(input.subarray(0, frames)); return output; });
 	return { length: frames, duration: frames / rate, numberOfChannels: planes.length, sampleRate: rate,
-		getChannelData: channel => planes[channel]!,
-		copyFromChannel(destination, channel, offset = 0) { destination.set(planes[channel]!.subarray(offset, offset + destination.length)); },
-		copyToChannel(source, channel, offset = 0) { planes[channel]!.set(source, offset); },
+		getChannelData: channel => planes[channel],
+		copyFromChannel(destination, channel, offset = 0) { destination.set(planes[channel].subarray(offset, offset + destination.length)); },
+		copyToChannel(source, channel, offset = 0) { planes[channel].set(source, offset); },
 	};
 }
 
@@ -27,9 +27,9 @@ test('IRCAM canonical storage consumes only authored PCM, keeping a padded nativ
 	const view = normalizeNativeContainerAudio(original, null, await file.arrayBuffer());
 	assert.equal(view.length, 4800); assert.equal(view.duration, .1);
 	assert.equal(isNativeContainerAudioView(view), true); assert.equal(isNativeContainerAudioView(original), false);
-	for (let channel = 0; channel < 2; channel++) assertPcmSamplesEqual(view.getChannelData(channel), channels[channel]!);
+	for (let channel = 0; channel < 2; channel++) assertPcmSamplesEqual(view.getChannelData(channel), channels[channel]);
 	const copied = new Float32Array(3).fill(-99); view.copyFromChannel(copied, 1, 4799);
-	assert.equal(copied[0], channels[1]![4799]); assert.deepEqual([...copied.subarray(1)], [-99, -99]);
+	assert.equal(copied[0], channels[1][4799]); assert.deepEqual([...copied.subarray(1)], [-99, -99]);
 	const exact = nativeBuffer(channels, 4800);
 	assert.ok(normalizeNativeContainerAudio(exact, null, await file.arrayBuffer()) === exact);
 });

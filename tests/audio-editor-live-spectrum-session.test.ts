@@ -31,8 +31,8 @@ test('live spectrum publishes independent track peaks, updates playback and rele
 	assert.equal(first.positionFrame, 96_000);
 	bassBin = 128;
 	tick();
-	assert.equal(reports[1]!.tracks[0]!.peak?.frequency, 1500);
-	assert.equal(first.tracks[0]!.peak?.frequency, 750, 'published reports must remain immutable snapshots');
+	assert.equal(reports[1]!.tracks[0].peak?.frequency, 1500);
+	assert.equal(first.tracks[0].peak?.frequency, 750, 'published reports must remain immutable snapshots');
 	stopped = true; tick();
 	assert.equal(reports[2], null, 'stopped playback must not leave a stale live reading');
 	dispose(); dispose(); tick();

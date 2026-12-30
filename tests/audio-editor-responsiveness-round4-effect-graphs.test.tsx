@@ -19,15 +19,15 @@ test('classic filter plots retain gain analysis across viewport changes and inva
 		for (let revision = 1; revision <= 30; revision++) await act(async () => root.render(<Harness revision={revision} />));
 		assert.equal(reads, initialReads); assert.equal(result!, initial);
 		minimum = -100; maximum = 10; await act(async () => root.render(<Harness revision={31} />));
-		assert.equal(reads, initialReads); assert.equal(result!.frequencies, initial.frequencies); assert.notEqual(result!.response.line, initial.response.line);
+		assert.equal(reads, initialReads); assert.equal(result.frequencies, initial.frequencies); assert.notEqual(result.response.line, initial.response.line);
 		const expected = createFixtureArray(400, (index) => {
 			const x = index / 399, frequency = 20 * Math.exp(x * Math.log(sampleRate / 2 / 20));
 			return { x: x * 100, y: Math.max(0, Math.min(100, (maximum - audacityClassicFilterGainDb(parameters, frequency, sampleRate)) / (maximum - minimum) * 100)) };
 		});
-		assert.deepEqual(result!.response.points, expected);
+		assert.deepEqual(result.response.points, expected);
 		const beforeChange = reads; parameters = { ...parameters, cutoffHz: 2000 }; sampleRate = 96000;
 		await act(async () => root.render(<Harness revision={32} />));
-		assert.notEqual(result!.response.line, initial.response.line); assert.notEqual(result!.frequencies, initial.frequencies); assert.equal(result!.response.maximumFrequency, 48000);
+		assert.notEqual(result.response.line, initial.response.line); assert.notEqual(result.frequencies, initial.frequencies); assert.equal(result.response.maximumFrequency, 48000);
 		assert.ok(beforeChange > initialReads);
 	} finally { await act(async () => root.unmount()); dom.restore(); }
 });
@@ -42,6 +42,6 @@ test('duck and legacy compressor curves retain their own immutable parameter der
 		await act(async () => root.render(<Harness revision={0} />)); const firstEnvelope = envelope!, firstCurve = curve!;
 		for (let revision = 1; revision <= 30; revision++) await act(async () => root.render(<Harness revision={revision} />));
 		assert.equal(duckReads, 1); assert.equal(compressorReads, 1); assert.equal(envelope!, firstEnvelope); assert.equal(curve!, firstCurve);
-		duck = { duckAmountDb: -20 }; compressor = { thresholdDb: -24 }; await act(async () => root.render(<Harness revision={31} />)); assert.notEqual(envelope!, firstEnvelope); assert.notEqual(curve!, firstCurve);
+		duck = { duckAmountDb: -20 }; compressor = { thresholdDb: -24 }; await act(async () => root.render(<Harness revision={31} />)); assert.notEqual(envelope, firstEnvelope); assert.notEqual(curve, firstCurve);
 	} finally { await act(async () => root.unmount()); dom.restore(); }
 });

@@ -51,7 +51,7 @@ async function fixture(context: TestContext, inputValue: Uint8Array | readonly U
 	const output = join(root, 'shots.json');
 	const modelBytes = Buffer.from('onnx-network');
 	await Promise.all([
-		...inputBytes.map((bytes, index) => writeFile(inputs[index]!, bytes)),
+		...inputBytes.map((bytes, index) => writeFile(inputs[index], bytes)),
 		writeFile(model, modelBytes),
 		writeFile(output, new Uint8Array()),
 	]);
@@ -63,7 +63,7 @@ async function fixture(context: TestContext, inputValue: Uint8Array | readonly U
 		inputs: inputBytes.map((bytes, index) => ({ claim: { claimVersion: 1,
 			claimId: index === 0 ? INPUT_ID : String(index + 1).padStart(40, '0'), jobId: JOB_ID,
 			role: 'frame-pack' as const, mediaType: 'application/vnd.soundscaper.frame-pack',
-			byteLength: bytes.byteLength, sha256: digest(bytes) }, path: inputs[index]! })),
+			byteLength: bytes.byteLength, sha256: digest(bytes) }, path: inputs[index] })),
 		models: [{ modelId: 'transnetv2', version: '1.0.0', artifactRole: 'network',
 			path: model, byteLength: modelBytes.byteLength, sha256: digest(modelBytes) }],
 		outputs: [{ reservation: { claimVersion: 1, claimId: OUTPUT_ID, jobId: JOB_ID,
@@ -94,7 +94,7 @@ test('the TransNetV2 worker accepts runtime Tensor instances and publishes canon
 	const seen: Array<Readonly<{ type: string; dims: readonly number[]; firstPixel: readonly number[] }>> = [];
 	let released = 0;
 	const runtime = fakeRuntime(async (feeds) => {
-		const tensor = feeds.frames!;
+		const tensor = feeds.frames;
 		seen.push({ type: tensor.type, dims: tensor.dims,
 			firstPixel: Array.from((tensor.data as Uint8Array).subarray(0, 3)) });
 		const single = new Float32Array(100).fill(-20);
@@ -122,7 +122,7 @@ test('the TransNetV2 worker accepts runtime Tensor instances and publishes canon
 	]);
 	assert.equal(progress[0], 0);
 	assert.equal(progress.at(-1), 1);
-	assert.ok(progress.every((ratio, index) => index === 0 || ratio >= progress[index - 1]!));
+	assert.ok(progress.every((ratio, index) => index === 0 || ratio >= progress[index - 1]));
 	const body = JSON.parse(await readFile(value.paths.output, 'utf8')) as Record<string, unknown>;
 	assert.deepEqual(body, {
 		schemaVersion: 1, detector: 'transnetv2', timescale: 1_000, sourceFrameCount: 51,
@@ -131,8 +131,8 @@ test('the TransNetV2 worker accepts runtime Tensor instances and publishes canon
 			{ sourceFrame: 50, presentationTick: '2000', score: Math.fround(1 / (1 + Math.exp(-3))) },
 		],
 	});
-	assert.equal(result.outputs[0]!.sha256, digest(await readFile(value.paths.output)));
-	assert.equal(result.outputs[0]!.mediaType, 'application/json');
+	assert.equal(result.outputs[0].sha256, digest(await readFile(value.paths.output)));
+	assert.equal(result.outputs[0].mediaType, 'application/json');
 });
 
 test('the TransNetV2 worker spans bounded packs and retains absolute source ordinals', async (context) => {

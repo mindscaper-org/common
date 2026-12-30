@@ -86,7 +86,7 @@ test('the boundary preserves unknown choice fields and altered identities for st
 		acceptValidatedResult: async () => { throw new Error('invalid authority must never publish'); },
 	});
 	for (const extra of [{ unexpectedAuthority: true }, { id: 'foreign-caption' }]) {
-		const altered = { ...review, choices: [{ ...review.choices[0]!, ...extra }] };
+		const altered = { ...review, choices: [{ ...review.choices[0], ...extra }] };
 		assert.throws(() => adapter.createAcceptanceSession({ workflow, reviewedResult: localAssistanceGuidedAcceptanceReview(altered) }), /exactly its schema fields|changed reviewed proposal authority/u);
 	}
 });
@@ -103,7 +103,7 @@ function claim<const Direction extends 'input' | 'output'>(direction: Direction,
 	return { claimVersion: 1 as const, direction, claimId: index.toString(16).padStart(40, '0'), jobId: WORKFLOW_JOB_ID, stageId, slotId };
 }
 function primitiveFence(workflow: AssistanceWorkflowV1) {
-	const range = workflow.fence.sourceRanges[0]!;
+	const range = workflow.fence.sourceRanges[0];
 	return { projectId: workflow.fence.projectId, schemaFamily: workflow.fence.schemaFamily, schemaVersion: workflow.fence.schemaVersion,
 		revision: workflow.fence.revision, sequenceId: workflow.fence.sequenceId, occurrenceIds: range.occurrenceIds,
 		sourceId: range.sourceId, sourceSha256: range.sourceSha256, sourceStartFrame: range.sourceStartFrame, sourceEndFrame: range.sourceEndFrame,

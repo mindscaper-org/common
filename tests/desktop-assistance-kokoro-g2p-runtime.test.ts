@@ -356,7 +356,7 @@ test('G2P admits explicit main/probe executable pins and rejects forged executab
 	await ensureTestFileParent(path);
 	await writeFile(path, bytes);
 	await chmod(path, 0o755);
-	Object.assign(files.manifest.files[0]!, { executable: true });
+	Object.assign(files.manifest.files[0], { executable: true });
 	files.manifest.files.push(Object.assign({ path: relative, byteLength: bytes.byteLength,
 		sha256: fixtureSha256(bytes) }, { executable: true }));
 	files.manifest.files.sort((left, right) => left.path.localeCompare(right.path, 'en'));
@@ -367,7 +367,7 @@ test('G2P admits explicit main/probe executable pins and rejects forged executab
 		await assert.rejects(port(files)({ language: 'a', voice: 'af_heart', text: 'hello' }), /EACCES|permission/iu);
 		await chmod(path, 0o755);
 	}
-	Object.assign(files.manifest.files[0]!, { path: '_internal/scape-gpu/data.txt' });
+	Object.assign(files.manifest.files[0], { path: '_internal/scape-gpu/data.txt' });
 	await writeFile(files.manifestPath, JSON.stringify(files.manifest));
 	await assert.rejects(port(files)({ language: 'a', voice: 'af_heart', text: 'hello' }), /executable file pin/iu);
 });

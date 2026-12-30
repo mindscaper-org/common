@@ -63,8 +63,8 @@ void test('selected JSON reports retain nested specs, project cases and metadata
 	const original = structuredClone(report);
 	const selected = selectedModuleBrowserReport(report, ['/repo/tests/browser/image.spec.js']);
 	assert.deepEqual(selected, { ...report, suites: [{ ...report.suites[0],
-		specs: [report.suites[0]!.specs[0]],
-		suites: [report.suites[0]!.suites[0]],
+		specs: [report.suites[0].specs[0]],
+		suites: [report.suites[0].suites[0]],
 	}] });
 	assert.deepEqual(analyzeModuleBrowserCollection(selected), { testCount: 3, files: ['/repo/tests/browser/image.spec.js'] });
 	assert.deepEqual(report, original);
@@ -126,7 +126,7 @@ void test('suite prerequisite listing filters the first collection without start
 		assert.deepEqual((selected as typeof report & { suiteShard: unknown }).suiteShard, { current: 1, total: 4 });
 		assert.deepEqual(selected.stats, report.stats);
 		assert.deepEqual(selected.errors, []);
-		assert.deepEqual(selected.suites, [{ ...report.suites[0], suites: report.suites[0]!.suites!.slice(0, 4) }]);
+		assert.deepEqual(selected.suites, [{ ...report.suites[0], suites: report.suites[0].suites!.slice(0, 4) }]);
 	} finally { setup.close(); }
 });
 

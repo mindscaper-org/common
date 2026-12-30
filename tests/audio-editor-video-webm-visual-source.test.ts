@@ -53,7 +53,7 @@ test('stored timeline video opens a decoder view with the complete WebM duration
 	try {
 		const visual = await ports.service.activateVideoSource(ports.source);
 		assert.equal(visual?.mediaUrl, 'blob:1'); assert.equal(ports.created.length, 1);
-		const decoder = ports.created[0]!;
+		const decoder = ports.created[0];
 		assert.notEqual(decoder, original, 'timeline playback must not reopen the durationless original');
 		const bytes = new Uint8Array(await decoder.arrayBuffer());
 		const offset = bytes.findIndex((byte, index) => byte === 0x44 && bytes[index + 1] === 0x89 && bytes[index + 2] === 0x88);

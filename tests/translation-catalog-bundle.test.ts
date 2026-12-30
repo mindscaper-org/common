@@ -86,7 +86,7 @@ test('table tuples retain property order, prototype names, escaped Unicode and i
 	const constructorTuple: unknown = Object.getOwnPropertyDescriptor(actual.entries, 'constructor')?.value;
 	assert.ok(Array.isArray(constructorTuple)); assert.notEqual(actual.entries.__proto__, constructorTuple);
 	assert.equal(Reflect.has(globalThis, 'catalogInjection'), false);
-	actual.entries.__proto__![1] = 'Authored';
+	actual.entries.__proto__[1] = 'Authored';
 	assert.equal(constructorTuple[1], escaped); assert.equal(JSON.stringify(catalog), before);
 });
 
@@ -106,9 +106,9 @@ test('table admission preserves generic JSON shapes and its profitability bounda
 		const baseline = saving > 0 ? originInternedModule(catalog) : literalModule(catalog);
 		const [compact, original] = await Promise.all([source, baseline]
 			.map(value => transform(value, { minify: true, charset: 'utf8' })));
-		assert.ok(Buffer.byteLength(compact!.code) <= Buffer.byteLength(original!.code),
+		assert.ok(Buffer.byteLength(compact.code) <= Buffer.byteLength(original.code),
 			`Complete minified table costs must be profitable at ${count} entries.`);
-		assert.deepEqual((await loadModule(compact!.code)).default, catalog);
+		assert.deepEqual((await loadModule(compact.code)).default, catalog);
 	}
 });
 
@@ -398,7 +398,7 @@ test('a locale reload preserves captured text pool bytes while publishing new co
 		const captured: readonly [string, { source: string }] = [...first].find(([, value]) => value.source.includes('scape:translation-locale-text:')) ?? [id, { source }];
 		const before = await loadBundledTranslationCatalogModule(plugin, captured[1].source, captured[0]);
 		const changed = structuredClone(original), key = Object.keys(changed.entries)[0]; assert.ok(key);
-		changed.entries[key]![2] += ' Changed translated text with a fresh immutable pool binding.';
+		changed.entries[key][2] += ' Changed translated text with a fresh immutable pool binding.';
 		await writeFile(join(catalogs, 'hi.json'), JSON.stringify(changed));
 		const next = await plugin.load.call({ addWatchFile() {} }, id); assert.ok(next);
 		const current = new Set<string>();

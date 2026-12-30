@@ -53,10 +53,10 @@ test('frequency and gain coordinates round trip on both scales and preserve offs
 test('curve gestures preview locally, commit once, cancel, and delete by dragging outside', () => {
 	const points = [{ frequency: 100, gain: 0 }, { frequency: 1_000, gain: 0 }];
 	const gesture = createFilterCurveGesture();
-	const start = filterCurvePosition(points[0]!, viewport);
+	const start = filterCurvePosition(points[0], viewport);
 	gesture.begin(points, 0, start, viewport);
 	const next = gesture.move({ x: start.x, y: 0.3 });
-	assert.ok(next && Math.abs(next[0]!.gain - 12) < 1e-10);
+	assert.ok(next && Math.abs(next[0].gain - 12) < 1e-10);
 	assert.deepEqual(points, [{ frequency: 100, gain: 0 }, { frequency: 1_000, gain: 0 }]);
 	assert.deepEqual(gesture.complete(), next);
 	assert.equal(gesture.complete(), null);
@@ -72,11 +72,11 @@ test('curve gestures preview locally, commit once, cancel, and delete by draggin
 test('adding and moving points keeps frequencies unique and restores a point dragged back inside', () => {
 	const gesture = createFilterCurveGesture();
 	const points = [{ frequency: 100, gain: 0 }, { frequency: 1_000, gain: 0 }];
-	const at100 = filterCurvePosition(points[0]!, viewport);
+	const at100 = filterCurvePosition(points[0], viewport);
 	assert.equal(gesture.begin(points, null, at100, viewport).length, 2);
 	assert.equal(gesture.move({ x: 1, y: 0.2 })?.length, 2);
 	const moved = gesture.complete()!;
-	assert.ok(moved[0]!.frequency < moved[1]!.frequency);
+	assert.ok(moved[0].frequency < moved[1].frequency);
 	gesture.begin(points, 0, at100, viewport);
 	gesture.move({ x: -0.1, y: 0.5 });
 	assert.equal(gesture.move(at100)?.length, 2);

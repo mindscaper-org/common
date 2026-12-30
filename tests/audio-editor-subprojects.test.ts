@@ -27,12 +27,12 @@ test('subproject installation and refresh preserve placement and named snapshot 
 	const updated = { ...link, sourceId: 'proxy-2', revision: 2, contentDigest: 'b'.repeat(64) };
 	project = applySoundscaperProjectCommand(project, { type: 'subproject/install', expected: link, link: updated, source: source('proxy-2') });
 	assert.deepEqual(project.clips.map(clip => [clip.timelineStartFrame, clip.sourceStartFrame, clip.durationFrames, clip.sourceId]), [[12, 1, 2, 'proxy-2']]);
-	const snapshot = snapshotProjectState(project, readSessionSnapshots(project)[0]!);
+	const snapshot = snapshotProjectState(project, readSessionSnapshots(project)[0]);
 	assert.equal(snapshot.clips instanceof Array && snapshot.clips[0].sourceId, 'proxy-1');
-	assert.equal(readSubprojectLinks(snapshot)[0]!.revision, 1);
+	assert.equal(readSubprojectLinks(snapshot)[0].revision, 1);
 	assert.deepEqual([...collectProjectSourceIds(project)].sort(), ['proxy-1', 'proxy-2']);
-	assert.equal(readSubprojectLinks(project)[0]!.revision, 2);
-	const detached = applySoundscaperProjectCommand(project, { type: 'subproject/detach', expected: readSubprojectLinks(project)[0]! });
+	assert.equal(readSubprojectLinks(project)[0].revision, 2);
+	const detached = applySoundscaperProjectCommand(project, { type: 'subproject/detach', expected: readSubprojectLinks(project)[0] });
 	assert.ok(detached.featureRequirements.requirements.some(row => row.featureId === 'org.soundscaper.capability.subprojects'));
 	const withoutSnapshot = applySoundscaperProjectCommand(detached, { type: 'project/snapshot-remove', id: 'snapshot' });
 	assert.equal(withoutSnapshot.featureRequirements.requirements.some(row => row.featureId === 'org.soundscaper.capability.subprojects'), false);
@@ -43,21 +43,21 @@ test('proxy refresh is undoable and rejects obsolete results and changing source
 	history = executeSoundscaperProjectCommand(history, install);
 	history = executeSoundscaperProjectCommand(history, { type: 'subproject/install', expected: link,
 		link: { ...link, revision: 2, sourceId: 'proxy-2' }, source: source('proxy-2') });
-	assert.equal(undoSoundscaperProjectCommand(history).present.clips[0]!.sourceId, 'proxy-1');
+	assert.equal(undoSoundscaperProjectCommand(history).present.clips[0].sourceId, 'proxy-1');
 	assert.throws(() => applySoundscaperProjectCommand(history.present, { ...install, expected: link }), /changed|current|obsolete/iu);
 	assert.throws(() => applySoundscaperProjectCommand(history.present, { type: 'subproject/install',
-		expected: readSubprojectLinks(history.present)[0]!, link: { ...link, frameCount: 8, sourceId: 'proxy-3' },
+		expected: readSubprojectLinks(history.present)[0], link: { ...link, frameCount: 8, sourceId: 'proxy-3' },
 		source: { ...source('proxy-3'), frameCount: 8 } }), /geometry|range/iu);
 });
 
 test('follow mode and detach use exact current links and leave the rendered clip playable', () => {
 	let project = applySoundscaperProjectCommand(fixture(), install);
 	project = applySoundscaperProjectCommand(project, { type: 'subproject/follow', expected: link, followLatest: false });
-	assert.equal(readSubprojectLinks(project)[0]!.followLatest, false);
-	project = applySoundscaperProjectCommand(project, { type: 'subproject/detach', expected: readSubprojectLinks(project)[0]! });
+	assert.equal(readSubprojectLinks(project)[0].followLatest, false);
+	project = applySoundscaperProjectCommand(project, { type: 'subproject/detach', expected: readSubprojectLinks(project)[0] });
 	assert.deepEqual(readSubprojectLinks(project), []);
-	assert.equal(project.clips[0]!.sourceId, 'proxy-1');
-	assert.equal(project.sources[0]!.storageKey, 'proxy-1');
+	assert.equal(project.clips[0].sourceId, 'proxy-1');
+	assert.equal(project.sources[0].storageKey, 'proxy-1');
 });
 
 test('removing a linked audio item from the Project Bin preserves its independent link', () => {
@@ -75,7 +75,7 @@ test('link validation rejects self links, duplicate proxy ownership, missing med
 	for (const changes of [{ projectId: 'parent' }, { contentDigest: 'broken' }, { revision: -1 }, { frameCount: 5 }]) {
 		const malformed = structuredClone(project);
 		Object.assign((malformed.metadata as Record<string, unknown>).subprojects instanceof Array
-			? ((malformed.metadata as Record<string, unknown>).subprojects as object[])[0]! : {}, changes);
+			? ((malformed.metadata as Record<string, unknown>).subprojects as object[])[0] : {}, changes);
 		assert.throws(() => validateSoundscaperProject(malformed));
 	}
 	const missing = structuredClone(project);
@@ -132,15 +132,15 @@ test('portable proxy audio survives a fresh library and source-ID collisions wit
 	const imported = await runtime.importScapeProject(archive.blob, recipient);
 	const reopened = await recipient.loadProject(imported.project.id) as SoundscaperProject | null;
 	assert.ok(reopened);
-	const portable = readSubprojectLinks(reopened)[0]!;
+	const portable = readSubprojectLinks(reopened)[0];
 	assert.notEqual(portable.sourceId, 'proxy-1');
-	assert.equal(portable.sourceId, reopened.clips[0]!.sourceId);
+	assert.equal(portable.sourceId, reopened.clips[0].sourceId);
 	assert.equal(portable.projectId, 'child');
 	assert.equal(subprojectFileReference(portable), fileId);
-	const snapshot = snapshotProjectState(reopened, readSessionSnapshots(reopened)[0]!);
-	assert.equal(readSubprojectLinks(snapshot)[0]!.sourceId, portable.sourceId);
+	const snapshot = snapshotProjectState(reopened, readSessionSnapshots(reopened)[0]);
+	assert.equal(readSubprojectLinks(snapshot)[0].sourceId, portable.sourceId);
 	const audio = [];
-	for await (const chunk of recipient.readSourceChunks(reopened.sources[0]!.storageKey)) audio.push(chunk.channels[0]);
+	for await (const chunk of recipient.readSourceChunks(reopened.sources[0].storageKey)) audio.push(chunk.channels[0]);
 	assert.deepEqual(audio, [pcm]);
 });
 
@@ -164,7 +164,7 @@ test('desktop archive staging keeps imported audio outside the editable project 
 	assert.equal(staged.project.id, 'parent');
 	assert.deepEqual(await recipient.listProjects(), []);
 	const chunks: Float32Array[] = [];
-	for await (const chunk of recipient.readSourceChunks('proxy-1')) chunks.push(chunk.channels[0]!);
+	for await (const chunk of recipient.readSourceChunks('proxy-1')) chunks.push(chunk.channels[0]);
 	assert.deepEqual(chunks, [pcm]);
 	assert.ok(staged.closeStagedRead);
 	await staged.closeStagedRead();

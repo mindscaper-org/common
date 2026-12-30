@@ -50,7 +50,7 @@ function originalRecording(profile: Profile) {
 	for (let frame = 0; frame < frames; frame++) for (let channel = 0; channel < profile.channels; channel++) {
 		const value = Math.round(Math.sin(2 * Math.PI * profile.frequency * frame / 48_000 + (channel ? Math.PI / 3 : 0)) * profile.amplitude * 32_767);
 		bytes.writeInt16LE(value, 44 + (frame * profile.channels + channel) * 2);
-		pcm[channel]![frame] = (value || 0) / 32_768;
+		pcm[channel][frame] = (value || 0) / 32_768;
 	}
 	assert.equal(fixtureSha256(bytes), profile.sha256);
 	return { frames, pcm, file: new File([bytes], profile.initialGain === .1 ? 'peak-normalize.wav' : 'Recording.wav', { type: 'audio/wav' }) };
@@ -65,14 +65,14 @@ function independentProgramme(input: readonly Float32Array[]) {
 function assertMeasuredProgramme(actual: readonly Float32Array[], expected: readonly Float32Array[]) {
 	assert.equal(actual.length, expected.length, 'the actual normalization preview keeps every source channel');
 	for (let channel = 0; channel < expected.length; channel++) {
-		assert.equal(actual[channel]!.length, expected[channel]!.length);
-		let peak = 0; for (const value of expected[channel]!) peak = Math.max(peak, Math.abs(value));
-		for (let frame = 0; frame < expected[channel]!.length; frame++) {
-			const edge = frame < 96 || frame > expected[channel]!.length - 96;
+		assert.equal(actual[channel].length, expected[channel].length);
+		let peak = 0; for (const value of expected[channel]) peak = Math.max(peak, Math.abs(value));
+		for (let frame = 0; frame < expected[channel].length; frame++) {
+			const edge = frame < 96 || frame > expected[channel].length - 96;
 			// The native graph's adaptive linear ramps approximate curved gain within .001.
 			const tolerance = edge ? peak * .0011 + 1e-7 : 1e-7;
-			if (!(Math.abs(actual[channel]![frame]! - expected[channel]![frame]!) < tolerance))
-				assert.fail(`Independent unity preview channel${channel}/frame${frame}: ${actual[channel]![frame]} versus ${expected[channel]![frame]}`);
+			if (!(Math.abs(actual[channel][frame] - expected[channel][frame]) < tolerance))
+				assert.fail(`Independent unity preview channel${channel}/frame${frame}: ${actual[channel][frame]} versus ${expected[channel][frame]}`);
 		}
 	}
 }

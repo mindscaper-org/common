@@ -14,12 +14,12 @@ for (const [version, bigEndian] of [[5, true], [8, false], [12, false], [12, tru
 		const plan = buildTimelineInterchangeProject(document, { createStableId: prefix => `${prefix}-${++next}` });
 		const project = createCurrentAudioEditorProject(plan.project);
 		assert.equal(document.format, 'protools'); assert.equal(document.sampleRate, 48000);
-		assert.equal(project.title, 'Voice'); assert.equal(project.tracks[0]!.name, 'Dialogue');
+		assert.equal(project.title, 'Voice'); assert.equal(project.tracks[0].name, 'Dialogue');
 		assert.equal(project.clips.length, 1);
-		assert.equal(project.clips[0]!.timelineStartFrame, 24000);
-		assert.equal(project.clips[0]!.sourceStartFrame, 12000);
-		assert.equal(project.clips[0]!.durationFrames, 24000);
-		assert.equal(document.media[0]!.path, 'Audio Files/voice.wav');
+		assert.equal(project.clips[0].timelineStartFrame, 24000);
+		assert.equal(project.clips[0].sourceStartFrame, 12000);
+		assert.equal(project.clips[0].durationFrames, 24000);
+		assert.equal(document.media[0].path, 'Audio Files/voice.wav');
 		assert.ok(plan.report.items.some(item => item.code === 'protools.media-missing'));
 		assert.ok(plan.report.items.some(item => item.code === 'protools.mix-settings-omitted'));
 	});
@@ -27,7 +27,7 @@ for (const [version, bigEndian] of [[5, true], [8, false], [12, false], [12, tru
 
 test('Pro Tools placements preserve more than 32 bits of sample position', () => {
 	const document = parseProToolsDocument(proToolsFixture({ start: 2 ** 32 + 24000 }));
-	assert.deepEqual(document.tracks[0]!.clips[0]!.start, { num: 67109239, den: 750 });
+	assert.deepEqual(document.tracks[0].clips[0].start, { num: 67109239, den: 750 });
 });
 
 test('Pro Tools page-based XOR decodes metadata beyond the first 4 KiB', () => {
@@ -35,14 +35,14 @@ test('Pro Tools page-based XOR decodes metadata beyond the first 4 KiB', () => {
 	assert.notEqual(bytes[0x1050], 0x5a);
 	const document = parseProToolsDocument(bytes);
 	assert.equal(document.sampleRate, 48000);
-	assert.equal(document.tracks[0]!.clips[0]!.name, 'Phrase');
+	assert.equal(document.tracks[0].clips[0].name, 'Phrase');
 });
 
 test('Pro Tools decoding never changes caller-owned bytes, including Node Buffer views', () => {
 	const bytes = Buffer.from(proToolsFixture({ pagePadding: true })), original = Buffer.from(bytes);
 	parseProToolsDocument(bytes);
 	assert.ok(bytes.equals(original));
-	assert.equal(parseProToolsDocument(bytes).tracks[0]!.clips.length, 1);
+	assert.equal(parseProToolsDocument(bytes).tracks[0].clips.length, 1);
 });
 
 test('Pro Tools signatures, unknown XOR schemes and unsupported versions are refused', () => {
@@ -56,16 +56,16 @@ test('Pro Tools signatures, unknown XOR schemes and unsupported versions are ref
 
 test('Pro Tools unrecognized regions and rendered fades are reported rather than played as user clips', () => {
 	const missing = parseProToolsDocument(proToolsFixture({ regionIndex: 9 }));
-	assert.equal(missing.tracks[0]!.clips.length, 0);
+	assert.equal(missing.tracks[0].clips.length, 0);
 	assert.ok(missing.issues.some(item => item.code === 'protools.region-omitted'));
 	const fade = parseProToolsDocument(proToolsFixture({ fadeRender: true }));
-	assert.equal(fade.tracks[0]!.clips.length, 0);
+	assert.equal(fade.tracks[0].clips.length, 0);
 	assert.ok(fade.issues.some(item => item.code === 'protools.fades-omitted'));
 });
 
 test('Pro Tools missing source references retain an offline edit and report the absent table entry', () => {
 	const document = parseProToolsDocument(proToolsFixture({ sourceIndex: 9 }));
-	assert.equal(document.tracks[0]!.clips.length, 1);
+	assert.equal(document.tracks[0].clips.length, 1);
 	assert.ok(document.issues.some(item => item.code === 'protools.source-reference-missing'));
 });
 
@@ -99,6 +99,6 @@ test('Pro Tools nested containers are refused at a bounded depth', () => {
 
 test('Pro Tools UTF-8 filenames retain byte counts and resolve their original media names', () => {
 	const document = parseProToolsDocument(proToolsFixture({ filename: 'Stimme – café.wav' }));
-	assert.equal(document.media[0]!.path, 'Audio Files/Stimme – café.wav');
-	assert.equal(document.media[0]!.name, 'Stimme – café.wav');
+	assert.equal(document.media[0].path, 'Audio Files/Stimme – café.wav');
+	assert.equal(document.media[0].name, 'Stimme – café.wav');
 });

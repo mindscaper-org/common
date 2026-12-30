@@ -201,8 +201,8 @@ function snr(expectedBytes: Uint8Array, actualBytes: Uint8Array): number {
 	let error = 0;
 	for (let index = 0; index < expected.length; index++) {
 		assert.equal(Number.isFinite(actual[index]), true);
-		signal += expected[index]! ** 2;
-		error += (expected[index]! - actual[index]!) ** 2;
+		signal += expected[index] ** 2;
+		error += (expected[index] - actual[index]) ** 2;
 	}
 	return 10 * Math.log10(signal / error);
 }

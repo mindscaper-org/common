@@ -13,7 +13,7 @@ for (const fixture of [...await pcmTextMetadataCases(), ...aiffCommentMetadataCa
 	test(`${fixture.file.name} retains its own tags and PCM through independent Scape reopening`, async context => {
 		const { project, source, contribution, channels } = await importAndReopenAudio(context, fixture.file);
 		assert.equal(source.sampleRate, fixture.expectedSampleRate);
-		assert.equal(source.frameCount, fixture.expectedPcm[0]!.length);
+		assert.equal(source.frameCount, fixture.expectedPcm[0].length);
 		assert.equal(source.channelCount, fixture.expectedPcm.length);
 		for (const [field, expected] of Object.entries(fixture.expectedTags)) {
 			assert.deepEqual(contribution.metadata.normalized[field], expected, `${fixture.file.name}: ${field}`);

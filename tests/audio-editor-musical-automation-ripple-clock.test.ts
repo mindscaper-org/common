@@ -44,6 +44,6 @@ test('track ripple keeps a musical gain jump aligned with the audio it moves', (
 	const command = prepareRangeDeleteCommand(resolveRuntimeProjectProjection(project), { startFrame: 24000, endFrame: 48000,
 		trackIds: ['voice'], rippleMode: 'track' });
 	const after = applySoundscaperProjectCommand(project, command);
-	assert.equal(resolveRuntimeProjectProjection(after).clips[0]!.timelineStartFrame, 168000);
-	assert.equal(resolveAutomationLanePointFramesV21(after.automationLanes[0]!, after).find(point => point.id === 'jump')!.frame, 168000);
+	assert.equal(resolveRuntimeProjectProjection(after).clips[0].timelineStartFrame, 168000);
+	assert.equal(resolveAutomationLanePointFramesV21(after.automationLanes[0], after).find(point => point.id === 'jump')!.frame, 168000);
 });

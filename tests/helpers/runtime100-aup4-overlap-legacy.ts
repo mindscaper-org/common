@@ -21,7 +21,7 @@ export function legacyOverlapLanes(clips: readonly Clip[]): unknown[][] {
 			lanes.push([]);
 			laneEnds.push(0);
 		}
-		lanes[laneIndex]!.push(clip.id);
+		lanes[laneIndex].push(clip.id);
 		laneEnds[laneIndex] = end;
 	}
 	return lanes.length ? lanes : [[]];

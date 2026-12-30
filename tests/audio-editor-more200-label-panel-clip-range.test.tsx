@@ -37,8 +37,8 @@ for (const kind of ['clip', 'time', 'empty'] as const) test(`Manage labels match
 		const exported = await controller.actions.labels.export({ download: false });
 		const [start, end] = exported.text.split('\t').map(Number);
 		const expectedFrames = kind === 'clip' ? [48_000, 72_000] : kind === 'time' ? [1000, 2000] : [0, 0];
-		assert.equal(Math.round(start! * 48_000), expectedFrames[0]);
-		assert.equal(Math.round(end! * 48_000), expectedFrames[1]);
+		assert.equal(Math.round(start * 48_000), expectedFrames[0]);
+		assert.equal(Math.round(end * 48_000), expectedFrames[1]);
 		controller.actions.edit.undo(); assert.equal(controller.project?.tracks.some(track => track.type === 'label'), false);
 		controller.actions.edit.redo(); assert.equal((await controller.actions.labels.export({ download: false })).text, exported.text);
 	} finally { await act(async () => root.unmount()); dom.restore(); globals.React = previousReact; globals.IS_REACT_ACT_ENVIRONMENT = previousAct; }

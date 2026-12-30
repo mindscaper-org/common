@@ -68,7 +68,7 @@ test('main sessions bind the cached verified H264 encoder without exposing encod
 			await execution;
 			assert.equal(verifications, 1, 'capability query and begin share the exact admission cache');
 			assert.equal(captured.length, 1);
-			const arguments_ = captured[0]!;
+			const arguments_ = captured[0];
 			assert.equal(arguments_[arguments_.indexOf('-c:v') + 1], encoder);
 			assert.ok(arguments_.includes('pipe:3'));
 			assert.equal(arguments_.includes('pipe:4'), false);
@@ -81,7 +81,7 @@ test('main sessions bind the cached verified H264 encoder without exposing encod
 			});
 			await service.closeInput(owner, { operationId: webm.operationId, role: 'video', offset: 32 });
 			await webmExecution;
-			const webmArguments = captured[1]!;
+			const webmArguments = captured[1];
 			assert.equal(webmArguments[webmArguments.indexOf('-c:v') + 1], 'libvpx-vp9');
 			await service.delete(owner, webm.operationId);
 		} finally {

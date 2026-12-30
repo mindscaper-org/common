@@ -31,7 +31,7 @@ function loadedEngine() {
 	const engine = createAudioEditorEngine({
 		audioContextFactory: (() => context) as unknown as EngineRealtimeContextFactory,
 	});
-	const sources = new Map<string, AudioBuffer>([
+	const sources = new Map([
 		['source-1', new MockAudioBuffer(1, 48_000, 48_000) as unknown as AudioBuffer],
 	]);
 	engine.loadProject(editorProject('original'), sources);

@@ -40,7 +40,7 @@ test('ungraded byte frames reuse the finite transfer palette with exact Float32 
 			interpretation: defaultVideoSourceColorInterpretationV1(sourceKind, 'source') });
 		const expected = new Float32Array(pixels.length);
 		for (let offset = 0; offset < pixels.length; offset += 4) expected.set(applyPreparedManagedSdrGradeStackLinearChannelsV1(
-			prepared, pixels[offset]! / 255, pixels[offset + 1]! / 255, pixels[offset + 2]! / 255, pixels[offset + 3]! / 255), offset);
+			prepared, pixels[offset] / 255, pixels[offset + 1] / 255, pixels[offset + 2] / 255, pixels[offset + 3] / 255), offset);
 		let reads = 0;
 		const counted = new Proxy(prepared, { get(target, key, receiver) {
 			if (key === 'transfer') reads++; return Reflect.get(target, key, receiver) as unknown;

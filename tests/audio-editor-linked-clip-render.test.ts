@@ -72,8 +72,8 @@ function createFixture(fail = false, warped = false) {
 				const plans = buildClipSchedulePlans({ project: loaded, sources: buffers,
 					trackInputs: new Map([['linked-render', {} as AudioNode]]), fromFrame: 0, toFrame: 240, sampleRate: 48_000 });
 				assert.equal(plans.length, warped ? 2 : 1);
-				assert.equal(plans[0]!.playbackRate, warped ? 3 : 2);
-				assert.equal(plans[0]!.offsetFrame, 100);
+				assert.equal(plans[0].playbackRate, warped ? 3 : 2);
+				assert.equal(plans[0].offsetFrame, 100);
 				if (warped) assert.deepEqual(plans.map(plan => [plan.segmentStart, plan.segmentEnd, plan.offsetFrame, plan.playbackRate]),
 					[[0, 120, 100, 3], [120, 240, 280, 1]]);
 				if (fail) throw new DOMException('Cancelled', 'AbortError');

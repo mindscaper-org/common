@@ -227,7 +227,7 @@ test('cancelling after a selected companion has staged rolls back PCM and keeps 
 		},
 	}), { name: 'AbortError' });
 	assert.equal(writes.mock.callCount(), 1);
-	assert.equal(await store.getSourceMetadata(writes.mock.calls[0]!.arguments[0]), null);
+	assert.equal(await store.getSourceMetadata(writes.mock.calls[0].arguments[0]), null);
 	assert.deepEqual(controller.project, previous);
 });
 

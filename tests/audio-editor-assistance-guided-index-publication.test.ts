@@ -47,7 +47,7 @@ test('accepting a transcript index atomically publishes its reviewed matrix and 
 		assert.equal(result.record.kind, 'embeddings');
 		const records = await repository.listProject('project-a');
 		assert.equal(records.length, 1);
-		const bundle = reviewAssistanceSemanticDerivativeBundleV1(records[0]!.bytes);
+		const bundle = reviewAssistanceSemanticDerivativeBundleV1(records[0].bytes);
 		assert.equal(bundle.provider, 'transcript');
 		assert.deepEqual(bundle.rows, [{
 			resultId: 'transcript:0', timelineFrame: 432_100, label: 'one two words',
@@ -281,7 +281,7 @@ function videoWorkflow(): AssistanceWorkflowV1 {
 		],
 	});
 	return { ...workflow, fence: { ...workflow.fence, sourceRanges: [{
-		...workflow.fence.sourceRanges[0]!, slotId: 'primary-video', mediaKind: 'video',
+		...workflow.fence.sourceRanges[0], slotId: 'primary-video', mediaKind: 'video',
 		sourceSampleRate: null,
 	}] } };
 }

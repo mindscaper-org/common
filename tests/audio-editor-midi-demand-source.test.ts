@@ -17,10 +17,10 @@ test('MIDI demand rendering is lazy, deduplicates reads and protects cached samp
 	const [first, concurrent] = await Promise.all([source.chunk(0), source.chunk(0)]);
 	assert.equal(renders, 1);
 	assert.deepEqual(first.channels, concurrent.channels);
-	assert.ok(first.channels[0]!.some(value => value !== 0));
-	const expected = first.channels[0]![50];
-	first.channels[0]!.fill(0);
-	assert.equal((await source.chunk(0)).channels[0]![50], expected);
+	assert.ok(first.channels[0].some(value => value !== 0));
+	const expected = first.channels[0][50];
+	first.channels[0].fill(0);
+	assert.equal((await source.chunk(0)).channels[0][50], expected);
 	await source.close();
 	assert.equal(closed, 1);
 	await assert.rejects(source.chunk(0), /closed/);

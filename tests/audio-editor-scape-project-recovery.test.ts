@@ -156,7 +156,7 @@ for (const damage of ['document', 'audio', 'missing-audio', 'pcm-geometry', 'aud
 				} else { const bytes = entries.get(name)!; bytes[bytes.length - 1] ^= 0x20; }
 			} else {
 				const raw = JSON.parse(new TextDecoder().decode(entries.get('project.json'))) as { tracks: { gain: number }[] };
-				raw.tracks[0]!.gain = -999;
+				raw.tracks[0].gain = -999;
 				const bytes = encoder.encode(JSON.stringify(raw));
 				entries.set('project.json', bytes);
 				const manifest = JSON.parse(new TextDecoder().decode(entries.get('manifest.json'))) as { project: { size: number; sha256: string } };
@@ -335,7 +335,7 @@ for (const damage of ['document', 'timing', 'original-identity', 'timing-descrip
 					const raw = JSON.parse(new TextDecoder().decode(entries.get('project.json'))) as {
 						sources: { timingAsset: { storageKey: string; sha256: string } }[];
 					};
-					Object.assign(raw.sources[0]!.timingAsset, { storageKey: asset.sourceId, sha256: asset.sha256 });
+					Object.assign(raw.sources[0].timingAsset, { storageKey: asset.sourceId, sha256: asset.sha256 });
 					const projectBytes = encoder.encode(JSON.stringify(raw));
 					Object.assign(manifest.project, { size: projectBytes.byteLength, sha256: digestBytes(projectBytes) });
 					entries.set('project.json', projectBytes);
@@ -343,7 +343,7 @@ for (const damage of ['document', 'timing', 'original-identity', 'timing-descrip
 				entries.set('manifest.json', encoder.encode(JSON.stringify(manifest)));
 			} else {
 				const raw = JSON.parse(new TextDecoder().decode(entries.get('project.json'))) as { tracks: { gain: number }[] };
-				raw.tracks[0]!.gain = -999;
+				raw.tracks[0].gain = -999;
 				const bytes = encoder.encode(JSON.stringify(raw)); entries.set('project.json', bytes);
 				Object.assign(manifest.project, { size: bytes.byteLength, sha256: digestBytes(bytes) });
 				entries.set('manifest.json', encoder.encode(JSON.stringify(manifest)));
@@ -372,7 +372,7 @@ for (const variant of ['unchanged descriptor', 'changed descriptor', 'desktop by
 	assert.equal(exported.manifest.assets[0]?.encoding, 'external-file-v1');
 	const damaged = await rewriteArchive(exported.blob, entries => {
 		const raw = JSON.parse(new TextDecoder().decode(entries.get('project.json'))) as { tracks: { gain: number }[] };
-		raw.tracks[0]!.gain = -999;
+		raw.tracks[0].gain = -999;
 		const bytes = encoder.encode(JSON.stringify(raw));
 		entries.set('project.json', bytes);
 		const manifest = JSON.parse(new TextDecoder().decode(entries.get('manifest.json'))) as {
@@ -380,7 +380,7 @@ for (const variant of ['unchanged descriptor', 'changed descriptor', 'desktop by
 		};
 		Object.assign(manifest.project, { size: bytes.byteLength, sha256: digestBytes(bytes) });
 		if (variant === 'changed descriptor') {
-			const asset = manifest.assets[0]!;
+			const asset = manifest.assets[0];
 			const descriptor = JSON.parse(new TextDecoder().decode(entries.get(asset.entry))) as { reference: string };
 			descriptor.reference = 'different-selected-file';
 			const changed = encoder.encode(JSON.stringify(descriptor));

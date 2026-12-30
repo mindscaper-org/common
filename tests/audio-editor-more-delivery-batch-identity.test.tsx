@@ -49,8 +49,8 @@ test('queueing another batch during destination preflight keeps separate batch a
 			reactProps(button).onClick();
 		});
 		assert.equal(captured.length, 2);
-		assert.notEqual(captured[0]!.batchId, captured[1]!.batchId);
-		assert.notEqual(captured[0]!.members[0]!.memberId, captured[1]!.members[0]!.memberId);
+		assert.notEqual(captured[0].batchId, captured[1].batchId);
+		assert.notEqual(captured[0].members[0].memberId, captured[1].members[0].memberId);
 		await act(async () => { release(); await Promise.all(pending); });
 		assert.equal(queue.list().entries.length, 2);
 	} finally {

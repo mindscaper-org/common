@@ -75,12 +75,12 @@ test('returning to the saved Audacity macro step clears its alert without writin
 	const { dom, root, cleanup } = mount();
 	try {
 		await act(async () => root.render(<Manager />));
-		await act(async () => reactProps(dom.one('[data-macro-step-cell="0"]')).onClick!({}));
+		await act(async () => reactProps(dom.one('[data-macro-step-cell="0"]')).onClick({}));
 		const textarea = dom.one('textarea');
 		const originalJson = JSON.stringify(savedData, null, 2);
 		const changeAndBlur = async (draft: string) => {
-			await act(async () => reactProps(textarea).onChange!({ currentTarget: { value: draft } }));
-			await act(async () => reactProps(textarea).onBlur!());
+			await act(async () => reactProps(textarea).onChange({ currentTarget: { value: draft } }));
+			await act(async () => reactProps(textarea).onBlur());
 		};
 		await changeAndBlur('{}');
 		assert.equal(dom.one('[role="alert"]').textContent, 'An Audacity macro step must have one command, macro reference, or custom identifier.');

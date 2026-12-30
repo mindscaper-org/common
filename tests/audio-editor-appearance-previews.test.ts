@@ -13,7 +13,7 @@ function previewColors(svg: string) {
 
 for (const skin of ['default', 'sakura', 'lilac', 'techno'] as const) {
 	for (const mode of ['light', 'dark'] as const) test(`${skin}/${mode} previews the actual surface, text and accent tokens`, () => {
-		const svg = decodeURIComponent(appearancePreview(skin, mode).split(',')[1]!);
+		const svg = decodeURIComponent(appearancePreview(skin, mode).split(',')[1]);
 		const theme = resolveSkinTheme(skin, mode);
 		assert.deepEqual(previewColors(svg), {
 			background: theme.background.surface.default,
@@ -25,7 +25,7 @@ for (const skin of ['default', 'sakura', 'lilac', 'techno'] as const) {
 }
 test('the high contrast preview uses the same palette as the live editor', () => {
 	for (const mode of ['light', 'dark'] as const) {
-		const svg = decodeURIComponent(appearancePreview('high-contrast', mode).split(',')[1]!);
+		const svg = decodeURIComponent(appearancePreview('high-contrast', mode).split(',')[1]);
 		const theme = resolveSkinTheme('high-contrast', mode);
 		assert.deepEqual(previewColors(svg), {
 			background: theme.background.surface.default,
@@ -37,7 +37,7 @@ test('the high contrast preview uses the same palette as the live editor', () =>
 });
 
 for (const mode of ['light', 'dark'] as const) test(`Retro/${mode} previews gray canvas and beveled controls`, () => {
-	const svg = decodeURIComponent(appearancePreview('retro', mode).split(',')[1]!);
+	const svg = decodeURIComponent(appearancePreview('retro', mode).split(',')[1]);
 	const theme = resolveSkinTheme('retro', mode);
 	assert.ok(svg.includes(`<rect width="88" height="64" fill="${theme.background.canvas.default}"/>`));
 	assert.ok(svg.includes(`height="10" fill="${theme.background.control.button.secondary.idle}"/>`));

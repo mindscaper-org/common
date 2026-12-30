@@ -39,7 +39,7 @@ for (const change of ['remove item', 'reassign item', 'replace source', 'unrelat
 		} });
 		const eligibility = fixture.service.canRelinkLinkedAudio('bin-audio');
 		await entered.promise;
-		const original = project.sources[0]!;
+		const original = project.sources[0];
 		const sources = change === 'replace source'
 			? [{ ...original, storageKey: 'replacement-storage' }, ...project.sources.slice(1)]
 			: [...project.sources, { ...original, id: 'alternate-audio-source', storageKey: 'alternate-storage' }];

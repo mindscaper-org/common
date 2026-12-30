@@ -48,9 +48,9 @@ test('TIGER-DnR extraction and overlap-add preserve multichannel identity geomet
 	const merged = mergeTigerDnrStemV1({ schemaVersion: 1, plan, channelCount: 2, chunks });
 	assert.equal(merged.length, 2);
 	for (let channel = 0; channel < channels.length; channel += 1) {
-		assert.equal(merged[channel]!.length, channels[channel]!.length);
-		for (let frame = 0; frame < channels[channel]!.length; frame += 1) {
-			assert.ok(Math.abs(merged[channel]![frame]! - channels[channel]![frame]!) < 1e-6);
+		assert.equal(merged[channel].length, channels[channel].length);
+		for (let frame = 0; frame < channels[channel].length; frame += 1) {
+			assert.ok(Math.abs(merged[channel][frame] - channels[channel][frame]) < 1e-6);
 		}
 	}
 });
@@ -69,8 +69,8 @@ test('owned TIGER-DnR STFT/ISTFT round-trips the pinned centered Hann geometry',
 	assert.equal(spectrum.timeFrameCount, 9);
 	const restored = tigerDnrIstftV1({ schemaVersion: 1, spectrum, sourceFrameCount: 4_096 });
 	for (let channel = 0; channel < channels.length; channel += 1) {
-		for (let frame = 0; frame < channels[channel]!.length; frame += 1) {
-			assert.ok(Math.abs(restored[channel]![frame]! - channels[channel]![frame]!) < 2e-4,
+		for (let frame = 0; frame < channels[channel].length; frame += 1) {
+			assert.ok(Math.abs(restored[channel][frame] - channels[channel][frame]) < 2e-4,
 				`channel ${channel} frame ${frame}`);
 		}
 	}
@@ -88,7 +88,7 @@ test('TIGER-DnR custody rejects malformed, incomplete, and non-finite tensors', 
 			channels: extractTigerDnrChunkV1({ schemaVersion: 1, plan,
 				chunkIndex: chunk.chunkIndex, channels }) })) }), /chunk|inventory/iu);
 	const invalid = extractTigerDnrChunkV1({ schemaVersion: 1, plan, chunkIndex: 0, channels });
-	invalid[0]![0] = Number.NaN;
+	invalid[0][0] = Number.NaN;
 	assert.throws(() => mergeTigerDnrStemV1({ schemaVersion: 1, plan, channelCount: 1,
 		chunks: plan.chunks.map((chunk) => ({ chunkIndex: chunk.chunkIndex,
 			channels: chunk.chunkIndex === 0 ? invalid : extractTigerDnrChunkV1({

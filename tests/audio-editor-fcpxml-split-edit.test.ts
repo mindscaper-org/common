@@ -19,11 +19,11 @@ for (const host of ['asset-clip', 'clip', 'sync-clip'] as const) for (const [sta
 				new File([fcpxmlSplitEdit(host, start, duration)], 'Split.fcpxml', { type: 'application/xml' }),
 				new File([Uint8Array.from(encodeWav([channel], { sampleRate: 48000, float: true }))], 'dialogue.wav', { type: 'audio/wav' }),
 			]);
-			const pcm = audioBufferChannels(await engine.renderMix({ startFrame: 0, endFrame: 6 * 48000, includeTail: false }))[0]!;
+			const pcm = audioBufferChannels(await engine.renderMix({ startFrame: 0, endFrame: 6 * 48000, includeTail: false }))[0];
 			const end = start + (duration ?? 2);
 			for (const second of [.5, 1.5, 2.5, 3.5, 4.5, 5.5]) {
 				const expected = second >= start && second < end ? (.1 + .01 * Math.floor(second)) / Math.sqrt(2) : 0;
-				assert.ok(Math.abs(pcm[second * 48000]! - expected) < .00001, `audio sample at ${second} seconds: ${pcm[second * 48000]}, expected ${expected}`);
+				assert.ok(Math.abs(pcm[second * 48000] - expected) < .00001, `audio sample at ${second} seconds: ${pcm[second * 48000]}, expected ${expected}`);
 			}
 			const clip = controller.project?.clips[0]; assert.ok(clip);
 			assert.equal(clip.timelineStartFrame, start * 48000);
@@ -35,8 +35,8 @@ for (const host of ['asset-clip', 'clip', 'sync-clip'] as const) for (const [sta
 
 for (const host of ['asset-clip', 'clip', 'sync-clip'] as const) test(`FCPXML ${host} split audio retains the picture edit`, () => {
 	const document = parseFcpxmlTimeline(fcpxmlSplitEdit(host, 1, 4, true));
-	const video = document.tracks.find(track => track.kind === 'video')!.clips[0]!;
-	const audio = document.tracks.find(track => track.kind === 'audio')!.clips[0]!;
+	const video = document.tracks.find(track => track.kind === 'video')!.clips[0];
+	const audio = document.tracks.find(track => track.kind === 'audio')!.clips[0];
 	assert.deepEqual(video.start, { num: 2, den: 1 }); assert.deepEqual(video.duration, { num: 2, den: 1 });
 	assert.deepEqual(video.sourceStart, { num: 2, den: 1 });
 	assert.deepEqual(audio.start, { num: 1, den: 1 }); assert.deepEqual(audio.duration, { num: 4, den: 1 });

@@ -15,7 +15,7 @@ for (const channels of [[1], [2], [1, 2]]) for (const embedded of [false, true])
 				...embedded ? [] : [new File([omfPhysicalChannelWave()], 'Stereo.wav', { type: 'audio/wav' })]]);
 			const pcm = audioBufferChannels(await engine.renderMix({ startFrame: 0, endFrame: 4800, includeTail: false }));
 			const expected = channels.reduce((value, channel) => value + (channel === 1 ? .125 : .375), 0) * Math.SQRT1_2;
-			for (const channel of pcm) assert.ok(Math.abs(channel[1200]! - expected) < .00001,
+			for (const channel of pcm) assert.ok(Math.abs(channel[1200] - expected) < .00001,
 				`selected mono source must render ${expected}, received ${channel[1200]}`);
 			assert.equal(controller.project?.sources.length, channels.length);
 			assert.ok(controller.project?.sources.every(source => source.channelCount === 1));
@@ -30,8 +30,8 @@ for (const embedded of [false, true]) test(`OMF stereo Sound slots retain both c
 		await controller.actions.project.importFiles([new File([Uint8Array.from(omfPhysicalChannelBytes([1], embedded, true))], 'Stereo.omf'),
 			...embedded ? [] : [new File([omfPhysicalChannelWave()], 'Stereo.wav', { type: 'audio/wav' })]]);
 		const pcm = audioBufferChannels(await engine.renderMix({ startFrame: 0, endFrame: 4800, includeTail: false }));
-		assert.ok(Math.abs(pcm[0]![1200]! - .125) < .00001);
-		assert.ok(Math.abs(pcm[1]![1200]! - .375) < .00001);
+		assert.ok(Math.abs(pcm[0][1200] - .125) < .00001);
+		assert.ok(Math.abs(pcm[1][1200] - .375) < .00001);
 		assert.equal(controller.project?.sources[0]?.channelCount, 2);
 	} finally { await controller.dispose(); await native.dispose(); }
 });

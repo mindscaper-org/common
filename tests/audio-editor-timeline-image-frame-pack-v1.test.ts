@@ -50,8 +50,8 @@ test('frame-pack v1 is deterministic and exposes authenticated original, receipt
 		{ presentationTicks: 0n, durationTicks: 33_334n },
 		{ presentationTicks: 33_334n, durationTicks: 16_666n },
 	]);
-	assert.deepEqual(await reader.readFrame(0), input.frames[0]!.rgba);
-	assert.deepEqual(await reader.readFrame(1), input.frames[1]!.rgba);
+	assert.deepEqual(await reader.readFrame(0), input.frames[0].rgba);
+	assert.deepEqual(await reader.readFrame(1), input.frames[1].rgba);
 	assert.ok(reads.every(({ length }) => length <= 16 * 1024 * 1024));
 	assert.equal(
 		first.bytes.byteLength > FRAMESCAPER_IMAGE_FRAME_PACK_HEADER_BYTES
@@ -94,9 +94,9 @@ test('the snapshot owns its bytes and returns independent checked pictures synch
 	const reader = await openFramescaperImageFramePackSnapshotV1(sourceFrom(publication), buffer, controller.signal);
 	assert.equal(buffer.byteLength, 0, 'the caller loses its writable backing bytes');
 	const picture = reader.readFrameSync(1);
-	assert.deepEqual(picture, input.frames[1]!.rgba);
+	assert.deepEqual(picture, input.frames[1].rgba);
 	picture.fill(0);
-	assert.deepEqual(reader.readFrameSync(1), input.frames[1]!.rgba);
+	assert.deepEqual(reader.readFrameSync(1), input.frames[1].rgba);
 	assert.throws(() => reader.readFrameSync(2), /closed domain/u);
 	const reason = new Error('preview retired');
 	controller.abort(reason);

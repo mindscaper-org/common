@@ -23,7 +23,7 @@ test('generated source, success status and released busy state share one synchro
 	const service = createAudioGeneratorService(fixture.dependencies);
 	await service.generateSignal('tone', { durationSeconds: 0.01 });
 	assert.deepEqual(observed.map(value => value.kind), ['commit', 'success', 'idle']);
-	assert.ok(observed[0]!.batch > 0);
+	assert.ok(observed[0].batch > 0);
 	assert.equal(new Set(observed.map(value => value.batch)).size, 1);
 	assert.equal(fixture.state.audacityEffectProcessing, false);
 });

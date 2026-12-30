@@ -169,7 +169,7 @@ test('overlapping clips keep their timeline positions in separate OTIO lanes', (
 		let position = 0;
 		for (const child of track.children) {
 			if (child.OTIO_SCHEMA === 'Clip.1') {
-				positions.set(child.metadata[OTIO_METADATA_NAMESPACE]!.clipId!, position);
+				positions.set(child.metadata[OTIO_METADATA_NAMESPACE].clipId!, position);
 			}
 			position += child.source_range.duration.value;
 		}

@@ -13,19 +13,19 @@ async function editors(context: TestContext, seeded = false) {
 	const stores = [0, 1].map(() => createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name }));
 	const create = (store: (typeof stores)[number]) => createAudioEditorController(null, { headless: true, locale: 'en', copy: COPY, store,
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
-	const first = create(stores[0]!); await first.ready;
+	const first = create(stores[0]); await first.ready;
 	const initial = seeded ? await first.actions.export.presets.save(preset('Original')) : null;
-	const second = create(stores[1]!); await second.ready;
+	const second = create(stores[1]); await second.ready;
 	context.after(async () => { await first.dispose(); await second.dispose(); });
 	return { first: first.actions.export.presets, second: second.actions.export.presets, stores, initial,
-		labels: async () => createDeliveryPresetState(await stores[0]!.loadSetting(key)).presets.map(row => row.label).sort() };
+		labels: async () => createDeliveryPresetState(await stores[0].loadSetting(key)).presets.map(row => row.label).sort() };
 }
 
 test('saving delivery presets in two open editors preserves both durable library edits', async context => {
 	const { first, second, stores, labels } = await editors(context);
 	const radio = await first.save({ ...preset('Radio mono'), settings: { channelMapping: 'mono' } });
 	const archive = await second.save(preset('Archive stereo'));
-	const durable = createDeliveryPresetState(await stores[0]!.loadSetting(key));
+	const durable = createDeliveryPresetState(await stores[0].loadSetting(key));
 	assert.deepEqual(durable.presets.map(row => [row.id, row.settings.channelMapping]), [[radio.id, 'mono'], [archive.id, 'stereo']]);
 	assert.deepEqual(await labels(), ['Archive stereo', 'Radio mono']);
 });
@@ -72,7 +72,7 @@ test('importing a preset file merges into the latest durable collection', async 
 
 for (const seeded of [false, true]) test(`required collection ${seeded ? 'replacement' : 'creation'} errors preserve durable and local libraries and permit retry`, async context => {
 	const { second, stores, labels } = await editors(context, seeded);
-	const store = stores[1]!, repository = store.settingsRepository;
+	const store = stores[1], repository = store.settingsRepository;
 	const save = store.saveSetting.bind(store), put = repository.putIfAbsent.bind(repository), replace = repository.replaceIfCurrent.bind(repository);
 	const before = second.list();
 	const failure = new Error('Preset storage unavailable');
@@ -95,7 +95,7 @@ test('simultaneous deletion and Save as resolve without resurrecting the deleted
 
 test('continued collection contention refuses with unchanged state and permits a fresh retry', async context => {
 	const { second, stores, labels } = await editors(context);
-	const repository = stores[1]!.settingsRepository, put = repository.putIfAbsent.bind(repository);
+	const repository = stores[1].settingsRepository, put = repository.putIfAbsent.bind(repository);
 	let attempts = 0;
 	repository.putIfAbsent = async () => { attempts += 1; return false; };
 	await assert.rejects(second.save(preset('Contended')), /changed in another editor/u);

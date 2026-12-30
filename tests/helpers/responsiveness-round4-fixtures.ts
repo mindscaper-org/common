@@ -20,7 +20,7 @@ export function freezeWorkFixture(count = 120, installed = false) {
 	const tracks: Record<string, unknown>[] = [{ id: 'target', type: 'audio', clipIds: clips.map(clip => clip.id),
 		effects: [], gain: 1, pan: 0, mute: false, solo: false, effectsActive: true }];
 	for (let index = 1; index < count; index++) tracks.push({ id: `other-${index}`, type: 'audio', clipIds: [], effects: [] });
-	if (installed) { tracks[0]!.audioFreeze = { ...freeze }; sources.push({ ...derivedSource }); }
+	if (installed) { tracks[0].audioFreeze = { ...freeze }; sources.push({ ...derivedSource }); }
 	const project = { schemaVersion: 21, sampleRate: 48_000, masterChannels: 1, tracks, clips, sources,
 		automationLanes: [], mixer: { schemaVersion: 1, sentinel: 'retained' }, projectBin: { clips: [] } };
 	const sourceContentIdentities = clips.map(clip => ({ sourceId: clip.sourceId, contentSha256: sha }));

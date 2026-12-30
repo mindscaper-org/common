@@ -50,7 +50,7 @@ for (const family of ['whisper-cpp', 'llama-cpp'] as const) {
 			await completion;
 			const names = await readdir(root);
 			assert.equal(names.length, 1);
-			const evidence = JSON.parse(await readFile(join(root, names[0]!), 'utf8')) as { familyId: string; gpuWorkCount: number };
+			const evidence = JSON.parse(await readFile(join(root, names[0]), 'utf8')) as { familyId: string; gpuWorkCount: number };
 			assert.equal(evidence.familyId, family);
 			assert.equal(evidence.gpuWorkCount, 12);
 		} else await assert.rejects(completion, /compute receipt/u);

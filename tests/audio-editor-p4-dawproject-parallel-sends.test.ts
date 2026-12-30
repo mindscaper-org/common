@@ -50,7 +50,7 @@ for (const sender of ['track', 'bus'] as const) for (const parallel of [true, fa
 		} });
 		exporting.replaceProject(project.id); const before = structuredClone(project);
 		await createNativeProjectService(exporting.runtime).saveDawproject(); assert.equal(files.length, 1); assert.deepEqual(project, before);
-		const archive = await readDawprojectArchive(files[0]!);
+		const archive = await readDawprojectArchive(files[0]);
 		try {
 			const document = parseDawprojectDocument(archive.projectXml, archive.metadataXml);
 			const channel = document.tracks.find(track => track.name === (sender === 'bus' ? bus.name : 'Voice'))?.channel;
@@ -62,7 +62,7 @@ for (const sender of ['track', 'bus'] as const) for (const parallel of [true, fa
 		const importing = createFixture({ store: destination, adaptAudacityProject: importSoundscaperAudacityProject,
 			createStableId: prefix => `${prefix}-${++nextId}`,
 		});
-		const opened = await createNativeProjectService(importing.runtime).openDawproject(new File([files[0]!], 'Send routing.dawproject'));
+		const opened = await createNativeProjectService(importing.runtime).openDawproject(new File([files[0]], 'Send routing.dawproject'));
 		assert.ok(opened); assert.ok(validateSoundscaperProject(opened.project));
 		const voice = opened.project.tracks.find(track => track.type === 'audio' && track.name === 'Voice'); assert.ok(voice);
 		const senderId = sender === 'bus' ? opened.project.mixer.groups.find(group => group.name === bus.name)?.id : voice.id;

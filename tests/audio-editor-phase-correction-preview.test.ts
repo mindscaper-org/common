@@ -91,7 +91,7 @@ test('original and mono audition settings do not enter the effect parameters or 
 	await f.preview({ phaseCorrection: { source: 'original', mono: true } });
 	assert.equal(f.jobs.length, 0);
 	assert.deepEqual(f.renders, [f.rate * 6]);
-	const expected = f.left.slice(0, f.rate * 6).map((sample, frame) => (sample + f.right[frame]!) / 2);
+	const expected = f.left.slice(0, f.rate * 6).map((sample, frame) => (sample + f.right[frame]) / 2);
 	assert.deepEqual(f.played[0]?.[0], expected);
 	assert.deepEqual(f.played[0]?.[1], expected);
 	await f.preview({ phaseCorrection: { source: 'corrected', mono: true } });

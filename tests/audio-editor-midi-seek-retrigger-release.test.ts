@@ -12,7 +12,7 @@ test('seeking beyond a same-key retrigger release cannot resurrect the overlappi
 	for (const origin of [0, 65536]) {
 		const renderer = await openMidiAudioRenderer(data, 'fluidsynth', 48000, origin);
 		try {
-			const pcm = (await renderer.render(origin, 73728 - origin))[0]!;
+			const pcm = (await renderer.render(origin, 73728 - origin))[0];
 			assert.ok(pcm.subarray(65536 - origin).every(sample => Math.abs(sample) < .000001),
 				`origin ${origin}: released repeated keys must remain silent`);
 		} finally { await renderer.close(); }

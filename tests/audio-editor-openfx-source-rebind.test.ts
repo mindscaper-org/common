@@ -61,7 +61,7 @@ function importedProject() {
 function effect(project: Record<string, unknown>) {
 	const effects = project.ofxEffects as readonly Record<string, unknown>[];
 	assert.equal(effects.length, 1);
-	return effects[0]!;
+	return effects[0];
 }
 
 test('an OpenFX input that names a source follows the import remap', () => {

@@ -52,7 +52,7 @@ test('unrelated corruption preserves an inactive track playlist, including clips
 
 test('unrelated corruption preserves nested subproject links whose proxy is readable', () => {
 	const projectBeforeLink = fixture();
-	const original = applySoundscaperProjectCommand(projectBeforeLink, { type: 'subproject/install', expected: null, source: projectBeforeLink.sources[0]!,
+	const original = applySoundscaperProjectCommand(projectBeforeLink, { type: 'subproject/install', expected: null, source: projectBeforeLink.sources[0],
 		link: { id: 'subproject', projectId: 'child', libraryId: 'library', title: 'Nested dialogue',
 			sourceId: 'source', followLatest: true, revision: 5, contentDigest: 'a'.repeat(64),
 			sampleRate: 48_000, channelCount: 1, frameCount: 16 } });

@@ -7,11 +7,11 @@ import { nativeMsAdpcmFixture } from './helpers/native-ms-adpcm-fixture.ts';
 import { ffmpegMsAdpcmWavFixture } from './helpers/ffmpeg-ms-adpcm-wav-fixture.ts';
 
 function nativeBuffer(channels: readonly Float32Array[], rate = 48_000): AudioBuffer {
-	const planes = channels.map(channel => channel.slice()), length = planes[0]!.length;
+	const planes = channels.map(channel => channel.slice()), length = planes[0].length;
 	return { length, duration: length / rate, sampleRate: rate, numberOfChannels: planes.length,
-		getChannelData: channel => planes[channel]!,
-		copyFromChannel(destination, channel, start = 0) { destination.set(planes[channel]!.subarray(start, start + destination.length)); },
-		copyToChannel(source, channel, start = 0) { planes[channel]!.set(source, start); },
+		getChannelData: channel => planes[channel],
+		copyFromChannel(destination, channel, start = 0) { destination.set(planes[channel].subarray(start, start + destination.length)); },
+		copyToChannel(source, channel, start = 0) { planes[channel].set(source, start); },
 	};
 }
 
@@ -21,7 +21,7 @@ test('ordinary MS ADPCM retains its authored fact extent instead of the padded f
 	const original = nativeBuffer(channels), normalized = normalizeNativeContainerAudio(original, null, await file.arrayBuffer());
 	assert.equal(normalized.length, 4800); assert.equal(normalized.duration, .1);
 	assert.equal(isNativeContainerAudioView(normalized), true);
-	for (let channel = 0; channel < 2; channel++) assertPcmSamplesEqual(normalized.getChannelData(channel), channels[channel]!.subarray(0, 4800));
+	for (let channel = 0; channel < 2; channel++) assertPcmSamplesEqual(normalized.getChannelData(channel), channels[channel].subarray(0, 4800));
 });
 
 test('MS ADPCM from FFmpeg uses its fact count with the encoder average byte rate', async () => {

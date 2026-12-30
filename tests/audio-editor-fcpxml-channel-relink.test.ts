@@ -65,7 +65,7 @@ for (const [selector, expected] of [['1', [left]], ['2', [right]], ['2,1', [righ
 			assert.equal(pcm.length, expected.length);
 			for (const [index, plane] of pcm.entries()) {
 				assert.equal(plane.length, left.length);
-				assert.equal(plane.findIndex((value, frame) => !Object.is(value, expected[index]![frame])), -1);
+				assert.equal(plane.findIndex((value, frame) => !Object.is(value, expected[index][frame])), -1);
 			}
 		};
 		await assertSelectedPlanes(newSource);

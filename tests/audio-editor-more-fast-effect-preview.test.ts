@@ -60,10 +60,10 @@ for (const [type, options, rate] of [
 		setStatus() {},
 	});
 	assert.equal(await preview(), true);
-	assert.equal(played[0]!.length, 6 * sampleRate, 'the audition budget is measured at the output clock');
+	assert.equal(played[0].length, 6 * sampleRate, 'the audition budget is measured at the output clock');
 	assert.equal(admittedFrames, Math.round(6 * sampleRate * Math.max(1, rate)));
 	assert.deepEqual(renders[0], [0, admittedFrames]);
 	let residual = 0;
-	for (let frame = sampleRate; frame < 3 * sampleRate; frame++) residual = Math.max(residual, Math.abs(played[0]![frame]! - complete[frame]!));
+	for (let frame = sampleRate; frame < 3 * sampleRate; frame++) residual = Math.max(residual, Math.abs(played[0][frame] - complete[frame]!));
 	assert.ok(residual < 1e-6, `preview and applied PCM differ by ${residual}`);
 });

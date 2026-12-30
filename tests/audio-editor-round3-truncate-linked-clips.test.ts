@@ -15,7 +15,7 @@ for (const clipSelection of [true, false]) test(`linked silence detection retain
 	const tracks = [{ id: 'first', name: 'First', type: 'audio' as const }, { id: 'second', name: 'Second', type: 'audio' as const }];
 	const inputs = tracks.map((_track, index) => {
 		const channels = [new Float32Array(2_000).fill(0.35)];
-		channels[0]!.fill(0, index ? 700 : 300, index ? 1_700 : 1_300);
+		channels[0].fill(0, index ? 700 : 300, index ? 1_700 : 1_300);
 		return channels;
 	});
 	let results: readonly SelectionEffectResult[] = [];
@@ -37,7 +37,7 @@ for (const clipSelection of [true, false]) test(`linked silence detection retain
 		audacityEffectMemoryError: () => new Error('Too large'),
 		currentAudacityEffectParams: () => ({ independent: false, minimumSilence: 0.5, truncateTo: 0 }),
 		normalizeAudioSelectionEffectParams,
-		renderDryTrackRange: async (trackId: string) => inputs[trackId === 'first' ? 0 : 1]!.map(channel => channel.slice()),
+		renderDryTrackRange: async (trackId: string) => inputs[trackId === 'first' ? 0 : 1].map(channel => channel.slice()),
 		resolveInteractiveAudacityParams: (_type: string, params: unknown) => params,
 		publishDocumentSnapshot: () => undefined, setStatus: () => undefined, preflightStorage: async () => undefined,
 		runSelectionEffectWorker: async (request: SelectionEffectWorkerRequest) => {
@@ -48,10 +48,10 @@ for (const clipSelection of [true, false]) test(`linked silence detection retain
 	});
 	try {
 		await service.applySelectedAudacityEffect();
-		assert.deepEqual(results.map(result => result.channels[0]!.length), [1_400, 1_400]);
+		assert.deepEqual(results.map(result => result.channels[0].length), [1_400, 1_400]);
 		assert.equal(workerRequests.length, 1);
-		assert.equal(workerRequests[0]!.channels.length, 2);
+		assert.equal(workerRequests[0].channels.length, 2);
 		if (clipSelection) assert.deepEqual(results.map(result => result.target.clipId), ['clip-0', 'clip-1']);
-		assert.equal(inputs[0]![0]!.length, 2_000);
+		assert.equal(inputs[0][0].length, 2_000);
 	} finally { lifetime.beginDisposal(); lifetime.finishDisposal(); }
 });

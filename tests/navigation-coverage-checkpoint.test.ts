@@ -23,7 +23,7 @@ test('a navigation pauses until its coverage checkpoint finishes', async () => {
 	const session = new FakeSession();
 	let releaseCheckpoint: (() => void) | undefined;
 	const checkpoints = await installNavigationCoverageCheckpoints({
-		checkpoint: () => new Promise<void>((resolve) => { releaseCheckpoint = resolve; }),
+		checkpoint: () => new Promise((resolve) => { releaseCheckpoint = resolve; }),
 		session,
 	});
 	const hookScriptId = session.hookScriptId();
@@ -112,7 +112,7 @@ test('page navigation and close operations checkpoint before the original call',
 	};
 	const originalReload = page.reload;
 	const checkpoints = installPageOperationCoverageCheckpoints({
-		checkpoint: () => new Promise<void>((resolve) => {
+		checkpoint: () => new Promise((resolve) => {
 			calls.push('checkpoint');
 			releaseCheckpoint = resolve;
 		}),

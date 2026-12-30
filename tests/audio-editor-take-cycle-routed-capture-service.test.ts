@@ -38,7 +38,7 @@ test('routed cycle capture pre-registers per-track groups then resamples into ex
 		operation: 'take-cycle-recording',
 	}]);
 
-	const recorder = fixture.recorderOptions[0]!;
+	const recorder = fixture.recorderOptions[0];
 	await recorder.onChunk(chunk(0, 441, 0.25, -0.5));
 	await recorder.onChunk(chunk(441, 441, 0.5, -0.25));
 	const result = await service.stop();
@@ -50,7 +50,7 @@ test('routed cycle capture pre-registers per-track groups then resamples into ex
 	]);
 	for (const trackId of ['track-a', 'track-b']) {
 		const spans = fixture.lanes.get(trackId)!.spans;
-		assert.equal(spans.reduce((total, span) => total + span.channels[0]!.length, 0), 960);
+		assert.equal(spans.reduce((total, span) => total + span.channels[0].length, 0), 960);
 		assert.equal(spans[0]?.startSample, 100);
 		assert.equal(spans.at(-1)?.endSample, 1_060);
 		assert.deepEqual(gridBoundaries(spans, 100, 400), [500, 900]);
@@ -183,7 +183,7 @@ test('capture refuses the first pass beyond its admitted V17 identity capacity',
 	const service = createTakeCycleRoutedCaptureService(fixture.runtime);
 	await service.start({ kind: 'take-cycle-routed-capture' }, fixture.scope);
 
-	await fixture.recorderOptions[0]!.onChunk(chunk(0, 1_200, 0.25));
+	await fixture.recorderOptions[0].onChunk(chunk(0, 1_200, 0.25));
 	const result = await service.stop();
 	assert.equal(result.lanes[0]?.status, 'failed');
 	assert.match(String(result.lanes[0]?.error), /exceeds the V17 take\/comp identity capacity/u);
@@ -202,7 +202,7 @@ test('callbacks are serialized with backpressure and stop awaits the in-flight a
 	});
 	const service = createTakeCycleRoutedCaptureService(fixture.runtime);
 	await service.start({ kind: 'take-cycle-routed-capture' }, fixture.scope);
-	const recorder = fixture.recorderOptions[0]!;
+	const recorder = fixture.recorderOptions[0];
 	const first = recorder.onChunk(chunk(0, 4, 0.25));
 	const second = recorder.onChunk(chunk(4, 4, 0.5));
 	await Promise.resolve();
@@ -227,7 +227,7 @@ test('one routed lane write failure is durably discarded while the other lane co
 	});
 	const service = createTakeCycleRoutedCaptureService(fixture.runtime);
 	await service.start({ kind: 'take-cycle-routed-capture' }, fixture.scope);
-	const recorder = fixture.recorderOptions[0]!;
+	const recorder = fixture.recorderOptions[0];
 	await recorder.onChunk(chunk(0, 4, 0.25, -0.25));
 	await recorder.onChunk(chunk(4, 4, 0.5, -0.5));
 	const result = await service.stop();
@@ -281,7 +281,7 @@ test('a stale chunk callback stops capture and discards exact durable lanes with
 	await service.start({ kind: 'take-cycle-routed-capture' }, fixture.scope);
 	fixture.switchProject('project-next');
 
-	await assert.rejects(fixture.recorderOptions[0]!.onChunk(chunk(0, 4, 0.25, -0.25)), { name: 'AbortError' });
+	await assert.rejects(fixture.recorderOptions[0].onChunk(chunk(0, 4, 0.25, -0.25)), { name: 'AbortError' });
 	await waitFor(() => fixture.releaseCalls() === 1, 'the capture to release its route');
 
 	assert.deepEqual([...fixture.lanes.values()].map(({ discardCalls }) => discardCalls), [1, 1]);
@@ -436,7 +436,7 @@ function captureFixture(options: FixtureOptions = {}) {
 			const capture: TakeCycleLiveLaneCapture = {
 				draftId: `draft-${lane.trackId}`, spoolToken: `spool-${lane.trackId}`,
 				envelopeId: `envelope-${lane.trackId}`, laneId: `lane-${++laneIdentity}`,
-				get frameCount() { return spans.reduce((total, span) => total + span.channels[0]!.length, 0); },
+				get frameCount() { return spans.reduce((total, span) => total + span.channels[0].length, 0); },
 				async append(span) {
 					fixture.appendCalls += 1;
 					events.push(`append:${lane.trackId}:${fixture.appendCalls}`);

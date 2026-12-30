@@ -159,7 +159,7 @@ async function stageElfClosure(host: string, runtimeRoot: string): Promise<void>
 	]);
 	const interpreter = /Requesting program interpreter:\s*([^\]]+)/u.exec(programHeaders)?.[1];
 	if (!interpreter) throw new Error('The OpenFX fixture host has no ELF interpreter.');
-	const paths = new Set<string>([interpreter]);
+	const paths = new Set([interpreter]);
 	for (const line of dependencies.split('\n')) for (const match of line.matchAll(/\/[^\s()]+/gu)) {
 		try { await access(match[0]); paths.add(match[0]); } catch { /* virtual dependency */ }
 	}

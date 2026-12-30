@@ -19,7 +19,7 @@ async function audioProject(context: TestContext) {
 		id: 'original', sources: [{ id: 'source', frameCount: 4, sampleRate: 48_000, channelCount: 1 }],
 		clips: [{ id: 'clip', sourceId: 'source', durationFrames: 4 }], tracks: [{ id: 'track', type: 'audio', clipIds: ['clip'] }],
 	});
-	const source = project.sources[0]!;
+	const source = project.sources[0];
 	await store.writeAudioBuffer('source', {
 		sampleRate: 48_000, numberOfChannels: 1, length: 4,
 		getChannelData: () => Float32Array.of(0.125, 0.25, 0.375, 0.5),
@@ -157,9 +157,9 @@ test('a timed-out current revision leaves independent retained PCM recoverable',
 	assert.deepEqual(recovered.changes, []);
 	assert.equal(recovered.sourceRevision, 0);
 	assert.equal(recovered.project.clips[0]?.durationFrames, 4);
-	const source = recovered.project.sources[0]!;
+	const source = recovered.project.sources[0];
 	const samples: number[] = [];
-	for await (const chunk of store.readSourceChunks(source.storageKey ?? source.id)) samples.push(...chunk.channels[0]!);
+	for await (const chunk of store.readSourceChunks(source.storageKey ?? source.id)) samples.push(...chunk.channels[0]);
 	assert.deepEqual(samples, [0.125, 0.25, 0.375, 0.5]);
 	assert.equal((await store.loadProject(project.id))?.title, current.title);
 });

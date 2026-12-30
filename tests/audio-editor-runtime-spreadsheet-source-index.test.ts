@@ -33,7 +33,7 @@ test('source lookup preserves exact spelling before trimming, ID authority, ambi
 	assert.throws(() => planClipSpreadsheetEdits(project, edit(' target '), { additionalSources: [source('duplicate-name', ' target ')] }), /ambiguous/);
 	assert.deepEqual(findMissingClipSpreadsheetEditSources(project, edit('Old.wav')), []);
 	assert.throws(() => planClipSpreadsheetEdits(project, edit('Old.wav'), { additionalSources: [source('obsolete', 'New.wav')] }), /missing/);
-	project.sources[2]!.name = 'renamed';
+	project.sources[2].name = 'renamed';
 	const changed = planClipSpreadsheetEdits(project, edit(' target '));
 	assert.ok(changed?.type === 'clip/transform-many');
 	assert.equal(changed.transforms[0]?.changes.sourceId, 'target');

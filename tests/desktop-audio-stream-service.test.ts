@@ -76,11 +76,11 @@ test('pending beginnings reserve capacity and deleted sessions release their scr
 		capabilities: async (query) => ({ schemaVersion: 2, capabilities: query.operations.map((tuple) => ({
 			...tuple, available: true, provider: 'bundled', reason: null })) }), execute: async () => 1 });
 	context.after(() => service.dispose());
-	const first = service.command(owners[0]!, { type: 'begin', plan }); const second = service.command(owners[1]!, { type: 'begin', plan });
-	await assert.rejects(() => service.command(owners[2]!, { type: 'begin', plan }), /session limit/u);
+	const first = service.command(owners[0], { type: 'begin', plan }); const second = service.command(owners[1], { type: 'begin', plan });
+	await assert.rejects(() => service.command(owners[2], { type: 'begin', plan }), /session limit/u);
 	admission.resolve(2192n); await Promise.all([first, second]);
-	assert.equal(await service.revokeOwner(owners[0]!), true);
-	assert.ok(await service.command(owners[2]!, { type: 'begin', plan }));
+	assert.equal(await service.revokeOwner(owners[0]), true);
+	assert.ok(await service.command(owners[2], { type: 'begin', plan }));
 });
 
 test('status reports monotonic utility frames while owner cleanup waits in-flight execution', async (context) => {

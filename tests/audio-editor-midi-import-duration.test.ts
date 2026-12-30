@@ -12,11 +12,11 @@ test('MIDI import preserves a later conductor end through note edits and instrum
 	const created = await f.service.importDocument(parseMidiFile(bytes, { sampleRate: 8000 }));
 	assert.equal(created.length, 1, 'the empty conductor is not an audible track');
 	assert.equal(f.project().clips[0]?.durationFrames, 32000);
-	const { trackId, clipId } = created[0]!;
+	const { trackId, clipId } = created[0];
 	assert.ok(trackId);
-	await f.service.updateNote(clipId, readMidiClip(f.project().clips[0])!.notes[0]!.id, { pitch: 67 });
+	await f.service.updateNote(clipId, readMidiClip(f.project().clips[0])!.notes[0].id, { pitch: 67 });
 	await f.service.setInstrument(trackId, 'sine');
-	const clip = f.project().clips[0]!;
+	const clip = f.project().clips[0];
 	assert.equal(clip.durationFrames, 32000);
 	assert.equal(f.project().sources.find(source => source.id === clip.sourceId)?.frameCount, 32000);
 });

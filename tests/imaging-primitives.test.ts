@@ -14,7 +14,7 @@ const grade = {
 
 function rectangle(left: number, top: number, right: number, bottom: number, closed = true): CubicMaskPath {
 	return { closed, points: [[left, top], [right, top], [right, bottom], [left, bottom]].map(([x, y]) => ({
-		position: { x: x!, y: y! }, inHandle: null, outHandle: null,
+		position: { x: x, y: y }, inHandle: null, outHandle: null,
 	})) };
 }
 
@@ -55,7 +55,7 @@ test('shared cubic rasterization resolves curved contours independently of a tim
 test('shared cube LUT sampling retains red-fastest lattice order and authenticates resource references', () => {
 	const lut = parseCubeLutV1('LUT_3D_SIZE 2\n0 0 0\n1 0 0\n0 1 0\n1 1 0\n0 0 1\n1 0 1\n0 1 1\n1 1 1\n');
 	const sample = sampleCubeLut(lut, [0.2, 0.6, 0.8]);
-	for (const [index, expected] of [0.2, 0.6, 0.8].entries()) assert.ok(Math.abs(sample[index]! - expected) < 1e-12);
+	for (const [index, expected] of [0.2, 0.6, 0.8].entries()) assert.ok(Math.abs(sample[index] - expected) < 1e-12);
 	const reference = { storageKey: `lut-sha256:${lut.sha256}`, sha256: lut.sha256,
 		byteLength: lut.byteLength, size: lut.size, domainMin: lut.domainMin, domainMax: lut.domainMax };
 	assert.equal(requireCubeLutBody(reference, lut), lut);

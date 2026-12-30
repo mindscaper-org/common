@@ -87,7 +87,7 @@ void test('Blob publication rechecks roots acquired while its actual digest deli
 		assert.equal(await fixture.media.getAssetMetadata(assetId), null);
 		assert.deepEqual(fixture.roots(), roots);
 		assert.deepEqual([...fixture.opfs.files.keys()], originalPaths, 'witnessless Blob publication creates no additional model path');
-		await assertRetainedBody(fixture, originalPaths[0]!);
+		await assertRetainedBody(fixture, originalPaths[0]);
 		assertNoStaging(fixture);
 		assertRootedPublicationTransaction(fixture, 'blob');
 	} finally {
@@ -122,7 +122,7 @@ void test('streamed OPFS publication rechecks roots acquired while its actual bo
 		await transact(fixture.database, 'mediaAssets', 'readwrite', async ({ mediaAssets }) => { await request(mediaAssets.put(originalRow)); });
 		await retainPublishedOriginal(fixture, 'committed', fixture.createMedia());
 		const roots = fixture.roots(); assert.equal(fixture.opfs.files.size, 2);
-		await assertRetainedBody(fixture, originalPaths[0]!);
+		await assertRetainedBody(fixture, originalPaths[0]);
 		await removeMediaRow(fixture);
 		fixture.transactions.length = 0;
 		heldClose.release();
@@ -130,7 +130,7 @@ void test('streamed OPFS publication rechecks roots acquired while its actual bo
 		assert.equal(await fixture.media.getAssetMetadata(assetId), null);
 		assert.deepEqual(fixture.roots(), roots);
 		assert.deepEqual([...fixture.opfs.files.keys()], originalPaths);
-		await assertRetainedBody(fixture, originalPaths[0]!);
+		await assertRetainedBody(fixture, originalPaths[0]);
 		assertNoStaging(fixture);
 		assertRootedPublicationTransaction(fixture, 'stream');
 	} finally {

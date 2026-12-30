@@ -53,7 +53,7 @@ test('global Remove tracks follows explicit selection and linked lane locks', ()
 			tracks, selection: { trackIds } } }) as readonly MenuItem[];
 		return findMenuItem(menus, 'remove-track').disabled;
 	};
-	const unlocked = { ...base.project.tracks[0]!, laneGroupId: 'pair' };
+	const unlocked = { ...base.project.tracks[0], laneGroupId: 'pair' };
 	assert.equal(removeDisabled([unlocked]), false);
 	assert.equal(removeDisabled([{ ...unlocked, locked: true }]), true);
 	assert.equal(removeDisabled([unlocked, { ...unlocked, id: 'other', locked: true,

@@ -123,7 +123,7 @@ test('an applied sort keeps a linked A/V lane pair adjacent', () => {
 		}
 		const nodes = (sequences as readonly {
 			readonly trackNodes: readonly { readonly id: string; readonly parentFolderId: string | null }[];
-		}[])[0]!.trackNodes;
+		}[])[0].trackNodes;
 		const roots = nodes.filter(({ parentFolderId }) => parentFolderId === null).map(({ id }) => id);
 		assert.equal(
 			roots.indexOf('audio') - roots.indexOf('video'),

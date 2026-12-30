@@ -74,10 +74,10 @@ test('plain and Shift parametric EQ arrows retain exact editing and keyboard del
 			await act(async () => reactProps(handle()).onKeyDown({ key, currentTarget: handle(), shiftKey,
 				preventDefault() {}, stopPropagation() {} }));
 		}
-		assert.equal(read().bands[0]!.gain, 1.1);
+		assert.equal(read().bands[0].gain, 1.1);
 		await act(async () => reactProps(handle()).onKeyDown({ key: 'ArrowRight', currentTarget: handle(),
 			shiftKey: false, preventDefault() {}, stopPropagation() {} }));
-		assert.ok(Math.abs(read().bands[0]!.frequency - 100 * 2 ** (1 / 12)) < 1e-9);
+		assert.ok(Math.abs(read().bands[0].frequency - 100 * 2 ** (1 / 12)) < 1e-9);
 		await act(async () => reactProps(handle()).onKeyDown({ key: 'Delete', currentTarget: handle(),
 			preventDefault() {}, stopPropagation() {} }));
 		assert.deepEqual(read().bands.map(band => band.id), ['high']);

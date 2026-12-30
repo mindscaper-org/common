@@ -40,7 +40,7 @@ for (const rate of [1000, 4000]) test(`live gain-only selection EQ previews a ${
 	tap.onaudioprocess = ({ inputBuffer }) => {
 		const dry = inputBuffer.getChannelData(0), wet = inputBuffer.getChannelData(1);
 		for (let frame = 0; frame < dry.length; frame++) {
-			if (Math.abs(dry[frame]!) > .05 && Math.abs(wet[frame]! - dry[frame]! * expectedGain) < 1e-6) matched++;
+			if (Math.abs(dry[frame]) > .05 && Math.abs(wet[frame] - dry[frame] * expectedGain) < 1e-6) matched++;
 		}
 	};
 	const awaitGain = async () => {

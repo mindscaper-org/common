@@ -25,9 +25,9 @@ void test('workspace dock layout keeps its groups and arrangement targets across
 	try {
 		await act(async () => root.render(<Harness revision={0} />)); const first = result!; const work = reads;
 		for (let revision = 1; revision <= 30; revision++) await act(async () => root.render(<Harness revision={revision} />));
-		assert.equal(reads, work); assert.equal(result!, first); assert.equal(result!.panels[0]?.[0], 'history');
+		assert.equal(reads, work); assert.equal(result!, first); assert.equal(result.panels[0]?.[0], 'history');
 		copy = { ...copy, panelHistory: 'Verlauf' }; await act(async () => root.render(<Harness revision={31} />));
-		assert.ok(result!.arrangeTargets.some(target => target.label === 'Verlauf'));
+		assert.ok(result.arrangeTargets.some(target => target.label === 'Verlauf'));
 		showBin = true; await act(async () => root.render(<Harness revision={32} />)); assert.ok(reads > work);
 	} finally { await act(async () => root.unmount()); globals.IS_REACT_ACT_ENVIRONMENT = previous; dom.restore(); }
 });

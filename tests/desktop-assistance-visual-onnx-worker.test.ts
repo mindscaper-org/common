@@ -113,7 +113,7 @@ test('SigLIP2 frame and prototype progress remains monotonic beyond twenty batch
 	});
 	const runtime = fakeRuntime((path) => basename(path) === 'vision_model_int8.onnx'
 		? session(['pixel_values'], ['last_hidden_state', 'pooler_output'], async (feeds) => {
-			const count = feeds.pixel_values!.dims[0]!;
+			const count = feeds.pixel_values.dims[0];
 			const pooled = new Float32Array(count * 768);
 			for (let row = 0; row < count; row += 1) pooled[row * 768] = 1;
 			return {
@@ -134,7 +134,7 @@ test('SigLIP2 frame and prototype progress remains monotonic beyond twenty batch
 		}));
 	const progress: number[] = [];
 	await run(value, runtime, (value) => progress.push(value));
-	assert.ok(progress.every((value, index) => index === 0 || value >= progress[index - 1]!));
+	assert.ok(progress.every((value, index) => index === 0 || value >= progress[index - 1]));
 });
 
 test('SigLIP2 executes its pinned byte-fallback BPE and text-only graph signature', async (context) => {
@@ -150,7 +150,7 @@ test('SigLIP2 executes its pinned byte-fallback BPE and text-only graph signatur
 		assert.equal(basename(path), 'text_model_int8.onnx');
 		return session(['input_ids'], ['last_hidden_state', 'pooler_output'], async (feeds) => {
 			assert.deepEqual(Object.keys(feeds), ['input_ids']);
-			ids = Array.from(feeds.input_ids!.data as BigInt64Array).slice(0, 6);
+			ids = Array.from(feeds.input_ids.data as BigInt64Array).slice(0, 6);
 			const pooled = new Float32Array(768);
 			pooled[2] = 2;
 			return { last_hidden_state: tensor('float32', new Float32Array(64 * 768), [1, 64, 768]),
@@ -177,7 +177,7 @@ test('U2-Net-P retains sampled source/tick authority and emits the exact salienc
 		const result: Record<string, AssistanceOnnxTensorV1> = {};
 		for (const name of names) result[name] = tensor('float32', new Float32Array(320 * 320),
 			[1, 1, 320, 320]);
-		const primary = result['1959']!.data as Float32Array;
+		const primary = result['1959'].data as Float32Array;
 		for (let y = 140; y < 180; y += 1) {
 			for (let x = 220; x < 260; x += 1) primary[y * 320 + x] = 1;
 		}
@@ -232,7 +232,7 @@ test('composite YuNet and D-FINE publish non-biometric face/person detections', 
 	const result = reviewAssistanceSubjectResultV1(
 		JSON.parse(await readFile(value.output, 'utf8')) as unknown, authority(1_920, 1_080, 1),
 	);
-	assert.deepEqual(result.frames[0]!.subjects.map((subject) =>
+	assert.deepEqual(result.frames[0].subjects.map((subject) =>
 		[subject.kind, subject.classId, subject.label]), [
 		['face', null, 'face'], ['person', 0, 'person'],
 	]);

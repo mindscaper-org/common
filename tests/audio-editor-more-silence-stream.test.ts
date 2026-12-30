@@ -13,7 +13,7 @@ test('Edit Silence streams a multichannel selected minute without constructing a
 	const selected = { ...base, sampleRate: 48_000,
 		selection: { startFrame: 0, endFrame: frames, trackIds: ['track-a'] },
 		sources: [{ id: 'existing-source', channelCount: 8 }],
-		clips: [{ ...base.clips[0]!, durationFrames: frames, sourceDurationFrames: frames }],
+		clips: [{ ...base.clips[0], durationFrames: frames, sourceDurationFrames: frames }],
 	};
 	let written = 0;
 	let closed = 0;
@@ -38,9 +38,9 @@ test('Edit Silence streams a multichannel selected minute without constructing a
 			async beginSourceWrite() { return {
 				write(channels) {
 					assert.equal(channels.length, 8);
-					assert.ok(channels[0]!.length <= 65_536);
+					assert.ok(channels[0].length <= 65_536);
 					assert.equal(channels.every(channel => channel.every(value => value === 0)), true);
-					written += channels[0]!.length;
+					written += channels[0].length;
 				}, commit() {}, abort() {},
 			}; },
 			async saveAnalysis() {}, async deleteSource() {},

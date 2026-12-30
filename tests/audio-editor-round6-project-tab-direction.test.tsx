@@ -24,7 +24,7 @@ for (const direction of ['rtl', 'ltr'] as const) test(`project arrows follow the
 		await act(async () => root.render(<ProjectTabs activeProjectId="second" disabled={false} copy={ENGLISH_COPY}
 			projects={[{ id: 'first', title: 'First' }, { id: 'second', title: 'Second' }, { id: 'third', title: 'Third' }]}
 			onSelect={(id: string) => { selected.push(id); }} onClose={() => undefined} onNew={() => undefined} />));
-		const middle = dom.container.querySelectorAll('[role="tab"]')[1]!;
+		const middle = dom.container.querySelectorAll('[role="tab"]')[1];
 		for (const key of ['ArrowRight', 'ArrowLeft', 'Home', 'End']) {
 			await act(async () => reactProps(middle).onKeyDown({ key, currentTarget: middle, preventDefault() {} }));
 		}

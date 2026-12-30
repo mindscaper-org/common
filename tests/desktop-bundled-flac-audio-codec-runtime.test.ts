@@ -107,7 +107,7 @@ test('all reviewed compression levels round trip and other FLAC settings fail cl
 		const actual = floats(decoded.output);
 		assert.equal(actual.length, expected.length);
 		for (let index = 0; index < actual.length; index += 1) {
-			assert.ok(Math.abs(actual[index]! - expected[index]!) <= 2 ** -23);
+			assert.ok(Math.abs(actual[index] - expected[index]) <= 2 ** -23);
 		}
 	}
 	assert.equal(typeof runtime.preflightRequest, 'function');

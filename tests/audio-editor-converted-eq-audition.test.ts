@@ -141,7 +141,7 @@ test('converted gain-only EQ auditions native PCM and returns to live gain and s
 		unavailable = true;
 		assert.equal(await controller.actions.effects.auditionSelectionParametricEq(null), true);
 		assert.equal(starts[4]?.source.buffer, dryBuffer);
-		assert.ok(starts[4].offset >= starts[3]!.offset);
+		assert.ok(starts[4].offset >= starts[3].offset);
 		assert.equal(controller.getSnapshot().effects.bufferedParametricEqAuditionBandId, null);
 		assert.equal(controller.actions.effects.readSelectionParametricEqSpectrum('output', spectrum), null);
 		await receiveEnergy(rmsBuffer(dryBuffer) * 10 ** (-12 / 20));

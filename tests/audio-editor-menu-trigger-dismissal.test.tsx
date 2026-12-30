@@ -15,7 +15,7 @@ type Listener = (event: Event) => void;
 // registration order, exactly as a browser would.
 function fakeOwnerDocument() {
 	const listeners: Listener[] = [];
-	const byType = new Map<string, Listener[]>([['pointerdown', listeners]]);
+	const byType = new Map([['pointerdown', listeners]]);
 	return {
 		listeners,
 		addEventListener(type: string, listener: Listener, capture?: boolean) {

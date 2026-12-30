@@ -24,7 +24,7 @@ async function play(): Promise<void> {
 	await ensureCpuProfileWorklet(context);
 	const source = context.createOscillator();
 	const nodes: AudioNode[] = [];
-	const output = applyEffectRack(context, source, project.tracks[0]!.effects, nodes, { scope: 'track', targetId: 'a' });
+	const output = applyEffectRack(context, source, project.tracks[0].effects, nodes, { scope: 'track', targetId: 'a' });
 	const mute = context.createGain(); mute.gain.value = 0;
 	output.connect(mute); mute.connect(context.destination);
 	source.start(); await context.resume();

@@ -66,12 +66,12 @@ test('committing a multi-clip fade reads each live clip identity once', () => {
 	const clips = createFixtureArray(200, (index) => ({ ...first, id: String(index), timelineStartFrame: index * 1000 }));
 	let reads = 0;
 	const live = clips.map(clip => ({ ...clip, get id() { reads++; return clip.id; } }));
-	const selected = { clipId: clips[0]!.id, original: clips[0]!, fadeTargets: clips };
+	const selected = { clipId: clips[0].id, original: clips[0], fadeTargets: clips };
 	const edit = { kind: 'shape', edge: 'out', shape: 3 } as const;
 	const command = clipFadeSessionCommand(selected, { clips: live, tracks: [] }, 1000, edit);
 	assert.equal(command?.commands.length, clips.length);
 	assert.ok(reads <= 2 * clips.length, `read ${reads} clip IDs in one commit`);
-	assert.equal(clipFadeSessionCommand(selected, { clips: [{ ...clips[0]!, fadeOutFrames: 1 }, ...live], tracks: [] }, 1000, edit), null);
+	assert.equal(clipFadeSessionCommand(selected, { clips: [{ ...clips[0], fadeOutFrames: 1 }, ...live], tracks: [] }, 1000, edit), null);
 });
 
 test('keyboard length intent pushes each opposite independently while property edits suppress no-op history', () => {

@@ -43,7 +43,7 @@ function harness(options: Readonly<{
 	const recorded = registry.recordLibrary(observation());
 	assert.equal(recorded.status, 'recorded');
 	if (recorded.status !== 'recorded') throw new Error('unreachable');
-	const installationId = recorded.analyzers[0]!.installationId;
+	const installationId = recorded.analyzers[0].installationId;
 	registry.allow(installationId);
 	const calls: string[] = [];
 	const faults: Array<Readonly<{ digest: string; error: unknown }>> = [];
@@ -51,7 +51,7 @@ function harness(options: Readonly<{
 	const instance: VampAnalyzerBackendInstance = {
 		configure: async () => {
 			calls.push('configure');
-			return { outputs: observation().descriptors[0]!.outputs };
+			return { outputs: observation().descriptors[0].outputs };
 		},
 		process: async (chunk) => {
 			calls.push(`pcm:${chunk.startFrame}:${chunk.frameCount}`);

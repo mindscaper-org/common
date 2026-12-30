@@ -110,7 +110,7 @@ test('guided highlights preserve compact long source-time custody through owned 
 		transcript: null, 'shot-boundaries': null, 'audio-tags': null,
 		'reaction-ranges': null, embeddings: null }, SETTINGS);
 	assert.ok(gathered.candidates.length > 0);
-	assert.equal(gathered.candidates[0]!.sourceStartFrame, 0);
+	assert.equal(gathered.candidates[0].sourceStartFrame, 0);
 });
 
 function sourceTimeAuthority() {

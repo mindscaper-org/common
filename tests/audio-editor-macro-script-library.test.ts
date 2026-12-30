@@ -99,7 +99,7 @@ test('imported programs stay runnable after edits without changing their legacy 
 
 	// Editing preserves the imported origin and remains available to Run macro.
 	service.save({ ...imported, source: 'await sound.select.none();' });
-	assert.equal(macroScriptIsRunnable(service.list()[0]!), true);
+	assert.equal(macroScriptIsRunnable(service.list()[0]), true);
 	assert.equal(service.blocked('await sound.select.none();'), false);
 
 	const trusted = service.trust(imported.id);

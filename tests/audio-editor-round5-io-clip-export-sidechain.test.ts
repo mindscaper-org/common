@@ -74,9 +74,9 @@ for (const mode of ['direct', 'bus', 'programme-bus', 'transitive', 'none'] as c
 		assert.deepEqual(snapshot.tracks.map(track => track.clipIds), [
 			['programme'], mode === 'none' ? [] : ['detector'], mode === 'transitive' ? ['second-detector'] : [],
 		]);
-		assert.equal(snapshot.tracks[0]!.gain, 0.5);
-		assert.equal(snapshot.tracks[0]!.pan, 0.75);
-		assert.deepEqual(snapshot.tracks[0]!.effects, authored.tracks[0]!.effects);
+		assert.equal(snapshot.tracks[0].gain, 0.5);
+		assert.equal(snapshot.tracks[0].pan, 0.75);
+		assert.deepEqual(snapshot.tracks[0].effects, authored.tracks[0].effects);
 		for (const edge of snapshot.mixer.edges) {
 			const required = edge.source.kind === 'master' || edge.source.kind === 'track' && edge.source.id === 'programme-track'
 				|| edge.id === 'detector-edge' || edge.id === 'bus-feed' || edge.id === 'second-edge';

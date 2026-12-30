@@ -13,7 +13,7 @@ import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 for (const count of [1, 16, 32]) test(`peak normalization measures all ${count} channels without requiring a loudness window`, async () => {
 	const channels = createFixtureArray(count, () => new Float32Array(512).fill(.1));
-	channels[count - 1]![511] = -.5; // The last channel and last sample own the normalization gain.
+	channels[count - 1][511] = -.5; // The last channel and last sample own the normalization gain.
 	const clip = { id: 'clip', sourceId: 'source', kind: 'audio' as const, timelineStartFrame: 0, sourceStartFrame: 0,
 		sourceDurationFrames: 512, durationFrames: 512, gain: .1, pitchCents: 0, speedRatio: 1, renderCacheRevision: 0 };
 	const project: ClipTransformProject = { id: `peak-${count}`, schemaVersion: AUDIO_EDITOR_PROJECT_CURRENT_SCHEMA_VERSION,
@@ -22,7 +22,7 @@ for (const count of [1, 16, 32]) test(`peak normalization measures all ${count} 
 	const lifetime = new EditorControllerLifetime(); lifetime.markReady();
 	const commits: AudioEditorCommand[] = [];
 	const service = createClipPropertyService({ lifetime, copy: ENGLISH_COPY,
-		sourceBuffers: new Map([['source', { length: 512, numberOfChannels: count, sampleRate: 48_000, getChannelData: index => channels[index]! }]]),
+		sourceBuffers: new Map([['source', { length: 512, numberOfChannels: count, sampleRate: 48_000, getChannelData: index => channels[index] }]]),
 		getProject: () => project, getSelectedClipId: () => clip.id, editingBlocked: () => false,
 		captureProject: () => generation.capture(), assertProject: token => generation.assertCurrent(token),
 		analyzeChannels: (pcm, sampleRate, signal, peakOnly) => analyzeClipNormalizationChannels(pcm, sampleRate, ENGLISH_COPY, signal, peakOnly),

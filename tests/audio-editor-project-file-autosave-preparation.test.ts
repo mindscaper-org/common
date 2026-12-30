@@ -31,7 +31,7 @@ for (const lostWriteAuthority of [false, true]) test(`automatic project file sav
 		if (lostWriteAuthority) assert.deepEqual(saved, [], 'an old writable snapshot cannot overwrite the file after a read-only transition');
 		else {
 			assert.equal(saved.length, 1);
-			assert.equal(saved[0]!.tracks[0]!.gain, .25, 'the file must include the state prepared by its own save');
+			assert.equal(saved[0].tracks[0].gain, .25, 'the file must include the state prepared by its own save');
 			assert.equal(await saving.hasChanges(project), false);
 		}
 	} finally { await saving.dispose(); }

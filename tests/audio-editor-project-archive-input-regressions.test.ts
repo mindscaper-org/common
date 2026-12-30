@@ -42,7 +42,7 @@ test('corrupted embedded audio is rejected by its ZIP CRC before decoding', asyn
 	const payload = new TextEncoder().encode('unique-media-payload');
 	const offset = bytes.findIndex((_, index) => payload.every((byte, position) => bytes[index + position] === byte));
 	assert.ok(offset >= 0);
-	bytes[offset] = bytes[offset]! ^ 1;
+	bytes[offset] = bytes[offset] ^ 1;
 	const archive = await readDawprojectArchive(new Blob([bytes]));
 	try { await assert.rejects(archive.readEntry('audio/take.wav'), /signature|CRC/iu); }
 	finally { await archive.close(); }

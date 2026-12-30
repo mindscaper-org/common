@@ -91,9 +91,9 @@ test('browser container audio decode trims millisecond timestamp jitter without 
 	});
 
 	assert.deepEqual(second.copies, [{ planeIndex: 0, frameOffset: 10, frameCount: 1_014 }]);
-	assert.deepEqual([...decoded.channels[0]!.slice(1_022, 1_026)], [1, 1, 1_010, 1_011]);
-	assert.equal(decoded.channels[0]![2_037], 2_023);
-	assert.equal(decoded.channels[0]![2_038], 0);
+	assert.deepEqual([...decoded.channels[0].slice(1_022, 1_026)], [1, 1, 1_010, 1_011]);
+	assert.equal(decoded.channels[0][2_037], 2_023);
+	assert.equal(decoded.channels[0][2_038], 0);
 	assert.equal(first.closed && second.closed, true);
 });
 
@@ -128,7 +128,7 @@ test('a decoder error after the complete picture window keeps the usable PCM pre
 		}),
 	});
 	assert.equal(decoded.programmeFrameCount, undefined);
-	assert.deepEqual([...decoded.channels[0]!], [1, 2]);
+	assert.deepEqual([...decoded.channels[0]], [1, 2]);
 	assert.ok(prefix.closed && disposed);
 });
 

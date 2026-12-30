@@ -15,7 +15,7 @@ const CENTERS=[[254,0,0],[254,127,0],[254,254,0],[0,254,0],[0,254,254],[0,0,254]
 const ROTATED=[[254,254,0],[127,254,0],[0,254,0],[0,254,254],[0,0,254],[254,0,254],[254,0,127],[254,0,0]];
 const effect=(params={},enabled=true)=>({id:'hsl',type:'hsl-mixer-v1',enabled,params});
 const all=(suffix:string,value:number)=>Object.fromEntries(COLORS.map(color=>[`${color}${suffix}`,value]));
-function render(params={},source= CENTERS.flatMap((rgb,i)=>[...rgb,[0,1,127,255][i%4]!]),enabled=true){
+function render(params={},source= CENTERS.flatMap((rgb,i)=>[...rgb,[0,1,127,255][i%4]]),enabled=true){
 	const prepared=prepareHslMixerEffectV1(effect(params,enabled)),pixels=new Uint8Array(source);
 	for(let i=0;i<pixels.length;i+=4)applyHslMixerPixelV1(prepared,pixels,i);
 	return [...pixels];
@@ -44,8 +44,8 @@ test('enabled neutral and disabled HSL retain every byte, including all256 alpha
 
 test('eight independently stated hue knots own their controls and wrap around magenta/red',()=>{
 	for(const [index,color]of COLORS.entries()){
-		const expected=CENTERS.map((rgb,i)=>i===index?ROTATED[i]!:rgb);
-		assert.deepEqual(render({[`${color}Hue`]:60}),expected.flatMap((rgb,i)=>[...rgb,[0,1,127,255][i%4]!]));
+		const expected=CENTERS.map((rgb,i)=>i===index?ROTATED[i]:rgb);
+		assert.deepEqual(render({[`${color}Hue`]:60}),expected.flatMap((rgb,i)=>[...rgb,[0,1,127,255][i%4]]));
 	}
 	assert.deepEqual(render({redHue:180},[255,0,0,0]),[0,255,255,0]);
 	assert.deepEqual(render({redHue:-180},[255,0,0,1]),[0,255,255,1]);
@@ -80,8 +80,8 @@ test('all256 mixed RGB/alpha values match an independent rational BigInt HSL imp
 	const source=createFixtureArray(256, (n)=>[n,(17*n)%256,255-n,n]).flat();
 	for(const controls of [[180,-180,73.25,-37.125,12.5,0,120,-60,100,-100,33.3,-73.25,12.5,-37.125,50,0,100,-100,33.3,-73.25,12.5,-37.125,50,0],
 		[0,0,0,0,0,0,0,0,100,50,0,-50,-100,25,-25,12.5,100,50,0,-50,-100,25,-25,33.3]]){
-		const params=Object.fromEntries(['Hue','Saturation','Luminance'].flatMap((suffix,group)=>COLORS.map((color,i)=>[`${color}${suffix}`,controls[group*8+i]!]))),expected:number[]=[];
-		for(let i=0;i<source.length;i+=4)expected.push(...reference(source.slice(i,i+3),controls),source[i+3]!);
+		const params=Object.fromEntries(['Hue','Saturation','Luminance'].flatMap((suffix,group)=>COLORS.map((color,i)=>[`${color}${suffix}`,controls[group*8+i]]))),expected:number[]=[];
+		for(let i=0;i<source.length;i+=4)expected.push(...reference(source.slice(i,i+3),controls),source[i+3]);
 		assert.deepEqual(render(params,source),expected);
 	}
 });
@@ -129,16 +129,16 @@ test('yielding HSL snapshots native bytes/settings and preserves opaque cancella
 // Independent exact rational HSL reference: no production classifier, tables or pixel kernel.
 function reference(rgb:number[],controls:number[]):number[]{
 	const Q=65536n,v=rgb.map(BigInt),max=v.reduce((a,b)=>a>b?a:b),min=v.reduce((a,b)=>a<b?a:b),c=max-min;if(c===0n)return rgb;
-	let n=max===v[0]?v[1]!-v[2]!:max===v[1]?v[2]!-v[0]!+2n*c:v[0]!-v[1]!+4n*c;if(n<0n)n+=6n*c;
-	const h=(n*512n+c)/(2n*c),centers=[0n,128n,256n,512n,768n,1024n,1152n,1280n,1536n],left=centers.findIndex((_,i)=>i<8&&h<centers[i+1]!);
-	const coefficients=controls.map((value,i)=>BigInt(Math.round(value/(i<8?60:100)*65536))),width=centers[left+1]!-centers[left]!,distance=h-centers[left]!;
-	const interpolate=(group:number)=>{const a=coefficients[group*8+left]!,z=coefficients[group*8+(left+1)%8]!;return a+nearest((z-a)*distance,width);};
+	let n=max===v[0]?v[1]-v[2]:max===v[1]?v[2]-v[0]+2n*c:v[0]-v[1]+4n*c;if(n<0n)n+=6n*c;
+	const h=(n*512n+c)/(2n*c),centers=[0n,128n,256n,512n,768n,1024n,1152n,1280n,1536n],left=centers.findIndex((_,i)=>i<8&&h<centers[i+1]);
+	const coefficients=controls.map((value,i)=>BigInt(Math.round(value/(i<8?60:100)*65536))),width=centers[left+1]-centers[left],distance=h-centers[left];
+	const interpolate=(group:number)=>{const a=coefficients[group*8+left],z=coefficients[group*8+(left+1)%8];return a+nearest((z-a)*distance,width);};
 	const hue=interpolate(0),sat=interpolate(1),lum=interpolate(2),l=max+min,d=255n-abs(l-255n);
 	const saturated=clamp(nearest(c*(Q+sat),Q),0n,d),nextL=l+nearest((lum>=0n?510n-l:l)*lum,Q),nextD=255n-abs(nextL-255n);
 	const nextC=clamp(nearest(saturated*nextD,d),0n,nextD),base=nextL-nextC;
 	if(hue===0n)return v.map(channel=>Number(clamp(nearest(base*c+2n*nextC*(channel-min),2n*c),0n,255n)));
 	const phase=((nearest(n*Q,c)+hue)%(6n*Q)+6n*Q)%(6n*Q),sector=Number(phase/Q),x=nextC*(Q-abs(phase%(2n*Q)-Q)),top=nextC*Q;
-	const channels=[[top,x,0n],[x,top,0n],[0n,top,x],[0n,x,top],[x,0n,top],[top,0n,x]][sector]!;
+	const channels=[[top,x,0n],[x,top,0n],[0n,top,x],[0n,x,top],[x,0n,top],[top,0n,x]][sector];
 	return channels.map(channel=>Number(clamp(nearest(base*Q+2n*channel,2n*Q),0n,255n)));
 }
 function nearest(n:bigint,d:bigint):bigint{const value=2n*n+d;return value>=0n?value/(2n*d):-((-value+2n*d-1n)/(2n*d));}

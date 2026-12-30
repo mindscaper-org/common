@@ -80,8 +80,8 @@ test('attribution presentation expands every current use and all stored metadata
 });
 
 test('attribution presentation distinguishes the same clip use in multiple sequences', () => {
-	const firstSource = report.sources[0]!;
-	const firstUse = firstSource.uses[0]!;
+	const firstSource = report.sources[0];
+	const firstUse = firstSource.uses[0];
 	assert.notEqual(firstUse.kind, 'project-bin');
 	if (firstUse.kind === 'project-bin') return;
 	const presented = presentProjectAttributionReport({
@@ -102,8 +102,8 @@ test('attribution presentation distinguishes the same clip use in multiple seque
 });
 
 test('attribution presentation emits source metadata and source warnings once for a derived source', () => {
-	const firstSource = report.sources[0]!;
-	const firstContribution = firstSource.contributions[0]!;
+	const firstSource = report.sources[0];
+	const firstContribution = firstSource.contributions[0];
 	const withTwoContributions: ProjectAttributionReport = {
 		...report,
 		sources: [{
@@ -120,7 +120,7 @@ test('attribution presentation emits source metadata and source warnings once fo
 	};
 
 	const fields = presentProjectAttributionReport(withTwoContributions)
-		.occurrences[0]!.sources.flatMap(({ metadata }) => metadata);
+		.occurrences[0].sources.flatMap(({ metadata }) => metadata);
 	assert.equal(fields.filter(({ key }) => key === 'source.namespaces.bext.description').length, 1);
 	assert.equal(fields.filter(({ value }) => value === 'One source namespace was unavailable.').length, 1);
 	assert.deepEqual(fields.filter(({ key }) => key.startsWith('origin.')).slice(-5), [
@@ -133,7 +133,7 @@ test('attribution presentation emits source metadata and source warnings once fo
 });
 
 test('attribution presentation identifies Project Bin sources without inventing a timeline timestamp', () => {
-	const firstSource = report.sources[0]!;
+	const firstSource = report.sources[0];
 	const presented = presentProjectAttributionReport({
 		...report,
 		sources: [{
@@ -148,7 +148,7 @@ test('attribution presentation identifies Project Bin sources without inventing 
 		trackName: '',
 		useTimeLabel: '',
 		projectBin: true,
-		sources: presentProjectAttributionReport(report).occurrences[0]!.sources,
+		sources: presentProjectAttributionReport(report).occurrences[0].sources,
 	});
 });
 

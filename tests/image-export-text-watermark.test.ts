@@ -72,8 +72,8 @@ test('real glyph coverage becomes independent straight-alpha sRGB pixels, with n
 		assert.ok(frame); borrowed = frame.pixels as Uint8Array<ArrayBuffer>;
 		assert.deepEqual(frame.descriptor, { schemaVersion: 1, width: 9, height: 3, sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' });
 		assert.deepEqual([...borrowed.subarray(0, 12)], [0,0,0,0,255,255,255,128,255,255,255,255]);
-		assert.notEqual(borrowed.buffer, h.masks[0]!.buffer); assert.deepEqual(h.calls, ['fetch','font-open','measure','draw','canvas-close','font-close']);
-		assert.ok(h.transports[0]!.every(byte => byte === 0)); assert.ok(h.masks[0]!.every(byte => byte === 0)); entered.resolve(); await release.promise; return 7;
+		assert.notEqual(borrowed.buffer, h.masks[0].buffer); assert.deepEqual(h.calls, ['fetch','font-open','measure','draw','canvas-close','font-close']);
+		assert.ok(h.transports[0].every(byte => byte === 0)); assert.ok(h.masks[0].every(byte => byte === 0)); entered.resolve(); await release.promise; return 7;
 	}, h.options);
 	await entered.promise; assert.equal(await remainsPending(work), true); assert.equal(borrowed![7], 128); release.resolve(); assert.equal(await work, 7); assert.ok(borrowed!.every(byte => byte === 0));
 });
@@ -83,7 +83,7 @@ test('cancellation joins held font loading, closes only its private face and nev
 	const open = h.font.open; h.font.open = async (...args) => { entered.resolve(); await release.promise; return Reflect.apply(open, h.font, args); };
 	const work = withImageExportTextFrameV1(request(TEXT, stop.signal), () => { consumed = true; }, h.options);
 	await entered.promise; stop.abort(reason); assert.equal(await remainsPending(work), true); release.resolve(); await assert.rejects(work, error => error === reason);
-	assert.equal(consumed, false); assert.deepEqual(h.calls, ['fetch','font-open','font-close']); assert.ok(h.transports[0]!.every(byte => byte === 0));
+	assert.equal(consumed, false); assert.deepEqual(h.calls, ['fetch','font-open','font-close']); assert.ok(h.transports[0].every(byte => byte === 0));
 });
 
 test('held consumer cancellation joins settlement and detached owned storage never replaces opaque primary refusal', async () => {
@@ -162,7 +162,7 @@ test('actual FontFace and canvas adapters use the private pinned face and real t
 	}
 	globals(t, { fetch: async () => new Response(FONT.slice()), FontFace: Face, document: { fonts }, OffscreenCanvas: NativeCanvas });
 	const work = withImageExportTextFrameV1(request(), frame => { assert.ok(frame); assert.deepEqual(events, ['load','add','fillText','delete']); assert.deepEqual([...faces], [originalFace]);
-		assert.equal(canvases[0]!.width, 0); assert.equal(canvases[0]!.height, 0); assert.ok(faceBytes!.every(byte => byte === 0)); assert.ok(nativePixels!.every(byte => byte === 0)); });
+		assert.equal(canvases[0].width, 0); assert.equal(canvases[0].height, 0); assert.ok(faceBytes!.every(byte => byte === 0)); assert.ok(nativePixels!.every(byte => byte === 0)); });
 	await loaded.promise; assert.equal(await remainsPending(work), true); assert.deepEqual([...faces], [originalFace]); release.resolve(); await work;
 });
 
@@ -188,7 +188,7 @@ for (const [failure, cleanupFails] of [['context',false],['binding',false],['con
 	globals(t, { OffscreenCanvas: Canvas, document: undefined }); const h = harness();
 	await assert.rejects(withImageExportTextFrameV1(request(), () => assert.fail('Partial canvas must not publish'), { font: h.font }),
 		error => cleanupFails ? error instanceof AggregateError && error.cause === primary && error.errors[0] === primary && error.errors[1] === cleanup : error === primary);
-	assert.deepEqual(cleared, ['width','height']); assert.deepEqual(h.calls, ['fetch','font-open','font-close']); assert.ok(h.transports[0]!.every(byte => byte === 0));
+	assert.deepEqual(cleared, ['width','height']); assert.deepEqual(h.calls, ['fetch','font-open','font-close']); assert.ok(h.transports[0].every(byte => byte === 0));
 });
 
 test('the existing linear compositor pays literal sRGB and Rec709 coverage without changing the borrowed source', async () => {

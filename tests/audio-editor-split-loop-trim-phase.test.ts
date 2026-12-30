@@ -62,7 +62,7 @@ for (const reversed of [false, true]) for (const edge of ['left', 'right'] as co
 		const retainedEnd = SPLIT + periodFrames - offsetFrames;
 		for (let channel = 0; channel < trimmed.length; channel++) {
 			for (let frame = SPLIT + 256; frame < retainedEnd; frame++) {
-				const error = Math.abs(trimmed[channel]![frame]! - original[channel]![frame]!);
+				const error = Math.abs(trimmed[channel][frame] - original[channel][frame]);
 				assert.ok(error < 1e-6, `leading sample ${frame} of channel ${channel} was still inside the trimmed period`);
 			}
 		}

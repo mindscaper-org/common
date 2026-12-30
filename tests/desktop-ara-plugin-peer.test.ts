@@ -37,10 +37,10 @@ test('ARA peer uploads source planes, binds the document, and renders through di
 	analysisPending = false;
 	const output = await peer.renderAra(instance, { startFrame: 0, frameCount: 4, channelCount: 2 });
 	assert.equal(output.latencyFrames, 5);
-	assert.deepEqual([...output.channels[0]!], [0.25, 0.25, 0.25, 0.25]);
+	assert.deepEqual([...output.channels[0]], [0.25, 0.25, 0.25, 0.25]);
 	assert.deepEqual(await peer.saveAraState(instance), Uint8Array.of(1, 2, 3));
 	await peer.loadAraState(instance, Uint8Array.of(1, 2, 3));
 	assert.deepEqual(calls.map(({ operation }) => operation), [19, 13, 14, 15, 16, 17, 18]);
-	assert.deepEqual(calls[1]!.fields, ['source-1', 'Clip', 48000, 2, 4, 0, 3, 4 / 48000]);
-	assert.deepEqual(calls[2]!.fields, [0, 4, 2, [1, 2, 3, 4], [-1, -2, -3, -4]]);
+	assert.deepEqual(calls[1].fields, ['source-1', 'Clip', 48000, 2, 4, 0, 3, 4 / 48000]);
+	assert.deepEqual(calls[2].fields, [0, 4, 2, [1, 2, 3, 4], [-1, -2, -3, -4]]);
 });

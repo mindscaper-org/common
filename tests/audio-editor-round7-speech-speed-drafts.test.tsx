@@ -25,7 +25,7 @@ test('Text to Speech preserves a fractional speed draft and generates with the c
 	try {
 		await act(async () => root.render(<TextToSpeechDialog port={port} modelBridge={null}
 			copy={{}} locale="en" onClose={() => undefined} />));
-		const speed = dom.container.querySelectorAll('input')[0]!;
+		const speed = dom.container.querySelectorAll('input')[0];
 		assert.ok(speed);
 		for (const value of ['', '0', '0.75']) {
 			await act(async () => reactProps(speed).onChange({ currentTarget: { value } }));

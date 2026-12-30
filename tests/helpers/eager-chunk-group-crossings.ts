@@ -267,8 +267,8 @@ export function staticRelativeDependencies(source: string): readonly string[] {
 function matchedSpecifiers(source: string, pattern: RegExp): readonly string[] {
 	const specifiers: string[] = [];
 	for (const match of source.matchAll(pattern)) {
-		if (importsOnlyTypes(match[1]!)) continue;
-		specifiers.push((match[2] ?? match[3])!);
+		if (importsOnlyTypes(match[1])) continue;
+		specifiers.push((match[2] ?? match[3]));
 	}
 	return specifiers;
 }
@@ -352,7 +352,7 @@ export function eagerImportsOfLazyOwners(
 	for (const absolute of modules) {
 		const source = readFileSync(absolute, 'utf8');
 		for (const match of source.matchAll(WORKER_ENTRY_PATTERN)) {
-			const target = resolveRelativeModule(absolute, match[1]!);
+			const target = resolveRelativeModule(absolute, match[1]);
 			if (target) workerEntries.add(target);
 		}
 		const path = relative(REPOSITORY_ROOT, absolute).split(sep).join('/');
@@ -380,7 +380,7 @@ export function eagerImportsOfLazyOwners(
 /** The relative specifiers one module's source reaches through `import(...)`, in source order. */
 export function dynamicRelativeImports(source: string): readonly string[] {
 	const specifiers: string[] = [];
-	for (const match of source.matchAll(DYNAMIC_IMPORT_PATTERN)) specifiers.push((match[1] ?? match[2])!);
+	for (const match of source.matchAll(DYNAMIC_IMPORT_PATTERN)) specifiers.push((match[1] ?? match[2]));
 	return specifiers;
 }
 

@@ -122,7 +122,7 @@ test('a conversion sidecar is closed, bounded, and cryptographically bound to on
 test('resident provenance commits every source and root claim in the exposed ledger', () => {
 	const original = report();
 	const marker = provenance(original);
-	const root = original.roots[0]!;
+	const root = original.roots[0];
 	for (const replacement of [
 		{ ...root, disposition: 'materialize-fallback' as const },
 		{ ...root, reason: 'A forged root account.' },

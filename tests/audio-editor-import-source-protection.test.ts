@@ -7,10 +7,10 @@ import { claimProtectedSources } from '../src/common/editor/controller/import/in
 for (const releaseFirst of [0, 1]) test(`overlapping import owners retain shared sources with release order ${releaseFirst}`, () => {
 	const sources = new Set<string>();
 	const release = [claimProtectedSources(['video', 'audio', 'video'], sources), claimProtectedSources(['video'], sources)];
-	release[releaseFirst]!(); release[releaseFirst]!();
+	release[releaseFirst](); release[releaseFirst]();
 	assert.equal(sources.has('video'), true, 'Only the releasing owner can retire its claim.');
 	assert.equal(sources.has('audio'), releaseFirst === 1);
-	release[1 - releaseFirst]!();
+	release[1 - releaseFirst]();
 	assert.deepEqual([...sources], []);
 });
 

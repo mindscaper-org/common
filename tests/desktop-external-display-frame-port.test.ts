@@ -46,7 +46,7 @@ test('the digest-bound render transfer remains in flight until the sink presents
 	const resultPackets: unknown[] = [];
 	const postMessage = channel.port1.postMessage.bind(channel.port1);
 	channel.port1.postMessage = (message: unknown) => { resultPackets.push(message); postMessage(message); };
-	const response = new Promise<unknown>((resolve, reject) => {
+	const response = new Promise((resolve, reject) => {
 		channel.port2.on('message', (message: unknown) => {
 			try {
 				const value = message as Readonly<{ type?: unknown }>;
@@ -157,7 +157,7 @@ test('foreign owners and malformed bindings are refused before frame bytes are c
 	const bytes = Uint8Array.of(0, 0, 0, 255);
 	const sha256 = fixtureSha256(bytes);
 	const malformed = new MessageChannel();
-	const failure = new Promise<unknown>((resolve) => malformed.port2.once('message', resolve));
+	const failure = new Promise((resolve) => malformed.port2.once('message', resolve));
 	ownerEvent = { ports: [malformed.port1] };
 	listener(ownerEvent, {
 		frame: {
@@ -198,11 +198,11 @@ test('a second frame port is rejected until the single 64 MiB transfer slot sett
 		binding: frameBinding(byteLength, sha256),
 	};
 	const first = new MessageChannel();
-	const firstFailure = new Promise<unknown>((resolve) => first.port2.once('message', resolve));
+	const firstFailure = new Promise((resolve) => first.port2.once('message', resolve));
 	listener({ ports: [first.port1] }, request);
 
 	const second = new MessageChannel();
-	const secondFailure = new Promise<unknown>((resolve) => second.port2.once('message', resolve));
+	const secondFailure = new Promise((resolve) => second.port2.once('message', resolve));
 	listener({ ports: [second.port1] }, request);
 	const refused = await secondFailure as { type?: unknown; message?: unknown };
 	assert.equal(refused.type, 'failure');

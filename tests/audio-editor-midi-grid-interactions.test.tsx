@@ -181,7 +181,7 @@ async function withGrid(action: (fixture: GridFixture) => Promise<void>, initial
 	function Grid() {
 		const [scrollX, setScrollX] = useState(0);
 		pan = setScrollX;
-		const [notes, setNotes] = useState<MidiNote[]>(() => initialNotes ? [...initialNotes] : [
+		const [notes, setNotes] = useState(() => initialNotes ? [...initialNotes] : [
 			{ id: 1, pitch: 60, velocity: 100, startTime: 0, duration: 0.5, selected: true },
 			{ id: 2, pitch: 64, velocity: 100, startTime: 1, duration: 0.5, selected: true },
 		]);

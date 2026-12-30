@@ -40,7 +40,7 @@ async function fixture(results: unknown[] = []) {
 
 test('preload preserves frozen original metadata and scopes overwrite IPC to opaque ids', async () => {
 	const entry = await fixture([[descriptor], originalFile, true]);
-	const received = (await entry.bridge.chooseFiles({ purpose: 'audio' }))[0]!.originalFile!;
+	const received = (await entry.bridge.chooseFiles({ purpose: 'audio' }))[0].originalFile!;
 	assert.deepEqual({ ...received }, originalFile);
 	assert.equal(Object.isFrozen(received), true);
 	assert.deepEqual({ ...await entry.bridge.prepareOriginalOverwrite(ID) }, originalFile);

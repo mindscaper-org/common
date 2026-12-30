@@ -46,12 +46,12 @@ for (const key of ['XSourceMedium', 'ALBUM ARTIST', 'SOURCE MEDIUM']) test(`nati
 	const source = restored.sources[0]; assert.ok(source?.kind === 'audio');
 	const pcm = await readPcm(receiver, source.storageKey);
 	const expected = createFixtureSamples(4800, (frame) => frame % 2 ? -.25 : .25);
-	assert.equal(pcm.length, 1); assertPcmSamplesEqual(Float32Array.from(pcm[0]!), expected);
+	assert.equal(pcm.length, 1); assertPcmSamplesEqual(Float32Array.from(pcm[0]), expected);
 	const settings = createExportDialogInitialSettings(restored);
 	const request = createExportDialogRequest(settings, { metadata: projectAudioMetadata(restored.metadata) });
 	const plan = createExportPlan(restored, request);
 	assert.equal(plan.metadata[key === 'ALBUM ARTIST' ? 'albumArtist' : nativeKey], 'Analogue tape');
-	const bytes = Uint8Array.from(encodeWav([Float32Array.from(pcm[0]!)], { sampleRate: 48_000, bitDepth: 16, dither: false, metadata: plan.metadata }));
+	const bytes = Uint8Array.from(encodeWav([Float32Array.from(pcm[0])], { sampleRate: 48_000, bitDepth: 16, dither: false, metadata: plan.metadata }));
 	const descriptor = await inspectWavBlobPcm(new Blob([bytes])); assert.ok(descriptor);
 	assert.deepEqual([descriptor.sampleRate, descriptor.frameCount, descriptor.channelCount], [48_000, 4800, 1]);
 	const samples = dataViewOf(bytes);

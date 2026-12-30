@@ -20,7 +20,7 @@ test('clip properties projects persisted beat extents for the source overlay and
 			[60, 144_000, 96_000, 42, 168],
 		] as const) {
 			const project = musicalProject(bpm);
-			assert.equal(Object.hasOwn(project.clips[0]!, 'durationFrames'), false);
+			assert.equal(Object.hasOwn(project.clips[0], 'durationFrames'), false);
 			const controller = { getClipVisualData: () => null, actions: {
 				clip: {}, clipSourcePreview: { snapshot: () => ({ state: 'stopped', positionFrame: 0, loop: false, loopRange: null }) },
 			} };
@@ -35,8 +35,8 @@ test('clip properties projects persisted beat extents for the source overlay and
 				const content = markup.split(`data-clip-properties-field="${field}"`)[1]?.split('clip-properties__sr')[0] ?? '';
 				assert.ok(content.includes(`value="${value / project.sampleRate}"`), `${field} should display its resolved seconds`);
 			}
-			assert.equal(Object.hasOwn(project.clips[0]!, 'timelineStartFrame'), false, 'projection never mutates persisted beats');
-			assert.equal(Object.hasOwn(project.clips[0]!, 'durationFrames'), false);
+			assert.equal(Object.hasOwn(project.clips[0], 'timelineStartFrame'), false, 'projection never mutates persisted beats');
+			assert.equal(Object.hasOwn(project.clips[0], 'durationFrames'), false);
 		}
 	} finally {
 		restoreReact();
@@ -51,7 +51,7 @@ function musicalProject(bpm: number) {
 	const initial = createSoundscaperProject({ id: 'project', title: 'Project', sampleRate: 48_000,
 		now: '2026-10-02T00:00:00.000Z', sources: [source], clips: [clip],
 		tracks: [createAudioTrack({ id: 'track', name: 'Track', clipIds: [clip.id] })] });
-	const { timelineStartFrame: _start, durationFrames: _duration, ...persisted } = initial.clips[0]!;
+	const { timelineStartFrame: _start, durationFrames: _duration, ...persisted } = initial.clips[0];
 	return { ...initial,
 		tempoMap: { mode: 'musical' as const, events: [{ beat: { num: 0, den: 1 }, bpm: { num: bpm, den: 1 } }] },
 		clips: [{ ...persisted, anchor: 'musical' as const, musicalExtent: 'beat' as const,

@@ -164,7 +164,7 @@ test('video delivery rejects duplicate rendered fallbacks of either media kind',
 	const canonical = combinedFallbackProject();
 	const requirements = canonical.featureRequirements.requirements;
 	for (const index of [0, 1] as const) {
-		const original = requirements[index]!;
+		const original = requirements[index];
 		const ambiguous = {
 			...canonical,
 			featureRequirements: {

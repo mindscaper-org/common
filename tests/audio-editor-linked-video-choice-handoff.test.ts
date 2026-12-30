@@ -34,7 +34,7 @@ test('one retained video choice dispatches at most once across repeated confirma
 		chooseLinkedVideoOriginal: () => ({ ...FIRST_LOCATOR, file: changedVideoFile() }),
 		releaseLinkedVideoOriginal: (reference) => { releases.push(reference); return true; },
 	}, 'bin-solo-video', PROJECT_SCOPE, () => true, choice => { choices.push(choice); });
-	const choice = choices[0]!;
+	const choice = choices[0];
 	assert.deepEqual(await Promise.all([choice.apply(), choice.apply()]), ['relinked', 'relinked']);
 	assert.equal(relinks.length, 1);
 	await choice.discard();
@@ -51,7 +51,7 @@ test('discarding a retained video choice releases it once and prevents dispatch'
 		chooseLinkedVideoOriginal: () => ({ ...FIRST_LOCATOR, file: changedVideoFile() }),
 		releaseLinkedVideoOriginal: (reference) => { releases.push(reference); return true; },
 	}, 'bin-solo-video', PROJECT_SCOPE, () => true, choice => { choices.push(choice); });
-	const choice = choices[0]!;
+	const choice = choices[0];
 	await Promise.all([choice.discard(), choice.discard()]);
 	await assert.rejects(choice.apply(), { name: 'AbortError' });
 	assert.deepEqual(releases, [FIRST_LOCATOR]);
@@ -71,7 +71,7 @@ test('a stale changed-video confirmation releases the choice before a reassigned
 		clip.id === 'bin-solo-video' ? { ...clip, sourceId: 'video-source' } : clip
 	)) } });
 	current = false;
-	await assert.rejects(choices[0]!.apply(), { name: 'AbortError' });
+	await assert.rejects(choices[0].apply(), { name: 'AbortError' });
 	assert.deepEqual(releases, [FIRST_LOCATOR]);
 	assert.deepEqual(fixture.relinks, []);
 	assert.equal(fixture.publishCount, 0);

@@ -32,7 +32,7 @@ test('OMF2 exports standard mobs, linked WAV media, sample positions and gaps', 
 });
 
 test('OMF2 splits overlapping clips into separate standard timeline slots', () => {
-	const p = project(); p.clips[1]!.timelineStartFrame = 72_000;
+	const p = project(); p.clips[1].timelineStartFrame = 72_000;
 	const result = createOmfExport({ project: p });
 	const imported = parseOmfDocument(result.bytes);
 	assert.equal(imported.tracks.length, 2);
@@ -49,7 +49,7 @@ test('OMF2 reports MIDI authoring conversion and unsupported picture tracks', ()
 
 test('OMF2 rejects invalid sample timing before producing bytes', () => {
 	assert.throws(() => createOmfExport({ project: project({ sampleRate: 0 }) }), /sample rate/u);
-	const p = project(); p.clips[0]!.durationFrames = -1;
+	const p = project(); p.clips[0].durationFrames = -1;
 	assert.throws(() => createOmfExport({ project: p }), /duration/u);
 });
 
@@ -73,7 +73,7 @@ test('OMF2 refuses embedded WAV geometry that differs from the timeline source',
 
 test('OMF2 gives different exports distinct MobIDs', () => {
 	const first = readOmfBento(createOmfExport({ project: project() }).bytes), second = readOmfBento(createOmfExport({ project: project() }).bytes);
-	const firstMob = first.refs(1, 'OMFI:HEAD:PrimaryMobs', true)[0]!, secondMob = second.refs(1, 'OMFI:HEAD:PrimaryMobs', true)[0]!;
+	const firstMob = first.refs(1, 'OMFI:HEAD:PrimaryMobs', true)[0], secondMob = second.refs(1, 'OMFI:HEAD:PrimaryMobs', true)[0];
 	assert.notDeepEqual(first.value(firstMob, 'OMFI:MOBJ:MobID'), second.value(secondMob, 'OMFI:MOBJ:MobID'));
 });
 

@@ -26,7 +26,7 @@ for (const initiallyBlocked of [true, false]) test(`Source rename releases live 
 		clips: [createAudioClip({ id: 'clip', sourceId: source.id, timelineStartFrame: 0,
 			durationFrames: 48_000, sourceStartFrame: 0, sourceDurationFrames: 48_000 })],
 	});
-	const clip = resolveRuntimeClipProjection(document, document.clips[0]!);
+	const clip = resolveRuntimeClipProjection(document, document.clips[0]);
 	const project: ClipSourceProject = { id: document.id, sampleRate: document.sampleRate,
 		tempoMap: document.tempoMap, sources: [source], clips: [clip] };
 	const updates: unknown[] = [];

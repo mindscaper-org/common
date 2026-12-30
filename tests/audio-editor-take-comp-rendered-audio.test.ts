@@ -40,7 +40,7 @@ test('flatten renders the selected take samples and the published clip re-render
 	const ids = new Map<string, number>();
 	const sourceA = constantBuffer(0.25);
 	const sourceB = constantBuffer(-0.5);
-	const sourceBuffers = new Map<string, AudioBuffer>([
+	const sourceBuffers = new Map([
 		['source-a', sourceA as unknown as AudioBuffer],
 		['source-b', sourceB as unknown as AudioBuffer],
 	]);
@@ -155,7 +155,7 @@ function assertSelectedRegions(channel: Float32Array): void {
 	// The minimal Web Audio double fans a mono splitter into both merger inputs;
 	// normalize that fixed test-host gain while preserving the selected PCM signs
 	// and magnitudes at every comp boundary.
-	const hostGain = channel[0]! / 0.25;
+	const hostGain = channel[0] / 0.25;
 	assert.ok(Number.isFinite(hostGain) && hostGain > 0);
 	for (const [start, end, expected] of [
 		[0, 100, 0.25],
@@ -164,7 +164,7 @@ function assertSelectedRegions(channel: Float32Array): void {
 	] as const) {
 		for (let frame = start; frame < end; frame += 1) {
 			assert.ok(
-				Math.abs(channel[frame]! - expected * hostGain) < 1e-6,
+				Math.abs(channel[frame] - expected * hostGain) < 1e-6,
 				`frame ${frame} selects ${expected}, received ${channel[frame]}`,
 			);
 		}

@@ -43,7 +43,7 @@ test('E13 new media track planning indexes selected clip identities', context =>
 test('E14 grouped loop trim prepares source bounds from one immutable source index', context => {
 	const project = fixture();
 	const sources = Object.freeze(project.clips.map((clip, index) => Object.freeze({ id: `source-${index}`, frameCount: 100000, sampleRate: 48000 })));
-	const clips = project.clips.map((clip, index) => ({ ...clip, sourceId: sources[index]!.id }));
+	const clips = project.clips.map((clip, index) => ({ ...clip, sourceId: sources[index].id }));
 	let command: ReturnType<typeof prepareGroupedLoopTrimCommand>;
 	const count = visits('find', () => { command = prepareGroupedLoopTrimCommand({ ...project, sources }, clips, 'right', 1); });
 	assert.equal(command!.type, 'batch');
@@ -58,7 +58,7 @@ test('E14 grouped trim preserves per-candidate source identity getter reads', ()
 			const sources = ['first', 'second'].map(id => Object.freeze({ id, frameCount: 100000, sampleRate: 48000 }));
 			if (frozen) Object.freeze(sources);
 			let sourceReads = 0;
-			const clip = { ...original.clips[0]!, get sourceId() { sourceReads++; return dynamic && sourceReads === 1 ? 'missing' : 'second'; } };
+			const clip = { ...original.clips[0], get sourceId() { sourceReads++; return dynamic && sourceReads === 1 ? 'missing' : 'second'; } };
 			let command: unknown, error: unknown;
 			try { command = prepareGroupedLoopTrimCommand({ ...original, sources }, [clip], 'right', 1); }
 			catch (failure) { assert.ok(failure instanceof Error); error = { name: failure.name, message: failure.message }; }
@@ -73,7 +73,7 @@ test('E14 grouped trim preserves per-candidate source identity getter reads', ()
 
 test('E15 track duplication prepares lane-group completeness once', context => {
 	const original = commandFixture(200, 200);
-	for (let index = 0; index < original.tracks.length; index++) { const track = original.tracks[index]!; track.laneGroupId = `lanes-${Math.floor(index / 2)}`; Object.freeze(track); }
+	for (let index = 0; index < original.tracks.length; index++) { const track = original.tracks[index]; track.laneGroupId = `lanes-${Math.floor(index / 2)}`; Object.freeze(track); }
 	Object.freeze(original.tracks);
 	const project = original as unknown as ReturnType<Parameters<typeof prepareDuplicateSelectionCommand>[0]['getProject']>;
 	let plan: ReturnType<typeof prepareDuplicateSelectionCommand> = null;

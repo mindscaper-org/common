@@ -22,9 +22,9 @@ function frozenProject(count: number) {
 			sourceDurationFrames: 64, durationFrames: 64, timelineStartFrame: index * 64 })),
 		tracks: [{ id: 'track', clipIds: createFixtureArray(count, (index) => `clip-${index}`), audioFreeze: freeze }] });
 	const digests = computeAudioTrackFreezeDigestsV1({ sampleRate: stale.sampleRate, renderStartFrame: 0,
-		renderFrameCount: count * 64, track: stale.tracks[0]!, clips: stale.clips,
+		renderFrameCount: count * 64, track: stale.tracks[0], clips: stale.clips,
 		sourceContentIdentities: [{ sourceId: 'source', contentSha256: sha }], automationLanes: stale.automationLanes, tempoMap: stale.tempoMap });
-	return createSoundscaperProject({ ...stale, now: NOW, tracks: [{ ...stale.tracks[0]!, audioFreeze: { ...freeze, ...digests } }],
+	return createSoundscaperProject({ ...stale, now: NOW, tracks: [{ ...stale.tracks[0], audioFreeze: { ...freeze, ...digests } }],
 		featureRequirements: { ...stale.featureRequirements,
 			requirements: stale.featureRequirements.requirements.filter(row => row.featureId !== PROJECT_FEATURE_CAPABILITY_IDS.audioTrackFreeze) } });
 }
@@ -43,7 +43,7 @@ test('renaming a real fresh many-clip frozen track indexes fallback and freshnes
 		assert.equal(validateSoundscaperProject(project), true);
 		const renamed = applySoundscaperProjectCommand(project, { type: 'project/rename', title: 'Fresh frozen track' }, { now: NOW });
 		assert.equal(renamed.title, 'Fresh frozen track');
-		assert.deepEqual(renamed.tracks[0]!.audioFreeze, project.tracks[0]!.audioFreeze);
+		assert.deepEqual(renamed.tracks[0].audioFreeze, project.tracks[0].audioFreeze);
 		assert.deepEqual(renamed.featureRequirements, project.featureRequirements);
 		assert.ok(visits <= count * 100, `${visits} full-catalog freeze membership predicates`);
 	} finally { Array.prototype.filter = original; }
@@ -53,11 +53,11 @@ test('fresh invocation indexes retain exact missing and duplicate clip refusals 
 	const project = frozenProject(2);
 	const context = { sources: project.sources, clips: project.clips, tracks: project.tracks,
 		schemaVersion: project.schemaVersion, sampleRate: project.sampleRate, sequences: project.sequences, primarySequenceId: project.primarySequenceId };
-	for (const clips of [project.clips.slice(1), [...project.clips, project.clips[0]!]]) {
+	for (const clips of [project.clips.slice(1), [...project.clips, project.clips[0]]]) {
 		assert.throws(() => normalizeProjectFeatureRequirements(project.featureRequirements, { ...context, clips }), /references a missing timeline clip/);
 	}
-	assert.throws(() => normalizeProjectFeatureRequirements(project.featureRequirements, { ...context, tracks: [...project.tracks, project.tracks[0]!] }), /exactly one target track/);
-	assert.throws(() => normalizeProjectFeatureRequirements(project.featureRequirements, { ...context, sources: [...project.sources, project.sources[0]!] }), /Duplicate project source ID/);
+	assert.throws(() => normalizeProjectFeatureRequirements(project.featureRequirements, { ...context, tracks: [...project.tracks, project.tracks[0]] }), /exactly one target track/);
+	assert.throws(() => normalizeProjectFeatureRequirements(project.featureRequirements, { ...context, sources: [...project.sources, project.sources[0]] }), /Duplicate project source ID/);
 	const changed = { ...project, sources: project.sources.map((source, index) => index === 0 ? { ...source, contentSha256: 'cd'.repeat(32) } : source) };
 	assert.throws(() => validateSoundscaperProject(changed), /freeze requirement/);
 	assert.equal(validateSoundscaperProject(project), true);

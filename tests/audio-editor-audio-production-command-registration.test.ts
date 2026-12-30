@@ -50,7 +50,7 @@ test('automation and mixer commands use complete expected-value CAS mutations', 
 
 	const currentMixer = structuredClone(project.mixer)
 	const replacement = structuredClone(currentMixer) as Record<string, unknown>
-	;(replacement.outputs as Array<Record<string, unknown>>)[0]!.name = 'Studio main'
+	;(replacement.outputs as Array<Record<string, unknown>>)[0].name = 'Studio main'
 	handlers['mixer-graph/set'](project, {
 		type: 'mixer-graph/set', expected: currentMixer as Readonly<Record<string, unknown>>,
 		mixer: replacement,

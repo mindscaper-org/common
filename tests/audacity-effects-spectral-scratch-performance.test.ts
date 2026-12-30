@@ -32,7 +32,7 @@ test('noise window normalization keeps one hop of weights, preserving addition o
 	for (let start = -1_536; start < frameCount; start += 512) {
 		for (let index = 0; index < window.length; index += 1) {
 			const frame = start + index;
-			if (frame >= 0 && frame < frameCount) reference[frame] = reference[frame]! + window[index]! ** 2;
+			if (frame >= 0 && frame < frameCount) reference[frame] = reference[frame] + window[index] ** 2;
 		}
 	}
 	const actual = noiseReductionNormalization(window);
@@ -52,10 +52,10 @@ test('packed gate windows reproduce both Float32 propagation passes', () => {
 				expected[frame * bins + bin] = 1;
 			}
 		}
-		for (let index = bins; index < expected.length; index++) expected[index] = Math.max(expected[index]!, expected[index - bins]! * release);
+		for (let index = bins; index < expected.length; index++) expected[index] = Math.max(expected[index], expected[index - bins] * release);
 		for (let frame = frames - 2; frame >= 0; frame--) for (let bin = 0; bin < bins; bin++) {
 			const index = frame * bins + bin;
-			expected[index] = Math.max(expected[index]!, expected[index + bins]! * attack);
+			expected[index] = Math.max(expected[index], expected[index + bins] * attack);
 		}
 		for (let frame = firstWindow; frame < frames; frame++) {
 			assert.deepEqual(actual.read(frame), expected.subarray(frame * bins, (frame + 1) * bins), String(frame));

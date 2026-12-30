@@ -279,7 +279,7 @@ test('reviewed transcript timing becomes deterministic subset-selectable cleanup
 		{ id: 'filler-57600-67200', kind: 'filler', startFrame: 57_600, endFrame: 67_200, text: 'uh' },
 	]);
 
-	await session.accept([proposals[1]!.id]);
+	await session.accept([proposals[1].id]);
 
 	assert.equal(fixture.commitCount, 1);
 	assert.equal(fixture.history.undoStack.length, 1);
@@ -305,13 +305,13 @@ test('a zero-duration reviewed word is skipped, not fatal to the whole session',
 	const review = Object.freeze({
 		...REVIEW,
 		segments: Object.freeze([Object.freeze({
-			...REVIEW.segments[0]!,
+			...REVIEW.segments[0],
 			words: Object.freeze([
-				...REVIEW.segments[0]!.words.slice(0, 4),
+				...REVIEW.segments[0].words.slice(0, 4),
 				// A filler the model gave no duration at all, in order between the
 				// words that surround it.
 				Object.freeze({ text: 'um', startSeconds: 1.4, endSeconds: 1.4, confidence: 0.9 }),
-				...REVIEW.segments[0]!.words.slice(4),
+				...REVIEW.segments[0].words.slice(4),
 			]),
 		})]),
 	});
@@ -422,7 +422,7 @@ test('track ripple expands accepted cleanup ranges across linked audio and video
 	const fixture = new CleanupFixture(true);
 	const session = fixture.createSession();
 
-	await session.accept([session.snapshot().proposals[0]!.id]);
+	await session.accept([session.snapshot().proposals[0].id]);
 
 	assert.equal(fixture.commitCount, 1);
 	assert.equal(programmeEnd(fixture.history.present, 'audio'), DURATION_FRAMES - 9_600);
@@ -443,7 +443,7 @@ test('a changed full selection fence refuses cleanup before command preparation 
 	});
 
 	await assert.rejects(
-		session.accept([session.snapshot().proposals[0]!.id]),
+		session.accept([session.snapshot().proposals[0].id]),
 		/no longer matches/iu,
 	);
 	assert.equal(session.snapshot().phase, 'failed');

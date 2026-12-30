@@ -416,7 +416,7 @@ function assertSevenZipNextHeader(bytes: Uint8Array, entries: readonly ExpectedS
 	byte(0);
 	for (const entry of entries) {
 		for (let index = 0; index < entry.name.length; index += 1) {
-			assert.equal(bytes[offset++]! | (bytes[offset++]! << 8), entry.name.charCodeAt(index));
+			assert.equal(bytes[offset++] | (bytes[offset++] << 8), entry.name.charCodeAt(index));
 		}
 		byte(0);
 		byte(0);
@@ -427,7 +427,7 @@ function assertSevenZipNextHeader(bytes: Uint8Array, entries: readonly ExpectedS
 }
 
 function readNumber(bytes: Uint8Array, offset: number): { readonly value: number; readonly offset: number } {
-	const first = bytes[offset++]!;
+	const first = bytes[offset++];
 	let mask = 0x80;
 	let value = 0n;
 	for (let additionalBytes = 0; additionalBytes < 8; additionalBytes += 1) {
@@ -435,7 +435,7 @@ function readNumber(bytes: Uint8Array, offset: number): { readonly value: number
 			value |= BigInt(first & (mask - 1)) << BigInt(8 * additionalBytes);
 			return { value: Number(value), offset };
 		}
-		value |= BigInt(bytes[offset++]!) << BigInt(8 * additionalBytes);
+		value |= BigInt(bytes[offset++]) << BigInt(8 * additionalBytes);
 		mask >>>= 1;
 	}
 	return { value: Number(value), offset };

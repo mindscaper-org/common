@@ -8,17 +8,17 @@ import { readMidiClip } from '../src/common/editor/midi-model.ts';
 function assertRequestedPitch(samples: Float32Array): void {
 	const crossings: number[] = [];
 	for (let frame = 1000; frame < 3500; frame++) {
-		if (samples[frame - 1]! <= 0 && samples[frame]! > 0) crossings.push(frame);
+		if (samples[frame - 1] <= 0 && samples[frame] > 0) crossings.push(frame);
 	}
 	assert.ok(crossings.length > 10);
-	const frequency = (crossings.length - 1) * 48_000 / (crossings.at(-1)! - crossings[0]!);
+	const frequency = (crossings.length - 1) * 48_000 / (crossings.at(-1)! - crossings[0]);
 	assert.ok(Math.abs(frequency - 391.9954) < 1, `expected requested G4, received ${frequency} Hz`);
 }
 
 function assertInvertedPcm(output: Float32Array, packets: readonly Float32Array[]): void {
 	let offset = 0;
 	for (const packet of packets) {
-		for (let frame = 0; frame < packet.length; frame++) assert.equal(output[offset + frame]! + packet[frame]!, 0);
+		for (let frame = 0; frame < packet.length; frame++) assert.equal(output[offset + frame] + packet[frame], 0);
 		offset += packet.length;
 	}
 	assert.equal(output.length, offset);
@@ -127,7 +127,7 @@ test('a Source effect follows owned MIDI source replacement without changing its
 	const input = await f.midiSamples(), output = await f.samples(); assertRequestedPitch(input);
 	assert.equal(output.length, input.length);
 	for (let frame = 0; frame < input.length; frame++) {
-		assert.equal(output[frame], frame >= 1000 && frame < 3500 ? -input[frame]! : input[frame]);
+		assert.equal(output[frame], frame >= 1000 && frame < 3500 ? -input[frame] : input[frame]);
 	}
 });
 
@@ -166,8 +166,8 @@ test('a later owned MIDI source publication is activated before effect capture c
 	assert.ok(f.readyInputs.length > 0 && f.readyInputs.every(Boolean));
 	const input = f.inputs[0]; assert.ok(input);
 	const crossings: number[] = [];
-	for (let frame = 1000; frame < 3500; frame++) if (input[frame - 1]! <= 0 && input[frame]! > 0) crossings.push(frame);
+	for (let frame = 1000; frame < 3500; frame++) if (input[frame - 1] <= 0 && input[frame] > 0) crossings.push(frame);
 	assert.ok(crossings.length > 10);
-	const frequency = (crossings.length - 1) * 48_000 / (crossings.at(-1)! - crossings[0]!);
+	const frequency = (crossings.length - 1) * 48_000 / (crossings.at(-1)! - crossings[0]);
 	assert.ok(Math.abs(frequency - 440) < 1, 'the consumer cannot use unprepared replacement audio');
 });

@@ -129,7 +129,7 @@ test('an operation error rejects once and continues queued work on the same work
 	const worker = await harness.nextWorker();
 	const queued = client.encode(encodeRequest(2));
 	worker.respond({
-		id: worker.requests[0]!.id,
+		id: worker.requests[0].id,
 		status: 'error',
 		name: 'EncodingError',
 		message: 'encode failed',
@@ -178,7 +178,7 @@ test('only dispatched dedicated requests arm deadlines, and a timeout advances t
 		const firstWorker = await harness.nextWorker();
 		const queued = client.encode(encodeRequest(2));
 		assert.equal(deadlines.length, 1, 'queued work must not expire before dispatch');
-		deadlines[0]!();
+		deadlines[0]();
 		await assert.rejects(active, { name: 'TimeoutError' });
 		assert.equal(firstWorker.terminationCount, 1);
 		const replacement = await harness.nextWorker();
@@ -200,7 +200,7 @@ for (const response of ['malformed', 'wrong-id'] as const) {
 		const worker = await harness.nextWorker();
 		const queued = client.encode(encodeRequest(2));
 		if (response === 'malformed') worker.respond({ status: 'ok' });
-		else worker.respond({ id: worker.requests[0]!.id + 1, status: 'ok', operation: 'encode', bytes: new ArrayBuffer(0) });
+		else worker.respond({ id: worker.requests[0].id + 1, status: 'ok', operation: 'encode', bytes: new ArrayBuffer(0) });
 
 		await assert.rejects(active, /malformed|unexpected/iu);
 		assert.equal(worker.terminationCount, 1);
@@ -251,12 +251,12 @@ test('malformed decode response retires its worker and a queued decode recovers'
 	const first = client.decode(decodeRequest(1));
 	const failedWorker = await harness.nextWorker();
 	const queued = client.decode(decodeRequest(2));
-	failedWorker.respond({ id: failedWorker.requests[0]!.id, status: 'ok', operation: 'decode' });
+	failedWorker.respond({ id: failedWorker.requests[0].id, status: 'ok', operation: 'decode' });
 	await assert.rejects(first, /invalid result/u);
 	assert.equal(failedWorker.terminationCount, 1);
 	const replacement = await harness.nextWorker();
 	replacement.respond({
-		id: replacement.requests[0]!.id,
+		id: replacement.requests[0].id,
 		status: 'ok', operation: 'decode', bytes: Uint8Array.of(0, 0, 0, 0).buffer,
 		frameCount: 1, channelCount: 1, sampleRate: 48_000,
 	});
@@ -276,7 +276,7 @@ test('cancelling an active decode retires its worker without losing the queued d
 	assert.equal(retiredWorker.terminationCount, 1);
 	const replacement = await harness.nextWorker();
 	replacement.respond({
-		id: replacement.requests[0]!.id,
+		id: replacement.requests[0].id,
 		status: 'ok', operation: 'decode', bytes: Uint8Array.of(0, 0, 0, 0).buffer,
 		frameCount: 1, channelCount: 1, sampleRate: 48_000,
 	});

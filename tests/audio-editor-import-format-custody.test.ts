@@ -27,7 +27,7 @@ for (const [label, extension, codec, mimeType] of AUDIO_IMPORT_FORMATS.filter(([
 			assert.ok(peak > (index ? .05 : .2) && peak < (index ? .2 : .4));
 			assert.ok(trough < (index ? -.05 : -.2));
 			let crossings = 0;
-			for (let frame = 4801; frame < 43_200; frame++) if (channel[frame - 1]! <= 0 && channel[frame]! > 0) crossings++;
+			for (let frame = 4801; frame < 43_200; frame++) if (channel[frame - 1] <= 0 && channel[frame] > 0) crossings++;
 			assert.ok(Math.abs(crossings / .8 - 330) <= 2, `channel ${index} preserves 330 Hz instead of a synthetic buffer`);
 		}
 		if (['flac', 'wv', 'wavpack', 'aiff', 'aif', 'aifc'].includes(extension)) {
@@ -41,7 +41,7 @@ for (const fixture of [extendedWaveImportFixture('RF64'), extendedWaveImportFixt
 	test(`${fixture.name} retains declared incremental PCM and aliases through independent Scape reopening`, async context => {
 		const { source, channels } = await importAndReopenAudio(context, new File([fixture.buffer], fixture.name));
 		assert.equal(source.sampleRate, 48_000); assert.equal(source.channelCount, 2);
-		assert.equal(source.frameCount, fixture.expectedPcm[0]!.length);
+		assert.equal(source.frameCount, fixture.expectedPcm[0].length);
 		assertPcmChannelsEqual(channels, fixture.expectedPcm);
 	});
 }
@@ -54,5 +54,5 @@ test('an Ogg container MIME without a filename suffix retains actual decoded ste
 	assert.equal(source.sampleRate, 48_000); assert.equal(source.channelCount, 2);
 	assert.equal(channels[0]?.length, source.frameCount);
 	assert.ok(channels[0].some(value => value > .2));
-	assert.ok(channels[1]!.some(value => value > .05));
+	assert.ok(channels[1].some(value => value > .05));
 });

@@ -129,26 +129,26 @@ test('applies folder media visibility to an already-branded timing projection wi
 test('rejects missing, wrong-kind, duplicate, and multiply-linked graph identities', () => {
 	for (const [mutate, match] of [
 		[(project: Record<string, unknown>) => {
-			(project.tracks as Record<string, unknown>[])[0]!.clipIds = ['missing'];
+			(project.tracks as Record<string, unknown>[])[0].clipIds = ['missing'];
 		}, /missing clip/iu],
 		[(project: Record<string, unknown>) => {
-			(project.tracks as Record<string, unknown>[])[0]!.clipIds = ['audio-clip'];
+			(project.tracks as Record<string, unknown>[])[0].clipIds = ['audio-clip'];
 		}, /non-video clip/iu],
 		[(project: Record<string, unknown>) => {
 			(project.clips as Record<string, unknown>[]).push(structuredClone(
-				(project.clips as Record<string, unknown>[])[0]!,
+				(project.clips as Record<string, unknown>[])[0],
 			));
 		}, /duplicate runtime clip ID/iu],
 		[(project: Record<string, unknown>) => {
 			(project.sources as Record<string, unknown>[]).push(structuredClone(
-				(project.sources as Record<string, unknown>[])[0]!,
+				(project.sources as Record<string, unknown>[])[0],
 			));
 		}, /duplicate source ID/iu],
 		[(project: Record<string, unknown>) => {
-			(project.clips as Record<string, unknown>[])[0]!.sourceId = 'audio-source';
+			(project.clips as Record<string, unknown>[])[0].sourceId = 'audio-source';
 		}, /non-video source/iu],
 		[(project: Record<string, unknown>) => {
-			(project.tracks as Record<string, unknown>[])[1]!.clipIds = ['visible-clip'];
+			(project.tracks as Record<string, unknown>[])[1].clipIds = ['visible-clip'];
 		}, /more than one video track/iu],
 	] as const) {
 		const project = folderFixture() as Record<string, unknown>;
@@ -179,9 +179,9 @@ test('retains detached materialized nested occurrence IDs and their keyed runtim
 	const captured = inventory.project.clips as readonly Record<string, unknown>[];
 	assert.deepEqual(captured.map(({ id }) => id), runtimeIds);
 	for (const [index, clip] of captured.entries()) {
-		assert.deepEqual(clip.videoKeyframes, runtime.clips[index]!.videoKeyframes);
+		assert.deepEqual(clip.videoKeyframes, runtime.clips[index].videoKeyframes);
 		assert.notStrictEqual(clip, runtime.clips[index]);
-		assert.notStrictEqual(clip.videoKeyframes, runtime.clips[index]!.videoKeyframes);
+		assert.notStrictEqual(clip.videoKeyframes, runtime.clips[index].videoKeyframes);
 	}
 	const runtimeSources = runtime.sources as readonly unknown[];
 	assert.notStrictEqual(inventory.project.sources[0], runtimeSources[0]);

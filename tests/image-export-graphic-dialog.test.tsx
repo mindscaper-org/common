@@ -51,7 +51,7 @@ test('real Frame File-export dialog offers graphic controls only for the opted-i
 		await mounted.chooseFormat(ENGLISH_COPY.videoExportMp4);
 		assert.equal(reactProps(mounted.dom.one('[data-image-export-graphic-enabled]')).checked, false);
 		await mounted.startExport();
-		assert.equal(Object.hasOwn(mounted.requests[0]!, 'graphicWatermark'), false);
+		assert.equal(Object.hasOwn(mounted.requests[0], 'graphicWatermark'), false);
 	} finally { await mounted.unmount(); }
 });
 
@@ -105,9 +105,9 @@ test('Frame Save captures the ephemeral graphic separately from delivery preset 
 		await act(async () => { reactProps(mounted.dom.one('[data-image-export-graphic-enabled]')).onChange({ currentTarget: { checked: true } }); });
 		await act(async () => { reactProps(mounted.dom.one('[data-image-export-graphic-file]')).onChange({ currentTarget: picker }); });
 		assert.equal(picker.value, ''); await mounted.startExport();
-		const graphic = mounted.requests[0]!.graphicWatermark as { body: Blob; widthFraction: number };
+		const graphic = mounted.requests[0].graphicWatermark as { body: Blob; widthFraction: number };
 		assert.equal(graphic.body, body); assert.equal(graphic.widthFraction, 0.25); assert.ok(Object.isFrozen(graphic));
-		assert.equal(Object.hasOwn(mounted.requests[0]!, 'body'), false);
+		assert.equal(Object.hasOwn(mounted.requests[0], 'body'), false);
 		await mounted.publish({ fileName: 'done.mp4', url: 'blob:done' });
 		assert.equal(reactProps(mounted.dom.one('[data-image-export-graphic-enabled]')).checked, false);
 	} finally { await mounted.unmount(); }
@@ -128,7 +128,7 @@ test('the real PNG dialog sends its captured file through scoped compositing and
 		await mounted.event('[data-image-export-graphic-enabled]', 'onChange', { currentTarget: { checked: true } });
 		await mounted.event('[data-image-export-graphic-file]', 'onChange', { currentTarget: { files: [body], value: 'mark.png' } });
 		await act(async () => { reactProps(mounted.dom.one('[data-photo-png-export-save]')).onClick?.({}); assert.deepEqual(picked, ['Original.png']); await settle(); });
-		assert.equal(saved.length, 1); const bytes = saved[0]!, data = dataViewOf(bytes), idat: Uint8Array[] = [];
+		assert.equal(saved.length, 1); const bytes = saved[0], data = dataViewOf(bytes), idat: Uint8Array[] = [];
 		for (let cursor = 8; cursor < bytes.length;) { const count = data.getUint32(cursor); if (Buffer.from(bytes.subarray(cursor + 4, cursor + 8)).toString('ascii') === 'IDAT') idat.push(bytes.subarray(cursor + 8, cursor + 8 + count)); cursor += count + 12; }
 		assert.deepEqual([...inflateSync(Buffer.concat(idat))], [0, 255, 0, 0, 255]); assert.ok(pixels.every(value => value === 0));
 	} finally { await mounted.dispose(); }

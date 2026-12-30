@@ -19,7 +19,7 @@ test('podcast pickup retains trimmed split dialogue, inserted sting, gain and tr
 	f.controller.actions.timeline.selectClip(sting.id); await f.controller.actions.edit.copy();
 	f.controller.actions.transport.seek(189312); await f.controller.actions.edit.pasteInsert();
 	assert.deepEqual(f.geometry('a'), [[0, 38400, 0], [189312, 38400, 0]]);
-	assert.equal(f.track(f.clips('a')[1]!.id).id, f.track(sting.id).id);
+	assert.equal(f.track(f.clips('a')[1].id).id, f.track(sting.id).id);
 	assert.equal(f.clips('bed')[0]?.envelope?.some(point => point.frame === 84864 && point.value === .5), true);
 	const before = f.project(); const laneId = f.automation(track);
 	assert.deepEqual(f.project().automationLanes.find(lane => lane.id === laneId)?.points.map(point => [point.position, point.value]), [[0, .5], [384000, .75]]);

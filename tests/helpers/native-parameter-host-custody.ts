@@ -86,7 +86,7 @@ export async function nativeParameterHostCustody(context: TestContext, options: 
 				state.values[index] = value; state.writes.push({ index, value }); return value;
 			},
 			processPluginBlock: (_instance: unknown, frames: number, input: readonly Float32Array[], output: readonly Float32Array[]) => {
-				state.readsBeforeAudio = state.completedReads; output[0]!.set(input[0]!); completeAudio?.(); return frames;
+				state.readsBeforeAudio = state.completedReads; output[0].set(input[0]); completeAudio?.(); return frames;
 			},
 		}),
 	});

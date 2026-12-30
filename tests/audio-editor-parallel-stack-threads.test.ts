@@ -104,7 +104,7 @@ test('real workers deliver every block in order and keep distinct tracks sample 
 			for (let track = 0; track < 2; track += 1) {
 				for (let frame = 0; frame < 128; frame += 1) {
 					const expected = quantum < 6 ? 0 : track * 100_000 + (quantum - 6) * 128 + frame + 1;
-					assert.equal(outputs[track]![0]![frame], expected,
+					assert.equal(outputs[track][0][frame], expected,
 						`track ${track}, quantum ${quantum}, frame ${frame}`);
 				}
 			}

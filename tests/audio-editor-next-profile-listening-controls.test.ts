@@ -51,7 +51,7 @@ for (const scope of ['master', 'group', 'send'] as const) for (const upstreamMut
 		await controller.actions.effects.captureRackNoiseProfile(scope, target, effectId);
 		const updated = controller.project;
 		assert.ok(validateSoundscaperProject(updated));
-		const effects = scope === 'master' ? updated.master.effects : normalizeMixerGraphV21(updated.mixer)[scope === 'group' ? 'groups' : 'sends'][0]!.effects;
+		const effects = scope === 'master' ? updated.master.effects : normalizeMixerGraphV21(updated.mixer)[scope === 'group' ? 'groups' : 'sends'][0].effects;
 		const effect = effects.find(candidate => candidate.id === effectId);
 		assert.ok(effect);
 		const profile = (effect.context as Readonly<{ noiseProfile: Readonly<{ meanPowers: readonly number[] }> }>).noiseProfile;

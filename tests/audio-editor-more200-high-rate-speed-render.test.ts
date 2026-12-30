@@ -61,8 +61,8 @@ for (const sampleRate of [24_000, 48_000, 96_000, 768_000]) test(`native ${sampl
 	await assertNativeRenderRoundtrip(context, project, new Map([[source.id, [samples]]]), 76_800, output => {
 		assert.equal(output.numberOfChannels, 2);
 		for (let channel = 0; channel < 2; channel++) for (let frame = 256; frame < samples.length - 256; frame++) {
-			const expected = samples[frame]! * Math.SQRT1_2;
-			assert.ok(Math.abs(output.getChannelData(channel)[frame]! - expected) < 2e-6, `channel ${channel}, frame ${frame}`);
+			const expected = samples[frame] * Math.SQRT1_2;
+			assert.ok(Math.abs(output.getChannelData(channel)[frame] - expected) < 2e-6, `channel ${channel}, frame ${frame}`);
 		}
 	});
 });

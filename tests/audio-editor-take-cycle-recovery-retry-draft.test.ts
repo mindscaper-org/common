@@ -69,13 +69,13 @@ function recoveryFixture(
 	const service = {
 		async finalize(request: TakeCycleFinalizationRequest): Promise<TakeCycleFinalizationResult> {
 			if (mode === 'interrupt') throw new Error('simulated process loss');
-			const lane = request.lanes[0]!;
+			const lane = request.lanes[0];
 			if (mode === 'commit') {
 				const orchestrator = holder.orchestrator;
 				if (!orchestrator) throw new Error('Recovery test orchestrator is unavailable.');
 				for (const publication of lane.publications) {
 					for await (const chunk of orchestrator.readPassChunks(publication.mediaId)) {
-						read.push([...chunk[0]!]);
+						read.push([...chunk[0]]);
 					}
 				}
 			}

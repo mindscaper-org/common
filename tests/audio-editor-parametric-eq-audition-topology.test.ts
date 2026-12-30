@@ -30,8 +30,8 @@ async function openWorklet(bands: readonly typeof highPass[]) {
 		const input = [[createFixtureSamples(transitionFrames, (frame) => 0.25 * Math.sin(frame / 30))]];
 		const output = [[new Float32Array(transitionFrames)]];
 		assert.equal(worklet.process(input, output), true);
-		assert.ok(output[0]![0]!.every(Number.isFinite));
-		assert.ok(output[0]![0]!.some((sample) => sample !== 0));
+		assert.ok(output[0][0].every(Number.isFinite));
+		assert.ok(output[0][0].some((sample) => sample !== 0));
 	};
 	return { worklet, send, block, messages };
 }

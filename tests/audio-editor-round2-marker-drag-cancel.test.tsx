@@ -57,7 +57,7 @@ for (const kind of ['marker', 'region'] as const) for (const displayed of [true,
 		assert.equal(frames.size, 1);
 		assert.deepEqual({ left: style.left, width: style.width }, original, 'raw moves retain their draft until the display frame');
 		if (displayed) {
-			await act(async () => { const [id, callback] = [...frames][0]!; frames.delete(id); callback(0); });
+			await act(async () => { const [id, callback] = [...frames][0]; frames.delete(id); callback(0); });
 			assert.notDeepEqual({ left: style.left, width: style.width }, original);
 		}
 		await act(async () => {

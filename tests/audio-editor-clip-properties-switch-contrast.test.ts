@@ -32,7 +32,7 @@ test('the actual Reverse switch stylesheet keeps its thumb and track distinguish
 			const resolve = (value: string | undefined): string => {
 				assert.ok(value, 'the stylesheet defines the switch color');
 				const token = /^var\((--[\w-]+),\s*([^)]*)\)$/u.exec(value);
-				return token ? tokens[token[1]!] ?? token[2]! : value;
+				return token ? tokens[token[1]] ?? token[2] : value;
 			};
 			for (const state of ['off', 'on']) {
 				const track = resolve((state === 'on' ? declaration(checked + selector, 'background') : undefined)

@@ -89,7 +89,7 @@ test('preview and export share exact dissolve weights and a zero-omission visual
 
 test('visual execution honors exact track visibility and fresh video freeze authority', () => {
 	const hiddenOptions = transitionProjectOptions();
-	(hiddenOptions.tracks as Record<string, unknown>[])[0]!.hidden = true;
+	(hiddenOptions.tracks as Record<string, unknown>[])[0].hidden = true;
 	const hiddenProject = createFramescaperProjectFinishing(PROFILE, hiddenOptions);
 	const hiddenPlan = createFramescaperProjectUnifiedExactRenderPlanFinishing(PROFILE, hiddenProject, {
 		...renderAuthority(hiddenProject as Readonly<Record<string, unknown>>, 16),

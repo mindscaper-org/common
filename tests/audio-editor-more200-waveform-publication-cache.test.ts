@@ -50,14 +50,14 @@ for (const operation of ['tone', 'nyquist', 'invert'] as const) for (const failC
 		}
 		assert.equal(failures > 0, failCache);
 		const result = controller.project; assert.ok(result); assert.equal(result.clips.length, 1);
-		const clip = result.clips[0]!; assert.notEqual(clip.sourceId, source.id);
+		const clip = result.clips[0]; assert.notEqual(clip.sourceId, source.id);
 		const published = result.sources.find(candidate => candidate.id === clip.sourceId); assert.ok(published);
 		assert.equal(published.frameCount, 4800); assert.equal(published.sampleRate, 48_000);
 		let frames = 0, peak = 0;
 		for await (const chunk of store.readSourceChunks(published.storageKey)) {
 			frames += chunk.frames;
-			for (const sample of chunk.channels[0]!) peak = Math.max(peak, Math.abs(sample));
-			if (operation === 'invert') assert.equal(chunk.channels[0]![0], -.25);
+			for (const sample of chunk.channels[0]) peak = Math.max(peak, Math.abs(sample));
+			if (operation === 'invert') assert.equal(chunk.channels[0][0], -.25);
 		}
 		assert.equal(frames, 4800); assert.ok(peak > .1);
 		assert.equal(controller.getSnapshot().history.undoEntries.length, history + 1);

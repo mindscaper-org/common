@@ -10,21 +10,21 @@ import { prepareOrdinaryBrowserProductSites, recordBrowserProductSiteEvidence } 
 test('a focused browser plan starts one product while retaining its distinct peer origin', () => {
 	const framescaper = ordinaryBrowserProductSitePlan({ SCAPE_BROWSER_PRODUCTS: 'framescaper', PLAYWRIGHT_PORT: '4610' });
 	assert.deepEqual(framescaper.sites.map(site => site.productId), ['framescaper']);
-	assert.equal(framescaper.sites[0]!.origin, 'http://127.0.0.1:4611');
-	assert.equal(framescaper.sites[0]!.peerOrigin, 'http://127.0.0.1:4610');
+	assert.equal(framescaper.sites[0].origin, 'http://127.0.0.1:4611');
+	assert.equal(framescaper.sites[0].peerOrigin, 'http://127.0.0.1:4610');
 	const soundscaper = ordinaryBrowserProductSitePlan({ SCAPE_BROWSER_PRODUCTS: 'soundscaper' });
 	assert.deepEqual(soundscaper.sites.map(site => site.productId), ['soundscaper']);
 	assert.doesNotThrow(() => assertPlan(framescaper));
 	assert.doesNotThrow(() => assertPlan(soundscaper));
 	const motion = ordinaryBrowserProductSitePlan({ SCAPE_BROWSER_PRODUCTS: 'motionscaper', PLAYWRIGHT_PORT: '4610' });
 	assert.deepEqual(motion.sites.map(site => site.productId), ['motionscaper']);
-	assert.equal(motion.sites[0]!.origin, 'http://127.0.0.1:4613');
-	assert.equal(motion.sites[0]!.peerOrigin, 'http://127.0.0.1:4611');
+	assert.equal(motion.sites[0].origin, 'http://127.0.0.1:4613');
+	assert.equal(motion.sites[0].peerOrigin, 'http://127.0.0.1:4611');
 	assert.doesNotThrow(() => assertPlan(motion));
 	const lightscaper = ordinaryBrowserProductSitePlan({ SCAPE_BROWSER_PRODUCTS: 'lightscaper' });
 	assert.deepEqual(lightscaper.sites.map(site => site.productId), ['lightscaper']);
-	assert.equal(lightscaper.sites[0]!.origin, 'http://127.0.0.1:4324');
-	assert.equal(lightscaper.sites[0]!.peerOrigin, 'http://127.0.0.1:4322');
+	assert.equal(lightscaper.sites[0].origin, 'http://127.0.0.1:4324');
+	assert.equal(lightscaper.sites[0].peerOrigin, 'http://127.0.0.1:4322');
 	assert.doesNotThrow(() => assertPlan(lightscaper));
 	assert.equal(browserProductSiteForBuild('lightscaper', { SCAPE_BROWSER_PRODUCTS: 'framescaper' }).productId, 'lightscaper');
 	assert.deepEqual(ordinaryBrowserProductSitePlan({}).sites.map(site => site.productId), ['soundscaper', 'framescaper', 'lightscaper', 'motionscaper']);
@@ -37,12 +37,12 @@ test('browser product selection rejects unknown and repeated products, empty fie
 	assert.throws(() => ordinaryBrowserProductSitePlan({ SCAPE_BROWSER_PRODUCTS: 'framescaper', PLAYWRIGHT_PORT: '4610', PLAYWRIGHT_FRAMESCAPER_PORT: '4610' }), /different ports/iu);
 	const both = ordinaryBrowserProductSitePlan({});
 	assert.doesNotThrow(() => assertPlan(both));
-	const wrongPeer = both.sites.map(site => site.productId === 'lightscaper' ? { ...site, peerOrigin: both.sites[1]!.origin } : site);
+	const wrongPeer = both.sites.map(site => site.productId === 'lightscaper' ? { ...site, peerOrigin: both.sites[1].origin } : site);
 	assert.throws(() => assertPlan({ sites: wrongPeer }), /peer origins/u);
 	assert.throws(() => assertPlan({ sites: [] }), /nonempty/iu);
 	assert.throws(() => assertPlan({ sites: [both.sites[0], both.sites[0]] }), /unique|duplicate/iu);
-	assert.throws(() => assertPlan({ sites: [both.sites[0], { ...both.sites[1], origin: both.sites[0]!.origin }] }), /origin|different/iu);
-	assert.throws(() => assertPlan({ sites: [...both.sites.slice(0, 3), { ...both.sites[3], peerOrigin: both.sites[0]!.origin }] }), /peer/iu);
+	assert.throws(() => assertPlan({ sites: [both.sites[0], { ...both.sites[1], origin: both.sites[0].origin }] }), /origin|different/iu);
+	assert.throws(() => assertPlan({ sites: [...both.sites.slice(0, 3), { ...both.sites[3], peerOrigin: both.sites[0].origin }] }), /peer/iu);
 });
 
 test('Motionscaper-only preparation authenticates its build and rejects changed served bytes', async context => {

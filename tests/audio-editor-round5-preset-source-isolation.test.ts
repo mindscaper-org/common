@@ -46,7 +46,7 @@ for (const placement of ['timeline', 'project-bin'] as const) {
 test('a sole selected generator applies its preset without unnecessary source allocation', async () => {
 	const project = projectFor('timeline');
 	project.clips = project.clips.filter(({ id }) => id !== 'left');
-	project.tracks[0]!.clipIds = ['right'];
+	project.tracks[0].clipIds = ['right'];
 	const prepared = await preparePreset(project);
 	apply(project, prepared.command);
 	assert.equal(project.sources.length, 2);
@@ -81,7 +81,7 @@ function projectFor(placement: 'timeline' | 'project-bin') {
 	const clips = ['left', 'right'].map((id, index) => normalizeVideoGeneratorClipV1({ schemaVersion: 1,
 		kind: 'generator', id, sourceId: source.id, sequenceId: 'sequence', sequenceStartFrame: index * 75,
 		sequenceFrameCount: 75, sourceInFrame: index * 75, sourceFrameCount: 75 }));
-	const left = clips[0]!;
+	const left = clips[0];
 	return { schemaFamily: 'framescaper', schemaVersion: 1, id: 'project', revision: 0, sampleRate: 48_000,
 		primarySequenceId: 'sequence', sequences: [{ id: 'sequence', rate: { num: 30, den: 1 }, trackIds: ['picture'] }],
 		selection: { clipIds: ['right'] }, sources: [source, donor], clips: placement === 'timeline' ? clips : clips.slice(1),

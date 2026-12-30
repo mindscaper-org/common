@@ -86,7 +86,7 @@ test('reaction review begins unselected and accepts only the explicit subset as 
 	assert.ok(snapshot.proposals.every(({ selected }) => selected === false));
 	assert.deepEqual(snapshot.selectedProposalIds, []);
 
-	await session.accept([snapshot.proposals[0]!.id]);
+	await session.accept([snapshot.proposals[0].id]);
 
 	assert.equal(commands.length, 1);
 	const add = commands[0] as Readonly<{
@@ -100,7 +100,7 @@ test('reaction review begins unselected and accepts only the explicit subset as 
 	assert.deepEqual(add.track.labels.map(({ title, startFrame, endFrame }) => ({
 		title, startFrame, endFrame,
 	})), [{ title: 'Laughter', startFrame: 48_000, endFrame: 192_000 }]);
-	assert.deepEqual(session.snapshot().selectedProposalIds, [snapshot.proposals[0]!.id]);
+	assert.deepEqual(session.snapshot().selectedProposalIds, [snapshot.proposals[0].id]);
 });
 
 test('empty acceptance and rejection are mutation-free decisions', async () => {
@@ -140,9 +140,9 @@ test('a reaction rerun replaces the whole owned track in one atomic batch', asyn
 		},
 	};
 	const first = createLocalAssistanceReactionReviewSession(dependencies, request());
-	await first.accept([first.snapshot().proposals[0]!.id]);
+	await first.accept([first.snapshot().proposals[0].id]);
 	const second = createLocalAssistanceReactionReviewSession(dependencies, request(current.fence));
-	await second.accept([second.snapshot().proposals[1]!.id]);
+	await second.accept([second.snapshot().proposals[1].id]);
 
 	assert.equal(commands.length, 2);
 	assert.equal(commands[1]?.type, 'batch');
@@ -165,22 +165,22 @@ test('stale fences, model bindings, claims, and colliding track state refuse bef
 		commit: () => { commits += 1; },
 	};
 	const changedModel = createLocalAssistanceReactionReviewSession(dependencies, mutable);
-	((mutable.models as Record<string, unknown>[])[0]!.artifactSha256s as string[])[0] = '56'.repeat(32);
-	await assert.rejects(changedModel.accept([changedModel.snapshot().proposals[0]!.id]),
+	((mutable.models as Record<string, unknown>[])[0].artifactSha256s as string[])[0] = '56'.repeat(32);
+	await assert.rejects(changedModel.accept([changedModel.snapshot().proposals[0].id]),
 		/no longer matches|model/iu);
 	assert.equal(commits, 0);
 
 	const changedClaimRequest = request();
 	const changedClaim = createLocalAssistanceReactionReviewSession(dependencies, changedClaimRequest);
-	(((changedClaimRequest.outputs as Record<string, unknown>[])[0]!.claim as Record<string, unknown>)).sha256
+	(((changedClaimRequest.outputs as Record<string, unknown>[])[0].claim as Record<string, unknown>)).sha256
 		= '78'.repeat(32);
-	await assert.rejects(changedClaim.accept([changedClaim.snapshot().proposals[0]!.id]),
+	await assert.rejects(changedClaim.accept([changedClaim.snapshot().proposals[0].id]),
 		/no longer matches|claim/iu);
 	assert.equal(commits, 0);
 
 	const stale = createLocalAssistanceReactionReviewSession(dependencies, request());
 	current = authority(5);
-	await assert.rejects(stale.accept([stale.snapshot().proposals[0]!.id]), /no longer matches/iu);
+	await assert.rejects(stale.accept([stale.snapshot().proposals[0].id]), /no longer matches/iu);
 	assert.equal(commits, 0);
 
 	current = authority();
@@ -188,11 +188,11 @@ test('stale fences, model bindings, claims, and colliding track state refuse bef
 	const changedAtCommit = createLocalAssistanceReactionReviewSession({
 		...dependencies,
 		assertProject: () => {
-			(((changedAtCommitRequest.outputs as Record<string, unknown>[])[0]!
+			(((changedAtCommitRequest.outputs as Record<string, unknown>[])[0]
 				.claim as Record<string, unknown>)).sha256 = '9a'.repeat(32);
 		},
 	}, changedAtCommitRequest);
-	await assert.rejects(changedAtCommit.accept([changedAtCommit.snapshot().proposals[0]!.id]),
+	await assert.rejects(changedAtCommit.accept([changedAtCommit.snapshot().proposals[0].id]),
 		/no longer matches/iu);
 	assert.equal(commits, 0);
 });
@@ -220,20 +220,20 @@ test('wrong model roles, output claims, and out-of-selection windows fail before
 		commit: () => undefined,
 	};
 	const wrongModel = request();
-	(wrongModel.models as Record<string, unknown>[])[0]!.task = 'speech-recognition';
+	(wrongModel.models as Record<string, unknown>[])[0].task = 'speech-recognition';
 	assert.throws(() => createLocalAssistanceReactionReviewSession(dependencies, wrongModel),
 		/audio-tagging model/iu);
 	const substituteModel = request();
-	(substituteModel.models as Record<string, unknown>[])[0]!.modelId = 'substitute-tagger';
+	(substituteModel.models as Record<string, unknown>[])[0].modelId = 'substitute-tagger';
 	assert.throws(() => createLocalAssistanceReactionReviewSession(dependencies, substituteModel),
 		/audio-tagging model/iu);
 	const wrongClaim = request();
-	((wrongClaim.outputs as Record<string, unknown>[])[0]!.claim as Record<string, unknown>).role
+	((wrongClaim.outputs as Record<string, unknown>[])[0].claim as Record<string, unknown>).role
 		= 'recognized-text';
 	assert.throws(() => createLocalAssistanceReactionReviewSession(dependencies, wrongClaim),
 		/output claim/iu);
 	const outside = request();
-	const review = (outside.outputs as Record<string, unknown>[])[0]!.review as Record<string, unknown>;
+	const review = (outside.outputs as Record<string, unknown>[])[0].review as Record<string, unknown>;
 	(review.windows as Record<string, unknown>[]).push({
 		startSample: 160_000, scores: { laughter: 1, applause: 0, cheering: 0 },
 	});
@@ -250,7 +250,7 @@ test('a stable reaction-track collision is never overwritten', async () => {
 		assertProject: () => undefined,
 		commit: (command) => { added = command.track as Readonly<Record<string, unknown>>; },
 	}, request());
-	await first.accept([first.snapshot().proposals[0]!.id]);
+	await first.accept([first.snapshot().proposals[0].id]);
 	assert.ok(added);
 	const collision = structuredClone(added) as Record<string, unknown>;
 	collision.opaqueExtensions = {};

@@ -22,7 +22,7 @@ test('mono partners with matching audibility retain Make stereo admission', () =
 function stereoDisabled(tracks: readonly TrackSelectionContextTrack[]): boolean | undefined {
 	const project = { tracks, clips: tracks.flatMap(track => (track.clipIds ?? []).map(id => ({ id, sourceId: 'mono' }))),
 		sources: [{ id: 'mono', channelCount: 1 }] };
-	const items = createTrackSelectionContextMenuItems({ project, track: tracks[0]!,
+	const items = createTrackSelectionContextMenuItems({ project, track: tracks[0],
 		copy: { trackChannels: 'Track channels', makeStereoTrack: 'Make stereo' },
 		audioEffects: true, blocked: false, actions: { makeStereo() {} } });
 	return items.audio[0]?.items?.find(item => item.id === 'track-make-stereo')?.disabled;

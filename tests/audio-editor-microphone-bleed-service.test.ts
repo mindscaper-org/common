@@ -41,13 +41,13 @@ test('bounded joint analysis publishes only clip envelopes in a single undoable 
 	const result = await createMicrophoneBleedService(f.deps)();
 	assert.equal(result.changedClipCount, 1);
 	assert.equal(f.commands.length, 1);
-	assert.equal(f.commands[0]!.type, 'batch');
-	const command = f.commands[0]!;
+	assert.equal(f.commands[0].type, 'batch');
+	const command = f.commands[0];
 	assert.equal(command.type, 'batch');
 	if (command.type !== 'batch') return;
 	assert.equal(command.commands.length, 1);
 	assert.partialDeepStrictEqual(command.commands[0], { type: 'clip/update', clipId: 'cb' });
-	const update = command.commands[0]!;
+	const update = command.commands[0];
 	if (update.type !== 'clip/update') return;
 	assert.deepEqual(Object.keys(update.changes), ['envelope']);
 	const envelope = update.changes.envelope as { frame: number; value: number }[];

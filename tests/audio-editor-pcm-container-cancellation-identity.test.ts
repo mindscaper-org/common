@@ -140,7 +140,7 @@ for (const kind of ['error', 'object', 'opaque', 'null', 'nan', 'native'] as con
 			await f.file.started.promise; f.assertHeld(); stop.abort(reason.value);
 			await Promise.resolve(); assert.equal(settled, false, 'The accepted real Blob read must finish before rejection.');
 			f.file.release.resolve(); await exactRejection(read, reason.value); await joined;
-			assert.deepEqual([...(await f.source.chunk('audio', 0)).channels[0]!], [0.25, -0.5, 0.75, -0.125]);
+			assert.deepEqual([...(await f.source.chunk('audio', 0)).channels[0]], [0.25, -0.5, 0.75, -0.125]);
 			assert.equal(f.file.payloadReads, 2); f.assertHeld(); reason.assertUnreflected();
 		} finally { f.file.release.resolve(); await joined; }
 	});
@@ -160,7 +160,7 @@ test('a genuine container source supersession joins and permits the next exact c
 		assert.equal(signal.aborted, true); await Promise.resolve(); assert.equal(joined, false);
 		f.file.release.resolve(); await Promise.all([running, replacement]);
 		await coordinator.run({ render: stop => f.source.chunk('audio', 0, { signal: stop }), isCurrent: () => true,
-			publish: frame => { assert.deepEqual([...frame.channels[0]!], [0.25, -0.5, 0.75, -0.125]); published.push(1); },
+			publish: frame => { assert.deepEqual([...frame.channels[0]], [0.25, -0.5, 0.75, -0.125]); published.push(1); },
 			onError: error => { failures.push(error); } });
 		assert.deepEqual(published, [1]); assert.deepEqual(failures, []); f.assertHeld();
 	} finally { f.file.release.resolve(); await Promise.allSettled([running, replacement, coordinator.retire()]); }

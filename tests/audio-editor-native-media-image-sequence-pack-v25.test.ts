@@ -29,7 +29,7 @@ test('source-pack v1 is deterministic, inventory/rate bound, and frame-stream re
 		inventory: inventory.reference,
 		entries: inventory.entries,
 		frameRate: RATE,
-		frameChunks: (index) => split(frames[index]!, 3),
+		frameChunks: (index) => split(frames[index], 3),
 		write: (chunk) => { chunks.push(chunk.slice()); },
 	});
 	const pack = concatenate(chunks);
@@ -70,7 +70,7 @@ test('pack creation authenticates every frame and emits no reference after tampe
 		inventory: inventory.reference,
 		entries: inventory.entries,
 		frameRate: RATE,
-		frameChunks: (index) => [index === 1 ? ENCODER.encode('tampered') : frames[index]!],
+		frameChunks: (index) => [index === 1 ? ENCODER.encode('tampered') : frames[index]],
 		write: () => { writes += 1; },
 	}), /frame.*digest|length/iu);
 	assert.ok(writes > 0, 'a streaming publisher must discard its uncommitted temporary asset on rejection');
@@ -82,7 +82,7 @@ test('reader refuses pack, inventory, rate, and index substitution before frame 
 	const chunks: Uint8Array[] = [];
 	const reference = await createNativeMediaImageSequenceSourcePackV25({
 		inventory: inventory.reference, entries: inventory.entries, frameRate: RATE,
-		frameChunks: (index) => [frames[index]!], write: (chunk) => { chunks.push(chunk.slice()); },
+		frameChunks: (index) => [frames[index]], write: (chunk) => { chunks.push(chunk.slice()); },
 	});
 	const pack = concatenate(chunks);
 	for (const mutate of [
@@ -115,7 +115,7 @@ test('creator rejects unbounded frame and pack arithmetic before requesting byte
 	await assert.rejects(createNativeMediaImageSequenceSourcePackV25({
 		inventory: inventory.reference,
 		entries: [{
-			...inventory.entries[0]!, byteLength: NATIVE_MEDIA_IMAGE_SEQUENCE_MAXIMUM_FRAME_BYTES + 1,
+			...inventory.entries[0], byteLength: NATIVE_MEDIA_IMAGE_SEQUENCE_MAXIMUM_FRAME_BYTES + 1,
 		}],
 		frameRate: RATE,
 		frameChunks: () => { opened = true; return frames; },
@@ -128,7 +128,7 @@ function fixtureInventory(frames: readonly Uint8Array[]) {
 	const fileNames = frames.map((_, index) => `frame_${String(index + 1).padStart(4, '0')}.png`);
 	const selection = resolveNativeMediaImageSequence({ fileNames, frameRate: RATE });
 	const publication = createNativeMediaImageSequenceInventoryV25(selection, frames.map((frame, index) => ({
-		fileName: fileNames[index]!, frameNumber: index + 1,
+		fileName: fileNames[index], frameNumber: index + 1,
 		byteLength: frame.byteLength, sha256: bytesToHex(sha256(frame)),
 	})));
 	return {

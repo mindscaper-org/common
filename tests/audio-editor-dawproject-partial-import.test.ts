@@ -50,11 +50,11 @@ async function twoSourceArchive({ damaged, metadataEntries, projectEntries }: Ar
 		};
 		const zip = Buffer.from(zipSync(members, { level: 0 }));
 		if (damaged) {
-			const payload = members[damaged]!;
+			const payload = members[damaged];
 			const start = zip.indexOf(payload);
 			assert.ok(start >= 0);
 			const sample = start + Math.floor(payload.length / 2);
-			zip[sample] = zip[sample]! ^ 1;
+			zip[sample] = zip[sample] ^ 1;
 		}
 		return new File([zip], 'two-stems.dawproject');
 	}
@@ -77,7 +77,7 @@ for (const damage of ['audio/first.wav', 'metadata.xml', 'devices/foreign.bin'] 
 		beginSourceWrite: async (id: string) => {
 			const pcm: number[] = [];
 			return {
-				write: async (channels: readonly Float32Array[]) => { pcm.push(...channels[0]!); },
+				write: async (channels: readonly Float32Array[]) => { pcm.push(...channels[0]); },
 				commit: async () => { committed.set(id, pcm); },
 				abort: async () => undefined,
 			};
@@ -94,13 +94,13 @@ for (const damage of ['audio/first.wav', 'metadata.xml', 'devices/foreign.bin'] 
 		assert.ok('timelineStartFrame' in clip && 'durationFrames' in clip);
 		return [clip.timelineStartFrame, clip.durationFrames];
 	}), [[0, 48], [48_000, 48]]);
-	assert.deepEqual(committed.get(project.sources[1]!.id), new Array(FRAMES).fill(-0.5));
+	assert.deepEqual(committed.get(project.sources[1].id), new Array(FRAMES).fill(-0.5));
 	const items = (report as { items: { code: string; data: { path?: string } }[] }).items;
 	if (damage === 'audio/first.wav') {
 		assert.equal(committed.size, 1);
 		assert.ok(items.some(item => item.code === 'dawproject.media-damaged' && item.data.path === damage));
 	} else {
-		assert.deepEqual(committed.get(project.sources[0]!.id), new Array(FRAMES).fill(0.25));
+		assert.deepEqual(committed.get(project.sources[0].id), new Array(FRAMES).fill(0.25));
 		const expected = damage === 'metadata.xml' ? 'dawproject.metadata-damaged' : 'dawproject.device-state-damaged';
 		assert.ok(items.some(item => item.code === expected && item.data.path === damage));
 	}

@@ -98,7 +98,7 @@ async function overlappingShares(handler: ShareHandler, failFirstBody = false): 
 		});
 		assert.equal(collected.status, 'collected');
 		assert.equal(collected.files.length, 1);
-		assert.equal(await collected.files[0]!.text(), index === 0 ? 'first recording' : 'second recording');
+		assert.equal(await collected.files[0].text(), index === 0 ? 'first recording' : 'second recording');
 	}
 }
 

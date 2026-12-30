@@ -97,7 +97,7 @@ test('full import keeps the exact video publication and notice while every audio
 	assert.deepEqual(reached, []); assert.equal(result.audioSourceId, null); assert.equal(result.audioClipId, null);
 	assert.ok(result.notice?.includes('The video was imported without audio.'));
 	assert.deepEqual(fixture.addedSources.map(source => source.kind), ['video']);
-	assert.equal(fixture.addedSources[0]!.sourceFrameCount, 60);
+	assert.equal(fixture.addedSources[0].sourceFrameCount, 60);
 	assert.equal(fixture.sourceBuffers.size, 0); assert.equal(fixture.commits.length, 1);
 });
 

@@ -104,7 +104,7 @@ function request(selectionFence = fence(), text = 'Hello there') {
 
 function attributedRequest(selectionFence = fence(), text = 'Hello there') {
 	const speech = request(selectionFence, text);
-	const output = speech.outputs[0]!;
+	const output = speech.outputs[0];
 	return Object.freeze({
 		...speech,
 		operation: 'speaker-diarization',
@@ -238,9 +238,9 @@ test('a rerun replaces its stable reference and owned label track through one co
 		},
 	});
 	await acceptance.acceptValidatedResult(request());
-	const first = committed[0]!;
+	const first = committed[0];
 	await acceptance.acceptValidatedResult(request(current.fence, 'Changed words'));
-	const second = committed[1]!;
+	const second = committed[1];
 	assert.equal(second.reference.id, first.reference.id);
 	assert.notEqual(second.reference.body.sha256, first.reference.body.sha256);
 	assert.deepEqual(second.expectedReference, first.reference);
@@ -286,7 +286,7 @@ test('rerunning a saved legacy caption track migrates its occurrence identity wi
 	const acceptance = createLocalAssistanceTranscriptAcceptance({ currentAuthority: () => current, captureProject: () => current.fence,
 		assertProject: () => {}, store, commit: value => { commits.push(value as unknown as TestAcceptanceCommand); } });
 	await acceptance.acceptValidatedResult(request());
-	const first = commits[0]!;
+	const first = commits[0];
 	const added = first.commands[0];
 	assert.ok(added?.type === 'track/add');
 	const legacyId = first.reference.id.replace('assistance-transcript:', 'assistance-transcript-track:');

@@ -26,11 +26,11 @@ for (const solo of [false, true]) for (const safe of [false, true]) for (const m
 		const buffer = new AudioBuffer({ numberOfChannels: 1, length: 4800, sampleRate: 48000 });
 		buffer.getChannelData(0).fill(.25);
 		const engine = native.createEngine();
-		engine.loadProject(projectForRuntimeConsumers(project), new Map([[project.sources[0]!.id, buffer]]));
+		engine.loadProject(projectForRuntimeConsumers(project), new Map([[project.sources[0].id, buffer]]));
 		const output = audioBufferChannels(await engine.renderMix({ startFrame: 0, endFrame: 4800, includeTail: false }));
 		await engine.dispose();
 		assert.equal(output.some(channel => channel.some(value => Math.abs(value) > .01)), !muted && (!solo || safe));
-		if (!solo) assert.equal(project.tracks[1]!.solo, false, 'solo safe alone must not start a solo');
+		if (!solo) assert.equal(project.tracks[1].solo, false, 'solo safe alone must not start a solo');
 	});
 }
 
@@ -47,7 +47,7 @@ test('desktop File Open imports and renders a solo-safe SESX track through real 
 			const opened = await controller.actions.project.openSesx(files[0]); assert.ok(opened);
 		});
 		const output = audioBufferChannels(await engine.renderMix({ startFrame: 0, endFrame: 4800, includeTail: false }));
-		const peak = output[0]!.reduce((maximum, value) => Math.max(maximum, Math.abs(value)), 0);
+		const peak = output[0].reduce((maximum, value) => Math.max(maximum, Math.abs(value)), 0);
 		assert.ok(Math.abs(peak - .25) < .00001, `saved solo-safe programme peak ${peak}`);
 		assert.equal(hardware.releasedSessions.length, 1);
 	} finally { await controller.dispose(); await native.dispose(); }

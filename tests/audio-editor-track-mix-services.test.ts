@@ -235,14 +235,14 @@ test('derived source persistence replaces inherited identity with its committed 
 		cacheSourceBuffer: (sourceId, buffer) => { buffers.set(sourceId, buffer); },
 		sourceBuffers: buffers,
 		sourcePeaks: new Map(),
-		sourceChunkFrames: channels[0]!.length,
+		sourceChunkFrames: channels[0].length,
 		store: {
 			beginSourceWrite: async () => ({
 				write: async () => undefined,
 				commit: async () => ({
 					sha256: identity.contentSha256,
 					byteLength: identity.byteLength,
-					frameCount: channels[0]!.length,
+					frameCount: channels[0].length,
 				}),
 				abort: async () => undefined,
 			}),

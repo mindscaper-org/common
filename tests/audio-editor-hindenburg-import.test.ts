@@ -21,17 +21,17 @@ test('NHSX retains track order, exact stored clocks, source trims, levels and of
 	assert.equal(project.title, 'Podcast edit');
 	assert.equal(project.sampleRate, 48000);
 	assert.equal(project.clips.length, 1);
-	const clip = project.clips[0]!;
+	const clip = project.clips[0];
 	assert.equal(clip.timelineStartFrame, 24000);
 	assert.equal(clip.durationFrames, 24000);
 	assert.equal(clip.sourceStartFrame, 12000);
 	assert.equal(clip.gain, 0.5); // ClipGain wins over Gain.
 	assert.equal(clip.fadeInFrames, 480);
 	assert.equal(clip.fadeOutFrames, 960);
-	assert.equal(project.tracks[0]!.name, 'Dialogue');
-	assert.equal(project.tracks[0]!.gain, 0.5);
-	assert.equal(project.tracks[0]!.pan, -0.5);
-	assert.equal(document.media[0]!.path, 'Podcast Files/voice.wav');
+	assert.equal(project.tracks[0].name, 'Dialogue');
+	assert.equal(project.tracks[0].gain, 0.5);
+	assert.equal(project.tracks[0].pan, -0.5);
+	assert.equal(document.media[0].path, 'Podcast Files/voice.wav');
 	assert.ok(plan.report.items.some(item => item.code === 'hindenburg.media-missing'));
 	assert.ok(plan.report.items.some(item => item.code === 'hindenburg.pan-law-converted'));
 	assert.ok(plan.report.items.some(item => item.code === 'hindenburg.fade-curve-converted'));
@@ -42,7 +42,7 @@ test('omitted zero attributes, namespaced elements, long clocks and repeated sou
 		.replace('Start="00.500"', 'Start="01:04:00.473"').replace(' Offset="00.250"', '')
 		.replace('</Track>', '<Region Ref="1" Length="0.250"/></Track>');
 	const { document, project } = imported(xml);
-	assert.deepEqual(document.tracks[0]!.clips[0]!.start, { num: 3840473, den: 1000 });
+	assert.deepEqual(document.tracks[0].clips[0].start, { num: 3840473, den: 1000 });
 	assert.deepEqual(project.clips.map(clip => clip.sourceStartFrame), [0, 0]);
 	assert.deepEqual(project.clips.map(clip => clip.timelineStartFrame), [184342704, 0]);
 	assert.equal(project.sources.length, 1);
@@ -55,8 +55,8 @@ test('omitted zero attributes, namespaced elements, long clocks and repeated sou
 test('44.1 kHz clocks round once to the project grid and session Time does not trim the edit', () => {
 	const { project } = imported(hindenburgSession().replace('Samplerate="48000"', 'Samplerate="44100"')
 		.replace('Start="00.500"', 'Start="00.001"'));
-	assert.equal(project.clips[0]!.timelineStartFrame, 44);
-	assert.equal(project.clips[0]!.durationFrames, 22050);
+	assert.equal(project.clips[0].timelineStartFrame, 44);
+	assert.equal(project.clips[0].durationFrames, 22050);
 });
 
 test('offline NHSX sources keep the AudioPool channel count and the original cut', () => {
@@ -70,10 +70,10 @@ test('legacy track Gain and boolean spellings preserve mute and solo without los
 	const xml = hindenburgSession().replace('Volume=', 'Gain=').replace('Pan="0.5"', 'Muted="True" Solo="1"')
 		.replace('Ref="1" Name=', 'Ref="1" Muted="true" Name=');
 	const { project } = imported(xml);
-	assert.equal(project.tracks[0]!.gain, 0.5);
-	assert.equal(project.tracks[0]!.mute, true);
-	assert.equal(project.tracks[0]!.solo, true);
-	assert.equal(project.clips[0]!.gain, 0);
+	assert.equal(project.tracks[0].gain, 0.5);
+	assert.equal(project.tracks[0].mute, true);
+	assert.equal(project.tracks[0].solo, true);
+	assert.equal(project.clips[0].gain, 0);
 });
 
 test('metadata, ducking, plug-ins, markers, clipboards and Narrator authoring losses are reported', () => {
@@ -88,7 +88,7 @@ test('metadata, ducking, plug-ins, markers, clipboards and Narrator authoring lo
 		'clipboard-omitted', 'markers-omitted', 'document-omitted', 'unknown-element-omitted']) {
 		assert.ok(document.issues.some(item => item.code === `hindenburg.${code}`), code);
 	}
-	assert.equal(document.tracks[0]!.clips.length, 1);
+	assert.equal(document.tracks[0].clips.length, 1);
 });
 
 test('unsupported compound and transformed regions are reported rather than played as plain cuts', () => {
@@ -104,7 +104,7 @@ test('empty pools, empty tracks and omitted AudioPool Path are supported', () =>
 	const document = parseHindenburgDocument('<Session Samplerate="48000"><AudioPool/><Tracks><Track Name="Empty"/></Tracks></Session>');
 	assert.equal(document.tracks.length, 1);
 	assert.equal(document.media.length, 0);
-	assert.equal(imported(hindenburgSession().replace('Path="Podcast Files"', 'Path=""')).document.media[0]!.path, 'voice.wav');
+	assert.equal(imported(hindenburgSession().replace('Path="Podcast Files"', 'Path=""')).document.media[0].path, 'voice.wav');
 });
 
 test('legacy names, file-relative paths and explicit gain limits retain useful audio controls', () => {
@@ -117,13 +117,13 @@ test('legacy names, file-relative paths and explicit gain limits retain useful a
 		.replace('ClipGain="-6.020599913279624"', 'ClipGain="60"');
 	const { document, project, plan } = imported(xml);
 	assert.equal(project.title, 'Legacy title');
-	assert.equal(document.media[0]!.path, 'Podcast/Files/Media/voice.wav');
-	assert.equal(project.tracks[0]!.gain, 4);
-	assert.equal(project.tracks[0]!.pan, -1);
-	assert.equal(project.clips[0]!.gain, 16);
+	assert.equal(document.media[0].path, 'Podcast/Files/Media/voice.wav');
+	assert.equal(project.tracks[0].gain, 4);
+	assert.equal(project.tracks[0].pan, -1);
+	assert.equal(project.clips[0].gain, 16);
 	assert.ok(plan.report.items.some(item => item.code === 'hindenburg.gain-clamped'));
 	assert.ok(plan.report.items.some(item => item.code === 'hindenburg.track-gain-omitted'));
-	assert.equal(imported(hindenburgSession().replace('ClipGain="-6.020599913279624"', 'ClipGain="-inf"')).project.clips[0]!.gain, 0);
+	assert.equal(imported(hindenburgSession().replace('ClipGain="-6.020599913279624"', 'ClipGain="-inf"')).project.clips[0].gain, 0);
 });
 
 test('source and session controls, track processing and unsupported track kinds are disclosed', () => {

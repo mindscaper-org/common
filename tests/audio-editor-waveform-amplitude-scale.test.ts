@@ -12,8 +12,8 @@ import {
 test('the logarithmic waveform shows the Audacity default 60 dB range', () => {
 	assert.equal(WAVEFORM_DB_RANGE, 60);
 	for (const [amplitude, display] of [[0.001, 0], [0.01, 1 / 3], [0.1, 2 / 3], [1, 1]]) {
-		assert.ok(Math.abs(scaleWaveformAmplitude(amplitude!, 'db') - display!) < 1e-12);
-		assert.ok(Math.abs(scaleWaveformAmplitude(-amplitude!, 'db') + display!) < 1e-12);
+		assert.ok(Math.abs(scaleWaveformAmplitude(amplitude, 'db') - display) < 1e-12);
+		assert.ok(Math.abs(scaleWaveformAmplitude(-amplitude, 'db') + display) < 1e-12);
 	}
 });
 

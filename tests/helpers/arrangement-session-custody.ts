@@ -28,7 +28,7 @@ export async function arrangementSession(context: TestContext, media: readonly A
 		const pcm = createFixtureArray(channels, () => new Float32Array(frames));
 		for (let frame = 0; frame < frames; frame++) for (let channel = 0; channel < channels; channel++) {
 			const sample = Math.round(Math.sin(2 * Math.PI * frequency * frame / 48000 + (channel ? Math.PI / 3 : 0)) * .35 * 32767);
-			bytes.writeInt16LE(sample, 44 + (frame * channels + channel) * 2); pcm[channel]![frame] = sample === 0 ? 0 : sample / 32768;
+			bytes.writeInt16LE(sample, 44 + (frame * channels + channel) * 2); pcm[channel][frame] = sample === 0 ? 0 : sample / 32768;
 		}
 		expected.set(`${name}.wav`, pcm);
 		await controller.actions.project.importFiles([new File([Uint8Array.from(bytes)], `${name}.wav`, { type: 'audio/wav' })]);

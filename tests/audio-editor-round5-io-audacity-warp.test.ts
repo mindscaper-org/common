@@ -62,10 +62,10 @@ test('native-rate warped material carries one neutral Audacity stretch after act
 	const reopened = await decodeAup4ProjectTree(tree, async (blockId: number) => blocks.sampleBlocks.get(blockId), {
 		idFactory: (prefix: string) => `${prefix}-${++id}`,
 	});
-	assert.equal(reopened.project.clips[0]!.durationFrames, 32);
-	assert.equal(reopened.project.clips[0]!.speedRatio, 1);
-	assert.equal(reopened.project.clips[0]!.timelineStartFrame, 120);
-	assert.deepEqual(reopened.sources[0]!.channels, snapshot.sources[0]!.channels);
+	assert.equal(reopened.project.clips[0].durationFrames, 32);
+	assert.equal(reopened.project.clips[0].speedRatio, 1);
+	assert.equal(reopened.project.clips[0].timelineStartFrame, 120);
+	assert.deepEqual(reopened.sources[0].channels, snapshot.sources[0]!.channels);
 	assert.ok(Math.abs(snapshot.sources[0]!.channels[0]![8]! - 0.75) < 0.06, 'native-rate midpoint must be the authored source marker');
 });
 
@@ -82,7 +82,7 @@ test('identity warp and an ordinary unwarped clip preserve exact PCM and origina
 
 test('two different maps on one recording get independently timed Audacity material', () => {
 	const fixture = production();
-	const first = fixture.project.clips[0]!;
+	const first = fixture.project.clips[0];
 	fixture.project = createSoundscaperProject({ ...fixture.project, clips: [first, { ...first, id: 'second', timelineStartFrame: 240,
 		warpMap: { feature: 'audio-warp', points: [{ outer: 0, source: 0, mode: 'forward' }, { outer: 4, source: 4, mode: 'forward' }, { outer: 8, source: 16, mode: 'forward' }] },
 	}], tracks: [{ id: 'track', type: 'audio', clipIds: ['take', 'second'] }] });

@@ -48,7 +48,7 @@ test('language navigation flushes and hands off the current project without chan
 		await act(async () => { reactProps(option).onClick({}); await Promise.resolve(); });
 		assert.deepEqual(navigations, ['/de/']);
 		assert.equal(values.size, 1, 'the ordinary navigation carries one same-tab project handoff');
-		assert.equal((JSON.parse([...values.values()][0]!) as { projectId: string }).projectId, 'working-project');
+		assert.equal((JSON.parse([...values.values()][0]) as { projectId: string }).projectId, 'working-project');
 		assert.deepEqual(updates, [], 'a language change does not rewrite the next-session startup policy');
 	} finally {
 		await act(async () => { root.unmount(); });

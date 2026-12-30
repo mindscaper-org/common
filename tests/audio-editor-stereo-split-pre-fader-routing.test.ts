@@ -64,7 +64,7 @@ for (const fixture of [
 	const original = [.125, -.125];
 	const channels = fixture.channelMap.length ? fixture.channelMap : [0, 1];
 	const expected = [.5, .25].map(level => channels.map((side, destination) => {
-		const dry = fixture.kind === 'send' ? original[destination]! : 0;
+		const dry = fixture.kind === 'send' ? original[destination] : 0;
 		return dry + (fixture.enabled ? (original[side] ?? 0) * level : 0);
 	}));
 	assert.deepEqual(await samples(before), expected);

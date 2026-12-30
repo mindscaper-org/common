@@ -73,7 +73,7 @@ test('a lowered inspection capacity rejects before task creation or archive work
 	let startCalls = 0;
 	let finishCalls = 0;
 	let workCalls = 0;
-	const service = createScapeInspectionService<string>({
+	const service = createScapeInspectionService({
 		lifetime: {
 			startTask(name) {
 				startCalls += 1;

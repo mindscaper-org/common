@@ -111,7 +111,7 @@ test('highlight publication refuses a retimed proposal edge that is not the auth
 		const initial = retimedProject();
 		const session = harness(initial);
 		const held = review(initial);
-		const proposal = held.proposals[0]!;
+		const proposal = held.proposals[0];
 		const changed = { ...held, proposals: [{ ...proposal, sourceStartFrame: 2,
 			cropKeyframes: [crop(2), crop(5)] }] };
 		await assert.rejects(
@@ -129,16 +129,16 @@ test('edited ramp highlight trims expose and publish only exact round-trip bound
 
 	const original = rampProposals();
 	assert.equal(snapLocalAssistanceGuidedHighlightTrimBoundaryV1(
-		authority, original.proposals[0]!, 'end', 297_600,
+		authority, original.proposals[0], 'end', 297_600,
 	), 288_000, 'the end control must snap inward past an unpublishable ramp boundary');
 	const edited = setLocalAssistanceGuidedHighlightTrimV1(
 		original, createLocalAssistanceGuidedHighlightDraftV1(original),
 		'highlight-ramp', 96_000, 384_000, authority,
 	);
-	assert.deepEqual({ startFrame: edited.proposals[0]!.startFrame,
-		endFrame: edited.proposals[0]!.endFrame,
-		sourceStartFrame: edited.proposals[0]!.sourceStartFrame,
-		sourceEndFrame: edited.proposals[0]!.sourceEndFrame }, {
+	assert.deepEqual({ startFrame: edited.proposals[0].startFrame,
+		endFrame: edited.proposals[0].endFrame,
+		sourceStartFrame: edited.proposals[0].sourceStartFrame,
+		sourceEndFrame: edited.proposals[0].sourceEndFrame }, {
 		startFrame: 96_000, endFrame: 384_000, sourceStartFrame: 12, sourceEndFrame: 72,
 	});
 

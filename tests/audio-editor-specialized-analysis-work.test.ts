@@ -25,7 +25,7 @@ test('specialized modal reports publish and cache without running unused levels 
 		getActiveSelection: () => null, getSpectrumWindowSize: () => 2_048,
 		getContrastSelections: () => ({ foreground: null, background: null }), setContrastSelections() {},
 		loadAnalysis: async () => null, saveAnalysis: async () => undefined,
-		renderAudio: async () => ({ sampleRate: 48_000, numberOfChannels: 1, length: 2_048, getChannelData: index => channels[index]! }),
+		renderAudio: async () => ({ sampleRate: 48_000, numberOfChannels: 1, length: 2_048, getChannelData: index => channels[index] }),
 		analyzeChannels: async () => { levels += 1; return { peak: 1 }; }, createVisuals: () => null,
 		createSpecializedReport: async (type) => { specialized += 1; return { type, complete: true }; },
 		showAnalysis(result, _visuals, report) { shown.push({ result, report }); },

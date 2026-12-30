@@ -30,7 +30,7 @@ test('an owned stereo export uses its admitted width and checks immutable identi
 		},
 	} as EngineRuntimeHost;
 	const result = await renderStatelessOfflineToSink(engine, { chunkFrames: 4_096, onChunk(channels, { frameOffset }) {
-		channels.forEach((channel, index) => output[index]!.set(channel, frameOffset));
+		channels.forEach((channel, index) => output[index].set(channel, frameOffset));
 	} });
 	assert.equal(windows, 2);
 	assert.equal(serializations, 0);

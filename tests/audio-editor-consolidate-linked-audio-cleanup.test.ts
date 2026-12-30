@@ -38,7 +38,7 @@ test('successful linked PCM consolidation commits exact chunks as required WavPa
 	const received: number[] = []; let commits = 0; let aborts = 0;
 	const store: ConsolidateAudioCacheStore = { beginSourceWrite: async (id, settings) => {
 		assert.equal(id, 'cache'); assert.equal(settings.pcmEncodingPolicy, 'wavpack-required');
-		return { write: async (channels) => { received.push(...channels[0]!); },
+		return { write: async (channels) => { received.push(...channels[0]); },
 			commit: async (metadata) => { assert.strictEqual(metadata, source); commits += 1; }, abort: async () => { aborts += 1; } };
 	} };
 	await consolidateLinkedAudioCache(store, source, original);

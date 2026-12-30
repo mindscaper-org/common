@@ -47,18 +47,18 @@ test('the native final-frame view copies only granule-authoritative samples with
 	const channels = surroundVorbisReference().map(channel => { const result = new Float32Array(4801); result.set(channel); result[4800] = .7; return result; });
 	const native: AudioBuffer = {
 		length: 4801, numberOfChannels: 6, sampleRate: 48_000, duration: 4801 / 48_000,
-		getChannelData: channel => channels[channel]!,
-		copyFromChannel(destination, channel, start = 0) { destination.set(channels[channel]!.subarray(start, start + destination.length)); },
-		copyToChannel(source, channel, start = 0) { channels[channel]!.set(source, start); },
+		getChannelData: channel => channels[channel],
+		copyFromChannel(destination, channel, start = 0) { destination.set(channels[channel].subarray(start, start + destination.length)); },
+		copyToChannel(source, channel, start = 0) { channels[channel].set(source, start); },
 	};
 	const view = normalizeNativeContainerAudio(native, admission);
 	assert.equal(isNativeContainerAudioView(view), true); assert.equal(isNativeContainerAudioView(native), false);
-	assert.equal(view.length, 4800); assert.equal(view.duration, .1); assert.ok(view.getChannelData(5).buffer === channels[5]!.buffer);
-	assertPcmSamplesEqual(view.getChannelData(5), channels[5]!.subarray(0, 4800));
+	assert.equal(view.length, 4800); assert.equal(view.duration, .1); assert.ok(view.getChannelData(5).buffer === channels[5].buffer);
+	assertPcmSamplesEqual(view.getChannelData(5), channels[5].subarray(0, 4800));
 	assert.doesNotThrow(() => assertNativeContainerAudioGeometry(view, admission));
 	const target = new Float32Array(3).fill(-99); view.copyFromChannel(target, 5, 4799);
-	assert.equal(target[0], channels[5]![4799]); assert.deepEqual([...target.subarray(1)], [-99, -99]);
-	view.copyToChannel(Float32Array.of(.1, .2), 5, 4799); assert.equal(channels[5]![4800], Math.fround(.7));
+	assert.equal(target[0], channels[5][4799]); assert.deepEqual([...target.subarray(1)], [-99, -99]);
+	view.copyToChannel(Float32Array.of(.1, .2), 5, 4799); assert.equal(channels[5][4800], Math.fround(.7));
 	assert.ok(normalizeNativeContainerAudio(native, null) === native);
 	for (const changed of [{ ...native, length: 4802 }, { ...native, length: 4799 }, { ...native, sampleRate: 44_100 }, { ...native, numberOfChannels: 2 }]) {
 		assert.throws(() => assertNativeContainerAudioGeometry(normalizeNativeContainerAudio(changed, admission), admission), /geometry/u);
@@ -69,7 +69,7 @@ async function changedPage(index: number, change: (page: Uint8Array<ArrayBuffer>
 	const original = surroundVorbisFixture(6), bytes = new Uint8Array(await original.arrayBuffer());
 	let offset = 0;
 	for (let current = 0; offset < bytes.length; current++) {
-		const laces = bytes.subarray(offset + 27, offset + 27 + bytes[offset + 26]!);
+		const laces = bytes.subarray(offset + 27, offset + 27 + bytes[offset + 26]);
 		const size = 27 + laces.length + laces.reduce((sum, byte) => sum + byte, 0);
 		if (current === index) {
 			const page = bytes.subarray(offset, offset + size); change(page);
@@ -86,12 +86,12 @@ test('foreign, truncated, nonzero-origin and oversized source declarations stay 
 	const variants = [new File([original, original], 'Chained.ogg'), original.slice(0, original.size - 1),
 		await changedPage(0, page => { page[39] = 9; }),
 		await changedPage(2, page => { new DataView(page.buffer, page.byteOffset).setBigUint64(6, 1601n, true); }),
-		await changedPage(3, page => { page[14] = page[14]! ^ 1; }),
+		await changedPage(3, page => { page[14] = page[14] ^ 1; }),
 		await changedPage(6, page => { new DataView(page.buffer, page.byteOffset).setBigUint64(6, 1n << 40n, true); })];
 	for (const file of variants) assert.equal(await nativeSurroundVorbisAdmission(file), null);
 	class TooLarge extends Blob { override get size(): number { return 32 * 1024 ** 2 + 1; } }
 	assert.equal(await nativeSurroundVorbisAdmission(new TooLarge()), null);
-	await assert.rejects(nativeSurroundVorbisAdmission(await changedPage(6, page => { page[22] = page[22]! ^ 1; }, false)), /checksum/u);
+	await assert.rejects(nativeSurroundVorbisAdmission(await changedPage(6, page => { page[22] = page[22] ^ 1; }, false)), /checksum/u);
 }));
 
 test('cancellation retires held physical or demux reads and a fresh source can retry', async () => withBackend(WEBKIT, async () => {
@@ -102,7 +102,7 @@ test('cancellation retires held physical or demux reads and a fresh source can r
 		class Held extends File { override slice(start = 0, end = this.size, type = ''): Blob {
 			const part = super.slice(start, end, type);
 			if (!release && (phase === 'header' || end - start > 300)) part.arrayBuffer = () => {
-				started?.(); return new Promise<ArrayBuffer>(resolve => { release = resolve; });
+				started?.(); return new Promise(resolve => { release = resolve; });
 			};
 			return part;
 		} }

@@ -30,15 +30,15 @@ test('retained schedule geometry avoids full clip preparation with a mutable eng
 	assert.deepEqual(comparable(second), comparable(first));
 	assert.ok(subject.geometryReads() < 10, `second range read ${subject.geometryReads()} geometry fields`);
 	assert.deepEqual(second.map((plan) => plan.clip.id), ['clip-12', 'clip-11']);
-	assert.deepEqual(second[0]!.crossfadeInRanges, [[0, 20]]);
+	assert.deepEqual(second[0].crossfadeInRanges, [[0, 20]]);
 });
 
 test('source resolution stays live when immutable schedule geometry is retained', () => {
 	const subject = fixture();
 	let offset = 70;
 	const cached = { ...subject.options, sourceResolver: () => ({ sourceStartFrame: offset }) };
-	assert.equal(buildClipSchedulePlans(cached)[0]!.offsetFrame, 81);
-	offset = 90; assert.equal(buildClipSchedulePlans(cached)[0]!.offsetFrame, 101);
+	assert.equal(buildClipSchedulePlans(cached)[0].offsetFrame, 81);
+	offset = 90; assert.equal(buildClipSchedulePlans(cached)[0].offsetFrame, 101);
 });
 
 test('indexed windows preserve fresh baseline plans across boundaries and nested overlaps', () => {
@@ -52,7 +52,7 @@ test('indexed windows preserve fresh baseline plans across boundaries and nested
 	const project = Object.freeze({ clips: Object.freeze(clips), tracks: Object.freeze([track]) });
 	const sample = fixture().options;
 	for (const [fromFrame, toFrame] of [[0, 20], [20, 90], [90, 100], [100, 200], [200, 220], [320, 400], [400, 401]]) {
-		const options = { ...sample, fromFrame: fromFrame!, toFrame: toFrame!, project };
+		const options = { ...sample, fromFrame: fromFrame, toFrame: toFrame, project };
 		const indexed = buildClipSchedulePlans(options);
 		const baseline = buildClipSchedulePlans({ ...options, project: { ...project } });
 		assert.deepEqual(indexed, baseline, `${fromFrame}..${toFrame}`);
@@ -65,7 +65,7 @@ test('clip envelope evaluation is retained across windows and invalidated by a p
 	const previous = clipEnvelopeEvaluator({}, clip, 100);
 	assert.equal(clipEnvelopeEvaluator({}, clip, 100), previous);
 	assert.equal(previous(20), 0.5);
-	envelope[0]!.value = 0.25;
+	envelope[0].value = 0.25;
 	const edited = clipEnvelopeEvaluator({}, clip, 100);
 	assert.notEqual(edited, previous);
 	assert.equal(edited(20), 0.25);

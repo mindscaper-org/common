@@ -46,7 +46,7 @@ test('the isolated Interact helper authenticates one zero-port offscreen request
 			});
 			assert.equal(authority.writeOnly.length, 0);
 			assert.equal(authority.readOnly.length, 1);
-			const nativeGrant = JSON.parse(readFileSync(invocation.arguments[1]!, 'utf8')) as Record<string, unknown>;
+			const nativeGrant = JSON.parse(readFileSync(invocation.arguments[1], 'utf8')) as Record<string, unknown>;
 			assert.deepEqual(nativeGrant.project, expectedNativeProject);
 			assert.deepEqual(nativeGrant.parameters, effect(fixture.plugin.sha256).parameters);
 			return handle({ exitCode: 0, stderr: '', stdout: JSON.stringify({

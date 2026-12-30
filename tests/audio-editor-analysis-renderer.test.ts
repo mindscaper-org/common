@@ -89,7 +89,7 @@ test('master range bounds only source admission and cache preparation, retaining
 test('missing media, non-audio targets and unknown scopes are refused before rendering', async () => {
 	const f = fixture();
 	await assert.rejects(f.render('unknown', { startFrame: 0, endFrame: 1 }), /Invalid scope/u);
-	f.project.tracks[0]!.type = 'label';
+	f.project.tracks[0].type = 'label';
 	await assert.rejects(f.render('track', { startFrame: 0, endFrame: 1 }), /Audio track required/u);
 	f.setMissing();
 	await assert.rejects(f.render('master', { startFrame: 0, endFrame: 1 }), /Missing sources/u);

@@ -13,7 +13,7 @@ const effect = (params: unknown = {}, type = 'point-curves-v1', enabled = true) 
 function render(params: unknown = {}, source = [0, 64, 255, 127], type = 'point-curves-v1', enabled = true) {
 	const transfer = createCurvesTransferV1(prepareCurvesEffectV1(effect(params, type, enabled))), pixels = [...source];
 	for (let offset = 0; offset < pixels.length; offset += 4) for (let channel = 0; channel < 3; channel++) {
-		pixels[offset + channel] = transfer[4 * pixels[offset + channel]! + channel]!;
+		pixels[offset + channel] = transfer[4 * pixels[offset + channel] + channel];
 	}
 	return pixels;
 }
@@ -39,12 +39,12 @@ test('neutral and disabled curves preserve all256 gray and alpha bytes, includin
 test('point admission detaches and freezes every closed coordinate without quantizing legal distinct x values', () => {
 	const master = [{ x: 0, y: 0 }, { x: 0.5, y: 0 }, { x: 0.5000000000000001, y: 1 }, { x: 1, y: 1 }];
 	const normalized = normalizePointCurvesParamsV1({ master });
-	assert.equal(normalized.master[2]!.x, 0.5000000000000001); assert.notEqual(normalized.master[1]!.x, normalized.master[2]!.x);
+	assert.equal(normalized.master[2].x, 0.5000000000000001); assert.notEqual(normalized.master[1].x, normalized.master[2].x);
 	assert.ok(Object.isFrozen(normalized)); assert.ok(Object.isFrozen(normalized.master)); assert.ok(Object.isFrozen(normalized.master[0]));
-	master[1]!.y = 1; assert.equal(normalized.master[1]!.y, 0);
+	master[1].y = 1; assert.equal(normalized.master[1].y, 0);
 	assert.deepEqual(render(normalized, [127, 128, 255, 0]), [0, 255, 255, 0]);
 	const denormal = [{ x: 0, y: 0 }, { x: Number.MIN_VALUE, y: 1 }, { x: 1, y: 0 }];
-	assert.equal(normalizePointCurvesParamsV1({ master: denormal }).master[1]!.x, Number.MIN_VALUE);
+	assert.equal(normalizePointCurvesParamsV1({ master: denormal }).master[1].x, Number.MIN_VALUE);
 	assert.deepEqual(render({ master: denormal }, [0, 1, 255, 127]), [0, 254, 0, 127]);
 });
 
@@ -77,7 +77,7 @@ test('parametric curves own dimensionless ordered splits, bounded Q16 region gai
 
 test('prepared curve ownership and preview pass identity isolate mutable input and upload bytes', () => {
 	const params = { master: invert() }, prepared = prepareCurvesEffectV1(effect(params));
-	params.master[0]!.y = 0; assert.equal(createCurvesTransferV1(prepared)[0], 255);
+	params.master[0].y = 0; assert.equal(createCurvesTransferV1(prepared)[0], 255);
 	assert.ok(Object.isFrozen(prepared));
 	const pass = curvesPreviewPassV1(effect({ master: invert() })); assert.ok(pass); assert.equal(pass.code, 24);
 	const upload = copyCurvesPreviewLookupV1(pass); upload.fill(0); assert.equal(copyCurvesPreviewLookupV1(pass)[0], 255);
@@ -117,11 +117,11 @@ for (const [type, params, first] of [
 	finally { globalThis.Uint8Array = NativeBytes; }
 	const observed = work.then(() => ({ rejected: false, reason: undefined as unknown }), error => ({ rejected: true, reason: error as unknown }));
 	void observed.then(() => { settled = true; });
-	assert.equal(outputs.length, 1); assert.equal(outputs[0]![0], first); assert.equal(lookups.length, 1);
+	assert.equal(outputs.length, 1); assert.equal(outputs[0][0], first); assert.equal(lookups.length, 1);
 	queueMicrotask(() => { stop.abort(reason); }); await Promise.resolve(); await Promise.resolve();
 	assert.equal(settled, false); assert.equal(consumed, 0);
 	const failure = await observed; assert.equal(failure.rejected, true); assert.equal(failure.reason === reason, true);
 	assert.equal(inspections, 0); assert.equal(consumed, 0);
-	assert.equal(outputs[0]!.every(byte => byte === 0), true); assert.equal(lookups[0]!.every(byte => byte === 0), true);
+	assert.equal(outputs[0].every(byte => byte === 0), true); assert.equal(lookups[0].every(byte => byte === 0), true);
 	assert.equal(pixels.every(byte => byte === 64), true);
 });

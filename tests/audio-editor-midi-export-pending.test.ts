@@ -43,6 +43,6 @@ test('MIDI export includes the note edit already requested while its PCM is publ
 	const update = f.service.updateNote(clipId, 'note', { pitch: 67 });
 	const exporting = f.service.exportFile('midi');
 	await Promise.all([update, exporting]);
-	const document = parseMidiFile(f.saves[0]!.bytes as Uint8Array, { sampleRate: 8000 });
+	const document = parseMidiFile(f.saves[0].bytes as Uint8Array, { sampleRate: 8000 });
 	assert.equal(document.tracks.flatMap(track => track.notes)[0]?.pitch, 67);
 });

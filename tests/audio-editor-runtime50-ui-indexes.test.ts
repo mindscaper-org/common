@@ -11,7 +11,7 @@ void test('U04 channel menu indexes project media once instead of once per partn
 	const clips = createFixtureArray(100, (index) => ({ get id() { clipReads++; return `c${index}`; }, sourceId: 's' }));
 	const sources = [{ get id() { sourceReads++; return 's'; }, channelCount: 1 }];
 	const tracks = createFixtureArray(100, (index) => ({ id: `t${index}`, type: 'audio', clipIds: [`c${index}`] }));
-	const result = createTrackSelectionContextMenuItems({ project: { clips, sources, tracks }, track: tracks[0]!, audioEffects: true, blocked: false, copy: {}, actions: { makeStereo() {} } });
+	const result = createTrackSelectionContextMenuItems({ project: { clips, sources, tracks }, track: tracks[0], audioEffects: true, blocked: false, copy: {}, actions: { makeStereo() {} } });
 	assert.equal(result.audio[0]?.items?.[0]?.disabled, false);
 	assert.ok(clipReads <= 100, `clip reads ${clipReads}`);
 	assert.ok(sourceReads <= 1, `source reads ${sourceReads}`);
@@ -63,11 +63,11 @@ void test('U08 split hover edge search reuses sorted immutable boundaries and re
 	const project = { clips, tracks };
 	for (let index = 0; index < 30; index++) assert.equal(resolveSplitToolGuidelineFrame({ project, frame: 249, pixelsPerSecond: 1, sampleRate: 1 }), 250);
 	assert.ok(startReads <= 1000, `start reads ${startReads}`);
-	const changed = { ...project, clips: Object.freeze([...clips, Object.freeze({ id: 'new', timelineStartFrame: 248, durationFrames: 1 })]), tracks: Object.freeze([Object.freeze({ id: 't', clipIds: Object.freeze([...tracks[0]!.clipIds, 'new']) })]) };
+	const changed = { ...project, clips: Object.freeze([...clips, Object.freeze({ id: 'new', timelineStartFrame: 248, durationFrames: 1 })]), tracks: Object.freeze([Object.freeze({ id: 't', clipIds: Object.freeze([...tracks[0].clipIds, 'new']) })]) };
 	assert.equal(resolveSplitToolGuidelineFrame({ project: changed, frame: 248, pixelsPerSecond: 1, sampleRate: 1 }), 248);
 	const mutable = { clips: [{ id: 'm', timelineStartFrame: 10, durationFrames: 5 }], tracks: [{ id: 't', clipIds: ['m'] }] };
 	assert.equal(resolveSplitToolGuidelineFrame({ project: mutable, frame: 11, pixelsPerSecond: 1, sampleRate: 1 }), 10);
-	mutable.clips[0]!.timelineStartFrame = 11;
+	mutable.clips[0].timelineStartFrame = 11;
 	assert.equal(resolveSplitToolGuidelineFrame({ project: mutable, frame: 11, pixelsPerSecond: 1, sampleRate: 1 }), 11);
 });
 
@@ -80,14 +80,14 @@ void test('U09 split hit testing indexes clip identity once and still observes m
 	assert.equal(splitToolTrackHasClipAt(tracks, clips, 't', 49999), false);
 	const mutable = [{ id: 'a', timelineStartFrame: 0, durationFrames: 5 }];
 	assert.equal(splitToolTrackHasClipAt([{ id: 't', clipIds: ['a'] }], mutable, 't', 2), true);
-	mutable[0]!.id = 'b';
+	mutable[0].id = 'b';
 	assert.equal(splitToolTrackHasClipAt([{ id: 't', clipIds: ['a'] }], mutable, 't', 2), false);
 });
 
 void test('indexed folder navigation observes mutable nested rows and resolves hidden active ancestors', () => {
 	const { plan } = measuredPlan(3);
-	const parent = { ...plan.folderRows[0]!, collapsed: true };
-	const child = { ...plan.folderRows[1]!, parentFolderId: parent.id, rowHidden: true };
+	const parent = { ...plan.folderRows[0], collapsed: true };
+	const child = { ...plan.folderRows[1], parentFolderId: parent.id, rowHidden: true };
 	const mutablePlan = Object.freeze({ ...plan, folderRows: Object.freeze([parent, child]) });
 	assert.equal(trackFolderRowTabIndex(parent, child.id, mutablePlan), 0);
 	assert.deepEqual(resolveTrackFolderTreeKey('ArrowRight', parent.id, mutablePlan), { kind: 'expand', folderId: parent.id });
@@ -99,7 +99,7 @@ void test('indexed folder navigation observes mutable nested rows and resolves h
 void test('menu partner discovery prefers the first later mono track including its lock authority', () => {
 	const tracks = [{ id: 'before', type: 'audio', clipIds: ['c'] }, { id: 'current', type: 'audio', clipIds: ['c'] }, { id: 'locked', type: 'audio', clipIds: ['c'], locked: true }, { id: 'after', type: 'audio', clipIds: ['c'] }];
 	const project = { tracks, clips: [{ id: 'c', sourceId: 's' }], sources: [{ id: 's', channelCount: 1 }] };
-	const input = { project, track: tracks[1]!, audioEffects: true, blocked: false, copy: {}, actions: { makeStereo() {} } };
+	const input = { project, track: tracks[1], audioEffects: true, blocked: false, copy: {}, actions: { makeStereo() {} } };
 	assert.equal(createTrackSelectionContextMenuItems(input).audio[0]?.items?.[0]?.disabled, true);
 	assert.equal(createTrackSelectionContextMenuItems({ ...input, project: { ...project, tracks: tracks.slice(0, 2) } }).audio[0]?.items?.[0]?.disabled, false);
 });

@@ -23,7 +23,7 @@ test('a streamed clip failure after priming stops playback and reports its cause
 		assert.equal(fixture.engine.getState().state, 'playing');
 		assert.equal(graph?.sources.size, 1);
 		const failure = new Error('PCM read failed after priming');
-		fixture.streams.handles[0]!.fail(failure);
+		fixture.streams.handles[0].fail(failure);
 		await nextTurn();
 		assert.equal(fixture.engine.getState().state, 'stopped');
 		assert.equal(fixture.runtime.graph, null);
@@ -60,7 +60,7 @@ test('a stream failure discards in-progress Soundscaper write automation', async
 		binding.actions.setMode('write', 'voice-gain');
 		await fixture.engine.playAt(0, 0);
 		assert.equal(binding.actions.getSnapshot().active, true);
-		fixture.streams.handles[0]!.fail(new Error('PCM read failed during automation write'));
+		fixture.streams.handles[0].fail(new Error('PCM read failed during automation write'));
 		await nextTurn();
 		assert.equal(fixture.engine.getState().state, 'stopped');
 		assert.equal(commits, 0, 'failed playback must not author a partial automation lane');
@@ -77,7 +77,7 @@ test('a failed retired stream cannot stop its replacement playback graph', async
 	fixture.engine.subscribePlaybackErrors((error: unknown) => { errors.push(error); });
 	try {
 		await fixture.engine.playAt(0, 0);
-		const retired = fixture.streams.handles[0]!;
+		const retired = fixture.streams.handles[0];
 		fixture.engine.stop();
 		await fixture.engine.playAt(0, 0);
 		const replacementGraph = fixture.runtime.graph;
@@ -98,7 +98,7 @@ test('an active stream abort is reported as a playback failure', async () => {
 	try {
 		await fixture.engine.playAt(0, 0);
 		const abort = new DOMException('source reader aborted', 'AbortError');
-		fixture.streams.handles[0]!.fail(abort);
+		fixture.streams.handles[0].fail(abort);
 		await nextTurn();
 		assert.equal(fixture.engine.getState().state, 'stopped');
 		assert.equal(errors.length, 1);
@@ -118,7 +118,7 @@ test('a later clip preparation failure stops playback before another later clip 
 		fixture.context.currentTime = 0.2;
 		await waitUntil(() => fixture.streams.handles.length === 3);
 		const failure = new Error('future PCM source disappeared');
-		fixture.streams.handles[1]!.failPriming(failure);
+		fixture.streams.handles[1].failPriming(failure);
 		await nextTurn();
 		assert.equal(fixture.engine.getState().state, 'stopped');
 		assert.deepEqual(errors, [failure]);
@@ -171,7 +171,7 @@ test('realtime render rejects a stream failure before capture completes', async 
 		void rendering.catch(() => undefined);
 		await context.resumed.promise;
 		const failure = new Error('PCM read failed during capture');
-		fixture.streams.handles[0]!.fail(failure);
+		fixture.streams.handles[0].fail(failure);
 		let timer: ReturnType<typeof setTimeout> | null = null;
 		const outcome = await Promise.race([
 			rendering.then(() => null, (error: unknown) => error),

@@ -18,7 +18,7 @@ async function fixture() {
 	const controller = createAudioEditorController(null, { headless: true, copy: COPY, locale: 'en',
 		store: createMemoryStore() as unknown as Options['store'], engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
 	await controller.ready;
-	const trackId = snapshot(controller).tracks[0]!.id;
+	const trackId = snapshot(controller).tracks[0].id;
 	controller.actions.edit.commit({ type: 'batch', commands: [
 		{ type: 'source/add', source: { id: 'duplicate-source', storageKey: 'duplicate-source', name: 'tone.wav', mimeType: 'audio/wav', frameCount: 5000, channelCount: 1 } },
 		{ type: 'clip/add', trackId, clip: { id: 'original', sourceId: 'duplicate-source', title: 'Original', timelineStartFrame: 500, sourceStartFrame: 100, durationFrames: 1000 } },

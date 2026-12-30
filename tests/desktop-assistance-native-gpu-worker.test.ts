@@ -42,9 +42,9 @@ for (const family of FAMILIES) {
 			};
 			await workerSpawner(family, spawn)(fixture.job, { onProgress: () => undefined }).completion;
 			assert.equal(seen.length, 1);
-			assert.equal(seen[0]!.executable, fixture.companion);
-			assert.equal(seen[0]!.args.includes('--no-gpu'), false);
-			assert.equal(seen[0]!.args.includes('--device'), false);
+			assert.equal(seen[0].executable, fixture.companion);
+			assert.equal(seen[0].args.includes('--no-gpu'), false);
+			assert.equal(seen[0].args.includes('--device'), false);
 			assert.ok((await readFile(fixture.output)).byteLength > 0);
 		});
 	}
@@ -67,7 +67,7 @@ for (const family of FAMILIES) {
 		};
 		await workerSpawner(family, spawn)(fixture.job, { onProgress: () => undefined }).completion;
 		assert.deepEqual(seen.map(({ executable }) => executable), [fixture.companion, fixture.job.descriptor.entrypoint]);
-		assert.equal(seen[1]!.args.includes(family === 'whisper-cpp' ? '--no-gpu' : '--device'), true);
+		assert.equal(seen[1].args.includes(family === 'whisper-cpp' ? '--no-gpu' : '--device'), true);
 	});
 
 	for (const code of ['ENOENT', 'ELIBBAD']) {
@@ -159,7 +159,7 @@ for (const family of FAMILIES) {
 		await worker.terminate();
 		await assert.rejects(worker.completion, /abort|terminated|cancel/iu);
 		assert.equal(children.length, 1);
-		assert.deepEqual(children[0]!.signals, ['SIGTERM']);
+		assert.deepEqual(children[0].signals, ['SIGTERM']);
 	});
 
 	test(`${family} never overlaps a Vulkan child needing SIGKILL with CPU fallback`, async (context) => {

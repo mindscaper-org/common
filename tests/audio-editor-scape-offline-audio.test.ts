@@ -78,7 +78,7 @@ test('Scape File Save As and fresh or unchanged File Open keep an intentional of
 	// An unrelated loss in the sender's working copy must still prevent a
 	// portable save after the authorized offline edit is admitted.
 	const database = await request(indexedDB.open(databaseName) as unknown as IDBRequest<IDBDatabase>);
-	await transact(database, 'sourceChunks', 'readwrite', stores => request(stores.sourceChunks!.clear()));
+	await transact(database, 'sourceChunks', 'readwrite', stores => request(stores.sourceChunks.clear()));
 	assert.ok(await senderStore.getSourceMetadata(online.storageKey));
 	await assert.rejects(sender.controller.actions.project.saveScape({ useFileSystemAccess: false }),
 		{ name: PcmStorageCorruptionError.name, code: 'PCM_RECORD_GEOMETRY' });

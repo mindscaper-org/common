@@ -71,8 +71,8 @@ async function run(): Promise<ParallelDesktopSmokeResult> {
 			for (const bank of active.banks) {
 				const sequence = bank.sequence();
 				for (let task = 0; task < plan.tasks.length; task++) if (Atomics.load(active.control, active.taskIndex(bank, task)) === 2) {
-					const worker = plan.tasks[task]!.worker;
-					if (bank.sequence() === sequence) result[worker] = Math.max(result[worker]!, sequence);
+					const worker = plan.tasks[task].worker;
+					if (bank.sequence() === sequence) result[worker] = Math.max(result[worker], sequence);
 				}
 			}
 			return result;
@@ -96,7 +96,7 @@ async function run(): Promise<ParallelDesktopSmokeResult> {
 		const after = sequences();
 		const peak = outputPeak();
 		const result = { isolated: crossOriginIsolated, secure: isSecureContext, protocol: location.protocol,
-			workers: workers.length, progress: after.map((sequence, worker) => sequence - before[worker]!), peak,
+			workers: workers.length, progress: after.map((sequence, worker) => sequence - before[worker]), peak,
 			fault: active.fault(), status: active.status(), errors };
 		graph.abortController.abort();
 		return { ...result, terminated };

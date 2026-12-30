@@ -119,9 +119,9 @@ test('linked AIFF source reads synthesize canonical metadata and big-endian PCM 
 		{ index: 1, frames: 2 },
 		{ index: 2, frames: 1 },
 	]);
-	assert.deepEqual([...chunks[0]!.channels[0]], [-1, -0.5]);
-	assert.deepEqual([...chunks[0]!.channels[1]], [0.25, -0.25]);
-	assert.ok(Math.abs(chunks[2]!.channels[0]![0]! - 0.998_992_919_921_875) < 1e-12);
+	assert.deepEqual([...chunks[0].channels[0]], [-1, -0.5]);
+	assert.deepEqual([...chunks[0].channels[1]], [0.25, -0.25]);
+	assert.ok(Math.abs(chunks[2].channels[0][0] - 0.998_992_919_921_875) < 1e-12);
 });
 
 test('targeted linked PCM cleanup releases selected storage keys and preserves other reads', async () => {
@@ -155,8 +155,8 @@ test('linked AIFF-C reads decode first-party float32 without an owned PCM body',
 		resolver: fixture.resolver,
 	});
 
-	assert.deepEqual([...((await reader.chunk(source.storageKey, 0)).channels[0]!)], [-1.25, 0.25]);
-	assert.deepEqual([...((await reader.chunk(source.storageKey, 1)).channels[0]!)], [1.5]);
+	assert.deepEqual([...((await reader.chunk(source.storageKey, 0)).channels[0])], [-1.25, 0.25]);
+	assert.deepEqual([...((await reader.chunk(source.storageKey, 1)).channels[0])], [1.5]);
 });
 
 test('linked audio reads reject WAV geometry drift after exact body verification', async () => {

@@ -110,7 +110,7 @@ test('primitive stage runner preserves model-unavailable and never substitutes r
 
 test('primitive stage runner refuses ambiguous source-range authority', async () => {
 	const request = assistanceWorkflowFixture();
-	const firstRange = request.fence.sourceRanges[0]!;
+	const firstRange = request.fence.sourceRanges[0];
 	const ambiguousRequest = assistanceWorkflowFixture({
 		fence: Object.freeze({ ...request.fence, sourceRanges: Object.freeze([
 			firstRange,
@@ -137,7 +137,7 @@ test('primitive stage runner refuses ambiguous source-range authority', async ()
 function primitiveStage(
 	request = assistanceWorkflowFixture(),
 ): AssistanceWorkflowStageExecutionV1 {
-	const stage = assistanceWorkflowStageGraph(request.workflowId)[0]!;
+	const stage = assistanceWorkflowStageGraph(request.workflowId)[0];
 	const binding = Object.freeze({ request, stage, stageIndex: 0, stageCount: request.stageIds.length,
 		inputs: Object.freeze(request.inputs.filter(({ stageId }) => stageId === stage.stageId)),
 		outputs: Object.freeze(request.outputs.filter(({ stageId }) => stageId === stage.stageId)),

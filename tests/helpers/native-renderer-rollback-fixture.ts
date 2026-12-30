@@ -68,8 +68,8 @@ export function rollbackFixture(options: Readonly<{ seeded?: boolean }> = {}) {
 			audio.add(audioSessionId);
 			return {
 				status: 'opened' as const, sessionId: audioSessionId,
-				backend: request.candidates[0]!.backend,
-				deviceHandle: request.candidates[0]!.deviceHandle,
+				backend: request.candidates[0].backend,
+				deviceHandle: request.candidates[0].deviceHandle,
 				format: request, attempts: [],
 			};
 		},
@@ -138,7 +138,7 @@ export function rollbackFixture(options: Readonly<{ seeded?: boolean }> = {}) {
 		actions: {
 			effects: {
 				update(_scope: string, _trackId: string, effectId: string, changes: Record<string, unknown>) {
-					const effect = controller.project.tracks[0]!.effects.find(({ id }) => id === effectId);
+					const effect = controller.project.tracks[0].effects.find(({ id }) => id === effectId);
 					if (effect) Object.assign(effect, changes);
 				},
 			},
@@ -168,7 +168,7 @@ export function rollbackFixture(options: Readonly<{ seeded?: boolean }> = {}) {
 	return {
 		active: () => ({ audio: [...audio], plugins: [...plugins] }),
 		audioCloses, audioContext, bridge, controller, engine, pluginBypasses, pluginCloses, project,
-		effect: () => project.tracks[0]!.effects[0] as unknown as {
+		effect: () => project.tracks[0].effects[0] as unknown as {
 			bypassed: boolean; params: { latencyFrames: number };
 		},
 		windowValue: {
@@ -205,8 +205,8 @@ export function rollbackFixture(options: Readonly<{ seeded?: boolean }> = {}) {
 			projectGeneration.invalidate();
 			const replacement = {
 				...project, id: `project-b-${suffix}`,
-				tracks: [{ ...project.tracks[0]!, id: 'track-b',
-					effects: preserveNativeState ? [...project.tracks[0]!.effects] : [] as Record<string, unknown>[] }],
+				tracks: [{ ...project.tracks[0], id: 'track-b',
+					effects: preserveNativeState ? [...project.tracks[0].effects] : [] as Record<string, unknown>[] }],
 				mixer: createDefaultMixerGraphV21([{ id: 'track-b', channelCount: 2 }], 2),
 				nativePluginStates: preserveNativeState
 					? [...project.nativePluginStates] : [] as ReturnType<typeof pluginState>[],

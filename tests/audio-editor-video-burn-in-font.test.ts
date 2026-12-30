@@ -108,7 +108,7 @@ test('the staged subsets are the ranges the font itself declares', async () => {
 	const declared = new Map<string, string>();
 	const pattern = /\/\* inter-(?<subset>[a-z-]+)-600-normal \*\/[\s\S]*?unicode-range:(?<ranges>[^;]+);/gu;
 	for (const match of stylesheet.matchAll(pattern)) {
-		declared.set(match.groups!.subset!, match.groups!.ranges!.trim());
+		declared.set(match.groups!.subset, match.groups!.ranges.trim());
 	}
 
 	assert.deepEqual(
@@ -126,7 +126,7 @@ test('the staged subsets are the ranges the font itself declares', async () => {
 		assert.ok(ranges, `${subset.id} is a subset this font ships`);
 		const stated = ranges.split(',').map((entry) => {
 			const [from, to] = entry.trim().replace('U+', '').split('-');
-			return [Number.parseInt(from!, 16), Number.parseInt(to ?? from!, 16)];
+			return [Number.parseInt(from, 16), Number.parseInt(to ?? from, 16)];
 		});
 		assert.deepEqual(subset.ranges.map((range) => [...range]), stated, subset.id);
 	}

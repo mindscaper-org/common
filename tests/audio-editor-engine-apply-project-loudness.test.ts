@@ -61,7 +61,7 @@ async function playingMeteredEngine(): Promise<MeteredEngineFixture> {
 		onMeter() {},
 		meterInterval: 1_000,
 	});
-	const sources = new Map<string, AudioBuffer>([
+	const sources = new Map([
 		['source-1', new MockAudioBuffer(1, 48_000, 48_000) as unknown as AudioBuffer],
 	]);
 	engine.loadProject(editorProject('original'), sources);

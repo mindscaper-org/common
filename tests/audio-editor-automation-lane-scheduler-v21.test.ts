@@ -93,7 +93,7 @@ test('a dense legal lane schedules every authored interval from one clock at a n
 	assert.equal(transformedRamps, expected.length - 1);
 	assert.equal(points.length, expected.length);
 	for (let index = 0; index < points.length; index += 1) {
-		const point = points[index]!, event = expected[index]!;
+		const point = points[index], event = expected[index];
 		assert.equal(point.kind, event.kind);
 		assert.equal(point.value, event.value);
 		assert.ok(Math.abs(point.time - (2 + 11 / 44_100 + event.frame / 60_000)) < 1e-12);

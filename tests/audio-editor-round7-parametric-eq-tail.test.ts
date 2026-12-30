@@ -55,14 +55,14 @@ for (const band of bands) {
 
 test('neutral, disabled and output-only Parametric EQ retain their dry duration', () => {
 	for (const params of [{ outputGain: 6, bands: [] },
-		{ outputGain: 0, bands: [{ ...bands[2]!, gain: 0 }] },
-		{ outputGain: 0, bands: [{ ...bands[0]!, enabled: false }] }]) {
+		{ outputGain: 0, bands: [{ ...bands[2], gain: 0 }] },
+		{ outputGain: 0, bands: [{ ...bands[0], enabled: false }] }]) {
 		assert.equal(effectTailFrames(createEffect('eq', { params }), RATE), 0);
 	}
 });
 
 test('a normally authored constant band frequency retains its actual low-frequency release', () => {
-	const band = { ...bands[0]!, id: 'bass', frequency: 1000 };
+	const band = { ...bands[0], id: 'bass', frequency: 1000 };
 	const effect = createEffect('eq', { id: 'equalizer', params: { outputGain: 0, bands: [band] } });
 	const lane = { address: { kind: 'effect', strip: { kind: 'track', id: 'voice' },
 		effectId: effect.id, elementId: band.id, parameterId: 'frequency' },
@@ -74,7 +74,7 @@ test('a normally authored constant band frequency retains its actual low-frequen
 });
 
 test('changing band curves retain the established bounded rack release budget', () => {
-	const band = { ...bands[2]!, id: 'bell' };
+	const band = { ...bands[2], id: 'bell' };
 	const effect = createEffect('eq', { id: 'equalizer', params: { outputGain: 0, bands: [band] } });
 	const lane = { address: { kind: 'effect', strip: { kind: 'track', id: 'voice' },
 		effectId: effect.id, elementId: band.id, parameterId: 'q' },

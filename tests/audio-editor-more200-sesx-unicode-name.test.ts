@@ -14,7 +14,7 @@ import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 for (const [reference, actual] of [['Café.wav', 'Cafe\u0301.wav'], ['Cafe\u0301.wav', 'Café.wav']]) {
 	test(`SESX File Open locates canonically equivalent relocated media ${JSON.stringify(actual)}`, async context => {
-		const result = await open(context, reference!, [actual!]);
+		const result = await open(context, reference, [actual]);
 		assert.equal(result.project.clips.length, 1, 'the selected healthy recording must not be reported missing');
 		assert.equal(result.writtenFrames, 4);
 		assert.equal(result.granted.length, 1);

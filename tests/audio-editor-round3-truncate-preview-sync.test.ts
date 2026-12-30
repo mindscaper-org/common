@@ -10,7 +10,7 @@ import { applyAudioSelectionEffectAsync } from '../src/common/editor/selection-e
 
 for (const independent of [false, true]) test(`${independent ? 'independent stereo' : 'linked track'} previews preserve synchronized silence`, async () => {
 	const microphones = [new Float32Array(2_000).fill(0.35), new Float32Array(2_000).fill(0.35)];
-	microphones[0]!.fill(0, 300, 1_300); microphones[1]!.fill(0, 700, 1_700);
+	microphones[0].fill(0, 300, 1_300); microphones[1].fill(0, 700, 1_700);
 	const inputs = independent ? [microphones] : microphones.map(channel => [channel]);
 	const params = { independent, minimumSilence: 0.5, truncateTo: 0 };
 	const jobs: SelectionEffectWorkerRequest[] = [];
@@ -39,7 +39,7 @@ for (const independent of [false, true]) test(`${independent ? 'independent ster
 		getProject: () => ({ id: 'dialogue' }), mixNyquistPreviewChannels, normalizeAudioSelectionEffectParams,
 		projectDurationFrames: () => 2_000, projectSampleRate: () => 1_000,
 		publishDocumentSnapshot: () => undefined,
-		renderDryTrackRange: async (id: string) => inputs[Number(id)]!.map(channel => channel.slice()),
+		renderDryTrackRange: async (id: string) => inputs[Number(id)].map(channel => channel.slice()),
 		resolveInteractiveAudacityParams: (_type: string, value: unknown) => value,
 		runSelectionEffectWorker: async (request: SelectionEffectWorkerRequest) => {
 			jobs.push(request);
@@ -48,14 +48,14 @@ for (const independent of [false, true]) test(`${independent ? 'independent ster
 		}, setStatus: () => undefined,
 	});
 	assert.equal(await preview(), true);
-	assert.equal(played[0]!.length, 1_400);
+	assert.equal(played[0].length, 1_400);
 	assert.equal(jobs.length, 1);
-	assert.equal(jobs[0]!.channels.length, 2);
+	assert.equal(jobs[0].channels.length, 2);
 	assert.equal(state.audacityEffectProcessing, false);
 	assert.equal(params.independent, independent, 'the dialog keeps the authored track choice');
-	assert.equal(microphones[0]!.length, 2_000);
+	assert.equal(microphones[0].length, 2_000);
 	if (independent) {
-		assert.equal(played[0]![350], 0);
-		assert.equal(played[1]![350], Math.fround(0.35));
+		assert.equal(played[0][350], 0);
+		assert.equal(played[1][350], Math.fround(0.35));
 	}
 });

@@ -16,10 +16,10 @@ test('E09 copied route automation visits only copies of each lane edge', context
 	assert.ok(copyReads <= 400, `copy edge reads ${copyReads}`);
 	context.diagnostic(`E09 automation copy reads: ${copyReads}`);
 	assert.deepEqual(project, before);
-	const first = commands[0]!;
+	const first = commands[0];
 	assert.equal(first.type, 'automation-lane/set');
 	if (first.type !== 'automation-lane/set') throw new Error('Expected automation');
 	assert.deepEqual(normalizeAutomationLaneV21(first.lane).address, { kind: 'edge', edgeId: 'copy-0', parameterId: 'level' });
-	assert.equal(copyDerivedTrackRouteAutomation(project, {}, [copies[0]!, copies[0]!], prefix => `${prefix}-${identity++}`).length, 1);
-	assert.equal(copyDerivedTrackRouteAutomation(project, { automationLanes: [first.lane] }, [copies[0]!], () => 'unused').length, 0);
+	assert.equal(copyDerivedTrackRouteAutomation(project, {}, [copies[0], copies[0]], prefix => `${prefix}-${identity++}`).length, 1);
+	assert.equal(copyDerivedTrackRouteAutomation(project, { automationLanes: [first.lane] }, [copies[0]], () => 'unused').length, 0);
 });

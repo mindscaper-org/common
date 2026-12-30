@@ -212,7 +212,7 @@ test('a damaged stored member is discarded only on request and the healthy sibli
 	const zip = Buffer.from(zipSync({ 'project.xml': Buffer.from(PROJECT_XML), [path]: bytes, [healthyPath]: bytes }, { level: 0 }));
 	const start = zip.indexOf(bytes);
 	assert.ok(start >= 0 && zip.lastIndexOf(bytes) > start);
-	zip[start + 55] = zip[start + 55]! ^ 1;
+	zip[start + 55] = zip[start + 55] ^ 1;
 	const files = new Map<string, Uint8Array<ArrayBuffer>[]>();
 	const directory = {
 		async getFileHandle(name: string) {

@@ -15,9 +15,9 @@ const makeGesture = () => createGraphicEqGesture({ minimum: -20, maximum: 20, st
 // points at i / 179, then interpolates their dB values for CalcFilter.
 function audacitySingleCosineBand(index: number, frequency: number): number {
 	const coordinate = (hz: number) => Math.log(hz / 20) / Math.log(24_000 / 20);
-	const center = coordinate(GRAPHIC_EQ_FREQUENCIES[index]!);
-	const leftSpan = index ? center - coordinate(GRAPHIC_EQ_FREQUENCIES[index - 1]!) : coordinate(25);
-	const rightSpan = index < 30 ? coordinate(GRAPHIC_EQ_FREQUENCIES[index + 1]!) - center : leftSpan;
+	const center = coordinate(GRAPHIC_EQ_FREQUENCIES[index]);
+	const leftSpan = index ? center - coordinate(GRAPHIC_EQ_FREQUENCIES[index - 1]) : coordinate(25);
+	const rightSpan = index < 30 ? coordinate(GRAPHIC_EQ_FREQUENCIES[index + 1]) - center : leftSpan;
 	const sample = (at: number) => {
 		const distance = Math.abs(at - center);
 		const span = at < center ? leftSpan : rightSpan;
@@ -43,7 +43,7 @@ test('Audacity band indices and the pointer bank agree from 20 Hz through 20 kHz
 			assert.ok(Math.abs(curve(frequency) - audacitySingleCosineBand(index, frequency)) < 1e-10,
 				`band ${index} at ${frequency} Hz`);
 		}
-		assert.ok(curve(GRAPHIC_EQ_FREQUENCIES[index]!) > 9);
+		assert.ok(curve(GRAPHIC_EQ_FREQUENCIES[index]) > 9);
 	}
 });
 

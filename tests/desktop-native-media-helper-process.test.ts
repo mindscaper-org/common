@@ -102,7 +102,7 @@ test('a clean shutdown clears the native-media heartbeat and exits once', () => 
 test('cancellation awaits helper quiescence and answers cancelled instead of a late result', async () => {
 	let resolveJob: (value: unknown) => void = () => undefined;
 	let cancels = 0;
-	const completion = new Promise<unknown>((resolve) => { resolveJob = resolve; });
+	const completion = new Promise((resolve) => { resolveJob = resolve; });
 	const harness = workerHarness({
 		run: () => ({
 			completion,

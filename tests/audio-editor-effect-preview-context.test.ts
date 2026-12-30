@@ -103,7 +103,7 @@ function fixture(start: number, end: number, projectEnd: number, cancelOnRender 
 		resolveInteractiveAudacityParams: (_type: string, params: unknown) => params,
 		runSelectionEffectWorker: async (request: WorkerInput) => {
 			jobs.push(request);
-			return { channels: request.channels.map((channel) => createFixtureSamples(Math.round(channel.length * outputRatio), (index) => -channel[Math.floor(index / outputRatio)]!,
+			return { channels: request.channels.map((channel) => createFixtureSamples(Math.round(channel.length * outputRatio), (index) => -channel[Math.floor(index / outputRatio)],
 			)) };
 		},
 		setStatus: () => undefined,
@@ -122,8 +122,8 @@ test('duration-changing previews use the rendered length within the six-second a
 		const value = fixture(0, inputFrames, inputFrames, 0, false, ratio);
 		value.state.audacityEffectType = 'audacity-change-tempo';
 		await value.preview();
-		assert.equal(value.played[0]![0]!.length, outputFrames);
-		assert.notEqual(value.played[0]![0]!.at(-1), 0, 'the preview neither drops the tail nor appends silence');
+		assert.equal(value.played[0][0].length, outputFrames);
+		assert.notEqual(value.played[0][0].at(-1), 0, 'the preview neither drops the tail nor appends silence');
 	}
 });
 
@@ -146,9 +146,9 @@ test('duration-changing multi-clip preview preserves the same ripple timing as A
 	});
 	value.state.audacityEffectType = 'audacity-change-tempo';
 	await value.preview();
-	assert.equal(value.played[0]![0]!.length, expectedEnd, 'Preview must retain the same later-clip gap and end as Apply');
-	assert.equal(value.played[0]![0]![3 * rate], 0, 'the second clip starts at its rippled position, not the old timeline offset');
-	assert.notEqual(value.played[0]![0]![4 * rate], 0);
+	assert.equal(value.played[0][0].length, expectedEnd, 'Preview must retain the same later-clip gap and end as Apply');
+	assert.equal(value.played[0][0][3 * rate], 0, 'the second clip starts at its rippled position, not the old timeline offset');
+	assert.notEqual(value.played[0][0][4 * rate], 0);
 });
 
 test('shortening an earlier selected clip brings later selected audio into the audition', async () => {
@@ -160,8 +160,8 @@ test('shortening an earlier selected clip brings later selected audio into the a
 	value.state.audacityEffectType = 'audacity-change-tempo';
 	await value.preview();
 	assert.equal(value.jobs.length, 2);
-	assert.equal(value.played[0]![0]!.length, 48000);
-	assert.notEqual(value.played[0]![0]![44000], 0, 'later audio enters the six-second audition after the earlier contraction');
+	assert.equal(value.played[0][0].length, 48000);
+	assert.notEqual(value.played[0][0][44000], 0, 'later audio enters the six-second audition after the earlier contraction');
 });
 
 test('preview placement keeps independent lanes and grouped component timing equal to publication', () => {
@@ -204,8 +204,8 @@ test('Amplify previews reuse an admitted full-selection render and preserve its 
 		assert.equal(value.renders.length, admitted ? 1 : 2);
 		assert.deepEqual(value.renders[0], { trackId: 'selected-track', start: 20, end: 724,
 			channels: 1, clipIds: ['selected-clip'] });
-		assert.equal(value.jobs[0]!.channels[0]!.length, 600);
-		assert.deepEqual(value.jobs[0]!.channels[0], createFixtureSamples(600, (index) => (20 + index) / 1_000));
+		assert.equal(value.jobs[0].channels[0].length, 600);
+		assert.deepEqual(value.jobs[0].channels[0], createFixtureSamples(600, (index) => (20 + index) / 1_000));
 	}
 });
 
@@ -221,11 +221,11 @@ test('Repair previews supply clip-scoped context clipped to the project and play
 		].map(([from, to]) => ({ trackId: 'selected-track', start: from, end: to,
 			channels: 1, clipIds: ['selected-clip'] })));
 		assert.equal(value.jobs.length, 1);
-		const { channels, context } = value.jobs[0]!;
-		assert.equal(context.beforeChannels[0]!.length, start - beforeStart);
-		assert.equal(context.afterChannels[0]!.length, afterEnd - end);
-		assert.equal(channels[0]!.length, end - start);
-		assert.deepEqual(Array.from(value.played[0]![0]!), Array.from(channels[0]!, (sample) => sample === 0 ? 0 : -sample));
+		const { channels, context } = value.jobs[0];
+		assert.equal(context.beforeChannels[0].length, start - beforeStart);
+		assert.equal(context.afterChannels[0].length, afterEnd - end);
+		assert.equal(channels[0].length, end - start);
+		assert.deepEqual(Array.from(value.played[0][0]), Array.from(channels[0], (sample) => sample === 0 ? 0 : -sample));
 		assert.equal(value.started(), 1);
 		assert.equal(value.state.audacityEffectProcessing, false);
 	}

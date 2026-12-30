@@ -100,7 +100,7 @@ function request(command: AudioEditorCommand, project = controllerProject()) {
 		persistDerivedSource(template, output, name) {
 			events.push('persist');
 			const record: DerivedSourceRecord = {
-				source: { ...template, id: 'joined-source', storageKey: 'joined-source', name, frameCount: output[0]!.length },
+				source: { ...template, id: 'joined-source', storageKey: 'joined-source', name, frameCount: output[0].length },
 				buffer: null, channels: output.map((channel) => channel.slice()),
 			};
 			persisted.push(record);
@@ -169,7 +169,7 @@ test('cross-rate fades and envelopes fall back while gain and reversal remain jo
 	// Native-rate joins use the engine's bandlimited conversion rather than held indices.
 	const expected = [1, 2, 4.029713154, 4.25, 4.470286846, 4.470286846, 3, 4];
 	assert.equal(samples.length, expected.length);
-	for (const [frame, value] of expected.entries()) assert.ok(Math.abs(samples[frame]! - value) < 1e-6);
+	for (const [frame, value] of expected.entries()) assert.ok(Math.abs(samples[frame] - value) < 1e-6);
 });
 
 test('grouped descriptors and trimmed destinations remain separate clips', async () => {
@@ -189,7 +189,7 @@ test('paste into an existing clip preserves racks on both sides of the paste', a
 		const projected = projectForCommand(document as Record<string, unknown>) as unknown as ControllerProject;
 		const fixture = request(command, projected);
 		await commitPasteIntoExistingClipCommand(fixture.input);
-		const result = applyEditorCommand(document, fixture.commits[0]!, { now: NOW });
+		const result = applyEditorCommand(document, fixture.commits[0], { now: NOW });
 		const copied = result.clips.find(clip => clip.id === 'pasted');
 		const existing = result.clips.find(clip => clip.id === 'existing');
 		assert.equal(copied?.kind, 'audio');
@@ -229,9 +229,9 @@ test('current-schema sequence maps retain only remaining track and annotation ow
 		}, (prefix) => `${prefix}-${++sequence}`) as AudioEditorCommand;
 		const fixture = request(command, projected);
 		await commitPasteIntoExistingClipCommand(fixture.input);
-		const rewritten = onlyPaste(fixture.commits[0]!);
+		const rewritten = onlyPaste(fixture.commits[0]);
 		assert.deepEqual(rewritten.sequenceMap, withAnnotation ? onlyPaste(command).sequenceMap : {});
-		assert.equal(applyEditorCommand(document, fixture.commits[0]!, { now: NOW }).revision, document.revision + 1);
+		assert.equal(applyEditorCommand(document, fixture.commits[0], { now: NOW }).revision, document.revision + 1);
 	}
 });
 

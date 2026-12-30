@@ -73,14 +73,14 @@ test('bounded AIFF inspection and chunk reads decode signed big-endian PCM', asy
 	assert.equal(reader.chunkCount, 3);
 	const first = await reader.readChunk(0);
 	const final = await reader.readChunk(2);
-	assert.deepEqual([...first.channels[0]!], [-1, -0.5]);
-	assert.deepEqual([...first.channels[1]!], [0.25, -0.25]);
+	assert.deepEqual([...first.channels[0]], [-1, -0.5]);
+	assert.deepEqual([...first.channels[1]], [0.25, -0.25]);
 	assert.equal(first.final, false);
 	assert.equal(final.frameOffset, 4);
 	assert.equal(final.frames, 1);
 	assert.equal(final.final, true);
-	assert.ok(Math.abs(final.channels[0]![0]! - 0.998_992_919_921_875) < 1e-12);
-	assert.equal(final.channels[1]![0], 0);
+	assert.ok(Math.abs(final.channels[0][0] - 0.998_992_919_921_875) < 1e-12);
+	assert.equal(final.channels[1][0], 0);
 	assert.deepEqual(reads.at(-2), [54, 62]);
 	assert.deepEqual(reads.at(-1), [70, 74]);
 });
@@ -98,7 +98,7 @@ test('AIFF PCM reads preserve 24-bit and 32-bit integer sample geometry', async 
 		const chunk = await reader.readChunk(0);
 
 		assert.equal(descriptor.sampleFormat, sampleFormat);
-		assert.deepEqual([...chunk.channels[0]!], [-1, -0.5, 0, 0.5]);
+		assert.deepEqual([...chunk.channels[0]], [-1, -0.5, 0, 0.5]);
 	}
 });
 
@@ -132,7 +132,7 @@ test('libsndfile mono AIFF and AIFF-C retain their authored PCM when SSND includ
 });
 
 test('an included AIFF alignment byte must be zero and end on an even boundary', async () => {
-	const file = libsndfileAiffAlignmentFixture().files[0]!;
+	const file = libsndfileAiffAlignmentFixture().files[0];
 	const bytes = new Uint8Array(await file.arrayBuffer());
 	bytes[bytes.length - 1] = 1;
 	await assert.rejects(inspectAiffBlobPcm(new Blob([bytes])), /declared PCM geometry/u);
@@ -166,7 +166,7 @@ test('libsndfile AIFF-C integer tags retain their width, byte order, and exact P
 			const chunk = await reader.readChunk(index);
 			for (const [channel, samples] of chunk.channels.entries()) {
 				for (const [frame, value] of samples.entries()) {
-					const expected = pattern[((chunk.frameOffset + frame) * 2 + channel) % pattern.length]! / 8388608;
+					const expected = pattern[((chunk.frameOffset + frame) * 2 + channel) % pattern.length] / 8388608;
 					assert.equal(value, expected, name);
 				}
 			}
@@ -205,8 +205,8 @@ test('AIFF-C admission and chunk reads decode first-party big-endian float32 PCM
 		markers: [],
 	});
 	const reader = createAiffBlobPcmChunkReader(source, { descriptor, chunkFrames: 2 });
-	assert.deepEqual([...((await reader.readChunk(0)).channels[0]!)], [-1.25, -0.5]);
-	assert.deepEqual([...((await reader.readChunk(1)).channels[1]!)], [1.5, -1.5]);
+	assert.deepEqual([...((await reader.readChunk(0)).channels[0])], [-1.25, -0.5]);
+	assert.deepEqual([...((await reader.readChunk(1)).channels[1])], [1.5, -1.5]);
 	assert.deepEqual(reads.at(-2), [92, 108]);
 	assert.deepEqual(reads.at(-1), [108, 124]);
 });

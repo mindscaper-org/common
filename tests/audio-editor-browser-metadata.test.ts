@@ -67,7 +67,7 @@ for (const { format, settings } of cases) test(`browser ${format} writes metadat
 			assert.equal(tags.genre, metadata.genre);
 			assert.equal(tags.trackNumber, 2);
 			assert.equal(tags.tracksTotal, 9);
-			assert.deepEqual(Buffer.from(tags.images![0]!.data), Buffer.from(PNG, 'base64'));
+			assert.deepEqual(Buffer.from(tags.images![0].data), Buffer.from(PNG, 'base64'));
 			if (format === 'mp3') assert.equal(tags.raw?.TCOM, metadata.composer);
 			else assert.equal(tags.raw?.COMPOSER, metadata.composer);
 		} finally { input.dispose(); }
@@ -86,7 +86,7 @@ for (const format of ['opus', 'ogg-vorbis'] as const) test(`browser ${format} ca
 	const input = new Input({ source: new BlobSource(tagged), formats: ALL_FORMATS });
 	try { assert.equal((await input.getMetadataTags()).lyrics, lyrics); } finally { input.dispose(); }
 	const corrupted = Uint8Array.from(raw);
-	corrupted[22] = corrupted[22]! ^ 1;
+	corrupted[22] = corrupted[22] ^ 1;
 	await assert.rejects(embedAudioFileMetadata(new Blob([corrupted]), format, metadata), /checksum/u);
 });
 
@@ -128,8 +128,8 @@ async function encodeFixture(format: BrowserDedicatedAudioFormat, settings: Read
 function flacAudioBytes(bytes: Uint8Array): Uint8Array {
 	let offset = 4;
 	for (;;) {
-		const last = Boolean(bytes[offset]! & 128);
-		offset += 4 + bytes[offset + 1]! * 65536 + bytes[offset + 2]! * 256 + bytes[offset + 3]!;
+		const last = Boolean(bytes[offset] & 128);
+		offset += 4 + bytes[offset + 1] * 65536 + bytes[offset + 2] * 256 + bytes[offset + 3];
 		if (last) return bytes.subarray(offset);
 	}
 }
@@ -141,7 +141,7 @@ function oggPayloads(bytes: Uint8Array): Readonly<{ packets: readonly Buffer[]; 
 	let sequence = 0;
 	for (let offset = 0; offset < bytes.length;) {
 		const view = new DataView(bytes.buffer, bytes.byteOffset + offset);
-		const laces = bytes.subarray(offset + 27, offset + 27 + bytes[offset + 26]!);
+		const laces = bytes.subarray(offset + 27, offset + 27 + bytes[offset + 26]);
 		let body = offset + 27 + laces.length;
 		const end = body + laces.reduce((sum, lace) => sum + lace, 0);
 		assert.equal(view.getUint32(18, true), sequence++);

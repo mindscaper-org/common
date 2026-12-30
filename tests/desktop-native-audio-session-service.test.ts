@@ -205,7 +205,7 @@ test('device loss closes the adapter exactly once while its terminal fallback re
 			close: () => {
 				closeCalls += 1
 				return closeCalls === 1
-					? new Promise<void>((resolve) => { releaseClose = resolve })
+					? new Promise((resolve) => { releaseClose = resolve })
 					: Promise.resolve()
 			},
 		} }),
@@ -328,7 +328,7 @@ test('bind is one-shot and revokes a failed real-time authorization', async () =
 			authorize: (value) => ({ status: 'authorized', generation: 1, format: value }),
 			revokeOwner: (owner) => { revoked.push(owner) },
 		},
-		realtime: { bind: () => new Promise<void>((resolve, reject) => {
+		realtime: { bind: () => new Promise((resolve, reject) => {
 			finishBind = (error) => { if (error) reject(error); else resolve() }
 		}) },
 	})

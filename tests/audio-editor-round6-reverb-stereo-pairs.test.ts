@@ -24,7 +24,7 @@ function reverb(input: Float32Array[], params = PARAMS): Float32Array[] {
 function expectExactPcm(actual: readonly Float32Array[], expected: readonly Float32Array[]): void {
 	assert.equal(actual.length, expected.length);
 	for (const [channel, samples] of actual.entries()) {
-		const reference = expected[channel]!;
+		const reference = expected[channel];
 		assert.ok(Buffer.from(samples.buffer, samples.byteOffset, samples.byteLength)
 			.equals(Buffer.from(reference.buffer, reference.byteOffset, reference.byteLength)),
 		`Channel ${channel} must retain every exact Float32 word.`);

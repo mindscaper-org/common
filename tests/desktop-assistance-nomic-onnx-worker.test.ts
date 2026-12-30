@@ -51,7 +51,7 @@ async function fixture(
 	const output = join(root, 'embeddings.bin');
 	await Promise.all([
 		writeFile(input, inputBytes), writeFile(output, new Uint8Array()),
-		...Object.entries(values).map(([role, bytes]) => writeFile(paths[role]!, bytes)),
+		...Object.entries(values).map(([role, bytes]) => writeFile(paths[role], bytes)),
 	]);
 	const modelId = overrides.modelId ?? 'nomic-embed-text-v1.5';
 	const version = overrides.version ?? '1.5.0';
@@ -65,7 +65,7 @@ async function fixture(
 				? 'application/vnd.soundscaper.transcript+json' : 'text/plain',
 			byteLength: inputBytes.byteLength, sha256: digest(inputBytes) }, path: input }],
 		models: Object.entries(values).map(([artifactRole, bytes]) => ({
-			modelId, version, artifactRole, path: paths[artifactRole]!,
+			modelId, version, artifactRole, path: paths[artifactRole],
 			byteLength: bytes.byteLength, sha256: digest(bytes),
 		})),
 		outputs: [{ reservation: { claimVersion: 1, claimId: OUTPUT_ID, jobId: JOB_ID,
@@ -101,7 +101,7 @@ test('nomic transcript embedding tokenizes the document prefix and publishes nor
 		const seen: Array<Readonly<Record<string, unknown>>> = [];
 		const runtime = fakeRuntime(async (feeds) => {
 			seen.push(snapshotFeeds(feeds));
-			return hiddenState(feeds.input_ids!.dims[0]!, feeds.input_ids!.dims[1]!);
+			return hiddenState(feeds.input_ids.dims[0], feeds.input_ids.dims[1]);
 		});
 		await runAssistanceRuntimeFamilyWorkerJobV1({
 			job: value.job,
@@ -117,8 +117,8 @@ test('nomic transcript embedding tokenizes the document prefix and publishes nor
 		assert.equal(reviewed.rowCount, 1);
 		assert.equal(reviewed.dimensions, 768);
 		const row = reviewed.vector(0);
-		assert.ok(Math.abs(row[0]! - Math.SQRT1_2) < 1e-6);
-		assert.ok(Math.abs(row[1]! + Math.SQRT1_2) < 1e-6);
+		assert.ok(Math.abs(row[0] - Math.SQRT1_2) < 1e-6);
+		assert.ok(Math.abs(row[1] + Math.SQRT1_2) < 1e-6);
 		assert.ok(row.subarray(2).every((candidate) => candidate === 0));
 	});
 
@@ -126,8 +126,8 @@ test('nomic query embedding uses the separate query prefix without fallback', as
 	const value = await fixture(context, 'query', ' find red bicycle ');
 	let ids: readonly bigint[] = [];
 	const runtime = fakeRuntime(async (feeds) => {
-		ids = Array.from(feeds.input_ids!.data as BigInt64Array);
-		return hiddenState(feeds.input_ids!.dims[0]!, feeds.input_ids!.dims[1]!);
+		ids = Array.from(feeds.input_ids.data as BigInt64Array);
+		return hiddenState(feeds.input_ids.dims[0], feeds.input_ids.dims[1]);
 	});
 	await runAssistanceRuntimeFamilyWorkerJobV1({
 		job: value.job,
@@ -141,10 +141,10 @@ for (const mode of ['gpu', 'creation-failure', 'inference-failure'] as const) {
 		const value = await fixture(context, 'query', 'find red bicycle');
 		const providers: string[] = [];
 		const releases: string[] = [];
-		const base = fakeRuntime(async (feeds) => hiddenState(feeds.input_ids!.dims[0]!, feeds.input_ids!.dims[1]!));
+		const base = fakeRuntime(async (feeds) => hiddenState(feeds.input_ids.dims[0], feeds.input_ids.dims[1]));
 		const runtime: AssistanceOnnxRuntimeModuleV1 = { Tensor: base.Tensor, InferenceSession: {
 			create: async (path, options) => {
-				const selected = options.executionProviders[0]!;
+				const selected = options.executionProviders[0];
 				const provider = typeof selected === 'string' ? selected : selected.name;
 				providers.push(provider);
 				if (provider === 'webgpu' && mode === 'creation-failure') throw new Error('GPU unavailable');
@@ -176,7 +176,7 @@ test('a resident GPU session consults the current job signal before CPU retry', 
 	const value = await fixture(context, 'query', 'find red bicycle');
 	const controller = new AbortController();
 	let creations = 0, runs = 0, releases = 0;
-	const base = fakeRuntime(async (feeds) => hiddenState(feeds.input_ids!.dims[0]!, feeds.input_ids!.dims[1]!));
+	const base = fakeRuntime(async (feeds) => hiddenState(feeds.input_ids.dims[0], feeds.input_ids.dims[1]));
 	const runtime: AssistanceOnnxRuntimeModuleV1 = { Tensor: base.Tensor, InferenceSession: {
 		create: async (path, options) => {
 			creations += 1;
@@ -234,8 +234,8 @@ test('nomic adapter rejects model, tokenizer, graph, and tensor substitutions', 
 		job: nan.job,
 		execute: createAssistanceOnnxRuntimeWorkerAdapterV1({
 			loadRuntime: async () => fakeRuntime(async (feeds) => {
-				const output = hiddenState(feeds.input_ids!.dims[0]!, feeds.input_ids!.dims[1]!);
-				(output.last_hidden_state!.data as Float32Array)[0] = Number.NaN;
+				const output = hiddenState(feeds.input_ids.dims[0], feeds.input_ids.dims[1]);
+				(output.last_hidden_state.data as Float32Array)[0] = Number.NaN;
 				return output;
 			}),
 		}),
@@ -247,8 +247,8 @@ test('nomic adapter rejects model, tokenizer, graph, and tensor substitutions', 
 		execute: createAssistanceOnnxRuntimeWorkerAdapterV1({
 			loadRuntime: async () => fakeRuntime(async (feeds) => ({
 				last_hidden_state: Object.freeze({ type: 'float32',
-					data: new Float32Array(feeds.input_ids!.dims[0]! * feeds.input_ids!.dims[1]! * 384),
-					dims: Object.freeze([feeds.input_ids!.dims[0]!, feeds.input_ids!.dims[1]!, 384]),
+					data: new Float32Array(feeds.input_ids.dims[0] * feeds.input_ids.dims[1] * 384),
+					dims: Object.freeze([feeds.input_ids.dims[0], feeds.input_ids.dims[1], 384]),
 				}),
 			})),
 		}),
@@ -264,7 +264,7 @@ test('nomic transcript embedding observes cancellation between bounded ONNX batc
 	const runtime = fakeRuntime(async (feeds) => {
 		calls += 1;
 		controller.abort(new DOMException('cancelled', 'AbortError'));
-		return hiddenState(feeds.input_ids!.dims[0]!, feeds.input_ids!.dims[1]!);
+		return hiddenState(feeds.input_ids.dims[0], feeds.input_ids.dims[1]);
 	});
 	await assert.rejects(runAssistanceRuntimeFamilyWorkerJobV1({
 		job: value.job, signal: controller.signal,
@@ -321,10 +321,10 @@ function hiddenState(batch: number, sequence: number): Readonly<Record<string, T
 
 function snapshotFeeds(feeds: Readonly<Record<string, TensorValue>>) {
 	return Object.freeze({
-		inputIds: Array.from(feeds.input_ids!.data as BigInt64Array),
-		attentionMask: Array.from(feeds.attention_mask!.data as BigInt64Array),
-		tokenTypeIds: Array.from(feeds.token_type_ids!.data as BigInt64Array),
-		dims: [...feeds.input_ids!.dims],
+		inputIds: Array.from(feeds.input_ids.data as BigInt64Array),
+		attentionMask: Array.from(feeds.attention_mask.data as BigInt64Array),
+		tokenTypeIds: Array.from(feeds.token_type_ids.data as BigInt64Array),
+		dims: [...feeds.input_ids.dims],
 	});
 }
 

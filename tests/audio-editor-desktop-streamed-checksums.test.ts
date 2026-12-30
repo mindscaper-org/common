@@ -91,7 +91,7 @@ async function openOpaqueDesktopProject(fixture: Awaited<ReturnType<typeof prepa
 	assert.equal(reads.get(descriptor.id), null);
 	assert.equal(fixture.copySources.length, 1);
 	fixture.observedRanges.length = 0;
-	return { archive, path, protection: fixture.copySources[0]! };
+	return { archive, path, protection: fixture.copySources[0] };
 }
 
 test('Desktop Save As exposes independently read checksums without carrying the archive as a Blob', async context => {
@@ -103,7 +103,7 @@ test('Desktop Save As exposes independently read checksums without carrying the 
 	assert.ok(committed?.scapeReadback);
 	assert.equal(committed.scapeReadback.originalFile, undefined);
 	await waitFor(() => Boolean(fixture.controller.getSnapshot().archiveManifest?.manifest), 'desktop output checksums');
-	const expected = await createScapeArchiveManifest(new Blob([Uint8Array.from(await readFile(fixture.paths[0]!))]), { signal, projectTitle: TITLE });
+	const expected = await createScapeArchiveManifest(new Blob([Uint8Array.from(await readFile(fixture.paths[0]))]), { signal, projectTitle: TITLE });
 	assert.equal(expected.members.length, 3);
 	assert.deepEqual(fixture.controller.getSnapshot().archiveManifest?.manifest, expected);
 	assert.ok(fixture.observedRanges.length > 0);
@@ -124,7 +124,7 @@ test('NP032: File checksum export acknowledges native Cancel and permits a succe
 	cancelReport = false;
 	assert.deepEqual(await controller.actions.media.saveArchiveManifest(), { saved: true, reason: null });
 	assert.equal(receipts.length, 2);
-	assert.deepEqual(parseArchiveManifest(await readFile(paths[1]!, 'utf8')), manifest);
+	assert.deepEqual(parseArchiveManifest(await readFile(paths[1], 'utf8')), manifest);
 	await controller.actions.project.create();
 	assert.equal(controller.getSnapshot().archiveManifest, null);
 	assert.equal((await controller.actions.media.saveArchiveManifest()).saved, false);
@@ -156,7 +156,7 @@ test('a Desktop range read failure retires the grant and leaves a valid publishe
 	assert.ok(descriptor);
 	await waitFor(() => fixture.controller.getSnapshot().archiveManifest?.unavailableLocalization?.key === 'ui.projectMedia.archiveUnreadable', 'read error in checksum availability');
 	assert.equal(fixture.reads.get(descriptor.id), null);
-	const archive = new Blob([Uint8Array.from(await readFile(fixture.paths[0]!))]);
+	const archive = new Blob([Uint8Array.from(await readFile(fixture.paths[0]))]);
 	assert.equal((await createScapeArchiveManifest(archive, { signal })).members.length, 3);
 });
 

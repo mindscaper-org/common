@@ -45,7 +45,7 @@ function options(): TimelineClipViewModelOptions {
 
 function spectralSamples(model: TimelineClipViewModel): number[] {
 	const views = model.spectrogramWaveform as readonly SpectrogramSampleView[];
-	return createFixtureArray(8, (index) => views[0]!.sampleAt(index));
+	return createFixtureArray(8, (index) => views[0].sampleAt(index));
 }
 
 test('same-duration tempo edits rebuild retained warped waveform and spectrogram samples', () => {

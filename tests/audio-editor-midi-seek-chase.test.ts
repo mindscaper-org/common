@@ -18,7 +18,7 @@ test('live seeking chases patch/controller order and held or sustained keys with
 	const received: number[][] = [], generated: number[] = [];
 	const renderer = await openMidiLibraryRenderer({ version: 1, notes: [{ id: 'held', pitch: 69, channel: 0, velocity: 100, startFrame: 0, durationFrames: 48000 * 3600 }] },
 		async () => ({ send: bytes => { received.push([...bytes]); }, render: channels => {
-			generated.push(channels[0]!.length); if (generated.length > 1) throw new Error('A cold live seek replayed audio history.');
+			generated.push(channels[0].length); if (generated.length > 1) throw new Error('A cold live seek replayed audio history.');
 		}, close: () => undefined }), 48000 * 1800);
 	try { await renderer.render(48000 * 1800, 1024); assert.deepEqual(generated, [1024]); assert.deepEqual(received, [[0x90, 69, 100]]); }
 	finally { await renderer.close(); }
@@ -28,7 +28,7 @@ test('pedal release, reset and panic cannot resurrect released keys during chase
 	for (const control of [[64, 0], [120, 0], [121, 0]]) {
 		const events = [{ frame: 0, data: [0x90, 60, 100] }, { frame: 1, data: [0xb0, 64, 127] },
 			{ frame: 2, data: [0x80, 60, 0] }, { frame: 3, data: [0xb0, ...control] }];
-		assert.ok(chaseMidiAudioEvents(events, 10).every(event => (event.data[0]! & 240) !== 0x90));
+		assert.ok(chaseMidiAudioEvents(events, 10).every(event => (event.data[0] & 240) !== 0x90));
 	}
 });
 
@@ -65,19 +65,19 @@ test('library MIDI sequential seeks reuse discarded PCM without returning those 
 	const renderer = await openMidiLibraryRenderer({ version: 1, notes: [] }, async () => ({
 		send: () => {}, close: () => {},
 		render(channels) {
-			buffers.push(channels[0]!.buffer);
-			assert.equal(channels[0]![0], 0, 'each rendered span begins with clean PCM');
-			channels[0]!.fill(position + 1);
-			position += channels[0]!.length;
+			buffers.push(channels[0].buffer);
+			assert.equal(channels[0][0], 0, 'each rendered span begins with clean PCM');
+			channels[0].fill(position + 1);
+			position += channels[0].length;
 		},
 	}));
 	try {
 		const first = await renderer.render(4300, 32);
 		const next = await renderer.render(4332, 8);
 		assert.equal(new Set(buffers.slice(0, 5)).size, 1);
-		assert.notEqual(first[0]!.buffer, buffers[0]);
-		assert.equal(first[0]![0], 4301);
-		assert.equal(next[0]![0], 4333);
+		assert.notEqual(first[0].buffer, buffers[0]);
+		assert.equal(first[0][0], 4301);
+		assert.equal(next[0][0], 4333);
 	} finally { await renderer.close(); }
 });
 
@@ -147,7 +147,7 @@ function countingSynth(onClose: () => void): MidiLibrarySynth {
 		render(channels) {
 			assert.equal(closed, false, 'a retired synth cannot render');
 			for (const plane of channels) for (let frame = 0; frame < plane.length; frame++) plane[frame] = position + frame + 1;
-			position += channels[0]!.length;
+			position += channels[0].length;
 		},
 		close() { closed = true; onClose(); },
 	};

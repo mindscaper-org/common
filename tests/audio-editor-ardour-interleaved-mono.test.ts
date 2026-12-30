@@ -19,14 +19,14 @@ for (const [channel, withStereo] of [[0, false], [0, true], [1, false], [1, true
 		const project = controller.project; assert.ok(project);
 		const output = audioBufferChannels(await engine.renderMix({ startFrame: 0, endFrame: 4800, includeTail: false }));
 		const monoSample = channel === 0 ? .125 : .375;
-		assert.ok(Math.abs(output[0]![1000]! - (monoSample + (withStereo ? .5 : 0))) < .00001,
-			`the mono view must replay only source channel ${channel} (sample: ${output[0]![1000]})`);
+		assert.ok(Math.abs(output[0][1000] - (monoSample + (withStereo ? .5 : 0))) < .00001,
+			`the mono view must replay only source channel ${channel} (sample: ${output[0][1000]})`);
 		const clips = project.clips as readonly { sourceId: string }[];
 		const sources = project.sources as readonly { id: string; channelCount: number }[];
-		assert.equal(sources.find(source => source.id === clips[0]!.sourceId)?.channelCount, 1);
+		assert.equal(sources.find(source => source.id === clips[0].sourceId)?.channelCount, 1);
 		if (withStereo) {
-			assert.notEqual(clips[0]!.sourceId, clips[1]!.sourceId, 'mono and stereo views must not share incompatible source geometry');
-			assert.equal(sources.find(source => source.id === clips[1]!.sourceId)?.channelCount, 2);
+			assert.notEqual(clips[0].sourceId, clips[1].sourceId, 'mono and stereo views must not share incompatible source geometry');
+			assert.equal(sources.find(source => source.id === clips[1].sourceId)?.channelCount, 2);
 		}
 	} finally { await controller.dispose(); await native.dispose(); }
 });

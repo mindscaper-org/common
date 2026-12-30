@@ -47,10 +47,10 @@ async function fixture(t: TestContext, overrides: Readonly<{
 		recognize: async () => ({ language: 'en', segments: [{ startSeconds: 0, endSeconds: 1, text: 'hello' }] }),
 	});
 	const artifacts = Object.freeze([
-		{ fileName: 'encoder.int8.onnx', byteLength: 1, sha256: DIGESTS[0]! },
-		{ fileName: 'decoder.int8.onnx', byteLength: 1, sha256: DIGESTS[1]! },
-		{ fileName: 'joiner.int8.onnx', byteLength: 1, sha256: DIGESTS[2]! },
-		{ fileName: 'tokens.txt', byteLength: 1, sha256: DIGESTS[3]! },
+		{ fileName: 'encoder.int8.onnx', byteLength: 1, sha256: DIGESTS[0] },
+		{ fileName: 'decoder.int8.onnx', byteLength: 1, sha256: DIGESTS[1] },
+		{ fileName: 'joiner.int8.onnx', byteLength: 1, sha256: DIGESTS[2] },
+		{ fileName: 'tokens.txt', byteLength: 1, sha256: DIGESTS[3] },
 	]);
 	const modelPaths = Object.freeze({ encoder: '/models/encoder', decoder: '/models/decoder', joiner: '/models/joiner', tokens: '/models/tokens' });
 	const models = overrides.models ?? Object.freeze({
@@ -216,7 +216,7 @@ test('speech recognition consumes only authenticated claims and returns a pathle
 	assert.notEqual(recognitionRequest.voiceActivityPath, recognitionRequest.audioPath);
 	assert.deepEqual(outcome.result, {
 		contractVersion: 1, jobId: request.jobId, operation: 'speech-recognition',
-		outputs: [{ claimVersion: 1, claimId: request.outputs[0]!.claimId, jobId: request.jobId,
+		outputs: [{ claimVersion: 1, claimId: request.outputs[0].claimId, jobId: request.jobId,
 			role: 'transcript', mediaType: 'application/json',
 			byteLength: Buffer.byteLength(JSON.stringify(recognized)),
 			sha256: createHash('sha256').update(JSON.stringify(recognized)).digest('hex') }],
@@ -224,7 +224,7 @@ test('speech recognition consumes only authenticated claims and returns a pathle
 	assert.doesNotMatch(JSON.stringify(outcome), /private-staging|\/models\//u);
 	const opened = await service.openOutput({ jobId: request.jobId, claim: outcome.result.outputs[0] });
 	assert.equal(await readFile(opened.path, 'utf8'), JSON.stringify(recognized));
-	assert.equal(opened.binding.byteLength, outcome.result.outputs[0]!.byteLength);
+	assert.equal(opened.binding.byteLength, outcome.result.outputs[0].byteLength);
 	assert.deepEqual((progress as Array<{ phase: string }>).map(({ phase }) => phase),
 		['queued', 'staging-input', 'loading-model', 'running', 'staging-output', 'finalizing']);
 });
@@ -390,7 +390,7 @@ test('model choices omit only an externally deleted or tampered model', async (t
 		task: 'speech-recognition', availability: 'installed' as const, downloadBytes: 4,
 		installedBytes: 4, attributionRequired: true });
 	const installation = (modelId: string) => ({ modelId, version: VERSION,
-		artifacts: [{ fileName: 'encoder.onnx', byteLength: 1, sha256: DIGESTS[0]! }], totalBytes: 1 });
+		artifacts: [{ fileName: 'encoder.onnx', byteLength: 1, sha256: DIGESTS[0] }], totalBytes: 1 });
 	const { service } = await fixture(t, { models: {
 		status: async () => ({ runtimeAvailable: true, runtimeReason: null,
 			models: [model(MODEL_ID), model(secondId)] }),
@@ -403,7 +403,7 @@ test('model choices omit only an externally deleted or tampered model', async (t
 	} });
 
 	assert.deepEqual(await service.models(), [{ modelId: secondId, version: VERSION,
-		task: 'speech-recognition', artifactSha256s: [DIGESTS[0]!] }]);
+		task: 'speech-recognition', artifactSha256s: [DIGESTS[0]] }]);
 });
 
 test('model choices surface systemic store failures', async (t) => {
@@ -412,7 +412,7 @@ test('model choices surface systemic store failures', async (t) => {
 			models: [{ modelId: MODEL_ID, version: VERSION, task: 'speech-recognition',
 				availability: 'installed', downloadBytes: 4, installedBytes: 4, attributionRequired: true }] }),
 		listInstalled: async () => [{ modelId: MODEL_ID, version: VERSION,
-			artifacts: [{ fileName: 'encoder.onnx', byteLength: 1, sha256: DIGESTS[0]! }], totalBytes: 1 }],
+			artifacts: [{ fileName: 'encoder.onnx', byteLength: 1, sha256: DIGESTS[0] }], totalBytes: 1 }],
 		resolveModelPaths: async () => { throw Object.assign(new Error('store unavailable'), { code: 'EACCES' }); },
 	} });
 	await assert.rejects(service.models(), /store unavailable/iu);
@@ -478,11 +478,11 @@ test('an authenticated but incompatible speech model is a typed model-unavailabl
 			models: [{ modelId: MODEL_ID, version: VERSION, task: 'speech-recognition',
 				availability: 'installed', downloadBytes: 4, installedBytes: 4, attributionRequired: true }] }),
 		listInstalled: async () => [{ modelId: MODEL_ID, version: VERSION,
-			artifacts: [{ fileName: 'model.onnx', byteLength: 1, sha256: DIGESTS[0]! }], totalBytes: 1 }],
+			artifacts: [{ fileName: 'model.onnx', byteLength: 1, sha256: DIGESTS[0] }], totalBytes: 1 }],
 		resolveModelPaths: async () => ({ model: '/models/whisper/model.onnx' }),
 	} });
 	const request = await speechRequest(service);
-	const bound = { ...request, models: [{ ...request.models[0]!, artifactSha256s: [DIGESTS[0]!] }] };
+	const bound = { ...request, models: [{ ...request.models[0], artifactSha256s: [DIGESTS[0]] }] };
 	assert.deepEqual(await service.run(bound), { contractVersion: 1, jobId: request.jobId,
 		operation: 'speech-recognition', outcome: 'unavailable', reason: 'model-unavailable' });
 });
@@ -498,11 +498,11 @@ test('model disappearance is unavailable while catalog and artifact integrity fa
 				models: [{ modelId: MODEL_ID, version: VERSION, task: 'speech-recognition',
 					availability: 'installed', downloadBytes: 4, installedBytes: 4, attributionRequired: true }] }),
 			listInstalled: async () => [{ modelId: MODEL_ID, version: VERSION,
-				artifacts: [{ fileName: 'model.onnx', byteLength: 1, sha256: DIGESTS[0]! }], totalBytes: 1 }],
+				artifacts: [{ fileName: 'model.onnx', byteLength: 1, sha256: DIGESTS[0] }], totalBytes: 1 }],
 			resolveModelPaths: async () => { throw new Error(message); },
 		} });
 		const request = await speechRequest(next.service);
-		const bound = { ...request, models: [{ ...request.models[0]!, artifactSha256s: [DIGESTS[0]!] }] };
+		const bound = { ...request, models: [{ ...request.models[0], artifactSha256s: [DIGESTS[0]] }] };
 		if (unavailable) assert.equal((await next.service.run(bound)).outcome, 'unavailable');
 		else await assert.rejects(next.service.run(bound), new RegExp(message.replaceAll('.', '\\.'), 'u'));
 	}
@@ -515,7 +515,7 @@ test('a forged model digest binding and unregistered claims are rejected before 
 		recognize: async () => { recognized = true; return { language: null, segments: [] }; },
 	}) });
 	const request = await speechRequest(service);
-	await assert.rejects(service.run({ ...request, models: [{ ...request.models[0]!,
+	await assert.rejects(service.run({ ...request, models: [{ ...request.models[0],
 		artifactSha256s: ['f'.repeat(64)] }] }), /model binding|artifact/iu);
 	assert.equal(recognized, false);
 	const next = await fixture(t, { runtime: Object.freeze({
@@ -523,7 +523,7 @@ test('a forged model digest binding and unregistered claims are rejected before 
 		recognize: async () => { recognized = true; return { language: null, segments: [] }; },
 	}) });
 	const nextRequest = await speechRequest(next.service);
-	await assert.rejects(next.service.run({ ...nextRequest, inputs: [{ ...nextRequest.inputs[0]!,
+	await assert.rejects(next.service.run({ ...nextRequest, inputs: [{ ...nextRequest.inputs[0],
 		claimId: 'f'.repeat(40) }] }), /registered|claim/iu);
 });
 

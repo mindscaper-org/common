@@ -86,16 +86,16 @@ for (const variant of ['native first', 'tsx first', 'one process', 'separate sha
 			], { cwd: workspace });
 			const coverage = JSON.parse(readFileSync(join(report, 'coverage-final.json'), 'utf8')) as Record<string, FileCoverage>;
 			assert.deepEqual(Object.keys(coverage), [source], 'only the original source is scored');
-			const file = coverage[source]!;
+			const file = coverage[source];
 			for (const [name, covered] of [['classify', true], ['neverCalled', false]] as const) {
 				const matches = Object.entries(file.fnMap).filter(([, fn]) => fn.name === name);
 				assert.equal(matches.length, 1, `${name} must be counted once across both executable layouts: ${JSON.stringify(matches)}`);
-				assert.equal(file.f[matches[0]![0]]! > 0, covered, `${name} retains its actual execution`);
+				assert.equal(file.f[matches[0][0]] > 0, covered, `${name} retains its actual execution`);
 			}
 			for (const line of [2, 3]) {
 				const statements = Object.entries(file.statementMap).filter(([, span]) => span.start.line === line);
 				assert.ok(statements.length > 0);
-				assert.ok(statements.every(([id]) => file.s[id]! > 0), `both classify outcomes cover source line ${line}`);
+				assert.ok(statements.every(([id]) => file.s[id] > 0), `both classify outcomes cover source line ${line}`);
 			}
 		} finally {
 			rmSync(workspace, { recursive: true, force: true });
@@ -136,7 +136,7 @@ for (const [extension, callEveryFunction] of [['ts', false], ['ts', true], ['js'
 			>;
 			const detailed = JSON.parse(readFileSync(join(report, 'coverage-final.json'), 'utf8')) as Record<string, FileCoverage>;
 			const normalized = normalizeDuplicateFunctionCoverage(summary, detailed) as typeof summary;
-			const functions = normalized[source]!.functions;
+			const functions = normalized[source].functions;
 			assert.equal(functions.total - functions.covered, callEveryFunction ? 0 : 1,
 				'an unread generated getter is harmless, but an uncalled source function remains uncovered');
 			assert.equal(functions.pct >= 99, callEveryFunction, 'the existing function floor still rejects a real miss');

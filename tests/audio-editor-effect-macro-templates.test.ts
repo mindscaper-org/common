@@ -64,7 +64,7 @@ test('macro profile admission requires a serialized profile on every Noise Reduc
 	assert.equal(effectMacroMissingEmbeddedNoiseProfile(effects), false);
 	assert.equal(effectMacroMissingEmbeddedNoiseProfile([
 		...effects,
-		{ ...effects[1]!, id: 'second-noise', context: undefined },
+		{ ...effects[1], id: 'second-noise', context: undefined },
 	]), true);
 
 });

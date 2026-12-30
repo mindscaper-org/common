@@ -85,8 +85,8 @@ for (const { format, settings } of cases) {
 				try {
 					assert.equal(channels.length, 2);
 					maximumRetainedPcmBytes = Math.max(maximumRetainedPcmBytes, channels.reduce((sum, channel) => sum + channel.byteLength, 0));
-					writtenFrames += channels[0]!.length;
-					assert.ok(channels.every((channel) => channel.length === channels[0]!.length));
+					writtenFrames += channels[0].length;
+					assert.ok(channels.every((channel) => channel.length === channels[0].length));
 					await Promise.resolve();
 				} finally { writing = false; }
 			} });

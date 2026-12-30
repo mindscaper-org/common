@@ -80,6 +80,6 @@ function referenceNoise(x:number,y:number,p:{size:number;roughness:number;seed:n
 	return Number(floor(octave(size)*(256n-rough)+octave(size/2n)*rough+128n,256n));
 }
 function referenceOffset(rgb:readonly number[],noise:number,amount:number):number{
-	const luma=(54n*BigInt(rgb[0]!)+183n*BigInt(rgb[1]!)+19n*BigInt(rgb[2]!)+128n)/256n,response=2n*(luma<255n-luma?luma:255n-luma);
+	const luma=(54n*BigInt(rgb[0])+183n*BigInt(rgb[1])+19n*BigInt(rgb[2])+128n)/256n,response=2n*(luma<255n-luma?luma:255n-luma);
 	return Number(floor(BigInt(noise)*BigInt(Math.round(amount*256/100))*response+131072n,262144n));
 }

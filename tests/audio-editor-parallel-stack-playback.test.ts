@@ -33,10 +33,10 @@ test('stop aborts a pending graph and later preparations have fresh signals', as
 	const first = prepareParallelStackPlayback(engine, request);
 	assert.equal(signals.length, 1);
 	cancelParallelStackPreparation(engine);
-	assert.equal(signals[0]!.aborted, true);
+	assert.equal(signals[0].aborted, true);
 	await assert.rejects(first, { name: 'AbortError' });
 	const second = prepareParallelStackPlayback(engine, request);
-	assert.equal(signals[1]!.aborted, false);
+	assert.equal(signals[1].aborted, false);
 	cancelParallelStackPreparation(engine);
 	await assert.rejects(second, { name: 'AbortError' });
 });
@@ -51,11 +51,11 @@ test('a newer preparation retires its predecessor without clearing the new reque
 	const first = prepareParallelStackPlayback(engine, request);
 	const second = prepareParallelStackPlayback(engine, request);
 	await assert.rejects(first, { name: 'AbortError' });
-	assert.equal(signals[0]!.aborted, true);
-	assert.equal(signals[1]!.aborted, false);
+	assert.equal(signals[0].aborted, true);
+	assert.equal(signals[1].aborted, false);
 	cancelParallelStackPreparation(engine);
 	await assert.rejects(second, { name: 'AbortError' });
-	assert.equal(signals[1]!.aborted, true);
+	assert.equal(signals[1].aborted, true);
 });
 
 test('cancellation after a factory returns retires the graph before rejecting it', async () => {

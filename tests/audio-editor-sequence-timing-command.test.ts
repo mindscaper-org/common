@@ -62,7 +62,7 @@ test('validation rejects a skipped drop-frame start timecode instead of admittin
 	const document = JSON.parse(JSON.stringify(edited)) as {
 		sequences: { startTimecode: Record<string, unknown> }[];
 	};
-	document.sequences[0]!.startTimecode = {
+	document.sequences[0].startTimecode = {
 		negative: false, hours: 0, minutes: 1, seconds: 0, frames: 0,
 	};
 	assert.throws(
@@ -71,7 +71,7 @@ test('validation rejects a skipped drop-frame start timecode instead of admittin
 	);
 
 	// The first label the rate does produce in that minute stays admitted.
-	document.sequences[0]!.startTimecode = {
+	document.sequences[0].startTimecode = {
 		negative: false, hours: 0, minutes: 1, seconds: 0, frames: 2,
 	};
 	assert.equal(validateCurrentAudioEditorProject(document), true);

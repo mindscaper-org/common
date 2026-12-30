@@ -47,7 +47,7 @@ test('a debounced autosave collects history source roots without detaching the u
 	};
 	try {
 		assert.equal(service.scheduleAutosave(), true);
-		timerCallbacks[0]!();
+		timerCallbacks[0]();
 		await service.drain();
 		assert.deepEqual(savedRoots, [[{ kind: 'audio', sourceId: 'source' }]]);
 		assert.equal(historyClones, 0);

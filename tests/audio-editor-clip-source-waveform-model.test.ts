@@ -53,6 +53,6 @@ test('short source segments retain their actual width in both geometry and sampl
 		const waveform = model.audacityWaveform as { pixelWidth: number };
 		assert.ok(waveform.pixelWidth <= 1, 'sample projection must use the true subpixel segment width');
 	}
-	assert.equal(view.models[1]!.start * view.pixelsPerSecond, 0.8);
-	assert.equal(view.models[2]!.start * view.pixelsPerSecond, 1.6);
+	assert.equal(view.models[1].start * view.pixelsPerSecond, 0.8);
+	assert.equal(view.models[2].start * view.pixelsPerSecond, 1.6);
 });

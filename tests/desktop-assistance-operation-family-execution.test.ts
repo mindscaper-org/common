@@ -59,7 +59,7 @@ async function fixture(t: TestContext, value: Readonly<{
 			modelId: value.modelId, version: value.version, totalBytes: 5,
 			artifacts: [{ fileName: value.fileName, byteLength: 5, sha256: digest }],
 		}],
-		resolveModelPaths: async () => ({ [value.fileName.split('.')[0]!]: modelPath }),
+		resolveModelPaths: async () => ({ [value.fileName.split('.')[0]]: modelPath }),
 	});
 	const speechRuntime: SpeechRuntimeAdapter = Object.freeze({
 		status: async () => ({ available: false, reason: 'not used', moduleId: 'unused' }),
@@ -113,14 +113,14 @@ async function subjectFixture(
 				attributionRequired: false },
 		] }),
 		listInstalled: async () => [...byModel].map(([modelId, entries]) => ({
-			modelId, version: entries[0]!.version,
+			modelId, version: entries[0].version,
 			totalBytes: entries.reduce((total, { body }) => total + Buffer.byteLength(body), 0),
 			artifacts: entries.map(({ fileName, body, digest }) => ({ fileName,
 				byteLength: Buffer.byteLength(body), sha256: digest })),
 		})),
 		resolveModelPaths: async (modelId) => Object.fromEntries(
 			(byModel.get(modelId) ?? []).map(({ fileName }) => [
-				fileName.split('.')[0]!, join(root, modelId, fileName),
+				fileName.split('.')[0], join(root, modelId, fileName),
 			]),
 		),
 	});
@@ -135,7 +135,7 @@ async function subjectFixture(
 	return {
 		service,
 		bindings: Object.freeze([...byModel].map(([modelId, entries]) => Object.freeze({
-			modelId, version: entries[0]!.version,
+			modelId, version: entries[0].version,
 			artifactSha256s: Object.freeze(entries.map(({ digest }) => digest).sort()),
 		}))),
 	};
@@ -197,13 +197,13 @@ function writingRuntime(
 		async run(value: AssistanceRuntimeFamilyOperationRequest) {
 			seen.push(value);
 			value.onProgress?.(0.5);
-			await Promise.all(value.outputs.map(({ path }, index) => writeFile(path, bodies[index]!)));
+			await Promise.all(value.outputs.map(({ path }, index) => writeFile(path, bodies[index])));
 			return Object.freeze({
 				outcome: 'completed' as const,
 				outputs: Object.freeze(value.outputs.map(({ reservation }, index) => Object.freeze({
 					claimId: reservation.claimId, role: reservation.role,
 					mediaType: reservation.mediaType,
-					byteLength: Buffer.byteLength(bodies[index]!), sha256: sha256(bodies[index]!),
+					byteLength: Buffer.byteLength(bodies[index]), sha256: sha256(bodies[index]),
 				}))),
 			});
 		},
@@ -314,10 +314,10 @@ test('subject detection resolves exact YuNet and D-FINE bindings into one canoni
 test('subject detection refuses an incomplete, substituted, or wrong-role pair before runtime', async (t) => {
 	const seen: AssistanceRuntimeFamilyOperationRequest[] = [];
 	const valid = await subjectFixture(t, writingRuntime(seen, ['{"frames":[]}']));
-	await assert.rejects(valid.service.run(await subjectRequest(valid.service, [valid.bindings[0]!])),
+	await assert.rejects(valid.service.run(await subjectRequest(valid.service, [valid.bindings[0]])),
 		/exact YuNet|D-FINE|two/iu);
 	await assert.rejects(valid.service.run(await subjectRequest(valid.service, [
-		valid.bindings[0]!, { ...valid.bindings[1]!, modelId: 'substitute-object-detector' },
+		valid.bindings[0], { ...valid.bindings[1], modelId: 'substitute-object-detector' },
 	])), /exact YuNet|D-FINE|binding/iu);
 
 	const wrongRole = await subjectFixture(t, writingRuntime(seen, ['{"frames":[]}']),

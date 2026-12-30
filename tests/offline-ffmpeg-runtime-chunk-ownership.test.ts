@@ -29,7 +29,7 @@ function mutatingResponse(bytes: Uint8Array, index: number, contentType: string)
 				controller.enqueue(shared);
 				return;
 			}
-			shared[index] = shared[index]! ^ 1;
+			shared[index] = shared[index] ^ 1;
 			controller.close();
 		},
 	}, { highWaterMark: 0 }), {
@@ -139,7 +139,7 @@ test('a reused runtime chunk cannot change the bytes staged after verification',
 		fetchImpl: fixture('runtime'), store });
 	assert.equal(result.status, 'installed');
 	assert.deepEqual(events, ['begin', 'commit']);
-	const stored = staged.get(FFMPEG_RUNTIME_FILES[0]!.name);
+	const stored = staged.get(FFMPEG_RUNTIME_FILES[0].name);
 	assert.ok(stored);
-	assert.equal(digest(stored), result.release.files[0]!.sha256);
+	assert.equal(digest(stored), result.release.files[0].sha256);
 });

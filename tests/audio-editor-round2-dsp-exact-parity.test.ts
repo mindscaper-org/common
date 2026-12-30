@@ -55,7 +55,7 @@ function fixtures(): Record<string, string> {
 		output[type] = digest(apply(channels, 48000, params));
 		const live = createAudacityLiveProcessor(type, 48000, params);
 		const result = channels.map(channel => new Float32Array(channel.length));
-		for (let start = 0; start < channels[0]!.length; start += 127) {
+		for (let start = 0; start < channels[0].length; start += 127) {
 			live.process(channels.map(channel => channel.subarray(start, start + 127)), result.map(channel => channel.subarray(start, start + 127)));
 		}
 		output[`live-${type}`] = digest(result);
@@ -78,7 +78,7 @@ function fixtures(): Record<string, string> {
 		const result = createFixtureArray(2, () => new Float32Array(renderer.frameCount));
 		let offset = 0;
 		for (let block = renderer.next(127); block; block = renderer.next(127)) {
-			result.forEach((channel, index) => channel.set(block[index]!, offset)); offset += block[0]!.length;
+			result.forEach((channel, index) => channel.set(block[index], offset)); offset += block[0].length;
 		}
 		output[`generator-${type}-${waveform}-${interpolation}`] = digest(result);
 	}
@@ -87,7 +87,7 @@ function fixtures(): Record<string, string> {
 		const result = createFixtureArray(3, () => new Float32Array(renderer.frameCount));
 		let offset = 0;
 		for (let block = renderer.next(129); block; block = renderer.next(129)) {
-			result.forEach((channel, index) => channel.set(block[index]!, offset)); offset += block[0]!.length;
+			result.forEach((channel, index) => channel.set(block[index], offset)); offset += block[0].length;
 		}
 		output[`generator-${type}-${color}`] = digest(result);
 	}
@@ -101,31 +101,31 @@ function fixtures(): Record<string, string> {
 			? createStreamingLinearResampler(48000, rate, channels.length)
 			: createStreamingWindowedSincResampler(48000, rate, channels.length, { radius: 24 })) as { push(input: Float32Array[]): Float32Array[]; finish(): Float32Array[] };
 		const blocks: Float32Array[][] = [];
-		for (let start = 0; start < channels[0]!.length; start += blockSize) blocks.push(resampler.push(channels.map(channel => channel.subarray(start, start + blockSize))));
+		for (let start = 0; start < channels[0].length; start += blockSize) blocks.push(resampler.push(channels.map(channel => channel.subarray(start, start + blockSize))));
 		blocks.push(resampler.finish());
-		const frames = blocks.reduce((total, block) => total + block[0]!.length, 0);
+		const frames = blocks.reduce((total, block) => total + block[0].length, 0);
 		const result = channels.map(() => new Float32Array(frames));
 		let offset = 0;
-		for (const block of blocks) { result.forEach((channel, index) => channel.set(block[index]!, offset)); offset += block[0]!.length; }
+		for (const block of blocks) { result.forEach((channel, index) => channel.set(block[index], offset)); offset += block[0].length; }
 		output[`${kind}-${rate}-${blockSize}`] = digest(result);
 	}
 	for (const mix of [0, .37, 1]) for (const delayType of ['regular', 'bouncing-ball', 'reverse-bouncing-ball']) {
 		const delay = createStandardDelayProcessor({ sampleRate: 8000, channelCount: 3, params: { mix, delayType, echoes: 3, time: .001 } });
 		const result = channels.map(channel => new Float32Array(channel.length));
-		for (let start = 0; start < channels[0]!.length; start += 127) delay.processBlock(channels.map(channel => channel.subarray(start, start + 127)), result.map(channel => channel.subarray(start, start + 127)), Math.min(127, channels[0]!.length - start));
+		for (let start = 0; start < channels[0].length; start += 127) delay.processBlock(channels.map(channel => channel.subarray(start, start + 127)), result.map(channel => channel.subarray(start, start + 127)), Math.min(127, channels[0].length - start));
 		output[`delay-${mix}-${delayType}`] = digest(result);
 	}
 	const filter = createStandardFilterProcessor({ type: 'lowpass-filter', sampleRate: 48000, channelCount: 3, params: { frequency: 997, rolloff: 24 } });
 	const filtered = channels.map(channel => new Float32Array(channel.length));
-	filter.processBlock(channels, filtered, channels[0]!.length);
+	filter.processBlock(channels, filtered, channels[0].length);
 	filter.updateParams({ frequency: '997' });
-	filter.processBlock(channels, filtered, channels[0]!.length);
+	filter.processBlock(channels, filtered, channels[0].length);
 	output.filter = digest(filtered);
 	for (const channelCount of [1, 2, 3]) {
 		const source = channels.slice(0, channelCount);
 		const vocoder = createVocoderProcessor({ sampleRate: 48000, channelCount, params: { bands: 12, noiseLevel: 17 } });
 		const result = source.map(channel => new Float32Array(channel.length));
-		vocoder.processBlock(source, result, source[0]!.length);
+		vocoder.processBlock(source, result, source[0].length);
 		output[`vocoder-${channelCount}`] = digest(result);
 	}
 	for (const ratio of [1, 6]) {

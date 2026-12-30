@@ -247,8 +247,8 @@ test('native import IPC grants original authority and releases it through owner-
 		ownerFor: () => OWNER, pendingOpenProjects: {}, windowFor: () => null,
 	});
 	const selected = await handlers.get(IPC.chooseFiles)!({}, { purpose: 'audio' }) as Array<{ originalFile: { id: string; name: string } }>;
-	assert.equal(selected[0]!.originalFile.name, 'original.wav');
-	assert.ok(await handlers.get(IPC.prepareOriginalOverwrite)!({}, selected[0]!.originalFile.id));
-	assert.equal(await handlers.get(IPC.releaseOriginalFile)!({}, selected[0]!.originalFile.id), true);
+	assert.equal(selected[0].originalFile.name, 'original.wav');
+	assert.ok(await handlers.get(IPC.prepareOriginalOverwrite)!({}, selected[0].originalFile.id));
+	assert.equal(await handlers.get(IPC.releaseOriginalFile)!({}, selected[0].originalFile.id), true);
 	await assert.rejects(async () => handlers.get(IPC.prepareOriginalOverwrite)!({}, '/tmp/foreign.wav'), /opaque/iu);
 });

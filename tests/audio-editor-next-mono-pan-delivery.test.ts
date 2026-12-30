@@ -70,7 +70,7 @@ for (const pan of [{ track: 1, master: 0 }, { track: -1, master: 0 }, { track: 0
 			for (const frame of [3_000, 12_000, 21_000]) {
 				const trackPan = pan.automated ? -1 + 2 * frame / 24_000 : pan.track;
 				const expected = .1 * fold(trackPan) * fold(pan.master);
-				assert.ok(expected > .03); assert.ok(Math.abs(output.getChannelData(0)[frame]! - expected) < 1e-5, `frame ${frame}, expected ${expected}`);
+				assert.ok(expected > .03); assert.ok(Math.abs(output.getChannelData(0)[frame] - expected) < 1e-5, `frame ${frame}, expected ${expected}`);
 			}
 		});
 	});

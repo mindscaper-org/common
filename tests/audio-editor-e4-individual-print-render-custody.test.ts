@@ -64,11 +64,11 @@ function originalProject([position, gain, mixDown, width, control]: Profile) {
 function closeProgramme(actual: readonly Float32Array[], expected: readonly Float32Array[], scale = 1, label = 'programme'): void {
 	assert.equal(actual.length, expected.length, `${label} channels`);
 	for (let channel = 0; channel < expected.length; channel++) {
-		assert.equal(actual[channel]!.length, expected[channel]!.length, `${label} frames`);
-		for (let frame = 0; frame < expected[channel]!.length; frame++) {
-			const reference = expected[channel]![frame]! * scale;
-			if (!(Math.abs(actual[channel]![frame]! - reference) < .0001))
-				assert.fail(`${label} channel${channel}/frame${frame}: ${actual[channel]![frame]} versus ${reference}`);
+		assert.equal(actual[channel].length, expected[channel].length, `${label} frames`);
+		for (let frame = 0; frame < expected[channel].length; frame++) {
+			const reference = expected[channel][frame] * scale;
+			if (!(Math.abs(actual[channel][frame] - reference) < .0001))
+				assert.fail(`${label} channel${channel}/frame${frame}: ${actual[channel][frame]} versus ${reference}`);
 		}
 	}
 }
@@ -76,7 +76,7 @@ function closeProgramme(actual: readonly Float32Array[], expected: readonly Floa
 function peak(pcm: readonly Float32Array[]): number {
 	let maximum = 0;
 	// Original browser window9600..28800 contains interleaved stereo samples.
-	for (let frame = 4800; frame < 14_400; frame++) for (const channel of pcm) maximum = Math.max(maximum, Math.abs(channel[frame]!));
+	for (let frame = 4800; frame < 14_400; frame++) for (const channel of pcm) maximum = Math.max(maximum, Math.abs(channel[frame]));
 	return maximum;
 }
 
@@ -129,23 +129,23 @@ for (const profile of PROFILES) {
 				const amplitude = .25 * (gain * (width === 1 ? Math.SQRT1_2 : 1) + (position === 'pre-fader' ? .2 : gain * .2));
 				assert.ok(Math.abs(peak(before) - amplitude) < .0001, `independent original peak ${peak(before)} versus ${amplitude}`);
 				for (let channel = 0; channel < 2; channel++) for (let frame = 0; frame < FRAMES; frame++) {
-					const expected = ORIGINAL_PCM[frame]! * amplitude / .25;
-					if (!(Math.abs(before[channel]![frame]! - expected) < .0001)) assert.fail(`independent routing channel${channel}/frame${frame}: ${before[channel]![frame]} versus ${expected}`);
+					const expected = ORIGINAL_PCM[frame] * amplitude / .25;
+					if (!(Math.abs(before[channel][frame] - expected) < .0001)) assert.fail(`independent routing channel${channel}/frame${frame}: ${before[channel][frame]} versus ${expected}`);
 				}
 			} else if (control === 'automation' || control === 'sibling') {
 				const stripGain = control === 'automation' ? .25 : gain;
 				const factors = [stripGain * Math.cos(.4 * Math.PI / 2) + .2,
 					stripGain * (1 + Math.sin(.4 * Math.PI / 2)) + .2];
 				for (let channel = 0; channel < 2; channel++) for (let frame = 0; frame < FRAMES; frame++) {
-					const expected = ORIGINAL_PCM[frame]! * factors[channel]!;
-					if (!(Math.abs(before[channel]![frame]! - expected) < .0001)) assert.fail(`independent strip/channel${channel}/frame${frame}: ${before[channel]![frame]} versus ${expected}`);
+					const expected = ORIGINAL_PCM[frame] * factors[channel];
+					if (!(Math.abs(before[channel][frame] - expected) < .0001)) assert.fail(`independent strip/channel${channel}/frame${frame}: ${before[channel][frame]} versus ${expected}`);
 				}
 			} else {
 				assert.ok(peak(before) > .01, 'the original real Reverb programme is audible');
 				let wetDifference = 0;
 				for (const channel of before) for (let frame = 0; frame < FRAMES; frame++) {
-					const dry = ORIGINAL_PCM[frame]! * (gain * (width === 1 ? Math.SQRT1_2 : 1) + .2);
-					wetDifference = Math.max(wetDifference, Math.abs(channel[frame]! - dry));
+					const dry = ORIGINAL_PCM[frame] * (gain * (width === 1 ? Math.SQRT1_2 : 1) + .2);
+					wetDifference = Math.max(wetDifference, Math.abs(channel[frame] - dry));
 				}
 				assert.ok(wetDifference > .001, 'the shipping Convolver must change the independently known dry programme');
 			}
@@ -166,7 +166,7 @@ for (const profile of PROFILES) {
 				assert.deepEqual([clip.fadeInFrames, clip.fadeOutFrames], [0, 0]);
 				const source = project.sources.find(value => value.id === clip.sourceId); assert.ok(source && source.kind === 'audio');
 				assert.deepEqual([source.sampleRate, source.channelCount], [RATE, mixDown ? 2 : width]);
-				const stored = await readCustodyPcm(store, source); assert.equal(stored[0]!.length, source.frameCount);
+				const stored = await readCustodyPcm(store, source); assert.equal(stored[0].length, source.frameCount);
 				assert.ok(peak(stored) > .01, 'actual derived sourcewriter persisted sounding PCM');
 				if (control !== 'reverb') {
 					const scale = mixDown ? gain + .2 : position === 'post-fader' ? gain : 1;

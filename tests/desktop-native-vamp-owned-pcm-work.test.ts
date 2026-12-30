@@ -25,12 +25,12 @@ test('the real session and persistent native helper clone owned PCM over the Ele
 	const recorded = registry.recordLibrary(observation);
 	assert.equal(recorded.status, 'recorded');
 	if (recorded.status !== 'recorded') throw new Error('recording failed');
-	const installationId = recorded.analyzers[0]!.installationId; registry.allow(installationId);
+	const installationId = recorded.analyzers[0].installationId; registry.allow(installationId);
 	let observedPlanes: readonly Float32Array[] = [];
 	const run = createNativePersistentVampAnalyzerJobRunner({ addonPath: '/unused', addonSha256: 'a'.repeat(64),
 		hashFile: async () => ({ sha256: observation.librarySha256, byteLength: 4096, identity: observation.identity }),
 		loadAddon: async () => ({ openExactAnalyzer: async () => 1,
-			configureAnalyzer: async () => ({ outputs: observation.descriptors[0]!.outputs }),
+			configureAnalyzer: async () => ({ outputs: observation.descriptors[0].outputs }),
 			processAnalyzerPcm: async (_instance: number, chunk: { channels: readonly Float32Array[] }) => {
 				observedPlanes = chunk.channels;
 				return [{ outputId: 'events', timestamp: { seconds: 0, nanoseconds: 0 }, duration: null, values: [0.5], label: 'event' }];
@@ -69,7 +69,7 @@ test('the real session and persistent native helper clone owned PCM over the Ele
 	const result = await sessions.pushPcm(owner, { sessionId: started.sessionId, startFrame: 0, channels });
 	assert.equal(copies, 2);
 	assert.deepEqual(observedPlanes, channels);
-	assert.equal(channels[0]!.byteLength, 65536 * 4);
-	assert.equal(result.features[0]!.values[0], 0.5);
+	assert.equal(channels[0].byteLength, 65536 * 4);
+	assert.equal(result.features[0].values[0], 0.5);
 	await sessions.finish(owner, { sessionId: started.sessionId });
 });

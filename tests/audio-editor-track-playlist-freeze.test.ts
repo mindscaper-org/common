@@ -19,8 +19,8 @@ test('freezing the active playlist permits an empty inactive alternative and pre
 	project = installed.project;
 	const { freeze } = installed;
 	assert.ok(validateSoundscaperProject(project));
-	assert.deepEqual(project.tracks[0]!.audioFreeze, freeze);
-	assert.deepEqual(readTrackPlaylists(project)[0]!.playlists.find(playlist => playlist.id === 'empty')!.state!.clips, []);
+	assert.deepEqual(project.tracks[0].audioFreeze, freeze);
+	assert.deepEqual(readTrackPlaylists(project)[0].playlists.find(playlist => playlist.id === 'empty')!.state!.clips, []);
 	project = applySoundscaperProjectCommand(project, { type: 'audio-freeze/remove', trackId: 'voice', expectedFreeze: freeze });
 	project = applySoundscaperProjectCommand(project, { type: 'track/playlist-activate', trackId: 'voice', id: 'empty' });
 	assert.equal(project.clips.length, 0);
@@ -33,7 +33,7 @@ test('unfreeze retains the rendered source required by a named frozen snapshot',
 	const unfrozen = applySoundscaperProjectCommand(saved, { type: 'audio-freeze/remove', trackId: 'voice', expectedFreeze: freeze });
 	assert.ok(unfrozen.sources.some(source => source.id === 'frozen'));
 	const restored = applySoundscaperProjectCommand(unfrozen, { type: 'project/snapshot-restore', id: 'saved' });
-	assert.deepEqual(restored.tracks[0]!.audioFreeze, freeze);
+	assert.deepEqual(restored.tracks[0].audioFreeze, freeze);
 });
 
 test('committing a frozen playlist retains editable source media owned by its alternative', () => {
@@ -45,7 +45,7 @@ test('committing a frozen playlist retains editable source media owned by its al
 		derivedClip: createAudioClip({ id: 'committed', sourceId: 'frozen', durationFrames: 512, sourceDurationFrames: 512 }) });
 	assert.ok(committed.sources.some(source => source.id === 'source'));
 	const restored = applySoundscaperProjectCommand(committed, { type: 'track/playlist-activate', trackId: 'voice', id: 'original' });
-	assert.equal(restored.clips[0]!.sourceId, 'source');
+	assert.equal(restored.clips[0].sourceId, 'source');
 });
 
 function baseProject() {
@@ -56,7 +56,7 @@ function freezeProject(project: ReturnType<typeof createSoundscaperProject>) {
 	const sha = 'ab'.repeat(32);
 	const identities = [{ sourceId: 'source', contentSha256: sha }];
 	const digests = computeAudioTrackFreezeDigestsV1({ sampleRate: 48000, renderStartFrame: 0, renderFrameCount: 512,
-		track: project.tracks[0]!, clips: project.clips, sourceContentIdentities: identities,
+		track: project.tracks[0], clips: project.clips, sourceContentIdentities: identities,
 		automationLanes: project.automationLanes, tempoMap: project.tempoMap });
 	const freeze = { schemaVersion: 1 as const, derivedSourceId: 'frozen', ...digests, renderStartFrame: 0,
 		renderFrameCount: 512, capturePosition: 'post-insert-pre-strip' as const };

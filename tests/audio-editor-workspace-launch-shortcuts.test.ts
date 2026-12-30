@@ -195,5 +195,5 @@ test('the workspace hands the lifecycle the dialog state its shortcut needs, and
 	);
 	const lifecycleCall = /useAudioEditorWorkspaceLifecycle\(\{([^}]*)\}\)/u.exec(workspace);
 	assert.ok(lifecycleCall, 'the workspace calls the lifecycle hook');
-	assert.match(lifecycleCall[1]!, /\bsetDialog,/u, 'the project picker needs the workspace dialog state');
+	assert.match(lifecycleCall[1], /\bsetDialog,/u, 'the project picker needs the workspace dialog state');
 });

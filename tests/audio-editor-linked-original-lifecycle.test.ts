@@ -337,7 +337,7 @@ test('cleanup validates durable references without allocating copies it never us
 	})), true);
 	assert.equal(copies, 0);
 	assert.equal(await fixture.lifecycle.maintainOpenedProject('project-a', () => ({
-		durableSourceReferences: [durable[0]!, durable[0]!],
+		durableSourceReferences: [durable[0], durable[0]],
 		removedLocatorReferences: [],
 		settledTransientBindings: [],
 	})), false);

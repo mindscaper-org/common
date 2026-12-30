@@ -18,7 +18,7 @@ function routingProject(count: number) {
 test('R01 DAWproject exports share normalized bus and send identities across channel routes', context => {
 	const captured: ReturnType<typeof createDawprojectExport>[] = [];
 	const count = visits('find', () => { captured.push(createDawprojectExport({ project: routingProject(160) })); });
-	const result = captured[0]!;
+	const result = captured[0];
 	const digest = createHash('sha256').update(result.projectXml).update(JSON.stringify(result.report)).digest('hex');
 	context.diagnostic(`R01 Array.find visits: ${count}; exact XML/report digest: ${digest}`);
 	assert.equal(digest, '49452b646f1b740e64264b55d9cc5acf5ca40ccf26961287203e11d127eca10d');
@@ -29,10 +29,10 @@ test('R01 DAWproject exports share normalized bus and send identities across cha
 
 test('R01 each export reflects replacement routing and string-key collisions safely', () => {
 	const project = routingProject(2);
-	project.mixer.groups[1]!.id = '__proto__';
-	assert.equal(Reflect.set(project.mixer.routes['track-0']!, 'groupId', '__proto__'), true);
+	project.mixer.groups[1].id = '__proto__';
+	assert.equal(Reflect.set(project.mixer.routes['track-0'], 'groupId', '__proto__'), true);
 	const first = createDawprojectExport({ project });
-	project.mixer.groups[1]!.name = 'Replacement bus';
+	project.mixer.groups[1].name = 'Replacement bus';
 	const second = createDawprojectExport({ project });
 	assert.match(first.projectXml, /name="Bus 1"/u);
 	assert.doesNotMatch(first.projectXml, /Replacement bus/u);

@@ -38,7 +38,7 @@ void test('an unrelated drag keeps a dense row projection stable without rereadi
 	}
 	renderToString(<Harness />);
 	assert.equal(observed.length, 2);
-	assert.equal(observed[0]!.projection, observed[1]!.projection);
+	assert.equal(observed[0].projection, observed[1].projection);
 	assert.equal(updateReads, 0, 'no offscreen/static geometry is revisited for another track drag');
 });
 

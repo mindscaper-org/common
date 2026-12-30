@@ -24,7 +24,7 @@ const NOW = '2026-08-12T12:00:00.000Z';
 test('an audition resumed by output replacement retains the next Pause action', async () => {
 	const fixture = compositionFixture();
 	await fixture.composition.auditionTake('group-a', 'take-b');
-	const engine = fixture.previewEngines[0]!;
+	const engine = fixture.previewEngines[0];
 	engine.emit('paused');
 	engine.emit('playing');
 	assert.equal((await fixture.composition.auditionTake('group-a', 'take-b')).state, 'paused');
@@ -44,7 +44,7 @@ test('take flatten statuses carry owned identities while published media names s
 	await fixture.composition.flatten('group-a');
 	assert.deepEqual(statuses.map(({ message }) => message), ['Rendu de la compilation', 'Compilation aplatie']);
 	assert.deepEqual(statuses.map(({ localization }) => localization?.key), ['ui.takeComp.rendering', 'ui.takeComp.flattened']);
-	assert.equal(formatPresentationMessage({ 'ui.takeComp.flattened': 'Zusammenstellung gerendert' }, statuses[1]!.localization!),
+	assert.equal(formatPresentationMessage({ 'ui.takeComp.flattened': 'Zusammenstellung gerendert' }, statuses[1].localization!),
 		'Zusammenstellung gerendert');
 	assert.equal(fixture.project().clips.at(-1)?.title, 'group-a — flattened take');
 	assert.deepEqual(fixture.persistedProvenance?.contributions.map(({ id }) => id), ['source-a']);
@@ -63,9 +63,9 @@ test('take and lane audition use an isolated exact-source preview and toggle wit
 	});
 	assert.equal(fixture.playbackStops, 1);
 	assert.equal(fixture.previewEngines.length, 1);
-	const loaded = fixture.previewEngines[0]!.loaded.at(-1) as AudioEditorProjectV17;
+	const loaded = fixture.previewEngines[0].loaded.at(-1) as AudioEditorProjectV17;
 	assert.deepEqual(loaded.sources.map(({ id }) => id), ['source-b']);
-	assert.deepEqual(fixture.previewEngines[0]!.chunkInputs.at(-1), new Map([['source-b', { sourceId: 'source-b' }]]));
+	assert.deepEqual(fixture.previewEngines[0].chunkInputs.at(-1), new Map([['source-b', { sourceId: 'source-b' }]]));
 	assert.deepEqual(loaded.clips.map((clip) => ({
 		sourceId: clip.sourceId,
 		timelineStartFrame: clip.timelineStartFrame,
@@ -78,16 +78,16 @@ test('take and lane audition use an isolated exact-source preview and toggle wit
 
 	const paused = await fixture.composition.auditionTake('group-a', 'take-b');
 	assert.equal(paused.state, 'paused');
-	assert.equal(fixture.previewEngines[0]!.pauseCount, 1);
+	assert.equal(fixture.previewEngines[0].pauseCount, 1);
 	const lane = await fixture.composition.auditionLane('group-a', 'lane-a');
 	assert.deepEqual(lane.takeIds, ['take-a']);
 	assert.equal(lane.state, 'playing');
 	assert.deepEqual(prepared, [['source-b'], ['source-a']]);
-	assert.deepEqual(fixture.previewEngines[0]!.chunkInputs.at(-1), new Map([['source-a', { sourceId: 'source-a' }]]));
-	assert.equal(fixture.previewEngines[0]!.stopCount, 1);
+	assert.deepEqual(fixture.previewEngines[0].chunkInputs.at(-1), new Map([['source-a', { sourceId: 'source-a' }]]));
+	assert.equal(fixture.previewEngines[0].stopCount, 1);
 	await fixture.composition.dispose();
-	assert.equal(fixture.previewEngines[0]!.stopCount, 2);
-	assert.equal(fixture.previewEngines[0]!.disposeCount, 1);
+	assert.equal(fixture.previewEngines[0].stopCount, 2);
+	assert.equal(fixture.previewEngines[0].disposeCount, 1);
 });
 
 test('stopping an audition aborts pending source preparation before the isolated player starts', async () => {
@@ -149,7 +149,7 @@ test('an audition resolves clip titles from the selected source inventory', asyn
 
 test('whole-lane audition resolves its takes without a fresh search for each ID', async () => {
 	const base = project(false);
-	const group = base.takeGroups[0]!;
+	const group = base.takeGroups[0];
 	const takes = createFixtureArray(64, (index) => ({
 		...group.takes[0], id: `multi-take-${String(index).padStart(2, '0')}`, sourceStartSample: index,
 	}));
@@ -200,11 +200,11 @@ test('an audition stops after flatten publication even if its success status thr
 test('a retired take-comp preview engine cannot overwrite its replacement with a late state event', async () => {
 	const fixture = compositionFixture();
 	await fixture.composition.auditionTake('group-a', 'take-b');
-	const retired = fixture.previewEngines[0]!;
+	const retired = fixture.previewEngines[0];
 	await fixture.composition.dispose();
 
 	await fixture.composition.auditionTake('group-a', 'take-b');
-	const replacement = fixture.previewEngines[1]!;
+	const replacement = fixture.previewEngines[1];
 	retired.emit('stopped');
 	const paused = await fixture.composition.auditionTake('group-a', 'take-b');
 
@@ -219,7 +219,7 @@ for (const stop of ['action', 'engine'] as const) {
 	test(`a late pause cannot resume an audition stopped by the ${stop}`, async () => {
 		const fixture = compositionFixture();
 		await fixture.composition.auditionTake('group-a', 'take-b');
-		const engine = fixture.previewEngines[0]!;
+		const engine = fixture.previewEngines[0];
 		if (stop === 'action') await fixture.composition.stopAudition();
 		else engine.emit('stopped');
 		engine.emit('paused');
@@ -272,12 +272,12 @@ test('range promotion supplies exact split identities and boundary edits remain 
 		{ takeId: 'take-b', startSample: 200, endSample: 300 },
 		{ takeId: 'take-a', startSample: 300, endSample: 500 },
 	]);
-	const [left, promoted, right] = fixture.project().takeGroups[0]!.compRegions;
+	const [left, promoted, right] = fixture.project().takeGroups[0].compRegions;
 	fixture.composition.editSharedCompBoundary('group-a', {
-		leftRegionId: left!.id, rightRegionId: promoted!.id, boundarySample: 225,
+		leftRegionId: left.id, rightRegionId: promoted.id, boundarySample: 225,
 	});
 	fixture.composition.editCompBoundary('group-a', {
-		regionId: right!.id, edge: 'start', boundarySample: 325,
+		regionId: right.id, edge: 'start', boundarySample: 325,
 	});
 	assert.equal(fixture.commands.length, 3);
 	assert.deepEqual(fixture.project().takeGroups[0]?.compRegions.map(({ startSample, endSample }) => (
@@ -289,7 +289,7 @@ test('flatten renders only the comp partition, persists exact media, and publish
 	const fixture = compositionFixture();
 	const result = await fixture.composition.flatten('group-a');
 	assert.equal(fixture.renderedProjects.length, 1);
-	const rendered = fixture.renderedProjects[0]!;
+	const rendered = fixture.renderedProjects[0];
 	assert.deepEqual(rendered.clips.map((clip) => ({
 		sourceId: clip.sourceId,
 		timelineStartFrame: clip.timelineStartFrame,
@@ -313,7 +313,7 @@ test('flatten renders only the comp partition, persists exact media, and publish
 
 test('flatten reads the exact source offset for a late comp region', async () => {
 	const initial = project(false);
-	const group = initial.takeGroups[0]!;
+	const group = initial.takeGroups[0];
 	const endSample = Number.MAX_SAFE_INTEGER;
 	const startSample = endSample - 400;
 	const shifted = createAudioEditorProjectV17({

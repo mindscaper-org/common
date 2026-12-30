@@ -18,7 +18,7 @@ test('DTS source-clock hints require complete consistent core framing and respec
 	for (const input of [bytes.subarray(0, 17), bytes.subarray(0, bytes.length - 1), new Uint8Array([...bytes, 0]),
 		new Uint8Array(bytes.length)]) assert.equal(inspectDtsAudioSampleRate(input), null);
 	for (const [offset, mask] of [[0, 128], [4, 128], [9, 16], [10, 16], [10, 32], [1884 + 8, 4]] as const) {
-		const changed = bytes.slice(); changed[offset]! ^= mask;
+		const changed = bytes.slice(); changed[offset] ^= mask;
 		assert.equal(inspectDtsAudioSampleRate(changed), null);
 	}
 });

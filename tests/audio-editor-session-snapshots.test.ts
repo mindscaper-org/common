@@ -26,15 +26,15 @@ test('snapshots save detached named editing states sharing the source inventory'
 	const original = fixture();
 	const saved = applySoundscaperProjectCommand(original, create, { now: NOW });
 	assert.equal(readSessionSnapshots(original).length, 0);
-	const snapshot = readSessionSnapshots(saved)[0]!;
+	const snapshot = readSessionSnapshots(saved)[0];
 	assert.equal(snapshot.name, 'Before edits');
 	assert.deepEqual(snapshot.sourceIds, ['source']);
 	assert.equal(Object.hasOwn(snapshot.state, 'sources'), false);
 	assert.equal(Object.hasOwn(snapshot.state.metadata as object, 'sessionSnapshots'), false);
 	assert.equal(saved.sources.length, 1);
 	const changed = applySoundscaperProjectCommand(saved, { type: 'track/update', trackId: 'track', changes: { gain: 0.25 } });
-	assert.equal(snapshotProjectState(changed, snapshot).tracks[0]!.gain, 1);
-	assert.equal(changed.tracks[0]!.gain, 0.25);
+	assert.equal(snapshotProjectState(changed, snapshot).tracks[0].gain, 1);
+	assert.equal(changed.tracks[0].gain, 0.25);
 });
 
 test('snapshot-only media survives compaction, bounded revision pruning and source cleanup', async context => {
@@ -52,7 +52,7 @@ test('snapshot-only media survives compaction, bounded revision pruning and sour
 	await store.pruneUnreferencedSources({ minimumAgeMs: 0 });
 	assert.ok(await store.getSourceMetadata('source'));
 	const restored = applySoundscaperProjectCommand((await store.loadProject(project.id))!, { type: 'project/snapshot-restore', id: create.id });
-	assert.equal(restored.clips[0]!.sourceId, 'source');
+	assert.equal(restored.clips[0].sourceId, 'source');
 	assert.equal(restored.title, 'Edit 3');
 	assert.equal(restored.revision, project.revision + 1);
 	project = applySoundscaperProjectCommand(project, { type: 'project/snapshot-remove', id: create.id });
@@ -75,7 +75,7 @@ test('IndexedDB reload preserves snapshot-only sources without writing another a
 	await store.saveProject(project);
 	await store.pruneUnreferencedSources({ minimumAgeMs: 0 });
 	const reopened = await store.loadProject(project.id);
-	assert.equal(readSessionSnapshots(reopened)[0]!.name, 'Before edits');
+	assert.equal(readSessionSnapshots(reopened)[0].name, 'Before edits');
 	assert.equal((await store.getSourceMetadata('source'))!.sourceToken, before!.sourceToken);
 	assert.equal((await store.listSources()).length, 1);
 });
@@ -86,9 +86,9 @@ test('restoring is undoable and keeps all named alternatives', () => {
 	history = executeSoundscaperProjectCommand(history, { type: 'track/update', trackId: 'track', changes: { gain: 0.25 } });
 	history = executeSoundscaperProjectCommand(history, { ...create, id: 'snapshot-2', name: 'Quiet' });
 	history = executeSoundscaperProjectCommand(history, { type: 'project/snapshot-restore', id: create.id });
-	assert.equal(history.present.tracks[0]!.gain, 1);
+	assert.equal(history.present.tracks[0].gain, 1);
 	assert.equal(readSessionSnapshots(history.present).length, 2);
-	assert.equal(undoSoundscaperProjectCommand(history).present.tracks[0]!.gain, 0.25);
+	assert.equal(undoSoundscaperProjectCommand(history).present.tracks[0].gain, 0.25);
 });
 
 test('restoring the already-active snapshot does not take Undo away from the previous edit', () => {
@@ -100,7 +100,7 @@ test('restoring the already-active snapshot does not take Undo away from the pre
 	const revision = history.present.revision;
 	history = executeSoundscaperProjectCommand(history, restore);
 	assert.equal(history.present.revision, revision);
-	assert.equal(undoSoundscaperProjectCommand(history).present.tracks[0]!.gain, .25);
+	assert.equal(undoSoundscaperProjectCommand(history).present.tracks[0].gain, .25);
 });
 
 test('rewriting one source leaves unrelated snapshot audio with a legal name matching an object member', () => {
@@ -125,18 +125,18 @@ test('rewritten source generations retain original snapshot audio and can be res
 	(original.sources[0] as Record<string, unknown>).frameCount = 8;
 	(original.clips[0] as Record<string, unknown>).sourceStartFrame = 2;
 	let project = applySoundscaperProjectCommand(original, create);
-	const before = project.sources[0]!;
+	const before = project.sources[0];
 	project = applySoundscaperProjectCommand(project, { type: 'source/rewrite-media', sourceId: 'source',
 		changes: { storageKey: 'trimmed', frameCount: 4 },
 		clips: [{ clipId: 'clip', sourceStartFrame: 0 }],
 	});
 	assert.equal(project.sources.find(source => source.id === 'source')!.storageKey, 'trimmed');
-	assert.equal(snapshotProjectState(project, readSessionSnapshots(project)[0]!).sources[0]!.storageKey, before.storageKey);
+	assert.equal(snapshotProjectState(project, readSessionSnapshots(project)[0]).sources[0].storageKey, before.storageKey);
 	project = applySoundscaperProjectCommand(project, { ...create, id: 'trimmed-state', name: 'Trimmed' });
 	project = applySoundscaperProjectCommand(project, { type: 'project/snapshot-restore', id: create.id });
-	assert.equal(project.sources.find(source => source.id === project.clips[0]!.sourceId)!.storageKey, 'source');
+	assert.equal(project.sources.find(source => source.id === project.clips[0].sourceId)!.storageKey, 'source');
 	project = applySoundscaperProjectCommand(project, { type: 'project/snapshot-restore', id: 'trimmed-state' });
-	assert.equal(project.sources.find(source => source.id === project.clips[0]!.sourceId)!.storageKey, 'trimmed');
+	assert.equal(project.sources.find(source => source.id === project.clips[0].sourceId)!.storageKey, 'trimmed');
 	assert.equal(project.sources.length, 2, 'restoring shares each physical source generation once');
 });
 
@@ -147,8 +147,8 @@ test('snapshot commands in a batch capture the intermediate state and increment 
 		{ type: 'track/update', trackId: 'track', changes: { gain: 0.2 } },
 	] });
 	assert.equal(result.revision, initial.revision + 1);
-	assert.equal(result.tracks[0]!.gain, 0.2);
-	assert.equal(snapshotProjectState(result, readSessionSnapshots(result)[0]!).tracks[0]!.gain, 0.4);
+	assert.equal(result.tracks[0].gain, 0.2);
+	assert.equal(snapshotProjectState(result, readSessionSnapshots(result)[0]).tracks[0].gain, 0.4);
 });
 
 test('snapshot names, identity, nesting and missing media are validated', () => {
@@ -160,10 +160,10 @@ test('snapshot names, identity, nesting and missing media are validated', () => 
 	missing.sources = [];
 	assert.throws(() => validateSoundscaperProject(missing));
 	const nested = structuredClone(project);
-	(readSessionSnapshots(nested)[0]!.state.metadata as Record<string, unknown>).sessionSnapshots = [];
+	(readSessionSnapshots(nested)[0].state.metadata as Record<string, unknown>).sessionSnapshots = [];
 	assert.throws(() => validateSoundscaperProject(nested), /nested|snapshot/iu);
 	const renamed = applySoundscaperProjectCommand(project, { type: 'project/snapshot-rename', id: create.id, name: ' Original ' });
-	assert.equal(readSessionSnapshots(renamed)[0]!.name, 'Original');
+	assert.equal(readSessionSnapshots(renamed)[0].name, 'Original');
 	const removed = applySoundscaperProjectCommand(renamed, { type: 'project/snapshot-remove', id: create.id });
 	assert.deepEqual(readSessionSnapshots(removed), []);
 });
@@ -185,10 +185,10 @@ test('Scape save/reopen retains snapshots and remaps their shared audio once on 
 	assert.equal(readSessionSnapshots(reopened).length, 1);
 	const restored = applySoundscaperProjectCommand(reopened, { type: 'project/snapshot-restore', id: create.id });
 	assert.equal(restored.sources.length, 1);
-	assert.notEqual(restored.clips[0]!.sourceId, 'source');
-	assert.equal(restored.clips[0]!.sourceId, restored.sources[0]!.id);
+	assert.notEqual(restored.clips[0].sourceId, 'source');
+	assert.equal(restored.clips[0].sourceId, restored.sources[0].id);
 	const chunks = [];
-	for await (const chunk of recipient.readSourceChunks(restored.sources[0]!.storageKey)) chunks.push(chunk.channels[0]);
+	for await (const chunk of recipient.readSourceChunks(restored.sources[0].storageKey)) chunks.push(chunk.channels[0]);
 	assert.deepEqual(chunks, [pcm]);
 });
 
@@ -212,7 +212,7 @@ test('trimmed and original snapshots reopen from one archive with exactly two sh
 	const imported = await runtime.importScapeProject(archive.blob, recipient);
 	for (const [id, expected] of [[create.id, pcm], ['trimmed-state', pcm.slice(2, 6)]] as const) {
 		const restored = applySoundscaperProjectCommand(imported.project, { type: 'project/snapshot-restore', id });
-		const source = restored.sources.find(candidate => candidate.id === restored.clips[0]!.sourceId)!;
+		const source = restored.sources.find(candidate => candidate.id === restored.clips[0].sourceId)!;
 		const chunk = await recipient.readSourceChunk(source.storageKey, 0);
 		assert.deepEqual(chunk.channels[0], expected);
 	}

@@ -34,7 +34,7 @@ test('admitted packets match actual original serial offline DSP and public ports
 		packet++; return { channels: await runSelectionEffectChain(request.steps, [...request.channels], request.sampleRate, applyAudioSelectionEffectAsync) };
 	});
 	assert.equal(serial, 0); assert.equal(packet, 1); assert.deepEqual(actual, expected);
-	for (const [index, channel] of actual.entries()) assert.deepEqual(new Uint8Array(channel.buffer), new Uint8Array(expected[index]!.buffer));
+	for (const [index, channel] of actual.entries()) assert.deepEqual(new Uint8Array(channel.buffer), new Uint8Array(expected[index].buffer));
 });
 
 test('stale authority prevents packets and prevents a completed packet reaching its next step', async () => {

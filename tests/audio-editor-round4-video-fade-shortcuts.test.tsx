@@ -39,7 +39,7 @@ test('video fade keyboard ownership preserves workspace modifiers and its native
 	await act(async () => reactProps(fade).onKeyDown?.({ currentTarget: fade, key: 'ArrowRight',
 		preventDefault: () => { prevented += 1; }, stopPropagation: () => { stopped += 1; } }));
 	assert.equal(stopped, 1); assert.equal(prevented, 1); assert.equal(commits.length, 1);
-	const keyframes = normalizeVideoKeyframeCurves(commits[0]!.keyframes,
+	const keyframes = normalizeVideoKeyframeCurves(commits[0].keyframes,
 		{ duration: 120, composition: clip.videoComposition, videoEffects: [] });
 	assert.equal(readVideoFadeEnvelope({ ...clip, videoKeyframes: keyframes })?.fadeInFrames, 1);
 });

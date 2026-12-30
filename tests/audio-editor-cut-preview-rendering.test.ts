@@ -38,7 +38,7 @@ test('joined offline input schedules original source and envelope windows on one
 		assert.equal(contexts.length, 1, 'all original source windows share one processing graph');
 		const channels = audioBufferChannels(rendered);
 		assert.equal(channels[0]?.length, 72_000);
-		assert.deepEqual(contexts[0]!.bufferSources.map(source => source.started), [[0, 0, .5], [.5, 1, 1]]);
+		assert.deepEqual(contexts[0].bufferSources.map(source => source.started), [[0, 0, .5], [.5, 1, 1]]);
 		assert.equal(channels[0]?.[12_000], .25);
 		assert.equal(channels[0]?.[48_000], .125, 'the second input keeps its original authored .5 envelope');
 	} finally { await engine.dispose(); }
@@ -62,7 +62,7 @@ test('native plug-in delegation retains joined intervals and admits the joined o
 		assert.equal(channels[0]?.length, 72_000);
 		assert.equal(channels[0]?.[71_999], .125);
 		assert.equal(calls.length, 1);
-		assert.deepEqual(calls[0]!.joinedRanges, ranges);
+		assert.deepEqual(calls[0].joinedRanges, ranges);
 	} finally { await engine.dispose(); }
 });
 
@@ -78,8 +78,8 @@ test('joined rendering warms up before the first retained window and crops the s
 		const rendered = await engine.renderMix({ startFrame: 48_000, endFrame: 96_000,
 			joinedRanges: [{ startFrame: 48_000, endFrame: 60_000 }, { startFrame: 84_000, endFrame: 96_000 }] });
 		assert.equal(audioBufferChannels(rendered)[0]?.length, 24_000);
-		assert.equal(contexts[0]!.length, 36_000, 'one quarter-second of echo history precedes the joined capture');
-		assert.deepEqual(contexts[0]!.bufferSources.map(source => source.started), [[0, .75, .5], [.5, 1.75, .25]]);
+		assert.equal(contexts[0].length, 36_000, 'one quarter-second of echo history precedes the joined capture');
+		assert.deepEqual(contexts[0].bufferSources.map(source => source.started), [[0, .75, .5], [.5, 1.75, .25]]);
 	} finally { await engine.dispose(); }
 });
 

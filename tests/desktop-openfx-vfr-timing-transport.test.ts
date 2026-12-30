@@ -118,7 +118,7 @@ test('CFR OpenFX grants keep the existing no-timing port order and accounting', 
 	assert.equal(openFxHelperTransferredPortCount('ofx-host', legacyGrant), 3);
 	const usage = helperJobGrantResourceUsage('ofx-host', legacyGrant);
 	assert.equal(usage.dataPlaneBytes,
-		legacyGrant.plan.byteLength + legacyGrant.inputs[0]!.frame.byteLength + legacyGrant.output.frame.maximumByteLength);
+		legacyGrant.plan.byteLength + legacyGrant.inputs[0].frame.byteLength + legacyGrant.output.frame.maximumByteLength);
 });
 
 test('ofx-host grants close, account, and canonically order timing bindings', () => {
@@ -133,23 +133,23 @@ test('ofx-host grants close, account, and canonically order timing bindings', ()
 	assert.deepEqual(admitted.videoTimingAssets, timings);
 	const transfers = transfersFor(admitted);
 	const ports = admitHelperDataPlaneTransfers('ofx-host', admitted, [
-		transfers[4]!, transfers[2]!, transfers[0]!, transfers[3]!, transfers[1]!,
+		transfers[4], transfers[2], transfers[0], transfers[3], transfers[1],
 	]);
 	assert.deepEqual(ports, transfers.map(({ port }) => port));
 	assert.deepEqual(transfers.map(({ streamId }) => streamId), [
 		admitted.plan.streamId,
 		...timings.map(({ binding }) => binding.streamId),
-		admitted.inputs[0]!.frame.streamId,
+		admitted.inputs[0].frame.streamId,
 		admitted.output.frame.streamId,
 	]);
 	assert.equal(openFxHelperTransferredPortCount('ofx-host', admitted), 5);
 	const usage = helperJobGrantResourceUsage('ofx-host', admitted);
 	assert.equal(usage.inputBytes, admitted.executable.bytes + admitted.pluginBinary.bytes
 		+ admitted.plan.byteLength + timings.reduce((sum, row) => sum + row.binding.byteLength, 0)
-		+ admitted.inputs[0]!.frame.byteLength);
+		+ admitted.inputs[0].frame.byteLength);
 	assert.equal(usage.dataPlaneBytes, admitted.plan.byteLength
 		+ timings.reduce((sum, row) => sum + row.binding.byteLength, 0)
-		+ admitted.inputs[0]!.frame.byteLength + admitted.output.frame.maximumByteLength);
+		+ admitted.inputs[0].frame.byteLength + admitted.output.frame.maximumByteLength);
 
 	for (const videoTimingAssets of [
 		[],
@@ -174,7 +174,7 @@ test('ofx-host grants close, account, and canonically order timing bindings', ()
 test('the main request admits canonical V12 VFR references without treating them as bytes', () => {
 	const fixture = vfrCandidate(1);
 	const request = framescaperOpenFxExecutionRequestV1(executionRequest(fixture));
-	assert.equal(request.plan.sources[0]!.timing.kind, 'vfr');
+	assert.equal(request.plan.sources[0].timing.kind, 'vfr');
 	assert.equal(Object.hasOwn(request, 'videoTimingAssets'), false);
 	assert.throws(() => framescaperOpenFxExecutionRequestV1({
 		...executionRequest(fixture), videoTimingAssets: fixture.assets,
@@ -196,7 +196,7 @@ test('main attempt staging binds SCTI bytes in exact plan order before inputs', 
 		assert.deepEqual(attempt.request.dataPlaneTransfers?.map(({ streamId }) => streamId), [
 			staged.resources.plan.binding.streamId,
 			...staged.resources.videoTimingAssets.map(({ binding }) => binding.streamId),
-			staged.resources.inputs[0]!.binding.streamId,
+			staged.resources.inputs[0].binding.streamId,
 			staged.resources.output.binding.streamId,
 		]);
 		assert.ok(staged.resources.scratch.maximumBytes >= fixture.assets.reduce(
@@ -210,14 +210,14 @@ test('main attempt staging binds SCTI bytes in exact plan order before inputs', 
 test('main attempt staging refuses missing, extra, duplicate, swapped, and tampered SCTI', async (context) => {
 	const fixture = vfrCandidate(2);
 	const unrelated = unrelatedTimingBody();
-	const tampered = new Uint8Array(fixture.assets[0]!.bytes);
+	const tampered = new Uint8Array(fixture.assets[0].bytes);
 	tampered[tampered.length - 1] ^= 0xff;
 	for (const [label, assets, pattern] of [
 		['missing', [], /missing|exact timing asset count/iu],
 		['extra', [...fixture.assets, unrelated], /extra|outside|exact timing asset count/iu],
-		['duplicate', [fixture.assets[0]!, fixture.assets[0]!], /duplic|replay/iu],
+		['duplicate', [fixture.assets[0], fixture.assets[0]], /duplic|replay/iu],
 		['swapped', [...fixture.assets].reverse(), /order|source|digest/iu],
-		['tampered', [{ ...fixture.assets[0]!, bytes: tampered }, fixture.assets[1]!],
+		['tampered', [{ ...fixture.assets[0], bytes: tampered }, fixture.assets[1]],
 			/bytes|digest|changed/iu],
 	] as const) {
 		await expectPrepareRejected(context, fixture, assets, pattern, label);
@@ -242,7 +242,7 @@ test('the OpenFX helper receives SCTI ports and emits only staged native timing 
 	const planBytes = Buffer.from(fingerprintNativeMediaPlan(fixture.plan).canonical);
 	const inputBytes = Buffer.from([1, 2, 3, 4, 5, 6, 7, 8, 9, 10, 11, 12, 13, 14, 15, 16]);
 	const planBinding = dataBinding('10'.repeat(20), planBytes);
-	const timingBinding = dataBinding('20'.repeat(20), fixture.assets[0]!.bytes);
+	const timingBinding = dataBinding('20'.repeat(20), fixture.assets[0].bytes);
 	const inputBinding = dataBinding('30'.repeat(20), inputBytes);
 	const output = outputBinding('40'.repeat(20), OUTPUT.byteLength);
 	const invocation = createOfxHostInvocationV1({
@@ -272,7 +272,7 @@ test('the OpenFX helper receives SCTI ports and emits only staged native timing 
 			if (nativeInvocation.arguments[0] === '--scan') {
 				return { exitCode: 0, stderr: '', stdout: scannerDescriptor(plugin.sha256) };
 			}
-			const grantPath = nativeInvocation.arguments[1]!;
+			const grantPath = nativeInvocation.arguments[1];
 			const nativeGrant = JSON.parse(String(await readFile(grantPath))) as {
 				videoTimingAssets: Array<{ path: string; byteLength: number; sha256: string }>;
 				output: { path: string };
@@ -309,25 +309,25 @@ test('the OpenFX helper receives SCTI ports and emits only staged native timing 
 	const timingPath = join(root, 'timing.scti');
 	const inputPath = join(root, 'input.rgba');
 	await Promise.all([
-		writeFile(planPath, planBytes), writeFile(timingPath, fixture.assets[0]!.bytes),
+		writeFile(planPath, planBytes), writeFile(timingPath, fixture.assets[0].bytes),
 		writeFile(inputPath, inputBytes),
 	]);
 	const receivedOutput = receiveHelperDataPlaneReservedFile({ reservation: output,
-		port: channels[3]!.port2 as HelperDataPlaneIoPort, path: join(root, 'output.rgba') });
+		port: channels[3].port2 as HelperDataPlaneIoPort, path: join(root, 'output.rgba') });
 	const transfers = Promise.all([
 		sendHelperDataPlaneFile({ binding: planBinding,
-			port: channels[0]!.port2 as HelperDataPlaneIoPort, path: planPath }),
+			port: channels[0].port2 as HelperDataPlaneIoPort, path: planPath }),
 		sendHelperDataPlaneFile({ binding: timingBinding,
-			port: channels[1]!.port2 as HelperDataPlaneIoPort, path: timingPath }),
+			port: channels[1].port2 as HelperDataPlaneIoPort, path: timingPath }),
 		sendHelperDataPlaneFile({ binding: inputBinding,
-			port: channels[2]!.port2 as HelperDataPlaneIoPort, path: inputPath }),
+			port: channels[2].port2 as HelperDataPlaneIoPort, path: inputPath }),
 	]);
 	const [completion, received] = await Promise.all([job.completion, receivedOutput, transfers]);
 	assert.deepEqual((completion as Readonly<{ output: unknown }>).output, received);
 	assert.deepEqual(nativeTiming, [{
-		byteLength: fixture.assets[0]!.bytes.byteLength,
-		sha256: fixture.assets[0]!.input.sha256,
-		bytes: [...fixture.assets[0]!.bytes],
+		byteLength: fixture.assets[0].bytes.byteLength,
+		sha256: fixture.assets[0].input.sha256,
+		bytes: [...fixture.assets[0].bytes],
 	}]);
 });
 
@@ -407,7 +407,7 @@ function vfrCandidate(count: 1 | 2, pluginSha256 = PLUGIN_SHA): VfrCandidate {
 			timingDecision: { mode: 'exact' as const, rate: { num: 30_000, den: 1_001 },
 				backend: 'demuxer' as const } };
 		sidecars.set(sourceId, bindVideoSourceTimingView(new Map([[sourceId, view]]), source));
-		const planSource = structuredClone(raw.sources[0]!);
+		const planSource = structuredClone(raw.sources[0]);
 		Object.assign(planSource, { inputIndex: 1, nodeId: 'source-node-b', sourceId,
 			storageKey: 'video-original-sha256:b6', contentSha256: SHA('6'),
 			timing: { kind: 'vfr', reference: publication.reference } });

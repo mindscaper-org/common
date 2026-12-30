@@ -29,7 +29,7 @@ test('detection respects the supplied byte offset and bounds reads of large file
 		slice(start: number, end: number) {
 			assert.ok(start >= offsetBytes);
 			reads.push(end - start);
-			return new Blob([createFixtureBytes(end - start, (i) => body[(start - offsetBytes + i) % body.length]!)]);
+			return new Blob([createFixtureBytes(end - start, (i) => body[(start - offsetBytes + i) % body.length])]);
 		},
 	} as File;
 	assert.deepEqual(await detectRawPcmFormat(file, { offsetBytes }), { sampleFormat: 'int24', byteOrder: 'big', channelCount: 2 });

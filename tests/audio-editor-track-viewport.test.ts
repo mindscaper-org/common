@@ -38,8 +38,8 @@ test('track viewport shares one observer and measures initial rows before mounti
 		const interactions: boolean[][] = [[], [], []];
 		const rows = [row(110, 210), row(540, 640), row(4_000, 4_100)];
 		const dispose = rows.map((element, index) => observeTrackViewportRow(element, (value) => {
-			visible[index]!.push(value);
-		}, (value) => { interactions[index]!.push(value); }));
+			visible[index].push(value);
+		}, (value) => { interactions[index].push(value); }));
 		assert.deepEqual(visible, [[true], [true], [false]], 'nearby rows are ready before they scroll onscreen');
 		assert.equal(observers.length, 1);
 		assert.equal(observers[0]?.observed.size, 3);
@@ -56,11 +56,11 @@ test('track viewport shares one observer and measures initial rows before mounti
 			{ target: rows[2], isIntersecting: true },
 		] as unknown as IntersectionObserverEntry[], observer as unknown as IntersectionObserver);
 		assert.deepEqual(visible, [[true, false], [true], [false, true]]);
-		dispose[0]!();
+		dispose[0]();
 		assert.equal(observer.disconnected, false);
 		assert.equal(observer.observed.size, 2);
-		dispose[1]!();
-		dispose[2]!();
+		dispose[1]();
+		dispose[2]();
 		assert.equal(observer.disconnected, true);
 		assert.equal(listeners.size, 0);
 	} finally {

@@ -49,10 +49,10 @@ for (const type of ['db-log', 'db-linear', 'amplitude'] as const) {
 		const peaks = channelPercentages(markup, '--playback-meter-peak');
 		const rms = channelPercentages(markup, '--playback-meter-rms');
 		assert.equal(peaks.length, 2);
-		assert.ok(peaks[0]! >= 80);
+		assert.ok(peaks[0] >= 80);
 		assert.equal(peaks[1], 0, 'the silent right channel has no peak fill');
 		assert.equal(rms[1], 0, 'the silent right channel has no RMS fill');
-		assert.ok(rms[0]! > 0 && rms[0]! <= peaks[0]!);
+		assert.ok(rms[0] > 0 && rms[0] <= peaks[0]);
 	});
 }
 
@@ -60,7 +60,7 @@ test('scalar master fallback ignores another strip and retains the two existing 
 	const absent = channelPercentages(renderMeter(DEFAULT_PLAYBACK_METER_SETTINGS), '--playback-meter-peak');
 	const other = channelPercentages(renderMeter(DEFAULT_PLAYBACK_METER_SETTINGS, [production({ kind: 'track', id: 'other' })]), '--playback-meter-peak');
 	assert.equal(absent.length, 2);
-	assert.ok(absent[0]! > 80);
+	assert.ok(absent[0] > 80);
 	assert.equal(absent[0], absent[1]);
 	assert.deepEqual(other, absent);
 });

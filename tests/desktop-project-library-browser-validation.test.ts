@@ -66,10 +66,10 @@ test('freeze bindings retain their digest and UTF-8 identity limits without a gl
 		).id, `f${legacy}`);
 		for (const [sourceId, storageKey] of [[`${identity}x`, 'storage-key'], ['source', `${identity}x`]]) {
 			assert.throws(() => createSoundscaperDesktopLibraryFreezeMediaBinding(
-				sourceId!, storageKey!, 4, SHA256,
+				sourceId, storageKey, 4, SHA256,
 			), /byte limit/u);
 			assert.throws(() => createLegacySoundscaperDesktopLibraryFreezeMediaBinding(
-				sourceId!, storageKey!, 1, SHA256,
+				sourceId, storageKey, 1, SHA256,
 			), /byte limit/u);
 		}
 	});

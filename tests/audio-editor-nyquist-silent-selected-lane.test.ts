@@ -14,13 +14,13 @@ for (const scenario of ['ordinary', 'empty-peer', 'real-zero'] as const) test(`a
 	const f = await fixture();
 	const { rate, project, lifetime } = f;
 	if (scenario !== 'ordinary') {
-		project.tracks.unshift({ ...project.tracks[0]!, id: 'empty', clipIds: [] });
+		project.tracks.unshift({ ...project.tracks[0], id: 'empty', clipIds: [] });
 		project.selection = { ...project.selection, trackIds: ['empty', ...project.selection.trackIds ?? []] };
 	}
 	if (scenario === 'real-zero') {
-		project.sources = [...project.sources, { ...project.sources[0]!, id: 'zero-source', storageKey: 'zero-source' }];
-		project.tracks.push({ ...project.tracks[0]!, id: 'zero', clipIds: ['zero-clip'] });
-		project.clips.push({ ...project.clips[0]!, id: 'zero-clip', sourceId: 'zero-source', timelineStartFrame: 0 });
+		project.sources = [...project.sources, { ...project.sources[0], id: 'zero-source', storageKey: 'zero-source' }];
+		project.tracks.push({ ...project.tracks[0], id: 'zero', clipIds: ['zero-clip'] });
+		project.clips.push({ ...project.clips[0], id: 'zero-clip', sourceId: 'zero-source', timelineStartFrame: 0 });
 		project.selection = { ...project.selection, trackIds: [...project.selection.trackIds ?? [], 'zero'] };
 	}
 	try {
@@ -28,7 +28,7 @@ for (const scenario of ['ordinary', 'empty-peer', 'real-zero'] as const) test(`a
 		const processed = f.processed();
 		assert.equal(processed[0]?.channels[0]?.length, rate * 2, 'the real pinned Nyquist evaluator doubles this input');
 		assert.deepEqual(processed.map(result => result.target.track.id), scenario === 'real-zero' ? ['first', 'later', 'zero'] : ['first', 'later']);
-		assert.ok(processed.every(result => result.channels[0]!.length === rate * 2));
+		assert.ok(processed.every(result => result.channels[0].length === rate * 2));
 		if (scenario === 'real-zero') assert.ok(processed.find(result => result.target.track.id === 'zero')?.channels[0]?.every(sample => sample === 0),
 			'actual zero-valued audio remains a processing input');
 	} finally { lifetime.beginDisposal(); lifetime.finishDisposal(); }
@@ -36,7 +36,7 @@ for (const scenario of ['ordinary', 'empty-peer', 'real-zero'] as const) test(`a
 
 test('a sole empty selected lane remains a valid Nyquist Prompt audio destination', async () => {
 	const f = await fixture();
-	f.project.tracks.splice(0, f.project.tracks.length, { ...f.project.tracks[0]!, id: 'empty', clipIds: [] });
+	f.project.tracks.splice(0, f.project.tracks.length, { ...f.project.tracks[0], id: 'empty', clipIds: [] });
 	f.project.clips.length = 0;
 	f.project.selection = { ...f.project.selection, trackIds: ['empty'] };
 	try {

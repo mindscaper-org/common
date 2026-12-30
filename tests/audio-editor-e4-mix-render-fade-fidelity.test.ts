@@ -79,7 +79,7 @@ function originalStereoRecording() {
 	const pcm = [new Float32Array(RECORDING_FRAMES), new Float32Array(RECORDING_FRAMES)];
 	for (let frame = 0; frame < RECORDING_FRAMES; frame++) for (let channel = 0; channel < 2; channel++) {
 		const sample = Math.round(Math.sin(2 * Math.PI * 1_000 * frame / 48_000 + (channel ? Math.PI / 3 : 0)) * .25 * 32_767);
-		bytes.writeInt16LE(sample, 44 + (frame * 2 + channel) * 2); pcm[channel]![frame] = (sample || 0) / 32_768;
+		bytes.writeInt16LE(sample, 44 + (frame * 2 + channel) * 2); pcm[channel][frame] = (sample || 0) / 32_768;
 	}
 	assert.equal(fixtureSha256(bytes), '517dd28f9aaead48d50648ab567ed299a814b54c10240c0f513208792e606ca6');
 	return { file: new File([bytes], 'Recording.wav', { type: 'audio/wav' }), pcm };
@@ -108,10 +108,10 @@ async function renderCurrentProgramme(session: RealSession, native: NodeWebAudio
 function assertProgrammeClose(actual: readonly Float32Array[], expected: readonly Float32Array[], label: string) {
 	assert.equal(actual.length, 2); assert.equal(expected.length, 2);
 	for (let channel = 0; channel < 2; channel++) {
-		assert.equal(actual[channel]!.length, RECORDING_FRAMES); assert.equal(expected[channel]!.length, RECORDING_FRAMES);
+		assert.equal(actual[channel].length, RECORDING_FRAMES); assert.equal(expected[channel].length, RECORDING_FRAMES);
 		for (let frame = 0; frame < RECORDING_FRAMES; frame++) {
-			if (!(Math.abs(actual[channel]![frame]! - expected[channel]![frame]!) < .0001))
-				assert.fail(`${label} channel ${channel}, frame ${frame}: ${actual[channel]![frame]} versus ${expected[channel]![frame]}`);
+			if (!(Math.abs(actual[channel][frame] - expected[channel][frame]) < .0001))
+				assert.fail(`${label} channel ${channel}, frame ${frame}: ${actual[channel][frame]} versus ${expected[channel][frame]}`);
 		}
 	}
 }
@@ -119,15 +119,15 @@ function assertProgrammeClose(actual: readonly Float32Array[], expected: readonl
 function assertIndependentEdges(actual: readonly Float32Array[], input: readonly Float32Array[], microfades: boolean) {
 	assert.equal(actual.length, 2);
 	for (let channel = 0; channel < 2; channel++) {
-		assert.equal(actual[channel]!.length, RECORDING_FRAMES);
+		assert.equal(actual[channel].length, RECORDING_FRAMES);
 		for (let frame = 0; frame < RECORDING_FRAMES; frame++) {
 			const fadeIn = microfades && frame < 96 ? Math.sin(frame / 96 * Math.PI / 2) : 1;
 			const fadeOut = microfades && frame > RECORDING_FRAMES - 96 ? Math.sin((RECORDING_FRAMES - frame) / 96 * Math.PI / 2) : 1;
-			const expected = input[channel]![frame]! * fadeIn * fadeOut;
+			const expected = input[channel][frame] * fadeIn * fadeOut;
 			// The native graph interpolates its sampled gain curve at the authored edges.
 			const tolerance = microfades && (frame < 96 || frame > RECORDING_FRAMES - 96) ? .0003 : 1e-7;
-			if (!(Math.abs(actual[channel]![frame]! - expected) < tolerance))
-				assert.fail(`Independent recorded endpoint channel ${channel}, frame ${frame}: ${actual[channel]![frame]} versus ${expected}`);
+			if (!(Math.abs(actual[channel][frame] - expected) < tolerance))
+				assert.fail(`Independent recorded endpoint channel ${channel}, frame ${frame}: ${actual[channel][frame]} versus ${expected}`);
 		}
 	}
 }

@@ -29,6 +29,6 @@ test('R04 cache admission still validates every record and orders real expiry or
 		{ key: 'a', size: 2, committedAt: new Date(10).toISOString() }, { key: 'c', size: 2, committedAt: new Date(20).toISOString() }];
 	assert.deepEqual(planDerivativeCacheEviction(records, { maximumBytes: 100, maximumEntries: 20, maximumAgeMs: 15, now: 30 }).removals.map(row => row.key), ['a', 'b']);
 	assert.deepEqual(planDerivativeCacheEviction(records, { maximumBytes: 3, maximumEntries: 20 }).removals.map(row => row.key), ['a', 'b']);
-	assert.throws(() => planDerivativeCacheEviction([...records, { ...records[0]! }], { maximumBytes: 100, maximumEntries: 20 }), /Duplicate/u);
+	assert.throws(() => planDerivativeCacheEviction([...records, { ...records[0] }], { maximumBytes: 100, maximumEntries: 20 }), /Duplicate/u);
 	assert.throws(() => planDerivativeCacheEviction([...records, { key: 'bad', size: -1, committedAt: '' }], { maximumBytes: 100, maximumEntries: 20 }), /non-negative/u);
 });

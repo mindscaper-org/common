@@ -86,9 +86,9 @@ test('one generic grant binds exact staged inputs, models, outputs, settings, fa
 	const admitted = validateAssistanceRuntimeFamilyJobGrantV1(grant());
 	assert.equal(admitted.familyId, 'onnxruntime-node');
 	assert.equal(admitted.task, 'shot-detection');
-	assert.equal(admitted.inputs[0]!.path, '/private/input.mp4');
-	assert.equal(admitted.models[0]!.modelId, 'transnetv2');
-	assert.equal(admitted.outputs[0]!.initialByteLength, 0);
+	assert.equal(admitted.inputs[0].path, '/private/input.mp4');
+	assert.equal(admitted.models[0].modelId, 'transnetv2');
+	assert.equal(admitted.outputs[0].initialByteLength, 0);
 	assert.deepEqual(validateAssistanceRuntimeFamilyJobRequestV1(request()), {
 		...request(),
 		grant: {
@@ -107,7 +107,7 @@ test('grant admission preserves unsigned 64-bit file identities without numeric 
 		...grant(),
 		inputs: [{ ...grant().inputs[0], identity: { dev: maximum, ino: beyondSafeInteger } }],
 	});
-	assert.deepEqual(admitted.inputs[0]!.identity, { dev: maximum, ino: beyondSafeInteger });
+	assert.deepEqual(admitted.inputs[0].identity, { dev: maximum, ino: beyondSafeInteger });
 	assert.throws(() => validateAssistanceRuntimeFamilyJobGrantV1({
 		...grant(),
 		inputs: [{ ...grant().inputs[0], identity: { dev: maximum, ino: '18446744073709551616' } }],

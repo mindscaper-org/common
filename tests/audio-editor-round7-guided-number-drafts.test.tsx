@@ -29,7 +29,7 @@ test('Reframe accepts a completed two-digit width without publishing its out-of-
 		}} />);
 	try {
 		await act(async () => render());
-		const input = dom.container.querySelectorAll('input')[0]!;
+		const input = dom.container.querySelectorAll('input')[0];
 		for (const value of ['', '1', '16']) {
 			await act(async () => reactProps(input).onChange({ currentTarget: { value, valueAsNumber: Number(value) } }));
 			assert.equal(input.value, value, 'an unfinished native draft remains editable');

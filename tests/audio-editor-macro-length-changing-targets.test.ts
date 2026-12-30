@@ -35,6 +35,6 @@ test('a Repeat macro retains selected silent lanes so later audio receives the s
 	try {
 		await service.runEffectMacro({ name: 'Repeat selection', effects: [{ id: 'repeat', type: 'audacity-repeat', params: { count: 1 } }] });
 		assert.deepEqual(processed.map(result => result.target.track.id), ['first', 'later']);
-		assert.deepEqual(processed.map(result => result.channels[0]!.length), [rate * 2, rate * 2]);
+		assert.deepEqual(processed.map(result => result.channels[0].length), [rate * 2, rate * 2]);
 	} finally { lifetime.beginDisposal(); lifetime.finishDisposal(); }
 });

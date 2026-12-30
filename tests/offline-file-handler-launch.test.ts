@@ -454,7 +454,7 @@ test('the unmounted workspace leaves a launch buffered for whatever reads it nex
 
 	assert.deepEqual(workspace.imported, [], 'the unmounted workspace opens nothing');
 	assert.equal(bufferedLaunchedFiles().length, 1);
-	assert.deepEqual(names(bufferedLaunchedFiles()[0]!.files), ['After.sscape']);
+	assert.deepEqual(names(bufferedLaunchedFiles()[0].files), ['After.sscape']);
 });
 
 test('an import the workspace cannot complete is reported to the workspace, not to the launch handler', async (t) => {

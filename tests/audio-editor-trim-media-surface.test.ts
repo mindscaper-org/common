@@ -189,7 +189,7 @@ function createFfmpeg(options: { dropFrames?: number; onCut?: () => void } = {})
 					)),
 				};
 			}
-			files.set(args[args.length - 1]!, Uint8Array.of(7));
+			files.set(args[args.length - 1], Uint8Array.of(7));
 			return { exitCode: 0, logs: [] };
 		},
 		async readOutput(path: string) {

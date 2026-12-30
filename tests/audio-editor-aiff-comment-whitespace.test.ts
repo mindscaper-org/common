@@ -28,7 +28,7 @@ test('unchanged libsndfile AIFF comment formatting remains verbatim in raw metad
 		tracks: [{ id: 'track', type: 'audio', name: 'Scene', clipIds: ['clip'] }] });
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: crypto.randomUUID() });
 	try {
-		const source = project.sources[0]!;
+		const source = project.sources[0];
 		const writer = await store.beginSourceWrite(source.storageKey, source);
 		await writer.write([new Float32Array(4)]); await writer.commit();
 		await store.saveProject(project);

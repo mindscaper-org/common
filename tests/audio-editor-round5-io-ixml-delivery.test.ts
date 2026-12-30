@@ -68,8 +68,8 @@ test('broadcast deliveries agree with their own BEXT on the redundant iXML times
 test('split deliveries carry only their own relative sync points and account for their actual metadata size', () => {
 	const plan = createExportPlan(productionProject(), { format: 'bwf', mode: 'chapters', chapterSource: 'markers', sampleRate: 96_000 });
 	assert.equal(plan.outputs.length, 2);
-	const first = createExportChapterPlan(plan, plan.outputs[0]!);
-	const second = createExportChapterPlan(plan, plan.outputs[1]!);
+	const first = createExportChapterPlan(plan, plan.outputs[0]);
+	const second = createExportChapterPlan(plan, plan.outputs[1]);
 	assert.match(first.ixml!.rawXml, /<SYNC_POINT_COUNT>0<\/SYNC_POINT_COUNT>/u);
 	assert.doesNotMatch(first.ixml!.rawXml, /<SYNC_POINT>/u);
 	assert.match(second.ixml!.rawXml, /<SYNC_POINT_LOW>24000<\/SYNC_POINT_LOW>/u);

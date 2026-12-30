@@ -37,7 +37,7 @@ test('the desktop default admits long Reverse steps and keeps their audio availa
 	let offset = 0;
 	for await (const chunk of store.readSourceChunks(resultSource.storageKey)) {
 		for (let channel = 0; channel < 2; channel++) for (let frame = 0; frame < chunk.frames; frame++) {
-			if (Math.abs(chunk.channels[channel]![frame]! - sample(offset + frame, channel)) > 1e-6) assert.fail(`Long effect audio changed at ${offset + frame}/${channel}`);
+			if (Math.abs(chunk.channels[channel][frame] - sample(offset + frame, channel)) > 1e-6) assert.fail(`Long effect audio changed at ${offset + frame}/${channel}`);
 		}
 		offset += chunk.frames;
 	}

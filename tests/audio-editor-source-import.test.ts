@@ -352,7 +352,7 @@ test('linked video import rolls back its binding and local media when commit ref
 test('linked video import rolls back when the active project changes during audio persistence', async () => {
 	const fixture = createFixture();
 	let continueAudioWrite!: () => void;
-	fixture.options.audioWriteGate = new Promise<void>((resolve) => { continueAudioWrite = resolve; });
+	fixture.options.audioWriteGate = new Promise((resolve) => { continueAudioWrite = resolve; });
 	const operation = createImportVideoFile(fixture.runtime)(videoFile(), {
 		destination: 'project-bin', trackId: null, timelineStartFrame: 0,
 		linkedVideoLocatorId: 'locator_0000000000000001',
@@ -374,7 +374,7 @@ test('linked video import rolls back when the active project changes during audi
 test('video import rolls back when the active project closes during audio persistence', async () => {
 	const fixture = createFixture();
 	let continueAudioWrite!: () => void;
-	fixture.options.audioWriteGate = new Promise<void>((resolve) => { continueAudioWrite = resolve; });
+	fixture.options.audioWriteGate = new Promise((resolve) => { continueAudioWrite = resolve; });
 	const operation = createImportVideoFile(fixture.runtime)(videoFile(), {
 		destination: 'project-bin', trackId: null, timelineStartFrame: 0,
 	});
@@ -393,7 +393,7 @@ test('video import rolls back when the active project closes during audio persis
 test('linked video import rolls back when the active project generation changes under the same id', async () => {
 	const fixture = createFixture();
 	let continueAudioWrite!: () => void;
-	fixture.options.audioWriteGate = new Promise<void>((resolve) => { continueAudioWrite = resolve; });
+	fixture.options.audioWriteGate = new Promise((resolve) => { continueAudioWrite = resolve; });
 	const operation = createImportVideoFile(fixture.runtime)(videoFile(), {
 		destination: 'project-bin', trackId: null, timelineStartFrame: 0,
 		linkedVideoLocatorId: 'locator_0000000000000001',

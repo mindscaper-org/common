@@ -32,7 +32,7 @@ import {
 test('dry rendering isolates the selected track, rack, mixer state, and clips', async () => {
 	const harness = createHarness();
 	await harness.service.renderDryTrackRange('track-a', 100, 200, 1, ['clip-a']);
-	const snapshot = harness.snapshots[0]!;
+	const snapshot = harness.snapshots[0];
 	assert.deepEqual(snapshot.tracks.map((track) => track.id), ['track-a']);
 	assert.deepEqual(snapshot.tracks[0]?.effects, []);
 	assert.equal(snapshot.tracks[0]?.gain, 1);
@@ -46,7 +46,7 @@ test('authored track rendering preserves strip processing and only its V21 autom
 	const project = v21RenderProject();
 	const harness = createHarness({ project: project as EffectAudioProject });
 	await harness.service.renderDryTrackRange('track-a', 0, 8, 1, null, null, 'authored');
-	const snapshot = harness.snapshots[0]! as EffectAudioProject & { automationLanes: unknown[] };
+	const snapshot = harness.snapshots[0] as EffectAudioProject & { automationLanes: unknown[] };
 	assert.deepEqual(snapshot.tracks.map((track) => track.id), ['track-a']);
 	assert.deepEqual(snapshot.tracks[0]?.effects?.map(({ id }) => id), ['before', 'noise']);
 	assert.deepEqual(snapshot.automationLanes, project.automationLanes);
@@ -143,13 +143,13 @@ test('V21 dry rendering reaches the exact graph compiler without fabricating leg
 		type: 'reviewed-utility-gain', params: { gain: 1.25 },
 	});
 
-	const snapshot = harness.snapshots[0]!;
+	const snapshot = harness.snapshots[0];
 	assert.equal(workerRequests.length, 1);
 	assert.equal((workerRequests[0] as { effectType: string }).effectType, 'reviewed-utility-gain');
 	assert.equal(persisted.length, 1);
 	assert.deepEqual(project, canonical);
 	assert.deepEqual(snapshot.tracks.map(({ id }) => id), ['track-a']);
-	assert.equal(Object.hasOwn(snapshot.tracks[0]!, 'envelope'), false);
+	assert.equal(Object.hasOwn(snapshot.tracks[0], 'envelope'), false);
 	assert.deepEqual((snapshot as Readonly<Record<string, unknown>>).automationLanes, []);
 	assert.deepEqual(snapshot.mixer, {
 		schemaVersion: 1,
@@ -277,7 +277,7 @@ test('Framescaper baseline linked-audio dry rendering preserves shared productio
 
 	await harness.service.renderDryTrackRange('track-a', 100, 200, 1, ['clip-a']);
 
-	const snapshot = harness.snapshots[0]!;
+	const snapshot = harness.snapshots[0];
 	assert.deepEqual([snapshot.schemaFamily, snapshot.schemaVersion], ['framescaper', 1]);
 	assert.equal(Object.hasOwn(snapshot.mixer, 'routes'), false);
 	assert.deepEqual(project, canonical);
@@ -308,7 +308,7 @@ test('V21 rack-prefix rendering reaches the exact graph compiler without legacy 
 	const effect = createEffect('audacity-noise-reduction', { id: 'noise', enabled: false });
 	const harness = createHarness({ project: project as EffectAudioProject });
 	await harness.service.renderRackPrefixRange(effect, 'track', 100, 4_100, 1, 'track-a');
-	const snapshot = harness.snapshots[0]!;
+	const snapshot = harness.snapshots[0];
 	assert.doesNotThrow(() => projectGraphLatencyFramesV21(snapshot, { includeMaster: false }));
 	assert.deepEqual(snapshot.tracks.map(({ id }) => id), ['track-a']);
 	assert.deepEqual(snapshot.tracks[0]?.effects?.map(({ id }) => id), ['before']);
@@ -513,7 +513,7 @@ test('dry rendering a foldered legacy project keeps a hierarchy the engine will 
 	});
 	await harness.service.renderDryTrackRange('voice', 0, 8, 1, null);
 	assert.equal(validated.length, 1);
-	const snapshot = harness.snapshots[0]!;
+	const snapshot = harness.snapshots[0];
 	assert.deepEqual(snapshot.tracks.map((track) => track.id), ['voice']);
 });
 

@@ -58,7 +58,7 @@ test('desktop chapters keep the validated label snapshot while the native encode
 	const authored = chapters.map(chapter => ({ ...chapter }));
 	const encoded = await mp3Fixture();
 	const runtime = createDesktopAudioCodecRuntime({ capabilities,
-		execute(request) { authored[0]!.title = 'Edited during encoding'; return createDesktopAudioCodecResult(request, encoded); }, cancel() {},
+		execute(request) { authored[0].title = 'Edited during encoding'; return createDesktopAudioCodecResult(request, encoded); }, cancel() {},
 	});
 	try {
 		const result = await runtime.encodeFile(wav, 'mp3', { ...settings, embeddedChapters: authored });
@@ -211,7 +211,7 @@ function atom(type: string, ...parts: Uint8Array[]): Uint8Array<ArrayBuffer> {
 
 function assertChapters(bytes: Uint8Array, format: string): void {
 	const output = Buffer.from(bytes);
-	assert.ok(output.includes(Buffer.from(chapters[0]!.title)));
+	assert.ok(output.includes(Buffer.from(chapters[0].title)));
 	assert.ok(output.includes(Buffer.from(format === 'mp3' ? 'CHAP' : 'chpl')));
 	if (format === 'mp3') {
 		const chapter = output.indexOf(Buffer.from('CHAP'));

@@ -45,7 +45,7 @@ for (const uppercase of [false, true]) test(`native DAWproject export carries ${
 		saveFile: async request => { assert.ok(request.blob instanceof Blob); delivered.push(request.blob); return { fileName: request.suggestedName }; } } });
 	fixture.replaceProject(project.id); const before = structuredClone(project);
 	await createNativeProjectService(fixture.runtime).saveDawproject(); assert.equal(delivered.length, 1);
-	const archive = await readDawprojectArchive(delivered[0]!);
+	const archive = await readDawprojectArchive(delivered[0]);
 	try {
 		assert.ok(archive.metadataXml); const metadata = parseXmlDocument(archive.metadataXml, DAWPROJECT_XML_LIMITS);
 		assert.deepEqual(FIELDS.map(field => childElement(metadata, field)?.text), Object.values(CREDITS));

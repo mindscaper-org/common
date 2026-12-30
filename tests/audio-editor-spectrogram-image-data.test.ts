@@ -58,7 +58,7 @@ for (const scale of ['linear', 'logarithmic', 'mel', 'bark', 'erb', 'period']) {
 
 test('bulk spectral raster leaves unpainted trailing columns untouched', () => {
 	const h = harness();
-	assert.equal(paintSpectrogramImageData(h.context, [columns[0]!], 0, 0, 10, 7, { pixelSkip: 4 }), true);
+	assert.equal(paintSpectrogramImageData(h.context, [columns[0]], 0, 0, 10, 7, { pixelSkip: 4 }), true);
 	for (let row = 0; row < 7; row += 1) {
 		assert.equal(h.pixels[(row * 64 + 3) * 4 + 3], 255);
 		assert.equal(h.pixels[(row * 64 + 4) * 4 + 3], 0);
@@ -74,7 +74,7 @@ test('bulk spectral raster declines fractional geometry without touching pixels'
 	for (const geometry of [[0.5, 0, 10, 17], [0, 0.7, 10, 17], [0, 0, 10.2, 17], [0, 0, 10, 17.2]]) {
 		const h = harness();
 		const [x, y, width, height] = geometry;
-		assert.equal(paintSpectrogramImageData(h.context, columns, x!, y!, width!, height!, { pixelSkip: 4 }), false);
+		assert.equal(paintSpectrogramImageData(h.context, columns, x, y, width, height, { pixelSkip: 4 }), false);
 		assert.deepEqual(h.counts(), { writes: 0, allocations: 0 });
 	}
 });

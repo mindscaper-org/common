@@ -38,7 +38,7 @@ for (const routed of [false, true]) for (const timed of [false, true]) for (cons
 		controller.actions.transport.seek(48_000);
 		assert.equal(engine.getPositionFrames(), initialFrame, 'an owned capture cannot have its programme clock moved');
 		if (!timed) {
-			await created[0]!.onChunk({ frameStart: 0, frames: 8_192, channels: [new Float32Array(8_192).fill(0.25)] });
+			await created[0].onChunk({ frameStart: 0, frames: 8_192, channels: [new Float32Array(8_192).fill(0.25)] });
 			await controller.actions.recording.pause();
 		}
 		controller.actions.timeline.setExactSelection(1_000, 4_096, { trackIds: [trackId] });
@@ -59,7 +59,7 @@ for (const routed of [false, true]) for (const timed of [false, true]) for (cons
 			const source: unknown = sources[0];
 			assert.ok(source && typeof source === 'object' && 'id' in source && typeof source.id === 'string');
 			const stored = await store.readSourceChunk(source.id, 0);
-			assert.equal(stored.channels[0]![0], 0.25);
+			assert.equal(stored.channels[0][0], 0.25);
 		}
 	} finally { await controller.dispose(); }
 });

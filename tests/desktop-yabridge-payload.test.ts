@@ -63,14 +63,14 @@ test('runtime admission and packaging reject changed, missing, extra or symbolic
 	assert.equal((await authenticateYabridgePayload(manifest, join(root, 'input'))).artifacts.length, 7);
 	await stageYabridgePayload({ manifest, sourceRoot: join(root, 'input'), runtimeRoot: join(root, 'output') });
 	assert.equal((await authenticateYabridgePayload(manifest, join(root, 'output'))).version, manifest.source.version);
-	await writeFile(join(directory, files[0]!.path), 'changed');
+	await writeFile(join(directory, files[0].path), 'changed');
 	await assert.rejects(authenticateYabridgePayload(manifest, join(root, 'input')), /changed/u);
 	await assert.rejects(authenticateYabridgePayload({ ...manifest, status: 'ci-generated' }, join(root, 'output')), /unavailable/u);
 	await writeFile(join(root, 'output', YABRIDGE_RUNTIME_PREFIX, 'unexpected.so'), 'bad');
 	await assert.rejects(authenticateYabridgePayload(manifest, join(root, 'output')), /inventory/u);
 	await rm(join(root, 'output', YABRIDGE_RUNTIME_PREFIX, 'unexpected.so'));
 	await assert.rejects(authenticateYabridgePayload({ ...manifest, files: files.filter((file) => file.path !== 'COPYING') }, join(root, 'output')));
-	const first = join(root, 'output', YABRIDGE_RUNTIME_PREFIX, files[0]!.path);
-	await rm(first); await symlink(join(directory, files[1]!.path), first);
+	const first = join(root, 'output', YABRIDGE_RUNTIME_PREFIX, files[0].path);
+	await rm(first); await symlink(join(directory, files[1].path), first);
 	await assert.rejects(authenticateYabridgePayload(manifest, join(root, 'output')));
 });

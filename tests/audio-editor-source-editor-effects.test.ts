@@ -19,7 +19,7 @@ function fixture(sampleRate = 48_000, options: {
 	};
 	const initialProject = project;
 	const channels = [createFixtureSamples(frameCount, (frame) => frame + 1)];
-	const buffer = { length: frameCount, numberOfChannels: 1, sampleRate, getChannelData: (index: number) => channels[index]! };
+	const buffer = { length: frameCount, numberOfChannels: 1, sampleRate, getChannelData: (index: number) => channels[index] };
 	const loads: string[] = [];
 	let published = 0;
 	const service = createSourceEditorEffects({

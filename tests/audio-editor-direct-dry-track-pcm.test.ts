@@ -64,17 +64,17 @@ test('every unsupported clip transformation or non-neutral layout falls back to 
 		{ linkPitchAndTempo: true }, { warpMap: {} }, { anchor: 'musical' }, { sourceDurationFrames: 1_500 },
 		{ opaqueExtensions: { 'org.soundscaper.clip-loop/v1': { periodFrames: 1_501, offsetFrames: 0 } } },
 	]) {
-		const changed = { ...project, clips: [{ ...project.clips[0]!, ...changes }] } as EffectAudioProject;
+		const changed = { ...project, clips: [{ ...project.clips[0], ...changes }] } as EffectAudioProject;
 		assert.equal(await renderSimpleDryTrackPcm(changed, sources, 'track', 101, 1_602, 2), null);
 	}
 	for (const changed of [
 		{ ...project, masterChannels: 6 }, { ...project, metadata: { adm: {} } },
 		{ ...project, trackFolders: [{}] }, { ...project, automationLanes: [{}] },
-		{ ...project, tracks: [{ ...project.tracks[0]!, gain: 0.8 }] },
-		{ ...project, tracks: [{ ...project.tracks[0]!, audioFreeze: {} }] },
-		{ ...project, tracks: [{ ...project.tracks[0]!, clipIds: ['clip', 'clip'] }] },
-		{ ...project, clips: [...project.clips, { ...project.clips[0]!, id: 'other' }],
-			tracks: [{ ...project.tracks[0]!, clipIds: ['clip', 'other'] }] },
+		{ ...project, tracks: [{ ...project.tracks[0], gain: 0.8 }] },
+		{ ...project, tracks: [{ ...project.tracks[0], audioFreeze: {} }] },
+		{ ...project, tracks: [{ ...project.tracks[0], clipIds: ['clip', 'clip'] }] },
+		{ ...project, clips: [...project.clips, { ...project.clips[0], id: 'other' }],
+			tracks: [{ ...project.tracks[0], clipIds: ['clip', 'other'] }] },
 	]) assert.equal(await renderSimpleDryTrackPcm(changed, sources, 'track', 101, 1_602, 2), null);
 	assert.equal(await renderSimpleDryTrackPcm(project, new Map(), 'track', 101, 1_602, 2), null);
 	assert.equal(await renderSimpleDryTrackPcm(project, sources, 'track', 101, 1_602, 1), null);
@@ -83,8 +83,8 @@ test('every unsupported clip transformation or non-neutral layout falls back to 
 
 test('clip scope excludes unrelated overlaps and an aborted direct job publishes no PCM', async () => {
 	const { project, sources } = fixture();
-	const overlap = { ...project, clips: [...project.clips, { ...project.clips[0]!, id: 'other' }],
-		tracks: [{ ...project.tracks[0]!, clipIds: ['clip', 'other'] }] };
+	const overlap = { ...project, clips: [...project.clips, { ...project.clips[0], id: 'other' }],
+		tracks: [{ ...project.tracks[0], clipIds: ['clip', 'other'] }] };
 	assert.ok(await renderSimpleDryTrackPcm(overlap, sources, 'track', 101, 1_602, 2, ['clip']));
 	const controller = new AbortController();
 	controller.abort(new Error('Cancelled'));

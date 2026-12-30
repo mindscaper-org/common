@@ -18,7 +18,7 @@ for (const action of ['save', 'flush', 'prepareClose', 'list'] as const) test(`P
 		const chunks: Float32Array[] = [];
 		return {
 			async write(channels: readonly Float32Array[]) {
-				chunks.push(channels[0]!);
+				chunks.push(channels[0]);
 				if (holdWrites) { entered.resolve(); await release.promise; }
 			},
 			commit() { memory.audioSources.set(id, chunks); },

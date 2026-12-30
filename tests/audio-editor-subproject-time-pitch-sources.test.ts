@@ -39,9 +39,9 @@ test('a cold child transform supplies StaffPad PCM without borrowing the parent 
 		const engine = audio.createEngine();
 		engine.setSourceResolver(prepared.resolve);
 		engine.loadProject(project, new Map());
-		const pcm = audioBufferChannels(await engine.renderMix({ startFrame: 0, endFrame: frameCount, includeTail: false }))[0]!;
+		const pcm = audioBufferChannels(await engine.renderMix({ startFrame: 0, endFrame: frameCount, includeTail: false }))[0];
 		let crossings = 0;
-		for (let frame = 4001; frame < 8000; frame++) if (pcm[frame - 1]! <= 0 && pcm[frame]! > 0) crossings++;
+		for (let frame = 4001; frame < 8000; frame++) if (pcm[frame - 1] <= 0 && pcm[frame] > 0) crossings++;
 		assert.ok(Math.abs(crossings * sampleRate / 4000 - 1000) < 5, 'a saved octave edit must sound at 1000 Hz');
 	} finally { await prepared.close(); }
 });

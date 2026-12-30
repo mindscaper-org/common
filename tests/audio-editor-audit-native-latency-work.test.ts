@@ -22,7 +22,7 @@ test('native playback reports latency once per value and attachment while retain
 		onmessage: null as ((event: { data: ProcessMessage & { reportedLatencyFrames: number } }) => void) | null,
 		postMessage(message: ProcessMessage) {
 			if (message.kind !== 'process') return;
-			for (let channel = 0; channel < 2; channel++) message.output[channel]!.set(message.input[channel]!);
+			for (let channel = 0; channel < 2; channel++) message.output[channel].set(message.input[channel]);
 			this.onmessage?.({ data: { ...message, kind: 'processed', reportedLatencyFrames: nativeLatency } });
 		}, start() {}, close() {},
 	});
@@ -30,8 +30,8 @@ test('native playback reports latency once per value and attachment while retain
 	for (let block = 0; block < 375; block++) {
 		const output = [new Float32Array(128), new Float32Array(128)];
 		processor.process([[new Float32Array(128).fill(block + 1), new Float32Array(128).fill(-block - 1)]], [output]);
-		assert.equal(output[0]!.every(value => value === (block < 4 ? 0 : block - 3)), true);
-		assert.equal(output[1]!.every(value => value === (block < 4 ? 0 : 3 - block)), true);
+		assert.equal(output[0].every(value => value === (block < 4 ? 0 : block - 3)), true);
+		assert.equal(output[1].every(value => value === (block < 4 ? 0 : 3 - block)), true);
 	}
 	const latencies = () => control.filter(message => message.type === NATIVE_PLUGIN_CONTROL.latency).map(message => message.latencyFrames);
 	assert.deepEqual(latencies(), [512]);

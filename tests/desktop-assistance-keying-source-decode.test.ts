@@ -51,7 +51,7 @@ test('native extraction decodes opaque SDR ProRes into exact bounded RGBA reads 
 	const first = await renderer.readDecodedSource!({ jobId, offset: 0, maximumBytes: 64 * 64 * 4 });
 	assert.equal(first.length, 64 * 64 * 4);
 	for (let pixel = 0; pixel < first.length; pixel += 4) assert.equal(first[pixel + 3], 255);
-	assert.ok(first[1]! > first[0]! + 50 && first[1]! > first[2]! + 50);
+	assert.ok(first[1] > first[0] + 50 && first[1] > first[2] + 50);
 	await assert.rejects(service.read({ jobId, offset: decoded.byteLength, maximumBytes: 1 }));
 	await assert.rejects(service.read({ jobId, offset: 0, maximumBytes: 4 * 1024 ** 2 + 1 }));
 	await service.cancel(jobId);

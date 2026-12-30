@@ -84,15 +84,15 @@ for (const platform of ['browser', 'desktop'] as const) for (const [label, pcm, 
 		assert.ok(clip.kind === 'audio');
 		const source = project.sources.find(source => source.id === clip.sourceId);
 		assert.ok(source?.kind === 'audio' && !isOfflineInterchangeAudioSource(source));
-		assert.deepEqual(await readCustodyPcm(store, source), maps[index]!.map(channel => pcm[channel]));
+		assert.deepEqual(await readCustodyPcm(store, source), maps[index].map(channel => pcm[channel]));
 	}
 	const rendered = await engine.renderMix({ startFrame: 0, endFrame: (maps.length - 1) * 1_000 + 480 });
 	assert.ok(rendered instanceof AudioBuffer);
 	for (const [index, map] of maps.entries()) {
 		const frame = 1_000 * index + 240;
-		const expected = map.length === 1 ? [pcm[map[0]]![0]! * Math.SQRT1_2, pcm[map[0]]![0]! * Math.SQRT1_2]
-			: map.map(channel => pcm[channel]![0]!);
-		for (const [channel, value] of expected.entries()) assert.ok(Math.abs(rendered.getChannelData(channel)[frame]! - value) < 1e-6);
+		const expected = map.length === 1 ? [pcm[map[0]][0] * Math.SQRT1_2, pcm[map[0]][0] * Math.SQRT1_2]
+			: map.map(channel => pcm[channel][0]);
+		for (const [channel, value] of expected.entries()) assert.ok(Math.abs(rendered.getChannelData(channel)[frame] - value) < 1e-6);
 	}
 	const archive = createSoundscaperScapeNativeRuntime();
 	const saved = await archive.exportScapeProject(project, store);
@@ -106,7 +106,7 @@ for (const platform of ['browser', 'desktop'] as const) for (const [label, pcm, 
 		assert.ok(clip.kind === 'audio');
 		const source = reopened.sources.find(source => source.id === clip.sourceId);
 		assert.ok(source?.kind === 'audio');
-		assert.deepEqual(await readCustodyPcm(recipient.store, source), maps[index]!.map(channel => pcm[channel]));
+		assert.deepEqual(await readCustodyPcm(recipient.store, source), maps[index].map(channel => pcm[channel]));
 	}
 });
 
@@ -120,7 +120,7 @@ for (const platform of ['browser', 'desktop'] as const) {
 		assert.ok(project.sources.some(isOfflineInterchangeAudioSource));
 		assert.deepEqual(reports.filter(code => code === 'sesx.channel-map-omitted'), ['sesx.channel-map-omitted']);
 		assert.ok(!reports.includes('sesx.media-missing'));
-		const clip = project.clips[0]!;
+		const clip = project.clips[0];
 		const writes = context.mock.method(store, 'beginSourceWrite');
 		const companion = new File([Uint8Array.from(encodeWav(stereo, { sampleRate, float: true }))], 'Stereo.wav', { type: 'audio/wav' });
 		await assert.rejects(controller.actions.projectBin.prepareReplacement(clip.id, companion, 'unbound-timeline-audio'), /clip could not be found/iu);

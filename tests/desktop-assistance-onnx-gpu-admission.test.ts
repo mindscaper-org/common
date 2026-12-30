@@ -36,7 +36,7 @@ test('every committed baseline ONNX snapshot remains admissible with its origina
 	for (const targetId of TARGETS) {
 		const compressed = await readFile(new URL(`../config/desktop-test-assistance-runtime-snapshots/${targetId}.json.gz`, import.meta.url));
 		const snapshot = JSON.parse(gunzipSync(compressed).toString()) as { files: Record<string, string> };
-		const register = JSON.parse(snapshot.files['config/assistance-runtime-family-supply-candidates.json']!) as {
+		const register = JSON.parse(snapshot.files['config/assistance-runtime-family-supply-candidates.json']) as {
 			manifests: Record<string, unknown>;
 		};
 		assert.doesNotThrow(() => validateAssistanceRuntimeFamilyManifestV1(register.manifests['onnxruntime-node']), targetId);

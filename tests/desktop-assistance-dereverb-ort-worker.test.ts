@@ -130,7 +130,7 @@ function inspectFloatWave(value: Uint8Array): Readonly<{
 	const channels = Array.from({ length: channelCount }, () => new Float32Array(frameCount));
 	for (let frame = 0; frame < frameCount; frame += 1) {
 		for (let channel = 0; channel < channelCount; channel += 1) {
-			channels[channel]![frame] = view.getFloat32(44 + (frame * channelCount + channel) * 4, true);
+			channels[channel][frame] = view.getFloat32(44 + (frame * channelCount + channel) * 4, true);
 		}
 	}
 	return Object.freeze({ sampleRate, channels: Object.freeze(channels) });
@@ -143,8 +143,8 @@ test('dereverb-room preserves exact 44.1 kHz stereo geometry through an identity
 		let released = 0;
 		const progress: number[] = [];
 		const runtime = fakeRuntime(['input'], ['output'], async (feeds) => {
-			feedGeometries.push(feeds.input!.dims);
-			assert.ok((feeds.input!.data as Float32Array).every(Number.isFinite));
+			feedGeometries.push(feeds.input.dims);
+			assert.ok((feeds.input.data as Float32Array).every(Number.isFinite));
 			return identityMask();
 		}, () => { released += 1; });
 		const result = await runAssistanceRuntimeFamilyWorkerJobV1({
@@ -163,14 +163,14 @@ test('dereverb-room preserves exact 44.1 kHz stereo geometry through an identity
 		const input = inspectFloatWave(fixture.inputBytes);
 		assert.equal(output.sampleRate, 44_100);
 		assert.equal(output.channels.length, 2);
-		assert.equal(output.channels[0]!.length, input.channels[0]!.length);
+		assert.equal(output.channels[0].length, input.channels[0].length);
 		for (let channel = 0; channel < input.channels.length; channel += 1) {
-			const maximumError = input.channels[channel]!.reduce((maximum, sample, frame) =>
-				Math.max(maximum, Math.abs(sample - output.channels[channel]![frame]!)), 0);
+			const maximumError = input.channels[channel].reduce((maximum, sample, frame) =>
+				Math.max(maximum, Math.abs(sample - output.channels[channel][frame])), 0);
 			assert.ok(maximumError < 2e-4, `identity mask error ${maximumError}`);
 		}
-		assert.equal(result.outputs[0]!.sha256, digest(outputBytes));
-		assert.equal(result.outputs[0]!.role, 'enhanced-audio');
+		assert.equal(result.outputs[0].sha256, digest(outputBytes));
+		assert.equal(result.outputs[0].role, 'enhanced-audio');
 	});
 
 test('dereverb-room keeps the two over-wide Split nodes on CPU inside its WebGPU session',
@@ -213,7 +213,7 @@ test('dereverb-room rejects substituted artifacts, foreign graphs, and non-finit
 			execute: createAssistanceOnnxRuntimeWorkerAdapterV1({ loadRuntime: async () =>
 				fakeRuntime(['input'], ['output'], async () => {
 					const output = identityMask();
-					(output.output!.data as Float32Array)[0] = Number.NaN;
+					(output.output.data as Float32Array)[0] = Number.NaN;
 					return output;
 				}) }),
 		}), /finite|mask|tensor/iu);

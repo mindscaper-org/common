@@ -31,7 +31,7 @@ test('a minimum-length DTMF symbol contains a sample of its two tones', () => {
 		sampleRate, sequence, toneSeconds: 1 / sampleRate, silenceSeconds: 0, durationSeconds: 0.001,
 	});
 	assert.equal(result.frameCount, sequence.length);
-	const samples = result.channels[0]!;
+	const samples = result.channels[0];
 	assert.ok(samples.every((sample: number) => Math.abs(sample) > 0.001));
 	assert.notEqual(samples[0], samples[1]);
 });

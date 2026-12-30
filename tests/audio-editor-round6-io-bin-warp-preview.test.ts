@@ -63,7 +63,7 @@ test('ordinary unwarped bin audition still retains its native source window', as
 	const harness = createHarness(fixture(false, false), { createPreviewEngine: () => engine });
 	await harness.service.playPauseProjectBinClip('clip');
 	assert.ok(loaded);
-	const clip = (loaded as EngineProject).clips![0]!;
+	const clip = (loaded as EngineProject).clips![0];
 	assert.equal(clip.sourceDurationFrames, 72_000);
 	assert.equal(clip.timelineStartFrame, 0);
 	assert.equal(clip.warpMap, null);

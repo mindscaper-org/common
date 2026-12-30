@@ -247,7 +247,7 @@ test('Mix and Render rolls back every staged output when the atomic commit fails
 			derived(`staged-${++persisted}`, rendered, name)
 		),
 		rollbackDerivedSources: async (records) => {
-			attempts.push(records[0]!.source.id);
+			attempts.push(records[0].source.id);
 			if (attempts.length === 1) throw new Error('cleanup failed');
 		},
 		commit: () => { committed += 1; throw new Error('commit failed'); },
@@ -411,7 +411,7 @@ function source(id: string): ControllerSource {
 
 function buffer(channels: readonly Float32Array[], sampleRate = 48_000): AudioBufferLike {
 	return { length: channels[0]?.length ?? 0, numberOfChannels: channels.length, sampleRate,
-		getChannelData: (channel) => channels[channel]! };
+		getChannelData: (channel) => channels[channel] };
 }
 
 function derived(id: string, rendered: AudioBufferLike, name: string): DerivedSourceRecord {

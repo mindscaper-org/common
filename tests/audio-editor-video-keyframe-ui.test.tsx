@@ -135,7 +135,7 @@ test('curve transfer reads the active editing curve without changing the add tar
 	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 	const value = project();
 	const scaleKey = JSON.stringify(['composition', 'transform.scaleX']);
-	value.clips[0]!.videoKeyframes.curves.push({
+	value.clips[0].videoKeyframes.curves.push({
 		target: { kind: 'composition', parameterId: 'transform.scaleX' },
 		curve: {
 			anchors: [{ position: { num: 0, den: 1 }, value: 1 }, { position: { num: 20, den: 1 }, value: 1.2 }],

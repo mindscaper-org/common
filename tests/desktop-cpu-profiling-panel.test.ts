@@ -81,7 +81,7 @@ test('Help opens the desktop CPU panel and real effect CPU is sampled independen
 	for (const index of [0, 1]) await expect(effects.nth(index).getByRole('cell').first()).toHaveText(/\d.*%/, { timeout: 15000 });
 	await expect(effects.nth(2)).toContainText('Bypassed');
 	await expect(panel.getByRole('row').filter({ hasText: 'Basic editor' }).getByRole('cell').first()).toHaveText(/\d.*%/);
-	await expect.poll(() => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.webContents.debugger.isAttached())).toBe(true);
+	await expect.poll(() => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].webContents.debugger.isAttached())).toBe(true);
 	await panel.getByRole('button', { name: 'Close', exact: true }).click();
 	await expect(panel).toHaveCount(0);
 	await page.getByRole('menuitem', { name: 'Help', exact: true }).click();
@@ -90,6 +90,6 @@ test('Help opens the desktop CPU panel and real effect CPU is sampled independen
 	await expect(effects.first().getByRole('cell').first()).toHaveText(/\d.*%/);
 	await expect(panel.getByRole('alert')).toHaveCount(0);
 	await panel.getByRole('button', { name: 'Close', exact: true }).click();
-	await expect.poll(() => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0]!.webContents.debugger.isAttached())).toBe(false);
+	await expect.poll(() => app.evaluate(({ BrowserWindow }) => BrowserWindow.getAllWindows()[0].webContents.debugger.isAttached())).toBe(false);
 	assert.deepEqual(errors, []);
 });

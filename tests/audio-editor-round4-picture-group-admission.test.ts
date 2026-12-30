@@ -18,9 +18,9 @@ for (const kind of ['image', 'still', 'generator']) test(`group availability exc
 
 test('mixed selection does not offer partial grouping and ordinary audio/video grouping remains available', () => {
 	const native = fixture('image');
-	const mixed = { ...native, clips: [native.clips[0]!, { ...native.clips[1]!, kind: 'audio' }] };
+	const mixed = { ...native, clips: [native.clips[0], { ...native.clips[1], kind: 'audio' }] };
 	assert.equal(resolveEditingActionAvailability({ project: mixed }).group, false);
-	const legacy = { ...native, clips: [{ ...native.clips[0]!, kind: 'audio' }, { ...native.clips[1]!, kind: 'video' }] };
+	const legacy = { ...native, clips: [{ ...native.clips[0], kind: 'audio' }, { ...native.clips[1], kind: 'video' }] };
 	assert.equal(resolveEditingActionAvailability({ project: legacy }).group, true);
 	assert.equal(resolveEditingActionAvailability({ project: { ...legacy,
 		clips: legacy.clips.map(clip => ({ ...clip, kind: undefined })) } }).group, true, 'legacy audio projections retain grouping');

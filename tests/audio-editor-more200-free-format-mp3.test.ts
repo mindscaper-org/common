@@ -21,9 +21,9 @@ test('ordinary supported MP3 never selects a native whole-file fallback', async 
 
 for (const field of ['rate', 'bitrate', 'channel', 'truncated', 'declared-count'] as const) test(`a ${field} mismatch does not enter the free-format fallback`, async () => {
 	const bytes = new Uint8Array(await freeFormatMp3Fixture().arrayBuffer());
-	if (field === 'rate') bytes[578] = bytes[578]! ^ 4;
-	if (field === 'bitrate') bytes[578] = bytes[578]! | 0x10;
-	if (field === 'channel') bytes[579] = bytes[579]! & 63;
+	if (field === 'rate') bytes[578] = bytes[578] ^ 4;
+	if (field === 'bitrate') bytes[578] = bytes[578] | 0x10;
+	if (field === 'channel') bytes[579] = bytes[579] & 63;
 	if (field === 'declared-count') new DataView(bytes.buffer).setUint32(29, 5);
 	const file = new Blob([field === 'truncated' ? bytes.subarray(0, bytes.length - 1) : bytes]);
 	assert.equal(await nativeContainerAudioAdmission(file, { nativeSampleRate: () => 48_000 }), null);

@@ -9,7 +9,7 @@ import { midiServiceFixture } from './helpers/midi-service-fixture.ts';
 for (const initialBpm of [120, 90]) for (const offsetFrames of [0, 8000]) for (const partialTail of [false, true]) {
 	test(`looped MIDI restores its source conductor at ${initialBpm} BPM with offset ${offsetFrames} and partial tail ${partialTail}`, async () => {
 		const f = await fixture(initialBpm, true);
-		const clip = f.project().clips[0]!;
+		const clip = f.project().clips[0];
 		assert.equal(clip.kind, 'audio');
 		if (clip.kind !== 'audio') return;
 		const restart = 64_000 - offsetFrames;
@@ -27,7 +27,7 @@ for (const initialBpm of [120, 90]) for (const offsetFrames of [0, 8000]) for (c
 
 test('constant-clock MIDI repeats retain their compact conductor and note delivery', async () => {
 	const f = await fixture(120, false);
-	const clip = f.project().clips[0]!;
+	const clip = f.project().clips[0];
 	if (clip.kind !== 'audio') throw new TypeError('Expected the imported MIDI audio fallback.');
 	f.apply({ type: 'clip/update', clipId: clip.id, changes: { loop: {
 		periodFrames: 32_000, durationFrames: 320_000,

@@ -134,7 +134,7 @@ const SPECTRAL_OPTIONS = {
 test('selection worker transfers clones and settles exactly once', async () => {
 	const harness = createHarness();
 	const pending = harness.service.runSelectionEffectWorker(APPLY_REQUEST);
-	const worker = harness.selectionWorkers[0]!;
+	const worker = harness.selectionWorkers[0];
 	const posted = worker.posted as { channels: Float32Array[] };
 	assert.notEqual(posted.channels[0], APPLY_REQUEST.channels[0]);
 	assert.equal(APPLY_REQUEST.channels[0]?.byteLength, 8);
@@ -149,11 +149,11 @@ test('selection worker transfers clones and settles exactly once', async () => {
 test('worker message errors, post failures, and supersession always clean up', async () => {
 	const harness = createHarness();
 	const first = harness.service.runSelectionEffectWorker(APPLY_REQUEST);
-	const firstWorker = harness.selectionWorkers[0]!;
+	const firstWorker = harness.selectionWorkers[0];
 	const second = harness.service.runSelectionEffectWorker(APPLY_REQUEST);
 	await assert.rejects(first, { name: 'AbortError' });
 	assert.equal(firstWorker.terminated, 1);
-	const secondWorker = harness.selectionWorkers[1]!;
+	const secondWorker = harness.selectionWorkers[1];
 	secondWorker.onmessageerror?.({ data: null });
 	await assert.rejects(second, /Processing failed/u);
 	assert.equal(secondWorker.terminated, 1);
@@ -427,7 +427,7 @@ test('selection workers ignore unrelated messages before accepting a noise profi
 		sampleRate: 48_000,
 		params: {},
 	}, { onProgress: (value) => progress.push(value) });
-	const worker = harness.selectionWorkers[0]!;
+	const worker = harness.selectionWorkers[0];
 	worker.onmessage?.({ data: null });
 	worker.onmessage?.({ data: { type: 'progress', ratio: 0.5 } });
 	worker.onmessage?.({ data: { type: 'noise-profile', profile: { threshold: -30 } } });

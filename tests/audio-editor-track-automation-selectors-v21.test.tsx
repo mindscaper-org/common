@@ -48,7 +48,7 @@ test('choosing a parameter on a second track does not stop the first track writi
 			copy={{}} onTarget={key => { choices.push(key); }} />));
 		const select = dom.one('[aria-label="Automation parameter"]');
 		await act(async () => {
-			reactProps(select).onChange!({ currentTarget: { value: pan.key } });
+			reactProps(select).onChange({ currentTarget: { value: pan.key } });
 		});
 		assert.deepEqual(choices, [pan.key]);
 		assert.deepEqual(stopped, []);

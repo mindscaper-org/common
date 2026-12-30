@@ -34,7 +34,7 @@ for (const unavailable of ['a', 'b', 'both', 'neither'] as const) {
 			|| (unavailable !== 'both' && !source.id.endsWith(`-${unavailable}`)));
 		for (const { source, channels } of healthy) {
 			await store.writeAudioBuffer(source.id, { sampleRate: source.sampleRate, numberOfChannels: channels.length,
-				length: source.frameCount, getChannelData: (channel: number) => Float32Array.from(channels[channel]!),
+				length: source.frameCount, getChannelData: (channel: number) => Float32Array.from(channels[channel]),
 			}, source);
 		}
 		await store.saveProject(original);
@@ -58,7 +58,7 @@ for (const unavailable of ['a', 'b', 'both', 'neither'] as const) {
 		}
 		for (const { source, channels } of healthy) {
 			const pcm: number[] = [];
-			for await (const chunk of store.readSourceChunks(source.id)) pcm.push(...chunk.channels[0]!);
+			for await (const chunk of store.readSourceChunks(source.id)) pcm.push(...chunk.channels[0]);
 			assert.deepEqual(pcm, channels[0]);
 		}
 		assert.deepEqual(await store.loadProject(original.id), original, 'Recovery must preserve the damaged saved document.');

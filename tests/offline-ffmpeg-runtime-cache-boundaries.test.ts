@@ -93,7 +93,7 @@ test('the release pointer URL rejects query strings before fetching', async () =
 
 test('runtime byte-stream rejection rolls back the candidate and preserves the installed release', async () => {
 	const fixture = runtimeFixture();
-	const file = fixture.release.files[0]!;
+	const file = fixture.release.files[0];
 	for (const [chunk, expected] of [
 		[new Uint8Array(), /invalid or oversized response chunk/u],
 		[new Uint8Array(file.byteLength + 1), /byte length exceeds its verified descriptor/u],
@@ -125,7 +125,7 @@ test('runtime byte-stream rejection rolls back the candidate and preserves the i
 
 test('a candidate store cannot commit if it stops reading before the runtime body completes', async () => {
 	const fixture = runtimeFixture();
-	const file = fixture.release.files[0]!;
+	const file = fixture.release.files[0];
 	const events: string[] = [];
 	const store: VerifiedRuntimeStore = {
 		readActive: async () => previousRelease(),

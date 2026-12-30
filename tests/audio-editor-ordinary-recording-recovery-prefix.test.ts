@@ -33,7 +33,7 @@ test('a truncated final source body loses only that checkpoint while all previou
 		const result = await validateOrdinaryRecordingRecoveryPrefix(journal(), store.sourceRepository);
 		assert.equal(result.lostCheckpointCount, 1);
 		assert.deepEqual(result.journal.lanes[0]?.segments.map(({ sourceId }) => sourceId), ['first']);
-		const pcm: number[] = []; for await (const chunk of store.readSourceChunks('first')) pcm.push(...chunk.channels[0]!);
+		const pcm: number[] = []; for await (const chunk of store.readSourceChunks('first')) pcm.push(...chunk.channels[0]);
 		assert.deepEqual(pcm, [0.125, 0.25, 0.375, 0.5]);
 	} finally { await store.close(); }
 });

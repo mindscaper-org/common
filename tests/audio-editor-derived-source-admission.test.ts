@@ -75,7 +75,7 @@ test('the payload and published derived descriptor use the captured metadata thr
 	assert.equal(result.chunkFrames, 2);
 	assert.deepEqual(result.analysis, { title: 'Initial take' });
 	const samples: number[] = [];
-	for await (const chunk of store.readSourceChunks('edited')) samples.push(...chunk.channels[0]!);
+	for await (const chunk of store.readSourceChunks('edited')) samples.push(...chunk.channels[0]);
 	assert.deepEqual(samples, [-0.5, 0.75, 0.25, -0.5, 0.25, -0.5]);
 });
 
@@ -117,8 +117,8 @@ test('the memory derived writer hands off the private replacement planes without
 	const chunk = replacement(0, values);
 	await store.writeDerivedSource('edited', BASE, [chunk]);
 	assert.equal(slices, 1, 'only the memory repository takes a final stored snapshot');
-	chunk.channels[0]!.fill(0);
-	assert.deepEqual([...(await store.readSourceChunk('edited', 0)).channels[0]!], values);
+	chunk.channels[0].fill(0);
+	assert.deepEqual([...(await store.readSourceChunk('edited', 0)).channels[0]], values);
 });
 
 test('a resolved derived metadata publication wins over a late abort', async (context) => {
@@ -134,7 +134,7 @@ test('a resolved derived metadata publication wins over a late abort', async (co
 	async function* chunks() { yield replacement(0); }
 	const result = await store.writeDerivedSourceChunks('edited', BASE, chunks(), {}, abort.signal);
 	assert.equal((await store.getSourceMetadata('edited'))?.sourceToken, result.sourceToken);
-	assert.deepEqual([...(await store.readSourceChunk('edited', 0)).channels[0]!], [-0.5, 0.75]);
+	assert.deepEqual([...(await store.readSourceChunk('edited', 0)).channels[0]], [-0.5, 0.75]);
 });
 
 test('a legacy single-chunk source without a nominal size still supports a complete sparse replacement', async (context) => {
@@ -146,7 +146,7 @@ test('a legacy single-chunk source without a nominal size still supports a compl
 	const edited = await store.writeDerivedSource('edited', BASE, [replacement(0, [-0.5, 0, 0.5])]);
 	assert.equal(edited.chunkFrames, 3);
 	assert.equal(edited.frameCount, 3);
-	assert.deepEqual([...(await store.readSourceChunk('edited', 0)).channels[0]!], [-0.5, 0, 0.5]);
+	assert.deepEqual([...(await store.readSourceChunk('edited', 0)).channels[0]], [-0.5, 0, 0.5]);
 });
 
 test('derived write admission reads the target and base in one metadata snapshot', async (context) => {

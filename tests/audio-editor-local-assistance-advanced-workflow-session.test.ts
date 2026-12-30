@@ -117,7 +117,7 @@ test('Advanced workflow progress and cancellation stay correlated to the aggrega
 	let releaseRun: (() => void) | null = null;
 	const fixture = advancedFixture(async (request, emit) => {
 		emit({ contractVersion: 1, jobId: request.jobId, workflowId: request.workflowId,
-			sequence: 0, stageId: request.stageIds[0]!, stageIndex: 0, stageCount: 1,
+			sequence: 0, stageId: request.stageIds[0], stageIndex: 0, stageCount: 1,
 			phase: 'running', completed: 1, total: 4 });
 		await new Promise<void>((resolve) => { releaseRun = resolve; });
 		return { contractVersion: 1 as const, jobId: request.jobId,
@@ -147,7 +147,7 @@ test('Advanced workflow progress ignores stale sequences and regressive phases',
 	const fixture = advancedFixture(async (request, emit) => {
 		const progress = (sequence: number, phase: AssistanceWorkflowProgressV1['phase']) => emit({
 			contractVersion: 1, jobId: request.jobId, workflowId: request.workflowId,
-			sequence, stageId: request.stageIds[0]!, stageIndex: 0, stageCount: 1,
+			sequence, stageId: request.stageIds[0], stageIndex: 0, stageCount: 1,
 			phase, completed: null, total: null,
 		});
 		progress(2, 'running');

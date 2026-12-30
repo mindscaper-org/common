@@ -122,7 +122,7 @@ test('current preservation accepts byte-identical raw and reconciled projects an
 	const legacy = persistedProject(15);
 	const legacyRaw = commandProjection(legacy);
 	const legacyAdmission = createVideoRetimePreservationAdmission(legacy, legacyRaw);
-	(legacyRaw.clips as DataRecord[])[0]!.sequenceFrameCount = 4;
+	(legacyRaw.clips as DataRecord[])[0].sequenceFrameCount = 4;
 	assert.doesNotThrow(() => legacyAdmission.afterCommand(legacyRaw));
 });
 
@@ -145,8 +145,8 @@ test('retime preservation opens and validates an ordinary project without indexi
 	const base = persistedProject();
 	const timeline = base.clips as DataRecord[];
 	const bin = (base.projectBin as { clips: DataRecord[] }).clips;
-	timeline[0]!.retimeMap = null;
-	bin[0]!.retimeMap = null;
+	timeline[0].retimeMap = null;
+	bin[0].retimeMap = null;
 	const raw = commandProjection(base);
 	const set = Map.prototype.set;
 	let indexed = 0;
@@ -158,7 +158,7 @@ test('retime preservation opens and validates an ordinary project without indexi
 	admission.afterCommand(raw);
 	admission.assertPersistedResult(base);
 	assert.equal(indexed, 0);
-	(raw.clips as DataRecord[])[0]!.retimeMap = RETIME;
+	(raw.clips as DataRecord[])[0].retimeMap = RETIME;
 	assert.throws(() => admission.afterCommand(raw), /retime.*protected/iu);
 });
 
@@ -200,7 +200,7 @@ test('selection leaves retime snapshots untouched until persisted validation', c
 		type: 'clip/move', clipId: 'dense-0', timelineStartFrame: 2_000,
 	}), /retime.*protected/iu);
 	const drifted = structuredClone(base);
-	(drifted.clips as DataRecord[])[0]!.sequenceStartFrame = 1;
+	(drifted.clips as DataRecord[])[0].sequenceStartFrame = 1;
 	assert.throws(() => transaction.assertPersistedResult(drifted), /retime.*protected/iu);
 });
 
@@ -229,7 +229,7 @@ test('retime protection indexes timeline ownership once per snapshot context', (
 	const admission = createVideoRetimePreservationAdmission(base, raw);
 	admission.assertPersistedResult(base);
 	assert.equal(membershipReads, 128);
-	(raw.tracks as DataRecord[])[0]!.clipIds = ['dense-1'];
+	(raw.tracks as DataRecord[])[0].clipIds = ['dense-1'];
 	assert.throws(() => admission.afterCommand(raw), /retime.*protected/u);
 });
 
@@ -252,13 +252,13 @@ test('retime protection indexes group membership in one pass for all protected c
 	const admission = createVideoRetimePreservationAdmission(base, raw);
 	admission.assertPersistedResult(base);
 	assert.equal(peerReads, 64);
-	(raw.clips as DataRecord[])[32]!.groupId = null;
+	(raw.clips as DataRecord[])[32].groupId = null;
 	assert.throws(() => admission.afterCommand(raw), /retime.*protected/u);
 });
 
 test('retimed clips sharing a source reuse its exact byte snapshot within a context', context => {
 	const base = denseRetimeProject(64);
-	const source = (base.sources as DataRecord[])[0]!;
+	const source = (base.sources as DataRecord[])[0];
 	source.opaqueExtensions = { bytes: Uint8Array.of(0, 127, 255) };
 	const raw = commandProjection(base);
 	const descriptor = Object.getOwnPropertyDescriptor;
@@ -280,18 +280,18 @@ test('current preservation freezes curve clips, sources, ownership, rates, and r
 		name: string;
 		mutate(project: DataRecord): void;
 	}> = [
-		{ name: 'clip', mutate: (project) => { (project.clips as DataRecord[])[0]!.title = 'changed'; } },
-		{ name: 'source', mutate: (project) => { (project.sources as DataRecord[])[0]!.sampleFrameCount = 1; } },
-		{ name: 'track ownership', mutate: (project) => { (project.tracks as DataRecord[])[0]!.clipIds = ['peer']; } },
+		{ name: 'clip', mutate: (project) => { (project.clips as DataRecord[])[0].title = 'changed'; } },
+		{ name: 'source', mutate: (project) => { (project.sources as DataRecord[])[0].sampleFrameCount = 1; } },
+		{ name: 'track ownership', mutate: (project) => { (project.tracks as DataRecord[])[0].clipIds = ['peer']; } },
 		{ name: 'sequence rate', mutate: (project) => {
-			(project.sequences as DataRecord[])[0]!.rate = { num: 25, den: 1 };
+			(project.sequences as DataRecord[])[0].rate = { num: 25, den: 1 };
 		} },
 		{ name: 'group membership', mutate: (project) => {
-			(project.clips as DataRecord[])[1]!.groupId = null;
+			(project.clips as DataRecord[])[1].groupId = null;
 		} },
 		{ name: 'bin ownership', mutate: (project) => {
 			const bin = project.projectBin as DataRecord;
-			(bin.clips as DataRecord[])[0]!.binItemId = 'other-item';
+			(bin.clips as DataRecord[])[0].binItemId = 'other-item';
 		} },
 	];
 	for (const row of cases) {
@@ -309,14 +309,14 @@ test('current preservation freezes curve clips, sources, ownership, rates, and r
 
 test('current preservation compares protected opaque source bytes without expanding them', () => {
 	const base = persistedProject();
-	const source = (base.sources as DataRecord[])[0]!;
+	const source = (base.sources as DataRecord[])[0];
 	source.opaqueExtensions = {
 		bytes: Uint8Array.of(0, 1, 254, 255),
 		buffer: Uint8Array.of(4, 3, 2, 1).buffer,
 	};
 	const raw = commandProjection(base);
 	const admission = createVideoRetimePreservationAdmission(base, raw);
-	const opaque = (raw.sources as DataRecord[])[0]!.opaqueExtensions as {
+	const opaque = (raw.sources as DataRecord[])[0].opaqueExtensions as {
 		bytes: Uint8Array;
 		buffer: ArrayBuffer;
 	};
@@ -326,23 +326,23 @@ test('current preservation compares protected opaque source bytes without expand
 
 test('current preservation rejects introduced, removed, and change-restored curve identities', () => {
 	const empty = persistedProject();
-	(empty.clips as DataRecord[])[0]!.retimeMap = null;
+	(empty.clips as DataRecord[])[0].retimeMap = null;
 	const rawEmpty = commandProjection(empty);
 	const emptyAdmission = createVideoRetimePreservationAdmission(empty, rawEmpty);
-	(rawEmpty.clips as DataRecord[])[0]!.retimeMap = structuredClone(RETIME);
+	(rawEmpty.clips as DataRecord[])[0].retimeMap = structuredClone(RETIME);
 	assert.throws(() => emptyAdmission.afterCommand(rawEmpty), /retime.*protected/iu);
 
 	const base = persistedProject();
 	const raw = commandProjection(base);
 	const admission = createVideoRetimePreservationAdmission(base, raw);
-	(raw.clips as DataRecord[])[0]!.retimeMap = null;
+	(raw.clips as DataRecord[])[0].retimeMap = null;
 	assert.throws(() => admission.afterCommand(raw), /retime.*protected/iu);
 
 	const restored = commandProjection(base);
 	const nestedAdmission = createVideoRetimePreservationAdmission(base, restored);
-	(restored.clips as DataRecord[])[0]!.sequenceFrameCount = 9;
+	(restored.clips as DataRecord[])[0].sequenceFrameCount = 9;
 	assert.throws(() => nestedAdmission.afterCommand(restored), /retime.*protected/iu);
-	(restored.clips as DataRecord[])[0]!.sequenceFrameCount = 10;
+	(restored.clips as DataRecord[])[0].sequenceFrameCount = 10;
 	assert.doesNotThrow(() => nestedAdmission.assertPersistedResult(structuredClone(base)));
 });
 
@@ -377,8 +377,8 @@ test('current clipboard copy and codec preserve the exact V2 wire without legacy
 	const descriptor = clipboard.tracks[0]?.clips[0] as DataRecord;
 
 	assert.deepEqual(descriptor.retimeMap, RETIME);
-	assert.equal(Object.hasOwn(((descriptor.retimeMap as DataRecord).points as DataRecord[])[0]!, 'outer'), false);
-	assert.equal(Object.hasOwn(((descriptor.retimeMap as DataRecord).points as DataRecord[])[0]!, 'source'), false);
+	assert.equal(Object.hasOwn(((descriptor.retimeMap as DataRecord).points as DataRecord[])[0], 'outer'), false);
+	assert.equal(Object.hasOwn(((descriptor.retimeMap as DataRecord).points as DataRecord[])[0], 'source'), false);
 	assert.deepEqual(
 		(normalizeAudioEditorClipboardDescriptor(clipboard).tracks[0]?.clips[0] as DataRecord).retimeMap,
 		RETIME,

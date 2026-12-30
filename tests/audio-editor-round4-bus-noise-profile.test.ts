@@ -69,7 +69,7 @@ for (const scope of ['group', 'send'] as const) {
 		const original = structuredClone(project);
 		const capture = createBusNoiseProfileRenderProject(project, effect, scope, 'bus');
 		const mixer = capture.mixer as MixerGraphV21;
-		const bus = mixer[scope === 'group' ? 'groups' : 'sends'][0]!;
+		const bus = mixer[scope === 'group' ? 'groups' : 'sends'][0];
 		assert.deepEqual(bus.effects.map(candidate => candidate.id), ['before']);
 		assert.equal(bus.gain, 1);
 		assert.equal(bus.pan, 0);

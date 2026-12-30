@@ -19,11 +19,11 @@ test('project custody resolves exact VFR timing bytes without exposing a rendere
 	const originalBytes = new Uint8Array(fixture.bytes);
 	const assets = await authenticateOpenFxProjectTimingAssets(fixture.options());
 	assert.equal(assets.length, 1);
-	assert.deepEqual(assets[0]!.input, fixture.input);
-	assert.deepEqual(assets[0]!.bytes, fixture.bytes);
-	assert.notEqual(assets[0]!.bytes, fixture.bytes);
+	assert.deepEqual(assets[0].input, fixture.input);
+	assert.deepEqual(assets[0].bytes, fixture.bytes);
+	assert.notEqual(assets[0].bytes, fixture.bytes);
 	fixture.bytes[0] ^= 0xff;
-	assert.deepEqual(assets[0]!.bytes, originalBytes);
+	assert.deepEqual(assets[0].bytes, originalBytes);
 });
 
 test('project custody rejects bundle-only timing authority and changed project revisions', async () => {
@@ -65,7 +65,7 @@ function authorityFixture(options: Readonly<{
 	) as UnifiedExactRenderPlanV12;
 	const input = Object.freeze({
 		inputIndex: 0,
-		sourceId: plan.sources[0]!.sourceId,
+		sourceId: plan.sources[0].sourceId,
 		...timing.publication.reference,
 	});
 	const body: NativeProjectMediaBody = Object.freeze({

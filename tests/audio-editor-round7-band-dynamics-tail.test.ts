@@ -24,7 +24,7 @@ for (const configuration of configurations) {
 			processor.processBlock(input, input.map(() => new Float32Array(RATE)), RATE);
 			const ending = input.map(() => new Float32Array(128));
 			processor.processBlock(ending, ending, 128);
-			assert.ok(ending[0]!.some(sample => Math.abs(sample) > .01), 'The ordinary recording charges an audible crossover release.');
+			assert.ok(ending[0].some(sample => Math.abs(sample) > .01), 'The ordinary recording charges an audible crossover release.');
 			const declared = effectTailFrames(createEffect(configuration.type, { params: configuration.params }), RATE);
 			assert.ok(declared > 0, `Include tails must reserve the physical crossover release, received ${declared}.`);
 			processor.reset();

@@ -81,15 +81,15 @@ test('the thread wrapper sends only a validated admitted job and waits for worke
 	assert.deepEqual(starts, [[
 		'/app/desktop/assistance-runtime-family-inference-worker.js', job,
 	]]);
-	threads[0]!.emit('message', { protocolVersion: 1, type: 'progress', jobId: JOB_ID,
+	threads[0].emit('message', { protocolVersion: 1, type: 'progress', jobId: JOB_ID,
 		familyId: 'onnxruntime-node', task: 'shot-detection', sequence: 0, value: 0.4 });
-	threads[0]!.emit('message', { protocolVersion: 1, type: 'result', jobId: JOB_ID,
+	threads[0].emit('message', { protocolVersion: 1, type: 'result', jobId: JOB_ID,
 		familyId: 'onnxruntime-node', task: 'shot-detection', result: result() });
 	let settled = false;
 	void worker.completion.then(() => { settled = true; });
 	await Promise.resolve();
 	assert.equal(settled, false);
-	threads[0]!.emit('exit', 0);
+	threads[0].emit('exit', 0);
 	assert.deepEqual(await worker.completion, result());
 	assert.deepEqual(progress, [0.4]);
 });

@@ -33,7 +33,7 @@ for (const scenario of ['final', 'survivor', 'later-focus'] as const) test(`ID3 
 	try {
 		await render();
 		const controls = [...dom.container.querySelectorAll('button')].filter(button => button.textContent === 'Remove');
-		const control = controls[0]!;
+		const control = controls[0];
 		control.focus();
 		await act(async () => { reactProps(control).onClick?.({ currentTarget: control }); });
 		assert.ok(update.current);

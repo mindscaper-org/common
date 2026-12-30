@@ -315,7 +315,7 @@ test('transcript chunking and publication bind exact timing rows to one reviewed
 		inputs: { transcript: source },
 	});
 	assert.equal(chunked.outputs['text-chunks'].chunks.length, 1);
-	assert.equal(chunked.outputs['text-chunks'].chunks[0]!.label, 'one two words');
+	assert.equal(chunked.outputs['text-chunks'].chunks[0].label, 'one two words');
 	const matrix = createAssistanceEmbeddingMatrixV1({ dimensions: 2, vectors: [[1, 0]] });
 	const published = registry.run({
 		schemaVersion: 1, transformId: 'publish-transcript-index', settings: indexSettings,
@@ -358,7 +358,7 @@ test('transcript chunk labels stay within the validator UTF-16 unit ceiling', ()
 			startFrame: 0, endFrame: 48_000, text, words: [], speaker: null,
 		}]) },
 	});
-	const label = chunked.outputs['text-chunks'].chunks[0]!.label;
+	const label = chunked.outputs['text-chunks'].chunks[0].label;
 	assert.equal(label, '🎧'.repeat(512));
 	assert.equal(label.length, 1_024);
 	assert.doesNotThrow(() => reviewAssistanceOwnedAudioCutTransformResultV1(chunked));

@@ -192,7 +192,7 @@ for (const productId of ['soundscaper', 'framescaper', 'motionscaper']) {
 			await context.render(productId);
 			const headings = context.dom.container.querySelectorAll('h1');
 			assert.equal(headings.length, 1);
-			const brand = headings[0]!.querySelector('a');
+			const brand = headings[0].querySelector('a');
 			const name = productId === 'framescaper' ? 'Framescaper' : productId === 'motionscaper' ? 'Motionscaper' : 'Soundscaper';
 			assert.equal(brand?.getAttribute('aria-label'), name);
 			assert.equal(brand?.textContent, name);

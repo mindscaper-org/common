@@ -17,8 +17,8 @@ test('Auto Duck reconciliation keeps destination-scoped detector preferences for
 		return { id, type: 'audio', effects };
 	}) });
 	const edges: MixerEdgeV21[] = [['track-a', 'advanced'], ['track-b', 'detector-b']].map(([id, detector]) => ({
-		id: `route-${id}`, kind: 'sidechain', source: { kind: 'track', id: detector! },
-		destination: { kind: 'effect-sidechain', strip: { kind: 'track', id: id! }, effectId: 'same-effect-id' },
+		id: `route-${id}`, kind: 'sidechain', source: { kind: 'track', id: detector },
+		destination: { kind: 'effect-sidechain', strip: { kind: 'track', id: id }, effectId: 'same-effect-id' },
 		position: 'pre-fader', level: 0.25, enabled: true, channelMap: [],
 	}));
 	let project = createSoundscaperProject({ ...original, mixer: { ...original.mixer, edges: [...original.mixer.edges, ...edges] } });

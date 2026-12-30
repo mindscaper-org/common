@@ -208,8 +208,8 @@ test('parallel sends to one return retain distinct schema-qualified identities',
 
 test('standard MIDI Notes and application comment metadata conform to the published schema', () => {
 	const project = fullProject();
-	const track = withMidiTrackData({ ...project.tracks[0]!, type: 'audio' }, { version: 1, instrument: 'square', program: 19 });
-	const clip = withMidiClipData({ ...project.clips[0]!, kind: 'audio' }, { version: 1,
+	const track = withMidiTrackData({ ...project.tracks[0], type: 'audio' }, { version: 1, instrument: 'square', program: 19 });
+	const clip = withMidiClipData({ ...project.clips[0], kind: 'audio' }, { version: 1,
 		notes: [{ id: 'n', pitch: 62, startFrame: 3000, durationFrames: 20000, velocity: 100, channel: 2, releaseVelocity: 35 }],
 		interchange: { events: [{ frame: 3000, status: 0xb2, data: [1, 40] }], tempos: [], signatures: [] },
 	});

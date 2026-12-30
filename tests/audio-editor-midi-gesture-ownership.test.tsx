@@ -106,7 +106,7 @@ async function mountPanel(extraNote = false) {
 	const updates: (readonly Update[])[] = [];
 	const first = deferred<void>();
 	let notes: readonly MidiNote[] = [{ id: 'note', pitch: 60, velocity: 100, channel: 0, startFrame: 0, durationFrames: 24_000 }];
-	if (extraNote) notes = [...notes, { ...notes[0]!, id: 'other', channel: 3, pitch: 62 }];
+	if (extraNote) notes = [...notes, { ...notes[0], id: 'other', channel: 3, pitch: 62 }];
 	const previews: (string | undefined)[] = [];
 	let publish: (next: readonly MidiNote[]) => void = () => undefined;
 	const noop = () => undefined, telemetry = { positionFrame: 0 };

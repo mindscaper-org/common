@@ -25,7 +25,7 @@ test('sinc resampling consumes an initial chunk without cloning its full PCM', (
 	const resampler = createStreamingWindowedSincResampler(48000, 16000, 1) as SincResampler;
 	const first = resampler.push(input);
 	assert.equal(largeInputCopies, 0);
-	assert.equal(first[0]!.length, 318, '72 input frames of antialias lookahead retain the no-copy path');
+	assert.equal(first[0].length, 318, '72 input frames of antialias lookahead retain the no-copy path');
 });
 
 test('sinc exact-fit output retains its array without a redundant channel mapping allocation', () => {
@@ -42,7 +42,7 @@ test('sinc exact-fit output retains its array without a redundant channel mappin
 	try { result = resampler.finish(); }
 	finally { Array.prototype.map = original; }
 	assert.equal(mappedArrays, 1, 'only pruning maps channel history; returning output allocates no mapped array');
-	assert.notEqual(result[0]!.buffer, input[0]!.buffer);
+	assert.notEqual(result[0].buffer, input[0].buffer);
 });
 
 test('integer delay taps calculate each read position once across channels without interpolation floors', (context) => {
@@ -63,15 +63,15 @@ test('sinc retained history is private before input returns for small and large 
 		const block = a.push([first]);
 		assert.deepEqual(block, b.push([first.slice()]));
 		const transferred = structuredClone(block, { transfer: block.map(channel => channel.buffer) });
-		assert.equal(block[0]!.byteLength, 0);
+		assert.equal(block[0].byteLength, 0);
 		assert.equal(first.byteLength, firstLength * 4);
-		assert.ok(transferred[0]!.every(Number.isFinite));
+		assert.ok(transferred[0].every(Number.isFinite));
 		first.fill(NaN);
 		const next = createFixtureSamples(173, (frame) => Math.cos(frame * .17));
 		assert.deepEqual(a.push([next]), b.push([next]));
 		next.fill(NaN);
 		assert.deepEqual(a.finish(), b.finish());
-		assert.equal(a.finish()[0]!.length, 0);
+		assert.equal(a.finish()[0].length, 0);
 		assert.throws(() => a.push([new Float32Array(1)]), /finished/);
 	}
 });

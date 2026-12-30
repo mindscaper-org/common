@@ -39,7 +39,7 @@ test('native session cancellation and pool shutdown clean up each owned supervis
 	const cancelled = pool.runJob({ ...request('input'), signal: abort.signal });
 	await settled();
 	abort.abort();
-	const worker = workers[0]!;
+	const worker = workers[0];
 	const job = worker.latest().posted.find((message) => message.type === 'job');
 	assert.ok(job?.type === 'job');
 	worker.latest().receive({ contractVersion: 1, type: 'cancelled', jobId: job.jobId });
@@ -64,7 +64,7 @@ test('native session crashes share a quarantine ledger across replacement superv
 		const running = pool.runJob(request('input'));
 		const rejected = assert.rejects(running, /exited/u);
 		await settled();
-		workers[index]!.latest().exit(1);
+		workers[index].latest().exit(1);
 		await rejected;
 	}
 	assert.equal(pool.snapshot().quarantined, true);

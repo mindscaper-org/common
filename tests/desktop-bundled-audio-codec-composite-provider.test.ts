@@ -24,18 +24,18 @@ test('composite provider identity is order-stable and changes for each child ide
 		provider('opus', 'libopus-libogg-wasm-f32', 'libopus-1.6.1', 'opus-generation'),
 	]);
 	const expected = composite(children);
-	const reordered = composite([children[2]!, children[0]!, children[1]!]);
+	const reordered = composite([children[2], children[0], children[1]]);
 	assert.deepEqual(identity(reordered), identity(expected));
 	assert.equal(expected.version, '1.5.0+4.0+libopus-1.6.1');
 	assert.match(expected.capabilityGeneration, /^libflac-lame-libopus-libogg-[a-f\d]{64}$/u);
 
 	const mismatches = [
 		[provider('flac', 'libflac-wasm-f32-to-s24', '1.5.1', 'flac-generation'),
-			children[1]!, children[2]!],
+			children[1], children[2]],
 		[provider('flac', 'libflac-wasm-f32-to-s24', '1.5.0', 'changed-generation'),
-			children[1]!, children[2]!],
+			children[1], children[2]],
 		[provider('flac', 'reviewed-lossless-wasm', '1.5.0', 'flac-generation'),
-			children[1]!, children[2]!],
+			children[1], children[2]],
 	] as const;
 	for (const mismatch of mismatches) {
 		assert.notDeepEqual(identity(composite(mismatch)), identity(expected));

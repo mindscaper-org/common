@@ -192,18 +192,18 @@ test('every registered threshold is derived from raw failure evidence', () => {
 			deviceOpens: Array<{ directUserAuthorization: boolean }>;
 		}>;
 	};
-	const first = measurement.combinations[0]!;
+	const first = measurement.combinations[0];
 	first.completed = false;
 	first.observedDurationSeconds = 1_799;
-	first.streams[0]!.expectedFrames = 1_799 * 30;
-	first.streams[0]!.receivedFrames = 1_799 * 30 - 400;
-	first.streams[0]!.reportedDroppedFrames = 399;
+	first.streams[0].expectedFrames = 1_799 * 30;
+	first.streams[0].receivedFrames = 1_799 * 30 - 400;
+	first.streams[0].reportedDroppedFrames = 399;
 	first.teardownSamplesMs[0] = 1_001;
-	first.durableFragments[0]!.recoverable = false;
-	first.deviceOpens[0]!.directUserAuthorization = false;
-	const av = measurement.combinations[3]!;
-	av.syncPairs[0]!.samples.at(-1)!.videoPtsUs += 501;
-	const microphone = measurement.combinations[1]!.streams[0]!;
+	first.durableFragments[0].recoverable = false;
+	first.deviceOpens[0].directUserAuthorization = false;
+	const av = measurement.combinations[3];
+	av.syncPairs[0].samples.at(-1)!.videoPtsUs += 501;
+	const microphone = measurement.combinations[1].streams[0];
 	microphone.receivedFrames -= 1;
 
 	const result = createM8ACaptureResult(measurement, config);
@@ -229,7 +229,7 @@ test('the six rows, 30-minute duration, roles, shared-clock pairs, and drop ledg
 	);
 
 	const relabelled = makeMeasurement() as { combinations: Array<{ combinationId: string }> };
-	relabelled.combinations[0]!.combinationId = 'display-only';
+	relabelled.combinations[0].combinationId = 'display-only';
 	assert.throws(
 		() => validateM8ACaptureMeasurement(relabelled, expectation),
 		/does not match the frozen source combination/u,
@@ -238,14 +238,14 @@ test('the six rows, 30-minute duration, roles, shared-clock pairs, and drop ledg
 	const short = makeMeasurement() as {
 		combinations: Array<{ observedDurationSeconds: number; streams: Array<{ expectedFrames: number }> }>;
 	};
-	short.combinations[2]!.observedDurationSeconds = 1_801;
+	short.combinations[2].observedDurationSeconds = 1_801;
 	assert.throws(
 		() => validateM8ACaptureMeasurement(short, expectation),
 		/observedDurationSeconds must be between 0 and 1800/u,
 	);
 
 	const missingSync = makeMeasurement() as { combinations: Array<{ syncPairs: unknown[] }> };
-	missingSync.combinations[3]!.syncPairs = [];
+	missingSync.combinations[3].syncPairs = [];
 	assert.throws(
 		() => validateM8ACaptureMeasurement(missingSync, expectation),
 		/must contain the exact audio\/video pair inventory/u,
@@ -254,7 +254,7 @@ test('the six rows, 30-minute duration, roles, shared-clock pairs, and drop ledg
 	const hiddenDrop = makeMeasurement() as {
 		combinations: Array<{ streams: Array<{ reportedDroppedFrames?: number }> }>;
 	};
-	hiddenDrop.combinations[0]!.streams[0]!.reportedDroppedFrames = 2;
+	hiddenDrop.combinations[0].streams[0].reportedDroppedFrames = 2;
 	assert.throws(
 		() => validateM8ACaptureMeasurement(hiddenDrop, expectation),
 		/cannot report more dropped frames than were absent/u,
@@ -270,7 +270,7 @@ test('optional system audio is admitted only as a display-returned separate stre
 			durableFragments: Array<Record<string, unknown>>;
 		}>;
 	};
-	const display = measurement.combinations[2]!;
+	const display = measurement.combinations[2];
 	display.returnedRoles.push('system-audio');
 	display.streams.push({
 		role: 'system-audio', kind: 'audio', sampleRate: 48_000,
@@ -285,7 +285,7 @@ test('optional system audio is admitted only as a display-returned separate stre
 	assert.doesNotThrow(() => validateM8ACaptureMeasurement(measurement, expectation));
 
 	const camera = structuredClone(measurement);
-	camera.combinations[0]!.returnedRoles.push('system-audio');
+	camera.combinations[0].returnedRoles.push('system-audio');
 	assert.throws(
 		() => validateM8ACaptureMeasurement(camera, expectation),
 		/system-audio requires display/u,

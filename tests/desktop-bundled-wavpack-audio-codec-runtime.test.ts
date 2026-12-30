@@ -137,14 +137,14 @@ test('the stream authority rejects non-profile flags, correction data, extension
 	const correction = source.slice();
 	const primaryBitstream = metadata(correction, 0x0a);
 	correction[primaryBitstream.headerOffset] = (
-		correction[primaryBitstream.headerOffset]! & 0xc0
+		correction[primaryBitstream.headerOffset] & 0xc0
 	) | 0x0b;
 	refreshBlockChecksum(correction);
 	assert.throws(() => parseBundledWavPackStream(correction), /outside the reviewed/iu);
 
 	const extension = source.slice();
 	const config = metadata(extension, 0x25);
-	extension[config.headerOffset] = (extension[config.headerOffset]! & 0xc0) | 0x3e;
+	extension[config.headerOffset] = (extension[config.headerOffset] & 0xc0) | 0x3e;
 	refreshBlockChecksum(extension);
 	assert.throws(() => parseBundledWavPackStream(extension), /outside the reviewed/iu);
 
@@ -189,13 +189,13 @@ test('stream preflight separates structurally valid unreviewed profiles from inv
 	}
 	const noChecksum = source.slice();
 	const checksum = metadata(noChecksum, 0x2f);
-	noChecksum[checksum.headerOffset] = noChecksum[checksum.headerOffset]! & 0xc0;
+	noChecksum[checksum.headerOffset] = noChecksum[checksum.headerOffset] & 0xc0;
 	const noChecksumView = new DataView(noChecksum.buffer);
 	noChecksumView.setUint32(24, noChecksumView.getUint32(24, true) & ~0x1000_0000, true);
 	unreviewed.push(noChecksum);
 	const extension = source.slice();
 	const config = metadata(extension, 0x25);
-	extension[config.headerOffset] = (extension[config.headerOffset]! & 0xc0) | 0x3e;
+	extension[config.headerOffset] = (extension[config.headerOffset] & 0xc0) | 0x3e;
 	refreshBlockChecksum(extension);
 	unreviewed.push(extension);
 
@@ -280,15 +280,15 @@ test('assembly strips chunk-scoped MD5 records and refuses ambiguous RIFF traile
 		maximumOutputBytes: planar.byteLength,
 	}) as ArrayBuffer);
 	const withMd5 = insertMetadataBeforeBlockChecksum(source, 0x26, new Uint8Array(16).fill(0xa5));
-	assert.equal(parseBundledWavPackStream(withMd5).groups[0]!.blocks[0]!.metadataIds.includes(0x26), true);
+	assert.equal(parseBundledWavPackStream(withMd5).groups[0].blocks[0].metadataIds.includes(0x26), true);
 	const assembled = assembleBundledWavPackChunks({
 		chunks: [withMd5], sampleRate: 48_000, channelCount: 2, frameCount: frames,
 		maximumOutputBytes: planar.byteLength,
 	});
-	assert.equal(parseBundledWavPackStream(assembled).groups[0]!.blocks[0]!.metadataIds.includes(0x26), false);
+	assert.equal(parseBundledWavPackStream(assembled).groups[0].blocks[0].metadataIds.includes(0x26), false);
 
 	const withTrailer = insertMetadataBeforeBlockChecksum(source, 0x22, new Uint8Array());
-	assert.equal(parseBundledWavPackStream(withTrailer).groups[0]!.blocks[0]!.metadataIds.includes(0x22), true);
+	assert.equal(parseBundledWavPackStream(withTrailer).groups[0].blocks[0].metadataIds.includes(0x22), true);
 	assert.throws(() => assembleBundledWavPackChunks({
 		chunks: [withTrailer], sampleRate: 48_000, channelCount: 2, frameCount: frames,
 		maximumOutputBytes: planar.byteLength,
@@ -451,11 +451,11 @@ function metadata(input: Uint8Array, expectedId: number): Readonly<{
 	let offset = 32;
 	while (offset < blockEnd) {
 		const headerOffset = offset;
-		const rawId = input[offset++]!;
-		let words = input[offset++]!;
+		const rawId = input[offset++];
+		let words = input[offset++];
 		if (rawId & 0x80) {
-			words += input[offset++]! << 8;
-			words += input[offset++]! << 16;
+			words += input[offset++] << 8;
+			words += input[offset++] << 16;
 		}
 		const storedBytes = words * 2;
 		const dataLength = storedBytes - (rawId & 0x40 ? 1 : 0);
@@ -492,7 +492,7 @@ function refreshBlockChecksum(input: Uint8Array): void {
 	assert.equal(checksum.dataLength, 4);
 	let value = 0xffff_ffff;
 	for (let offset = 0; offset < checksum.headerOffset; offset += 2) {
-		value = (Math.imul(value, 3) + input[offset]! + (input[offset + 1]! << 8)) >>> 0;
+		value = (Math.imul(value, 3) + input[offset] + (input[offset + 1] << 8)) >>> 0;
 	}
 	for (let index = 0; index < checksum.dataLength; index += 1) {
 		input[checksum.dataOffset + index] = value & 0xff;

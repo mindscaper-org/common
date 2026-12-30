@@ -301,7 +301,7 @@ test('the fallback retains video and label playback timing while removing every 
 	const candidate = {
 		...input,
 		clips: Object.freeze([...input.clips, videoClip]),
-		tracks: Object.freeze([input.tracks[0]!, videoTrack, labelTrack]),
+		tracks: Object.freeze([input.tracks[0], videoTrack, labelTrack]),
 	};
 	const projected = projectFeatureAudioRenderedFallbackPlayback(candidate, report()).project as typeof candidate;
 
@@ -350,13 +350,13 @@ test('ambiguous fallback declarations and unsafe source geometry reject instead 
 	assert.throws(() => projectFeatureAudioRenderedFallbackPlayback(input, {
 		...report(),
 		items: [...report().items, {
-			...report().items[0]!, requirementId: 'publisher-audio-render-copy',
+			...report().items[0], requirementId: 'publisher-audio-render-copy',
 		}],
 	}), /multiple|duplicate|ambiguous.*audio.*fallback/iu);
 	assert.throws(() => projectFeatureAudioRenderedFallbackPlayback(input, {
 		...report(),
 		items: [...report().items, {
-			...report().items[0]!,
+			...report().items[0],
 			requirementId: 'publisher-spectral-render',
 			featureId: PROJECT_FEATURE_CAPABILITY_IDS.audioSpectralEditing,
 		}],
@@ -364,12 +364,12 @@ test('ambiguous fallback declarations and unsafe source geometry reject instead 
 
 	const mutations: ReadonlyArray<readonly [string, (value: MutableFixture) => void, RegExp]> = [
 		['missing source', (value) => { value.sources = value.sources.filter(({ id }) => id !== 'fallback-source'); }, /fallback source.*missing|does not exist/iu],
-		['wrong kind', (value) => { value.sources[1]!.kind = 'video'; }, /fallback source.*audio|kind/iu],
-		['sample rate', (value) => { value.sources[1]!.sampleRate = 44_100; }, /sample rate/iu],
-		['channel count', (value) => { value.sources[1]!.channelCount = 1; }, /channel count/iu],
-		['surround', (value) => { value.masterChannels = 6; value.sources[1]!.channelCount = 6; }, /mono|stereo|surround|channel count/iu],
+		['wrong kind', (value) => { value.sources[1].kind = 'video'; }, /fallback source.*audio|kind/iu],
+		['sample rate', (value) => { value.sources[1].sampleRate = 44_100; }, /sample rate/iu],
+		['channel count', (value) => { value.sources[1].channelCount = 1; }, /channel count/iu],
+		['surround', (value) => { value.masterChannels = 6; value.sources[1].channelCount = 6; }, /mono|stereo|surround|channel count/iu],
 		['ADM', (value) => { value.metadata.adm = { mode: 'authored' }; }, /ADM/iu],
-		['frame count', (value) => { value.sources[1]!.frameCount = Number.MAX_SAFE_INTEGER + 1; }, /frame count/iu],
+		['frame count', (value) => { value.sources[1].frameCount = Number.MAX_SAFE_INTEGER + 1; }, /frame count/iu],
 	];
 	for (const [name, mutate, pattern] of mutations) {
 		const candidate = structuredClone(input) as unknown as MutableFixture;
@@ -386,7 +386,7 @@ test('reserved IDs and source descriptor drift reject without reading audio-effe
 	const guarded = structuredClone(project()) as unknown as MutableFixture;
 	let payloadReads = 0;
 	for (const property of ['effects', 'params', 'context', 'state']) {
-		Object.defineProperty(guarded.tracks[0]!, property, {
+		Object.defineProperty(guarded.tracks[0], property, {
 			configurable: true,
 			enumerable: true,
 			get() {

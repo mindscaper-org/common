@@ -15,10 +15,10 @@ const toneAmplitude = .5;
 
 function spectrumRecording(channelCount: number) {
 	const channels = createFixtureArray(channelCount, () => new Float32Array(frames));
-	const last = channels[channelCount - 1]!;
+	const last = channels[channelCount - 1];
 	for (let frame = 0; frame < spectrumFrames; frame++) last[frame] = toneAmplitude * Math.sin(2 * Math.PI * peakFrequency * frame / sampleRate);
 	last.fill(-1.25, 3_000, 3_005);
-	channels[0]!.fill(1.5, 3_002, 3_004);
+	channels[0].fill(1.5, 3_002, 3_004);
 	return channels;
 }
 
@@ -27,7 +27,7 @@ async function openWideRecording(context: TestContext, channels: readonly Float3
 	const engine = native.createEngine();
 	const { controller, store } = await controllerSession(context, { engine, engineFactory: native.createEngine });
 	const channelCount = channels.length;
-	const frameCount = channels[0]!.length;
+	const frameCount = channels[0].length;
 	const project = createSoundscaperProject({
 		id: `wide-analysis-${channelCount}`, sampleRate, masterChannels: channelCount,
 		sources: [{ id: 'recording', storageKey: 'recording', sampleRate, channelCount, frameCount }],
@@ -89,8 +89,8 @@ test('loudness meters retain their actual eight-channel analyser boundary', asyn
 for (const channelCount of [8, 12, 32]) test(`stock Contrast measures all ${channelCount} master channels`, async context => {
 	const half = 24_000;
 	const channels = createFixtureArray(channelCount, () => new Float32Array(2 * half + 32));
-	channels[0]!.fill(.25, 0, half).fill(.25 / 16, half, 2 * half);
-	channels[channelCount - 1]!.fill(-.5, 0, half).fill(-.5 / 16, half, 2 * half);
+	channels[0].fill(.25, 0, half).fill(.25 / 16, half, 2 * half);
+	channels[channelCount - 1].fill(-.5, 0, half).fill(-.5 / 16, half, 2 * half);
 	const { controller, engine } = await openWideRecording(context, channels);
 	const audio = await engine.renderMix({ startFrame: 0, endFrame: 2 * half + 32 });
 	assert.ok(audio instanceof AudioBuffer);

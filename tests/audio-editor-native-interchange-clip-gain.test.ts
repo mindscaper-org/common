@@ -55,7 +55,7 @@ for (const { format, extension, text } of fixtures) test(`${format} File Open re
 		assert.deepEqual(reference.warnings, []);
 		assert.deepEqual(imported.clip.envelope.map(point => point.frame), authoredEnvelope.map(point => point.frame));
 		for (const [index, point] of imported.clip.envelope.entries()) {
-			assert.ok(Math.abs(point.value - factor * authoredEnvelope[index]!.value) < 1e-12);
+			assert.ok(Math.abs(point.value - factor * authoredEnvelope[index].value) < 1e-12);
 		}
 		assert.equal(imported.clip.inverted, format === 'reaper');
 		assert.deepEqual([

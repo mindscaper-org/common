@@ -24,7 +24,7 @@ test('parallel processing menu guards the live transport after a stopped menu wa
 	});
 	assert.ok(runtime);
 	assert.equal(runtime.blocked, false);
-	const menu = appendParallelStackProcessingMenu([], runtime, runtime.change)[0]!;
+	const menu = appendParallelStackProcessingMenu([], runtime, runtime.change)[0];
 	const original = readParallelStackPreferences();
 	try {
 		playing = true;
@@ -65,7 +65,7 @@ test('settings cannot change while Play is preparing and the engine still report
 	});
 	assert.ok(runtime);
 	const before = readParallelStackPreferences();
-	const menu = appendParallelStackProcessingMenu([], runtime, runtime.change)[0]!;
+	const menu = appendParallelStackProcessingMenu([], runtime, runtime.change)[0];
 	pendingPlayRequest = 1;
 	assert.equal(materializeApplicationMenu(menu).items?.[0]?.disabled, true);
 	assert.throws(() => runtime.change({ enabled: !before.enabled }), /Stop playback and recording/);
@@ -101,7 +101,7 @@ test('settings cannot change while an asynchronous recording start is pending', 
 	});
 	assert.ok(runtime);
 	const before = readParallelStackPreferences();
-	const menu = appendParallelStackProcessingMenu([], runtime, runtime.change)[0]!;
+	const menu = appendParallelStackProcessingMenu([], runtime, runtime.change)[0];
 	recordingStarting = true;
 	assert.equal(materializeApplicationMenu(menu).items?.[0]?.disabled, true);
 	assert.throws(() => runtime.change({ enabled: !before.enabled }), /Stop playback and recording/);

@@ -39,7 +39,7 @@ function fixture(clips: readonly ControllerClip[]) {
 			sourceChannelsForEdit: () => Promise.resolve([Float32Array.of(0.25, 0.5)]),
 			persistDerivedSource: (template, channels) => {
 				writes++;
-				return Promise.resolve({ source: { ...template, id: 'joined', frameCount: channels[0]!.length }, channels, buffer: null });
+				return Promise.resolve({ source: { ...template, id: 'joined', frameCount: channels[0].length }, channels, buffer: null });
 			},
 			rollbackDerivedSources: () => Promise.resolve(),
 		},

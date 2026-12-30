@@ -26,7 +26,7 @@ function fixture() {
 		nativePluginScanProgress: () => Promise.resolve(availability),
 		scanNativePlugins: ({ rootId }) => {
 			calls.push(rootId);
-			return jobs[calls.length - 1]!.promise;
+			return jobs[calls.length - 1].promise;
 		},
 	}, {
 		setInterval: (callback) => { tick = callback; return 1; },
@@ -54,11 +54,11 @@ test('opening starts one background scan and reports folder and helper progress'
 	f.setAvailability({ ...f.availability(), scanProgress: { format: 'vst3', progress: 0.5 } });
 	await f.tick();
 	assert.equal(f.controller.getSnapshot().progress, 0.25);
-	f.jobs[0]!.resolve(result);
+	f.jobs[0].resolve(result);
 	await flush();
 	assert.deepEqual(f.calls, ['system', 'custom']);
 	assert.equal(f.controller.getSnapshot().completed, 1);
-	f.jobs[1]!.resolve(result);
+	f.jobs[1].resolve(result);
 	await operation;
 	assert.equal(f.controller.getSnapshot().status, 'complete');
 	assert.equal(f.controller.getSnapshot().found, 2);
@@ -72,7 +72,7 @@ test('disabled, unavailable, quarantined, ungranted, and empty installations do 
 	for (const patch of [
 		{ enabled: false }, { quarantined: true }, { payload: { status: 'unavailable' } },
 		{ consent: { formats: [] } },
-		{ consent: { formats: [{ ...fixture().availability().consent.formats[0]!, granted: false }] } },
+		{ consent: { formats: [{ ...fixture().availability().consent.formats[0], granted: false }] } },
 	]) {
 		const f = fixture();
 		f.setAvailability({ ...f.availability(), ...patch });
@@ -87,7 +87,7 @@ test('disabling while a scan runs stops the remaining folders even if a result r
 	const operation = f.controller.startOnOpen();
 	await flush();
 	f.controller.setEnabled(false);
-	f.jobs[0]!.resolve(result);
+	f.jobs[0].resolve(result);
 	await operation;
 	assert.deepEqual(f.calls, ['system']);
 	assert.equal(f.controller.getSnapshot().status, 'cancelled');
@@ -101,7 +101,7 @@ test('a disable observed through the desktop bridge cancels the batch without qu
 	await flush();
 	f.setAvailability({ ...f.availability(), enabled: false });
 	await f.tick();
-	f.jobs[0]!.resolve({ status: 'failed', code: 'helper-cancelled', message: 'Cancelled' });
+	f.jobs[0].resolve({ status: 'failed', code: 'helper-cancelled', message: 'Cancelled' });
 	await operation;
 	assert.deepEqual(f.calls, ['system']);
 	assert.equal(f.controller.getSnapshot().status, 'cancelled');
@@ -112,9 +112,9 @@ test('manual rescans share the background progress and refuse duplicates', async
 	const operation = f.controller.scan();
 	assert.equal(f.controller.scan(), operation);
 	await flush();
-	f.jobs[0]!.resolve({ status: 'failed', code: 'helper-failed', message: 'Scanner failed' });
+	f.jobs[0].resolve({ status: 'failed', code: 'helper-failed', message: 'Scanner failed' });
 	await flush();
-	f.jobs[1]!.resolve(result);
+	f.jobs[1].resolve(result);
 	await operation;
 	assert.equal(f.controller.getSnapshot().status, 'failed');
 	assert.equal(f.controller.getSnapshot().found, 1);
@@ -150,9 +150,9 @@ test('an unreadable or truncated described result remains visible as a warning',
 	const f = fixture();
 	const operation = f.controller.scan();
 	await flush();
-	f.jobs[0]!.resolve({ status: 'described', scan: { status: 'root-oversized', detail: 'Only a prefix fit.', entries: [{}] } });
+	f.jobs[0].resolve({ status: 'described', scan: { status: 'root-oversized', detail: 'Only a prefix fit.', entries: [{}] } });
 	await flush();
-	f.jobs[1]!.resolve(result);
+	f.jobs[1].resolve(result);
 	await operation;
 	assert.equal(f.controller.getSnapshot().status, 'failed');
 	assert.equal(f.controller.getSnapshot().found, 2);
@@ -163,9 +163,9 @@ test('a missing standard folder does not erase an earlier scan failure', async (
 	const f = fixture();
 	const operation = f.controller.scan();
 	await flush();
-	f.jobs[0]!.resolve({ status: 'failed', code: 'helper-failed', message: 'Scanner failed' });
+	f.jobs[0].resolve({ status: 'failed', code: 'helper-failed', message: 'Scanner failed' });
 	await flush();
-	f.jobs[1]!.resolve({ status: 'failed', code: 'unknown-root', message: 'Missing folder' });
+	f.jobs[1].resolve({ status: 'failed', code: 'unknown-root', message: 'Missing folder' });
 	await operation;
 	assert.equal(f.controller.getSnapshot().status, 'failed');
 	assert.equal(f.controller.getSnapshot().detail, 'System VST3 folder: Scanner failed');
@@ -175,10 +175,10 @@ test('a completed folder with incompatible candidates retains its warning while 
 	const f = fixture();
 	const operation = f.controller.scan();
 	await flush();
-	f.jobs[0]!.resolve({ status: 'described', scan: { status: 'scanned',
+	f.jobs[0].resolve({ status: 'described', scan: { status: 'scanned',
 		detail: 'Some plugins are incompatible. Review them in Plugin Manager.', entries: [{}, {}] } });
 	await flush();
-	f.jobs[1]!.resolve(result);
+	f.jobs[1].resolve(result);
 	await operation;
 	assert.equal(f.controller.getSnapshot().status, 'failed');
 	assert.equal(f.controller.getSnapshot().found, 3);

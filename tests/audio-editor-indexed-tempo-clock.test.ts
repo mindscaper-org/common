@@ -79,7 +79,7 @@ test('a prepared tempo index derives the sample clock scale once for indexing an
 test('the prepared clock detaches event facts and rejects invalid elapsed seconds', () => {
 	const input = structuredClone(musical);
 	const clock = createIndexedTempoClock(input, 48_000);
-	Reflect.set(input.events[0]!.bpm, 'num', 30);
+	Reflect.set(input.events[0].bpm, 'num', 30);
 	assert.equal(clock.timeAtBeat(4), 2);
 	for (const seconds of [-1, Number.NaN, Infinity]) assert.throws(() => clock.beatAtTime(seconds), RangeError);
 });
@@ -127,7 +127,7 @@ for (const mode of ['musical', 'sampleLocked'] as const) test(`${mode} single-be
 	assert.equal(beatToSampleFrame(-0.25, tempoMap, 48_000), -6_000);
 	assert.equal(beatToSampleFrame(64, tempoMap, 48_000), 1_536_000);
 	assert.equal(beatToSampleFrame(64.00001, tempoMap, 48_000, 'enclosingEnd'), 1_536_001);
-	Reflect.set(events[127]!.bpm, 'num', 0);
+	Reflect.set(events[127].bpm, 'num', 0);
 	assert.throws(() => beatToSampleFrame(1, tempoMap, 48_000), /bpm must be positive/u);
 });
 

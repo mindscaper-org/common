@@ -79,7 +79,7 @@ function probe(canvases: FakeCanvas[] = [new FakeCanvas()]) {
 test('Electron completion rejects the prior successful canvas until a fresh operation paint', () => {
 	const p = probe(); p.click(); p.ready(); p.frame(); p.frame();
 	assert.equal(p.metrics.finished, false, 'old renderer markers cannot complete the new operation');
-	p.canvases[0]!.__kwWaveformPlan = freshPaint(); p.mutation(); p.frame(); p.frame();
+	p.canvases[0].__kwWaveformPlan = freshPaint(); p.mutation(); p.frame(); p.frame();
 	assert.equal(p.metrics.finished, true); assert.equal(p.disconnected, true);
 });
 
@@ -87,9 +87,9 @@ test('Electron completion rechecks pending state at the first and second frame b
 	for (const boundary of [1, 2]) {
 		const p = probe([]); p.click(); p.canvases.push(new FakeCanvas()); p.ready();
 		if (boundary === 2) p.frame();
-		p.canvases[0]!.dataset.waveformPending = 'true'; p.frame(); p.frame();
+		p.canvases[0].dataset.waveformPending = 'true'; p.frame(); p.frame();
 		assert.equal(p.metrics.finished, false, `pending appeared at boundary${boundary}`);
-		delete p.canvases[0]!.dataset.waveformPending; p.mutation(); p.frame(); p.frame();
+		delete p.canvases[0].dataset.waveformPending; p.mutation(); p.frame(); p.frame();
 		assert.equal(p.metrics.finished, true);
 	}
 });
@@ -117,9 +117,9 @@ test('Electron completion snapshots audio identity and rejects old-audio redraws
 		original.waveformIdentity = 'mutated-after-click';
 		const oldAudio = { sourceId: original.sourceId, waveformIdentity: identity };
 		if (remount) p.canvases.splice(0, 1, new FakeCanvas(oldAudio));
-		else p.canvases[0]!.__kwWaveformPlan = oldAudio;
+		else p.canvases[0].__kwWaveformPlan = oldAudio;
 		p.ready(); p.frame(); p.frame(); assert.equal(p.metrics.finished, false);
-		p.canvases[0]!.__kwWaveformPlan = freshPaint(); p.mutation(); p.frame(); p.frame();
+		p.canvases[0].__kwWaveformPlan = freshPaint(); p.mutation(); p.frame(); p.frame();
 		assert.equal(p.metrics.finished, true);
 	}
 });
@@ -129,11 +129,11 @@ test('Electron completion rejects errors, nonsuccess status and a reopened opera
 		for (const boundary of [1, 2]) {
 			const p = probe([]); p.click(); p.canvases.push(new FakeCanvas()); p.ready();
 			if (boundary === 2) p.frame();
-			if (blocker === 'error') { p.canvases[0]!.dataset.waveformError = 'paint failed'; p.mutation(); }
+			if (blocker === 'error') { p.canvases[0].dataset.waveformError = 'paint failed'; p.mutation(); }
 			else if (blocker === 'status') p.status('working');
 			else p.dialog(true);
 			p.frame(); p.frame(); assert.equal(p.metrics.finished, false, blocker);
-			delete p.canvases[0]!.dataset.waveformError; p.status('success'); p.dialog(false);
+			delete p.canvases[0].dataset.waveformError; p.status('success'); p.dialog(false);
 			p.frame(); assert.equal(p.metrics.finished, false); p.frame();
 			assert.equal(p.metrics.finished, true);
 		}

@@ -18,7 +18,7 @@ test('one generated source replaces every selected audio track in an atomic vali
 	host.state.selectedTrackId = 'first';
 	await createAudioGeneratorService(host.dependencies).generateSignal('tone', { amplitude: 0 });
 	assert.equal(host.commits.length, 1);
-	const command = host.commits[0]!.command;
+	const command = host.commits[0].command;
 	const applied = applySoundscaperProjectCommand(project, command, { now });
 	const printed = ['first', 'second'].map(id => {
 		const track = applied.tracks.find(track => track.id === id)!;
@@ -41,7 +41,7 @@ test('an explicit generator track request retains its single-track scope despite
 	const project = fixture();
 	const host = createFixture({ getProject: () => project as AudioGeneratorDocument });
 	await createAudioGeneratorService(host.dependencies).generateSignal('tone', { amplitude: 0, trackId: 'first' });
-	const applied = applySoundscaperProjectCommand(project, host.commits[0]!.command, { now });
+	const applied = applySoundscaperProjectCommand(project, host.commits[0].command, { now });
 	assert.notDeepEqual(applied.tracks[0]?.clipIds, project.tracks[0]?.clipIds);
 	assert.deepEqual(applied.tracks[1], project.tracks[1]);
 });

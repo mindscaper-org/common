@@ -87,7 +87,7 @@ test('all four M4A ALAC bit depths retain eight-channel speaker order in indepen
 		const input = new Uint8Array(await buildAlacCaf(movie, m4a).arrayBuffer());
 		const coded = new Int16Array((await transcode(input, 0, rawWord, 48_000, channelCount)).buffer);
 		const decodedPlanes = Array.from({ length: channelCount }, (_, channel) =>
-			createFixtureSamples(frameCount, (frame) => coded[frame * channelCount + channel]! / 32768));
+			createFixtureSamples(frameCount, (frame) => coded[frame * channelCount + channel] / 32768));
 		assert.deepEqual(restoreAlacPcmChannelOrder(decodedPlanes, alacCodedChannelOrder(channelCount)!), planes);
 	}
 });

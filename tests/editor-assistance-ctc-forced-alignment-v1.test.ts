@@ -77,7 +77,7 @@ test('CTC alignment is deterministic for tied paths and averages token confidenc
 	}));
 	assert.equal(result.words[0]?.startSample, 320);
 	assert.ok(Math.abs(result.words[0].confidence! - Math.exp(-1)) < 1e-12);
-	assert.ok(Math.abs(result.words[1]!.confidence! - Math.exp(-0.5)) < 1e-12);
+	assert.ok(Math.abs(result.words[1].confidence! - Math.exp(-0.5)) < 1e-12);
 });
 
 test('CTC alignment keeps packed backpointers through a tight mixed-token corridor', (t) => {

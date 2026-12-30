@@ -87,7 +87,7 @@ test('bounded selection operations remain subsets under deterministic adversaria
 	const owner = new PhotoLibrarySelectionV1(), ids = createFixtureArray(64, (index) => `photo-${index}`);
 	owner.setPage(ids, context());
 	for (let index = 0; index < 512; index++) {
-		const id = ids[(index * 37) % ids.length]!;
+		const id = ids[(index * 37) % ids.length];
 		owner.select(id, { toggle: index % 3 === 0, range: index % 5 === 0 });
 		owner.navigate(id, index % 2 ? 'Home' : 'End', { toggle: index % 7 === 0, range: index % 11 === 0 });
 		const current = owner.snapshot();

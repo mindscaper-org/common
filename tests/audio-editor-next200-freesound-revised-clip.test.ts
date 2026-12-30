@@ -31,7 +31,7 @@ test('uploading an edited clip after submission renders a fresh artifact instead
 	assert.notEqual(second, first, 'a completed upload must not consume a new request for the edited clip');
 	await tick();
 	assert.equal(uploaded.length, 2);
-	assert.notDeepEqual(new Uint8Array(await uploaded[0]!.arrayBuffer()), new Uint8Array(await uploaded[1]!.arrayBuffer()));
+	assert.notDeepEqual(new Uint8Array(await uploaded[0].arrayBuffer()), new Uint8Array(await uploaded[1].arrayBuffer()));
 	assert.deepEqual(queue.getSnapshot().items.map(item => item.status), ['submitted', 'ready-to-publish']);
 	assert.equal(queue.enqueueClip(reference), second, 'the fresh active upload remains coalesced');
 });

@@ -8,14 +8,14 @@ const json = async (path: string): Promise<Record<string, unknown>> => JSON.pars
 test('Basic Pitch stays unoffered until verified publication and promotion binds the final licensing row', async () => {
 	const [source, catalog, matrix] = await Promise.all(['config/basic-pitch-model-source.json', 'config/local-model-catalog.json', 'config/production-licensing-matrix.json'].map(json));
 	validateBasicPitchSource(source);
-	const evidence = (matrix!.localModelEvidence as { id: string; distributionStatus: string }[]).find(row => row.id === 'basic-pitch');
-	assert.equal((catalog!.entries as { modelId: string }[]).some(row => row.modelId === 'basic-pitch'), evidence?.distributionStatus === 'permitted');
-	const artifact = source!.artifact as { fileName: string; sha256: string; byteLength: number };
+	const evidence = (matrix.localModelEvidence as { id: string; distributionStatus: string }[]).find(row => row.id === 'basic-pitch');
+	assert.equal((catalog.entries as { modelId: string }[]).some(row => row.modelId === 'basic-pitch'), evidence?.distributionStatus === 'permitted');
+	const artifact = source.artifact as { fileName: string; sha256: string; byteLength: number };
 	const receipt = { schemaVersion: 1, modelId: 'basic-pitch', version: '1.0.0', checks: ['public-head', 'byte-range', 'cors', 'full-sha256'],
 		artifacts: [{ ...artifact, url: 'https://assets.soundscaper.org/models/basic-pitch/1.0.0/nmp.onnx' }] };
 	assert.throws(() => basicPitchCatalogPromotion({ source, catalog, matrix, receipt: { ...receipt, checks: [] } }), /checks/iu);
 	assert.throws(() => basicPitchCatalogPromotion({ source: { ...source, realTestCase: {
-		...(source!.realTestCase as Record<string, unknown>), fixtureId: 'speech-16khz',
+		...(source.realTestCase as Record<string, unknown>), fixtureId: 'speech-16khz',
 	} }, catalog, matrix, receipt }), /fixture/iu);
 	const result = basicPitchCatalogPromotion({ source, catalog, matrix, receipt });
 	assert.equal(result.entry.modelId, 'basic-pitch');

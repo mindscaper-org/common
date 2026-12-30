@@ -25,7 +25,7 @@ function fixture() {
 	let fail: (value: unknown) => void = () => undefined;
 	let lists = 0;
 	let nextList: Promise<unknown> | null = null;
-	const pending = new Promise<unknown>((resolve, reject) => { complete = resolve; fail = reject; });
+	const pending = new Promise((resolve, reject) => { complete = resolve; fail = reject; });
 	const bridge: LocalModelManagerBridge = {
 		listAssistanceModels: () => { lists += 1; return nextList ?? pending; },
 		installAssistanceModel: async () => MODEL,

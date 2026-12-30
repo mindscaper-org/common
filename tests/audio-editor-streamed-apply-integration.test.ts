@@ -37,7 +37,7 @@ for (const mode of ['range', 'clips', 'source', 'macro'] as const) test(`ordinar
 	const normalized = await applyAudioSelectionEffectAsync('audacity-normalize', input.map(channel => channel.slice(start, end)), sampleRate, { removeDc: false, peakDb: -3 });
 	const expected = input.map((channel, index) => { const output = channel.slice(); output.set(normalized[index]!, start); return output; });
 	let offset = 0;
-	for await (const chunk of store.readSourceChunks(printed.storageKey)) { chunk.channels.forEach((channel, index) => assert.deepEqual(channel, expected[index]!.subarray(offset, offset + chunk.frames))); offset += chunk.frames; }
+	for await (const chunk of store.readSourceChunks(printed.storageKey)) { chunk.channels.forEach((channel, index) => assert.deepEqual(channel, expected[index].subarray(offset, offset + chunk.frames))); offset += chunk.frames; }
 	assert.equal(offset, frameCount);
 	await controller.actions.project.flush(); const saved = await store.loadProject(project.id); assert.ok(saved);
 	controller.actions.edit.undo(); assert.equal(clipboardProject(controller.project).clips[0]?.sourceId, source.id);

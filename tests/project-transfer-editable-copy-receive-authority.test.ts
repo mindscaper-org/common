@@ -94,7 +94,7 @@ test('a null destination-root binding must prove that the archive omits that roo
 		...claimed,
 		destination: { ...claimed.destination!, sha256: canonicalJsonSha256(project) },
 		roots: roots.map((root) => root.destinationSha256 === null
-			? root : { ...root, destinationSha256: rootDigests[root.root]! }),
+			? root : { ...root, destinationSha256: rootDigests[root.root] }),
 	};
 	const sidecar = createCrossProductHandoffReportSidecar({
 		entryId: project.id, archive: ARCHIVE, report,

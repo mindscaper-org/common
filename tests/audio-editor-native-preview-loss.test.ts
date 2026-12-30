@@ -158,7 +158,7 @@ function createFixture(kind: 'source' | 'bin', reportLoss?: () => Promise<void>)
 			sessionId, protocolVersion: 1, generation: 1, sampleFormat: 'f32-planar', sampleRate: 48000,
 			channelCount: 2, frameCount: 128, queueCapacity: 8, startFrame: 0,
 		} }, ports: [{ close() {} }] } as unknown as Event); },
-		lose(index: number, reason: string) { losses[index]!({ reason }); },
+		lose(index: number, reason: string) { losses[index]({ reason }); },
 		play: async () => { if (kind === 'source') await source.playPause('clip'); else await bin.playPauseProjectBinClip('bin'); },
 		state: () => kind === 'source' ? source.snapshot().state : binState?.state,
 		plays: () => plays,

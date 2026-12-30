@@ -125,7 +125,7 @@ test('service retains one encoded stem, streams an actual variable ZIP, then com
 	}
 
 	const layout = inspectZip32Layout(contract.outputs.map(({ fileName }, index) => ({
-		fileName, byteLength: bodies[index]!.byteLength,
+		fileName, byteLength: bodies[index].byteLength,
 	})));
 	assert.equal(fixture.plan.requiredTemporaryBytes, fixture.plan.outputBytesPerRender * fixture.plan.outputs.length);
 	assert.deepEqual(fixture.preflights, [fixture.plan.outputBytesPerRender]);
@@ -140,8 +140,8 @@ test('service retains one encoded stem, streams an actual variable ZIP, then com
 	assert.equal(fixture.target.bytes().byteLength, layout.archiveByteLength);
 	const archive = unzipSync(fixture.target.bytes());
 	assert.deepEqual(Object.keys(archive), contract.outputs.map(({ fileName }) => fileName));
-	assert.deepEqual(archive[contract.outputs[0]!.fileName], bodies[0]);
-	assert.deepEqual(archive[contract.outputs[1]!.fileName], bodies[1]);
+	assert.deepEqual(archive[contract.outputs[0].fileName], bodies[0]);
+	assert.deepEqual(archive[contract.outputs[1].fileName], bodies[1]);
 });
 
 test('prepared cancellation and Blob mode retain the legacy stem route', async () => {
@@ -198,8 +198,8 @@ test('an offline renderer failure retries only the current stem before its ZIP e
 	assert.deepEqual(fixture.errors, []);
 	const archive = unzipSync(fixture.target.bytes());
 	assert.deepEqual(Object.keys(archive), plan.outputs.map(({ fileName }) => fileName));
-	assert.deepEqual(archive[plan.outputs[0]!.fileName], Uint8Array.of(1, 2, 3));
-	assert.deepEqual(archive[plan.outputs[1]!.fileName], Uint8Array.of(4, 5, 6, 7, 8));
+	assert.deepEqual(archive[plan.outputs[0].fileName], Uint8Array.of(1, 2, 3));
+	assert.deepEqual(archive[plan.outputs[1].fileName], Uint8Array.of(4, 5, 6, 7, 8));
 	assert.ok(fixture.events.indexOf('encoded:cleanup:0') < fixture.events.indexOf('render:offline:1'));
 	assert.ok(fixture.events.indexOf('render:offline:1') < fixture.events.indexOf('render:0'));
 	assert.equal(fixture.events.includes('legacy-archive:create'), false);

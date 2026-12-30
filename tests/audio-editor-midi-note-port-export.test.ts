@@ -34,7 +34,7 @@ test('MIDI export retains a note destination when a port selector follows its on
 	assert.equal(track.notes[0]?.durationFrames, 4000);
 	let port = 0;
 	for (const event of track.events ?? []) {
-		if (event.metaType === 0x21) port = event.data[0]!;
+		if (event.metaType === 0x21) port = event.data[0];
 		if (event.status === 0xb0 && event.data[0] === 7) assert.equal(port, 1, 'note bracketing restores the original controller destination');
 	}
 });

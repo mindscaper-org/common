@@ -77,7 +77,7 @@ test('cancellation releases a held metadata read before any decoder or late cont
 	class Held extends Blob {
 		override slice(): Blob {
 			reads++;
-			return { arrayBuffer: () => new Promise<ArrayBuffer>(resolve => { release = resolve; }) } as Blob;
+			return { arrayBuffer: () => new Promise(resolve => { release = resolve; }) } as Blob;
 		}
 	}
 	const pending = readVideoAudioWorkload(new Held([new Uint8Array(64)]), abort.signal);

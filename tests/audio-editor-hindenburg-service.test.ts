@@ -31,7 +31,7 @@ test('NHSX companion PCM is persisted before activation and failed activation ro
 	let committed = false, frames = 0;
 	const fixture = createFixture({ createStableId: ids() });
 	fixture.runtime.store.beginSourceWrite = async () => ({
-		write: async channels => { frames += channels[0]!.length; assert.equal(channels[0]![0], 0.25); },
+		write: async channels => { frames += channels[0].length; assert.equal(channels[0][0], 0.25); },
 		commit: async () => { committed = true; }, abort: async () => undefined,
 	});
 	const runtime: typeof fixture.runtime = { ...fixture.runtime, switchProject: async (project, options) => {
@@ -40,7 +40,7 @@ test('NHSX companion PCM is persisted before activation and failed activation ro
 	const result = await createNativeProjectService(runtime).openInterchange(session(), { mediaFiles: [audio()] });
 	assert.ok(result);
 	assert.equal(frames, 48000);
-	const clip = result.project.clips[0]!;
+	const clip = result.project.clips[0];
 	assert.ok('sourceStartFrame' in clip && 'durationFrames' in clip);
 	assert.equal(clip.sourceStartFrame, 12000);
 	assert.equal(clip.durationFrames, 24000);
@@ -57,7 +57,7 @@ test('NHSX absent or ambiguous companions retain offline cuts for relinking', as
 		const fixture = createFixture({ createStableId: ids() });
 		const result = await createNativeProjectService(fixture.runtime).openInterchange(session(), { mediaFiles });
 		assert.ok(result);
-		const clip = result.project.clips[0]!;
+		const clip = result.project.clips[0];
 		assert.ok('timelineStartFrame' in clip);
 		assert.equal(clip.timelineStartFrame, 24000);
 		assert.ok(result.report.items.some(item => item.code === 'hindenburg.media-missing'));

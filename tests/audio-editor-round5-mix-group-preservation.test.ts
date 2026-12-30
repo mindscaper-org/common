@@ -21,7 +21,7 @@ for (const mixDown of [true, false]) for (const grouped of [true, false])
 		const projection = project as ControllerProject;
 		const source = { ...projection.sources[0], id: 'print', storageKey: 'print' } as ControllerSource;
 		let sequence = 0;
-		const prepared = prepareMixRenderOperationCommit(projection, [{ targetTracks: [projection.tracks[0]!],
+		const prepared = prepareMixRenderOperationCommit(projection, [{ targetTracks: [projection.tracks[0]],
 			source, startFrame: 0, name: 'Printed' }], normalizeMixRenderOptions({ mixDown, renderEffects: true, replaceOriginals: true }),
 		{ createId: prefix => `${prefix}-${++sequence}` });
 		let history = executeEditorCommand(createEditorHistory(project), prepared.command);

@@ -178,10 +178,10 @@ test('the Whisper worker slices reviewed VAD ranges and restores selection-relat
 	await worker.completion;
 
 	assert.equal(seen.length, 2);
-	const firstFileIndex = seen[0]!.args.indexOf('--file') + 1;
-	const secondFileIndex = seen[1]!.args.indexOf('--file') + 1;
-	assert.notEqual(seen[0]!.args[firstFileIndex], paths.input);
-	assert.equal(seen[0]!.args[firstFileIndex], seen[1]!.args[secondFileIndex],
+	const firstFileIndex = seen[0].args.indexOf('--file') + 1;
+	const secondFileIndex = seen[1].args.indexOf('--file') + 1;
+	assert.notEqual(seen[0].args[firstFileIndex], paths.input);
+	assert.equal(seen[0].args[firstFileIndex], seen[1].args[secondFileIndex],
 		'one worker-owned bounded segment file is reused');
 	assert.deepEqual(JSON.parse(await readFile(paths.output, 'utf8')), {
 		language: 'en',
@@ -374,11 +374,11 @@ test('authenticated Whisper GPU capability removes CPU forcing and falls back on
 		onProgress: () => undefined,
 	}).completion;
 	assert.equal(seen.length, 2);
-	assert.equal(seen[0]!.args.includes('--no-gpu'), false);
-	assert.equal(seen[1]!.args.includes('--no-gpu'), true);
-	assert.equal(seen[0]!.executable, seen[1]!.executable);
-	assert.equal(seen[0]!.args[seen[0]!.args.indexOf('--file') + 1], paths.input);
-	assert.equal(seen[1]!.args[seen[1]!.args.indexOf('--file') + 1], paths.input);
+	assert.equal(seen[0].args.includes('--no-gpu'), false);
+	assert.equal(seen[1].args.includes('--no-gpu'), true);
+	assert.equal(seen[0].executable, seen[1].executable);
+	assert.equal(seen[0].args[seen[0].args.indexOf('--file') + 1], paths.input);
+	assert.equal(seen[1].args[seen[1].args.indexOf('--file') + 1], paths.input);
 	const transcript = JSON.parse(await readFile(paths.output, 'utf8')) as { language: string };
 	assert.equal(transcript.language, 'en');
 });
@@ -454,7 +454,7 @@ test('a successful Metal Whisper job never starts a CPU process', async (context
 		onProgress: () => undefined,
 	}).completion;
 	assert.equal(seen.length, 1);
-	assert.equal(seen[0]!.args.includes('--no-gpu'), false);
+	assert.equal(seen[0].args.includes('--no-gpu'), false);
 });
 
 test('a GPU CLI without an observed exit is never overlapped by a CPU fallback', async (context) => {

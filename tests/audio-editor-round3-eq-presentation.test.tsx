@@ -26,7 +26,7 @@ void test('EQ grids and projected paths retain exact geometry; gain view changes
 		await act(async () => root.render(<Harness revision={0} />)); const first = result; const work = reads;
 		for (let revision = 1; revision <= 30; revision++) await act(async () => root.render(<Harness revision={revision} />));
 		assert.equal(reads, work); result.forEach((value, index) => assert.equal(value, first[index]));
-		const expected = filterCurvePolyline(points, viewport).split(' ').map(pair => { const [x, y] = pair.split(',').map(Number); return `${56 + x! * 568},${16 + y! * 244}`; }).join(' ');
+		const expected = filterCurvePolyline(points, viewport).split(' ').map(pair => { const [x, y] = pair.split(',').map(Number); return `${56 + x * 568},${16 + y * 244}`; }).join(' ');
 		assert.equal(result[2], expected);
 		assert.deepEqual(result[3], createFixtureArray(257, (index) => filterCurvePointAt({ x: index / 256, y: 0 }, viewport).frequency));
 		viewport = { ...viewport, minimumDb: -60 }; await act(async () => root.render(<Harness revision={31} />));
@@ -90,6 +90,6 @@ void test('a filter-curve pointer press reads its rectangle once and release com
 		await act(async () => { (props.onPointerDown as (event: unknown) => void)(event); }); assert.equal(reads, 1);
 		await act(async () => { (reactProps(svg).onPointerUp as (event: unknown) => void)({ ...event, clientX: 300, clientY: 120 }); });
 		assert.equal(committed.length, 1);
-		assert.ok(Math.abs(committed[0]!.gain - (30 - (120 - 16) / 244 * 60)) < 1e-9);
+		assert.ok(Math.abs(committed[0].gain - (30 - (120 - 16) / 244 * 60)) < 1e-9);
 	} finally { await act(async () => root.unmount()); restorePriorReact(); globals.IS_REACT_ACT_ENVIRONMENT = previous; dom.restore(); }
 });

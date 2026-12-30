@@ -13,7 +13,7 @@ test('reversed repeats scan their source performance history once per bounded wi
 	const events: MidiFileEvent[] = createFixtureArray(5000, (index) => ({ frame: index * 64, status: 176, data: [7, index % 128] }));
 	let visits = 0;
 	Object.defineProperty(events, Symbol.iterator, { value: function* () {
-		for (let index = 0; index < events.length; index += 1) { visits += 1; yield events[index]!; }
+		for (let index = 0; index < events.length; index += 1) { visits += 1; yield events[index]; }
 	} });
 	const projection = createMidiPerformanceStateProjection(events);
 	for (let repeat = 0; repeat < 400; repeat += 1) {

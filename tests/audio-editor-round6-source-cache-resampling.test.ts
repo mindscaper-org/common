@@ -12,14 +12,14 @@ import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 for (const sampleRate of [8_000, 96_000]) {
 	test(`identical native PCM uses the same offline conversion before and after a ${sampleRate} Hz source edit`, async () => {
 		const original = createFixtureSamples(sampleRate, (frame) => .4 * Math.sin(2 * Math.PI * sampleRate * .475 * frame / sampleRate));
-		const edited = applyMultibandCompressor([original], sampleRate, { lowRatio: 1, midRatio: 1, highRatio: 1 })[0]!;
-		assert.ok(original.every((value, frame) => Math.abs(value - edited[frame]!) < 1e-7), 'the ordinary neutral effect preserves native source PCM');
+		const edited = applyMultibandCompressor([original], sampleRate, { lowRatio: 1, midRatio: 1, highRatio: 1 })[0];
+		assert.ok(original.every((value, frame) => Math.abs(value - edited[frame]) < 1e-7), 'the ordinary neutral effect preserves native source PCM');
 		const streamed = await scheduledPcm(original, sampleRate, false);
 		const cached = await scheduledPcm(edited, sampleRate, true);
 		assert.equal(cached.sampleRate, streamed.sampleRate, 'publishing a source buffer must preserve the existing offline output grid');
 		assert.equal(cached.length, streamed.length);
 		const reference = streamed.getChannelData(0);
-		assert.ok(cached.getChannelData(0).every((value, frame) => Math.abs(value - reference[frame]!) < 1e-6));
+		assert.ok(cached.getChannelData(0).every((value, frame) => Math.abs(value - reference[frame]) < 1e-6));
 	});
 }
 
@@ -80,7 +80,7 @@ async function scheduledPcm(samples: Float32Array, sampleRate: number, cached: b
 		fromFrame: 0, toFrame: 48_000, sampleRate: 48_000, contextStartTime: 0,
 		reversedBuffers: new WeakMap(), sourceResolver: null, activeSources: new Set(), allNodes: [], mode: 'offline' });
 	const sources = context.bufferSources as readonly { buffer: AudioBuffer }[];
-	if (sources.length === 1) return sources[0]!.buffer;
+	if (sources.length === 1) return sources[0].buffer;
 	const output = new MockAudioBuffer(1, sources.reduce((frames, source) => frames + source.buffer.length, 0), 48_000) as unknown as AudioBuffer;
 	let offset = 0;
 	for (const { buffer: segment } of sources) {

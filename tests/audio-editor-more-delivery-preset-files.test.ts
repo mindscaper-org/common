@@ -13,7 +13,7 @@ import { reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
 function imported(settings: Readonly<Record<string, unknown>>) {
 	return importDeliveryPresets({}, JSON.stringify({ schemaVersion: 1, presets: [{
 		schemaVersion: 1, id: 'video', label: 'Imported video', kind: 'video', format: 'mp4', settings,
-	}] })).presets[0]!;
+	}] })).presets[0];
 }
 
 async function requestFromFile(settings: Readonly<Record<string, unknown>>) {
@@ -23,7 +23,7 @@ async function requestFromFile(settings: Readonly<Record<string, unknown>>) {
 		await selectPreset(fixture, 'Imported video');
 		await fixture.startExport();
 		assert.equal(fixture.requests.length, 1);
-		return fixture.requests[0]!;
+		return fixture.requests[0];
 	} finally { await fixture.unmount(); }
 }
 
@@ -85,7 +85,7 @@ test('editing an imported frame rate uses the value the operator now types', asy
 			await Promise.resolve();
 		});
 		await fixture.startExport();
-		const request = fixture.requests[0]!;
+		const request = fixture.requests[0];
 		assert.ok(request.canvas && typeof request.canvas === 'object');
 		assert.deepEqual((request.canvas as Readonly<Record<string, unknown>>).frameRate, { num: 30_000, den: 1_001 });
 	} finally { await fixture.unmount(); }
@@ -102,7 +102,7 @@ test('an imported audio preset with omitted settings restores its defaults after
 		await selectPreset(fixture, 'Telephone');
 		await selectPreset(fixture, 'Default WAV');
 		await fixture.startExport();
-		const request = fixture.requests[0]!;
+		const request = fixture.requests[0];
 		assert.equal(request.sampleRate, 48_000);
 		assert.equal(request.sampleFormat, 'int24');
 		assert.equal(request.channelMapping, 'preserve');

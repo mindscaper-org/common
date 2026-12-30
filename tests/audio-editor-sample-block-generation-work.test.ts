@@ -16,7 +16,7 @@ test('actual stored playback keeps one immutable admitted block layout and fresh
 		channelPlans: [{ sampleRate: 48_000, frameCount: frames, outputFrames: frames,
 			blocks: createFixtureArray(BLOCKS, (index) => ({ blockId: -BLOCK_FRAMES, start: index * BLOCK_FRAMES, frameCount: BLOCK_FRAMES })) }] };
 	const plan = planAudacitySampleBlockStorage([source], 'pool');
-	assert.equal(plan.sequences[0]!.channels[0]!.length, BLOCKS);
+	assert.equal(plan.sequences[0].channels[0].length, BLOCKS);
 	const project = createSoundscaperProject({ id: 'stored-block-generation',
 		sources: [{ id: 'audio', storageKey: 'audio', frameCount: frames, channelCount: 1, sampleRate: 48_000 }],
 		tracks: [{ id: 'track', clipIds: ['clip'] }], clips: [{ id: 'clip', sourceId: 'audio', sourceStartFrame: 0,
@@ -26,7 +26,7 @@ test('actual stored playback keeps one immutable admitted block layout and fresh
 	const writer = await store.beginSourceWrite('pool', { sampleRate: 48_000, channelCount: 1, chunkFrames: CHUNK_FRAMES });
 	await writer.write([Float32Array.of(0)]);
 	await writer.commit();
-	const sequence = plan.sequences[0]!;
+	const sequence = plan.sequences[0];
 	await store.writeSampleBlockSource('audio', sequence.baseSourceId, sequence.channels,
 		{ sampleRate: 48_000, channelCount: 1, frameCount: frames, chunkFrames: CHUNK_FRAMES });
 	const metadata = await store.getSourceMetadata('audio');
@@ -41,7 +41,7 @@ test('actual stored playback keeps one immutable admitted block layout and fresh
 		}
 		return clone(value, options);
 	};
-	const audio = project.sources[0]!;
+	const audio = project.sources[0];
 	assert.ok(audio.kind === 'audio');
 	const provider = createStoredChunkProvider(store, audio, metadata);
 	let readFrames = 0;

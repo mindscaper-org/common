@@ -108,10 +108,10 @@ test('Framescaper package binding authenticates the peer, receipt and isolation 
 		assert.throws(() => validate(changed), /professional native.*closure/u);
 	}
 	const changed = structuredClone(packageAudit);
-	changed.runtimeManifest.value.soundscaperProfessionalNative.isolation.runtimeClosure[0]!.sha256 = 'b'.repeat(64);
+	changed.runtimeManifest.value.soundscaperProfessionalNative.isolation.runtimeClosure[0].sha256 = 'b'.repeat(64);
 	assert.throws(() => validate(changed), /professional native.*closure/u);
 	const extra = structuredClone(packageAudit);
-	extra.runtimeManifest.value.soundscaperProfessionalNative.isolation.runtimeClosure.push(target.isolation.runtimeClosure[1]!);
+	extra.runtimeManifest.value.soundscaperProfessionalNative.isolation.runtimeClosure.push(target.isolation.runtimeClosure[1]);
 	assert.throws(() => validate(extra), /professional native.*closure/u);
 });
 

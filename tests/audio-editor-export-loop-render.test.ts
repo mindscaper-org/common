@@ -35,10 +35,10 @@ test('offline export wraps tails before resampling and encoding the exact loop e
 			ffmpeg: { encode: () => { throw new Error('WAV never uses FFmpeg'); } },
 			resampleBuffer(buffer, sampleRate, _context, _copy, frames) {
 				resampled = true;
-				assert.deepEqual(Array.from(runtime.encodingRuntime.audioBufferChannels(buffer)[0]!), expected);
+				assert.deepEqual(Array.from(runtime.encodingRuntime.audioBufferChannels(buffer)[0]), expected);
 				assert.equal(frames, 8);
-				const channels = [createFixtureSamples(frames, (index) => expected[Math.floor(index / 2)]!)];
-				return { sampleRate, length: frames, numberOfChannels: 1, getChannelData: () => channels[0]! };
+				const channels = [createFixtureSamples(frames, (index) => expected[Math.floor(index / 2)])];
+				return { sampleRate, length: frames, numberOfChannels: 1, getChannelData: () => channels[0] };
 			},
 		},
 		normalizeProjectSampleRate: value => value,
@@ -47,7 +47,7 @@ test('offline export wraps tails before resampling and encoding the exact loop e
 			assert.equal(range.startFrame, 100); assert.equal(range.endFrame, 104);
 			assert.equal(range.preRollFrames, false); assert.equal(range.includeTail, 6 / rate);
 			assert.equal(range.outputFrames, 10);
-			return { sampleRate: rate, length: 10, numberOfChannels: 1, getChannelData: () => captured[0]!.slice() };
+			return { sampleRate: rate, length: 10, numberOfChannels: 1, getChannelData: () => captured[0].slice() };
 		},
 	};
 	const output = await renderAndEncodeAudioExport(runtime, {
@@ -55,7 +55,7 @@ test('offline export wraps tails before resampling and encoding the exact loop e
 		settings: { includeTail: false }, signal, renderSources: sources,
 	});
 	assert.ok(resampled); assert.ok(output.bytes);
-	assert.deepEqual(Array.from(readWavePcm(output.bytes).channels[0]!), expected.flatMap(value => [value, value]));
+	assert.deepEqual(Array.from(readWavePcm(output.bytes).channels[0]), expected.flatMap(value => [value, value]));
 });
 
 for (const format of ['wav', 'mp3']) test(`streamed ${format} export wraps loop PCM and removes its temporary files`, async () => {
@@ -87,7 +87,7 @@ for (const format of ['wav', 'mp3']) test(`streamed ${format} export wraps loop 
 		{ sampleRate: rate, masterChannels: 1 }, { ...plan, format, render: { strategy: 'realtime-stream' } },
 		{ includeTail: false }, signal, sources, {},
 	);
-	assert.deepEqual(Array.from(readWavePcm(new Uint8Array(await output.blob.arrayBuffer())).channels[0]!), expected);
+	assert.deepEqual(Array.from(readWavePcm(new Uint8Array(await output.blob.arrayBuffer())).channels[0]), expected);
 	assert.equal(disposed, 1);
 	assert.equal(removed, format === 'wav' ? 1 : 2);
 	await output.cleanup?.(); assert.equal(removed, 2);

@@ -168,14 +168,14 @@ test('musical ruler tick density stays bounded for zoomed-out compound maps', ()
 		pixelsPerFrame: 1 / 48_000,
 	});
 	assert.ok(ticks.length <= 8_192);
-	assert.ok(ticks.every(({ frame }, index) => index === 0 || frame > ticks[index - 1]!.frame));
+	assert.ok(ticks.every(({ frame }, index) => index === 0 || frame > ticks[index - 1].frame));
 });
 
 test('zoomed-out wide meters skip invisible denominator pulses before enumeration', () => {
 	const startedAt = performance.now();
 	const ticks = createMusicalRulerTicks({
 		tempoMap: { mode: 'musical', events: [
-			TEMPO_MAP.events[0]!,
+			TEMPO_MAP.events[0],
 			{ id: 'tempo-beyond-viewport', beat: { num: 5_000_000, den: 1 }, bpm: { num: 1, den: 1_000_000 } },
 		] },
 		signatureMap: { events: [{ id: 'signature-0', bar: 0, numerator: 1_000, denominator: 4 }] },
@@ -227,7 +227,7 @@ test('large tempo and signature maps render together without cross-product scans
 	});
 	const elapsed = performance.now() - startedAt;
 	assert.ok(ticks.length > 1);
-	assert.ok(ticks.every((tick, index) => index === 0 || (tick.frame - ticks[index - 1]!.frame) / 48_000 >= 4));
+	assert.ok(ticks.every((tick, index) => index === 0 || (tick.frame - ticks[index - 1].frame) / 48_000 >= 4));
 	assert.ok(elapsed < 750, `combined musical ruler generation took ${Math.round(elapsed)} ms`);
 });
 
@@ -251,7 +251,7 @@ test('the musical ruler reuses meter lengths over runs of many bars', () => {
 	let meterReads = 0;
 	const signatureMap = { events: [{ bar: 0, numerator: 6, get denominator() { meterReads++; return 8; } },
 		{ bar: 500, numerator: 3, get denominator() { meterReads++; return 4; } }] };
-	const ticks = createMusicalRulerTicks({ tempoMap: { ...TEMPO_MAP, events: [TEMPO_MAP.events[0]!] },
+	const ticks = createMusicalRulerTicks({ tempoMap: { ...TEMPO_MAP, events: [TEMPO_MAP.events[0]] },
 		signatureMap, sampleRate: 48_000, startFrame: 0, endFrame: 72_000 * 1_000 });
 	assert.equal(ticks.length, 4_501);
 	assert.equal(ticks.find(({ bar }) => bar === 500)?.frame, 36_000_000);

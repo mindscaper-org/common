@@ -30,8 +30,8 @@ function atom(type: string, ...parts: Uint8Array[]): Uint8Array<ArrayBuffer> {
 test('M4A chapters reject container limits and malformed files without truncation', async () => {
 	const blob = new Blob([atom('ftyp'), atom('moov')]);
 	assert.equal(await embedM4aChapters(blob, [], 48_000), blob);
-	await assert.rejects(embedM4aChapters(blob, createFixtureArray(256, () => chapters[0]!), 48_000), /255.*chapter|chapter.*255/iu);
-	await assert.rejects(embedM4aChapters(blob, [{ ...chapters[0]!, title: 'é'.repeat(128) }], 48_000), /255.*UTF|UTF.*255/iu);
+	await assert.rejects(embedM4aChapters(blob, createFixtureArray(256, () => chapters[0]), 48_000), /255.*chapter|chapter.*255/iu);
+	await assert.rejects(embedM4aChapters(blob, [{ ...chapters[0], title: 'é'.repeat(128) }], 48_000), /255.*UTF|UTF.*255/iu);
 	await assert.rejects(embedM4aChapters(new Blob([Uint8Array.of(1)]), chapters, 48_000), /M4A|MP4/iu);
 	await assert.rejects(embedM4aChapters(new Blob([atom('ftyp')]), chapters, 48_000), /moov|movie/iu);
 	const truncated = atom('moov');

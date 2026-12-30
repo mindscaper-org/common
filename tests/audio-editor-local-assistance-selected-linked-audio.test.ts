@@ -43,7 +43,7 @@ test('a selected video exposes its one exact linked audio peer for highlight sig
 test('ambiguous or absent linked audio is not inferred from a selected video', async () => {
 	for (const clips of [
 		linkedProject().clips.filter(({ kind }) => kind === 'video'),
-		[...linkedProject().clips, { ...linkedProject().clips[1]!, id: 'audio-clip-2' }],
+		[...linkedProject().clips, { ...linkedProject().clips[1], id: 'audio-clip-2' }],
 	]) {
 		const project = { ...linkedProject(), clips,
 			selection: { ...linkedProject().selection,

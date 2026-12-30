@@ -31,15 +31,15 @@ test('MP09: DAWproject track references on Clips timelines attach audio to the d
 	const project = await open(`<Clips track="recording"><Clip time="0" duration="1">
 		<Audio timeUnit="seconds"><File path="take.wav"/></Audio></Clip></Clips>`);
 	assert.equal(project.tracks.length, 1);
-	assert.equal(project.tracks[0]!.name, 'Recording');
-	assert.equal(project.tracks[0]!.clipIds.length, 1);
+	assert.equal(project.tracks[0].name, 'Recording');
+	assert.equal(project.tracks[0].clipIds.length, 1);
 });
 
 test('MP10: DAWproject volume automation crossing timeline zero keeps its gain at the visible origin', async () => {
 	const project = await open(`<Points unit="linear"><Target parameter="gain"/>
 		<RealPoint time="-1" value="0" interpolation="linear"/>
 		<RealPoint time="1" value="1" interpolation="hold"/></Points>`);
-	assert.deepEqual(project.tracks[0]!.envelope, [{ frame: 0, value: 0.5 }, { frame: 48_000, value: 1 }]);
+	assert.deepEqual(project.tracks[0].envelope, [{ frame: 0, value: 0.5 }, { frame: 48_000, value: 1 }]);
 });
 
 test('MP11: nested DAWproject clips retain parent fade positions and combine their gains', async () => {

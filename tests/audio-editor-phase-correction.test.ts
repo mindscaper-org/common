@@ -64,16 +64,16 @@ test('known positive and negative integer offsets align at every supported clock
 		assert.ok(Math.abs(analysis.lagSamples - lag) < .05);
 		const output = await applyPhaseCorrection([left, right], rate);
 		assert.equal(output.length, 2);
-		assert.equal(output[1]!.length, right.length);
+		assert.equal(output[1].length, right.length);
 		assert.deepEqual(output[0], left);
 		assert.notEqual(output[0], left);
-		for (let frame = 128; frame < left.length - 128; frame++) assert.equal(output[1]![frame], left[frame]);
-		assert.equal(output[1]![0], right[0]);
-		assert.equal(output[1]!.at(-1), right.at(-1));
+		for (let frame = 128; frame < left.length - 128; frame++) assert.equal(output[1][frame], left[frame]);
+		assert.equal(output[1][0], right[0]);
+		assert.equal(output[1].at(-1), right.at(-1));
 		assert.deepEqual(right, original);
 		const anchoredRight = await applyPhaseCorrection([left, right], rate, { reference: 'right' });
 		assert.deepEqual(anchoredRight[1], right);
-		for (let frame = 128; frame < left.length - 128; frame++) assert.equal(anchoredRight[0]![frame], right[frame]);
+		for (let frame = 128; frame < left.length - 128; frame++) assert.equal(anchoredRight[0][frame], right[frame]);
 	}
 });
 
@@ -134,7 +134,7 @@ test('a stable delay exactly at the maximum correction can be applied in either 
 		assert.equal(analysis.status, 'correctable');
 		assert.equal(analysis.lagSamples, lag);
 		const output = await applyPhaseCorrection([left, right], RATE, options);
-		assert.deepEqual(output[1]!.subarray(200, RATE - 200), left.subarray(200, RATE - 200));
+		assert.deepEqual(output[1].subarray(200, RATE - 200), left.subarray(200, RATE - 200));
 	}
 	const outside = delayed(left, 97);
 	assert.deepEqual(await applyPhaseCorrection([left, outside], RATE, options), [left, outside]);

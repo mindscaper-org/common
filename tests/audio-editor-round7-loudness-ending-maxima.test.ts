@@ -53,7 +53,7 @@ test('arbitrarily chunked finite analysis reports identical ending maxima and cl
 	const expected = analyzeAudioChannels(channels, RATE);
 	for (const block of [127, 4800, 16384]) {
 		const analyzer = createStreamingAudioAnalyzer({ sampleRate: RATE, channelCount: 1 });
-		for (let start = 0; start < channels[0]!.length; start += block) {
+		for (let start = 0; start < channels[0].length; start += block) {
 			analyzer.push(channels.map(channel => channel.subarray(start, start + block)));
 		}
 		const result = analyzer.finish();

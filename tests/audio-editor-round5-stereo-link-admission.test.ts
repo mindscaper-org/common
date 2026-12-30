@@ -10,12 +10,12 @@ const track = (id: string, laneGroupId: string | null = null, width = 1) => ({ i
 	type: 'audio', clipIds: [`${id}-clip`], laneGroupId, width });
 const standalone = track('recording'), paired = track('camera', 'camera-lane');
 function channelItems(primary: ReturnType<typeof track>, tracks: ReturnType<typeof track>[], blocked = false) {
-	const project = { tracks, clips: tracks.map(item => ({ id: item.clipIds[0]!, sourceId: `${item.id}-source` })),
+	const project = { tracks, clips: tracks.map(item => ({ id: item.clipIds[0], sourceId: `${item.id}-source` })),
 		sources: tracks.map(item => ({ id: `${item.id}-source`, channelCount: item.width })) };
 	return createTrackSelectionContextMenuItems({ project, track: primary,
 		copy: ENGLISH_COPY, blocked, audioEffects: true,
 		actions: { makeStereo: () => undefined, swapChannels: () => undefined,
-			splitStereoLR: () => undefined, splitStereoCenter: () => undefined } }).audio[0]!.items;
+			splitStereoLR: () => undefined, splitStereoCenter: () => undefined } }).audio[0].items;
 }
 for (const primary of [standalone, paired]) test(`Make stereo rejects a paired camera as ${primary.id === 'camera' ? 'primary' : 'only partner'}`, () => {
 	assert.equal(channelItems(primary, [standalone, paired]).find(item => item.id === 'track-make-stereo')!.disabled, true);

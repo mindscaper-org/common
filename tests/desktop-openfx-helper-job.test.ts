@@ -77,11 +77,11 @@ test('the scanner runner authenticates both executables and publishes only exact
 			'--sha256', fixture.plugin.sha256,
 		],
 	}]);
-	assert.equal(authorities[0]!.plugin?.path,
+	assert.equal(authorities[0].plugin?.path,
 		join(fixture.scratch.rootPath, fixture.scratch.reservationId, 'plugin-binary.ofx'));
-	assert.equal(authorities[0]!.plugin?.kind, 'file');
-	assert.deepEqual(authorities[0]!.readOnly, []);
-	assert.deepEqual(authorities[0]!.writeOnly, []);
+	assert.equal(authorities[0].plugin?.kind, 'file');
+	assert.deepEqual(authorities[0].readOnly, []);
+	assert.deepEqual(authorities[0].writeOnly, []);
 });
 
 test('a per-fingerprint runner refuses a grant for a sibling plug-in before invoking native code', async (context) => {
@@ -260,7 +260,7 @@ test('a spooled OpenFX input replaced while the runtime runs cannot publish a re
 					stdout: String(scannerDescriptorBytes(fixture.plugin.sha256)),
 				}));
 			}
-			const grantPath = nativeInvocation.arguments[1]!;
+			const grantPath = nativeInvocation.arguments[1];
 			runtimeInvoked.resolve({ grantPath, authority });
 			return processHandle(finishRuntime.promise.then(async () => {
 				const nativeGrant = JSON.parse(String(await readFile(grantPath))) as {
@@ -321,7 +321,7 @@ test('a spooled OpenFX input replaced while the runtime runs cannot publish a re
 	const nativeGrant = JSON.parse(String(await readFile(grantPath))) as {
 		inputs: Array<{ path: string }>;
 	};
-	const stagedInput = nativeGrant.inputs[0]!.path;
+	const stagedInput = nativeGrant.inputs[0].path;
 	await rename(stagedInput, `${stagedInput}.displaced`);
 	await writeFile(stagedInput, Buffer.from([1, 2, 3, 4]));
 	finishRuntime.resolve();

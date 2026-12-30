@@ -39,7 +39,7 @@ test('an absent shape keeps the gain of a saved linear fade', () => {
 		sourceStartFrame: 0, sourceDurationFrames: 4, durationFrames: 4,
 		fadeInFrames: 4,
 	});
-	near(waveform.channels[0]![2]!, 0.5);
+	near(waveform.channels[0][2], 0.5);
 	const exported = createNativeClipEnvelope({
 		id: 'clip', timelineStartFrame: 0, durationFrames: 100,
 		gain: 1, fadeInFrames: 100, fadeOutFrames: 0, envelope: [],
@@ -74,8 +74,8 @@ test('clip shapes round-trip through project creation and updates, and reject in
 	assert.equal(restored.clips[0]?.fadeInShape, 6);
 	assert.equal(restored.clips[0]?.fadeOutShape, 0.15);
 	const oldClip = structuredClone(project) as unknown as { clips: Record<string, unknown>[] };
-	delete oldClip.clips[0]!.fadeInShape;
-	delete oldClip.clips[0]!.fadeOutShape;
+	delete oldClip.clips[0].fadeInShape;
+	delete oldClip.clips[0].fadeOutShape;
 	assert.equal(validateCurrentAudioEditorProject(oldClip), true);
 	assert.throws(() => createAudioClip({ sourceId: 'source', durationFrames: 100, fadeInShape: 0.14 }), /fadeInShape/u);
 	assert.throws(() => createAudioClip({ sourceId: 'source', durationFrames: 100, fadeOutShape: 6.01 }), /fadeOutShape/u);
@@ -113,13 +113,13 @@ test('editing a legacy fade keeps it linear, while creating a new fade records t
 		tracks: [createAudioTrack({ id: 'track', clipIds: ['clip'] })],
 	});
 	const edited = applyEditorCommand(project, { type: 'clip/update', clipId: 'clip', changes: { title: 'Renamed' } });
-	assert.equal(Object.hasOwn(edited.clips[0]!, 'fadeInShape'), false);
+	assert.equal(Object.hasOwn(edited.clips[0], 'fadeInShape'), false);
 	const changed = applyEditorCommand(edited, { type: 'clip/update', clipId: 'clip', changes: { fadeInFrames: 60 } });
-	assert.equal(Object.hasOwn(changed.clips[0]!, 'fadeInShape'), false);
+	assert.equal(Object.hasOwn(changed.clips[0], 'fadeInShape'), false);
 	const fresh = applyEditorCommand(changed, { type: 'clip/update', clipId: 'clip', changes: { fadeOutFrames: 50 } });
 	assert.equal(fresh.clips[0]?.fadeOutShape, 2);
 	const restored = parseScapeProjectDocument(serializeScapeProjectDocument(fresh)) as typeof fresh;
-	assert.equal(Object.hasOwn(restored.clips[0]!, 'fadeInShape'), false);
+	assert.equal(Object.hasOwn(restored.clips[0], 'fadeInShape'), false);
 	assert.equal(restored.clips[0]?.fadeOutShape, 2);
 });
 
@@ -167,7 +167,7 @@ test('waveform samples and native Audacity export follow the authored shape', ()
 		sourceStartFrame: 0, sourceDurationFrames: 4, durationFrames: 4,
 		fadeInFrames: 4, fadeInShape: 2,
 	});
-	near(waveform.channels[0]![2]!, 0.5);
+	near(waveform.channels[0][2], 0.5);
 	const exported = createNativeClipEnvelope({
 		id: 'clip', timelineStartFrame: 0, durationFrames: 100,
 		gain: 1, fadeInFrames: 100, fadeOutFrames: 0, fadeInShape: 2,
@@ -218,7 +218,7 @@ class RecordingAudioParam {
 		return this.param;
 	}
 	at(time: number): number {
-		let previous = this.events[0]!;
+		let previous = this.events[0];
 		for (const event of this.events.slice(1)) {
 			if (event[2] < time) { previous = event; continue; }
 			if (event[0] === 'set') return previous[1];

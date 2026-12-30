@@ -57,7 +57,7 @@ for (const gesture of ['draw', 'triplet', 'move', 'right', 'left'] as const) tes
 			await act(async () => { reactProps(grid).onMouseDown({ button: 0, clientX: 424, clientY: 56, currentTarget: grid }); });
 		} else {
 			const note = dom.one('[data-note-id="1"]');
-			const width = notes[0]!.duration * 100;
+			const width = notes[0].duration * 100;
 			note.getBoundingClientRect = () => ({ left: 425, top: 48, width, height: 16 });
 			const x = gesture === 'left' ? 426 : gesture === 'right' ? 425 + width - 1 : 435;
 			await act(async () => { reactProps(note).onMouseDown({ button: 0, clientX: x, clientY: 56, currentTarget: note, preventDefault() {}, stopPropagation() {} }); });
@@ -66,8 +66,8 @@ for (const gesture of ['draw', 'triplet', 'move', 'right', 'left'] as const) tes
 		await act(async () => { for (const listener of [...listeners.get('mouseup') ?? []]) listener({ button: 0 } as MouseEvent); });
 		if (drawingNote) {
 			if (gesture === 'triplet') {
-				assert.ok(Math.abs(added[0]!.startTime - (4 + 1 / 6)) < 1 / 48_000);
-				assert.ok(Math.abs(added[0]!.duration - 1 / 6) < 1 / 48_000);
+				assert.ok(Math.abs(added[0].startTime - (4 + 1 / 6)) < 1 / 48_000);
+				assert.ok(Math.abs(added[0].duration - 1 / 6) < 1 / 48_000);
 			} else { assert.equal(added[0]?.startTime, 4.25); assert.equal(added[0]?.duration, .25); }
 		} else if (gesture === 'move') {
 			assert.deepEqual([...updated.values()].map(note => note.startTime), [4.75, 5.75], 'moving retains source-time offsets across notes');

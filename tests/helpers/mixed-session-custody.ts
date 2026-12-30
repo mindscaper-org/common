@@ -116,13 +116,13 @@ export async function mixedSessionCustody(context: TestContext, row: MixedSessio
 	for (const restoredSource of delivered.sources) {
 		assert.ok(restoredSource.kind === 'audio');
 		const expected = restoredSource.id === source.id ? pcm : [new Float32Array(4800).fill(.5)];
-		assert.deepEqual([restoredSource.sampleRate, restoredSource.frameCount, restoredSource.channelCount], [48_000, expected[0]!.length, expected.length]);
+		assert.deepEqual([restoredSource.sampleRate, restoredSource.frameCount, restoredSource.channelCount], [48_000, expected[0].length, expected.length]);
 		const actual = expected.map(channel => new Float32Array(channel.length)); let frame = 0;
 		for await (const chunk of recipient.readSourceChunks(restoredSource.storageKey)) {
-			for (const [index, channel] of chunk.channels.entries()) actual[index]!.set(channel, frame);
-			frame += chunk.channels[0]!.length;
+			for (const [index, channel] of chunk.channels.entries()) actual[index].set(channel, frame);
+			frame += chunk.channels[0].length;
 		}
-		assert.equal(frame, expected[0]!.length); assertPcmChannelsEqual(actual, expected);
+		assert.equal(frame, expected[0].length); assertPcmChannelsEqual(actual, expected);
 	}
 	return { project: delivered, split };
 }

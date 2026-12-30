@@ -17,7 +17,7 @@ void test('timeline spectrum worker preserves exact spectral columns and FFT con
 		fadeInFrames: 300, fadeOutFrames: 400, reversed: true }, project: null, sourceFrameOffset: 0, frameCount: 2_000,
 		offset: -200, width: 37.5, options: { fftWindowSize: 512, frequencyBands: 16, windowType: 'hann', pixelSkip: 1, pixelStart: 3, pixelEnd: 25 } };
 	await preparePffftSpectrogram(512);
-	const view = createSpectrogramSampleViews(request.channels, request.clip, { project: null, sourceFrameOffset: 0 })[0]!;
+	const view = createSpectrogramSampleViews(request.channels, request.clip, { project: null, sourceFrameOffset: 0 })[0];
 	const expected = pffftSpectrogramBandEnergies({ length: request.frameCount, sampleAt: (index: number) => view.sampleAt(index - request.offset) }, request.width, request.options);
 	const result = await executeTimelineSpectrogramWorkerRequest({ ...request, type: 'timeline-spectrogram/v1', requestId: 'fixture' });
 	assert.equal(result.type, 'result');
@@ -39,8 +39,8 @@ void test('timeline spectrum worker borrows cached PCM and terminates at cancell
 		sourceFrameOffset: 0, frameCount: 100, offset: 0, width: 10, options: { fftWindowSize: 32, pixelSkip: 1, pixelStart: 0, pixelEnd: 10 } },
 	{ signal: abort.signal, workerFactory: () => worker });
 	assert.ok(sent); const copy = (sent as Record<string, unknown>).channels as Float32Array[];
-	assert.notEqual(copy[0]!.buffer, channel.buffer);
-	assert.equal(transfers?.[0], copy[0]!.buffer);
+	assert.notEqual(copy[0].buffer, channel.buffer);
+	assert.equal(transfers?.[0], copy[0].buffer);
 	assert.equal(channel.byteLength, 400);
 	abort.abort(); await assert.rejects(pending);
 	assert.equal(terminations, 1); assert.equal(listeners.size, 0);

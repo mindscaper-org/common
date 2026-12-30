@@ -35,7 +35,7 @@ test('action results open at three characters or fewer than ten matches, without
 		assert.equal(dom.container.querySelectorAll('[role="option"]').length, 0, 'the toggle can close the results');
 		await act(async () => { reactProps(dom.one('[aria-label="Show actions"]')).onClick(); });
 		assert.equal(dom.container.querySelectorAll('[role="option"]').length, 12);
-		await act(async () => { reactProps(dom.container.querySelectorAll('[role="option"]')[0]!).onClick(); });
+		await act(async () => { reactProps(dom.container.querySelectorAll('[role="option"]')[0]).onClick(); });
 		assert.equal(selections.at(-1), 'id-0', 'unavailable commands remain assignable for future use');
 		assert.equal(input.getAttribute('aria-expanded'), 'false');
 	} finally {

@@ -39,7 +39,7 @@ function createPreparedFixture(): PreparedFixture {
 				admissions.push([admittedBytes, requestedSizeMode]);
 				maximumBytes = admittedBytes;
 				sizeMode = requestedSizeMode;
-				return new WritableStream<Uint8Array>({
+				return new WritableStream({
 					write(chunk) {
 						if (chunk.byteLength > maximumBytes - byteLength) {
 							throw new RangeError('The prepared stream exceeds its admitted maximum.');

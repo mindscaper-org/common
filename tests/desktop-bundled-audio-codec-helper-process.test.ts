@@ -57,7 +57,7 @@ async function fixture(context: TestContext, codec: BundledAudioCodecId = 'flac'
 	});
 	return {
 		root, runtimeRoot, scratchRoot, modulePath, moduleBytes, wasmPath,
-		dependencyPath: join(runtimeRoot, dependencies[0]!.path), configuration,
+		dependencyPath: join(runtimeRoot, dependencies[0].path), configuration,
 	};
 }
 

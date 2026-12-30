@@ -296,8 +296,8 @@ test('the PDC error check is not vacuous', () => {
 test('the gate the project itself authored keeps a native claim out of the plan', () => {
 	for (const gate of ['bypassed', 'disabled'] as const) {
 		const value = project({ sidechainEffectId: 'verb-pre' });
-		if (gate === 'bypassed') verbEffects(value)[1]!.bypassed = true;
-		else verbEffects(value)[1]!.enabled = false;
+		if (gate === 'bypassed') verbEffects(value)[1].bypassed = true;
+		else verbEffects(value)[1].enabled = false;
 		const ledger = createLedger({ project: value });
 		assert.equal(ledger.report(INSTANCE.instanceId, 512).status, 'accepted', gate);
 		assert.equal(ledger.commitAtBlockBoundary(128).status, 'swapped', gate);
@@ -313,7 +313,7 @@ test('the gate the project itself authored keeps a native claim out of the plan'
 test('a rack the project switched off carries none of the native claim', () => {
 	const value = project({ sidechainEffectId: 'verb-pre' });
 	value.mixer.edges = value.mixer.edges.filter((candidate) => candidate.id !== 'music-ducks-verb');
-	value.mixer.sends[0]!.effectsActive = false;
+	value.mixer.sends[0].effectsActive = false;
 	const ledger = createLedger({ project: value });
 	assert.equal(ledger.report(INSTANCE.instanceId, 512).status, 'accepted');
 	assert.equal(ledger.commitAtBlockBoundary(128).status, 'swapped');
@@ -400,7 +400,7 @@ test('an id the ledger would not admit is never echoed back as status', () => {
 		redacted.add(report.instanceId);
 	}
 	assert.equal(redacted.size, 1);
-	const marker = [...redacted][0]!;
+	const marker = [...redacted][0];
 	assert.equal(ledger.setBypassed('/etc/passwd', true).instanceId, marker);
 	assert.equal(ledger.reportHostLoss('/etc/passwd').instanceId, marker);
 	assert.equal(ledger.reinstate('/etc/passwd').instanceId, marker);
@@ -469,7 +469,7 @@ function effectAddress(stripId: string, effectId: string): Record<string, unknow
 
 function verbEffects(value: unknown): MutableEffect[] {
 	const mixer = (value as { mixer: { sends: MutableStrip[] } }).mixer;
-	return mixer.sends[0]!.effects;
+	return mixer.sends[0].effects;
 }
 
 /**

@@ -23,12 +23,12 @@ test('mastering copies the unity interior and retains exact fade and signed-zero
 			id: 'album', sequenceId: 'main', name: 'Album', entries: [{ id: 'entry', annotationId: 'region', gapBeforeFrames: 3, fadeInFrames, fadeOutFrames }],
 		}), [{ id: 'region', name: 'Region', sequenceId: 'main', startFrame: 0, endFrame: 100 }]);
 		const output = createMasteringSequenceOutput(plan.totalFrames, 1);
-		writeMasteringSequenceEntry(output, plan.segments[0]!, [source]);
+		writeMasteringSequenceEntry(output, plan.segments[0], [source]);
 		const expected = new Float32Array(103);
 		for (let frame = 0; frame < 100; frame += 1) {
 			let gain = fadeInFrames > 0 && frame < fadeInFrames ? frame / fadeInFrames : 1;
 			if (fadeOutFrames > 0 && 99 - frame < fadeOutFrames) gain = Math.min(gain, (99 - frame) / fadeOutFrames);
-			expected[3 + frame] = source[frame]! * gain;
+			expected[3 + frame] = source[frame] * gain;
 		}
 		assert.deepEqual(output[0], expected);
 	}
@@ -40,9 +40,9 @@ function renderMorse(text: string, wordsPerMinute: number, sampleRate: number, b
 	const output = new Float32Array(renderer.frameCount);
 	let offset = 0;
 	for (let block = renderer.next(blockFrames); block; block = renderer.next(blockFrames)) {
-		output.set(block[0]!, offset);
-		block[0]!.fill(123); // Returned buffers must never alias cached tones.
-		offset += block[0]!.length;
+		output.set(block[0], offset);
+		block[0].fill(123); // Returned buffers must never alias cached tones.
+		offset += block[0].length;
 	}
 	return output;
 }

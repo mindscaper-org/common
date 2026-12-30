@@ -32,11 +32,11 @@ for (const format of ['mp4', 'webm']) for (const title of ['東京の街', '音�
 		}, async () => { throw new Error('This programme has no audio'); });
 		assert.ok(await exporting({ format, includeAudio: false }));
 		assert.deepEqual(fixture.errors, []); assert.equal(names.length, 1);
-		const name = names[0]!;
+		const name = names[0];
 		assert.ok(Buffer.byteLength(name) <= 255); assert.ok(name.endsWith(`.${format}`));
 		assert.equal(new TextDecoder().decode(new TextEncoder().encode(name)), name);
 		const stem = name.slice(0, -(format.length + 1));
-		const limit = Math.min(96, Math.floor((255 - format.length - 1) / Buffer.byteLength([...title][0]!)));
+		const limit = Math.min(96, Math.floor((255 - format.length - 1) / Buffer.byteLength([...title][0])));
 		assert.equal(stem, title.includes('Café') ? 'Cafe-Film' : [...title].slice(0, limit).join(''));
 		assert.ok(stem.length > 0); assert.notEqual(stem, 'video-project');
 	});

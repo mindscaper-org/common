@@ -19,12 +19,12 @@ for (const [absolute, missingPages] of [[false, 0], [true, 0], [false, Infinity]
 			assert.equal(prepared.descriptor.frameCount, 4800);
 			assert.equal(prepared.descriptor.sampleRate, 48_000); assert.equal(prepared.descriptor.channelCount, 2);
 			const decoded: number[][] = [[], []];
-			await prepared.stream({ chunkFrames: 1024, onChunk(channels) { channels.forEach((channel, index) => decoded[index]!.push(...channel)); } });
+			await prepared.stream({ chunkFrames: 1024, onChunk(channels) { channels.forEach((channel, index) => decoded[index].push(...channel)); } });
 			const reference = vorbisTimestampReference();
 			for (let channel = 0; channel < 2; channel++) {
-				assert.equal(decoded[channel]!.length, 4800);
+				assert.equal(decoded[channel].length, 4800);
 				let error = 0;
-				for (let frame = 0; frame < 4800; frame++) error = Math.max(error, Math.abs(decoded[channel]![frame]! - reference[channel]![frame]!));
+				for (let frame = 0; frame < 4800; frame++) error = Math.max(error, Math.abs(decoded[channel][frame] - reference[channel][frame]));
 				assert.ok(error < 1e-6, `Independent FFmpeg PCM error ${error}.`);
 			}
 		} finally { prepared.dispose(); }
@@ -50,7 +50,7 @@ test('Vorbis clock inspection reads bounded headers and retires held reads or me
 		class Held extends File { override slice(start = 0, end = this.size, type = ''): Blob {
 			const part = super.slice(start, end, type);
 			if (phase === 'read' && !release) part.arrayBuffer = () => {
-				entered?.(); return new Promise<ArrayBuffer>(resolve => { release = () => { resolve(new ArrayBuffer(end - start)); }; });
+				entered?.(); return new Promise(resolve => { release = () => { resolve(new ArrayBuffer(end - start)); }; });
 			};
 			return part;
 		} }
@@ -70,13 +70,13 @@ test('Vorbis clock admission keeps first-page CRC, granule and packet duration c
 	const serial = new DataView(encoded.buffer).getUint32(14, true);
 	let offset = 0;
 	for (let page = 0; page < 2; page++) {
-		const laces = encoded.subarray(offset + 27, offset + 27 + encoded[offset + 26]!);
+		const laces = encoded.subarray(offset + 27, offset + 27 + encoded[offset + 26]);
 		offset += 27 + laces.length + laces.reduce((sum, length) => sum + length, 0);
 	}
-	const laces = encoded.subarray(offset + 27, offset + 27 + encoded[offset + 26]!);
+	const laces = encoded.subarray(offset + 27, offset + 27 + encoded[offset + 26]);
 	const size = 27 + laces.length + laces.reduce((sum, length) => sum + length, 0);
 	const packets = { async *[Symbol.asyncIterator]() { yield { duration: 0, byteLength: 61 }; } };
-	const badCrc = encoded.slice(); badCrc[offset + 22]! ^= 1;
+	const badCrc = encoded.slice(); badCrc[offset + 22] ^= 1;
 	await assert.rejects(inspectVorbisInitialGeometry(new Blob([badCrc]), serial, 48_000, packets), /checksum/u);
 	for (const granule of [-2n, 1n << 54n]) {
 		const unsafe = encoded.slice(), view = new DataView(unsafe.buffer);
@@ -94,10 +94,10 @@ test('Vorbis missing page clocks retain later CRC and final encoded-extent check
 		const encoded = new Uint8Array(await (await vorbisMissingGranuleFixture()).arrayBuffer());
 		const badCrc = encoded.slice(), oversized = encoded.slice();
 		for (let offset = 0, pageIndex = 0; offset < encoded.length; pageIndex++) {
-			const laces = encoded.subarray(offset + 27, offset + 27 + encoded[offset + 26]!);
+			const laces = encoded.subarray(offset + 27, offset + 27 + encoded[offset + 26]);
 			const size = 27 + laces.length + laces.reduce((sum, length) => sum + length, 0);
-			if (pageIndex === 3) badCrc[offset + 22]! ^= 1;
-			if (encoded[offset + 5]! & 4) {
+			if (pageIndex === 3) badCrc[offset + 22] ^= 1;
+			if (encoded[offset + 5] & 4) {
 				const view = new DataView(oversized.buffer);
 				view.setBigInt64(offset + 6, 10_000n, true);
 				view.setUint32(offset + 22, oggPageCrc(oversized.subarray(offset, offset + size)), true);

@@ -19,7 +19,7 @@ export async function readCustodyPcm(store: AudioEditorProjectStore, source: {
 		assert.equal(chunk.channels.length, channels.length);
 		const count = chunk.channels[0]?.length; assert.ok(count);
 		for (const [index, channel] of chunk.channels.entries()) {
-			assert.equal(channel.length, count); channels[index]!.set(channel, frame);
+			assert.equal(channel.length, count); channels[index].set(channel, frame);
 		}
 		frame += count;
 	}

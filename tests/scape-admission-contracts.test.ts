@@ -73,7 +73,7 @@ test('custom asset-kind registries are bounded, valid, and cannot duplicate fami
 test('text-entry reads authenticate actual emitted bytes and reject foreign chunks', async () => {
 	const text = JSON.stringify(manifest());
 	const changed = archive(manifest());
-	changed[0] = { ...changed[0]!, uncompressedSize: changed[0]!.uncompressedSize + 1, compressedSize: changed[0]!.compressedSize + 1 };
+	changed[0] = { ...changed[0], uncompressedSize: changed[0].uncompressedSize + 1, compressedSize: changed[0].compressedSize + 1 };
 	await assert.rejects(readScapeArchiveEnvelope(changed, codec), /do not match its archive metadata/u);
 	await assert.rejects(readScapeArchiveEnvelope([entry('manifest.json', text, 'foreign chunk'), entry('project.json', projectText)], codec), /non-byte chunk/u);
 	const bytes = new TextEncoder().encode(text);

@@ -23,8 +23,8 @@ test('Ogg-FLAC import metadata retains the embedded programme credits and cover 
 
 test('continued Ogg-FLAC header packets retain artwork without reading the audio body', async () => {
 	const picture = JSON.parse(OGG_FLAC_CREDITS.id3Artwork) as { data: string }[];
-	const bytes = new Uint8Array(80_000); bytes.set(Buffer.from(picture[0]!.data, 'base64'));
-	picture[0]!.data = Buffer.from(bytes).toString('base64');
+	const bytes = new Uint8Array(80_000); bytes.set(Buffer.from(picture[0].data, 'base64'));
+	picture[0].data = Buffer.from(bytes).toString('base64');
 	const file = await ordinaryOggFlacFixture({ ...OGG_FLAC_CREDITS, id3Artwork: JSON.stringify(picture) });
 	let maximumEnd = 0;
 	class BoundedFile extends File { override slice(start = 0, end = this.size, type = ''): Blob {
@@ -53,7 +53,7 @@ test('Ogg-FLAC metadata accepts unknown header counts and fences aborts and inva
 		part.arrayBuffer = async () => { const result = await read(); pending.abort(); return result; }; return part;
 	} }
 	await assert.rejects(oggFlacMetadataReadView(new RetiredFile([original], original.name), bytes.subarray(0, 12), pending.signal), { name: 'AbortError' });
-	bytes[101] = bytes[101]! ^ 1;
+	bytes[101] = bytes[101] ^ 1;
 	const invalid = await inspectImportedMediaMetadata(new Blob([bytes])); assert.equal(invalid.metadata.normalized, undefined);
 	assert.ok(invalid.warnings.some(warning => /checksum/u.test(warning)));
 	const opus = await ordinaryOggOpusFixture();

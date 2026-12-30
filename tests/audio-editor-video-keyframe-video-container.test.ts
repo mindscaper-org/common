@@ -36,7 +36,7 @@ test('finite WebM stream delivery publishes only the exact authenticated media b
 	assert.deepEqual(join(...delivered), bytes);
 
 	const changed = bytes.slice();
-	changed[changed.length - 1] = changed[changed.length - 1]! ^ 1;
+	changed[changed.length - 1] = changed[changed.length - 1] ^ 1;
 	await assert.rejects(streamFfmpegOutputFile(
 		sourceForVideoKeyframeContainerEvidence(memoryFile(changed), WEBM_PATH, evidence),
 		WEBM_PATH, sinkForVideoKeyframeContainerEvidence(sink, evidence),

@@ -99,7 +99,7 @@ test('an unbound audio edit leaves the overlapping neighbor intact until its ori
 	const replaced = after.getChannelData(0);
 	assert.deepEqual(replaced, after.getChannelData(1));
 	assert.equal(replaced[18_000], .25);
-	assert.ok(Math.abs(replaced[21_000]! - (.25 + .5) * Math.SQRT1_2) < 1e-6);
+	assert.ok(Math.abs(replaced[21_000] - (.25 + .5) * Math.SQRT1_2) < 1e-6);
 	assert.equal(replaced[24_000], .5);
 	controller.actions.edit.undo();
 	assert.deepEqual((await render()).getChannelData(0), offline);

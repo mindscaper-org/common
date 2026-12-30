@@ -10,8 +10,8 @@ test('MIDI delivery refuses to silently lose a trimmed sostenuto-held voice', as
 		events: [{ frame: 0, status: 0xc0, data: [40] }, { frame: 1000, status: 0xb0, data: [66, 127] }, { frame: 12000, status: 0xb0, data: [66, 0] }],
 	}] });
 	const f = midiServiceFixture(); await f.service.importDocument(parseMidiFile(bytes, { sampleRate: 8000 }));
-	await f.service.setInstrument(f.project().tracks[0]!.id, 'fluidsynth');
-	const clip = f.project().clips[0]!;
+	await f.service.setInstrument(f.project().tracks[0].id, 'fluidsynth');
+	const clip = f.project().clips[0];
 	assert.ok(f.pcm.get(clip.sourceId)?.[0]?.subarray(4000, 8000).some(sample => Math.abs(sample) > .001), 'the library instrument still sounds after key release');
 	f.apply({ type: 'clip/trim', clipId: clip.id, sourceStartFrame: 4000, sourceDurationFrames: 12000, durationFrames: 12000 });
 	await assert.rejects(f.service.exportFile('midi'), /sostenuto.*held/iu);
@@ -24,7 +24,7 @@ for (const trimmed of [false, true]) test(`ordinary sostenuto delivery remains a
 		events: [{ frame: 1000, status: 0xb0, data: [66, 127] }, { frame: 3000, status: 0xb0, data: [66, 0] }],
 	}] });
 	const f = midiServiceFixture(); await f.service.importDocument(parseMidiFile(bytes, { sampleRate: 8000 }));
-	if (trimmed) f.apply({ type: 'clip/trim', clipId: f.project().clips[0]!.id, sourceStartFrame: 4000, sourceDurationFrames: 12000, durationFrames: 12000 });
+	if (trimmed) f.apply({ type: 'clip/trim', clipId: f.project().clips[0].id, sourceStartFrame: 4000, sourceDurationFrames: 12000, durationFrames: 12000 });
 	await f.service.exportFile('midi');
 	assert.equal(f.saves.length, 1);
 });
@@ -37,7 +37,7 @@ test('a cut sostenuto tail cannot spill through the gap to a later clip', async 
 	}] });
 	assert.ok(created?.trackId);
 	await f.service.resizeClip(created.clipId, { timelineStartFrame: 0, sourceStartFrame: 0, durationFrames: 4000 });
-	f.apply({ type: 'clip/add', trackId: created.trackId, clip: { ...f.project().clips[0]!, id: 'later', timelineStartFrame: 16000 } });
+	f.apply({ type: 'clip/add', trackId: created.trackId, clip: { ...f.project().clips[0], id: 'later', timelineStartFrame: 16000 } });
 	await assert.rejects(f.service.exportFile('midi'), /sostenuto.*held/iu);
 	assert.equal(f.saves.length, 0);
 });

@@ -85,9 +85,9 @@ test('descriptor-aware automation coordinates round-trip and quantize native val
 		tracks: [{ id: 'voice', type: 'audio', gain: 1, pan: 0, mute: false, effects: [], clipIds: [] }],
 		automationLanes: [],
 	}, 'voice');
-	const gain = targets[0]!.descriptor;
-	const pan = targets[1]!.descriptor;
-	const mute = targets[2]!.descriptor;
+	const gain = targets[0].descriptor;
+	const pan = targets[1].descriptor;
+	const mute = targets[2].descriptor;
 
 	assert.equal(automationValueToNormalizedV21(gain, 0), 0);
 	assert.ok(Math.abs(automationValueToNormalizedV21(gain, 1) - 60 / (60 + 20 * Math.log10(4))) < 1e-12);

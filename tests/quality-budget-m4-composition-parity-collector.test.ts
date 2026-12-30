@@ -12,7 +12,7 @@ const config = JSON.parse(await readFile(
 
 test('one omitted composition operation fails the existing zero-omission parity gate', () => {
 	const diagnostic = makeM4ProductionParityDiagnostic();
-	const report = diagnostic.videoCases[4]!.renderReport as {
+	const report = diagnostic.videoCases[4].renderReport as {
 		status: string;
 		composition: { rendered: string[]; omitted: string[] };
 	};

@@ -49,7 +49,7 @@ test('ambiguous MIDI companion filenames retain offline edits without inventing 
 	const result = await createNativeProjectService(fixture.runtime).openInterchange(new File([ardourMidiSession()], 'notes.ardour'), { mediaFiles: [file, file] });
 	assert.ok(result);
 	assert.equal(readMidiClip(result.project.clips[0]), null);
-	const clip = result.project.clips[0]!;
+	const clip = result.project.clips[0];
 	assert.ok('sourceStartFrame' in clip);
 	assert.equal(clip.sourceStartFrame, 24000);
 	assert.ok(result.report.items.some(item => item.disposition === 'missing'));

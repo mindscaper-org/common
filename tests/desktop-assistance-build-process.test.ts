@@ -55,7 +55,7 @@ test('Windows timeout waits for the entire compiler tree and retains the origina
 		platform: 'win32', spawnChild: () => child,
 		terminateTree: (owned: unknown, platform: string) => {
 			calls.push([owned, platform]);
-			return new Promise<void>(resolve => { finishTermination = resolve; });
+			return new Promise(resolve => { finishTermination = resolve; });
 		},
 	});
 	let settled = false;

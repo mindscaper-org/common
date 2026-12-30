@@ -21,7 +21,7 @@ test('suspended effect targets inspect each lane once and preserve exact descrip
 	});
 	let reads = 0;
 	const lanes = createFixtureArray(500, (index) => {
-		const descriptor = descriptors[index % descriptors.length]!;
+		const descriptor = descriptors[index % descriptors.length];
 		const lane = normalizeAutomationLaneV21({
 			id: `lane-${index}`, address: descriptor.address, timebase: 'absolute-samples',
 			points: [{ id: 'point', position: 0, value: descriptor.defaultValue }], segments: [],
@@ -39,7 +39,7 @@ test('suspended effect targets inspect each lane once and preserve exact descrip
 	assert.equal(registry.size, 0);
 	const other = new ScheduledParameterRegistry();
 	registerSuspendedEffectParametersV21(other, { kind: 'track', id: 'other' }, effects, indexed, 48_000);
-	assert.equal(other.getSuspendedParameter(descriptors[0]!.address), null);
+	assert.equal(other.getSuspendedParameter(descriptors[0].address), null);
 	reads = 0;
 	const lazy = new ScheduledParameterRegistry();
 	const register = createSuspendedEffectParameterRegistrarV21(lazy, lanes, 48_000);

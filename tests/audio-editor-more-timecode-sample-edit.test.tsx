@@ -25,7 +25,7 @@ for (const rate of [44_100, 48_000, 96_000]) test(`sample digit editing replaces
 		await act(async () => { render(); });
 		const digits = dom.container.querySelectorAll('.timecode-digit'); assert.ok(digits[0]);
 		digits[0].focus();
-		await act(async () => { reactProps(digits[0]!).onClick(); });
+		await act(async () => { reactProps(digits[0]).onClick(); });
 		for (const key of [...'1'.padStart(digits.length, '0'), 'Enter']) await act(async () => {
 			const event = Object.assign(new Event('keydown', { cancelable: true }), { key });
 			for (const listener of [...keys]) { if (typeof listener === 'function') listener(event); else listener.handleEvent(event); }

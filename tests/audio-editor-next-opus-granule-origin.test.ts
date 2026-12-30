@@ -22,13 +22,13 @@ test('File Open normalizes a cropped Opus granule origin without inventing silen
 		const original = await prepareStreamedAudioImport(new Blob([fixture.original], { type: 'audio/ogg' }));
 		const expected = new Float32Array(fixture.frames);
 		let offset = 0;
-		await original.stream({ chunkFrames: 65_536, onChunk(channels) { expected.set(channels[0]!, offset); offset += channels[0]!.length; } });
+		await original.stream({ chunkFrames: 65_536, onChunk(channels) { expected.set(channels[0], offset); offset += channels[0].length; } });
 		await controller.ready;
 		await controller.actions.project.importFiles([new File([fixture.cropped], 'Cropped live stream.opus', { type: 'audio/ogg' })], { destination: 'timeline' });
 		const project = controller.getSnapshot().project;
 		assert.ok(validateAudioEditorProjectV17(project));
 		assert.equal(project.sources.length, 1, 'the valid cropped stream must import through the ordinary file action');
-		const source = project.sources[0]!;
+		const source = project.sources[0];
 		assert.equal(source.frameCount, fixture.frames);
 		assert.equal(project.clips[0]?.durationFrames, fixture.frames);
 		assert.deepEqual(await storedChannel(store, source.id, 0), expected);
@@ -65,10 +65,10 @@ test('the Opus origin uses bounded checked page reads and honors cancellation', 
 	const invalid = Uint8Array.from(cropped);
 	let offset = 0;
 	while (new DataView(invalid.buffer, offset).getBigUint64(6, true) === 0n) {
-		const laces = invalid.subarray(offset + 27, offset + 27 + invalid[offset + 26]!);
+		const laces = invalid.subarray(offset + 27, offset + 27 + invalid[offset + 26]);
 		offset += 27 + laces.length + laces.reduce((sum, length) => sum + length, 0);
 	}
-	invalid[offset + 22] = invalid[offset + 22]! ^ 1;
+	invalid[offset + 22] = invalid[offset + 22] ^ 1;
 	await assert.rejects(inspectOpusInitialGranule(new Blob([invalid]), serial), /checksum/u);
 	const abort = new AbortController();
 	class AbortingBlob extends Blob {

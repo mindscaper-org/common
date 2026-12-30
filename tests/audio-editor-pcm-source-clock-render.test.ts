@@ -48,7 +48,7 @@ for (const fixture of pcmSourceClockCases()) test(`PCM ${fixture.id} retains sou
 			assert.deepEqual([output.sampleRate, output.length, output.numberOfChannels], [48_000, frames, 2]);
 			for (let channel = 0; channel < 2; channel++) {
 				const expected = fixture.channelCount === 1 ? .125 * Math.SQRT1_2 : channel ? -.0625 : .125;
-				for (let frame = 256; frame < frames - 256; frame++) assert.ok(Math.abs(output.getChannelData(channel)[frame]! - expected) < 1e-6,
+				for (let frame = 256; frame < frames - 256; frame++) assert.ok(Math.abs(output.getChannelData(channel)[frame] - expected) < 1e-6,
 					`independent DC programme at channel ${channel}, frame ${frame}: expected ${expected}`);
 			}
 		} finally { await renderer.dispose(); }

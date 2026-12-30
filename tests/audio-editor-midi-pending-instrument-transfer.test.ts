@@ -23,5 +23,5 @@ test('a transfer that can reuse the current tone still joins a previously reques
 	const clip = controller.project!.clips.find(value => value.id === first.clipId)!;
 	const source = controller.project!.sources.find(value => value.id === clip.sourceId)!;
 	const expected = renderMidiFrames(readMidiClip(clip)!.notes, 'sine', Number(source.sampleRate), 0, 2000);
-	assert.ok(pcm.get(clip.sourceId)![0]!.subarray(0, 2000).every((sample, index) => Object.is(sample, expected[index])));
+	assert.ok(pcm.get(clip.sourceId)![0].subarray(0, 2000).every((sample, index) => Object.is(sample, expected[index])));
 });

@@ -39,8 +39,8 @@ for (const channelCount of [1, 2, 6, 32]) {
 			assertAudacityEffectOutput,
 		} });
 		await harness.service.persistAudacityEffectResults([{ target: selected, channels }], 'audacity-invert');
-		const command = requireBatch(harness.events.commits[0]!.command);
-		const processed = command.commands[0]!;
+		const command = requireBatch(harness.events.commits[0].command);
+		const processed = command.commands[0];
 		assert.equal(processed.type, 'source/process-audio');
 		if (processed.type !== 'source/process-audio') return;
 		assert.equal(processed.source.channelCount, channelCount);
@@ -48,11 +48,11 @@ for (const channelCount of [1, 2, 6, 32]) {
 		const saved = harness.sourceBuffers.get(processed.source.id) as ReturnType<typeof createBuffer>;
 		for (let channel = 0; channel < channelCount; channel++) {
 			assert.deepEqual(saved.getChannelData(channel), Float32Array.of(
-				input[channel]![0]!, -input[channel]![1]!, -input[channel]![2]!, input[channel]![3]!));
+				input[channel][0], -input[channel][1], -input[channel][2], input[channel][3]));
 		}
 		const after = applySoundscaperProjectCommand(project, command);
-		assert.equal(after.clips[0]!.sourceId, processed.source.id);
-		assert.equal(after.clips[0]!.timelineStartFrame, 100);
+		assert.equal(after.clips[0].sourceId, processed.source.id);
+		assert.equal(after.clips[0].timelineStartFrame, 100);
 		assert.equal(after.sources.find(item => item.id === processed.source.id)!.channelCount, channelCount);
 		assert.deepEqual(after.selection, project.selection);
 	});

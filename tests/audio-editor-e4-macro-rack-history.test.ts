@@ -51,9 +51,9 @@ for (const gainDb of [0, 6]) test(`an offline ${gainDb}dB step retains original 
 	const output = await value.runner.runSegments(planEffectMacroChain([{ id: 'gain', type: 'audacity-amplify', params: { gainDb } }, delay]),
 		[value.source.slice(4800)], value.target);
 	const reference = value.source.map((sample, frame) => frame < 4800 ? sample : sample * 10 ** (gainDb / 20));
-	const expected = delayed([reference])[0]!.slice(4800);
+	const expected = delayed([reference])[0].slice(4800);
 	assert.equal(output[0]?.[1120], .25, 'the echo of the unchanged prefix is neither removed nor amplified');
-	assert.ok(output[0]?.every((sample, frame) => Math.abs(sample - expected[frame]!) < 1e-7));
+	assert.ok(output[0]?.every((sample, frame) => Math.abs(sample - expected[frame]) < 1e-7));
 	assert.deepEqual(value.reads, [[0, 4800, ['selected']]]);
 });
 test('rack history is clipped to source start and exact clip authority', async () => {

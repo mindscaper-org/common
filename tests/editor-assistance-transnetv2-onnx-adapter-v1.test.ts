@@ -61,7 +61,7 @@ function output(
 }
 
 function firstByte(batch: { data: Uint8Array | Float32Array }, slot: number): number {
-	return batch.data[slot * ASSISTANCE_TRANSNET_V2_FRAME_BYTES]!;
+	return batch.data[slot * ASSISTANCE_TRANSNET_V2_FRAME_BYTES];
 }
 
 test('the adapter pins upstream RGB geometry, CPU tensor shape, and reviewed source revision', () => {
@@ -131,7 +131,7 @@ test('the ONNX adapter sigmoids finite logits, ignores overlap context, and pres
 		{ sourceFrame: 10, presentationTick: decoded.presentationTicks[10] },
 		{ sourceFrame: 60, presentationTick: decoded.presentationTicks[60] },
 	]);
-	assert.equal(result.boundaries[0]!.score, Math.fround(1 / (1 + Math.exp(-4))));
+	assert.equal(result.boundaries[0].score, Math.fround(1 / (1 + Math.exp(-4))));
 	assert.equal(result.sourceFrameCount, 73);
 });
 

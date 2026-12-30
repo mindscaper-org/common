@@ -83,7 +83,7 @@ for (const graph of ['legacy', 'v21'] as const) test(`${graph}: the shared clip 
 test('clip racks retain external controls and force conventional graph admission', () => {
 	const document = projectForRuntimeConsumers(project()) as EngineProject;
 	const processed = { ...document, schemaFamily: 'soundscaper', schemaVersion: 1,
-		clips: [{ ...document.clips![0]!, effects: [
+		clips: [{ ...document.clips![0], effects: [
 			{ id: 'pitch', type: 'auto-tune', params: { controlTrackId: 'midi' } },
 			{ id: 'duck', type: 'audacity-auto-duck', context: { controlTrackId: 'detector' } },
 			{ id: 'disabled', type: 'auto-tune', enabled: false, params: { controlTrackId: 'ignored' } },
@@ -159,11 +159,11 @@ for (const type of ['delay', 'compressor'] as const) for (const graph of ['legac
 		sourceResolver: null, activeSources: compiled.sources, allNodes: compiled.nodes, mode: 'offline' });
 	const rendered = await context.startRendering();
 	const samples = rendered.getChannelData(0);
-	assert.ok(Math.abs(samples[0]!) < 1e-6, 'the wet clip must not also play dry');
+	assert.ok(Math.abs(samples[0]) < 1e-6, 'the wet clip must not also play dry');
 	// node-web-audio-api uses a 384-frame compressor ring; the browser graph's
 	// existing 288-frame compensation contract is checked separately below.
-	assert.ok(Math.abs(samples[type === 'delay' ? 480 : 384]! - 0.5) < (type === 'delay' ? 1e-5 : 0.005), 'clip processor must process the first clip');
-	assert.ok(Math.abs(samples[2880 + compiled.latencyFrames]! - 0.5) < 1e-5, 'the next clip must remain dry and aligned');
+	assert.ok(Math.abs(samples[type === 'delay' ? 480 : 384] - 0.5) < (type === 'delay' ? 1e-5 : 0.005), 'clip processor must process the first clip');
+	assert.ok(Math.abs(samples[2880 + compiled.latencyFrames] - 0.5) < 1e-5, 'the next clip must remain dry and aligned');
 	assert.equal(projectGraphLatencyFrames(runtime, { graph }), compiled.latencyFrames);
 	assert.equal(compiled.latencyFrames, type === 'delay' ? 0 : 288);
 	assert.equal(projectEffectTailFrames(runtime), type === 'delay' ? 480 : 0);

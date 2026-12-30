@@ -20,7 +20,7 @@ for (const direction of ['rtl', 'ltr']) test(`metadata section arrows use their 
 		await act(async () => root.render(<MetadataEditorTabs activeTab="bext" showBext showAdm
 			copy={{ metadataGeneralTab: 'General', metadataBextTab: 'BEXT', metadataAdmTab: 'ADM' }}
 			onChange={id => { selected.push(id); }} />));
-		const middle = dom.container.querySelectorAll('[role="tab"]')[1]!;
+		const middle = dom.container.querySelectorAll('[role="tab"]')[1];
 		for (const key of ['ArrowRight', 'ArrowLeft', 'Home', 'End']) {
 			await act(async () => reactProps(middle).onKeyDown({ key, currentTarget: middle, preventDefault() {} }));
 		}

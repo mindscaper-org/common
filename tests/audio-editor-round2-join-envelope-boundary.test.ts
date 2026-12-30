@@ -28,7 +28,7 @@ for (const [name, left, right] of [
 		{ type: 'clip/update', clipId: 'right', changes: { envelope: right } },
 	] }, { now: NOW });
 	const joined = applyEditorCommand(edited, { type: 'clip/join', clipIds: ['left', 'right'] }, { now: NOW });
-	const clip = joined.clips[0]!;
+	const clip = joined.clips[0];
 	if (name === 'unity') assert.deepEqual(clip.envelope, []);
 	for (let frame = 0; frame < 200; frame += 1) {
 		const expected = envelopeValueAtFrame(frame < 100 ? left : right, frame % 100, 100);

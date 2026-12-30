@@ -17,20 +17,20 @@ test('take-cycle physical input loss preserves valid captured PCM while recorder
 		{ name: 'media track ended', preservesPrefix: true, interrupt: (fixture: ReturnType<typeof captureFixture>) => fixture.endInput() },
 		{ name: 'audio context closed', preservesPrefix: true, interrupt: (fixture: ReturnType<typeof captureFixture>) => fixture.closeContext() },
 		{ name: 'native recorder began stopping after device loss', preservesPrefix: true, interrupt: (fixture: ReturnType<typeof captureFixture>) => {
-			fixture.recorderOptions()[0]!.onState('stopping');
+			fixture.recorderOptions()[0].onState('stopping');
 		} },
 		{ name: 'worklet input channels stopped arriving', preservesPrefix: true, interrupt: (fixture: ReturnType<typeof captureFixture>) => {
-			fixture.recorderOptions()[0]!.onError(new RecordingInputLossError());
+			fixture.recorderOptions()[0].onError(new RecordingInputLossError());
 		} },
 		{ name: 'recorder processor failed', preservesPrefix: false, interrupt: (fixture: ReturnType<typeof captureFixture>) => {
-			fixture.recorderOptions()[0]!.onState('failed');
+			fixture.recorderOptions()[0].onState('failed');
 		} },
 	] as const;
 	for (const scenario of scenarios) await context.test(scenario.name, async () => {
 		const fixture = captureFixture();
 		const service = createTakeCycleRoutedCaptureService(fixture.runtime);
 		await service.start({ kind: 'take-cycle-routed-capture' }, fixture.scope);
-		await fixture.recorderOptions()[0]!.onChunk({
+		await fixture.recorderOptions()[0].onChunk({
 			frameStart: 0, frames: 4, channels: [Float32Array.of(0.25, 0.5, 0.75, 1)],
 		});
 		assert.deepEqual(fixture.listenerCounts(), { input: 1, context: 1 });
@@ -66,7 +66,7 @@ test('take-cycle recording recovers a suspended context and continues the same d
 	assert.equal(service.active, true);
 	assert.equal(fixture.stopCalls(), 0);
 	assert.equal(fixture.discardCalls(), 0);
-	await fixture.recorderOptions()[0]!.onChunk({ frameStart: 0, frames: 2, channels: [Float32Array.of(0.25, 0.5)] });
+	await fixture.recorderOptions()[0].onChunk({ frameStart: 0, frames: 2, channels: [Float32Array.of(0.25, 0.5)] });
 	const result = await service.stop();
 	assert.equal(result.lanes[0]?.status, 'committed');
 	assert.deepEqual(fixture.errors(), []);

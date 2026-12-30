@@ -59,7 +59,7 @@ test('an input that stays muted stops once and preserves its explicit loss reaso
 	const cleanup = observeMediaInputInterruption(current.options);
 	current.track.muted = true; current.emit('mute'); current.emit('mute');
 	assert.equal(current.timers.size, 1);
-	[...current.timers.values()][0]!();
+	[...current.timers.values()][0]();
 	current.track.readyState = 'ended'; current.emit('ended');
 	assert.equal(current.failures.length, 1);
 	assert.ok(current.failures[0] instanceof MediaInputLostError);
@@ -92,12 +92,12 @@ test('a closed context and throwing failure observers cannot escape a browser ev
 test('a hung resume is bounded and its late result cannot interrupt a disposed recording', async () => {
 	const current = fixture();
 	let resolveResume!: () => void;
-	current.context.resume = () => new Promise<void>(resolve => { resolveResume = resolve; });
+	current.context.resume = () => new Promise(resolve => { resolveResume = resolve; });
 	const cleanup = observeMediaInputInterruption(current.options);
 	current.context.state = 'suspended'; current.emit('statechange');
 	await Promise.resolve();
 	assert.equal(current.timers.size, 1);
-	[...current.timers.values()][0]!();
+	[...current.timers.values()][0]();
 	await waitForImmediate();
 	assert.equal(current.failures.length, 1);
 	cleanup(); resolveResume();
@@ -139,7 +139,7 @@ test('a rejecting asynchronous interruption observer is contained and logged', a
 test('an external running state recovers before a pending resume promise settles', async () => {
 	const current = fixture();
 	let rejectResume!: (reason: unknown) => void;
-	current.context.resume = () => new Promise<void>((_resolve, reject) => { rejectResume = reject; });
+	current.context.resume = () => new Promise((_resolve, reject) => { rejectResume = reject; });
 	const cleanup = observeMediaInputInterruption(current.options);
 	current.context.state = 'interrupted'; current.emit('statechange');
 	await Promise.resolve();

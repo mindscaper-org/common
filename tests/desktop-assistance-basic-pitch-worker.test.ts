@@ -32,8 +32,8 @@ function predictions() {
 		for (let t = 20; t < 70; t++) notes[t * 88 + pitch - 21] = 0.8;
 		onsets[20 * 88 + pitch - 21] = 0.9;
 	}
-	return { [outputNames[0]!]: tensor(onsets, [1, 172, 88]), [outputNames[1]!]: tensor(notes, [1, 172, 88]),
-		[outputNames[2]!]: tensor(new Float32Array(172 * 264), [1, 172, 264]) };
+	return { [outputNames[0]]: tensor(onsets, [1, 172, 88]), [outputNames[1]]: tensor(notes, [1, 172, 88]),
+		[outputNames[2]]: tensor(new Float32Array(172 * 264), [1, 172, 264]) };
 }
 async function fixture(context: TestContext, sampleCount = 22_050, mediaType = 'application/vnd.soundscaper.midi-notes+json') {
 	const root = await createTestTempDirectory(context, 'soundscaper-basic-pitch-');
@@ -62,7 +62,7 @@ test('Basic Pitch uses the exact graph, pads the first window and publishes poly
 	const value = await fixture(context);
 	let released = 0;
 	const module = runtime(async feeds => {
-		const input = feeds[inputName]!;
+		const input = feeds[inputName];
 		assert.deepEqual(input.dims, [1, 43_844, 1]);
 		assert.equal(input.data[0], 0);
 		assert.equal(input.data[3840], 0.25);
@@ -78,7 +78,7 @@ test('Basic Pitch uses the exact graph, pads the first window and publishes poly
 test('a corrupt Basic Pitch tensor is rejected without publishing an output', async context => {
 	const value = await fixture(context);
 	const module = runtime(async () => {
-		const output = predictions(); output[outputNames[1]!] = tensor(new Float32Array(2), [1, 172, 88]); return output;
+		const output = predictions(); output[outputNames[1]] = tensor(new Float32Array(2), [1, 172, 88]); return output;
 	});
 	await assert.rejects(() => runAssistanceRuntimeFamilyWorkerJobV1({ job: value.job,
 		execute: createAssistanceBasicPitchWorkerAdapterV1(async () => module) }), /tensor/iu);

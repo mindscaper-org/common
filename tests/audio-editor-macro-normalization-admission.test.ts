@@ -16,8 +16,8 @@ test('LP-length imported normalization steps use bounded execution under the exi
 			runStreamedEffects: async (...args) => { calls.push(args); args[1].assertCurrent(); } });
 		assert.equal(await harness.service.runEffectMacro({ name: 'LP', effects: [effect] }), true);
 		assert.equal(calls.length, 1);
-		assert.equal(calls[0]![0][0]!.target.durationFrames, 129_600_000);
-		assert.equal(calls[0]![1].effectName, 'LP');
+		assert.equal(calls[0][0][0].target.durationFrames, 129_600_000);
+		assert.equal(calls[0][1].effectName, 'LP');
 		assert.equal(harness.processing, false);
 		assert.equal(harness.dryRanges.length, 0, 'the full-length PCM path must never start');
 		assert.equal(harness.persisted.length, 0);

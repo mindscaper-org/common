@@ -11,7 +11,7 @@ function referencePeaks(channels: readonly Float32Array[]) {
 	return {
 		version: WAVEFORM_PEAKS_VERSION,
 		channelCount: channels.length,
-		levels: waveformPeakBlockSizes(channels[0]!.length, channels.length).map((blockSize) => ({
+		levels: waveformPeakBlockSizes(channels[0].length, channels.length).map((blockSize) => ({
 			blockSize,
 			channels: channels.map((samples) => {
 				const count = Math.ceil(samples.length / blockSize);
@@ -24,7 +24,7 @@ function referencePeaks(channels: readonly Float32Array[]) {
 					let squareSum = 0;
 					const end = Math.min(samples.length, (bucket + 1) * blockSize);
 					for (let frame = bucket * blockSize; frame < end; frame++) {
-						const sample = samples[frame]!;
+						const sample = samples[frame];
 						minimum = Math.min(minimum, sample);
 						maximum = Math.max(maximum, sample);
 						squareSum += sample * sample;
@@ -69,16 +69,16 @@ test('hierarchical RMS versions the one-ULP rounding difference from sequential 
 		const peaks = builder.finish();
 		const sequential = referencePeaks([samples]);
 		for (const [index, level] of peaks.levels.entries()) {
-			const channel = level.channels[0]!;
-			const reference = sequential.levels[index]!.channels[0]!;
+			const channel = level.channels[0];
+			const reference = sequential.levels[index].channels[0];
 			assert.deepEqual(channel.minimums, reference.minimums);
 			assert.deepEqual(channel.maximums, reference.maximums);
 			for (const [bucket, rms] of channel.rms.entries()) {
-				assert.ok(Math.abs(rms - reference.rms[bucket]!) <= float32UlpAtUnity);
+				assert.ok(Math.abs(rms - reference.rms[bucket]) <= float32UlpAtUnity);
 			}
 		}
-		assert.equal(sequential.levels.find(({ blockSize }) => blockSize === frameCount)!.channels[0]!.rms[0], 1);
-		assert.equal(peaks.levels.find(({ blockSize }) => blockSize === frameCount)!.channels[0]!.rms[0], 1 + float32UlpAtUnity);
+		assert.equal(sequential.levels.find(({ blockSize }) => blockSize === frameCount)!.channels[0].rms[0], 1);
+		assert.equal(peaks.levels.find(({ blockSize }) => blockSize === frameCount)!.channels[0].rms[0], 1 + float32UlpAtUnity);
 		assert.ok(peaks.version > 5, 'version 5 cached sequential sums must be regenerated');
 		assert.equal(waveformPeaksHaveRms({ ...peaks, version: 5 }), false);
 	}
@@ -127,8 +127,8 @@ test('the peak worker publishes the same hierarchy from transferred chunks and r
 		}
 		endpoint.onmessage!({ data: { type: 'finish' } });
 		assert.deepEqual(messages.map(({ type }) => type), ['ready', 'ack', 'ack', 'result']);
-		assert.deepEqual(messages[3]!.levels, referencePeaks([samples]).levels);
-		assert.equal(transfers[3]!.length, 27);
+		assert.deepEqual(messages[3].levels, referencePeaks([samples]).levels);
+		assert.equal(transfers[3].length, 27);
 		endpoint.onmessage!({ data: { type: 'start', frameCount: 10, channelCount: 1 } });
 		endpoint.onmessage!({ data: { type: 'finish' } });
 		assert.equal(messages.at(-1)!.type, 'error');

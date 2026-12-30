@@ -117,13 +117,13 @@ test('current construction and validation refuse legacy breakpoint maps', () => 
 
 	const project = createCurrentAudioEditorProject(projectOptions());
 	const invalid = structuredClone(project) as Record<string, unknown>;
-	(invalid.projectBin as { clips: Record<string, unknown>[] }).clips[0]!.retimeMap = legacy;
+	(invalid.projectBin as { clips: Record<string, unknown>[] }).clips[0].retimeMap = legacy;
 	assert.throws(() => validateCurrentAudioEditorProject(invalid), /version|keys|unsupported/iu);
 });
 
 test('Project Bin curves restore by index when the foundation generates a clip ID', () => {
 	const options = projectOptions() as { projectBin: { clips: Record<string, unknown>[] } };
-	delete options.projectBin.clips[0]!.id;
+	delete options.projectBin.clips[0].id;
 	const project = createCurrentAudioEditorProject(options);
 
 	assert.equal(typeof project.projectBin.clips[0]?.id, 'string');
@@ -143,7 +143,7 @@ test('non-null retime state is refused on audio clips in either clip store', () 
 		const clips = location === 'timeline'
 			? invalid.clips as Record<string, unknown>[]
 			: (invalid.projectBin as { clips: Record<string, unknown>[] }).clips;
-		clips[0]!.retimeMap = curve();
+		clips[0].retimeMap = curve();
 		assert.throws(
 			() => validateCurrentAudioEditorProject(invalid),
 			/(?:retimeMap|retime state).*video/iu,
@@ -158,7 +158,7 @@ test('retime accessors are rejected in both stores without invocation', () => {
 		const clips = location === 'timeline'
 			? options.clips as Record<string, unknown>[]
 			: (options.projectBin as { clips: Record<string, unknown>[] }).clips;
-		Object.defineProperty(clips[0]!, 'retimeMap', {
+		Object.defineProperty(clips[0], 'retimeMap', {
 			enumerable: true,
 			get() {
 				getterCalls += 1;
@@ -201,7 +201,7 @@ test('current clone, load, and inherited lock validation preserve curve authorit
 	validateProjectTrackLocks(project);
 
 	const missingLock = structuredClone(project) as Record<string, unknown>;
-	delete (missingLock.tracks as Record<string, unknown>[])[0]!.locked;
+	delete (missingLock.tracks as Record<string, unknown>[])[0].locked;
 	assert.throws(() => validateCurrentAudioEditorProject(missingLock), /locked.*data property/iu);
 });
 

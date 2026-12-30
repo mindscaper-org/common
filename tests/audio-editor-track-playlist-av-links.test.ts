@@ -20,8 +20,8 @@ test('an empty audio playlist leaves the camera picture in place and remains rec
 	const original = fixture();
 	const empty = applySoundscaperProjectCommand(original, create);
 	assert.equal(empty.clips.length, 1);
-	assert.equal(empty.clips[0]!.id, 'vc');
-	assert.equal(empty.clips[0]!.avLinkId, null);
+	assert.equal(empty.clips[0].id, 'vc');
+	assert.equal(empty.clips[0].avLinkId, null);
 	const restored = applySoundscaperProjectCommand(structuredClone(empty), { type: 'track/playlist-activate', trackId: 'a', id: 'original' });
 	assert.equal(validateSoundscaperProject(restored), true);
 	assert.equal(restored.clips.find(clip => clip.id === 'ac')!.durationFrames, 48000);

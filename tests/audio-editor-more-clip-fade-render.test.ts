@@ -12,7 +12,7 @@ function param() {
 	const api = { setValueAtTime(value: number, time: number) { events.push({ value, time }); return api; },
 		linearRampToValueAtTime(value: number, time: number) { events.push({ value, time }); return api; } };
 	return { audio: api as AudioParam, at(time: number) {
-		let before = events[0]!;
+		let before = events[0];
 		for (const after of events.slice(1)) {
 			if (after.time < time) { before = after; continue; }
 			return before.value + (after.value - before.value) * (time - before.time) / (after.time - before.time);
@@ -26,7 +26,7 @@ for (const edge of ['in', 'out'] as const) test(`a menu-authored S-curve fade ${
 	const edits = planSelectedClipFadeEdits({ clips: [original], editedClipId: 'clip', selectedIds: ['clip'], sampleRate: 48_000,
 		edit: { kind: 'length', edge, frames: 48_000 } });
 	assert.equal(edits.length, 1);
-	const clip = { ...original, sourceId: 'source', ...edits[0]!.changes };
+	const clip = { ...original, sourceId: 'source', ...edits[0].changes };
 	assert.equal(edge === 'in' ? clip.fadeInShape : clip.fadeOutShape, 2);
 	const fadeIn = param(), fadeOut = param(), gain = param();
 	scheduleClipGain(fadeIn.audio, fadeOut.audio, gain.audio, clip, 0, 48_000, 48_000, 0, 48_000);

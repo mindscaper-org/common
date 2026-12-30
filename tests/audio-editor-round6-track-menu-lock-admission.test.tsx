@@ -12,7 +12,7 @@ interface Item { id?: string; disabled?: boolean; label?: unknown; items?: Item[
 const track = (id: string, locked = false, laneGroupId: string | null = null): Track =>
 	({ id, type: 'audio', locked, clipIds: [`${id}-clip`], laneGroupId });
 function projectFor(tracks: Track[]) {
-	return { tracks, clips: tracks.map(item => ({ id: item.clipIds[0]!, sourceId: `${item.id}-source` })),
+	return { tracks, clips: tracks.map(item => ({ id: item.clipIds[0], sourceId: `${item.id}-source` })),
 		sources: tracks.map(item => ({ id: `${item.id}-source`, channelCount: 2 })), trackFolders: [], loop: {} };
 }
 function channels(primary: Track, tracks: Track[]) {
@@ -24,16 +24,16 @@ function channels(primary: Track, tracks: Track[]) {
 for (const id of ['track-swap-channels', 'track-split-stereo-to-lr', 'track-split-stereo-to-center']) {
 	test(`locked track disables ordinary ${id} without disabling Unlock`, () => {
 		const primary = track('recording', true), model = channels(primary, [primary]);
-		assert.equal(model.audio[0]!.disabled, true);
-		assert.equal(model.audio[0]!.items.find(item => item.id === id)!.disabled, true);
-		assert.equal(model.shared[0]!.disabled, false);
+		assert.equal(model.audio[0].disabled, true);
+		assert.equal(model.audio[0].items.find(item => item.id === id)!.disabled, true);
+		assert.equal(model.shared[0].disabled, false);
 	});
 }
 test('ordinary unlocked channel operations stay enabled beside an unrelated lock', () => {
 	const primary = track('recording'), model = channels(primary, [primary, track('unrelated', true)]);
-	assert.equal(model.audio[0]!.disabled, false);
+	assert.equal(model.audio[0].disabled, false);
 	for (const id of ['track-swap-channels', 'track-split-stereo-to-lr', 'track-split-stereo-to-center']) {
-		assert.equal(model.audio[0]!.items.find(item => item.id === id)!.disabled, false);
+		assert.equal(model.audio[0].items.find(item => item.id === id)!.disabled, false);
 	}
 });
 for (const pairedLock of [false, true]) {
@@ -74,5 +74,5 @@ test('Make stereo follows the actual selected partner lock instead of offering a
 	project.sources.forEach(source => { source.channelCount = 1; });
 	const model = createTrackSelectionContextMenuItems({ project, track: primary, copy: ENGLISH_COPY,
 		blocked: false, audioEffects: true, actions: { makeStereo: () => undefined } });
-	assert.equal(model.audio[0]!.items.find(item => item.id === 'track-make-stereo')!.disabled, true);
+	assert.equal(model.audio[0].items.find(item => item.id === 'track-make-stereo')!.disabled, true);
 });

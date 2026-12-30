@@ -11,7 +11,7 @@ test('numeric package versions follow the date, build letters and channel withou
 		['Soundscaper.2026.Nov.11.a', '2026.1111.3'],
 		['Soundscaper-alpha.2026.Nov.11.b', '2026.1111.4'],
 		['Framescaper-rc.2026.Jan.2.aa', '2026.102.106'],
-	]) assert.equal(calendarPackageVersion(release!), expected);
+	]) assert.equal(calendarPackageVersion(release), expected);
 	for (const invalid of ['1.2.3', 'Soundscaper.2026.Feb.29.a', 'Soundscaper.2026.Nov.11.zzz']) {
 		assert.throws(() => calendarPackageVersion(invalid), /calendar|build/iu);
 	}

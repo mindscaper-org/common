@@ -266,12 +266,12 @@ test('a breached threshold fails the metric gate instead of degrading to pending
 			publishedRevisions: Array<{ observedSha256: string }>;
 		}>;
 	};
-	measurement.runs[2]!.audioUnderrunFrames = 3;
-	measurement.runs[4]!.audioUnderrunFrames = 4;
-	measurement.runs[1]!.capabilityGrants[0]!.authorized = false;
-	measurement.runs[4]!.capabilityGrants[1]!.authorized = false;
-	measurement.runs[0]!.publishedRevisions[0]!.observedSha256 = 'd'.repeat(64);
-	measurement.runs[3]!.publishedRevisions[0]!.observedSha256 = 'e'.repeat(64);
+	measurement.runs[2].audioUnderrunFrames = 3;
+	measurement.runs[4].audioUnderrunFrames = 4;
+	measurement.runs[1].capabilityGrants[0].authorized = false;
+	measurement.runs[4].capabilityGrants[1].authorized = false;
+	measurement.runs[0].publishedRevisions[0].observedSha256 = 'd'.repeat(64);
+	measurement.runs[3].publishedRevisions[0].observedSha256 = 'e'.repeat(64);
 	const result = createM5NativeHelperResult(measurement, config);
 	assert.equal(result.metrics['native.audioUnderrunFrames'], 7);
 	assert.equal(result.metrics['native.unauthorizedCapabilityGrants'], 2);
@@ -297,11 +297,11 @@ test('the discarded warm-up still contributes its authorization and publication 
 			cancellationSamplesMs: number[];
 		}>;
 	};
-	measurement.warmupRuns[0]!.capabilityGrants[0]!.authorized = false;
-	measurement.warmupRuns[0]!.publishedRevisions[0]!.observedSha256 = 'd'.repeat(64);
+	measurement.warmupRuns[0].capabilityGrants[0].authorized = false;
+	measurement.warmupRuns[0].publishedRevisions[0].observedSha256 = 'd'.repeat(64);
 	// A cold first run is slow and leaks frames; those numbers stay discarded.
-	measurement.warmupRuns[0]!.audioUnderrunFrames = 9_999;
-	measurement.warmupRuns[0]!.cancellationSamplesMs = [90_000];
+	measurement.warmupRuns[0].audioUnderrunFrames = 9_999;
+	measurement.warmupRuns[0].cancellationSamplesMs = [90_000];
 	const result = createM5NativeHelperResult(measurement, config);
 	assert.equal(result.metrics['native.unauthorizedCapabilityGrants'], 1);
 	assert.equal(result.metrics['native.corruptPublishedRevisions'], 1);
@@ -383,22 +383,22 @@ test('fewer than five fresh runs and any retried run are rejected outright', () 
 	);
 
 	const retried = makeMeasurement() as { runs: Array<{ retried: boolean; attemptCount: number }> };
-	retried.runs[3]!.retried = true;
-	retried.runs[3]!.attemptCount = 2;
+	retried.runs[3].retried = true;
+	retried.runs[3].attemptCount = 2;
 	assert.throws(
 		() => validateM5NativeHelperMeasurement(retried, expectation),
 		/forbids retry-to-pass/u,
 	);
 
 	const reused = makeMeasurement() as { runs: Array<{ helperProcessId: string }> };
-	reused.runs[2]!.helperProcessId = reused.runs[1]!.helperProcessId;
+	reused.runs[2].helperProcessId = reused.runs[1].helperProcessId;
 	assert.throws(
 		() => validateM5NativeHelperMeasurement(reused, expectation),
 		/was reused by another run/u,
 	);
 
 	const stale = makeMeasurement() as { runs: Array<{ freshHelper: boolean }> };
-	stale.runs[0]!.freshHelper = false;
+	stale.runs[0].freshHelper = false;
 	assert.throws(
 		() => validateM5NativeHelperMeasurement(stale, expectation),
 		/needs its own helper/u,
@@ -499,14 +499,14 @@ test('a Linux diagnostic can report PipeWire, the backend the product streams th
 
 test('the fixture halves and record identity are bound to the checked-in descriptors', () => {
 	const malformed = makeMeasurement() as { runs: Array<{ malformedCasesRejected: number }> };
-	malformed.runs[0]!.malformedCasesRejected = 9_999;
+	malformed.runs[0].malformedCasesRejected = 9_999;
 	assert.throws(
 		() => validateM5NativeHelperMeasurement(malformed, expectation),
 		/exactly 10000 malformed cases/u,
 	);
 
 	const loopback = makeMeasurement() as { runs: Array<{ loopbackDurationSeconds: number }> };
-	loopback.runs[1]!.loopbackDurationSeconds = 60;
+	loopback.runs[1].loopbackDurationSeconds = 60;
 	assert.throws(
 		() => validateM5NativeHelperMeasurement(loopback, expectation),
 		/loopbackDurationSeconds must be 1800/u,

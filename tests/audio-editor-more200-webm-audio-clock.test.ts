@@ -33,9 +33,9 @@ for (const extension of ['webm', 'mka'] as const) test(`audio-only ${extension} 
 			let frames = 0, peak = 0;
 			await prepared.stream({ chunkFrames: 1024, onChunk(channels) {
 				assert.equal(channels.length, 1);
-				assert.ok(channels[0]!.length <= 1024);
-				frames += channels[0]!.length;
-				for (const value of channels[0]!) peak = Math.max(peak, Math.abs(value));
+				assert.ok(channels[0].length <= 1024);
+				frames += channels[0].length;
+				for (const value of channels[0]) peak = Math.max(peak, Math.abs(value));
 			} });
 			assert.equal(frames, prepared.descriptor.frameCount);
 			assert.ok(peak > .01, `The ordinary microphone tone must survive decoding; peak=${peak}.`);

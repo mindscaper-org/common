@@ -74,7 +74,7 @@ test('report publication waits for Save and stays fenced across project replacem
 		const next = kind === 'other-project' || kind === 'failure' ? createAudioEditorProjectV17({ sampleRate: 8000 })
 			: { ...before, revision: before.revision + 1 };
 		if (kind === 'edit') {
-			const clip = before.clips[0]!; const note = readMidiClip(clip)!.notes[0]!;
+			const clip = before.clips[0]; const note = readMidiClip(clip)!.notes[0];
 			await f.service.updateNote(clip.id, note.id, { pitch: note.pitch + 1 });
 		} else f.replace(next);
 		if (kind === 'selection') f.service.followSelection(before, next);

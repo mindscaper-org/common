@@ -66,7 +66,7 @@ test('a failed second PCM source aborts one streamed destination without publish
 				attempts.push(attempt);
 				return {
 					mode: 'stream' as const,
-					createWritable: async () => new WritableStream<Uint8Array>({
+					createWritable: async () => new WritableStream({
 						write(value) {
 							attempt.chunks.push(value.slice());
 							attempt.bytesWritten += value.byteLength;
@@ -87,16 +87,16 @@ test('a failed second PCM source aborts one streamed destination without publish
 	const service = createNativeProjectService(fixture.runtime);
 	await assert.rejects(service.saveDawproject(), (error: unknown) => error === failure);
 	assert.equal(attempts.length, 1);
-	assert.ok(attempts[0]!.bytesWritten > 0);
-	assert.equal(attempts[0]!.commits, 0);
-	assert.deepEqual(attempts[0]!.abortReasons, [failure]);
+	assert.ok(attempts[0].bytesWritten > 0);
+	assert.equal(attempts[0].commits, 0);
+	assert.deepEqual(attempts[0].abortReasons, [failure]);
 	assert.deepEqual(published, [], 'the incomplete archive was never published');
 
 	failSecond = false;
 	await service.saveDawproject();
 	assert.equal(attempts.length, 2);
-	assert.equal(attempts[1]!.commits, 1);
-	assert.deepEqual(attempts[1]!.abortReasons, []);
+	assert.equal(attempts[1].commits, 1);
+	assert.deepEqual(attempts[1].abortReasons, []);
 	assert.equal(published.length, 1);
 	const archive = await readDawprojectArchive(published[0]!);
 	try {

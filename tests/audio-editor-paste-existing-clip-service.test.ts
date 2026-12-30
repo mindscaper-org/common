@@ -147,7 +147,7 @@ function derivedFixture(overrides: Partial<ExistingClipPasteDerivedSourcesPort> 
 			events.push(`persist:${template.id}:${prefix}`);
 			const id = persisted.length === 0 ? 'joined-source' : `joined-source-${persisted.length + 1}`;
 			const record: DerivedSourceRecord = {
-				source: { ...template, id, storageKey: id, name, frameCount: output[0]!.length },
+				source: { ...template, id, storageKey: id, name, frameCount: output[0].length },
 				buffer: null,
 				channels: output.map((channel) => channel.slice()),
 			};
@@ -252,7 +252,7 @@ test('the prepared batch atomically extends the clip without moving later nonove
 		projectForCommand(document as Record<string, unknown>) as unknown as ControllerProject,
 	);
 	await commitPasteIntoExistingClipCommand(fixture.input);
-	const result = applyEditorCommand(document, fixture.commits[0]!, { now: NOW });
+	const result = applyEditorCommand(document, fixture.commits[0], { now: NOW });
 
 	assert.deepEqual(result.tracks[0]?.clipIds, ['existing', 'later']);
 	assert.deepEqual(result.clips.map(({ id, sourceId, timelineStartFrame, durationFrames }) => ({
@@ -271,7 +271,7 @@ test('an insert-track join still ripples later material by the inserted duration
 		projectForCommand(document as Record<string, unknown>) as unknown as ControllerProject,
 	);
 	await commitPasteIntoExistingClipCommand(fixture.input);
-	const prepared = fixture.commits[0]!;
+	const prepared = fixture.commits[0];
 	const result = applyEditorCommand(document, prepared, { now: NOW });
 
 	assert.equal(commandsOfType(prepared, 'clip/render-replace-many')[0]?.rippleMode, 'track');
@@ -290,7 +290,7 @@ test('extending a joined clip trims only material that collides with its new tai
 		projectForCommand(document as Record<string, unknown>) as unknown as ControllerProject,
 	);
 	await commitPasteIntoExistingClipCommand(fixture.input);
-	const result = applyEditorCommand(document, fixture.commits[0]!, { now: NOW });
+	const result = applyEditorCommand(document, fixture.commits[0], { now: NOW });
 
 	assert.deepEqual(result.clips.map(({
 		id, sourceId, timelineStartFrame, sourceStartFrame, durationFrames,
@@ -346,7 +346,7 @@ test('a time-range clipboard joins one interval into each mapped destination tra
 		[1, 2, 9, 8, 3, 4],
 		[0, 0, 9, 8, 1, 2],
 	]);
-	const prepared = fixture.commits[0]!;
+	const prepared = fixture.commits[0];
 	assert.deepEqual(commandsOfType(prepared, 'clip/render-replace-many')[0]?.entries.map((entry) => ({
 		clipId: entry.clipId,
 		sourceId: entry.source.id,
@@ -359,8 +359,8 @@ test('a time-range clipboard joins one interval into each mapped destination tra
 
 test('a clipboard with multiple intervals on one track conservatively keeps separate clips', async () => {
 	const one = clipboard();
-	const firstTrack = one.tracks[0]!;
-	const firstClip = firstTrack.clips[0]!;
+	const firstTrack = one.tracks[0];
+	const firstClip = firstTrack.clips[0];
 	const descriptor: AudioEditorClipboard = {
 		...one,
 		durationFrames: 6,
@@ -392,7 +392,7 @@ test('a mono-converted source/add is available to the join and remains in the at
 	await commitPasteIntoExistingClipCommand(fixture.input);
 
 	assert.deepEqual(Array.from(fixture.derived.persisted[0]?.channels?.[0] ?? []), [1, 2, 7, 6, 3, 4]);
-	assert.equal(commandsOfType(fixture.commits[0]!, 'source/add')[0]?.source.id, mono.id);
+	assert.equal(commandsOfType(fixture.commits[0], 'source/add')[0]?.source.id, mono.id);
 });
 
 test('a final atomic commit failure rolls the joined source back', async () => {
@@ -448,7 +448,7 @@ test('a later multi-track persistence failure rolls every completed joined sourc
 					source: {
 						...template,
 						id: 'first-joined-source', storageKey: 'first-joined-source', name,
-						frameCount: output[0]!.length,
+						frameCount: output[0].length,
 					},
 					buffer: null,
 					channels: output.map((channel) => channel.slice()),

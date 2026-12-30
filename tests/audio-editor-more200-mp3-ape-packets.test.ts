@@ -29,7 +29,7 @@ test('ordinary MP3 and text-only APE tags keep exactly their existing packet ext
 
 for (const field of [8, 12, 20, 24]) test(`a mismatching APE header field ${field} cannot conceal subsequent MPEG packets`, async () => {
 	const original = await crcOffsetMp3Fixture('unprotected'); const file = await apePreviewMp3Fixture();
-	const bytes = new Uint8Array(await file.arrayBuffer()); bytes[original.size + field] = bytes[original.size + field]! ^ 1;
+	const bytes = new Uint8Array(await file.arrayBuffer()); bytes[original.size + field] = bytes[original.size + field] ^ 1;
 	assert.equal(Math.round(await duration(new Blob([bytes])) * 48_000), 13824);
 });
 

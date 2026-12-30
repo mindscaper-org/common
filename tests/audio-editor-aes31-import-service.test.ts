@@ -20,12 +20,12 @@ test('ADL companion import materializes the selected source channel and preserve
 	const fixture = createFixture({ createStableId: ids() });
 	let frames = 0;
 	fixture.runtime.store.beginSourceWrite = async () => ({
-		write: async channels => { assert.equal(channels.length, 1); assert.equal(channels[0]![0], .5); frames += channels[0]!.length; },
+		write: async channels => { assert.equal(channels.length, 1); assert.equal(channels[0][0], .5); frames += channels[0].length; },
 		commit: async () => undefined, abort: async () => undefined,
 	});
 	const result = await createNativeProjectService(fixture.runtime).openInterchange(new File([text], 'Voice.ADL'), { mediaFiles: [companion()] });
 	assert.ok(result); assert.equal(frames, 96_000);
-	const source = result.project.sources[0]!;
+	const source = result.project.sources[0];
 	assert.ok(source.kind === 'audio'); assert.equal(source.channelCount, 1);
 	const clip = result.project.clips[0] as AudioClipLeaf;
 	assert.equal(clip.sourceStartFrame, 17);
@@ -39,7 +39,7 @@ test('ADL offline sources retain their channel count and editable cuts', async (
 	const fixture = createFixture({ createStableId: ids() });
 	const result = await createNativeProjectService(fixture.runtime).openInterchange(new File([text], 'Voice.adl'));
 	assert.ok(result); assert.equal(result.project.clips.length, 1);
-	const source = result.project.sources[0]!;
+	const source = result.project.sources[0];
 	assert.ok(source.kind === 'audio'); assert.equal(source.channelCount, 1);
 	assert.ok(result.report.items.some(item => item.disposition === 'missing'));
 });
@@ -76,7 +76,7 @@ test('ADL channel selection also applies to streamed decoded companion audio', a
 		}, dispose: () => { disposed = true; },
 	}) });
 	fixture.runtime.store.beginSourceWrite = async () => ({
-		write: async channels => { assert.equal(channels.length, 1); assert.equal(channels[0]![0], .5); frames += channels[0]!.length; },
+		write: async channels => { assert.equal(channels.length, 1); assert.equal(channels[0][0], .5); frames += channels[0].length; },
 		commit: async () => undefined, abort: async () => undefined,
 	});
 	const result = await createNativeProjectService(fixture.runtime).openInterchange(new File([text], 'Voice.adl'), { mediaFiles: [new File(['encoded'], 'voice.wav')] });

@@ -61,7 +61,7 @@ for (const format of ['mp3', 'flac'] as const) {
 			assert.equal(probe.status, 0, probe.stderr);
 			const metadata = JSON.parse(probe.stdout) as { streams: Array<{ codec_name: string; sample_rate: string; channels: number; duration: string }> };
 			assert.equal(metadata.streams.length, 1);
-			const audio = metadata.streams[0]!;
+			const audio = metadata.streams[0];
 			assert.equal(audio.codec_name, format);
 			assert.equal(Number(audio.sample_rate), 48_000);
 			assert.equal(audio.channels, 2);

@@ -42,11 +42,11 @@ function render(processor: BlockProcessor, input: readonly Float32Array[], block
 	const output = input.map(channel => new Float32Array(channel.length));
 	const analysis: unknown[] = [];
 	let block = 0;
-	for (let start = 0; start < input[0]!.length; start += blockSize) {
+	for (let start = 0; start < input[0].length; start += blockSize) {
 		if (block === 2) processor.updateParams({ threshold: -31, lowThreshold: -41 });
 		if (block === 4) processor.updateParams({ attack: .007, release: .071 });
 		if (block === 6) processor.reset();
-		const end = Math.min(input[0]!.length, start + blockSize);
+		const end = Math.min(input[0].length, start + blockSize);
 		processor.processBlock(input.map(channel => channel.subarray(start, end)), output.map(channel => channel.subarray(start, end)), end - start);
 		if (processor.readAnalysis) analysis.push(processor.readAnalysis());
 		block++;
@@ -62,7 +62,7 @@ export async function collectRound4DspFixtures(): Promise<Record<string, string>
 	for (const rate of [8000, 11025, 48000]) for (const count of [1, 2, 6]) {
 		const frames = Math.ceil(rate * 3.13);
 		const input = createFixtureArray(count, (channel) => round4Audio(frames, channel));
-		input[0]!.fill(0, Math.floor(rate * 1.13), Math.floor(rate * 1.73));
+		input[0].fill(0, Math.floor(rate * 1.13), Math.floor(rate * 1.73));
 		const meter = createEbuR128Meter({ sampleRate: rate, channelCount: count, running: true });
 		const snapshots: unknown[] = [];
 		for (let start = 0; start < frames; start += 997) {
@@ -75,7 +75,7 @@ export async function collectRound4DspFixtures(): Promise<Record<string, string>
 	}
 	for (const count of [1, 2, 6]) for (const frames of [0, 1, 257, 4097]) for (const block of [1, 127, 8192]) {
 		const input = createFixtureArray(count, (channel) => round4Audio(frames, channel));
-		if (frames > 257) { input[0]![129] = NaN; input[0]![257] = Infinity; }
+		if (frames > 257) { input[0][129] = NaN; input[0][257] = Infinity; }
 		const analyzer = new FrequencyWaveformAnalyzer({ sampleRate: 8000, frameCount: frames, channelCount: count }, fft);
 		for (let start = 0; start < frames; start += block) analyzer.push(input.map(channel => channel.subarray(start, start + block)));
 		result[`waveform-${count}-${frames}-${block}`] = round4Digest(analyzer.finish());

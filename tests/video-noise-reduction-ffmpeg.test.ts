@@ -49,7 +49,7 @@ test('actual pinned noise graph preserves all alpha bytes and ordered repeated s
 		{ luminance: 100, luminanceDetail: 0, color: 100, colorDetail: 0, colorSmoothness: 100 },
 		{ luminance: 50, luminanceDetail: 100, color: 50, colorDetail: 100, colorSmoothness: 0 },
 	];
-	for (const stages of [[params[0]!], [params[1]!], [params[2]!], [params[0]!, params[1]!], [params[1]!, params[0]!]]) {
+	for (const stages of [[params[0]], [params[1]], [params[2]], [params[0], params[1]], [params[1], params[0]]]) {
 		let expected = [...source];
 		for (const settings of stages) {
 			const independent = noiseReductionReferenceV1(expected, 16, { ...defaults, ...settings });

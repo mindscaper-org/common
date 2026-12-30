@@ -80,7 +80,7 @@ test('opening a DAWproject decodes its audio, persists sources, switches project
 	assert.deepEqual(project.tracks.map((track) => [track.name, track.gain]), [['Guitar', 0.5]]);
 	assert.equal(project.clips[0]?.timelineStartFrame, SAMPLE_RATE / 2);
 	assert.equal(project.clips[0]?.durationFrames, 480);
-	assert.deepEqual(written, [{ sourceId: project.sources[0]!.id, frames: FRAMES, channels: 2 }], 'the WAV is persisted once, in full');
+	assert.deepEqual(written, [{ sourceId: project.sources[0].id, frames: FRAMES, channels: 2 }], 'the WAV is persisted once, in full');
 	assert.deepEqual(fixture.switched, [project.id]);
 	assert.equal(fixture.state.importing, false);
 	const report = (fixture.state as { deliveryReport?: unknown }).deliveryReport as { subject: { format: string }; direction: string; items: { code: string }[] };
@@ -114,7 +114,7 @@ test('changing projects during adaptation cancels DAWproject publication', async
 	} });
 	await assert.rejects(createNativeProjectService(fixture.runtime).openDawproject(await dawprojectFile()));
 	assert.equal(written.length, 1, 'the source was staged before adaptation');
-	assert.deepEqual(deleted, [written[0]!.sourceId], 'the unclaimed staged source is removed');
+	assert.deepEqual(deleted, [written[0].sourceId], 'the unclaimed staged source is removed');
 	assert.deepEqual(fixture.switched, []);
 	assert.equal(fixture.runtime.getProject()?.id, 'other-project');
 });
@@ -192,7 +192,7 @@ test('DAWproject import removes staged sources when a later source fails storage
 		/quota changed/u,
 	);
 	assert.equal(written.length, 1);
-	assert.deepEqual(deleted, [written[0]!.sourceId]);
+	assert.deepEqual(deleted, [written[0].sourceId]);
 	assert.deepEqual(fixture.switched, []);
 });
 
@@ -493,7 +493,7 @@ test('DAWproject export writes a direct save stream without assembling a Blob', 
 				mode: 'stream',
 				createWritable: async (maximumBytes) => {
 					assert.ok(maximumBytes > 44 + FRAMES * 2 * 4);
-					return new WritableStream<Uint8Array>({
+					return new WritableStream({
 						write: (value) => { chunks.push(value.slice()); byteLength += value.byteLength; },
 					});
 				},
@@ -516,7 +516,7 @@ test('DAWproject export writes a direct save stream without assembling a Blob', 
 
 test('DAWproject browser download requires confirmation above its size warning before PCM reads', async () => {
 	const project = exportableProject();
-	const huge = { ...project, sources: [{ ...project.sources[0]!, frameCount: DAWPROJECT_BLOB_EXPORT_BYTE_LIMIT / 8 + 1 }] };
+	const huge = { ...project, sources: [{ ...project.sources[0], frameCount: DAWPROJECT_BLOB_EXPORT_BYTE_LIMIT / 8 + 1 }] };
 	let read = false;
 	const fixture = createFixture({
 		getProject: () => huge,

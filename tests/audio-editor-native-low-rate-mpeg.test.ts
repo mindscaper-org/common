@@ -19,8 +19,8 @@ test('damaged low-rate MPEG packet inventories retain the ordinary decoder decis
 	for (const kind of ['sync', 'rate', 'channels', 'truncated', 'trailing'] as const) {
 		let bytes = new Uint8Array(await file.arrayBuffer());
 		if (kind === 'sync') bytes[225] = 0;
-		if (kind === 'rate') bytes[227]! ^= 4;
-		if (kind === 'channels') bytes[228]! &= 0x3f;
+		if (kind === 'rate') bytes[227] ^= 4;
+		if (kind === 'channels') bytes[228] &= 0x3f;
 		if (kind === 'truncated') bytes = bytes.slice(0, -1);
 		const changed = new Blob([bytes, ...(kind === 'trailing' ? [Uint8Array.of(0)] : [])]);
 		assert.equal(await nativeContainerAudioAdmission(changed, { nativeSampleRate: () => 48_000 }), null, kind);

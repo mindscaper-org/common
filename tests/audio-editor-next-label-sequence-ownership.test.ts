@@ -38,7 +38,7 @@ for (const existing of [false, true]) test(`NP034: ordinary Add label keeps the 
 	const result: unknown = controller.project; assert.ok(validateSoundscaperProject(result));
 	const ownTrackIds = new Set(result.sequences.find(sequence => sequence.id === 'main')?.trackIds);
 	const labeled = result.tracks.filter(track => Array.isArray(track.labels) && track.labels.length === 1);
-	assert.equal(labeled.length, 1); assert.ok(ownTrackIds.has(labeled[0]!.id), 'a label belongs to the focused audio sequence');
+	assert.equal(labeled.length, 1); assert.ok(ownTrackIds.has(labeled[0].id), 'a label belongs to the focused audio sequence');
 	controller.actions.edit.undo();
 	assert.deepEqual({ ...controller.project, revision: 0, updatedAt: '' }, { ...before, revision: 0, updatedAt: '' });
 	controller.actions.timeline.selectTrack('foreign-labels'); controller.actions.labels.add();
@@ -68,5 +68,5 @@ test('NP034: the first label in a secondary Framescaper sequence creates its tra
 	assert.equal(labeled.length, 1);
 	const other: unknown = sequences.find((sequence: unknown) => sequence && typeof sequence === 'object' && 'id' in sequence && sequence.id === 'other');
 	assert.ok(other && typeof other === 'object' && 'trackIds' in other && Array.isArray(other.trackIds));
-	assert.ok(other.trackIds.includes(labeled[0]!.id));
+	assert.ok(other.trackIds.includes(labeled[0].id));
 });

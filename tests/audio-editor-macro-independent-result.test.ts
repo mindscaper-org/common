@@ -31,7 +31,7 @@ for (const mode of ['independent', 'linked', 'disabled-independent'] as const) t
 		copy: { audioTrackNotFound: 'Missing', audacityApplied: 'Applied', audacityProcessing: 'Processing',
 			audacitySelectionHint: 'Select audio', autoDuckControlTrack: 'Select control', effectInvalidAudio: 'Invalid',
 			effectRackEmpty: 'Empty', noiseProfileMissing: 'Profile required', macrosPalette: 'Macros', untitledMacro: 'Macro' },
-		getProject: () => project, audacityEffectTarget: () => targets[0]!, audacityEffectTargets: () => targets,
+		getProject: () => project, audacityEffectTarget: () => targets[0], audacityEffectTargets: () => targets,
 		editingBlocked: () => false, materializeRackEffect: unavailable, projectSampleRate: () => rate,
 		projectFrameCount: () => frames, effectRackLatencyFrames: () => 0, isAudacityRackEffectType: () => false,
 		estimateAudacityEffectPeakBytes: () => 0, audacityEffectMemoryError: () => new Error('Too large'),
@@ -58,6 +58,6 @@ for (const mode of ['independent', 'linked', 'disabled-independent'] as const) t
 		assert.equal(persisted.events.rangeReplacements[0]?.source?.channelCount, 2);
 		assert.equal(persisted.events.rangeReplacements[0]?.source?.frameCount, 1.4 * rate);
 		assert.equal(persisted.events.commits.length, 1);
-		assert.equal(requireBatch(persisted.events.commits[0]!.command).commands.at(-1)?.type, 'selection/set');
+		assert.equal(requireBatch(persisted.events.commits[0].command).commands.at(-1)?.type, 'selection/set');
 	} finally { lifetime.beginDisposal(); lifetime.finishDisposal(); }
 });

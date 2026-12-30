@@ -21,14 +21,14 @@ test('routing is lazy, CPU-bound, and reuses only the selected family process', 
 	const first = router.run(request());
 	await until(() => processes['onnxruntime-node'].length === 1);
 	assert.deepEqual(Object.values(processes).map(({ length }) => length), [1, 0, 0]);
-	const process = processes['onnxruntime-node'][0]!;
-	assert.equal(process.jobs[0]!.descriptor.executionProvider, 'cpu');
-	process.workers[0]!.resolve({ boundaries: [] });
+	const process = processes['onnxruntime-node'][0];
+	assert.equal(process.jobs[0].descriptor.executionProvider, 'cpu');
+	process.workers[0].resolve({ boundaries: [] });
 	assert.deepEqual(await first, { boundaries: [] });
 
 	const second = router.run(request('onnxruntime-node', 'shot-detection', 'cd'.repeat(20)));
 	await until(() => process.workers.length === 2);
-	process.workers[1]!.resolve('again');
+	process.workers[1].resolve('again');
 	assert.equal(await second, 'again');
 	assert.equal(processes['onnxruntime-node'].length, 1);
 
@@ -92,7 +92,7 @@ test('concurrent family reservations cannot overcommit one available-memory snap
 		typed('insufficient-memory'),
 	);
 	assert.equal(processes['whisper-cpp'].length, 0);
-	processes['onnxruntime-node'][0]!.workers[0]!.resolve('cuts');
+	processes['onnxruntime-node'][0].workers[0].resolve('cuts');
 	assert.equal(await onnx, 'cuts');
 	router.dispose();
 });
@@ -102,11 +102,11 @@ test('cancellation terminates the family worker and settles only after terminati
 	const controller = new AbortController();
 	const result = router.run(request(), { signal: controller.signal });
 	await until(() => processes['onnxruntime-node'][0]?.workers.length === 1);
-	const worker = processes['onnxruntime-node'][0]!.workers[0]!;
+	const worker = processes['onnxruntime-node'][0].workers[0];
 	let release!: () => void;
 	worker.terminateImpl = () => {
 		worker.terminations += 1;
-		return new Promise<void>((resolve) => { release = resolve; });
+		return new Promise((resolve) => { release = resolve; });
 	};
 	controller.abort();
 	await until(() => worker.terminations === 1);
@@ -116,7 +116,7 @@ test('cancellation terminates the family worker and settles only after terminati
 	assert.equal(settled, false);
 	release();
 	await assert.rejects(result, typed('cancelled'));
-	assert.equal(processes['onnxruntime-node'][0]!.terminations, 0);
+	assert.equal(processes['onnxruntime-node'][0].terminations, 0);
 	router.dispose();
 });
 
@@ -125,10 +125,10 @@ test('a worker that misses cancellation is contained by family process terminati
 	const controller = new AbortController();
 	const result = router.run(request(), { signal: controller.signal });
 	await until(() => processes['onnxruntime-node'][0]?.workers.length === 1);
-	processes['onnxruntime-node'][0]!.workers[0]!.terminateImpl = () => new Promise(() => undefined);
+	processes['onnxruntime-node'][0].workers[0].terminateImpl = () => new Promise(() => undefined);
 	controller.abort();
 	await assert.rejects(result, typed('cancellation-timeout'));
-	assert.equal(processes['onnxruntime-node'][0]!.terminations, 1);
+	assert.equal(processes['onnxruntime-node'][0].terminations, 1);
 	router.dispose();
 });
 
@@ -137,8 +137,8 @@ test('one cancellation deadline settles even when neither worker nor family proc
 	const controller = new AbortController();
 	const result = router.run(request(), { signal: controller.signal });
 	await until(() => processes['onnxruntime-node'][0]?.workers.length === 1);
-	const process = processes['onnxruntime-node'][0]!;
-	process.workers[0]!.terminateImpl = () => new Promise(() => undefined);
+	const process = processes['onnxruntime-node'][0];
+	process.workers[0].terminateImpl = () => new Promise(() => undefined);
 	process.terminateImpl = () => new Promise(() => undefined);
 	controller.abort();
 	await assert.rejects(within(result, 100), typed('cancellation-timeout'));
@@ -150,9 +150,9 @@ test('RSS violations terminate only that family process', async () => {
 	const { router, processes } = harness({ rssPollIntervalMs: 2 });
 	const result = router.run({ ...request(), maximumRssBytes: 64 * 1024 ** 2 });
 	await until(() => processes['onnxruntime-node'][0]?.workers.length === 1);
-	processes['onnxruntime-node'][0]!.rss = 65 * 1024 ** 2;
+	processes['onnxruntime-node'][0].rss = 65 * 1024 ** 2;
 	await assert.rejects(result, typed('resource-violation'));
-	assert.equal(processes['onnxruntime-node'][0]!.terminations, 1);
+	assert.equal(processes['onnxruntime-node'][0].terminations, 1);
 	router.dispose();
 });
 
@@ -161,7 +161,7 @@ test('crash quarantine is independent for each runtime family and explicit to cl
 	for (let index = 0; index < 2; index += 1) {
 		const result = router.run(request('onnxruntime-node', 'shot-detection', String(index + 1).repeat(40)));
 		await until(() => processes['onnxruntime-node'].length === index + 1);
-		processes['onnxruntime-node'][index]!.exit(139);
+		processes['onnxruntime-node'][index].exit(139);
 		await assert.rejects(result, typed('runtime-exit'));
 	}
 	assert.equal(router.snapshot('onnxruntime-node').quarantined, true);
@@ -169,7 +169,7 @@ test('crash quarantine is independent for each runtime family and explicit to cl
 
 	const whisper = router.run(request('whisper-cpp', 'speech-recognition'));
 	await until(() => processes['whisper-cpp'][0]?.workers.length === 1);
-	processes['whisper-cpp'][0]!.workers[0]!.resolve('transcript');
+	processes['whisper-cpp'][0].workers[0].resolve('transcript');
 	assert.equal(await whisper, 'transcript');
 
 	router.clearQuarantine('onnxruntime-node');
@@ -227,7 +227,7 @@ test('a machine on mains power spawns inference without arming a hold', async ()
 	const { router, processes } = harness({ powerEtiquette });
 	const first = router.run(request());
 	await until(() => processes['onnxruntime-node'][0]?.workers.length === 1);
-	processes['onnxruntime-node'][0]!.workers[0]!.resolve({ boundaries: [] });
+	processes['onnxruntime-node'][0].workers[0].resolve({ boundaries: [] });
 	assert.deepEqual(await first, { boundaries: [] });
 	assert.equal(powerEtiquette.subscriptions, 0);
 	router.dispose();
@@ -244,7 +244,7 @@ test('a battery hold delays the spawn and releases it when mains power returns',
 		'a held job must not spawn its utility process');
 	powerEtiquette.change({ onBatteryPower: false, thermalState: 'nominal' });
 	await until(() => processes['onnxruntime-node'][0]?.workers.length === 1);
-	processes['onnxruntime-node'][0]!.workers[0]!.resolve({ boundaries: [] });
+	processes['onnxruntime-node'][0].workers[0].resolve({ boundaries: [] });
 	assert.deepEqual(await pending, { boundaries: [] });
 	router.dispose();
 });
@@ -292,7 +292,7 @@ test('a deferred job releases its family slot instead of leaving it reserved', a
 	powerEtiquette.change({ onBatteryPower: false, thermalState: 'nominal' });
 	const pending = router.run(request());
 	await until(() => processes['onnxruntime-node'][0]?.workers.length === 1);
-	processes['onnxruntime-node'][0]!.workers[0]!.resolve({ boundaries: [] });
+	processes['onnxruntime-node'][0].workers[0].resolve({ boundaries: [] });
 	assert.deepEqual(await pending, { boundaries: [] });
 	router.dispose();
 });
@@ -308,8 +308,8 @@ test('a family that finished its work releases its process after the quiet perio
 	});
 	const first = router.run(request());
 	await until(() => processes['onnxruntime-node'][0]?.workers.length === 1);
-	const process = processes['onnxruntime-node'][0]!;
-	process.workers[0]!.resolve({ boundaries: [] });
+	const process = processes['onnxruntime-node'][0];
+	process.workers[0].resolve({ boundaries: [] });
 	await first;
 	assert.deepEqual(router.snapshot('onnxruntime-node').state, 'ready');
 	await until(() => idle.fire !== null);
@@ -322,7 +322,7 @@ test('a family that finished its work releases its process after the quiet perio
 
 	const second = router.run(request('onnxruntime-node', 'shot-detection', 'cd'.repeat(20)));
 	await until(() => processes['onnxruntime-node'].length === 2);
-	processes['onnxruntime-node'][1]!.workers[0]!.resolve('again');
+	processes['onnxruntime-node'][1].workers[0].resolve('again');
 	assert.equal(await second, 'again');
 	router.dispose();
 });
@@ -338,15 +338,15 @@ test('a family that is busy again keeps the process its next job is using', asyn
 	});
 	const first = router.run(request());
 	await until(() => processes['onnxruntime-node'][0]?.workers.length === 1);
-	const process = processes['onnxruntime-node'][0]!;
-	process.workers[0]!.resolve('cuts');
+	const process = processes['onnxruntime-node'][0];
+	process.workers[0].resolve('cuts');
 	await first;
 	await until(() => idle.fire !== null);
 	const second = router.run(request('onnxruntime-node', 'shot-detection', 'cd'.repeat(20)));
 	await until(() => process.workers.length === 2);
 	idle.fire!();
 	assert.equal(process.terminations, 0, 'a busy family must never be unloaded underneath its job');
-	process.workers[1]!.resolve('again');
+	process.workers[1].resolve('again');
 	assert.equal(await second, 'again');
 	assert.equal(processes['onnxruntime-node'].length, 1);
 	router.dispose();
@@ -363,8 +363,8 @@ test('disposal cancels a pending idle unload rather than terminating twice', asy
 	});
 	const first = router.run(request());
 	await until(() => processes['onnxruntime-node'][0]?.workers.length === 1);
-	const process = processes['onnxruntime-node'][0]!;
-	process.workers[0]!.resolve('cuts');
+	const process = processes['onnxruntime-node'][0];
+	process.workers[0].resolve('cuts');
 	await first;
 	await until(() => idle.fire !== null);
 	router.dispose();
@@ -377,8 +377,8 @@ test('graceful shutdown awaits every warm family process without hard-killing it
 	const { router, processes } = harness();
 	const result = router.run(request());
 	await until(() => processes['onnxruntime-node'][0]?.workers.length === 1);
-	const process = processes['onnxruntime-node'][0]!;
-	process.workers[0]!.resolve('cuts');
+	const process = processes['onnxruntime-node'][0];
+	process.workers[0].resolve('cuts');
 	await result;
 	await router.shutdown();
 	assert.equal(process.shutdowns, 1);

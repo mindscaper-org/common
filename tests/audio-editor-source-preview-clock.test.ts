@@ -39,12 +39,12 @@ test('Source Editor auditions a native 1 kHz selection at the actual playback cl
 		const dryPcm = dry.getChannelData(0);
 		for (let sourceOffset = 25; sourceOffset < 475; sourceOffset += 7) {
 			const renderedFrame = Math.round(sourceOffset * dry.sampleRate / original.sampleRate);
-			assert.ok(Math.abs(dryPcm[renderedFrame]! - channel[startFrame + sourceOffset]!) < .003);
+			assert.ok(Math.abs(dryPcm[renderedFrame] - channel[startFrame + sourceOffset]) < .003);
 		}
 		const inner = dryPcm.subarray(Math.round(.025 * dry.sampleRate), Math.round(.475 * dry.sampleRate));
 		let positiveCrossings = 0;
 		for (let frame = 1; frame < inner.length; frame++) {
-			if (inner[frame - 1]! <= 0 && inner[frame]! > 0) positiveCrossings++;
+			if (inner[frame - 1] <= 0 && inner[frame] > 0) positiveCrossings++;
 		}
 		assert.equal(positiveCrossings, 36, 'half-second audition retains the authored 80 Hz pitch');
 
@@ -56,7 +56,7 @@ test('Source Editor auditions a native 1 kHz selection at the actual playback cl
 		assert.equal(wet.length, dry.length);
 		assertPcmSamplesEqual(wet.getChannelData(0), dryPcm.map(sample => -sample));
 		assert.equal(controller.project?.clips[0]?.sourceId, original.id);
-		assertPcmSamplesEqual((await store.readSourceChunk(original.storageKey, 0))!.channels[0], channel);
+		assertPcmSamplesEqual((await store.readSourceChunk(original.storageKey, 0)).channels[0], channel);
 
 		const failure = new Error('Audio allocation failed for a different reason.');
 		const rejectPreviewBuffer = context.mock.method(playback, 'createBuffer', () => { throw failure; });

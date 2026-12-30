@@ -56,5 +56,5 @@ test('unchanged native status refreshes retain snapshot identity and share uncha
 	database.prepare('UPDATE render_queue_jobs SET progress = ? WHERE job_id = ?').run(0.5, '0'.repeat(40));
 	const third = await store.refresh(); assert.notEqual(third, first); assert.equal(notifications, 2);
 	assert.equal(third.services.roots, first.services.roots); assert.equal(third.services.queue[1], first.services.queue[1]);
-	assert.equal(third.services.queue[0]!.progress, 0.5);
+	assert.equal(third.services.queue[0].progress, 0.5);
 });

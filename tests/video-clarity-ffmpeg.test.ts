@@ -55,13 +55,13 @@ test('two Clarity instances and wheel/sharpen/curve phases retain distinct ownin
 
 function reference(source: Uint8Array, width: number, amount: number): number[] {
 	const height = source.length / (4 * width), bins = [1n,6n,15n,20n,15n,6n,1n], gain = BigInt(Math.round(amount*256/100));
-	const luma = (n: number) => (54n*BigInt(source[n]!)+183n*BigInt(source[n+1]!)+19n*BigInt(source[n+2]!)+128n)/256n;
+	const luma = (n: number) => (54n*BigInt(source[n])+183n*BigInt(source[n+1])+19n*BigInt(source[n+2])+128n)/256n;
 	return [...source].map((byte, offset) => {
 		const c = offset%4, p = Math.floor(offset/4); if (c===3 || source[p*4+3]===0) return byte;
 		const x=p%width,y=Math.floor(p/width); let sum=0n,weight=0n;
 		for(let row=0;row<7;row++)for(let column=0;column<7;column++){
 			const n=4*(Math.min(height-1,Math.max(0,y+row-3))*width+Math.min(width-1,Math.max(0,x+column-3)));
-			const w=bins[row]!*bins[column]!*BigInt(source[n+3]!);weight+=w;sum+=w*luma(n);
+			const w=bins[row]*bins[column]*BigInt(source[n+3]);weight+=w;sum+=w*luma(n);
 		}
 		const original=luma(p*4),blur=(2n*sum+weight)/(2n*weight),mid=2n*(original<255n-original?original:255n-original);
 		const numerator=(original-blur)*gain*mid+32512n,adjustment=numerator>=0n?numerator/65024n:-((-numerator+65023n)/65024n);

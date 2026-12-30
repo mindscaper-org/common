@@ -20,7 +20,7 @@ for (const product of ['soundscaper', 'framescaper']) test(`${product} retains o
 		const changed = executeSoundscaperProjectCommand(createSoundscaperProjectHistory(initial), command).present;
 		assert.equal(changed.tracks[0]?.color, 'orange');
 		assert.equal(validateSoundscaperProject(JSON.parse(JSON.stringify(changed))), true);
-		assert.equal(Object.hasOwn(initial.tracks[0]!, 'color'), false);
+		assert.equal(Object.hasOwn(initial.tracks[0], 'color'), false);
 		assert.throws(() => validateSoundscaperProject({ ...changed,
 			tracks: [{ ...changed.tracks[0], unrecognizedLabelProperty: true }] }), /unsupported|unknown|field/iu);
 	} else {
@@ -28,7 +28,7 @@ for (const product of ['soundscaper', 'framescaper']) test(`${product} retains o
 		const changed = applyFramescaperProjectCommand(PROFILE, initial, command);
 		assert.equal(changed.tracks[0]?.color, 'orange');
 		assert.equal(validateFramescaperProject(PROFILE, JSON.parse(JSON.stringify(changed))), true);
-		assert.equal(Object.hasOwn(initial.tracks[0]!, 'color'), false);
+		assert.equal(Object.hasOwn(initial.tracks[0], 'color'), false);
 	}
 	assert.throws(() => createLabelTrack({ color: '' }), /color/iu);
 });

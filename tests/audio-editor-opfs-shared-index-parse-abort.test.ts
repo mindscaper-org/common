@@ -35,7 +35,7 @@ class DeferredReadSyncWorker implements OpfsSyncStoragePort {
 	#deferralUsed = false;
 
 	constructor() {
-		this.deferredReadStarted = new Promise<void>((resolve) => { this.#announceDeferredRead = resolve; });
+		this.deferredReadStarted = new Promise((resolve) => { this.#announceDeferredRead = resolve; });
 	}
 
 	async initialize(_directory: FileSystemDirectoryHandle): Promise<boolean> {
@@ -92,7 +92,7 @@ class DeferredReadSyncWorker implements OpfsSyncStoragePort {
 	}
 
 	#hold(signal?: AbortSignal): Promise<void> {
-		return new Promise<void>((resolve, reject) => {
+		return new Promise((resolve, reject) => {
 			const rejectWithReason = (): void => { reject(signal?.reason); };
 			if (signal?.aborted) {
 				rejectWithReason();

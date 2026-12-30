@@ -68,7 +68,7 @@ test('linked new-track planning shares selected media, companion and sequence ow
 		const result = prepareMediaNewTrackPlan(project, project.clips, prefix => `${prefix}-${++id}`, 'Audio');
 		assert.equal(result.commands.length, 1_000);
 		assert.equal(result.destinationTrackIds.size, 1_000);
-		const sequenceId = records(project.sequences)[0]!.id;
+		const sequenceId = records(project.sequences)[0].id;
 		assert.ok(result.commands.every(command => command.type === 'track/add' && command.sequenceId === sequenceId));
 		assert.ok(clipVisits < 2_000, `${clipVisits} selected-video comparisons`);
 		assert.ok(trackVisits < 2_000, `${trackVisits} audio companion comparisons`);

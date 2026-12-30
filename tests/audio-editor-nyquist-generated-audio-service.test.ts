@@ -24,7 +24,7 @@ function createHarness(options: Readonly<{
 	};
 	const state: NyquistGeneratedAudioState = { selectedTrackId: 'track-a' };
 	const target: EffectTarget = {
-		track: project.tracks[0]!, startFrame: 100, endFrame: 200, durationFrames: 100,
+		track: project.tracks[0], startFrame: 100, endFrame: 200, durationFrames: 100,
 		channelCount: 1, hasAudio: true,
 		...(!!options.sourceFocus && { sourceId: 'source-a', sourceTrackId: 'track-a', sourceSampleRate: 44_100 }),
 	};
@@ -79,7 +79,7 @@ function createHarness(options: Readonly<{
 				batchReplacementCalls.push(args); return 'replacement-batch';
 			},
 		}),
-		matchAudacitySelectionChannels: (channels, count) => createFixtureArray(count, (index) => channels[Math.min(index, channels.length - 1)]!.slice()),
+		matchAudacitySelectionChannels: (channels, count) => createFixtureArray(count, (index) => channels[Math.min(index, channels.length - 1)].slice()),
 		assertAudioOutput: () => undefined,
 		projectSampleRate: () => project.sampleRate,
 		preflightStorage: async () => undefined,
@@ -89,7 +89,7 @@ function createHarness(options: Readonly<{
 			numberOfChannels: channels.length,
 			length: channels[0]?.length ?? 0,
 			sampleRate,
-			getChannelData: (index: number) => channels[index]!,
+			getChannelData: (index: number) => channels[index],
 		}),
 		store: {
 			beginSourceWrite: async () => {
@@ -157,7 +157,7 @@ for (const clipSelection of [false, true]) {
 		assert.equal(await harness.service.persistNyquistGeneratedAudio([input], { name: 'Generated' }),
 			'replacement-batch');
 		assert.equal(harness.batchReplacementCalls.length, 1);
-		const results = harness.batchReplacementCalls[0]![0] as readonly {
+		const results = harness.batchReplacementCalls[0][0] as readonly {
 			target: EffectTarget; channels: readonly Float32Array[];
 		}[];
 		assert.deepEqual(results.map(({ target }) => target.track.id), ['track-a', 'track-b']);

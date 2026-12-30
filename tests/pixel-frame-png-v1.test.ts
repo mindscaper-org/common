@@ -44,7 +44,7 @@ function png(bytes: Uint8Array) {
 	assert.deepEqual(chunks.map(chunk => chunk.type), ['IHDR', 'sRGB', ...chunks.slice(2, -1).map(() => 'IDAT'), 'IEND']);
 	assert.ok(chunks.length >= 4); assert.equal(chunks.at(-1)!.data.length, 0);
 	const compressed = Buffer.concat(chunks.filter(chunk => chunk.type === 'IDAT').map(chunk => chunk.data));
-	return { ihdr: [...chunks[0]!.data], srgb: [...chunks[1]!.data], rows: [...inflateSync(compressed)] };
+	return { ihdr: [...chunks[0].data], srgb: [...chunks[1].data], rows: [...inflateSync(compressed)] };
 }
 
 test('a 2×2 asymmetric straight-alpha PNG pins independent geometry, profile, CRC and literal scanlines', async () => {

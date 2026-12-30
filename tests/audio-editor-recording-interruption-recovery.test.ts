@@ -71,7 +71,7 @@ test('routed recording stops only its lost source and retains the surviving reco
 		'track-2': { kind: 'device', deviceId: 'second', channelStart: 0, channelCount: 1 },
 	}, offsets: {} };
 	await createRoutedRecordingCaptureService(fixture.runtime).capture({}, createScope(() => true));
-	fixture.recorderOptionsList[0]!.onError(new RecordingInputLossError());
+	fixture.recorderOptionsList[0].onError(new RecordingInputLossError());
 	await waitForImmediate();
 	assert.equal(fixture.state.recordingRouteHealth['track-1'], 'disconnected');
 	assert.equal(fixture.state.recordingRouteHealth['track-2'], 'recording');
@@ -90,7 +90,7 @@ test('a retired routed recorder cannot publish its input-loss failure into a rep
 		'track-1': { kind: 'device', deviceId: 'mic', channelStart: 0, channelCount: 1 },
 	}, offsets: {} };
 	await createRoutedRecordingCaptureService(fixture.runtime).capture({ trackId: 'track-1' }, createScope(() => true));
-	const retainedErrorCallback = fixture.recorderOptionsList[0]!.onError;
+	const retainedErrorCallback = fixture.recorderOptionsList[0].onError;
 	fixture.state.recordingStartGeneration += 1;
 	const replacementFailure = new Error('replacement generation');
 	fixture.state.recordingFatalError = replacementFailure;

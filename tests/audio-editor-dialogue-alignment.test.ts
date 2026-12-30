@@ -12,12 +12,12 @@ test('dialogue alignment follows internal voiced units rather than just total du
 	const result = analyzeDialogueAlignment({ reference: [reference], replacement: [replacement], sampleRate: 8000, strength: 1 });
 	assert.equal(result.outputFrames, reference.length);
 	for (const [outer, source] of [[.45, .6], [1.05, 1], [1.4, 1.55]]) {
-		assert.ok(Math.abs(dialogueSourceAtOutput(result, outer! * 8000) / 8000 - source!) < .065);
+		assert.ok(Math.abs(dialogueSourceAtOutput(result, outer * 8000) / 8000 - source) < .065);
 	}
 	assert.deepEqual(result.points[0], { outputFrame: 0, sourceFrame: 0 });
 	assert.deepEqual(result.points.at(-1), { outputFrame: reference.length, sourceFrame: replacement.length });
 	for (let index = 1; index < result.points.length; index++) {
-		const left = result.points[index - 1]!, right = result.points[index]!;
+		const left = result.points[index - 1], right = result.points[index];
 		const rate = (right.sourceFrame - left.sourceFrame) / (right.outputFrame - left.outputFrame);
 		assert.ok(rate >= .5 - 1e-6 && rate <= 2 + 1e-6, `bounded stretch ${rate}`);
 	}
@@ -38,7 +38,7 @@ test('unequal durations and incomplete final analysis frames retain bounded rate
 	assert.equal(result.outputFrames, reference.length);
 	assert.equal(result.points.at(-1)!.sourceFrame, replacement.length);
 	for (let index = 1; index < result.points.length; index++) {
-		const left = result.points[index - 1]!, right = result.points[index]!;
+		const left = result.points[index - 1], right = result.points[index];
 		const ratio = (right.sourceFrame - left.sourceFrame) / (right.outputFrame - left.outputFrame);
 		assert.ok(ratio >= .5 - 1e-6 && ratio <= 2 + 1e-6);
 	}

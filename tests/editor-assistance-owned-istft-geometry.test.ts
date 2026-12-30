@@ -17,7 +17,7 @@ test('repeated channel/stem inverse transforms reuse private Hann normalization 
 	} }) });
 	context.after(() => { Object.defineProperty(globalThis, 'Float64Array', { value: original }); });
 	for (let channel = 0; channel < 6; channel += 1) {
-		const result = centeredPeriodicHannIstftChannelsV1([spectrum], spectrum.timeFrameCount, source.length)[0]!;
+		const result = centeredPeriodicHannIstftChannelsV1([spectrum], spectrum.timeFrameCount, source.length)[0];
 		assert.equal(createHash('sha256').update(new Uint8Array(result.buffer)).digest('hex'), '52604afee7f7c4d9b7de0368119c0b482d268482b9450ebd7f0d183c08341b48');
 		result.fill(0); periodicHannWindowFloat64V1().fill(0);
 	}

@@ -34,7 +34,7 @@ test('an export map rewrites notes, program defaults, controller messages and ch
 	assert.ok(mapped.events?.some(event => event.status === 0xc7 && event.data[0] === 10));
 	assert.ok(mapped.events?.some(event => event.status === 0xb7 && event.data[1] === 30));
 	assert.ok(mapped.events?.some(event => event.metaType === 5 && event.textChannel === 7));
-	assert.equal(document.tracks[0]!.notes[0]!.channel, 2);
+	assert.equal(document.tracks[0].notes[0].channel, 2);
 });
 
 test('adding and moving notes use the destination track channel and publish matching playback', async context => {

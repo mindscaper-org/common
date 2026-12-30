@@ -23,7 +23,7 @@ async function openMixedRates(context: Parameters<typeof audioRenderCustody>[0])
 		frameCount: sampleRate / 4, channelCount: 2 }));
 	const clips = sources.map(source => createAudioClip({ id: `clip-${source.id}`, sourceId: source.id,
 		durationFrames: DURATION_FRAMES, sourceDurationFrames: source.frameCount }));
-	const tracks = TRACKS.map(({ id }, index) => createAudioTrack({ id, name: id, clipIds: [clips[index]!.id] }));
+	const tracks = TRACKS.map(({ id }, index) => createAudioTrack({ id, name: id, clipIds: [clips[index].id] }));
 	const audio = new Map(sources.map((source, index) => {
 		let seed = 19 + index;
 		const left = createFixtureSamples(source.frameCount, () => {
@@ -44,7 +44,7 @@ for (const type of ['match-eq', 'automatic-phase-correction'] as const) test(`${
 		{ trackIds: ids, frequencyRange: null });
 	let params = {};
 	if (type === 'match-eq') {
-		select([trackIds[0]!]);
+		select([trackIds[0]]);
 		const referenceRequest = { type, matchEq: { captureReference: true } };
 		const reference = matchEqPreviewReports(await controller.actions.effects.previewSelection(referenceRequest));
 		assert.equal(reference?.[0]?.analysis.profile.sampleRate, SAMPLE_RATE);
@@ -75,7 +75,7 @@ for (const type of ['match-eq', 'automatic-phase-correction'] as const) test(`${
 	};
 	const expectedPcm = await apply();
 	controller.actions.edit.undo();
-	select([trackIds[0]!]);
+	select([trackIds[0]]);
 	const frequencyError = /requires a full-spectrum/u;
 	for (const partialBand of [{ minimumFrequency: 0, maximumFrequency: 16_000 }, { ...FULL_BAND, minimumFrequency: 1 }]) {
 		controller.actions.spectral.boxSelect(partialBand);
@@ -100,7 +100,7 @@ for (const type of ['match-eq', 'automatic-phase-correction'] as const) test(`sa
 		{ trackIds: ids, frequencyRange: null });
 	let params = {};
 	if (type === 'match-eq') {
-		select([trackIds[0]!]);
+		select([trackIds[0]]);
 		const reports = matchEqPreviewReports(await controller.actions.effects.previewSelection({ type, matchEq: { captureReference: true } }));
 		assert.equal(reports?.[0]?.analysis.profile.sampleRate, SAMPLE_RATE);
 		params = { reference: reports[0]?.analysis.profile };
@@ -150,7 +150,7 @@ test('a saved phase correction macro uses a short native source selection with a
 	const clipId = 'clip-source-low-rate';
 	const selection = { clipId, startFrame: 320, endFrame: 3520 };
 	const select = () => controller.actions.timeline.setExactSelection(0, DURATION_FRAMES,
-		{ trackIds: [TRACKS[0]!.id], frequencyRange: null });
+		{ trackIds: [TRACKS[0].id], frequencyRange: null });
 	const saved = controller.actions.macros.library.save({ name: 'Source phase', effects: [{ type: 'automatic-phase-correction' }] });
 	const run = () => controller.actions.macros.run({ name: saved.name, effects: saved.effects });
 	const original = clipboardProject(controller.project);

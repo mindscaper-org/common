@@ -61,8 +61,8 @@ test('superseded desktop batch imports retire unread sessions so another import 
 	fixture.runtime.store.beginSourceWrite = async () => ({
 		async write(channels) {
 			assert.equal(channels.length, 1);
-			assert.ok(channels[0]!.every(sample => sample === .5));
-			writtenFrames += channels[0]!.length;
+			assert.ok(channels[0].every(sample => sample === .5));
+			writtenFrames += channels[0].length;
 		},
 		async commit() {}, async abort() {},
 	});

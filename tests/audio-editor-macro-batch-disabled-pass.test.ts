@@ -82,13 +82,13 @@ test('a deliberately disabled batch pass exports through the ordinary planned de
 		[{ name: 'Voice.wav', status: 'completed' }]);
 	assert.deepEqual(targets, ['0', '0', '0']);
 	assert.equal(saved.length, 3);
-	assert.deepEqual(await pcmOf(saved[0]!), await pcmOf(saved[1]!));
-	assert.deepEqual(await pcmOf(saved[0]!), await pcmOf(saved[2]!));
+	assert.deepEqual(await pcmOf(saved[0]), await pcmOf(saved[1]));
+	assert.deepEqual(await pcmOf(saved[0]), await pcmOf(saved[2]));
 	refuseCleanup = true;
 	const cleanupMessage = 'Temporary session cleanup is unavailable.';
 	assert.deepEqual(await run(disabled), [{ name: 'Voice.wav', status: 'completed', cleanupMessage }]);
 	assert.equal(saved.length, 4);
-	assert.deepEqual(await pcmOf(saved[0]!), await pcmOf(saved[3]!));
+	assert.deepEqual(await pcmOf(saved[0]), await pcmOf(saved[3]));
 	refuseOutput = true;
 	const failed = await run(disabled);
 	assert.equal(failed[0]?.status, 'failed');

@@ -116,7 +116,7 @@ test('Freesound clip materialization renders one isolated range into 24-bit WAV'
 test('Project Bin audio clips are projected onto one dry audio track before rendering', async () => {
 	const base = projectFixture();
 	const binClip = {
-		...base.clips[0]!, id: 'bin-clip', title: 'Unplaced capture', timelineStartFrame: 900,
+		...base.clips[0], id: 'bin-clip', title: 'Unplaced capture', timelineStartFrame: 900,
 		binItemId: 'bin-clip',
 	};
 	const project = {
@@ -179,7 +179,7 @@ test('Freesound clip materialization refuses stale projects and oversized WAV pl
 	});
 
 	const oversizedProject = projectFixture();
-	oversizedProject.clips[0]!.durationFrames = 20_000_000;
+	oversizedProject.clips[0].durationFrames = 20_000_000;
 	let rendered = false;
 	const oversized = createFreesoundClipUploadMaterializer({
 		getProject: () => oversizedProject,

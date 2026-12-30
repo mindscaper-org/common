@@ -96,7 +96,7 @@ async function musicalRecording(bpm: number) {
 	const sender = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: `musical-input-${bpm}` });
 	try {
 		const writer = await sender.beginSourceWrite(source.storageKey, source);
-		for (let frame = 0; frame < 192_000; frame += 65_536) await writer.write([pcm[0]!.subarray(frame, frame + 65_536)]);
+		for (let frame = 0; frame < 192_000; frame += 65_536) await writer.write([pcm[0].subarray(frame, frame + 65_536)]);
 		await writer.commit();
 		const archive = await createSoundscaperScapeNativeRuntime().exportScapeProject(project, sender);
 		assert.ok(archive.blob);
@@ -112,7 +112,7 @@ function peak(channels: readonly Float32Array[]) {
 function musicalFrequency(samples: Float32Array) {
 	const start = Math.floor(samples.length / 4), end = Math.floor(samples.length * 3 / 4);
 	let crossings = 0;
-	for (let frame = start + 1; frame < end; frame++) if (samples[frame - 1]! <= 0 && samples[frame]! > 0) crossings++;
+	for (let frame = start + 1; frame < end; frame++) if (samples[frame - 1] <= 0 && samples[frame] > 0) crossings++;
 	return crossings * 48_000 / (end - start);
 }
 
@@ -206,7 +206,7 @@ for (const profile of profiles) test(`StaffPad normalization custody: ${'bpm' in
 			let baselineLufs: number | null = null;
 			if ('bpm' in profile) {
 				const baseline = await render();
-				const measured = measureBextLoudness([Float32Array.from(baseline[0]!, sample => sample * Math.SQRT2)], 48_000).loudnessValue;
+				const measured = measureBextLoudness([Float32Array.from(baseline[0], sample => sample * Math.SQRT2)], 48_000).loudnessValue;
 				assert.ok(typeof measured === 'number'); baselineLufs = measured;
 			} else if (profile.warmed) await render();
 			const warmedRenders = workers.snapshot().reduce((count, worker) => count + worker.completedRenders, 0);
@@ -218,8 +218,8 @@ for (const profile of profiles) test(`StaffPad normalization custody: ${'bpm' in
 				if ('bpm' in profile) await assert.doesNotReject(controller.actions.clip.normalizeLoudness(clip.id));
 				else await assert.doesNotReject(controller.actions.clip.normalizePeak(clip.id));
 			} finally { measuring = false; }
-			assert.equal(previews.length, 1); assert.deepEqual(previews[0]!.map(channel => channel.length), [frames]);
-			assert.ok(previews[0]!.every(channel => channel.every(Number.isFinite)));
+			assert.equal(previews.length, 1); assert.deepEqual(previews[0].map(channel => channel.length), [frames]);
+			assert.ok(previews[0].every(channel => channel.every(Number.isFinite)));
 			assert.equal(workers.snapshot().reduce((count, worker) => count + worker.completedRenders, 0), 1,
 				'normalization requires the real committed StaffPad cache and reuses an already warmed one');
 			assert.equal(renderParameters.length, 1);
@@ -236,20 +236,20 @@ for (const profile of profiles) test(`StaffPad normalization custody: ${'bpm' in
 			const reference = new Float32Array(frames), prepared = new Float32Array(frames);
 			await renderStaffPad({ channels: recording.pcm, sampleRate: 48_000, outputFrames: frames, chunkFrames: 1024,
 				transform: { tempoRatio: expectedTempo, pitchRatio: expectedPitch, preserveFormants: false } }, await loadStaffPadWasm(wasm), {
-				onChunk(channels: Float32Array[], frameOffset: number) { assert.equal(channels.length, 1); reference.set(channels[0]!, frameOffset); },
+				onChunk(channels: Float32Array[], frameOffset: number) { assert.equal(channels.length, 1); reference.set(channels[0], frameOffset); },
 			});
 			let preparedFrames = 0;
 			for (const chunk of workerChunks) {
 				assert.equal(chunk.offset, preparedFrames); assert.equal(chunk.channels.length, 1);
-				prepared.set(chunk.channels[0]!, chunk.offset); preparedFrames += chunk.channels[0]!.length;
+				prepared.set(chunk.channels[0], chunk.offset); preparedFrames += chunk.channels[0].length;
 			}
 			assert.equal(preparedFrames, frames);
 			assertPcmChannelsEqual([prepared], [reference], 'every prepared worker sample matches the literal independently requested pinned transform');
 			const changed = clipboardProject(controller.project), normalized = changed.clips.find(value => value.id === clip.id);
 			assert.ok(normalized?.kind === 'audio' && normalized.gain > 1);
-			const preview = previews[0]!;
+			const preview = previews[0];
 			if ('bpm' in profile) {
-				assert.ok(Math.abs(musicalFrequency(preview[0]!) - 100) < 1, 'musical retiming preserves the independent authored 100Hz pitch');
+				assert.ok(Math.abs(musicalFrequency(preview[0]) - 100) < 1, 'musical retiming preserves the independent authored 100Hz pitch');
 				assert.ok(typeof baselineLufs === 'number');
 				assert.ok(Math.abs(20 * Math.log10(normalized.gain) - (-14 - baselineLufs)) < .2);
 				const lufs = measureBextLoudness(preview.map(channel => Float32Array.from(channel, sample => sample * normalized.gain)), 48_000).loudnessValue;
@@ -257,7 +257,7 @@ for (const profile of profiles) test(`StaffPad normalization custody: ${'bpm' in
 			} else assert.ok(Math.abs(20 * Math.log10(peak(preview) * normalized.gain) + 1) < .01);
 			const output = await render();
 			if ('bpm' in profile) {
-				const lufs = measureBextLoudness([Float32Array.from(output[0]!, sample => sample * Math.SQRT2)], 48_000).loudnessValue;
+				const lufs = measureBextLoudness([Float32Array.from(output[0], sample => sample * Math.SQRT2)], 48_000).loudnessValue;
 				assert.ok(typeof lufs === 'number' && Math.abs(lufs + 14) < .2);
 			} else assert.ok(Math.abs(20 * Math.log10(peak(output)) + 1) < .1,
 				`Actual output ${20 * Math.log10(peak(output))} dBFS, gain ${normalized.gain}, preview peak ${peak(preview)}`);
@@ -270,7 +270,7 @@ for (const profile of profiles) test(`StaffPad normalization custody: ${'bpm' in
 			assert.deepEqual(await store.loadProject(changed.id), controller.project);
 			assertPcmChannelsEqual(await readCustodyPcm(store, source), recording.pcm, 'every original sample after history and store publication');
 			const messages = workers.snapshot(); assert.equal(messages.length, 1);
-			assert.ok(messages[0]!.renderRequests === 1 && messages[0]!.completedRenders === 1 && messages[0]!.chunks > 0,
+			assert.ok(messages[0].renderRequests === 1 && messages[0].completedRenders === 1 && messages[0].chunks > 0,
 				'normalization and the final WAV export reuse one exact committed worker result');
 			assert.ok(native.snapshot().offlineContexts > 0);
 		} finally {

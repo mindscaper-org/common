@@ -164,7 +164,7 @@ async function actualWorkspaceLifetime(context: test.TestContext): Promise<void>
 				assert.ok(source.kind === 'audio');
 				assert.deepEqual([source.sampleRate, source.channelCount, source.frameCount], [48_000, 1, 38_400]);
 				const chunks: Float32Array[] = [];
-				for await (const chunk of environment.store.readSourceChunks(source.storageKey)) chunks.push(chunk.channels[0]!);
+				for await (const chunk of environment.store.readSourceChunks(source.storageKey)) chunks.push(chunk.channels[0]);
 				assertPcmSamplesEqual(Float32Array.from(chunks.flatMap(chunk => [...chunk])), expected, 'every actual WAV sample');
 			}
 			assert.ok(project.sources.length > 0);

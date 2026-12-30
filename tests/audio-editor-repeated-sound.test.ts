@@ -26,7 +26,7 @@ test('repeated sound finds sample-exact, gain-changed copies including the final
 test('similarity threshold admits a noisy duplicate only when relaxed', async () => {
 	const example = noise(128), recording = noise(800, 11), interference = noise(128, 31);
 	recording.set(example, 40);
-	recording.set(example.map((value, index) => value + .5 * interference[index]!), 500);
+	recording.set(example.map((value, index) => value + .5 * interference[index]), 500);
 	assert.deepEqual((await findRepeatedSoundMatches([example], [recording], .99)).map(match => match.startFrame), [40]);
 	assert.deepEqual((await findRepeatedSoundMatches([example], [recording], .8)).map(match => match.startFrame), [40, 500]);
 });

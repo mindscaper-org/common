@@ -52,9 +52,9 @@ for (const kind of ['origin', 'ordinary', 'subpacket'] as const) test(`real Opus
 	const pcm = channels[0]; assert.ok(pcm); assert.equal(pcm.length, expectedFrames);
 	let maximumError = 0, tailPeak = 0;
 	for (let frame = 0; frame < expectedFrames; frame++) {
-		maximumError = Math.max(maximumError, Math.abs(pcm[frame]! - reference[frame]!));
+		maximumError = Math.max(maximumError, Math.abs(pcm[frame] - reference[frame]));
 		if (kind === 'ordinary' && frame >= 6240 && frame < 8640) assert.equal(pcm[frame], 0);
-		if (frame >= expectedFrames - 1920) tailPeak = Math.max(tailPeak, Math.abs(pcm[frame]!));
+		if (frame >= expectedFrames - 1920) tailPeak = Math.max(tailPeak, Math.abs(pcm[frame]));
 	}
 	assert.ok(maximumError < 1e-7, `independent reference PCM error ${maximumError}`);
 	assert.ok(tailPeak > .08, 'authored programme tail must survive timestamp placement');

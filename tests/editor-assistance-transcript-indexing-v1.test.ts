@@ -33,10 +33,10 @@ test('transcript indexing emits 256-token nomic document windows with exact 32-t
 	const prefixLength = tokenizer.encode(ASSISTANCE_NOMIC_DOCUMENT_PREFIX).length;
 
 	assert.equal(chunks.length, 2);
-	assert.equal(chunks[0]!.inputIds.length, 256);
+	assert.equal(chunks[0].inputIds.length, 256);
 	assert.deepEqual(
-		chunks[0]!.inputIds.slice(-32),
-		chunks[1]!.inputIds.slice(prefixLength, prefixLength + 32),
+		chunks[0].inputIds.slice(-32),
+		chunks[1].inputIds.slice(prefixLength, prefixLength + 32),
 	);
 	assert.deepEqual(chunks.map(({ sourceStartFrame, sourceEndFrame,
 		segmentStartIndex, segmentEndIndexExclusive }) => ({

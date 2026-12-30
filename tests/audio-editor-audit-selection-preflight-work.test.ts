@@ -64,8 +64,8 @@ test('a tiny dry preview prepares wider-route admission with linear inventory wo
 	const samples = new Float32Array(64).fill(0.125);
 	const input = [samples, samples.slice()];
 	const buffer: AudioBuffer = { sampleRate: 48_000, numberOfChannels: 2, length: 64, duration: 64 / 48_000,
-		getChannelData: channel => input[channel]!,
-		copyFromChannel: (target, channel, start = 0) => { target.set(input[channel]!.subarray(start, start + target.length)); },
+		getChannelData: channel => input[channel],
+		copyFromChannel: (target, channel, start = 0) => { target.set(input[channel].subarray(start, start + target.length)); },
 		copyToChannel: () => assert.fail('Dry preview must leave its source buffer untouched.'),
 	};
 	const channels = await renderSimpleDryTrackPcm(state.project, new Map([['s0', buffer]]), 'track', 0, 16, 2);

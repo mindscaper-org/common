@@ -59,7 +59,7 @@ test('byte streams snapshot exactly the supplied view before later source mutati
 
 test('archive estimates retain the UTF-8 profile and entry-count ceilings', () => {
 	const entries = [{ filename: 'média/ß.bin', payloadBytes: 13 }];
-	const filenameBytes = new TextEncoder().encode(entries[0]!.filename).byteLength;
+	const filenameBytes = new TextEncoder().encode(entries[0].filename).byteLength;
 	assert.equal(maximumScapeStoreArchiveBytes(entries), 98 + 238 + 13 + 2 * filenameBytes);
 	assert.equal(maximumScapeStoreCentralDirectoryBytes(entries), 46 + 65 + 8 + filenameBytes);
 	const tooMany = createFixtureArray(limits.SCAPE_ARCHIVE_LIMITS.maximumEntryCount + 1, (index) => ({ filename: String(index), payloadBytes: 0 }));

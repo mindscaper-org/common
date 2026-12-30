@@ -34,7 +34,7 @@ function peakRow(channel: Float32Array, width: number): number {
 test('an ordinary low-frequency reference retains its calibrated visualizer peak', () => {
 	const channel = tone(10);
 	const spectrum = calculateAudioSpectrum([channel], SAMPLE_RATE, { size: FFT_SIZE });
-	assert.ok(Math.abs(spectrum.bins[10]!.amplitude - 0.5) < 0.001);
+	assert.ok(Math.abs(spectrum.bins[10].amplitude - 0.5) < 0.001);
 	assert.ok(peakRow(channel, 1_280) <= 1);
 });
 
@@ -42,7 +42,7 @@ for (const [width, bin] of [[640, 300], [720, 373], [1_280, 300], [1_920, 318]] 
 	test(`the ${width}-pixel visualizer preserves a normal ${bin * SAMPLE_RATE / FFT_SIZE} Hz recording peak`, () => {
 		const channel = tone(bin);
 		const spectrum = calculateAudioSpectrum([channel], SAMPLE_RATE, { size: FFT_SIZE });
-		assert.ok(Math.abs(spectrum.bins[bin]!.amplitude - 0.5) < 0.001,
+		assert.ok(Math.abs(spectrum.bins[bin].amplitude - 0.5) < 0.001,
 			'the actual calibrated FFT must contain the healthy tone before projection');
 		assert.ok(peakRow(channel, width) <= 1,
 			'equal-amplitude high and low tones must reach the same spectrum ceiling');

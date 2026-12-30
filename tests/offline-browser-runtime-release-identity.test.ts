@@ -34,8 +34,8 @@ for (const position of ['active', 'previous'] as const) {
 		const conflict = {
 			...first,
 			files: [
-				{ ...first.files[0]!, sha256: '0'.repeat(64) },
-				first.files[1]!,
+				{ ...first.files[0], sha256: '0'.repeat(64) },
+				first.files[1],
 			],
 		};
 		const transaction = await stagedTransaction(store, conflict);
@@ -43,11 +43,11 @@ for (const position of ['active', 'previous'] as const) {
 		await transaction.rollback();
 
 		const firstCache = await cacheStorage.open(`${BROWSER_FFMPEG_RUNTIME_CACHE_PREFIX}${first.releaseId}`);
-		const firstResponse = await firstCache.match(first.files[0]!.url);
+		const firstResponse = await firstCache.match(first.files[0].url);
 		assert.ok(firstResponse, 'the complete runtime cache must still exist');
 		assert.deepEqual(
 			new Uint8Array(await firstResponse.arrayBuffer()),
-			runtimeBodyForFile(first.files[0]!),
+			runtimeBodyForFile(first.files[0]),
 		);
 		assert.equal((await store.readActive())?.releaseId, position === 'active'
 			? first.releaseId : second.releaseId);

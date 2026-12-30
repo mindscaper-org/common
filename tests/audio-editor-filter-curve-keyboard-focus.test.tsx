@@ -34,7 +34,7 @@ test('deleting a focused curve point hands editing to a remaining point or the g
 		await act(async () => reactProps(remaining).onKeyDown({
 			key: 'ArrowUp', currentTarget: remaining, shiftKey: false, preventDefault() {}, stopPropagation() {},
 		}));
-		assert.ok(Math.abs(points[0]!.gain - 0.1) < 1e-10);
+		assert.ok(Math.abs(points[0].gain - 0.1) < 1e-10);
 		await act(async () => reactProps(remaining).onKeyDown({
 			key: 'Backspace', currentTarget: remaining, preventDefault() {}, stopPropagation() {},
 		}));

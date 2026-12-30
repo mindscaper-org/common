@@ -27,7 +27,7 @@ test('the public scrub action acquires independent pitch before scheduling its f
 			renders.push(options.cacheKey ?? '');
 			const channels = normalized.channels.map(() => new Float32Array(normalized.outputFrames));
 			await renderStaffPad(normalized, runtime, { isCancelled: () => options.signal?.aborted === true,
-				onChunk(chunk: Float32Array[], offset: number) { for (let channel = 0; channel < channels.length; channel++) channels[channel]!.set(chunk[channel]!, offset); } });
+				onChunk(chunk: Float32Array[], offset: number) { for (let channel = 0; channel < channels.length; channel++) channels[channel].set(chunk[channel], offset); } });
 			return { channels, cacheKey: options.cacheKey };
 		} } });
 	context.after(async () => { await controller.dispose(); });
@@ -39,7 +39,7 @@ test('the public scrub action acquires independent pitch before scheduling its f
 	assert.ok(scheduled?.buffer);
 	const samples = scheduled.buffer.getChannelData(0);
 	let crossings = 0;
-	for (let frame = 6001; frame < 18000; frame++) if (samples[frame - 1]! < 0 && samples[frame]! >= 0) crossings++;
+	for (let frame = 6001; frame < 18000; frame++) if (samples[frame - 1] < 0 && samples[frame] >= 0) crossings++;
 	assert.ok(Math.abs(crossings * scheduled.buffer.sampleRate / 12000 - 2000) < 8, 'scrub must audition the pitched PCM');
 	assert.equal(renders.length, 1);
 	controller.actions.transport.endScrub();

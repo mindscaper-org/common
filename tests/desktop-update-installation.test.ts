@@ -38,7 +38,7 @@ test('update installers match the exact product, release, platform and architect
 		productName: 'Soundscaper', tagPrefix: 'soundscaper-v', version, platform: 'win32', arch: 'x64',
 	}), /installer/iu);
 	for (const patch of [{ digest: null }, { size: 0 }, { browser_download_url: 'https://example.com/installer.exe' }]) {
-		const value = release(); Object.assign(value.assets[0]!, patch);
+		const value = release(); Object.assign(value.assets[0], patch);
 		assert.throws(() => selectUpdateInstaller(value, {
 			productName: 'Soundscaper', tagPrefix: 'soundscaper-v', version, platform: 'win32', arch: 'x64',
 		}), /installer/iu);
@@ -59,7 +59,7 @@ test('install now verifies and opens the installer without leaving a deferred in
 	const f = await fixture(t);
 	await f.create().install(installer(), 'now');
 	assert.equal(f.opened.length, 1);
-	assert.deepEqual(await readFile(f.opened[0]!), body);
+	assert.deepEqual(await readFile(f.opened[0]), body);
 	assert.equal(await f.create().installPending(), false);
 });
 
@@ -96,7 +96,7 @@ test('already installed releases clear deferred installation instead of running 
 test('stable Soundscaper releases use the stable v tag namespace', () => {
 	const stable = release();
 	stable.tag_name = `v${version}`;
-	stable.assets[0]!.browser_download_url = stable.assets[0]!.browser_download_url.replace(`/soundscaper-v${version}/`, `/v${version}/`);
+	stable.assets[0].browser_download_url = stable.assets[0].browser_download_url.replace(`/soundscaper-v${version}/`, `/v${version}/`);
 	assert.equal(selectUpdateInstaller(stable, { productName: 'Soundscaper', tagPrefix: 'v', version, platform: 'win32', arch: 'x64' }).sha256, sha256);
 });
 

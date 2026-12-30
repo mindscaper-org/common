@@ -42,8 +42,8 @@ test('Vamp MIDI publication creates an editable, playable track at the original 
 	assert.equal(track.name, 'Hummed melody');
 	assert.equal(clip.timelineStartFrame, 4_000);
 	assert.equal(clip.durationFrames, 8_000);
-	assert.equal(readMidiClip(clip)!.notes[0]!.startFrame, 2_000);
-	assert.equal(readMidiClip(clip)!.notes[0]!.pitch, 69);
+	assert.equal(readMidiClip(clip)!.notes[0].startFrame, 2_000);
+	assert.equal(readMidiClip(clip)!.notes[0].pitch, 69);
 	assert.ok(f.pcm.size > 0, 'the existing MIDI service retains playable source audio');
 });
 

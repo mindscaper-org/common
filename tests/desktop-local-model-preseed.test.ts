@@ -52,7 +52,7 @@ test('an explicit offline install authenticates and publishes seed files without
 	const installed = await installPreseededLocalModel({ store, entry: ENTRY, sourceDirectory: source });
 	assert.equal(installed.modelId, ENTRY.modelId);
 	assert.equal(installed.totalBytes, ENCODER.length + TOKENS.length);
-	assert.equal(String(await readFile(store.blobPath(ENTRY.artifacts[0]!.sha256))), ENCODER);
+	assert.equal(String(await readFile(store.blobPath(ENTRY.artifacts[0].sha256))), ENCODER);
 	assert.deepEqual((await store.listInstalled()).map(({ modelId }) => modelId), [ENTRY.modelId]);
 });
 
@@ -93,7 +93,7 @@ test('reconciliation installs complete content-addressed pre-seeds with zero cop
 	const { root, store } = await fixture(t);
 	await mkdir(join(root, 'blobs'), { recursive: true });
 	for (const [index, contents] of [ENCODER, TOKENS].entries()) {
-		const expected = ENTRY.artifacts[index]!;
+		const expected = ENTRY.artifacts[index];
 		await writeFile(join(root, 'blobs', localModelBlobName(expected.sha256)), contents);
 	}
 
@@ -110,7 +110,7 @@ test('reconciliation reports incomplete and corrupt seeds without repair or fetc
 	const corrupt = Object.freeze({ ...ENTRY, modelId: 'corrupt-model' });
 	await mkdir(join(root, 'blobs'), { recursive: true });
 	await writeFile(
-		join(root, 'blobs', localModelBlobName(ENTRY.artifacts[0]!.sha256)),
+		join(root, 'blobs', localModelBlobName(ENTRY.artifacts[0].sha256)),
 		ENCODER.replace('encoder', 'encodeR'),
 	);
 

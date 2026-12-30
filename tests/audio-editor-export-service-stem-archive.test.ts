@@ -52,8 +52,8 @@ test('stem exports archive each output, report progress, and abort failed archiv
 
 	const realtime = createFixture();
 	const realtimeStems = structuredClone(stems);
-	realtimeStems.outputs = [stems.outputs[0]!];
-	realtimeStems.archive!.entries = [stems.archive.entries[0]!];
+	realtimeStems.outputs = [stems.outputs[0]];
+	realtimeStems.archive!.entries = [stems.archive.entries[0]];
 	realtimeStems.render = { strategy: 'realtime-stream' };
 	realtime.setPlan(realtimeStems);
 	await createEditorExportService(realtime.runtime).handleExportAction('export');

@@ -42,7 +42,7 @@ test('the selected short AAC programme opens natively without the oversized disa
 			try {
 				const tracks = await input.getAudioTracks();
 				assert.equal(tracks.length, 1, 'The long disabled programme must be absent from the decode view.');
-				assert.equal(await tracks[0]!.computeDuration(), 2);
+				assert.equal(await tracks[0].computeDuration(), 2);
 				return { channels: [samples], sampleRate: 48_000 };
 			} finally { input.dispose(); }
 		},

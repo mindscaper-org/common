@@ -17,7 +17,7 @@ test('seeking after a second sostenuto press does not recapture a key released u
 		const renderer = await openMidiAudioRenderer(data, 'fluidsynth', 8000, origin);
 		try {
 			const channels = await renderer.render(origin, 10000 - origin);
-			assert.ok(channels[0]!.subarray(0, 200).some(value => Math.abs(value) > 0.001), 'the note is audible before sustain release');
+			assert.ok(channels[0].subarray(0, 200).some(value => Math.abs(value) > 0.001), 'the note is audible before sustain release');
 			assert.ok(channels.every(channel => channel.subarray(7000 - origin).every(value => Math.abs(value) < 0.00001)),
 				`origin ${origin}: released keys must finish their release instead of sticking under the second pedal`);
 		} finally { await renderer.close(); }
@@ -35,7 +35,7 @@ test('Reset All Controllers clears an earlier sostenuto capture before a later p
 		const renderer = await openMidiAudioRenderer(data, 'fluidsynth', 8000, origin);
 		try {
 			const channels = await renderer.render(origin, 10000 - origin);
-			assert.ok(channels[0]!.subarray(0, 200).some(value => Math.abs(value) > .001));
+			assert.ok(channels[0].subarray(0, 200).some(value => Math.abs(value) > .001));
 			assert.ok(channels.every(channel => channel.subarray(7000 - origin).every(value => Math.abs(value) < .00001)),
 				`origin ${origin}: reset controllers must clear the old sostenuto capture`);
 		} finally { await renderer.close(); }

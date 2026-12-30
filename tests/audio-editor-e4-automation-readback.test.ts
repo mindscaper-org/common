@@ -140,7 +140,7 @@ function fixture(options: Readonly<{ loop?: boolean; startFrame?: number; sample
 				{ id: 'b', position: options.musical ? { num: 8, den: 1 } : 192_000, value: .8 },
 				{ id: 'c', position: options.musical ? { num: 20, den: 1 } : 480_000, value: .8 }],
 			segments: [{ kind: 'hold' }, { kind: 'hold' }] }] });
-	const lane = project.automationLanes[0]!;
+	const lane = project.automationLanes[0];
 	const registry = new ScheduledParameterRegistry();
 	const events: Event[] = [], packets: ScheduledParameterMessage[] = [];
 	let onWrite: (() => void) | null = null;
@@ -149,7 +149,7 @@ function fixture(options: Readonly<{ loop?: boolean; startFrame?: number; sample
 		linearRampToValueAtTime(value: number, time: number) { events.push({ value, time }); },
 		cancelScheduledValues(time: number) {
 			// Native AudioParam cancellation removes events at/after the given time.
-			for (let index = events.length - 1; index >= 0; index--) if (events[index]!.time >= time) events.splice(index, 1);
+			for (let index = events.length - 1; index >= 0; index--) if (events[index].time >= time) events.splice(index, 1);
 		},
 	} as AudioParam;
 	if (options.message) registry.registerMessageTarget(stripParameterDescriptor(lane.address), packet => { packets.push(packet); }, { latencyFrames: targetLatency });

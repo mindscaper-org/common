@@ -221,7 +221,7 @@ test('strict .scape envelope requires descriptor sizes to match central-director
 		await context.test(target, async () => {
 			const fixture = envelopeFixture((manifest) => {
 				if (target === 'project') manifest.project.size += 1;
-				else manifest.assets[0]!.size += 1;
+				else manifest.assets[0].size += 1;
 			});
 
 			await assert.rejects(
@@ -248,7 +248,7 @@ test('strict .scape envelope enforces one-to-one reserved and asset entry owners
 	});
 
 	await context.test('descriptor alias', async () => {
-		const fixture = envelopeFixture((manifest) => { manifest.assets[0]!.entry = 'project.json'; });
+		const fixture = envelopeFixture((manifest) => { manifest.assets[0].entry = 'project.json'; });
 
 		await assert.rejects(
 			readScapeArchiveEnvelope(fixture.entries.map(({ entry }) => entry)),
@@ -259,7 +259,7 @@ test('strict .scape envelope enforces one-to-one reserved and asset entry owners
 	await context.test('duplicate source descriptor', async () => {
 		const duplicate = entryFixture('audio/source-duplicate.f32c', 'asset');
 		const fixture = envelopeFixture((manifest) => {
-			manifest.assets.push({ ...manifest.assets[0]!, entry: duplicate.entry.filename });
+			manifest.assets.push({ ...manifest.assets[0], entry: duplicate.entry.filename });
 		}, [duplicate]);
 
 		await assert.rejects(

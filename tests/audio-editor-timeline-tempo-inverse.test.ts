@@ -73,7 +73,7 @@ test('inverse and sample-locked derivation accept a safe sum with an oversized i
 	];
 	const tempoMap: HoldTempoMap = { mode: 'sampleLocked', events };
 	assert.deepEqual(sampleFrameToBeat(frame, tempoMap, sampleRate), expected);
-	assert.deepEqual(sampleFrameRangeToBeats(1, frame, tempoMap, sampleRate), [events[1]!.beat, expected]);
+	assert.deepEqual(sampleFrameRangeToBeats(1, frame, tempoMap, sampleRate), [events[1].beat, expected]);
 	assert.deepEqual(createSampleFrameBeatProjector(tempoMap, sampleRate)(frame), expected);
 	assert.deepEqual(deriveSampleLockedTempoEventBeats([...events, { samplePosition: frame, bpm: { num: 120, den: 1 } }], sampleRate)[2], expected);
 	assert.throws(() => sampleFrameToBeat(frame + 1, tempoMap, sampleRate), /safe integer domain/u);
@@ -95,7 +95,7 @@ test('prepared inverse searches the validated frame order without a prefix pass'
 	let prefixComparisons = 0;
 	const max = Math.max;
 	context.mock.method(Math, 'max', (...values: number[]) => {
-		if (values.length === 2 && values[1] === values[0]! + 24_000) prefixComparisons++;
+		if (values.length === 2 && values[1] === values[0] + 24_000) prefixComparisons++;
 		return max(...values);
 	});
 	const projectBeat = createSampleFrameBeatProjector(tempoMap, 48_000);
@@ -160,7 +160,7 @@ test('sample-locked authority validates each event in one derivation pass', () =
 	const tempoMap: HoldTempoMap = { mode: 'sampleLocked', events };
 	assert.equal(validateSampleLockedTempoBeatAuthority(tempoMap, 48_000), true);
 	assert.equal(reads, 128);
-	raw[127]!.beat.num = 128;
+	raw[127].beat.num = 128;
 	assert.throws(() => validateSampleLockedTempoBeatAuthority(tempoMap, 48_000), /must equal its exact sample authority/u);
 });
 

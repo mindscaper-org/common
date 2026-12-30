@@ -36,7 +36,7 @@ test('native contextual audio clip navigation follows collapsed folder visibilit
 	controller.actions.timeline.selectClip(clipIds[0]);
 	assert.equal(navigate(true), clipIds[1]);
 	assert.equal(navigate(false), clipIds[0]);
-	const folder = controller.actions.trackFolders.wrapSelection([trackIds[1]!]);
+	const folder = controller.actions.trackFolders.wrapSelection([trackIds[1]]);
 	assert.ok(folder);
 	controller.actions.trackFolders.toggleCollapsed(folder);
 	controller.actions.timeline.selectClip(clipIds[0]);

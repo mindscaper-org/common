@@ -21,7 +21,7 @@ async function styles() {
 		const value = declaration(selector, 'z-index');
 		assert.ok(value, `${selector} has an explicit stacking owner`);
 		const token = /^var\((--[a-z-]+)\)$/u.exec(value);
-		const result = Number(token ? declaration('#kw-audio-editor-design-system', token[1]!) : value);
+		const result = Number(token ? declaration('#kw-audio-editor-design-system', token[1]) : value);
 		assert.ok(Number.isFinite(result), `${selector} resolves to a finite editor layer`);
 		return result;
 	};

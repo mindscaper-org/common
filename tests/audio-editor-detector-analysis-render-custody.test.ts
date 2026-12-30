@@ -46,7 +46,7 @@ function originalInput(position: Position, detector: Detector) {
 		if (detector === 'muted' || detector === 'zero') return sample;
 		// The master Gate starts at -80 dB and has its original 5 ms zero-to-open attack.
 		const masterGain = master ? .001 * (1 - .9999 * Math.exp(-frame / (RATE * .005))) : 1;
-		return sample + key[frame]! * Math.SQRT1_2 * masterGain;
+		return sample + key[frame] * Math.SQRT1_2 * masterGain;
 	});
 	return { project: clipboardProject(project), pcm: new Map([['programme', [programme]], ['detector', [key]]]), expectedProgramme, expectedDelivery };
 }
@@ -55,7 +55,7 @@ function assertDelivery(channels: readonly Float32Array[], expected: Float32Arra
 	assert.equal(channels.length, 2);
 	for (const [channel, samples] of channels.entries()) {
 		assert.equal(samples.length, FRAMES);
-		for (let frame = 0; frame < FRAMES; frame++) if (!(Math.abs(samples[frame]! - expected[frame]!) < 1e-7))
+		for (let frame = 0; frame < FRAMES; frame++) if (!(Math.abs(samples[frame] - expected[frame]) < 1e-7))
 			assert.fail(`independent analysis delivery channel${channel}/frame${frame}: ${samples[frame]} versus ${expected[frame]}`);
 	}
 }
@@ -103,7 +103,7 @@ for (const [position, detector] of [
 		let real = 0, imaginary = 0;
 		for (let frame = 9600; frame < 76_800; frame++) {
 			const phase = 2 * Math.PI * 440 * frame / RATE;
-			real += input.expectedProgramme[frame]! * Math.cos(phase); imaginary += input.expectedProgramme[frame]! * Math.sin(phase);
+			real += input.expectedProgramme[frame] * Math.cos(phase); imaginary += input.expectedProgramme[frame] * Math.sin(phase);
 		}
 		const amplitude = 2 * Math.hypot(real, imaginary) / 67_200;
 		assert.ok(detector === 'tone' ? amplitude > .06 && amplitude < .08 : amplitude < .00001);

@@ -13,7 +13,7 @@ test('type-1 MIDI note releases on another synchronous track end the originating
 	assert.equal(reopened.tracks.find(track => track.notes.length)?.notes[0]?.durationFrames, 2000);
 	const f = midiServiceFixture();
 	await f.service.importDocument(document);
-	const pcm = [...f.pcm.values()][0]![0]!;
+	const pcm = [...f.pcm.values()][0][0];
 	assert.ok(pcm.subarray(100, 1900).some(value => value !== 0));
 	assert.ok(pcm.subarray(3000, 4000).every(value => value === 0));
 });

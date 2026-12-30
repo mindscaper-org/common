@@ -52,7 +52,7 @@ test('timeline MIDI follows a musical warp across a tempo change', () => {
 			{ mode: 'forward', outer: { num: 1, den: 1 }, source: { num: 160, den: 1 } },
 			{ mode: 'forward', outer: { num: 2, den: 1 }, source: { num: 300, den: 1 } },
 		] },
-	}, { version: 1, notes: [{ ...notes[1]!, durationFrames: 70 }] });
+	}, { version: 1, notes: [{ ...notes[1], durationFrames: 70 }] });
 	const preview = projectTimelineMidiNotes(midiClip, { sampleRate: 48_000, tempoMap: { mode: 'musical', events: [
 		{ beat: { num: 0, den: 1 }, bpm: { num: 120, den: 1 } },
 		{ beat: { num: 1, den: 1 }, bpm: { num: 60, den: 1 } },

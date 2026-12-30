@@ -37,8 +37,8 @@ test('audio effect acceptance replaces the selected range by default without Pro
 		assert.deepEqual(batch.commands.map(({ type }) => type), [
 			'source/add', 'range/lift-delete', 'clip/add', 'selection/set',
 		]);
-		assert.equal(batch.commands[1]!.startFrame, 24_000);
-		assert.equal(batch.commands[1]!.endFrame, 24_004);
+		assert.equal(batch.commands[1].startFrame, 24_000);
+		assert.equal(batch.commands[1].endFrame, 24_004);
 	}
 });
 
@@ -54,7 +54,7 @@ test('separation replaces the selection with Dialogue and aligned audible Music 
 	assert.equal(batch.commands.filter(({ type }) => type === 'project-bin/add').length, 0);
 	const clips = batch.commands.filter(({ type }) => type === 'clip/add');
 	assert.equal(clips.length, 3);
-	assert.equal(clips[0]!.trackId, 'dialogue-track');
+	assert.equal(clips[0].trackId, 'dialogue-track');
 	assert.deepEqual(batch.commands.filter(({ type }) => type === 'track/add')
 		.map(({ track }) => {
 			const value = track as Command;
@@ -73,8 +73,8 @@ test('linked audio replacement detaches its authenticated A/V relationship in th
 	assert.deepEqual(batch.commands.map(({ type }) => type), [
 		'source/add', 'clip/unlink-av', 'range/lift-delete', 'clip/add', 'selection/set',
 	]);
-	assert.equal(batch.commands[1]!.clipId, 'dialogue-clip');
-	assert.deepEqual(batch.commands[2]!.clipIds, ['dialogue-clip']);
+	assert.equal(batch.commands[1].clipId, 'dialogue-clip');
+	assert.deepEqual(batch.commands[2].clipIds, ['dialogue-clip']);
 });
 
 test('selection replacement preserves surrounding audio and picture, and one undo restores links and stems', async () => {

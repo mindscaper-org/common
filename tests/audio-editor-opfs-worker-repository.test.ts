@@ -41,17 +41,17 @@ test('a canonical positional read view acquires size once and still reads fresh 
 	assert.ok(view);
 	admission.abort(new Error('the session admission is finished'));
 	worker.calls.length = 0;
-	for (let index = 0; index < 10; index += 1) assert.deepEqual([...(await view.chunk(0)).channels[0]!], [...samples]);
+	for (let index = 0; index < 10; index += 1) assert.deepEqual([...(await view.chunk(0)).channels[0]], [...samples]);
 	assert.equal(worker.calls.filter((call) => call.length === 0).length, 0, 'the view retains its positional size authority');
 	assert.equal(worker.calls.filter((call) => call.type === 'read').length, 10, 'every requested payload is freshly read');
 	const request = new AbortController();
 	const reason = new Error('withdraw only this packet');
 	request.abort(reason);
 	await assert.rejects(view.chunk(0, request.signal), (error) => error === reason);
-	assert.deepEqual([...(await view.chunk(0)).channels[0]!], [...samples], 'cancelled requests do not poison the retained view');
+	assert.deepEqual([...(await view.chunk(0)).channels[0]], [...samples], 'cancelled requests do not poison the retained view');
 	const bytes = worker.files.get(writer.path)!;
 	// The first PCM payload begins after the container's32-byte header.
-	bytes[32] = bytes[32]! ^ 1;
+	bytes[32] = bytes[32] ^ 1;
 	await assert.rejects(view.chunk(0), /CRC|checksum/iu);
 	await view.release();
 	await assert.rejects(view.chunk(0), /released/iu);
@@ -144,7 +144,7 @@ test('ordered COW over local PCM reads only the winning container payload', asyn
 		await records.writeChunk({ key: 'edit-token:0000000000', sourceToken: 'edit-token', index: 0,
 			frames: 2, channels: [Float32Array.of(-0.25, -0.5)] });
 		const values: number[] = [];
-		for await (const chunk of reader.chunks('edited')) values.push(...chunk.channels[0]!);
+		for await (const chunk of reader.chunks('edited')) values.push(...chunk.channels[0]);
 		assert.deepEqual(values, [-0.25, -0.5, 0.5, 0.75]);
 		const payloads = worker.calls.filter(({ type, offset, length }) => type === 'read' && length === 8 && (offset === 32 || offset === 40));
 		assert.deepEqual(payloads.map(({ offset }) => offset), [40]);

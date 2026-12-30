@@ -47,6 +47,6 @@ test('overscan respects source ends, exact sample scales and the viewport bucket
 		assert.ok(result.startFrame >= 0 && result.startFrame <= startFrame);
 		assert.ok(result.endFrame <= 1_048_576 && result.endFrame >= endFrame);
 		assert.ok(result.blockSize <= maximumBlockSize);
-		assert.ok(result.channels[0]!.minimums.length <= 65_536);
+		assert.ok(result.channels[0].minimums.length <= 65_536);
 	}
 });

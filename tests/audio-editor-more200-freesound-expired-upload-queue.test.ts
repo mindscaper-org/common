@@ -42,7 +42,7 @@ for (const firstStatus of [401, 503]) test(`a ${firstStatus} upload response ${f
 	assert.equal(session.getSnapshot().auth.status, firstStatus === 401 ? 'disconnected' : 'connected');
 	if (firstStatus === 401) { await session.connect(); await idle(); }
 	assert.deepEqual(uploaded, ['Take-1.wav', 'Take-2.wav', 'Take-3.wav']);
-	session.retry(ids[0]!); await idle();
+	session.retry(ids[0]); await idle();
 	assert.deepEqual(uploaded, ['Take-1.wav', 'Take-2.wav', 'Take-3.wav', 'Take-1.wav']);
 	assert.ok(session.getSnapshot().uploadQueue.items.every(item => item.status === 'ready-to-publish'));
 	assert.ok(session.getSnapshot().uploadQueue.items.every(item => item.sourceKind === 'file'));

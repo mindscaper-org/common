@@ -121,7 +121,7 @@ test('rejects any unequal interior boundary even when frame count and terminal d
 	const frameCount = 257;
 	const originalTicks = uniformTicks(frameCount, 1_001n);
 	const changedTicks = [...originalTicks];
-	changedTicks[173] = changedTicks[173]! + 1n;
+	changedTicks[173] = changedTicks[173] + 1n;
 	const original = vfrTiming({
 		id: 'complete-original',
 		digest: ORIGINAL_SHA256,

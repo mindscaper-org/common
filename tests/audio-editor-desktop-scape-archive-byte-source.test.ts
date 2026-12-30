@@ -338,7 +338,7 @@ test('desktop .scape sources abort once and terminally fence queued and future r
 				},
 				cancel: (reason: unknown) => {
 					cancellations.push(reason);
-					return new Promise<void>(() => undefined);
+					return new Promise(() => undefined);
 				},
 			}) as ReadableStreamDefaultReader<Uint8Array>,
 		} as ReadableStream<Uint8Array>,
@@ -374,7 +374,7 @@ test('primitive active aborts have one restorable terminal representation', asyn
 		fetch: async () => responseWithReader({
 			read: () => {
 				readStarted.resolve();
-				return new Promise<ReadableStreamReadResult<Uint8Array>>(() => undefined);
+				return new Promise(() => undefined);
 			},
 			async cancel(): Promise<void> {},
 		} as ReadableStreamDefaultReader<Uint8Array>, {

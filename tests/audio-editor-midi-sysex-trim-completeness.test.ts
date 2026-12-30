@@ -13,7 +13,7 @@ test('right-trimming a multipart SysEx refuses incomplete MIDI output before sav
 	const created = await f.service.importDocument(document);
 	await f.service.exportFile('midi');
 	assert.equal(f.saves.length, 1, 'the original complete multipart message is exportable');
-	await f.service.resizeClip(created[0]!.clipId, { timelineStartFrame: 0, sourceStartFrame: 0, durationFrames: 2000 });
+	await f.service.resizeClip(created[0].clipId, { timelineStartFrame: 0, sourceStartFrame: 0, durationFrames: 2000 });
 	await assert.rejects(f.service.exportFile('midi'), /multipart.*[Ss]ystem [Ee]xclusive|[Ss]ystem [Ee]xclusive.*incomplete/u);
 	assert.equal(f.saves.length, 1, 'no truncated system message reaches the save destination');
 });

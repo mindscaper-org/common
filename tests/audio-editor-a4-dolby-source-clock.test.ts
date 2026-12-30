@@ -21,9 +21,9 @@ test('Dolby clock sniffing requires complete consistent syncframes and respects 
 			new Uint8Array(original.length)]) assert.equal(inspectDolbyAudioSampleRate(bytes), null);
 		const wrongVersion = original.slice(); wrongVersion[5] = 255;
 		assert.equal(inspectDolbyAudioSampleRate(wrongVersion), null);
-		const changingClock = original.slice(); changingClock[768 + 4]! ^= 64;
+		const changingClock = original.slice(); changingClock[768 + 4] ^= 64;
 		assert.equal(inspectDolbyAudioSampleRate(changingClock), null);
 	}
-	const dependent = new Uint8Array(await nativeDolbyFixture('eac3').arrayBuffer()); dependent[2]! |= 64;
+	const dependent = new Uint8Array(await nativeDolbyFixture('eac3').arrayBuffer()); dependent[2] |= 64;
 	assert.equal(inspectDolbyAudioSampleRate(dependent), null);
 });

@@ -91,7 +91,7 @@ test('serial lane reuse keeps first eligible lane, half-open boundaries and glob
 		for (const clip of records(track.children)) if (clip.OTIO_SCHEMA === 'Clip.1') actual.set(String(clip.name), lane);
 	}
 	assert.deepEqual(intervals.map((_, index) => actual.get(`clip-${index}`)), expected);
-	const fcpLanes = new Map([...fcpxml.text.matchAll(/<asset-clip\b[^>]*name="([^"]*)"[^>]*lane="(-?\d+)"/gu)].map(match => [match[1]!, Number(match[2])]));
+	const fcpLanes = new Map([...fcpxml.text.matchAll(/<asset-clip\b[^>]*name="([^"]*)"[^>]*lane="(-?\d+)"/gu)].map(match => [match[1], Number(match[2])]));
 	assert.deepEqual(intervals.map((_, index) => fcpLanes.get(`clip-${index}`)), expected.map(lane => -(lane + 1)));
 	assert.equal(fcpLanes.get('extra'), -4);
 });
@@ -120,5 +120,5 @@ test('owned automation indexing preserves reachable bus mute lanes in authored r
 		['bus-lane-report', ['bus-mute']],
 		['a', ['bus-mute', 'gain-a']], ['b', ['gain-b']],
 	]);
-	assert.equal(report.items[0]!.code, 'otio.mix-processing-omitted');
+	assert.equal(report.items[0].code, 'otio.mix-processing-omitted');
 });

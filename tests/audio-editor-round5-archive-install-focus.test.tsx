@@ -48,7 +48,7 @@ for (const moved of [false, true]) test(`mounted archive installation ${moved ? 
 		if (url.endsWith('/manifest.json')) return new Response(new Uint8Array(manifest).buffer);
 		if (url.includes('/catalog-metadata-')) return new Response(new Uint8Array(metadata).buffer);
 		assert.ok(url.endsWith('/files/10bandeq.ny'), 'download the unchanged, digest-pinned published effect');
-		return new Promise<Response>(resolve => { completeDownload = resolve; });
+		return new Promise(resolve => { completeDownload = resolve; });
 	};
 	try {
 		await act(async () => {

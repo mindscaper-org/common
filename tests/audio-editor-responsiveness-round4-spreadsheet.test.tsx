@@ -35,7 +35,7 @@ test('unaffected spreadsheet rows skip cell renders while focus, checkbox and dr
 	let registrations = 0;
 	const actions: SpreadsheetRowActions = { finishEdit: () => true, selectCell: (...args) => selected.push(args), beginEdit: () => undefined, updateDraft: value => drafts.push(value), apply: edits => { applied.push(edits); return true; }, selectRow: () => undefined, isDraftActive: () => false, registerCell: (...args) => { registrations++; index.register(...args); } };
 	let activeColumn = -1; let draft: { row: number; column: number; clipId: string; value: string } | null = null;
-	function Harness({ revision }: { revision: number }) { const presentation = useSpreadsheetRows(rows, copy); return <table data-revision={revision}><tbody><SpreadsheetRow presentation={presentation[0]!} rowIndex={0} selectedLeft={-1} selectedRight={-1} activeColumn={activeColumn} draft={draft} blocked={false} inputRef={inputRef} actions={actions} /></tbody></table>; }
+	function Harness({ revision }: { revision: number }) { const presentation = useSpreadsheetRows(rows, copy); return <table data-revision={revision}><tbody><SpreadsheetRow presentation={presentation[0]} rowIndex={0} selectedLeft={-1} selectedRight={-1} activeColumn={activeColumn} draft={draft} blocked={false} inputRef={inputRef} actions={actions} /></tbody></table>; }
 	const { createRoot } = await import('react-dom/client'); const root = createRoot(dom.container as unknown as Element);
 	try {
 		await act(async () => root.render(<Harness revision={0} />)); const work = reads;

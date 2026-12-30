@@ -183,7 +183,7 @@ test('rendering a linked clip bakes naive playback and clears its per-clip link 
 	});
 	await harness.service.renderClipPitchSpeed('clip');
 	assert.equal(linkedRenders, 1);
-	const command = harness.commits[0]!.command;
+	const command = harness.commits[0].command;
 	assert.equal(command.type, 'batch');
 	if (command.type !== 'batch') assert.fail('Expected a rendered clip batch.');
 	const added = command.commands.find((entry) => entry.type === 'clip/add');

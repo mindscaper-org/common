@@ -21,10 +21,10 @@ for (const count of [3, 6, 8]) test(`Pencil on the displayed right lane edits on
 	const edits = createPencilSampleEdits({ clip, source, channel: point.channel, points: [point] });
 	const output = readImmutablePcmRange(editImmutablePcmSamples(createImmutablePcmChunks(original), edits).pcm);
 	assert.equal(point.channel, 1);
-	assert.equal(output[1]![32], 0.5);
+	assert.equal(output[1][32], 0.5);
 	for (let channel = 0; channel < count; channel += 1) {
 		for (let frame = 0; frame < 96; frame += 1) {
-			assert.equal(output[channel]![frame], channel === 1 && frame === 32 ? 0.5 : 0);
+			assert.equal(output[channel][frame], channel === 1 && frame === 32 ? 0.5 : 0);
 		}
 	}
 	assert.ok(original.every(channel => channel.every(sample => sample === 0)), 'immutable source stays intact');

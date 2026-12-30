@@ -38,7 +38,7 @@ export function createHarness(options: Readonly<{
 		master: { gain: 0.7, pan: 0.1, mute: true, effects: [{ id: 'master-fx', type: 'delay' }] },
 		mixer: { groups: [{ id: 'group-a' }], sends: [{ id: 'send-a' }], routes: { 'track-a': {} } },
 	};
-	if (options.multipleTargets) defaultProject.tracks.push({ ...defaultProject.tracks[0]!, id: 'track-b', name: 'Second track' });
+	if (options.multipleTargets) defaultProject.tracks.push({ ...defaultProject.tracks[0], id: 'track-b', name: 'Second track' });
 	let project = (options.project ?? defaultProject) as typeof defaultProject;
 	const targetTrack = options.targetTrackId ? project.tracks.find(track => track.id === options.targetTrackId) : project.tracks[0];
 	if (options.targetTrackId && !targetTrack) throw new Error('The fixture target track is missing.');
@@ -49,7 +49,7 @@ export function createHarness(options: Readonly<{
 		...(!!options.targetClipIds && { clipIds: options.targetClipIds }),
 		...(!!options.sourceSampleRate && { sourceId: 'source-a', sourceTrackId: 'track-a', sourceClipId: 'clip-a',
 			sourceSampleRate: options.sourceSampleRate, sourceFrameCount: 10_000,
-			track: { ...project.tracks[0]!, id: 'source-editor:source-a' } }),
+			track: { ...project.tracks[0], id: 'source-editor:source-a' } }),
 	};
 	const lifetime = new EditorControllerLifetime();
 	lifetime.markReady();
@@ -102,7 +102,7 @@ export function createHarness(options: Readonly<{
 		getProject: () => project,
 		audacityEffectTarget: () => options.target === false ? null : target,
 		audacityEffectTargets: () => options.target === false ? [] : options.multipleTargets
-			? [target, { ...target, track: project.tracks[1]! }] : [target],
+			? [target, { ...target, track: project.tracks[1] }] : [target],
 		editingBlocked: () => Boolean(options.blocked || processing),
 		materializeRackEffect: (effect) => {
 			options.onMaterialize?.(effect);

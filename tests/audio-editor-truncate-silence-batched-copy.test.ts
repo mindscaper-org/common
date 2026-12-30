@@ -23,6 +23,6 @@ test('disjoint silence cuts copy retained PCM once and preserve complete legacy 
 		copied = 0;
 		const output = applyAudacityTruncateSilence(channels, 8_000, { minimumSilence: 0.001, thresholdDb: -60, truncateTo: 0, compressPercent: 35, independent, action });
 		assert.equal(createHash('sha256').update(Buffer.concat(output.map((channel: Float32Array) => Buffer.from(channel.buffer)))).digest('hex'), hashes[block][action]);
-		if (block === 128) assert.ok(copied <= channels[0]!.length * 2, `retained spans should copy once, received ${copied} frames`);
+		if (block === 128) assert.ok(copied <= channels[0].length * 2, `retained spans should copy once, received ${copied} frames`);
 	}
 });

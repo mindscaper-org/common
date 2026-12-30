@@ -30,7 +30,7 @@ function publicationFixture(options: Readonly<{
 		length: 2,
 		numberOfChannels: 1,
 		sampleRate: 48_000,
-		getChannelData: () => channels[0]!,
+		getChannelData: () => channels[0],
 	};
 	const writer = {
 		write: async (_channels: Float32Array[]): Promise<void> => {},

@@ -25,9 +25,9 @@ for (const generic of [false, true]) test(`File Import preserves native ALAC wit
 		await controller.ready; await controller.actions.project.importFiles([file], { destination: 'timeline' });
 		assert.equal(decodes, 1);
 		const project = controller.getSnapshot().project; assert.ok(validateAudioEditorProjectV17(project)); assert.equal(project.sources.length, 1);
-		const source = project.sources[0]!; assert.equal(source.frameCount, 4800); assert.equal(source.sampleRate, 48_000); assert.equal(source.channelCount, 2);
+		const source = project.sources[0]; assert.equal(source.frameCount, 4800); assert.equal(source.sampleRate, 48_000); assert.equal(source.channelCount, 2);
 		const actual: number[][] = [[], []];
-		for await (const chunk of store.readSourceChunks(source.storageKey)) for (let channel = 0; channel < 2; channel++) actual[channel]!.push(...chunk.channels[channel]!);
+		for await (const chunk of store.readSourceChunks(source.storageKey)) for (let channel = 0; channel < 2; channel++) actual[channel].push(...chunk.channels[channel]);
 		assert.deepEqual(actual, [Array.from(input.getChannelData(0)), Array.from(input.getChannelData(1))]);
 	} finally { await controller.dispose(); }
 });

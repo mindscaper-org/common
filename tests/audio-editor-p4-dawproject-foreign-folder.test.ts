@@ -36,7 +36,7 @@ for (const automated of [false, true]) for (const route of ['foreign-folder', 'f
 	} });
 	fixture.replaceProject(project.id); const before = structuredClone(project);
 	await createNativeProjectService(fixture.runtime).saveDawproject(); assert.equal(files.length, 1); assert.deepEqual(project, before);
-	const archive = await readDawprojectArchive(files[0]!);
+	const archive = await readDawprojectArchive(files[0]);
 	try {
 		const nodes = [...walkXml(parseXmlDocument(archive.projectXml))];
 		const ids = new Set(nodes.map(node => node.attributes.id).filter(Boolean));

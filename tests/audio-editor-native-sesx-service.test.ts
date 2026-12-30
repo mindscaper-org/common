@@ -85,8 +85,8 @@ function desktopFiles(options: Readonly<{
 		},
 		async withReadDescriptors<Value>(descriptors: readonly { id: string }[], _request: { signal?: AbortSignal }, consume: (blobs: readonly Blob[]) => PromiseLike<Value> | Value): Promise<Value> {
 			assert.equal(descriptors.length, 1);
-			try { return await consume([descriptors[0]!.id === 'corrupt-second' ? corrupt : audio]); }
-			finally { activeDescriptors.delete(descriptors[0]!.id); }
+			try { return await consume([descriptors[0].id === 'corrupt-second' ? corrupt : audio]); }
+			finally { activeDescriptors.delete(descriptors[0].id); }
 		},
 		async releaseSesxSession(id: string) {
 			assert.equal(activeDescriptors.size, 0, 'session release must not strand media reads');

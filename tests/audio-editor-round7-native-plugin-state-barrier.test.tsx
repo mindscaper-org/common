@@ -35,7 +35,7 @@ for (const outcome of ['applied', 'refused'] as const) test(`Store state waits f
 		describeParameters: async () => [{ index: 0, id: 'gain', name: 'Gain', label: '',
 			minimumValue: 0, maximumValue: 1, defaultValue: .25, flags: 8 }],
 		readParameter: async () => current,
-		writeParameter: (_instanceId, _index, value) => new Promise<number>((resolve, reject) => {
+		writeParameter: (_instanceId, _index, value) => new Promise((resolve, reject) => {
 			writes.push({ value, reject, resolve: (next) => { current = next; resolve(next); } });
 		}),
 	};
@@ -56,16 +56,16 @@ for (const outcome of ['applied', 'refused'] as const) test(`Store state waits f
 		await act(async () => reactProps(dom.one('button')).onClick());
 		assert.deepEqual(stored, [], 'Store state must not snapshot the old value while a write is pending');
 		if (outcome === 'refused') {
-			await act(async () => writes[0]!.reject(new Error('The host refused the parameter update.')));
+			await act(async () => writes[0].reject(new Error('The host refused the parameter update.')));
 			assert.deepEqual(stored, [], 'a refused edit must not be acknowledged by saving the old state');
 			assert.match(runtime.getState().error, /host refused the parameter update/u);
 			assert.equal(runtime.getState().pending, null);
 			return;
 		}
-		await act(async () => writes[0]!.resolve(.4));
+		await act(async () => writes[0].resolve(.4));
 		assert.equal(writes[1]?.value, .9, 'Store state must retain the latest already accepted position');
 		assert.deepEqual(stored, []);
-		await act(async () => writes[1]!.resolve(.9));
+		await act(async () => writes[1].resolve(.9));
 		assert.deepEqual(stored, [.9]);
 		assert.equal(runtime.getState().pending, null);
 	} finally {

@@ -57,13 +57,13 @@ test('foreign DAWproject note clips use their beat clock, playStart and containi
 
 test('MIDI export projects source trim and duration onto editable note placement', () => {
 	const project = fixture();
-	const clip = { ...project.clips[0]!, sourceStartFrame: 3000, sourceDurationFrames: 6000, durationFrames: 12000 };
+	const clip = { ...project.clips[0], sourceStartFrame: 3000, sourceDurationFrames: 6000, durationFrames: 12000 };
 	const exported = createDawprojectExport({ project: { ...project, clips: [clip] } });
 	const plan = buildDawprojectProject(parseDawprojectDocument(exported.projectXml), { media: new Map(), sampleRate: 8000, createStableId: ids() });
 	const imported = createCurrentAudioEditorProject(plan.project as never);
 	const [note] = readMidiClip(imported.clips[0])!.notes;
-	assert.equal(note!.startFrame, 0);
-	assert.equal(note!.durationFrames, 6000);
+	assert.equal(note.startFrame, 0);
+	assert.equal(note.durationFrames, 6000);
 });
 
 test('malformed native note attributes fail before project publication', () => {
@@ -96,7 +96,7 @@ test('import persists audible synthesized MIDI chunks before activating the proj
 	const chunks: Float32Array[] = [];
 	let committed = false;
 	const runtime = { ...base.runtime, store: { ...base.runtime.store,
-		beginSourceWrite: async () => ({ write: async (channels: readonly Float32Array[]) => { chunks.push(channels[0]!); },
+		beginSourceWrite: async () => ({ write: async (channels: readonly Float32Array[]) => { chunks.push(channels[0]); },
 			commit: async () => { committed = true; }, abort: async () => undefined }),
 	}, switchProject: async (project: Parameters<typeof base.runtime.switchProject>[0]) => {
 		assert.equal(committed, true);
@@ -127,7 +127,7 @@ test('failed MIDI project activation deletes its newly synthesized source', asyn
 test('empty MIDI tracks and fallback fades retain their authoring state', () => {
 	const project = fixture();
 	const exported = createDawprojectExport({ project: { ...project,
-		clips: [{ ...project.clips[0]!, fadeInFrames: 100, fadeOutFrames: 300 }],
+		clips: [{ ...project.clips[0], fadeInFrames: 100, fadeOutFrames: 300 }],
 		tracks: [...project.tracks, withMidiTrackData(createAudioTrack({ id: 'empty', name: 'Empty', clipIds: [] }, 8000),
 			{ version: 1, instrument: 'sine', program: 42 })] } });
 	const plan = buildDawprojectProject(parseDawprojectDocument(exported.projectXml), { media: new Map(), sampleRate: 8000, createStableId: ids() });

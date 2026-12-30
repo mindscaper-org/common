@@ -382,7 +382,7 @@ async function sequenceAssets(contents: readonly string[]) {
 	const chunks: Uint8Array[] = [];
 	const pack = await createNativeMediaImageSequenceSourcePackV25({
 		inventory: inventory.reference, entries, frameRate: resolved.frameRate,
-		frameChunks: (index) => [files[index]!.bytes],
+		frameChunks: (index) => [files[index].bytes],
 		write: (chunk) => { chunks.push(chunk.slice()); },
 	});
 	const packBytes = concatenate(chunks);

@@ -128,7 +128,7 @@ export async function exportFixture(options_: Readonly<{
 	const blob = new Blob([Uint8Array.of(1, 2, 3, 4)], { type: 'video/mp4' });
 	const digest = await digestMediaContent(blob);
 	const options = framescaperV20Options();
-	const sourceInput = (options.sources as Array<Record<string, unknown>>)[0]!;
+	const sourceInput = (options.sources as Array<Record<string, unknown>>)[0];
 	sourceInput.contentSha256 = digest;
 	const rotationDegrees = options_.rotationDegrees ?? 0;
 	sourceInput.width = rotationDegrees === 90 ? 32 : 64;
@@ -168,7 +168,7 @@ function addHiddenFolder(options: Record<string, unknown>): void {
 	if (!hiddenTrack) throw new ReferenceError('The folder fixture requires its inactive hidden track.');
 	hiddenTrack.hidden = false;
 	options.trackFolders = [{ id: 'hidden-folder', name: 'Hidden', hidden: true }];
-	const sequence = (options.sequences as Array<Record<string, unknown>>)[0]!;
+	const sequence = (options.sequences as Array<Record<string, unknown>>)[0];
 	sequence.trackNodes = [
 		{ kind: 'track', id: 'video-track', parentFolderId: null },
 		{ kind: 'track', id: 'audio-track', parentFolderId: null },
@@ -182,11 +182,11 @@ function addInactiveSources(options: Record<string, unknown>): void {
 	const sources = options.sources as Array<Record<string, unknown>>;
 	const clips = options.clips as Array<Record<string, unknown>>;
 	const tracks = options.tracks as Array<Record<string, unknown>>;
-	const sequence = (options.sequences as Array<Record<string, unknown>>)[0]!;
+	const sequence = (options.sequences as Array<Record<string, unknown>>)[0];
 	const projectBin = options.projectBin as { clips: Array<Record<string, unknown>> };
-	const source = sources[0]!;
-	const clip = clips[0]!;
-	const track = tracks[0]!;
+	const source = sources[0];
+	const clip = clips[0];
+	const track = tracks[0];
 	const duplicateSource = (id: string, digestByte: string): Record<string, unknown> => ({
 		...structuredClone(source), id, name: id, storageKey: id, contentSha256: digestByte.repeat(32),
 	});
@@ -205,7 +205,7 @@ function addInactiveSources(options: Record<string, unknown>): void {
 	);
 	(sequence.trackIds as string[]).push('hidden-track', 'late-track');
 	projectBin.clips.push({
-		...structuredClone(projectBin.clips[0]!),
+		...structuredClone(projectBin.clips[0]),
 		id: 'bin-only-clip', sourceId: 'bin-only-source', binItemId: 'bin-only-clip',
 	});
 }

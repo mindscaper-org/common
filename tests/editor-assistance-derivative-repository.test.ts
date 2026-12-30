@@ -306,7 +306,7 @@ test('project-scoped derivative listing reopens authenticated records without cr
 		['embeddings', [1]], ['visual-index', [2]],
 	]);
 	assert.deepEqual(await fixture.repository.listProject('project-a', ['visual-index']), [listed[1]]);
-	listed[0]!.bytes[0] = 99;
+	listed[0].bytes[0] = 99;
 	assert.deepEqual((await fixture.repository.listProject('project-a'))[0]?.bytes, Uint8Array.of(1));
 });
 

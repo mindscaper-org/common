@@ -31,7 +31,7 @@ test('V21 mix snapshots retain exact graph authority and never create legacy rou
 	const mixer = snapshot.mixer as unknown as typeof project.mixer;
 	assert.equal(snapshot.schemaVersion, 1);
 	assert.equal(Object.hasOwn(mixer, 'routes'), false);
-	assert.equal(Object.hasOwn(snapshot.tracks[0]!, 'envelope'), false);
+	assert.equal(Object.hasOwn(snapshot.tracks[0], 'envelope'), false);
 	assert.equal(validateMixerGraphV21(mixer, {
 		audioTracks: snapshot.tracks.map(({ id, effects }) => ({ id, effects })),
 		masterEffects: (project.master as { readonly effects: readonly { readonly id?: unknown }[] }).effects,

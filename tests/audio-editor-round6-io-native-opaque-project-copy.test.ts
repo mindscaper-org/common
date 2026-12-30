@@ -63,7 +63,7 @@ for (const desktop of [false, true]) {
 		fixture.state.readOnly = true;
 		await service.saveScape({ saveCopy: true });
 		assert.equal(saved.length, 1);
-		assert.deepEqual(new Uint8Array(await saved[0]!.arrayBuffer()), bytes);
+		assert.deepEqual(new Uint8Array(await saved[0].arrayBuffer()), bytes);
 		if (native) {
 			assert.equal(copyInputs.length, 1);
 			const original = nativeSource;

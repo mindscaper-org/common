@@ -14,7 +14,7 @@ async function trimmed(events: readonly MidiFileEvent[]) {
 	const bytes = writeMidiFile({ sampleRate: 8000, tempos: [{ frame: 0, bpm: 120 }], signatures: [], tracks: [{ name: 'RPN tune', events,
 		notes: [{ id: 'key', startFrame: 8000, durationFrames: 8000, pitch: 60, velocity: 100, channel: 0 }] }] });
 	const created = await f.service.importDocument(parseMidiFile(bytes, { sampleRate: 8000 }));
-	await f.service.resizeClip(created[0]!.clipId, { timelineStartFrame: 0, sourceStartFrame: 4000, durationFrames: 16_000 });
+	await f.service.resizeClip(created[0].clipId, { timelineStartFrame: 0, sourceStartFrame: 4000, durationFrames: 16_000 });
 	return f;
 }
 
@@ -30,7 +30,7 @@ test('trimmed MIDI and Allegro retain every relative RPN increment before the so
 		const events = document.tracks.flatMap(track => track.events ?? []);
 		assert.deepEqual(events.filter(event => event.status === 0xb0).map(event => event.data), setup.slice(0, -1).map(event => event.data));
 		const range = events.filter(event => event.status === 0xb0).reduce((value, event) =>
-			event.data[0] === 6 ? event.data[1]! : event.data[0] === 96 ? value + 1 : value, 2);
+			event.data[0] === 6 ? event.data[1] : event.data[0] === 96 ? value + 1 : value, 2);
 		assert.equal(range, 14, 'two Data Increment messages each add one semitone to the selected sensitivity');
 	}
 });

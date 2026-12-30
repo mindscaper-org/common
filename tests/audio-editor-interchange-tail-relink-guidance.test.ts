@@ -48,6 +48,6 @@ for (const [format, input, splitFrame, expected] of [['fcpxml', fcpxml, 24_000, 
 		assert.ok(source?.kind === 'audio');
 		const pcm = await readCustodyPcm(store, source);
 		assert.equal(pcm.length, expected.length);
-		for (const [index, plane] of pcm.entries()) assert.equal(plane.findIndex((value, frame) => !Object.is(value, expected[index]![frame])), -1);
+		for (const [index, plane] of pcm.entries()) assert.equal(plane.findIndex((value, frame) => !Object.is(value, expected[index][frame])), -1);
 	});
 }

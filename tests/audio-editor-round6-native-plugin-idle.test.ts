@@ -91,26 +91,26 @@ test('native silence detection drains sparse tails, sleeps after five quiet seco
 	processor.port.onmessage({ data: { type: 'suspend-idle-effect-processing', enabled: true }, ports: [] })
 	const input = [new Float32Array(100), new Float32Array(100)]
 	const output = [new Float32Array(100), new Float32Array(100)]
-	input[0]![0] = 1
-	processor.process([input], [output]); input[0]!.fill(0)
+	input[0][0] = 1
+	processor.process([input], [output]); input[0].fill(0)
 	const echoes: number[] = []
 	for (let block = 1; block < 150; block++) {
 		processor.process([input], [output])
-		if (output[0]![0] > 0) echoes.push(block)
+		if (output[0][0] > 0) echoes.push(block)
 	}
 	assert.deepEqual(echoes, [24, 64], 'the silence between feedback repeats is preserved')
 	const sleeping = processed.length
 	assert.ok(sleeping > 100 && sleeping < 130)
 	for (let block = 0; block < 20; block++) processor.process([input], [output])
 	assert.equal(processed.length, sleeping)
-	input[1]![99] = 1e-12
+	input[1][99] = 1e-12
 	processor.process([input], [output])
 	assert.equal(processed.length, sleeping + 1, 'any nonzero channel wakes the first input block')
-	assert.equal(output[0]![0], 0)
-	input[1]!.fill(0)
+	assert.equal(output[0][0], 0)
+	input[1].fill(0)
 	for (let block = 1; block <= 4; block++) {
 		processor.process([input], [output])
-		assert.equal(output[0]![0], block === 4 ? .25 : 0, 'wake preserves the four-block native pipeline')
+		assert.equal(output[0][0], block === 4 ? .25 : 0, 'wake preserves the four-block native pipeline')
 	}
 	assert.equal(control.some(packet => packet.type === NATIVE_PLUGIN_CONTROL.fault), false)
 })

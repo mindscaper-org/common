@@ -65,18 +65,18 @@ for (const detector of ['track', 'bus'] as const) test(`Get Noise Profile retain
 	await controller.actions.effects.captureRackNoiseProfile('track', 'programme', reduction);
 	const capture = snapshots.at(-1) as EffectAudioProject;
 	assert.deepEqual(capture.tracks.map(track => track.id), ['programme', 'control']);
-	assert.deepEqual(capture.tracks[0]!.effects!.map(effect => effect.id), [duck]);
-	assert.equal(capture.tracks[0]!.gain, 1);
-	assert.equal(capture.tracks[0]!.pan, 0);
-	assert.equal(capture.tracks[1]!.gain, 0.25);
+	assert.deepEqual(capture.tracks[0].effects!.map(effect => effect.id), [duck]);
+	assert.equal(capture.tracks[0].gain, 1);
+	assert.equal(capture.tracks[0].pan, 0);
+	assert.equal(capture.tracks[1].gain, 0.25);
 	assert.equal(normalizeMixerGraphV21(capture.mixer).edges.filter(edge => edge.kind === 'sidechain').length, 1);
 	if (detector === 'bus') {
-		assert.equal(normalizeMixerGraphV21(capture.mixer).groups[0]!.id, 'detector-bus');
+		assert.equal(normalizeMixerGraphV21(capture.mixer).groups[0].id, 'detector-bus');
 		assert.ok(normalizeMixerGraphV21(capture.mixer).edges.some(edge => edge.id === 'detector-input'));
 	}
 	assert.deepEqual(renderModes, ['mix'], 'detector inputs need the closed graph render, including transitive bus inputs');
 	const updated = controller.project as EffectAudioProject;
-	const effect = updated.tracks[0]!.effects!.find(candidate => candidate.id === reduction);
+	const effect = updated.tracks[0].effects!.find(candidate => candidate.id === reduction);
 	assert.equal(effect?.enabled, true);
 	assert.ok(effect?.context?.noiseProfile);
 });

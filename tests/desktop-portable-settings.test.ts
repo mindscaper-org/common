@@ -41,7 +41,7 @@ async function fixture(t: test.TestContext, options: FixtureOptions = {}) {
 		if (options.launcher === 'windows-directory') environment.PORTABLE_EXECUTABLE_DIR = executableDirectory;
 		if (options.launcher === 'windows-file') environment.PORTABLE_EXECUTABLE_FILE = join(executableDirectory, `${appName}.exe`);
 	}
-	const paths = new Map<string, string>([
+	const paths = new Map([
 		['home', home], ['appData', appData], ['userData', userData], ['exe', executable],
 	]);
 	const switches = new Map<string, string>();

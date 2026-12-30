@@ -311,7 +311,7 @@ test('main-owned failure ledger quarantines repeated renders and immediate resou
 			assert.notEqual(result.mode, 'render');
 		}
 		assert.deepEqual(
-			(({ state, quarantined }) => ({ state, quarantined }))(fixture.service.inventory()[0]!),
+			(({ state, quarantined }) => ({ state, quarantined }))(fixture.service.inventory()[0]),
 			{ state: 'quarantined', quarantined: true },
 		);
 		const priorJobs = fixture.hostJobs;
@@ -338,7 +338,7 @@ test('Interact host disposal does not become a third plug-in failure', async (co
 		context: 'filter' as const, target: 'overlay' as const, parameterName: null, events: [] });
 	for (let attempt = 0; attempt < 3; attempt += 1) await assert.rejects(interact);
 	assert.deepEqual(
-		(({ state, quarantined }) => ({ state, quarantined }))(fixture.service.inventory()[0]!),
+		(({ state, quarantined }) => ({ state, quarantined }))(fixture.service.inventory()[0]),
 		{ state: 'enabled', quarantined: false },
 	);
 	await assert.rejects(interact, /failure/iu);
@@ -454,7 +454,7 @@ async function createFixture(context: TestContext, options: FixtureOptions = {})
 			const completion = { streamId: grant.descriptor.streamId,
 				byteLength: descriptor.byteLength, sha256: digest(descriptor) };
 			await sendHelperDataPlaneReservedFile({ reservation: grant.descriptor, completion,
-				port: request.dataPlaneTransfers![0]!.port as never, path });
+				port: request.dataPlaneTransfers![0].port as never, path });
 			if (options.removeFirstScanDescriptor && scanJobs === 1) {
 				const staged = (await readdir(join(root, 'scratch'), { recursive: true }))
 					.find((entry) => entry.endsWith('descriptor.json'));
@@ -482,17 +482,17 @@ async function createFixture(context: TestContext, options: FixtureOptions = {})
 			const grant = request.grant as HelperOfxHostJobGrant;
 			const transfers = request.dataPlaneTransfers!;
 			await receiveHelperDataPlaneFile({ binding: grant.plan,
-				port: transfers[0]!.port as never, path: join(root, `plan-${hostJobs}.json`) });
+				port: transfers[0].port as never, path: join(root, `plan-${hostJobs}.json`) });
 			let portIndex = 1;
 			for (const [index, timing] of (grant.videoTimingAssets ?? []).entries()) {
 				videoTimingStreams += 1;
 				await receiveHelperDataPlaneFile({ binding: timing.binding,
-					port: transfers[portIndex++]!.port as never,
+					port: transfers[portIndex++].port as never,
 					path: join(root, `timing-${hostJobs}-${index}.scti`) });
 			}
 			for (const [index, input] of grant.inputs.entries()) {
 				await receiveHelperDataPlaneFile({ binding: input.frame,
-					port: transfers[portIndex + index]!.port as never,
+					port: transfers[portIndex + index].port as never,
 					path: join(root, `input-${hostJobs}-${index}.rgba`) });
 			}
 			const outputPath = join(root, `output-${hostJobs}.rgba`);

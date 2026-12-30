@@ -47,7 +47,7 @@ void test('Scape codecs may preserve bounded unknown asset kinds for a classifie
 		assert.deepEqual(value, identity);
 		return true;
 	} };
-	assert.equal((await readScapeArchiveEnvelope(entries, preserving)).manifest.assets[0]!.kind, 'future-asset');
+	assert.equal((await readScapeArchiveEnvelope(entries, preserving)).manifest.assets[0].kind, 'future-asset');
 	for (const invalid of ['../asset', 'x'.repeat(65)]) {
 		await assert.rejects(readScapeArchiveEnvelope(archive(invalid), preserving), /invalid kind/u);
 	}

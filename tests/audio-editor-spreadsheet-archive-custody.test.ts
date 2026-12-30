@@ -20,10 +20,10 @@ async function fixture(context: TestContext) {
 			createAudioTrack({ id: 'plain', name: 'Voice' }), createAudioTrack({ id: 'spaced', name: ' Voice ' }), createAudioTrack({ id: 'other', name: 'Other' })],
 		clips: sources.map((source, index) => createAudioClip({ id: index ? 'second' : 'first', title: source.name,
 			sourceId: source.id, timelineStartFrame: index * 24_000, durationFrames: 24_000, sourceDurationFrames: 24_000 })) });
-	await custody.open(project, new Map(sources.map((source, index) => [source.id, pcm[index]!])));
+	await custody.open(project, new Map(sources.map((source, index) => [source.id, pcm[index]])));
 	const archive = async () => await custody.archive((name, channels) => {
 		const index = sources.findIndex(source => source.name === name); assert.notEqual(index, -1);
-		assertPcmChannelsEqual(channels, pcm[index]!);
+		assertPcmChannelsEqual(channels, pcm[index]);
 	});
 	const paste = async (text: string, range: Parameters<typeof planClipSpreadsheetPaste>[1]) => {
 		const current = clipboardProject(custody.controller.project);
@@ -62,7 +62,7 @@ for (const invalid of ['speed', 'overflow'] as const) test(`${invalid} TSV paste
 		await assert.rejects(f.paste('1.5\n0', { top: 0, bottom: 1, left: speed, right: speed }), /speed/iu);
 	} else {
 		const rows = getClipSpreadsheetRows(before);
-		const text = serializeSpreadsheetTsv([rows[0]!, rows[1]!, rows[0]!].map(row => CLIP_SPREADSHEET_COLUMNS.map(column => row.cells[column.id])));
+		const text = serializeSpreadsheetTsv([rows[0], rows[1], rows[0]].map(row => CLIP_SPREADSHEET_COLUMNS.map(column => row.cells[column.id])));
 		await assert.rejects(f.paste(text, { top: 0, bottom: 0, left: 0, right: 12 }), /outside/iu);
 	}
 	assert.deepEqual(controller.project, before); assert.deepEqual(controller.getSnapshot().history.undoEntries, history);

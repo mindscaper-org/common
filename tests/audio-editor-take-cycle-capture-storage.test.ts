@@ -107,7 +107,7 @@ for (const backend of ['memory', 'indexeddb'] as const) {
 		assert.ok(capture);
 		assert.equal((await storage.rawPcmSpools.load(capture.projectId, capture.spoolId))?.frameCount, CHUNK_A.length);
 		const samples: number[] = [];
-		for await (const chunk of storage.rawPcmSpools.chunks(capture)) samples.push(...chunk.channels[0]!);
+		for await (const chunk of storage.rawPcmSpools.chunks(capture)) samples.push(...chunk.channels[0]);
 		assert.deepEqual(samples, [...CHUNK_A]);
 	});
 }
@@ -132,7 +132,7 @@ test('IndexedDB retention pages a complete spool inventory before deleting stale
 
 	await storage.cleanupTemporaryAssets({ maximumAgeMs: -1 });
 
-	assert.deepEqual([...await storage.rawPcmSpools.chunk(registered, 0).then(({ channels }) => channels[0]!)], [...CHUNK_A]);
+	assert.deepEqual([...await storage.rawPcmSpools.chunk(registered, 0).then(({ channels }) => channels[0])], [...CHUNK_A]);
 	assert.equal(await records.chunk('unregistered-orphan', 0), null);
 	database.close();
 	await storage.close();

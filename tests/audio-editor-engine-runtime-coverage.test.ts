@@ -233,7 +233,7 @@ test('offline time-stretched chunks use one phase-continuous resample', async ()
 	};
 	const first = resampler.push([input])[0] as Float32Array;
 	const tail = resampler.finish(7)[0] as Float32Array;
-	assert.deepEqual([...context.buffers[0]!.getChannelData(0)], [...first, ...tail]);
+	assert.deepEqual([...context.buffers[0].getChannelData(0)], [...first, ...tail]);
 });
 
 test('effect rack and project helpers cover invalid and inactive graph paths', () => {

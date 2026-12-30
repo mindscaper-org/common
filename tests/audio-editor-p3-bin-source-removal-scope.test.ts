@@ -19,7 +19,7 @@ for (const [grouped, lockedPeer] of [[true, false], [false, false], [true, true]
 		durationFrames: 480, sourceDurationFrames: 480, groupId: grouped ? 'group' : null }));
 	const project = createSoundscaperProject({ id: context.name, sources, clips,
 		tracks: clips.map(clip => createAudioTrack({ id: `track-${clip.id}`, clipIds: [clip.id], locked: lockedPeer && clip.id === 'music' })),
-		projectBin: { clips: [createAudioClip({ ...clips[0]!, id: 'bin-voice', binItemId: 'voice-item', groupId: null })] } });
+		projectBin: { clips: [createAudioClip({ ...clips[0], id: 'bin-voice', binItemId: 'voice-item', groupId: null })] } });
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name });
 	for (const source of sources) {
 		const writer = await store.beginSourceWrite(source.storageKey, source);
@@ -44,7 +44,7 @@ for (const [grouped, lockedPeer] of [[true, false], [false, false], [true, true]
 	const after: unknown = controller.project; assert.ok(validateSoundscaperProject(after));
 	assert.deepEqual(after.clips.map(clip => clip.id), ['music']);
 	assert.deepEqual(after.clips[0], before.clips.find(clip => clip.id === 'music'));
-	assert.deepEqual(after.sources.map(source => source.id), [after.clips[0]!.sourceId]);
+	assert.deepEqual(after.sources.map(source => source.id), [after.clips[0].sourceId]);
 	await controller.actions.project.flush(); const saved: unknown = await store.loadProject(after.id);
 	assert.ok(validateSoundscaperProject(saved)); assert.deepEqual(saved.clips, after.clips);
 	controller.actions.edit.undo(); assert.deepEqual(controller.project?.clips, before.clips);

@@ -36,7 +36,7 @@ async function pressGridKey(request: KeyRequest) {
 			onDeleteNotes={ids => { result.deleted.push(ids); }}
 			onSelectNotes={(ids, additive) => { result.selected.push({ ids, additive }); }}
 			onDeselectAll={noop} onScrollYChange={noop} />));
-		await act(async () => reactProps(dom.one('[tabindex="0"]')).onKeyDown!({
+		await act(async () => reactProps(dom.one('[tabindex="0"]')).onKeyDown({
 			ctrlKey: false, metaKey: false, altKey: false, shiftKey: false, defaultPrevented: false, ...request,
 			preventDefault() { result.prevented = true; }, stopPropagation() { result.stopped = true; },
 		}));

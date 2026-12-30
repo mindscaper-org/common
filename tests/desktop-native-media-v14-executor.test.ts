@@ -60,7 +60,7 @@ test('a carrier-owned image-sequence source requires no original-body grant', as
 function sequenceExecutionFixture() {
 	const profile = FRAMESCAPER_NATIVE_MEDIA_PROJECT_RUNTIME_PROFILE;
 	const options = framescaperV20Options();
-	const source = (options.sources as Record<string, unknown>[])[0]!;
+	const source = (options.sources as Record<string, unknown>[])[0];
 	const characteristics = createUnreportedVideoSourceCharacteristicsV25();
 	const packSha256 = 'aa'.repeat(32);
 	const inventorySha256 = 'bb'.repeat(32);

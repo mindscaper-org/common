@@ -31,7 +31,7 @@ for (const id of ['iXML', 'cue ', 'cart']) test(`oversized optional WAV ${id} ca
 	assert.equal(marker && typeof marker === 'object' && 'label' in marker ? marker.label : undefined, id === 'cue ' ? undefined : 'Retained cue');
 	assert.ok(descriptor.metadataWarnings.some(warning => /omitted|ignored/iu.test(warning.message)));
 	const actual: number[] = [];
-	await streamWavBlobPcm(file, { descriptor, onChunk(channels: Float32Array[]) { actual.push(...channels[0]!); } });
+	await streamWavBlobPcm(file, { descriptor, onChunk(channels: Float32Array[]) { actual.push(...channels[0]); } });
 	assert.deepEqual(actual, [...samples]);
 });
 

@@ -51,7 +51,7 @@ test('Motion stable retains one source-bound production browser artifact and ver
 	assert.doesNotMatch(web + deploy, /\.wrangler\/browser-products|127\.0\.0\.1/u);
 	assert.equal([...workflow.matchAll(/contents: write/gu)].length, 2);
 	for (const match of workflow.matchAll(/uses: (\S+)/gu)) {
-		assert.ok(match[1]!.startsWith('./') || /@[a-f\d]{40}$/u.test(match[1]!), match[1]);
+		assert.ok(match[1].startsWith('./') || /@[a-f\d]{40}$/u.test(match[1]), match[1]);
 	}
 });
 

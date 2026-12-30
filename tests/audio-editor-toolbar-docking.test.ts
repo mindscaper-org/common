@@ -46,7 +46,7 @@ test('toolbar docks on all four edges and remembers the released placement', () 
 		f.session.move({ x, y });
 		assert.equal(f.state().dock, dock);
 		f.session.finish();
-		assert.equal(JSON.parse(f.writes[0]!).dock, dock);
+		assert.equal(JSON.parse(f.writes[0]).dock, dock);
 		f.session.dispose();
 	}
 });

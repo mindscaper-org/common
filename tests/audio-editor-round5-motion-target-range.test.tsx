@@ -38,7 +38,7 @@ test('a tracking target appearing in the mounted finishing dialog initializes it
 		await act(async () => { render(); });
 		let inputs = dom.container.querySelectorAll('[data-timecode-direct-entry="true"]');
 		assert.deepEqual(inputs.map(input => input.value), ['0', '32']);
-		await act(async () => { reactProps(inputs[1]!).onChange?.({ currentTarget: { valueAsNumber: 20 } }); });
+		await act(async () => { reactProps(inputs[1]).onChange?.({ currentTarget: { valueAsNumber: 20 } }); });
 		targets = [{ ...target }]; project = { ...project };
 		await act(async () => { render(); });
 		inputs = dom.container.querySelectorAll('[data-timecode-direct-entry="true"]');

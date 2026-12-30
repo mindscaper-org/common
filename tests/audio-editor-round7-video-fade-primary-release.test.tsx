@@ -54,7 +54,7 @@ for (const edge of ['in', 'out'] as const) {
 					await act(async () => { reactProps(fade).onPointerUp?.({ ...final, buttons: 0 }); });
 				}
 				assert.equal(commits.length, 1);
-				const keyframes = normalizeVideoKeyframeCurves(commits[0]!.keyframes,
+				const keyframes = normalizeVideoKeyframeCurves(commits[0].keyframes,
 					{ duration: clip.sequenceFrameCount, composition: clip.videoComposition, videoEffects: [] });
 				const envelope = readVideoFadeEnvelope({ ...clip, videoKeyframes: keyframes });
 				assert.equal(edge === 'in' ? envelope?.fadeInFrames : envelope?.fadeOutFrames, 15);

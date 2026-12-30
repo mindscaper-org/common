@@ -17,8 +17,8 @@ function amplitude(samples: Float32Array, frequency: number, first: number, last
 	let real = 0, imaginary = 0;
 	for (let frame = first; frame < last; frame++) {
 		const angle = 2 * Math.PI * frequency * frame / 48_000;
-		real += samples[frame]! * Math.cos(angle);
-		imaginary += samples[frame]! * Math.sin(angle);
+		real += samples[frame] * Math.cos(angle);
+		imaginary += samples[frame] * Math.sin(angle);
 	}
 	return 2 * Math.hypot(real, imaginary) / (last - first);
 }
@@ -34,7 +34,7 @@ async function join(nativeSide: 'copied' | 'existing' | 'neutral', reversed = fa
 	const channels = new Map(sources.map(source => [source.id, createFixtureSamples(source.frameCount, (frame) => source.id === (nativeSide === 'neutral' ? 'copied' : nativeSide)
 			? Math.sin(2 * Math.PI * frequency * frame / source.sampleRate) * 0.35 : 0)]));
 	const before = [...channels.values()].map(values => values.slice());
-	const existing = sources[0]!, copied = sources[1]!;
+	const existing = sources[0], copied = sources[1];
 	const document = createCurrentAudioEditorProject({ id: 'native-paste', now: '2026-10-08T10:00:00Z',
 		sources, clips: [createAudioClip({ id: 'clip', sourceId: existing.id, sourceDurationFrames: existing.frameCount,
 			durationFrames: frames })], tracks: [createAudioTrack({ id: 'track', clipIds: ['clip'] })] });
@@ -56,7 +56,7 @@ async function join(nativeSide: 'copied' | 'existing' | 'neutral', reversed = fa
 		persistDerivedSource(template: ControllerSource, values, name) {
 			rendered.push(values);
 			return Promise.resolve({ source: { ...template, id: 'joined', storageKey: 'joined', name,
-				frameCount: values[0]!.length }, buffer: null, channels: values });
+				frameCount: values[0].length }, buffer: null, channels: values });
 		},
 		rollbackDerivedSources: () => Promise.resolve(),
 	};
@@ -70,8 +70,8 @@ async function join(nativeSide: 'copied' | 'existing' | 'neutral', reversed = fa
 	assert.equal(commits.length, 1);
 	assert.equal(rendered.length, 1);
 	assert.deepEqual([...channels.values()], before, 'the original immutable PCM remains intact');
-	assert.equal(rendered[0]![0]!.length, frames + durationFrames);
-	return rendered[0]![0]!;
+	assert.equal(rendered[0][0].length, frames + durationFrames);
+	return rendered[0][0];
 }
 
 for (const side of ['copied', 'existing'] as const) {

@@ -218,7 +218,7 @@ function onlyBlurListener(
 	listeners: ReadonlySet<EventListenerOrEventListenerObject>,
 ): EventListenerOrEventListenerObject {
 	assert.equal(listeners.size, 1);
-	return [...listeners][0]!;
+	return [...listeners][0];
 }
 
 function pointerEvent(

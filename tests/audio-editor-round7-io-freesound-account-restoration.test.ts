@@ -28,7 +28,7 @@ for (const expired of changeAccount ? [false, true] : [false]) test(`${origin} p
 			} } });
 			if (path.endsWith('/uploads/pending') && ++requests === 1) {
 				firstRequested();
-				return new Promise<Response>(resolve => { releaseFirst = resolve; });
+				return new Promise(resolve => { releaseFirst = resolve; });
 			}
 			return pendingResponse('new-account-take.wav');
 		},

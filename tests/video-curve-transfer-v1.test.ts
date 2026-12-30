@@ -23,29 +23,29 @@ test('all256 point samples agree with independent adaptive rational interpolatio
 		const transfer = createCurvesTransferV1(prepareCurvesEffectV1({ id: 'p', type: 'point-curves-v1', enabled: true, params }));
 		const curves = CHANNELS.map(channel => (params[channel] ?? identity) as VideoCurvePointsV1);
 		for (let byte = 0; byte < 256; byte++) {
-			const master = pointSample(byte, curves[0]!);
-			assert.deepEqual([...transfer.subarray(byte * 4, byte * 4 + 4)], [pointSample(master, curves[1]!),
-				pointSample(master, curves[2]!), pointSample(master, curves[3]!), 255]);
+			const master = pointSample(byte, curves[0]);
+			assert.deepEqual([...transfer.subarray(byte * 4, byte * 4 + 4)], [pointSample(master, curves[1]),
+				pointSample(master, curves[2]), pointSample(master, curves[3]), 255]);
 		}
 	}
 });
 
 test('all256 parametric samples agree with independent gain/split arithmetic for fractional/extreme controls and either chain order', () => {
 	for (const splits of [[0.25, 0.5, 0.75], [0.1, 0.6, 0.9], [0.49999999999999994, 0.5, 0.5000000000000001]]) {
-		const params: Record<string, number> = { shadowSplit: splits[0]!, midtoneSplit: splits[1]!, highlightSplit: splits[2]! };
+		const params: Record<string, number> = { shadowSplit: splits[0], midtoneSplit: splits[1], highlightSplit: splits[2] };
 		CHANNELS.forEach((channel, index) => REGIONS.forEach((region, n) => {
-			params[`${channel}${region}`] = [100, -100, 12.5, -37.125, 33.3, -73.25][(index + n) % 6]!;
+			params[`${channel}${region}`] = [100, -100, 12.5, -37.125, 33.3, -73.25][(index + n) % 6];
 		}));
 		const prepared = prepareCurvesEffectV1({ id: 'q', type: 'parametric-curves-v1', enabled: true, params }), transfer = createCurvesTransferV1(prepared);
 		const curves = CHANNELS.map(channel => parametricPoints(params, channel));
 		for (let byte = 0; byte < 256; byte++) {
-			const master = rationalSample(byte, curves[0]!);
-			assert.deepEqual([...transfer.subarray(byte * 4, byte * 4 + 4)], [rationalSample(master, curves[1]!),
-				rationalSample(master, curves[2]!), rationalSample(master, curves[3]!), 255]);
+			const master = rationalSample(byte, curves[0]);
+			assert.deepEqual([...transfer.subarray(byte * 4, byte * 4 + 4)], [rationalSample(master, curves[1]),
+				rationalSample(master, curves[2]), rationalSample(master, curves[3]), 255]);
 		}
 		const inversion = createCurvesTransferV1({ id: 'p', type: 'point-curves-v1', enabled: true,
 			params: { master: [{ x: 0, y: 1 }, { x: 1, y: 0 }] } });
-		assert.notEqual(transfer[inversion[64 * 4]! * 4], inversion[transfer[64 * 4]! * 4], 'Authored curve order remains visible.');
+		assert.notEqual(transfer[inversion[64 * 4] * 4], inversion[transfer[64 * 4] * 4], 'Authored curve order remains visible.');
 	}
 });
 
@@ -70,20 +70,20 @@ function pointSample(byte: number, points: VideoCurvePointsV1): number {
 	return rationalSample(byte, points.map(point => [fromFloat(point.x), fromFloat(point.y)] as const));
 }
 function parametricPoints(params: Readonly<Record<string, number>>, channel: string): readonly (readonly [Fraction, Fraction])[] {
-	const edges = [zero, fromFloat(params.shadowSplit!), fromFloat(params.midtoneSplit!), fromFloat(params.highlightSplit!), one];
+	const edges = [zero, fromFloat(params.shadowSplit), fromFloat(params.midtoneSplit), fromFloat(params.highlightSplit), one];
 	const points: (readonly [Fraction, Fraction])[] = [[zero, zero]];
 	for (let n = 0; n < 4; n++) {
-		const x = divide(add(edges[n]!, edges[n + 1]!), [2n, 1n]), remainder = subtract(one, x);
+		const x = divide(add(edges[n], edges[n + 1]), [2n, 1n]), remainder = subtract(one, x);
 		const distance = compare(x, remainder) < 0 ? x : remainder;
-		const gain: Fraction = [BigInt(Math.round(params[`${channel}${REGIONS[n]!}`]! / 100 * 65536)), 65536n];
+		const gain: Fraction = [BigInt(Math.round(params[`${channel}${REGIONS[n]}`] / 100 * 65536)), 65536n];
 		points.push([x, add(x, multiply(gain, distance))]);
 	}
 	points.push([one, one]); return points;
 }
 function rationalSample(byte: number, points: readonly (readonly [Fraction, Fraction])[]): number {
 	const position: Fraction = [BigInt(byte), 255n]; let right = 1;
-	while (right < points.length - 1 && compare(points[right]![0], position) < 0) right++;
-	const [a, b] = [points[right - 1]!, points[right]!];
+	while (right < points.length - 1 && compare(points[right][0], position) < 0) right++;
+	const [a, b] = [points[right - 1], points[right]];
 	const result = add(a[1], multiply(subtract(b[1], a[1]), divide(subtract(position, a[0]), subtract(b[0], a[0]))));
 	const scaled = multiply(result, [255n, 1n]); return Number((2n * scaled[0] + scaled[1]) / (2n * scaled[1]));
 }

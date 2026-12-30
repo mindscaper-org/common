@@ -50,7 +50,7 @@ test('a peak past the first Audacity block never reaches the head of the selecti
 	let worstIndex = 0;
 	let worstDifference = 0;
 	for (let index = 0; index < SAMPLE_RATE; index += 1) {
-		const difference = Math.abs(clean[index]! - late[index]!);
+		const difference = Math.abs(clean[index] - late[index]);
 		if (difference > worstDifference) {
 			worstDifference = difference;
 			worstIndex = index;
@@ -65,7 +65,7 @@ test('a peak past the first Audacity block never reaches the head of the selecti
 test('a peak inside the first Audacity block still seeds the follower', () => {
 	const clean = render(tone());
 	const near = render(withBurstAt(24_000));
-	const ratio = near[50]! / clean[50]!;
+	const ratio = near[50] / clean[50];
 	assert.ok(
 		ratio < 0.9,
 		`a burst inside the seed window must duck the head, but the gain ratio was ${ratio}`,

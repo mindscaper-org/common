@@ -36,7 +36,7 @@ function fixture() {
 test('completed effect workers are reused, bound messages to each request, and retire on cancellation', async () => {
 	const f = fixture();
 	const first = f.service.runSelectionEffectWorker(f.request);
-	const worker = f.workers[0]!;
+	const worker = f.workers[0];
 	const oldId = worker.request.requestId;
 	worker.result();
 	await first;

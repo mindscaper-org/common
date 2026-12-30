@@ -245,7 +245,7 @@ test('project activation joins every superseded Scape inspection before project 
 	const secondCleanup = deferred<string>();
 	const signals: AbortSignal[] = [];
 	let calls = 0;
-	const inspection = createScapeInspectionService<string>({
+	const inspection = createScapeInspectionService({
 		lifetime: fixture.lifetime,
 		scapeInspectionQuiescence: fixture.scapeInspectionQuiescence,
 		store: null,
@@ -295,7 +295,7 @@ test('direct project activation fences and joins Scape inspection cleanup', asyn
 	const started = deferred<void>();
 	const cleanup = deferred<string>();
 	const capture: { signal: AbortSignal | null } = { signal: null };
-	const inspection = createScapeInspectionService<string>({
+	const inspection = createScapeInspectionService({
 		lifetime: fixture.lifetime,
 		scapeInspectionQuiescence: fixture.scapeInspectionQuiescence,
 		store: null,
@@ -332,7 +332,7 @@ test('Scape cleanup failure rejects activation before project work and releases 
 	);
 	let calls = 0;
 	const capture: { signal: AbortSignal | null } = { signal: null };
-	const inspection = createScapeInspectionService<string>({
+	const inspection = createScapeInspectionService({
 		lifetime: fixture.lifetime,
 		scapeInspectionQuiescence: fixture.scapeInspectionQuiescence,
 		store: null,
@@ -386,7 +386,7 @@ test('queued project switches keep Scape inspection fenced until the last switch
 		}
 	});
 	let inspectionCalls = 0;
-	const inspection = createScapeInspectionService<string>({
+	const inspection = createScapeInspectionService({
 		lifetime: fixture.lifetime,
 		scapeInspectionQuiescence: fixture.scapeInspectionQuiescence,
 		store: null,

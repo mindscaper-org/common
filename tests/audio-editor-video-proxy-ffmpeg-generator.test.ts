@@ -109,7 +109,7 @@ test('the generator runs the shipped recipe over the leased original', async () 
 	// And the command is the shipped one, aimed at the paths the lease handed
 	// out. A generator building its own arguments would be a second recipe that
 	// nothing tested against the pinned core.
-	const input = [...harness.written.keys()][0]!;
+	const input = [...harness.written.keys()][0];
 	assert.deepEqual(
 		harness.execArgs(),
 		buildVideoProxyGenerationArgs({ inputPath: input, outputPath: `${input}-proxy.mp4`, timescale: 1000, finalFrameDurationTicks: 70n }),

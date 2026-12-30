@@ -34,6 +34,6 @@ test('the native recovery save chooser checks the destination before granting a 
 	await handlers.get('save')!({}, { purpose: 'audacity-recovery', suggestedName: 'Recovered.aup4' });
 	assert.deepEqual(checks, ['/recovered.aup4']);
 	assert.equal(granted.length, 1);
-	await granted[0]!.beforeCommit();
+	await granted[0].beforeCommit();
 	assert.deepEqual(checks, ['/recovered.aup4', '/recovered.aup4']);
 });

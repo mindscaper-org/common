@@ -34,8 +34,8 @@ test('browser MPEG layers use audited PCM while source preferences and desktop n
 		let frames = 0;
 		let energy = 0;
 		await layer2.stream({ chunkFrames: 16_384, onChunk(channels) {
-			frames += channels[0]!.length;
-			for (const value of channels[0]!) energy += value * value;
+			frames += channels[0].length;
+			for (const value of channels[0]) energy += value * value;
 		} });
 		assert.equal(frames, layer2.descriptor.frameCount);
 		assert.ok(energy > 100);
@@ -46,9 +46,9 @@ test('browser MPEG layers use audited PCM while source preferences and desktop n
 		assert.equal(layer3.descriptor.channelCount, 2);
 		assert.equal(layer3.descriptor.frameCount, 48_000);
 		await layer3.stream({ chunkFrames: 16_384, onChunk(channels) {
-			assert.equal(channels.length, 2); assert.ok(channels[0]!.length <= 16_384);
-			frames += channels[0]!.length;
-			for (const value of channels[0]!) energy += value * value;
+			assert.equal(channels.length, 2); assert.ok(channels[0].length <= 16_384);
+			frames += channels[0].length;
+			for (const value of channels[0]) energy += value * value;
 		} });
 		assert.equal(frames, 48_000); assert.ok(energy > 100); assert.equal(nativeConstructors, 0);
 		// An equal-valued fresh config outside the importer cannot inherit its source preference.
@@ -102,7 +102,7 @@ test('small desktop LayerII imports use the capped utility port after admission 
 		assert.equal(utilityCalls, 0, 'Utility PCM allocation waits until after importer preflight');
 		let importedFrames = 0;
 		await prepared.stream({ chunkFrames: 16_384, onChunk(channels) {
-			assert.ok(channels[0]!.length <= 16_384); importedFrames += channels[0]!.length;
+			assert.ok(channels[0].length <= 16_384); importedFrames += channels[0].length;
 		} });
 		assert.equal(importedFrames, expectedFrames);
 		assert.equal(utilityCalls, 1);

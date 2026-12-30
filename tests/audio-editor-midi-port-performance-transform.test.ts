@@ -15,7 +15,7 @@ async function transformed(kind: 'reversed' | 'looped', performance: boolean) {
 			{ frame: 14_000, status: 255, metaType: 0x21, data: [0] }],
 	}] }), { sampleRate: 8000 });
 	const created = await f.service.importDocument(imported);
-	f.apply({ type: 'clip/update', clipId: created[0]!.clipId, changes: kind === 'reversed'
+	f.apply({ type: 'clip/update', clipId: created[0].clipId, changes: kind === 'reversed'
 		? { reversed: true } : { loop: { periodFrames: 16_000, durationFrames: 32_000 } } });
 	assert.ok(validateAudioEditorProjectV17(f.project()));
 	return f;

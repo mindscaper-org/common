@@ -64,7 +64,7 @@ test('mixed durable media is deterministically discarded without a partial proje
 	const envelope = stagedEnvelope();
 	const fixture = await recoveryFixture({
 		envelope,
-		media: [envelope.entries[0]!.journal.binding],
+		media: [envelope.entries[0].journal.binding],
 	});
 	const plan = await fixture.service.recover({ currentGeneration: 7, decision: 'recover' });
 
@@ -301,7 +301,7 @@ function publishedEnvelope(): TakeCycleRecoveryEnvelope {
 	for (let entryIndex = 0; entryIndex < envelope.entries.length; entryIndex += 1) {
 		envelope = transitionTakeCycleRecoveryEnvelopeMedia(envelope, {
 			entryIndex, currentGeneration: 7,
-			evidence: envelope.entries[entryIndex]!.journal.binding,
+			evidence: envelope.entries[entryIndex].journal.binding,
 		});
 	}
 	return envelope;

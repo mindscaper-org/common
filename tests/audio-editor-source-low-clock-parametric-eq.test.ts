@@ -103,7 +103,7 @@ test('Source Editor Parametric EQ filters exactly the selected frames at the nat
 	const originalChunk = await store.readSourceChunk(original.storageKey, 0);
 	assertPcmSamplesEqual(originalChunk?.channels[0], channel);
 	assertPcmSamplesEqual(chunk?.channels[0], Float32Array.from(channel, (value, frame) => (
-		frame >= startFrame && frame < endFrame ? reference[frame]! : value
+		frame >= startFrame && frame < endFrame ? reference[frame] : value
 	)));
 	controller.actions.edit.undo();
 	assert.equal(controller.project?.clips[0]?.sourceId, original.id);
@@ -127,9 +127,9 @@ test('buffered Parametric EQ retains matched filter shape and effective cutoff n
 			outputGain, bands: bands.map((band, index) => ({ ...band, frequency: frequencies[index] })),
 		}, { wasmModule });
 		const filtered: Float32Array[] = await applyAudioSelectionEffectAsync('eq', channels, rate, params, { wasmModule });
-		assertPcmSamplesEqual(filtered[0], reference[0]!, `${rate} Hz filtered audio`);
-		assertPcmSamplesEqual(filtered[1], channels[1]!, `${rate} Hz silent channel`);
-		assert.ok(filtered[0]!.some((sample, frame) => Math.abs(sample - channels[0]![frame]! * gainMultiplier) > 0.015));
+		assertPcmSamplesEqual(filtered[0], reference[0], `${rate} Hz filtered audio`);
+		assertPcmSamplesEqual(filtered[1], channels[1], `${rate} Hz silent channel`);
+		assert.ok(filtered[0].some((sample, frame) => Math.abs(sample - channels[0][frame] * gainMultiplier) > 0.015));
 	}
 	assert.deepEqual(params, untouched);
 });
@@ -168,6 +168,6 @@ for (const { rate, coreRate, effectiveCutoff } of [
 	assert.ok(reference);
 	const chunk = await store.readSourceChunk(rendered.storageKey, 0);
 	assertPcmSamplesEqual(chunk?.channels[0], Float32Array.from(sourcePcm, (sample, frame) => (
-		frame >= startFrame && frame < endFrame ? reference[frame]! : sample
+		frame >= startFrame && frame < endFrame ? reference[frame] : sample
 	)));
 });

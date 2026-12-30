@@ -53,18 +53,18 @@ function originalFixture(keyMuted: boolean, pairMuted: boolean, position: Positi
 	const firstOpen = Math.ceil(Math.asin(10 ** (-30 / 20) / (.5 * keyGain)) / (2 * Math.PI * 880 / RATE));
 	const left = Float32Array.from(programmeInput, (sample, frame) => sample * (closed || frame < firstOpen ? .0001 : 1));
 	const before = createFixtureArray(2, () => createFixtureSamples(FRAMES, (frame) =>
-		((pairMuted ? 0 : left[frame]! + partner[frame]!) + (keyMuted ? 0 : key[frame]!)) * Math.SQRT1_2));
+		((pairMuted ? 0 : left[frame] + partner[frame]) + (keyMuted ? 0 : key[frame])) * Math.SQRT1_2));
 	const delivered = (muted: boolean) => [left, partner].map(channel => Float32Array.from(channel, (sample, frame) =>
-		(muted ? 0 : sample) + (keyMuted ? 0 : key[frame]! * Math.SQRT1_2)));
+		(muted ? 0 : sample) + (keyMuted ? 0 : key[frame] * Math.SQRT1_2)));
 	return { project, inputs, printed: [left, partner], before, delivered, closed };
 }
 
 function assertProgramme(actual: readonly Float32Array[], expected: readonly Float32Array[], label: string) {
 	assert.equal(actual.length, 2, `${label} channel count`);
 	for (let channel = 0; channel < 2; channel++) {
-		assert.equal(actual[channel]!.length, FRAMES, `${label} frame count`);
-		for (let frame = 0; frame < FRAMES; frame++) if (!(Math.abs(actual[channel]![frame]! - expected[channel]![frame]!) < 1e-7))
-			assert.fail(`${label} channel${channel}/frame${frame}: ${actual[channel]![frame]} versus ${expected[channel]![frame]}`);
+		assert.equal(actual[channel].length, FRAMES, `${label} frame count`);
+		for (let frame = 0; frame < FRAMES; frame++) if (!(Math.abs(actual[channel][frame] - expected[channel][frame]) < 1e-7))
+			assert.fail(`${label} channel${channel}/frame${frame}: ${actual[channel][frame]} versus ${expected[channel][frame]}`);
 	}
 }
 
@@ -72,7 +72,7 @@ function programmeAmplitude(samples: Float32Array) {
 	let sine = 0, cosine = 0;
 	for (let frame = 9600; frame < 76_800; frame++) {
 		const phase = 2 * Math.PI * 440 * frame / RATE;
-		sine += samples[frame]! * Math.sin(phase); cosine += samples[frame]! * Math.cos(phase);
+		sine += samples[frame] * Math.sin(phase); cosine += samples[frame] * Math.cos(phase);
 	}
 	return 2 * Math.hypot(sine, cosine) / 67_200;
 }
@@ -120,7 +120,7 @@ for (const [keyMuted, pairMuted, position] of PROFILES) {
 				} finally { await renderer.dispose(); }
 			};
 			const before = await render(); assertProgramme(before, fixture.before, 'independent original output');
-			const beforeAmplitude = programmeAmplitude(before[0]!);
+			const beforeAmplitude = programmeAmplitude(before[0]);
 			assert.ok(fixture.closed || pairMuted ? beforeAmplitude < .00002 : beforeAmplitude > .03);
 			controller.actions.timeline.selectClip('programme-clip');
 			const baseline = clipboardProject(controller.project), history = controller.getSnapshot().history.undoEntries.length;
@@ -143,7 +143,7 @@ for (const [keyMuted, pairMuted, position] of PROFILES) {
 			if (pairMuted) controller.actions.track.update('programme', { mute: false });
 			const final = clipboardProject(controller.project), after = await render();
 			assertProgramme(after, fixture.delivered(false), 'independent stereo output after Unmute');
-			const afterAmplitude = programmeAmplitude(after[0]!);
+			const afterAmplitude = programmeAmplitude(after[0]);
 			assert.ok(fixture.closed ? afterAmplitude < .00002 : afterAmplitude > .03);
 			if (pairMuted) controller.actions.edit.undo();
 			controller.actions.edit.undo();

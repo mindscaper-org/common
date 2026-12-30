@@ -22,7 +22,7 @@ test('switching away from a recorded project retires its old Punch Again target'
 		const trackId = project.tracks?.[0]?.id;
 		assert.ok(trackId);
 		await controller.actions.recording.start({ trackId });
-		await created[0]!.onChunk({ frameStart: 0, frames: 4096, channels: [new Float32Array(4096).fill(.25)] });
+		await created[0].onChunk({ frameStart: 0, frames: 4096, channels: [new Float32Array(4096).fill(.25)] });
 		await controller.actions.recording.stop();
 		assert.equal(controller.getSnapshot().recordingOptions.canPunchAgain, true);
 		await controller.actions.project.create();

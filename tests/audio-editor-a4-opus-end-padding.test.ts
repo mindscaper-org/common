@@ -43,7 +43,7 @@ test('unknown-size live Segment and Cluster retain the same final packet authori
 	const bytes = new Uint8Array(await opusPaddingAvFixture().arrayBuffer());
 	for (const marker of [[0x18, 0x53, 0x80, 0x67], [0x1f, 0x43, 0xb6, 0x75]]) {
 		const index = Buffer.from(bytes).lastIndexOf(Buffer.from(marker)); assert.ok(index > 0);
-		let width = 1; while (!(bytes[index + 4]! & (1 << (8 - width)))) width++;
+		let width = 1; while (!(bytes[index + 4] & (1 << (8 - width)))) width++;
 		bytes.fill(255, index + 4, index + 4 + width); bytes[index + 4] = 2 ** (9 - width) - 1;
 	}
 	assert.equal(await readMatroskaOpusEndPadding(new Blob([bytes]), 2), 648);
@@ -78,6 +78,6 @@ for (const duration of [4, 9, 12]) test(`Opus padding preserves a picture window
 		openSession: () => Promise.resolve({ sampleRate: 48_000, channelCount: 1, timelineOrigin: 0, endPaddingFrames: 2,
 			samples, dispose() { disposed++; } }),
 	});
-	assert.deepEqual([...decoded.channels[0]!], createFixtureArray(duration, (index) => index < 10 ? index + 1 : 0));
+	assert.deepEqual([...decoded.channels[0]], createFixtureArray(duration, (index) => index < 10 ? index + 1 : 0));
 	assert.equal(disposed, 1); assert.equal(closed, duration === 4 ? 2 : 3);
 });

@@ -28,7 +28,7 @@ for (const arch of ['x64', 'arm64']) {
 				if (args.some(argument => argument.endsWith('desktop-prepare.mjs'))) return;
 				invocations += 1;
 				assert.equal(args[0], '--import');
-				const { stdout } = await execute(command, [args[0], args[1]!, '--input-type=module', '--eval',
+				const { stdout } = await execute(command, [args[0], args[1], '--input-type=module', '--eval',
 					'process.stdout.write(globalThis.__nightlyPreloadUrl);'], { cwd: root });
 				assert.equal(stdout, pathToFileURL(preload).href);
 				assert.equal(args[1], stdout);

@@ -86,7 +86,7 @@ for (const [metronomeEnabled, transportRate] of [[true, 1], [false, 1], [true, 2
 			'the visible playhead must advance with capture after backing playback ends');
 		const afterEnd = clicks.filter(when => when >= 31);
 		assert.ok(afterEnd.length >= 3, 'the metronome must continue beyond backing playback');
-		assert.ok(Math.abs(afterEnd[1]! - afterEnd[0]! - 0.5 / transportRate) < 1e-7, 'click spacing follows capture speed');
+		assert.ok(Math.abs(afterEnd[1] - afterEnd[0] - 0.5 / transportRate) < 1e-7, 'click spacing follows capture speed');
 		for (const when of clicks) {
 			const beat: number = (when - audibleStart) * 2 * transportRate;
 			assert.ok(Math.abs(beat - Math.round(beat)) < 1e-7,

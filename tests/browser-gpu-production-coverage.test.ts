@@ -50,14 +50,14 @@ test('map presence and module initialization alone never qualify built GPU execu
 
 test('uncalled GPU functions remain zero despite an executed landing or module profile', async context => {
 	const f = await fixture(context);
-	for (const entry of f.profile.result) entry.functions[1]!.ranges[0]!.count = 0;
+	for (const entry of f.profile.result) entry.functions[1].ranges[0].count = 0;
 	await assert.rejects(assertBuiltLightscaperGpuCoverage(f.profile, f.options), /executed|GPU|coverage/iu);
 });
 
 test('helper copies and nonbuilt paths cannot satisfy either shipped owner', async context => {
 	const f = await fixture(context);
 	for (const entry of f.profile.result) {
-		const map = f.profile['source-map-cache'][entry.url]!; delete f.profile['source-map-cache'][entry.url];
+		const map = f.profile['source-map-cache'][entry.url]; delete f.profile['source-map-cache'][entry.url];
 		entry.url = pathToFileURL(join(f.root, '__observer.js')).href; f.profile['source-map-cache'][entry.url] = map;
 	}
 	await assert.rejects(assertBuiltLightscaperGpuCoverage(f.profile, f.options), /executed|GPU|coverage/iu);
@@ -66,7 +66,7 @@ test('helper copies and nonbuilt paths cannot satisfy either shipped owner', asy
 /** Use the actual build owner, which removes text and preserves its exact SHA. */
 function relocateFixtureMaps(f: Awaited<ReturnType<typeof fixture>>): void {
 	for (const entry of f.profile.result) {
-		const map = f.profile['source-map-cache'][entry.url]!.data;
+		const map = f.profile['source-map-cache'][entry.url].data;
 		const relocated = absoluteSourceMapSources(map, join(f.outputDirectory, 'assets'), f.root);
 		assert.equal(relocated.sourcesContent, undefined); assert.deepEqual(relocated.sources, map.sources);
 		const digests: unknown = relocated.x_soundscaper_source_sha256; assert.ok(Array.isArray(digests));
@@ -90,7 +90,7 @@ async function transferFixtureMaps(f: Awaited<ReturnType<typeof fixture>>): Prom
 	for (const [index, source] of SOURCES.entries()) {
 		const producerSource = join(f.root, 'producer-checkout', source);
 		await ensureTestFileParent(producerSource); await writeFile(producerSource, CODE);
-		f.profile['source-map-cache'][f.profile.result[index]!.url]!.data.sources = [pathToFileURL(producerSource).href];
+		f.profile['source-map-cache'][f.profile.result[index].url].data.sources = [pathToFileURL(producerSource).href];
 	}
 	relocateFixtureMaps(f);
 }
@@ -106,13 +106,13 @@ test('transferred build maps authenticate executed GPU owners from a different c
 
 test('transferred maps still reject changed consumer source bytes', async context => {
 	const f = await fixture(context); await transferFixtureMaps(f);
-	await writeFile(join(f.root, SOURCES[0]!), CODE.replace('return 7', 'return 8'));
+	await writeFile(join(f.root, SOURCES[0]), CODE.replace('return 7', 'return 8'));
 	await assert.rejects(assertBuiltLightscaperGpuCoverage(f.profile, f.options), /source.*bytes|build-time|digest/iu);
 });
 
 test('transferred maps still reject conflicting embedded text and missing build digests', async context => {
 	const f = await fixture(context); await transferFixtureMaps(f);
-	const map = f.profile['source-map-cache'][f.profile.result[0]!.url]!.data;
+	const map = f.profile['source-map-cache'][f.profile.result[0].url].data;
 	map.sourcesContent = [CODE.replace('return 7', 'return 8')];
 	await assert.rejects(assertBuiltLightscaperGpuCoverage(f.profile, f.options), /source.*bytes|build-time|digest/iu);
 	delete map.sourcesContent; delete map.x_soundscaper_source_sha256;
@@ -121,11 +121,11 @@ test('transferred maps still reject conflicting embedded text and missing build 
 
 test('transferred maps cannot substitute module initialization or helper copies for built GPU calls', async context => {
 	const f = await fixture(context); await transferFixtureMaps(f);
-	for (const entry of f.profile.result) entry.functions[1]!.ranges[0]!.count = 0;
+	for (const entry of f.profile.result) entry.functions[1].ranges[0].count = 0;
 	await assert.rejects(assertBuiltLightscaperGpuCoverage(f.profile, f.options), /executed broker and WebGL functions/iu);
 	for (const entry of f.profile.result) {
-		entry.functions[1]!.ranges[0]!.count = 1;
-		const map = f.profile['source-map-cache'][entry.url]!; delete f.profile['source-map-cache'][entry.url];
+		entry.functions[1].ranges[0].count = 1;
+		const map = f.profile['source-map-cache'][entry.url]; delete f.profile['source-map-cache'][entry.url];
 		entry.url = pathToFileURL(join(f.root, '__observer.js')).href; f.profile['source-map-cache'][entry.url] = map;
 	}
 	await assert.rejects(assertBuiltLightscaperGpuCoverage(f.profile, f.options), /executed broker and WebGL functions/iu);
@@ -133,7 +133,7 @@ test('transferred maps cannot substitute module initialization or helper copies 
 
 test('a changed checkout owner never authenticates against an earlier relocated build digest', async context => {
 	const f = await fixture(context); relocateFixtureMaps(f);
-	await writeFile(join(f.root, SOURCES[0]!), CODE.replace('return 7', 'return 8'));
+	await writeFile(join(f.root, SOURCES[0]), CODE.replace('return 7', 'return 8'));
 	await assert.rejects(assertBuiltLightscaperGpuCoverage(f.profile, f.options), /source.*bytes|build-time|digest/iu);
 });
 
@@ -175,7 +175,7 @@ test('one actual relocated chunk proves both GPU owners independently while unre
 	} };
 	relocateFixtureMaps(f);
 	assert.ok((await assertBuiltLightscaperGpuCoverage(f.profile, f.options)).every(value => value.executedFunctions > 0 && value.executedStatements > 0));
-	f.profile.result[0]!.functions[2]!.ranges[0]!.count = 0;
+	f.profile.result[0].functions[2].ranges[0].count = 0;
 	await assert.rejects(assertBuiltLightscaperGpuCoverage(f.profile, f.options), /executed broker and WebGL functions/iu);
 });
 
@@ -214,7 +214,7 @@ for (const host of ['pixel-frame-webgl2-current-v1.ts', 'pixel-frame-webgl2-mask
 	void test(`an executed ${host} cannot substitute for unobserved shared GL execution`, async context => {
 		const f = await fixture(context), hostSource = join(f.root, 'src/common/editor/imaging', host);
 		await writeFile(hostSource, CODE);
-		f.profile['source-map-cache'][f.profile.result[1]!.url]!.data.sources = [pathToFileURL(hostSource).href];
+		f.profile['source-map-cache'][f.profile.result[1].url].data.sources = [pathToFileURL(hostSource).href];
 		relocateFixtureMaps(f);
 		await assert.rejects(assertBuiltLightscaperGpuCoverage(f.profile, f.options), /executed broker and WebGL functions/iu);
 	});
@@ -222,6 +222,6 @@ for (const host of ['pixel-frame-webgl2-current-v1.ts', 'pixel-frame-webgl2-mask
 
 for (const index of [0, 1]) void test(`mapped owner ${index} must have its own called function, not just module statements`, async context => {
 	const f = await fixture(context); relocateFixtureMaps(f);
-	f.profile.result[index]!.functions[1]!.ranges[0]!.count = 0;
+	f.profile.result[index].functions[1].ranges[0].count = 0;
 	await assert.rejects(assertBuiltLightscaperGpuCoverage(f.profile, f.options), /executed broker and WebGL functions/iu);
 });

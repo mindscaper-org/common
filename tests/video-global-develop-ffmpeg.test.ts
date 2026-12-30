@@ -43,7 +43,7 @@ test('pinned native WASM executes owning generated graphs against independent gl
 });
 
 test('pinned native WASM agrees byte-exactly for all256 samples, alpha and ordered per-pass quantization', async () => {
-	const source = new Uint8Array(createFixtureArray(256, (n) => [n, (n * 17) % 256, 255 - n, [0,1,127,255][n % 4]!]).flat());
+	const source = new Uint8Array(createFixtureArray(256, (n) => [n, (n * 17) % 256, 255 - n, [0,1,127,255][n % 4]]).flat());
 	for (const effects of [[effect('white-balance-v1')], [effect('tone-ladder-v1')],
 		[effect('white-balance-v1', { temperature: 73, tint: -41 })],
 		[effect('tone-ladder-v1', { exposure: 0.37, contrast: 29, highlights: -63, shadows: 47, whites: 21, blacks: -33 })],

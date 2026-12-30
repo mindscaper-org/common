@@ -21,7 +21,7 @@ test('RPP imports offline audio edits, source trims, item and take gain, track c
 	assert.equal(project.title, 'Podcast');
 	assert.equal(project.sampleRate, 48000);
 	assert.equal(project.clips.length, 1);
-	const clip = project.clips[0]!;
+	const clip = project.clips[0];
 	assert.equal(clip.title, 'Phrase');
 	assert.equal(clip.timelineStartFrame, 24000);
 	assert.equal(clip.sourceStartFrame, 12000);
@@ -29,13 +29,13 @@ test('RPP imports offline audio edits, source trims, item and take gain, track c
 	assert.equal(clip.gain, 0.25);
 	assert.equal(clip.fadeInFrames, 480);
 	assert.equal(clip.fadeOutFrames, 960);
-	assert.equal(project.tracks[0]!.name, 'Dialogue');
-	assert.equal(project.tracks[0]!.gain, 0.5);
-	assert.equal(project.tracks[0]!.pan, -0.5);
+	assert.equal(project.tracks[0].name, 'Dialogue');
+	assert.equal(project.tracks[0].gain, 0.5);
+	assert.equal(project.tracks[0].pan, -0.5);
 	assert.equal(project.master.gain, 0.75);
 	assert.deepEqual(document.tempoMap?.events[0]?.bpm, { num: 100, den: 1 });
-	assert.equal(project.timelineAnnotations[0]!.name, 'Cue');
-	assert.equal(document.media[0]!.path, 'Audio Files/voice.wav');
+	assert.equal(project.timelineAnnotations[0].name, 'Cue');
+	assert.equal(document.media[0].path, 'Audio Files/voice.wav');
 	assert.ok(plan.report.items.some(item => item.code === 'reaper.media-missing'));
 	assert.ok(plan.report.items.some(item => item.code === 'reaper.fade-curve-converted'));
 });
@@ -57,7 +57,7 @@ test('active takes use their own source, offset and gain while retaining item pl
 	assert.equal(clip.title, 'Selected take');
 	assert.deepEqual([clip.timelineStartFrame, clip.durationFrames, clip.sourceStartFrame, clip.sourceDurationFrames], [24000, 24000, 6000, 36000]);
 	assert.deepEqual([clip.gain, clip.inverted, clip.speedRatio, clip.linkPitchAndTempo], [.125, true, 1.5, true]);
-	assert.equal(document.media[0]!.path, 'other.flac');
+	assert.equal(document.media[0].path, 'other.flac');
 	assert.ok(document.issues.some(item => item.code === 'reaper.alternate-takes-omitted'));
 });
 
@@ -65,14 +65,14 @@ test('RPP quoted strings preserve literal Windows paths, alternate quotes, Unico
 	const text = '\uFEFF' + reaperSession().replace('"Dialogue"', "'Dialogue with \"quotes\"'")
 		.replace('"Phrase"', '`Gruß \'voice\'`').replace('Audio Files/voice.wav', 'C:\\Music\\voice.wav').replaceAll('\n', '\r\n');
 	const { document, project } = imported(text);
-	assert.equal(project.tracks[0]!.name, 'Dialogue with "quotes"');
-	assert.equal(project.clips[0]!.title, "Gruß 'voice'");
-	assert.equal(document.media[0]!.path, 'C:\\Music\\voice.wav');
+	assert.equal(project.tracks[0].name, 'Dialogue with "quotes"');
+	assert.equal(project.clips[0].title, "Gruß 'voice'");
+	assert.equal(document.media[0].path, 'C:\\Music\\voice.wav');
 });
 
 test('RPP media filenames retain literal hash, percent and question mark characters', () => {
 	const { document } = imported(reaperSession().replace('voice.wav', 'voice%20#1?.wav'));
-	assert.equal(document.media[0]!.name, 'voice%20#1?.wav');
+	assert.equal(document.media[0].name, 'voice%20#1?.wav');
 });
 
 test('repeated audio sources share one source, empty tracks survive and mute/solo are retained', () => {
@@ -83,16 +83,16 @@ test('repeated audio sources share one source, empty tracks survive and mute/sol
 	assert.equal(document.media.length, 1);
 	assert.equal(project.sources.length, 1);
 	assert.equal(project.tracks.length, 2);
-	assert.equal(project.tracks[0]!.mute, true);
-	assert.equal(project.tracks[0]!.solo, true);
-	assert.equal(project.clips[0]!.gain, 0);
-	assert.equal(project.clips[1]!.timelineStartFrame, 96000);
+	assert.equal(project.tracks[0].mute, true);
+	assert.equal(project.tracks[0].solo, true);
+	assert.equal(project.clips[0].gain, 0);
+	assert.equal(project.clips[1].timelineStartFrame, 96000);
 });
 
 test('sample clocks round once, scientific notation is accepted and an unspecified sample rate is reported', () => {
 	const { project } = imported(reaperSession().replace('48000 1 0', '44100 1 0').replace('POSITION 0.5', 'POSITION 1e-3'));
-	assert.equal(project.clips[0]!.timelineStartFrame, 44);
-	assert.equal(project.clips[0]!.durationFrames, 22050);
+	assert.equal(project.clips[0].timelineStartFrame, 44);
+	assert.equal(project.clips[0].durationFrames, 22050);
 	const { document } = imported(reaperSession().replace('SAMPLERATE 48000 1 0', 'SAMPLERATE 0 0 0'));
 	assert.equal(document.sampleRate, 48000);
 	assert.ok(document.issues.some(item => item.code === 'reaper.sample-rate-converted'));
@@ -101,7 +101,7 @@ test('sample clocks round once, scientific notation is accepted and an unspecifi
 test('inactive takes are ignored, take selection is unambiguous and raw notes are inert', () => {
 	const text = reaperSession().replace('    >\n  >', 'TAKE\nNAME Inactive\n<SOURCE MIDI\nHASDATA 1 960 QN\n>\n    >\n  >')
 		.replace('  <TRACK', '  <NOTES\n|Arbitrary unclosed " quote\n>\n  <TRACK');
-	assert.equal(imported(text).project.clips[0]!.title, 'Phrase');
+	assert.equal(imported(text).project.clips[0].title, 'Phrase');
 	assert.throws(() => parseReaperDocument(text.replace('TAKE\n', 'TAKE SEL\nTAKE SEL\n')), /active take/u);
 });
 
@@ -136,7 +136,7 @@ test('offline scalar REAPER takes retain their timeline length, source extent an
 test('MIDI, video and generated sources are reported without inventing audio cuts', () => {
 	for (const source of ['MIDI', 'VIDEO', 'CLICK', 'EMPTY']) {
 		const { document } = imported(reaperSession().replace('SOURCE WAVE', `SOURCE ${source}`));
-		assert.equal(document.tracks[0]!.clips.length, 0);
+		assert.equal(document.tracks[0].clips.length, 0);
 		assert.ok(document.issues.some(item => item.code === 'reaper.source-omitted'));
 	}
 });

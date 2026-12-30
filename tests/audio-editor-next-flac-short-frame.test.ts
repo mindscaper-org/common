@@ -31,7 +31,7 @@ for (const value of [0, .25]) test(`File Open retains the final constant FLAC fr
 		const project = controller.getSnapshot().project;
 		assert.ok(validateAudioEditorProjectV17(project));
 		assert.equal(project.sources.length, 1);
-		const source = project.sources[0]!;
+		const source = project.sources[0];
 		assert.equal(source.frameCount, 4800, 'the final704 samples must survive import');
 		assert.deepEqual(await storedChannel(store, source.id, 0), new Float32Array(4800).fill(value));
 	} finally { await controller.dispose(); globalThis.fetch = originalFetch; }

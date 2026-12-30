@@ -96,7 +96,7 @@ test('a stored playhead that is not a frame is refused with the history', () => 
 	assert.throws(
 		() => validateSoundscaperProjectHistory({
 			...executed,
-			undoStack: [{ ...executed.undoStack[0]!, playheadFrame: 1.5 }],
+			undoStack: [{ ...executed.undoStack[0], playheadFrame: 1.5 }],
 		}),
 		/playhead frame must be a non-negative safe integer/u,
 	);

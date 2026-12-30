@@ -9,7 +9,7 @@ for (const instrument of ['fluidsynth', 'libadlmidi'] as const) test(`looped ${i
 	const f = midiServiceFixture();
 	const imported = (await f.service.importDocument({ sampleRate: 8000, tempos: [], signatures: [], tracks: [{ name: 'Loop',
 		notes: [{ id: 'key', pitch: 67, channel: 0, velocity: 100, startFrame: 0, durationFrames: 4000 }], durationFrames: 16000,
-		events: [{ frame: 0, status: 192, data: [40] }, { frame: 6000, status: 176, data: [7, 30] }] }] }))[0]!;
+		events: [{ frame: 0, status: 192, data: [40] }, { frame: 6000, status: 176, data: [7, 30] }] }] }))[0];
 	assert.ok(imported.trackId);
 	await f.service.setInstrument(imported.trackId, instrument);
 	const clip = f.project().clips.find(value => value.id === imported.clipId)!;
@@ -21,8 +21,8 @@ for (const instrument of ['fluidsynth', 'libadlmidi'] as const) test(`looped ${i
 	const firstWindow = await openMidiAudioRenderer({ version: 1, notes: delivered.notes.filter(note => note.startFrame < 16000),
 		interchange: { tempos: [], signatures: [], events: (delivered.events ?? []).filter(event => event.frame < 16000) } }, instrument, 8000);
 	try {
-		const exported = (await firstWindow.render(0, 16000))[0]!;
-		const error = exported.subarray(512, 4000).reduce((maximum, value, index) => Math.max(maximum, Math.abs(value - native[index + 512]!)), 0);
+		const exported = (await firstWindow.render(0, 16000))[0];
+		const error = exported.subarray(512, 4000).reduce((maximum, value, index) => Math.max(maximum, Math.abs(value - native[index + 512])), 0);
 		assert.ok(native.some(value => Math.abs(value) > .001));
 		assert.ok(error < .000001, `the exported loop must retain its native initial volume; error ${error}`);
 	} finally { await firstWindow.close(); }

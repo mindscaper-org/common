@@ -24,7 +24,7 @@ for (const replaceOriginals of [true, false]) test(`NP016: combined Mix and Rend
 	context.after(async () => { await controller.dispose(); }); await controller.ready;
 	const clips = ['voice', 'music'].map(id => createAudioClip({ id: `${id}-clip`, sourceId: 'programme', durationFrames: 48, sourceDurationFrames: 48 }));
 	await controller.actions.project.open(createSoundscaperProject({ id: 'mix-takes', sources, clips,
-		tracks: ['voice', 'music'].map((id, index) => createAudioTrack({ id, clipIds: [clips[index]!.id] })),
+		tracks: ['voice', 'music'].map((id, index) => createAudioTrack({ id, clipIds: [clips[index].id] })),
 		sequences: [{ id: 'main', trackIds: ['voice', 'music'] }], primarySequenceId: 'main',
 		takeGroups: [{ id: 'group', sequenceId: 'main', trackId: 'voice', startSample: 0, endSample: 48,
 			laneOrder: ['lane'], lanes: [{ id: 'lane' }], takes: [{ id: 'take', laneId: 'lane', sourceId: 'alternate', startSample: 0, endSample: 48, sourceStartSample: 0 }],
@@ -45,6 +45,6 @@ for (const replaceOriginals of [true, false]) test(`NP016: combined Mix and Rend
 		controller.actions.edit.redo(); assert.deepEqual(controller.project?.takeGroups, original.takeGroups);
 	}
 	const retained: number[] = [];
-	for await (const chunk of store.readSourceChunks(sources[1]!.storageKey)) retained.push(...chunk.channels[0].subarray(0, 3));
+	for await (const chunk of store.readSourceChunks(sources[1].storageKey)) retained.push(...chunk.channels[0].subarray(0, 3));
 	assert.deepEqual(retained, [.75, .75, .75]);
 });

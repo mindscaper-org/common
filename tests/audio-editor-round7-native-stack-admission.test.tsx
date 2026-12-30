@@ -28,7 +28,7 @@ for (const scope of ['track', 'master'] as const) {
 			const macro = fixture.item('Export as macro');
 			assert.equal(copy.getAttribute('aria-disabled'), 'true');
 			assert.equal(macro.getAttribute('aria-disabled'), 'true');
-			await act(async () => { reactProps(copy).onClick!({}); reactProps(macro).onClick!({}); });
+			await act(async () => { reactProps(copy).onClick({}); reactProps(macro).onClick({}); });
 			assert.equal(fixture.copyCalls(), 0);
 			assert.deepEqual(fixture.savedTexts, []);
 		} finally { await fixture.cleanup(); }
@@ -42,7 +42,7 @@ test('a disabled hosted item still prevents copying but a supported enabled macr
 		assert.equal(fixture.item('Copy effects').getAttribute('aria-disabled'), 'true');
 		const macro = fixture.item('Export as macro');
 		assert.equal(macro.getAttribute('aria-disabled'), 'false');
-		await act(async () => { reactProps(macro).onClick!({}); await Promise.resolve(); });
+		await act(async () => { reactProps(macro).onClick({}); await Promise.resolve(); });
 		assert.deepEqual(fixture.savedTexts, ['Invert:\n']);
 	} finally { await fixture.cleanup(); }
 });
@@ -56,7 +56,7 @@ test('ordinary and unavailable effect metadata keep their supported copy and exp
 		const copy = fixture.item('Copy effects');
 		assert.equal(copy.getAttribute('aria-disabled'), 'false');
 		assert.equal(fixture.item('Export as macro').getAttribute('aria-disabled'), 'false');
-		await act(async () => { reactProps(copy).onClick!({}); });
+		await act(async () => { reactProps(copy).onClick({}); });
 		assert.equal(fixture.copyCalls(), 1);
 	} finally { await fixture.cleanup(); }
 });
@@ -113,7 +113,7 @@ async function mountStack(effects: readonly Effect[], scope: 'track' | 'master')
 			const triggers = dom.container.querySelectorAll('.effects-stack-header__menu-button');
 			const trigger = triggers[scope === 'track' ? 0 : 1];
 			assert.ok(trigger);
-			await act(async () => { reactProps(trigger).onClick!({ currentTarget: trigger, stopPropagation: () => undefined }); });
+			await act(async () => { reactProps(trigger).onClick({ currentTarget: trigger, stopPropagation: () => undefined }); });
 		},
 		item: (label: string) => {
 			const item = dom.container.querySelectorAll('[role="menuitem"]').find(entry => entry.textContent === label);

@@ -68,7 +68,7 @@ for (const channels of [[.5], [.5, .5], [.5, -.5], [.5, 0], [.5, -.5, 0, 0, 0, 0
 				const values = new Float32Array(2_048);
 				assert.equal(readParametricEqSpectrumEntry(entry, side, values)?.sampleRate, 48_000);
 				if (expected === -Infinity) assert.equal(values[37], -Infinity);
-				else assert.ok(Math.abs(values[37]! - expected) < .000_01,
+				else assert.ok(Math.abs(values[37] - expected) < .000_01,
 					`${side} spectrum must retain channel power: actual ${values[37]}, expected ${expected}`);
 				assert.equal(values[36], -Infinity);
 			}

@@ -99,7 +99,7 @@ test('capture level updates reuse their locale formatter', async () => mounted(a
 	try {
 		await act(async () => root.render(<FramescaperCaptureSources {...props} />));
 		const initial = calls;
-		for (let tick = 0; tick < 5; tick++) await act(async () => root.render(<FramescaperCaptureSources {...props} capture={{ ...capture, sources: [{ ...capture.sources[0]!, level: 0.6 + tick / 10 }] }} />));
+		for (let tick = 0; tick < 5; tick++) await act(async () => root.render(<FramescaperCaptureSources {...props} capture={{ ...capture, sources: [{ ...capture.sources[0], level: 0.6 + tick / 10 }] }} />));
 		assert.equal(calls, initial);
 	} finally { Intl.NumberFormat = original; }
 }));

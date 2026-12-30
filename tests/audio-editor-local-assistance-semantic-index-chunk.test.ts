@@ -10,7 +10,7 @@ test('semantic-index merging stays with its optional assistance custody owner', 
 	const custody = fileURLToPath(new URL('../src/common/editor/controller/assistance/local-assistance-semantic-index-custody.ts', import.meta.url));
 	const dependencies = staticRelativeDependencies(readFileSync(custody, 'utf8')).filter(path => path.endsWith('semantic-index-merge.ts'));
 	assert.equal(dependencies.length, 1);
-	const helper = resolveRelativeModule(custody, dependencies[0]!);
+	const helper = resolveRelativeModule(custody, dependencies[0]);
 	assert.ok(helper);
 	const owner = chunkGroupForModulePath(custody);
 	assert.equal(owner, 'editor-optional-assistance');

@@ -97,9 +97,9 @@ test('swept invalid clip IDs and dense projections agree with exhaustive overlap
 		const expected = [];
 		const invalidIds = new Set<string>();
 		for (let leftIndex = 0; leftIndex < clips.length; leftIndex += 1) {
-			const left = clips[leftIndex]!;
+			const left = clips[leftIndex];
 			for (let rightIndex = leftIndex + 1; rightIndex < clips.length; rightIndex += 1) {
-				const right = clips[rightIndex]!;
+				const right = clips[rightIndex];
 				const start = Math.max(left.timelineStartFrame, right.timelineStartFrame);
 				const end = Math.min(left.timelineStartFrame + left.durationFrames, right.timelineStartFrame + right.durationFrames);
 				if (start >= end) continue;

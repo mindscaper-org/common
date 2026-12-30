@@ -147,7 +147,7 @@ test('Guided enhancement and complete D/M/E selection reuse geometry-authenticat
 	const stems = ['dialogue', 'music', 'effects'].map((slot) =>
 		audioOutput(separation, 'separate-sources', slot, 44_100));
 	const stemChoices = ['dialogue', 'music', 'effects'].map((id) => ({ id, kind: 'audio',
-		label: id[0]!.toUpperCase() + id.slice(1) }));
+		label: id[0].toUpperCase() + id.slice(1) }));
 	const separationAdapter = createLocalAssistanceGuidedResultAcceptance({
 		currentSelectionFence: () => primitiveFence(separation),
 		acceptAudioResult: async (request, choice) => { separationCalls.push({ request, choice }); },
@@ -259,7 +259,7 @@ test('Guided beat publication opt-outs cannot be selected or reach primitive pub
 	await ready.session.accept([]);
 	assert.deepEqual(accepted, [[]]);
 	const semantic = ((beatRequest as Record<string, unknown>).outputs as
-		readonly Record<string, unknown>[])[0]!.review as Record<string, unknown>;
+		readonly Record<string, unknown>[])[0].review as Record<string, unknown>;
 	assert.deepEqual(semantic.points, []);
 	assert.equal(semantic.tempoProposal, null);
 });
@@ -333,7 +333,7 @@ test('Guided speaker attribution replaces the transcript through exact diarizati
 		{ modelId: 'sherpa-eres2net-base', version: '1', task: 'speaker-embedding',
 			artifactSha256s: [MODEL_SHA256] },
 	]);
-	const output = (request.outputs as readonly Record<string, unknown>[])[0]!;
+	const output = (request.outputs as readonly Record<string, unknown>[])[0];
 	assert.deepEqual((output.review as Record<string, unknown>).segments, [{
 		startSeconds: 0, endSeconds: 0.5, text: 'Hello', speaker: 'Speaker 1',
 		words: [{ text: 'Hello', startSeconds: 0, endSeconds: 0.5, confidence: 0.9 }],
@@ -366,17 +366,17 @@ test('Guided reactions reproduce reviewed merged ranges through the owned reacti
 	});
 	const ready = adapter.createAcceptanceSession({ workflow, reviewedResult: reviewed(workflow,
 		[terminalOutput(workflow, 'merge-reaction-ranges', 'reaction-ranges', reactions)],
-		[{ id: reactions.ranges[0]!.id, kind: 'reaction', label: 'Reaction range 1' }]) });
+		[{ id: reactions.ranges[0].id, kind: 'reaction', label: 'Reaction range 1' }]) });
 	assert.equal(ready.outcome, 'ready');
 	if (ready.outcome !== 'ready') return;
-	await ready.session.accept([reactions.ranges[0]!.id]);
-	assert.deepEqual(accepted, [[reactions.ranges[0]!.id]]);
+	await ready.session.accept([reactions.ranges[0].id]);
+	assert.deepEqual(accepted, [[reactions.ranges[0].id]]);
 	const request = reactionRequest as Record<string, unknown>;
 	assert.equal(request.operation, 'audio-tagging');
 	assert.deepEqual(request.models, [{ modelId: 'panns-cnn10', version: '1.0.0',
 		task: 'audio-tagging', artifactSha256s: [MODEL_SHA256] }]);
 	assert.deepEqual(reactionOptions, { threshold: 0.73 });
-	const output = (request.outputs as readonly Record<string, unknown>[])[0]!;
+	const output = (request.outputs as readonly Record<string, unknown>[])[0];
 	assert.deepEqual((output.review as Record<string, unknown>).windows, [
 		{ startSample: 0, scores: { laughter: 0.75, applause: 0, cheering: 0 } },
 		{ startSample: 32_000, scores: { laughter: 0.75, applause: 0, cheering: 0 } },
@@ -509,7 +509,7 @@ function claim<const Direction extends 'input' | 'output'>(
 }
 
 function primitiveFence(workflow: AssistanceWorkflowV1) {
-	const range = workflow.fence.sourceRanges[0]!;
+	const range = workflow.fence.sourceRanges[0];
 	return { projectId: workflow.fence.projectId, schemaFamily: workflow.fence.schemaFamily,
 		schemaVersion: workflow.fence.schemaVersion,
 		revision: workflow.fence.revision, sequenceId: workflow.fence.sequenceId,

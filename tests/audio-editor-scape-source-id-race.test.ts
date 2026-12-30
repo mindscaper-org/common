@@ -104,7 +104,7 @@ async function sourceSamples(store: ReturnType<typeof createProjectStore>, sourc
 	const samples: number[] = [];
 	for await (const chunk of store.readSourceChunks(sourceId)) {
 		const channels = chunk.channels || chunk;
-		samples.push(...channels[0]!);
+		samples.push(...channels[0]);
 	}
 	return samples;
 }

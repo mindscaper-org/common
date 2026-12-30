@@ -43,7 +43,7 @@ test('the baseline reserves an image-sequence export from exact pack and invento
 	}), ROOT, true);
 	assert.equal(revalidation.scratchIdentityMatches, false);
 	assert.throws(() => fixture.authorityWithBodies([
-		fixture.bodies[0]!, Object.freeze({ ...fixture.bodies[1]!, sha256: 'ff'.repeat(32) }),
+		fixture.bodies[0], Object.freeze({ ...fixture.bodies[1], sha256: 'ff'.repeat(32) }),
 	]).queueReservations(fixture.request, replayBytes), /exact project bodies/iu);
 	assert.throws(() => fixture.authority.queueReservations(fixture.request, 0), /replay reservation/iu);
 });
@@ -124,7 +124,7 @@ test('the baseline routes its exact evaluated carrier only through native encode
 				if (nativeFailure) throw Object.assign(new Error('native subset unavailable'), {
 					code: 'unsupported-render-subset',
 				});
-				await request.sourceBodies[0]!.materialize('/private/helper/source.media', request.attempt.signal);
+				await request.sourceBodies[0].materialize('/private/helper/source.media', request.attempt.signal);
 				return Object.freeze({
 					planFingerprint: request.attempt.envelope.fingerprint,
 					byteLength: 128, sha256: '12'.repeat(32), publication: 'verified-temporary' as const,

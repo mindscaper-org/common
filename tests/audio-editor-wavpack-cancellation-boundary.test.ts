@@ -135,7 +135,7 @@ test('actual WavPack checksum worker cancellation stays local at the client boun
 			assert.equal(worker.retired, 1, 'The actual active client worker must retire.');
 			const count = workers.length;
 			await coordinator.run({ render: signal => reader.chunk('audio', 0, { signal }), isCurrent: () => true,
-				publish: frame => { assert.deepEqual([...frame.channels[0]!], [...raw]); published += 1; }, onError: error => { failures.push(error); } });
+				publish: frame => { assert.deepEqual([...frame.channels[0]], [...raw]); published += 1; }, onError: error => { failures.push(error); } });
 			assert.equal(published, 1); assert.deepEqual(failures, []); assert.equal(workers.length, count + 1);
 		} finally { for (const worker of workers) worker.release(); await Promise.allSettled([running, replacing, coordinator.retire()]); }
 	});
@@ -148,7 +148,7 @@ test('actual WavPack checksum worker cancellation stays local at the client boun
 			await exactRejection(reading, opaque.reason); await observed; opaque.assertUnreflected();
 			assert.equal(worker.retired, 1);
 			const count = workers.length;
-			assert.deepEqual([...(await reader.chunk('audio', 0)).channels[0]!], [...raw]);
+			assert.deepEqual([...(await reader.chunk('audio', 0)).channels[0]], [...raw]);
 			assert.equal(workers.length, count + 1); opaque.assertUnreflected();
 		} finally { for (const worker of workers) worker.release(); await observed; }
 	});

@@ -18,9 +18,9 @@ function gainAt(response: ReturnType<typeof prepareAudacityClassicFilterResponse
 		/ Math.log(response.maximumFrequency / response.minimumFrequency) * 100;
 	const upper = response.points.findIndex(point => point.x >= x);
 	assert.ok(upper >= 0, 'the prepared graph spans the requested frequency');
-	const right = response.points[upper]!;
+	const right = response.points[upper];
 	if (upper === 0) return right.gainDb;
-	const left = response.points[upper - 1]!;
+	const left = response.points[upper - 1];
 	return left.gainDb + (right.gainDb - left.gainDb) * (x - left.x) / (right.x - left.x);
 }
 

@@ -16,9 +16,9 @@ function render(source: readonly Float32Array[], inputRate = 48_000, outputRate 
 	const resampler = createStreamingWindowedSincResampler(inputRate, outputRate, source.length) as Resampler;
 	const output = source.map(() => [] as number[]);
 	function append(channels: readonly Float32Array[]): void {
-		channels.forEach((channel, index) => output[index]!.push(...channel));
+		channels.forEach((channel, index) => output[index].push(...channel));
 	}
-	for (let offset = 0; offset < source[0]!.length; offset += 31) {
+	for (let offset = 0; offset < source[0].length; offset += 31) {
 		append(resampler.push(source.map((channel) => channel.subarray(offset, offset + 31))));
 	}
 	append(resampler.finish());
@@ -76,10 +76,10 @@ test('shared convolution retains the established windowed-sinc PCM at edges and 
 					const argument = Math.PI * distance * cutoff;
 					const weight = cutoff * (argument === 0 ? 1 : Math.sin(argument) / argument)
 						* (0.5 + 0.5 * Math.cos(Math.PI * normalized));
-					weighted += channel[frame]! * weight;
+					weighted += channel[frame] * weight;
 					weightSum += weight;
 				}
-				assert.equal(output[channelIndex]![0], Math.fround(weighted / weightSum));
+				assert.equal(output[channelIndex][0], Math.fround(weighted / weightSum));
 			});
 		}
 	}
@@ -93,7 +93,7 @@ test('integer-phase downsampling reuses a complete sinc window after boundary or
 	const channels = [createFixtureSamples(256, (frame) => frame % 17 / 17)];
 	const output = [new Float32Array(1)];
 	sample(channels, 0, 256, 30, output, 0);
-	const first = output[0]![0];
+	const first = output[0][0];
 	assert.ok(evaluations > 0);
 	evaluations = 0;
 	for (const position of [33, 36, 39]) sample(channels, 0, 256, position, output, 0);
@@ -102,6 +102,6 @@ test('integer-phase downsampling reuses a complete sinc window after boundary or
 	assert.ok(evaluations > 0, 'partial windows and fractional phases retain their exact calculation');
 	evaluations = 0;
 	sample(channels, 0, 256, 30, output, 0);
-	assert.equal(output[0]![0], first, 'boundary reads must not overwrite the cached complete window');
+	assert.equal(output[0][0], first, 'boundary reads must not overwrite the cached complete window');
 	assert.equal(evaluations, 0);
 });

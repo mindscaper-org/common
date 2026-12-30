@@ -96,7 +96,7 @@ test('derived reports cannot overlap immutable evidence or enclose the repositor
 test('full artifact topology rejects omitted functions even if altered raw and receipt agree on a root-only profile', () => {
 	const value = fixture();
 	try {
-		const receiptPath = join(value.evidenceRoot, 'captures', readdirSync(join(value.evidenceRoot, 'captures'))[0]!);
+		const receiptPath = join(value.evidenceRoot, 'captures', readdirSync(join(value.evidenceRoot, 'captures'))[0]);
 		const profile = JSON.parse(readFileSync(receiptPath, 'utf8')) as QualifiedNodeProfile;
 		for (const file of profile.qualifiedNode.rawFiles) {
 			const path = join(value.evidenceRoot, file.path);
@@ -118,9 +118,9 @@ test('forged implementation hashes, failed completion and stale source revisions
 	try {
 		for (const fault of ['implementation', 'failed', 'revision']) {
 			const copy = join(value.root, fault); cpSync(value.evidenceRoot, copy, { recursive: true });
-			const path = join(copy, 'captures', readdirSync(join(copy, 'captures'))[0]!);
+			const path = join(copy, 'captures', readdirSync(join(copy, 'captures'))[0]);
 			const profile = JSON.parse(readFileSync(path, 'utf8')) as QualifiedNodeProfile;
-			if (fault === 'implementation') Object.assign(profile.qualifiedNode.observations[0]!, { actualSha256: sha256Digest('mock') });
+			if (fault === 'implementation') Object.assign(profile.qualifiedNode.observations[0], { actualSha256: sha256Digest('mock') });
 			if (fault === 'failed') Object.assign(profile.qualifiedNode, { status: 'failed', exitCode: 1 });
 			if (fault === 'revision') Object.assign(profile.qualifiedNode, { sourceRevision: '0'.repeat(40) });
 			writeFileSync(path, JSON.stringify(profile));
@@ -141,7 +141,7 @@ test('Node-qualified native owners may be shallow, while every reported range an
 		const args = { artifactRoot: root, scripts: [script], profiles: [{ result: [entry] }] };
 		assert.ok(validateE2ERawV8Topology(args).length > 0);
 		assert.deepEqual(validateE2ERawV8Topology({ ...args, qualifiedNodeSources: new Set([sourcePath]) }), []);
-		entry.functions[1]!.ranges[0]!.endOffset -= 1;
+		entry.functions[1].ranges[0].endOffset -= 1;
 		assert.match(validateE2ERawV8Topology({ ...args, qualifiedNodeSources: new Set([sourcePath]) }).join('\n'), /not a source-derived/u);
 		entry.functions = entry.functions.slice(1);
 		assert.match(validateE2ERawV8Topology({ ...args, qualifiedNodeSources: new Set([sourcePath]) }).join('\n'), /missing the source-derived root/u);
@@ -156,14 +156,14 @@ test('integrated gate keeps the complete native inventory while independently qu
 		const manifest = JSON.parse(readFileSync(join(value.evidenceRoot, 'manifest.json'), 'utf8')) as {
 			modules: { codeFile: string; mapFile: string }[];
 		};
-		const module = manifest.modules[0]!;
+		const module = manifest.modules[0];
 		const nodeCode = readFileSync(join(value.evidenceRoot, module.codeFile), 'utf8');
 		const nativeCode = 'function nativeChoice(value) { return value ? 1 : 2; }\nnativeChoice(true);\nnativeChoice(false);\n';
 		writeFileSync(join(artifactRoot, 'node.mjs'), nodeCode); writeFileSync(join(artifactRoot, 'native.mjs'), nativeCode);
 		execFileSync(process.execPath, ['--input-type=module', '-e',
 			`const value = await import(${JSON.stringify(join(artifactRoot, 'node.mjs'))}); value.choose(true); await import(${JSON.stringify(join(artifactRoot, 'native.mjs'))});`],
 		{ cwd: value.root, env: { ...process.env, NODE_V8_COVERAGE: rawRoot } });
-		const original = JSON.parse(readFileSync(join(rawRoot, readdirSync(rawRoot)[0]!), 'utf8')) as {
+		const original = JSON.parse(readFileSync(join(rawRoot, readdirSync(rawRoot)[0]), 'utf8')) as {
 			result: { scriptId: string; url: string; functions: unknown[] }[];
 			'source-map-cache': Record<string, unknown>;
 		};
@@ -202,8 +202,8 @@ test('integrated gate keeps the complete native inventory while independently qu
 		assert.deepEqual(passed.failures, []); assert.equal(passed.files, 2); assert.equal(passed.surfaces, 1);
 		assert.deepEqual(passed.nodeCoverage.sources, [sourcePath]); assert.equal(passed.metrics.branches.percentage, 100);
 		assert.match(formatE2ECoverageResult(passed), /Independent qualified Node coverage \(1 full compiled artifacts\):\n {2}lines 100\.00%/u);
-		const sourceFunction = (profile.result[1]!.functions as { ranges: { endOffset: number; count: number }[] }[])
-			.find(fn => fn.ranges[0]!.endOffset !== nodeCode.length)!;
+		const sourceFunction = (profile.result[1].functions as { ranges: { endOffset: number; count: number }[] }[])
+			.find(fn => fn.ranges[0].endOffset !== nodeCode.length)!;
 		assert.ok(sourceFunction);
 		for (const range of sourceFunction.ranges) range.count = 0;
 		writeFileSync(join(surfaceRoot, 'v8/coverage.json'), JSON.stringify(profile));

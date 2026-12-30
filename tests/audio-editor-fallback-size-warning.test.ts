@@ -43,7 +43,7 @@ test('cancelled, aborted, or stale fallback confirmation performs no body read',
 			loadMediaAsset: () => { bodyReads += 1; return new Blob(); },
 		}, { signal: controller.signal, confirmFileSizeWarning: async () => {
 			if (outcome === 'abort') controller.abort();
-			if (outcome === 'stale') candidate.sources[0]!.storageKey = 'replaced';
+			if (outcome === 'stale') candidate.sources[0].storageKey = 'replaced';
 			return outcome !== 'cancel';
 		} }), { name: 'AbortError' });
 		assert.equal(bodyReads, 0);

@@ -60,7 +60,7 @@ test('the keyed path encodes finished frames with the command it has always used
 	] as const) {
 		assert.deepEqual(
 			keyedArguments(format, size),
-			[...VIDEO_DELIVERY_KEYED_ARGUMENTS[name]!],
+			[...VIDEO_DELIVERY_KEYED_ARGUMENTS[name]],
 			name,
 		);
 	}
@@ -76,7 +76,7 @@ function commandFor(name: keyof typeof DELIVERIES) {
 		{ videoInputPaths: new Map([['source-1', '/in.mp4']]), audioInputPath: '/mix.wav' },
 		`/out.${plan.extension}`,
 	);
-	const graph = args[args.indexOf('-filter_complex') + 1]!;
+	const graph = args[args.indexOf('-filter_complex') + 1];
 	return {
 		argumentCount: args.length,
 		sha256: createHash('sha256').update(args.join(' ')).digest('hex'),

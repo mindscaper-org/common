@@ -40,12 +40,12 @@ test('ordinary File Open restores the exact WAV and authored cut from a numbered
 	const exported = new Float32Array(pcm.length);
 	let written = 0;
 	await streamWavBlobPcm(wav, { onChunk(channels: readonly Float32Array[]) {
-		const channel = channels[0]!;
+		const channel = channels[0];
 		exported.set(channel, written);
 		written += channel.length;
 	} });
 	assert.equal(written, pcm.length);
-	assert.ok(exported.every((sample, index) => Math.abs(sample - pcm[index]!) <= 2 / (2 ** 23)));
+	assert.ok(exported.every((sample, index) => Math.abs(sample - pcm[index]) <= 2 / (2 ** 23)));
 	for (const selected of [duplicate, archive]) {
 		const before = controller.project?.id;
 		await openWorkspaceProjectFile(controller, selected, unexpected);

@@ -48,7 +48,7 @@ for (const { widths, streamed, requestedWidth } of [
 				},
 				createEmptyBuffer: async (channelCount, length, sampleRate) => {
 					const channels = createFixtureArray(channelCount, () => new Float32Array(length));
-					return { length, sampleRate, numberOfChannels: channelCount, getChannelData: channel => channels[channel]! };
+					return { length, sampleRate, numberOfChannels: channelCount, getChannelData: channel => channels[channel] };
 				},
 			}),
 			commit: command => { project = applySoundscaperProjectCommand(project, command); commits++; } });

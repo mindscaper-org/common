@@ -36,7 +36,7 @@ test('presented-frame gate cancels replaced sources and ignores their late callb
 	const second = fakeSource();
 	let presented = 0;
 	gate.request(first, {}, () => { presented += 1; });
-	const stale = first.requested[0]!;
+	const stale = first.requested[0];
 
 	gate.request(second, {}, () => { presented += 1; });
 	assert.deepEqual(first.cancelled, [1]);
@@ -51,7 +51,7 @@ test('presented-frame gate replaces stale evidence for a newer frame on the same
 	const source = fakeSource();
 	let presented = 0;
 	gate.request(source, {}, () => { presented += 1; });
-	const stale = source.requested[0]!;
+	const stale = source.requested[0];
 
 	gate.request(source, {}, () => { presented += 1; });
 	assert.deepEqual(source.cancelled, [1]);
@@ -85,7 +85,7 @@ test('a paused decoded seek publishes even when no later compositor frame callba
 	const source = { ...fakeSource(), readyState: 4, seeking: false };
 	let exactFrames = 0;
 	gate.request(source, {}, () => { exactFrames += 1; });
-	const stale = source.requested[0]!;
+	const stale = source.requested[0];
 	gate.seeked(source, () => { exactFrames += 1; });
 	assert.equal(exactFrames, 1);
 	assert.deepEqual(source.cancelled, [1]);

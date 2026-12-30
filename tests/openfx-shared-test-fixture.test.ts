@@ -46,12 +46,12 @@ test('one fresh build supplies private executable copies without copying scratch
 	assert.ok(left && right);
 	assert.equal(builds, 1);
 	assert.equal(left.exactRetimeAvailable, true);
-	assert.equal(readFileSync(left.artifacts.runtime!, 'utf8'), 'runtime');
+	assert.equal(readFileSync(left.artifacts.runtime, 'utf8'), 'runtime');
 	assert.equal(left.artifacts.plugin, join(root, 'left', 'plugin.so'));
-	assert.equal(statSync(left.artifacts.runtime!).mode & 0o111, statSync(runtime).mode & 0o111);
-	assert.notEqual(statSync(left.artifacts.runtime!).ino, statSync(right.artifacts.runtime!).ino);
+	assert.equal(statSync(left.artifacts.runtime).mode & 0o111, statSync(runtime).mode & 0o111);
+	assert.notEqual(statSync(left.artifacts.runtime).ino, statSync(right.artifacts.runtime).ino);
 	writeFileSync(left.artifacts.plugin, 'changed');
-	assert.equal(readFileSync(right.artifacts.plugin!, 'utf8'), 'plug-in');
+	assert.equal(readFileSync(right.artifacts.plugin, 'utf8'), 'plug-in');
 	assert.deepEqual(Object.keys(right.artifacts).sort(), ['plugin', 'runtime']);
 });
 

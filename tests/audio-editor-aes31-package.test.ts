@@ -27,7 +27,7 @@ test('ADL ZIP import restores edits and selected PCM without external path autho
 	let counter = 0;
 	const fixture = createFixture({ createStableId: prefix => `${prefix}-${++counter}` });
 	const result = await createNativeProjectService(fixture.runtime).openInterchange(new File([blob], 'session.adl.zip'));
-	assert.ok(result); const source = result.project.sources[0]!;
+	assert.ok(result); const source = result.project.sources[0];
 	assert.ok(source.kind === 'audio'); assert.equal(source.channelCount, 1);
 	assert.equal((result.project.clips[0] as AudioClipLeaf).timelineStartFrame, 7);
 	assert.equal(result.report.items.some(item => item.disposition === 'missing'), false);
@@ -65,9 +65,9 @@ test('ADL packages reject traversal and ambiguous decision lists, and preserve m
 	await assert.rejects(readAdlPackage(await archive([['a.adl', text], ['b.adl', text]])), /exactly one/iu);
 	await assert.rejects(readAdlPackage(await archive([['readme.txt', 'not an ADL']])), /exactly one/iu);
 	const document = await readAdlPackage(await archive([['edit.adl', text]]));
-	assert.equal(document.media[0]!.blob, undefined);
+	assert.equal(document.media[0].blob, undefined);
 	const duplicates = await archive([['edit.adl', text], ['one/voice.wav', Uint8Array.of(1)], ['two/voice.wav', Uint8Array.of(2)]]);
-	assert.equal((await readAdlPackage(duplicates)).media[0]!.blob, undefined);
+	assert.equal((await readAdlPackage(duplicates)).media[0].blob, undefined);
 });
 
 test('a numbered name still requires an ADL inside the selected ZIP', async () => {
@@ -92,8 +92,8 @@ test('ADL packages admit literal percent signs in companion names and keep unres
 	for (const locator of ['Voice 100%.wav', 'Voice%20100%25.wav']) {
 		const list = text.replace('voice.wav', locator);
 		const document = await readAdlPackage(await archive([['edit.adl', list], ['Audio/Voice 100%.wav', wave]]));
-		assert.deepEqual(new Uint8Array(await document.media[0]!.blob!.arrayBuffer()), wave);
-		assert.equal((await readAdlPackage(await archive([['edit.adl', list]]))).media[0]!.blob, undefined);
+		assert.deepEqual(new Uint8Array(await document.media[0].blob!.arrayBuffer()), wave);
+		assert.equal((await readAdlPackage(await archive([['edit.adl', list]]))).media[0].blob, undefined);
 	}
 });
 

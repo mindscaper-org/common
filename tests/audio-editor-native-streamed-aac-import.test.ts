@@ -100,9 +100,9 @@ test('unverified AAC retains encoded gaps instead of cumulatively closing them',
 	const { session } = fixture(48, { gapAt: 20, firstStart: -1024 });
 	const timestamps: number[] = [];
 	for await (const sample of session.samples()) timestamps.push(sample.timestamp);
-	assert.equal(Math.round(timestamps[0]! * 48000), -1024);
-	assert.equal(Math.round(timestamps[20]! * 48000), 19 * 1024 + 100);
-	assert.equal(Math.round((timestamps[20]! - timestamps[19]!) * 48000), 1124);
+	assert.equal(Math.round(timestamps[0] * 48000), -1024);
+	assert.equal(Math.round(timestamps[20] * 48000), 19 * 1024 + 100);
+	assert.equal(Math.round((timestamps[20] - timestamps[19]) * 48000), 1124);
 });
 
 test('disposing native AAC without an opening signal wakes a pending flush and closes late output', async () => {
@@ -160,7 +160,7 @@ test('ordinary native AAC EOF and trimmed-source retirement leave the failure si
 			sampleRate: 48000, channelCount: 1, timelineOrigin: 0, durationSeconds: frames / 48000,
 			samples: current.session.samples, dispose: current.session.dispose, failureSignal: current.session.failureSignal,
 		}) });
-		await prepared.stream({ chunkFrames: 512, onChunk(channels) { chunks.push(...channels[0]!); } });
+		await prepared.stream({ chunkFrames: 512, onChunk(channels) { chunks.push(...channels[0]); } });
 		assert.equal(chunks.length, frames); assert.deepEqual(chunks, createFixtureArray(frames, (index) => index));
 		assert.equal(current.session.failureSignal.aborted, false);
 	}

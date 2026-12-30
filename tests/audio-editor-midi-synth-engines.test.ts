@@ -15,9 +15,9 @@ for (const instrument of ['libadlmidi', 'fluidsynth'] as const) {
 			const output = await renderer.render(0, 12000);
 			assert.equal(output.length, 2);
 			assert.ok(output.every(channel => channel.every(Number.isFinite)));
-			assert.ok(output[0]!.subarray(0, 900).every(value => value === 0), 'no note before its scheduled sample');
-			assert.ok(output[0]!.subarray(1200, 4000).some(value => Math.abs(value) > 0.005), 'actual engine audio');
-			assert.ok(output[0]!.subarray(9000).every(value => Math.abs(value) < 0.002), 'all sound off retires voices including the emulated chip release');
+			assert.ok(output[0].subarray(0, 900).every(value => value === 0), 'no note before its scheduled sample');
+			assert.ok(output[0].subarray(1200, 4000).some(value => Math.abs(value) > 0.005), 'actual engine audio');
+			assert.ok(output[0].subarray(9000).every(value => Math.abs(value) < 0.002), 'all sound off retires voices including the emulated chip release');
 		} finally { await renderer.close(); }
 	});
 }

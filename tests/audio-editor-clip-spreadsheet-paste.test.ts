@@ -93,9 +93,9 @@ test('source matching accepts exact POSIX, Windows, file URL and chooser-relativ
 	const relative = { name: 'Room tone.wav', webkitRelativePath: 'session/audio/Room tone.wav' };
 	const refs = ['file:///home/music/Voice.wav', 'file:///C:/Music/Piano.WAV', './session/audio/Room tone.wav'];
 	const matched = matchClipSpreadsheetSourceFiles(refs, [posix, windows, relative]);
-	assert.equal(matched.get(refs[0]!), posix);
-	assert.equal(matched.get(refs[1]!), windows);
-	assert.equal(matched.get(refs[2]!), relative);
+	assert.equal(matched.get(refs[0]), posix);
+	assert.equal(matched.get(refs[1]), windows);
+	assert.equal(matched.get(refs[2]), relative);
 	const encoded = matchClipSpreadsheetSourceFiles(['file:///tmp/Room%20tone.wav'], [relative]);
 	assert.equal(encoded.get('file:///tmp/Room%20tone.wav'), relative);
 });

@@ -63,7 +63,7 @@ test('label export ignores an earlier project rejection while the new project ex
 		assert.deepEqual(fixture.calls[1]?.request, { format: 'txt', trackIds: ['b-labels'] });
 		assert.equal(fixture.exportButton().hasAttribute('disabled'), true, 'project B starts busy');
 
-		await reject(fixture.calls[0]!.completion, new Error('Project A failed'));
+		await reject(fixture.calls[0].completion, new Error('Project A failed'));
 		assert.equal(fixture.alert(), null, 'project A must not publish an error onto project B');
 		assert.equal(fixture.exportButton().hasAttribute('disabled'), true, 'project B must remain busy');
 		assert.equal(fixture.closes.count, 0);

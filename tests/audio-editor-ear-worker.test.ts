@@ -29,7 +29,7 @@ test('EAR worker returns the exact channel geometry and terminates after success
 	assert.deepEqual(worker.sent, { plan, channels: inputs });
 	worker.message({ channels: [Float32Array.of(0.25), Float32Array.of(0.25)] });
 	assert.equal((await pending).length, 2);
-	assert.equal(inputs[0]![0], 0.5);
+	assert.equal(inputs[0][0], 0.5);
 	assert.equal(worker.terminated, 1);
 });
 

@@ -33,7 +33,7 @@ export async function assertEditedAudioArchiveCustody(context: TestContext, stor
 	for await (const chunk of recipient.readSourceChunks(source.storageKey)) {
 		assert.equal(chunk.channels.length, source.channelCount);
 		const count = chunk.channels[0]?.length; assert.ok(count);
-		for (const [index, channel] of chunk.channels.entries()) { assert.equal(channel.length, count); channels[index]!.set(channel, frame); }
+		for (const [index, channel] of chunk.channels.entries()) { assert.equal(channel.length, count); channels[index].set(channel, frame); }
 		frame += count;
 	}
 	assert.equal(frame, source.frameCount);

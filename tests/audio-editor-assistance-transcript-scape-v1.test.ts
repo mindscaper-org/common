@@ -148,7 +148,7 @@ test('Framescaper v1 `.scape` collision import rebinds transcript JSON and its i
 	const held = imported.project as typeof project;
 	const reboundSources = held.sources as readonly Readonly<{ kind: string; id: string }>[];
 	const reboundSource = reboundSources.find(({ kind }) => kind === 'audio')!;
-	const reboundAsset = (held.assistanceAssets as readonly (typeof transcript.reference)[])[0]!;
+	const reboundAsset = (held.assistanceAssets as readonly (typeof transcript.reference)[])[0];
 	assert.notEqual(reboundSource.id, SOURCE_ID);
 	assert.equal(reboundAsset.sourceId, reboundSource.id);
 	assert.notEqual(reboundAsset.body.storageKey, transcript.reference.body.storageKey);

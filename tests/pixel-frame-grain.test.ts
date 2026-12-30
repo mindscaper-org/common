@@ -16,7 +16,7 @@ test('grain is scoped straight-byte output with a common-RGB envelope and exact 
 	},{limits});
 	assert.deepEqual(output.filter((_,n)=>n%4===3),Array.from({length:256},(_,n)=>n));assert.deepEqual(output.slice(0,4),[8,128,250,0]);
 	assert.ok(output.some((n,i)=>i%4!==3&&n!==pixels[i]));assert.ok(delivered?.every(n=>n===0));assert.equal(pixels[4],8);
-	for(let n=4;n<output.length;n+=4){const delta=output[n+1]!-128;assert.equal(output[n],Math.max(0,Math.min(255,8+delta)));assert.equal(output[n+2],Math.max(0,Math.min(255,250+delta)));}
+	for(let n=4;n<output.length;n+=4){const delta=output[n+1]-128;assert.equal(output[n],Math.max(0,Math.min(255,8+delta)));assert.equal(output[n+2],Math.max(0,Math.min(255,250+delta)));}
 	for(const [params,enabled]of [[{},true],[{amount:100},false],[{amount:0.01},true]] as const){
 		assert.deepEqual(await withGrainPixelFrameV1({frame:{descriptor:descriptor(16,16),pixels},effect:effect(params,enabled)},view=>[...view.pixels],{limits}),[...pixels]);
 	}

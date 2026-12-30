@@ -72,7 +72,7 @@ test('the dialog model admits one writable selected-route timeline video and exp
 
 test('a point-curves effect keeps rotation and numeric effect keyframes editable', () => {
 	const value = project();
-	value.clips[0]!.videoEffects!.push(createVideoEffect('point-curves-v1', {
+	value.clips[0].videoEffects!.push(createVideoEffect('point-curves-v1', {
 		id: 'grade', params: { master: [{ x: 0, y: 1 }, { x: 1, y: 0 }] },
 	}));
 	const model = createVideoKeyframeDialogModel({

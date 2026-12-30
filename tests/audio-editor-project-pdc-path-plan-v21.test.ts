@@ -33,7 +33,7 @@ test('uses the same path offsets for automation, monitoring, render, and track-l
 
 test('aligns an explicit sidechain at the addressed effect stage', () => {
 	const value = project();
-	value.tracks[1]!.effects = [{ id: 'music-delay', type: 'limiter', enabled: true, params: { lookahead: 0.02 } }];
+	value.tracks[1].effects = [{ id: 'music-delay', type: 'limiter', enabled: true, params: { lookahead: 0.02 } }];
 	value.mixer.edges.push({
 		id: 'music-ducks-voice', kind: 'sidechain',
 		source: { kind: 'mixer-node', id: 'dialogue' },

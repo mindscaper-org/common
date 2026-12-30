@@ -16,7 +16,7 @@ for (const sourceRate of [96_000, 48_000]) test(`legacy AUP ${sourceRate}Hz enve
 	const envelope = [[0, .2], [1, .1], [2, .9], [frames, .9]];
 	const xml = `<project rate="48000"><wavetrack name="Voice" channel="2" rate="${sourceRate}"><waveclip offset="0">`
 		+ `<sequence numsamples="${frames}"><waveblock start="0"><simpleblockfile filename="e0000.au" len="${frames}"/></waveblock></sequence>`
-		+ `<envelope numpoints="4">${envelope.map(([frame, value]) => `<controlpoint t="${frame! / sourceRate}" val="${value}"/>`).join('')}</envelope>`
+		+ `<envelope numpoints="4">${envelope.map(([frame, value]) => `<controlpoint t="${frame / sourceRate}" val="${value}"/>`).join('')}</envelope>`
 		+ '</waveclip></wavetrack></project>';
 	const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name });
 	const runtime = createSoundscaperProjectRuntimeSelection();

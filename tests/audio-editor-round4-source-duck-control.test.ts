@@ -15,7 +15,7 @@ function fixture(sourceRate = 48_000, changes: Readonly<Record<string, unknown>>
 			sourceStartFrame: 0, sourceDurationFrames: 8, durationFrames: 8 * 48_000 / sourceRate, ...changes }],
 	};
 	const target: EffectTarget = { sourceId: 'recording', sourceClipId: 'phrase', sourceSampleRate: sourceRate,
-		startFrame: 0, endFrame: 8, durationFrames: 8, channelCount: 1, hasAudio: true, track: project.tracks[0]! };
+		startFrame: 0, endFrame: 8, durationFrames: 8, channelCount: 1, hasAudio: true, track: project.tracks[0] };
 	const calls: Array<readonly [string, number, number]> = [];
 	const render = createSourceControlTrackRenderer(() => project, async (trackId, start, end) => {
 		calls.push([trackId, start, end]);
@@ -29,9 +29,9 @@ for (const sourceRate of [8000, 48_000]) {
 		const { render, target, calls } = fixture(sourceRate);
 		const output = await render('voice', target);
 		assert.equal(output.length, 1);
-		assert.equal(output[0]!.length, 8);
+		assert.equal(output[0].length, 8);
 		for (let frame = 0; frame < 8; frame++) {
-			assert.ok(Math.abs(output[0]![frame]! - (48_000 + frame * 48_000 / sourceRate) / 1000) < 0.00001);
+			assert.ok(Math.abs(output[0][frame] - (48_000 + frame * 48_000 / sourceRate) / 1000) < 0.00001);
 		}
 		assert.ok(calls.every(([trackId, start, end]) => trackId === 'voice' && end - start <= 16_385));
 	});
@@ -64,7 +64,7 @@ test('source control follows each authored warp segment', async () => {
 	const output = await render('voice', target);
 	for (let frame = 0; frame < 8; frame++) {
 		const offset = frame < 4 ? frame * 2 : 8 + frame - 4;
-		assert.ok(Math.abs(output[0]![frame]! - (48_000 + offset) / 1000) < 0.00001);
+		assert.ok(Math.abs(output[0][frame] - (48_000 + offset) / 1000) < 0.00001);
 	}
 });
 

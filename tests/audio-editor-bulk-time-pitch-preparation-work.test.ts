@@ -31,7 +31,7 @@ function harness() {
 test('bulk pitch changes prepare clip, ownership and source catalogs once for the selected set', () => {
 	const { commands, service } = harness();
 	const selected = PROJECT.clips.map(clip => clip.id);
-	const members = PROJECT.tracks[0]!.clipIds;
+	const members = PROJECT.tracks[0].clipIds;
 	let clips = 0, owners = 0, sources = 0;
 	const original = Array.prototype[Symbol.iterator];
 	Array.prototype[Symbol.iterator] = function<T>(this: T[]): ArrayIterator<T> {
@@ -47,7 +47,7 @@ test('bulk pitch changes prepare clip, ownership and source catalogs once for th
 		return iterator;
 	};
 	try {
-		service.setClipsTimePitch([...selected, selected[0]!], { pitchCents: 100 });
+		service.setClipsTimePitch([...selected, selected[0]], { pitchCents: 100 });
 		assert.ok(clips <= COUNT * 3, `${clips} clip index visits`);
 		assert.ok(owners <= COUNT * 3, `${owners} ownership index visits`);
 		assert.ok(sources <= COUNT * 3, `${sources} source index visits`);

@@ -20,7 +20,7 @@ for (const kind of ['group', 'send'] as const) {
 		const imported = importSoundscaperAudacityProject(decoded);
 		const buses = kind === 'group' ? imported.mixer.groups : imported.mixer.sends;
 		assert.equal(buses.length, 1);
-		assert.deepEqual([buses[0]!.id, buses[0]!.name, buses[0]!.gain, buses[0]!.pan], ['bus', 'Authored bus', 0.5, -0.25]);
+		assert.deepEqual([buses[0].id, buses[0].name, buses[0].gain, buses[0].pan], ['bus', 'Authored bus', 0.5, -0.25]);
 		const edge = imported.mixer.edges.find(value => value.source.kind === 'track'
 			&& value.source.id === 'voice' && value.destination.kind === 'mixer-node');
 		assert.ok(edge);

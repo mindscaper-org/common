@@ -40,7 +40,7 @@ for (const backend of ['memory', 'indexeddb', 'opfs'] as const) {
 			assert.equal(metadata.chunkCount, 2);
 			assert.equal(metadata.frameCount, 4);
 			const samples: number[] = [];
-			for await (const chunk of store.readSourceChunks('source')) samples.push(...chunk.channels[0]!);
+			for await (const chunk of store.readSourceChunks('source')) samples.push(...chunk.channels[0]);
 			assert.deepEqual(samples, [0.25, -0.5, -0, -0.25]);
 		} finally { await writer.abort(); }
 	});

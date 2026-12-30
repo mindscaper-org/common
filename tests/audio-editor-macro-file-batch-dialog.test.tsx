@@ -92,7 +92,7 @@ test('batch pickers show files and the folder before Run macro, and keep selecti
 		assert.match(table.textContent, /Completed/u);
 		assert.equal(reactProps(view.button('Run macro')).disabled, false);
 		await act(async () => {
-			const format = view.dom.container.querySelectorAll('select')[1]!;
+			const format = view.dom.container.querySelectorAll('select')[1];
 			void reactProps(format).onChange({ currentTarget: { value: 'flac' } });
 		});
 		await view.click('Run macro');

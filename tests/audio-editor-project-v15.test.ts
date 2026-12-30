@@ -56,7 +56,7 @@ test('current construction defaults an enumerable lock for every track kind', ()
 test('neutral lock validation rejects missing, hidden, accessor-backed, and non-boolean state', () => {
 	const project = allTrackKindsProject();
 	const missing = structuredClone(project) as Record<string, unknown>;
-	delete (missing.tracks as Record<string, unknown>[])[0]!.locked;
+	delete (missing.tracks as Record<string, unknown>[])[0].locked;
 	assert.throws(() => validateProjectTrackLocks(missing), /locked.*own.*data property/iu);
 	assert.throws(() => validateCurrentAudioEditorProject(missing), /locked.*own.*data property/iu);
 
@@ -83,7 +83,7 @@ test('neutral lock validation rejects missing, hidden, accessor-backed, and non-
 	assert.equal(getterCalls, 0);
 
 	const invalid = structuredClone(project) as Record<string, unknown>;
-	(invalid.tracks as Record<string, unknown>[])[0]!.locked = 'false';
+	(invalid.tracks as Record<string, unknown>[])[0].locked = 'false';
 	assert.throws(() => validateProjectTrackLocks(invalid), /locked.*boolean/iu);
 });
 

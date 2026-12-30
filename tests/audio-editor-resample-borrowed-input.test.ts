@@ -31,7 +31,7 @@ function fixture(context: TestContext) {
 	};
 	const first = resampler.push(channels);
 	const last = resampler.finish();
-	const expected = first.map((channel, index) => Float32Array.from([...channel, ...last[index]!]));
+	const expected = first.map((channel, index) => Float32Array.from([...channel, ...last[index]]));
 	return { channels, expected, copiedBytes: () => copiedBytes };
 }
 
@@ -42,7 +42,7 @@ test('offline resampling borrows PCM input while retaining exact output and prog
 	const buffer = await createOfflineChunkResampleBuffer({
 		context: {
 			sampleRate: 48_000,
-			createBuffer: () => ({ getChannelData: (channel: number) => output[channel]! }),
+			createBuffer: () => ({ getChannelData: (channel: number) => output[channel] }),
 		} as unknown as BaseAudioContext,
 		source: {
 			channelCount: 2, frameCount: 8_192, sampleRate: 48_000, chunkFrames: 8_192,
@@ -86,8 +86,8 @@ test('live resampling borrows storage PCM and gives playback packets their own b
 		for (let channel = 0; channel < source.channels.length; channel++) {
 			const collected: number[] = [];
 			for (const packet of packets) {
-				const pcm = (packet.channels as Float32Array[])[channel]!;
-				assert.notEqual(pcm.buffer, source.channels[channel]!.buffer);
+				const pcm = (packet.channels as Float32Array[])[channel];
+				assert.notEqual(pcm.buffer, source.channels[channel].buffer);
 				collected.push(...pcm);
 			}
 			assert.deepEqual(Float32Array.from(collected), source.expected[channel]);

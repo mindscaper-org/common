@@ -30,9 +30,9 @@ function syncSafe(value: number): Uint8Array<ArrayBuffer> {
 function unsynchronise(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
 	const output: number[] = [];
 	for (let index = 0; index < bytes.length; index++) {
-		const value = bytes[index]!;
+		const value = bytes[index];
 		output.push(value);
-		if (value === 255 && (index === bytes.length - 1 || bytes[index + 1] === 0 || bytes[index + 1]! >= 224)) output.push(0);
+		if (value === 255 && (index === bytes.length - 1 || bytes[index + 1] === 0 || bytes[index + 1] >= 224)) output.push(0);
 	}
 	return Uint8Array.from(output);
 }
@@ -234,8 +234,8 @@ async function importedMetadata(metadata: Uint8Array<ArrayBuffer>, trailer = new
 		assert.ok(validateAudioEditorProjectV17(project));
 		assert.equal(project.sources.length, 2);
 		const [plain, tagged] = project.sources;
-		assert.deepEqual(await storedChannel(store, tagged!.id, 0), await storedChannel(store, plain!.id, 0));
-		return normalizeSourceProvenance(tagged!.provenance).contributions[0]!;
+		assert.deepEqual(await storedChannel(store, tagged.id, 0), await storedChannel(store, plain.id, 0));
+		return normalizeSourceProvenance(tagged.provenance).contributions[0];
 	} finally { await controller.dispose(); globalThis.fetch = originalFetch; }
 }
 

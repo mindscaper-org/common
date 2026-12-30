@@ -24,7 +24,7 @@ for (const format of ['otio', 'fcpxml'] as const) test(`${format} reports active
 	const base = project();
 	const effect = createEffect('delay', { id: 'clip-echo', params: { time: .25, feedback: .3, mix: .5 } });
 	for (const active of [true, false]) {
-		const p = { ...base, clips: [{ ...base.clips[0]!, effects: [effect], effectsActive: active }] };
+		const p = { ...base, clips: [{ ...base.clips[0], effects: [effect], effectsActive: active }] };
 		const exported = (format === 'otio' ? createOtioExport : createFcpxmlExport)({ project: p, sequenceRate: { num: 25, den: 1 } });
 		const report = reportInterchangeAudioOmissions(exported.report, p);
 		const item = report.items.find(item => item.code === `${format}.audio-processing-omitted`);
@@ -35,7 +35,7 @@ for (const format of ['otio', 'fcpxml'] as const) test(`${format} reports active
 
 test('DAWproject discloses clip insert losses with its other unsupported clip controls', () => {
 	const base = project();
-	const p = { ...base, clips: [{ ...base.clips[0]!, effects: [createEffect('delay', { id: 'echo' })] }] };
+	const p = { ...base, clips: [{ ...base.clips[0], effects: [createEffect('delay', { id: 'echo' })] }] };
 	const result = createDawprojectExport({ project: p });
 	assert.ok(result.report.items.some(item => item.code === 'dawproject.clip-features-omitted'
 		&& Array.isArray(item.data.features) && item.data.features.includes('effects')));
@@ -67,7 +67,7 @@ test('production routing and master automation are disclosed while neutral mono 
 for (const [field, value] of [['pitchCents', 100], ['inverted', true], ['envelope', [{ frame: 0, value: .5 }]]] as const) {
 	test(`OMF reports omitted clip ${field}`, () => {
 		const base = project();
-		const result = createOmfExport({ project: { ...base, clips: [{ ...base.clips[0]!, [field]: value }] } });
+		const result = createOmfExport({ project: { ...base, clips: [{ ...base.clips[0], [field]: value }] } });
 		assert.ok(result.report.items.some(item => item.code === 'omf.clip-processing-omitted' && item.scope.id === 'clip'));
 	});
 }

@@ -39,10 +39,10 @@ for (const recording of WAVPACK_SPEAKER_ROLE_RECORDINGS) test(`File Import admit
 		await controller.ready;
 		await controller.actions.project.importFiles([file], { destination: 'timeline' });
 		const project = controller.getSnapshot().project; assert.ok(validateAudioEditorProjectV17(project));
-		assert.equal(project.sources[0]!.frameCount, 4800);
-		assert.equal(project.sources[0]!.channelCount, recording.channels);
+		assert.equal(project.sources[0].frameCount, 4800);
+		assert.equal(project.sources[0].channelCount, recording.channels);
 		for (let channel = 0; channel < recording.channels; channel++) {
-			assert.deepEqual(await storedChannel(store, project.sources[0]!.id, channel), new Float32Array(4800).fill(channel ? -0.125 : 0.25));
+			assert.deepEqual(await storedChannel(store, project.sources[0].id, channel), new Float32Array(4800).fill(channel ? -0.125 : 0.25));
 		}
 		assert.equal(controller.actions.export.overwriteOriginalAvailable(), recording.available);
 		const [menu] = createOriginalFileOverwriteMenuItems({ originalFile: controller.actions.export.originalFile,

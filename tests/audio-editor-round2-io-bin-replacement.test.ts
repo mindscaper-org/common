@@ -40,7 +40,7 @@ for (const mode of ['keep-spacing', 'contract-gaps'] as const) {
 			{ id: 'first', source: 'new', start: 0, duration: 15, in: 0, count: 15 },
 			{ id: 'later', source: 'new', start: mode === 'contract-gaps' ? 45 : 90, duration: 15, in: 0, count: 15 },
 		]);
-		const item = result.projectBin.clips[0]!;
+		const item = result.projectBin.clips[0];
 		assert.equal(item.sourceFrameCount, 15);
 		assert.equal(item.sequenceFrameCount, 15);
 		assert.equal(item.title, 'Long video');

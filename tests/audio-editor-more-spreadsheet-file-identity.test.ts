@@ -40,8 +40,8 @@ test('spreadsheet source file choices keep edge spaces distinct and decode encod
 	const padded = { name: ' take.wav ' };
 	const references = ['take.wav', ' take.wav '];
 	const files = matchClipSpreadsheetSourceFiles(references, [plain, padded]);
-	assert.equal(files.get(references[0]!), plain);
-	assert.equal(files.get(references[1]!), padded);
+	assert.equal(files.get(references[0]), plain);
+	assert.equal(files.get(references[1]), padded);
 	assert.equal(matchClipSpreadsheetSourceFiles(['file:///audio/%20take.wav%20'], [padded]).values().next().value, padded);
 });
 

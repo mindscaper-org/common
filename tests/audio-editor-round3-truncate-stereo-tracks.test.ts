@@ -8,7 +8,7 @@ import { applyAudioSelectionEffectAsync } from '../src/common/editor/selection-e
 
 for (const concurrent of [false, true]) test(`independent ${concurrent ? 'concurrent' : 'serial'} track jobs retain their stereo channel clock`, async () => {
 	const stereo = [new Float32Array(2_000).fill(0.35), new Float32Array(2_000).fill(0.35)];
-	stereo[0]!.fill(0, 300, 1_300); stereo[1]!.fill(0, 700, 1_700);
+	stereo[0].fill(0, 300, 1_300); stereo[1].fill(0, 700, 1_700);
 	const mono = new Float32Array(2_000).fill(0.35); mono.fill(0, 300, 1_300);
 	const params = { independent: true, minimumSilence: 0.5, truncateTo: 0 };
 	const worker = async (request: SelectionEffectWorkerRequest) => ({ channels: await applyAudioSelectionEffectAsync(
@@ -27,5 +27,5 @@ for (const concurrent of [false, true]) test(`independent ${concurrent ? 'concur
 	assert.equal(outputs[0]?.channels?.[0]?.[350], 0, 'left microphone pause retains its earlier position');
 	assert.equal(outputs[0]?.channels?.[1]?.[350], Math.fround(0.35), 'right microphone keeps its synchronized sound');
 	assert.equal(params.independent, true, 'dialog/repeat remembers the track-level choice');
-	assert.equal(stereo[0]!.length, 2_000);
+	assert.equal(stereo[0].length, 2_000);
 });

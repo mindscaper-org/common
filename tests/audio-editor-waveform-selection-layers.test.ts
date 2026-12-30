@@ -54,7 +54,7 @@ void test('dense and fractional-width waveforms reuse layers in backing pixels',
 			assert.equal(value.paint(11.5, 79.5), true);
 			assert.deepEqual(value.renders, [true, false], 'moving selection never rebuilds either layer');
 			assert.ok(value.surfaces.every(surface => surface.width === backingWidth));
-			assert.ok(value.cleared.every(([start, , size]) => start! >= 0 && start! + size! <= backingWidth));
+			assert.ok(value.cleared.every(([start, , size]) => start >= 0 && start + size <= backingWidth));
 		} finally { releaseWaveformSelectionLayers(value.owner); }
 		assert.ok(value.surfaces.every(surface => surface.width === 0 && surface.height === 0));
 	}

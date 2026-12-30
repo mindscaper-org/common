@@ -38,11 +38,11 @@ for (const retirement of ['new project', 'reopened generation', 'cancelled reque
 		incomingOutcome = incoming.then(() => null, (error: unknown) => error);
 		await waitFor(() => requests === 2, 'the replacement Freesound detail request');
 		assert.equal(requests, 2, 'the fresh project must reach its own file download');
-		details[0]!.resolve(Response.json({ data: soundWithoutPreview(42) }));
+		details[0].resolve(Response.json({ data: soundWithoutPreview(42) }));
 		await outgoingRefusal;
 		await assert.rejects(actions.importSound({ soundId: 44, destination: 'project-bin' }), /already in progress/iu,
 			'the old completion must not release a newer admission');
-		details[1]!.resolve(Response.json({ data: soundWithoutPreview(43) }));
+		details[1].resolve(Response.json({ data: soundWithoutPreview(43) }));
 		assert.match(String(await incomingOutcome), /no HQ OGG preview/iu);
 		assert.equal(controller.project?.sources.length, 0);
 	} finally {

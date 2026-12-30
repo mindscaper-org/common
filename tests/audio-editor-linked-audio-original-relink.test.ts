@@ -282,7 +282,7 @@ async function relinkFixture(
 ) {
 	const databaseName = `linked-audio-relink-${backend}-${Date.now()}-${Math.random()}`;
 	const indexedDB = backend === 'indexeddb' ? createInstrumentedIndexedDB() : null;
-	const snapshots = new Map<string, Readonly<{ blob: Blob; locatorRevision: string }>>([
+	const snapshots = new Map([
 		[OLD_LOCATOR_ID, snapshot(originalBody, OLD_LOCATOR_REVISION)],
 	]);
 	const loads: Array<Readonly<{

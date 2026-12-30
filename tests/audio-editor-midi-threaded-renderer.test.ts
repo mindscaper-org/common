@@ -34,7 +34,7 @@ class MidiTestWorker implements MidiRenderWorkerPort {
 test('a MIDI worker can return a valid result after an unrelated or malformed message', async t => {
 	const worker = new MidiTestWorker();
 	const opening = openThreadedMidiRenderer(score, 'triangle', 48_000, () => worker);
-	const id = worker.requests[0]!.id;
+	const id = worker.requests[0].id;
 	let unsolicitedFailure: unknown;
 	try {
 		worker.emit('message', null);
@@ -51,7 +51,7 @@ test('an invalid reply for a live MIDI request retires its worker once', async (
 	const worker = new MidiTestWorker();
 	const opening = openThreadedMidiRenderer(score, 'triangle', 48_000, () => worker);
 	const outcome = assert.rejects(opening, { code: 'WORKER_PROTOCOL_FAILURE' });
-	worker.emit('message', { id: worker.requests[0]!.id, channelCount: 0 });
+	worker.emit('message', { id: worker.requests[0].id, channelCount: 0 });
 	await outcome;
 	worker.emit('error');
 	worker.emit('messageerror');
@@ -65,7 +65,7 @@ test('native performance preparation refuses inconsistent worker event buffers',
 		binarySha256: 'ab'.repeat(32), state: '',
 	}, 48_000, () => worker);
 	const outcome = assert.rejects(opening, { code: 'WORKER_PROTOCOL_FAILURE' });
-	worker.emit('message', { id: worker.requests[0]!.id,
+	worker.emit('message', { id: worker.requests[0].id,
 		timeline: { frames: new Float64Array(), messages: new Uint32Array(),
 			ports: [{ frames: new Float64Array(1), messages: new Uint32Array() }] } });
 	await outcome;
@@ -123,7 +123,7 @@ test('MIDI demand rendering replaces a failed worker and retries the same window
 	assert.deepEqual((await source.chunk(0)).channels, [new Float32Array(4).fill(0.25)]);
 	assert.deepEqual(workers.map(worker => worker.requests.flatMap(request => request.start === undefined ? [] : [[request.start, request.frames]])),
 		[[[0, 4], [4, 4]], [[4, 4]]]);
-	assert.equal(workers[0]!.terminations, 1);
+	assert.equal(workers[0].terminations, 1);
 });
 
 test('a second MIDI worker failure ends the read and a later read reopens cleanly', async t => {
@@ -158,10 +158,10 @@ test('a MIDI worker that stops between reads can be replaced when the next chunk
 		}));
 	t.after(() => source.close());
 	await source.chunk(0);
-	workers[0]!.emit('error');
+	workers[0].emit('error');
 	assert.deepEqual((await source.chunk(1)).channels, [new Float32Array(4).fill(0.25)]);
 	assert.equal(workers.length, 2);
-	assert.equal(workers[0]!.terminations, 1);
+	assert.equal(workers[0].terminations, 1);
 });
 
 test('an aborted MIDI read does not start a replacement worker', async () => {

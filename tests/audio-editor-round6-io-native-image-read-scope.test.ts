@@ -54,7 +54,7 @@ for (const desktop of [false, true]) {
 			importImages: async (request) => {
 				retained = request.files[0];
 				if (desktop) assert.ok(Object.isFrozen(request.files));
-				assert.deepEqual(new Uint8Array(await request.files[0]!.arrayBuffer()), new Uint8Array(png));
+				assert.deepEqual(new Uint8Array(await request.files[0].arrayBuffer()), new Uint8Array(png));
 				await Promise.resolve();
 				assert.equal(fixture?.releases.length ?? 0, 0, 'retain the scope through the complete image consumer');
 				consumed += 1;

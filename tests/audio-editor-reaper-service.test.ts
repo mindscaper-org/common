@@ -36,7 +36,7 @@ test('RPP companion PCM commits before activation and failed activation rolls it
 	let committed = false, frames = 0;
 	const fixture = createFixture({ createStableId: ids() });
 	fixture.runtime.store.beginSourceWrite = async () => ({
-		write: async channels => { frames += channels[0]!.length; assert.equal(channels[0]![0], 0.25); },
+		write: async channels => { frames += channels[0].length; assert.equal(channels[0][0], 0.25); },
 		commit: async () => { committed = true; }, abort: async () => undefined,
 	});
 	const runtime: typeof fixture.runtime = { ...fixture.runtime, switchProject: async (project, options) => {
@@ -45,7 +45,7 @@ test('RPP companion PCM commits before activation and failed activation rolls it
 	const result = await createNativeProjectService(runtime).openInterchange(session(), { mediaFiles: [audio()] });
 	assert.ok(result);
 	assert.equal(frames, 48000);
-	const clip = result.project.clips[0]!;
+	const clip = result.project.clips[0];
 	assert.ok('sourceStartFrame' in clip && 'durationFrames' in clip && 'gain' in clip);
 	assert.equal(clip.sourceStartFrame, 12000);
 	assert.equal(clip.durationFrames, 24000);
@@ -63,7 +63,7 @@ test('RPP absent or ambiguous companions retain offline cuts for relinking', asy
 		const fixture = createFixture({ createStableId: ids() });
 		const result = await createNativeProjectService(fixture.runtime).openInterchange(session(), { mediaFiles });
 		assert.ok(result);
-		const clip = result.project.clips[0]!;
+		const clip = result.project.clips[0];
 		assert.ok('timelineStartFrame' in clip);
 		assert.equal(clip.timelineStartFrame, 24000);
 		assert.ok(result.report.items.some(item => item.code === 'reaper.media-missing'));
@@ -97,7 +97,7 @@ test('RPP uses the active project family and retains Framescaper musical-timelin
 test('RPP desktop media lookup keeps absolute and traversal paths inside selected grants', async () => {
 	for (const [path, expected] of [['Audio Files/voice.wav', 'Audio Files/voice.wav'], ['C:\\outside\\voice.wav', 'voice.wav'],
 		['../outside/voice.wav', 'voice.wav'], ['C:\\outside\\voice.wav#1.flac', 'voice.wav#1.flac']]) {
-		const file = session(reaperSession().replace('Audio Files/voice.wav', path!));
+		const file = session(reaperSession().replace('Audio Files/voice.wav', path));
 		const sessionReadId = 'a'.repeat(64), calls: string[] = [];
 		registerDesktopReadCapability(file, sessionReadId);
 		const fixture = createFixture({ createStableId: ids() });

@@ -27,7 +27,7 @@ for (const format of ['DAWproject', 'SESX', 'SESX virtual media'] as const) test
 	let pcm = new Float32Array(); let released = 0; let ordinal = 0;
 	const fixture = createFixture({ adaptAudacityProject: importSoundscaperAudacityProject, createStableId: prefix => `${prefix}-${++ordinal}`,
 		store: { estimateStorage: async () => ({ usage: 0, quota: 1e9 }), beginSourceWrite: async () => ({
-			write: async channels => { pcm = channels[0]!.slice(); }, commit: async () => undefined, abort: async () => undefined,
+			write: async channels => { pcm = channels[0].slice(); }, commit: async () => undefined, abort: async () => undefined,
 		}), deleteSource: async () => undefined },
 	});
 	const fileService = { ...fixture.runtime.fileService, isDesktop: true,
@@ -71,7 +71,7 @@ test('optional session metadata failure retains the truthful origin and a warnin
 	});
 	assert.equal(provenance.classification, 'imported'); const contribution = provenance.contributions[0]; assert.ok(contribution);
 	assert.equal(contribution.origin.kind, 'local-file'); assert.equal(contribution.warnings.length, 1);
-	assert.match(contribution.warnings[0]!, /Metadata inspection failed/u); assert.deepEqual(contribution.metadata.normalized, {});
+	assert.match(contribution.warnings[0], /Metadata inspection failed/u); assert.deepEqual(contribution.metadata.normalized, {});
 });
 
 test('Cancel retires held optional session metadata before allocating an origin identity', async () => {

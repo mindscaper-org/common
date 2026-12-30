@@ -28,7 +28,7 @@ for (const foldered of [false, true]) test(`native derived-track order accounts 
 	await controller.ready;
 	const clipIds: string[] = [], trackIds: string[] = [];
 	for (let index = 0; index < 2; index += 1) {
-		const trackId = controller.actions.track.add({ name: ['Alpha', 'Bravo'][index]! });
+		const trackId = controller.actions.track.add({ name: ['Alpha', 'Bravo'][index] });
 		assert.ok(trackId);
 		controller.actions.timeline.selectTrack(trackId);
 		await controller.actions.generators.generate('tone', { durationSeconds: .2, channelCount: 1,
@@ -45,7 +45,7 @@ for (const foldered of [false, true]) test(`native derived-track order accounts 
 			.flatMap(row => row.kind === 'track' ? [names.get(row.trackId)] : []);
 	};
 	assert.deepEqual(ordered(), ['Track 1', 'Alpha', 'Bravo']);
-	controller.actions.timeline.setExactSelection(0, 9600, { trackIds: [trackIds[0]!] });
+	controller.actions.timeline.setExactSelection(0, 9600, { trackIds: [trackIds[0]] });
 	controller.actions.edit.splitIntoNewTrack();
 	assert.deepEqual(ordered(), ['Track 1', 'Alpha', 'Alpha 2', 'Bravo']);
 	controller.actions.edit.undo();

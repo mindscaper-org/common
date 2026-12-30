@@ -32,8 +32,8 @@ for (const shiftKey of [false, true]) {
 				preventDefault() { prevented = true; } }));
 			assert.equal(prevented, true);
 			assert.equal(crops.length, 1);
-			assert.equal(crops[0]!.x, 0.1 + (shiftKey ? 10 : 1) / 1920);
-			assert.equal(crops[0]!.y, 0.2);
+			assert.equal(crops[0].x, 0.1 + (shiftKey ? 10 : 1) / 1920);
+			assert.equal(crops[0].y, 0.2);
 		});
 	});
 }

@@ -74,7 +74,7 @@ test('a future archive copies product extension asset kinds byte-for-byte', asyn
 	const future = await rewriteScapeManifest(
 		await futureArchive(context),
 		(manifest: { assets: Array<{ kind: string }> }) => {
-			manifest.assets[0]!.kind = ASSISTANCE_TRANSCRIPT_SCAPE_KIND_V1;
+			manifest.assets[0].kind = ASSISTANCE_TRANSCRIPT_SCAPE_KIND_V1;
 		},
 	);
 	const original = new Uint8Array(await future.arrayBuffer());

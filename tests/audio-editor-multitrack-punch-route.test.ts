@@ -33,7 +33,7 @@ test('Punch Again waits for the missing assignment and retries on both remembere
 		const chunk = { frameStart: 0, frames: 4096, channels: [new Float32Array(4096).fill(.25), new Float32Array(4096).fill(.5)] };
 		controller.actions.timeline.setExactSelection(0, 4096, { trackIds: [voice, room, unassigned] });
 		await controller.actions.recording.start({ multitrack: true });
-		await created[0]!.onChunk(chunk);
+		await created[0].onChunk(chunk);
 		await controller.actions.recording.stop();
 		assert.equal(controller.getSnapshot().project?.clips.length, 2);
 		await controller.actions.recording.setTrackInput(room, null);
@@ -64,7 +64,7 @@ test('Punch Again waits for the missing assignment and retries on both remembere
 
 		await controller.actions.recording.setTrackInput(room, { ...route, channelStart: 1 });
 		assert.equal(await controller.actions.recording.punchAgain(), true);
-		await created[1]!.onChunk(chunk);
+		await created[1].onChunk(chunk);
 		await controller.actions.recording.stop();
 		const project = controller.getSnapshot().project;
 		assert.ok(Array.isArray(project?.clips));
@@ -154,7 +154,7 @@ test('Punch Again does not substitute the default input after removing the singl
 		await controller.actions.recording.setTrackInput(room, route);
 		controller.actions.timeline.setExactSelection(0, 4096, { trackIds: [room] });
 		await controller.actions.recording.start({ multitrack: true });
-		await created[0]!.onChunk({ frameStart: 0, frames: 4096, channels: [new Float32Array(4096).fill(.5)] });
+		await created[0].onChunk({ frameStart: 0, frames: 4096, channels: [new Float32Array(4096).fill(.5)] });
 		await controller.actions.recording.stop();
 		await controller.actions.recording.setTrackInput(room, null);
 		const before = hardware.hardwareRequests.length;

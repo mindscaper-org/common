@@ -89,32 +89,32 @@ test('resident ONNX completes only after the authenticated idle handshake and re
 	const { threads, residence, spawn } = fixture();
 	const first = spawn(admittedJob(), { onProgress() {} });
 	await tick();
-	threads[0]!.emit('message', message('result'));
+	threads[0].emit('message', message('result'));
 	let settled = false;
 	void first.completion.then(() => { settled = true; });
 	await tick(); assert.equal(settled, false);
-	idle(threads[0]!); await first.completion;
+	idle(threads[0]); await first.completion;
 	const next = admittedJob(); next.jobId = '5'.repeat(40); next.grant.jobId = next.jobId;
 	const second = spawn(next, { onProgress() {} });
 	await tick();
 	assert.equal(threads.length, 1); assert.deepEqual(residence, [true]);
-	assert.deepEqual(threads[0]!.posted, [{ type: 'resident-run', job: next }]);
-	threads[0]!.emit('message', message('result', next)); idle(threads[0]!, next);
+	assert.deepEqual(threads[0].posted, [{ type: 'resident-run', job: next }]);
+	threads[0].emit('message', message('result', next)); idle(threads[0], next);
 	assert.deepEqual(await second.completion, { ...result(), jobId: next.jobId });
-	threads[0]!.emit('exit', 0);
+	threads[0].emit('exit', 0);
 });
 
 test('resident model changes retire the old thread before starting a fresh authenticated scope', async () => {
 	const { threads, spawn } = fixture();
 	const first = spawn(admittedJob(), { onProgress() {} }); await tick();
-	threads[0]!.emit('message', message('result')); idle(threads[0]!); await first.completion;
-	const changed = admittedJob(); changed.grant.models[0]!.sha256 = '6'.repeat(64);
+	threads[0].emit('message', message('result')); idle(threads[0]); await first.completion;
+	const changed = admittedJob(); changed.grant.models[0].sha256 = '6'.repeat(64);
 	const second = spawn(changed, { onProgress() {} }); await tick();
-	assert.equal(threads[0]!.terminations, 1); assert.equal(threads.length, 2);
-	threads[1]!.emit('message', message('result', changed)); idle(threads[1]!, changed, false);
+	assert.equal(threads[0].terminations, 1); assert.equal(threads.length, 2);
+	threads[1].emit('message', message('result', changed)); idle(threads[1], changed, false);
 	let settled = false; void second.completion.then(() => { settled = true; });
 	await tick(); assert.equal(settled, false);
-	threads[1]!.emit('exit', 0); await second.completion;
+	threads[1].emit('exit', 0); await second.completion;
 });
 
 test('malformed or duplicated resident completion handshakes hard-retire the native lease', async () => {
@@ -125,8 +125,8 @@ test('malformed or duplicated resident completion handshakes hard-retire the nat
 	]) {
 		const { threads, spawn } = fixture(); const worker = spawn(admittedJob(), { onProgress() {} });
 		const rejected = assert.rejects(worker.completion, /protocol|handshake/iu); await tick();
-		threads[0]!.emit('message', message('result')); threads[0]!.emit('message', invalid);
-		await rejected; assert.equal(threads[0]!.terminations, 1);
+		threads[0].emit('message', message('result')); threads[0].emit('message', invalid);
+		await rejected; assert.equal(threads[0].terminations, 1);
 	}
 });
 
@@ -137,6 +137,6 @@ test('resident cancellation retires a started thread and prevents a queued worke
 		if (started) await tick();
 		await worker.terminate(); await rejected;
 		assert.equal(threads.length, Number(started));
-		if (started) assert.equal(threads[0]!.terminations, 1);
+		if (started) assert.equal(threads[0].terminations, 1);
 	}
 });

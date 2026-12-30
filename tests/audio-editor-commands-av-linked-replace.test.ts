@@ -265,12 +265,12 @@ test('foundation validation resolves each linked timeline and Bin member once', 
 
 test('foundation validation shares a sequence lookup across repeated video ranges', () => {
 	const project = linkedProject();
-	const video = project.clips[0]!;
+	const video = project.clips[0];
 	const binClips = createFixtureArray(64, (index) => ({ ...video,
 		id: `bin-${index}`, binItemId: `item-${index}`, avLinkId: null,
 	}));
 	let reads = 0;
-	const sequence = { ...project.sequences[0]!, get id() { reads++; return 'main'; } };
+	const sequence = { ...project.sequences[0], get id() { reads++; return 'main'; } };
 	assert.equal(validateProjectFoundation({ ...project, sequences: [sequence] },
 		{ sources: project.sources, tracks: project.tracks, clips: project.clips, binClips }), true);
 	assert.ok(reads <= 4, `read the shared sequence ID ${reads} times`);

@@ -34,7 +34,7 @@ for (const mode of ['reprobe', 'rewrite'] as const) void test(`${mode} resolves 
 		clips: clips.map(clip => ({ clipId: clip.id, sourceStartFrame: 0 })) });
 	context.diagnostic(`121 sources / 120 references: ${reads} source ID reads`);
 	assert.ok(reads <= 900, `${reads} source identity reads`);
-	assert.equal(project.sources[120]!.storageKey, mode === 'reprobe' ? 'target' : 'trimmed');
+	assert.equal(project.sources[120].storageKey, mode === 'reprobe' ? 'target' : 'trimmed');
 	assert.equal(project.projectBin.clips.length, 60);
 });
 
@@ -58,7 +58,7 @@ void test('source updates reuse their private field admission table', () => {
 		return Reflect.construct(target, args, newTarget) as Set<unknown>;
 	} });
 	try { updateSource(project, 'target', { name: 'renamed' }); } finally { globalThis.Set = original; }
-	assert.equal(constructions, 0); assert.equal(project.sources[120]!.name, 'renamed');
+	assert.equal(constructions, 0); assert.equal(project.sources[120].name, 'renamed');
 });
 
 for (const mode of ['reprobe', 'rewrite'] as const) void test(`${mode} payload ranges fill a Map without mapped tuple intermediates`, () => {

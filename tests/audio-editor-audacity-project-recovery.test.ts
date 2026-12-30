@@ -402,7 +402,7 @@ test('recovery refuses unsafe schemas and explains when no project document can 
 async function samples(database: unknown, recovered: ReturnType<typeof recoverAudacityProjectDatabase>, source: Aup4ImportSourcePlan): Promise<number[]> {
 	const result: number[] = [];
 	for await (const chunk of streamAup4SourceAudio(source, (block, offset, frames) => readRecoveredAudacitySamples(database, recovered.audio, block, offset, frames))) {
-		result.push(...chunk[0]!);
+		result.push(...chunk[0]);
 	}
 	return result;
 }

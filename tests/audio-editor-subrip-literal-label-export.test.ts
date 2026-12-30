@@ -10,7 +10,7 @@ for (const title of ['<b>Literal</b>', 'Start <i>italic</i> end', 'Red <font col
 	`plain label markup cannot silently become SubRip formatting on delivery: ${title}`, () => {
 	const project = createCurrentAudioEditorProject({ sampleRate: 8000,
 		tracks: [{ ...createLabelTrack({ id: 'labels', name: 'Chapters', labels: [{ id: 'label', title, startFrame: 0, endFrame: 8000 }] }) }] });
-	const track = project.tracks[0]!;
+	const track = project.tracks[0];
 	assert.ok(track.type === 'label' && Array.isArray(track.labels));
 	assert.throws(() => serializeSubRipLabels(track.labels, { sampleRate: 8000 }), /SubRip.*literal.*markup.*WebVTT/u);
 	const vtt = serializeWebVttLabels(track.labels, { sampleRate: 8000 });

@@ -51,7 +51,7 @@ for (const length of [17, 262_145]) test(`zoomed-out Smooth accepts ${length} fr
 	const expected = new Float32Array(left);
 	for (let frame = start; frame < end; frame++) {
 		let sum = 0;
-		for (let offset = -RADIUS; offset <= RADIUS; offset++) sum += left[frame + offset]! * (RADIUS + 1 - Math.abs(offset));
+		for (let offset = -RADIUS; offset <= RADIUS; offset++) sum += left[frame + offset] * (RADIUS + 1 - Math.abs(offset));
 		expected[frame] = sum / (RADIUS + 1) ** 2;
 	}
 	assertPcmChannelsEqual(await readCustodyPcm(store, edited), [expected, right]);
@@ -116,7 +116,7 @@ test('long smoothing keeps whole-source fallback writes bounded and respects an 
 		},
 		beginSourceWrite() {
 			return {
-				write(channels) { assert.ok(channels[0]!.length <= CHUNK_FRAMES); written.push(channels[0]!.slice()); },
+				write(channels) { assert.ok(channels[0].length <= CHUNK_FRAMES); written.push(channels[0].slice()); },
 				commit() { return {}; },
 				abort() { assert.fail('The complete smoothing read should reach publication.'); },
 			};

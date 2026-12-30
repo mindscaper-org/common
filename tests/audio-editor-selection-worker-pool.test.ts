@@ -31,11 +31,11 @@ test('independent jobs have at most two workers in flight and preserve target or
 	const subject = fixture(); const running = subject.service.runIndependentSelectionEffects([request(1), request(2), request(3)]);
 	void running.catch(() => undefined);
 	await waitForImmediate();
-	assert.equal(subject.workers.length, 2); subject.workers[1]!.complete();
+	assert.equal(subject.workers.length, 2); subject.workers[1].complete();
 	await waitForImmediate();
-	assert.equal(subject.workers.length, 2); assert.equal(subject.workers[1]!.message.channels[0]![0], 3);
-	subject.workers[1]!.complete(); subject.workers[0]!.complete();
-	assert.deepEqual((await running).map((result) => result.channels![0]![0]), [-1, -2, -3]);
+	assert.equal(subject.workers.length, 2); assert.equal(subject.workers[1].message.channels[0][0], 3);
+	subject.workers[1].complete(); subject.workers[0].complete();
+	assert.deepEqual((await running).map((result) => result.channels![0][0]), [-1, -2, -3]);
 	subject.service.cancelWorkers(); assert.equal(subject.workers.every((worker) => worker.terminated), true);
 });
 
@@ -49,7 +49,7 @@ test('single-job supersession and task cancellation stop both lanes and queued w
 		if (supersede) single = subject.service.runSelectionEffectWorker(request(4)); else controller.abort(reason);
 		await assert.rejects(running);
 		assert.equal(subject.workers.slice(0, 2).every((worker) => worker.terminated), true);
-		if (single) { subject.workers[2]!.complete(); assert.equal((await single).channels![0]![0], -4); }
+		if (single) { subject.workers[2].complete(); assert.equal((await single).channels![0][0], -4); }
 		subject.service.cancelWorkers();
 	}
 });
@@ -59,7 +59,7 @@ test('a failed lane cancels the sibling and current authority fences every queue
 	const running = subject.service.runIndependentSelectionEffects([request(1), request(2), request(3)], { assertCurrent() { if (!current) throw reason; } });
 	void running.catch(() => undefined);
 	await waitForImmediate();
-	current = false; subject.workers[1]!.complete();
+	current = false; subject.workers[1].complete();
 	await assert.rejects(running, (error: unknown) => error === reason);
 	assert.equal(subject.workers.length, 2); assert.equal(subject.workers.every((worker) => worker.terminated), true);
 });
@@ -103,6 +103,6 @@ test('a cancelled batch rejects promptly while both lane preflights await shared
 	await assert.rejects(old, { name: 'AbortError' });
 	await waitForImmediate();
 	assert.notEqual(outcome, pending, 'cancelled batch must release caller ownership before shared preflight completes');
-	assert.equal(subject.workers.length, 1); assert.equal(subject.workers[0]!.terminated, false);
-	subject.workers[0]!.complete(); await current; subject.service.cancelWorkers();
+	assert.equal(subject.workers.length, 1); assert.equal(subject.workers[0].terminated, false);
+	subject.workers[0].complete(); await current; subject.service.cancelWorkers();
 });

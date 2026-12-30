@@ -136,7 +136,7 @@ test('Framescaper .scape collision rebinds TTS script body and source together',
 	const exported = await runtime.exportScapeProject(project, sender);
 	const imported = await runtime.importScapeProject(exported.blob!, recipient);
 	const held = imported.project as typeof project;
-	const rebound = held.assistanceAssets[0]!;
+	const rebound = held.assistanceAssets[0];
 	assert.equal(rebound.kind, 'tts-script-v1');
 	assert.notEqual(rebound.sourceId, SOURCE_ID);
 	assert.notEqual(rebound.body.storageKey, result.reference.body.storageKey);

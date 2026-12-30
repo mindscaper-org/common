@@ -12,7 +12,7 @@ function fixture(markers: readonly (readonly [number, number] | null)[]) {
 	const sources = markers.map((_, index) => createAudioSource({ id: `source-${index}`,
 		storageKey: `source-${index}`, name: 'Recording', sampleRate: 48_000, frameCount: 48_000, channelCount: 1 }));
 	const clips = markers.map((marker, index) => createAudioClip({ id: `clip-${index}`,
-		sourceId: sources[index]!.id, groupId: 'recordings', timelineStartFrame: 0, durationFrames: 48_000,
+		sourceId: sources[index].id, groupId: 'recordings', timelineStartFrame: 0, durationFrames: 48_000,
 		sourceStartFrame: 0, sourceDurationFrames: 48_000,
 		...(!!marker && { warpMap: { feature: 'audio-warp', points: [
 			{ outer: 0, source: 0, mode: 'forward' },

@@ -36,7 +36,7 @@ function aiff(samples: Uint8Array, bitDepth: number, options: Readonly<{ codec?:
 }
 async function decode(file: Blob): Promise<readonly number[]> {
 	const descriptor = await inspectAiffBlobPcm(file);
-	return [...(await createAiffBlobPcmChunkReader(file, { descriptor }).readChunk(0)).channels[0]!];
+	return [...(await createAiffBlobPcmChunkReader(file, { descriptor }).readChunk(0)).channels[0]];
 }
 
 test('QuickTime sowt and twos AIFF-C PCM import in their declared byte order', async () => {

@@ -37,7 +37,7 @@ test('range-backed files remain alive only within their awaited desktop read sco
 		fetch: async () => { throw new Error('no eager fetch allowed'); } });
 	let retained: Blob | null = null;
 	await service.withReadDescriptors([descriptor], {}, async (files: readonly Blob[]) => {
-		retained = files[0]!;
+		retained = files[0];
 		assert.equal(retained.size, descriptor.size);
 		await Promise.resolve();
 		assert.deepEqual(releases, []);

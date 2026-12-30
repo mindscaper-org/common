@@ -50,8 +50,8 @@ test('PO ZIP round-trip imports only changed entries and supports German JSON ca
 		await exportCommunityTranslationPo('de', output, options);
 		assert.deepEqual((await importCommunityTranslationFile({ ...options, file: output })).clean, []);
 		const archive = unzipSync(await readFile(output));
-		assert.match(strFromU8(archive['messages.pot']!), /msgctxt "save"\nmsgid "Save"\nmsgstr ""/u);
-		archive['messages.po'] = strToU8(strFromU8(archive['messages.po']!).replace('msgstr "Speichern"', 'msgstr "Sichern"'));
+		assert.match(strFromU8(archive['messages.pot']), /msgctxt "save"\nmsgid "Save"\nmsgstr ""/u);
+		archive['messages.po'] = strToU8(strFromU8(archive['messages.po']).replace('msgstr "Speichern"', 'msgstr "Sichern"'));
 		await writeFile(output, zipSync(archive));
 		const report = await importCommunityTranslationFile({ ...options, file: output, apply: true, keys: ['save'] });
 		assert.deepEqual(report.clean, ['save']);

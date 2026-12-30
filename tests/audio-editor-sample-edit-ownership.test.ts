@@ -46,7 +46,7 @@ for (const edits of [false, true]) void test(`Smooth commits the captured sample
 	const source = after.sources.find(candidate => candidate.id === edit.sourceId);
 	assert.ok(source?.kind === 'audio');
 	const [pcm] = await readCustodyPcm(f.store, source);
-	assert.deepEqual([...pcm!.slice(START - 1, START + 4)], [0, Math.fround(1 / 3), Math.fround(2 / 9), Math.fround(1 / 9), 0]);
+	assert.deepEqual([...pcm.slice(START - 1, START + 4)], [0, Math.fround(1 / 3), Math.fround(2 / 9), Math.fround(1 / 9), 0]);
 	f.controller.actions.edit.undo();
 	assert.deepEqual(f.project().clips, beforeCommit.clips);
 	assert.equal(f.project().title, beforeCommit.title);

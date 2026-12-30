@@ -78,5 +78,5 @@ test('dynamic handlers observe runtime replacements and decorated public menu tr
 	const input = [{ id: 'local-container', items: [{ id: `${rate}44100`, label: '44.1 kHz' }] }];
 	const menus = applyAudacityParityToMenus(input); const next = applyAudacityParityToMenus(input);
 	assert.notEqual(menus, next); assert.notEqual(menus[0], next[0]); assert.notEqual(menus[0].items, next[0].items);
-	menus[0].items.push({ id: 'caller-item' }); assert.equal(next[0].items.length, 1); assert.equal(input[0]!.items.length, 1);
+	menus[0].items.push({ id: 'caller-item' }); assert.equal(next[0].items.length, 1); assert.equal(input[0].items.length, 1);
 });

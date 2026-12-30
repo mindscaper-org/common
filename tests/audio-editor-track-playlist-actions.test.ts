@@ -15,7 +15,7 @@ test('playlist creation waits for pending edits and uses the original project an
 		commit: command => { commands.push(command); }, prepare: () => ready, assertActive: () => undefined });
 	const pending = actions.create('t', ' Edited ', 'duplicate', 'Original');
 	assert.equal(commands.length, 0);
-	release!();
+	release();
 	const created = await pending;
 	assert.equal(created, 'id-1');
 	assert.deepEqual(commands[0], { type: 'track/playlist-create', trackId: 't', id: 'id-1', name: 'Edited',

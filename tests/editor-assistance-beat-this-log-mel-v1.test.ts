@@ -86,7 +86,7 @@ test('Beat This ranged preprocessing admits sparse media beyond ten minutes with
 	assert.equal(ranged.frameCount, 2);
 	assert.ok(ranged.values.every((value) => value === 0));
 	assert.deepEqual(reads, [[lastFrame * ASSISTANCE_BEAT_THIS_HOP_SAMPLES - 512, 1_394]]);
-	assert.ok(reads[0]![1] < sampleCount / 1_000);
+	assert.ok(reads[0][1] < sampleCount / 1_000);
 });
 
 test('Beat This single-frame ranges preserve both reflect-padded edge samples', async () => {

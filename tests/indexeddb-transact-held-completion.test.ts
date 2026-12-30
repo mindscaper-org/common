@@ -15,7 +15,7 @@ async function heldOperation(nativeFailure?: Error, callbackFailure?: unknown) {
 	if (nativeFailure) raw.failNextPutForStore('settings', nativeFailure);
 	let result: unknown, failed = false;
 	const work = transact(database, 'settings', 'readwrite', async (stores, transaction) => {
-		if (nativeFailure) stores.settings!.put({ key: 'candidate', value: true });
+		if (nativeFailure) stores.settings.put({ key: 'candidate', value: true });
 		entered.resolve(transaction); await release.promise;
 		if (callbackFailure !== undefined) throw callbackFailure;
 		return 'callback completed';

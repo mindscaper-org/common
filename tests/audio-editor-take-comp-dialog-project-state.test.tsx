@@ -190,9 +190,9 @@ function project(id: string) {
 			laneOrder: ['lane-a', 'lane-b'],
 			lanes: [{ id: 'lane-a' }, { id: 'lane-b' }],
 			takes: [
-				{ id: 'take-a', laneId: 'lane-a', sourceId: sources[0]!.id,
+				{ id: 'take-a', laneId: 'lane-a', sourceId: sources[0].id,
 					startSample: 100, endSample: 500, sourceStartSample: 0 },
-				{ id: 'take-b', laneId: 'lane-b', sourceId: sources[1]!.id,
+				{ id: 'take-b', laneId: 'lane-b', sourceId: sources[1].id,
 					startSample: 100, endSample: 500, sourceStartSample: 0 },
 			],
 			compRegions: [

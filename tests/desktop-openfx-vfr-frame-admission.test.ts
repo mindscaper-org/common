@@ -41,7 +41,7 @@ test('VFR frame control admits references, then authenticates exact main-owned t
 	const control = { protocolVersion: 1 as const, schemaFamily: 'framescaper' as const, schemaVersion: 1 as const,
 		planPayload: canonicalizeNativeMediaPlan(plan), planFingerprint: fingerprintNativeMediaPlan(plan).sha256,
 		instanceId: effect.state.instanceId, outputOrdinal: 0, requestedBackend: 'cpu' as const, transitionProgress: null };
-	assert.equal(admitFramescaperOpenFxFrameControlV1(control).plan.sources[0]!.timing.kind, 'vfr');
+	assert.equal(admitFramescaperOpenFxFrameControlV1(control).plan.sources[0].timing.kind, 'vfr');
 	let executions = 0; let timingReads = 0; let mode: 'valid' | 'missing' | 'corrupt' = 'valid';
 	const service = createFramescaperOpenFxFrameExecutionService({
 		inventory: () => [{ pluginHandle: 'ab'.repeat(20), pluginId: 'org.framescaper.conformance', binarySha256: effect.state.binarySha256, state: 'enabled', quarantined: false, vendor: null, version: { major: 1, minor: 0 }, supportedContexts: ['retimer'], parameters: [], components: ['RGBA'], pixelDepths: ['byte'], threading: 'unsafe' }],

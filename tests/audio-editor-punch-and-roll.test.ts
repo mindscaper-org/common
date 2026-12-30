@@ -41,7 +41,7 @@ for (const mode of ['default', 'routed', 'multitrack']) test(`${mode} Punch Agai
 		assert.equal(controller.getSnapshot().recordingOptions.canPunchAgain, true);
 		const chunk = (amplitude: number) => ({ frameStart: 0, frames: 4_096,
 			channels: createFixtureArray(mode === 'multitrack' ? 2 : 1, () => new Float32Array(4_096).fill(amplitude)) });
-		await created[0]!.onChunk(chunk(.25));
+		await created[0].onChunk(chunk(.25));
 		await controller.actions.recording.stop();
 		const lockedTarget = trackIds.at(-1)!;
 		controller.actions.track.update(lockedTarget, { locked: true });
@@ -56,7 +56,7 @@ for (const mode of ['default', 'routed', 'multitrack']) test(`${mode} Punch Agai
 		assert.equal(await controller.actions.recording.punchAgain(), true);
 		assert.equal(created.length, 2);
 		assert.equal(engine.getPositionFrames(), 48_000);
-		await created[1]!.onChunk(chunk(.5));
+		await created[1].onChunk(chunk(.5));
 		await controller.actions.recording.stop();
 		const snapshot = controller.getSnapshot();
 		assert.equal(snapshot.project?.tracks?.length, trackIds.length, 'retry bypasses the new-track preference');

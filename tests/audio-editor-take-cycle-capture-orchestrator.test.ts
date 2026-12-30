@@ -34,7 +34,7 @@ test('capture orchestration durably spools a stream and exposes exact repository
 
 	assert.deepEqual(result.lanes.map(({ status }) => status), ['committed']);
 	assert.equal(fixture.finalizations.length, 1);
-	const request = fixture.finalizations[0]!;
+	const request = fixture.finalizations[0];
 	assert.deepEqual(request.lanes[0]?.captureSpans, [
 		{ startSample: 100, endSample: 104 },
 		{ startSample: 104, endSample: 108 },
@@ -374,7 +374,7 @@ test('incomplete envelope cleanup never reuses stale media bindings over the dur
 	await assert.rejects(first.orchestrator.finalize({
 		projectId: 'project-cycle', loopStartSample: 0, loopEndSample: 4, lanes: [capturedLane('track-a', [CHUNK_A], 0)],
 	}), /simulated process loss/u);
-	const draft = (await first.orchestrator.inspectOpenRecovery({ projectId: 'project-cycle' }))!, lane = ((await storage.rawPcmSpools.list('project-cycle'))[0]!.data as { readonly draft: { readonly lane: { readonly groupId: string; readonly laneId: string; readonly publications: readonly Readonly<{ readonly takeId: string; readonly mediaId: string; readonly byteLength: number; readonly sha256: string }>[] } } }).draft.lane, publication = lane.publications[0]!;
+	const draft = (await first.orchestrator.inspectOpenRecovery({ projectId: 'project-cycle' }))!, lane = ((await storage.rawPcmSpools.list('project-cycle'))[0].data as { readonly draft: { readonly lane: { readonly groupId: string; readonly laneId: string; readonly publications: readonly Readonly<{ readonly takeId: string; readonly mediaId: string; readonly byteLength: number; readonly sha256: string }>[] } } }).draft.lane, publication = lane.publications[0];
 	const reopened = orchestratorFixture(storage, { recoveryEnvelopeGeneration: draft.publicationGeneration, recoveryDisposition: 'cleanup-incomplete', recoveredBindings: [Object.freeze({ generation: draft.publicationGeneration, groupId: lane.groupId, laneId: lane.laneId, ...publication })] });
 	const pending = await pendingRecovery(reopened.orchestrator), outcome = await reopened.orchestrator.recoverOnOpen({ pending, decision: 'recover' });
 	assert.equal(outcome.plan.disposition, 'cleanup-incomplete'); assert.deepEqual(outcome.resumedLanes.map(({ status }) => status), ['committed']);
@@ -417,7 +417,7 @@ function orchestratorFixture(storage: ReturnType<typeof storageFixture>, options
 					descriptions.push(orchestrator.describeSource(publication.mediaId));
 					const captured: number[][] = [];
 					for await (const chunk of orchestrator.readPassChunks(publication.mediaId)) {
-						captured.push([...chunk[0]!]);
+						captured.push([...chunk[0]]);
 					}
 					reads.set(publication.mediaId, captured);
 				}
@@ -513,7 +513,7 @@ async function* spans(values: readonly Readonly<{
 	for (const value of values) {
 		yield {
 			...value,
-			endSample: value.startSample + value.channels[0]!.length,
+			endSample: value.startSample + value.channels[0].length,
 		};
 	}
 }

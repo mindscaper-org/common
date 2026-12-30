@@ -31,7 +31,7 @@ for (const operation of ['tone', 'nyquist'] as const) test(`${operation} preserv
 	controller.actions.edit.redo(); assert.deepEqual(controller.project?.clips, published.clips);
 	await controller.actions.project.flush();
 	await assertAudioProjectArchivePcm(context, store, controller.project, (_name, channels) => {
-		assert.equal(channels.length, 1); const channel = channels[0]!;
+		assert.equal(channels.length, 1); const channel = channels[0];
 		if (operation === 'tone') {
 			assert.equal(channel.length, 24_000); assertSine(channel, 48_000, 440, .8);
 		} else {
@@ -39,7 +39,7 @@ for (const operation of ['tone', 'nyquist'] as const) test(`${operation} preserv
 			const peak = channel.reduce((maximum, sample) => Math.max(maximum, Math.abs(sample)), 0);
 			assert.ok(peak > .24 && peak < .26);
 			const end = Math.min(channel.length, 24_000); let crossings = 0;
-			for (let frame = 4_801; frame < end; frame++) if (channel[frame - 1]! <= 0 && channel[frame]! > 0) crossings++;
+			for (let frame = 4_801; frame < end; frame++) if (channel[frame - 1] <= 0 && channel[frame] > 0) crossings++;
 			const expected = 440 * 2 ** (-9 / 12);
 			assert.ok(Math.abs(crossings * 48_000 / (end - 4_800) - expected) < 4, 'real Nyquist output retains independently authored middle C');
 		}

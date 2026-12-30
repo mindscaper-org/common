@@ -53,7 +53,7 @@ async function withBuiltCatalogs(catalogs: Catalog[], inspect: (context: {
 	try {
 		await mkdir(catalogDirectory, { recursive: true });
 		for (let index = 0; index < catalogs.length; index++) {
-			await writeFile(join(catalogDirectory, `${catalogs[index]!.locale}.json`), snapshots[index]!);
+			await writeFile(join(catalogDirectory, `${catalogs[index].locale}.json`), snapshots[index]);
 		}
 		await writeFile(join(catalogDirectory, 'index.js'), 'export const loaders = Object.fromEntries(\n'
 			+ '  Object.entries(import.meta.glob("./*.json")).map(([path, load]) => [path.slice(2, -5), load]));');
@@ -66,7 +66,7 @@ async function withBuiltCatalogs(catalogs: Catalog[], inspect: (context: {
 						strictExecutionOrder: true } } } });
 		await inspect({ directory, output, snapshots });
 		for (let index = 0; index < catalogs.length; index++) {
-			assert.equal(await readFile(join(catalogDirectory, `${catalogs[index]!.locale}.json`), 'utf8'), snapshots[index]);
+			assert.equal(await readFile(join(catalogDirectory, `${catalogs[index].locale}.json`), 'utf8'), snapshots[index]);
 			assert.equal(JSON.stringify(catalogs[index]), snapshots[index]);
 		}
 	} finally { await rm(directory, { recursive: true, force: true }); }
@@ -102,20 +102,20 @@ test('actual production catalog plugin splits growing catalogs into bounded lazy
 		}
 		const loaded = await import(pathToFileURL(join(directory, 'built', entry.fileName)).href) as LoadedEntry;
 		for (const catalog of catalogs) {
-			const module = await loaded.loaders[catalog.locale]!();
+			const module = await loaded.loaders[catalog.locale]();
 			assert.deepEqual(module.default, catalog); assert.equal(module.entries, module.default.entries);
 			assert.equal(module.provenance, module.default.provenance);
 			assert.deepEqual(Object.keys(module.default), Object.keys(catalog));
 			assert.deepEqual(Object.keys(module.entries), Object.keys(catalog.entries));
 			assert.equal(Object.getPrototypeOf(module.entries), Object.prototype);
 		}
-		const french = await loaded.loaders.fr!();
+		const french = await loaded.loaders.fr();
 		const translated = currentTranslations(french.default, { retired: 'New English', current: 'Current English' }, { locale: 'fr' });
 		assert.equal(Object.hasOwn(translated, 'retired'), false); assert.deepEqual(translated, { current: 'Anglais actuel' });
 		assert.ok(Object.hasOwn(french.entries, '__proto__')); assert.ok(Object.hasOwn(french.default.community!, '__proto__'));
 		assert.equal(Reflect.has(globalThis, 'catalogInjection'), false);
-		french.entries.__proto__![1] = 'Changed';
-		assert.equal(catalogs[1]!.entries.__proto__![1], 'Prototype');
+		french.entries.__proto__[1] = 'Changed';
+		assert.equal(catalogs[1].entries.__proto__[1], 'Prototype');
 	});
 });
 
@@ -127,7 +127,7 @@ test('small catalogs keep one lazy module and preserve an explicitly empty entri
 		assert.equal(chunks.filter(chunk => Object.keys(chunk.modules).some(id => id.startsWith('\0scape:translation-catalog-part:'))).length, 0);
 		const entry = chunks.find(chunk => chunk.isEntry); assert.ok(entry);
 		const loaded = await import(pathToFileURL(join(directory, 'built', entry.fileName)).href) as LoadedEntry;
-		const module = await loaded.loaders.fr!();
+		const module = await loaded.loaders.fr();
 		assert.deepEqual(module.default, catalog); assert.equal(module.entries, module.default.entries);
 	});
 });

@@ -30,8 +30,8 @@ for (const productId of ['soundscaper', 'framescaper'] as const) {
 		assert.equal(prepared.sourceStartSeconds, 0);
 		assert.equal(prepared.playbackStartSeconds, 100 / 48_000);
 		assert.equal(prepared.durationSeconds, 480 / 48_000);
-		prepared.channels[0]![0] = 0.75;
-		assert.equal(host.rendered[0]![0], 0.25, 'native upload owns PCM separately from renderer caches');
+		prepared.channels[0][0] = 0.75;
+		assert.equal(host.rendered[0][0], 0.25, 'native upload owns PCM separately from renderer caches');
 		const published = await prepared.apply({ channels: host.result, sampleRate: 48_000, name: 'ARA vocal' });
 		const project = projectForCommandConsumers(host.project());
 		assert.equal(host.commits.length, 1);
@@ -214,7 +214,7 @@ function fixture(productId: 'soundscaper' | 'framescaper', configuration: Readon
 					const chunks: Float32Array[][] = [];
 					return Promise.resolve({
 						write: (channels) => { chunks.push(channels.map(channel => channel.slice())); host.onWrite?.(); },
-						commit: () => { saved.set(sourceId, chunks[0]!); },
+						commit: () => { saved.set(sourceId, chunks[0]); },
 						abort: () => { aborts.push(sourceId); saved.delete(sourceId); },
 					});
 				},

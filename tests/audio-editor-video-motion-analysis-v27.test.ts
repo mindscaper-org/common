@@ -35,7 +35,7 @@ function translatedNoise(dx: number) {
 		samples: createFixtureArray(width * width, (index) => {
 			const x = index % width;
 			const sourceX = x - dx;
-			return sourceX >= 0 ? source[index - dx]! : 0;
+			return sourceX >= 0 ? source[index - dx] : 0;
 		}),
 	});
 }
@@ -117,7 +117,7 @@ test('built-in tracking produces a deterministic digest-bound analysis with prog
 			inputSha256: SHA_A,
 			processorStack: {
 				...stack(),
-				processors: [{ ...stack().processors[0]!, quality: 0.25 }],
+				processors: [{ ...stack().processors[0], quality: 0.25 }],
 			},
 		},
 	), /stale|settings digest/iu);
@@ -158,10 +158,10 @@ test('streamed motion tracking consumes consecutive pairs before requesting late
 	const pictures = [0, 1, 2].map((offset) => ({ frameNumber: offset + 10, frame: translatedSquare(offset, offset) }));
 	const progress: number[] = [];
 	async function* frames() {
-		yield pictures[0]!;
-		yield pictures[1]!;
+		yield pictures[0];
+		yield pictures[1];
 		assert.deepEqual(progress, [1]);
-		yield pictures[2]!;
+		yield pictures[2];
 	}
 	const request = { analysisId: 'analysis-1', inputSha256: SHA_A, processorStack: stack() };
 	const streamed = await analyzeVideoMotionV1({
@@ -197,7 +197,7 @@ test('motion analysis yields to task-queued cancellation between frame pairs', a
 
 test('motion analysis retains a non-identity estimate with more than 512 tracked features', async () => {
 	const tracking = {
-		...stack().processors[0]!, maximumFeatures: 800, minimumDistance: 1, pyramidLevels: 1,
+		...stack().processors[0], maximumFeatures: 800, minimumDistance: 1, pyramidLevels: 1,
 	};
 	const result = await analyzeVideoMotionV1({
 		analysisId: 'analysis-dense', inputSha256: SHA_A,
@@ -207,7 +207,7 @@ test('motion analysis retains a non-identity estimate with more than 512 tracked
 			{ frameNumber: 1, frame: translatedNoise(1) },
 		],
 	});
-	const transform = result.body.transforms[0]!.transform;
+	const transform = result.body.transforms[0].transform;
 	assert.ok(Math.abs(transform.translateX - 1) < 0.05);
 	assert.ok(Math.abs(transform.translateY) < 0.05);
 });

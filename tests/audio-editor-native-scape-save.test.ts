@@ -236,7 +236,7 @@ test('direct Scape publication aborts once when a staged write is refused', asyn
 	const prepared: Extract<NativePreparedSave, { mode: 'stream' }> = {
 		mode: 'stream',
 		async createWritable() {
-			return new WritableStream<Uint8Array>({
+			return new WritableStream({
 				write() { throw new Error('staging space exhausted'); },
 			});
 		},
@@ -314,7 +314,7 @@ test('stream archive copy writes exact retained bytes and commits after ownershi
 		mode: 'stream',
 		async createWritable(maximumBytes) {
 			events.push(`open:${maximumBytes}`);
-			return new WritableStream<Uint8Array>({
+			return new WritableStream({
 				write(chunk) { staged += chunk.byteLength; },
 				close() { events.push('sealed'); },
 			});
@@ -355,7 +355,7 @@ test('stream archive copy aborts once when a staged write is refused', async () 
 	const prepared: Extract<NativePreparedSave, { mode: 'stream' }> = {
 		mode: 'stream',
 		async createWritable() {
-			return new WritableStream<Uint8Array>({
+			return new WritableStream({
 				write() { throw new Error('staging space exhausted'); },
 			});
 		},
@@ -383,7 +383,7 @@ test('stream archive copy refuses byte-count disagreement before ownership', asy
 	const prepared: Extract<NativePreparedSave, { mode: 'stream' }> = {
 		mode: 'stream',
 		async createWritable() {
-			return new WritableStream<Uint8Array>({ close() { events.push('sealed'); } });
+			return new WritableStream({ close() { events.push('sealed'); } });
 		},
 		bytesWritten() { return 2; },
 		async commit() { events.push('commit'); return {}; },
@@ -409,7 +409,7 @@ test('stream archive copy commit failure cleans the destination and preserves it
 	const prepared: Extract<NativePreparedSave, { mode: 'stream' }> = {
 		mode: 'stream',
 		async createWritable() {
-			return new WritableStream<Uint8Array>({ close() { events.push('sealed'); } });
+			return new WritableStream({ close() { events.push('sealed'); } });
 		},
 		bytesWritten() { return 1; },
 		async commit() { events.push('commit'); throw new Error('destination commit refused'); },
@@ -435,7 +435,7 @@ test('stream archive copy aggregates destination cleanup failure with its cause'
 	const prepared: Extract<NativePreparedSave, { mode: 'stream' }> = {
 		mode: 'stream',
 		async createWritable() {
-			return new WritableStream<Uint8Array>({
+			return new WritableStream({
 				write() { throw new Error('staging space exhausted'); },
 			});
 		},
@@ -477,7 +477,7 @@ function directServiceFixture(options: Readonly<{
 		mode: 'stream',
 		async createWritable(maximumBytes) {
 			events.push(`open:${maximumBytes}`);
-			return new WritableStream<Uint8Array>({ close() { events.push('sealed'); } });
+			return new WritableStream({ close() { events.push('sealed'); } });
 		},
 		bytesWritten() { return 3; },
 		async commit() {

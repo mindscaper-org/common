@@ -12,7 +12,7 @@ void test('moving timeline material to the bin indexes requested IDs and linked 
 	for (const unrelatedMidiOwner of [false, true]) for (const property of ['id', 'avLinkId']) {
 		const project = commandFixture();
 		if (unrelatedMidiOwner) project.tracks.push({ ...createMidiTrack({ id: 'unmoved-midi' }), clipIds: [] });
-		for (let index = 0; index < project.clips.length; index += 1) project.clips[index]!.avLinkId = `pair-${Math.floor(index / 2)}`;
+		for (let index = 0; index < project.clips.length; index += 1) project.clips[index].avLinkId = `pair-${Math.floor(index / 2)}`;
 		const ids = project.clips.map(clip => clip.id);
 		const reads = countPropertyReads(project.clips, property);
 		handlers['project-bin/move-from-timeline'](project, { clipIds: ids });
@@ -20,7 +20,7 @@ void test('moving timeline material to the bin indexes requested IDs and linked 
 		assert.ok(reads() <= 120 * 12, String(reads()));
 		assert.equal(project.clips.length, 0);
 		assert.equal(project.projectBin.clips.length, 120);
-		assert.equal(project.projectBin.clips[1]!.binItemId, 'clip-0');
+		assert.equal(project.projectBin.clips[1].binItemId, 'clip-0');
 	}
 });
 
@@ -38,31 +38,31 @@ void test('bin move retains its selected material instead of filtering it again 
 	context.diagnostic(`one bin move in 120 clips: ${visits} top-level filter visits`);
 	assert.equal(visits, 240);
 	assert.equal(project.clips.length, 119);
-	assert.equal(project.projectBin.clips[0]!.id, 'clip-0');
+	assert.equal(project.projectBin.clips[0].id, 'clip-0');
 });
 
 void test('bin move preserves one-hop selection and authored item order', () => {
 	const project = commandFixture(4);
-	project.clips[0]!.groupId = 'group';
-	project.clips[1]!.groupId = 'group';
-	project.clips[1]!.avLinkId = 'link';
-	project.clips[2]!.avLinkId = 'link';
+	project.clips[0].groupId = 'group';
+	project.clips[1].groupId = 'group';
+	project.clips[1].avLinkId = 'link';
+	project.clips[2].avLinkId = 'link';
 	handlers['project-bin/move-from-timeline'](project, { clipIds: ['clip-0'] });
 	assert.deepEqual(project.projectBin.clips.map(clip => clip.id), ['clip-0', 'clip-1']);
 	assert.deepEqual(project.clips.map(clip => clip.id), ['clip-2', 'clip-3']);
-	assert.equal(project.projectBin.clips[1]!.binItemId, 'clip-1');
+	assert.equal(project.projectBin.clips[1].binItemId, 'clip-1');
 
 });
 
 void test('replacing media without dropping a clip leaves timeline track assignments intact', (context) => {
 	const clipCount = 2_400;
 	const project = commandFixture(clipCount, 24);
-	const source = project.sources[0]!;
+	const source = project.sources[0];
 	const other = { ...source, id: 'unaffected', storageKey: 'unaffected' };
 	const replacement = { ...source, id: 'replacement', storageKey: 'replacement' };
 	project.sources.push(other, replacement);
 	for (const clip of project.clips.slice(1)) clip.sourceId = other.id;
-	const bin = { ...project.clips[0]!, id: 'bin-clip', binItemId: 'original-item' };
+	const bin = { ...project.clips[0], id: 'bin-clip', binItemId: 'original-item' };
 	project.projectBin.clips.push(bin);
 	const trackMembership = project.tracks.map((track) => {
 		const membership = countArrayReads(track.clipIds);

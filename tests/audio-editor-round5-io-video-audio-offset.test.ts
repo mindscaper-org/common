@@ -9,7 +9,7 @@ import { videoRetimePreviewMedia } from './browser/fixtures/video-retime-preview
 async function fixture() {
 	const bytes = Buffer.from(await readFile(new URL('./browser/fixtures/ffmpeg-delayed-camera-audio.mp4.base64', import.meta.url), 'utf8'), 'base64');
 	const channels = [new Float32Array(25_024)];
-	channels[0]!.fill(0.25, 1_024);
+	channels[0].fill(0.25, 1_024);
 	const decoded = { channels, sampleRate: 48_000 };
 	const options = {
 		file: new Blob([bytes]), projectSampleRate: 48_000, durationSeconds: 1, hasAudio: true,
@@ -31,8 +31,8 @@ test('a standard FFmpeg delayed-audio MP4 retains its silent leader after native
 	assert.equal(pcm.length, 48_000);
 	assert.equal(pcm.findIndex((sample) => sample !== 0), 23_968);
 	assert.equal(pcm[28_800], 0.25);
-	assert.equal(decoded.channels[0]!.length, 25_024);
-	assert.equal(decoded.channels[0]![1_024], 0.25);
+	assert.equal(decoded.channels[0].length, 25_024);
+	assert.equal(decoded.channels[0][1_024], 0.25);
 });
 
 test('a codec fallback retains the same ordinary container offset when browser decoders are unavailable', async () => {
@@ -50,7 +50,7 @@ test('a codec fallback retains the same ordinary container offset when browser d
 test('the timestamp-aware container fallback is not offset for a second time', async () => {
 	const { options } = await fixture();
 	const channels = [new Float32Array(48_000)];
-	channels[0]!.fill(0.25, 24_000);
+	channels[0].fill(0.25, 24_000);
 	const alreadyPlaced = { channels, sampleRate: 48_000 };
 	const result = await decodeImportedVideoAudio({
 		...options,

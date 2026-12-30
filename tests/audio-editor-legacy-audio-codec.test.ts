@@ -18,14 +18,14 @@ test('Monkey’s Audio decodes the original PCM and rejects a corrupt frame chec
 	const bytes = Buffer.from(await file.arrayBuffer());
 	const expected = new Float32Array(4800 * 2);
 	for (let frame = 0; frame < 4800; frame++) {
-		expected[2 * frame] = channels[0]![frame]!;
-		expected[2 * frame + 1] = channels[1]![frame]!;
+		expected[2 * frame] = channels[0][frame];
+		expected[2 * frame + 1] = channels[1][frame];
 	}
 	assert.deepEqual(await decodeFixture('ape', bytes), expected);
 	const id3 = Buffer.from([73, 68, 51, 3, 0, 0, 0, 0, 0, 0]);
 	assert.deepEqual(await decodeFixture('ape', Buffer.concat([id3, bytes])), expected);
 	const firstPacket = bytes.readUInt32LE(76);
-	bytes[firstPacket] = bytes[firstPacket]! ^ 1;
+	bytes[firstPacket] = bytes[firstPacket] ^ 1;
 	await assert.rejects(decodeFixture('ape', bytes), /refused|invalid PCM/u);
 });
 
@@ -143,7 +143,7 @@ test('MPEG Layer I retains the first stereo packet when the coding mode changes'
 		for (let pcm = decoder.read(); pcm; pcm = decoder.read()) {
 			for (let index = 0; index < pcm.length; index++) {
 				const reference = channels[index % 2]?.[position + Math.floor(index / 2)];
-				assert.ok(reference !== undefined && Math.abs(pcm[index]! - reference) < 0.00004);
+				assert.ok(reference !== undefined && Math.abs(pcm[index] - reference) < 0.00004);
 			}
 			position += pcm.length / 2;
 		}
@@ -176,9 +176,9 @@ for (const [format, tag, expected] of [
 			assert.equal(decoder.sampleRate, 8000);
 			const decoded = decoder.read()!;
 			assert.equal(decoded.length, 3);
-			assert.ok(Math.abs(decoded[0]!) < 0.001);
-			assert.ok(decoded[1]! > 0.97);
-			assert.ok(decoded[2]! < -0.97);
+			assert.ok(Math.abs(decoded[0]) < 0.001);
+			assert.ok(decoded[1] > 0.97);
+			assert.ok(decoded[2] < -0.97);
 			assert.equal(decoder.read(), null);
 		} finally { decoder.close(); }
 	});

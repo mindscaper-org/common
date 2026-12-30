@@ -35,7 +35,7 @@ test('every product copy composition initializes with the shared Vamp parameter 
 					},
 				}],
 			});
-			const source = result.outputFiles[0]!.text;
+			const source = result.outputFiles[0].text;
 			const inventory = await import(`data:text/javascript;base64,${Buffer.from(source).toString('base64')}`) as {
 				readonly EDITOR_ENGLISH_COPY: EditorCopy;
 			};

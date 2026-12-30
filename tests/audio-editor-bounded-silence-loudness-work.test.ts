@@ -39,7 +39,7 @@ test('5.1 fixed loudness ignores the LFE filter while retaining exact programme 
 	const reference = channels.map((channel, index) => index === 3 ? new Float32Array(channel.length) : channel);
 	const expected = integratedLoudnessPower(reference, 48_000);
 	let reads = 0;
-	channels[3] = new Proxy(channels[3]!, { get(target, key) {
+	channels[3] = new Proxy(channels[3], { get(target, key) {
 		if (typeof key === 'string' && /^\d+$/u.test(key)) reads += 1;
 		return Reflect.get(target, key, target) as unknown;
 	} });
