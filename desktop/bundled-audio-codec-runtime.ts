@@ -18,6 +18,7 @@ import {
 import { BUNDLED_AUDIO_CODEC_IDS } from './bundled-audio-codec-helper-configuration.ts';
 import { createBundledAudioCodecCompositeProvider } from
 	'./bundled-audio-codec-composite-provider.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 const TARGETS = new Set<string>(DESKTOP_CODEC_TARGETS);
 
@@ -111,7 +112,7 @@ function runtimeList(
 	}
 	const identities = new Set<string>();
 	const result = value.map((candidate: unknown) => {
-		if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) {
+		if (!isNonArrayObject(candidate)) {
 			throw new TypeError('The bundled audio codec runtime list is invalid.');
 		}
 		const runtime = candidate as DesktopAudioCodecProviderRuntime;

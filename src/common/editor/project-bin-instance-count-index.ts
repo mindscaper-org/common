@@ -1,8 +1,10 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
+
 type Clip = Readonly<Record<string, unknown>>;
 const EMPTY: readonly unknown[] = Object.freeze([]);
-const record = (value: unknown): Clip => value && typeof value === 'object' && !Array.isArray(value) ? value as Clip : {};
+const record = (value: unknown): Clip => isNonArrayObject(value) ? value as Clip : {};
 const array = (value: unknown): readonly unknown[] => Array.isArray(value) ? value : EMPTY;
 
 /** One immutable document membership generation answers every visible bin card. */

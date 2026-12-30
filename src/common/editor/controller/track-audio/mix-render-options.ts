@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
+
 export interface MixRenderOptions {
 	readonly mixDown: boolean;
 	readonly mixDownChannelCount?: number;
@@ -19,7 +21,7 @@ const OPTION_KEYS = ['mixDown', 'renderEffects', 'replaceOriginals'] as const;
 export function normalizeMixRenderOptions(
 	options: MixRenderOptions | undefined = undefined,
 ): Readonly<NormalizedMixRenderOptions> {
-	if (options !== undefined && (!options || typeof options !== 'object' || Array.isArray(options))) {
+	if (options !== undefined && (!isNonArrayObject(options))) {
 		throw new TypeError('Mix and Render options must be an object.');
 	}
 	if (options === undefined) {

@@ -8,7 +8,7 @@ import { parseAudioEditorLabels } from '../src/common/editor/label-io.js';
 import { exportScapeProject } from '../src/common/editor/scape-project.js';
 import { createBaselineAudioEditorProject, importBaselineScapeProject } from './helpers/baseline-scape-runtime.ts';
 import { createMemoryProjectStore } from './helpers/memory-project-store.ts';
-import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isRecordValue as isRecord } from '../src/common/foundation/non-array-object.ts';
 
 test('MI14: Export Labels resolves musical labels from an opened SCAPE through its tempo changes', async context => {
 	const source = createBaselineAudioEditorProject({
@@ -56,7 +56,3 @@ test('MI14: Export Labels resolves musical labels from an opened SCAPE through i
 	assert.ok(isRecord(label));
 	assert.equal('startFrame' in label, false, 'export must preserve persisted beat authority');
 });
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-	return isNonArrayObject(value);
-}

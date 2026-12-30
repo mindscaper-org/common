@@ -11,6 +11,7 @@ import { createAudioWorkletLoadOnce } from '../audio-worklet-load-once.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 export const REVIEWED_EFFECT_WORKLET_NAME = 'soundscaper-reviewed-effect-v1';
 
@@ -95,8 +96,7 @@ function normalizeParameters(
 	const identifiers = new Set(manifest.parameters.map(({ id }) => id));
 	for (const key of Reflect.ownKeys(candidate)) {
 		const descriptor = Object.getOwnPropertyDescriptor(candidate, key);
-		if (typeof key !== 'string' || !identifiers.has(key) || !descriptor?.enumerable
-			|| !Object.hasOwn(descriptor, 'value')) {
+		if (typeof key !== 'string' || !identifiers.has(key) || !isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw reviewedEffectError('INPUT_LIMIT', `Unknown reviewed realtime effect parameter: ${String(key)}.`);
 		}
 	}

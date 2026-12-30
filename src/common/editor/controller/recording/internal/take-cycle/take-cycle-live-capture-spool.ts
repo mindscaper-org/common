@@ -26,6 +26,7 @@ import type {
 } from './take-cycle-capture-spool.ts';
 import type { TakeCycleLaneTarget, TakeCycleSourceDescription } from './take-cycle-recording-repository-composition.ts';
 import { takeCycleStableId as stableId } from '../../take-cycle-value-validation.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 const INTENT_KIND = 'take-cycle-live-capture-intent-v1';
 const DRAFT_KIND = 'take-cycle-live-capture-draft-v1';
@@ -466,12 +467,12 @@ function snapshotSpan(
 }
 
 function dataRecord(value: unknown, name: string): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be a data record.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be a data record.`);
 	return value as Readonly<Record<string, unknown>>;
 }
 
 function takeCycleSpoolKind(value: unknown): typeof INTENT_KIND | typeof DRAFT_KIND | typeof DISCARD_KIND | null {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+	if (!isNonArrayObject(value)) return null;
 	const kind = (value as Readonly<Record<string, unknown>>).kind;
 	return kind === INTENT_KIND || kind === DRAFT_KIND || kind === DISCARD_KIND ? kind : null;
 }

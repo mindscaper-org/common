@@ -21,6 +21,8 @@ import {
 import { validateVideoProxyOriginalMimeType } from './video-proxy-original-mime-type.ts';
 import { confirmFileSizeWarning, type FileSizeWarningConfirmation } from './controller/shared/file-size-warning.ts';
 import { requirePositiveSafeInteger as positiveSafeInteger } from '../foundation/safe-integer-range.ts';
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export const VIDEO_PROXY_CANDIDATE_MAXIMUM_BYTES = 512 * 1024 * 1024;
 export const VIDEO_PROXY_CANDIDATE_MAXIMUM_TIMING_PROBES = 8;
@@ -367,7 +369,7 @@ function denseDataArray(value: unknown, name: string, maximumLength: number): re
 	const result: unknown[] = [];
 	for (let index = 0; index < Number(length); index += 1) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name}[${index}] must be an enumerable data property.`);
 		}
 		result.push(descriptor.value);
@@ -381,7 +383,7 @@ function closedDataRecord(
 	required: readonly (string | symbol)[],
 	name: string,
 ): Record<string | symbol, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be a closed object.`);
 	}
 	const prototype = Object.getPrototypeOf(value);
@@ -393,7 +395,7 @@ function closedDataRecord(
 	const result: Record<string | symbol, unknown> = {};
 	for (const key of keys) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name}.${String(key)} must be an enumerable data property, not an accessor.`);
 		}
 		result[key] = descriptor.value;

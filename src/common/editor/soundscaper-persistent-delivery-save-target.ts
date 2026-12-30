@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
+
 type Awaitable<Value> = PromiseLike<Value> | Value;
 
 export const SOUNDSCAPER_PERSISTENT_DELIVERY_SAVE_TARGET_KIND =
@@ -72,7 +74,7 @@ function isPersistentTarget(value: unknown): value is SoundscaperPersistentDeliv
 }
 
 function validateTarget(value: unknown): SoundscaperPersistentDeliverySaveTargetV1 {
-	const keys = value && typeof value === 'object' && !Array.isArray(value) ? Reflect.ownKeys(value) : [];
+	const keys = isNonArrayObject(value) ? Reflect.ownKeys(value) : [];
 	if (keys.length !== 2 || !keys.includes('kind') || !keys.includes('claimId')) {
 		throw new TypeError('A closed Soundscaper persistent delivery save target is required.');
 	}

@@ -12,6 +12,7 @@ import type { ControllerTrackDuplicateCarrier, ControllerTrackDuplicateRequest }
 import { sampleFrameToBeat } from '../../../timeline-tempo-inverse.ts';
 import type { HoldTempoMap } from '../../../timeline-time.ts';
 import { isSelectedFramescaperProjectSchema } from '../../../project-schema-version.ts';
+import { isDataPropertyDescriptor } from '../../../../foundation/data-property-descriptor.ts';
 
 interface DuplicateEffect extends Readonly<Record<string, unknown>> {
 	readonly id: string;
@@ -203,7 +204,7 @@ function duplicatePlacement(project: DuplicateProject, sourceTrackId: string, pl
 
 function completeLaneGroups(project: DuplicateProject, requested: ReadonlySet<string>) {
 	const collection = Object.getOwnPropertyDescriptor(project, 'tracks');
-	if (!collection || !Object.hasOwn(collection, 'value') || !Array.isArray(collection.value)) return null;
+	if (!isDataPropertyDescriptor(collection) || !Array.isArray(collection.value)) return null;
 	const tracks = collection.value as DuplicateProject['tracks'];
 	if (!frozenRecordIdIndex(tracks)) return null;
 	const ids = new Set<string>(), incomplete = new Set<string>();

@@ -8,6 +8,7 @@ import { clipTrimSourceFrameCount } from '../../clip-trim-source-frame-count.ts'
 import type { ClipTransformClip, ClipTransformProject } from './clip-domain-types.ts';
 import { trimCommand } from './clip-transform-command-adapter.ts';
 import { clamp as clampNumber, clampUpperFirst } from '../../../../../foundation/number-clamp.ts';
+import { isDataPropertyDescriptor } from '../../../../../foundation/data-property-descriptor.ts';
 
 /** Looped members trim their period; ordinary members trim their own edge by the shared delta. */
 export function prepareGroupedLoopTrimCommand(
@@ -19,7 +20,7 @@ export function prepareGroupedLoopTrimCommand(
 ): AudioEditorCommand | null {
 	let lowerBound = -Infinity, upperBound = Infinity;
 	const descriptor = Object.getOwnPropertyDescriptor(project, 'sources');
-	const sources = descriptor && Object.hasOwn(descriptor, 'value') && Array.isArray(descriptor.value)
+	const sources = isDataPropertyDescriptor(descriptor) && Array.isArray(descriptor.value)
 		? descriptor.value as ClipTransformProject['sources'] : null;
 	const indexed = sources ? frozenRecordIdIndex(sources) : null;
 	const sourceCount = (clip: ClipTransformClip) => {

@@ -2,6 +2,7 @@
 
 import { compareCodeUnits } from '../../code-unit-order.ts';
 import type { ProductVideoVisualPreviewFrame } from './product-video-visual-preview-runtime.ts';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 type Data = Readonly<Record<string, unknown>>;
 
@@ -38,7 +39,7 @@ function collectEffects(value: unknown, result: Set<string>): void {
 }
 
 function record(value: unknown, name: string): Data {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Data;
 }
 

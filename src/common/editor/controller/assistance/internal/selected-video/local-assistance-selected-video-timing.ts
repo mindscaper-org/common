@@ -23,6 +23,7 @@ import type { VideoTimingIndex } from '../../../../video-timing-asset.ts';
 import { exactVideoMidpointSeconds } from '../../../../video-exact-time-midpoint.ts';
 import { fitReframeSampleFrames } from '../../../../assistance/reframe-publication-capacity.ts';
 import { compareNumbersAscending } from '../../../../../foundation/number-order.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 
@@ -472,7 +473,7 @@ function decimal(value: ExactSourcePosition | ExactSourceTime): DataRecord {
 }
 
 function record(value: unknown, label: string): DataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`The selected ${label} is invalid.`);
 	}
 	return value as DataRecord;

@@ -9,7 +9,7 @@ import { createAudioClip, createAudioSource, createAudioTrack } from '../src/com
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
 import { inspectSoundscaperProjectRecovery } from '../src/soundscaper/editor-project-recovery-service.ts';
-import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isRecordValue as record } from '../src/common/foundation/non-array-object.ts';
 
 type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 for (const physicalRate of [48_000, 768_000]) for (const damaged of [false, true]) {
@@ -80,7 +80,3 @@ test('legacy PCM metadata retains the reader\'s established 48 kHz default', asy
 	const inspection = await inspectSoundscaperProjectRecovery(store, project.id);
 	assert.equal(inspection.candidates[0]?.status, 'usable');
 });
-
-function record(value: unknown): value is Record<string, unknown> {
-	return isNonArrayObject(value);
-}

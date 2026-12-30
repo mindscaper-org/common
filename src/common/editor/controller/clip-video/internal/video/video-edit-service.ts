@@ -35,6 +35,7 @@ import { resolveVideoSourceTimingViews } from '../../../../video-source-timing-v
 import { sourceTimeToAudioFrame, videoBoundaryTime, videoSourceTimingView } from '../../../../video-source-timing-view.ts';
 import { isSafeIntegerInRange } from '../../../../../foundation/safe-integer-range.ts';
 import { stringOr } from '../../../../../foundation/scalar-admission.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 // foundation-edit-matrix: replace
 
@@ -492,7 +493,7 @@ function arrayOf(value: unknown): DataRecord[] {
 }
 
 function isRecord(value: unknown): value is DataRecord {
-	return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }
 
 function rationalRate(value: unknown, name: string): RationalRate {

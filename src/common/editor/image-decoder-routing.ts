@@ -5,6 +5,7 @@ import {
 	type ReviewedImageFormat,
 } from '../imaging/image-format-signature.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isDataPropertyDescriptor, isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 /** A candidate is not usable until its exact runtime/format route is verified. */
 export const IMAGE_DECODER_IDS = Object.freeze([
@@ -172,7 +173,7 @@ function decoderVerifiedRoutes(value: unknown): ReadonlySet<string> {
 	const output = new Set<string>();
 	for (let index = 0; index < value.length; index += 1) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
-		if (!descriptor || !Object.hasOwn(descriptor, 'value')) {
+		if (!isDataPropertyDescriptor(descriptor)) {
 			throw new TypeError('A verified image decoder route must be an ordinary data value.');
 		}
 		const record = closedVerifiedRoute(descriptor.value);
@@ -219,7 +220,7 @@ function closedVerifiedRoute(value: unknown): Record<string, unknown> {
 			throw new RangeError(`Unknown verified image decoder route field: ${String(key)}.`);
 		}
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError('Verified image decoder route fields must be enumerable data properties.');
 		}
 	}
@@ -239,7 +240,7 @@ function closedRequest(value: unknown): Record<string, unknown> {
 			throw new RangeError(`Unknown image decoder routing request field: ${String(key)}.`);
 		}
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError('Image decoder routing request fields must be enumerable data properties.');
 		}
 	}
@@ -248,7 +249,7 @@ function closedRequest(value: unknown): Record<string, unknown> {
 
 function dataProperty(record: Record<string, unknown>, key: string): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(record, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 		throw new TypeError(`Image decoder routing request requires ${key}.`);
 	}
 	return descriptor.value;

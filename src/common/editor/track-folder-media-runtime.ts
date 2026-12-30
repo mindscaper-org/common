@@ -7,6 +7,8 @@ import {
 import { isActiveAudioEditorProjectSchema } from './project-schema-version.ts';
 import { TRACK_FOLDER_V12_LIMITS } from './track-folder-v12.ts';
 import { TRACK_HIERARCHY_V12_LIMITS } from './track-hierarchy-v12.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export const TRACK_FOLDER_STATE_PROJECTION_VERSION = 1 as const;
 export const TRACK_FOLDER_STATE_PROJECTION_MARKER = 'trackFolderStateProjectionVersion' as const;
@@ -155,7 +157,7 @@ export function inheritsTrackFolderMuteV12(project: object, trackId: string): bo
 
 /** Return whether a transient project carries both the exact marker and private trust. */
 export function isTrackFolderMediaStateProjectionV12(value: unknown): boolean {
-	return Boolean(value && typeof value === 'object' && !Array.isArray(value)
+	return Boolean(isNonArrayObject(value)
 		&& TRUSTED_MEDIA_PROJECTIONS.has(value)
 		&& isActiveAudioEditorProjectSchema(value)
 		&& hasExactMarker(value as DataRecord));
@@ -260,7 +262,7 @@ function canonicalArray(value: unknown, name: string, maximumLength: number): re
 		const key = String(index);
 		allowed.add(key);
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name} must be a dense canonical array of enumerable data elements.`);
 		}
 		snapshot.push(descriptor.value);
@@ -295,7 +297,7 @@ function ownDescriptor(value: DataRecord, key: string): PropertyDescriptor | und
 }
 
 function dataRecord(value: unknown, name: string): DataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be a data object.`);
 	}
 	const prototype = Object.getPrototypeOf(value);

@@ -21,6 +21,8 @@ import {
 	type FramescaperCaptureManifestKeyValuePort,
 } from './framescaper-capture-manifest-storage-contract.ts';
 import { sameJsonRepresentation } from '../../foundation/json-representation.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 export {
 	framescaperCaptureManifestGlobalPrefix,
@@ -480,14 +482,14 @@ function creationProjectPrefix(projectId: string): string {
 }
 
 function dataRecord(value: unknown, name: string, allowedKeys?: readonly string[]): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`${name} must be a closed data record.`);
 	}
 	const result: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
 	for (const key of Reflect.ownKeys(value)) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (typeof key !== 'string' || !descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (typeof key !== 'string' || !isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name}.${String(key)} must be an enumerable data property.`);
 		}
 		result[key] = descriptor.value;
@@ -508,7 +510,7 @@ function dataArray(value: unknown, name: string): readonly unknown[] {
 	const result: unknown[] = [];
 	for (let index = 0; index < Number(length); index += 1) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name}[${index}] must be an enumerable data property.`);
 		}
 		result.push(descriptor.value);

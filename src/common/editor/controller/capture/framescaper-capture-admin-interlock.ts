@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
+
 export type FramescaperCaptureAdminOperationKind = 'close' | 'delete' | 'handoff' | 'clear';
 export type FramescaperCaptureInterlockedOperation = FramescaperCaptureAdminOperationKind | 'capture';
 
@@ -122,7 +124,7 @@ function createLease(
 function normalizeAdminRequest(
 	value: Readonly<FramescaperCaptureAdminOperationRequest>,
 ): Readonly<FramescaperCaptureAdminOperationRequest> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| !['close', 'delete', 'handoff', 'clear'].includes(value.kind)) {
 		throw new TypeError('Framescaper capture admin operation is invalid.');
 	}

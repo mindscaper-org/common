@@ -6,6 +6,8 @@ import { panToNormalized, rationalToNumber } from './dawproject-format.ts';
 import { xmlElement, type XmlElement } from './dawproject-xml.ts';
 import { type DataRecord, type DawprojectExportContext, finite, parameterIdFor, record, records, stripKey } from './dawproject-export-context.ts';
 import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
+import { isDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 /**
  * Volume, pan, and mute automation for one strip as `Points` timelines.
@@ -74,10 +76,10 @@ function stripLanes(value: unknown, key: string): ReadonlyMap<string, DataRecord
 const UNSAFE_ADDRESS = Symbol('mutable automation address');
 function ownData(value: DataRecord, key: string): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	return descriptor && Object.hasOwn(descriptor, 'value') ? descriptor.value : UNSAFE_ADDRESS;
+	return isDataPropertyDescriptor(descriptor) ? descriptor.value : UNSAFE_ADDRESS;
 }
 function frozenRecord(value: unknown): value is DataRecord {
-	return Boolean(value) && typeof value === 'object' && !Array.isArray(value) && Object.isFrozen(value);
+	return isNonArrayObject(value) && Object.isFrozen(value);
 }
 function frozenStripLaneIndex(value: unknown): ReadonlyMap<string, ReadonlyMap<string, DataRecord>> | null {
 	if (!Array.isArray(value) || !Object.isFrozen(value) || Object.getPrototypeOf(value) !== Array.prototype
@@ -85,7 +87,7 @@ function frozenStripLaneIndex(value: unknown): ReadonlyMap<string, ReadonlyMap<s
 	const result = new Map<string, Map<string, DataRecord>>();
 	for (let offset = 0; offset < value.length; offset++) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, String(offset));
-		if (!descriptor || !Object.hasOwn(descriptor, 'value')) return null;
+		if (!isDataPropertyDescriptor(descriptor)) return null;
 		const lane: unknown = descriptor.value;
 		if (!lane || typeof lane !== 'object') continue;
 		if (!frozenRecord(lane)) return null;

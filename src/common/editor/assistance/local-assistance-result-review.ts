@@ -41,6 +41,7 @@ import {
 	type AssistanceVisualFrameAuthorityV1,
 } from './visual-semantic-results-v1.ts';
 import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 const MAXIMUM_REVIEW_BYTES = 8 * 1024 * 1024;
 const MAXIMUM_SAMPLE_RANGES = 100_000;
@@ -287,7 +288,7 @@ async function audioWaveReview(
 function exactAudioWaveGeometry(
 	value: LocalAssistanceAudioWaveGeometry | undefined,
 ): LocalAssistanceAudioWaveGeometry {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| Reflect.ownKeys(value).length !== 3
 		|| !Number.isSafeInteger(value.sampleRate) || value.sampleRate < 8_000
 		|| value.sampleRate > 384_000
@@ -509,7 +510,7 @@ function admittedRecord(
 }
 
 function plainRecord(value: unknown, label: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new TypeError(`The local-assistance ${label} must be a plain record.`);
 	}

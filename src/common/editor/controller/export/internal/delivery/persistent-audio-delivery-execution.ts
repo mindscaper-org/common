@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { fingerprintSoundscaperDeliveryPlanV1 } from '../../../../soundscaper-delivery-contract-v1.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 export interface PersistentAudioDeliveryExecutionRequest {
 	readonly settings: Readonly<Record<string, unknown>>;
@@ -12,7 +13,7 @@ export interface PersistentAudioDeliveryExecutionRequest {
 export function exactPersistentAudioDeliveryExecution(
 	value: unknown,
 ): PersistentAudioDeliveryExecutionRequest {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| !closedKeys(value, ['settings', 'exportPlan', 'destination'], ['onProgress'])) {
 		throw new TypeError('A closed claimed persistent audio delivery execution is required.');
 	}
@@ -48,7 +49,7 @@ export function canonicalPersistentJsonRecord(
 	let snapshot: unknown;
 	try { snapshot = JSON.parse(JSON.stringify(value)) as unknown; }
 	catch (error) { throw new TypeError(`The ${label} is not canonical JSON.`, { cause: error }); }
-	if (!snapshot || typeof snapshot !== 'object' || Array.isArray(snapshot)) {
+	if (!isNonArrayObject(snapshot)) {
 		throw new TypeError(`The ${label} must be a record.`);
 	}
 	return deepFreeze(snapshot) as Readonly<Record<string, unknown>>;

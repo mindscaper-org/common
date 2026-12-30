@@ -6,6 +6,7 @@ import { createSoundscaperProjectRuntimeSelection } from '../src/soundscaper/edi
 import { validateSoundscaperProject } from '../src/soundscaper/editor-project-validation.ts';
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 for (const anchor of ['musical', 'sample'] as const) test(`NP018: Edit Duplicate clips ${anchor} label authority to the selected range`, async context => {
 	type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
@@ -43,7 +44,7 @@ for (const anchor of ['musical', 'sample'] as const) test(`NP018: Edit Duplicate
 });
 
 function record(value: unknown): value is Readonly<Record<string, unknown>> {
-	return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }
 
 test('Edit Duplicate preserves the exact musical beats at unchanged label edges', async context => {

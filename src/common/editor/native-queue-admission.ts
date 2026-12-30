@@ -18,6 +18,7 @@
 import type { NativeQueueRecordV1 } from './native-queue-record.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { clampUpperFirst } from '../foundation/number-clamp.ts';
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export const NATIVE_QUEUE_MINIMUM_CONCURRENCY = 1;
 export const NATIVE_QUEUE_MAXIMUM_CONCURRENCY = 4;
@@ -92,7 +93,7 @@ export function nativeQueueCapacitySnapshotV1(value: unknown): NativeQueueCapaci
 	}
 	for (const field of fields) {
 		const descriptor = Object.getOwnPropertyDescriptor(record, field);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new NativeQueueAdmissionError('A native queue capacity snapshot must contain enumerable data fields.');
 		}
 	}

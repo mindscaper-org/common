@@ -4,7 +4,8 @@ import {
 	editorProjectStorageProfileNames,
 	type EditorProjectStorageProfile,
 } from './storage/project-storage-profile.ts';
-import { isObjectValue } from '../foundation/object-value.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export interface EditorProjectRuntimeProfilePrerequisiteDefinition {
 	readonly owner: string;
@@ -130,7 +131,7 @@ function snapshotDefinition(
 }
 
 function snapshotClosedDefinition(value: unknown): Readonly<Record<string, unknown>> {
-	if (!isObjectValue(value) || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('Editor project runtime profile prerequisite must be a plain record.');
 	}
 	const prototype = Object.getPrototypeOf(value);
@@ -147,7 +148,7 @@ function snapshotClosedDefinition(value: unknown): Readonly<Record<string, unkno
 	const snapshot = Object.create(null) as Record<string, unknown>;
 	for (const field of DEFINITION_FIELDS) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, field);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(
 				`Editor project runtime profile prerequisite ${field} must be an own enumerable data property.`,
 			);
@@ -211,7 +212,7 @@ function snapshotDenseArray(
 	const snapshot: unknown[] = [];
 	for (let index = 0; index < size; index += 1) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name} must contain only enumerable data elements.`);
 		}
 		snapshot.push(descriptor.value);

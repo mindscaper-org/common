@@ -8,6 +8,7 @@ import {
 	type SourceProvenanceV1,
 } from './source-provenance.ts';
 import { isFiniteNumber } from '../foundation/scalar-admission.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export type FreesoundUploadLicense = 'cc0' | 'cc-by' | 'cc-by-nc';
 
@@ -299,7 +300,7 @@ function collectTags(value: SourceMetadataValue, key: string, tags: string[]): v
 		}
 		return;
 	}
-	if (value && typeof value === 'object' && !Array.isArray(value)) {
+	if (isNonArrayObject(value)) {
 		for (const [childKey, child] of Object.entries(value)) collectTags(child, childKey, tags);
 	}
 }
@@ -401,7 +402,7 @@ function taxonomy(
 }
 
 function closedMetadataRecord(value: FreesoundUploadMetadataInput): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw failure(new TypeError('Freesound metadata is required.'), 'metadataInvalid', {});
+	if (!isNonArrayObject(value)) throw failure(new TypeError('Freesound metadata is required.'), 'metadataInvalid', {});
 	const allowed = new Set(['title', 'description', 'tags', 'categoryId', 'license', 'rightsConfirmed']);
 	for (const key of Object.keys(value)) {
 		if (!allowed.has(key)) throw failure(new TypeError(`Freesound metadata field ${key} is not supported.`), 'fieldUnsupported', { field: key });

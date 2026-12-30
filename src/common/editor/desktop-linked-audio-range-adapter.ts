@@ -10,6 +10,8 @@ import {
 	readDesktopLinkedOriginalRange,
 	type DesktopLinkedOriginalRangeRequest,
 } from './storage/desktop-linked-original-range-reader.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export interface DesktopLinkedAudioRangeLease {
 	readonly locatorRevision: string;
@@ -140,14 +142,14 @@ async function cleanupAdmission(
 }
 
 function possibleReadId(value: unknown): string | null {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+	if (!isNonArrayObject(value)) return null;
 	const response = value as Readonly<Record<string, unknown>>;
 	const descriptorProperty = Object.getOwnPropertyDescriptor(response, 'descriptor');
 	const descriptor = descriptorProperty?.value;
-	if (!descriptorProperty?.enumerable || !Object.hasOwn(descriptorProperty, 'value')
-		|| !descriptor || typeof descriptor !== 'object' || Array.isArray(descriptor)) return null;
+	if (!isEnumerableDataPropertyDescriptor(descriptorProperty)
+		|| !isNonArrayObject(descriptor)) return null;
 	const idProperty = Object.getOwnPropertyDescriptor(descriptor, 'id');
-	return idProperty?.enumerable && Object.hasOwn(idProperty, 'value')
+	return isEnumerableDataPropertyDescriptor(idProperty)
 		&& typeof idProperty.value === 'string' && /^[a-f0-9]{64}$/u.test(idProperty.value)
 		? idProperty.value
 		: null;
@@ -175,7 +177,7 @@ function closedRecord(
 	fields: readonly string[],
 	label: string,
 ): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${label} must be an object.`);
 	}
 	const keys = Reflect.ownKeys(value);
@@ -186,7 +188,7 @@ function closedRecord(
 	const output: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
 	for (const field of fields) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, field);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${label} ${field} must be an enumerable data field.`);
 		}
 		output[field] = descriptor.value;

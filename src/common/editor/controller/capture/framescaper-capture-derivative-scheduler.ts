@@ -4,7 +4,7 @@ import type {
 	FramescaperCaptureDerivativeRequest,
 } from './internal/framescaper-capture-canonical-publication.ts';
 import type { VideoProxyAttachmentV18 } from '../../video-proxy-attachment-v18.ts';
-import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
+import { isNonArrayObject, isRecordValue as isRecord } from '../../../foundation/non-array-object.ts';
 import { requirePositiveSafeInteger as positiveInteger, requireNonNegativeSafeInteger as nonNegativeSafeInteger } from '../../../foundation/safe-integer-range.ts';
 import { isFiniteNumber } from '../../../foundation/scalar-admission.ts';
 
@@ -422,10 +422,6 @@ function ownedProjectSource(
 		return null;
 	}
 	return source;
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-	return isNonArrayObject(value);
 }
 
 function isCapturedSource(value: Record<string, unknown>): value is FramescaperCaptureDerivativeSource {

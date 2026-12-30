@@ -18,8 +18,8 @@ import type {
 	SourceMetadataV1,
 	SourceMetadataValue,
 } from '../../source-provenance.ts';
-import { isObjectValue } from '../../../foundation/object-value.ts';
 import { compareCodeUnits } from '../../code-unit-order.ts';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 export function presentProjectAttributionReport(
 	report: ProjectAttributionReport,
@@ -171,7 +171,7 @@ function flattenMetadata(
 function isMetadataObject(
 	value: SourceMetadataValue,
 ): value is Readonly<{ readonly [key: string]: SourceMetadataValue }> {
-	return isObjectValue(value) && !Array.isArray(value);
+	return isNonArrayObject(value);
 }
 
 function warningFields(

@@ -20,6 +20,7 @@ import {
 } from './video-source-characteristics.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export const VIDEO_SOURCE_V25_BIT_DEPTHS: readonly number[] = Object.freeze([8, 10, 12, 16, 32]);
 export const VIDEO_SOURCE_V25_CHROMA_FORMATS: readonly string[] = Object.freeze([
@@ -325,7 +326,7 @@ function record(value: unknown, name: string): Record<string, unknown> {
 			throw new VideoSourceProfessionalCharacteristicsV25Error(`${name} carries a symbol field.`);
 		}
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new VideoSourceProfessionalCharacteristicsV25Error(
 				`${name}.${key} must be an own enumerable data property.`,
 			);

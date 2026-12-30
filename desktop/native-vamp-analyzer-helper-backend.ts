@@ -21,6 +21,7 @@ import type {
 	VampAnalyzerBackendFactory,
 	VampAnalyzerBackendInstance,
 } from './vamp-analyzer-session.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 const PROTOCOL_VERSION = 1;
 const MAXIMUM_MESSAGE_BYTES = 16 * 1_024 * 1_024;
@@ -261,7 +262,7 @@ class HelperVampAnalyzerInstance implements VampAnalyzerBackendInstance {
 }
 
 function plainRecord(value: unknown): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new TypeError('The Vamp helper response must be a plain record.');
 	}

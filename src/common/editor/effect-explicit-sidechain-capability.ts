@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
+
 export type EffectExplicitSidechainCapability = 'supported' | 'unsupported' | 'unknown';
 
 const SUPPORTED_EXPLICIT_SIDECHAIN_TYPES = new Set([
@@ -15,7 +17,7 @@ const SUPPORTED_EXPLICIT_SIDECHAIN_TYPES = new Set([
 export function effectExplicitSidechainCapability(
 	effect: unknown,
 ): EffectExplicitSidechainCapability {
-	if (!effect || typeof effect !== 'object' || Array.isArray(effect)) return 'unknown';
+	if (!isNonArrayObject(effect)) return 'unknown';
 	const record = effect as Readonly<Record<string, unknown>>;
 	if (!Object.hasOwn(record, 'type') && !Object.hasOwn(record, 'kind')) return 'unknown';
 	const type = String(record.type || record.kind || '').toLowerCase();

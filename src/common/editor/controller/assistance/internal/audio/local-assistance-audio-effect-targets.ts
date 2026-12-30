@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
+
 type DataRecord = Readonly<Record<string, unknown>>;
 
 export interface LocalAssistanceAudioEffectTarget {
@@ -77,7 +79,7 @@ export function localAssistanceAudioEffectTargets(
 }
 
 function record(value: unknown): DataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('Audio selection requires project records.');
+	if (!isNonArrayObject(value)) throw new TypeError('Audio selection requires project records.');
 	return value as DataRecord;
 }
 function records(value: unknown): readonly DataRecord[] {

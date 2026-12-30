@@ -23,6 +23,7 @@ import {
 	PROJECT_SCHEMA_VERSION,
 	readProjectSchemaIdentity,
 } from '../../project-schema-identity.ts';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 const PROJECT_ID = /^[A-Za-z\d][A-Za-z\d._:-]{0,255}$/u;
 const KINDS = Object.freeze(['embeddings', 'visual-index'] as const);
@@ -140,7 +141,7 @@ function projectAuthority(value: unknown): AssistanceSemanticSearchProjectAuthor
 	if (identity.schemaVersion !== PROJECT_SCHEMA_VERSION) {
 		throw new RangeError('Semantic-index custody requires a current project schema.');
 	}
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| Reflect.ownKeys(value).length !== 4
 		|| !Object.hasOwn(value, 'schemaFamily') || !Object.hasOwn(value, 'schemaVersion')
 		|| !Object.hasOwn(value, 'projectId') || !Object.hasOwn(value, 'projectRevision')) {

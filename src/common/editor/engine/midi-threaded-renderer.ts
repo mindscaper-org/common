@@ -7,7 +7,7 @@ import type { MidiClipData, MidiInstrument } from '../midi-model.ts';
 import type { MidiAudioRenderer } from './midi-demand-source.ts';
 import type { MidiRenderWorkerRequest } from './midi-render-worker.ts';
 import type { MidiAudioEventTimeline } from './midi-audio-events.ts';
-import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isRecordValue as isRecord } from '../../foundation/non-array-object.ts';
 
 export interface MidiRenderWorkerPort {
 	postMessage(message: MidiRenderWorkerRequest): void;
@@ -66,10 +66,6 @@ export async function openThreadedMidiRenderer(data: MidiClipData, instrument: M
 			close: async () => { stop(); },
 		};
 	} catch (error) { stop(); throw error; }
-}
-
-function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-	return isNonArrayObject(value);
 }
 
 function hasMidiEventBuffers(value: unknown): value is Readonly<Record<string, unknown>> {

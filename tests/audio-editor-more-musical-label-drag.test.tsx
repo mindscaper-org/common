@@ -11,7 +11,7 @@ import { createSoundscaperProjectHistory, executeSoundscaperProjectCommand, undo
 import { resolveRuntimeProjectProjection } from '../src/common/editor/runtime-clip-projection.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
-import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isRecordValue as isRecord } from '../src/common/foundation/non-array-object.ts';
 
 for (const control of ['label-box', 'left-ear', 'right-ear'] as const) {
 	test(`MI20: dragging a musical label ${control} commits through native history and retains beat authority`, async () => {
@@ -99,8 +99,4 @@ for (const control of ['label-box', 'left-ear', 'right-ear'] as const) {
 			globals.React = priorReact; globals.IS_REACT_ACT_ENVIRONMENT = priorAct; dom.restore();
 		}
 	});
-}
-
-function isRecord(value: unknown): value is Record<string, unknown> {
-	return isNonArrayObject(value);
 }

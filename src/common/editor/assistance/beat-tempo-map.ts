@@ -23,6 +23,7 @@ import {
 	ASSISTANCE_BEAT_SAMPLE_RATE,
 	type AssistanceTempoProposalV1,
 } from './m7-semantic-results.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 const MAXIMUM_TEMPO_EVENTS = 4_096;
 const MAXIMUM_BPM_DENOMINATOR = 1_000_000;
@@ -219,7 +220,7 @@ function disabled(reason: string): AssistanceBeatTempoMapPlan {
 }
 
 function record(value: unknown, label: string): DataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`The ${label} is invalid.`);
 	}
 	return value as DataRecord;

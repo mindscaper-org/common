@@ -19,6 +19,7 @@ import {
 	vampAnalyzerIdFor,
 } from './vamp-analyzer-registry.ts';
 import { isObjectValue } from '../src/common/foundation/object-value.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export interface VampAnalyzerBackendInstance {
 	configure(configuration: Readonly<VampAnalyzerConfiguration>): Promise<Readonly<{ outputs: unknown }>>;
@@ -368,7 +369,7 @@ function assertBackend(value: unknown): asserts value is VampAnalyzerBackendInst
 function closedRecord<const Keys extends readonly string[]>(
 	value: unknown, keys: Keys, label: string,
 ): Record<Keys[number], unknown> {
-	if (!isObjectValue(value) || Array.isArray(value)) throw new TypeError(`${label} must be a record.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${label} must be a record.`);
 	const prototype = Object.getPrototypeOf(value) as unknown;
 	if (prototype !== Object.prototype && prototype !== null) throw new TypeError(`${label} must be a plain record.`);
 	for (const property of Object.values(Object.getOwnPropertyDescriptors(value))) {

@@ -3,7 +3,7 @@
 import { request, transact } from '../../media/indexeddb.ts';
 import type { StorageRepositoryPort } from './repository-port.ts';
 import { cloneStorageValue } from './storage-clone.ts';
-import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { nonArrayRecordOrNull as record } from '../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export interface ProjectRecoverySummary {
@@ -76,8 +76,5 @@ export class ProjectRecoveryRepository {
 	}
 }
 
-function record(value: unknown): Record<string, unknown> | null {
-	return isNonArrayObject(value) ? value as Record<string, unknown> : null;
-}
 function title(value: unknown): string { return typeof value === 'string' && value.trim() ? value : 'Damaged project'; }
 function revision(value: unknown): number | null { return isSafeIntegerInRange(value, 0) ? Number(value) : null; }

@@ -13,6 +13,7 @@ import { hasOnlyUnicodeScalars } from './unicode-scalar-text.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 import { dataViewOf } from '../foundation/data-view.ts';
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export const NATIVE_MEDIA_IMAGE_SEQUENCE_PACK_VERSION = 1 as const;
 export const NATIVE_MEDIA_IMAGE_SEQUENCE_PACK_HEADER_BYTES = 128;
@@ -476,7 +477,7 @@ function closedRecord(value: unknown, keys: readonly string[], label: string): R
 	const output = Object.create(null) as Record<string, unknown>;
 	for (const key of keys) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new NativeMediaImageSequenceSourcePackV25Error(`The ${label}.${key} is not an own data property.`);
 		}
 		output[key] = descriptor.value;

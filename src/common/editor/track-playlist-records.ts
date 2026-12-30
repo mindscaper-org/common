@@ -3,7 +3,7 @@
 import { readClosedDomainArray, readClosedDomainRecord } from '../foundation/closed-domain-value.ts';
 import { collectTakeGroupSourceIds } from './take-group-source-references.ts';
 import { exactRecordIdIndex } from './exact-record-id-index.ts';
-import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { nonArrayRecordOrNull } from '../foundation/non-array-object.ts';
 
 type Data = Record<string, unknown>;
 export const TRACK_PLAYLIST_LIMIT = 64;
@@ -88,7 +88,7 @@ function stableId(value: unknown): string {
 	return value;
 }
 export function record(value: unknown): Data | null {
-	return isNonArrayObject(value) ? value as Data : null;
+	return nonArrayRecordOrNull(value);
 }
 export function dataRecord(value: unknown): Data {
 	const result = record(value);

@@ -24,6 +24,7 @@ import {
 	type DesktopCodecProviderKind,
 } from '../src/common/editor/desktop-codec-coordinator.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isDataPropertyDescriptor } from '../src/common/foundation/data-property-descriptor.ts';
 
 export type DesktopAudioCodecProviderFailureReason =
 	| 'unavailable'
@@ -495,6 +496,6 @@ function plainRecord(value: unknown): value is Record<PropertyKey, unknown> {
 	if (prototype !== Object.prototype && prototype !== null) return false;
 	return Reflect.ownKeys(Object.getOwnPropertyDescriptors(value)).every((key) => {
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		return descriptor !== undefined && Object.hasOwn(descriptor, 'value');
+		return isDataPropertyDescriptor(descriptor);
 	});
 }

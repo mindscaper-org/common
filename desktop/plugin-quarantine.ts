@@ -2,6 +2,7 @@
 
 import { isObjectValue } from '../src/common/foundation/object-value.ts';
 import { thrownValueMessage } from '../src/common/foundation/thrown-value-message.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 /**
  * The durable, digest-keyed plug-in quarantine.
@@ -424,7 +425,7 @@ function assertScope(value: unknown): PluginFaultScope {
 }
 
 function plainRecord(value: unknown): Record<string, unknown> | null {
-	return value && typeof value === 'object' && !Array.isArray(value)
+	return isNonArrayObject(value)
 		? value as Record<string, unknown>
 		: null;
 }

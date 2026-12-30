@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+
 /** Canonical text grammar shared by durable capture-spool identities and metadata. */
 export function captureSpoolStableText(
 	value: unknown,
@@ -21,7 +23,7 @@ export function captureSpoolDataRecord(
 	value: unknown,
 	name: string,
 ): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be a data record.`);
 	}
 	return value as Readonly<Record<string, unknown>>;

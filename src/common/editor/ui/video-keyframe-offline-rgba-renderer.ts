@@ -20,6 +20,7 @@ import {
 	type VideoKeyframeOfflineSourceResolver,
 } from '../video-keyframe-offline-rgba-source.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 export type {
 	VideoKeyframeOfflineRgbaCompositor,
@@ -366,7 +367,7 @@ function record(value: unknown, name: string): Readonly<Record<string, unknown>>
 
 function data(value: object, key: string, name: string): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 		throw new TypeError(`${name}.${key} must be an enumerable data property.`);
 	}
 	return descriptor.value;

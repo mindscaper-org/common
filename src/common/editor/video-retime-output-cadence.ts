@@ -5,6 +5,7 @@ import { sequenceFrameAtSample } from './sequence-frame-navigation.ts';
 import type { RationalRate } from './timeline-time.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { requireSafeInteger as safeInteger } from '../foundation/safe-integer-range.ts';
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 const MAXIMUM_OUTPUT_FRAMES = 2_000_000;
 
@@ -178,7 +179,7 @@ function closedDataRecord(
 	const snapshot: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
 	for (const key of keys) {
 		const descriptor = Object.getOwnPropertyDescriptor(record, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name}.${String(key)} must be an own enumerable data property, not an accessor.`);
 		}
 		snapshot[String(key)] = descriptor.value;

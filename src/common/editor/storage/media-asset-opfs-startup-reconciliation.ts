@@ -12,6 +12,7 @@ import { MEDIA_ASSET_STAGING_STATE_KEY, MEDIA_ASSET_STAGING_STORE_NAME,
 	type MediaAssetStagingLeaseRecord } from './media-asset-staging-schema.ts';
 import type { OpfsRepository } from './opfs-repository.ts';
 import type { RetentionSessionGuard } from './retention-session-guard.ts';
+import { isDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 interface StartupRequest {
 	readonly database: IDBDatabase | null;
@@ -158,6 +159,6 @@ function sameRecord(value: unknown, expected: Readonly<Record<string, unknown>>)
 
 function ownData(value: object, key: PropertyKey): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor || !Object.hasOwn(descriptor, 'value')) throw new TypeError('Native stored data fields are required.');
+	if (!isDataPropertyDescriptor(descriptor)) throw new TypeError('Native stored data fields are required.');
 	return descriptor.value;
 }

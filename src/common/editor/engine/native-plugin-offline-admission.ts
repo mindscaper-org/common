@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { arrayOrEmpty } from '../../foundation/array-admission.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export class NativePluginOfflineFreezeRequiredError extends Error {
 	readonly code = 'NATIVE_PLUGIN_OFFLINE_FREEZE_REQUIRED'
@@ -73,7 +74,7 @@ function collect(value: unknown, instances: string[]): void {
 }
 
 function record(value: unknown): Record<string, unknown> {
-	return value && typeof value === 'object' && !Array.isArray(value)
+	return isNonArrayObject(value)
 		? value as Record<string, unknown>
 		: {}
 }

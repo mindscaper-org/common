@@ -14,7 +14,7 @@ import { clipboardDocument, clipboardProject } from './helpers/clipboard-source-
 import { readCustodyPcm } from './helpers/audio-project-archive-pcm-custody.ts';
 import { assertPcmChannelsEqual } from './helpers/assert-pcm-samples.ts';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
-import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isRecordValue as record } from '../src/common/foundation/non-array-object.ts';
 
 const RATE = 48_000, FRAMES = 96_000;
 type Position = 'pre-fader' | 'post-fader';
@@ -49,10 +49,6 @@ function originalInput(position: Position, detector: Detector) {
 		return sample + key[frame]! * Math.SQRT1_2 * masterGain;
 	});
 	return { project: clipboardProject(project), pcm: new Map([['programme', [programme]], ['detector', [key]]]), expectedProgramme, expectedDelivery };
-}
-
-function record(value: unknown): value is Record<string, unknown> {
-	return isNonArrayObject(value);
 }
 
 function assertDelivery(channels: readonly Float32Array[], expected: Float32Array) {

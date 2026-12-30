@@ -13,6 +13,7 @@ import {
 	readProjectSchemaIdentity,
 	type ProjectSchemaFamily,
 } from '../project-schema-identity.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export const ASSISTANCE_DERIVATIVE_SCHEMA_VERSION = 1 as const;
 export const ASSISTANCE_DERIVATIVE_RECORD_VERSION = 1 as const;
@@ -155,7 +156,7 @@ export function createAssistanceDerivativeRecord(
 	payloadValue: AssistanceDerivativePayloadV1,
 	now: number,
 ): AssistanceDerivativeRecordV1 {
-	if (!payloadValue || typeof payloadValue !== 'object' || Array.isArray(payloadValue)
+	if (!isNonArrayObject(payloadValue)
 		|| Object.keys(payloadValue).some(key => !['mediaType', 'bytes', 'projectSha256', 'timelineSampleRate'].includes(key))
 		|| !Object.hasOwn(payloadValue, 'mediaType') || !Object.hasOwn(payloadValue, 'bytes')) {
 		throw new TypeError('An assistance derivative payload must use its exact schema.');
@@ -418,7 +419,7 @@ function requiredBytes(value: unknown): Uint8Array {
 }
 
 function closedRecord(value: unknown, fields: ReadonlySet<string>, label: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`The ${label} must be a plain record.`);
 	}

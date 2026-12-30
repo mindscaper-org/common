@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
+
 interface VideoPreviewFallbackClip {
 	readonly available?: unknown;
 	readonly clipId?: unknown;
@@ -122,7 +124,7 @@ function uniqueStrings(values: readonly string[]): readonly string[] {
 }
 
 function objectRecord(value: unknown): Readonly<Record<string, unknown>> | null {
-	return value != null && typeof value === 'object' && !Array.isArray(value)
+	return isNonArrayObject(value)
 		? value as Readonly<Record<string, unknown>>
 		: null;
 }

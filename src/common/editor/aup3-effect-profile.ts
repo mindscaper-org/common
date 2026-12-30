@@ -10,6 +10,7 @@ import { parseNativeEffectId } from './aup4-browser-effect-payload.js';
 import { createMissingEffect } from './effects.js';
 
 import type { Aup3XmlNode, Aup3XmlOmission } from './aup3-profile.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 // Audacity 3.7.9 exposes realtime racks, but only these built-ins override the
 // default `RealtimeSince::Never` capability at the pinned upstream revision.
@@ -155,7 +156,7 @@ function projectEffectRack(
 }
 
 function recordValue(value: unknown): Record<string, unknown> | null {
-	return value && typeof value === 'object' && !Array.isArray(value)
+	return isNonArrayObject(value)
 		? value as Record<string, unknown>
 		: null;
 }

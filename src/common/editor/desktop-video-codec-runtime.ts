@@ -15,6 +15,7 @@ import {
 	type VideoKeyframeFfmpegOperationHost,
 } from './video-keyframe-ffmpeg-operation.ts';
 import type { VideoKeyframeFfmpegInputStream } from './video-keyframe-encoder-stream.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 type Awaitable<Value> = PromiseLike<Value> | Value;
 type DesktopVideoInputRole = 'video' | 'audio';
@@ -288,7 +289,7 @@ function normalizeBridge(value: DesktopVideoCodecRendererBridge): DesktopVideoCo
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null) {
 		throw new TypeError(`Desktop video ${label} is invalid.`);
 	}

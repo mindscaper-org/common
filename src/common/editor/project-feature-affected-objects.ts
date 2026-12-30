@@ -12,6 +12,8 @@ import type {
 } from './project-feature-requirements.ts';
 import { VIDEO_EFFECT_TYPES } from './video-effects.js';
 import { isMaintainedProjectFeatureSchema } from './project-schema-version.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export const PROJECT_FEATURE_AFFECTED_OBJECT_LIMITS = Object.freeze({
 	maximumAffectedObjects: 4_096,
@@ -433,12 +435,12 @@ function lowerOnlyLimit(value: unknown, production: number, name: string): numbe
 }
 
 function isRecord(value: unknown): value is RecordValue {
-	return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }
 
 /** An accessor is treated as absent rather than invoked or thrown on. */
 function dataProperty(value: RecordValue, key: string): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor || !Object.hasOwn(descriptor, 'value')) return undefined;
+	if (!isDataPropertyDescriptor(descriptor)) return undefined;
 	return descriptor.value;
 }

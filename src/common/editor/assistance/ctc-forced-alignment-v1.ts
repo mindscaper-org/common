@@ -8,6 +8,7 @@ import {
 	reviewAssistanceWordAlignmentV1,
 	type AssistanceWordAlignmentV1,
 } from './m7-semantic-results.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export const ASSISTANCE_CTC_ALIGNMENT_SCHEMA_VERSION = 1 as const;
 
@@ -303,7 +304,7 @@ function exactRecord<const Field extends string>(
 	fields: readonly Field[],
 	label: string,
 ): Record<Field, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`The ${label} must be a plain record.`);
 	}
 	const row = value as Record<string, unknown>;

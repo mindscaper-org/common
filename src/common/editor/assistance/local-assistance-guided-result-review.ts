@@ -38,6 +38,7 @@ import {
 import { ASSISTANCE_GUIDED_TERMINAL_JSON_MAXIMUM_BYTES as MAXIMUM_JSON_BYTES } from './guided-terminal-output-capacity.ts';
 import { decodeAssistanceReframePathWireV1 } from './reframe-path-wire.ts';
 import { sameJsonRepresentation } from '../../foundation/json-representation.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 type CompletedWorkflowResult = Readonly<{
 	contractVersion: 1;
@@ -346,7 +347,7 @@ function assertSemanticSourceAuthority(
 	semantics: ReadonlyMap<string, unknown>,
 ): void {
 	for (const semantic of semantics.values()) {
-		if (!semantic || typeof semantic !== 'object' || Array.isArray(semantic)) continue;
+		if (!isNonArrayObject(semantic)) continue;
 		const sourceId = (semantic as Readonly<Record<string, unknown>>).sourceId;
 		if (sourceId !== undefined && (typeof sourceId !== 'string'
 			|| !workflow.fence.sourceRanges.some((range) => range.sourceId === sourceId))) {
@@ -382,7 +383,7 @@ function exactRecord(value: unknown, fields: readonly string[], label: string): 
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`The ${label} must be a record.`);
 	}
 	return value as Record<string, unknown>;

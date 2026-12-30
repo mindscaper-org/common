@@ -12,7 +12,7 @@ import {
 	type ProjectDocument,
 } from '../src/common/editor/storage/project-repository.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
-import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { nonArrayRecordOrNull as record } from '../src/common/foundation/non-array-object.ts';
 
 const PENDING_UNTIL = '2026-08-03T12:00:00.000Z';
 const PROJECT_ID = 'create-if-absent-project';
@@ -293,10 +293,4 @@ function pendingSourceRecord(): Record<string, unknown> {
 
 function pendingMediaRecord(): Record<string, unknown> {
 	return { sourceId: STORAGE_KEY, pendingProjectUntil: PENDING_UNTIL, storage: 'indexeddb-blob' };
-}
-
-function record(value: unknown): Record<string, unknown> | null {
-	return isNonArrayObject(value)
-		? value as Record<string, unknown>
-		: null;
 }

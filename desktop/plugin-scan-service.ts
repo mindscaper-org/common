@@ -36,6 +36,7 @@ import {
 	projectPluginScanForRenderer,
 	validateHelperPluginScanResult,
 } from './plugin-scan-results.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 /**
  * A scan grant declares zero granted bytes, so one byte is the tightest
@@ -424,7 +425,7 @@ const SCAN_FAULT_MESSAGES: Readonly<Record<PluginScanFaultReason, string>> = Obj
 });
 
 function admitRequest(request: PluginScanRequest): Readonly<{ owner: object; rootId: string; format: string }> | null {
-	if (!request || typeof request !== 'object' || Array.isArray(request)) return null;
+	if (!isNonArrayObject(request)) return null;
 	const record = request as unknown as Record<string, unknown>;
 	const present = Object.keys(record);
 	if (present.length !== REQUEST_KEYS.length || present.some((key) => !REQUEST_KEYS.includes(key))) return null;

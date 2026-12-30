@@ -15,6 +15,8 @@ import {
 	createTrackNodesV12,
 	type TrackNodeV12,
 } from './track-hierarchy-v12.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 type DataRecord = Record<string, unknown>;
 
@@ -228,7 +230,7 @@ function snapshotSequenceInputs(
 }
 
 function snapshotSequence(value: unknown, name: string): Readonly<DataRecord> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| ![Object.prototype, null].includes(Object.getPrototypeOf(value) as object | null)) {
 		throw new TypeError(`${name} must be a plain data object.`);
 	}
@@ -238,7 +240,7 @@ function snapshotSequence(value: unknown, name: string): Readonly<DataRecord> {
 			throw new TypeError(`${name} contains an unsupported field: ${String(key)}.`);
 		}
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 		}
 		snapshot[key] = descriptor.value;
@@ -279,7 +281,7 @@ function recordArray(value: unknown, name: string): DataRecord[] {
 }
 
 function dataRecord(value: unknown, name: string): DataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}
 	return value as DataRecord;
@@ -287,7 +289,7 @@ function dataRecord(value: unknown, name: string): DataRecord {
 
 function dataValue(value: DataRecord, key: string, name: string): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 		throw new TypeError(`${name}.${key} must be an enumerable data property.`);
 	}
 	return descriptor.value;

@@ -1,9 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+
 type DataRecord = Record<string, unknown>;
 const UNSAFE = Symbol('unsafe command data');
 function record(value: unknown): value is DataRecord {
-	return Boolean(value && typeof value === 'object' && !Array.isArray(value)
+	return Boolean(isNonArrayObject(value)
 		&& (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null));
 }
 function field(value: DataRecord, key: string): unknown {
@@ -14,7 +17,7 @@ function ordinaryArray(value: unknown): value is unknown[] {
 	if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype || Object.hasOwn(value, Symbol.iterator)) return false;
 	for (let index = 0; index < value.length; index++) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
-		if (!descriptor || !Object.hasOwn(descriptor, 'value')) return false;
+		if (!isDataPropertyDescriptor(descriptor)) return false;
 	}
 	return true;
 }

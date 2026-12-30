@@ -21,6 +21,8 @@ import {
 import { shouldDetachProcessTree } from './process-tree-termination.js';
 import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 import { compareNumbersAscending } from '../src/common/foundation/number-order.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isDataPropertyDescriptor } from '../src/common/foundation/data-property-descriptor.ts';
 
 export interface ExternalFfmpegVideoCanaryInspectionRequest {
 	readonly format: DesktopVideoCodecFormat;
@@ -274,11 +276,11 @@ function token(value: unknown, label: string): string {
 }
 
 function dataProperty(value: unknown, name: string, label: string): unknown {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw inspectionError(`${label} is malformed.`);
 	}
 	const descriptor = Object.getOwnPropertyDescriptor(value, name);
-	if (!descriptor || !Object.hasOwn(descriptor, 'value')) {
+	if (!isDataPropertyDescriptor(descriptor)) {
 		throw inspectionError(`${label} is missing ${name}.`);
 	}
 	return descriptor.value;

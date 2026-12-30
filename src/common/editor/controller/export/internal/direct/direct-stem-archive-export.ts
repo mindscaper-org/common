@@ -27,6 +27,7 @@ import {
 } from './direct-native-stem-archive-plan.ts';
 import { streamDirectStemEntries } from '../archive/direct-stem-entry-stream.ts';
 import { type Zip32Layout } from '../archive/zip32.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 const ZIP_CONTAINER_LABEL = 'ZIP';
 const ZIP_FILE_TYPES = Object.freeze([Object.freeze({
@@ -252,7 +253,7 @@ function captureContract(plan: DirectStemArchivePlan): DirectStemArchiveContract
 }
 
 function ownStringField(value: unknown, field: string): string | null {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+	if (!isNonArrayObject(value)) return null;
 	const descriptor = Object.getOwnPropertyDescriptor(value, field);
 	return descriptor?.enumerable === true && 'value' in descriptor && typeof descriptor.value === 'string'
 		? descriptor.value

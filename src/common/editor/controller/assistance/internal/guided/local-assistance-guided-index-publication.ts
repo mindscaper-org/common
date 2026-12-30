@@ -40,6 +40,7 @@ import type {
 import type {
 	LocalAssistanceGuidedReviewedResult,
 } from '../../../../assistance/local-assistance-guided-result-review.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 const MATRIX_MEDIA_TYPE = LOCAL_ASSISTANCE_OUTPUT_MEDIA_TYPES.embeddings[0];
 const MAXIMUM_MATRIX_BYTES = 512 * 1024 * 1024;
@@ -270,7 +271,7 @@ function searchRows(value: unknown, label: string, projectFrame = (frame: number
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`The ${label} is invalid.`);
 	}
 	return value as Record<string, unknown>;

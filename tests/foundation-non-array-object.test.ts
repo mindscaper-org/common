@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { runInNewContext } from 'node:vm';
-import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isNonArrayObject, isRecordValue, nonArrayRecordOrNull } from '../src/common/foundation/non-array-object.ts';
 
 test('object shape excludes arrays, null, and scalar values', () => {
 	for (const value of [undefined, null, [], [1], '', 0, NaN, false, 1n, Symbol(), () => ({})]) {
@@ -21,4 +21,18 @@ test('object shape does not inspect prototypes or read properties', () => {
 	for (const value of [{}, Object.create(null), new Date(), new Uint8Array(1), proxy, runInNewContext('({})')]) {
 		assert.equal(isNonArrayObject(value), true);
 	}
+});
+
+test('record admission returns the same non-array value without inspecting it', () => {
+	const value = new Proxy({}, {
+		get() { throw new Error('The record was read'); },
+		getPrototypeOf() { throw new Error('The prototype was read'); },
+	});
+	assert.equal(isRecordValue(value), true);
+	assert.equal(nonArrayRecordOrNull(value), value);
+	const date = new Date();
+	assert.equal(nonArrayRecordOrNull(date), date);
+	assert.equal(isRecordValue(() => ({})), false);
+	assert.equal(nonArrayRecordOrNull([]), null);
+	assert.equal(nonArrayRecordOrNull(null), null);
 });

@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { isNonEmptyString } from '../foundation/scalar-admission.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 export const CAPTURE_SOURCE_ROLES = Object.freeze([
 	'camera',
 	'microphone',
@@ -221,7 +223,7 @@ export function normalizeCaptureFailure(value: unknown): Readonly<CaptureFailure
 }
 
 function dataRecord(value: unknown, name: string): DataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype
 			&& Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`${name} must be a closed data record.`);
@@ -230,8 +232,7 @@ function dataRecord(value: unknown, name: string): DataRecord {
 	const result: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
 	for (const key of Reflect.ownKeys(record)) {
 		const descriptor = Object.getOwnPropertyDescriptor(record, key);
-		if (typeof key !== 'string' || !descriptor?.enumerable
-			|| !Object.hasOwn(descriptor, 'value')) {
+		if (typeof key !== 'string' || !isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name}.${String(key)} must be an enumerable data property.`);
 		}
 		result[key] = descriptor.value;

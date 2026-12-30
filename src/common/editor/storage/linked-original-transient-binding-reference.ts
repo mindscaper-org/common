@@ -2,6 +2,8 @@
 
 import type { LinkedOriginalKind } from './linked-original-binding.ts';
 import { linkedOriginalBindingKey } from './linked-original-schema.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 export interface LinkedOriginalTransientBindingReference {
 	readonly kind: LinkedOriginalKind;
@@ -60,7 +62,7 @@ function normalizeProjectSourceReference(
 	projectId: string,
 	value: Pick<LinkedOriginalTransientBindingReference, 'kind' | 'sourceId'>,
 ): Readonly<Pick<LinkedOriginalTransientBindingReference, 'kind' | 'sourceId'>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('A linked original bind source reference is required.');
 	}
 	const kind = linkedOriginalKind(value.kind);
@@ -73,14 +75,14 @@ function bindResultDataFields(value: unknown): Readonly<{
 	sourceId: unknown;
 	bindingToken: unknown;
 }> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('A successful linked original bind result is required.');
 	}
 	const record = value as Record<string, unknown>;
 	const output: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
 	for (const field of BIND_RESULT_FIELDS) {
 		const descriptor = Object.getOwnPropertyDescriptor(record, field);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`Linked original bind result ${field} must be an enumerable data field.`);
 		}
 		output[field] = descriptor.value;
@@ -89,7 +91,7 @@ function bindResultDataFields(value: unknown): Readonly<{
 }
 
 function closedReferenceRecord(value: unknown): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('A linked original transient binding reference is required.');
 	}
 	const prototype = Object.getPrototypeOf(value) as unknown;
@@ -104,7 +106,7 @@ function closedReferenceRecord(value: unknown): Record<string, unknown> {
 	const output: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
 	for (const field of REFERENCE_FIELDS) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, field);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`Linked original transient binding ${field} must be an enumerable data field.`);
 		}
 		output[field] = descriptor.value;

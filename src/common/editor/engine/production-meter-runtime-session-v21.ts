@@ -17,6 +17,7 @@ import type { StripMeterAnalyserBankV21 } from './strip-meter-analyser-bank-v21.
 import { createProductionStripMeterWorkerClient } from './production-strip-meter-worker-client.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export interface ProductionMeterRuntimeSnapshotV21 {
 	readonly productionMeters: readonly StripMeterSnapshot[];
@@ -320,5 +321,5 @@ function nullableDecibel(value: unknown): number | null | undefined {
 }
 
 function dataRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-	return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }

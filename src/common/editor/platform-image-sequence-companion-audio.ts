@@ -2,6 +2,7 @@
 
 import { MEDIA_EXPORT_FORMATS, type MediaExportSampleFormat } from './media-export.js';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 /**
  * Built-in audio deliveries an image sequence may publish beside its frames.
@@ -77,7 +78,7 @@ function closedChoice(value: unknown): Readonly<Record<string, unknown>> {
 			throw new TypeError('Image-sequence companion audio choice has an unsupported field.');
 		}
 		const descriptor = Object.getOwnPropertyDescriptor(record, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`Image-sequence companion audio choice.${key} must be data.`);
 		}
 	}

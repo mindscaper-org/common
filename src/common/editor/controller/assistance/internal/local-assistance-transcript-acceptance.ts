@@ -37,6 +37,7 @@ import type { AudioEditorCommand } from '../../../commands/protocol.ts';
 import type { OwnedMediaAssetPublication } from '../../../storage/media-asset-write-contract.ts';
 import { publishTranscriptBody, type TranscriptBodyStore } from '../../../assistance/transcript-body-storage.ts';
 import { sameJsonRepresentation } from '../../../../foundation/json-representation.ts';
+import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
 
 const RECIPE_ID = 'speech-transcript';
 const RECIPE_VERSION = 1;
@@ -375,7 +376,7 @@ function exactRecord(value: unknown, fields: readonly string[], label: string): 
 }
 
 function dataRecord(value: unknown): Record<string, unknown> | null {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) return null;
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) return null;
 	const prototype = Object.getPrototypeOf(value);
 	return prototype === Object.prototype || prototype === null
 		? value as Record<string, unknown> : null;

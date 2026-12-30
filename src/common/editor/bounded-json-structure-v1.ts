@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+
 /**
  * Iterative structural admission for JSON-like boundary values. This runs
  * before JSON.stringify/canonical expansion so depth, graph size and authored
@@ -80,7 +82,7 @@ export function assertBoundedJsonStructureV1(
 			for (let index = length - 1; index >= 0; index -= 1) {
 				const field = String(index);
 				const descriptor = Object.getOwnPropertyDescriptor(current, field);
-				if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+				if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 					malformed('A bounded JSON array must be dense own data.');
 				}
 				stack.push({ value: descriptor.value, depth: frame.depth + 1 });
@@ -98,7 +100,7 @@ export function assertBoundedJsonStructureV1(
 			if (typeof field !== 'string') malformed('A bounded JSON record contains a symbol key.');
 			stringBytes = addStringBytes(field, stringBytes, budget.maximumStringBytes);
 			const descriptor = Object.getOwnPropertyDescriptor(current, field);
-			if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+			if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 				malformed('A bounded JSON record must contain only enumerable own data.');
 			}
 			stack.push({ value: descriptor.value, depth: frame.depth + 1 });

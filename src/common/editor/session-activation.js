@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
+
 /**
  * Owns short-lived project-ID reservations used while asynchronous activation
  * work is in flight. Reservation state is deliberately private and ephemeral.
@@ -17,7 +19,7 @@ export function createProjectActivationReservations(findTab) {
 		if (typeof projectId !== 'string' || !projectId.trim()) {
 			throw new TypeError('An activation project ID is required.');
 		}
-		if (!options || typeof options !== 'object' || Array.isArray(options)) {
+		if (!isNonArrayObject(options)) {
 			throw new TypeError('Project activation reservation options are required.');
 		}
 		const expectsHistory = Object.hasOwn(options, 'expectedHistoryToken');

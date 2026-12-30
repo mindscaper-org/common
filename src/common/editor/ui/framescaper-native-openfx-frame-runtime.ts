@@ -8,6 +8,7 @@ import {
 	type FramescaperOpenFxRendererMessagePort,
 } from './framescaper-native-openfx-frame-client.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 /** Adapt the preload's one-port offers without exposing native paths or RGBA on control IPC. */
 export function createFramescaperNativeOpenFxFrameRuntimeNativeMedia(
@@ -43,7 +44,7 @@ function exactEnvelope(value: unknown): Readonly<{ readonly offer: unknown }> | 
 	if (!type.enumerable || !Object.hasOwn(type, 'value')) throw new TypeError('OpenFX offer type is not data.');
 	if (type.value !== 'framescaper-openfx-frame-port-v1') return null;
 	const offer = Object.getOwnPropertyDescriptor(value, 'offer');
-	if (Reflect.ownKeys(value).length !== 2 || !offer?.enumerable || !Object.hasOwn(offer, 'value')) {
+	if (Reflect.ownKeys(value).length !== 2 || !isEnumerableDataPropertyDescriptor(offer)) {
 		throw new TypeError('OpenFX offer envelope is not closed.');
 	}
 	return Object.freeze({ offer: offer.value });

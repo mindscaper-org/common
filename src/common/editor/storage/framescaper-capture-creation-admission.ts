@@ -3,6 +3,8 @@
 import { compareCodeUnits } from '../code-unit-order.ts';
 import { captureSpoolStableId as stableId } from './capture-spool-validation.ts';
 import { sameJsonRepresentation } from '../../foundation/json-representation.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 const CREATION_KEY_PREFIX = 'framescaper-capture-session-creation-v1:';
 const CREATION_ADMISSION_KEY = 'framescaper-capture-session-creation-admission-v1';
@@ -184,7 +186,7 @@ function sameIdentity(left: CaptureCreationAdmissionIdentity, right: CaptureCrea
 }
 
 function closedRecord(value: unknown, keys: readonly string[], name: string): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)
 		|| Reflect.ownKeys(value).length !== keys.length) {
 		throw new TypeError(`${name} must be a closed data record.`);
@@ -192,8 +194,7 @@ function closedRecord(value: unknown, keys: readonly string[], name: string): Re
 	const record: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
 	for (const key of Reflect.ownKeys(value)) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (typeof key !== 'string' || !keys.includes(key) || !descriptor?.enumerable
-			|| !Object.hasOwn(descriptor, 'value')) {
+		if (typeof key !== 'string' || !keys.includes(key) || !isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name} has an invalid closed shape.`);
 		}
 		record[key] = descriptor.value;
@@ -216,7 +217,7 @@ function closedArray(value: unknown, name: string): readonly unknown[] {
 	const result: unknown[] = [];
 	for (let index = 0; index < Number(length); index += 1) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name}[${index}] must be an enumerable data property.`);
 		}
 		result.push(descriptor.value);

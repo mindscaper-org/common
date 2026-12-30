@@ -1,17 +1,19 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { isNonEmptyString } from '../foundation/scalar-admission.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 type DataRecord = Readonly<Record<string, unknown>>;
 
 export function inspectFreezeDataRecord(value: unknown, name: string): DataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be a plain record.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be a plain record.`);
 	const prototype = Object.getPrototypeOf(value) as unknown;
 	if (prototype !== Object.prototype && prototype !== null) throw new TypeError(`${name} must be a plain record.`);
 	const output: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
 	for (const key of Reflect.ownKeys(value)) {
 		if (typeof key !== 'string') throw new TypeError(`${name} must contain only named own data properties.`);
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!descriptor || !Object.hasOwn(descriptor, 'value') || descriptor.enumerable !== true) {
+		if (!isDataPropertyDescriptor(descriptor) || descriptor.enumerable !== true) {
 			throw new TypeError(`${name}.${key} must be an enumerable own data property.`);
 		}
 		output[key] = descriptor.value as unknown;

@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
+
 export interface AudiocomProvider {
 	readonly kind: 'audiocom' | 'audiocity';
 	readonly apiOrigin: string;
@@ -14,7 +16,7 @@ export const DEFAULT_AUDIOCOM_PROVIDER: AudiocomProvider = Object.freeze({
 /** Provider origins come only from the editor's own configured backend. */
 export function audiocomProvider(value: unknown, location?: Pick<Location, 'origin' | 'protocol'>): AudiocomProvider {
 	if (value === undefined) return DEFAULT_AUDIOCOM_PROVIDER;
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new Error('Invalid audio provider configuration.');
+	if (!isNonArrayObject(value)) throw new Error('Invalid audio provider configuration.');
 	const source = value as Record<string, unknown>;
 	if (source.kind === 'audiocom' && source.apiOrigin === DEFAULT_AUDIOCOM_PROVIDER.apiOrigin
 		&& source.webOrigin === DEFAULT_AUDIOCOM_PROVIDER.webOrigin && source.scope === 'all') return DEFAULT_AUDIOCOM_PROVIDER;

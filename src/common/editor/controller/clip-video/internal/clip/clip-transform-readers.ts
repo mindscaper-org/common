@@ -2,10 +2,11 @@
 
 import { frozenRecordIdIndex, hasOwnDataValue } from '../../../../frozen-record-id-index.ts';
 import type { ClipTransformClip, ClipTransformProject, ClipTransformTrack } from './clip-domain-types.ts';
+import { isDataPropertyDescriptor } from '../../../../../foundation/data-property-descriptor.ts';
 
 function frozenField<Item extends { readonly id: string }>(project: object, key: string) {
 	const descriptor = Object.getOwnPropertyDescriptor(project, key);
-	if (!descriptor || !Object.hasOwn(descriptor, 'value') || !Array.isArray(descriptor.value)) return null;
+	if (!isDataPropertyDescriptor(descriptor) || !Array.isArray(descriptor.value)) return null;
 	const array = descriptor.value as Item[];
 	const index = frozenRecordIdIndex(array);
 	return index ? { array, index } : null;
@@ -16,7 +17,7 @@ function immutableOwners(tracks: readonly ClipTransformTrack[]) {
 	for (const track of tracks) {
 		const type = Object.getOwnPropertyDescriptor(track, 'type');
 		const members = Object.getOwnPropertyDescriptor(track, 'clipIds');
-		if (!type || !Object.hasOwn(type, 'value') || typeof type.value !== 'string'
+		if (!isDataPropertyDescriptor(type) || typeof type.value !== 'string'
 			|| (members && !Object.hasOwn(members, 'value')) || (!members && 'clipIds' in track)) return null;
 		const ids = members?.value as unknown;
 		if (ids === undefined || ids === null) continue;
@@ -24,7 +25,7 @@ function immutableOwners(tracks: readonly ClipTransformTrack[]) {
 			|| Object.hasOwn(ids, 'includes') || Object.hasOwn(ids, Symbol.iterator)) return null;
 		for (let slot = 0; slot < ids.length; slot++) {
 			const descriptor = Object.getOwnPropertyDescriptor(ids, String(slot));
-			if (!descriptor || !Object.hasOwn(descriptor, 'value') || typeof descriptor.value !== 'string') return null;
+			if (!isDataPropertyDescriptor(descriptor) || typeof descriptor.value !== 'string') return null;
 			const id = descriptor.value;
 			if (!all.has(id)) all.set(id, track);
 			if (type.value !== 'label' && !media.has(id)) media.set(id, track);

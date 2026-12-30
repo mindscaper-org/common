@@ -11,6 +11,7 @@ import { canonicalMediaContentBlob, digestMediaContent } from '../../../media/co
 import { publishVideoTimingAsset, type VideoTimingMediaStore } from '../../video-timing-storage.ts';
 import type { AudioEditorCommand } from '../../commands/protocol.ts';
 import type { EditorControllerLifetime } from '../shared/lifecycle.ts';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 /**
  * Re-read an already-imported video source.
@@ -221,5 +222,5 @@ function isVideoSource(value: unknown): value is VideoSource {
 }
 
 function isRecord(value: unknown): value is DataRecord {
-	return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }

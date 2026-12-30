@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { isObjectValue } from '../foundation/object-value.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 type PreferenceSection = Readonly<Record<string, unknown>>;
 
@@ -12,7 +12,7 @@ export function mergeManagedPreferencePreset(preferences: PreferenceSection, pat
 }
 
 function isRecord(value: unknown): value is PreferenceSection {
-	return isObjectValue(value) && !Array.isArray(value)
+	return isNonArrayObject(value)
 		&& (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null);
 }
 

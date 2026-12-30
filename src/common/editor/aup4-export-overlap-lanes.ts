@@ -2,6 +2,7 @@
 
 import { compareCodeUnits } from './code-unit-order.ts';
 import { nonNegativeFrame, positiveFrame } from './aup4-export-values.js';
+import { isDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 interface OverlapClip {
 	readonly id: unknown;
@@ -104,11 +105,11 @@ function worthWideIndex(clips: readonly OverlapClip[]): boolean {
 
 function ownFrame(clips: readonly OverlapClip[], index: number, key: string): number | undefined {
 	const entry = Object.getOwnPropertyDescriptor(clips, String(index));
-	if (!entry || !Object.hasOwn(entry, 'value')) return undefined;
+	if (!isDataPropertyDescriptor(entry)) return undefined;
 	const clip = entry.value as unknown;
 	if (!clip || typeof clip !== 'object') return undefined;
 	const descriptor = Object.getOwnPropertyDescriptor(clip, key);
-	if (!descriptor || !Object.hasOwn(descriptor, 'value') || typeof descriptor.value !== 'number'
+	if (!isDataPropertyDescriptor(descriptor) || typeof descriptor.value !== 'number'
 		|| !Number.isSafeInteger(descriptor.value)) return undefined;
 	return descriptor.value;
 }

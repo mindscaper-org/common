@@ -19,6 +19,7 @@ import {
 } from './framescaper-native-image-sequence-frame-reader.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 const MAXIMUM_SOURCE_COUNT = 4_096;
 const MAXIMUM_CLIP_REFERENCES = 100_000;
@@ -437,7 +438,7 @@ function exactClaim(value: unknown, asset: AssetSnapshot): FramescaperNativeImag
 function returnedClaimId(value: unknown): string | null {
 	if (!isNonArrayObject(value)) return null;
 	const descriptor = Object.getOwnPropertyDescriptor(value, 'claimId');
-	return descriptor?.enumerable && Object.hasOwn(descriptor, 'value')
+	return isEnumerableDataPropertyDescriptor(descriptor)
 		&& typeof descriptor.value === 'string' && OPAQUE_ID.test(descriptor.value)
 		? descriptor.value : null;
 }
@@ -497,6 +498,6 @@ function record(value: unknown, name: string): Readonly<Record<string, unknown>>
 }
 function data(value: object, key: string, name: string): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) throw new TypeError(`${name}.${key} is not own data.`);
+	if (!isEnumerableDataPropertyDescriptor(descriptor)) throw new TypeError(`${name}.${key} is not own data.`);
 	return descriptor.value;
 }

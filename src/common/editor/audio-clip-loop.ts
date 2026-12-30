@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { isObjectValue } from '../foundation/object-value.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 const LOOP_EXTENSION = 'org.soundscaper.clip-loop/v1';
 
@@ -37,7 +37,7 @@ export interface ClipLoopChange {
 }
 
 function record(value: unknown): Record<string, unknown> {
-	return isObjectValue(value) && !Array.isArray(value) ? value as Record<string, unknown> : {};
+	return isNonArrayObject(value) ? value as Record<string, unknown> : {};
 }
 
 export function withoutClipLoop(opaqueExtensions: unknown): Record<string, unknown> {
@@ -106,7 +106,7 @@ export function clipLoopUpdateFields(clip: LoopAudioClip, change: unknown): {
 	if (change === false) {
 		delete opaqueExtensions[LOOP_EXTENSION];
 	} else {
-		if (change !== true && (!isObjectValue(change) || Array.isArray(change))) throw new TypeError('Invalid loop edit.');
+		if (change !== true && (!isNonArrayObject(change))) throw new TypeError('Invalid loop edit.');
 		const values = change === true ? { periodFrames: previous?.periodFrames ?? durationFrames } : record(change);
 		const periodFrames = frame(values.periodFrames ?? previous?.periodFrames, 1, 'period');
 		const offsetFrames = frame(values.offsetFrames ?? previous?.offsetFrames ?? 0, 0, 'offset');

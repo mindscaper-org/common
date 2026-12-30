@@ -31,6 +31,7 @@ import {
 	type FramescaperImageEncodedFrameLayoutV1,
 	type FramescaperImageIndexedFrameV1,
 } from './timeline-image-frame-pack-v1-layout.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export {
 	FRAMESCAPER_IMAGE_FRAME_PACK_HEADER_BYTES,
@@ -404,7 +405,7 @@ function frameInput(
 	rawByteLength: number,
 	expectedPresentation: bigint,
 ): FramescaperImageFramePackFrameInputV1 {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new FramescaperImageFramePackV1Error(`Image frame ${index} must be an object.`);
 	}
 	const descriptors = Object.getOwnPropertyDescriptors(value);

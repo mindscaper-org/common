@@ -1,5 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+
 export const TAKE_COMP_MAXIMUM_ID_CHARACTERS = 160;
 export const TAKE_COMP_MAXIMUM_ENTITIES = 4_096;
 
@@ -23,7 +26,7 @@ export function closedRecord(
 	requiredKeys: readonly string[],
 	optionalKeys: readonly string[] = [],
 ): TakeCompDataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be a closed data record.`);
 	}
 	const prototype: unknown = Object.getPrototypeOf(value);
@@ -39,7 +42,7 @@ export function closedRecord(
 	const result: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
 	for (const key of keys) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (typeof key !== 'string' || !descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (typeof key !== 'string' || !isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name}.${String(key)} must be an enumerable data property.`);
 		}
 		result[key] = descriptor.value;
@@ -63,7 +66,7 @@ export function denseArray(value: unknown, name: string, mode: 'domain' | 'docum
 	const result: unknown[] = [];
 	for (let index = 0; index < length; index += 1) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name} must contain only enumerable data items.`);
 		}
 		result.push(descriptor.value);

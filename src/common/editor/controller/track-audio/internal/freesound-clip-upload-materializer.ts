@@ -18,8 +18,8 @@ import type {
 	FreesoundUploadClipMetadata,
 	FreesoundUploadSourceMetadata,
 } from '../../../freesound-upload-metadata.ts';
-import { isObjectValue } from '../../../../foundation/object-value.ts';
 import { requirePositiveSafeInteger as positiveInteger } from '../../../../foundation/safe-integer-range.ts';
+import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
 
 const MAXIMUM_UPLOAD_BYTES = 100_000_000;
 
@@ -256,7 +256,7 @@ function projectedOutputChannelCount(
 }
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-	return isObjectValue(value) && !Array.isArray(value);
+	return isNonArrayObject(value);
 }
 
 function cleanTrack(

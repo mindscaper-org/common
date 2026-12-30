@@ -6,7 +6,7 @@ import type { RuntimeClipProject } from '../../runtime-clip-projection.ts';
 import { normalizeEditorExportSettings } from '../export/export-settings.ts';
 import { captureOwnedExportSettings } from '../../export-render-input-capture.ts';
 import type { EffectSelection } from '../effects/effect-selection-service.ts';
-import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
+import { isRecordValue as isRecord } from '../../../foundation/non-array-object.ts';
 
 type ProjectRecord = Readonly<Record<string, unknown>>;
 
@@ -86,8 +86,4 @@ function isActiveSelection(value: unknown): value is EffectSelection & ProjectRe
 		&& typeof range.minimumFrequency === 'number' && Number.isFinite(range.minimumFrequency) && range.minimumFrequency >= 0
 		&& typeof range.maximumFrequency === 'number' && Number.isFinite(range.maximumFrequency)
 		&& range.maximumFrequency >= range.minimumFrequency);
-}
-
-function isRecord(value: unknown): value is ProjectRecord {
-	return isNonArrayObject(value);
 }

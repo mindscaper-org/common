@@ -5,6 +5,8 @@ import type { VideoKeyframeFfmpegInputStream } from './video-keyframe-encoder-st
 import { dataViewOf } from '../foundation/data-view.ts';
 import { requireNonNegativeSafeInteger as nonNegativeSafeInteger } from '../foundation/safe-integer-range.ts';
 import { createAbortError } from '../foundation/abort-error.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export const VIDEO_KEYFRAME_AUDIO_MAXIMUM_BYTES = 2 * 1024 * 1024 * 1024;
 export const VIDEO_KEYFRAME_DESKTOP_MAXIMUM_FILE_BYTES = Number.MAX_SAFE_INTEGER;
@@ -261,7 +263,7 @@ function normalizeOptions(
 	maximumAllowedBytes: number,
 ): Required<Pick<VideoKeyframeAudioInputAdmissionOptions, 'maximumBytes'>>
 	& Omit<VideoKeyframeAudioInputAdmissionOptions, 'maximumBytes'> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('Video keyframe audio input admission options must be an object.');
 	}
 	for (const key of Reflect.ownKeys(value)) {
@@ -269,7 +271,7 @@ function normalizeOptions(
 			throw new TypeError('Video keyframe audio input admission options have an unsupported field.');
 		}
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!descriptor || !Object.hasOwn(descriptor, 'value')) {
+		if (!isDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`Video keyframe audio input options.${key} must be a data property.`);
 		}
 	}
@@ -293,13 +295,13 @@ function normalizeOptions(
 }
 
 function normalizeReadSignal(value: Readonly<{ signal?: AbortSignal }>): AbortSignal | undefined {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('Video keyframe audio input read options must be an object.');
 	}
 	for (const key of Reflect.ownKeys(value)) {
 		if (key !== 'signal') throw new TypeError('Video keyframe audio input read options have an unsupported field.');
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!descriptor || !Object.hasOwn(descriptor, 'value')) {
+		if (!isDataPropertyDescriptor(descriptor)) {
 			throw new TypeError('Video keyframe audio input signal must be a data property.');
 		}
 	}

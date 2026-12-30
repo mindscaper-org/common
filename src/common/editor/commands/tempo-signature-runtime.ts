@@ -22,7 +22,7 @@ import type {
 	TempoEventCommandValue,
 	TempoMapMode,
 } from './protocol.ts';
-import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isRecordValue as isRecord } from '../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 const MAXIMUM_TEMPO_EVENTS = 4_096;
@@ -482,10 +482,6 @@ function assertNonEmpty(value: DataRecord, name: string): void {
 function commandRecord(value: unknown, name: string): DataRecord {
 	if (!isRecord(value)) throw new TypeError(`${name} must be an object.`);
 	return value;
-}
-
-function isRecord(value: unknown): value is DataRecord {
-	return isNonArrayObject(value);
 }
 
 function record(project: EditorCommandProject): DataRecord {

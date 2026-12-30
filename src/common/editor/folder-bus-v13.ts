@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { isFiniteNumber } from '../foundation/scalar-admission.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 /**
  * A top-level timeline folder that contains audio is a mix channel: it owns one
  * group bus carrying the same identity, and every audio track beneath it feeds
@@ -235,7 +236,7 @@ function boundedNumber(value: unknown, fallback: number, minimum: number, maximu
 
 function mixerRecord(project: Record<string, unknown>): Record<string, unknown> {
 	const mixer = project.mixer;
-	if (!mixer || typeof mixer !== 'object' || Array.isArray(mixer)) {
+	if (!isNonArrayObject(mixer)) {
 		throw new TypeError('project.mixer must be an object.');
 	}
 	return mixer as Record<string, unknown>;

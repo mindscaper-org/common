@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { sameJsonRepresentation } from '../../foundation/json-representation.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 export interface LinkedOriginalBindingIdentity {
 	readonly bindingToken: string;
@@ -10,9 +12,9 @@ export interface LinkedOriginalBindingIdentity {
 export function possibleLinkedOriginalRelease(
 	value: unknown,
 ): (() => PromiseLike<void> | void) | null {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+	if (!isNonArrayObject(value)) return null;
 	const descriptor = Object.getOwnPropertyDescriptor(value, 'release');
-	return descriptor?.enumerable && Object.hasOwn(descriptor, 'value')
+	return isEnumerableDataPropertyDescriptor(descriptor)
 		&& typeof descriptor.value === 'function'
 		? () => Reflect.apply(descriptor.value, value, [])
 		: null;

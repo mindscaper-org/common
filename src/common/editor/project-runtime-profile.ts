@@ -9,6 +9,7 @@ import {
 	type EditorProjectRuntimeProfilePrerequisite,
 } from './project-runtime-profile-prerequisite.ts';
 import { isObjectValue } from '../foundation/object-value.ts';
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export interface EditorProjectRuntimeProfileDefinition {
 	readonly prerequisite: EditorProjectRuntimeProfilePrerequisite;
@@ -65,13 +66,12 @@ function snapshotDefinition(
 	}
 	const prerequisiteDescriptor = Object.getOwnPropertyDescriptor(value, 'prerequisite');
 	const capabilityDescriptor = Object.getOwnPropertyDescriptor(value, 'capabilityProfile');
-	if (!prerequisiteDescriptor?.enumerable
-		|| !Object.hasOwn(prerequisiteDescriptor, 'value')) {
+	if (!isEnumerableDataPropertyDescriptor(prerequisiteDescriptor)) {
 		throw new TypeError(
 			'Editor project runtime profile prerequisite must be an own enumerable data property.',
 		);
 	}
-	if (!capabilityDescriptor?.enumerable || !Object.hasOwn(capabilityDescriptor, 'value')) {
+	if (!isEnumerableDataPropertyDescriptor(capabilityDescriptor)) {
 		throw new TypeError(
 			'Editor project runtime profile capabilityProfile must be an own enumerable data property.',
 		);

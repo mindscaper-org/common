@@ -9,7 +9,7 @@ import {
 } from '../../../assistance/proposal-session.ts';
 import { projectAssistanceSourceRange } from '../../../assistance/selected-media-identity-timing.ts';
 import { scaleSampleFrame } from '../../../timeline-time.ts';
-import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
+import { nonArrayRecordOrNull } from '../../../../foundation/non-array-object.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 
@@ -120,7 +120,7 @@ export function localAssistanceSourceFrameToTimelineFrame(
 }
 
 function sourceRecord(value: unknown): DataRecord | null {
-	return isNonArrayObject(value) ? value as DataRecord : null;
+	return nonArrayRecordOrNull(value);
 }
 
 function integer(value: unknown, minimum: number, label: string): number {

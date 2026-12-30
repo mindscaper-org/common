@@ -17,6 +17,7 @@ import type { RationalRate } from '../../../timeline-time.ts';
 import { videoTimingRegistryToken } from '../../../video-source-time.ts';
 import { isCurrentAssertion, type EditorControllerLifetime, type EditorProjectGeneration, type EditorProjectToken } from '../../shared/lifecycle.ts';
 import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
+import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
 
 /**
  * The source monitor: one video source open on its own frame grid.
@@ -335,5 +336,5 @@ function findBinVideoClip(project: DataRecord, matches: (clip: DataRecord) => bo
 }
 
 function isRecord(value: unknown): value is DataRecord {
-	return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }

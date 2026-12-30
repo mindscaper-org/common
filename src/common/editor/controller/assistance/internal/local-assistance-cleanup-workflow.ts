@@ -14,6 +14,7 @@ import {
 	type LocalAssistanceTranscriptCleanupSession,
 	type LocalAssistanceTranscriptCleanupSnapshot,
 } from './local-assistance-cleanup-acceptance.ts';
+import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
 
 const PREPARATION_FIELDS = Object.freeze([
 	'selectionFence', 'review', 'models', 'preset', 'voiceActivity',
@@ -101,7 +102,7 @@ function exactRecord<const Field extends string>(
 	label: string,
 	allowMissing = false,
 ): Record<Field, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`The ${label} must be a plain record.`);
 	}
 	const record = value as Record<string, unknown>;

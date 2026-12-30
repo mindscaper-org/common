@@ -16,7 +16,7 @@ import {
 import { planVampFeatureLabelTrack } from '../../vamp-analysis-labels.ts';
 import type { MidiService } from '../../controller/track-audio/midi-service-types.ts';
 import { isNonEmptyString } from '../../../foundation/scalar-admission.ts';
-import { isObjectValue } from '../../../foundation/object-value.ts';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 export interface SoundscaperVampAnalysisInput {
 	readonly projectId: string;
@@ -189,7 +189,7 @@ export function createSoundscaperVampAnalyzerSession(
 }
 
 function admitProject(value: unknown): VampWorkspaceProject | null {
-	if (!isObjectValue(value) || Array.isArray(value)) return null;
+	if (!isNonArrayObject(value)) return null;
 	const project = value as Partial<VampWorkspaceProject>;
 	if (typeof project.id !== 'string' || project.id.length === 0
 		|| !Number.isSafeInteger(project.revision) || Number(project.revision) < 0

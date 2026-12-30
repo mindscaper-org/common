@@ -23,6 +23,7 @@ import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex } from '@noble/hashes/utils.js';
 
 import { PLATFORM_TRANSFER_HARD_LIMITS } from './platform/bounded-transfer.ts';
+import { isDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 /** A canonical plan never exceeds the owned media-chunk transfer ceiling. */
 export const NATIVE_MEDIA_PLAN_CANONICAL_MAXIMUM_BYTES = PLATFORM_TRANSFER_HARD_LIMITS.mediaChunkBytes;
@@ -196,7 +197,7 @@ function writeCanonicalRecord(
 /** Read one own data property without ever invoking a hostile accessor. */
 function dataValue(container: object, key: string): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(container, key);
-	if (!descriptor || !Object.hasOwn(descriptor, 'value')) {
+	if (!isDataPropertyDescriptor(descriptor)) {
 		nativeMediaPlanViolation('malformed', 'A native media plan must carry only own data properties.');
 	}
 	if (descriptor.value === undefined) {

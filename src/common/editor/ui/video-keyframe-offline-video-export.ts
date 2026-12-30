@@ -62,6 +62,7 @@ import { runVideoKeyframeOfflineVideoResources } from './video-keyframe-offline-
 import { createOfflinePicturePlayback } from './video-keyframe-offline-picture-playback.ts';
 import { isSafeIntegerInRange, requireNonNegativeSafeInteger as nonNegativeSafeInteger } from '../../foundation/safe-integer-range.ts';
 import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 interface OfflineCanvas extends HTMLCanvasElement {
 	width: number;
@@ -502,7 +503,7 @@ function ownFunction(value: unknown, key: string, name: string): (...arguments_:
 		throw new TypeError(`${name} must be an object.`);
 	}
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value') || typeof descriptor.value !== 'function') {
+	if (!isEnumerableDataPropertyDescriptor(descriptor) || typeof descriptor.value !== 'function') {
 		throw new TypeError(`${name}.${key} must be an enumerable own data function.`);
 	}
 	return descriptor.value as (...arguments_: never[]) => unknown;

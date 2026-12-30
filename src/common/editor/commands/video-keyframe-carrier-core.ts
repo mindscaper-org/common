@@ -5,6 +5,7 @@ import type { VideoKeyframeCurves } from '../video-keyframe-curves.ts';
 import { multiplyDivideRationals, sampleFrameToVideoFrame } from '../timeline-time.ts';
 import { nonNegativeSafeInteger, positiveSafeInteger } from './scalar-guards.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 type DataRecord = Record<PropertyKey, unknown>;
 
@@ -436,7 +437,7 @@ export function createVideoKeyframeCarrierOwner(curves: CurveOwners) {
 	}
 	function dataProperty(value: DataRecord, key: string, name: string): unknown {
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 		}
 		return descriptor.value;

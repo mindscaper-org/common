@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { isObjectValue } from '../../foundation/object-value.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 /**
  * Desktop Speed warms the renderer's built feature modules after preferences
@@ -159,7 +159,7 @@ export async function warmDesktopSpeedFeatures(
 }
 
 function plainRecord(value: unknown): value is Record<string, unknown> {
-	return isObjectValue(value) && !Array.isArray(value)
+	return isNonArrayObject(value)
 		&& (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null);
 }
 

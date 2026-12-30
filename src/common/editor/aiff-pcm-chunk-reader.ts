@@ -8,6 +8,8 @@ export type { AiffPcmSampleFormat } from './aiff-comm-layout.ts';
 import { normalizeRiffMarkers, type RiffMarker } from './riff-markers.ts';
 import { dataViewOf } from '../foundation/data-view.ts';
 import { finiteNumberOr } from '../foundation/scalar-admission.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 const FORM_HEADER_BYTES = 12;
 const CHUNK_HEADER_BYTES = 8;
@@ -400,7 +402,7 @@ function descriptorFromFields(
 }
 
 function closedDescriptor(value: unknown): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('An AIFF PCM descriptor is required.');
 	}
 	const keys = Reflect.ownKeys(value);
@@ -412,7 +414,7 @@ function closedDescriptor(value: unknown): Readonly<Record<string, unknown>> {
 	const output: Record<string, unknown> = {};
 	for (const field of keys as readonly string[]) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, field);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`AIFF PCM descriptor ${field} must be an enumerable data field.`);
 		}
 		output[field] = descriptor.value;

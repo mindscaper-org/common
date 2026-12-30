@@ -1,10 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 const MAXIMUM_TEXT_LENGTH = 256;
 
 export function plainRecord(value: unknown, label: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`${label} must be a plain record.`);
 	}
 	return value as Record<string, unknown>;

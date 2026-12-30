@@ -19,6 +19,7 @@ import {
 	readProjectSchemaIdentity,
 	type TimelineProjectSchemaFamily,
 } from '../project-schema-identity.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export type { AssistanceOperation } from './operation.ts';
 const FENCE_FIELDS = Object.freeze([
@@ -232,7 +233,7 @@ function normalizeAssets(value: unknown): readonly Readonly<Record<string, unkno
 		throw new RangeError('An assistance proposal session carries too many assets.');
 	}
 	return Object.freeze(value.map((asset) => {
-		if (!asset || typeof asset !== 'object' || Array.isArray(asset)) {
+		if (!isNonArrayObject(asset)) {
 			throw new TypeError('An assistance asset reference must be an object.');
 		}
 		return Object.freeze(structuredClone(asset as Record<string, unknown>));
@@ -292,7 +293,7 @@ function exactRecord<const Field extends string>(
 	fields: readonly Field[],
 	name: string,
 ): Record<Field, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`The ${name} must be an object.`);
 	}
 	const record = value as Record<string, unknown>;

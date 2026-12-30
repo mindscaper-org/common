@@ -3,7 +3,7 @@
 import { consolidateExternalMediaCommands, externalMediaForSource } from '../../../../desktop-external-media.ts';
 import { scapeAudioSourceStream, type ScapeAudioSource } from '../../../../scape-archive-media.ts';
 import { createDigest as createScapeDigest, hex as scapeHex } from '../../../../../media/bytes.ts';
-import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
+import { isRecordValue as record } from '../../../../../foundation/non-array-object.ts';
 
 interface ExternalMediaCacheStore {
 	readSourceChunks?: Parameters<typeof scapeAudioSourceStream>[0]['readSourceChunks'];
@@ -45,8 +45,4 @@ export async function prepareExternalMediaConsolidation(
 		ready.add(id);
 	}
 	return consolidateExternalMediaCommands(sources, ready);
-}
-
-function record(value: unknown): value is Record<string, unknown> {
-	return isNonArrayObject(value);
 }

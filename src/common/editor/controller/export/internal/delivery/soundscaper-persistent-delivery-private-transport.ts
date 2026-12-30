@@ -5,6 +5,7 @@ import type {
 	SoundscaperDeliveryCurrentAuthorityV1,
 } from '../../../../soundscaper-delivery-contract-v1.ts';
 import { isFiniteNumber } from '../../../../../foundation/scalar-admission.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 const CONNECT_TYPE = 'soundscaper-persistent-delivery-worker-connect-v1';
 const PROTOCOL_VERSION = 1;
@@ -293,7 +294,7 @@ function allowedRecord(
 	label: string,
 	required: readonly string[] = [],
 ): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`Persistent delivery ${label} must be a record.`);
 	}
 	const keys = Reflect.ownKeys(value);

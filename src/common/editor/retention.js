@@ -17,6 +17,8 @@ import { collectFramescaperImageProjectResourcesCurrentV1 } from './video-cube-l
 import { retireUnusedScapeLiteralKeys } from './scape-literal-json-keys.ts';
 import { sessionSnapshotProjects } from './session-snapshots.ts';
 import { arrayOrEmpty } from '../foundation/array-admission.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 const MAXIMUM_FRAMESCAPER_PROJECT_ASSET_ROOTS = 16_384;
 const SHA256 = /^[a-f0-9]{64}$/u;
@@ -177,7 +179,7 @@ export function collectFramescaperProjectAssetStorageKeys(
 
 	const identities = new Map();
 	const add = (kind, value, expectedPrefix) => {
-		if (!value || typeof value !== 'object' || Array.isArray(value)) {
+		if (!isNonArrayObject(value)) {
 			throw new TypeError(`Framescaper ${kind} asset identity must be an object.`);
 		}
 		const storageKey = value.storageKey;
@@ -265,7 +267,7 @@ function collectFramescaperImageSequenceAssetIdentities(project, add) {
 	const sources = Array.isArray(project?.sources) ? project.sources : [];
 	const retainedSourceIds = collectProjectSourceIds(project);
 	for (const [index, source] of sources.entries()) {
-		if (!source || typeof source !== 'object' || Array.isArray(source)) continue;
+		if (!isNonArrayObject(source)) continue;
 		const descriptor = Object.getOwnPropertyDescriptor(source, 'imageSequence');
 		if (descriptor === undefined) continue;
 		if (!descriptor.enumerable || !Object.hasOwn(descriptor, 'value')) {
@@ -313,7 +315,7 @@ function collectFramescaperImageSequenceAssetIdentities(project, add) {
 }
 
 function closedFramescaperAssetRecord(value, fields, name) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`Framescaper ${name} must be a plain record.`);
 	}
@@ -325,7 +327,7 @@ function closedFramescaperAssetRecord(value, fields, name) {
 	const snapshot = Object.create(null);
 	for (const field of fields) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, field);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`Framescaper ${name}.${field} must be an own enumerable data property.`);
 		}
 		snapshot[field] = descriptor.value;
@@ -335,7 +337,7 @@ function closedFramescaperAssetRecord(value, fields, name) {
 
 function framescaperAssetDataProperty(source, field, index) {
 	const descriptor = Object.getOwnPropertyDescriptor(source, field);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 		throw new TypeError(
 			`Framescaper source ${String(index)} ${field} must be an own enumerable data property.`,
 		);

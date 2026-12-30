@@ -20,6 +20,7 @@ import {
 	type DesktopCodecTarget,
 } from '../src/common/editor/desktop-codec-provider-catalog.ts';
 import type { DesktopCodecOperation } from '../src/common/editor/desktop-codec-coordinator.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export type DesktopAudioOperatingSystemImplementation = Exclude<
 	OperatingSystemCodecImplementation,
@@ -173,7 +174,7 @@ function desktopTarget(value: unknown): DesktopCodecTarget {
 function closedRecord(
 	value: unknown, fields: readonly string[], label: string,
 ): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`The ${label} must be a plain record.`);
 	}

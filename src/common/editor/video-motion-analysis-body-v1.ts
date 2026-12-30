@@ -12,6 +12,7 @@ import {
 	requireFreshVideoMotionAnalysisV1,
 } from './video-motion-model-v27.ts';
 import type { VideoSimilarityTransformV1 } from './video-motion-processing-v27.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export interface VideoMotionAnalysisTransformV1 {
 	readonly frameNumber: number;
@@ -182,7 +183,7 @@ function wholeBytes(value: unknown): Uint8Array<ArrayBuffer> {
 }
 
 function exactRecord(value: unknown, fields: readonly string[], name: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) throw new TypeError(`${name} must be a plain record.`);
 	const record = value as Record<string, unknown>;
 	const keys = Reflect.ownKeys(record);

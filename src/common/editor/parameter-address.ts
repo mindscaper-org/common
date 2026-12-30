@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
+
 export type StripRef =
 	| Readonly<{ kind: 'track'; id: string }>
 	| Readonly<{ kind: 'mixer-node'; id: string }>
@@ -142,7 +144,7 @@ function stripTuple(strip: StripRef): readonly string[] {
 }
 
 function record(value: unknown, name: string): UnknownRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}
 	const prototype = Object.getPrototypeOf(value);

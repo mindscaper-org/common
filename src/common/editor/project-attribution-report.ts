@@ -15,6 +15,7 @@ import {
 	type SourceProvenanceClassification,
 } from './source-provenance.ts';
 import { compareCodeUnits } from './code-unit-order.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export {
 	exportProjectAttributionCsv,
@@ -429,7 +430,7 @@ function strings(value: unknown, name: string): readonly string[] {
 }
 
 function dataRecord(value: unknown, name: string): DataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(name + ' must be an object.');
 	}
 	return value as DataRecord;

@@ -7,13 +7,14 @@ import { normalizeFramescaperEditableImageSourceForProfileV1, type FramescaperEd
 import { normalizeFramescaperRawImageSourceForProfileV1, type FramescaperRawImageSourceForProfileV1 } from './internal/timeline-image-model-raw-kernel-v1.ts';
 import { createImageDevelopResourceReachabilityCurrentV1, type ImageDevelopResourceReferencesCurrentV1 } from './imaging/image-develop-resource-reachability-current-v1.ts';
 import { normalizeFramescaperHdrImageSourceCurrentV1, type FramescaperHdrImageSourceCurrentV1 } from './timeline-image-model-hdr-current-v1.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export type FramescaperEditableImageSourceCurrentV1 = FramescaperEditableImageSourceForProfileV1<'current4'>;
 export type FramescaperRawImageSourceCurrentV1 = FramescaperRawImageSourceForProfileV1<'current4'>;
 export type FramescaperImageSourceCurrentV1 = FramescaperImageSourceV1 | FramescaperImageSourceV2 | FramescaperEditableImageSourceCurrentV1 | FramescaperRawImageSourceCurrentV1 | FramescaperHdrImageSourceCurrentV1;
 /** Dispatch from inert own metadata; Source1/2 are never promoted on read. */
 export function normalizeFramescaperImageSourceCurrentV1(value: unknown): Readonly<FramescaperImageSourceCurrentV1> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('Framescaper image source requires an own version.');
+	if (!isNonArrayObject(value)) throw new TypeError('Framescaper image source requires an own version.');
 	const version = readClosedDomainField(value as Readonly<Record<string, unknown>>, 'schemaVersion', 'image source identity');
 	if (version === 1) return normalizeFramescaperImageSourceV1(value);
 	if (version === 2) return normalizeFramescaperImageSourceV2(value);

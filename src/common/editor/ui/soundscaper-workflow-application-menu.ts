@@ -7,8 +7,9 @@ import {
 	hasMasteringSequenceProjectAuthority,
 	isSoundscaperProductionProject,
 } from '../project-schema-version.ts';
-import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { nonArrayRecordOrNull } from '../../foundation/non-array-object.ts';
 import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 export type SoundscaperFreezeStatus = 'none' | 'fresh' | 'stale' | 'verifying' | 'unknown';
 
@@ -191,9 +192,7 @@ function hasFreezableRealtimeEffects(track: DataRecord | null): boolean {
 }
 
 function dataRecord(value: unknown): DataRecord | null {
-	return isNonArrayObject(value)
-		? value as DataRecord
-		: null;
+	return nonArrayRecordOrNull(value);
 }
 
 function records(value: unknown): readonly DataRecord[] {
@@ -205,7 +204,7 @@ function records(value: unknown): readonly DataRecord[] {
 function own(record: DataRecord | null, key: string): unknown {
 	if (!record) return undefined;
 	const descriptor = Object.getOwnPropertyDescriptor(record, key);
-	return descriptor?.enumerable === true && Object.hasOwn(descriptor, 'value')
+	return isEnumerableDataPropertyDescriptor(descriptor)
 		? descriptor.value
 		: undefined;
 }

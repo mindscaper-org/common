@@ -11,6 +11,7 @@ import { validateAssistanceSelectionFence } from '../../../../assistance/proposa
 import { inspectWavBlobPcm } from '../../../../wav-import.js';
 import { localAssistanceCanonicalWaveByteLength } from
 	'./local-assistance-audio-geometry.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 export type LocalAssistanceAudioOperation =
 	'speech-enhancement' | 'dereverberation' | 'source-separation';
@@ -299,7 +300,7 @@ function audioOperation(value: unknown): LocalAssistanceAudioOperation {
 }
 
 function exactRecord(value: unknown, fields: readonly string[], label: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new TypeError(`The ${label} must be a plain record.`);
 	}

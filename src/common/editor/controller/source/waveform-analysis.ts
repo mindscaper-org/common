@@ -10,6 +10,7 @@ import { requireWaveformPcmChunk, requireWaveformPcmGeometry } from './internal/
 import { raceAbortableRead } from '../../../foundation/abort-race.ts';
 import { clampUpperFirst } from '../../../foundation/number-clamp.ts';
 import { isObjectValue } from '../../../foundation/object-value.ts';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 // Avoid worker startup for at most 64 KiB of PCM, counted across all channels.
 const MAXIMUM_LOCAL_WAVEFORM_SAMPLES = 16_384;
@@ -303,7 +304,7 @@ export async function analyzeChannelsInWorker(
 			await request({ type: 'chunk', channels: transfer }, 'ack', transfer);
 		}
 		const { result } = await request({ type: 'finish' }, 'result');
-		if (!result || typeof result !== 'object' || Array.isArray(result) || !('peakAmplitude' in result)
+		if (!isNonArrayObject(result) || !('peakAmplitude' in result)
 			|| typeof result.peakAmplitude !== 'number' || !Number.isFinite(result.peakAmplitude)
 			|| !('integratedLufs' in result) || (typeof result.integratedLufs !== 'number' && result.integratedLufs !== null)) {
 			throw unavailableAnalysisWorker(new TypeError('The meter worker returned no measurement.'));

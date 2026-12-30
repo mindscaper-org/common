@@ -18,6 +18,7 @@ import {
 import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../../../../foundation/safe-integer-range.ts';
 import { isNonEmptyString } from '../../../../../foundation/scalar-admission.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../../../../foundation/data-property-descriptor.ts';
 
 export interface SoundscaperDeliveryDestinationV1 {
 	readonly destinationGrantId: string;
@@ -211,7 +212,7 @@ function exactRecord(value: unknown, fields: readonly string[], label: string): 
 
 function ownValue(row: Record<string, unknown>, field: string, label: string): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(row, field);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 		throw new TypeError(`The Soundscaper ${label}.${field} must be an own data property.`);
 	}
 	return descriptor.value;

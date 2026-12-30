@@ -17,6 +17,8 @@ import type { DerivativeCacheRecord } from './derivative-cache-policy.ts';
 import { isMediaContentSha256 } from './media-content-provenance.ts';
 import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 import { requirePositiveSafeInteger as positiveSafeInteger } from '../../foundation/safe-integer-range.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 export const TRANSIENT_ANALYSIS_DERIVATIVE_BINDING_VERSION = 1;
 export const TRANSIENT_ANALYSIS_CACHE_RECORD_VERSION = 1;
@@ -394,7 +396,7 @@ function closedRecord(
 	keys: ReadonlySet<string>,
 	label: string,
 ): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${label} must be an object.`);
 	}
 	const prototype = Object.getPrototypeOf(value) as unknown;
@@ -409,7 +411,7 @@ function closedRecord(
 	for (const key of ownKeys) {
 		if (typeof key !== 'string') throw new TypeError(`${label} has a symbol field.`);
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${label}.${key} must be an enumerable data property.`);
 		}
 		output[key] = descriptor.value;
@@ -426,7 +428,7 @@ function denseArray(value: unknown, label: string): readonly unknown[] {
 	const values: unknown[] = [];
 	for (let index = 0; index < length; index += 1) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${label} must be dense enumerable data.`);
 		}
 		values.push(descriptor.value);

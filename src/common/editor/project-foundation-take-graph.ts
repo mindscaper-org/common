@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { ProjectDataRecord } from './project-validation-primitives.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 interface ResolvedClipSpan {
 	readonly sourceId?: unknown;
@@ -95,5 +96,5 @@ function coversSpan(
 }
 
 function isRecord(value: unknown): value is ProjectDataRecord {
-	return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }

@@ -35,6 +35,7 @@ import type {
 	TakeCycleSourceDescription,
 } from './take-cycle-recording-repository-composition.ts';
 import type { TakeCycleLaneFinalizationRequest } from '../../take-cycle-recording-service.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 const DRAFT_VERSION = 1 as const;
 const DRAFT_MARKER = 'take-cycle-capture-draft-v1';
@@ -392,7 +393,7 @@ function normalizeSeed(value: TakeCycleCaptureDraftSeed): NormalizedSeed {
 }
 
 function dataRecord(value: unknown, name: string): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be a data record.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be a data record.`);
 	return value as Readonly<Record<string, unknown>>;
 }
 

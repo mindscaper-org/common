@@ -14,6 +14,8 @@ import type {
 	RecordingTrack,
 } from '../../recording-transaction-types.ts';
 import type { RecordingStartScope } from '../recording-session-service.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../../../../foundation/data-property-descriptor.ts';
 
 export { stableTakeCycleRoutedId, stableTakeCycleRoutedName };
 
@@ -247,7 +249,7 @@ function nonNegativeTakeCycleRoutedInteger(value: unknown, name: string): number
 }
 
 function dataRecord(value: unknown, name: string): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`${name} must be a data record.`);
 	}
@@ -266,7 +268,7 @@ function closedRecord(
 	}
 	for (const key of ownKeys) {
 		const descriptor = Object.getOwnPropertyDescriptor(record, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name}.${String(key)} must be an enumerable data property.`);
 		}
 	}

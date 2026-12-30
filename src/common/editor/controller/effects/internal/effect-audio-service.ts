@@ -34,7 +34,7 @@ import { createBusNoiseProfileRenderProject } from './bus-noise-profile-render-p
 import type { MixerGraphV21 } from '../../../mixer-graph-v21.ts';
 import { createTrackNoiseProfileRenderProject } from './track-noise-profile-render-project.ts';
 import { createMasterNoiseProfileRenderProject } from './master-noise-profile-render-project.ts';
-import { isObjectValue } from '../../../../foundation/object-value.ts';
+import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
 
 export type * from './effect-audio-service-types.ts';
 
@@ -201,7 +201,7 @@ export function createEffectAudioService<Buffer = EffectAudioBuffer>(runtime: Ef
 		const target = runtime.audacityEffectTarget();
 		if (!target) throw createLocalizedError(Error, runtime.copy, 'audacitySelectionHint');
 		const sampleRate = target.sourceSampleRate ?? runtime.projectSampleRate();
-		const suppliedParams = isObjectValue(paramsValue) && !Array.isArray(paramsValue)
+		const suppliedParams = isNonArrayObject(paramsValue)
 			? paramsValue
 			: {};
 		const params = paramsValue === undefined

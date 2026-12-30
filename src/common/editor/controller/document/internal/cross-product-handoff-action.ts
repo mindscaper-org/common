@@ -17,6 +17,7 @@ import {
 	crossProductHandoffReportSidecarFileName,
 	encodeCrossProductHandoffReportSidecar,
 } from '../../../../transfer/cross-product-handoff-report-sidecar.ts';
+import { isDataPropertyDescriptor } from '../../../../foundation/data-property-descriptor.ts';
 
 const MAXIMUM_EDITABLE_COPY_BYTES = 512 * 1024 * 1024;
 
@@ -149,7 +150,7 @@ function cancelledSave(value: unknown): boolean {
 function savedFileName(value: unknown, fallback: string): string {
 	if (!value || typeof value !== 'object') return fallback;
 	const descriptor = Object.getOwnPropertyDescriptor(value, 'fileName');
-	return descriptor && Object.hasOwn(descriptor, 'value') && typeof descriptor.value === 'string'
+	return isDataPropertyDescriptor(descriptor) && typeof descriptor.value === 'string'
 		&& descriptor.value.length > 0 ? descriptor.value : fallback;
 }
 

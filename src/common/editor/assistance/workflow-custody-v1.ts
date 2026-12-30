@@ -14,6 +14,7 @@ import {
 	LOCAL_ASSISTANCE_OUTPUT_MEDIA_TYPES,
 	localAssistanceJsonMediaTypes,
 } from './local-assistance-media-contract.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export const ASSISTANCE_WORKFLOW_CUSTODY_VERSION = 1;
 
@@ -266,7 +267,7 @@ function spec(role: string, mediaTypes: readonly string[]): SlotMediaSpec {
 }
 
 function exactRecord(value: unknown, keys: readonly string[], label: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`The ${label} must be a plain record.`);
 	}
 	const row = value as Record<string, unknown>;

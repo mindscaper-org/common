@@ -13,7 +13,7 @@ import {
 } from './parameter-address.ts';
 import { projectStripPanAvailable } from './terminal-channel-widths.ts';
 import { clamp as clampNumber } from '../foundation/number-clamp.ts';
-import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { nonArrayRecordOrNull } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 import { isFiniteNumber, finiteNumberOr } from '../foundation/scalar-admission.ts';
 import { arrayOrEmpty } from '../foundation/array-admission.ts';
@@ -342,9 +342,7 @@ function unit(value: number): number {
 }
 
 function record(value: unknown): DataRecord | null {
-	return isNonArrayObject(value)
-		? value as DataRecord
-		: null;
+	return nonArrayRecordOrNull(value);
 }
 
 function records(value: unknown): readonly DataRecord[] {

@@ -7,6 +7,7 @@ import {
 	type AssistanceBeatPointV1,
 } from './m7-semantic-results.ts';
 import { compareNumbersAscending } from '../../foundation/number-order.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 /** Geometry used by the pinned Beat This v1.1.0 checkpoints. */
 export const ASSISTANCE_BEAT_THIS_FRAMES_PER_SECOND = 50;
@@ -182,7 +183,7 @@ function exactRecord<const Field extends string>(
 	fields: readonly Field[],
 	label: string,
 ): Record<Field, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new TypeError(`The ${label} must be a plain record.`);
 	}

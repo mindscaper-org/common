@@ -15,6 +15,7 @@ import {
 } from '../../../../assistance/editorial-generation-v1.ts';
 import { reviewOwnedAssistanceTranscriptV1 } from
 	'../../../../assistance/owned-transform-validation-v1.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 const EDITORIAL_CONTEXT_MEDIA_TYPE =
 	'application/vnd.soundscaper.editorial-context+json';
@@ -146,6 +147,6 @@ function boundedExcerpt(values: readonly string[]): string | null {
 
 function recordArray(value: unknown): Record<string, unknown>[] {
 	return Array.isArray(value) ? value.filter((item): item is Record<string, unknown> => (
-		Boolean(item) && typeof item === 'object' && !Array.isArray(item)
+		isNonArrayObject(item)
 	)) : [];
 }

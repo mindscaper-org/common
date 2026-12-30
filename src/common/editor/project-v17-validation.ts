@@ -14,6 +14,7 @@ import {
 	admitCanonicalTakeCompDocumentGroupsV17,
 	type TakeCompDocumentGroup,
 } from './take-comp-document-v17.ts';
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export { AUDIO_EDITOR_PROJECT_V17_SCHEMA_VERSION } from './project-schema-version.ts';
 
@@ -76,7 +77,7 @@ export function validateAudioWarpRuntimeAuthorityV17(project: Record<string, unk
 
 function dataValue(value: Record<string, unknown>, key: string, name: string): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 		throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;

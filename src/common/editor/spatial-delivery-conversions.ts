@@ -2,7 +2,7 @@
 import { BINAURAL_RENDERER_ID, BINAURAL_RENDERER_LIMITATIONS } from './binaural-render.ts';
 import type { DeliveryConversion } from './delivery-conversion-inventory.ts';
 import manifest from './ear/source-manifest.json';
-import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isRecordValue as isRecord } from '../foundation/non-array-object.ts';
 
 export function spatialDeliveryConversions(plan: Readonly<{ binaural?: unknown; ear?: unknown }>): readonly DeliveryConversion[] {
 	const ear = plan.ear;
@@ -43,8 +43,4 @@ function binauralConversions(binaural: unknown): readonly DeliveryConversion[] {
 			+ 'It carries no measured head-related transfer function, so elevation is conveyed by arrival time and '
 			+ 'shadow rather than by spectral cues.',
 	}]);
-}
-
-function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-	return isNonArrayObject(value);
 }

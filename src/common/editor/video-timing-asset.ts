@@ -13,6 +13,7 @@ import {
 } from './video-timing-asset-reference.ts';
 import { isSafeIntegerInRange, requirePositiveSafeInteger as positiveSafeInteger } from '../foundation/safe-integer-range.ts';
 import { dataViewOf } from '../foundation/data-view.ts';
+import { isDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export {
 	normalizeVideoTimingAssetReference,
@@ -332,7 +333,7 @@ function hasFrozenTimingReferenceFields(value: object): boolean {
 	try {
 		return Object.isFrozen(value) && TIMING_REFERENCE_FIELDS.every((field) => {
 			const descriptor = Object.getOwnPropertyDescriptor(value, field);
-			return descriptor !== undefined && Object.hasOwn(descriptor, 'value');
+			return isDataPropertyDescriptor(descriptor);
 		});
 	} catch {
 		return false;

@@ -2,7 +2,7 @@
 
 import { exportError, positiveFrame } from './aup4-export-values.js';
 import { readClipLoop } from './audio-clip-loop.ts';
-import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { nonArrayRecordOrNull as record } from '../foundation/non-array-object.ts';
 
 interface LinkedClipGeometry {
 	readonly id?: unknown;
@@ -35,8 +35,4 @@ export function neutralizeAup4RenderedTimePitch(clip: Record<string, unknown>): 
 			return attribute?.kind !== 'attribute' || !['clipTempo', 'rawAudioTempo'].includes(String(attribute.name));
 		});
 	}
-}
-
-function record(value: unknown): Record<string, unknown> | null {
-	return isNonArrayObject(value) ? value as Record<string, unknown> : null;
 }

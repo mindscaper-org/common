@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
+
 export interface MonoConversionConfirmationRequest {
 	readonly title: string;
 	readonly body: string;
@@ -116,7 +118,7 @@ export function createMonoConversionConfirmation(): MonoConversionConfirmation {
 }
 
 function confirmationDecision(value: unknown): Readonly<MonoConversionConfirmationDecision> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('Mono conversion confirmation requires a decision record.');
 	}
 	const decision = value as Readonly<Record<string, unknown>>;

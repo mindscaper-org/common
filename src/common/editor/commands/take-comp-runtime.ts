@@ -19,6 +19,8 @@ import type {
 	CommandObject,
 	EditorCommandProject,
 } from './protocol.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 type ChildCommandDispatcher = (project: EditorCommandProject, command: AudioEditorCommand) => void;
 type DataRecord = Record<string, unknown>;
@@ -144,11 +146,11 @@ function assertPublication(
 }
 
 function ownData(value: CommandObject, key: string, name: string): unknown {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 		throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { isObjectValue } from '../../../../foundation/object-value.ts';
+import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
 
 type Data = Readonly<Record<string, unknown>>;
 
@@ -52,5 +52,5 @@ function records(value: unknown): readonly Data[] {
 	return Array.isArray(value) ? value.filter(isRecord) : [];
 }
 function isRecord(value: unknown): value is Data {
-	return isObjectValue(value) && !Array.isArray(value);
+	return isNonArrayObject(value);
 }

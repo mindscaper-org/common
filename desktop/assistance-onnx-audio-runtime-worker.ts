@@ -46,6 +46,7 @@ import {
 } from './assistance-float32-mono-wave-file-reader.ts';
 import { clamp } from '../src/common/foundation/number-clamp.ts';
 import { sameJsonRepresentation } from '../src/common/foundation/json-representation.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 type RuntimeLoader = (entrypoint: string) => PromiseLike<AssistanceOnnxRuntimeModuleV1>;
 type WaveFileOpener = (
@@ -309,7 +310,7 @@ function exactOutputs(
 	expected: readonly string[],
 	label: string,
 ): Readonly<Record<string, AssistanceOnnxTensorV1>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| JSON.stringify(Object.keys(value).sort()) !== JSON.stringify([...expected].sort())) {
 		throw new TypeError(`The ${label} result tensor inventory is invalid.`);
 	}

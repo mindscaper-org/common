@@ -8,6 +8,8 @@ import {
 import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 import { requireNonNegativeSafeInteger as nonNegativeSafeInteger } from '../foundation/safe-integer-range.ts';
 import { compareCodeUnits } from './code-unit-order.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export {
 	SOUNDSCAPER_SOURCE_PROVENANCE_EXTENSION_VERSION,
@@ -457,7 +459,7 @@ function closedRecord(value: unknown, name: string, keys: readonly string[]): Da
 }
 
 function dataRecord(value: unknown, name: string): DataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}
 	const prototype = Object.getPrototypeOf(value) as unknown;
@@ -467,7 +469,7 @@ function dataRecord(value: unknown, name: string): DataRecord {
 	for (const key of Reflect.ownKeys(value)) {
 		if (typeof key !== 'string') throw new TypeError(`${name} must not contain symbol keys.`);
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name}.${key} must be an enumerable data property.`);
 		}
 	}
@@ -481,7 +483,7 @@ function denseArray(value: unknown, name: string): readonly unknown[] {
 	}
 	for (let index = 0; index < value.length; index += 1) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name} must contain enumerable dense data properties.`);
 		}
 	}

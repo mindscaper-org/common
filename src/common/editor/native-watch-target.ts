@@ -5,6 +5,7 @@ import {
 	FRAMESCAPER_PROJECT_SCHEMA_FAMILY,
 } from './project-schema-identity.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 /** Framescaper 1.0 has one exact writable media destination: its project bin. */
 export const FRAMESCAPER_PROJECT_WATCH_BIN_ID = 'project-bin' as const;
@@ -34,6 +35,6 @@ export function framescaperProjectWatchTargetAvailable(
 
 function data(record: Readonly<Record<string, unknown>>, key: string): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(record, key);
-	return descriptor?.enumerable && Object.hasOwn(descriptor, 'value')
+	return isEnumerableDataPropertyDescriptor(descriptor)
 		? descriptor.value : undefined;
 }

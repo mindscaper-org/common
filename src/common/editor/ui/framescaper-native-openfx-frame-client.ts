@@ -11,6 +11,7 @@ import type {
 	FramescaperOpenFxFrameExecutionResultNativeMedia,
 } from '../../../framescaper/editor-openfx-frame-graph-native-media.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 const MAXIMUM_CHUNK_BYTES = 16 * 1024 * 1024;
 const MAXIMUM_FRAME_SET_BYTES = 512 * 1024 * 1024;
@@ -444,7 +445,7 @@ function closed(value: unknown, fields: readonly string[], name: string, prefix 
 	}
 	for (const key of keys) {
 		const descriptor = Object.getOwnPropertyDescriptor(row, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name}.${String(key)} is not an own data field.`);
 		}
 	}

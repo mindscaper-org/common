@@ -15,6 +15,7 @@ import {
 	importScapeProject as importRawScapeProject,
 	inspectScapeProject as inspectRawScapeProject,
 } from '../../src/common/editor/scape-project.js';
+import { isNonArrayObject } from '../../src/common/foundation/non-array-object.ts';
 
 type CreateProjectOptions = Parameters<typeof createLegacyAudioEditorProject>[0];
 type ImportStore = Parameters<typeof importRawScapeProject>[1];
@@ -49,7 +50,7 @@ export function asBaselineSoundscaperProject<Project extends object>(
 
 /** Exercise the retained shared-domain validator without treating its numeric lineage as persisted identity. */
 export function validateBaselineSoundscaperProject(value: unknown): boolean {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('A baseline Soundscaper project is required.');
 	}
 	const legacy = { ...(value as Record<string, unknown>), schemaVersion: 17 };
@@ -93,7 +94,7 @@ export async function inspectBaselineScapeProject(
 }
 
 function loadBaselineSoundscaperProject(value: unknown) {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('A baseline Soundscaper project is required.');
 	}
 	const legacy = { ...(value as Record<string, unknown>), schemaVersion: 17 };

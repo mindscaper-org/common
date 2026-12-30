@@ -12,6 +12,7 @@ import {
 	openDirectPcmDestination,
 	type DirectPcmPreparation,
 } from './direct-pcm-export.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 export const DIRECT_WAV_MAXIMUM_FILE_BYTES = DIRECT_PCM_MAXIMUM_FILE_BYTES;
 
@@ -148,7 +149,7 @@ function hasExactWavLayout(plan: DirectWavPlan, encoding: NonNullable<ReturnType
 }
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-	return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }
 
 function isOptionalRecord(value: unknown): value is Readonly<Record<string, unknown>> | null {

@@ -8,6 +8,7 @@ import {
 } from './video-timing-asset-reference.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange, requirePositiveSafeInteger as positiveSafeInteger } from '../foundation/safe-integer-range.ts';
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export interface ScapeVideoProxyArchiveReference {
 	readonly storageKey: string;
@@ -193,7 +194,7 @@ function snapshotDenseArray(value: unknown): readonly unknown[] {
 	const snapshot: unknown[] = [];
 	for (let index = 0; index < size; index += 1) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError('Video proxy archive references must contain enumerable data elements.');
 		}
 		snapshot.push(descriptor.value);
@@ -220,7 +221,7 @@ function snapshotClosedRecord<const Field extends string>(
 	const snapshot = Object.create(null) as Record<Field, unknown>;
 	for (const field of fields) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, field);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name} ${field} must be an own enumerable data property.`);
 		}
 		snapshot[field] = descriptor.value;

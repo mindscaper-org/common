@@ -20,6 +20,7 @@ import {
 	resolveRuntimeProjectProjection,
 	type RuntimeClipProject, type RuntimeProjectProjection,
 } from './runtime-clip-projection.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 type DataRecord = Record<string, unknown>;
 
@@ -72,7 +73,7 @@ export function preparePersistedProjectCommandDraft(draft: DataRecord, persisted
 
 /** Validate the exact current shared project generation. */
 export function validateCurrentAudioEditorProject(project: unknown): boolean {
-	if (!project || typeof project !== 'object' || Array.isArray(project)) return false;
+	if (!isNonArrayObject(project)) return false;
 	const candidate = project as Readonly<Record<string, unknown>>;
 	return candidate.schemaVersion === AUDIO_EDITOR_PROJECT_CURRENT_SCHEMA_VERSION
 		? validateAudioEditorProjectV17(candidate)
@@ -88,7 +89,7 @@ export function isFoundationProjectAuthority(
 function recordArray(value: unknown, name: string): DataRecord[] {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((candidate, index) => {
-		if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) {
+		if (!isNonArrayObject(candidate)) {
 			throw new TypeError(`${name}[${index}] must be an object.`);
 		}
 		return candidate as DataRecord;

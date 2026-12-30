@@ -15,6 +15,7 @@ import {
 	positiveFrame,
 } from './aup4-export-values.js';
 import { arrayOrEmpty } from '../foundation/array-admission.ts';
+import { isDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export const AUP4_CLIP_ENVELOPE_MAX = 4;
 
@@ -42,12 +43,12 @@ function immutableEnvelope(points) {
 		|| Reflect.ownKeys(points).length !== points.length + 1) return false;
 	for (let index = 0; index < points.length; index++) {
 		const item = Object.getOwnPropertyDescriptor(points, String(index));
-		if (!item || !Object.hasOwn(item, 'value')) return false;
+		if (!isDataPropertyDescriptor(item)) return false;
 		const point = item.value;
 		if (!point || typeof point !== 'object' || !Object.isFrozen(point)) return false;
 		for (const key of ['frame', 'value']) {
 			const field = Object.getOwnPropertyDescriptor(point, key);
-			if (!field || !Object.hasOwn(field, 'value') || typeof field.value !== 'number') return false;
+			if (!isDataPropertyDescriptor(field) || typeof field.value !== 'number') return false;
 		}
 	}
 	return true;

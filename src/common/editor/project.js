@@ -7,6 +7,7 @@ import {
 import { resolveRuntimeTimelineExtent } from './runtime-clip-projection.ts';
 import { runtimeTimelineAnnotationExtent } from './runtime-timeline-annotation-projection.ts';
 import { takeCompContentRange } from './take-comp-content-range.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export { createStableId } from './stable-id.js';
 
@@ -144,7 +145,7 @@ export function commitProject(project, mutate, options = {}) {
 
 /** Validate the exact current shared project document. */
 export function validateAudioEditorProject(project) {
-	if (!project || typeof project !== 'object' || Array.isArray(project)) {
+	if (!isNonArrayObject(project)) {
 		throw new TypeError('An audio editor project is required.');
 	}
 	if (validateCurrentAudioEditorProject(project)) return true;

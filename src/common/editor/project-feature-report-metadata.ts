@@ -1,7 +1,9 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
+
 export function freezeProjectFeatureReportMetadata<Value>(value: Value): Value {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return value;
+	if (!isNonArrayObject(value)) return value;
 	const metadata = value as Record<string, unknown>;
 	for (const key of [
 		'featureRequirementsReport',

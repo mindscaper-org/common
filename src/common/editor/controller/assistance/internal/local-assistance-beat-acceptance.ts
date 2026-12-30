@@ -32,6 +32,7 @@ import {
 	type NormalizedLocalAssistanceAudioAcceptanceAuthority,
 } from './local-assistance-audio-acceptance-authority.ts';
 import { sameJsonRepresentation } from '../../../../foundation/json-representation.ts';
+import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
 
 const TRACK_EXTENSION_KEY = 'org.soundscaper.assistance-beats-v1';
 const TEMPO_PROPOSAL_ID = 'beat-grid:tempo-map';
@@ -443,7 +444,7 @@ function validateDependencies(value: LocalAssistanceBeatDependencies): void {
 }
 
 function exactRecord(value: unknown, fields: readonly string[], label: string): DataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new TypeError(`The ${label} must be a plain record.`);
 	}
@@ -457,7 +458,7 @@ function exactRecord(value: unknown, fields: readonly string[], label: string): 
 }
 
 function dataRecord(value: unknown): DataRecord | null {
-	return value && typeof value === 'object' && !Array.isArray(value) ? value as DataRecord : null;
+	return isNonArrayObject(value) ? value as DataRecord : null;
 }
 
 function safeAdd(left: number, right: number, label: string): number {

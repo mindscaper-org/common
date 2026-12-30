@@ -12,6 +12,7 @@ import {
 } from './track-folder-media-runtime.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { requireNonNegativeSafeInteger as nonNegativeSafeInteger } from '../foundation/safe-integer-range.ts';
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export interface VideoKeyframeExportInventoryRequest {
 	readonly project: Readonly<Record<string, unknown>>;
@@ -276,7 +277,7 @@ function denseArray(value: unknown, name: string, maximum: number): readonly unk
 	const result: unknown[] = [];
 	for (let index = 0; index < value.length; index += 1) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name} must be dense own data.`);
 		}
 		result.push(descriptor.value);
@@ -307,7 +308,7 @@ function record(value: unknown, name: string): Readonly<Record<string, unknown>>
 
 function data(value: object, key: string, name: string): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 		throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;

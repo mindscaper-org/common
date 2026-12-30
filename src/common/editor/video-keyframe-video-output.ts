@@ -19,6 +19,8 @@ import {
 	sourceForVideoKeyframeContainerEvidence,
 } from './video-keyframe-video-container-stream.ts';
 import { manageVideoKeyframeOutputSink } from './video-keyframe-video-sink.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export const VIDEO_KEYFRAME_VIDEO_MAXIMUM_OUTPUT_BYTES = BROWSER_EXPORT_BLOB_MAXIMUM_BYTES;
 
@@ -98,7 +100,7 @@ export async function streamVideoKeyframeVideoOutput<Output>(
 }
 
 function normalizeRequest(value: VideoKeyframeVideoOutputRequest): VideoKeyframeVideoOutputRequest {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('Video keyframe output request must be a plain object.');
 	}
 	const allowed = new Set([
@@ -110,7 +112,7 @@ function normalizeRequest(value: VideoKeyframeVideoOutputRequest): VideoKeyframe
 			throw new TypeError('Video keyframe output request has an unsupported field.');
 		}
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`Video keyframe output request.${key} must be an enumerable own data property.`);
 		}
 		admitted[key] = descriptor.value;

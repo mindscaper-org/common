@@ -10,7 +10,7 @@ import {
 } from './project-schema-identity.ts';
 import { decodeParsedScapeProjectDocument } from './scape-project-document.ts';
 import { sameProjectSnapshot } from './storage/project-snapshot-equality.ts';
-import { isObjectValue } from '../foundation/object-value.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 type DataRecord = Record<string, unknown>;
 
@@ -107,5 +107,5 @@ export function resolveScapeCurrentProjectSchemaFamily(
 }
 
 function isRecord(value: unknown): value is DataRecord {
-	return isObjectValue(value) && !Array.isArray(value);
+	return isNonArrayObject(value);
 }

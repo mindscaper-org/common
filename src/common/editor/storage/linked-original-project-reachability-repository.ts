@@ -36,6 +36,8 @@ import {
 } from './linked-original-transient-binding-reference.ts';
 import type { EditorMemoryDatabase } from './memory-backend.ts';
 import type { StorageRepositoryPort } from './repository-port.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isDataPropertyDescriptor, isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 export const MAX_LINKED_ORIGINAL_PROJECT_REVISIONS = 64;
 export const MAX_LINKED_ORIGINAL_PROJECT_REACHABILITY_ROOTS = 100_000;
@@ -351,7 +353,7 @@ function storedProjectRevision(
 }
 
 function closedRevisionRecord(value: unknown): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('A stored project revision must be an object.');
 	}
 	const prototype = Object.getPrototypeOf(value) as unknown;
@@ -367,7 +369,7 @@ function closedRevisionRecord(value: unknown): Record<string, unknown> {
 	for (const key of keys) {
 		if (typeof key !== 'string') throw new TypeError('A stored project revision has a non-string field.');
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`Stored project revision ${key} must be an enumerable data field.`);
 		}
 		record[key] = descriptor.value;
@@ -469,9 +471,9 @@ function frozenResult(
 function isPotentialTargetMemoryRevision(primaryKey: string, value: unknown, projectId: string): boolean {
 	const prefix = `${projectId}:`;
 	if (primaryKey.startsWith(prefix) && /^\d{12,}$/u.test(primaryKey.slice(prefix.length))) return true;
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+	if (!isNonArrayObject(value)) return false;
 	const descriptor = Object.getOwnPropertyDescriptor(value, 'projectId');
-	return Boolean(descriptor && Object.hasOwn(descriptor, 'value') && descriptor.value === projectId);
+	return Boolean(isDataPropertyDescriptor(descriptor) && descriptor.value === projectId);
 }
 
 function projectRevisionKey(projectId: string, revisionValue: unknown): string {

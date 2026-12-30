@@ -23,6 +23,7 @@ import {
 	type NormalizedLocalAssistanceAudioAcceptanceAuthority,
 } from './local-assistance-audio-acceptance-authority.ts';
 import { sameJsonRepresentation } from '../../../../foundation/json-representation.ts';
+import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
 
 const REVIEW_SAMPLE_RATE = 16_000;
 const MAXIMUM_LABELS = 10_000;
@@ -392,7 +393,7 @@ function compareInteger(left: number, right: number): number {
 }
 
 function exactRecord(value: unknown, keys: readonly string[], label: string): DataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new TypeError(`The ${label} must be a plain record.`);
 	}
@@ -405,7 +406,7 @@ function exactRecord(value: unknown, keys: readonly string[], label: string): Da
 }
 
 function dataRecord(value: unknown): DataRecord | null {
-	return value && typeof value === 'object' && !Array.isArray(value)
+	return isNonArrayObject(value)
 		? value as DataRecord : null;
 }
 

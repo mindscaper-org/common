@@ -7,6 +7,7 @@ import {
 	type LinkedOriginalKind,
 } from './linked-original-binding.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 export interface ProjectOriginalSource {
 	readonly kind: LinkedOriginalKind;
@@ -178,7 +179,7 @@ function plainRecord(value: unknown, label: string): Record<string, unknown> {
 
 function dataField(record: Record<string, unknown>, field: string): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(record, field);
-	if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 		throw new TypeError(`Linked original project source ${field} must be an enumerable data field.`);
 	}
 	return descriptor.value;

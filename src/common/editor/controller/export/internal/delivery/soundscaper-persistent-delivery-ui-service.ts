@@ -19,6 +19,7 @@ import {
 	createSoundscaperPersistentAudioDeliveryPlanV1,
 } from '../../../../soundscaper-persistent-delivery-plan-v1.ts';
 import { sameJsonRepresentation } from '../../../../../foundation/json-representation.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 export type SoundscaperPersistentDeliveryVisibleState =
 	| 'queued' | 'running' | 'waiting-for-project' | 'needs-authorization'
@@ -442,7 +443,7 @@ function assertExactLocalProject(
 }
 
 function record(value: unknown, label: string): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`The ${label} must be a plain record.`);
 	}

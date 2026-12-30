@@ -7,6 +7,7 @@ import {
 	readProjectSchemaIdentity,
 	type ProjectSchemaFamily,
 } from '../project-schema-identity.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export const ASSISTANCE_SEMANTIC_SEARCH_SESSION_VERSION = 1 as const;
 export const ASSISTANCE_ASYNC_SEARCH_RESULT_LIMIT = 50;
@@ -213,7 +214,7 @@ function stale(revision: number): AssistanceAsyncSearchSnapshot {
 }
 
 function exactRecord(value: unknown, fields: readonly string[], label: string): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new TypeError(`The ${label} must be a plain record.`);
 	}

@@ -4,6 +4,7 @@ import { isFramescaperVideoKeyframeProjectSchema } from '../project-schema-versi
 import { resolveSelectedTimelineVideoAuthority } from '../selected-timeline-video-authority.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 export interface VideoKeyframeApplicationMenuInput {
 	readonly productId: string;
@@ -59,7 +60,7 @@ function lightweightSelection(
 		isVideoClip: (clip) => data(clip, 'kind') === 'video',
 		admitTargetClip: (clip) => {
 			const keyframes = Object.getOwnPropertyDescriptor(clip, 'videoKeyframes');
-			return Boolean(keyframes?.enumerable && Object.hasOwn(keyframes, 'value'));
+			return Boolean(isEnumerableDataPropertyDescriptor(keyframes));
 		},
 		owningTracksForClipId: (clipId) => {
 			const owners: Readonly<Record<string, unknown>>[] = [];
@@ -82,7 +83,7 @@ function dataRecords(value: unknown, budget: MenuBudget): readonly Readonly<Reco
 	const result: Readonly<Record<string, unknown>>[] = [];
 	for (let index = 0; index < value.length; index += 1) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
-		const record = descriptor?.enumerable && Object.hasOwn(descriptor, 'value')
+		const record = isEnumerableDataPropertyDescriptor(descriptor)
 			? dataRecord(descriptor.value) : null;
 		if (!record) return null;
 		result.push(record);
@@ -95,7 +96,7 @@ function stringList(value: unknown, budget: MenuBudget): readonly string[] | nul
 	const result: string[] = [];
 	for (let index = 0; index < value.length; index += 1) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value') || typeof descriptor.value !== 'string') return null;
+		if (!isEnumerableDataPropertyDescriptor(descriptor) || typeof descriptor.value !== 'string') return null;
 		result.push(descriptor.value);
 	}
 	return result;
@@ -120,5 +121,5 @@ function charge(budget: MenuBudget, amount: number): boolean {
 
 function data(value: Readonly<Record<string, unknown>>, key: string): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	return descriptor?.enumerable && Object.hasOwn(descriptor, 'value') ? descriptor.value : undefined;
+	return isEnumerableDataPropertyDescriptor(descriptor) ? descriptor.value : undefined;
 }

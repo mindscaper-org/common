@@ -9,6 +9,7 @@ import {
 	readProjectSchemaIdentity,
 	type TimelineProjectSchemaFamily,
 } from '../project-schema-identity.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export const ASSISTANCE_WORKFLOW_FENCE_VERSION = 1;
 
@@ -162,7 +163,7 @@ function exactRecord(
 	label: string,
 	optionalKeys: readonly string[] = [],
 ): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`The ${label} must be a plain record.`);
 	}
 	const record = value as Record<string, unknown>;

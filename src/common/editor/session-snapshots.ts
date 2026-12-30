@@ -1,8 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { readClosedDomainRecord } from '../foundation/closed-domain-value.ts';
-import { isObjectValue } from '../foundation/object-value.ts';
 import { compareNumbersAscending } from '../foundation/number-order.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 type Data = Record<string, unknown>;
 export const SESSION_SNAPSHOT_LIMIT = 64;
@@ -156,5 +156,5 @@ function requireSnapshotProject(value: unknown): Data & { readonly sources: read
 }
 
 function record(value: unknown): Data | null {
-	return isObjectValue(value) && !Array.isArray(value) ? value as Data : null;
+	return isNonArrayObject(value) ? value as Data : null;
 }

@@ -33,7 +33,7 @@ import { videoFrameToSampleFrame } from './timeline-time.ts';
 import { trimMediaMapFrameInRuns, type TrimMediaRetainedRun } from './trim-media-plan.ts';
 import type { TrimMediaSourceResult } from './trim-media-operation.ts';
 import type { AudioEditorCommand } from './commands/protocol.ts';
-import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { nonArrayRecordOrNull as asRecord } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 import { arrayOrEmpty } from '../foundation/array-admission.ts';
 
@@ -191,12 +191,6 @@ function referenceDuration(clip: Readonly<Record<string, unknown>>, video: boole
 	if (isSafeIntegerInRange(explicit, 1)) return explicit;
 	const duration = Number(clip.durationFrames);
 	return isSafeIntegerInRange(duration, 1) ? duration : 0;
-}
-
-function asRecord(value: unknown): Readonly<Record<string, unknown>> | null {
-	return isNonArrayObject(value)
-		? value as Readonly<Record<string, unknown>>
-		: null;
 }
 
 function asRecords(value: unknown): readonly Readonly<Record<string, unknown>>[] {

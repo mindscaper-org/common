@@ -17,6 +17,7 @@ import { normalizeVideoTimingAssetReference } from './video-timing-asset-referen
 import type { ResolvedVideoTimingProbe } from './video-timing-probe.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 import { clamp } from '../foundation/number-clamp.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 /**
  * What re-reading an already-imported video source changes, and what that costs
@@ -358,7 +359,7 @@ function record(value: unknown, name: string): DataRecord {
 }
 
 function isRecord(value: unknown): value is DataRecord {
-	return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }
 
 function nonEmptyString(value: unknown, name: string): string {

@@ -29,6 +29,7 @@ import {
 } from './video-retime-program-ordinal-bridge.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 import { clampUpperFirst } from '../foundation/number-clamp.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 /**
  * Project-facing source properties: what a probe reported about a video source,
@@ -333,5 +334,5 @@ function record(value: unknown, name: string): DataRecord {
 }
 
 function isRecord(value: unknown): value is DataRecord {
-	return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }

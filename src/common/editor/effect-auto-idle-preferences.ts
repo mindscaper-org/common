@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+
 export interface EffectAutoIdleOverride {
 	readonly key: string;
 	readonly name: string;
@@ -18,7 +20,7 @@ export function normalizeEffectAutoIdleOverrides(value: unknown): readonly Effec
 	const keys = new Set<string>();
 	return Object.freeze(Array.from({ length: value.length }, (_, index) => {
 		const item = Object.getOwnPropertyDescriptor(value, index);
-		if (!item?.enumerable || !Object.hasOwn(item, 'value')) throw new TypeError('Invalid auto-idle override entry.');
+		if (!isEnumerableDataPropertyDescriptor(item)) throw new TypeError('Invalid auto-idle override entry.');
 		const entry: unknown = item.value;
 		if (!entry || typeof entry !== 'object' || ![Object.prototype, null].includes(Object.getPrototypeOf(entry) as object | null)
 			|| Reflect.ownKeys(entry).some(key => key !== 'key' && key !== 'name' && key !== 'enabled')) {
@@ -26,7 +28,7 @@ export function normalizeEffectAutoIdleOverrides(value: unknown): readonly Effec
 		}
 		const field = (key: string): unknown => {
 			const descriptor = Object.getOwnPropertyDescriptor(entry, key);
-			if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) throw new TypeError('Invalid auto-idle override field.');
+			if (!isEnumerableDataPropertyDescriptor(descriptor)) throw new TypeError('Invalid auto-idle override field.');
 			return descriptor.value;
 		};
 		const key = field('key'), name = field('name'), enabled = field('enabled');

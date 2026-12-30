@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
+
 export const PROJECT_FEATURE_CAPABILITY_IDS = Object.freeze({
 	assistanceAssets: 'org.soundscaper.capability.assistance-assets',
 	project: 'org.soundscaper.capability.project',
@@ -179,7 +181,7 @@ export interface ProjectFeatureCapabilitySnapshot {
 export function snapshotProjectFeatureCapabilities(
 	value: Readonly<Record<string, unknown>>,
 ): ProjectFeatureCapabilitySnapshot {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('Project feature capabilities must be an object.');
 	}
 	const entries = Object.entries(PROJECT_FEATURE_CAPABILITY_IDS) as ReadonlyArray<

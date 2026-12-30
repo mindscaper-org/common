@@ -6,6 +6,7 @@ import type { VideoClipCompositionCrop } from '../video-clip-composition.ts';
 import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 import { clampUpperFirst } from '../../foundation/number-clamp.ts';
 import { compareNumbersAscending } from '../../foundation/number-order.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export const ASSISTANCE_REFRAME_SCHEMA_VERSION = 1 as const;
 export const ASSISTANCE_REFRAME_SAMPLES_PER_SECOND = 2 as const;
@@ -320,7 +321,7 @@ function exactRecord<const Field extends string>(
 	fields: readonly Field[],
 	label: string,
 ): Record<Field, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`The ${label} must be a plain record.`);
 	}
 	const record = value as Record<string, unknown>;

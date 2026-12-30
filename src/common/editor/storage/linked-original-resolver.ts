@@ -30,6 +30,7 @@ import {
 } from '../../media/content-digest.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 export const LINKED_ORIGINAL_STORAGE_TYPE = 'linked-original-v2' as const;
 const throwIfAborted = createAbortGuard('Linked original access was cancelled.');
@@ -442,7 +443,7 @@ function snapshotValue(value: LinkedOriginalSnapshot | null): Readonly<{
 	}
 	for (const key of keys) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError('A linked original snapshot must use enumerable data fields.');
 		}
 	}
@@ -477,7 +478,7 @@ function locatorReference(value: unknown): Readonly<LinkedOriginalLocatorReferen
 	const record = value as Readonly<Record<string, unknown>>;
 	for (const field of fields) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, field);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`Linked original ${field} must be an enumerable data field.`);
 		}
 	}

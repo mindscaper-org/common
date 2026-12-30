@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { isObjectValue } from '../../foundation/object-value.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 type DataRecord = Record<string, unknown>;
 export interface TrackLockSnapshotIndex {
@@ -11,7 +11,7 @@ export interface TrackLockSnapshotIndex {
 }
 const EMPTY = Object.freeze([]);
 function record(value: unknown): value is DataRecord {
-	return isObjectValue(value) && !Array.isArray(value);
+	return isNonArrayObject(value);
 }
 function optionalId(value: unknown): string | null {
 	return typeof value === 'string' && value ? value : null;

@@ -2,6 +2,7 @@
 
 import { envelopeFramesToDesignPoints } from '../../automation.js';
 import { isFiniteNumber } from '../../../foundation/scalar-admission.ts';
+import { isDataPropertyDescriptor } from '../../../foundation/data-property-descriptor.ts';
 
 type Envelope = readonly Readonly<{ frame?: number; value?: number }>[];
 export interface EnvelopeDesignPoint { readonly time: number; readonly db: number; }
@@ -82,13 +83,13 @@ function frozenDataEnvelope(envelope: Envelope | undefined): envelope is Envelop
 		|| Object.hasOwn(envelope, 'filter') || Object.hasOwn(envelope, 'constructor')) return false;
 	for (let index = 0; index < envelope.length; index++) {
 		const slot = Object.getOwnPropertyDescriptor(envelope, String(index));
-		if (!slot || !Object.hasOwn(slot, 'value')) return false;
+		if (!isDataPropertyDescriptor(slot)) return false;
 		const point: unknown = slot.value;
 		if (!point || typeof point !== 'object' || !Object.isFrozen(point)) return false;
 		for (const field of ['frame', 'value']) {
 			const descriptor = Object.getOwnPropertyDescriptor(point, field);
 			const value: unknown = descriptor?.value;
-			if (!descriptor || !Object.hasOwn(descriptor, 'value') || !isFiniteNumber(value) || value < 0) return false;
+			if (!isDataPropertyDescriptor(descriptor) || !isFiniteNumber(value) || value < 0) return false;
 		}
 	}
 	return true;

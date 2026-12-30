@@ -12,6 +12,8 @@ import {
 	type TakeLaneId,
 } from './take-comp-domain.ts';
 import { compareCodeUnits as compareText } from './code-unit-order.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export interface TakeCompDocumentTake extends TakeCompTake {
 	readonly sourceId: string;
@@ -262,7 +264,7 @@ function dataRecords(value: unknown, name: string): readonly DataRecord[] {
 	const records = denseArray(value, name, 'document');
 	for (let index = 0; index < records.length; index += 1) {
 		const entry = records[index];
-		if (!entry || typeof entry !== 'object' || Array.isArray(entry)) {
+		if (!isNonArrayObject(entry)) {
 			throw new TypeError(`${name}[${index}] must be an object.`);
 		}
 	}
@@ -271,7 +273,7 @@ function dataRecords(value: unknown, name: string): readonly DataRecord[] {
 
 function dataValue(value: DataRecord, key: string, name: string): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 		throw new TypeError(`${name}.${key} must be an enumerable data property.`);
 	}
 	return descriptor.value;
@@ -289,7 +291,7 @@ function equivalentData(left: unknown, right: unknown): boolean {
 	if (!left || !right || typeof left !== 'object' || typeof right !== 'object') return false;
 	const equalOwnValue = (key: string) => {
 		const field = Object.getOwnPropertyDescriptor(left, key);
-		return Boolean(field?.enumerable && Object.hasOwn(field, 'value')
+		return Boolean(isEnumerableDataPropertyDescriptor(field)
 			&& equivalentData(field.value, (right as DataRecord)[key]));
 	};
 	if (Array.isArray(left) || Array.isArray(right)) {

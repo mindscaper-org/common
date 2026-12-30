@@ -4,6 +4,7 @@ import type { VideoProxyCandidateOriginalIdentity } from './video-proxy-candidat
 import { validateVideoProxyOriginalMimeType } from './video-proxy-original-mime-type.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isDataPropertyDescriptor, isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 type Awaitable<Value> = PromiseLike<Value> | Value;
 
@@ -30,7 +31,7 @@ export async function captureVideoProxyOriginalLease(
 	if (!value || typeof value !== 'object') throw new TypeError('A video proxy original lease is required.');
 	const rawTarget = value as OriginalLeasePort;
 	const releaseDescriptor = Object.getOwnPropertyDescriptor(value, 'release');
-	const rawRelease = releaseDescriptor && Object.hasOwn(releaseDescriptor, 'value')
+	const rawRelease = isDataPropertyDescriptor(releaseDescriptor)
 		? releaseDescriptor.value : null;
 	const releaseInvalid = async (): Promise<void> => {
 		if (typeof rawRelease !== 'function') throw new TypeError('A video proxy original lease requires a release function.');
@@ -123,7 +124,7 @@ function closedRecord(value: unknown, allowed: readonly string[], name: string):
 	const result: Record<string, unknown> = {};
 	for (const key of keys as string[]) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name}.${key} must be an own enumerable data property, not an accessor.`);
 		}
 		result[key] = descriptor.value;

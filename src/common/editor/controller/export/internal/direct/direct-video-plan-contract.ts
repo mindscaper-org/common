@@ -9,9 +9,10 @@ import {
 	CANONICAL_VIDEO_EXPORT_PLAN_VERSION,
 	VIDEO_KEYFRAME_EXPORT_PLAN_VERSION,
 } from '../../../../video-export-plan-version.ts';
-import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
+import { isRecordValue as isRecord } from '../../../../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../../../../foundation/safe-integer-range.ts';
 import { isFiniteNumber } from '../../../../../foundation/scalar-admission.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../../../../foundation/data-property-descriptor.ts';
 
 export interface VideoFormatDescriptor {
 	readonly audioCodec: string;
@@ -55,7 +56,7 @@ export function captureDirectVideoContract(
 	try {
 		if (!isRecord(plan)) return null;
 		const versionProperty = Object.getOwnPropertyDescriptor(plan, 'version');
-		if (!versionProperty?.enumerable || !Object.hasOwn(versionProperty, 'value')) return null;
+		if (!isEnumerableDataPropertyDescriptor(versionProperty)) return null;
 		const version = versionProperty.value;
 		if (version === VIDEO_KEYFRAME_EXPORT_PLAN_VERSION) {
 			if (!isVideoKeyframeExportPlanV7(plan)) return null;
@@ -164,8 +165,4 @@ function nonNegativeSafeInteger(value: unknown): boolean {
 
 function positiveNumber(value: unknown): boolean {
 	return isFiniteNumber(value) && value > 0;
-}
-
-function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-	return isNonArrayObject(value);
 }

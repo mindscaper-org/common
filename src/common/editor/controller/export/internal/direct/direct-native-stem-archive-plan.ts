@@ -3,6 +3,7 @@
 import { isFlatStemFileName } from './direct-stem-file-name.ts';
 import { sevenZipCopyArchiveByteLength } from '../archive/sequential-seven-zip-copy.ts';
 import { inspectZip32Layout, type Zip32Layout } from '../archive/zip32.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 export type DirectNativeStemFormat = 'wav' | 'bwf' | 'aiff';
 export type DirectNativeStemArchiveFormat = 'zip' | '7z';
@@ -213,7 +214,7 @@ function nonnegativeSafeInteger(value: unknown): value is number {
 }
 
 function record(value: unknown): Readonly<Record<string, unknown>> | null {
-	return (value && typeof value === 'object' && !Array.isArray(value))
+	return (isNonArrayObject(value))
 		? value as Readonly<Record<string, unknown>>
 		: null;
 }

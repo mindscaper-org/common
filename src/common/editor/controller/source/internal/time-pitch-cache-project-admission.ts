@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { ProjectVisualProject } from '../../document/project-visual-types.ts';
-import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
+import { isRecordValue as row } from '../../../../foundation/non-array-object.ts';
 import { isFiniteNumber } from '../../../../foundation/scalar-admission.ts';
 
 type Row = Readonly<Record<string, unknown>>;
@@ -37,10 +37,6 @@ function track(value: Row): boolean {
 
 function rows(value: unknown, accept: (value: Row) => boolean): boolean {
 	return Array.isArray(value) && value.every((item: unknown) => row(item) && accept(item));
-}
-
-function row(value: unknown): value is Row {
-	return isNonArrayObject(value);
 }
 
 function optionalString(value: unknown): boolean {

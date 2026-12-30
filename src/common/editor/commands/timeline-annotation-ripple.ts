@@ -27,6 +27,8 @@ import type {
 } from './protocol.ts';
 import type { RangeSequenceGeometry } from './range-sequence-geometry.ts';
 import { nonNegativeSafeInteger, positiveSafeInteger } from './scalar-guards.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 type DataRecord = Record<string, unknown>;
 
@@ -262,7 +264,7 @@ function denseArray(value: unknown, name: string, maximumLength: number): unknow
 			throw new TypeError(`${name} contains an unsupported field: ${String(key)}.`);
 		}
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 		}
 	}
@@ -286,7 +288,7 @@ function closedRecord(value: unknown, keys: readonly string[], name: string): Da
 			throw new TypeError(`${name} contains an unsupported field: ${String(key)}.`);
 		}
 		const descriptor = Object.getOwnPropertyDescriptor(candidate, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 		}
 	}
@@ -311,7 +313,7 @@ function canonicalStringArray(value: unknown, name: string): string[] {
 }
 
 function dataRecord(value: unknown, name: string): DataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}
 	return value as DataRecord;

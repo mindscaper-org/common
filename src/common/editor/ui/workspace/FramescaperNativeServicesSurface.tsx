@@ -44,8 +44,9 @@ import {
 	isFramescaperNativeProjectActionRuntime,
 	type FramescaperNativeProjectActionRuntime,
 } from '../framescaper-native-project-actions.ts';
-import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
+import { nonArrayRecordOrNull } from '../../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../../foundation/data-property-descriptor.ts';
 
 const FramescaperNativeServicesDialog = React.lazy(() => (
 	import('../dialogs/FramescaperNativeServicesDialog.tsx')
@@ -269,8 +270,7 @@ export function framescaperNativeServicesDialogContextForProject(
 		writable: false, videoImportAvailable: false, proxyGenerationAvailable: false,
 	}),
 ): FramescaperNativeServicesDialogContext {
-	const row = isNonArrayObject(project)
-		? project as Readonly<Record<string, unknown>> : null;
+	const row = nonArrayRecordOrNull(project);
 	const idValue = ownData(row, 'id');
 	const projectId = typeof idValue === 'string' && /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u.test(idValue)
 		? idValue : null;
@@ -299,7 +299,7 @@ export function framescaperNativeServicesDialogContextForProject(
 function ownData(record: Readonly<Record<string, unknown>> | null, key: string): unknown {
 	if (record === null) return undefined;
 	const descriptor = Object.getOwnPropertyDescriptor(record, key);
-	return descriptor?.enumerable && Object.hasOwn(descriptor, 'value')
+	return isEnumerableDataPropertyDescriptor(descriptor)
 		? descriptor.value : undefined;
 }
 

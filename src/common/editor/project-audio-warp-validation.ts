@@ -2,6 +2,7 @@
 
 import { normalizeAudioWarpMapForClip } from './audio-warp-clip-authority.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 /** Current native warp state must be consumable by the exact audio runtime. */
 export function validateProjectAudioWarpRuntimeAuthority(project: unknown): void {
@@ -65,7 +66,7 @@ function dataRecord(value: unknown, name: string): Record<string, unknown> {
 
 function dataValue(value: Record<string, unknown>, key: string, name: string): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 		throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;

@@ -29,6 +29,8 @@ import {
 import { LINKED_ORIGINAL_STORE_NAME, linkedOriginalBindingKey } from './linked-original-schema.ts';
 import type { LinkedVideoOriginalLocatorReference } from './linked-video-original-repository.ts';
 import type { StorageRepositoryPort } from './repository-port.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 export interface LinkedOriginalCatalogProjectRevision {
 	readonly id: string;
@@ -214,7 +216,7 @@ function catalogRevisions(
 	}
 	const catalog = new Map<string, number | null>();
 	for (const candidate of value) {
-		if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) {
+		if (!isNonArrayObject(candidate)) {
 			throw new TypeError('A linked-original startup catalog summary is required.');
 		}
 		assertPlainObject(candidate, 'catalog summary');
@@ -316,7 +318,7 @@ function storedProjectRevision(
 	projectId: string,
 	validateProject: (value: unknown) => boolean,
 ): StoredProjectRevision {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('A startup project revision must be an object.');
 	}
 	assertPlainObject(value, 'project revision');
@@ -445,7 +447,7 @@ function addReference(
 
 function dataField(value: object, field: string, label: string): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(value, field);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 		throw new TypeError(`Linked-original startup ${label} ${field} must be an enumerable data field.`);
 	}
 	return descriptor.value;

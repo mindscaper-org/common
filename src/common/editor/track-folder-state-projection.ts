@@ -6,6 +6,8 @@ import {
 	type TrackHierarchySequenceV12,
 } from './track-hierarchy-v12.ts';
 import type { TrackFolderV12 } from './track-folder-v12.ts';
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export interface TrackFolderStateAudioTrackV12 extends Readonly<Record<string, unknown>> {
 	readonly id: string;
@@ -301,7 +303,7 @@ function booleanDataProperty(value: DataRecord, key: string, name: string): bool
 
 function requiredDataProperty(value: DataRecord, key: string, name: string): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 		throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;
@@ -316,7 +318,7 @@ function closedDataRecord(value: unknown, allowed: ReadonlySet<string>, name: st
 			throw new TypeError(`${name} contains an unsupported field: ${String(key)}.`);
 		}
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 		}
 		present.add(key);
@@ -341,7 +343,7 @@ function canonicalArray(value: unknown, name: string): readonly unknown[] {
 		const key = String(index);
 		allowed.add(key);
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name} must be a dense canonical array of enumerable data elements.`);
 		}
 		snapshot.push(descriptor.value);
@@ -361,7 +363,7 @@ function requiredMapValue<Value>(map: ReadonlyMap<string, Value>, id: string, ki
 }
 
 function isPlainRecord(value: unknown): value is DataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+	if (!isNonArrayObject(value)) return false;
 	const prototype = Object.getPrototypeOf(value);
 	return prototype === Object.prototype || prototype === null;
 }

@@ -23,6 +23,7 @@ import {
 	normalizeVideoTimingAssetReference,
 	type VideoTimingAssetReference,
 } from './video-timing-asset-reference.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 interface ScapeProjectWithSources {
 	readonly schemaFamily?: unknown;
@@ -72,7 +73,7 @@ export function indexScapeProjectAssets(
 	const sources = projectSources(project);
 	const additionalSourceKinds = new Set(options.additionalSourceKinds ?? []);
 	const canonicalSources = sources.filter((value) => {
-		if (!value || typeof value !== 'object' || Array.isArray(value)) return true;
+		if (!isNonArrayObject(value)) return true;
 		const kind = (value as Record<string, unknown>).kind;
 		return kind === 'audio' || kind === 'video' || !additionalSourceKinds.has(String(kind));
 	});
@@ -90,7 +91,7 @@ export function indexScapeProjectAssets(
 
 	const projectSourceIds = new Set<string>();
 	for (const value of canonicalSources) {
-		if (!value || typeof value !== 'object' || Array.isArray(value)) {
+		if (!isNonArrayObject(value)) {
 			throw new TypeError('The admitted Scape project contains an invalid source.');
 		}
 		const source = value as Record<string, unknown>;
@@ -169,7 +170,7 @@ export function scapeProjectForUnchangedReopen(
 	const sources = projectSources(project);
 	let normalized: unknown[] | undefined;
 	for (const [index, value] of sources.entries()) {
-		if (!value || typeof value !== 'object' || Array.isArray(value)) continue;
+		if (!isNonArrayObject(value)) continue;
 		const source = value as Record<string, unknown>;
 		const asset = typeof source.id === 'string' ? assetBySourceId.get(source.id) : undefined;
 		if (asset?.kind !== 'audio' || asset.encoding !== SCAPE_PCM_AUDIO_ENCODING) continue;
@@ -190,7 +191,7 @@ export function indexScapeProjectTimingAssets(
 	if (byStorageKey.size !== timingAssets.length) throw new Error('The Scape archive contains duplicate timing assets.');
 	const referenced = new Set<string>();
 	for (const value of projectSources(project)) {
-		if (!value || typeof value !== 'object' || Array.isArray(value)) continue;
+		if (!isNonArrayObject(value)) continue;
 		const source = value as Record<string, unknown>;
 		if (source.kind !== 'video' || source.timingAsset == null) continue;
 		if (!source.timingAsset || typeof source.timingAsset !== 'object' || Array.isArray(source.timingAsset)) {
@@ -244,7 +245,7 @@ export function snapshotScapeProjectFallbackIntegrity(
 	project: unknown,
 	options: ScapeProjectAssetIndexOptions = {},
 ): ScapeProjectFallbackSnapshot {
-	if (!project || typeof project !== 'object' || Array.isArray(project)) {
+	if (!isNonArrayObject(project)) {
 		throw new TypeError('The admitted Scape project must be an object.');
 	}
 	const candidate = project as ScapeProjectWithSources;

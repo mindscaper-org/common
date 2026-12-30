@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
+
 /** Clone opaque Audacity XML into the JSON-safe editor persistence domain. */
 export function cloneAup4OpaqueProjectValue(value: unknown): unknown {
 	if (typeof value === 'bigint') return value.toString();
@@ -18,7 +20,7 @@ export function cloneAup4OpaqueProjectValue(value: unknown): unknown {
 export function rehydrateAup4OpaqueInt64Attribute(
 	value: unknown,
 ): Readonly<Record<string, unknown>> | null {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+	if (!isNonArrayObject(value)) return null;
 	const entry = value as Readonly<Record<string, unknown>>;
 	if (entry.kind !== 'attribute' || entry.type !== 'long-long'
 		|| typeof entry.value !== 'string' || !/^-?(?:0|[1-9]\d{0,18})$/u.test(entry.value)) return null;

@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
+
 /** File references are document metadata; decoded PCM and previews remain local caches. */
 export const EXTERNAL_MEDIA_EXTENSION = 'desktopExternalMedia';
 export const EXTERNAL_MEDIA_ENCODING = 'external-file-v1';
@@ -105,7 +107,7 @@ export function consolidateExternalMediaCommands(
 }
 
 function record(value: unknown): value is Record<string, unknown> {
-	return !!value && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }
 
 function digest(value: unknown): value is string {

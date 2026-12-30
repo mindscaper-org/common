@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { isFiniteNumber, isNonEmptyString } from '../../foundation/scalar-admission.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 /**
  * Deliberately standalone PDC reference model for V21 acceptance fixtures.
  *
@@ -412,7 +413,7 @@ function array(value: unknown, name: string): readonly unknown[] {
 }
 
 function record(value: unknown, name: string): DataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
 	const prototype = Object.getPrototypeOf(value);
 	if (prototype !== Object.prototype && prototype !== null) throw new TypeError(`${name} must be a plain object.`);
 	return value as DataRecord;

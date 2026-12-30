@@ -19,6 +19,7 @@ import { isRuntimeProjectProjection } from '../runtime-clip-projection.ts';
 import { VIDEO_KEYFRAME_CARRIER_EDITED } from './command-projection-transients.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 type DataRecord = Record<string, unknown>;
 const MAXIMUM_CLIP_COLLECTION_LENGTH = 100_000;
@@ -112,7 +113,7 @@ function dataArray(value: unknown, name: string): DataRecord[] {
 	const result: DataRecord[] = [];
 	for (let index = 0; index < value.length; index += 1) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name}[${index}] must be an own enumerable data property.`);
 		}
 		result.push(dataRecord(descriptor.value, `${name}[${index}]`));
@@ -140,7 +141,7 @@ function dataRecord(value: unknown, name: string): DataRecord {
 
 function dataProperty(value: DataRecord, key: string, name: string): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 		throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;

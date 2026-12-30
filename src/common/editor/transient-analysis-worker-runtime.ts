@@ -7,6 +7,7 @@ import {
 } from './transient-analysis.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export const TRANSIENT_ANALYSIS_WORKER_REQUEST = 'transient-analysis/v1' as const;
 
@@ -82,7 +83,7 @@ function closedRecord(
 	for (const key of Reflect.ownKeys(value)) {
 		if (typeof key !== 'string' || !keys.has(key)) throw new RangeError(`Unknown ${name} field: ${String(key)}.`);
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name} fields must be enumerable data properties.`);
 		}
 	}

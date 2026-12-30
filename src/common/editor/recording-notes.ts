@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { isObjectValue } from '../foundation/object-value.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 /** Recording notes are Markdown source, independent of exported audio comments. */
 export function recordingNotesValue(value: unknown): string {
@@ -24,5 +24,5 @@ export function setProjectRecordingNotes(
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-	return isObjectValue(value) && !Array.isArray(value);
+	return isNonArrayObject(value);
 }

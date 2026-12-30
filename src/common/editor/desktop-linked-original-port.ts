@@ -10,6 +10,7 @@ import {
 } from './desktop-linked-audio-range-adapter.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export type LinkedOriginalKind = 'audio' | 'video';
 
@@ -396,7 +397,7 @@ function possibleAudioReference(value: unknown): LinkedOriginalReference | null 
 	const record = value as Readonly<Record<string, unknown>>;
 	for (const field of ['locatorId', 'locatorRevision']) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, field);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')
+		if (!isEnumerableDataPropertyDescriptor(descriptor)
 			|| typeof descriptor.value !== 'string' || !/^[a-f0-9]{64}$/u.test(descriptor.value)) return null;
 	}
 	return Object.freeze({
@@ -410,10 +411,10 @@ function possibleReadId(value: unknown): string | null {
 	if (!isNonArrayObject(value)) return null;
 	const descriptorProperty = Object.getOwnPropertyDescriptor(value, 'descriptor');
 	const descriptor = descriptorProperty?.value;
-	if (!descriptorProperty?.enumerable || !Object.hasOwn(descriptorProperty, 'value')
+	if (!isEnumerableDataPropertyDescriptor(descriptorProperty)
 		|| !isNonArrayObject(descriptor)) return null;
 	const idProperty = Object.getOwnPropertyDescriptor(descriptor, 'id');
-	return idProperty?.enumerable && Object.hasOwn(idProperty, 'value')
+	return isEnumerableDataPropertyDescriptor(idProperty)
 		&& typeof idProperty.value === 'string' && /^[a-f0-9]{64}$/u.test(idProperty.value)
 		? idProperty.value
 		: null;
@@ -455,7 +456,7 @@ function closedRecord(
 	const output: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
 	for (const field of fields) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, field);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${label} ${field} must be an enumerable data field.`);
 		}
 		output[field] = descriptor.value;

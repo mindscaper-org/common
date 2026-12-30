@@ -2,6 +2,7 @@
 
 import type { MixerEdgeV21 } from './mixer-graph-v21.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 /** Raw typed graphs can still contain getters; admit only inert assignment fields. */
 export function mixerAssignmentIndex(edges: readonly MixerEdgeV21[]): ReadonlySet<string> | null {
@@ -10,7 +11,7 @@ export function mixerAssignmentIndex(edges: readonly MixerEdgeV21[]): ReadonlySe
 	const keys = new Set<string>();
 	for (let index = 0; index < edges.length; index++) {
 		const slot = Object.getOwnPropertyDescriptor(edges, String(index));
-		if (!slot || !Object.hasOwn(slot, 'value')) return null;
+		if (!isDataPropertyDescriptor(slot)) return null;
 		const edge = slot.value as unknown;
 		if (!inert(edge, ['enabled', 'kind', 'source', 'destination'])) return null;
 		const source = edge.source, destination = edge.destination;

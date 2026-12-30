@@ -4,6 +4,7 @@ import { AUDIO_EDITOR_COMMAND_TYPES, type AudioEditorCommand } from './commands/
 import { snapshotInertEditorCommand } from './commands/editor-command-snapshot.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isObjectValue } from '../foundation/object-value.ts';
+import { isDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 const MAXIMUM_PAGE_BYTES = 64 * 1024;
 const MAXIMUM_DOCUMENT_NODES = 100_000;
@@ -164,7 +165,7 @@ function sanitizeProjectDocument(value: unknown): unknown {
 		for (const key of Object.keys(current)) {
 			if (key === 'opaqueExtensions' || key === '$soundscaperOpaqueBinary' && !literalTag) continue;
 			const descriptor = Object.getOwnPropertyDescriptor(current, key);
-			if (!descriptor || !Object.hasOwn(descriptor, 'value')) continue;
+			if (!isDataPropertyDescriptor(descriptor)) continue;
 			const nextContext = key === 'metadata' ? 'metadata'
 				: context === 'metadata' && key === 'raw' ? 'raw'
 					: context === 'metadata' && key === 'tags' || context === 'raw' && key === 'TXXX' ? 'text-tags' : 'ordinary';

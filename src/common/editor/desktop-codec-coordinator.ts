@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
+
 /** Desktop-only provider selection. Browser media composition does not import this module. */
 
 export type DesktopCodecProviderKind = 'bundled' | 'operating-system' | 'external-ffmpeg';
@@ -217,7 +219,7 @@ export function createDesktopCodecCoordinator(options: Readonly<{
 }
 
 function validateSettings(value: unknown): Readonly<Record<string, number | string>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError('Desktop codec receipt settings must be a plain record.');
 	}
@@ -251,7 +253,7 @@ function validateProviders(value: unknown): readonly DesktopCodecProvider[] {
 	const seenIds = new Set<string>();
 	let previousOrder = -1;
 	const providers = value.map((candidate: unknown) => {
-		if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) {
+		if (!isNonArrayObject(candidate)) {
 			throw new TypeError('A desktop codec provider is invalid.');
 		}
 		const provider = candidate as DesktopCodecProvider;
@@ -274,7 +276,7 @@ function validateProviders(value: unknown): readonly DesktopCodecProvider[] {
 }
 
 function validateOperation(value: unknown): DesktopCodecOperation {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('A desktop codec operation is required.');
 	}
 	const operation = value as DesktopCodecOperation;
@@ -306,7 +308,7 @@ function validateOperation(value: unknown): DesktopCodecOperation {
 }
 
 function validatePreflight(value: unknown): DesktopCodecPreflightResult {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('A desktop codec preflight result is invalid.');
 	}
 	const result = value as DesktopCodecPreflightResult;
@@ -322,7 +324,7 @@ function validateExecutionResult<Value>(
 	value: DesktopCodecExecutionResult<Value>,
 	requestedOperation: DesktopCodecOperation,
 ): DesktopCodecExecutionResult<Value> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || !Object.hasOwn(value, 'value')) {
+	if (!isNonArrayObject(value) || !Object.hasOwn(value, 'value')) {
 		throw new TypeError('The desktop codec execution result is invalid.');
 	}
 	const outputDigest = digest(value.outputDigest, 'output');

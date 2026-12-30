@@ -2,8 +2,9 @@
 
 import { decodeAiffMetadataText } from './aiff-metadata-text.ts';
 import { readImportedMetadataTags } from './imported-metadata-reader.ts';
-import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { nonArrayRecordOrNull as dataRecord } from '../foundation/non-array-object.ts';
 import { dataViewOf } from '../foundation/data-view.ts';
+import { isDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 const MAXIMUM_METADATA_ARRAY_LENGTH = 512;
 const MAXIMUM_AIFF_CHUNKS = 4_096;
@@ -197,16 +198,10 @@ function ascii(bytes: Uint8Array, start: number, end: number): string {
 	return String.fromCharCode(...bytes.subarray(start, end));
 }
 
-function dataRecord(value: unknown): Record<string, unknown> | null {
-	return isNonArrayObject(value)
-		? value as Record<string, unknown>
-		: null;
-}
-
 function ownDataValue(record: Record<string, unknown> | null, key: string): unknown {
 	if (!record) return undefined;
 	const descriptor = Object.getOwnPropertyDescriptor(record, key);
-	return descriptor && Object.hasOwn(descriptor, 'value') ? descriptor.value : undefined;
+	return isDataPropertyDescriptor(descriptor) ? descriptor.value : undefined;
 }
 
 function stringValue(value: unknown): string | undefined {

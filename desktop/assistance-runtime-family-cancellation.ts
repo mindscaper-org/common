@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+
 /** One correlated cancel message lets a worker stop native children before thread termination. */
 
 export interface AssistanceRuntimeFamilyCancelPort {
@@ -13,7 +15,7 @@ export function bindAssistanceRuntimeFamilyCancellationV1(
 ): Readonly<{ signal: AbortSignal; dispose(): void }> {
 	const controller = new AbortController();
 	const cancel = (value: unknown): void => {
-		if (value && typeof value === 'object' && !Array.isArray(value)
+		if (isNonArrayObject(value)
 			&& Object.keys(value).length === 2
 			&& (value as { type?: unknown }).type === 'cancel'
 			&& (value as { jobId?: unknown }).jobId === jobId) {

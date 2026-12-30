@@ -9,6 +9,7 @@ import type { SequenceRationalRate } from './sequence-timecode.ts';
 import {
 	sourceCharacteristicsCanonicallyEqual,
 } from './source-characteristics-canonical-equivalence.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 /**
  * V14 persists what a probe reported about each video source. The record is
@@ -82,5 +83,5 @@ function sourceRate(source: DataRecord): SequenceRationalRate | undefined {
 }
 
 function isRecord(value: unknown): value is DataRecord {
-	return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }

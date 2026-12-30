@@ -32,8 +32,8 @@ import {
 	resolveTimelineAnnotationConversionCoordinates,
 	type TimelineAnnotationConversionRequest,
 } from './timeline-annotation-conversion.ts';
-import { isObjectValue } from '../../../../../foundation/object-value.ts';
 import { requireSafeInteger as signedTimelineFrame } from '../../../../../foundation/safe-integer-range.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 export type { TimelineAnnotationConversionRequest } from './timeline-annotation-conversion.ts';
 
@@ -476,8 +476,7 @@ function requireCurrentProject(value: unknown): TimelineAnnotationControllerProj
 }
 
 function hasTimelineAnnotationSchema(value: unknown): value is Readonly<Record<string, unknown>> {
-	return isObjectValue(value)
-		&& !Array.isArray(value)
+	return isNonArrayObject(value)
 		&& isTimelineAnnotationProjectSchema(value);
 }
 

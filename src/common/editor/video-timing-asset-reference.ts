@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { requirePositiveSafeInteger as positiveSafeInteger } from '../foundation/safe-integer-range.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export const VIDEO_TIMING_ASSET_ENCODING = 'soundscaper-video-timing-v1';
 export const VIDEO_TIMING_ASSET_MIME_TYPE = 'application/vnd.soundscaper.video-timing';
@@ -26,7 +27,7 @@ export interface VideoTimingAssetReference {
 
 /** Validate the persisted scalar reference without loading codec or hashing code. */
 export function normalizeVideoTimingAssetReference(value: unknown): Readonly<VideoTimingAssetReference> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('A timing asset reference is required.');
 	}
 	const candidate = value as Partial<VideoTimingAssetReference>;

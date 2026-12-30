@@ -19,6 +19,7 @@ import type { DeliveryConformanceFinding } from './delivery-conformance.ts';
 import { masteringSequenceDeliveryConversions } from './mastering-sequence-delivery.ts';
 import { AIFF_MARK_MAXIMUM_NAME_BYTES } from './aiff-markers.ts';
 import { isFiniteNumber } from '../foundation/scalar-admission.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 /**
  * What a delivery plan does to the material, derived from the plan itself.
@@ -477,5 +478,5 @@ function numberOrNull(value: unknown): number | null {
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-	return Boolean(value && typeof value === 'object' && !Array.isArray(value));
+	return Boolean(isNonArrayObject(value));
 }

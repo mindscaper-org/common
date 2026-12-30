@@ -45,6 +45,7 @@ import {
 	createLocalAssistanceGuidedCleanupAcceptance,
 	type LocalAssistanceGuidedCleanupAcceptanceRequest,
 } from './guided/local-assistance-guided-cleanup-acceptance.ts';
+import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
 
 export type LocalAssistanceResultAcceptanceStore = LocalAssistanceTranscriptAcceptanceStore
 	& LocalAssistanceAudioPublicationStore;
@@ -180,18 +181,18 @@ export function createLocalAssistanceResultAcceptance(
 }
 
 function resultOperation(value: unknown): unknown {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('Assistance result acceptance requires a request record.');
 	}
 	return (value as Readonly<Record<string, unknown>>).operation;
 }
 
 function resultOutputRole(value: unknown): unknown {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return undefined;
+	if (!isNonArrayObject(value)) return undefined;
 	const outputs = (value as Readonly<Record<string, unknown>>).outputs;
 	if (!Array.isArray(outputs) || outputs.length !== 1 || !outputs[0]
 		|| typeof outputs[0] !== 'object' || Array.isArray(outputs[0])) return undefined;
 	const claim = (outputs[0] as Readonly<Record<string, unknown>>).claim;
-	return claim && typeof claim === 'object' && !Array.isArray(claim)
+	return isNonArrayObject(claim)
 		? (claim as Readonly<Record<string, unknown>>).role : undefined;
 }

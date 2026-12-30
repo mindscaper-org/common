@@ -12,7 +12,7 @@ import { snapshotTakeCycleRoutedRoutes } from '../src/common/editor/controller/r
 import { normalizeRecordingRouting, recordingRouteSourceKey, recordingChannelOptions, recordingRoutingSettingKey, setRecordingTrackRoute } from '../src/common/editor/recording-routing.js';
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
-import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isRecordValue as record } from '../src/common/foundation/non-array-object.ts';
 
 type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 for (const trackId of ['__proto__', 'constructor', 'toString', 'voice']) {
@@ -59,10 +59,6 @@ test('P3-009: inherited dictionary names are not implicit recording assignments'
 		assert.deepEqual(Object.keys(setRecordingTrackRoute(assigned, { id, type: 'audio' }, null).routes), []);
 	}
 });
-
-function record(value: unknown): value is Record<string, unknown> {
-	return isNonArrayObject(value);
-}
 
 test('P3-009: ordinary and cycle recording planners retain own routes and skip inherited names', () => {
 	for (const id of ['__proto__', 'constructor', 'toString', 'voice']) {

@@ -5,6 +5,7 @@ import { NATIVE_QUEUE_STATES, NATIVE_QUEUE_TASK_KINDS, type NativeQueueState, ty
 import { FRAMESCAPER_PROJECT_SCHEMA_FAMILY, PROJECT_SCHEMA_VERSION, readProjectSchemaIdentity } from '../project-schema-identity.ts';
 import { boundedArray, boundedText, closedRecord, exactJobId, exactOpaqueId, member, nonNegativeInteger } from './framescaper-native-services-value-validation.ts';
 import { isObjectValue } from '../../foundation/object-value.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 export interface FramescaperNativeQueueProjection {
 	readonly jobId: string;
@@ -47,7 +48,7 @@ function exactQueueRowMatch(value: unknown, previous: FramescaperNativeQueueProj
 	if (prototype !== Object.prototype && prototype !== null || Reflect.ownKeys(value).length !== fields.length) return false;
 	return fields.every((field) => {
 		const data = Object.getOwnPropertyDescriptor(value, field);
-		return data?.enumerable === true && Object.hasOwn(data, 'value') && Object.is(data.value, previous[field]);
+		return isEnumerableDataPropertyDescriptor(data) && Object.is(data.value, previous[field]);
 	});
 }
 

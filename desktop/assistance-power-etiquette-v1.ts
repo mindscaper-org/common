@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+
 /** Versioned battery, thermal, and scheduling etiquette for optional Milestone 7 inference. */
 
 export const ASSISTANCE_POWER_ETIQUETTE_VERSION = 1;
@@ -88,7 +90,7 @@ export function normalizeAssistanceThermalState(value: unknown): AssistanceTherm
 }
 
 export function validateAssistancePowerObservation(value: unknown): AssistancePowerObservation {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new TypeError('The assistance power observation must be one plain record.');
 	}

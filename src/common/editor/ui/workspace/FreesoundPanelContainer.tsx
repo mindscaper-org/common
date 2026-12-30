@@ -32,6 +32,7 @@ import {
 	type FreesoundImportRequest,
 } from '../../controller/import/freesound-import-service.ts';
 import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 export { freesoundPreviewUrl, freesoundWaveformUrl } from './freesound-media-url.ts';
 
@@ -431,7 +432,7 @@ function durationLabel(value: number): string {
 }
 
 function dataRecord(value: unknown): Readonly<Record<string, unknown>> | null {
-	return value && typeof value === 'object' && !Array.isArray(value)
+	return isNonArrayObject(value)
 		? value as Readonly<Record<string, unknown>>
 		: null;
 }

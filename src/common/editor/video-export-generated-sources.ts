@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import type { VideoKeyframeOfflineSourceResolver } from './video-keyframe-offline-rgba-source.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 /** Injected product authority; these capabilities never enter persisted project intent. */
 export interface VideoExportGeneratedSources {
@@ -25,6 +26,6 @@ export function snapshotVideoExportGeneratedSources(value: unknown): VideoExport
 }
 function data(value: object, key: string): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) throw new TypeError('Generated video capabilities require own enumerable data properties.');
+	if (!isEnumerableDataPropertyDescriptor(descriptor)) throw new TypeError('Generated video capabilities require own enumerable data properties.');
 	return descriptor.value;
 }

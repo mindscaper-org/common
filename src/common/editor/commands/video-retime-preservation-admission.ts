@@ -10,6 +10,7 @@ import {
 import { isVideoRetimeCurveProjectSchema } from '../project-schema-version.ts';
 import { createRecursiveBinarySnapshotAuthority } from './recursive-binary-snapshot.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 type DataRecord = Record<string, unknown>;
 type SnapshotValue = unknown;
@@ -134,7 +135,7 @@ function commandIntroducesRetimeState(command: CurrentAudioEditorMutationCommand
 function hasV2RetimeMap(value: unknown): boolean {
 	if (!isNonArrayObject(value)) return false;
 	const descriptor = Object.getOwnPropertyDescriptor(value, 'retimeMap');
-	if (!descriptor || !Object.hasOwn(descriptor, 'value')) return false;
+	if (!isDataPropertyDescriptor(descriptor)) return false;
 	const retimeMap = descriptor.value;
 	if (!isNonArrayObject(retimeMap)) return false;
 	const feature = Object.getOwnPropertyDescriptor(retimeMap, 'feature');
@@ -331,7 +332,7 @@ const { snapshotValue, snapshotRecord: snapshotRecordWithout, sameSnapshot } =
 
 function dataValue(value: DataRecord, key: string): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor || !Object.hasOwn(descriptor, 'value')) {
+	if (!isDataPropertyDescriptor(descriptor)) {
 		throw new TypeError(`Video-retime preservation requires ${key} to be an own data property.`);
 	}
 	return descriptor.value;

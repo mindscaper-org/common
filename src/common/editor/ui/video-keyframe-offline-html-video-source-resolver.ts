@@ -19,6 +19,7 @@ import {
 import { abortError, waitForCurrentFrameData } from './video-keyframe-offline-html-video-readiness.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 export type { VideoKeyframeOfflineHtmlVideoSourceAsset } from './video-keyframe-offline-html-video-source-admission.ts';
 
@@ -490,7 +491,7 @@ function dataRecord(value: unknown, name: string): Readonly<Record<string, unkno
 
 function data(value: object, key: string, name: string): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 		throw new TypeError(`${name}.${key} must be an enumerable data property.`);
 	}
 	return descriptor.value;

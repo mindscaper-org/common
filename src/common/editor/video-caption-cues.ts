@@ -9,6 +9,7 @@ import {
 	projectTrackFolderMediaStateV12,
 } from './track-folder-media-runtime.ts';
 import { requireNonNegativeSafeInteger as frame } from '../foundation/safe-integer-range.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 /**
  * The cues a video delivery carries, taken from a label track.
@@ -105,5 +106,5 @@ export function captionTrack(project: unknown, trackId: unknown): Readonly<Recor
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-	return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }

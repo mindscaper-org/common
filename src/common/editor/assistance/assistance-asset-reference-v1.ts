@@ -5,6 +5,8 @@ import {
 	readClosedDomainField,
 	readClosedDomainRecord,
 } from '../../foundation/closed-domain-value.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 export const ASSISTANCE_TRANSCRIPT_BODY_MIME_TYPE_V1 =
 	'application/vnd.soundscaper.assistance-transcript+json' as const;
@@ -332,7 +334,7 @@ function modelArtifactDigests(value: unknown): readonly string[] {
 }
 
 function dataRecord(value: unknown, name: string): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}
 	return value as Readonly<Record<string, unknown>>;
@@ -340,7 +342,7 @@ function dataRecord(value: unknown, name: string): Readonly<Record<string, unkno
 
 function data(record: Readonly<Record<string, unknown>>, field: string, name: string): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(record, field);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 		throw new TypeError(`${name}.${field} must be an own enumerable data property.`);
 	}
 	return descriptor.value;

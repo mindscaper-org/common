@@ -17,6 +17,7 @@ import {
 } from './assistance-runtime-family-process-protocol.ts';
 import type { AssistanceRuntimeFamilyInnerWorker } from './assistance-runtime-family-utility-worker.ts';
 import { thrownValueMessage } from '../src/common/foundation/thrown-value-message.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export interface AssistanceRuntimeFamilyThreadPort {
 	on(event: string, listener: (...values: unknown[]) => void): this;
@@ -233,7 +234,7 @@ function createResidentOnnxSpawner(
 			try {
 				const run = thread.run;
 				if (!run || run.done) throw new Error('The resident thread sent a message outside its request.');
-				if (value && typeof value === 'object' && !Array.isArray(value)
+				if (isNonArrayObject(value)
 					&& (value as { type?: unknown }).type === 'resident-idle') {
 					const idle = value as { jobId?: unknown; reusable?: unknown };
 					if (Object.keys(value).length !== 3 || idle.jobId !== run.job.jobId || typeof idle.reusable !== 'boolean'

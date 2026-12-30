@@ -3,6 +3,7 @@
 import type { SourceProvenanceV1 } from '../../../source-provenance.ts';
 import type { ExternalMediaReference } from '../../../desktop-external-media.ts';
 import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../../../foundation/data-property-descriptor.ts';
 
 type ImportOptionsRecord = Record<string, unknown>;
 
@@ -168,8 +169,8 @@ function linkedLocatorReferenceFromImportOptions(
 	const prefix = kind === 'audio' ? 'linkedAudio' : 'linkedVideo';
 	const locatorId = Object.getOwnPropertyDescriptor(value, `${prefix}LocatorId`);
 	const locatorRevision = Object.getOwnPropertyDescriptor(value, `${prefix}LocatorRevision`);
-	if (!locatorId?.enumerable || !Object.hasOwn(locatorId, 'value')
-		|| !locatorRevision?.enumerable || !Object.hasOwn(locatorRevision, 'value')
+	if (!isEnumerableDataPropertyDescriptor(locatorId)
+		|| !isEnumerableDataPropertyDescriptor(locatorRevision)
 		|| !opaqueLocatorToken(locatorId.value) || !opaqueLocatorToken(locatorRevision.value)) return null;
 	return Object.freeze({
 		kind,

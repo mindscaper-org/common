@@ -17,6 +17,7 @@ import { readSourceWithRecovery } from './source-read-recovery.ts';
 import { readLinkedOriginalBridgeResult } from './linked-original-registry-unavailable.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 const throwIfAborted = createAbortGuard('Linked-video access was cancelled.');
 
@@ -330,10 +331,10 @@ function possibleReadId(value: unknown): string | null {
 	const response = value as Readonly<Record<string, unknown>>;
 	const descriptorProperty = Object.getOwnPropertyDescriptor(response, 'descriptor');
 	const descriptor = descriptorProperty?.value;
-	if (!descriptorProperty?.enumerable || !Object.hasOwn(descriptorProperty, 'value')
+	if (!isEnumerableDataPropertyDescriptor(descriptorProperty)
 		|| !isNonArrayObject(descriptor)) return null;
 	const idProperty = Object.getOwnPropertyDescriptor(descriptor, 'id');
-	return idProperty?.enumerable && Object.hasOwn(idProperty, 'value')
+	return isEnumerableDataPropertyDescriptor(idProperty)
 		&& typeof idProperty.value === 'string' && /^[a-f0-9]{64}$/u.test(idProperty.value)
 		? idProperty.value
 		: null;
@@ -374,7 +375,7 @@ function possibleLocatorReference(value: unknown): LinkedVideoOriginalLocatorRef
 	const output: Record<string, string> = Object.create(null) as Record<string, string>;
 	for (const field of ['locatorId', 'locatorRevision']) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, field);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')
+		if (!isEnumerableDataPropertyDescriptor(descriptor)
 			|| typeof descriptor.value !== 'string' || !/^[a-f0-9]{64}$/u.test(descriptor.value)) return null;
 		output[field] = descriptor.value;
 	}
@@ -429,7 +430,7 @@ function closedRecord(
 	const output: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
 	for (const field of fields) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, field);
-		if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${label} ${field} must be an enumerable data field.`);
 		}
 		output[field] = descriptor.value;

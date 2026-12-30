@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
+
 export interface SavingPreferences {
 	readonly autoSaving: boolean;
 	readonly askBeforeClosing: boolean;
@@ -12,7 +14,7 @@ export interface TemporaryDataPreferences {
 
 function record(value: unknown): Record<string, unknown> {
 	if (value === undefined) return {};
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('Saving preferences must be an object.');
+	if (!isNonArrayObject(value)) throw new TypeError('Saving preferences must be an object.');
 	return value as Record<string, unknown>;
 }
 

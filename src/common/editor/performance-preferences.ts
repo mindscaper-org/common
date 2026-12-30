@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
+
 export type AudioEditorOptimizationMode = 'memory' | 'speed';
 
 export interface AudioEditorPerformancePreferences {
@@ -12,7 +14,7 @@ const PERFORMANCE_PREFERENCE_FIELDS = Object.freeze(['optimizeFor'] as const);
 
 export function normalizeAudioEditorPerformancePreferences(value: unknown): AudioEditorPerformancePreferences {
 	if (value === undefined) return Object.freeze({ optimizeFor: AUDIO_EDITOR_DEFAULT_OPTIMIZE_FOR });
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('performance preferences must be a plain data object.');
 	}
 	const prototype = Object.getPrototypeOf(value) as unknown;

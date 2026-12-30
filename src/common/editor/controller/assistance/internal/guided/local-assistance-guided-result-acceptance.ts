@@ -43,6 +43,7 @@ import {
 	reviewLocalAssistanceGuidedFramescaperSemantics,
 	type LocalAssistanceGuidedFramescaperAcceptancePorts,
 } from '../../local-assistance-guided-framescaper-acceptance.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 export type {
 	LocalAssistanceGuidedHighlightAcceptanceRequest,
 	LocalAssistanceGuidedReframeAcceptanceRequest,
@@ -529,7 +530,7 @@ function hasPort(
 }
 
 function workflowId(value: unknown): AssistanceWorkflowId {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('Guided acceptance requires one workflow contract.');
 	}
 	return normalizeAssistanceWorkflowId((value as Readonly<Record<string, unknown>>).workflowId);

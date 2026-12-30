@@ -5,7 +5,7 @@ import type {
 	FramescaperCapturePublicationPlanRequest,
 	FramescaperCaptureRecoveryProvenance,
 } from './framescaper-capture-publication-plan.ts';
-import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
+import { isRecordValue as isRecord } from '../../../../foundation/non-array-object.ts';
 
 export interface FramescaperCaptureReconciliationSource {
 	readonly sourceId: string;
@@ -74,8 +74,4 @@ function retainedMetrics(value: unknown): FramescaperCapturePublicationMetrics {
 
 function numberOrNull(value: unknown): value is number | null {
 	return typeof value === 'number' || value === null;
-}
-
-function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-	return isNonArrayObject(value);
 }

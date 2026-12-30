@@ -4,6 +4,7 @@ import { SCAPE_PROJECT_BINARY_HARD_LIMITS } from './scape-project-document.ts';
 import { projectDataPropertyDescriptor } from './published-project-binary.ts';
 import { ProjectTraversalNodeLimitError } from './project-traversal-node-limit-error.ts';
 import { isFiniteNumber } from '../foundation/scalar-admission.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 const ARRAY_BUFFER_BYTE_LENGTH_GETTER = requiredGetter<number>(ArrayBuffer.prototype, 'byteLength');
 const ARRAY_BUFFER_SLICE = requiredMethod(ArrayBuffer.prototype, 'slice');
@@ -316,7 +317,7 @@ function enumerableDataPropertyValue(descriptor: PropertyDescriptor): unknown {
 }
 
 function isPlainObject(value: unknown): value is Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+	if (!isNonArrayObject(value)) return false;
 	const prototype = Object.getPrototypeOf(value);
 	return prototype === Object.prototype || prototype === null;
 }

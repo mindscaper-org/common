@@ -12,9 +12,10 @@ import {
 	type LocalDiagnosticsRuntimeIdentity, type Platform, type ProductId, type RecoveryState,
 	type SerializedLocalDiagnosticsReport,
 } from './local-diagnostics-contract.ts';
-import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isNonArrayObject, nonArrayRecordOrNull as record } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 import { stringOr } from '../foundation/scalar-admission.ts';
+import { isDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export {
 	LOCAL_DIAGNOSTICS_CAPABILITY_IDS,
@@ -309,16 +310,10 @@ function stringValue(value: unknown): string | null {
 	return stringOr(value, null);
 }
 
-function record(value: unknown): Readonly<Record<string, unknown>> | null {
-	return isNonArrayObject(value)
-		? value as Readonly<Record<string, unknown>>
-		: null;
-}
-
 function data(value: Readonly<Record<string, unknown>> | null, key: string): unknown {
 	if (!value) return undefined;
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	return descriptor && Object.hasOwn(descriptor, 'value') ? descriptor.value : undefined;
+	return isDataPropertyDescriptor(descriptor) ? descriptor.value : undefined;
 }
 
 function enumIncludes<const Values extends readonly string[]>(values: Values, value: unknown): value is Values[number] {

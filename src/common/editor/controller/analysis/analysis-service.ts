@@ -23,6 +23,7 @@ import type {
 import { EDITOR_PROJECT_TASK_SCOPE, EditorProjectChangedError, isEditorDisposedError } from '../shared/lifecycle.ts';
 import { isFiniteNumber } from '../../../foundation/scalar-admission.ts';
 import { isObjectValue } from '../../../foundation/object-value.ts';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 export interface AnalysisRange {
 	readonly startFrame: number;
@@ -526,7 +527,7 @@ function readStoredAnalysis(value: unknown): StoredAnalysis | null {
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-	return isObjectValue(value) && !Array.isArray(value);
+	return isNonArrayObject(value);
 }
 
 function contrastDifferenceDb(foreground: ContrastSelection, background: ContrastSelection): number {

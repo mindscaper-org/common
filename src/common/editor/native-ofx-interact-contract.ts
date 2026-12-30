@@ -25,6 +25,7 @@ import {
 } from './project-schema-identity.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export const OFX_INTERACT_SURFACE_DIMENSION_V1 = 64;
 export const OFX_INTERACT_SURFACE_BYTES_V1 = 64 * 64 * 4;
@@ -310,7 +311,7 @@ function plainRecord(value: unknown, label: string): Record<string, unknown> {
 	}
 	for (const key of Reflect.ownKeys(value)) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (typeof key !== 'string' || !descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (typeof key !== 'string' || !isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw contractError(`A ${label} must contain only enumerable data fields.`);
 		}
 	}

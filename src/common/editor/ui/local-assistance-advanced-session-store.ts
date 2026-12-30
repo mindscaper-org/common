@@ -54,6 +54,7 @@ import {
 	selectLocalAssistanceShotDetectionMode,
 	selectLocalAssistanceSource,
 } from './local-assistance-selection-state.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 interface Options {
 	readonly bridge: Pick<LocalAssistanceBridge, 'models' | 'workflow'> | null;
@@ -354,7 +355,7 @@ function normalizeAdvancedPreparation(
 	sourceId: string, operation: AssistanceOperation, mode: 'fast' | 'accurate' | undefined,
 	models: readonly LocalAssistanceModel[],
 ): PreparedOutcome {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('Advanced preparation returned a malformed outcome.');
 	}
 	const row = value as Record<string, unknown>;

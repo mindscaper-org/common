@@ -4,6 +4,7 @@ import { normalizeProjectFeatureRequirements, type ProjectFeatureRequirementsMan
 import { reconcileProjectOwnedFeatureRequirements } from './project-owned-feature-requirements.ts';
 import { normalizeVideoRetimeCurveV16 } from './video-retime-v16.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 type DataRecord = Record<string, unknown>;
 
@@ -205,7 +206,7 @@ function dataRecord(value: unknown, name: string): DataRecord {
 
 function dataValue(value: DataRecord, key: string, name: string): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 		throw new TypeError(`${name}.${key} must be an enumerable data property.`);
 	}
 	return descriptor.value;

@@ -3,6 +3,7 @@
 import { takeCycleStableId as stableId } from './controller/recording/take-cycle-value-validation.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { requirePositiveSafeInteger, requireNonNegativeSafeInteger } from '../foundation/safe-integer-range.ts';
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export { stableId };
 
@@ -29,7 +30,7 @@ export function closedRecord(
 	const result: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
 	for (const key of keys) {
 		const descriptor = Object.getOwnPropertyDescriptor(record, key);
-		if (typeof key !== 'string' || !descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (typeof key !== 'string' || !isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name}.${String(key)} must be an enumerable data property.`);
 		}
 		result[key] = descriptor.value;
@@ -44,7 +45,7 @@ export function denseArray(value: unknown, name: string): readonly unknown[] {
 	}
 	for (let index = 0; index < value.length; index += 1) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name} must contain only enumerable data items.`);
 		}
 	}

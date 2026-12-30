@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
+
 export const LOCALE_PROJECT_HANDOFF_SETTING = 'locale-navigation-project';
 const HANDOFF_LIFETIME_MS = 5 * 60 * 1_000;
 
@@ -40,7 +42,7 @@ export function consumeLocaleProjectHandoff(resources: LocaleProjectHandoffResou
 		if (encoded === null) return null;
 		storage.removeItem(key);
 		const value: unknown = JSON.parse(encoded);
-		if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+		if (!isNonArrayObject(value)) return null;
 		const request = value as Readonly<Record<string, unknown>>;
 		return typeof request.projectId === 'string' && request.projectId.length > 0
 			&& request.pathname === resources.location()?.pathname

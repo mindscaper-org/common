@@ -21,7 +21,7 @@ import { createHash } from 'node:crypto';
 import { HELPER_PLUGIN_FORMATS, type HelperPluginFormat } from './helper-job-grant.ts';
 import { STANDARD_PLUGIN_ROOTS } from './plugin-standard-roots.ts';
 import { isAdmissiblePluginPath } from './plugin-scan-results.ts';
-import { isObjectValue } from '../src/common/foundation/object-value.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export { HELPER_PLUGIN_FORMATS as PLUGIN_FORMATS } from './helper-job-grant.ts';
 
@@ -481,5 +481,5 @@ function trimTrailingSeparator(value: string, separator: string): string {
 }
 
 function plainRecord(value: unknown): value is Record<string, unknown> {
-	return isObjectValue(value) && !Array.isArray(value);
+	return isNonArrayObject(value);
 }

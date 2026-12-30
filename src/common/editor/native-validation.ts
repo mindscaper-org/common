@@ -1,5 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+
 /**
  * The primitive admission rules the milestone-5B native contracts share.
  *
@@ -74,7 +77,7 @@ export function createNativeValidators(options: NativeValidatorOptions): NativeV
 			return value as number;
 		},
 		plainRecord(value: unknown, label: string): Record<string, unknown> {
-			if (!value || typeof value !== 'object' || Array.isArray(value)) {
+			if (!isNonArrayObject(value)) {
 				raise(`${article} ${label} must be a plain record.`);
 			}
 			if (requirePlainPrototype) {
@@ -85,7 +88,7 @@ export function createNativeValidators(options: NativeValidatorOptions): NativeV
 			}
 			for (const key of Reflect.ownKeys(value)) {
 				const descriptor = Object.getOwnPropertyDescriptor(value, key);
-				if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+				if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 					raise(`${article} ${label} must be a plain record.`);
 				}
 			}

@@ -6,6 +6,7 @@ import { motionAeVector, normalizeMotionAeProperties, type MotionAeCustodyBudget
 import { freezeMotionValue, motionArray, motionBoolean, motionDigest, motionEnum, motionId, motionInteger, motionNumber, motionRecord, uniqueMotionIds } from './motion-values.ts';
 import { motionAeCustodyString as motionString } from './motion-ae-custody-string.ts';
 import { isObjectValue } from '../foundation/object-value.ts';
+import { isDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 /** Portable package paths never contain source-machine paths or platform aliases. */
 export function motionAeMediaPath(value: unknown): string {
@@ -144,7 +145,7 @@ export function admitMotionAeCustodyInput(value: unknown): void {
 		for (const key of Reflect.ownKeys(item)) {
 			if (array && key === 'length') continue;
 			const field = Object.getOwnPropertyDescriptor(item, key);
-			if (typeof key !== 'string' || !field || !Object.hasOwn(field, 'value') || !field.enumerable) throw new TypeError('AE exchange requires inert own data.');
+			if (typeof key !== 'string' || !isDataPropertyDescriptor(field) || !field.enumerable) throw new TypeError('AE exchange requires inert own data.');
 			units += key.length; inspect(field.value as unknown, depth + 1);
 		}
 		active.delete(item);

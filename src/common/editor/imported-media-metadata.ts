@@ -3,6 +3,8 @@
 import { inspectAiffMetadata } from './aiff-imported-metadata.ts';
 import { correctImportedRiffMetadata } from './riff-imported-metadata.ts';
 import { readImportedMetadataTags } from './imported-metadata-reader.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 const MAXIMUM_METADATA_STRING_LENGTH = 65_536;
 const MAXIMUM_METADATA_ARRAY_LENGTH = 512;
@@ -294,7 +296,7 @@ async function sha256Hex(bytes: Uint8Array): Promise<string> {
 }
 
 function dataRecord(value: unknown): Record<string, unknown> | null {
-	return value && typeof value === 'object' && !Array.isArray(value)
+	return isNonArrayObject(value)
 		? value as Record<string, unknown>
 		: null;
 }
@@ -306,7 +308,7 @@ function isMetadataRecord(value: ImportedMediaMetadataValue | undefined): value 
 function ownDataValue(record: Record<string, unknown> | null, key: string): unknown {
 	if (!record) return undefined;
 	const descriptor = Object.getOwnPropertyDescriptor(record, key);
-	return descriptor && Object.hasOwn(descriptor, 'value') ? descriptor.value : undefined;
+	return isDataPropertyDescriptor(descriptor) ? descriptor.value : undefined;
 }
 
 function defineRecordValue(

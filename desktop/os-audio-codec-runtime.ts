@@ -51,6 +51,7 @@ import {
 	type DesktopCodecTarget,
 } from '../src/common/editor/desktop-codec-provider-catalog.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isDataPropertyDescriptor } from '../src/common/foundation/data-property-descriptor.ts';
 
 export type OperatingSystemAudioCodecRuntimeTarget = DesktopCodecTarget | 'mac-x64';
 
@@ -413,6 +414,6 @@ function plainRecord(value: unknown): value is Record<PropertyKey, unknown> {
 	if (prototype !== Object.prototype && prototype !== null) return false;
 	return Reflect.ownKeys(Object.getOwnPropertyDescriptors(value)).every((key) => {
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		return descriptor !== undefined && Object.hasOwn(descriptor, 'value');
+		return isDataPropertyDescriptor(descriptor);
 	});
 }

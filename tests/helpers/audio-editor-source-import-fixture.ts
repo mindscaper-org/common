@@ -13,6 +13,7 @@ import {
 	VideoPreviewSourceGeometryTooLargeError,
 } from '../../src/common/editor/video-preview-capture-admission.ts';
 import { createFixtureArray } from './generated-fixture-arrays.ts';
+import { isNonArrayObject } from '../../src/common/foundation/non-array-object.ts';
 
 export type VideoFile = ImportVideoFileInput;
 
@@ -79,7 +80,7 @@ function isSourceAddCommand(value: unknown): value is Readonly<{
 	type: 'source/add';
 	source: Record<string, unknown> & { id: string };
 }> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+	if (!isNonArrayObject(value)) return false;
 	const command = value as Readonly<Record<string, unknown>>;
 	return command.type === 'source/add' && Boolean(command.source)
 		&& typeof command.source === 'object' && !Array.isArray(command.source)

@@ -43,6 +43,7 @@ import {
 	type LocalAssistanceSelectedVideoAuthority,
 } from '../local-assistance-selected-video.ts';
 import { sameJsonRepresentation } from '../../../../foundation/json-representation.ts';
+import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
 
 const EXTENSION_KEY = 'org.soundscaper.assistance-shot-boundaries-v1';
 const SHA256 = /^[a-f\d]{64}$/u;
@@ -405,18 +406,18 @@ function assertSameFence(left: AssistanceSelectionFence, right: AssistanceSelect
 }
 
 function dataRecord(value: unknown, label: string): DataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`The ${label} is invalid.`);
 	}
 	return value as DataRecord;
 }
 
 function dataRecordOrNull(value: unknown): DataRecord | null {
-	return value && typeof value === 'object' && !Array.isArray(value) ? value as DataRecord : null;
+	return isNonArrayObject(value) ? value as DataRecord : null;
 }
 
 function exactRecord(value: unknown, fields: readonly string[], label: string): DataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new TypeError(`The ${label} must be a plain record.`);
 	}

@@ -5,6 +5,7 @@ import { motionAeTextFontNames } from './motion-ae-text-font-references.ts';
 import type { MotionAsset } from './motion-asset.ts';
 import { freezeMotionValue, motionArray, motionDigest, motionId, motionInteger, motionRecord, motionString } from './motion-values.ts';
 import { isObjectValue } from '../foundation/object-value.ts';
+import { isDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 /** Inert source intent and original media links, carried by normal saved revisions and .mscape archives. */
 export interface MotionAeProjectCustody {
@@ -18,7 +19,7 @@ export interface MotionAeProjectCustody {
 export function admitMotionProjectCustody(value: unknown): void {
 	if (!isObjectValue(value)) return;
 	const field = Object.getOwnPropertyDescriptor(value, 'interchangeCustody');
-	if (field && Object.hasOwn(field, 'value')) admitMotionAeCustodyInput(field.value as unknown);
+	if (isDataPropertyDescriptor(field)) admitMotionAeCustodyInput(field.value as unknown);
 }
 
 export function normalizeMotionAeProjectCustody(value: unknown, assets: readonly MotionAsset[]): MotionAeProjectCustody {

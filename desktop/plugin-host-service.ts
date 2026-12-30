@@ -19,6 +19,7 @@ import type {
 	DesktopPluginRegistry,
 	PluginHostDescriptor,
 } from './plugin-registry.ts'
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export interface PluginStateBodyAuthority {
 	persist(bytes: Uint8Array): Readonly<{
@@ -424,7 +425,7 @@ function closedRecord<const Field extends string>(
 	fields: readonly Field[],
 	label: string,
 ): Readonly<Record<Field, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`${label} must be a plain record.`)
 	}

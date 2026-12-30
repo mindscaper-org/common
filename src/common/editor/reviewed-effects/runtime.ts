@@ -23,6 +23,7 @@ import {
 import { compileReviewedEffectWasm } from './wasm-abi.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 const WASM_PAGE_BYTES = 65_536;
 const MINIMUM_SAMPLE_RATE = 8_000;
@@ -234,8 +235,7 @@ function normalizeParameterValues(
 	const known = new Map(manifest.parameters.map((parameter) => [parameter.id, parameter]));
 	for (const key of Reflect.ownKeys(candidate)) {
 		const descriptor = Object.getOwnPropertyDescriptor(candidate, key);
-		if (typeof key !== 'string' || !known.has(key) || !descriptor?.enumerable
-			|| !Object.hasOwn(descriptor, 'value')) {
+		if (typeof key !== 'string' || !known.has(key) || !isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw reviewedEffectError('INPUT_LIMIT', `Unknown or invalid reviewed effect parameter: ${String(key)}.`);
 		}
 	}

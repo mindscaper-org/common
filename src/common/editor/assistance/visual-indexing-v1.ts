@@ -3,6 +3,7 @@
 /** Deterministic shot sampling and cross-modal search fusion for Milestone 7. */
 
 import { compareCodeUnits } from '../code-unit-order.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export const ASSISTANCE_SEARCH_RRF_K = 60;
 
@@ -166,7 +167,7 @@ function exactRecord<const Field extends string>(
 	fields: readonly Field[],
 	label: string,
 ): Record<Field, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`The ${label} must be a plain record.`);
 	}
 	const record = value as Record<string, unknown>;

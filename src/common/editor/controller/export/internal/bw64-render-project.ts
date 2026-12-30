@@ -4,6 +4,7 @@ import {
 	normalizeMixerGraphV21,
 	type MixerGraphV21,
 } from '../../../mixer-graph-v21.ts';
+import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
 
 interface Bw64RenderOptions {
 	readonly channelCount: unknown;
@@ -68,7 +69,7 @@ function positiveChannelCount(value: unknown): number {
 }
 
 function record(value: unknown, label: string): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${label} must be a record.`);
 	}
 	return value as Readonly<Record<string, unknown>>;

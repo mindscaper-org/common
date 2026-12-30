@@ -38,6 +38,7 @@ import type {
 } from './internal/take-cycle/take-cycle-recording-service-types.ts';
 import { takeCycleStableId as stableIdentity } from './take-cycle-value-validation.ts';
 import { requirePositiveSafeInteger as positiveSafeInteger } from '../../../foundation/safe-integer-range.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../../foundation/data-property-descriptor.ts';
 
 export type * from './internal/take-cycle/take-cycle-recording-service-types.ts';
 
@@ -494,7 +495,7 @@ function denseSnapshot<Value>(value: readonly Value[], name: string): readonly V
 	}
 	for (let index = 0; index < value.length; index += 1) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name} must contain only enumerable data items.`);
 		}
 	}

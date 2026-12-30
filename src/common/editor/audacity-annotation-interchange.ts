@@ -12,6 +12,7 @@ import { aup4GroupId } from './aup4-group-id.ts';
 import { createLabelTrack } from './project-media-factory.ts';
 import { withTimelineMarkerGroup } from './timeline-marker-groups.ts';
 import { requirePositiveSafeInteger as positiveSafeInteger } from '../foundation/safe-integer-range.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 const INVALID_ANNOTATION_NAME_TEXT = /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/gu;
 const xmlChildren = audacityXmlChildren as (node: unknown, name?: string | null) => unknown[];
@@ -221,7 +222,7 @@ export function audacityAnnotationExportOriginCrossing(annotation: TimelineAnnot
 	if (annotation.kind !== 'region' || annotation.anchor !== 'sample' || annotation.startFrame !== 0
 		|| typeof sampleRate !== 'number') return null;
 	const origin = annotation.opaqueExtensions.audacityOriginCrossing;
-	if (!origin || typeof origin !== 'object' || Array.isArray(origin)) return null;
+	if (!isNonArrayObject(origin)) return null;
 	const { id, sequenceId, sampleRate: importedRate, startSeconds, endSeconds } = origin as Record<string, unknown>;
 	if (id !== annotation.id || sequenceId !== annotation.sequenceId || importedRate !== sampleRate
 		|| typeof startSeconds !== 'number' || !Number.isFinite(startSeconds) || startSeconds >= 0

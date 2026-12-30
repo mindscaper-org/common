@@ -19,6 +19,7 @@ import {
 	inspectOperatingSystemMp3SourceProfile,
 } from './os-audio-codec-source-inspection.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isDataPropertyDescriptor } from '../src/common/foundation/data-property-descriptor.ts';
 
 export type OperatingSystemAudioCodecTarget = 'mac-arm64' | 'win-x64' | 'win-arm64';
 
@@ -504,7 +505,7 @@ function exactRecord(value: unknown, fields: readonly string[], label: string): 
 function dataProperty(value: unknown, name: string, label: string): unknown {
 	if (!value || typeof value !== 'object') throw new TypeError(`${label} is invalid.`);
 	const descriptor = Object.getOwnPropertyDescriptor(value, name);
-	if (!descriptor || !Object.hasOwn(descriptor, 'value')) throw new TypeError(`${label} is invalid.`);
+	if (!isDataPropertyDescriptor(descriptor)) throw new TypeError(`${label} is invalid.`);
 	return descriptor.value;
 }
 

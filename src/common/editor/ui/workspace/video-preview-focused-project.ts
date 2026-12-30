@@ -5,7 +5,7 @@ import { FRAMESCAPER_PROJECT_SCHEMA_FAMILY, isCurrentProjectSchemaIdentity } fro
 import { brandRuntimeProjectProjection, isRuntimeProjectProjection } from '../../runtime-clip-projection.ts';
 import { inheritTrackFolderMediaStateProjectionV12 } from '../../track-folder-media-runtime.ts';
 import { canonicalProjectForVideoPreviewSequence } from '../../video-preview-sequence-focus.ts';
-import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
+import { nonArrayRecordOrNull as record } from '../../../foundation/non-array-object.ts';
 export { focusedVideoPreviewSequenceId } from '../../video-preview-sequence-focus.ts';
 
 type Data = Readonly<Record<string, unknown>>;
@@ -27,10 +27,6 @@ export function focusVideoPreviewProjects<Canonical, Preview>(
 	const focusedPreview = inheritTrackFolderMediaStateProjectionV12(preview, scoped);
 	if (isRuntimeProjectProjection(preview)) brandRuntimeProjectProjection(focusedPreview);
 	return { canonicalProject: focusedCanonical, project: focusedPreview as Preview };
-}
-
-function record(value: unknown): Data | null {
-	return isNonArrayObject(value) ? value as Data : null;
 }
 
 function records(value: unknown): readonly Data[] {

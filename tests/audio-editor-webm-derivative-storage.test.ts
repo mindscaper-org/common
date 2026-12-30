@@ -7,6 +7,7 @@ import { VIDEO_PREVIEW_CAPTURE_MAXIMUM_ENCODED_BYTES } from '../src/common/edito
 import { projectDerivativeCacheInventoryRecord } from '../src/common/editor/storage/derivative-cache-entry.ts';
 import type { VideoDerivativeRepository } from '../src/common/editor/storage/video-derivative-repository.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 interface IndexedDBFixture {
 	open(name: string, version?: number): IDBOpenDBRequest;
@@ -132,5 +133,5 @@ async function storageFixture({ rejectBlobs = true } = {}) {
 	return { store, indexedDB, name, reopen, rows: () => indexedDB.records(name, 'videoDerivatives'),
 		seed: (value: unknown) => indexedDB.seedRecord(name, 'videoDerivatives', value) };
 }
-function isRecord(value: unknown): value is Record<string, unknown> { return Boolean(value) && typeof value === 'object' && !Array.isArray(value); }
+function isRecord(value: unknown): value is Record<string, unknown> { return isNonArrayObject(value); }
 function assertRecord(value: unknown): asserts value is Record<string, unknown> { assert(isRecord(value)); }

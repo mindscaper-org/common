@@ -4,7 +4,7 @@ import { isSequenceDropFrameRate, sequenceTimecodeFromFrameCount, sequenceTimeco
 import { multiplyRationals, type Rational } from './timeline-time.ts';
 import type { VideoSourceStartTimecode } from './video-source-characteristics.ts';
 import type { ExactSourceTime } from './video-source-timing-view.ts';
-import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { nonArrayRecordOrNull as record } from '../foundation/non-array-object.ts';
 
 export interface InterchangeCameraTimecode {
 	readonly frame: number;
@@ -37,9 +37,4 @@ export function interchangeCameraTimecode(source: Readonly<Record<string, unknow
 		seconds: Number(origin.seconds), frames: Number(origin.frames),
 	}, { num, den }, dropFrame);
 	return { frame, dropFrame, time: { numerator: BigInt(frame) * BigInt(den), denominator: BigInt(num) } };
-}
-
-function record(value: unknown): Readonly<Record<string, unknown>> | null {
-	return isNonArrayObject(value)
-		? value as Readonly<Record<string, unknown>> : null;
 }

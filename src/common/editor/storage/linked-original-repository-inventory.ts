@@ -10,6 +10,8 @@ import {
 import { readStoredLinkedOriginalProvisionalRootMatcher } from './linked-original-provisional-root.ts';
 import { linkedOriginalBindingKey } from './linked-original-schema.ts';
 import { request } from '../../media/indexeddb.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 export interface LinkedOriginalLocatorReference {
 	readonly kind: LinkedOriginalBinding['kind'];
@@ -269,7 +271,7 @@ function validateStoredBindingRecord(value: unknown, expectedKey: string): Linke
 }
 
 function closedRecord(value: unknown): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('A linked original stored binding record must be an object.');
 	}
 	const prototype = Object.getPrototypeOf(value) as unknown;
@@ -285,7 +287,7 @@ function closedRecord(value: unknown): Record<string, unknown> {
 	const output: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
 	for (const field of fields) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, field);
-		if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`Linked original stored binding record ${field} must be a data field.`);
 		}
 		output[field] = descriptor.value;

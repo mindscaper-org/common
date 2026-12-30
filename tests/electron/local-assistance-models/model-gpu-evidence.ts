@@ -5,7 +5,7 @@ import { lstat, readFile, readdir } from 'node:fs/promises';
 import { join } from 'node:path';
 
 import { expectedRuntimeArchiveFileNames } from './model-delivery-evidence.js';
-import { isObjectValue } from '../../../src/common/foundation/object-value.ts';
+import { isNonArrayObject } from '../../../src/common/foundation/non-array-object.ts';
 
 const MAXIMUM_RECORD_BYTES = 32_768;
 const MAXIMUM_RECORDS = 512;
@@ -127,7 +127,7 @@ function reviewRecord(value: unknown): ModelGpuEvidence {
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-	return isObjectValue(value) && !Array.isArray(value);
+	return isNonArrayObject(value);
 }
 
 function pair(modelId: string, familyId: string): string {

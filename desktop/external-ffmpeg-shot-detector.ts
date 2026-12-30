@@ -20,6 +20,7 @@ import {
 	superviseExternalFfmpegProcess,
 } from './external-ffmpeg-process-security.js';
 import { shouldDetachProcessTree, terminateProcessTree } from './process-tree-termination.js';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export interface ExternalFfmpegShotChildProcess {
 	readonly pid?: number;
@@ -308,7 +309,7 @@ function normalizeRequest(
 	value: ExternalFfmpegShotDetectionRequest,
 	workingDirectory: string,
 ): ExternalFfmpegShotDetectionRequest {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| !exactKeys(value, value.signal === undefined ? ['sourcePath'] : ['signal', 'sourcePath'])
 		|| typeof value.sourcePath !== 'string' || !isAbsolute(value.sourcePath)
 		|| value.sourcePath.length > 4_096 || value.sourcePath.includes('\0')
@@ -323,7 +324,7 @@ function normalizeRequest(
 }
 
 function verificationSignal(value: Readonly<{ readonly signal?: AbortSignal }>): AbortSignal | undefined {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| !exactKeys(value, value.signal === undefined ? [] : ['signal'])
 		|| value.signal !== undefined && !(value.signal instanceof AbortSignal)) {
 		throw detectorError('request-rejected', 'The external FFmpeg shot verification request is invalid.');
@@ -332,7 +333,7 @@ function verificationSignal(value: Readonly<{ readonly signal?: AbortSignal }>):
 }
 
 function normalizeLimits(value: Partial<ExternalFfmpegShotDetectorLimits> | undefined): ExternalFfmpegShotDetectorLimits {
-	if (value !== undefined && (!value || typeof value !== 'object' || Array.isArray(value)
+	if (value !== undefined && (!isNonArrayObject(value)
 		|| Object.keys(value).some((key) => !LIMIT_KEYS.has(key)))) {
 		throw new TypeError('External FFmpeg shot detector limits are invalid.');
 	}
@@ -342,7 +343,7 @@ function normalizeLimits(value: Partial<ExternalFfmpegShotDetectorLimits> | unde
 }
 
 function validateFactoryOptions(options: ExternalFfmpegShotDetectorOptions): void {
-	if (!options || typeof options !== 'object' || Array.isArray(options)
+	if (!isNonArrayObject(options)
 		|| Object.keys(options).some((key) => !OPTION_KEYS.has(key))
 		|| !isExternalFfmpegExecutablePairAdmission(options.pair)
 		|| typeof options.workingDirectory !== 'string' || !isAbsolute(options.workingDirectory)

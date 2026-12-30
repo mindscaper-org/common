@@ -4,7 +4,7 @@ import {
 	defaultVideoSourceColorInterpretationV1,
 	type VideoSourceColorInterpretationV1,
 } from './video-color-management-v27.ts';
-import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isNonArrayObject, nonArrayRecordOrNull } from '../foundation/non-array-object.ts';
 
 type UnreportedProvenanceV1 =
 	| 'default-source-assumption'
@@ -110,9 +110,7 @@ function normalizedTag(value: unknown): string {
 function colorRecord(characteristicsValue: unknown): Readonly<Record<string, unknown>> | null {
 	if (!isNonArrayObject(characteristicsValue)) return null;
 	const colour = (characteristicsValue as Readonly<Record<string, unknown>>).colour;
-	return isNonArrayObject(colour)
-		? colour as Readonly<Record<string, unknown>>
-		: null;
+	return nonArrayRecordOrNull(colour);
 }
 
 function record(value: unknown): Readonly<Record<string, unknown>> {

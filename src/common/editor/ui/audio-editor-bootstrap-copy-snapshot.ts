@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { editorCopyStringKeys, transferEditorCopyOrigin } from '../../i18n/editor-copy-origin.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 type CopyDataPropertyRequirement = 'own data property' | 'own enumerable data property';
 
@@ -19,7 +20,7 @@ export function snapshotBootstrapCopyFields(
 	const output: Record<string, unknown> = Object.create(null);
 	for (const key of keys as string[]) {
 		const descriptor = Object.getOwnPropertyDescriptor(record, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${label}.${key} must be an ${requirement}.`);
 		}
 		output[key] = descriptor.value;

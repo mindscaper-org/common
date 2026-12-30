@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
+
 export const MAXIMUM_WAVEFORM_VERTICAL_ZOOM = 8;
 
 export type WaveformRulerFormat = 'linear-db' | 'linear-amp' | 'logarithmic-db';
@@ -22,7 +24,7 @@ type PreferenceField = (typeof PREFERENCE_FIELDS)[number];
 export function normalizeWaveformDisplayPreferences(
 	value: unknown = DEFAULT_WAVEFORM_DISPLAY_PREFERENCES,
 ): WaveformDisplayPreferences {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('waveformDisplay must be a plain data object.');
 	}
 	const prototype = Object.getPrototypeOf(value) as unknown;

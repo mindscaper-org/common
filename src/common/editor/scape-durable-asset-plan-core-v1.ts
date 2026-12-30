@@ -25,6 +25,7 @@ import {
 	VIDEO_TIMING_ASSET_MAXIMUM_BYTES,
 	type VideoTimingAssetReference,
 } from './video-timing-asset-reference.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export const FRAMESCAPER_DURABLE_SCAPE_ASSET_KINDS = Object.freeze([
 	'framescaper-still', 'framescaper-freeze-render', 'framescaper-video-proxy',
@@ -333,7 +334,7 @@ function plannedReference(
 ): FramescaperDurableScapeAssetReference {
 	const source = record(asset.source, `${label} planned archive source`);
 	const referenceValue = source.archiveReference;
-	if (!referenceValue || typeof referenceValue !== 'object' || Array.isArray(referenceValue)) {
+	if (!isNonArrayObject(referenceValue)) {
 		throw new TypeError(`The ${label} planned archive asset lost its exact reference.`);
 	}
 	const referenceValueTyped = referenceValue as FramescaperDurableScapeAssetReference;
@@ -387,6 +388,6 @@ function positiveInteger(value: unknown, name: string): number {
 }
 
 function record(value: unknown, name: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} is missing.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${name} is missing.`);
 	return value as Record<string, unknown>;
 }

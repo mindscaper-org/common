@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
+
 type DataRecord = Record<string, unknown>;
 
 export const HOLD_TEMPO_MAXIMUM_EVENTS = 4_096;
@@ -13,7 +15,7 @@ export function assertHoldTempoMapWireKeys(value: DataRecord): void {
 	assertOnlyKeys(value, TEMPO_MAP_KEYS, 'tempoMap');
 	if (!Array.isArray(value.events)) return;
 	for (const [index, candidate] of value.events.entries()) {
-		if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) continue;
+		if (!isNonArrayObject(candidate)) continue;
 		assertOnlyKeys(candidate as DataRecord, TEMPO_EVENT_KEYS, `tempoMap event ${index}`);
 	}
 }

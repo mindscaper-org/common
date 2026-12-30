@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { ProjectDocument } from './project-document-types.ts';
-import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { nonArrayRecordOrNull as record } from '../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 /** Carry an ADM eligibility fence into a copy's independent revision history. */
@@ -22,8 +22,4 @@ export function duplicatedAdmRevision(source: ProjectDocument): Readonly<{ revis
 	// when that source was itself copied by an older version. Its next edit
 	// must not accidentally return the document to the old pristine revision.
 	return { revision: Math.max(revision, pristineRevision < Number.MAX_SAFE_INTEGER ? pristineRevision + 1 : revision) };
-}
-
-function record(value: unknown): Readonly<Record<string, unknown>> | null {
-	return isNonArrayObject(value) ? value as Readonly<Record<string, unknown>> : null;
 }

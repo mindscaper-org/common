@@ -6,7 +6,7 @@ import {
 	createTakeCompDocumentGroupsV17,
 	type TakeCompDocumentGroup,
 } from '../take-comp-document-v17.ts';
-import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { nonArrayRecordOrNull } from '../../foundation/non-array-object.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 
@@ -127,7 +127,7 @@ function emptyModel(): Readonly<TakeCompDialogModel> {
 }
 
 function dataRecord(value: unknown): DataRecord | null {
-	return isNonArrayObject(value) ? value as DataRecord : null;
+	return nonArrayRecordOrNull(value);
 }
 
 function dataRecords(value: unknown): readonly DataRecord[] {

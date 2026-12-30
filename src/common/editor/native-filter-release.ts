@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { iirReleaseBoundFrames, type NormalizedIirCoefficients } from './first-party-effects/standard/filters-coefficients.ts';
-import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { nonArrayRecordOrNull as record } from '../foundation/non-array-object.ts';
 import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 import { clampUpperFirst } from '../foundation/number-clamp.ts';
 
@@ -63,9 +63,4 @@ function parameterBounds(effect: NativeFilterEffect, parameterId: 'frequency' | 
 
 function appendValue(values: number[], value: unknown): void {
 	if (isFiniteNumber(value)) values.push(value);
-}
-
-function record(value: unknown): Readonly<Record<string, unknown>> | null {
-	return isNonArrayObject(value)
-		? value as Readonly<Record<string, unknown>> : null;
 }

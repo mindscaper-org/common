@@ -14,6 +14,7 @@ import type {
 	VideoSourceTimingView,
 } from '../../video-source-timing-view.ts';
 import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../../foundation/data-property-descriptor.ts';
 
 export interface ProductVideoExportPlan extends Readonly<Record<string, unknown>> {
 	readonly version: number;
@@ -200,7 +201,7 @@ export async function loadProductVideoExportStrategyOptions(options: unknown): P
 	if (!options || typeof options !== 'object' || !Object.hasOwn(options, 'loadProductVideoExportStrategy')) return options;
 	if (Object.hasOwn(options, 'productVideoExportStrategy')) throw new TypeError('Provide one product video export strategy authority.');
 	const descriptor = Object.getOwnPropertyDescriptor(options, 'loadProductVideoExportStrategy');
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value') || typeof descriptor.value !== 'function') throw new TypeError('Product video strategy loader must be an own enumerable data function.');
+	if (!isEnumerableDataPropertyDescriptor(descriptor) || typeof descriptor.value !== 'function') throw new TypeError('Product video strategy loader must be an own enumerable data function.');
 	const productVideoExportStrategy: unknown = await Reflect.apply(descriptor.value, options, []);
 	if (!resolveProductVideoExportStrategy({ productVideoExportStrategy })) throw new TypeError('Product video strategy loader returned no strategy.');
 	return Object.freeze({ ...options, productVideoExportStrategy });
@@ -231,7 +232,7 @@ export function captureProductVideoExportActiveSourceIds(
 		throw new TypeError('Product video export plan must be an object.');
 	}
 	const descriptor = Object.getOwnPropertyDescriptor(plan, 'activeSourceIds');
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')
+	if (!isEnumerableDataPropertyDescriptor(descriptor)
 		|| !Array.isArray(descriptor.value)
 		|| Object.getPrototypeOf(descriptor.value) !== Array.prototype
 		|| descriptor.value.length > 4_096) {
@@ -244,7 +245,7 @@ export function captureProductVideoExportActiveSourceIds(
 		const key = String(index);
 		allowed.add(key);
 		const entry = Object.getOwnPropertyDescriptor(descriptor.value, key);
-		if (!entry?.enumerable || !Object.hasOwn(entry, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(entry)) {
 			throw new TypeError('Product video export plan activeSourceIds must be a dense data array.');
 		}
 		const value = entry.value;
@@ -270,7 +271,7 @@ function captureSourceIdArray(value: unknown, name: string): readonly string[] {
 	const seen = new Set<string>();
 	for (let index = 0; index < value.length; index += 1) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`Product video export ${name} must be a dense data array.`);
 		}
 		const sourceId = descriptor.value;
@@ -298,7 +299,7 @@ function dataMethod(
 		throw new TypeError('Product video export strategy must be an object.');
 	}
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')
+	if (!isEnumerableDataPropertyDescriptor(descriptor)
 		|| typeof descriptor.value !== 'function') {
 		throw new TypeError(`Product video export strategy.${key} must be an own enumerable data function.`);
 	}

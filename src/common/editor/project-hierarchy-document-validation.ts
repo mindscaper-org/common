@@ -46,6 +46,7 @@ import {
 	validateTrackHierarchyV12,
 	type TrackNodeV12,
 } from './track-hierarchy-v12.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export interface ProjectHierarchyDocumentValidationOptions {
 	readonly limits?: Partial<AudioEditorProjectValidationLimits>;
@@ -215,7 +216,7 @@ function recordArray(value: unknown, name: string): readonly Record<string, unkn
 }
 
 function dataRecord(value: unknown, name: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}
 	return value as Record<string, unknown>;

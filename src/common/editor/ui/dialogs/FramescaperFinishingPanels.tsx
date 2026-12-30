@@ -274,7 +274,7 @@ export function sequenceIds(value: unknown): string[] {
 
 export function records(value: unknown): Array<Record<string, unknown>> {
 	return Array.isArray(value) ? value.filter((item): item is Record<string, unknown> => (
-		Boolean(item) && typeof item === 'object' && !Array.isArray(item)
+		isNonArrayObject(item)
 	)) : [];
 }
 

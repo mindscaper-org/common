@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+
 export const LOCAL_DIAGNOSTICS_ERROR_LIMIT = 32;
 
 export type LocalDiagnosticsErrorSource = 'controller' | 'workspace' | 'desktop';
@@ -83,7 +85,7 @@ function normalizeName(value: string | null): string | null {
 function ownDataString(value: unknown, key: string): string | null {
 	if ((typeof value !== 'object' && typeof value !== 'function') || value === null) return null;
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	return descriptor && Object.hasOwn(descriptor, 'value') && typeof descriptor.value === 'string'
+	return isDataPropertyDescriptor(descriptor) && typeof descriptor.value === 'string'
 		? descriptor.value
 		: null;
 }

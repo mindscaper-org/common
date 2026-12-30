@@ -22,6 +22,8 @@ import {
 	audioRenderedFallbackIntegritySelector,
 } from '../audio/audio-rendered-fallback-export.ts';
 import type { VideoRenderedFallbackDeliveryProjection } from '../../../source/playback-project-service.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
+import { isDataPropertyDescriptor } from '../../../../../foundation/data-property-descriptor.ts';
 
 interface VideoRenderedFallbackDeliveryService {
 	projectForVideoRenderedFallbackDelivery<Project extends object>(
@@ -190,7 +192,7 @@ function assertDeliveryProjection(
 			throw new TypeError('Inactive video rendered-fallback delivery retained a source root.');
 		}
 	} else {
-		if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) {
+		if (!isNonArrayObject(metadata)) {
 			throw new TypeError('Video rendered-fallback delivery returned invalid metadata.');
 		}
 		const typedMetadata = metadata as ProjectFeatureVideoRenderedFallbackMetadata;
@@ -205,7 +207,7 @@ function projectionDataProperty(
 	key: 'requiredVideoSourceIds' | 'videoRenderedFallback',
 ): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(projection, key);
-	if (!descriptor || !Object.hasOwn(descriptor, 'value')) {
+	if (!isDataPropertyDescriptor(descriptor)) {
 		throw new TypeError(`Video rendered-fallback delivery ${key} must be an own data property.`);
 	}
 	return descriptor.value;

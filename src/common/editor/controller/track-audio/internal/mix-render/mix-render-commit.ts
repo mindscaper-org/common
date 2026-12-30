@@ -18,6 +18,7 @@ import type {
 	ControllerSource,
 	ControllerTrack,
 } from '../../track-domain-types.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 export interface MixRenderRenderedOutput {
 	readonly targetTracks: readonly ControllerTrack[];
@@ -408,7 +409,6 @@ function topLevelFolderId(
 
 function records(value: unknown): Record<string, unknown>[] {
 	return Array.isArray(value)
-		? value.filter((entry): entry is Record<string, unknown> => Boolean(entry)
-			&& typeof entry === 'object' && !Array.isArray(entry))
+		? value.filter((entry): entry is Record<string, unknown> => isNonArrayObject(entry))
 		: [];
 }

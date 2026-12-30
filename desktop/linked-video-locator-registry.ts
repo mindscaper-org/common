@@ -21,6 +21,7 @@ import {
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 import { isFiniteNumber } from '../src/common/foundation/scalar-admission.ts';
+import { isEnumerableDataPropertyDescriptor } from '../src/common/foundation/data-property-descriptor.ts';
 
 export const LINKED_VIDEO_LOCATOR_REGISTRY_SCHEMA_VERSION = 2;
 export const MAX_PERSISTED_LINKED_VIDEO_LOCATORS = 128;
@@ -328,7 +329,7 @@ function closedRecord(
 	const output: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
 	for (const field of fields) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, field);
-		if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${label} ${field} must be an enumerable data field.`);
 		}
 		output[field] = descriptor.value;

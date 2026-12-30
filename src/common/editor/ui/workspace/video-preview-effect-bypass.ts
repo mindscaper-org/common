@@ -2,6 +2,7 @@
 
 import { PROJECT_FEATURE_CAPABILITY_IDS } from '../../project-feature-capabilities.ts';
 import type { ProjectFeatureVideoEffectBypassMetadata } from '../../project-feature-video-effect-bypass.ts';
+import { isDataPropertyDescriptor } from '../../../foundation/data-property-descriptor.ts';
 
 interface PreviewVideoEffect extends Readonly<Record<string, unknown>> {
 	readonly id?: unknown;
@@ -95,5 +96,5 @@ function dataString(value: PreviewVideoEffect, key: string): string | null {
 
 function dataValue(value: PreviewVideoEffect, key: string): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	return descriptor && Object.hasOwn(descriptor, 'value') ? descriptor.value : undefined;
+	return isDataPropertyDescriptor(descriptor) ? descriptor.value : undefined;
 }

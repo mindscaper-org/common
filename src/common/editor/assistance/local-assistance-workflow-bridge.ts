@@ -23,6 +23,7 @@ import {
 } from './workflow-custody-v1.ts';
 import { releaseLocalAssistancePreparedAudioWave } from
 	'../controller/assistance/local-assistance-audio-spool-release.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export const LOCAL_ASSISTANCE_WORKFLOW_UNAVAILABLE_REASONS = Object.freeze([
 	'workflow-runner-unavailable', 'stage-unavailable', 'model-unavailable',
@@ -423,7 +424,7 @@ function exactRecord(value: unknown, fields: readonly string[], label: string): 
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-	return Boolean(value) && typeof value === 'object' && !Array.isArray(value) && !ArrayBuffer.isView(value);
+	return isNonArrayObject(value) && !ArrayBuffer.isView(value);
 }
 
 function jobId(value: unknown): string {

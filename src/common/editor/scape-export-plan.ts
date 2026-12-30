@@ -32,6 +32,8 @@ import {
 	normalizeVideoTimingAssetReference,
 	type VideoTimingAssetReference,
 } from './video-timing-asset.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 const AUDIO_ENCODING = 'audio-f32le-chunks-v1';
 const PLACEHOLDER_SHA256 = '0'.repeat(64);
@@ -384,7 +386,7 @@ function expandedBytes(
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-	return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }
 
 function snapshotScapeExportProject(value: Record<string, unknown>): ScapeExportProject {
@@ -482,7 +484,7 @@ function snapshotScapeExportRecord(value: Record<string, unknown>, label: string
 	const snapshot = Object.create(null) as Record<string, unknown>;
 	for (const key of Object.keys(value)) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!descriptor || !Object.hasOwn(descriptor, 'value')) {
+		if (!isDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${label} property ${key} accessors are not supported by portable export.`);
 		}
 		Object.defineProperty(snapshot, key, {

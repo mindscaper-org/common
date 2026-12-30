@@ -37,6 +37,7 @@ import { normalizeVideoDeliveryAudioLayout } from './video-delivery-audio-layout
 import { resolveVideoCaptionCues } from './video-caption-cues.ts';
 import { resolveVideoCaptionDelivery } from './video-export-captions.js';
 import { resolveVideoBurnInStage } from './video-caption-burn-in.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 const DEFAULT_MAXIMUM_WIDTH = 1_280;
 const DEFAULT_MAXIMUM_HEIGHT = 720;
@@ -378,7 +379,7 @@ export function resolveVideoExportRange(project, requested = 'project') {
 		if (!runtimeProject?.loop?.enabled) throw new RangeError('The project loop is not enabled.');
 		startFrame = runtimeProject.loop.startFrame;
 		endFrame = runtimeProject.loop.endFrame;
-	} else if (requested && typeof requested === 'object' && !Array.isArray(requested)) {
+	} else if (isNonArrayObject(requested)) {
 		startFrame = requested.startFrame;
 		endFrame = requested.endFrame;
 	} else {

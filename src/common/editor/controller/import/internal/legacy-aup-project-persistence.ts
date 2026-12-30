@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { createLocalizedError } from '../../../../i18n/presentation-message.ts';
+import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
 
 
 type Awaitable<Value> = PromiseLike<Value> | Value;
@@ -151,5 +152,5 @@ function decodedSourceBytes(source: DecodedSourceAudio): number {
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-	return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }

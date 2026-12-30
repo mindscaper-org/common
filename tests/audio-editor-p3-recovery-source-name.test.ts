@@ -8,7 +8,7 @@ import { validateSoundscaperProject } from '../src/soundscaper/editor-project-va
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
-import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isRecordValue as record } from '../src/common/foundation/non-array-object.ts';
 
 type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 const samples = Float32Array.of(0.25, -0.25, 0.5, -0.5);
@@ -49,8 +49,4 @@ for (const name of [null, { damaged: true }, '   ', 'Voice.wav'] as const) {
 		assert.equal(inspection.candidates[0]?.status, name === 'Voice.wav' ? 'usable' : 'repairable');
 		if (name !== 'Voice.wav') assert.ok(result.changes.some(({ path }) => path === 'sources[0].name'));
 	});
-}
-
-function record(value: unknown): value is Record<string, unknown> {
-	return isNonArrayObject(value);
 }

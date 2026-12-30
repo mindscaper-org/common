@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
+
 export const WAVEFORM_VISUALIZATION_MINIMUM_CROSSOVER_HZ = 20;
 export const WAVEFORM_VISUALIZATION_MAXIMUM_CROSSOVER_HZ = 20_000;
 
@@ -25,7 +27,7 @@ type WaveformVisualizationPreferenceField =
 export function normalizeWaveformVisualizationPreferences(
 	value: unknown = DEFAULT_WAVEFORM_VISUALIZATION_PREFERENCES,
 ): WaveformVisualizationPreferences {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('waveformVisualization must be a plain data object.');
 	}
 	const prototype = Object.getPrototypeOf(value) as unknown;

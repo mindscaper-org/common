@@ -13,6 +13,7 @@ import type {
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange, requireSafeInteger as safeInteger } from '../foundation/safe-integer-range.ts';
 import { isNonEmptyString } from '../foundation/scalar-admission.ts';
+import { isDataPropertyDescriptor, isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export const VIDEO_RETIME_EXPORT_MAXIMUM_TOPOLOGY_RECORDS = 16_384;
 const MAXIMUM_EXACT_BITS = 4_096;
@@ -264,7 +265,7 @@ function closedRecord(
 	const result: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
 	for (const key of keys) {
 		const descriptor = Object.getOwnPropertyDescriptor(source, key);
-		if (typeof key !== 'string' || !descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (typeof key !== 'string' || !isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name}.${String(key)} must be an enumerable data property.`);
 		}
 		result[key] = descriptor.value;
@@ -277,7 +278,7 @@ function denseArray(value: unknown, name: string, maximumLength = Number.MAX_SAF
 		throw new TypeError(`${name} must be a standard dense data array.`);
 	}
 	const lengthDescriptor = Object.getOwnPropertyDescriptor(value, 'length');
-	const length = lengthDescriptor && Object.hasOwn(lengthDescriptor, 'value')
+	const length = isDataPropertyDescriptor(lengthDescriptor)
 		? lengthDescriptor.value : null;
 	if (!isSafeIntegerInRange(length, 0)) throw new TypeError(`${name} has an invalid length.`);
 	if (Number(length) > maximumLength) {
@@ -290,7 +291,7 @@ function denseArray(value: unknown, name: string, maximumLength = Number.MAX_SAF
 	const result: unknown[] = [];
 	for (let index = 0; index < Number(length); index += 1) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name} must contain enumerable data elements.`);
 		}
 		result.push(descriptor.value);

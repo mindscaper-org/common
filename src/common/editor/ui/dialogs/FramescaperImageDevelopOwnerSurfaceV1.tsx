@@ -13,6 +13,7 @@ import { photoDevelopMaskManagementCopy } from '../../../i18n/lightscaper-develo
 import { photoDevelopBrushMaskCopy } from '../../../i18n/lightscaper-develop-brush-mask-copy.ts';
 import AudioEditorDialogShell from '../AudioEditorDialogShell.tsx';
 import FramescaperImageDevelopSurfaceV1 from './FramescaperImageDevelopSurfaceV1.tsx';
+import { isDataPropertyDescriptor } from '../../../foundation/data-property-descriptor.ts';
 
 export interface FramescaperImageDevelopOwnerSurfacePropsV1 {
 	readonly controller: object;
@@ -169,7 +170,7 @@ function captureSession(value: Session): NativeSession {
 	}
 	if ([current, withOriginalFrame, apply, close].some(method => typeof method !== 'function')) throw new TypeError('Invalid selected image authoring owner.');
 	const saved = Object.getOwnPropertyDescriptor(value, 'develop');
-	if (!saved || !Object.hasOwn(saved, 'value') || saved.enumerable !== true) throw new TypeError('Selected image Develop must be an own data recipe.');
+	if (!isDataPropertyDescriptor(saved) || saved.enumerable !== true) throw new TypeError('Selected image Develop must be an own data recipe.');
 	const develop = normalizeImageDevelopStateThroughV4(saved.value);
 	let closing: Promise<void> | null = null;
 	return { value, develop,

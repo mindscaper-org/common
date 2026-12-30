@@ -1,5 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+
 export const SOUNDSCAPER_SOURCE_PROVENANCE_EXTENSION_VERSION = 1;
 const MAXIMUM_RECORDING_DEVICE_LABEL_LENGTH = 512;
 
@@ -70,7 +73,7 @@ function closedRecord(
 	name: string,
 	keys: readonly string[],
 ): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`${name} must be a plain JSON-compatible object.`);
 	}
@@ -78,7 +81,7 @@ function closedRecord(
 	for (const key of Reflect.ownKeys(value)) {
 		if (typeof key !== 'string' || !keys.includes(key)) throw new TypeError(`${name}.${String(key)} is not supported.`);
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name}.${key} must be an enumerable data property.`);
 		}
 	}

@@ -34,6 +34,8 @@ import {
 } from './timeline-annotation.ts';
 import type { EditorCommandProject } from './protocol.ts';
 import { nonNegativeSafeInteger, positiveSafeInteger, safeInteger } from './scalar-guards.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 type DataRecord = Record<string, unknown>;
 
@@ -518,7 +520,7 @@ function stableId(value: unknown, name: string): string {
 }
 
 function commandRecord(value: unknown, name: string): DataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
 	const prototype = Object.getPrototypeOf(value);
 	if (prototype !== Object.prototype && prototype !== null) throw new TypeError(`${name} must be a plain object.`);
 	return value as DataRecord;
@@ -532,7 +534,7 @@ function assertOnlyKeys(value: DataRecord, keys: readonly string[], name: string
 			throw new TypeError(`${name} contains an unsupported field: ${String(key)}.`);
 		}
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 		}
 		snapshot[key] = descriptor.value;

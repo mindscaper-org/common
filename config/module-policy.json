@@ -19,6 +19,7 @@
 				"tests/foundation-object-value.test.ts",
 				"tests/foundation-safe-integer-range.test.ts",
 				"tests/foundation-scalar-admission.test.ts",
+				"tests/foundation-data-property-descriptor.test.ts",
 				"tests/foundation-data-view.test.ts",
 				"tests/foundation-thrown-value-message.test.ts"
 			],
@@ -34,6 +35,7 @@
 				"src/common/foundation/abort-race.ts",
 				"src/common/foundation/array-admission.ts",
 				"src/common/foundation/closed-domain-value.ts",
+				"src/common/foundation/data-property-descriptor.ts",
 				"src/common/foundation/data-view.ts",
 				"src/common/foundation/json-representation.ts",
 				"src/common/foundation/non-array-object.ts",

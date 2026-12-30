@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 /** Deterministic TransNetV2 cut/dissolve probability postprocessing. */
 
 export const ASSISTANCE_TRANSNET_V2_THRESHOLD = 0.5;
@@ -151,7 +152,7 @@ function exactRecord<const Field extends string>(
 	fields: readonly Field[],
 	label: string,
 ): Record<Field, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`The ${label} must be a plain record.`);
 	}
 	const row = value as Record<string, unknown>;

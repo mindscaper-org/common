@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { captureDirectNativeStemArchiveContract } from './direct-native-stem-archive-plan.ts';
-import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
+import { nonArrayRecordOrNull as record } from '../../../../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../../../../foundation/safe-integer-range.ts';
 
 export const STEM_PIPELINE_ENCODED_ENTRY_LIMIT_BYTES = 32 * 1024 ** 2;
@@ -32,4 +32,3 @@ export function admitDirectStemPipeline(planValue: unknown, sourceValue: unknown
 	if (![retryPcmBytes, heapBytes, temporaryBytes].every(Number.isSafeInteger) || heapBytes > totalLimit) return null;
 	return Object.freeze({ heapBytes, temporaryBytes, entryBytes: contract.entryByteLength, retryPcmBytes });
 }
-function record(value: unknown): Readonly<Record<string, unknown>> | null { return isNonArrayObject(value) ? value as Readonly<Record<string, unknown>> : null; }

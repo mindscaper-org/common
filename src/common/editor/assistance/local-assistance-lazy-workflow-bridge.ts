@@ -3,6 +3,7 @@
 /** Lazy workflow projection kept separate from the primitive-operation bridge. */
 
 import type { LocalAssistanceWorkflowBridge } from './local-assistance-workflow-bridge.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export function lazyAssistanceWorkflowBridge(value: unknown): LocalAssistanceWorkflowBridge | null {
 	if (!isRecord(value)) return null;
@@ -76,6 +77,5 @@ export function lazyAssistanceWorkflowBridge(value: unknown): LocalAssistanceWor
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-	return Boolean(value) && typeof value === 'object'
-		&& !Array.isArray(value) && !ArrayBuffer.isView(value);
+	return isNonArrayObject(value) && !ArrayBuffer.isView(value);
 }

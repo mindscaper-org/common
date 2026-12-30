@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { isNonEmptyString } from '../foundation/scalar-admission.ts';
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 export const TRACK_FOLDER_V12_LIMITS = Object.freeze({
 	maximumFolders: 4_096,
 	maximumIdCodeUnits: 256,
@@ -199,7 +201,7 @@ function closedDataRecord(
 			throw new TypeError(`${name} contains an unsupported field: ${String(key)}.`);
 		}
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 		}
 		present.add(key);
@@ -224,7 +226,7 @@ function canonicalArray(value: unknown, name: string, maximumLength: number): re
 		const key = String(index);
 		allowed.add(key);
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name} must be a dense canonical array of enumerable data elements.`);
 		}
 		snapshot.push(descriptor.value);
@@ -238,7 +240,7 @@ function canonicalArray(value: unknown, name: string, maximumLength: number): re
 }
 
 function isPlainRecord(value: unknown): value is DataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+	if (!isNonArrayObject(value)) return false;
 	const prototype = Object.getPrototypeOf(value);
 	return prototype === Object.prototype || prototype === null;
 }

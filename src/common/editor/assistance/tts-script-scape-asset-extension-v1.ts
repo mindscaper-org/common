@@ -26,6 +26,7 @@ import {
 } from './assistance-asset-reference-v1.ts';
 import { createAssistanceTtsScriptBodyV1, type AssistanceTtsScriptBodyV1 } from
 	'./tts-script-body-publication-v1.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export const ASSISTANCE_TTS_SCRIPT_SCAPE_KIND_V1 = 'assistance-tts-script';
 export const ASSISTANCE_TTS_SCRIPT_SCAPE_ENCODING_V1 = 'canonical-json-v1';
@@ -363,7 +364,7 @@ function assertStoredMetadata(value: unknown, reference: Readonly<AssistanceTtsS
 }
 
 function importValidation(value: unknown): ImportValidation {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (value as Partial<ImportValidation>)[VALIDATION] !== true
 		|| !Array.isArray((value as Partial<ImportValidation>).groups)
 		|| !((value as Partial<ImportValidation>).descriptorByStorageKey instanceof Map)) {
@@ -391,7 +392,7 @@ function sameBytes(left: Uint8Array, right: Uint8Array): boolean {
 }
 
 function record(value: unknown, name: string): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be a record.`);
 	}
 	return value as Readonly<Record<string, unknown>>;

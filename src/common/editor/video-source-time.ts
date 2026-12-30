@@ -4,6 +4,7 @@ import { browserVideoFrameSeekSeconds } from './video-drawable-interval.ts';
 import { resolveRuntimeClipProjection, type RuntimeClipProject, type RuntimePersistedClip } from './runtime-clip-projection.ts';
 import { isVideoTimingIndexVerifiedForReference } from './video-timing-asset.ts';
 import { clamp as clampNumber } from '../foundation/number-clamp.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export const VIDEO_THUMBNAIL_BASE_INTERVAL_SECONDS = 5;
 export const VIDEO_THUMBNAIL_MINIMUM_SPACING_PIXELS = 80;
@@ -468,7 +469,7 @@ function boundedPosition(value: number, minimum: number, maximum: number, clamp:
 }
 
 function record(value: unknown, name: string): DataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
 	return value as DataRecord;
 }
 

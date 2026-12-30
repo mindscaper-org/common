@@ -15,6 +15,8 @@ import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 import { compareNumbersAscending } from '../../foundation/number-order.ts';
 import { requireNonNegativeSafeInteger as nonNegativeInteger } from '../../foundation/safe-integer-range.ts';
 import { compareCodeUnits } from '../code-unit-order.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 type DataRecord = Record<string, unknown>;
 type IdFactory = (prefix: string) => string;
@@ -475,7 +477,7 @@ function closedRecord(value: unknown, name: string, keys: ReadonlySet<string>): 
 	for (const key of actual) {
 		if (typeof key !== 'string' || !keys.has(key)) throw new TypeError(`${name} contains unsupported field ${String(key)}.`);
 		const descriptor = Object.getOwnPropertyDescriptor(result, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name}.${key} must be an enumerable data property.`);
 		}
 	}
@@ -491,7 +493,7 @@ function denseArray(value: unknown, name: string, maximum: number): unknown[] {
 }
 
 function record(value: unknown, name: string): DataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| ![Object.prototype, null].includes(Object.getPrototypeOf(value) as object | null)) {
 		throw new TypeError(`${name} must be a plain record.`);
 	}

@@ -13,6 +13,8 @@ import {
 } from '../runtime-clip-projection.ts';
 import { isTrackLockProjectSchema } from '../project-schema-version.ts';
 import { createRecursiveBinarySnapshotAuthority } from './recursive-binary-snapshot.ts';
+import { isDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 type DataRecord = Record<string, unknown>;
 type SnapshotValue = unknown;
@@ -478,14 +480,14 @@ function snapshotRecord(value: DataRecord): SnapshotValue {
 
 function dataValue(value: DataRecord, key: string): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor || !Object.hasOwn(descriptor, 'value')) {
+	if (!isDataPropertyDescriptor(descriptor)) {
 		throw new TypeError(`Track-lock snapshots require ${key} to be an own data property.`);
 	}
 	return descriptor.value;
 }
 
 function record(value: unknown, name: string): DataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
 	return value as DataRecord;
 }
 

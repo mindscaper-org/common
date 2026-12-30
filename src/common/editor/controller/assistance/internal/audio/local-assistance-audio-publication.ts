@@ -30,6 +30,7 @@ import {
 	type NormalizedLocalAssistanceAudioResult,
 } from './local-assistance-audio-result-custody.ts';
 import { sameJsonRepresentation } from '../../../../../foundation/json-representation.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 type DeriveSourceProvenance = typeof import('../../../../source-provenance-derivation.ts')['deriveSourceProvenance'];
 
@@ -446,15 +447,14 @@ function uniqueId(value: unknown, occupied: Set<string>): string {
 }
 
 function record(value: unknown, label: string): DataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`The ${label} must be a record.`);
 	}
 	return value as DataRecord;
 }
 
 function recordArray(value: unknown, label: string): readonly DataRecord[] {
-	if (!Array.isArray(value) || value.some((candidate) => !candidate
-		|| typeof candidate !== 'object' || Array.isArray(candidate))) {
+	if (!Array.isArray(value) || value.some((candidate) => !isNonArrayObject(candidate))) {
 		throw new TypeError(`The ${label} must be a record array.`);
 	}
 	return value as readonly DataRecord[];

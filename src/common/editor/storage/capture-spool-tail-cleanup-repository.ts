@@ -2,6 +2,8 @@
 import { encodeProjectIdKey, projectString } from '../project-validation-primitives.ts';
 import { captureSpoolStableText as stableText } from './capture-spool-validation.ts';
 import { sameJsonRepresentation } from '../../foundation/json-representation.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 const KEY_PREFIX = 'capture-spool-tail-cleanup-v1:';
 
@@ -121,14 +123,13 @@ function tailCleanupKey(value: CaptureSpoolTailCleanupIdentity): string {
 }
 
 function closedDataRecord(value: unknown, keys: readonly string[], name: string): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)
 		|| Reflect.ownKeys(value).length !== keys.length) throw new TypeError(`${name} must be a closed data record.`);
 	const result: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
 	for (const key of Reflect.ownKeys(value)) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (typeof key !== 'string' || !keys.includes(key) || !descriptor?.enumerable
-			|| !Object.hasOwn(descriptor, 'value')) throw new TypeError(`${name} has an invalid closed shape.`);
+		if (typeof key !== 'string' || !keys.includes(key) || !isEnumerableDataPropertyDescriptor(descriptor)) throw new TypeError(`${name} has an invalid closed shape.`);
 		result[key] = descriptor.value;
 	}
 	if (keys.some((key) => !Object.hasOwn(result, key))) throw new TypeError(`${name} has an invalid closed shape.`);

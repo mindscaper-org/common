@@ -16,6 +16,8 @@ import type {
 	LinkedVideoOriginalProjectReachabilityRepository,
 } from './linked-video-original-project-reachability-repository.ts';
 import type { ProjectPostCommitMaintenance } from './project-repository.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 interface CurrentProjectMaintenancePort {
 	maintainCurrentProject?(projectId: string, maintenance: ProjectPostCommitMaintenance): Promise<void>;
@@ -129,7 +131,7 @@ function projectSourceReferences(
 	const references: LinkedOriginalProjectSourceReference[] = [];
 	const keys = new Set<string>();
 	for (const candidate of value) {
-		if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) {
+		if (!isNonArrayObject(candidate)) {
 			throw new TypeError('A linked-original open-maintenance root is required.');
 		}
 		const fields = ['kind', 'sourceId'];
@@ -141,7 +143,7 @@ function projectSourceReferences(
 		const record = candidate as Readonly<Record<string, unknown>>;
 		for (const field of fields) {
 			const descriptor = Object.getOwnPropertyDescriptor(candidate, field);
-			if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+			if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 				throw new TypeError(`Linked-original open-maintenance ${field} must be an enumerable data field.`);
 			}
 		}

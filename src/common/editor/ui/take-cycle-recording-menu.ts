@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { isTakeCompProjectSchema } from '../project-schema-version.ts';
-import { isObjectValue } from '../../foundation/object-value.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 
@@ -88,7 +88,7 @@ function blocked(reason: TakeCycleStartBlockReason): Readonly<TakeCycleStartAdmi
 }
 
 function dataRecord(value: unknown): DataRecord | null {
-	return isObjectValue(value) && !Array.isArray(value)
+	return isNonArrayObject(value)
 		? value as DataRecord
 		: null;
 }

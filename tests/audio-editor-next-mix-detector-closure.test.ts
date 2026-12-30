@@ -10,7 +10,7 @@ import type { ControllerProject, ControllerTrack } from '../src/common/editor/co
 import { mixDetectorProject } from './helpers/next-mix-detector-project.ts';
 import { COPY, createAudioEditorController, createMemoryEngine, createMemoryRenderEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
-import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isRecordValue as record } from '../src/common/foundation/non-array-object.ts';
 
 type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 for (const kind of ['track', 'bus'] as const) for (const mixDown of [true, false]) test(`NP045: public ${mixDown ? 'combined' : 'individual'} print retains its ${kind} Gate detector`, async context => {
@@ -64,7 +64,3 @@ test('NP045: synthetic detector anchors cannot adopt authored programme edge aut
 		assert.deepEqual(snapshot.automationLanes, [], 'the silent output anchor stays silent while actual detector routes remain authored');
 	}
 });
-
-function record(value: unknown): value is Readonly<Record<string, unknown>> {
-	return isNonArrayObject(value);
-}

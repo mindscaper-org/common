@@ -5,6 +5,7 @@ import { isTimelineAnnotationProjectSchema } from './project-schema-version.ts';
 import { resolveRuntimeTimelineAnnotationsProjection } from './runtime-timeline-annotation-projection.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange, requireNonNegativeSafeInteger as nonNegativeFrame } from '../foundation/safe-integer-range.ts';
+import { isDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 
@@ -205,7 +206,7 @@ function plainRecord(value: unknown): DataRecord {
 
 function ownValue(record: object, key: string): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(record, key);
-	if (!descriptor || !Object.hasOwn(descriptor, 'value')) {
+	if (!isDataPropertyDescriptor(descriptor)) {
 		throw new RangeError(`A chapter must have its own ${key} value.`);
 	}
 	return descriptor.value as unknown;

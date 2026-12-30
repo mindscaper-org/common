@@ -18,6 +18,7 @@ import type {
 	LocalAssistanceVoiceActivityReview,
 } from './local-assistance-result-review.ts';
 import { sameJsonRepresentation } from '../../foundation/json-representation.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 const SNAPSHOT_FIELDS = Object.freeze(['operation', 'phase', 'fence', 'proposals'] as const);
 const PROPOSAL_FIELDS = Object.freeze(['id', 'kind', 'startFrame', 'endFrame', 'text'] as const);
@@ -191,7 +192,7 @@ function exactRecord<const Field extends string>(
 	fields: readonly Field[],
 	label: string,
 ): Record<Field, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`The ${label} must be a plain record.`);
 	}
 	const record = value as Record<string, unknown>;

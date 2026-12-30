@@ -8,6 +8,8 @@ import {
 	normalizeDesktopVideoCodecOperationPlan,
 } from './desktop-video-codec-operation-contract.js';
 import type { ExternalFfmpegVideoOperationService } from './external-ffmpeg-video-operation-service.js';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../src/common/foundation/data-property-descriptor.ts';
 
 export interface DesktopVideoCodecMainIpcChannels {
 	readonly desktopVideoCodecCapabilities: string;
@@ -145,7 +147,7 @@ function idRequest(value: unknown, action: string): string {
 }
 
 function closedRecord(value: unknown, fields: readonly string[], action: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null
 		|| Reflect.ownKeys(value).some((key) => typeof key !== 'string' || !fields.includes(key))
 		|| fields.some((key) => !Object.hasOwn(value, key))) {
@@ -153,7 +155,7 @@ function closedRecord(value: unknown, fields: readonly string[], action: string)
 	}
 	for (const key of fields) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`Desktop video IPC ${action} request must contain only data properties.`);
 		}
 	}

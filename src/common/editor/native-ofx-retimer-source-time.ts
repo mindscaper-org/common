@@ -7,6 +7,7 @@ import {
 } from './video-retime-exact-ordinal-authority.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export interface OfxRetimerSourceTimeV1 {
 	readonly parameter: 'SourceTime';
@@ -73,7 +74,7 @@ function closedRequest(value: unknown): Readonly<{
 	}
 	const read = (key: string): unknown => {
 		const descriptor = Object.getOwnPropertyDescriptor(record, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`OFX Retimer SourceTime request.${key} must be an enumerable data field.`);
 		}
 		return descriptor.value;

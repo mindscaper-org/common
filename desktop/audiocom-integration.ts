@@ -5,6 +5,7 @@ import { mkdir, readFile, rename, rm, writeFile } from 'node:fs/promises';
 import { dirname } from 'node:path';
 import { assertAudiocomAuthorizationUrl, assertAudiocomExternalProvider, assertAudiocomSelectedApiOrigin, type AudiocomExternalConfiguration, type AudiocomExternalProvider } from './audiocom-authorization.ts';
 import { assertAudiocomLinkUrl } from './audiocom-links.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export const AUDIOCOM_DESKTOP_PREFIX = '/_desktop/audiocom';
 const SESSION_TOKEN = /^[A-Za-z0-9_-]{32,128}$/u;
@@ -287,7 +288,7 @@ function validToken(value: unknown): string {
 	return value;
 }
 function isRecord(value: unknown): value is Record<string, unknown> {
-	return !!value && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }
 function failure(status: number, message: string): Response {
 	return Response.json({ error: { code: `desktop_proxy_${status}`, message } }, { status,

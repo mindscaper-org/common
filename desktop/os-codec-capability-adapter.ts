@@ -13,6 +13,7 @@ import {
 	type OperatingSystemDesktopCodecProviderOptions,
 } from '../src/common/editor/desktop-codec-provider-catalog.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isDataPropertyDescriptor } from '../src/common/foundation/data-property-descriptor.ts';
 
 export type OperatingSystemCodecImplementation =
 	| 'windows-media-foundation'
@@ -250,7 +251,7 @@ function inspectCanaryResult(
 }> {
 	if (!isNonArrayObject(value)) return malformedInspection(request.capability.id);
 	const statusDescriptor = Object.getOwnPropertyDescriptor(value, 'status');
-	if (!statusDescriptor || !Object.hasOwn(statusDescriptor, 'value')) return malformedInspection(request.capability.id);
+	if (!isDataPropertyDescriptor(statusDescriptor)) return malformedInspection(request.capability.id);
 	if (statusDescriptor.value === 'unavailable') {
 		let record: Record<string, unknown>;
 		try { record = closedRecord(value, UNAVAILABLE_FIELDS, 'OS codec unavailable canary result'); }

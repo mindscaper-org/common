@@ -4,6 +4,7 @@
 
 import type { AssistanceSemanticSearchSessionPortV1 } from
 	'./semantic-search-runtime-v1.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 const METHODS = Object.freeze(['open', 'authorize', 'revoke', 'query', 'cancelQuery'] as const);
 
@@ -38,6 +39,6 @@ export function lazyLocalAssistanceSemanticSearchBridge(
 }
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-	return Boolean(value && typeof value === 'object' && !Array.isArray(value)
+	return Boolean(isNonArrayObject(value)
 		&& !ArrayBuffer.isView(value) && Object.getPrototypeOf(value) === Object.prototype);
 }

@@ -1,11 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
-import { isObjectValue } from '../../foundation/object-value.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 /** Closed renderer-value validation shared by the native-services projections. */
 
 export function recordOrNull(value: unknown): Record<string, unknown> | null {
-	return isObjectValue(value) && !Array.isArray(value)
+	return isNonArrayObject(value)
 		? value as Record<string, unknown>
 		: null;
 }

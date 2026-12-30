@@ -31,6 +31,8 @@ import {
 	digestMediaContent,
 	MEDIA_CONTENT_DIGEST_CHUNK_BYTES,
 } from '../../media/content-digest.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isDataPropertyDescriptor, isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 export const LINKED_VIDEO_ORIGINAL_STORAGE_TYPE = 'linked-video-original-v1' as const;
 export const LINKED_VIDEO_PLAYBACK_VERIFY_CHUNK_BYTES = MEDIA_CONTENT_DIGEST_CHUNK_BYTES;
@@ -387,7 +389,7 @@ function snapshotValue(value: LinkedVideoOriginalSnapshot | null): Readonly<{
 	blob: unknown;
 	locatorRevision: string;
 }> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new Error('The linked video original is unavailable or changed.');
 	}
 	const keys = Reflect.ownKeys(value);
@@ -396,7 +398,7 @@ function snapshotValue(value: LinkedVideoOriginalSnapshot | null): Readonly<{
 	}
 	for (const key of keys) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!descriptor || !Object.hasOwn(descriptor, 'value')) {
+		if (!isDataPropertyDescriptor(descriptor)) {
 			throw new TypeError('A linked video original snapshot must use data fields.');
 		}
 	}
@@ -409,7 +411,7 @@ function snapshotValue(value: LinkedVideoOriginalSnapshot | null): Readonly<{
 }
 
 function playbackLeaseValue(value: LinkedVideoOriginalPlaybackLease): LinkedVideoOriginalPlaybackLease {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('A linked video original playback lease is required.');
 	}
 	const fields = ['locatorRevision', 'mediaUrl', 'byteLength', 'mimeType', 'readRange', 'release'];
@@ -419,7 +421,7 @@ function playbackLeaseValue(value: LinkedVideoOriginalPlaybackLease): LinkedVide
 	}
 	for (const field of fields) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, field);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError('A linked video original playback lease must use enumerable data fields.');
 		}
 	}
@@ -514,7 +516,7 @@ function linkedMetadata(binding: LinkedVideoOriginalBinding): ResolvedLinkedVide
 }
 
 function locatorReference(value: unknown): Readonly<LinkedVideoOriginalLocatorReference> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('A linked video locator reference is required.');
 	}
 	const fields = ['locatorId', 'locatorRevision'];
@@ -525,7 +527,7 @@ function locatorReference(value: unknown): Readonly<LinkedVideoOriginalLocatorRe
 	const output: Record<string, string> = Object.create(null) as Record<string, string>;
 	for (const field of fields) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, field);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')
+		if (!isEnumerableDataPropertyDescriptor(descriptor)
 			|| typeof descriptor.value !== 'string'
 			|| !/^[a-z0-9][a-z0-9_-]{15,127}$/iu.test(descriptor.value)) {
 			throw new TypeError(`Linked video ${field} is invalid.`);

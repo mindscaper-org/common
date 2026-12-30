@@ -1,18 +1,21 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isDataPropertyDescriptor } from '../../../../../foundation/data-property-descriptor.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
+
 /** No getters or custom array callbacks may mutate the selected identities mid-scan. */
 function dataArray(value: unknown): value is readonly unknown[] {
 	if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype
 		|| ['some', 'filter', 'map', 'includes', 'constructor', Symbol.iterator].some(key => Object.hasOwn(value, key))) return false;
 	for (let index = 0; index < value.length; index++) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
-		if (!descriptor || !Object.hasOwn(descriptor, 'value')) return false;
+		if (!isDataPropertyDescriptor(descriptor)) return false;
 	}
 	return true;
 }
 
 function ownData(value: unknown, key: string): PropertyDescriptor | null {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+	if (!isNonArrayObject(value)) return null;
 	const prototype = Object.getPrototypeOf(value) as unknown;
 	if (prototype !== Object.prototype && prototype !== null) return null;
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);

@@ -3,6 +3,7 @@
 import { AUDIO_EDITOR_HISTORY_LIMIT } from './history.js';
 import { editorHistoryProjects } from './retention.js';
 import { requirePositiveSafeInteger, requireNonNegativeSafeInteger } from '../foundation/safe-integer-range.ts';
+import { isDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 /** @template Value @param {Value} value @returns {Value} */
 export function clone(value) {
@@ -97,7 +98,7 @@ function freezeCandidates(value, knownImmutable) {
 		for (const key of Reflect.ownKeys(node)) {
 			if (typeof key !== 'string') return false;
 			const descriptor = Object.getOwnPropertyDescriptor(node, key);
-			if (!descriptor || !Object.hasOwn(descriptor, 'value') || !visit(descriptor.value)) return false;
+			if (!isDataPropertyDescriptor(descriptor) || !visit(descriptor.value)) return false;
 		}
 		visiting.delete(node);
 		visited.add(node);

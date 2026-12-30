@@ -8,7 +8,7 @@ import type { SourcePcmReadSession, SourceReadOptions } from '../../../../storag
 import type { ConsolidateAudioCacheStore } from './consolidate-linked-audio-cache.ts';
 import { cleanupConsolidation, withConsolidationCleanup, type ConsolidationFailure } from './consolidation-cleanup.ts';
 import { addDeliveryReportItem, createDeliveryReport, sealDeliveryReport, type DeliveryReport } from '../../../../delivery-report.ts';
-import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
+import { nonArrayRecordOrNull as record } from '../../../../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../../../../foundation/safe-integer-range.ts';
 import { thrownValueMessage } from '../../../../../foundation/thrown-value-message.ts';
 
@@ -168,9 +168,6 @@ async function verifyCopy(
 	}, () => copy.release());
 }
 
-function record(value: unknown): Record<string, unknown> | null {
-	return isNonArrayObject(value) ? value as Record<string, unknown> : null;
-}
 function records(value: unknown): Record<string, unknown>[] {
 	return Array.isArray(value) ? value.flatMap((entry) => { const result = record(entry); return result ? [result] : []; }) : [];
 }

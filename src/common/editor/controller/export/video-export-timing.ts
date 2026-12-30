@@ -16,6 +16,7 @@ import {
 import type { VideoTimingAssetReference } from '../../video-timing-asset.ts';
 import { createVideoExportTimingMap } from '../../video-export-timing-map.ts';
 import { requirePositiveSafeInteger as positiveSafeInteger } from '../../../foundation/safe-integer-range.ts';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 type ProjectLookup = (project: unknown, id: string) => unknown;
@@ -227,12 +228,12 @@ function assertTimingLoadCurrent(options: VideoExportTimingOptions): void {
 }
 
 function record(value: unknown, name: string): DataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
 	return value as DataRecord;
 }
 
 function recordMode(value: unknown): unknown {
-	return value && typeof value === 'object' && !Array.isArray(value)
+	return isNonArrayObject(value)
 		? (value as DataRecord).mode
 		: undefined;
 }

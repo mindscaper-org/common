@@ -17,6 +17,7 @@ import {
 	type RuntimeTimelineAnnotationProjection,
 } from './runtime-timeline-annotation-projection.ts';
 import { requireSafeInteger as safeInteger } from '../foundation/safe-integer-range.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export const RUNTIME_CLIP_PROJECTION_VERSION = 2;
 
@@ -256,7 +257,7 @@ function assertRuntimeClipAndTrackProjectionShape(project: RuntimeClipProject): 
 		const candidate = track as Readonly<Record<string, unknown>>;
 		if (candidate.type !== 'label' || !Array.isArray(candidate.labels)) continue;
 		for (const value of candidate.labels) {
-			if (!value || typeof value !== 'object' || Array.isArray(value)) {
+			if (!isNonArrayObject(value)) {
 				throw new TypeError('A resolved runtime projection requires projected labels.');
 			}
 			const label = value as Readonly<Record<string, unknown>>;
@@ -302,7 +303,7 @@ export function resolveRuntimeTrackProjection<Track extends object>(
 	return Object.freeze({
 		...track,
 		labels: Object.freeze(track.labels.map((value) => {
-			if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('A label must be an object.');
+			if (!isNonArrayObject(value)) throw new TypeError('A label must be an object.');
 			const label = value as Readonly<Record<string, unknown>>;
 			if (label.anchor !== 'musical') return label;
 			if (!project.tempoMap) throw new TypeError('A musical label requires project.tempoMap.');
@@ -459,7 +460,7 @@ function projectSequence(
 
 function rationalInput(value: unknown, name: string): RationalInput {
 	if (typeof value === 'number') return value;
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} is required.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${name} is required.`);
 	const candidate = value as Readonly<Record<string, unknown>>;
 	return { num: safeInteger(candidate.num, `${name}.num`), den: nonZeroSafeInteger(candidate.den, `${name}.den`) };
 }

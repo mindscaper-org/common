@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+
 const jsonCache = new WeakMap<object, string>();
 const envelopeCache = new WeakMap<object, string>();
 
@@ -28,7 +30,7 @@ function deeplyFrozen(value: object, seen = new Set<object>()): boolean {
 	seen.add(value);
 	return Reflect.ownKeys(value).every(key => {
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!descriptor || !Object.hasOwn(descriptor, 'value')) return false;
+		if (!isDataPropertyDescriptor(descriptor)) return false;
 		const child: unknown = descriptor.value;
 		return !child || typeof child !== 'object' || deeplyFrozen(child, seen);
 	});

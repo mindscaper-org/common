@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
+
 export interface SelectedLabelRef { readonly trackId: string; readonly labelId: string; }
 export interface SelectedLabelState {
 	selectedLabels?: readonly SelectedLabelRef[];
@@ -46,5 +48,5 @@ export function labelClipboardTarget(project: unknown, focusedTrackId: string | 
 }
 
 export function isRecord(value: unknown): value is Record<string, unknown> {
-	return Boolean(value && typeof value === 'object' && !Array.isArray(value));
+	return Boolean(isNonArrayObject(value));
 }

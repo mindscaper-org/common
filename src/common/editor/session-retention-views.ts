@@ -6,7 +6,7 @@ import { collectTakeGroupSourceIds } from './take-group-source-references.ts';
 import { collectAlternativeSourceIds } from './alternative-source-references.ts';
 import type { ProjectLinkedOriginalSourceReference } from './storage/project-publication-options.ts';
 import type { AudioEditorSessionClipboard } from './session-clipboard-codec.ts';
-import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { nonArrayRecordOrNull as record } from '../foundation/non-array-object.ts';
 
 interface SourceRoot { readonly id?: unknown; readonly kind?: unknown }
 interface ClipRoot { readonly sourceId?: unknown; readonly kind?: unknown }
@@ -95,10 +95,6 @@ export function collectSessionClipboardStorageKeys(
 		retainBody(sequence?.inventory);
 	}
 	return keys;
-}
-
-function record(value: unknown): Readonly<Record<string, unknown>> | null {
-	return isNonArrayObject(value) ? value as Readonly<Record<string, unknown>> : null;
 }
 
 function linkedOriginalKind(value: unknown): 'audio' | 'video' | null {

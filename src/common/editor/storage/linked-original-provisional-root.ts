@@ -16,6 +16,8 @@ import {
 	LINKED_ORIGINAL_PROVISIONAL_ROOT_STORE_NAME,
 	MAX_LINKED_ORIGINAL_PROVISIONAL_ROOTS,
 } from './linked-original-provisional-root-schema.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 export {
 	LINKED_ORIGINAL_PROVISIONAL_ROOT_PROJECT_INDEX_NAME,
@@ -289,7 +291,7 @@ function optionalStoredBinding(value: unknown, key: string): LinkedOriginalBindi
 }
 
 function storedBinding(value: unknown, expectedKey: string): LinkedOriginalBinding {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('A provisionally rooted linked original stored binding must be an object.');
 	}
 	const prototype = Object.getPrototypeOf(value) as unknown;
@@ -306,7 +308,7 @@ function storedBinding(value: unknown, expectedKey: string): LinkedOriginalBindi
 	const output: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
 	for (const field of fields) {
 		const descriptor = Object.getOwnPropertyDescriptor(record, field);
-		if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`Provisionally rooted linked original stored binding ${field} must be a data field.`);
 		}
 		output[field] = descriptor.value;
@@ -335,7 +337,7 @@ function frozenInventory(
 }
 
 function closedRootRecord(value: unknown): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('A linked original provisional root must be an object.');
 	}
 	const prototype = Object.getPrototypeOf(value) as unknown;
@@ -350,7 +352,7 @@ function closedRootRecord(value: unknown): Record<string, unknown> {
 	const output: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
 	for (const field of ROOT_FIELDS) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, field);
-		if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`Linked original provisional root ${field} must be an enumerable data field.`);
 		}
 		output[field] = descriptor.value;

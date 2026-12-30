@@ -27,6 +27,8 @@ import type { CurrentAudioEditorClipboardDescriptor } from './clipboard-command-
 import type {
 	AudioEditorClipboardAnnotation,
 } from './protocol.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 // foundation-edit-matrix: paste
 // foundation-edit-matrix: duplicate
@@ -404,7 +406,7 @@ function exactIdMap(value: unknown, expected: ReadonlySet<string>, name: string)
 	for (const key of keys) {
 		if (typeof key !== 'string' || !expected.has(key)) throw new TypeError(`${name} contains an unexpected source ID: ${String(key)}.`);
 		const descriptor = Object.getOwnPropertyDescriptor(candidate, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 		entries.push([key, canonicalId(descriptor.value, `${name}.${key}`)]);
 	}
 	for (const key of expected) if (!Object.hasOwn(candidate, key)) throw new TypeError(`${name}.${key} is required.`);
@@ -413,7 +415,7 @@ function exactIdMap(value: unknown, expected: ReadonlySet<string>, name: string)
 
 function ownDataValue(value: DataRecord, key: string, name: string): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 		throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;
@@ -439,7 +441,7 @@ function projectRecord(value: unknown): ClipboardAnnotationProject {
 }
 
 function dataRecord(value: unknown, name: string): DataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
 	return value as DataRecord;
 }
 

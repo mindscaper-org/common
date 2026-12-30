@@ -36,6 +36,7 @@ import {
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { requireNonNegativeSafeInteger as nonNegativeSafeInteger } from '../foundation/safe-integer-range.ts';
 import { isObjectValue } from '../foundation/object-value.ts';
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 interface ExportProject extends Readonly<Record<string, unknown>> {
 	readonly sampleRate?: unknown;
@@ -409,7 +410,7 @@ function closedRecord(
 			throw new TypeError(`${name} has an unsupported field.`);
 		}
 		const descriptor = Object.getOwnPropertyDescriptor(record, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name}.${key} must be an enumerable own data property.`);
 		}
 	}
@@ -418,7 +419,7 @@ function closedRecord(
 
 function dataProperty(value: object, key: string, name: string): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 		throw new TypeError(`${name}.${key} must be an enumerable own data property.`);
 	}
 	return descriptor.value;

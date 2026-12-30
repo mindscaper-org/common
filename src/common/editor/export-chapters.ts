@@ -7,7 +7,7 @@ import {
 	resolveRuntimeTimelineAnnotationsProjection,
 	type RuntimeTimelineAnnotationProject,
 } from './runtime-timeline-annotation-projection.ts';
-import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isNonArrayObject, nonArrayRecordOrNull } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
@@ -278,9 +278,7 @@ export function createExportChapterPlan<Plan extends DataRecord>(
 	// the whole delivery was derived at — in both the copy the writer embeds and
 	// the copy the encoding settings hold, which the direct writers compare.
 	const declared: unknown = output.bext;
-	const bext = isNonArrayObject(declared)
-		? declared as DataRecord
-		: null;
+	const bext = nonArrayRecordOrNull(declared);
 	const metadata = Object.hasOwn(output, 'metadata') ? { metadata: output.metadata } : {};
 	return Object.freeze({
 		...plan,

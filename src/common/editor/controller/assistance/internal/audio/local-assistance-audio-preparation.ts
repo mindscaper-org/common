@@ -11,6 +11,7 @@ import {
 } from './local-assistance-audio-geometry.ts';
 import { bindLocalAssistancePreparedAudioWaveRelease } from
 	'../../local-assistance-audio-spool-release.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 export { releaseLocalAssistancePreparedAudioWave } from
 	'../../local-assistance-audio-spool-release.ts';
@@ -135,7 +136,7 @@ async function openAudioWaveSpool(
 	expectedByteLength: number,
 	options: LocalAssistanceAudioWavePreparationOptionsV1,
 ): Promise<LocalAssistanceAudioWaveSpoolV1> {
-	if (!options || typeof options !== 'object' || Array.isArray(options)) {
+	if (!isNonArrayObject(options)) {
 		throw new TypeError('Assistance audio preparation options are invalid.');
 	}
 	const maximumInMemory = options.maximumInMemoryByteLength

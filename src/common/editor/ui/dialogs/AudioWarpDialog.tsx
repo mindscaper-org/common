@@ -19,8 +19,8 @@ import { useOwnedDialogOperation } from '../useOwnedDialogOperation.ts';
 import { useOperationFocusRecovery } from '../useOperationFocusRecovery.ts';
 import EditorMusicalTimeCodeProvider from '../EditorMusicalTimeCodeProvider.tsx';
 import EditorControlLabel from '../EditorControlLabel.tsx';
-import { isObjectValue } from '../../../foundation/object-value.ts';
 import { stringOr } from '../../../foundation/scalar-admission.ts';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 interface AudioWarpDialogActions {
 	view(): Readonly<{
@@ -413,7 +413,7 @@ function transientCountFromOutcome(value: unknown): number {
 }
 
 function dataRecord(value: unknown): Readonly<Record<string, unknown>> | null {
-	return isObjectValue(value) && !Array.isArray(value)
+	return isNonArrayObject(value)
 		? value as Readonly<Record<string, unknown>>
 		: null;
 }

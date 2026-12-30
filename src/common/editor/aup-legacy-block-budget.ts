@@ -3,6 +3,7 @@
 import { LegacyAupError } from './aup-legacy-xml.ts';
 import { dataViewOf } from '../foundation/data-view.ts';
 import { finiteNumberOr } from '../foundation/scalar-admission.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 const MIB = 1024 * 1024;
 const FLOAT32_BYTES = Float32Array.BYTES_PER_ELEMENT;
@@ -31,7 +32,7 @@ export const LEGACY_AUP_BLOCK_HARD_LIMITS: Readonly<LegacyAupBlockLimits> = Obje
 export function resolveLegacyAupBlockLimits(
 	overrides: Partial<LegacyAupBlockLimits> = {},
 ): Readonly<LegacyAupBlockLimits> {
-	if (!overrides || typeof overrides !== 'object' || Array.isArray(overrides)) {
+	if (!isNonArrayObject(overrides)) {
 		throw new TypeError('Legacy AUP block limits must be an object.');
 	}
 	for (const name of Object.keys(overrides)) {

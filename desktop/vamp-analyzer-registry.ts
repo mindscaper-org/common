@@ -7,8 +7,8 @@ import {
 	admitVampAnalyzerDescriptor,
 	type VampAnalyzerDescriptor,
 } from './vamp-analyzer-contract.ts';
-import { isObjectValue } from '../src/common/foundation/object-value.ts';
 import { thrownValueMessage } from '../src/common/foundation/thrown-value-message.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export const VAMP_ANALYZER_COMPATIBILITY = Object.freeze([
 	'compatible', 'incompatible-platform', 'incompatible-architecture',
@@ -372,7 +372,7 @@ function exactPath(value: unknown, platform: 'darwin' | 'linux' | 'win32'): stri
 function closedRecord<const Keys extends readonly string[]>(
 	value: unknown, keys: Keys, label: string,
 ): Record<Keys[number], unknown> {
-	if (!isObjectValue(value) || Array.isArray(value)) throw new TypeError(`${label} must be a record.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${label} must be a record.`);
 	const prototype = Object.getPrototypeOf(value) as unknown;
 	if (prototype !== Object.prototype && prototype !== null) throw new TypeError(`${label} must be a plain record.`);
 	for (const property of Object.values(Object.getOwnPropertyDescriptors(value))) {

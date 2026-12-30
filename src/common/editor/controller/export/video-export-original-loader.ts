@@ -1,5 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../../foundation/data-property-descriptor.ts';
+
 type Awaitable<Value> = PromiseLike<Value> | Value;
 type DataRecord = Readonly<Record<string, unknown>>;
 
@@ -77,7 +80,7 @@ function projectVideoSource(project: unknown, sourceId: string): DataRecord | nu
 }
 
 function nullableRecord(value: unknown): DataRecord | null {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+	if (!isNonArrayObject(value)) return null;
 	const prototype = Object.getPrototypeOf(value);
 	return prototype === Object.prototype || prototype === null ? value as DataRecord : null;
 }
@@ -90,7 +93,7 @@ function dataRecord(value: unknown, name: string): DataRecord {
 
 function dataProperty(record: DataRecord, key: string, name: string): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(record, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 		throw new TypeError(`${name}.${key} must be an own data property.`);
 	}
 	return descriptor.value;

@@ -14,6 +14,7 @@ import {
 } from './opfs-sync-worker-protocol.ts';
 import { isFiniteNumber, stringOr } from '../../foundation/scalar-admission.ts';
 import { byteViewOf } from '../../foundation/data-view.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export { MAXIMUM_OPFS_SYNC_CHUNK_BYTES } from './opfs-sync-worker-protocol.ts';
 
@@ -420,7 +421,7 @@ function writeOperation(value: unknown): OpfsSyncOperationId {
 }
 
 function requestRecord(value: unknown): WorkerRequest {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('An OPFS worker request object is required.');
 	}
 	return value as WorkerRequest;

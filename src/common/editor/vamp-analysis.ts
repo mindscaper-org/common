@@ -8,6 +8,8 @@ import { bytesToHex } from '@noble/hashes/utils.js';
 import { roundRational, type TimeRoundingPolicy } from './timeline-time.ts';
 import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 import { sameJsonRepresentation } from '../foundation/json-representation.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export const VAMP_ANALYSIS_SCHEMA_VERSION = 1;
 export const VAMP_ANALYSIS_CACHE_KEY_PREFIX = 'vamp-analysis-v1:';
@@ -436,13 +438,13 @@ function uniqueStrings(value: unknown, name: string, maximum: number): readonly 
 }
 
 function closedRecord(value: unknown, keys: ReadonlySet<string>, name: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
 	const prototype = Object.getPrototypeOf(value) as unknown;
 	if (prototype !== Object.prototype && prototype !== null) throw new TypeError(`${name} must be a plain object.`);
 	for (const key of Reflect.ownKeys(value)) {
 		if (typeof key !== 'string' || !keys.has(key)) throw new RangeError(`Unknown ${name} property ${String(key)}.`);
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name} property ${key} must be an enumerable data property.`);
 		}
 	}

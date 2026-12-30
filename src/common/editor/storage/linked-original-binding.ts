@@ -4,6 +4,7 @@ import { linkedOriginalCanonicalIdentity } from './linked-original-schema.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 import { requirePositiveSafeInteger as positiveSafeIntegerField } from '../../foundation/safe-integer-range.ts';
 import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 export const LINKED_ORIGINAL_BINDING_SCHEMA_VERSION = 2 as const;
 export const LEGACY_LINKED_VIDEO_ORIGINAL_BINDING_SCHEMA_VERSION = 1 as const;
@@ -402,7 +403,7 @@ function closedDataRecordForFields(
 
 function dataField(record: Record<string, unknown>, field: string): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(record, field);
-	if (!descriptor || !descriptor.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 		throw new TypeError(`Linked original ${field} must be an enumerable data field.`);
 	}
 	return descriptor.value;

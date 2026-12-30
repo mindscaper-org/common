@@ -6,6 +6,7 @@ import {
 } from './capture-spool-validation.ts';
 import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 import { sameJsonRepresentation } from '../../foundation/json-representation.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 const KEY_PREFIX = 'framescaper-capture-spool-append-intent-v1:';
 
@@ -157,7 +158,7 @@ function appendIntentKey(value: CaptureSpoolAppendIdentity): string {
 }
 
 function exactDataRecord(value: unknown, keys: readonly string[], name: string): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`${name} must be a data record.`);
 	}

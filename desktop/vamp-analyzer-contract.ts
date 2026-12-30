@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { isFiniteNumber } from '../src/common/foundation/scalar-admission.ts';
-import { isObjectValue } from '../src/common/foundation/object-value.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 /**
  * Closed, pathless Vamp analyzer wire values. Native analyzer code is not an
  * audio effect: it consumes a finite PCM stream and returns timestamped
@@ -395,7 +395,7 @@ function closedRecord<const Keys extends readonly string[]>(
 }
 
 function openRecord(value: unknown, label: string): Record<string, unknown> {
-	if (!isObjectValue(value) || Array.isArray(value)) throw new TypeError(`${label} must be a record.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${label} must be a record.`);
 	const prototype = Object.getPrototypeOf(value) as unknown;
 	if (prototype !== Object.prototype && prototype !== null) throw new TypeError(`${label} must be a plain record.`);
 	for (const property of Object.values(Object.getOwnPropertyDescriptors(value))) {

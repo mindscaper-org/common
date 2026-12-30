@@ -9,6 +9,7 @@ import type {
 import { ASSISTANCE_VISUAL_MAXIMUM_SOURCE_DIMENSION } from './visual-frame-pack-v2.ts';
 import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 import { compareCodeUnits as compareText } from '../code-unit-order.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export const ASSISTANCE_SUBJECT_TRACKING_SCHEMA_VERSION = 1 as const;
 export const ASSISTANCE_SUBJECT_TRACKING_SAMPLES_PER_SECOND = 2 as const;
@@ -439,7 +440,7 @@ function exactRecord<const Field extends string>(
 	fields: readonly Field[],
 	label: string,
 ): Record<Field, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new TypeError(`The ${label} must be a plain record.`);
 	}

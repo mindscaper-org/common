@@ -9,6 +9,8 @@ import {
 	PROJECT_SCHEMA_VERSION,
 	readProjectSchemaIdentity,
 } from './project-schema-identity.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 const MAXIMUM_CAPTURE_STREAMS = 4;
 const MAXIMUM_PAUSE_SPANS = 4_096;
@@ -373,7 +375,7 @@ function dataRecord(
 	name: string,
 	allowedKeys?: readonly string[],
 ): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype
 			&& Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`${name} must be a closed data record.`);
@@ -382,8 +384,7 @@ function dataRecord(
 	const result: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
 	for (const key of Reflect.ownKeys(source)) {
 		const descriptor = Object.getOwnPropertyDescriptor(source, key);
-		if (typeof key !== 'string' || !descriptor?.enumerable
-			|| !Object.hasOwn(descriptor, 'value')) {
+		if (typeof key !== 'string' || !isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name}.${String(key)} must be an enumerable data property.`);
 		}
 		result[key] = descriptor.value;

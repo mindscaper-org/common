@@ -4,6 +4,8 @@
 
 import { compareCodeUnits } from '../code-unit-order.ts';
 import type { ProjectDocument } from './project-repository.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 export interface ProjectRevisionRecord {
 	readonly key: string;
@@ -72,15 +74,15 @@ export function asRecord(value: unknown): Record<string, unknown> | null {
 }
 
 export function storedProjectId(value: unknown): unknown {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+	if (!isNonArrayObject(value)) return null;
 	const descriptor = Object.getOwnPropertyDescriptor(value, 'projectId');
-	return descriptor && Object.hasOwn(descriptor, 'value') ? descriptor.value : null;
+	return isDataPropertyDescriptor(descriptor) ? descriptor.value : null;
 }
 
 export function storedCreationFence(value: unknown): string | null {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+	if (!isNonArrayObject(value)) return null;
 	const descriptor = Object.getOwnPropertyDescriptor(value, 'creationFence');
-	return descriptor && Object.hasOwn(descriptor, 'value') && typeof descriptor.value === 'string'
+	return isDataPropertyDescriptor(descriptor) && typeof descriptor.value === 'string'
 		? descriptor.value
 		: null;
 }

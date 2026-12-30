@@ -14,6 +14,7 @@ import {
 } from '../../../vamp-analysis.ts';
 import { isFiniteNumber } from '../../../../foundation/scalar-admission.ts';
 import { isObjectValue } from '../../../../foundation/object-value.ts';
+import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
 
 const BRIDGE_METHODS = Object.freeze([
 	'listNativeVampAnalyzers', 'startNativeVampAnalyzer', 'configureNativeVampAnalyzer',
@@ -393,7 +394,7 @@ function exactRecord<const Keys extends readonly string[]>(
 }
 
 function record(value: unknown, label: string): Record<string, unknown> {
-	if (!isObjectValue(value) || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${label} must be a record.`);
 	}
 	return value as Record<string, unknown>;

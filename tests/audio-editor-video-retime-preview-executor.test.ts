@@ -6,6 +6,7 @@ import test from 'node:test';
 import { createVideoRetimePreviewExecutor } from '../src/common/editor/video-retime-preview-executor.ts';
 import type { VideoRetimeFrameDescriptor } from '../src/common/editor/video-retime-frame-dispatch.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { isDataPropertyDescriptor } from '../src/common/foundation/data-property-descriptor.ts';
 
 interface VideoRetimePreviewMediaPort {
 	pause(): void;
@@ -512,7 +513,7 @@ function assertDeepFrozen(value: unknown, seen = new Set<object>()): void {
 	assert.equal(Object.isFrozen(value), true);
 	for (const key of Reflect.ownKeys(value)) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (descriptor && Object.hasOwn(descriptor, 'value')) assertDeepFrozen(descriptor.value, seen);
+		if (isDataPropertyDescriptor(descriptor)) assertDeepFrozen(descriptor.value, seen);
 	}
 }
 function greatestCommonDivisor(left: bigint, right: bigint): bigint {

@@ -19,6 +19,8 @@ import {
 } from './video-source-timing-view.ts';
 import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 import { requireSafeInteger as safeInteger } from '../foundation/safe-integer-range.ts';
+import { isDataPropertyDescriptor, isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export interface VideoRetimeFrameClipSnapshot {
 	readonly id: string;
@@ -369,7 +371,7 @@ function snapshotDenseArray<Value>(
 		const key = String(index);
 		if (!keySet.has(key)) throw new TypeError(`${name} must be dense.`);
 		const descriptor = Object.getOwnPropertyDescriptor(array, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name}[${key}] must be an enumerable data property, not an accessor.`);
 		}
 		result.push(snapshotItem(descriptor.value, `${name}[${key}]`));
@@ -382,7 +384,7 @@ function snapshotDenseArrayLength(value: unknown, name: string, maximumLength: n
 		throw new TypeError(`${name} must be a standard dense array.`);
 	}
 	const lengthDescriptor = Object.getOwnPropertyDescriptor(value, 'length');
-	if (!lengthDescriptor || !Object.hasOwn(lengthDescriptor, 'value')
+	if (!isDataPropertyDescriptor(lengthDescriptor)
 		|| !Number.isSafeInteger(lengthDescriptor.value) || Number(lengthDescriptor.value) < 0) {
 		throw new TypeError(`${name}.length must be an own data property.`);
 	}
@@ -407,7 +409,7 @@ function snapshotClosedRecord(
 	const snapshot: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
 	for (const key of keys) {
 		const descriptor = Object.getOwnPropertyDescriptor(record, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name}.${String(key)} must be an enumerable data property, not an accessor.`);
 		}
 		snapshot[String(key)] = descriptor.value;
@@ -423,7 +425,7 @@ function snapshotRequiredProperties(
 	const snapshot: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
 	for (const key of keys) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name}.${key} must be an own enumerable data property, not an accessor.`);
 		}
 		snapshot[key] = descriptor.value;
@@ -439,7 +441,7 @@ function frameClipSnapshotState(value: unknown): VideoRetimeFrameClipSnapshotSta
 }
 
 function plainRecord(value: unknown, name: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be a plain record.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be a plain record.`);
 	const prototype = Object.getPrototypeOf(value);
 	if (prototype !== Object.prototype && prototype !== null) throw new TypeError(`${name} must have a plain record prototype.`);
 	return value as Record<string, unknown>;

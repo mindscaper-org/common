@@ -6,6 +6,7 @@ import { SaxesParser } from 'saxes';
 import { decodeBomMarkedUtf16 } from './bom-marked-text.ts';
 import { confirmFileSizeWarning, type FileSizeWarningOptions } from './controller/shared/file-size-warning.ts';
 import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export interface LegacyAupXmlLimits {
 	readonly maximumBytes: number;
@@ -50,7 +51,7 @@ export class LegacyAupError extends Error {
 export function resolveLegacyAupXmlLimits(
 	overrides: Partial<LegacyAupXmlLimits> = {},
 ): Readonly<LegacyAupXmlLimits> {
-	if (!overrides || typeof overrides !== 'object' || Array.isArray(overrides)) {
+	if (!isNonArrayObject(overrides)) {
 		throw new TypeError('Legacy AUP XML parse limits must be an object.');
 	}
 	for (const name of Object.keys(overrides)) {

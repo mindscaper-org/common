@@ -1,5 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
+
 export interface ProjectTrackLock extends Readonly<Record<string, unknown>> {
 	readonly locked: boolean;
 }
@@ -18,7 +21,7 @@ export function validateProjectTrackLocks(
 		const name = `project.tracks[${index}]`;
 		const track = dataRecord(value, name);
 		const descriptor = Object.getOwnPropertyDescriptor(track, 'locked');
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name}.locked must be an own enumerable data property.`);
 		}
 		if (typeof descriptor.value !== 'boolean') {
@@ -38,7 +41,7 @@ function dataArray(
 }
 
 function dataRecord(value: unknown, name: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}
 	return value as Record<string, unknown>;
@@ -46,7 +49,7 @@ function dataRecord(value: unknown, name: string): Record<string, unknown> {
 
 function dataValue(value: Record<string, unknown>, key: string, name: string): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 		throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;

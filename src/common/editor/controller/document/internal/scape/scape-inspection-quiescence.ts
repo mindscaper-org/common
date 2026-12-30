@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
+
 export const SCAPE_INSPECTION_CAPACITY_CODE = 'SCAPE_INSPECTION_CAPACITY' as const;
 export const SCAPE_INSPECTION_SETTLEMENT_TIMEOUT_CODE = 'SCAPE_INSPECTION_SETTLEMENT_TIMEOUT' as const;
 
@@ -86,7 +88,7 @@ type InspectionWaitResult = Readonly<
 export function resolveScapeInspectionQuiescenceLimits(
 	overrides: Partial<ScapeInspectionQuiescenceLimits> = {},
 ): Readonly<ScapeInspectionQuiescenceLimits> {
-	if (!overrides || typeof overrides !== 'object' || Array.isArray(overrides)) {
+	if (!isNonArrayObject(overrides)) {
 		throw new TypeError('Scape inspection quiescence limits must be an object.');
 	}
 	for (const name of Object.keys(overrides)) {
@@ -113,7 +115,7 @@ export function resolveScapeInspectionQuiescenceLimits(
 export function createScapeInspectionQuiescence(
 	options: ScapeInspectionQuiescenceOptions = {},
 ): ScapeInspectionQuiescence {
-	if (!options || typeof options !== 'object' || Array.isArray(options)) {
+	if (!isNonArrayObject(options)) {
 		throw new TypeError('Scape inspection quiescence options must be an object.');
 	}
 	const limits = resolveScapeInspectionQuiescenceLimits(

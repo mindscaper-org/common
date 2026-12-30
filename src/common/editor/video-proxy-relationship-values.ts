@@ -1,5 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+
 /** Descriptor-safe value helpers owned by the dormant proxy relationship seam. */
 export function closedDataRecord(
 	value: unknown,
@@ -7,7 +10,7 @@ export function closedDataRecord(
 	name: string,
 	required: readonly string[] = allowed,
 ): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be a closed object.`);
 	}
 	const prototype = Object.getPrototypeOf(value);
@@ -26,7 +29,7 @@ export function closedDataRecord(
 }
 
 export function dataRecord(value: unknown, name: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}
 	return value as Record<string, unknown>;
@@ -42,7 +45,7 @@ export function deepFreeze<Value>(value: Value, seen = new Set<object>()): Value
 
 export function dataProperty(value: Record<string, unknown>, key: string, name: string): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 		throw new TypeError(`${name}.${key} must be an own enumerable data property, not an accessor.`);
 	}
 	return descriptor.value;
@@ -63,7 +66,7 @@ export function dataArrayProperty(
 	const result: unknown[] = [];
 	for (let index = 0; index < Number(length); index += 1) {
 		const descriptor = Object.getOwnPropertyDescriptor(raw, String(index));
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name}[${index}] must be an enumerable data property.`);
 		}
 		result.push(descriptor.value);

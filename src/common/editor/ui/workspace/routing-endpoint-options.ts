@@ -4,7 +4,7 @@ import type { StripRef } from '../../parameter-address.ts';
 import { effectSupportsExplicitSidechain } from '../../effect-explicit-sidechain-capability.ts';
 import { SOUNDSCAPER_ROUTING_GRAPH_COPY, type SoundscaperRoutingGraphCopy } from './soundscaper-routing-graph-copy.ts';
 import { formatLocalizedTemplate } from '../localization-template.ts';
-import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
+import { nonArrayRecordOrNull } from '../../../foundation/non-array-object.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 export interface RoutingEndpointOption<Endpoint> { readonly value: string; readonly label: string; readonly endpoint: Endpoint }
@@ -42,5 +42,5 @@ function pushSidechains(options: RoutingEndpointOption<MixerEdgeV21['destination
 function audioTracks(projectValue: unknown): readonly { id: string; name: string; effects: readonly DataRecord[] }[] {
 	return records(record(projectValue)?.tracks).flatMap(track => track.type === 'audio' && typeof track.id === 'string' && track.id.length > 0 ? [{ id: track.id, name: typeof track.name === 'string' && track.name ? track.name : track.id, effects: records(track.effects) }] : []);
 }
-function record(value: unknown): DataRecord | null { return isNonArrayObject(value) ? value as DataRecord : null; }
+function record(value: unknown): DataRecord | null { return nonArrayRecordOrNull(value); }
 function records(value: unknown): DataRecord[] { return Array.isArray(value) ? value.map(record).filter((entry): entry is DataRecord => entry !== null) : []; }

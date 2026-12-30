@@ -10,6 +10,8 @@ import type {
 } from './video-retime-frame-dispatch.ts';
 import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 import { requireNonNegativeSafeInteger as nonNegativeSafeInteger } from '../foundation/safe-integer-range.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export type {
 	VideoRetimePreviewMediaPort,
@@ -449,7 +451,7 @@ function closedDataSnapshot(
 	requiredKeys: readonly string[],
 	optionalKeys: readonly string[] = [],
 ): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be a record.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be a record.`);
 	const prototype = Object.getPrototypeOf(value);
 	if (prototype !== Object.prototype && prototype !== null) throw new TypeError(`${name} must be a plain record.`);
 	const keys = Reflect.ownKeys(value);
@@ -461,7 +463,7 @@ function closedDataSnapshot(
 	const snapshot: Record<string, unknown> = {};
 	for (const key of keys) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name}.${String(key)} must be an enumerable data property, not an accessor.`);
 		}
 		snapshot[String(key)] = descriptor.value;

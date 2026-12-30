@@ -16,7 +16,7 @@
 
 import { PLATFORM_TRANSFER_HARD_LIMITS } from '../../platform/bounded-transfer.ts';
 import type { AudioDeviceKind } from '../../platform/audio-device-port.ts';
-import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
+import { isNonArrayObject, nonArrayRecordOrNull } from '../../../foundation/non-array-object.ts';
 import { compareCodeUnits } from '../../code-unit-order.ts';
 
 export const NATIVE_AUDIO_DEVICE_ID_PREFIX = 'native';
@@ -88,8 +88,7 @@ export function adaptNativeAudioInventory(value: unknown): NativeAudioInventory 
 	const rejected: NativeAudioRejectedDevice[] = [];
 	const admitted: AdmittedNativeAudioDevice[] = [];
 	for (const candidate of report.devices as readonly unknown[]) {
-		const device = isNonArrayObject(candidate)
-			? candidate as Readonly<Record<string, unknown>> : null;
+		const device = nonArrayRecordOrNull(candidate);
 		const labelValue = device?.label;
 		const label = typeof labelValue === 'string'
 			? labelValue.slice(0, NATIVE_AUDIO_MAXIMUM_LABEL_LENGTH) : '';

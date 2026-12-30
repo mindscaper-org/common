@@ -3,7 +3,7 @@
 import type { MidiFileEvent, MidiFileSignature, MidiFileTempo } from './midi-file-types.ts';
 import { normalizeMidiNativeInstrument, type MidiNativeInstrument } from './midi-native-instrument.ts';
 import { MIDI_COMPACT_SCORE_KEY, packMidiScore, unpackMidiScore } from './midi-compact-score.ts';
-import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isNonArrayObject, nonArrayRecordOrNull } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 export const MIDI_EXTENSION_KEY = 'soundscaper.midi';
@@ -280,7 +280,7 @@ function legacyCarrierData(extensions: Carrier | null): unknown {
 function carrierExtensions(value: unknown): Carrier | null {
 	if (!isNonArrayObject(value)) return null;
 	const extensions = (value as Carrier).opaqueExtensions;
-	return isNonArrayObject(extensions) ? extensions as Carrier : null;
+	return nonArrayRecordOrNull(extensions);
 }
 
 function withCarrierData<Value extends Carrier>(value: Value, data: MidiTrackData): Value {

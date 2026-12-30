@@ -5,6 +5,7 @@ import type { VideoKeyframeWebCodecsEncode } from './video-keyframe-webcodecs-ex
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 import { isNonEmptyString } from '../foundation/scalar-admission.ts';
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 const NAME = 'video keyframe WebCodecs decision';
 const FIELDS = new Set(['codec', 'bitrate', 'encoderClass', 'videoFrameClass', 'hardwareAcceleration', 'rgbaColorSpace']);
@@ -51,7 +52,7 @@ export function validateVideoKeyframeWebCodecsDecision(value: unknown): VideoKey
 
 function data(value: object, key: string): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 		throw new TypeError(`${NAME}.${key} must be an enumerable own data property.`);
 	}
 	return descriptor.value;

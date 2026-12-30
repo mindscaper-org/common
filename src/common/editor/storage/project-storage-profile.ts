@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { isObjectValue } from '../../foundation/object-value.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 export interface EditorProjectStorageProfileNames {
 	readonly databaseName: string;
@@ -62,7 +63,7 @@ function snapshotProfileNames(value: unknown): Readonly<EditorProjectStorageProf
 	const snapshot = Object.create(null) as Record<(typeof NAME_FIELDS)[number], unknown>;
 	for (const field of NAME_FIELDS) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, field);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`Editor project storage profile ${field} must be an own enumerable data property, not an accessor.`);
 		}
 		snapshot[field] = descriptor.value;

@@ -6,6 +6,8 @@ import {
 	clipboardRequiresTimelineAnnotationCapability,
 } from '../../../commands/clipboard-codec.ts';
 import { snapshotInertEditorCommand } from '../../../commands/editor-command-snapshot.ts';
+import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../../../foundation/data-property-descriptor.ts';
 
 export interface EditorCommandCapabilities {
 	readonly audioEffects: boolean;
@@ -216,7 +218,7 @@ function commandRequiresVideoKeyframesCapability(command: AudioEditorCommand): b
 }
 
 function nestedPayloadHasField(value: unknown, payloadKey: string, field: string): boolean {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+	if (!isNonArrayObject(value)) return false;
 	const payload = Object.getOwnPropertyDescriptor(value, payloadKey);
 	if (!payload) return false;
 	if (!payload.enumerable || !Object.hasOwn(payload, 'value')) return true;
@@ -232,7 +234,7 @@ function transformListHasField(value: unknown, field: string): boolean {
 }
 
 function optionalArrayPayloadHasField(value: unknown, key: string, field: string): boolean {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+	if (!isNonArrayObject(value)) return false;
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
 	if (!descriptor) return false;
 	if (!descriptor.enumerable || !Object.hasOwn(descriptor, 'value')) return true;
@@ -241,7 +243,7 @@ function optionalArrayPayloadHasField(value: unknown, key: string, field: string
 }
 
 function hasPossiblyDisguisedOwnField(value: unknown, field: string): boolean {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+	if (!isNonArrayObject(value)) return false;
 	const descriptor = Object.getOwnPropertyDescriptor(value, field);
 	return descriptor !== undefined;
 }
@@ -252,7 +254,7 @@ function clipboardRequiresVideoGeometryCapability(value: unknown): boolean {
 }
 
 function clipboardClipHasField(value: unknown, field: string): boolean {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+	if (!isNonArrayObject(value)) return false;
 	const schemaVersion = ownEnumerableDataValue(value, 'schemaVersion');
 	if (schemaVersion === INVALID_DATA_VALUE) return Object.hasOwn(value, 'tracks');
 	if (schemaVersion !== 1 && schemaVersion !== 2 && schemaVersion !== 3 && schemaVersion !== 4 && schemaVersion !== 5
@@ -291,7 +293,7 @@ function commandRequiresAudioWarpCapability(command: AudioEditorCommand): boolea
 }
 
 function hasAuthoredWarpMap(value: unknown): boolean {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+	if (!isNonArrayObject(value)) return false;
 	const descriptor = Object.getOwnPropertyDescriptor(value, 'warpMap');
 	if (!descriptor) return false;
 	if (!descriptor.enumerable || !Object.hasOwn(descriptor, 'value')) return true;
@@ -299,13 +301,13 @@ function hasAuthoredWarpMap(value: unknown): boolean {
 }
 
 function hasWarpMapMutation(value: unknown): boolean {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+	if (!isNonArrayObject(value)) return false;
 	return Object.getOwnPropertyDescriptor(value, 'warpMap') !== undefined;
 }
 
 /** Inspect V1..V6 clip payloads through descriptors so accessors cannot disguise a map. */
 function clipboardRequiresAudioWarpCapability(value: unknown): boolean {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+	if (!isNonArrayObject(value)) return false;
 	const schemaVersion = ownEnumerableDataValue(value, 'schemaVersion');
 	if (schemaVersion === INVALID_DATA_VALUE) return Object.hasOwn(value, 'tracks');
 	if (schemaVersion !== 1 && schemaVersion !== 2 && schemaVersion !== 3 && schemaVersion !== 4 && schemaVersion !== 5
@@ -328,9 +330,9 @@ function clipboardRequiresAudioWarpCapability(value: unknown): boolean {
 const INVALID_DATA_VALUE = Symbol('invalid command data value');
 
 function ownEnumerableDataValue(value: unknown, key: string): unknown | typeof INVALID_DATA_VALUE {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return INVALID_DATA_VALUE;
+	if (!isNonArrayObject(value)) return INVALID_DATA_VALUE;
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) return INVALID_DATA_VALUE;
+	if (!isEnumerableDataPropertyDescriptor(descriptor)) return INVALID_DATA_VALUE;
 	return descriptor.value;
 }
 
@@ -350,7 +352,7 @@ function denseArrayDataValues(
 	const values: unknown[] = [];
 	for (let index = 0; index < length; index += 1) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) return null;
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) return null;
 		values.push(descriptor.value);
 	}
 	return values;
@@ -360,11 +362,11 @@ function denseArrayDataValues(
 function clipboardRequiresTakeCompCapability(value: unknown): boolean {
 	if (!value || typeof value !== 'object') return false;
 	const schema = Object.getOwnPropertyDescriptor(value, 'schemaVersion');
-	if (!schema?.enumerable || !Object.hasOwn(schema, 'value')) return Object.hasOwn(value, 'takeGroups');
+	if (!isEnumerableDataPropertyDescriptor(schema)) return Object.hasOwn(value, 'takeGroups');
 	if (schema.value !== 4 && schema.value !== 5
 		&& schema.value !== AUDIO_EDITOR_COMMAND_CLIPBOARD_SCHEMA_VERSION) return false;
 	const takeGroups = Object.getOwnPropertyDescriptor(value, 'takeGroups');
-	if (!takeGroups?.enumerable || !Object.hasOwn(takeGroups, 'value')) return true;
+	if (!isEnumerableDataPropertyDescriptor(takeGroups)) return true;
 	return !Array.isArray(takeGroups.value) || takeGroups.value.length > 0;
 }
 

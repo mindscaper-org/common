@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { isObjectValue } from '../../foundation/object-value.ts';
 import { stringOr } from '../../foundation/scalar-admission.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 /** Stable through command publications, and retired by every project activation. */
 export function editorProjectEditSessionKey(controller: unknown, projectId: unknown): string {
@@ -22,5 +22,5 @@ export function editorProjectEditSessionKey(controller: unknown, projectId: unkn
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-	return isObjectValue(value) && !Array.isArray(value);
+	return isNonArrayObject(value);
 }

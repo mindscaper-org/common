@@ -18,6 +18,7 @@ import {
 	type Rational,
 } from '../../timeline-time.ts';
 import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 export interface AudioEditorMetronomeScheduleOptions {
 	/** Legacy event-zero tempo input retained for callers without a current project. */
@@ -348,5 +349,5 @@ function safeMultiply(left: number, right: number, name: string): number {
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-	return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }

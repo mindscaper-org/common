@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { isFiniteNumber } from '../../../foundation/scalar-admission.ts';
-import { isObjectValue } from '../../../foundation/object-value.ts';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 export type TimedRecordingEndMode = 'duration' | 'end';
 
 export interface TimedRecordingDialogValue {
@@ -182,5 +182,5 @@ function positiveDuration(value: unknown): number | null {
 }
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-	return isObjectValue(value) && !Array.isArray(value);
+	return isNonArrayObject(value);
 }

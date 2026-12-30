@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { isFiniteNumber } from '../foundation/scalar-admission.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 /** Copy bounded JSON settings without invoking accessors or accepting executable objects. */
 export function normalizePluginEffectPresetParams(value: unknown, maximumCharacters = 1048576): Record<string, unknown> {
 	let nodes = 0;
@@ -31,6 +32,6 @@ export function normalizePluginEffectPresetParams(value: unknown, maximumCharact
 		ancestors.delete(input);
 		return Object.freeze(Array.isArray(input) ? entries.map(([, entry]) => entry) : Object.fromEntries(entries));
 	};
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('Plug-in preset settings must be an object.');
+	if (!isNonArrayObject(value)) throw new TypeError('Plug-in preset settings must be an object.');
 	return copy(value, 0) as Record<string, unknown>;
 }

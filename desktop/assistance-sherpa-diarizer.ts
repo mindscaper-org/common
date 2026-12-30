@@ -13,6 +13,7 @@ import {
 	callSherpaNativeV1, createSherpaNativeExecutorV1, disposeSherpaNativeV1,
 	type SherpaAccelerationOptions,
 } from './assistance-sherpa-acceleration.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 const SAMPLE_RATE = 16_000;
 
@@ -107,7 +108,7 @@ export function createSherpaDiarizerFactory(runtime: unknown, options: SherpaAcc
 }
 
 function speakerTurn(value: unknown, index: number, audioSampleCount: number): SpeakerTurnResult | null {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`Sherpa speaker segment ${index} must be a record.`);
 	}
 	const segment = value as Partial<SherpaSpeakerSegment>;

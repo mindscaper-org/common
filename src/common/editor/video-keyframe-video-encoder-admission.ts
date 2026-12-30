@@ -40,6 +40,7 @@ import type {
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 import { createAbortError } from '../foundation/abort-error.ts';
+import { isDataPropertyDescriptor, isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 type Awaitable<Value> = PromiseLike<Value> | Value;
 
@@ -373,7 +374,7 @@ function closedRecord(
 
 function data(value: object, key: string, name: string): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 		throw new TypeError(`${name}.${key} must be an enumerable own data property.`);
 	}
 	return descriptor.value;
@@ -395,7 +396,7 @@ function requiredOwnDataFunction(
 	name: string,
 ): (...arguments_: never[]) => unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor || !Object.hasOwn(descriptor, 'value') || typeof descriptor.value !== 'function') {
+	if (!isDataPropertyDescriptor(descriptor) || typeof descriptor.value !== 'function') {
 		throw new TypeError(`${name}.${key} must be an own data property function.`);
 	}
 	return descriptor.value as (...arguments_: never[]) => unknown;

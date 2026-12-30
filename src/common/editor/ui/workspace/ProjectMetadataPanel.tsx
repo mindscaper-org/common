@@ -13,6 +13,7 @@ import { MetadataEditorField } from './LabelManagerRows.jsx';
 import { editorProjectEditSessionKey } from '../project-edit-session-key.ts';
 import Id3MetadataFields from '../Id3MetadataFields.tsx';
 import { id3ProjectFieldValue, isId3ProjectTag, updateId3ProjectField } from '../../id3-descriptive-fields.ts';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 const ProjectAttributionTab = lazyEditorModule(() => import('./ProjectAttributionTab.tsx'));
 
@@ -30,7 +31,7 @@ export interface ProjectMetadataPanelProps {
 }
 
 function objectValue(value: unknown): Readonly<Record<string, unknown>> {
-	return value && typeof value === 'object' && !Array.isArray(value)
+	return isNonArrayObject(value)
 		? value as Readonly<Record<string, unknown>>
 		: {};
 }

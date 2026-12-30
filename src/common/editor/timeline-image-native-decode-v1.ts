@@ -14,6 +14,7 @@ import {
 	type FramescaperImageFramePackPublicationV1,
 } from './timeline-image-frame-pack-v1.ts';
 import type { FramescaperImageTimingModeV1 } from './timeline-image-model.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 const FALLBACK_DURATION_MICROSECONDS = 5_000_000;
 const NATIVE_MIME_TYPES = Object.freeze(new Map<ReviewedImageFormat, string>([
@@ -175,7 +176,7 @@ function admit(
 }
 
 function normalizeMetadata(value: unknown): FramescaperBrowserNativeImageMetadataV1 {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('Browser-native image metadata must be an object.');
 	}
 	const row = value as Record<string, unknown>;

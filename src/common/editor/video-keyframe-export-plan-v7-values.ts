@@ -20,6 +20,7 @@ import {
 } from './video-delivery-color.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { requireNonNegativeSafeInteger } from '../foundation/safe-integer-range.ts';
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 const SHA256 = /^[a-f0-9]{64}$/u;
 const VIDEO_MIME = /^video\/[a-z0-9][a-z0-9.+-]{0,126}$/u;
@@ -140,7 +141,7 @@ export function closedRecord(
 	for (const key of keys) {
 		if (typeof key !== 'string') throw new TypeError(`${name} has a non-string field.`);
 		const descriptor = Object.getOwnPropertyDescriptor(result, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 		}
 	}
@@ -159,7 +160,7 @@ export function denseArray(value: unknown, name: string, maximum: number): reado
 	for (let index = 0; index < value.length; index += 1) {
 		if (keys[index] !== String(index)) throw new TypeError(`${name} must be a canonical dense array.`);
 		const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name} must contain own data entries.`);
 		}
 		result.push(descriptor.value);
@@ -169,7 +170,7 @@ export function denseArray(value: unknown, name: string, maximum: number): reado
 
 export function data(value: object, key: string, name: string): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 		throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;

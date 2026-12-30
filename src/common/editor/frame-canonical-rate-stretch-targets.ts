@@ -14,6 +14,7 @@ import {
 	type FrameCanonicalTrimParticipant,
 } from './frame-canonical-trim-planning.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export interface FrameCanonicalRateStretchTargets {
 	readonly participants: readonly FrameCanonicalTrimParticipant[];
@@ -83,7 +84,7 @@ function assertTrackUnlocked(
 	isTrackLocked?: FrameCanonicalTrackLockPredicate,
 ): void {
 	const descriptor = Object.getOwnPropertyDescriptor(track, 'locked');
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')
+	if (!isEnumerableDataPropertyDescriptor(descriptor)
 		|| typeof descriptor.value !== 'boolean') {
 		throw new TypeError(`Track ${trackId}.locked must be an own enumerable boolean data property.`);
 	}

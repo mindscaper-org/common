@@ -4,6 +4,7 @@ import { readSubprojectLinks } from './subprojects.ts';
 import { remapTakeGroupSourceIds } from './take-group-source-references.ts';
 import { remapTrackPlaylistSourceIds } from './track-playlist-media.ts';
 import { CLIP_SOURCE_STRETCH_EXTENSION } from './clip-source-stretch-memory.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 /** Remap every source identity owned by a copied Scape project. */
 export function remapProjectSourceReferences(
@@ -51,5 +52,5 @@ function records(value: unknown): Record<string, unknown>[] {
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-	return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }

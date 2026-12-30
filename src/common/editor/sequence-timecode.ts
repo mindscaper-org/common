@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { requireSafeInteger as safeInteger } from '../foundation/safe-integer-range.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 /**
  * SMPTE labelling for foundation sequences.
@@ -33,7 +34,7 @@ const TIMECODE_PATTERN = /^(-)?(\d{1,6})[:;](\d{1,2})[:;](\d{1,2})[:;](\d{1,3})$
 
 /** Normalize the source-rate shape shared by source inspection and monitoring. */
 export function normalizeSourceFrameRate(value: unknown): SequenceRationalRate {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('A source frame rate must be rational.');
 	}
 	const candidate = value as Record<string, unknown>;

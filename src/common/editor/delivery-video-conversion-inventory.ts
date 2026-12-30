@@ -10,6 +10,7 @@ import { type DeliveryConversion } from './delivery-conversion-inventory.ts';
 import { VIDEO_EXPORT_FORMATS } from './video-export.js';
 import { videoPictureCaptionStage } from './video-picture-caption-stage.ts';
 import { isFiniteNumber } from '../foundation/scalar-admission.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 /**
  * What a video delivery plan does to the material.
@@ -329,5 +330,5 @@ function frameRateOrNull(value: unknown): number | null {
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-	return Boolean(value && typeof value === 'object' && !Array.isArray(value));
+	return Boolean(isNonArrayObject(value));
 }

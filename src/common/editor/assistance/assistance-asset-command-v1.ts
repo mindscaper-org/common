@@ -17,6 +17,8 @@ import {
 	type AssistanceAssetReferenceV1,
 } from './assistance-asset-reference-v1.ts';
 import { sameJsonRepresentation } from '../../foundation/json-representation.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 export const ASSISTANCE_ASSET_UPSERT_COMMAND_TYPE_V1 = 'assistance-asset/upsert' as const;
 
@@ -41,11 +43,11 @@ const REQUIRED_COMMAND_FIELDS = Object.freeze(['type', 'expectedReference', 'ref
 export function hasAssistanceAssetUpsertCommandTypeV1(
 	value: unknown,
 ): value is AssistanceAssetUpsertCommandDiscriminantV1 {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+	if (!isNonArrayObject(value)) return false;
 	const prototype = Object.getPrototypeOf(value);
 	if (prototype !== Object.prototype && prototype !== null) return false;
 	const descriptor = Object.getOwnPropertyDescriptor(value, 'type');
-	return Boolean(descriptor?.enumerable && Object.hasOwn(descriptor, 'value')
+	return Boolean(isEnumerableDataPropertyDescriptor(descriptor)
 		&& descriptor.value === ASSISTANCE_ASSET_UPSERT_COMMAND_TYPE_V1);
 }
 

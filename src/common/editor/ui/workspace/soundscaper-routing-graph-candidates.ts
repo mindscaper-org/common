@@ -22,7 +22,7 @@ export type { RoutingEndpointOption } from './routing-endpoint-options.ts';
 import { SOUNDSCAPER_ROUTING_GRAPH_COPY, type SoundscaperRoutingGraphCopy } from './soundscaper-routing-graph-copy.ts';
 import { formatLocalizedTemplate as fill } from '../localization-template.ts';
 import { assertSoundscaperRoutingEdgeEditable, assertSoundscaperRoutingNodeEditable, validateSoundscaperRoutingFolderAuthority } from './soundscaper-routing-folder-authority.ts';
-import { isObjectValue } from '../../../foundation/object-value.ts';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 export type RoutingNodeCollection = 'groups' | 'sends' | 'cues';
@@ -498,7 +498,7 @@ function numberArraysEqual(left: readonly number[], right: readonly number[]): b
 }
 
 function record(value: unknown): DataRecord | null {
-	return isObjectValue(value) && !Array.isArray(value) ? value as DataRecord : null;
+	return isNonArrayObject(value) ? value as DataRecord : null;
 }
 
 function records(value: unknown): DataRecord[] {

@@ -23,7 +23,7 @@ import { validateAssistanceExecutionProviders } from './assistance-execution-pro
 import { validateAssistanceAccelerationEntrypoints } from './assistance-acceleration-entrypoints.ts';
 import { validateAssistanceOnnxGpuClosure } from './assistance-onnx-gpu-closure.ts';
 import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
-import { isObjectValue } from '../src/common/foundation/object-value.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export type AssistanceRuntimeFamilyHostMessageV1 =
 	| Readonly<{
@@ -372,6 +372,6 @@ function exactKeys(value: Record<string, unknown>, keys: readonly string[], labe
 }
 
 function plainRecord(value: unknown): value is Record<string, unknown> {
-	return isObjectValue(value) && !Array.isArray(value)
+	return isNonArrayObject(value)
 		&& (Object.getPrototypeOf(value) === Object.prototype || Object.getPrototypeOf(value) === null);
 }

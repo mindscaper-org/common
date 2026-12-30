@@ -8,6 +8,7 @@ import type { EditorCommandProject } from './protocol.ts';
 import type { VideoCompositionCommandHandlers } from './video-composition.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 type DataRecord = Record<string, unknown>;
 
@@ -63,7 +64,7 @@ function dataRecord(value: unknown, name: string): DataRecord {
 
 function dataProperty(value: DataRecord, key: string, name: string): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 		throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;

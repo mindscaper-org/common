@@ -22,6 +22,7 @@ import { hasLockedClipboardPasteTarget } from '../../clipboard-paste-targets.ts'
 import { isRecord, labelClipboardTarget, selectedLabelsForProject, type SelectedLabelState } from '../../label-clipboard-selection.ts';
 import { canonicalProjectForVideoPreviewSequence, focusedVideoPreviewSequenceId } from '../../video-preview-sequence-focus.ts';
 import { isFiniteNumber } from '../../../foundation/scalar-admission.ts';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 const VIDEO_PREVIEW_PROJECTS = new WeakMap<object, Readonly<{ sequenceId: string | null; project: object }>>();
 const PUBLISHED_PROJECTS = new WeakMap<object, object>();
@@ -467,7 +468,7 @@ function publishStableValue<Value extends object>(value: Value, cache: WeakMap<o
 }
 
 function lastSelectionEffectType(value: unknown): string | null {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+	if (!isNonArrayObject(value)) return null;
 	const type = (value as Readonly<{ type?: unknown }>).type;
 	return typeof type === 'string' && type ? type : null;
 }
@@ -476,7 +477,7 @@ function snapshotTrackChannelHeightRatios(
 	project: SnapshotProject | null,
 	value: unknown,
 ): Readonly<Record<string, number>> {
-	if (!project?.tracks || !value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!project?.tracks || !isNonArrayObject(value)) {
 		return Object.freeze({});
 	}
 	const trackIds = new Set(project.tracks.map(({ id }) => id));

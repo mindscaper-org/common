@@ -4,6 +4,7 @@
 
 import { compareCodeUnits } from '../code-unit-order.ts';
 import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export const HIGHLIGHT_RANKING_V1_WEIGHTS = Object.freeze({
 	hook: 0.25,
@@ -208,7 +209,7 @@ function exactRecord<const Field extends string>(
 	label: string,
 	allowMissing = false,
 ): Record<Field, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`The ${label} must be a plain record.`);
 	}
 	const record = value as Record<string, unknown>;

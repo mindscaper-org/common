@@ -6,13 +6,14 @@ import test from 'node:test';
 import { assertProjectFeatureRenderedFallbackReservedIdsAvailable } from
 	'../src/common/editor/project-feature-rendered-fallback-reserved-ids.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../src/common/foundation/data-property-descriptor.ts';
 
 type RecordValue = Readonly<Record<string, unknown>>;
 
 const accessors = {
 	dataProperty: (value: RecordValue, key: string, name: string): unknown => {
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 		}
 		return descriptor.value;
@@ -28,7 +29,7 @@ const accessors = {
 		return value as RecordValue;
 	},
 	isRecord: (value: unknown): value is RecordValue => (
-		Boolean(value) && typeof value === 'object' && !Array.isArray(value)
+		isNonArrayObject(value)
 	),
 };
 

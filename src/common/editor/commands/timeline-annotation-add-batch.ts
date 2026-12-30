@@ -6,6 +6,7 @@ import { createTimelineAnnotationsV11 } from '../timeline-annotation.ts';
 import { restoreTimelineAnnotationsFromRuntimeProjection, resolveRuntimeTimelineAnnotationsInDocumentOrder,
 	type RuntimeTimelineAnnotationProject, type RuntimeTimelineAnnotationProjection } from '../runtime-timeline-annotation-projection.ts';
 import type { AudioEditorCommand, EditorCommandProject } from './protocol.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 interface TypedCommand { readonly type: string }
 interface AppendRun { readonly rows: ReadonlyMap<object, RuntimeTimelineAnnotationProjection>;
@@ -47,7 +48,7 @@ function prepareAppendRun(project: EditorCommandProject, commands: readonly Type
 	const additions = commands.map((command): unknown => {
 		for (const key of Reflect.ownKeys(command)) {
 			const field = Object.getOwnPropertyDescriptor(command, key);
-			if ((key !== 'type' && key !== 'annotation') || !field?.enumerable || !Object.hasOwn(field, 'value')) {
+			if ((key !== 'type' && key !== 'annotation') || !isEnumerableDataPropertyDescriptor(field)) {
 				throw new TypeError('Timeline annotation add commands require closed data fields.');
 			}
 		}

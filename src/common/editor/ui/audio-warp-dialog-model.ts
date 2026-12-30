@@ -2,7 +2,7 @@
 
 import { selectAudioEditorEditBlock, type AudioEditorEditBlockingSnapshot } from '../edit-blocking.ts';
 import { resolveSelectedAudioWarpAuthority } from '../selected-audio-warp-authority.ts';
-import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { nonArrayRecordOrNull } from '../../foundation/non-array-object.ts';
 import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
@@ -72,7 +72,7 @@ function rationalLabel(value: unknown): string {
 }
 
 function dataRecord(value: unknown): DataRecord | null {
-	return isNonArrayObject(value) ? value as DataRecord : null;
+	return nonArrayRecordOrNull(value);
 }
 
 function dataRecords(value: unknown): readonly DataRecord[] {

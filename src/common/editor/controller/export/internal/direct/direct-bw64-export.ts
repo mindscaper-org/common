@@ -28,6 +28,7 @@ import {
 	openDirectPcmDestination,
 	type DirectPcmPreparation,
 } from './direct-pcm-export.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 export const DIRECT_BW64_MAXIMUM_FILE_BYTES = DIRECT_PCM_MAXIMUM_FILE_BYTES;
 
@@ -313,7 +314,7 @@ function hasExactWavLayout(
 }
 
 function canonicalPassthroughAdmPlan(value: unknown): CanonicalPassthroughAdmPlan | null {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+	if (!isNonArrayObject(value)) return null;
 	const candidate = value as DirectBw64AdmPlan;
 	if (candidate.mode !== 'passthrough'
 		|| Object.keys(candidate).length !== ADM_PLAN_FIELDS.length
@@ -364,7 +365,7 @@ function canonicalAuthoredAdmPlan(value: unknown): (DirectBw64AdmPlan & {
 	readonly preDataChunks: Uint8Array;
 	readonly trailingChunks: Uint8Array;
 }) | null {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+	if (!isNonArrayObject(value)) return null;
 	const candidate = value as DirectBw64AdmPlan;
 	if (candidate.mode !== 'authored'
 		|| Object.keys(candidate).length !== ADM_PLAN_FIELDS.length
@@ -398,7 +399,7 @@ function canonicalAuthoredAdmPlan(value: unknown): (DirectBw64AdmPlan & {
 }
 
 function isCanonicalPreserveMapping(value: unknown, channelCount: number): boolean {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+	if (!isNonArrayObject(value)) return false;
 	const mapping = value as Readonly<Record<string, unknown>>;
 	if (!sameKeys(mapping, ['inputChannelCount', 'outputChannelCount', 'mode', 'channels'])
 		|| mapping.inputChannelCount !== channelCount
@@ -409,11 +410,11 @@ function isCanonicalPreserveMapping(value: unknown, channelCount: number): boole
 		return false;
 	}
 	return mapping.channels.every((channel, index) => {
-		if (!channel || typeof channel !== 'object' || Array.isArray(channel)) return false;
+		if (!isNonArrayObject(channel)) return false;
 		const output = channel as Readonly<Record<string, unknown>>;
 		if (!sameKeys(output, ['inputs']) || !Array.isArray(output.inputs) || output.inputs.length !== 1) return false;
 		const input = output.inputs[0];
-		if (!input || typeof input !== 'object' || Array.isArray(input)) return false;
+		if (!isNonArrayObject(input)) return false;
 		const contribution = input as Readonly<Record<string, unknown>>;
 		return sameKeys(contribution, ['channel', 'gain'])
 			&& contribution.channel === index
@@ -451,7 +452,7 @@ function sameKeys(value: Readonly<Record<string, unknown>>, keys: readonly strin
 }
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-	return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }
 
 function isOptionalRecord(value: unknown): value is Readonly<Record<string, unknown>> | null {

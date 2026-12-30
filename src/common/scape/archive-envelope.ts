@@ -4,6 +4,7 @@ import { awaitScapeOperation, throwIfScapeAborted } from '../scape/abort.ts';
 import { ScapeExpandedByteBudget } from './expanded-byte-budget.ts';
 import { SCAPE_ARCHIVE_LIMITS, type ScapeArchiveLimits } from './archive-limits.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export const SCAPE_FORMAT = 'scape-project';
 export const SCAPE_FORMAT_VERSION = 1;
@@ -427,7 +428,7 @@ function validateScapeEntryName(value: unknown): asserts value is string {
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-	return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }
 
 function toBytes(value: unknown): Uint8Array {

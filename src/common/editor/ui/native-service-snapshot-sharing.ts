@@ -2,6 +2,7 @@
 
 import { isObjectValue } from '../../foundation/object-value.ts';
 import { arrayOrEmpty } from '../../foundation/array-admission.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 /** Structural sharing is applied only after a complete native-service response has been normalized. */
 export function shareNativeServiceSnapshot<Value>(previous: Value | null, next: Value): Value {
@@ -18,7 +19,7 @@ function share(previous: unknown, next: unknown): unknown {
 	}
 	if (isObjectValue(next)) {
 		const current = next as Readonly<Record<string, unknown>>;
-		const prior = isObjectValue(previous) && !Array.isArray(previous)
+		const prior = isNonArrayObject(previous)
 			? previous as Readonly<Record<string, unknown>> : null;
 		const keys = Object.keys(current);
 		const entries = keys.map(key => [key, share(prior?.[key], current[key])] as const);

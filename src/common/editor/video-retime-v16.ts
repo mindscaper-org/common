@@ -6,6 +6,8 @@ import {
 	type VideoRetimeCurveRational,
 	type VideoRetimeCurveSegment,
 } from './video-retime-curve.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export interface VideoRetimeCurveV16Binding {
 	readonly sequenceFrameCount: number;
@@ -82,7 +84,7 @@ function dataRecord(
 	name: string,
 	keys: readonly string[],
 ): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be a plain record.`);
 	}
 	const prototype = Object.getPrototypeOf(value);
@@ -98,7 +100,7 @@ function dataRecord(
 	for (const key of keys) {
 		if (!ownKeys.includes(key)) throw new TypeError(`${name}.${key} is required.`);
 		const descriptor = Object.getOwnPropertyDescriptor(record, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name}.${key} must be an enumerable data property, not an accessor.`);
 		}
 	}

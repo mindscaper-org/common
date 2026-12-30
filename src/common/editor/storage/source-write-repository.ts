@@ -24,6 +24,8 @@ import {
 	createId,
 } from './source-write-common.ts';
 import { cloneStorageValue } from './storage-clone.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 export interface AudioSourceWriter {
 	readonly framesWritten: number;
@@ -419,7 +421,7 @@ export class SourceWriteRepository {
 }
 
 export function normalizeAudioSourceStageReceipt(value: unknown): AudioSourceStageReceipt {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError('Audio source stage receipt must be a closed data record.');
 	}
@@ -431,7 +433,7 @@ export function normalizeAudioSourceStageReceipt(value: unknown): AudioSourceSta
 	}
 	for (const key of keys) {
 		const descriptor = Object.getOwnPropertyDescriptor(record, key);
-		if (typeof key !== 'string' || !descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (typeof key !== 'string' || !isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`Audio source stage receipt.${String(key)} must be an enumerable data property.`);
 		}
 	}

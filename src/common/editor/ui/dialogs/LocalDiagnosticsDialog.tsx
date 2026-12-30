@@ -17,6 +17,7 @@ import type {
 import AudioEditorDialogShell from '../AudioEditorDialogShell.tsx';
 import { readWebCoreStreamDiagnostics } from '../../web-core-stream-diagnostics.ts';
 import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
+import { isDataPropertyDescriptor } from '../../../foundation/data-property-descriptor.ts';
 
 type Copy = Readonly<Record<string, string | undefined>>;
 type Phase = 'idle' | 'generating' | 'ready' | 'exporting' | 'saved' | 'error';
@@ -213,7 +214,7 @@ function SummarySection({ title, children }: Readonly<{
 function diagnosticCapabilities(snapshot: unknown): unknown {
 	if (!isNonArrayObject(snapshot)) return {};
 	const descriptor = Object.getOwnPropertyDescriptor(snapshot, 'capabilities');
-	return descriptor && Object.hasOwn(descriptor, 'value') ? descriptor.value : {};
+	return isDataPropertyDescriptor(descriptor) ? descriptor.value : {};
 }
 
 function text(copy: Copy, key: string, fallback: string): string {

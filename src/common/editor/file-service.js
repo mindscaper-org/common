@@ -25,6 +25,8 @@ import { createDesktopExternalMediaFiles } from './desktop-external-media-files.
 import { registerDesktopOriginalFile, withDesktopOriginalReadCleanup } from './desktop-original-file-port.ts';
 import { sanitizeSuggestedFileName as sanitizeSuggestedName } from './portable-save-file-name.ts';
 import { clamp } from '../foundation/number-clamp.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 const DEFAULT_WRITE_CHUNK_BYTES = 1024 * 1024;
 const NEVER_ABORTED_READ_SIGNAL = new AbortController().signal;
 const FRAMESCAPER_DESKTOP_BRIDGE_ENABLED = typeof __SCAPE_PRODUCT__ === 'undefined'
@@ -395,7 +397,7 @@ function legacyLinkedVideoReferences(value) {
 	}
 	const identifiers = new Set();
 	return Object.freeze(value.map((item) => {
-		if (!item || typeof item !== 'object' || Array.isArray(item)) {
+		if (!isNonArrayObject(item)) {
 			throw new TypeError('A linked-video locator reference is required.');
 		}
 		const fields = ['locatorId', 'locatorRevision'];
@@ -406,7 +408,7 @@ function legacyLinkedVideoReferences(value) {
 		const reference = {};
 		for (const field of fields) {
 			const descriptor = Object.getOwnPropertyDescriptor(item, field);
-			if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')
+			if (!isEnumerableDataPropertyDescriptor(descriptor)
 				|| typeof descriptor.value !== 'string' || !/^[a-f0-9]{64}$/u.test(descriptor.value)) {
 				throw new TypeError(`Linked-video ${field} is invalid.`);
 			}

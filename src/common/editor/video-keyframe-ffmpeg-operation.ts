@@ -7,6 +7,8 @@ import type {
 } from './video-keyframe-encoder-stream.ts';
 import type { DesktopVideoCodecOperationPlan } from '../../../desktop/desktop-video-codec-operation-contract.ts';
 import { createAbortError } from '../foundation/abort-error.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isDataPropertyDescriptor, isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 type Awaitable<Value> = PromiseLike<Value> | Value;
 
@@ -177,7 +179,7 @@ export function runVideoKeyframeEncoderOperation<Output>(
 function normalizeOptions(
 	value: VideoKeyframeEncoderOperationOptions,
 ): VideoKeyframeEncoderOperationOptions {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype
 			&& Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError('Video keyframe encoder operation options must be a plain object.');
@@ -192,7 +194,7 @@ function normalizeOptions(
 			throw new TypeError('Video keyframe encoder operation options have an unsupported field.');
 		}
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`Video keyframe encoder operation options.${key} must be an own data property.`);
 		}
 		if (key === 'signal') admitted.signal = descriptor.value as AbortSignal | undefined;
@@ -212,7 +214,7 @@ function normalizeOptions(
 function normalizeDesktopContext(
 	value: unknown,
 ): NonNullable<VideoKeyframeEncoderOperationOptions['desktopExternalFfmpeg']> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null
 		|| Reflect.ownKeys(value).some((key) => typeof key !== 'string' || ![
 			'plan', 'videoInputPath', 'audioInputPath', 'outputPath', 'ffmpegArguments',
@@ -337,7 +339,7 @@ function ownDataFunction(value: unknown, key: string, name: string): (...args: n
 		throw new TypeError(`${name} must be an object.`);
 	}
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor || !Object.hasOwn(descriptor, 'value') || typeof descriptor.value !== 'function') {
+	if (!isDataPropertyDescriptor(descriptor) || typeof descriptor.value !== 'function') {
 		throw new TypeError(`${name}.${key} must be an own data property function.`);
 	}
 	return descriptor.value as (...args: never[]) => unknown;
@@ -345,7 +347,7 @@ function ownDataFunction(value: unknown, key: string, name: string): (...args: n
 
 function ownDataValue(value: object, key: string, name: string): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor || !Object.hasOwn(descriptor, 'value')) {
+	if (!isDataPropertyDescriptor(descriptor)) {
 		throw new TypeError(`${name}.${key} must be an own data property.`);
 	}
 	return descriptor.value;

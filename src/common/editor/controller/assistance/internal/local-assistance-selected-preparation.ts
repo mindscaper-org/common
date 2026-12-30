@@ -24,6 +24,7 @@ import {
 } from '../local-assistance-selected-video-source-time.ts';
 import type { AssistanceSelectionFence } from '../../../assistance/proposal-session.ts';
 import type { VideoExportOriginalStore } from '../../export/video-export-original-loader.ts';
+import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
 
 export type LocalAssistanceSelectedVideoStore = VideoExportOriginalStore;
 
@@ -80,12 +81,11 @@ function videoPreparation(dependencies: LocalAssistanceSelectedPreparationDepend
 }
 
 function selectedOrLinkedAudioClipId(projectValue: unknown, selectedId: string | null): string | null {
-	if (typeof selectedId !== 'string' || selectedId.length < 1 || !projectValue
-		|| typeof projectValue !== 'object' || Array.isArray(projectValue)) return selectedId;
+	if (typeof selectedId !== 'string' || selectedId.length < 1 || !isNonArrayObject(projectValue)) return selectedId;
 	const clipsValue = (projectValue as Readonly<Record<string, unknown>>).clips;
 	if (!Array.isArray(clipsValue)) return selectedId;
 	const clips = clipsValue.filter((candidate): candidate is Readonly<Record<string, unknown>> => (
-		Boolean(candidate) && typeof candidate === 'object' && !Array.isArray(candidate)
+		isNonArrayObject(candidate)
 	));
 	const selected = clips.filter(({ id }) => id === selectedId);
 	if (selected.length !== 1 || selected[0]!.kind !== 'video') return selectedId;

@@ -11,6 +11,8 @@ import {
 	downloadFreesoundImport,
 	type FreesoundImportVariant,
 } from './freesound-import-download.ts';
+import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
+import { isDataPropertyDescriptor } from '../../../../foundation/data-property-descriptor.ts';
 
 const MAXIMUM_JSON_BYTES = 2 * 1024 * 1024;
 const FREESOUND_SOUND_ID_PATTERN = /^[1-9][0-9]{0,15}$/u;
@@ -476,7 +478,7 @@ function requiredRecord(value: unknown, name: string): Record<string, unknown> {
 }
 
 function dataRecord(value: unknown): Record<string, unknown> | null {
-	return value && typeof value === 'object' && !Array.isArray(value)
+	return isNonArrayObject(value)
 		? value as Record<string, unknown>
 		: null;
 }
@@ -484,5 +486,5 @@ function dataRecord(value: unknown): Record<string, unknown> | null {
 function dataValue(record: Record<string, unknown> | null, key: string): unknown {
 	if (!record) return undefined;
 	const descriptor = Object.getOwnPropertyDescriptor(record, key);
-	return descriptor && Object.hasOwn(descriptor, 'value') ? descriptor.value : undefined;
+	return isDataPropertyDescriptor(descriptor) ? descriptor.value : undefined;
 }

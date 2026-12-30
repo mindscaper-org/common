@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { requirePositiveSafeInteger } from '../foundation/safe-integer-range.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 /** Shared inert-record operations for project-feature playback projections. */
 export type RecordValue = Readonly<Record<string, unknown>>;
@@ -22,7 +24,7 @@ export function arrayValue(value: unknown, name: string): readonly unknown[] {
 }
 
 export function isRecord(value: unknown): value is RecordValue {
-	return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }
 
 export function recordValue(value: unknown, name: string): RecordValue {
@@ -32,7 +34,7 @@ export function recordValue(value: unknown, name: string): RecordValue {
 
 export function dataProperty(value: RecordValue, key: string, name: string): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor || !Object.hasOwn(descriptor, 'value')) {
+	if (!isDataPropertyDescriptor(descriptor)) {
 		throw new TypeError(`${name}.${key} must be an own data property.`);
 	}
 	return descriptor.value;

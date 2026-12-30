@@ -12,7 +12,7 @@ import type { RepeatedSoundOptions, RepeatedSoundResult } from '../../repeated-s
 import type { AudioEditorCommand } from '../../commands/protocol.ts';
 import { EditorProjectChangedError, type EditorProjectGeneration } from '../shared/lifecycle.ts';
 import type { MacroAudioInput } from '../../macro-audio-input.ts';
-import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
+import { isRecordValue as isAnalysisResult } from '../../../foundation/non-array-object.ts';
 
 interface AnalysisWorkerCopy {
 	readonly audioAnalysisWorkerFailed: string;
@@ -176,8 +176,4 @@ export function createAnalysisComposition<Project extends AnalysisProject, Buffe
 		repeatLast: (...args) => dependencies.taskProgress.run('analysis', copy.analysisRendering, () => service.repeatLast(...args), undefined, { key: "analysisRendering" }),
 		measureLoudness: (...args) => dependencies.taskProgress.run('analysis', copy.measuringLoudness, () => service.measureLoudness(...args), undefined, { key: "measuringLoudness" }),
 	});
-}
-
-function isAnalysisResult(value: unknown): value is Record<string, unknown> {
-	return isNonArrayObject(value);
 }

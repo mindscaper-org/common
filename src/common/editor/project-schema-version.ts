@@ -6,6 +6,7 @@ import {
 	isCurrentProjectSchemaIdentity,
 } from './project-schema-identity.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export { PROJECT_SCHEMA_VERSION } from './project-schema-identity.ts';
 
@@ -206,7 +207,7 @@ function isRecord(value: unknown): value is Record<PropertyKey, unknown> {
 
 function dataValue(value: Record<PropertyKey, unknown>, key: PropertyKey): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	return descriptor?.enumerable && Object.hasOwn(descriptor, 'value')
+	return isEnumerableDataPropertyDescriptor(descriptor)
 		? descriptor.value
 		: undefined;
 }

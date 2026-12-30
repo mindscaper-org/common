@@ -4,10 +4,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { createRecursiveBinarySnapshotAuthority } from '../src/common/editor/commands/recursive-binary-snapshot.ts';
+import { isDataPropertyDescriptor } from '../src/common/foundation/data-property-descriptor.ts';
 
 function ownData(record: Record<string, unknown>, key: string): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(record, key);
-	if (!descriptor || !Object.hasOwn(descriptor, 'value')) throw new TypeError(`not data: ${key}`);
+	if (!isDataPropertyDescriptor(descriptor)) throw new TypeError(`not data: ${key}`);
 	return descriptor.value;
 }
 

@@ -1,5 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isDataPropertyDescriptor, isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
+
 /** Resource admission shared by every timeline-image decoder tier. */
 
 const MIB = 1024 * 1024;
@@ -103,7 +106,7 @@ export function admitImageImportGesture(value: unknown, sizes: ImageImportSizeAd
 	const maximumGestureBytes = positiveSafeInteger(sizes.maximumGestureInputBytes ?? IMAGE_IMPORT_LIMITS.maximumGestureInputBytes, 'gesture-input-bytes', 'Image gesture admission');
 	for (let index = 0; index < lengths.length; index += 1) {
 		const descriptor = Object.getOwnPropertyDescriptor(lengths, String(index));
-		if (!descriptor || !Object.hasOwn(descriptor, 'value')) {
+		if (!isDataPropertyDescriptor(descriptor)) {
 			refuse('invalid-request', 'Image import file byte lengths must be dense data values.');
 		}
 		const byteLength = positiveSafeInteger(descriptor.value, 'file-input-bytes', 'Image input byte length');
@@ -206,7 +209,7 @@ function closedRecord(
 	allowedKeys: ReadonlySet<string>,
 	label: string,
 ): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		refuse('invalid-request', `A ${label} must be a plain object.`);
 	}
 	const prototype = Object.getPrototypeOf(value) as unknown;
@@ -218,7 +221,7 @@ function closedRecord(
 			refuse('invalid-request', `Unknown ${label} field: ${String(key)}.`);
 		}
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			refuse('invalid-request', `${label} fields must be enumerable data properties.`);
 		}
 	}
@@ -227,7 +230,7 @@ function closedRecord(
 
 function dataProperty(record: Record<string, unknown>, key: string): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(record, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 		refuse('invalid-request', `Image admission requires data field ${key}.`);
 	}
 	return descriptor.value;
@@ -244,7 +247,7 @@ function exactArray(value: unknown, label: string): readonly unknown[] {
 			refuse('invalid-request', `${label} must contain indexed data values only.`);
 		}
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			refuse('invalid-request', `${label} must contain ordinary data values.`);
 		}
 	}

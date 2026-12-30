@@ -8,6 +8,7 @@ import { admitPixelFrameV1 } from './pixel-frame-admission-v1.ts';
 import { readPixelFrameV1, type PixelFrameLimitsV1, type PixelFrameV1 } from './pixel-frame-contract-v1.ts';
 import { withCubeLutPixelFrameV1 } from './pixel-frame-cube-lut-v1.ts';
 import type { CubeLutSourcePortV1 } from './cube-lut-source-port-v1.ts';
+import { isDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 export type CubeLutProfilePixelFrameV1 = Extract<PixelFrameV1, { readonly descriptor: { readonly sampleFormat: 'unorm8' } }>;
 const CHECK_ABORT = AbortSignal.prototype.throwIfAborted;
@@ -82,7 +83,7 @@ export async function withCubeLutProfilePixelFrameV1<Result>(value: unknown,
 function captureSource(value: unknown): CubeLutSourcePortV1['withBytes'] {
 	if (!value || typeof value !== 'object') throw new TypeError('An active cube LUT profile requires a resource source.');
 	const method = Object.getOwnPropertyDescriptor(value, 'withBytes');
-	if (!method || !Object.hasOwn(method, 'value') || typeof method.value !== 'function') throw new TypeError('Cube LUT source requires an own withBytes method.');
+	if (!isDataPropertyDescriptor(method) || typeof method.value !== 'function') throw new TypeError('Cube LUT source requires an own withBytes method.');
 	const withBytes = method.value as CubeLutSourcePortV1['withBytes'];
 	return <Result>(reference: Readonly<VideoCubeLutReferenceV1>,
 		consume: (bytes: Uint8Array<ArrayBuffer>) => Result | Promise<Result>, options?: Readonly<{ signal?: AbortSignal }>) =>

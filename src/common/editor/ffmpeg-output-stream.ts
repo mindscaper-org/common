@@ -1,6 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { isNonEmptyString } from '../foundation/scalar-admission.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 export const FFMPEG_OUTPUT_STREAM_MAXIMUM_CHUNK_BYTES = 1024 * 1024;
 
 export interface FfmpegOutputFileStat {
@@ -149,7 +151,7 @@ function normalizeSink<Output>(sink: FfmpegOutputSink<Output>): FfmpegOutputSink
 }
 
 function normalizeOptions(value: FfmpegOutputStreamOptions): FfmpegOutputStreamOptions {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('FFmpeg output stream options must be an object.');
 	}
 	const admitted: { signal?: AbortSignal | null; assertCurrent?: () => void; maximumChunkBytes?: number } = {};
@@ -268,7 +270,7 @@ function dataMethod(value: unknown, key: string, name: string): (...arguments_: 
 
 function ownData(value: object, key: PropertyKey, name: string): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor || !Object.hasOwn(descriptor, 'value')) {
+	if (!isDataPropertyDescriptor(descriptor)) {
 		throw new TypeError(`${name}.${String(key)} must be an own data property.`);
 	}
 	return descriptor.value;

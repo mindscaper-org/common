@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
+
 interface TakeSourceReference {
 	readonly sourceId?: unknown;
 }
@@ -48,5 +50,5 @@ function takeSourceReferences(project: unknown): Record<string, unknown>[] {
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {
-	return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }

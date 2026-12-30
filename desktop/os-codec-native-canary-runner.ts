@@ -15,6 +15,8 @@ import type {
 	OperatingSystemCodecCanaryRunner,
 	OperatingSystemCodecImplementation,
 } from './os-codec-capability-adapter.ts';
+import { isDataPropertyDescriptor } from '../src/common/foundation/data-property-descriptor.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export interface OperatingSystemCodecNativeHostAdapter {
 	/** Runs an embedded deterministic canary; this boundary grants no process or file authority. */
@@ -215,7 +217,7 @@ function nativeHostAdapter(value: unknown): OperatingSystemCodecNativeHostAdapte
 		throw new TypeError('An injected OS codec native host adapter is required.');
 	}
 	const method = Object.getOwnPropertyDescriptor(value, 'runCanary');
-	if (!method || !Object.hasOwn(method, 'value') || typeof method.value !== 'function') {
+	if (!isDataPropertyDescriptor(method) || typeof method.value !== 'function') {
 		throw new TypeError('The injected OS codec native host adapter is invalid.');
 	}
 	return value as OperatingSystemCodecNativeHostAdapter;
@@ -256,7 +258,7 @@ function closedRecord(
 	fields: readonly string[],
 	label: string,
 ): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new TypeError(`${label} must be one plain record.`);
 	}
@@ -271,7 +273,7 @@ function closedRecord(
 	}
 	for (const name of names) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, name);
-		if (!descriptor || !Object.hasOwn(descriptor, 'value')) {
+		if (!isDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${label} must have only its closed data fields.`);
 		}
 	}
@@ -279,11 +281,11 @@ function closedRecord(
 }
 
 function dataProperty(value: unknown, name: string, label: string): unknown {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${label} must be one plain record.`);
 	}
 	const descriptor = Object.getOwnPropertyDescriptor(value, name);
-	if (!descriptor || !Object.hasOwn(descriptor, 'value')) {
+	if (!isDataPropertyDescriptor(descriptor)) {
 		throw new TypeError(`${label} must use closed data fields.`);
 	}
 	return descriptor.value;

@@ -7,6 +7,7 @@ import {
 	type SequenceTimecode,
 } from './sequence-timecode.ts';
 import { requireNonNegativeSafeInteger as nonNegativeInteger } from '../foundation/safe-integer-range.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 /**
  * The wire contract for what an ingest probe reports about a video source.
@@ -148,10 +149,10 @@ export function normalizeVideoSourceCharacteristics(
 
 /** True when any backend reported anything, which is what makes the state owned. */
 export function videoSourceCharacteristicsAreReported(value: unknown): boolean {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+	if (!isNonArrayObject(value)) return false;
 	const candidate = value as Record<string, unknown>;
 	const colour = candidate.colour;
-	const colourReported = Boolean(colour) && typeof colour === 'object' && !Array.isArray(colour)
+	const colourReported = isNonArrayObject(colour)
 		&& COLOUR_KEYS.some((key) => (colour as Record<string, unknown>)[key] != null);
 	return colourReported || CHARACTERISTIC_KEYS.some((key) => key !== 'colour' && candidate[key] != null);
 }
@@ -269,7 +270,7 @@ function rejectUnknownKeys(value: Record<string, unknown>, allowed: readonly str
 }
 
 function record(value: unknown, name: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
 	return value as Record<string, unknown>;
 }
 

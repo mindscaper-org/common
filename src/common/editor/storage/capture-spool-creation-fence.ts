@@ -1,5 +1,8 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+
 export interface CaptureSpoolCreationFence {
 	readonly key: string;
 	readonly expected: unknown;
@@ -7,15 +10,14 @@ export interface CaptureSpoolCreationFence {
 
 export function normalizeCaptureSpoolCreationFence(value: unknown): CaptureSpoolCreationFence | undefined {
 	if (value === undefined) return undefined;
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)
 		|| Reflect.ownKeys(value).length !== 2) {
 		throw new TypeError('Capture spool creation fence must be a closed data record.');
 	}
 	const key = Object.getOwnPropertyDescriptor(value, 'key');
 	const expected = Object.getOwnPropertyDescriptor(value, 'expected');
-	if (!key?.enumerable || !Object.hasOwn(key, 'value') || !expected?.enumerable
-		|| !Object.hasOwn(expected, 'value') || typeof key.value !== 'string' || !key.value.length
+	if (!isEnumerableDataPropertyDescriptor(key) || !isEnumerableDataPropertyDescriptor(expected) || typeof key.value !== 'string' || !key.value.length
 		|| key.value.length > 1_024 || key.value !== key.value.normalize('NFC')
 		|| /[\u0000-\u001f\u007f]/u.test(key.value)) {
 		throw new TypeError('Capture spool creation fence is invalid.');

@@ -45,6 +45,7 @@ import {
 	isParametricEqEffectAlias,
 	normalizeParametricEqEffectParams,
 } from './first-party-effects/parametric-eq/definition.js';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export const MISSING_EFFECT_TYPE = 'missing';
 
@@ -274,7 +275,7 @@ export function createMissingEffect(options = {}) {
 	const id = options.id || createStableId('effect');
 	if (typeof id !== 'string' || !id) throw new TypeError('Every effect needs a stable ID.');
 	const metadata = options.missing;
-	if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) {
+	if (!isNonArrayObject(metadata)) {
 		throw new TypeError('A missing effect needs compatibility metadata.');
 	}
 	const name = boundedNonEmptyString(metadata.name, 'missing effect name');

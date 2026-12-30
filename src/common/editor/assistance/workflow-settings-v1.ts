@@ -12,6 +12,7 @@ import {
 	type AssistanceWorkflowId,
 } from './workflow-recipes.ts';
 import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export const ASSISTANCE_WORKFLOW_SETTINGS_VERSION = 1;
 
@@ -253,7 +254,7 @@ function advanced(row: JsonRecord, workflowId: AssistanceAdvancedWorkflowId): As
 }
 
 function record(value: unknown): JsonRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)
 		|| Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new TypeError('Assistance workflow settings must be one plain record.');
 	}

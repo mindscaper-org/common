@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
+
 export interface LightscaperDesktopCloseResponse {
 	readonly requestId: string;
 	readonly allow: boolean;
@@ -134,7 +136,7 @@ export class LightscaperDesktopLifecycle {
 }
 
 function requestIdFrom(value: unknown): string | null {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+	if (!isNonArrayObject(value)) return null;
 	let fields: PropertyDescriptorMap;
 	try {
 		const prototype = Object.getPrototypeOf(value) as unknown;

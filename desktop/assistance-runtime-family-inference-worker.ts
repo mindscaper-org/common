@@ -29,6 +29,7 @@ import { createAssistanceKokoroOfflinePhonemizerV1 } from './assistance-kokoro-g
 import { bindAssistanceRuntimeFamilyCancellationV1 } from './assistance-runtime-family-cancellation.ts';
 import { authenticateAssistanceRuntimeFamilyDescriptorFilesV1 } from './assistance-runtime-family-file-grants.ts';
 import { createAssistanceOnnxSessionLeaseCacheV1, type AssistanceOnnxSessionLeaseCacheV1 } from './assistance-onnx-worker-common.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export interface AssistanceRuntimeFamilyInferenceWorkerOptions {
 	readonly job: AssistanceRuntimeFamilyAdmittedJob;
@@ -140,7 +141,7 @@ function requestFrom(value: AssistanceRuntimeFamilyAdmittedJob): AssistanceRunti
 if (parentPort !== null) {
 	const port = parentPort;
 	const data: unknown = workerData;
-	if (data && typeof data === 'object' && !Array.isArray(data)
+	if (isNonArrayObject(data)
 		&& Object.keys(data).length === 2 && (data as { residentOnnx?: unknown }).residentOnnx === true
 		&& 'job' in data) {
 		bindResidentOnnxThread(port, validateAdmittedJob(data.job as AssistanceRuntimeFamilyAdmittedJob));
@@ -192,10 +193,10 @@ function bindResidentOnnxThread(port: NonNullable<typeof parentPort>, initial: A
 	port.on('message', (value: unknown) => {
 		if (closed) return;
 		try {
-			if (value && typeof value === 'object' && !Array.isArray(value)
+			if (isNonArrayObject(value)
 				&& Object.keys(value).length === 2 && (value as { type?: unknown }).type === 'cancel'
 				&& busy && (value as { jobId?: unknown }).jobId === currentJobId) return;
-			if (!value || typeof value !== 'object' || Array.isArray(value) || Object.keys(value).length !== 2
+			if (!isNonArrayObject(value) || Object.keys(value).length !== 2
 				|| (value as { type?: unknown }).type !== 'resident-run' || !('job' in value) || busy) {
 				throw new Error('The resident ONNX request message is invalid.');
 			}

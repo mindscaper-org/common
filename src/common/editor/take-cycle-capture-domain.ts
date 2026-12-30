@@ -10,6 +10,8 @@ import {
 	type TakeLaneId,
 } from './take-comp-domain.ts';
 import { requireNonNegativeSafeInteger as nonNegativeSafeInteger } from '../foundation/safe-integer-range.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isDataPropertyDescriptor, isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export const TAKE_CYCLE_CAPTURE_MAXIMUM_SPANS = TAKE_COMP_MAXIMUM_ENTITIES;
 export const TAKE_CYCLE_CAPTURE_MAXIMUM_PASSES = TAKE_COMP_MAXIMUM_ENTITIES;
@@ -223,7 +225,7 @@ function exactPassBoundary(
 }
 
 function closedRecord(value: unknown, name: string, requiredKeys: readonly string[]): DataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`${name} must be a closed data record.`);
 	}
@@ -237,7 +239,7 @@ function closedRecord(value: unknown, name: string, requiredKeys: readonly strin
 	const result: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
 	for (const key of keys) {
 		const descriptor = Object.getOwnPropertyDescriptor(record, key);
-		if (typeof key !== 'string' || !descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (typeof key !== 'string' || !isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name}.${String(key)} must be an enumerable data property.`);
 		}
 		result[key] = descriptor.value;
@@ -250,7 +252,7 @@ function denseArray(value: unknown, name: string, maximumLength: number): readon
 		throw new TypeError(`${name} must be a standard dense data array.`);
 	}
 	const lengthDescriptor = Object.getOwnPropertyDescriptor(value, 'length');
-	const length = lengthDescriptor && Object.hasOwn(lengthDescriptor, 'value')
+	const length = isDataPropertyDescriptor(lengthDescriptor)
 		? lengthDescriptor.value : null;
 	if (!Number.isSafeInteger(length) || Number(length) < 0 || Number(length) > maximumLength) {
 		throw new RangeError(`${name} exceeds its ${maximumLength} item limit.`);
@@ -261,7 +263,7 @@ function denseArray(value: unknown, name: string, maximumLength: number): readon
 	const result: unknown[] = [];
 	for (let index = 0; index < Number(length); index += 1) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name} must contain only enumerable data items.`);
 		}
 		result.push(descriptor.value);

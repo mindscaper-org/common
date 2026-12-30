@@ -28,6 +28,7 @@ import { localAssistanceAudioWaveGeometry } from './audio/local-assistance-audio
 import { localAssistanceAudioEffectTargets } from './audio/local-assistance-audio-effect-targets.ts';
 import { hasAssistanceIdentityTiming, projectAssistanceSourceRange } from '../../../assistance/selected-media-identity-timing.ts';
 import { isFiniteNumber } from '../../../../foundation/scalar-admission.ts';
+import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
 
 const MAXIMUM_OUTPUT_BYTES = 64 * 1024 * 1024;
 const TEXT_ENCODER = new TextEncoder();
@@ -356,7 +357,7 @@ function outputsFor(operation: AudioOperation, audioWaveByteLength: number): rea
 function prepareRequest(value: unknown): Readonly<{
 	sourceId: string; operation: AssistanceOperation; signal?: AbortSignal;
 }> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| Reflect.ownKeys(value).length < 2 || Reflect.ownKeys(value).length > 3
 		|| !Object.hasOwn(value, 'sourceId') || !Object.hasOwn(value, 'operation')
 		|| (Reflect.ownKeys(value).length === 3 && !Object.hasOwn(value, 'signal'))) {
@@ -375,7 +376,7 @@ function prepareRequest(value: unknown): Readonly<{
 
 function selectedProject(value: unknown): SelectedMediaProject {
 	const identity = selectedTimelineIdentity(value);
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('Local assistance requires an active project.');
 	}
 	const project = value as Partial<SelectedMediaProject>;

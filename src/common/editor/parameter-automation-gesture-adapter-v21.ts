@@ -6,7 +6,7 @@ import {
 	type TrackAutomationRuntime,
 } from './track-automation-runtime.ts';
 import type { TrackAutomationTargetV21 } from './track-automation-targets-v21.ts';
-import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isRecordValue as record } from '../foundation/non-array-object.ts';
 import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 export interface ParameterAutomationGestureContextV21 {
@@ -147,10 +147,6 @@ function finishTransaction(
 function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
 	return value !== null && (typeof value === 'object' || typeof value === 'function')
 		&& typeof (value as { then?: unknown }).then === 'function';
-}
-
-function record(value: unknown): value is Readonly<Record<string, unknown>> {
-	return isNonArrayObject(value);
 }
 
 function finite(value: unknown): number {

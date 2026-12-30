@@ -15,6 +15,8 @@ import {
 	type LinkedOriginalRangeByteSource,
 	type LinkedOriginalRangeReadRequest,
 } from './linked-original-range-byte-source.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 const throwIfAborted = createAbortGuard('Linked original range access was cancelled.');
 
@@ -104,7 +106,7 @@ function rangeLeaseValue(value: LinkedOriginalRangeLease): Readonly<{
 	readRange(request: LinkedOriginalRangeReadRequest): PromiseLike<Uint8Array> | Uint8Array;
 	release(): PromiseLike<void> | void;
 }> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('A linked original range lease is required.');
 	}
 	const fields = ['locatorRevision', 'byteLength', 'mimeType', 'readRange', 'release',
@@ -115,7 +117,7 @@ function rangeLeaseValue(value: LinkedOriginalRangeLease): Readonly<{
 	}
 	for (const field of fields) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, field);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError('A linked original range lease must use enumerable data fields.');
 		}
 	}

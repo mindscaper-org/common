@@ -11,6 +11,7 @@ import {
 	resolveRuntimeTimelineAnnotationsProjection,
 	type RuntimeTimelineAnnotationProjection,
 } from './runtime-timeline-annotation-projection.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 type DataRecord = Record<string, unknown>;
 
@@ -165,7 +166,7 @@ function addItem(report: DataRecord, item: DataRecord): void {
 function recordArray(value: unknown, name: string): DataRecord[] {
 	if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 	return value.map((candidate, index) => {
-		if (!candidate || typeof candidate !== 'object' || Array.isArray(candidate)) {
+		if (!isNonArrayObject(candidate)) {
 			throw new TypeError(`${name}[${index}] must be an object.`);
 		}
 		return candidate as DataRecord;
@@ -173,7 +174,7 @@ function recordArray(value: unknown, name: string): DataRecord[] {
 }
 
 function recordOrNull(value: unknown): DataRecord | null {
-	return value && typeof value === 'object' && !Array.isArray(value) ? value as DataRecord : null;
+	return isNonArrayObject(value) ? value as DataRecord : null;
 }
 
 function stringArray(value: unknown): string[] {

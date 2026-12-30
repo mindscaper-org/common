@@ -7,6 +7,7 @@ import {
 	type ReviewedEffectProcessRequest,
 } from './runtime.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 export const REVIEWED_EFFECT_WORKER_REQUEST = 'reviewed-effect-process/v1' as const;
 export const REVIEWED_EFFECT_WORKER_PREPARE = 'reviewed-effect-prepare/v1' as const;
@@ -130,8 +131,7 @@ function closedRecord(value: unknown, keys: ReadonlySet<string>, name: string): 
 	}
 	for (const key of ownKeys) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (typeof key !== 'string' || !keys.has(key) || !descriptor?.enumerable
-			|| !Object.hasOwn(descriptor, 'value')) {
+		if (typeof key !== 'string' || !keys.has(key) || !isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw reviewedEffectError('WORKER_PROTOCOL', `Unknown or invalid ${name} field: ${String(key)}.`);
 		}
 	}

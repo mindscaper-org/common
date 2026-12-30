@@ -8,6 +8,8 @@ import {
 import type { FileSizeWarningOptions } from '../controller/shared/file-size-warning.ts';
 import type { LinkedOriginalKind } from './linked-original-binding.ts';
 import { linkedOriginalCanonicalIdentity } from './linked-original-schema.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 const MAXIMUM_PROTECTED_LINKED_ORIGINAL_SOURCE_REFERENCES = 100_000;
 const MAXIMUM_PROTECTED_LINKED_VIDEO_SOURCE_IDS = 100_000;
@@ -154,7 +156,7 @@ function protectedLinkedVideoSourceIds(value: unknown): readonly string[] | null
 function projectLinkedOriginalSourceReference(
 	value: unknown,
 ): ProjectLinkedOriginalSourceReference {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('A protected linked-original source reference is required.');
 	}
 	const prototype = Object.getPrototypeOf(value) as unknown;
@@ -176,7 +178,7 @@ function projectLinkedOriginalSourceReference(
 
 function enumerableDataField(value: object, field: string): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(value, field);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 		throw new TypeError(`Protected linked-original source ${field} must be an enumerable data field.`);
 	}
 	return descriptor.value;
@@ -189,9 +191,7 @@ function projectLinkedOriginalSourceReferenceKey(
 }
 
 function projectSaveOptionRecord(options: unknown): Record<string, unknown> {
-	if (!options
-		|| typeof options !== 'object'
-		|| Array.isArray(options)
+	if (!isNonArrayObject(options)
 		|| Object.getPrototypeOf(options) !== Object.prototype) {
 		throw new TypeError('Project save options must be a plain object.');
 	}

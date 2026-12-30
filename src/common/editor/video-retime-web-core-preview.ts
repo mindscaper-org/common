@@ -16,6 +16,7 @@ import type { VideoTimingAssetReference, VideoTimingIndex } from './video-timing
 import { videoTimelineDurationFrames } from './video-timeline.js';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange, requirePositiveSafeInteger as positiveInteger } from '../foundation/safe-integer-range.ts';
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export interface VideoRetimeWebCorePreviewRequest {
 	readonly project: Readonly<Record<string, unknown>>;
@@ -142,7 +143,7 @@ function record(value: unknown, name: string): Readonly<Record<string, unknown>>
 
 function data(value: object, key: string, name: string): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 		throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;

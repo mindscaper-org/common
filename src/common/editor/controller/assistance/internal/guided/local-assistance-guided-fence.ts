@@ -19,6 +19,7 @@ import type { LocalAssistanceGuidedPrimitiveFence } from
 	'./local-assistance-guided-transcript-context.ts';
 import { isTimelineProjectSchemaFamily, readProjectSchemaIdentity } from '../../../../project-schema-identity.ts';
 import { isFiniteNumber } from '../../../../../foundation/scalar-admission.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 const SHA256 = /^[a-f\d]{64}$/u;
 
@@ -206,11 +207,11 @@ function canonicalJson(value: unknown): string {
 
 function records(value: unknown): Record<string, unknown>[] {
 	return Array.isArray(value) ? value.filter((item): item is Record<string, unknown> => (
-		Boolean(item) && typeof item === 'object' && !Array.isArray(item)
+		isNonArrayObject(item)
 	)) : [];
 }
 function record(value: unknown, label: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`The ${label} must be a record.`);
 	}
 	return value as Record<string, unknown>;

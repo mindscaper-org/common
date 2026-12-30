@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { isObjectValue } from '../../foundation/object-value.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export interface ApplicationMenuResolution {
 	readonly disabled: boolean;
@@ -70,7 +70,7 @@ function resolveMenuItem(input: Readonly<Record<string, unknown>>): Readonly<App
 }
 
 function isMenuRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-	return isObjectValue(value) && !Array.isArray(value);
+	return isNonArrayObject(value);
 }
 
 function isMenuResolution(value: unknown): value is Readonly<ApplicationMenuResolution> {

@@ -1,12 +1,14 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { requireNonNegativeSafeInteger, requirePositiveSafeInteger } from '../../foundation/safe-integer-range.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 export type VideoKeyframeUiDataRecord = Readonly<Record<string, unknown>>;
 
 /** Descriptor-safe projections used by the selected V20 inspector boundary. */
 export function ordinaryVideoKeyframeUiRecord(value: unknown): VideoKeyframeUiDataRecord | null {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return null;
+	if (!isNonArrayObject(value)) return null;
 	const prototype = Object.getPrototypeOf(value);
 	return prototype === Object.prototype || prototype === null
 		? value as VideoKeyframeUiDataRecord
@@ -22,7 +24,7 @@ export function ordinaryVideoKeyframeUiRecords(
 	}
 	return Object.freeze(value.map((item, index) => {
 		const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name}[${index}] must be an own enumerable data property.`);
 		}
 		const record = ordinaryVideoKeyframeUiRecord(descriptor.value);
@@ -36,7 +38,7 @@ export function safeVideoKeyframeUiDataProperty(
 	key: string,
 ): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	return descriptor?.enumerable && Object.hasOwn(descriptor, 'value') ? descriptor.value : undefined;
+	return isEnumerableDataPropertyDescriptor(descriptor) ? descriptor.value : undefined;
 }
 
 export function requiredVideoKeyframeUiDataProperty(
@@ -45,7 +47,7 @@ export function requiredVideoKeyframeUiDataProperty(
 	name: string,
 ): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 		throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;

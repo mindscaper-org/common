@@ -6,6 +6,8 @@ import {
 	readProjectSchemaIdentity,
 } from '../../project-schema-identity.ts';
 import { requireNonNegativeSafeInteger as nonNegativeInteger } from '../../../foundation/safe-integer-range.ts';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../../foundation/data-property-descriptor.ts';
 
 export const FRAMESCAPER_CAPTURE_ORIGIN_PROTECTED_CODE =
 	'FRAMESCAPER_CAPTURE_ORIGIN_PROTECTED' as const;
@@ -204,7 +206,7 @@ function closedDataRecord(
 	name: string,
 	keys: readonly string[],
 ): Readonly<Record<string, unknown>> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)
+	if (!isNonArrayObject(value)
 		|| (Object.getPrototypeOf(value) !== Object.prototype
 			&& Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`${name} must be a closed data record.`);
@@ -220,7 +222,7 @@ function closedDataRecord(
 	const result: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
 	for (const key of keys) {
 		const descriptor = Object.getOwnPropertyDescriptor(source, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name}.${key} must be an enumerable data property.`);
 		}
 		result[key] = descriptor.value;

@@ -6,6 +6,7 @@ import {
 	type ProjectSessionSelectionState,
 } from './project-session-selection-service.ts';
 import { isFiniteNumber, isNonEmptyString } from '../../../../../foundation/scalar-admission.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 export type ProjectSessionGuard = <Value>(value: PromiseLike<Value> | Value) => Promise<Value>;
 
@@ -171,7 +172,7 @@ function admittedTrackChannelHeightRatios(
 	value: unknown,
 	project: ProjectSessionProject,
 ): Record<string, number> {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
+	if (!isNonArrayObject(value)) return {};
 	const trackIds = new Set(project.tracks.map(({ id }) => id));
 	return Object.fromEntries(Object.entries(value).filter(([trackId, ratio]) => (
 		trackIds.has(trackId) && isFiniteNumber(ratio)

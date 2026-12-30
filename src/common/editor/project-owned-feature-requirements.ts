@@ -22,6 +22,7 @@ import { projectHasScapeLiteralKeys, SCAPE_LITERAL_KEYS_REQUIREMENT_ID } from '.
 import { MIDI_COMPACT_SCORE_FEATURE_ID, MIDI_COMPACT_SCORE_KEY } from './midi-compact-score.ts';
 import { sameJsonRepresentation } from '../foundation/json-representation.ts';
 import { arrayOrEmpty } from '../foundation/array-admission.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export const PROJECT_OWNED_FEATURE_REQUIREMENT_IDS = Object.freeze({
 	subprojects: 'soundscaper.subprojects',
@@ -490,5 +491,5 @@ function dataProperty(value: RecordValue, key: string): unknown {
 }
 
 function isRecord(value: unknown): value is RecordValue {
-	return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }

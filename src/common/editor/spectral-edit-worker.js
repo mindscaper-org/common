@@ -4,6 +4,7 @@
 import { applySpectralGain } from './spectral-edit.js';
 import { initializePffft } from './pffft.js';
 import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 globalThis.onmessage = handleWorkerMessage;
 
@@ -59,5 +60,5 @@ function postWorkerMessage(message, transfer = []) {
  * @returns {value is Record<string, unknown>}
  */
 function isRecord(value) {
-	return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }

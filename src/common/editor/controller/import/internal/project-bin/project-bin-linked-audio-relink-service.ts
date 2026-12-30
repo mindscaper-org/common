@@ -11,7 +11,7 @@ import {
 import { changedContentRelinkClassification } from '../linked-media/changed-content-relink-attribution.ts';
 import { PROJECT_BIN_LINKED_ORIGINAL_RELINK_TASK } from './project-bin-linked-original-relink-task.ts';
 import { compoundAudioSource, projectOwnsAudioSource, sameAudioSource, type AudioSource, type ProjectBinLinkedAudioRelinkProject } from './project-bin-linked-audio-source.ts';
-import { isObjectValue } from '../../../../../foundation/object-value.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 export const PROJECT_BIN_LINKED_AUDIO_RELINK_TASK = PROJECT_BIN_LINKED_ORIGINAL_RELINK_TASK;
 const CLASSIFY_AUDIO_RELINK_TASK = 'project-bin-classify-linked-audio';
 type MaybePromise<Value> = PromiseLike<Value> | Value;
@@ -462,7 +462,7 @@ function assertNotDisposed(disposed: boolean): void {
 }
 
 function requiredSourceMetadata(value: unknown): object {
-	if (!isObjectValue(value) || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new Error('The linked Project Bin audio source has no stored metadata.');
 	}
 	return value;

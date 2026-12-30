@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
+
 /** Selection-owned codec admission and explicit FFmpeg installation. */
 export interface ExportFormatProbe {
 	readonly available: boolean;
@@ -108,7 +110,7 @@ export function createExportFormatAvailability(options: Options) {
 }
 
 function record(value: unknown): Record<string, unknown> {
-	return value && typeof value === 'object' && !Array.isArray(value) ? value as Record<string, unknown> : {};
+	return isNonArrayObject(value) ? value as Record<string, unknown> : {};
 }
 
 function errorText(error: unknown): string {

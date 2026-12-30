@@ -4,7 +4,7 @@
 
 import type { AssistanceSelectionFence } from '../../../../assistance/proposal-session.ts';
 import { sequenceFrameBoundarySample } from '../../../../sequence-frame-navigation.ts';
-import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
+import { nonArrayRecordOrNull as record } from '../../../../../foundation/non-array-object.ts';
 import { compareNumbersAscending } from '../../../../../foundation/number-order.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
@@ -100,11 +100,6 @@ function exactFields(value: DataRecord, fields: readonly string[]): boolean {
 	const keys = Reflect.ownKeys(value);
 	return keys.length === fields.length
 		&& keys.every((key) => typeof key === 'string' && fields.includes(key));
-}
-
-function record(value: unknown): DataRecord | null {
-	return isNonArrayObject(value)
-		? value as DataRecord : null;
 }
 
 function integer(value: unknown, minimum: number, label: string): number {

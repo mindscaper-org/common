@@ -21,7 +21,7 @@ import {
 	assertNativeMediaRelativeDestination,
 } from './native-media-atomic-publication.ts';
 import { createNativeValidators } from './native-validation.ts';
-import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { nonArrayRecordOrNull } from '../foundation/non-array-object.ts';
 import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export const DURABLE_ROOT_GRANT_VERDICTS = Object.freeze([
@@ -83,9 +83,7 @@ const { nonNegativeInteger, pattern } = createNativeValidators({
  * The two are different capabilities and only one of them survives a restart.
  */
 export function assertNotOneUseSaveToken(candidate: unknown): void {
-	const record = isNonArrayObject(candidate)
-		? candidate as Record<string, unknown>
-		: null;
+	const record = nonArrayRecordOrNull(candidate);
 	if (!record) return;
 	for (const key of ['expiresAtMs', 'oneUse', 'singleUse', 'saveToken', 'expiresAt']) {
 		if (Object.hasOwn(record, key)) {

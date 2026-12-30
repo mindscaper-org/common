@@ -6,7 +6,7 @@ import {
 	type TimeCodeFormat,
 } from '@soundscaper/design-system/TimeCode';
 import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
-import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isNonArrayObject, isRecordValue as isRecord } from '../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 
 export type AudioEditorTimeUnit = 'seconds' | 'milliseconds' | 'samples' | 'frames';
@@ -241,8 +241,4 @@ function editorTimeRate(unit: AudioEditorTimeUnit, rate: number): number {
 
 function finiteTimeValue(value: number): void {
 	if (!Number.isFinite(value)) throw new RangeError('A timecode input value must be finite.');
-}
-
-function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-	return isNonArrayObject(value);
 }

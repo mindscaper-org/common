@@ -17,6 +17,8 @@ import {
 } from './project-validation-budget.ts';
 import { isObjectValue } from '../foundation/object-value.ts';
 import { requireNonNegativeSafeInteger, requirePositiveSafeInteger as positiveSafeInteger } from '../foundation/safe-integer-range.ts';
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export const AUDIO_EDITOR_TIMELINE_ANNOTATION_COLORS = Object.freeze([
 	'auto',
@@ -407,7 +409,7 @@ function assertClosedOwnDataRecord(value: DataRecord, allowed: ReadonlySet<strin
 			throw new TypeError(`${name} contains an unsupported field: ${String(key)}.`);
 		}
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 		}
 	}
@@ -446,7 +448,7 @@ function sequenceIdSet(value: Iterable<string> | undefined): ReadonlySet<string>
 }
 
 function isPlainRecord(value: unknown): value is DataRecord {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return false;
+	if (!isNonArrayObject(value)) return false;
 	const prototype = Object.getPrototypeOf(value);
 	return prototype === Object.prototype || prototype === null;
 }

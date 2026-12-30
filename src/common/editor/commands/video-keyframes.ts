@@ -19,6 +19,7 @@ import {
 } from './domain-registry.ts';
 import type { AudioEditorCommand, AudioEditorCommandType } from './protocol.ts';
 import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
+import { isDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 export const VIDEO_KEYFRAMES_COMMAND_TYPES = [
 	'video-keyframes/set',
@@ -100,7 +101,7 @@ function assertExactJsonWire(value: object): void {
 		for (const key of Reflect.ownKeys(candidate)) {
 			if (key === 'length' && Array.isArray(candidate)) continue;
 			const descriptor = Object.getOwnPropertyDescriptor(candidate, key);
-			if (descriptor && Object.hasOwn(descriptor, 'value')) pending.push(descriptor.value);
+			if (isDataPropertyDescriptor(descriptor)) pending.push(descriptor.value);
 		}
 	}
 }
@@ -112,7 +113,7 @@ function deepFreeze(value: ClosedDomainRecord): ClosedDomainRecord {
 		if (!candidate || Object.isFrozen(candidate)) continue;
 		for (const key of Reflect.ownKeys(candidate)) {
 			const descriptor = Object.getOwnPropertyDescriptor(candidate, key);
-			if (!descriptor || !Object.hasOwn(descriptor, 'value')) continue;
+			if (!isDataPropertyDescriptor(descriptor)) continue;
 			if (descriptor.value && typeof descriptor.value === 'object') pending.push(descriptor.value);
 		}
 		Object.freeze(candidate);

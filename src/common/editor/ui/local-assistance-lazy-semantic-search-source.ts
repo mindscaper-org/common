@@ -6,6 +6,7 @@ import type { AssistanceSemanticSearchMenuSourceV1 } from
 	'../assistance/semantic-search-runtime-v1.ts';
 import type { AssistanceDerivativeRepositoryPort } from
 	'../storage/deferred-assistance-derivative-repository.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 export interface LocalAssistanceLazySemanticSearchSourceOptionsV1 {
 	readonly bridgeScope: unknown;
@@ -15,7 +16,7 @@ export interface LocalAssistanceLazySemanticSearchSourceOptionsV1 {
 export function createLocalAssistanceLazySemanticSearchSourceV1(
 	options: LocalAssistanceLazySemanticSearchSourceOptionsV1,
 ): AssistanceSemanticSearchMenuSourceV1 {
-	if (!options || typeof options !== 'object' || Array.isArray(options)
+	if (!isNonArrayObject(options)
 		|| Reflect.ownKeys(options).length !== 2
 		|| !Object.hasOwn(options, 'bridgeScope') || !Object.hasOwn(options, 'repository')) {
 		throw new TypeError('Lazy semantic-search source options are invalid.');

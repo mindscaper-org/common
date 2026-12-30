@@ -5,6 +5,7 @@ import {
 	deriveTrackFolderStateProjectionV12,
 	type TrackFolderStateNodeV12,
 } from '../../track-folder-state-projection.ts';
+import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 export interface DocumentTrackFolderSequenceSnapshot {
 	readonly sequenceId: string;
@@ -28,7 +29,7 @@ const EMPTY_SNAPSHOT: DocumentTrackFolderSnapshot = Object.freeze({
  * yield the empty snapshot without traversing any folder state.
  */
 export function createDocumentTrackFolderSnapshot(value: unknown): DocumentTrackFolderSnapshot {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) return EMPTY_SNAPSHOT;
+	if (!isNonArrayObject(value)) return EMPTY_SNAPSHOT;
 	const candidate = value as Readonly<{
 		schemaVersion?: unknown;
 		trackFolders?: unknown;

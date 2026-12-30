@@ -9,6 +9,7 @@ import {
 	type OfflineRenderOutputGeometry,
 } from '../../../../engine/offline-render-admission.ts';
 import { isNonEmptyString } from '../../../../../foundation/scalar-admission.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 type RecordValue = Readonly<Record<string, unknown>>;
 
@@ -255,7 +256,7 @@ function sameThresholds(left: RecordValue, right: RecordValue): boolean {
 }
 
 function recordValue(value: unknown): RecordValue | null {
-	return (value && typeof value === 'object' && !Array.isArray(value))
+	return (isNonArrayObject(value))
 		? value as RecordValue
 		: null;
 }

@@ -18,6 +18,7 @@ import {
 	readProjectSchemaIdentity,
 } from '../project-schema-identity.ts';
 import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
+import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 const METHODS = Object.freeze(['open', 'authorize', 'revoke', 'query', 'cancelQuery'] as const);
 const ID = /^[A-Za-z\d][A-Za-z\d._:-]{0,255}$/u;
@@ -231,6 +232,6 @@ function exactRecord(
 }
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-	return Boolean(value && typeof value === 'object' && !Array.isArray(value)
+	return Boolean(isNonArrayObject(value)
 		&& !ArrayBuffer.isView(value) && Object.getPrototypeOf(value) === Object.prototype);
 }

@@ -4,6 +4,7 @@ import { confirmFileSizeWarning, FileSizeWarningRequiredError, type FileSizeWarn
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 import { createAbortError } from '../foundation/abort-error.ts';
+import { isDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export const BROWSER_EXPORT_BLOB_MAXIMUM_BYTES = 512 * 1024 * 1024;
 
@@ -159,7 +160,7 @@ function statByteLength(stat: unknown, label: string): number {
 		throw new TypeError(`${label} FFmpeg output stat must be an object with an own size.`);
 	}
 	const descriptor = Object.getOwnPropertyDescriptor(stat, 'size');
-	if (!descriptor || !Object.hasOwn(descriptor, 'value')) {
+	if (!isDataPropertyDescriptor(descriptor)) {
 		throw new TypeError(`${label} FFmpeg output stat must have an own data size.`);
 	}
 	return assertBrowserExportOutputSize(descriptor.value, label, Number.MAX_SAFE_INTEGER);

@@ -28,6 +28,7 @@ import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 import { isFiniteNumber, isNonEmptyString } from '../foundation/scalar-admission.ts';
 import { isObjectValue } from '../foundation/object-value.ts';
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export const SOUNDSCAPER_DELIVERY_CONTRACT_VERSION = 1 as const;
 export const SOUNDSCAPER_DELIVERY_DESCRIPTION_MESSAGE_TYPE =
@@ -442,7 +443,7 @@ function closedRecord<const Field extends string>(
 	)) throw violation('malformed', `${label} has missing or unsupported fields.`);
 	for (const field of fields) {
 		const descriptor = Object.getOwnPropertyDescriptor(row, field);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw violation('malformed', `${label}.${field} must be an own enumerable data property.`);
 		}
 	}

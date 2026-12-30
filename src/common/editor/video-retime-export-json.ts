@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+
 export const VIDEO_RETIME_EXPORT_MAXIMUM_JSON_BYTES = 8 * 1024 * 1024;
 
 /** Count canonical JSON UTF-8 bytes without first allocating the JSON string. */
@@ -64,7 +66,7 @@ function jsonBytes(value: unknown, seen: Set<object>): number {
 		for (const [index, key] of keys.entries()) {
 			if (typeof key !== 'string') throw new TypeError('Video retime export intent cannot contain symbols.');
 			const descriptor = Object.getOwnPropertyDescriptor(record, key);
-			if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+			if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 				throw new TypeError('Video retime export intent requires enumerable data properties.');
 			}
 			bytes = checkedAdd(bytes, index === 0 ? 0 : 1);
@@ -87,7 +89,7 @@ function assertDenseDataArray(value: readonly unknown[]): void {
 	}
 	for (let index = 0; index < value.length; index += 1) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError('Video retime export intent arrays must contain data elements.');
 		}
 	}

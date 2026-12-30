@@ -10,6 +10,7 @@ import {
 	type DirectPcmEncoder,
 	type DirectPcmPreparation,
 } from './direct-pcm-export.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 
 export const DIRECT_AIFF_MAXIMUM_FILE_BYTES = AIFF_MAXIMUM_FILE_BYTES;
 
@@ -153,7 +154,7 @@ function hasExactAiffLayout(plan: DirectAiffPlan, sampleFormat: DirectAiffSample
 }
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
-	return Boolean(value) && typeof value === 'object' && !Array.isArray(value);
+	return isNonArrayObject(value);
 }
 
 function emptyPreparation(): DirectAiffPreparation {

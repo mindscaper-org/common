@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
+
 export interface EditorStartupAsset {
 	readonly path: string;
 	readonly rawBytes: number;
@@ -26,7 +28,7 @@ export function parseEditorStartupAssetInventory(
 	value: unknown,
 	productId: EditorStartupAssetInventory['productId'],
 ): EditorStartupAssetInventory {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('Editor startup asset inventory is missing.');
 	}
 	const record = value as Record<string, unknown>;
@@ -38,7 +40,7 @@ export function parseEditorStartupAssetInventory(
 	}
 	const seen = new Set<string>();
 	const assets = record.assets.map((value: unknown): EditorStartupAsset => {
-		if (!value || typeof value !== 'object' || Array.isArray(value)) {
+		if (!isNonArrayObject(value)) {
 			throw new TypeError('Editor startup asset entry is invalid.');
 		}
 		const asset = value as Record<string, unknown>;

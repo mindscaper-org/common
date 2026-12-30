@@ -24,6 +24,7 @@ import type {
 	AssistanceWorkflowOutputReservationRequest,
 	AssistanceWorkflowProducerBindingRequest,
 } from './assistance-workflow-custody.ts';
+import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export const ASSISTANCE_WORKFLOW_BRIDGE_VERSION = 1;
 export const ASSISTANCE_WORKFLOW_UNAVAILABLE_REASONS = Object.freeze([
@@ -346,7 +347,7 @@ function unavailableExecution(
 }
 
 function validateExecutionResult(value: unknown): AssistanceWorkflowExecutionResult {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError('The assistance workflow executor result is invalid.');
 	}
 	const record = value as Record<string, unknown>;
@@ -385,7 +386,7 @@ function slotId(value: unknown): string {
 }
 
 function exactRecord(value: unknown, keys: readonly string[], label: string): Record<string, unknown> {
-	if (!value || typeof value !== 'object' || Array.isArray(value) || ArrayBuffer.isView(value)) {
+	if (!isNonArrayObject(value) || ArrayBuffer.isView(value)) {
 		throw new TypeError(`The ${label} must be a plain record.`);
 	}
 	const record = value as Record<string, unknown>;

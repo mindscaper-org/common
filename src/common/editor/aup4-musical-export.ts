@@ -2,7 +2,7 @@
 
 import { addAup4CompatibilityItem } from './aup4-profile.js';
 import { isActiveAudioEditorProjectSchema } from './project-schema-version.ts';
-import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isNonArrayObject, nonArrayRecordOrNull as recordOrNull } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 type DataRecord = Record<string, unknown>;
@@ -133,10 +133,6 @@ function positiveSafeInteger(value: unknown, name: string): number {
 
 function recordArray<Value extends DataRecord>(value: unknown): readonly Value[] {
 	return Array.isArray(value)
-		? value.filter((candidate): candidate is Value => Boolean(candidate) && typeof candidate === 'object' && !Array.isArray(candidate))
+		? value.filter((candidate): candidate is Value => isNonArrayObject(candidate))
 		: [];
-}
-
-function recordOrNull(value: unknown): DataRecord | null {
-	return isNonArrayObject(value) ? value as DataRecord : null;
 }

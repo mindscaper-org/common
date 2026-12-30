@@ -1,5 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
+
 /** Portable identity; paths and machine-local installation choices never enter projects. */
 export interface MidiNativeInstrument {
 	readonly kind: 'native';
@@ -12,7 +14,7 @@ export interface MidiNativeInstrument {
 }
 
 export function normalizeMidiNativeInstrument(value: unknown): MidiNativeInstrument {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError('Invalid native instrument.');
+	if (!isNonArrayObject(value)) throw new TypeError('Invalid native instrument.');
 	const input = value as Record<string, unknown>;
 	if (input.kind !== 'native' || !['vst2', 'vst3', 'lv2'].includes(String(input.format))
 		|| typeof input.binarySha256 !== 'string' || !/^[a-f0-9]{64}$/u.test(input.binarySha256)

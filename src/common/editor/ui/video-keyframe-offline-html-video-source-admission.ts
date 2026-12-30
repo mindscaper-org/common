@@ -4,6 +4,7 @@ import type { VideoRetimeFrameDescriptor } from '../video-retime-frame-dispatch.
 import { planVideoPreviewCapture } from '../video-preview-capture-admission.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 export interface VideoKeyframeOfflineHtmlVideoSourceAsset {
 	readonly sourceId: string;
@@ -158,7 +159,7 @@ function dataRecord(value: unknown, name: string): Readonly<Record<string, unkno
 
 function data(value: object, key: string, name: string): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 		throw new TypeError(`${name}.${key} must be an enumerable data property.`);
 	}
 	return descriptor.value;
@@ -170,7 +171,7 @@ function denseArray(value: unknown, name: string, maximum: number): readonly unk
 	const result: unknown[] = [];
 	for (let index = 0; index < value.length; index += 1) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`${name}[${index}] must be an enumerable data property.`);
 		}
 		result.push(descriptor.value);

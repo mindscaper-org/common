@@ -7,6 +7,7 @@ import { CUBE_LUT_PROFILE_EFFECT_TYPE_V1, normalizeCubeLutProfileEffectV1, norma
 import type { VideoEffectLeaf } from './project-media-types.ts';
 import type { VideoEffectLeafV2 } from './video-effect-leaf-v2.ts';
 import type { VideoEffectParameterV2 } from './video-effect-parameter-v2.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export interface VideoEffectParameterDefinitionV2 {
 	readonly label: string;
@@ -96,7 +97,7 @@ export function updateVideoEffectV2(value: unknown, changes: unknown = {}): Read
 }
 
 function effectType(value: unknown, name: string): unknown {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) throw new TypeError(`${name} must be an object.`);
+	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be an object.`);
 	return field(value as Readonly<Record<string, unknown>>, 'type', name);
 }
 function freezeLegacy(value: VideoEffectLeaf): Readonly<VideoEffectLeafV2> {

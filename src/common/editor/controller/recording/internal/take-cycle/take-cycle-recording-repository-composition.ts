@@ -37,6 +37,7 @@ import {
 	canonicalTakeCycleChunkBytes,
 	writeExactTakeCyclePcm,
 } from './take-cycle-recording-pcm-staging.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 const TEXT_ENCODER = new TextEncoder();
 export interface TakeCycleLaneTarget {
 	readonly sequenceId: string;
@@ -425,7 +426,7 @@ export function createTakeCycleRecordingRepositoryComposition(
 }
 
 function normalizeLaneTarget(value: TakeCycleLaneTarget): TakeCycleLaneTarget {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('Take cycle lane target is required.');
 	}
 	return Object.freeze({

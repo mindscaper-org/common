@@ -16,6 +16,8 @@ import { EDITOR_EXPORT_FORMATS } from '../../export-settings.ts';
 import type {
 	AudioDeliveryProjectionOptions, AudioRenderedFallbackDeliveryProjection, PlaybackProjectService,
 } from '../../../source/playback-project-service.ts';
+import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
+import { isDataPropertyDescriptor } from '../../../../../foundation/data-property-descriptor.ts';
 
 type AudioRenderedFallbackDeliveryService = Pick<PlaybackProjectService, 'projectForAudioRenderedFallbackDelivery'>;
 
@@ -137,7 +139,7 @@ export function assertAudioRenderedFallbackProjection(
 ): void {
 	const projectionRecord = recordValue(projection, 'Audio rendered-fallback delivery projection');
 	const project = ownData(projectionRecord, 'project', 'Audio rendered-fallback delivery projection');
-	if (!project || typeof project !== 'object' || Array.isArray(project)) {
+	if (!isNonArrayObject(project)) {
 		throw new TypeError('Audio rendered-fallback delivery returned an invalid project.');
 	}
 	const report = ownData(
@@ -171,7 +173,7 @@ export function assertAudioRenderedFallbackProjection(
 		}
 		return;
 	}
-	if (!metadata || typeof metadata !== 'object' || Array.isArray(metadata)) {
+	if (!isNonArrayObject(metadata)) {
 		throw new TypeError('Audio rendered-fallback delivery returned invalid metadata.');
 	}
 	const typedMetadata = metadata as ProjectFeatureAudioRenderedFallbackMetadata;
@@ -340,7 +342,7 @@ function assertChunkProvider(
 	value: unknown,
 	expected: AudioSourceDescriptor,
 ): asserts value is EngineChunkSource {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError('Audio rendered-fallback integrity returned an invalid chunk provider.');
 	}
 	const provider = value as Partial<EngineChunkSource>;
@@ -364,8 +366,7 @@ function audioSourceDescriptor(project: unknown, sourceId: string): AudioSourceD
 	if (!Array.isArray(sources)) {
 		throw new TypeError('Audio rendered-fallback delivery project sources must be an array.');
 	}
-	const matches = sources.filter((candidate) => Boolean(candidate && typeof candidate === 'object'
-		&& !Array.isArray(candidate)
+	const matches = sources.filter((candidate) => Boolean(isNonArrayObject(candidate)
 		&& optionalOwnData(candidate as RecordValue, 'id', 'Audio rendered-fallback source') === sourceId));
 	if (matches.length !== 1) {
 		throw new TypeError('Audio rendered-fallback delivery source is missing or duplicated.');
@@ -402,7 +403,7 @@ function positiveSafeInteger(value: unknown): value is number {
 }
 
 function recordValue(value: unknown, name: string): RecordValue {
-	if (!value || typeof value !== 'object' || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}
 	return value as RecordValue;
@@ -410,7 +411,7 @@ function recordValue(value: unknown, name: string): RecordValue {
 
 function ownData(record: RecordValue, key: PropertyKey, name: string): unknown {
 	const descriptor = Object.getOwnPropertyDescriptor(record, key);
-	if (!descriptor || !Object.hasOwn(descriptor, 'value')) {
+	if (!isDataPropertyDescriptor(descriptor)) {
 		throw new TypeError(`${name}.${String(key)} must be an own data property.`);
 	}
 	return descriptor.value;

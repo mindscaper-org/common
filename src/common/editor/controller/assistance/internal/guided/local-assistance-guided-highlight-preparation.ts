@@ -339,7 +339,7 @@ function jsonInput(
 
 function records(value: unknown): Record<string, unknown>[] {
 	return Array.isArray(value) ? value.filter((item): item is Record<string, unknown> => (
-		Boolean(item) && typeof item === 'object' && !Array.isArray(item)
+		isNonArrayObject(item)
 	)) : [];
 }
 

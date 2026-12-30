@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { isObjectValue } from '../foundation/object-value.ts';
+import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export interface EditorProjectFeatureCapabilityProfileDefinition {
 	readonly owner: string;
@@ -87,7 +88,7 @@ function snapshotRegistrations(
 	const elementValues: unknown[] = [];
 	for (let index = 0; index < size; index += 1) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, String(index));
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError('Editor project feature capability registrations must contain enumerable data elements.');
 		}
 		elementValues.push(descriptor.value);
@@ -137,7 +138,7 @@ function snapshotClosedRecord<const Field extends string>(
 	fields: readonly Field[],
 	name: string,
 ): Readonly<Record<Field, unknown>> {
-	if (!isObjectValue(value) || Array.isArray(value)) {
+	if (!isNonArrayObject(value)) {
 		throw new TypeError(`Editor project feature ${name} must be a plain record.`);
 	}
 	const prototype = Object.getPrototypeOf(value);
@@ -153,7 +154,7 @@ function snapshotClosedRecord<const Field extends string>(
 	const snapshot = Object.create(null) as Record<Field, unknown>;
 	for (const field of fields) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, field);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
 			throw new TypeError(`Editor project feature ${name} ${field} must be an own enumerable data property.`);
 		}
 		snapshot[field] = descriptor.value;
