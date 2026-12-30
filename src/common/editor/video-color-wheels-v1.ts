@@ -124,7 +124,7 @@ export function colorWheelsByteChannelV1(prepared: PreparedColorWheelsEffectV1, 
 export function createColorWheelsTransferV1(value: unknown): Uint8Array<ArrayBuffer> {
 	const borrowed = value && typeof value === 'object' && PREPARED.has(value), prepared = borrowed ? value as PreparedColorWheelsEffectV1 : prepareColorWheelsEffectV1(value);
 	try {
-		const own = state(prepared); if (own.table) return Reflect.apply(SLICE, own.table, []) as Uint8Array<ArrayBuffer>;
+		const own = state(prepared); if (own.table) return Reflect.apply(SLICE, own.table, []);
 		const bytes = new Uint8Array(1024); for (let byte = 0; byte < 256; byte++) bytes.set([byte, byte, byte, 255], byte * 4); return bytes;
 	} finally { if (!borrowed) releaseColorWheelsEffectV1(prepared); }
 }

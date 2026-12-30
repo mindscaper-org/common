@@ -21,7 +21,7 @@ test('R06 AUP4 public export partitions dense overlaps without scanning every pr
 		return Reflect.apply(original, this, [(value: unknown, index: number, values: unknown[]) => {
 			if (typeof value === 'number') probes++;
 			return Reflect.apply(predicate, thisArg, [value, index, values]) as unknown;
-		}]) as number;
+		}]);
 	};
 	let plan: ReturnType<typeof createAup4ExportPlan>;
 	try { plan = createAup4ExportPlan(project); } finally { Array.prototype.findIndex = original; }

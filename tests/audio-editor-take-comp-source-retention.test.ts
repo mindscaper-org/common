@@ -62,7 +62,7 @@ test('current take-only sources root logical metadata and physical storage throu
 
 	assert.deepEqual([...collectProjectSourceIds(project)], ['take-only-source']);
 	assert.deepEqual([...collectProjectStorageKeys(project)], ['take-only-source-storage']);
-	const compacted = compactProjectSourceMetadata(project) as CurrentLikeTakeProject;
+	const compacted = compactProjectSourceMetadata(project);
 	assert.notStrictEqual(compacted, project);
 	assert.deepEqual(compacted.sources, [{
 		id: 'take-only-source', kind: 'audio', storageKey: 'take-only-source-storage',

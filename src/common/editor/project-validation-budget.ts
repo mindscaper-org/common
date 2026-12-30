@@ -164,7 +164,7 @@ function probeBinarySlice(method: (this: object, ...args: unknown[]) => unknown,
 
 function intrinsicByteLength(getter: (this: object) => number, value: object): number {
 	try {
-		return Reflect.apply(getter, value, []) as number;
+		return Reflect.apply(getter, value, []);
 	} catch (error) {
 		throw new TypeError('Audio editor project binary value has an invalid intrinsic brand.', { cause: error });
 	}
@@ -172,7 +172,7 @@ function intrinsicByteLength(getter: (this: object) => number, value: object): n
 
 function intrinsicObject(getter: (this: object) => object, value: object): object {
 	try {
-		return Reflect.apply(getter, value, []) as object;
+		return Reflect.apply(getter, value, []);
 	} catch (error) {
 		throw new TypeError('Audio editor project binary value has an invalid intrinsic brand.', { cause: error });
 	}

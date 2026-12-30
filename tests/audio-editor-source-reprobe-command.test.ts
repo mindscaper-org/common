@@ -143,7 +143,7 @@ test('one command replaces the reading and every range cut against the old grid'
 		project,
 		reprobeCommand(project, 240),
 		{ now: NOW },
-	) as ProjectRecord;
+	);
 
 	const source = upgraded.sources[0] as Record<string, unknown>;
 	assert.deepEqual(source.frameRate, EXACT_RATE);
@@ -170,7 +170,7 @@ test('a shortened source clamps its ranges inside the document the command produ
 		project,
 		reprobeCommand(project, 200),
 		{ now: NOW },
-	) as ProjectRecord;
+	);
 
 	assert.equal((upgraded.sources[0] as Record<string, unknown>).sourceFrameCount, 200);
 	assert.deepEqual(videoAuthority(upgraded), [
@@ -243,7 +243,7 @@ test('linked audio does not move, because the video clip it mirrors did not', ()
 		linked,
 		reprobeCommand(linked, 240),
 		{ now: NOW },
-	) as ProjectRecord;
+	);
 
 	// The source rate is source metadata, never a sequence rate: the video clip
 	// keeps its placement, so the audio derived from it keeps its own.
@@ -257,7 +257,7 @@ test('the upgrade is one undo entry, and undoing it restores the old grid', () =
 		project,
 		reprobeCommand(project, 240),
 		{ now: NOW },
-	) as ProjectRecord;
+	);
 
 	// The command is a pure function of the document, so the pre-command
 	// document is exactly what an undo restores.

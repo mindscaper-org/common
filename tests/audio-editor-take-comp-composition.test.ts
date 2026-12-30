@@ -421,7 +421,7 @@ function compositionFixture(options: Readonly<{
 		getProject: () => current,
 		editingBlocked: () => false,
 		commit(command) {
-			const next = applyEditorCommand(current, command, { now: NOW }) as AudioEditorProjectV17;
+			const next = applyEditorCommand(current, command, { now: NOW });
 			commands.push(command);
 			current = next;
 			return current;

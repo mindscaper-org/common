@@ -20,7 +20,7 @@ test('a real30-second90-word alignment reuses two score rows and contiguous toke
 	Object.defineProperty(Array.prototype, 'push', { configurable: true, writable: true,
 		value: function (this: unknown[], ...values: unknown[]) {
 			if (values.length === 1 && typeof values[0] === 'number' && new Error().stack?.includes('alignedWords')) tokenArrayPushes += 1;
-			return Reflect.apply(push, this, values) as number;
+			return Reflect.apply(push, this, values);
 		} });
 	context.after(() => {
 		globalThis.Float64Array = original;

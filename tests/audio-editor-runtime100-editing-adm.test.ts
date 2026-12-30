@@ -12,13 +12,13 @@ import type { ControllerProject } from '../src/common/editor/controller/track-au
 
 function someVisits(run: () => void): number {
 	const original = Array.prototype.some; let probes = 0;
-	Array.prototype.some = function (predicate, thisArg) { return Reflect.apply(original, this, [(value: unknown, index: number, values: unknown[]) => { probes++; return Reflect.apply(predicate, thisArg, [value, index, values]) as unknown; }]) as boolean; };
+	Array.prototype.some = function (predicate, thisArg) { return Reflect.apply(original, this, [(value: unknown, index: number, values: unknown[]) => { probes++; return Reflect.apply(predicate, thisArg, [value, index, values]) as unknown; }]); };
 	try { run(); } finally { Array.prototype.some = original; }
 	return probes;
 }
 function nodeMembership(run: () => void): number {
 	const original = Set.prototype.has; let probes = 0;
-	Set.prototype.has = function (value: unknown) { if (typeof value === 'string' && value.startsWith('node-')) probes++; return Reflect.apply(original, this, [value]) as boolean; };
+	Set.prototype.has = function (value: unknown) { if (typeof value === 'string' && value.startsWith('node-')) probes++; return Reflect.apply(original, this, [value]); };
 	try { run(); } finally { Set.prototype.has = original; }
 	return probes;
 }

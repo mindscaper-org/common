@@ -157,7 +157,7 @@ function inspectAdmission(admission: ExternalFfmpegRuntimeAdmission | null): Ins
 
 function hasRequiredCapabilities(value: unknown): boolean {
 	if (!plainObject(value)) return false;
-	const capabilities = value as Record<string, unknown>;
+	const capabilities = value;
 	for (const key of ['encoders', 'decoders', 'muxers', 'demuxers', 'filters']) {
 		if (!capabilityList(capabilities[key])) return false;
 	}

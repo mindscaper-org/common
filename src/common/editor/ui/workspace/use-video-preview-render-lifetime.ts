@@ -84,7 +84,7 @@ export function useVideoPreviewRenderLifetime<Value extends Compositor>(options:
 			}
 			const frame = hard.retire();
 			let session: Promise<void>;
-			try { session = Reflect.apply(joinSession, captured, []) as Promise<void>; } catch (error) { add(error); session = Promise.resolve(); }
+			try { session = Reflect.apply(joinSession, captured, []); } catch (error) { add(error); session = Promise.resolve(); }
 			void session.catch(() => undefined);
 			try { callbacks.current.onRetire(); } catch (error) { add(error); }
 			void (async () => {

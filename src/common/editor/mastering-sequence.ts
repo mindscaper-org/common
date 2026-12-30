@@ -331,7 +331,7 @@ function cloneExtensions(value: unknown, name: string): Readonly<Record<string, 
 	admitAudioEditorProjectValidationStructure(value, EXTENSION_VALIDATION_LIMITS);
 	const record = plainRecord(value, name);
 	try {
-		return Object.freeze(structuredClone(record)) as Readonly<Record<string, unknown>>;
+		return Object.freeze(structuredClone(record));
 	} catch {
 		throw new TypeError(`${name} must be cloneable.`);
 	}

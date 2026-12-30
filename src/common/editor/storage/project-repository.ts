@@ -172,7 +172,7 @@ export class ProjectRepository implements ProjectRepositoryPort {
 		if (postCommit !== undefined && typeof postCommit !== 'function') {
 			throw new TypeError('Project post-commit maintenance must be a function.');
 		}
-		const snapshot = compactProjectSourceMetadata(clone(project)) as ProjectDocument;
+		const snapshot = compactProjectSourceMetadata(clone(project));
 		const revision = nonNegativeInteger(snapshot.revision, 0);
 		const revisionRecord: ProjectRevisionRecord = {
 			key: revisionKey(snapshot.id, revision),
@@ -273,7 +273,7 @@ export class ProjectRepository implements ProjectRepositoryPort {
 			));
 		return records.sort((left, right) => right.revision - left.revision).map((record) => ({
 			revision: record.revision,
-			project: clone(compactProjectSourceMetadata(record.project) as ProjectDocument),
+			project: clone(compactProjectSourceMetadata(record.project)),
 		}));
 	}
 
@@ -362,7 +362,7 @@ export class ProjectRepository implements ProjectRepositoryPort {
 	}
 
 	deleteSnapshot(project: ProjectDocument): Promise<boolean> {
-		return this.#delete(project.id, compactProjectSourceMetadata(clone(project)) as ProjectDocument);
+		return this.#delete(project.id, compactProjectSourceMetadata(clone(project)));
 	}
 
 	async #delete(projectId: string, expected?: ProjectDocument): Promise<boolean> {
@@ -444,7 +444,7 @@ function projectPublication(
 	if (!project || typeof project.id !== 'string' || !project.id) {
 		throw new Error('A project with a stable string id is required.');
 	}
-	const snapshot = compactProjectSourceMetadata(clone(project)) as ProjectDocument;
+	const snapshot = compactProjectSourceMetadata(clone(project));
 	const revision = nonNegativeInteger(snapshot.revision, 0);
 	return {
 		snapshot,

@@ -11,7 +11,7 @@ void test('Soundscaper bus addition checks separate admitted node collections wi
 	let combined = 0;
 	Array.prototype.some = function (predicate: (value: unknown, index: number, array: unknown[]) => unknown, thisArg?: unknown) {
 		if (this.length === 60 && (this[0] as { id?: unknown } | undefined)?.id === 'group-0' && (this[59] as { id?: unknown } | undefined)?.id === 'send-29') combined++;
-		return Reflect.apply(original, this, [predicate, thisArg]) as boolean;
+		return Reflect.apply(original, this, [predicate, thisArg]);
 	};
 	try { applySoundscaperMixerSurfaceCommand(project, { type: 'mixer/bus-add', busType: 'group', bus: { id: 'added' } }); }
 	finally { Array.prototype.some = original; }

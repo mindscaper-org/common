@@ -63,8 +63,6 @@ function project() {
 	});
 }
 
-type ProjectRecord = ReturnType<typeof project>;
-
 /**
  * A stand-in FFmpeg that answers the keyframe probe and honours a cut the same
  * way the real one does: a run starts at the keyframe at or before what it was
@@ -147,7 +145,7 @@ test('a video source is cut on keyframes and the document moves onto the result'
 	assert.equal(trimmed.writtenFrames, 63);
 	assert.equal(ffmpeg.cutFrames(), 63, 'FFmpeg was asked for exactly the frames the copy holds');
 
-	const after = applyEditorCommand(before, result.edit.command!, { now: NOW }) as ProjectRecord;
+	const after = applyEditorCommand(before, result.edit.command!, { now: NOW });
 	const source = after.sources.find((entry) => entry.id === 'vid') as Record<string, unknown>;
 	assert.equal(source.sourceFrameCount, 63);
 	assert.match(String(source.storageKey), /^vid\.trim\.[0-9a-f]{16}$/u);

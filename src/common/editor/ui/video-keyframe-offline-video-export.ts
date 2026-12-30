@@ -183,7 +183,7 @@ export async function encodeVideoKeyframeOfflineVideo(
 ): Promise<VideoKeyframeVideoEncoderResult> {
 	return executeOfflineVideo(requestValue, dependenciesValue, (dependencies, request) => (
 		(encoderRequest_) => dependencies.encodeVideo(request.editorFfmpeg, encoderRequest_)
-	)) as Promise<VideoKeyframeVideoEncoderResult>;
+	));
 }
 
 /** Stream an exact keyed export directly without retaining its complete video bytes. */
@@ -202,7 +202,7 @@ export async function encodeVideoKeyframeOfflineVideoToSink<Output>(
 				: encodeVideoKeyframeVideoToSink(
 					request.editorFfmpeg, encoderRequest_, managedSink.value,
 				)
-		)) as VideoKeyframeVideoSinkEncoderResult<Output>;
+		));
 	} catch (error) {
 		throw await managedSink.abort(error);
 	}

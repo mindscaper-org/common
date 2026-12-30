@@ -420,7 +420,7 @@ function reflowProject(): AudioEditorProjectCurrent {
 }
 
 function apply(project: AudioEditorProjectCurrent, command: AudioEditorCommand): AudioEditorProjectCurrent {
-	return applyEditorCommand(project, command, { now: EDITED_AT }) as AudioEditorProjectCurrent;
+	return applyEditorCommand(project, command, { now: EDITED_AT });
 }
 
 function tempoEvents(project: AudioEditorProjectCurrent): readonly Readonly<Record<string, unknown>>[] {

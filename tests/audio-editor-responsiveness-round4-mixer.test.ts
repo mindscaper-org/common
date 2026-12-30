@@ -12,7 +12,7 @@ void test('track removal collects membership IDs without a flattened intermediat
 	const previous = Array.prototype.flatMap;
 	let calls = 0;
 	Array.prototype.flatMap = function <U, This>(callback: (this: This, value: unknown, index: number, array: unknown[]) => U | readonly U[], thisArg?: This): U[] {
-		calls++; return Reflect.apply(previous, this, [callback, thisArg]) as U[];
+		calls++; return Reflect.apply(previous, this, [callback, thisArg]);
 	};
 	try { removeTracksAndDependents(project, ['track-0']); } finally { Array.prototype.flatMap = previous; }
 	assert.equal(calls, 0); assert.equal(project.clips.length, 0);
@@ -33,7 +33,7 @@ void test('lane reorder buckets groups and records block positions instead of re
 	let blockSearches = 0;
 	Array.prototype.findIndex = function (callback: (value: unknown, index: number, array: unknown[]) => unknown, thisArg?: unknown) {
 		if (this !== tracks) blockSearches++;
-		return Reflect.apply(previous, this, [callback, thisArg]) as number;
+		return Reflect.apply(previous, this, [callback, thisArg]);
 	};
 	try { handlers['track/reorder'](project, { trackId: 'track-0', index: 119 }); }
 	finally { Array.prototype.findIndex = previous; }

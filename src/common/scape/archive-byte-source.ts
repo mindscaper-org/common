@@ -120,11 +120,11 @@ export function createBlobScapeArchiveByteSource(input: Blob): ScapeArchiveByteS
 	if (!(input instanceof Blob)) throw new TypeError('A Scape Blob is required.');
 	if (!BLOB_SIZE_GETTER) throw new Error('The platform Blob size getter is unavailable.');
 	const size = Reflect.apply(BLOB_SIZE_GETTER, input, []) as number;
-	const blob = Reflect.apply(BLOB_SLICE, input, [0, size]) as Blob;
+	const blob = Reflect.apply(BLOB_SLICE, input, [0, size]);
 	return createScapeArchiveByteSource({
 		size,
 		async read({ offset, length }): Promise<Uint8Array> {
-			const range = Reflect.apply(BLOB_SLICE, blob, [offset, offset + length]) as Blob;
+			const range = Reflect.apply(BLOB_SLICE, blob, [offset, offset + length]);
 			return new Uint8Array(await range.arrayBuffer());
 		},
 	});

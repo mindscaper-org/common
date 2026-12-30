@@ -164,7 +164,7 @@ test('selection clear settles through the production current-project cycle path 
 			getHistory: () => history,
 			setHistory: (value) => { history = value; state.history = value; },
 			executeEditorCommand: (value, command) => executeEditorCommand(value, command) as SettlementHistory,
-			applyEditorCommand: (value, command) => applyEditorCommand(value, command) as SettlementProject,
+			applyEditorCommand: (value, command) => applyEditorCommand(value, command),
 			retention: {
 				compactLiveSourceState: (dirty) => retention.compactLiveSourceState(dirty),
 				retainLiveClipIds: () => retention.retainLiveClipIds(),

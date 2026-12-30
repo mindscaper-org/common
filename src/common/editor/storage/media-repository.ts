@@ -255,12 +255,12 @@ export class MediaRepository {
 		const actualPort = owner.#port, actualLoads = owner.#assetLoads, memory = actualPort.memory;
 		const actualDatabase = actualPort.database, requestedDatabase = port.database, requestedMemory = port.memory;
 		const [database, requested] = await Promise.all([
-			Reflect.apply(actualDatabase, actualPort, []) as Promise<IDBDatabase | null>,
-			Reflect.apply(requestedDatabase, port, []) as Promise<IDBDatabase | null>,
+			Reflect.apply(actualDatabase, actualPort, []),
+			Reflect.apply(requestedDatabase, port, []),
 		]);
 		if (database !== requested || memory !== requestedMemory) throw new Error('Native body reader belongs to another project backend.');
 		return Object.freeze({ database, memory, loadAsset(sourceId: string, options: MediaAssetLoadOptions = {}): Promise<BlobLike | null> {
-			return Reflect.apply(nativeProjectAuditLoad, actualLoads, [sourceId, options]) as Promise<BlobLike | null>;
+			return Reflect.apply(nativeProjectAuditLoad, actualLoads, [sourceId, options]);
 		} });
 	}
 

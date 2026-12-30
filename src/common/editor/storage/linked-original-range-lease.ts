@@ -145,8 +145,8 @@ function rangeLeaseValue(value: LinkedOriginalRangeLease): Readonly<{
 			readRange,
 			value,
 			[request],
-		) as PromiseLike<Uint8Array> | Uint8Array,
-		release: () => Reflect.apply(release, value, []) as PromiseLike<void> | void,
+		),
+		release: () => Reflect.apply(release, value, []),
 	});
 }
 

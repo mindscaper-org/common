@@ -28,7 +28,7 @@ const READ = Blob.prototype.arrayBuffer, SLICE = Blob.prototype.slice, FILL = Ui
  * actual database and memory backend before the publication transaction. */
 export async function authenticateFramescaperProjectMediaResourcesV1(port: StorageRepositoryPort,
 	media: StorageRepositories['media'], value: ProjectDocument): Promise<void> {
-	const snapshot = compactProjectSourceMetadata(structuredClone(value)) as ProjectDocument;
+	const snapshot = compactProjectSourceMetadata(structuredClone(value));
 	const serialized = serializeScapeProjectDocument(snapshot);
 	if (snapshot.schemaFamily !== 'framescaper' || snapshot.schemaVersion !== 1 || !Array.isArray(snapshot.sources)) throw new TypeError('Current image audit requires an actual Frame project.');
 	const [sourceOwner, collector, packOwner, lutOwner, brushOwner, mediaOwner, projection, nativeOwner] = await Promise.all([
@@ -48,7 +48,7 @@ export async function authenticateFramescaperProjectMediaResourcesV1(port: Stora
 		if (source.schemaVersion === 4 || source.schemaVersion === 5) await nativeOwner.validateFramescaperNativeImageBodyCurrentV1(source, body);
 		const packed = projection.framescaperImagePackSourceCurrentV1(source);
 		const reader = await packOwner.openFramescaperImageFramePackV1({ source: packed,
-			read: async (offset, length) => new Uint8Array(await Reflect.apply(READ, Reflect.apply(SLICE, body, [offset, offset + length]) as Blob, []) as ArrayBuffer) });
+			read: async (offset, length) => new Uint8Array(await Reflect.apply(READ, Reflect.apply(SLICE, body, [offset, offset + length]), [])) });
 		for (let index = 0; index < source.canonical.frameCount; index++) {
 			const pixels = await reader.readFrame(index), backing = pixels.buffer;
 			Reflect.apply(FILL, new Uint8Array(backing), [0]);
@@ -56,13 +56,13 @@ export async function authenticateFramescaperProjectMediaResourcesV1(port: Stora
 	}
 	for (const reference of closure.luts) {
 		await pin(reference.storageKey, reference.byteLength, reference.sha256);
-		const body = await bodyFor(reference.storageKey, reference.byteLength), backing = await Reflect.apply(READ, body, []) as ArrayBuffer;
+		const body = await bodyFor(reference.storageKey, reference.byteLength), backing = await Reflect.apply(READ, body, []);
 		try { await lutOwner.withCubeLutResourceV1({ reference, bytes: new Uint8Array(backing) }, () => undefined); }
 		finally { Reflect.apply(FILL, new Uint8Array(backing), [0]); }
 	}
 	for (const reference of closure.brushes) {
 		await pin(reference.storageKey, reference.byteLength, reference.sha256);
-		const body = await bodyFor(reference.storageKey, reference.byteLength), backing = await Reflect.apply(READ, body, []) as ArrayBuffer;
+		const body = await bodyFor(reference.storageKey, reference.byteLength), backing = await Reflect.apply(READ, body, []);
 		try { await brushOwner.withBrushMaskResourceV1({ reference, bytes: new Uint8Array(backing) }, () => undefined); }
 		finally { Reflect.apply(FILL, new Uint8Array(backing), [0]); }
 	}

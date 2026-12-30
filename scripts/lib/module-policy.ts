@@ -79,7 +79,7 @@ function definition(value: unknown): ModuleDefinition {
 		...(row.browserTests !== undefined && { browserTests: strings(row.browserTests, `${row.id}.browserTests`, true) }),
 		products: strings(row.products ?? [], `${row.id}.products`),
 		independent: row.independent === true,
-		...(row.coverageScope !== undefined && { coverageScope: row.coverageScope as string }),
+		...(row.coverageScope !== undefined && { coverageScope: row.coverageScope }),
 	});
 }
 

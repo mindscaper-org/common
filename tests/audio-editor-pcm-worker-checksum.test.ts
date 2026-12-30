@@ -36,7 +36,7 @@ test('the PCM worker checks raw data without loading WASM and keeps returned pay
 		terminate() {},
 	}) });
 	context.after(() => { client.close(); });
-	const input = packPlanarFloat32([new Float32Array(8_192).fill(0.25), new Float32Array(8_192).fill(-0.5)]) as ArrayBuffer;
+	const input = packPlanarFloat32([new Float32Array(8_192).fill(0.25), new Float32Array(8_192).fill(-0.5)]);
 	const options = { frames: 8_192, channelCount: 2, sampleRate: 48_000, priority: 'foreground' };
 	const checked = await client.checksum(input, { ...options, pcmCrc32: crc32(input) });
 	assert.ok(checked && typeof checked === 'object' && 'pcmCrc32' in checked && 'payload' in checked);

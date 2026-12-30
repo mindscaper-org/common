@@ -68,7 +68,7 @@ function captureEditor(receiver: FramescaperImageDevelopDialogPropsV1) {
 			const input = record(request, 'Frame local Develop draft', ['develop', 'maskOverlay'], ['develop']);
 			const captured = Object.freeze({ develop: retainImageDevelopRawDevelopmentCurrentV1(saved, field(input, 'develop', 'Frame local Develop draft')),
 				...(!!Object.hasOwn(input, 'maskOverlay') && { maskOverlay: field(input, 'maskOverlay', 'Frame local Develop draft') as ImageDevelopDraftFrameRequestV1['maskOverlay'] }) });
-			return Reflect.apply(render, receiver, [captured, consume, options]) as Promise<Result>;
+			return Reflect.apply(render, receiver, [captured, consume, options]);
 		} : undefined;
 	const withBrushDraftFrame: WithImageBrushMaskDraftFrameV1 | undefined = brushRender
 		? <Result,>(request: Readonly<ImageBrushMaskDraftFrameRequestV1>, consume: (view: Readonly<ImageDevelopFrameViewV1>) => Result | Promise<Result>, options?: Readonly<{ signal?: AbortSignal }>) => {
@@ -77,7 +77,7 @@ function captureEditor(receiver: FramescaperImageDevelopDialogPropsV1) {
 				reference: field(input, 'reference', 'Frame local brush draft') as ImageBrushMaskDraftFrameRequestV1['reference'],
 				bytes: field(input, 'bytes', 'Frame local brush draft') as ImageBrushMaskDraftFrameRequestV1['bytes'],
 				...(!!Object.hasOwn(input, 'maskOverlay') && { maskOverlay: field(input, 'maskOverlay', 'Frame local brush draft') as ImageBrushMaskDraftFrameRequestV1['maskOverlay'] }) });
-			return Reflect.apply(brushRender, receiver, [captured, consume, options]) as Promise<Result>;
+			return Reflect.apply(brushRender, receiver, [captured, consume, options]);
 		} : undefined;
 	return Object.freeze({ original, saved, develop, withDraftFrame, withBrushDraftFrame });
 }

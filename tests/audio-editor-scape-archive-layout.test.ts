@@ -304,7 +304,7 @@ test('raw Scape validation checks cancellation between bounded Blob range reads'
 	try {
 		Blob.prototype.arrayBuffer = async function arrayBuffer() {
 			readSizes.push(this.size);
-			return await Reflect.apply(originalArrayBuffer, this, []) as ArrayBuffer;
+			return await Reflect.apply(originalArrayBuffer, this, []);
 		};
 		await validateScapeArchiveLayout(archive);
 	} finally {
@@ -317,7 +317,7 @@ test('raw Scape validation checks cancellation between bounded Blob range reads'
 	let reads = 0;
 	try {
 		Blob.prototype.arrayBuffer = async function arrayBuffer() {
-			const result = await Reflect.apply(originalArrayBuffer, this, []) as ArrayBuffer;
+			const result = await Reflect.apply(originalArrayBuffer, this, []);
 			reads += 1;
 			if (reads === 1) controller.abort();
 			return result;

@@ -49,8 +49,8 @@ export function captureImageHdrMergeCurrentV1(value: unknown, portsValue: Readon
 		check();
 		return Object.freeze({ plan, facts, signal,
 			withCanonicalFrame: <Result>(index: number, consume: (frame: Readonly<PixelFrameV1>) => Result | Promise<Result>, admitted?: AbortSignal) =>
-				Reflect.apply(canonical, portsValue, [index, consume, admitted]) as Promise<Result>,
+				Reflect.apply(canonical, portsValue, [index, consume, admitted]),
 			withStaging: <Result>(consume: (store: Readonly<ImageHdrPixelStagingStoreV1>) => Result | Promise<Result>, options?: Parameters<typeof withImageHdrPixelStagingV1>[1]) =>
-				Reflect.apply(staging, portsValue, [consume, options]) as Promise<Result> });
+				Reflect.apply(staging, portsValue, [consume, options]) });
 	} catch (error) { check(); throw error; }
 }

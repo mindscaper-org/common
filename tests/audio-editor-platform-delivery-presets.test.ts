@@ -110,7 +110,7 @@ test('the catalog binds every platform target to one explicit web or V15 native 
 });
 
 test('native execution exposes caption, hardware, and companion-audio policy independently', () => {
-	const cleared = structuredClone(MATRIX) as Record<string, unknown>;
+	const cleared = structuredClone(MATRIX);
 	for (const rows of Object.values(cleared)) {
 		if (!Array.isArray(rows)) continue;
 		for (const row of rows) {

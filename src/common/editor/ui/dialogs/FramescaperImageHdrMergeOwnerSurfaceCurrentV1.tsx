@@ -32,7 +32,7 @@ export default function FramescaperImageHdrMergeOwnerSurfaceCurrentV1(props: Pro
 			if (scope.sealed || active.current !== scope || latest.current.controller !== scope.controller) return;
 			scope.stop.signal.throwIfAborted();
 			if (!port || typeof open !== 'function') throw new Error('The selected Frame HDR operation is unavailable.');
-			scope.native = await Reflect.apply(open, port, [{ signal: scope.stop.signal }]) as Readonly<FramescaperImageHdrMergeSessionCurrentV1>;
+			scope.native = await Reflect.apply(open, port, [{ signal: scope.stop.signal }]);
 			scope.stop.signal.throwIfAborted();
 			if (!scope.sealed && active.current === scope && latest.current.controller === scope.controller) setView({ scope, failed: false });
 		});

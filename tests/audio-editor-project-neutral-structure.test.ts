@@ -70,7 +70,7 @@ test('ordinary Bin clips pass through without copies or a second restoration arr
 		this: unknown[], callback: (value: unknown, index: number, values: unknown[]) => unknown, receiver?: unknown,
 	) {
 		if (canonicalBinClip && this[0] === canonicalBinClip) clipArrayMaps++;
-		return Reflect.apply(originalMap.value as typeof Array.prototype.map, this, [callback, receiver]) as unknown[];
+		return Reflect.apply(originalMap.value as typeof Array.prototype.map, this, [callback, receiver]);
 	}
 	Object.defineProperty(Array.prototype, 'map', { ...originalMap, value: measuredMap });
 	context.after(() => { Object.defineProperty(Array.prototype, 'map', originalMap); });

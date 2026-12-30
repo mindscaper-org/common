@@ -350,7 +350,7 @@ test('join refuses unequal complete paths without mutating either input', () => 
 		stableIds(),
 	);
 	const split = apply(projectFixture(), command);
-	const changed = structuredClone(split) as AudioEditorProjectV17;
+	const changed = structuredClone(split);
 	const right = timelineClip(changed, command.rightClipId);
 	const rightKeyframes = right.videoKeyframes as {
 		curves: Array<{ curve: { anchors: Array<{ value: number }> } }>;

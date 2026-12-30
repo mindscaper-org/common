@@ -94,7 +94,7 @@ const ranges = (document: ProjectRecord) => [...document.clips, ...document.proj
 
 test('one command moves the bytes and every range measured against them', () => {
 	const before = project();
-	const after = applyEditorCommand(before, rewrite(), { now: NOW }) as ProjectRecord;
+	const after = applyEditorCommand(before, rewrite(), { now: NOW });
 
 	const source = after.sources[0] as Record<string, unknown>;
 	assert.equal(source.storageKey, 'src-trimmed');
@@ -164,7 +164,7 @@ test('a rewrite may only make the media shorter', () => {
 test('a rewrite cannot change what a clip plays, only where it reads from', () => {
 	// The payload carries no duration, so this is structural rather than
 	// checked: the only per-clip field is the in-point.
-	const after = applyEditorCommand(project(), rewrite(), { now: NOW }) as ProjectRecord;
+	const after = applyEditorCommand(project(), rewrite(), { now: NOW });
 	for (const clip of [...after.clips, ...after.projectBin.clips]) {
 		assert.equal(clip.sourceDurationFrames, 100);
 		assert.equal(clip.durationFrames, 100);
@@ -266,7 +266,7 @@ test('a video rewrite states both of the lengths a video source has', () => {
 		sourceId: 'vid',
 		changes: { storageKey: 'vid-trimmed', sampleFrameCount: SAMPLE_RATE * 2, sourceFrameCount: 60 },
 		clips: [{ clipId: 'video-clip', sourceStartFrame: 0 }],
-	}, { now: NOW }) as ProjectRecord;
+	}, { now: NOW });
 	const source = after.sources[0] as Record<string, unknown>;
 	assert.equal(source.storageKey, 'vid-trimmed');
 	assert.equal(source.sampleFrameCount, SAMPLE_RATE * 2);

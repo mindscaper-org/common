@@ -27,7 +27,7 @@ test('a version 1 sequential export preserves a leading gap, source trim and sta
 	};
 	const args = buildVideoFfmpegArgs(plan, {
 		videoInputPaths: { camera: '/staged/camera.mp4' }, audioInputPath: '/staged/mix.wav',
-	}, '/out.mp4') as string[];
+	}, '/out.mp4');
 	assert.deepEqual(args.slice(0, 4), ['-i', '/staged/camera.mp4', '-i', '/staged/mix.wav']);
 	const graph = args[args.indexOf('-filter_complex') + 1]!;
 	assert.match(graph, /color=c=0x223344:s=320x180:r=30:d=0\.5,format=pix_fmts=yuv420p,setsar=1\[video_segment_0\]/u);

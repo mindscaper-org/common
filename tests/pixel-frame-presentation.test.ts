@@ -11,7 +11,7 @@ const nativeRead = Blob.prototype.arrayBuffer;
 let readCalls = 0, heldRead: ((body: Blob) => Promise<ArrayBuffer>) | null = null;
 Blob.prototype.arrayBuffer = function () {
 	readCalls++;
-	return heldRead ? heldRead(this) : Reflect.apply(nativeRead, this, []) as Promise<ArrayBuffer>;
+	return heldRead ? heldRead(this) : Reflect.apply(nativeRead, this, []);
 };
 test.after(() => { Blob.prototype.arrayBuffer = nativeRead; });
 
@@ -27,7 +27,7 @@ const request = (pixels = PIXELS, description = descriptor()) => ({ descriptor: 
 
 test('body independently authenticates one native read and wipes its borrowed pixels after awaited consumption', async () => {
 	const input = request(); let frame: PixelFrameV1 | undefined, nativeBuffer: ArrayBuffer | undefined, nativeBody: Blob | undefined;
-	heldRead = async body => { nativeBody = body; nativeBuffer = await Reflect.apply(nativeRead, body, []) as ArrayBuffer; return nativeBuffer; };
+	heldRead = async body => { nativeBody = body; nativeBuffer = await Reflect.apply(nativeRead, body, []); return nativeBuffer; };
 	const before = readCalls;
 	try {
 		const result = await withPixelFrameBodyV1(input, async current => {

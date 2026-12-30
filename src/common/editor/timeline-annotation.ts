@@ -321,7 +321,7 @@ function extensionRecord(value: unknown, name: string): Readonly<Record<string, 
 function cloneExtensions(value: unknown, name: string): Readonly<Record<string, unknown>> {
 	const extensions = extensionRecord(value, name);
 	try {
-		return structuredClone(extensions) as Readonly<Record<string, unknown>>;
+		return structuredClone(extensions);
 	} catch {
 		throw new TypeError(`${name} must be cloneable.`);
 	}

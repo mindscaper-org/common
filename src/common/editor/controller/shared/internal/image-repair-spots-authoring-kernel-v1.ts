@@ -190,7 +190,7 @@ export class ImageRepairSpotsAuthoringKernelV1<Original> {
 				child = new Promise<Result>((accept, refuse) => { resolve = accept; reject = refuse; }); void child.catch(fail);
 				try {
 					this.#check(); this.#metadata(view);
-					const result = Reflect.apply(consume, undefined, [view]) as Result | Promise<Result>;
+					const result = Reflect.apply(consume, undefined, [view]);
 					resolve(Promise.resolve(result).then(value => { this.#check(); return value; }));
 				} catch (error) { try { this.#check(); } catch (reason) { reject(reason); return child; } reject(error); }
 				return child;

@@ -131,7 +131,7 @@ test('background job controls use prepared positions rather than searching the q
 	const queue = createFixtureArray(100, (position) => ({ ...framescaperNativeQueueRow(), position, jobId: String(position).padStart(40, '0') }));
 	const original = Array.prototype.indexOf;
 	let searches = 0;
-	Array.prototype.indexOf = function (this: unknown[], value: unknown, start?: number) { if (value && typeof value === 'object' && 'jobId' in value) searches++; return Reflect.apply(original, this, [value, start]) as number; };
+	Array.prototype.indexOf = function (this: unknown[], value: unknown, start?: number) { if (value && typeof value === 'object' && 'jobId' in value) searches++; return Reflect.apply(original, this, [value, start]); };
 	try {
 		const html = renderToStaticMarkup(<Dialog bridge={createFramescaperNativeServicesBridgeFixture().bridge} initialSurface="background-jobs" initialSnapshot={{ ...base, services: { ...base.services, queue } }} onClose={() => undefined} />);
 		assert.ok(html.includes('Move earlier'));

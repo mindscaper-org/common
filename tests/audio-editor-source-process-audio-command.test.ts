@@ -32,7 +32,7 @@ function command(frameCount = 1_000): Extract<AudioEditorCommand, { type: 'sourc
 
 test('source processing changes every source instance and keeps per-clip controls and selection', () => {
 	const before = fixture();
-	const after = applyEditorCommand(before, command(), { now: NOW }) as typeof before;
+	const after = applyEditorCommand(before, command(), { now: NOW });
 	assert.equal(validateCurrentAudioEditorProject(after), true);
 	for (const clip of [...after.clips, ...after.projectBin.clips]) assert.equal(clip.sourceId, 'processed');
 	for (const clip of after.clips) {
@@ -47,7 +47,7 @@ test('source processing changes every source instance and keeps per-clip control
 
 test('length-changing effects remap source spans without moving timeline anchors', () => {
 	const before = fixture();
-	const after = applyEditorCommand(before, command(1_100), { now: NOW }) as typeof before;
+	const after = applyEditorCommand(before, command(1_100), { now: NOW });
 	assert.equal(validateCurrentAudioEditorProject(after), true);
 	assert.deepEqual(after.clips.map((clip) => [clip.sourceStartFrame, clip.sourceDurationFrames, clip.durationFrames, clip.timelineStartFrame]), [
 		[100, 300, 300, 300], [700, 100, 100, 800],
@@ -73,7 +73,7 @@ test('source processing carries audible and hidden stretch anchors to the replac
 		map: { feature: 'audio-warp', points: [point(0, 0), point(100, 100), point(190, 200), point(300, 300), point(1_000, 1_000)] },
 	} };
 	const before = createCurrentAudioEditorProject({ ...project, clips: [{ ...project.clips[0], warpMap, opaqueExtensions }, ...project.clips.slice(1)] });
-	const after = applyEditorCommand(before, command(1_100), { now: NOW }) as typeof project;
+	const after = applyEditorCommand(before, command(1_100), { now: NOW });
 	assert.equal(validateCurrentAudioEditorProject(after), true);
 	assert.deepEqual(normalizeAudioWarpMap(after.clips[0]!.warpMap).points.map((item) => item.source.num / item.source.den), [100, 250, 400]);
 	const extensions = after.clips[0]!.opaqueExtensions as Readonly<Record<string, unknown>>;
@@ -98,7 +98,7 @@ test('length-changing source effects rebase musical warp points through interven
 	});
 	const after = applyEditorCommand(before, { type: 'source/process-audio', sourceId: 'source',
 		startFrame: 0, endFrame: 96_000, source: createAudioSource({ ...source, id: 'processed', frameCount: 288_000 }),
-	}) as typeof before;
+	});
 	assert.equal(validateCurrentAudioEditorProject(after), true);
 	const resolved = projectForRuntimeConsumers(after);
 	for (const result of [...resolved.clips, ...resolved.projectBin.clips]) {
@@ -120,13 +120,13 @@ test('hidden markers retain their display timing after source effects on another
 	});
 	const trimmed = applyEditorCommand(before, { type: 'clip/trim', clipId: 'warped', sourceRange: true,
 		sourceStartFrame: 400, sourceDurationFrames: 200, durationFrames: 400,
-	}) as typeof before;
+	});
 	const processed = applyEditorCommand(trimmed, { type: 'source/process-audio', sourceId: 'source',
 		startFrame: 0, endFrame: 100, source: createAudioSource({ ...source, id: 'processed', frameCount: 1_100 }),
-	}) as typeof before;
+	});
 	const extended = applyEditorCommand(processed, { type: 'clip/trim', clipId: 'warped', sourceRange: true,
 		sourceStartFrame: 0, sourceDurationFrames: 1_100, durationFrames: 2_200,
-	}) as typeof before;
+	});
 	assert.equal(validateCurrentAudioEditorProject(extended), true);
 	assert.deepEqual(normalizeAudioWarpMap(extended.clips[0]!.warpMap).points.map(({ outer, source: sample }) => [outer.num / outer.den, sample.num / sample.den]),
 		[[0, 0], [700, 350], [1_000, 500], [1_400, 700], [2_200, 1_100]]);

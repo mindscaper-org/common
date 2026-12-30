@@ -109,7 +109,7 @@ test('solo audibility retains a bounded graph result instead of retraversing rou
 	const original = Set.prototype.has;
 	context.mock.method(Set.prototype, 'has', function(this: Set<unknown>, key: unknown): boolean {
 		visits += 1;
-		return Reflect.apply(original, this, [key]) as boolean;
+		return Reflect.apply(original, this, [key]);
 	});
 	assert.equal(heard('track:one'), true);
 	assert.equal(heard('track:two'), false);

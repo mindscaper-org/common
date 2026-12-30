@@ -45,7 +45,7 @@ function punch(transitionInFrames = 0, transitionOutFrames = 0, originalDuration
 		transitionInFrames, transitionOutFrames,
 	}, () => 'original-right');
 	const edited = resolveRuntimeProjectProjection(
-		applyEditorCommand(project, command as AudioEditorCommand, { now: NOW }) as AudioEditorProjectCurrent,
+		applyEditorCommand(project, command as AudioEditorCommand, { now: NOW }),
 	);
 	const clips = edited.clips.slice().sort((left, right) => (
 		left.timelineStartFrame - right.timelineStartFrame
@@ -135,7 +135,7 @@ for (const timelineMode of ['compacted', 'continuous'] as const) for (const path
 		async activateStoredSource() {},
 		commitBatch: (_sourceProject, commands) => {
 			committed.project = applyEditorCommand(project, { type: 'batch', commands } as AudioEditorCommand,
-				{ now: NOW }) as AudioEditorProjectCurrent;
+				{ now: NOW });
 		},
 		setStatusDone() {}, deactivateSource() {}, async deleteStoredSource() {},
 		async deleteSourceAnalysis() {}, setRouteHealth() {},

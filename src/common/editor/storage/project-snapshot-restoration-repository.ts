@@ -114,5 +114,5 @@ function revisionRows(
 }
 
 function canonicalProject(project: ProjectDocument): ProjectDocument {
-	return compactProjectSourceMetadata(clone(project)) as ProjectDocument;
+	return compactProjectSourceMetadata(clone(project));
 }

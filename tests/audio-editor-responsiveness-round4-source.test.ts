@@ -44,7 +44,7 @@ void test('rewrite reference identities fill their Set without a mapped ID array
 	const previous = Array.prototype.map; let calls = 0;
 	Array.prototype.map = function <U>(callback: (value: unknown, index: number, array: unknown[]) => U, thisArg?: unknown): U[] {
 		if (this.length === 120 && (this[0] as { sourceId?: unknown } | undefined)?.sourceId === 'target') calls++;
-		return Reflect.apply(previous, this, [callback, thisArg]) as U[];
+		return Reflect.apply(previous, this, [callback, thisArg]);
 	};
 	try { rewriteSourceMedia(project, { sourceId: 'target', changes: { storageKey: 'trimmed', frameCount: 100 }, clips: moves }); }
 	finally { Array.prototype.map = previous; }
@@ -67,7 +67,7 @@ for (const mode of ['reprobe', 'rewrite'] as const) void test(`${mode} payload r
 	const payload = clips.map(clip => mode === 'reprobe' ? { clipId: clip.id, sourceInFrame: 0, sourceFrameCount: 10 } : { clipId: clip.id, sourceStartFrame: 0 });
 	const original = Array.prototype.map; let mapped = 0;
 	Array.prototype.map = function <U>(callback: (value: unknown, index: number, array: unknown[]) => U, thisArg?: unknown): U[] {
-		if (this === payload) mapped++; return Reflect.apply(original, this, [callback, thisArg]) as U[];
+		if (this === payload) mapped++; return Reflect.apply(original, this, [callback, thisArg]);
 	};
 	try {
 		if (mode === 'reprobe') reprobeSource(project, { sourceId: 'target', changes: {}, clips: payload });

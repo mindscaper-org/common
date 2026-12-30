@@ -293,7 +293,7 @@ function captureProbes(value: unknown): readonly VideoTimingProbePort[] {
 			id,
 			probe: (input: Blob, options?: Readonly<{ signal?: AbortSignal }>) => Reflect.apply(
 				probe, receiver, [input, options],
-			) as ReturnType<VideoTimingProbePort['probe']>,
+			),
 		});
 	}));
 }

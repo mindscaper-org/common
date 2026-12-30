@@ -43,7 +43,7 @@ export function videoMaskMatteGraphComputationV1(value: unknown): VideoMaskMatte
 export function renameVideoMaskMatteGraphV2(value: unknown, nameValue: unknown): VideoMaskMatteGraphV1OrV2 {
 	const graph = normalizeVideoMaskMatteGraphV1OrV2(value);
 	if (typeof nameValue !== 'string') throw new TypeError('A mask name requires primitive text.');
-	const name = Reflect.apply(NORMALIZE, Reflect.apply(TRIM, nameValue, []), ['NFC']) as string;
+	const name = Reflect.apply(NORMALIZE, Reflect.apply(TRIM, nameValue, []), ['NFC']);
 	if (name === '') return computation(graph);
 	return Object.freeze({ ...computation(graph), schemaVersion: 2, name: canonicalName(name) });
 }
@@ -64,10 +64,10 @@ function canonicalName(value: unknown): string {
 	const name = readCanonicalSafeVisualText(value, 'mask name', 256, false);
 	if (Reflect.apply(TRIM, name, []) !== name || name === '') throw new TypeError('A mask name requires nonempty trimmed canonical text.');
 	for (let index = 0; index < name.length; index++) {
-		const unit = Reflect.apply(CODE_UNIT, name, [index]) as number;
+		const unit = Reflect.apply(CODE_UNIT, name, [index]);
 		if (unit < 32 || unit >= 127 && unit <= 159) throw new TypeError('A mask name cannot contain control characters.');
 		if (unit >= 0xd800 && unit <= 0xdbff) {
-			const next = Reflect.apply(CODE_UNIT, name, [index + 1]) as number;
+			const next = Reflect.apply(CODE_UNIT, name, [index + 1]);
 			if (!(next >= 0xdc00 && next <= 0xdfff)) throw new TypeError('A mask name cannot contain an unpaired surrogate.');
 			index++;
 		} else if (unit >= 0xdc00 && unit <= 0xdfff) throw new TypeError('A mask name cannot contain an unpaired surrogate.');

@@ -22,7 +22,7 @@ export async function deleteExactProject(
 	project: ProjectDocument,
 	sessionGuard: RetentionSessionGuard | null = null,
 ): Promise<boolean> {
-	const snapshot = compactProjectSourceMetadata(structuredClone(project)) as ProjectDocument;
+	const snapshot = compactProjectSourceMetadata(structuredClone(project));
 	const database = await port.database();
 	if (!database) throw new Error('Exact project deletion requires durable IndexedDB storage.');
 	await sessionGuard?.reclaimStoppedSessions(database);

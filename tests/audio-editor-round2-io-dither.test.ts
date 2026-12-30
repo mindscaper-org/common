@@ -15,7 +15,7 @@ test('high-pass triangular export dither retains TPDF power and linearizes quiet
 	let changedSilence = 0;
 	let quarterLsbOutput = 0;
 	for (let index = 0; index < samples; index += 1) {
-		const noise = pcmDitherNoise('triangular-highpass', random, 0, state) as number;
+		const noise = pcmDitherNoise('triangular-highpass', random, 0, state);
 		power += noise * noise;
 		correlation += noise * previous;
 		previous = noise;

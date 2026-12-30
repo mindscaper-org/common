@@ -292,7 +292,7 @@ export class DesktopVampAnalyzerRegistry {
 
 	#ineligibleReason(entry: Entry): VampAnalyzerIneligibleReason | null {
 		if (entry.installations.size > 1 && entry.selected === null) return 'identity-collision';
-		const activeId = entry.selected ?? entry.installations.keys().next().value as string | undefined;
+		const activeId = entry.selected ?? entry.installations.keys().next().value;
 		const active = activeId === undefined ? undefined : entry.installations.get(activeId);
 		if (!active) return 'identity-collision';
 		if (this.#isQuarantined(active.observation.librarySha256)) return 'quarantined';

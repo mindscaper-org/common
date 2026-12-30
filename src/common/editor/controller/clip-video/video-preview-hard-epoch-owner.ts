@@ -30,7 +30,7 @@ export function createVideoPreviewHardEpochOwner(port: ExactRetirementPort, requ
 		if (terminal) retirement = result;
 		// The owned barrier is installed before native cancellation/host reentry.
 		let operation: Promise<void>;
-		try { operation = Promise.resolve(Reflect.apply(method, port, []) as PromiseLike<void> | void); }
+		try { operation = Promise.resolve(Reflect.apply(method, port, [])); }
 		catch (error) { record(error); operation = Promise.resolve(); }
 		void operation.catch(() => undefined);
 		void (async () => {

@@ -260,9 +260,7 @@ export function normalizeDependencies(
 			executeBrowserWebCodecs(request: Parameters<NonNullable<
 				VideoKeyframeVideoEncoderDependencies['executeBrowserWebCodecs']
 			>>[0]) {
-				return Reflect.apply(executeBrowserWebCodecs, value, [request]) as ReturnType<NonNullable<
-					VideoKeyframeVideoEncoderDependencies['executeBrowserWebCodecs']
-				>>;
+				return Reflect.apply(executeBrowserWebCodecs, value, [request]);
 			},
 		}),
 	});

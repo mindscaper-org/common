@@ -31,7 +31,7 @@ export async function withMediaAssetOpfsStartupNamespace<Result>(
 		captured = { enumerate, open, profiles: captureProfiles(nonBinaryProfiles) };
 	} catch { return { admitted: false }; }
 	const { enumerate, open, profiles } = captured;
-	const inventory = await readInventory(() => Reflect.apply(enumerate, factory, []) as Promise<IDBDatabaseInfo[]>);
+	const inventory = await readInventory(() => Reflect.apply(enumerate, factory, []));
 	if (!inventory || !inventory.some(info => info.name === current.name && info.version === current.version)) return { admitted: false };
 	const owned: Array<Readonly<{ database: IDBDatabase; close: () => void;
 		previous: IDBDatabase['onversionchange']; handler: NonNullable<IDBDatabase['onversionchange']> }>> = [];
@@ -42,7 +42,7 @@ export async function withMediaAssetOpfsStartupNamespace<Result>(
 		const databases: IDBDatabase[] = [];
 		let complete = true;
 		for (const info of inventory) {
-			const database = info.name === current.name ? current : await openExisting(name => Reflect.apply(open, factory, [name]) as IDBOpenDBRequest, info.name);
+			const database = info.name === current.name ? current : await openExisting(name => Reflect.apply(open, factory, [name]), info.name);
 			if (!database) { complete = false; break; }
 			if (database !== current) {
 				const close = database.close.bind(database);
@@ -60,7 +60,7 @@ export async function withMediaAssetOpfsStartupNamespace<Result>(
 			else if (!await isNonBinaryDatabase(database, profiles)) { complete = false; break; }
 		}
 		const unchanged = async (): Promise<boolean> => !stale && sameInventory(inventory,
-			await readInventory(() => Reflect.apply(enumerate, factory, []) as Promise<IDBDatabaseInfo[]>));
+			await readInventory(() => Reflect.apply(enumerate, factory, [])));
 		if (complete && databases.includes(current) && await unchanged()) {
 			consuming = true;
 			result = { admitted: true, value: await consume(Object.freeze({ databases: Object.freeze(databases), unchanged })) };

@@ -56,7 +56,7 @@ export default function FramescaperImageDevelopMaskEditorV1(props: FramescaperIm
 		const receiver = latest.current, source = props.develop;
 		const owner: ImageDevelopDraftPresentationV1 = new ImageDevelopDraftPresentationV1({ beforePresent: predecessor.current,
 			withDraftFrame<Result>(request: Readonly<ImageDevelopDraftFrameRequestV1>, consume: (view: Readonly<ImageDevelopFrameViewV1>) => Result | Promise<Result>, options?: Readonly<{ signal?: AbortSignal }>) {
-				return Reflect.apply(renderer, receiver, [request, consume, options]) as Promise<Result>;
+				return Reflect.apply(renderer, receiver, [request, consume, options]);
 			},
 			isCurrent: (): boolean => { const scope = active.current; return Boolean(scope && scope.owner === owner && !scope.sealed && nativeCurrent()); } });
 		const scope: Scope = { owner, source, renderer, sealed: false, intent: null, closing: null }; active.current = scope;

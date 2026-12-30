@@ -18,7 +18,7 @@ export function bindCubeLutEffectPortV1(owner: object, port: Readonly<CubeLutEff
 	const close = port.close, retirements = RETIREMENTS.get(resourceOwner) ?? new Map<object, () => Promise<void>>();
 	if (typeof close !== 'function') throw new TypeError('The LUT action requires a captured retirement method.');
 	if (CLOSING.has(resourceOwner)) throw new Error('The LUT resource owner is retired.');
-	retirements.set(port, () => Reflect.apply(close, port, []) as Promise<void>); RETIREMENTS.set(resourceOwner, retirements); PORTS.set(owner, port);
+	retirements.set(port, () => Reflect.apply(close, port, [])); RETIREMENTS.set(resourceOwner, retirements); PORTS.set(owner, port);
 }
 export function cubeLutEffectPortV1For(owner: object): Readonly<CubeLutEffectPortV1> | null { return PORTS.get(owner) ?? null; }
 

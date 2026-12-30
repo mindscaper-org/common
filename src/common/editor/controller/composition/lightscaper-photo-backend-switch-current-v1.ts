@@ -47,8 +47,8 @@ export class LightscaperPhotoBackendSwitchCurrentV1 {
 		try {
 			const safety = value.safety, fence = value.fence, retire = value.retireAndJoin, target = value.target;
 			if (typeof safety !== 'function' || typeof fence !== 'function' || typeof retire !== 'function') throw new TypeError('Exact workspace retirement owner required.');
-			Object.assign(registration, { safety: () => Reflect.apply(safety, value, []) as LightscaperPhotoBackendSafetyCurrentV1,
-				fence: () => Reflect.apply(fence, value, []) as void, retireAndJoin: () => Reflect.apply(retire, value, []) as Promise<void>, target });
+			Object.assign(registration, { safety: () => Reflect.apply(safety, value, []),
+				fence: () => Reflect.apply(fence, value, []), retireAndJoin: () => Reflect.apply(retire, value, []), target });
 			this.refresh();
 		} catch (error) { if (this.#workspace === registration) this.#workspace = undefined; this.refresh(); throw error; }
 		return () => { if (this.#workspace !== registration) return; this.#workspace = undefined; this.refresh(); };

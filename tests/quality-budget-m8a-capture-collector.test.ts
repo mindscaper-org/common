@@ -284,7 +284,7 @@ test('optional system audio is admitted only as a display-returned separate stre
 	});
 	assert.doesNotThrow(() => validateM8ACaptureMeasurement(measurement, expectation));
 
-	const camera = structuredClone(measurement) as typeof measurement;
+	const camera = structuredClone(measurement);
 	camera.combinations[0]!.returnedRoles.push('system-audio');
 	assert.throws(
 		() => validateM8ACaptureMeasurement(camera, expectation),

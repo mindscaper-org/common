@@ -30,7 +30,7 @@ export function acquirePhotoLibraryWorkflowSlotForProfileV1<Session extends Sele
 			if (!current.factory) throw new Error('The photo library is unavailable.');
 			const owner = await current.factory(), close = owner.close;
 			if (typeof close !== 'function') throw new TypeError('The photo library owner cannot close.');
-			current.closeOwner = () => Reflect.apply(close, owner, []) as Promise<void>;
+			current.closeOwner = () => Reflect.apply(close, owner, []);
 			return owner;
 		});
 		current.pending = pending;
@@ -54,7 +54,7 @@ export function loadPhotoLibraryDevelopProxyForProfileV1<Session extends Selecte
 			if (typeof withBytes !== 'function') throw new TypeError('The selected library LUT source is unavailable.');
 			const captured: Readonly<CubeLutSourcePortV1> = Object.freeze({
 				withBytes<Result>(reference: Parameters<CubeLutSourcePortV1['withBytes']>[0], consume: (bytes: Uint8Array<ArrayBuffer>) => Result | Promise<Result>,
-					options?: Readonly<{ signal?: AbortSignal }>) { return Reflect.apply(withBytes, source, [reference, consume, options]) as Promise<Result>; },
+					options?: Readonly<{ signal?: AbortSignal }>) { return Reflect.apply(withBytes, source, [reference, consume, options]); },
 			});
 			check(current);
 			const runtime = await current.proxyFactory(captured, maskSource); check(current); return runtime;

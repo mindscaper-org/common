@@ -23,7 +23,7 @@ export async function dispatchExactProductVideoPreview(options: Readonly<{
 	const request = { timelineSample: options.timelineSample, mediaLayers: options.mediaLayers };
 	const isCurrent = options.isCurrent, publish = options.publish, onError = options.onError;
 	await options.coordinator.run({
-		render: signal => Reflect.apply(render, session, [{ ...request, signal }]) as ReturnType<ExactRender>,
+		render: signal => Reflect.apply(render, session, [{ ...request, signal }]),
 		isCurrent: () => isCurrent(), publish: result => { publish(result); }, onError: error => { onError(error); },
 	});
 }

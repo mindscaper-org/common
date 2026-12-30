@@ -123,7 +123,7 @@ function actualPlan(
 }
 
 function mutablePlan(plan: DirectCompressedPlan): DirectCompressedPlan {
-	return structuredClone(plan) as DirectCompressedPlan;
+	return structuredClone(plan);
 }
 
 function changedPlan(

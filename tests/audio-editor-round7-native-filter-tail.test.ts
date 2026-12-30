@@ -9,7 +9,7 @@ import { createAudioTrack, createAudioClip, createAudioSource } from '../src/com
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { mixRenderTailFrames } from '../src/common/editor/controller/track-audio/mix-render-model.ts';
 import { stereoTrackRenderRange } from '../src/common/editor/controller/track-audio/internal/stereo-track-render-range.ts';
-import type { ControllerProject, ControllerTrack } from '../src/common/editor/controller/track-audio/track-domain-types.ts';
+import type { ControllerProject } from '../src/common/editor/controller/track-audio/track-domain-types.ts';
 import { evaluateAutomationLaneAtFrameV21, normalizeAutomationLaneV21 } from '../src/common/editor/automation-lane-v21.ts';
 
 const RATE = 48_000;
@@ -87,7 +87,7 @@ for (const operation of ['mix-render', 'make-stereo'] as const) {
 			strip: { kind: 'track', id: 'voice' }, effectId: 'filter', parameterId: 'frequency' },
 			timebase: 'absolute-samples', points: [{ id: 'start', position: 0, value: 10 }], segments: [] }];
 		const snapshot = { ...project, automationLanes: lanes } as unknown as ControllerProject;
-		const tracks = snapshot.tracks.filter(track => track.type === 'audio') as ControllerTrack[];
+		const tracks = snapshot.tracks.filter(track => track.type === 'audio');
 		const expected = effectTailFrames(createEffect('lowpass', { params: { frequency: 10, q: .707 } }), RATE);
 		const actual = operation === 'mix-render'
 			? mixRenderTailFrames(tracks, snapshot, RATE, rackTailFrames, { includeBuses: false })

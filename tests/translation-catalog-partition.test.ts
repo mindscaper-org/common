@@ -152,7 +152,7 @@ async function withHeldRead(run: (context: Readonly<{
 	let release = () => {}, readReady = () => {}, first = true;
 	const gate = new Promise<void>(resolve => { release = resolve; }), ready = new Promise<void>(resolve => { readReady = resolve; });
 	fs.readFile = (async (...args: Parameters<typeof nativeRead>) => {
-		const bytes = await Reflect.apply(nativeRead, fs, args) as Awaited<ReturnType<typeof nativeRead>>;
+		const bytes = await Reflect.apply(nativeRead, fs, args);
 		if (args[0] === path && first) { first = false; readReady(); await gate; }
 		return bytes;
 	}) as typeof nativeRead;

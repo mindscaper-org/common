@@ -12,7 +12,7 @@ export function possibleLinkedOriginalRelease(
 	const descriptor = Object.getOwnPropertyDescriptor(value, 'release');
 	return descriptor?.enumerable && Object.hasOwn(descriptor, 'value')
 		&& typeof descriptor.value === 'function'
-		? () => Reflect.apply(descriptor.value, value, []) as PromiseLike<void> | void
+		? () => Reflect.apply(descriptor.value, value, [])
 		: null;
 }
 

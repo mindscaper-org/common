@@ -8,7 +8,7 @@ test('multiline Code indexes each selected line without rebuilding the whole not
 	const value = createFixtureArray(1000, (i) => `Session note ${i}: microphone placement and levels`).join('\n');
 	const original = String.prototype.matchAll;
 	let indexedCharacters = 0;
-	String.prototype.matchAll = function (this: string, expression: RegExp) { if (expression.source === '`+') indexedCharacters += this.length; return Reflect.apply(original, this, [expression]) as RegExpStringIterator<RegExpExecArray>; };
+	String.prototype.matchAll = function (this: string, expression: RegExp) { if (expression.source === '`+') indexedCharacters += this.length; return Reflect.apply(original, this, [expression]); };
 	try {
 		const formatted = formatRecordingNotes(value, 0, value.length, 'code', 'Note');
 		assert.equal(formatted.value, value.split('\n').map(line => `\`${line}\``).join('\n'));

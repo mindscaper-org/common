@@ -7,7 +7,7 @@ import { PcmRepository } from '../src/common/editor/storage/pcm-repository.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 
 test('decoded PCM gets a separate worker CRC fence and private owned channel views with safe fallback', async (t) => {
-	const input = packPlanarFloat32([new Float32Array(8_192).fill(0.25), new Float32Array(8_192).fill(-0.5)]) as ArrayBuffer;
+	const input = packPlanarFloat32([new Float32Array(8_192).fill(0.25), new Float32Array(8_192).fill(-0.5)]);
 	let receive!: (event: { data: unknown }) => void, reply!: (event: { data: unknown }) => void;
 	let checks = 0, fail = false, corrupt = false;
 	const restoreSelf = captureTestProperty(globalThis, 'self');

@@ -76,7 +76,7 @@ test('flatten renders the selected take samples and the published clip re-render
 		getProject: () => current,
 		editingBlocked: () => false,
 		commit(command: AudioEditorCommand) {
-			current = applyEditorCommand(current, command, { now: NOW }) as AudioEditorProjectV17;
+			current = applyEditorCommand(current, command, { now: NOW });
 			generation += 1;
 			return current;
 		},

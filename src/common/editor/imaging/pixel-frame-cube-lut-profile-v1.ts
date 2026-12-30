@@ -86,5 +86,5 @@ function captureSource(value: unknown): CubeLutSourcePortV1['withBytes'] {
 	const withBytes = method.value as CubeLutSourcePortV1['withBytes'];
 	return <Result>(reference: Readonly<VideoCubeLutReferenceV1>,
 		consume: (bytes: Uint8Array<ArrayBuffer>) => Result | Promise<Result>, options?: Readonly<{ signal?: AbortSignal }>) =>
-		Reflect.apply(withBytes, value, [reference, consume, options]) as Promise<Result>;
+		Reflect.apply(withBytes, value, [reference, consume, options]);
 }

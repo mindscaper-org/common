@@ -101,7 +101,7 @@ export function readDesktopRuntimeFixtureManifest(source: string): DesktopRuntim
 		|| !manifest.files.every((file: unknown) => typeof file === 'string' && file !== '' && !file.includes('..') && !file.startsWith('/') && !file.includes('\\'))) {
 		throw new Error('Invalid desktop runtime test fixture manifest.');
 	}
-	return { schemaVersion: 2, repositoryRoot: manifest.repositoryRoot, files: manifest.files as string[], inputIdentity: manifest.inputIdentity as string | null };
+	return { schemaVersion: 2, repositoryRoot: manifest.repositoryRoot, files: manifest.files as string[], inputIdentity: manifest.inputIdentity };
 }
 
 // A separate process retains compilation coverage under the runner's V8

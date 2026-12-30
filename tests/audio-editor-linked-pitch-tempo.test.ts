@@ -133,7 +133,7 @@ function createHarness(clipChanges: Readonly<Record<string, unknown>> = {}, temp
 		getSelectedClipId: () => 'clip', editingBlocked: () => false,
 		captureProject: () => generation.capture(project.id), assertProject: (token) => generation.assertCurrent(token),
 		analyzeChannels: async () => ({ peakAmplitude: 1, integratedLufs: -14 }), sourceBuffers: new Map(), createId: (prefix) => `${prefix}-id`,
-		commit: (command: AudioEditorCommand) => { project = applyEditorCommand(project, command) as typeof project; return project; },
+		commit: (command: AudioEditorCommand) => { project = applyEditorCommand(project, command); return project; },
 	});
 	return { service, project: () => project, clip: () => projectForRuntimeConsumers(project).clips[0]! };
 }

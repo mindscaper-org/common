@@ -63,9 +63,9 @@ export default function ImageBrushMaskEditorV1<Receipt extends ImageBrushMaskRes
 	const owner = useMemo(() => {
 		const receiver = latest.current;
 		const options: ImageBrushMaskAuthoringOptionsV1<Receipt> = { port: generation.port, signal: cancellation.stop.signal,
-			prepareAcknowledgement: (value, reference) => Reflect.apply(generation.prepare, receiver, [value, reference]) as Readonly<Receipt>,
+			prepareAcknowledgement: (value, reference) => Reflect.apply(generation.prepare, receiver, [value, reference]),
 			isCurrent: () => live.current && activeGeneration.current === generation && Reflect.apply(latest.current.isCurrent, latest.current, []) === true };
-		return generation.factory ? Reflect.apply(generation.factory, receiver, [options]) as ImageBrushMaskAuthoringOwnerV1<Receipt> : new ImageBrushMaskAuthoringV1(options);
+		return generation.factory ? Reflect.apply(generation.factory, receiver, [options]) : new ImageBrushMaskAuthoringV1(options);
 	}, [generation, cancellation]);
 	active.current = owner;
 	const opening = useMemo(() => ({ owner, work: Promise.resolve() }), [owner]);
@@ -94,7 +94,7 @@ export default function ImageBrushMaskEditorV1<Receipt extends ImageBrushMaskRes
 				return withPreparedBrushMaskResourceV1({ width: view.width, height: view.height, alpha, signal: options?.signal }, prepared => {
 					const develop = authoredRecipe(generation.develop, choice.form, prepared.reference, choice.identities);
 					return Reflect.apply(renderer, receiver, [{ develop, reference: prepared.reference, bytes: prepared.bytes,
-						...(!!request.maskOverlay && { maskOverlay: request.maskOverlay }) }, consume, options]) as Promise<Result>;
+						...(!!request.maskOverlay && { maskOverlay: request.maskOverlay }) }, consume, options]);
 				});
 			});
 		};

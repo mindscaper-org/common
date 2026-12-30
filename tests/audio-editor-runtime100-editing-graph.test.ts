@@ -58,7 +58,7 @@ test('E04 folder graph validation resolves assignment tuples once', context => {
 	let probes = 0;
 	const original = Array.prototype.some;
 	Array.prototype.some = function (predicate, thisArg) {
-		return Reflect.apply(original, this, [(value: unknown, index: number, values: unknown[]) => { probes++; return Reflect.apply(predicate, thisArg, [value, index, values]) as unknown; }]) as boolean;
+		return Reflect.apply(original, this, [(value: unknown, index: number, values: unknown[]) => { probes++; return Reflect.apply(predicate, thisArg, [value, index, values]) as unknown; }]);
 	};
 	try { validateFolderMixerGraphV21(fixture, fixture.graph); } finally { Array.prototype.some = original; }
 	context.diagnostic(`E04 assignment predicate visits: ${probes}`);

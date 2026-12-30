@@ -180,7 +180,7 @@ test('rejects frame-count and final-frame-duration differences independently', (
 test('authenticates both bound timing inputs before reading their public fields', () => {
 	const original = cfrTiming('secure-original', 8, NTSC);
 	const clone = Object.freeze({ ...original }) as BoundVideoSourceTimingView;
-	const structuredCloneToken = structuredClone(original) as BoundVideoSourceTimingView;
+	const structuredCloneToken = structuredClone(original);
 	const serializedToken: unknown = JSON.parse(JSON.stringify(original));
 	let forgedReads = 0;
 	const forged = Object.freeze(Object.defineProperties({}, {

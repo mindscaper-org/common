@@ -26,9 +26,9 @@ test('desktop Generate menu opens Text to Speech in both products without select
 });
 
 test('speech copy uses German and falls back to English for unsupported locales', async () => {
-	const english = await resolveCatalog('en') as Readonly<Record<string, string>>;
-	const german = await resolveCatalog('de') as Readonly<Record<string, string>>;
-	const unsupported = await resolveCatalog('zz') as Readonly<Record<string, string>>;
+	const english = await resolveCatalog('en');
+	const german = await resolveCatalog('de');
+	const unsupported = await resolveCatalog('zz');
 	assert.equal(english['ui.textToSpeech.title'], 'Text to Speech');
 	assert.equal(german['ui.textToSpeech.title'], 'Text zu Sprache');
 	assert.equal(english['ui.textToSpeech.modelPurpose'], 'Speech synthesis');

@@ -39,7 +39,7 @@ export function capturePhotoLibraryRepairSpotsOriginalFrameV1(options: Readonly<
 	const binding = captureBinding(field(input, 'original', 'repair Original binding'), field(input, 'photoId', 'repair Original binding'), field(input, 'expectedRevision', 'repair Original binding'));
 	return <Result>(consume: (frame: Readonly<PixelFrameV1>) => Result | Promise<Result>, requestOptions?: Readonly<{ signal?: AbortSignal }>): Promise<Result> => {
 		if (typeof consume !== 'function') return Promise.reject(new TypeError('Original display requires a joined consumer.'));
-		return binding.read(view => Reflect.apply(consume, undefined, [binding.frame(view)]) as Result | Promise<Result>, requestOptions);
+		return binding.read(view => Reflect.apply(consume, undefined, [binding.frame(view)]), requestOptions);
 	};
 }
 function captureBinding(original: unknown, photoIdValue: unknown, revision: unknown) {

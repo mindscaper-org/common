@@ -46,7 +46,7 @@ export default function VideoCubeLutControl(props: VideoCubeLutControlProps) {
 	function choose(event: ChangeEvent<HTMLInputElement>): void {
 		run(() => {
 			const file = takeSelectedFile(event.currentTarget);
-			if (file) return Reflect.apply(binding.onImport, binding, [file]) as PromiseLike<void> | void;
+			if (file) return Reflect.apply(binding.onImport, binding, [file]);
 		});
 	}
 	return <div data-video-cube-lut-control>
@@ -54,7 +54,7 @@ export default function VideoCubeLutControl(props: VideoCubeLutControlProps) {
 			disabled={props.disabled || pending} onChange={choose} /></label>
 		<p role="status">{props.reference === null ? props.copy.videoEffectCubeLutNone : props.copy.videoEffectCubeLutAttached}</p>
 		<button type="button" disabled={props.disabled || pending || props.reference === null}
-			onClick={() => { if (binding.reference !== null) run(() => Reflect.apply(binding.onClear, binding, []) as PromiseLike<void> | void); }}>{props.copy.videoEffectCubeLutClear}</button>
+			onClick={() => { if (binding.reference !== null) run(() => Reflect.apply(binding.onClear, binding, [])); }}>{props.copy.videoEffectCubeLutClear}</button>
 		{error && <p role="alert">{error}</p>}
 	</div>;
 }

@@ -259,7 +259,7 @@ function canonicalProject(value: ProjectDocument): ProjectDocument {
 	if (!value || typeof value.id !== 'string' || !value.id) {
 		throw new Error('A project with a stable string id is required.');
 	}
-	return compactProjectSourceMetadata(clone(value)) as ProjectDocument;
+	return compactProjectSourceMetadata(clone(value));
 }
 
 function sameProject(left: unknown, right: ProjectDocument): boolean {

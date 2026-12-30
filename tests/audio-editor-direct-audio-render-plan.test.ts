@@ -114,7 +114,7 @@ test('direct audio render admission binds encode geometry and exact pre-roll to 
 	const render = structuredClone(converted.render) as Record<string, unknown>;
 	const expandedFrames = converted.outputFrames + 1;
 	const expandedBytes = expandedFrames * converted.channelCount * Float32Array.BYTES_PER_ELEMENT;
-	const expandedRender = structuredClone(render) as Record<string, unknown>;
+	const expandedRender = structuredClone(render);
 	expandedRender.outputBytes = expandedBytes;
 	expandedRender.totalBytes = expandedBytes + Number(expandedRender.livePcmBytes);
 	const candidates: readonly [string, unknown][] = [
@@ -170,7 +170,7 @@ function changed(
 	value: Record<string, unknown>,
 	change: (clone: Record<string, unknown>) => void,
 ): Record<string, unknown> {
-	const clone = structuredClone(value) as Record<string, unknown>;
+	const clone = structuredClone(value);
 	change(clone);
 	return clone;
 }

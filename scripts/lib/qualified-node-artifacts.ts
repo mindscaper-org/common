@@ -144,7 +144,7 @@ export function prepareQualifiedNodeArtifacts(options: {
 	const outputRoot = resolve(options.outputRoot); mkdirSync(join(outputRoot, 'artifacts'), { recursive: true });
 	const selectedTests = selected.map(path => {
 		const source = revisionBoundSource(repositoryRoot, options.expectedRevision, path);
-		return { path, sha256: source.sha256 as string, byteLength: source.bytes.byteLength as number };
+		return { path, sha256: source.sha256, byteLength: source.bytes.byteLength };
 	});
 	const modules = policy.sources.map(entry => {
 		const source = revisionBoundSource(repositoryRoot, options.expectedRevision, entry.path);
@@ -160,7 +160,7 @@ export function prepareQualifiedNodeArtifacts(options: {
 		const sourceFile = `artifacts/${id}.source`, codeFile = `artifacts/${id}.js`, mapFile = `artifacts/${id}.map.json`;
 		writeFileSync(join(outputRoot, sourceFile), source.bytes);
 		writeFileSync(join(outputRoot, codeFile), generated); writeFileSync(join(outputRoot, mapFile), mapBytes);
-		return { sourcePath: entry.path, sourceSha256: source.sha256 as string, sourceBytes: source.bytes.byteLength as number,
+		return { sourcePath: entry.path, sourceSha256: source.sha256, sourceBytes: source.bytes.byteLength,
 			sourceUrl: pathToFileURL(join(repositoryRoot, entry.path)).href, sourceFile, codeFile,
 			generatedSha256: qualifiedNodeHash(generated), generatedBytes: Buffer.byteLength(generated), generatedUtf16Length: generated.length,
 			mapFile, sourceMapSha256: qualifiedNodeHash(mapBytes), sourceMapBytes: mapBytes.byteLength,
@@ -169,7 +169,7 @@ export function prepareQualifiedNodeArtifacts(options: {
 	});
 	const manifest: QualifiedNodeManifest = {
 		kind: 'soundscaper-qualified-node-artifacts', schemaVersion: 1, sourceRevision: options.expectedRevision,
-		nodeVersion: process.versions.node, policyDigest: digestCoverageTestLayers(options.policy) as string,
+		nodeVersion: process.versions.node, policyDigest: digestCoverageTestLayers(options.policy),
 		packageLockSha256: qualifiedNodeHash(readFileSync(join(repositoryRoot, 'package-lock.json'))),
 		compiler: { name: 'esbuild', version: esbuildVersion, options: QUALIFIED_NODE_COMPILER_OPTIONS }, selectedTests, modules,
 	};

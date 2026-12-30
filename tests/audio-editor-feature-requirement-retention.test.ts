@@ -111,7 +111,7 @@ test('a document without a recognized schema preserves its source inventory', ()
 test('source metadata compaction keeps fallback-only metadata and removes unrelated metadata', () => {
 	const project = fallbackProject('compaction', 'fallback-render');
 	const original = structuredClone(project);
-	const compacted = compactProjectSourceMetadata(project) as typeof project;
+	const compacted = compactProjectSourceMetadata(project);
 
 	assert.deepEqual(project, original);
 	assert.notStrictEqual(compacted, project);

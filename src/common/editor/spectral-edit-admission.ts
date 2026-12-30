@@ -304,7 +304,7 @@ export function inspectSpectralEditChannels(
 		throw new RangeError(`${label} frame count does not match its admitted geometry.`);
 	}
 	return Object.freeze({
-		channels: Object.freeze(channels) as readonly Float32Array[],
+		channels: Object.freeze(channels),
 		channelCount,
 		frameCount: admittedFrameCount,
 		byteLength: safeByteNumber(

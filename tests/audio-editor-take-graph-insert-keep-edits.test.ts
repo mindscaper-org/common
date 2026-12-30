@@ -121,7 +121,7 @@ function insertCommand(
 			sourceIn: 0,
 			sourceCount: endFrame - startFrame,
 		}],
-	}) as AudioEditorCommand;
+	});
 }
 
 function takeProject() {

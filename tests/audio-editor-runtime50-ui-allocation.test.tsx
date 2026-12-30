@@ -17,7 +17,7 @@ void test('U10 unchanged visual polls avoid scratch revision storage while obser
 	const read = createAudioTrackVisualRevisionReader();
 	const first = read(controller as never, clips);
 	const push = Array.prototype.push;
-	Array.prototype.push = function (this: unknown[], ...items: unknown[]) { if (items.length === 9) revisionWrites++; return Reflect.apply(push, this, items) as number; };
+	Array.prototype.push = function (this: unknown[], ...items: unknown[]) { if (items.length === 9) revisionWrites++; return Reflect.apply(push, this, items); };
 	try {
 		for (let index = 0; index < 30; index++) assert.equal(read(controller as never, clips), first);
 		assert.equal(polls, 3100);

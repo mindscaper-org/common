@@ -55,7 +55,7 @@ export function createIsolatedTrackRenderProjectV21(
 	// nodes, so a hierarchy that still names the tracks this projection drops is
 	// one the engine refuses to load; deriving it once here and inheriting that
 	// derivation is what the mix render already does for the same reason.
-	const project = projectTrackFolderMediaStateV12(authored) as IsolatedTrackRenderProjectV21;
+	const project = projectTrackFolderMediaStateV12(authored);
 	const selected = project.tracks.find((track) => track.id === request.trackId && track.type === 'audio');
 	if (!selected) throw new ReferenceError(`The V21 render track ${request.trackId} does not exist.`);
 	const widths = resolveTerminalChannelWidths(project, project.masterChannels).tracks;

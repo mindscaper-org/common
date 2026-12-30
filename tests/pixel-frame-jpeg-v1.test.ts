@@ -126,7 +126,7 @@ test('marker/header refusal wipes the independent materialized output rather tha
 	fixture.setCodec(() => Promise.resolve(new Blob([corrupt], { type: 'image/jpeg' })));
 	const outputs: Uint8Array[] = [], original = Uint8Array.prototype.fill;
 	context.mock.method(Uint8Array.prototype, 'fill', function (this: Uint8Array, value: number) {
-		outputs.push(this); return Reflect.apply(original, this, [value]) as Uint8Array;
+		outputs.push(this); return Reflect.apply(original, this, [value]);
 	});
 	const input = frame(), before = input.pixels.slice();
 	await assert.rejects(encodePixelFrameJpegV1(input, options), /JPEG/iu);

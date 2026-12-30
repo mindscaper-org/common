@@ -20,7 +20,7 @@ function fixture() {
 		engine: { previewScheduledParameter: (_address, value) => { previews.push(value); return true; } },
 		commit: (command) => {
 			commits.push(command);
-			project = applyEditorCommand(project, command) as typeof project;
+			project = applyEditorCommand(project, command);
 			return project;
 		},
 	});

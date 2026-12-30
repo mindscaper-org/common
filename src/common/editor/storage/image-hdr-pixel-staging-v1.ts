@@ -186,8 +186,8 @@ async function hashSnapshot(blob: Blob, length: number, check: () => void): Prom
 	} finally { hash.destroy(); }
 }
 async function readRange(blob: Blob, offset: number, length: number): Promise<Uint8Array<ArrayBuffer>> {
-	const slice = Reflect.apply(SLICE, blob, [offset, offset + length]) as Blob;
-	const buffer = await Reflect.apply(ARRAY_BUFFER, slice, []) as ArrayBuffer;
+	const slice = Reflect.apply(SLICE, blob, [offset, offset + length]);
+	const buffer = await Reflect.apply(ARRAY_BUFFER, slice, []);
 	if (Number(Reflect.apply(SIZE, buffer, [])) !== length || Reflect.apply(RESIZABLE, buffer, [])) throw new RangeError('HDR native range exceeds its dedicated physical bound.');
 	return new Bytes(buffer);
 }

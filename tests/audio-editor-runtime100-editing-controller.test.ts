@@ -33,7 +33,7 @@ test('E13 new media track planning indexes selected clip identities', context =>
 	const project = fixture();
 	let probes = 0;
 	const original = Array.prototype.some;
-	Array.prototype.some = function (predicate, thisArg) { return Reflect.apply(original, this, [(value: unknown, index: number, values: unknown[]) => { probes++; return Reflect.apply(predicate, thisArg, [value, index, values]) as unknown; }]) as boolean; };
+	Array.prototype.some = function (predicate, thisArg) { return Reflect.apply(original, this, [(value: unknown, index: number, values: unknown[]) => { probes++; return Reflect.apply(predicate, thisArg, [value, index, values]) as unknown; }]); };
 	try { const plan = prepareMediaNewTrackPlan(project, project.clips, ids(), 'Audio'); assert.equal(plan.commands.length, 200); }
 	finally { Array.prototype.some = original; }
 	context.diagnostic(`E13 selection predicate visits: ${probes}`);

@@ -93,7 +93,7 @@ test('the trim becomes one batch that moves the media and the edits together', a
 	assert.equal(result.remappedClips, 2);
 	assert.equal(result.command?.type, 'batch');
 
-	const after = applyEditorCommand(before, result.command, { now: NOW }) as ProjectRecord;
+	const after = applyEditorCommand(before, result.command, { now: NOW });
 	const source = after.sources[0] as Record<string, unknown>;
 	assert.equal(source.storageKey, 'src.trimmed');
 	assert.equal(source.contentSha256, 'cd'.repeat(32));
@@ -115,7 +115,7 @@ test('a copy widened back to a keyframe is followed, not the plan that asked for
 	// 100; against what was written they sit at 100 and 200.
 	const before = project();
 	const result = await edit(before, 150);
-	const after = applyEditorCommand(before, result.command!, { now: NOW }) as ProjectRecord;
+	const after = applyEditorCommand(before, result.command!, { now: NOW });
 
 	// Runs 0..200 and 600..700: 300 frames, and the references sit at 100 and 200.
 	assert.equal((after.sources[0] as Record<string, unknown>).frameCount, 300);
@@ -219,7 +219,7 @@ test('a video source is rewritten in pictures and told both of its lengths', asy
 	});
 
 	const result = await edit(before);
-	const after = applyEditorCommand(before, result.command!, { now: NOW }) as typeof before;
+	const after = applyEditorCommand(before, result.command!, { now: NOW });
 	const rewritten = after.sources[0] as Record<string, unknown>;
 	assert.equal(rewritten.storageKey, 'vid.trimmed');
 	assert.equal(rewritten.sourceFrameCount, 60, 'sixty pictures were referenced and sixty survive');

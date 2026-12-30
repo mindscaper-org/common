@@ -5,7 +5,6 @@ import test from 'node:test';
 
 import { createProjectStore } from '../src/common/editor/storage.js';
 import { MEDIA_ASSET_STAGING_KIND_INDEX_NAME, MEDIA_ASSET_STAGING_STATE_KEY, MEDIA_ASSET_STAGING_STORE_NAME } from '../src/common/editor/storage/media-asset-staging-schema.ts';
-import type { AudioSourceStageReceipt } from '../src/common/editor/storage/source-write-repository.ts';
 import { deferred, remainsPending } from './helpers/async-test-control.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { createSourcePcmOpfsDirectory } from './helpers/source-pcm-opfs-directory.ts';
@@ -48,7 +47,7 @@ for (const backend of ['memory', 'indexeddb', 'opfs'] as const) {
 			databaseName: uniqueName(`source-stage-${backend}`),
 			opfsRoot: backend === 'opfs' ? createSourcePcmOpfsDirectory(files) : null,
 		});
-		const receipt = store.sourceRepository.createStageReceipt('cycle-source') as AudioSourceStageReceipt;
+		const receipt = store.sourceRepository.createStageReceipt('cycle-source');
 		assert.equal(Object.isFrozen(receipt), true);
 		assert.equal(receipt.version, 1);
 		assert.equal(receipt.sourceId, 'cycle-source');
@@ -151,7 +150,7 @@ test('a stage receipt can never delete committed or replacement source ownership
 		preferOpfs: false,
 		databaseName: uniqueName('source-stage-committed'),
 	});
-	const receipt = store.sourceRepository.createStageReceipt('cycle-source') as AudioSourceStageReceipt;
+	const receipt = store.sourceRepository.createStageReceipt('cycle-source');
 	const writer = await store.sourceRepository.beginOwnedStage(receipt, {
 		sampleRate: 48_000, channelCount: 1, chunkFrames: 2,
 	});

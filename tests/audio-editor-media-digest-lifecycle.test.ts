@@ -324,7 +324,7 @@ function stallSecondChunkPayloadRead(context: TestContext, bytes: Uint8Array): P
 			started.resolve();
 			await released.promise;
 		}
-		return Reflect.apply(originalArrayBuffer, this, []) as Promise<ArrayBuffer>;
+		return Reflect.apply(originalArrayBuffer, this, []);
 	};
 	context.after(() => {
 		released.resolve();

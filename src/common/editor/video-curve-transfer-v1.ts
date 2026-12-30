@@ -56,7 +56,7 @@ function sample(byte: number, points: readonly Point[], scale: bigint): number {
 /** Every finite[0,1] Float64 is an integer multiple of2^-1074, including subnormals. */
 function binary(value: number): bigint {
 	Reflect.apply(SET, BITS, [0, value, false]);
-	const bits = Reflect.apply(GET, BITS, [0, false]) as bigint;
+	const bits = Reflect.apply(GET, BITS, [0, false]);
 	const fraction = bits & ((1n << 52n) - 1n), exponent = Number((bits >> 52n) & 2047n);
 	return exponent === 0 ? fraction : ((1n << 52n) | fraction) << BigInt(exponent - 1);
 }

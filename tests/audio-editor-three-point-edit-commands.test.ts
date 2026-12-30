@@ -147,7 +147,7 @@ test('an overwrite lifts only the lane it lands on and places the resolved range
 	assert.equal(command.type, 'edit/overwrite');
 	assert.deepEqual(command.trackIds, ['video-track']);
 
-	const edited = applyEditorCommand(project, command, { now: NOW }) as ProjectRecord;
+	const edited = applyEditorCommand(project, command, { now: NOW });
 	assert.deepEqual(lane(edited, 'video-track'), [
 		['existing-video', 0, 25, 0, 25],
 		[command.placements[0].clipId, 25, 25, 0, 25],
@@ -170,7 +170,7 @@ test('an insert opens every media lane in the sequence so nothing loses sync', (
 	assert.equal(command.type, 'edit/insert');
 	assert.deepEqual([...command.trackIds].sort(), ['audio-track', 'video-track']);
 
-	const edited = applyEditorCommand(project, command, { now: NOW }) as ProjectRecord;
+	const edited = applyEditorCommand(project, command, { now: NOW });
 	const splitVideoId = command.splitClipIds['existing-video'];
 	assert.ok(splitVideoId, 'the clip the insert point falls inside is split');
 	assert.deepEqual(lane(edited, 'video-track'), [
@@ -198,7 +198,7 @@ test('an insert carries the markers and regions that sat after it', () => {
 		endFrame: SECOND * 2,
 		placements: [placement()],
 	});
-	const edited = applyEditorCommand(project, command, { now: NOW }) as ProjectRecord;
+	const edited = applyEditorCommand(project, command, { now: NOW });
 	const annotations = edited.timelineAnnotations as unknown as readonly Record<string, unknown>[];
 
 	assert.deepEqual(
@@ -251,7 +251,7 @@ test('a linked pair lands under one A/V link', () => {
 	});
 	assert.ok(command.avLinkId, 'a two-lane edit allocates one shared link');
 
-	const edited = applyEditorCommand(project, command, { now: NOW }) as ProjectRecord;
+	const edited = applyEditorCommand(project, command, { now: NOW });
 	const placed = command.placements.map(({ clipId }) => (
 		edited.clips.find((clip) => clip.id === clipId)
 	));

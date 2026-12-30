@@ -104,7 +104,7 @@ export function autoMountTransferPage(scope: unknown = globalThis): Promise<void
 function asTransferPageScope(scope: unknown): (Window & typeof globalThis) | null {
 	const candidate = scope as Partial<Window> | null | undefined;
 	if (!candidate || typeof candidate !== 'object') return null;
-	const document = candidate.document as Document | undefined;
+	const document = candidate.document;
 	if (!document || typeof document.getElementById !== 'function') return null;
 	if (typeof candidate.location?.pathname !== 'string') return null;
 	return scope as Window & typeof globalThis;

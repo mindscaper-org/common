@@ -11,6 +11,6 @@ export function captureCubeLutSourceV1(value: unknown): Readonly<CubeLutSourcePo
 	const method = descriptor.value as CubeLutSourcePortV1['withBytes'];
 	return Object.freeze({ withBytes<Result>(reference: Readonly<VideoCubeLutReferenceV1>,
 		consume: (bytes: Uint8Array<ArrayBuffer>) => Result | Promise<Result>, options?: Readonly<{ signal?: AbortSignal }>): Promise<Result> {
-		return Reflect.apply(method, value, [reference, consume, options]) as Promise<Result>;
+		return Reflect.apply(method, value, [reference, consume, options]);
 	} });
 }

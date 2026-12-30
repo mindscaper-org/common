@@ -94,7 +94,7 @@ test('global take identity checks consume admitted collections directly', () => 
 		callback: (entry: unknown, index: number, entries: unknown[]) => Result,
 		thisArg?: unknown,
 	): Result[] {
-		const result = Reflect.apply(map, this, [callback, thisArg]) as Result[];
+		const result = Reflect.apply(map, this, [callback, thisArg]);
 		if (Object.isFrozen(this) && this.some(entry => entry && typeof entry === 'object' && 'id' in entry)
 			&& result.every(id => typeof id === 'string')) identityArrays++;
 		return result;

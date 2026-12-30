@@ -53,7 +53,7 @@ void test('U15 clip removal uses current-node membership once and releases remem
 	reader.remember(clips[0] as unknown as HTMLElement);
 	clips[0]!.isConnected = false; survivors = clips.slice(200);
 	const includes = Array.prototype.includes;
-	Array.prototype.includes = function (this: unknown[], ...args: [unknown, number?]) { includesCalls++; return Reflect.apply(includes, this, args) as boolean; };
+	Array.prototype.includes = function (this: unknown[], ...args: [unknown, number?]) { includesCalls++; return Reflect.apply(includes, this, args); };
 	try {
 		reader.restore(); assert.equal(selected, '200'); assert.equal(includesCalls, 0);
 		selected = ''; reader.restore(); assert.equal(selected, '');

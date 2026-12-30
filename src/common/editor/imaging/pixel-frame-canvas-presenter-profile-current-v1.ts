@@ -101,7 +101,7 @@ function qualify(native: Native): void {
 			const image = new native.Image(pixels, 2, 1, { colorSpace: profile });
 			imageSpan(native, image, 2, 1, profile, owner, pixels);
 			Reflect.apply(native.put, context, [image, 0, 0]);
-			const readback = Reflect.apply(native.read, context, [0, 0, 2, 1, { colorSpace: 'display-p3' }]) as ImageData;
+			const readback = Reflect.apply(native.read, context, [0, 0, 2, 1, { colorSpace: 'display-p3' }]);
 			const read = imageSpan(native, readback, 2, 1, 'display-p3', owner);
 			const expected = profile === 'display-p3' ? PRIMARY : CONVERTED_PRIMARY;
 			for (let index = 0; index < 8; index++) {
