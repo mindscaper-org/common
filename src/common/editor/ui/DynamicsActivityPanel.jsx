@@ -115,7 +115,7 @@ export default function DynamicsActivityPanel({ readAnalysis, copy, audacity = f
 		};
 	}, [capacity, reductionFloor]);
 
-	const reductionDb = latest ? Math.max(reductionFloor, Math.min(0, latest.reductionDb)) : null;
+	const reductionDb = latest ? clampNumber(latest.reductionDb, reductionFloor, 0) : null;
 	const ticks = Array.from({ length: 5 }, (_, index) => index * floor / 4);
 	const meterValue = (db, upwards) => clampNumber(upwards ? (1 - db / floor) * 100 : db / floor * 100, 0, 100);
 	return (

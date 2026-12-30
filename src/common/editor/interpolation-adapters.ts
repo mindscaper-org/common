@@ -37,6 +37,7 @@ import {
 } from './video-retime-curve.ts';
 import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 import { requireSafeInteger as safeInteger } from '../foundation/safe-integer-range.ts';
+import { clampUpperFirst } from '../foundation/number-clamp.ts';
 
 export interface LegacyEnvelopePoint {
 	readonly frame: number;
@@ -280,7 +281,7 @@ export function evaluateVideoRetimeInterpolationAdapter(
 		if (compareRationals(nonNullable(adapter.pieces[middle]).origin, query) <= 0) low = middle + 1;
 		else high = middle;
 	}
-	const piece = nonNullable(adapter.pieces[Math.min(Math.max(0, low - 1), adapter.pieces.length - 1)]);
+	const piece = nonNullable(adapter.pieces[clampUpperFirst(low - 1, 0, adapter.pieces.length - 1)]);
 	return evaluateInterpolationCurve(piece.curve, subtractRationals(query, piece.origin));
 }
 

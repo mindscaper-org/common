@@ -17,6 +17,7 @@ import {
 	positiveSafeInteger,
 } from './validation.ts';
 import { finiteNumberOr } from '../../foundation/scalar-admission.ts';
+import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 
 
 interface WaveformCompatibility {
@@ -66,7 +67,7 @@ export function waveformCompatibilityFromSummary(
 		};
 	}
 	const columnCount = summaryChannels[0]?.minimum.length || 0;
-	const bucketCount = Math.max(1, Math.min(columnCount, Math.floor(maximumSamples / 2)));
+	const bucketCount = clampNumber(columnCount, 1, Math.floor(maximumSamples / 2));
 	const channels = summaryChannels.map((channel) => {
 		const output = new Float32Array(bucketCount * 2);
 		for (let bucket = 0; bucket < bucketCount; bucket += 1) {

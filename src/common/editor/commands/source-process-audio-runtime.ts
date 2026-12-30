@@ -8,6 +8,7 @@ import { CLIP_SOURCE_STRETCH_EXTENSION, type ClipSourceStretchMemory } from '../
 import { addRationals, beatToSampleFrame, compareRationals, multiplyRationals, roundRational, subtractRationals, type Rational } from '../timeline-time.ts';
 import { readClipLoop, withClipLoop, type ClipLoop } from '../audio-clip-loop.ts';
 import { remapProcessedSourceEnvelope } from './source-process-envelope.ts';
+import { clamp } from '../../foundation/number-clamp.ts';
 
 type RecordValue = Record<string, unknown>;
 interface Source extends RecordValue {
@@ -126,7 +127,7 @@ function remapProcessedLoop(clip: Clip, loop: ClipLoop, sourceStartFrame: number
 		const editedPrefix = local <= 0n ? 0n : local >= editWidth ? editWidth : local;
 		const mapped = (coordinate - newOrigin * oldPeriod) * editLength + editDelta * editedPrefix;
 		const offset = roundRational(direction * mapped * period, editWidth * newSpan, 'point');
-		return Math.max(0, Math.min(periodFrames, offset));
+		return clamp(offset, 0, periodFrames);
 	}
 }
 

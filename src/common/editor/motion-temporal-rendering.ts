@@ -5,7 +5,7 @@ import { assertMotionWorkingBudget, MOTION_DEFAULT_WORKING_BYTES } from './motio
 import { createMotionSurface, motionSurfaceLength, validateMotionSurface } from './motion-surface.ts';
 import { assertMotionTemporalSamplePlan } from './motion-temporal-sampling.ts';
 import { visitMotionTemporalSamples } from './motion-temporal-evaluation.ts';
-import { clamp as clampNumber } from '../foundation/number-clamp.ts';
+import { clamp as clampNumber, clampUpperFirst } from '../foundation/number-clamp.ts';
 
 export interface MotionTemporalRasterOptions { readonly maximumWorkingBytes: number; readonly depthOfFieldSamples?: number }
 /** One Float64 shutter accumulator, one transient renderer result, and a separately admitted final Float32 store. */
@@ -40,7 +40,7 @@ export async function renderMotionTemporalSamples(options: Omit<Parameters<typeo
 		if (index % 65536 === 0) options.signal?.throwIfAborted();
 		// Equal positive weights mathematically keep SDR channels in [0,alpha]; remove only floating-point boundary noise.
 		const alpha = clampNumber(sum[index + 3], 0, 1); surface.pixels[index + 3] = alpha;
-		for (let channel = 0; channel < 3; channel++) surface.pixels[index + channel] = Math.min(alpha, Math.max(0, sum[index + channel]));
+		for (let channel = 0; channel < 3; channel++) surface.pixels[index + channel] = clampUpperFirst(sum[index + channel], 0, alpha);
 	}
 	validateMotionSurface(surface); return Object.freeze({ ...surface, consumedOperationIds: Object.freeze(consumed) });
 }

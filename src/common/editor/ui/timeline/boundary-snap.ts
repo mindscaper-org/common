@@ -2,6 +2,7 @@
 
 import { DEFAULT_CLIP_MICROFADE_SECONDS } from '../../clip-microfade.ts';
 import { createBoundarySnapGeometry, type LoopSnapGeometry, type SnapIntervalIndex, type TrackSnapGeometry } from './boundary-snap-geometry.ts';
+import { clampUpperFirst } from '../../../foundation/number-clamp.ts';
 
 /** Audacity 3's boundary guide accepts points fewer than four screen pixels away. */
 export const BOUNDARY_SNAP_PIXEL_TOLERANCE = 4;
@@ -218,10 +219,7 @@ function microfadeOverlapFrames(
 	const neighbors = (edge === 'left' ? geometry?.ends : geometry?.starts)?.get(boundary) ?? [];
 	if (neighbors.length !== 1) return 0;
 	const neighbor = neighbors[0];
-	const overlap = Math.min(
-		Math.max(1, Math.round(input.sampleRate * DEFAULT_CLIP_MICROFADE_SECONDS)),
-		Math.floor(Math.min(moving.durationFrames, neighbor.durationFrames) / 2),
-	);
+	const overlap = clampUpperFirst(Math.round(input.sampleRate * DEFAULT_CLIP_MICROFADE_SECONDS), 1, Math.floor(Math.min(moving.durationFrames, neighbor.durationFrames) / 2));
 	if (overlap < 1) return 0;
 	const start = edge === 'left' ? boundary - overlap : boundary - moving.durationFrames + overlap;
 	const end = start + moving.durationFrames;

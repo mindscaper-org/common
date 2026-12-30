@@ -13,6 +13,7 @@ import {
 	type LocalAssistanceSelectedVideoSourceTimeDescriptorV1,
 } from './local-assistance-selected-video-source-time.ts';
 import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
+import { clamp } from '../../../foundation/number-clamp.ts';
 
 type Proposal = AssistanceOwnedHighlightProposalsV1['proposals'][number];
 
@@ -148,7 +149,7 @@ export function snapLocalAssistanceGuidedHighlightTrimBoundaryV1(
 	const ordinal = rows.firstAtOrAfterTimeline(bounded);
 	const exact = ordinal < rows.rowCount ? rows.row(ordinal) : null;
 	const candidate = exact?.timelineFrame === bounded ? exact
-		: rows.row(Math.max(0, Math.min(rows.rowCount - 1, ordinal - 1)));
+		: rows.row(clamp(ordinal - 1, 0, rows.rowCount - 1));
 	return candidate.timelineFrame > proposal.startFrame
 		? candidate.timelineFrame : proposal.endFrame;
 }

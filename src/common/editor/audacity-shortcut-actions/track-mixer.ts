@@ -3,6 +3,7 @@
 import type { AudioEditorCommand } from '../commands/protocol.ts';
 import type { ControllerProject } from '../controller/track-audio/track-domain-types.ts';
 import { projectStripPanAvailable } from '../terminal-channel-widths.ts';
+import { clamp } from '../../foundation/number-clamp.ts';
 
 interface AudacityTrackMixerSnapshot {
 	readonly project?: ControllerProject | null;
@@ -42,9 +43,9 @@ export function applyAudacityTrackMixerAction(
 	const raw = gain
 		? Number.isFinite(linear) && linear > 0 ? 20 * Math.log10(linear) : -Infinity
 		: Number(track.pan);
-	const current = Math.max(minimum, Math.min(maximum, gain || Number.isFinite(raw) ? raw : 0));
+	const current = clamp(gain || Number.isFinite(raw) ? raw : 0, minimum, maximum);
 	const delta = action === 2 || action === 5 ? -1 : 1;
-	const next = Math.max(minimum, Math.min(maximum, current + delta * (gain ? 1 : 0.1)));
+	const next = clamp(current + delta * (gain ? 1 : 0.1), minimum, maximum);
 	if (next === current) return null;
 	const key = gain ? 'gain' : 'pan';
 	return commit({

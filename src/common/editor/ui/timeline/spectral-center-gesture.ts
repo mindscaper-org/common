@@ -52,7 +52,7 @@ export function moveSpectralBandCenter<T extends FrequencyBand>(
 	const bandWidth = spectrogramScaleValue(band.maximumFrequency, scale) - spectrogramScaleValue(band.minimumFrequency, scale);
 	const width = clampNumber(bandWidth / extent, 0, 1);
 	const center = spectrogramFrequencyFraction(requestedCenter, scale, minimum, maximum);
-	const start = Math.max(0, Math.min(1 - width, center - width / 2));
+	const start = clampNumber(center - width / 2, 0, 1 - width);
 	return {
 		...band,
 		minimumFrequency: frequencyAt(start, scale, minimum, maximum),

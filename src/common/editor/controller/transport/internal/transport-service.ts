@@ -15,6 +15,7 @@ import type {
 	TransportSelection,
 	TransportServiceRuntime,
 } from './transport-service-types.ts';
+import { clamp } from '../../../../foundation/number-clamp.ts';
 
 export type {
 	TransportCommand,
@@ -505,7 +506,7 @@ export function createEditorTransportService<Project extends TransportProject = 
 		const maximum = endFrame ?? (project ? projectDurationFrames(project) : 0);
 		const frame = Number(value);
 		if (!Number.isFinite(frame)) throw createLocalizedError(TypeError, copy, 'timelineFramesFinite');
-		return Math.max(0, Math.min(maximum, Math.round(frame)));
+		return clamp(Math.round(frame), 0, maximum);
 	}
 
 	function normalizePlaybackFrame(value: unknown) {
@@ -513,7 +514,7 @@ export function createEditorTransportService<Project extends TransportProject = 
 		const maximum = project ? editorTimelineDurationFrames(project, projectSampleRate()) : 0;
 		const frame = Number(value);
 		if (!Number.isFinite(frame)) throw createLocalizedError(TypeError, copy, 'timelineFramesFinite');
-		return Math.max(0, Math.min(maximum, Math.round(frame)));
+		return clamp(Math.round(frame), 0, maximum);
 	}
 
 	function projectSampleRate() {

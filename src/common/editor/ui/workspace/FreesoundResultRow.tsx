@@ -79,7 +79,7 @@ export const FreesoundResultRow = memo(function FreesoundResultRow({ result, pre
 							: event.key === 'ArrowLeft' || event.key === 'ArrowDown' ? position - step : null;
 						if (next === null) return;
 						event.preventDefault();
-						onSeekPreview(result.soundId, Math.max(0, Math.min(result.durationSeconds, next)));
+						onSeekPreview(result.soundId, clampNumber(next, 0, result.durationSeconds));
 					}}
 					onClick={(event) => onSeekPreview(result.soundId, event.detail === 0 ? position : waveformSeekSeconds(
 						event.clientX,

@@ -2,6 +2,7 @@
 
 import { createEnvelopeValueEvaluator } from '../automation.js';
 import { readClipLoop } from '../audio-clip-loop.ts';
+import { clamp } from '../../foundation/number-clamp.ts';
 
 interface Point { readonly frame: number; readonly value: number }
 interface Clip {
@@ -31,7 +32,7 @@ export function remapProcessedSourceEnvelope(clip: Clip, durationFrames: number,
 			* clip.durationFrames / clip.sourceDurationFrames;
 	};
 	const keep = (point: Point) => {
-		const frame = Math.max(0, Math.min(durationFrames, Math.round(mapLocal(point.frame))));
+		const frame = clamp(Math.round(mapLocal(point.frame)), 0, durationFrames);
 		retained.set(frame, { ...point, frame });
 	};
 	for (const point of points) keep(point);

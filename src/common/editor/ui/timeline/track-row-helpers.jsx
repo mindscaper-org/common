@@ -29,7 +29,7 @@ export function samplePointAtPointer(event, lane, clip, source, frameAtClientX, 
 	const pointedChannel = channelGeometry.findIndex(({ top, height }) => localY < top + height);
 	const channel = lockedChannel == null
 		? (pointedChannel < 0 ? channelCount - 1 : pointedChannel)
-		: Math.max(0, Math.min(channelCount - 1, Number(lockedChannel) || 0));
+		: clampNumber(Number(lockedChannel) || 0, 0, channelCount - 1);
 	const geometry = channelGeometry[channel];
 	const channelY = Math.max(0, Math.min(geometry.height, localY - geometry.top));
 	const timelineFrame = Math.max(

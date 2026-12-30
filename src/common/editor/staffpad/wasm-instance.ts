@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { STAFFPAD_WASM_ABI_VERSION, STAFFPAD_MAXIMUM_BLOCK_FRAMES } from './parameters.js';
+import { clamp } from '../../foundation/number-clamp.ts';
 
 interface StaffPadExports {
 	readonly memory: WebAssembly.Memory;
@@ -132,7 +133,7 @@ class StaffPadWasmSession {
 				this.runtime.maximumBlockSize,
 			);
 			target.fill(0, 0, frames);
-			const available = Math.max(0, Math.min(frames, channels[channel].length - sourceOffset));
+			const available = clamp(frames, 0, channels[channel].length - sourceOffset);
 			if (available > 0) target.set(channels[channel].subarray(sourceOffset, sourceOffset + available), 0);
 		}
 		if (this.runtime.exports.sp_feed(this.handle, frames) !== frames) {

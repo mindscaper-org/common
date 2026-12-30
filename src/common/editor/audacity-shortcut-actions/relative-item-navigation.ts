@@ -3,6 +3,7 @@
 import { itemNavigationClipGeometry } from './item-navigation-geometry.ts';
 import { visibleNavigationTracks } from '../audacity-visible-navigation-tracks.ts';
 import type { ControllerProject } from '../controller/track-audio/track-domain-types.ts';
+import { clamp } from '../../foundation/number-clamp.ts';
 
 /** Compare authored items in one clock before choosing the adjacent item. */
 export function relativeNavigationClipId(
@@ -20,5 +21,5 @@ export function relativeNavigationClipId(
 	})).sort((left, right) => left.startFrame - right.startFrame
 		|| (left.id < right.id ? -1 : left.id > right.id ? 1 : 0));
 	const index = clips.findIndex(clip => clip.id === selectedClipId);
-	return index < 0 ? clips[0]?.id ?? null : clips[Math.max(0, Math.min(clips.length - 1, index + direction))]?.id ?? null;
+	return index < 0 ? clips[0]?.id ?? null : clips[clamp(index + direction, 0, clips.length - 1)]?.id ?? null;
 }

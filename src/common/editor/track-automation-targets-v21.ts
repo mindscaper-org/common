@@ -178,10 +178,10 @@ export function quantizeAutomationValueV21(
 	value: number,
 ) {
 	const finite = Number.isFinite(value) ? value : descriptor.defaultValue;
-	const clamped = Math.max(descriptor.minimum, Math.min(descriptor.maximum, finite));
+	const clamped = clampNumber(finite, descriptor.minimum, descriptor.maximum);
 	const stepped = descriptor.step === null ? clamped : descriptor.minimum
 		+ Math.round((clamped - descriptor.minimum) / descriptor.step) * descriptor.step;
-	const bounded = Math.max(descriptor.minimum, Math.min(descriptor.maximum, stepped));
+	const bounded = clampNumber(stepped, descriptor.minimum, descriptor.maximum);
 	const canonical = Number.parseFloat(bounded.toPrecision(15));
 	return canonical === 0 ? 0 : canonical;
 }

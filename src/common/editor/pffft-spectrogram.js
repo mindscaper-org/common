@@ -71,7 +71,7 @@ export function pffftSpectrogramBandEnergies(waveformData, width, options = {}) 
 		imaginary.fill(0);
 		const sourceStart = sampleIndex - halfWindow;
 		const start = hasSampleAccessor ? 0 : clampUpperFirst(-sourceStart, 0, fftWindowSize);
-		const end = hasSampleAccessor ? fftWindowSize : Math.max(start, Math.min(fftWindowSize, Math.ceil(waveformData.length - sourceStart)));
+		const end = hasSampleAccessor ? fftWindowSize : clampNumber(fftWindowSize, start, Math.ceil(waveformData.length - sourceStart));
 		real.fill(0, 0, start);
 		for (let index = start; index < end; index += 1) {
 			const sample = Number(sampleAt(sourceStart + index)) || 0;

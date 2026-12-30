@@ -19,8 +19,7 @@ export function moveFilterCurvePointByKey(points: readonly FilterCurvePoint[], i
 		const frequency = filterCurvePointAt({ ...at, x: clampNumber(at.x + delta, 0, 1) }, viewport).frequency;
 		const minimum = points[index - 1]?.frequency;
 		const maximum = points[index + 1]?.frequency;
-		next = { ...original, frequency: Math.max(minimum === undefined ? 0 : minimum + 1e-6,
-			Math.min(maximum === undefined ? viewport.sampleRate / 2 : maximum - 1e-6, frequency)) };
+		next = { ...original, frequency: clampNumber(frequency, minimum === undefined ? 0 : minimum + 1e-6, maximum === undefined ? viewport.sampleRate / 2 : maximum - 1e-6) };
 	} else return points;
 	if (next.frequency === original.frequency && next.gain === original.gain) return points;
 	return points.map((point, entry) => entry === index ? next : point);

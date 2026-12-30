@@ -13,7 +13,7 @@ import type { RationalRate } from './timeline-time.ts';
 import type { VideoEditTargets } from './video-edit-targeting.ts';
 import { requireNonNegativeSafeInteger as nonNegativeSafeInteger, requirePositiveSafeInteger as positiveSafeInteger } from '../foundation/safe-integer-range.ts';
 import { isFiniteNumber, trimmedStringOr } from '../foundation/scalar-admission.ts';
-import { clampUpperFirst } from '../foundation/number-clamp.ts';
+import { clampUpperFirst, clamp } from '../foundation/number-clamp.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { requireArray as arrayValues } from '../foundation/required-value.ts';
 
@@ -71,7 +71,7 @@ export function stepVideoShuttleRate(
 	if (direction !== -1 && direction !== 1) {
 		throw new RangeError('A video shuttle direction must be -1 or 1.');
 	}
-	return VIDEO_SHUTTLE_RATES[Math.max(0, Math.min(VIDEO_SHUTTLE_RATES.length - 1, index + direction))];
+	return VIDEO_SHUTTLE_RATES[clamp(index + direction, 0, VIDEO_SHUTTLE_RATES.length - 1)];
 }
 
 /** Resolve the visible program's primary-sequence extent. */

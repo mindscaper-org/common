@@ -2,7 +2,7 @@
 import type { MotionSurface } from './motion-surface.ts';
 import { motionLinearLuma } from './motion-effect-pixels.ts';
 import type { MotionLayerBase } from './motion-composition.ts';
-import { clamp as clampNumber } from '../foundation/number-clamp.ts';
+import { clamp as clampNumber, clampUpperFirst } from '../foundation/number-clamp.ts';
 
 export interface MotionPlaneMatte { readonly surface: MotionSurface | null; readonly opacity: number; readonly mode: NonNullable<MotionLayerBase['matte']>['mode'] }
 /** Sample premultiplied pixel centers, treating every outside tap as transparent. */
@@ -15,7 +15,7 @@ export function sampleMotionPlaneSurface(source: MotionSurface, sx: number, sy: 
 		for (let c = 0; c < 4; c++) output[slot + c] += source.pixels[i + c] * weight;
 	}
 	const alpha = clampNumber(output[slot + 3], 0, 1); output[slot + 3] = alpha;
-	for (let c = 0; c < 3; c++) output[slot + c] = Math.min(alpha, Math.max(0, output[slot + c]));
+	for (let c = 0; c < 3; c++) output[slot + c] = clampUpperFirst(output[slot + c], 0, alpha);
 }
 export function motionPlaneMatteWeight(matte: MotionPlaneMatte, r: number, g: number, b: number, alpha: number) {
 	const coverage = clampNumber(matte.opacity, 0, 1) * (matte.mode.startsWith('luma') ? motionLinearLuma(r, g, b) : alpha);

@@ -4,6 +4,7 @@ import { evaluateAudioWarpMap, evaluateAudioWarpMapAtSource } from '../../audio-
 import { clipSourceStretchMemory } from '../../clip-source-stretch-memory.ts';
 import type { ClipSourceTimingClip, ClipSourceTimingProject, ClipSourceTimingSource } from '../../clip-source-timing.ts';
 import { addRationals, subtractRationals } from '../../timeline-time.ts';
+import { clamp } from '../../../foundation/number-clamp.ts';
 
 interface MediaAuthority {
 	readonly project: ClipSourceTimingProject;
@@ -21,8 +22,7 @@ export function clipPropertiesMediaRange(clip: ClipSourceTimingClip, sourceFrame
 		const requestedEnd = field === 'durationFrame'
 			? evaluateAudioWarpMap(map, addRationals(originalStart, Math.max(1, value)))
 			: { num: sourceStartFrame + clip.sourceDurationFrames, den: 1 };
-		const sourceEndFrame = Math.max(sourceStartFrame + 1,
-			Math.min(sourceFrameCount, Math.round(requestedEnd.num / requestedEnd.den)));
+		const sourceEndFrame = clamp(Math.round(requestedEnd.num / requestedEnd.den), sourceStartFrame + 1, sourceFrameCount);
 		const duration = subtractRationals(evaluateAudioWarpMapAtSource(map, sourceEndFrame),
 			evaluateAudioWarpMapAtSource(map, sourceStartFrame));
 		return { sourceStartFrame, sourceDurationFrames: sourceEndFrame - sourceStartFrame,

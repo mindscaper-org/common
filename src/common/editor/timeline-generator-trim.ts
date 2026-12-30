@@ -18,7 +18,7 @@ export function prepareTimelineStillTrim(clock: TimelineGeneratorTrimClock, orig
 	const end = original.sequenceStartFrame + original.sequenceFrameCount;
 	const requestedStart = changes.timelineStartFrame === undefined ? original.sequenceStartFrame
 		: sampleFrameToVideoFrame(changes.timelineStartFrame, sequence.rate, clock.sampleRate, 'point');
-	const start = Math.max(0, Math.min(end - 1, requestedStart));
+	const start = clamp(requestedStart, 0, end - 1);
 	const startSample = videoFrameToSampleFrame(start, sequence.rate, clock.sampleRate, 'point');
 	const requestedEnd = changes.durationFrames === undefined ? end
 		: sampleFrameToVideoFrame(startSample + Math.max(1, changes.durationFrames), sequence.rate, clock.sampleRate, 'point');

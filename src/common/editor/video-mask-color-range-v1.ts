@@ -2,6 +2,7 @@
 
 import type { VideoColorRangeMaskNodeV1 } from './video-mask-matte-v24.ts';
 import type { CapturedVideoMaskLuminanceFrameV1 } from './video-mask-luminance-range-v1.ts';
+import { clamp } from '../foundation/number-clamp.ts';
 
 /** Fixed encoded-sRGB target; decode once for this evaluated node and retain
  * only scalar channels beside the existing privately captured RGBA frame. */
@@ -16,7 +17,7 @@ export function prepareVideoMaskColorRangeCoverageV1(node: Readonly<VideoColorRa
 		const b = sample(pixels[offset + 2], linear) - blue;
 		const distance = Math.sqrt((r * r + g * g + b * b) / 3);
 		if (distance <= node.radius) return 255;
-		return node.falloff === 0 ? 0 : Math.round(255 * Math.max(0, Math.min(1, 1 - (distance - node.radius) / node.falloff)));
+		return node.falloff === 0 ? 0 : Math.round(255 * clamp(1 - (distance - node.radius) / node.falloff, 0, 1));
 	};
 }
 

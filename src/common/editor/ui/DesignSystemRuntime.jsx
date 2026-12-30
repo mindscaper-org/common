@@ -199,7 +199,7 @@ function handlePortalKeyDown(event) {
 		event.preventDefault();
 		event.stopPropagation();
 		const offset = event.key === 'ArrowDown' ? 1 : -1;
-		const nextIndex = Math.max(0, Math.min(options.length - 1, currentIndex + offset));
+		const nextIndex = clampNumber(currentIndex + offset, 0, options.length - 1);
 		options.forEach((option, index) => option.classList.toggle('dropdown__option--hover', index === nextIndex));
 		menu.setAttribute('aria-activedescendant', options[nextIndex].id);
 		options[nextIndex].scrollIntoView({ block: 'nearest' });

@@ -13,6 +13,7 @@ import {
 	workspaceDockLabel,
 	workspacePanelMinimumWidth,
 } from './workspace-panel-model.ts';
+import { clamp } from '../../../foundation/number-clamp.ts';
 
 export default function WorkspacePanelDock({
 	dock,
@@ -340,7 +341,7 @@ export default function WorkspacePanelDock({
 		);
 		const step = event.shiftKey ? 48 : 16;
 		const expands = dock === 'left' ? event.key === 'ArrowRight' : event.key === 'ArrowLeft';
-		const width = Math.max(minimumSize, Math.min(maximumSize, bounds.width + (expands ? step : -step)));
+		const width = clamp(bounds.width + (expands ? step : -step), minimumSize, maximumSize);
 		run(() => controller.actions.preferences.setPanelDockExtent(dock, { width }));
 	};
 

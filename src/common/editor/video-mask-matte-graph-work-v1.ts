@@ -6,6 +6,7 @@ import type { VideoMaskMatteRgbaInputV13 } from './video-mask-matte-rgba-v13.ts'
 import type { BrushMaskResourceV1 } from './imaging/brush-mask-resource-v1.ts';
 import { rasterizeCubicMaskPathsWork } from '../imaging/mask-path-raster.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 
 /** Owning wrappers admit graph/body/frame authority and own every allocation.
  * Range sampling is separate from the unchanged byte coverage graph arithmetic. */
@@ -105,7 +106,7 @@ function* linearGradient({ start, end }: Extract<VideoMaskMatteNodeV1, { kind: '
 		const yProjection = ((y + 0.5) / height - start.y) * ny;
 		for (let x = 0; x < width; x++) {
 			const projection = (((x + 0.5) / width - start.x) * nx + yProjection) / normalization;
-			output[y * width + x] = Math.round(Math.max(0, Math.min(1, projection)) * 255);
+			output[y * width + x] = Math.round(clampNumber(projection, 0, 1) * 255);
 		}
 		if ((y + 1) % rowsPerChunk === 0 && y + 1 < height) yield;
 	}
@@ -114,7 +115,7 @@ function* linearGradient({ start, end }: Extract<VideoMaskMatteNodeV1, { kind: '
 
 function radialGradient(node: Extract<VideoMaskMatteNodeV1, { kind: 'radial-gradient' }>, x: number, y: number) {
 	const rho = Math.hypot((x - node.center.x) / node.radius.x, (y - node.center.y) / node.radius.y);
-	return Math.round(255 * Math.max(0, Math.min(1, (1 - rho) / (1 - node.innerFraction))));
+	return Math.round(255 * clampNumber((1 - rho) / (1 - node.innerFraction), 0, 1));
 }
 
 function* feather(source: Plane, width: number, height: number, radiusValue: number, allocate: (length: number) => Plane): Work {
@@ -140,7 +141,7 @@ function* feather(source: Plane, width: number, height: number, radiusValue: num
 function ellipseContains(x: number, y: number, left: number, top: number, width: number, height: number) {
 	const dx = (x - (left + width / 2)) / (width / 2), dy = (y - (top + height / 2)) / (height / 2); return dx * dx + dy * dy <= 1;
 }
-function clamp(value: number, length: number) { return Math.max(0, Math.min(length - 1, value)); }
+function clamp(value: number, length: number) { return clampNumber(value, 0, length - 1); }
 function dimension(value: unknown, name: string) {
 	if (!isSafeIntegerInRange(value, 1, 65_536)) throw new RangeError(`${name} must be a positive bounded dimension.`); return Number(value);
 }

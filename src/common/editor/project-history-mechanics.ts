@@ -10,6 +10,7 @@ import {
 	timestamp,
 	validateStack,
 } from './project-history-admission.ts';
+import { clampUpperFirst } from '../foundation/number-clamp.ts';
 
 /**
  * One implementation of the undo stack, for every document a product edits.
@@ -365,7 +366,7 @@ function boundedDepth<Command, Options extends EditorHistoryCommandOptions>(
 		throw new RangeError('A history depth must be a non-negative integer.');
 	}
 	const index = depth - droppedCount(history.dropped, revision);
-	return Math.min(Math.max(index, 0), history.undoStack.length);
+	return clampUpperFirst(index, 0, history.undoStack.length);
 }
 
 function restore<Command, Options extends EditorHistoryCommandOptions>(

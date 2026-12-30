@@ -7,6 +7,7 @@ import type { AutomationLaneV21 } from './automation-lane-v21.ts';
 import { DEFAULT_CLIP_MICROFADE_SECONDS } from './clip-microfade.ts';
 import { readMidiClip } from './midi-model.ts';
 import { hasProductionMixerProjectAuthority } from './project-schema-version.ts';
+import { clampUpperFirst } from '../foundation/number-clamp.ts';
 
 interface ClipEffect {
 	readonly id: string;
@@ -72,7 +73,7 @@ export function audacityClipRackDefaultFades(clip: ExportClip, source: Readonly<
 	const { durationFrames, sourceStartFrame, fadeInFrames, fadeOutFrames } = clip;
 	if (durationFrames === undefined || sourceStartFrame === undefined || clip.sourceId !== source.id
 		|| clip.reversed || clip.trimStartFrames || clip.trimEndFrames || clip.fadeInShape !== 1 || clip.fadeOutShape !== 1) return;
-	const frames = Math.min(Math.max(1, Math.round(source.sampleRate * DEFAULT_CLIP_MICROFADE_SECONDS)), Math.floor(durationFrames / 2));
+	const frames = clampUpperFirst(Math.round(source.sampleRate * DEFAULT_CLIP_MICROFADE_SECONDS), 1, Math.floor(durationFrames / 2));
 	if (!frames || fadeInFrames !== frames || fadeOutFrames !== frames) return;
 	return { clipId: clip.id, sourceId: source.id, sourceStartFrame, durationFrames, sampleRate: source.sampleRate,
 		channelCount: source.channelCount, fadeInFrames, fadeOutFrames };

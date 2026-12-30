@@ -4,6 +4,7 @@ import { normalizeStaffPadRenderRequest } from './parameters.js';
 import { WorkerRequestBroker } from '../worker-request-broker.ts';
 import { createWorkerRequestId } from '../worker-protocol.ts';
 import { createWorkerAbortError, deserializeWorkerError } from '../worker-error-transport.ts';
+import { clamp } from '../../foundation/number-clamp.ts';
 
 let nextJobId = 1;
 
@@ -97,7 +98,7 @@ export class StaffPadRenderClient {
 		if (message.type === 'progress') {
 			this.requests.touch(job.id);
 			try {
-				job.onProgress?.(Math.max(0, Math.min(1, Number(message.progress) || 0)));
+				job.onProgress?.(clamp(Number(message.progress) || 0, 0, 1));
 			} catch (error) {
 				try { this.worker?.postMessage({ type: 'cancel', id: job.id }); } catch {}
 				this.finishJob(job, error);

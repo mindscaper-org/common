@@ -4,6 +4,7 @@ import {
 	positiveFiniteNumber,
 	positiveSafeInteger,
 } from './validation.ts';
+import { clamp } from '../../foundation/number-clamp.ts';
 
 const DEFAULT_MAXIMUM_BACKING_SIZE = 8_192;
 const DEFAULT_MAXIMUM_BACKING_PIXELS = 16_777_216;
@@ -45,8 +46,8 @@ export function boundedCanvasDimensions(
 	);
 	const pixelScale = Math.sqrt(maximumBackingPixels / (width * height));
 	const scale = Math.min(dimensionScale, pixelScale);
-	const backingWidth = Math.max(1, Math.min(maximumBackingWidth, Math.floor(width * scale)));
-	const backingHeight = Math.max(1, Math.min(maximumBackingHeight, Math.floor(height * scale)));
+	const backingWidth = clamp(Math.floor(width * scale), 1, maximumBackingWidth);
+	const backingHeight = clamp(Math.floor(height * scale), 1, maximumBackingHeight);
 
 	return {
 		cssWidth: width,
