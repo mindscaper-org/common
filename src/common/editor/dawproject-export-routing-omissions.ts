@@ -6,7 +6,7 @@ import { addDeliveryReportItem } from './delivery-report.ts';
 import { record, records, type DataRecord, type DawprojectExportContext } from './dawproject-export-context.ts';
 import { frozenRecordIdIndex, hasOwnDataValue } from './frozen-record-id-index.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
-import { isDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { isDataPropertyDescriptor, ownDataDescriptor } from '../foundation/data-property-descriptor.ts';
 
 /** Channel.destination carries an address, not a weighted, mapped or pre-fader connection. */
 export function reportOmittedDawprojectRouting(context: DawprojectExportContext): void {
@@ -94,8 +94,8 @@ function immutableIds(value: unknown): ReadonlyMap<string, DataRecord> | null {
 function immutableMainOutputs(outputs: readonly DataRecord[]): ReadonlySet<string> | null {
 	const result = new Set<string>();
 	for (const output of outputs) {
-		const role = Object.getOwnPropertyDescriptor(output, 'role');
-		if (!isDataPropertyDescriptor(role)) return null;
+		const role = ownDataDescriptor(output, 'role');
+		if (!role) return null;
 		if (role.value === 'main') result.add(output.id as string);
 	}
 	return result;

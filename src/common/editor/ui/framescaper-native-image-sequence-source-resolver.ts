@@ -19,7 +19,7 @@ import {
 } from './framescaper-native-image-sequence-frame-reader.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
-import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { isEnumerableDataPropertyDescriptor, ownEnumerableDataDescriptor } from '../../foundation/data-property-descriptor.ts';
 import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 const MAXIMUM_SOURCE_COUNT = 4_096;
@@ -498,7 +498,7 @@ function record(value: unknown, name: string) {
 	return value as Readonly<Record<string, unknown>>;
 }
 function data(value: object, key: string, name: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!isEnumerableDataPropertyDescriptor(descriptor)) throw new TypeError(`${name}.${key} is not own data.`);
+	const descriptor = ownEnumerableDataDescriptor(value, key);
+	if (!descriptor) throw new TypeError(`${name}.${key} is not own data.`);
 	return descriptor.value;
 }

@@ -7,7 +7,7 @@ import {
 import { normalizeVideoKeyframeCurves } from './video-keyframe-curves.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { requirePositiveSafeInteger as positiveSafeInteger } from '../foundation/safe-integer-range.ts';
-import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor } from '../foundation/data-property-descriptor.ts';
 import { requireNonEmptyString as nonEmptyString } from '../foundation/required-value.ts';
 
 export class VideoKeyframeExportUnavailableError extends Error {
@@ -75,8 +75,8 @@ function dataRecord(value: unknown, name: string) {
 }
 
 function dataProperty(value: Record<string, unknown>, key: string, name: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+	const descriptor = ownEnumerableDataDescriptor(value, key);
+	if (!descriptor) {
 		throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { isEnumerableDataPropertyDescriptor, ownEnumerableDataDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export const VIDEO_RETIME_EXPORT_MAXIMUM_JSON_BYTES = 8 * 1024 * 1024;
 
@@ -65,8 +65,8 @@ function jsonBytes(value: unknown, seen: Set<object>): number {
 		bytes = 2;
 		for (const [index, key] of keys.entries()) {
 			if (typeof key !== 'string') throw new TypeError('Video retime export intent cannot contain symbols.');
-			const descriptor = Object.getOwnPropertyDescriptor(record, key);
-			if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+			const descriptor = ownEnumerableDataDescriptor(record, key);
+			if (!descriptor) {
 				throw new TypeError('Video retime export intent requires enumerable data properties.');
 			}
 			bytes = checkedAdd(bytes, index === 0 ? 0 : 1);

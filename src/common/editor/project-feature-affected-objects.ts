@@ -13,7 +13,7 @@ import type {
 import { VIDEO_EFFECT_TYPES } from './video-effects.js';
 import { isMaintainedProjectFeatureSchema } from './project-schema-version.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
-import { isDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { ownDataDescriptor } from '../foundation/data-property-descriptor.ts';
 import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export const PROJECT_FEATURE_AFFECTED_OBJECT_LIMITS = Object.freeze({
@@ -433,7 +433,7 @@ function isRecord(value: unknown): value is RecordValue {
 
 /** An accessor is treated as absent rather than invoked or thrown on. */
 function dataProperty(value: RecordValue, key: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!isDataPropertyDescriptor(descriptor)) return undefined;
+	const descriptor = ownDataDescriptor(value, key);
+	if (!descriptor) return undefined;
 	return descriptor.value;
 }

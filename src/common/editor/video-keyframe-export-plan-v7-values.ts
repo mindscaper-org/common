@@ -20,7 +20,7 @@ import {
 } from './video-delivery-color.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { requireNonNegativeSafeInteger } from '../foundation/safe-integer-range.ts';
-import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { isEnumerableDataPropertyDescriptor, ownEnumerableDataDescriptor } from '../foundation/data-property-descriptor.ts';
 import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 const SHA256 = /^[a-f0-9]{64}$/u;
@@ -141,8 +141,8 @@ export function closedRecord(
 	}
 	for (const key of keys) {
 		if (typeof key !== 'string') throw new TypeError(`${name} has a non-string field.`);
-		const descriptor = Object.getOwnPropertyDescriptor(result, key);
-		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+		const descriptor = ownEnumerableDataDescriptor(result, key);
+		if (!descriptor) {
 			throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 		}
 	}
@@ -170,8 +170,8 @@ export function denseArray(value: unknown, name: string, maximum: number): reado
 }
 
 export function data(value: object, key: string, name: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+	const descriptor = ownEnumerableDataDescriptor(value, key);
+	if (!descriptor) {
 		throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;

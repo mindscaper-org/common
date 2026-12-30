@@ -13,6 +13,7 @@ import {
 	type BoundVideoSourceTimingView,
 } from './video-source-timing-view.ts';
 import { isNonEmptyString } from '../foundation/scalar-admission.ts';
+import { ownEnumerableDataDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export interface VideoRetimeWebCoreOrdinalAuthorityRequest {
 	readonly project: Readonly<Record<string, unknown>>;
@@ -152,8 +153,8 @@ function record(value: unknown, name: string) {
 }
 
 function data(value: object, key: string, name: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	const descriptor = ownEnumerableDataDescriptor(value, key);
+	if (!descriptor) {
 		throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;

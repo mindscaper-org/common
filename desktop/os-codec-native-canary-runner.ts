@@ -15,7 +15,7 @@ import type {
 	OperatingSystemCodecCanaryRunner,
 	OperatingSystemCodecImplementation,
 } from './os-codec-capability-adapter.ts';
-import { isDataPropertyDescriptor } from '../src/common/foundation/data-property-descriptor.ts';
+import { ownDataDescriptor } from '../src/common/foundation/data-property-descriptor.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export interface OperatingSystemCodecNativeHostAdapter {
@@ -216,8 +216,8 @@ function nativeHostAdapter(value: unknown) {
 	if (!value || typeof value !== 'object') {
 		throw new TypeError('An injected OS codec native host adapter is required.');
 	}
-	const method = Object.getOwnPropertyDescriptor(value, 'runCanary');
-	if (!isDataPropertyDescriptor(method) || typeof method.value !== 'function') {
+	const method = ownDataDescriptor(value, 'runCanary');
+	if (!method || typeof method.value !== 'function') {
 		throw new TypeError('The injected OS codec native host adapter is invalid.');
 	}
 	return value as OperatingSystemCodecNativeHostAdapter;
@@ -272,8 +272,8 @@ function closedRecord(
 		throw new TypeError(`${label} must have only its closed data fields.`);
 	}
 	for (const name of names) {
-		const descriptor = Object.getOwnPropertyDescriptor(value, name);
-		if (!isDataPropertyDescriptor(descriptor)) {
+		const descriptor = ownDataDescriptor(value, name);
+		if (!descriptor) {
 			throw new TypeError(`${label} must have only its closed data fields.`);
 		}
 	}
@@ -284,8 +284,8 @@ function dataProperty(value: unknown, name: string, label: string): unknown {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${label} must be one plain record.`);
 	}
-	const descriptor = Object.getOwnPropertyDescriptor(value, name);
-	if (!isDataPropertyDescriptor(descriptor)) {
+	const descriptor = ownDataDescriptor(value, name);
+	if (!descriptor) {
 		throw new TypeError(`${label} must use closed data fields.`);
 	}
 	return descriptor.value;

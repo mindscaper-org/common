@@ -30,7 +30,7 @@ import { LINKED_ORIGINAL_STORE_NAME, linkedOriginalBindingKey } from './linked-o
 import type { LinkedVideoOriginalLocatorReference } from './linked-video-original-repository.ts';
 import type { StorageRepositoryPort } from './repository-port.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
-import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 export interface LinkedOriginalCatalogProjectRevision {
 	readonly id: string;
@@ -446,8 +446,8 @@ function addReference(
 }
 
 function dataField(value: object, field: string, label: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, field);
-	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+	const descriptor = ownEnumerableDataDescriptor(value, field);
+	if (!descriptor) {
 		throw new TypeError(`Linked-original startup ${label} ${field} must be an enumerable data field.`);
 	}
 	return descriptor.value;

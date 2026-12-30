@@ -7,7 +7,7 @@ import {
 	type VideoRetimeCurveSegment,
 } from './video-retime-curve.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
-import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export interface VideoRetimeCurveV16Binding {
 	readonly sequenceFrameCount: number;
@@ -99,8 +99,8 @@ function dataRecord(
 	}
 	for (const key of keys) {
 		if (!ownKeys.includes(key)) throw new TypeError(`${name}.${key} is required.`);
-		const descriptor = Object.getOwnPropertyDescriptor(record, key);
-		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+		const descriptor = ownEnumerableDataDescriptor(record, key);
+		if (!descriptor) {
 			throw new TypeError(`${name}.${key} must be an enumerable data property, not an accessor.`);
 		}
 	}

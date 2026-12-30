@@ -11,7 +11,7 @@ import { readStoredLinkedOriginalProvisionalRootMatcher } from './linked-origina
 import { linkedOriginalBindingKey } from './linked-original-schema.ts';
 import { request } from '../../media/indexeddb.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
-import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 export interface LinkedOriginalLocatorReference {
 	readonly kind: LinkedOriginalBinding['kind'];
@@ -286,8 +286,8 @@ function closedRecord(value: unknown) {
 	}
 	const output = Object.create(null) as Record<string, unknown>;
 	for (const field of fields) {
-		const descriptor = Object.getOwnPropertyDescriptor(value, field);
-		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+		const descriptor = ownEnumerableDataDescriptor(value, field);
+		if (!descriptor) {
 			throw new TypeError(`Linked original stored binding record ${field} must be a data field.`);
 		}
 		output[field] = descriptor.value;

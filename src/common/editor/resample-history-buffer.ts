@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { isDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { ownDataDescriptor } from '../foundation/data-property-descriptor.ts';
 
 const MAXIMUM_REUSABLE_FRAMES = 65_536;
 const nativeChannelPrototype = Float32Array.prototype;
@@ -10,8 +10,8 @@ function ordinaryChannels(channels: readonly Float32Array[]): boolean {
 	if (Object.getPrototypeOf(channels) !== Array.prototype || Array.prototype.map !== nativeMap
 		|| Object.hasOwn(channels, 'map') || Object.hasOwn(channels, 'constructor')) return false;
 	for (let index = 0; index < channels.length; index++) {
-		const entry = Object.getOwnPropertyDescriptor(channels, index);
-		if (!isDataPropertyDescriptor(entry)) return false;
+		const entry = ownDataDescriptor(channels, index);
+		if (!entry) return false;
 		const channel: unknown = entry.value;
 		if (!ArrayBuffer.isView(channel) || Object.getPrototypeOf(channel) !== nativeChannelPrototype
 			|| Object.hasOwn(channel, 'constructor')) return false;

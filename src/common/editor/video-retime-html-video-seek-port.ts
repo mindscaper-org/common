@@ -11,7 +11,7 @@ import type {
 import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 import { requireNonNegativeSafeInteger as nonNegativeSafeInteger } from '../foundation/safe-integer-range.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
-import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export type {
 	VideoRetimePreviewMediaPort,
@@ -461,8 +461,8 @@ function closedDataSnapshot(
 	}
 	const snapshot: Record<string, unknown> = {};
 	for (const key of keys) {
-		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+		const descriptor = ownEnumerableDataDescriptor(value, key);
+		if (!descriptor) {
 			throw new TypeError(`${name}.${String(key)} must be an enumerable data property, not an accessor.`);
 		}
 		snapshot[String(key)] = descriptor.value;

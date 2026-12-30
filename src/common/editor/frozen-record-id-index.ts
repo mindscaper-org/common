@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { isDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { isDataPropertyDescriptor, ownDataDescriptor } from '../foundation/data-property-descriptor.ts';
 
 /** A temporary first-match projection of dense immutable data identities. */
 export function frozenRecordIdIndex<Item extends { readonly id: string }>(value: readonly Item[]): ReadonlyMap<string, Item> | null {
@@ -12,8 +12,8 @@ export function frozenRecordIdIndex<Item extends { readonly id: string }>(value:
 		if (!isDataPropertyDescriptor(entry)) return null;
 		const item = entry.value as unknown;
 		if (!item || typeof item !== 'object' || !Object.isFrozen(item)) return null;
-		const id = Object.getOwnPropertyDescriptor(item, 'id');
-		if (!isDataPropertyDescriptor(id) || typeof id.value !== 'string') return null;
+		const id = ownDataDescriptor(item, 'id');
+		if (!id || typeof id.value !== 'string') return null;
 		if (!index.has(id.value)) index.set(id.value, item as Item);
 	}
 	return index;

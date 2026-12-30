@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
-import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { isEnumerableDataPropertyDescriptor, ownEnumerableDataDescriptor } from '../foundation/data-property-descriptor.ts';
 import { isNonBlankString } from '../foundation/scalar-admission.ts';
 import { requireRecordValue } from '../foundation/required-value.ts';
 
@@ -42,8 +42,8 @@ export function deepFreeze<Value>(value: Value, seen = new Set<object>()): Value
 }
 
 export function dataProperty(value: Record<string, unknown>, key: string, name: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+	const descriptor = ownEnumerableDataDescriptor(value, key);
+	if (!descriptor) {
 		throw new TypeError(`${name}.${key} must be an own enumerable data property, not an accessor.`);
 	}
 	return descriptor.value;

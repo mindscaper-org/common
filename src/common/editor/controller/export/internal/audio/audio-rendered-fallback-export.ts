@@ -17,7 +17,7 @@ import type {
 	AudioDeliveryProjectionOptions, AudioRenderedFallbackDeliveryProjection, PlaybackProjectService,
 } from '../../../source/playback-project-service.ts';
 import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
-import { isDataPropertyDescriptor } from '../../../../../foundation/data-property-descriptor.ts';
+import { ownDataDescriptor } from '../../../../../foundation/data-property-descriptor.ts';
 import { isNonEmptyString } from '../../../../../foundation/scalar-admission.ts';
 
 type AudioRenderedFallbackDeliveryService = Pick<PlaybackProjectService, 'projectForAudioRenderedFallbackDelivery'>;
@@ -411,8 +411,8 @@ function recordValue(value: unknown, name: string) {
 }
 
 function ownData(record: RecordValue, key: PropertyKey, name: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(record, key);
-	if (!isDataPropertyDescriptor(descriptor)) {
+	const descriptor = ownDataDescriptor(record, key);
+	if (!descriptor) {
 		throw new TypeError(`${name}.${String(key)} must be an own data property.`);
 	}
 	return descriptor.value;

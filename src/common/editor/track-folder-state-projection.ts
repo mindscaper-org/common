@@ -6,7 +6,7 @@ import {
 	type TrackHierarchySequenceV12,
 } from './track-hierarchy-v12.ts';
 import type { TrackFolderV12 } from './track-folder-v12.ts';
-import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor } from '../foundation/data-property-descriptor.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export interface TrackFolderStateAudioTrackV12 extends Readonly<Record<string, unknown>> {
@@ -302,8 +302,8 @@ function booleanDataProperty(value: DataRecord, key: string, name: string) {
 }
 
 function requiredDataProperty(value: DataRecord, key: string, name: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+	const descriptor = ownEnumerableDataDescriptor(value, key);
+	if (!descriptor) {
 		throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;
@@ -317,8 +317,8 @@ function closedDataRecord(value: unknown, allowed: ReadonlySet<string>, name: st
 		if (typeof key !== 'string' || !allowed.has(key)) {
 			throw new TypeError(`${name} contains an unsupported field: ${String(key)}.`);
 		}
-		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+		const descriptor = ownEnumerableDataDescriptor(value, key);
+		if (!descriptor) {
 			throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 		}
 		present.add(key);
@@ -342,8 +342,8 @@ function canonicalArray(value: unknown, name: string): readonly unknown[] {
 	for (let index = 0; index < value.length; index += 1) {
 		const key = String(index);
 		allowed.add(key);
-		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+		const descriptor = ownEnumerableDataDescriptor(value, key);
+		if (!descriptor) {
 			throw new TypeError(`${name} must be a dense canonical array of enumerable data elements.`);
 		}
 		snapshot.push(descriptor.value);

@@ -2,13 +2,13 @@
 
 import type { CubeLutSourcePortV1 } from './cube-lut-source-port-v1.ts';
 import type { VideoCubeLutReferenceV1 } from '../../imaging/cube-lut-reference-contract.ts';
-import { isDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { ownDataDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 /** Preserve the caller's actual source receiver while pinning its own method before awaits. */
 export function captureCubeLutSourceV1(value: unknown): Readonly<CubeLutSourcePortV1> {
 	if (!value || typeof value !== 'object') throw new TypeError('An active Photo LUT requires a resource source.');
-	const descriptor = Object.getOwnPropertyDescriptor(value, 'withBytes');
-	if (!isDataPropertyDescriptor(descriptor) || typeof descriptor.value !== 'function') throw new TypeError('Photo LUT source requires an own withBytes method.');
+	const descriptor = ownDataDescriptor(value, 'withBytes');
+	if (!descriptor || typeof descriptor.value !== 'function') throw new TypeError('Photo LUT source requires an own withBytes method.');
 	const method = descriptor.value as CubeLutSourcePortV1['withBytes'];
 	return Object.freeze({ withBytes<Result>(reference: Readonly<VideoCubeLutReferenceV1>,
 		consume: (bytes: Uint8Array<ArrayBuffer>) => Result | Promise<Result>, options?: Readonly<{ signal?: AbortSignal }>) {

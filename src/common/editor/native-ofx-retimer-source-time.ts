@@ -7,7 +7,7 @@ import {
 } from './video-retime-exact-ordinal-authority.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
-import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor } from '../foundation/data-property-descriptor.ts';
 import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export interface OfxRetimerSourceTimeV1 {
@@ -74,8 +74,8 @@ function closedRequest(value: unknown): {
 		throw new TypeError('OFX Retimer SourceTime request has an invalid closed shape.');
 	}
 	const read = (key: string): unknown => {
-		const descriptor = Object.getOwnPropertyDescriptor(record, key);
-		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+		const descriptor = ownEnumerableDataDescriptor(record, key);
+		if (!descriptor) {
 			throw new TypeError(`OFX Retimer SourceTime request.${key} must be an enumerable data field.`);
 		}
 		return descriptor.value;

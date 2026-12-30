@@ -12,7 +12,7 @@ import type {
 } from './video-render-description.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { requireNonNegativeSafeInteger as nonNegativeSafeInteger } from '../foundation/safe-integer-range.ts';
-import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export interface VideoKeyframePreviewStateRequest {
 	readonly clip: unknown;
@@ -135,8 +135,8 @@ function plainObject(value: unknown, name: string) {
 }
 
 function dataProperty(value: object, key: string, name: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+	const descriptor = ownEnumerableDataDescriptor(value, key);
+	if (!descriptor) {
 		throw new TypeError(`${name}.${key} must be an enumerable own data property.`);
 	}
 	return descriptor.value;

@@ -11,7 +11,7 @@ import {
 } from './take-comp-domain.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange, requirePositiveSafeInteger as positiveSafeInteger } from '../foundation/safe-integer-range.ts';
-import { isDataPropertyDescriptor, isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { isEnumerableDataPropertyDescriptor, ownDataDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export const TAKE_MEDIA_RECOVERY_MAXIMUM_JOURNALS = 64;
 
@@ -388,8 +388,8 @@ function denseArray(value: unknown, name: string, maximumLength: number) {
 	if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype) {
 		throw new TypeError(`${name} must be a standard dense data array.`);
 	}
-	const lengthDescriptor = Object.getOwnPropertyDescriptor(value, 'length');
-	const length = isDataPropertyDescriptor(lengthDescriptor)
+	const lengthDescriptor = ownDataDescriptor(value, 'length');
+	const length = lengthDescriptor
 		? lengthDescriptor.value : null;
 	if (!isSafeIntegerInRange(length, 0) || Number(length) > maximumLength) {
 		throw new RangeError(`${name} exceeds its ${maximumLength} item limit.`);

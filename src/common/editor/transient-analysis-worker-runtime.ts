@@ -7,7 +7,7 @@ import {
 } from './transient-analysis.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
-import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor } from '../foundation/data-property-descriptor.ts';
 import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export const TRANSIENT_ANALYSIS_WORKER_REQUEST = 'transient-analysis/v1' as const;
@@ -83,8 +83,8 @@ function closedRecord(
 	if (prototype !== Object.prototype && prototype !== null) throw new TypeError(`${name} must be a plain object.`);
 	for (const key of Reflect.ownKeys(value)) {
 		if (typeof key !== 'string' || !keys.has(key)) throw new RangeError(`Unknown ${name} field: ${String(key)}.`);
-		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+		const descriptor = ownEnumerableDataDescriptor(value, key);
+		if (!descriptor) {
 			throw new TypeError(`${name} fields must be enumerable data properties.`);
 		}
 	}

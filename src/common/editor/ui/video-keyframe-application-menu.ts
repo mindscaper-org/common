@@ -4,7 +4,7 @@ import { isFramescaperVideoKeyframeProjectSchema } from '../project-schema-versi
 import { resolveSelectedTimelineVideoAuthority } from '../selected-timeline-video-authority.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
-import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { isEnumerableDataPropertyDescriptor, ownEnumerableDataDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 export interface VideoKeyframeApplicationMenuInput {
 	readonly productId: string;
@@ -120,6 +120,5 @@ function charge(budget: MenuBudget, amount: number): boolean {
 }
 
 function data(value: Readonly<Record<string, unknown>>, key: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	return isEnumerableDataPropertyDescriptor(descriptor) ? descriptor.value : undefined;
+	return ownEnumerableDataDescriptor(value, key)?.value;
 }

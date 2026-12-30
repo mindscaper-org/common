@@ -27,7 +27,7 @@ import {
 	type ProjectSchemaFamily,
 } from '../project-schema-identity.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
-import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 export const ASSISTANCE_ACCEPTED_REFRAME_DERIVATIVE_MEDIA_TYPE =
 	'application/vnd.soundscaper.accepted-reframe-path+json';
@@ -260,8 +260,8 @@ function exactRecord<const Field extends string>(
 	}
 	const result = Object.create(null) as Record<Field, unknown>;
 	for (const field of fields) {
-		const descriptor = Object.getOwnPropertyDescriptor(row, field);
-		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+		const descriptor = ownEnumerableDataDescriptor(row, field);
+		if (!descriptor) {
 			throw new TypeError(`The ${label}.${field} must be an enumerable data property.`);
 		}
 		result[field] = descriptor.value;

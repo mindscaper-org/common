@@ -32,7 +32,7 @@ import {
 	MEDIA_CONTENT_DIGEST_CHUNK_BYTES,
 } from '../../media/content-digest.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
-import { isDataPropertyDescriptor, isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { ownDataDescriptor, ownEnumerableDataDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 export const LINKED_VIDEO_ORIGINAL_STORAGE_TYPE = 'linked-video-original-v1' as const;
 export const LINKED_VIDEO_PLAYBACK_VERIFY_CHUNK_BYTES = MEDIA_CONTENT_DIGEST_CHUNK_BYTES;
@@ -396,8 +396,8 @@ function snapshotValue(value: LinkedVideoOriginalSnapshot | null): Readonly<{
 		throw new TypeError('A linked video original snapshot must be a closed object.');
 	}
 	for (const key of keys) {
-		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!isDataPropertyDescriptor(descriptor)) {
+		const descriptor = ownDataDescriptor(value, key);
+		if (!descriptor) {
 			throw new TypeError('A linked video original snapshot must use data fields.');
 		}
 	}
@@ -419,8 +419,8 @@ function playbackLeaseValue(value: LinkedVideoOriginalPlaybackLease): LinkedVide
 		throw new TypeError('A linked video original playback lease must be a closed object.');
 	}
 	for (const field of fields) {
-		const descriptor = Object.getOwnPropertyDescriptor(value, field);
-		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+		const descriptor = ownEnumerableDataDescriptor(value, field);
+		if (!descriptor) {
 			throw new TypeError('A linked video original playback lease must use enumerable data fields.');
 		}
 	}
@@ -525,8 +525,8 @@ function locatorReference(value: unknown): Readonly<LinkedVideoOriginalLocatorRe
 	}
 	const output = Object.create(null) as Record<string, string>;
 	for (const field of fields) {
-		const descriptor = Object.getOwnPropertyDescriptor(value, field);
-		if (!isEnumerableDataPropertyDescriptor(descriptor)
+		const descriptor = ownEnumerableDataDescriptor(value, field);
+		if (!descriptor
 			|| typeof descriptor.value !== 'string'
 			|| !/^[a-z0-9][a-z0-9_-]{15,127}$/iu.test(descriptor.value)) {
 			throw new TypeError(`Linked video ${field} is invalid.`);

@@ -27,7 +27,7 @@ import type { CurrentAudioEditorClipboardDescriptor } from './clipboard-command-
 import type {
 	AudioEditorClipboardAnnotation,
 } from './protocol.ts';
-import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor } from '../../foundation/data-property-descriptor.ts';
 import { requireRecordValue } from '../../foundation/required-value.ts';
 
 // foundation-edit-matrix: paste
@@ -404,8 +404,8 @@ function exactIdMap(value: unknown, expected: ReadonlySet<string>, name: string)
 	const entries: Array<readonly [string, string]> = [];
 	for (const key of keys) {
 		if (typeof key !== 'string' || !expected.has(key)) throw new TypeError(`${name} contains an unexpected source ID: ${String(key)}.`);
-		const descriptor = Object.getOwnPropertyDescriptor(candidate, key);
-		if (!isEnumerableDataPropertyDescriptor(descriptor)) throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
+		const descriptor = ownEnumerableDataDescriptor(candidate, key);
+		if (!descriptor) throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 		entries.push([key, canonicalId(descriptor.value, `${name}.${key}`)]);
 	}
 	for (const key of expected) if (!Object.hasOwn(candidate, key)) throw new TypeError(`${name}.${key} is required.`);
@@ -413,8 +413,8 @@ function exactIdMap(value: unknown, expected: ReadonlySet<string>, name: string)
 }
 
 function ownDataValue(value: DataRecord, key: string, name: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+	const descriptor = ownEnumerableDataDescriptor(value, key);
+	if (!descriptor) {
 		throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;

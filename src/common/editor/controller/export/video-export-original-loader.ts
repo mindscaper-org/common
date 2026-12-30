@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
-import { isEnumerableDataPropertyDescriptor } from '../../../foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor } from '../../../foundation/data-property-descriptor.ts';
 import { isNonEmptyString } from '../../../foundation/scalar-admission.ts';
 
 type Awaitable<Value> = PromiseLike<Value> | Value;
@@ -93,8 +93,8 @@ function dataRecord(value: unknown, name: string): DataRecord {
 }
 
 function dataProperty(record: DataRecord, key: string, name: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(record, key);
-	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+	const descriptor = ownEnumerableDataDescriptor(record, key);
+	if (!descriptor) {
 		throw new TypeError(`${name}.${key} must be an own data property.`);
 	}
 	return descriptor.value;

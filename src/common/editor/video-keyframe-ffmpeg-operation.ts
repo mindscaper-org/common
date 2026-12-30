@@ -8,7 +8,7 @@ import type {
 import type { DesktopVideoCodecOperationPlan } from '../../../desktop/desktop-video-codec-operation-contract.ts';
 import { createAbortError } from '../foundation/abort-error.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
-import { isDataPropertyDescriptor, isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor, ownDataDescriptor } from '../foundation/data-property-descriptor.ts';
 
 type Awaitable<Value> = PromiseLike<Value> | Value;
 
@@ -193,8 +193,8 @@ function normalizeOptions(
 		if (key !== 'signal' && key !== 'assertCurrent' && key !== 'desktopExternalFfmpeg') {
 			throw new TypeError('Video keyframe encoder operation options have an unsupported field.');
 		}
-		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+		const descriptor = ownEnumerableDataDescriptor(value, key);
+		if (!descriptor) {
 			throw new TypeError(`Video keyframe encoder operation options.${key} must be an own data property.`);
 		}
 		if (key === 'signal') admitted.signal = descriptor.value as AbortSignal | undefined;
@@ -338,16 +338,16 @@ function ownDataFunction(value: unknown, key: string, name: string) {
 	if (!value || (typeof value !== 'object' && typeof value !== 'function')) {
 		throw new TypeError(`${name} must be an object.`);
 	}
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!isDataPropertyDescriptor(descriptor) || typeof descriptor.value !== 'function') {
+	const descriptor = ownDataDescriptor(value, key);
+	if (!descriptor || typeof descriptor.value !== 'function') {
 		throw new TypeError(`${name}.${key} must be an own data property function.`);
 	}
 	return descriptor.value as (...args: never[]) => unknown;
 }
 
 function ownDataValue(value: object, key: string, name: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!isDataPropertyDescriptor(descriptor)) {
+	const descriptor = ownDataDescriptor(value, key);
+	if (!descriptor) {
 		throw new TypeError(`${name}.${key} must be an own data property.`);
 	}
 	return descriptor.value;

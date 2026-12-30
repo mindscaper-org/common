@@ -13,7 +13,7 @@ import {
 } from '../runtime-clip-projection.ts';
 import { isTrackLockProjectSchema } from '../project-schema-version.ts';
 import { createRecursiveBinarySnapshotAuthority } from './recursive-binary-snapshot.ts';
-import { isDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { ownDataDescriptor } from '../../foundation/data-property-descriptor.ts';
 import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 import { requireRecordValue, requireNonEmptyString as stableId } from '../../foundation/required-value.ts';
 
@@ -480,8 +480,8 @@ function snapshotRecord(value: DataRecord): SnapshotValue {
 }
 
 function dataValue(value: DataRecord, key: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!isDataPropertyDescriptor(descriptor)) {
+	const descriptor = ownDataDescriptor(value, key);
+	if (!descriptor) {
 		throw new TypeError(`Track-lock snapshots require ${key} to be an own data property.`);
 	}
 	return descriptor.value;

@@ -21,7 +21,7 @@ import {
 import { validateVideoProxyOriginalMimeType } from './video-proxy-original-mime-type.ts';
 import { confirmFileSizeWarning, type FileSizeWarningConfirmation } from './controller/shared/file-size-warning.ts';
 import { requirePositiveSafeInteger as positiveSafeInteger } from '../foundation/safe-integer-range.ts';
-import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { isEnumerableDataPropertyDescriptor, ownEnumerableDataDescriptor } from '../foundation/data-property-descriptor.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isNonBlankString } from '../foundation/scalar-admission.ts';
 
@@ -395,8 +395,8 @@ function closedDataRecord(
 	}
 	const result: Record<string | symbol, unknown> = {};
 	for (const key of keys) {
-		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+		const descriptor = ownEnumerableDataDescriptor(value, key);
+		if (!descriptor) {
 			throw new TypeError(`${name}.${String(key)} must be an enumerable data property, not an accessor.`);
 		}
 		result[key] = descriptor.value;

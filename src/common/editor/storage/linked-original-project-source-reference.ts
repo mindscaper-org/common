@@ -3,7 +3,7 @@
 import type { LinkedOriginalKind } from './linked-original-binding.ts';
 import { linkedOriginalCanonicalIdentity } from './linked-original-schema.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
-import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 /** Read a closed source reference without invoking ordinary property access. */
 export function readLinkedOriginalProjectSource<Result>(
@@ -30,8 +30,8 @@ export function linkedOriginalProjectSourceKey(kind: LinkedOriginalKind, sourceI
 }
 
 function dataField(value: object, field: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, field);
-	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+	const descriptor = ownEnumerableDataDescriptor(value, field);
+	if (!descriptor) {
 		throw new TypeError(`Linked original project source ${field} must be an enumerable data field.`);
 	}
 	return descriptor.value;

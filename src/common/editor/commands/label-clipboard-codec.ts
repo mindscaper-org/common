@@ -2,6 +2,7 @@
 
 import { admitAudioEditorProjectValidationStructure, AUDIO_EDITOR_PROJECT_VALIDATION_HARD_LIMITS } from '../project-validation-budget.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { ownEnumerableDataDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 /** A label-only wire leaves the V1–V6 media/annotation descriptor formats unchanged. */
 export const AUDIO_EDITOR_LABEL_CLIPBOARD_SCHEMA_VERSION = 7;
@@ -64,8 +65,8 @@ function exactRecord(value: unknown, fields: readonly string[]) {
 		throw new TypeError('Label clipboard record must contain its exact fields.');
 	}
 	for (const field of fields) {
-		const property = Object.getOwnPropertyDescriptor(value, field);
-		if (!property?.enumerable || !Object.hasOwn(property, 'value')) throw new TypeError('Label clipboard fields must be own enumerable data properties.');
+		const property = ownEnumerableDataDescriptor(value, field);
+		if (!property) throw new TypeError('Label clipboard fields must be own enumerable data properties.');
 	}
 	return value as Record<string, unknown>;
 }

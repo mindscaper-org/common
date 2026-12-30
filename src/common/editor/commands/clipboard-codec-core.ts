@@ -22,6 +22,7 @@ import type {
 	AudioEditorClipboardAnnotation,
 } from './protocol.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { ownEnumerableDataDescriptor, ownDataDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 const AUDIO_EDITOR_COMMAND_CLIPBOARD_SCHEMA_VERSION = 6;
 
@@ -86,8 +87,8 @@ export function clipboardRequiresTimelineAnnotationCapability(value: unknown) {
 	if (!schema?.enumerable || !Object.hasOwn(schema, 'value')) return Object.hasOwn(value, 'annotations');
 	if (schema.value !== 3 && schema.value !== 4 && schema.value !== 5
 		&& schema.value !== AUDIO_EDITOR_COMMAND_CLIPBOARD_SCHEMA_VERSION) return false;
-	const annotations = Object.getOwnPropertyDescriptor(value, 'annotations');
-	if (!annotations?.enumerable || !Object.hasOwn(annotations, 'value')) return true;
+	const annotations = ownEnumerableDataDescriptor(value, 'annotations');
+	if (!annotations) return true;
 	return !Array.isArray(annotations.value) || annotations.value.length > 0;
 }
 
@@ -184,8 +185,8 @@ function validateTracks(tracks: unknown[], schemaVersion: 1 | 2 | 3 | 4 | 5 | 6 
 			const clipName = `${trackName}.clips[${clipIndex}]`;
 			if (schemaVersion >= 3) assertEnumerableDataProperties(clip, clipName);
 			if (schemaVersion < 7) {
-				const effects = Object.getOwnPropertyDescriptor(clip, 'videoEffects');
-				if (effects && Object.hasOwn(effects, 'value') && Array.isArray(effects.value)) {
+				const effects = ownDataDescriptor(clip, 'videoEffects');
+				if (effects && Array.isArray(effects.value)) {
 					for (const effect of effects.value as unknown[]) {
 						const type = effect && typeof effect === 'object' ? Object.getOwnPropertyDescriptor(effect, 'type') : undefined;
 						if (type && Object.hasOwn(type, 'value') && type.value === 'cube-lut-profile-v1') {
@@ -369,8 +370,8 @@ function denseArray(value: unknown[], name: string, maximumLength: number) {
 		if (typeof key !== 'string' || !arrayIndex(key, value.length)) {
 			throw new TypeError(`${name} contains an unsupported field: ${String(key)}.`);
 		}
-		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		const descriptor = ownEnumerableDataDescriptor(value, key);
+		if (!descriptor) {
 			throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 		}
 	}
@@ -388,8 +389,8 @@ function arrayIndex(value: string, length: number) {
 function assertClosedRecord(value: DataRecord, allowed: ReadonlySet<string>, name: string) {
 	for (const key of Reflect.ownKeys(value)) {
 		if (typeof key !== 'string' || !allowed.has(key)) throw new TypeError(`${name} contains an unsupported field: ${String(key)}.`);
-		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
+		const descriptor = ownEnumerableDataDescriptor(value, key);
+		if (!descriptor) throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 	}
 }
 
@@ -403,8 +404,8 @@ function assertEnumerableDataProperties(value: DataRecord, name: string) {
 }
 
 function ownDataValue(value: DataRecord, key: string, name: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	const descriptor = ownEnumerableDataDescriptor(value, key);
+	if (!descriptor) {
 		throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;

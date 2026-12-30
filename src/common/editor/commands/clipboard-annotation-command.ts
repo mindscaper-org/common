@@ -9,6 +9,7 @@ import {
 import type { CurrentAudioEditorClipboardDescriptor } from './clipboard-command-v2.ts';
 import type { TimelineAnnotationClipboardPasteGeometry } from './timeline-annotation-clipboard.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { ownEnumerableDataDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 type DataRecord = Record<string, unknown>;
 type IdFactory = (prefix: string) => string;
@@ -172,8 +173,8 @@ function snapshotDataRecord(value: unknown, name: string): Readonly<Record<strin
 	const entries: Array<readonly [string, unknown]> = [];
 	for (const key of Reflect.ownKeys(value)) {
 		if (typeof key !== 'string') throw new TypeError(`${name} contains an unsupported field: ${String(key)}.`);
-		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		const descriptor = ownEnumerableDataDescriptor(value, key);
+		if (!descriptor) {
 			throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 		}
 		entries.push([key, descriptor.value]);

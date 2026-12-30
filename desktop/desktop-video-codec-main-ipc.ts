@@ -9,7 +9,7 @@ import {
 } from './desktop-video-codec-operation-contract.js';
 import type { ExternalFfmpegVideoOperationService } from './external-ffmpeg-video-operation-service.js';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
-import { isEnumerableDataPropertyDescriptor } from '../src/common/foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor } from '../src/common/foundation/data-property-descriptor.ts';
 
 export interface DesktopVideoCodecMainIpcChannels {
 	readonly desktopVideoCodecCapabilities: string;
@@ -154,8 +154,8 @@ function closedRecord(value: unknown, fields: readonly string[], action: string)
 		throw new TypeError(`Desktop video IPC ${action} request has an unsupported field or shape.`);
 	}
 	for (const key of fields) {
-		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+		const descriptor = ownEnumerableDataDescriptor(value, key);
+		if (!descriptor) {
 			throw new TypeError(`Desktop video IPC ${action} request must contain only data properties.`);
 		}
 	}

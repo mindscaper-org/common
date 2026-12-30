@@ -8,7 +8,7 @@ import {
 	readProjectSchemaIdentity,
 } from '../src/common/editor/project-schema-identity.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
-import { isEnumerableDataPropertyDescriptor } from '../src/common/foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor } from '../src/common/foundation/data-property-descriptor.ts';
 
 const OPAQUE_ID = /^[a-f0-9]{40}$/u;
 const PROJECT_ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u;
@@ -79,8 +79,8 @@ function exactRecord(value: unknown, label: string) {
 	const output = Object.create(null) as Record<string, unknown>;
 	for (const key of Reflect.ownKeys(value)) {
 		if (typeof key !== 'string') throw new TypeError(`An image-sequence ${label} has a symbol field.`);
-		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+		const descriptor = ownEnumerableDataDescriptor(value, key);
+		if (!descriptor) {
 			throw new TypeError(`An image-sequence ${label}.${key} must be an own enumerable data property.`);
 		}
 		output[key] = descriptor.value;

@@ -13,7 +13,7 @@ import { photoDevelopMaskManagementCopy } from '../../../i18n/lightscaper-develo
 import { photoDevelopBrushMaskCopy } from '../../../i18n/lightscaper-develop-brush-mask-copy.ts';
 import AudioEditorDialogShell from '../AudioEditorDialogShell.tsx';
 import FramescaperImageDevelopSurfaceV1 from './FramescaperImageDevelopSurfaceV1.tsx';
-import { isDataPropertyDescriptor } from '../../../foundation/data-property-descriptor.ts';
+import { ownDataDescriptor } from '../../../foundation/data-property-descriptor.ts';
 import { isNonEmptyString } from '../../../foundation/scalar-admission.ts';
 
 export interface FramescaperImageDevelopOwnerSurfacePropsV1 {
@@ -170,8 +170,8 @@ function captureSession(value: Session): NativeSession {
 		brushMasks = Object.freeze({ ...child, projectId });
 	}
 	if ([current, withOriginalFrame, apply, close].some(method => typeof method !== 'function')) throw new TypeError('Invalid selected image authoring owner.');
-	const saved = Object.getOwnPropertyDescriptor(value, 'develop');
-	if (!isDataPropertyDescriptor(saved) || saved.enumerable !== true) throw new TypeError('Selected image Develop must be an own data recipe.');
+	const saved = ownDataDescriptor(value, 'develop');
+	if (!saved || saved.enumerable !== true) throw new TypeError('Selected image Develop must be an own data recipe.');
 	const develop = normalizeImageDevelopStateThroughV4(saved.value);
 	let closing: Promise<void> | null = null;
 	return { value, develop,

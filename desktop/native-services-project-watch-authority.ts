@@ -8,6 +8,7 @@ import {
 import { readProjectSchemaIdentity } from '../src/common/editor/project-schema-identity.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
+import { ownEnumerableDataDescriptor } from '../src/common/foundation/data-property-descriptor.ts';
 
 const SHA256 = /^[a-f0-9]{64}$/u;
 const IDENTIFIER = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u;
@@ -128,8 +129,8 @@ function assertProjectPortIdentity(project: FramescaperWatchProjectPort) {
 	for (const [field, expected] of [
 		['schemaFamily', 'framescaper'], ['schemaVersion', 1],
 	] as const) {
-		const descriptor = Object.getOwnPropertyDescriptor(project, field);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')
+		const descriptor = ownEnumerableDataDescriptor(project, field);
+		if (!descriptor
 			|| descriptor.value !== expected) {
 			throw new TypeError('Native watch authority requires the exact Framescaper v1 project identity.');
 		}
@@ -180,8 +181,8 @@ function records(value: unknown, label: string): readonly Readonly<Record<string
 }
 
 function data(record: Readonly<Record<string, unknown>>, key: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(record, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	const descriptor = ownEnumerableDataDescriptor(record, key);
+	if (!descriptor) {
 		throw new TypeError(`Baseline watch ${key} must be an own data property.`);
 	}
 	return descriptor.value;

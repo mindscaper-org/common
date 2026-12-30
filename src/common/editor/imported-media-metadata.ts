@@ -4,7 +4,7 @@ import { inspectAiffMetadata } from './aiff-imported-metadata.ts';
 import { correctImportedRiffMetadata } from './riff-imported-metadata.ts';
 import { readImportedMetadataTags } from './imported-metadata-reader.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
-import { isDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { ownDataDescriptor } from '../foundation/data-property-descriptor.ts';
 import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 const MAXIMUM_METADATA_STRING_LENGTH = 65_536;
@@ -308,8 +308,7 @@ function isMetadataRecord(value: ImportedMediaMetadataValue | undefined): value 
 
 function ownDataValue(record: Record<string, unknown> | null, key: string): unknown {
 	if (!record) return undefined;
-	const descriptor = Object.getOwnPropertyDescriptor(record, key);
-	return isDataPropertyDescriptor(descriptor) ? descriptor.value : undefined;
+	return ownDataDescriptor(record, key)?.value;
 }
 
 function defineRecordValue(

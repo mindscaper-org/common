@@ -5,7 +5,7 @@ import { normalizeBrushMaskResourceReferenceV1, withBrushMaskResourceV1,
 	type BrushMaskResourceReferenceV1, type BrushMaskResourceV1 } from './brush-mask-resource-v1.ts';
 import type { MaskRasterSourcePortV1 } from './mask-raster-source-port-v1.ts';
 import { isObjectValue } from '../../foundation/object-value.ts';
-import { isDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { ownDataDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 export interface MaskRasterSourceScopeV1 { readonly kind: 'mask-raster-source-scope-v1'; }
 interface Retained { readonly resource: Readonly<BrushMaskResourceV1>; readonly backing: ArrayBuffer; }
@@ -30,8 +30,8 @@ const SET_NEXT = (Object.getPrototypeOf(new Set().values()) as { next: (this: Se
  * No function metadata, inherited getter, or serialized body map is authority. */
 export function captureMaskRasterSourceV1(value: unknown): Readonly<MaskRasterSourcePortV1> {
 	if (!isObjectValue(value)) throw new TypeError('Brush rendering requires a selected body source.');
-	const descriptor = Object.getOwnPropertyDescriptor(value, 'withBytes');
-	if (!isDataPropertyDescriptor(descriptor) || typeof descriptor.value !== 'function') {
+	const descriptor = ownDataDescriptor(value, 'withBytes');
+	if (!descriptor || typeof descriptor.value !== 'function') {
 		throw new TypeError('Brush sources require an own callable withBytes method.');
 	}
 	const method = descriptor.value as MaskRasterSourcePortV1['withBytes'];

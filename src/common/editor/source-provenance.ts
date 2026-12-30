@@ -9,7 +9,7 @@ import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 import { requireNonNegativeSafeInteger as nonNegativeSafeInteger } from '../foundation/safe-integer-range.ts';
 import { compareCodeUnits } from './code-unit-order.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
-import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { isEnumerableDataPropertyDescriptor, ownEnumerableDataDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export {
 	SOUNDSCAPER_SOURCE_PROVENANCE_EXTENSION_VERSION,
@@ -468,8 +468,8 @@ function dataRecord(value: unknown, name: string) {
 	}
 	for (const key of Reflect.ownKeys(value)) {
 		if (typeof key !== 'string') throw new TypeError(`${name} must not contain symbol keys.`);
-		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+		const descriptor = ownEnumerableDataDescriptor(value, key);
+		if (!descriptor) {
 			throw new TypeError(`${name}.${key} must be an enumerable data property.`);
 		}
 	}

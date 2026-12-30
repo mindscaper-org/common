@@ -46,7 +46,7 @@ import {
 } from '../framescaper-native-project-actions.ts';
 import { nonArrayRecordOrNull } from '../../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
-import { isEnumerableDataPropertyDescriptor } from '../../../foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor } from '../../../foundation/data-property-descriptor.ts';
 
 const FramescaperNativeServicesDialog = React.lazy(() => (
 	import('../dialogs/FramescaperNativeServicesDialog.tsx')
@@ -298,9 +298,7 @@ export function framescaperNativeServicesDialogContextForProject(
 
 function ownData(record: Readonly<Record<string, unknown>> | null, key: string): unknown {
 	if (record === null) return undefined;
-	const descriptor = Object.getOwnPropertyDescriptor(record, key);
-	return isEnumerableDataPropertyDescriptor(descriptor)
-		? descriptor.value : undefined;
+	return ownEnumerableDataDescriptor(record, key)?.value;
 }
 
 function resolveBridge(input: Readonly<{

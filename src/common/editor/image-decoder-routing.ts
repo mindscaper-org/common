@@ -5,7 +5,7 @@ import {
 	type ReviewedImageFormat,
 } from '../imaging/image-format-signature.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
-import { isDataPropertyDescriptor, isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { isDataPropertyDescriptor, ownEnumerableDataDescriptor } from '../foundation/data-property-descriptor.ts';
 
 /** A candidate is not usable until its exact runtime/format route is verified. */
 export const IMAGE_DECODER_IDS = Object.freeze([
@@ -217,8 +217,8 @@ function closedVerifiedRoute(value: unknown) {
 		if (typeof key !== 'string' || !VERIFIED_ROUTE_KEYS.has(key)) {
 			throw new RangeError(`Unknown verified image decoder route field: ${String(key)}.`);
 		}
-		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+		const descriptor = ownEnumerableDataDescriptor(value, key);
+		if (!descriptor) {
 			throw new TypeError('Verified image decoder route fields must be enumerable data properties.');
 		}
 	}
@@ -237,8 +237,8 @@ function closedRequest(value: unknown) {
 		if (typeof key !== 'string' || !REQUEST_KEYS.has(key)) {
 			throw new RangeError(`Unknown image decoder routing request field: ${String(key)}.`);
 		}
-		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+		const descriptor = ownEnumerableDataDescriptor(value, key);
+		if (!descriptor) {
 			throw new TypeError('Image decoder routing request fields must be enumerable data properties.');
 		}
 	}
@@ -246,8 +246,8 @@ function closedRequest(value: unknown) {
 }
 
 function dataProperty(record: Record<string, unknown>, key: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(record, key);
-	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+	const descriptor = ownEnumerableDataDescriptor(record, key);
+	if (!descriptor) {
 		throw new TypeError(`Image decoder routing request requires ${key}.`);
 	}
 	return descriptor.value;

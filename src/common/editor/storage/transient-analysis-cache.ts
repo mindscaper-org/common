@@ -18,7 +18,7 @@ import { isMediaContentSha256 } from './media-content-provenance.ts';
 import { isFiniteNumber, trimmedStringOr } from '../../foundation/scalar-admission.ts';
 import { requirePositiveSafeInteger as positiveSafeInteger } from '../../foundation/safe-integer-range.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
-import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { isEnumerableDataPropertyDescriptor, ownEnumerableDataDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 export const TRANSIENT_ANALYSIS_DERIVATIVE_BINDING_VERSION = 1;
 export const TRANSIENT_ANALYSIS_CACHE_RECORD_VERSION = 1;
@@ -409,8 +409,8 @@ function closedRecord(
 	const output: Record<string, unknown> = {};
 	for (const key of ownKeys) {
 		if (typeof key !== 'string') throw new TypeError(`${label} has a symbol field.`);
-		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+		const descriptor = ownEnumerableDataDescriptor(value, key);
+		if (!descriptor) {
 			throw new TypeError(`${label}.${key} must be an enumerable data property.`);
 		}
 		output[key] = descriptor.value;

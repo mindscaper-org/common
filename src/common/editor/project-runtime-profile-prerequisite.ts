@@ -5,7 +5,7 @@ import {
 	type EditorProjectStorageProfile,
 } from './storage/project-storage-profile.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
-import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { isEnumerableDataPropertyDescriptor, ownEnumerableDataDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export interface EditorProjectRuntimeProfilePrerequisiteDefinition {
 	readonly owner: string;
@@ -147,8 +147,8 @@ function snapshotClosedDefinition(value: unknown): Readonly<Record<string, unkno
 	}
 	const snapshot = Object.create(null) as Record<string, unknown>;
 	for (const field of DEFINITION_FIELDS) {
-		const descriptor = Object.getOwnPropertyDescriptor(value, field);
-		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+		const descriptor = ownEnumerableDataDescriptor(value, field);
+		if (!descriptor) {
 			throw new TypeError(
 				`Editor project runtime profile prerequisite ${field} must be an own enumerable data property.`,
 			);

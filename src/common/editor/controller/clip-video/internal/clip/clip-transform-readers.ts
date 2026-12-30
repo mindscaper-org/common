@@ -2,11 +2,11 @@
 
 import { frozenRecordIdIndex, hasOwnDataValue } from '../../../../frozen-record-id-index.ts';
 import type { ClipTransformClip, ClipTransformProject, ClipTransformTrack } from './clip-domain-types.ts';
-import { isDataPropertyDescriptor } from '../../../../../foundation/data-property-descriptor.ts';
+import { isDataPropertyDescriptor, ownDataDescriptor } from '../../../../../foundation/data-property-descriptor.ts';
 
 function frozenField<Item extends { readonly id: string }>(project: object, key: string) {
-	const descriptor = Object.getOwnPropertyDescriptor(project, key);
-	if (!isDataPropertyDescriptor(descriptor) || !Array.isArray(descriptor.value)) return null;
+	const descriptor = ownDataDescriptor(project, key);
+	if (!descriptor || !Array.isArray(descriptor.value)) return null;
 	const array = descriptor.value as Item[];
 	const index = frozenRecordIdIndex(array);
 	return index ? { array, index } : null;

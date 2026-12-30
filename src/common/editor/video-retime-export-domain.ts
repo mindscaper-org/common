@@ -13,7 +13,7 @@ import type {
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange, requireSafeInteger as safeInteger } from '../foundation/safe-integer-range.ts';
 import { isNonEmptyString } from '../foundation/scalar-admission.ts';
-import { isDataPropertyDescriptor, isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { isEnumerableDataPropertyDescriptor, ownDataDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export const VIDEO_RETIME_EXPORT_MAXIMUM_TOPOLOGY_RECORDS = 16_384;
 const MAXIMUM_EXACT_BITS = 4_096;
@@ -277,8 +277,8 @@ function denseArray(value: unknown, name: string, maximumLength = Number.MAX_SAF
 	if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype) {
 		throw new TypeError(`${name} must be a standard dense data array.`);
 	}
-	const lengthDescriptor = Object.getOwnPropertyDescriptor(value, 'length');
-	const length = isDataPropertyDescriptor(lengthDescriptor)
+	const lengthDescriptor = ownDataDescriptor(value, 'length');
+	const length = lengthDescriptor
 		? lengthDescriptor.value : null;
 	if (!isSafeIntegerInRange(length, 0)) throw new TypeError(`${name} has an invalid length.`);
 	if (Number(length) > maximumLength) {

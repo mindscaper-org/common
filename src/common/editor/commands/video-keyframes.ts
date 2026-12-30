@@ -19,7 +19,7 @@ import {
 } from './domain-registry.ts';
 import type { AudioEditorCommand, AudioEditorCommandType } from './protocol.ts';
 import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
-import { isDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { isDataPropertyDescriptor, ownDataDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 export const VIDEO_KEYFRAMES_COMMAND_TYPES = [
 	'video-keyframes/set',
@@ -100,8 +100,8 @@ function assertExactJsonWire(value: object) {
 		}
 		for (const key of Reflect.ownKeys(candidate)) {
 			if (key === 'length' && Array.isArray(candidate)) continue;
-			const descriptor = Object.getOwnPropertyDescriptor(candidate, key);
-			if (isDataPropertyDescriptor(descriptor)) pending.push(descriptor.value);
+			const descriptor = ownDataDescriptor(candidate, key);
+			if (descriptor) pending.push(descriptor.value);
 		}
 	}
 }

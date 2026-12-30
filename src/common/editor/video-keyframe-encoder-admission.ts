@@ -17,7 +17,7 @@ import {
 } from './video-delivery-quality.ts';
 import { requireNonNegativeSafeInteger as nonNegativeSafeInteger } from '../foundation/safe-integer-range.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
-import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor } from '../foundation/data-property-descriptor.ts';
 
 const RGBA_BYTES_PER_PIXEL = 4;
 const DEFAULT_RING_CAPACITY_BYTES = 1024 * 1024;
@@ -419,8 +419,8 @@ function closedRecord(
 }
 
 function dataProperty(value: object, key: string, name: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+	const descriptor = ownEnumerableDataDescriptor(value, key);
+	if (!descriptor) {
 		throw new TypeError(`${name}.${key} must be an enumerable own data property.`);
 	}
 	return descriptor.value;

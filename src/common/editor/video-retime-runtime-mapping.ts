@@ -11,7 +11,7 @@ import {
 } from './video-retime-curve.ts';
 import { compileVideoRetimeCurveV16 } from './video-retime-v16.ts';
 import { requireNonNegativeSafeInteger as nonNegativeSafeInteger, requirePositiveSafeInteger as positiveSafeInteger, addSafeIntegers as safeAdd } from '../foundation/safe-integer-range.ts';
-import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor } from '../foundation/data-property-descriptor.ts';
 import { requireRecordValue as record } from '../foundation/required-value.ts';
 
 export type VideoRetimeRuntimeQuery =
@@ -130,8 +130,8 @@ function createPartitions(
 }
 
 function dataProperty(value: Record<string, unknown>, key: string, name: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+	const descriptor = ownEnumerableDataDescriptor(value, key);
+	if (!descriptor) {
 		throw new TypeError(`${name}.${key} must be an own enumerable data property, not an accessor.`);
 	}
 	return descriptor.value;

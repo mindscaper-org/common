@@ -6,7 +6,7 @@ import {
 } from './video-timing-asset-reference.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { requirePositiveSafeInteger as positiveSafeInteger } from '../foundation/safe-integer-range.ts';
-import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export const VIDEO_PROXY_MAXIMUM_BODY_BYTES = 512 * 1024 * 1024;
 
@@ -158,8 +158,8 @@ function snapshotClosedRecord(
 	}
 	const snapshot = Object.create(null) as Record<string, unknown>;
 	for (const field of fields) {
-		const descriptor = Object.getOwnPropertyDescriptor(value, field);
-		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+		const descriptor = ownEnumerableDataDescriptor(value, field);
+		if (!descriptor) {
 			throw new TypeError(`${name}.${field} must be an own enumerable data property, not an accessor.`);
 		}
 		snapshot[field] = descriptor.value;

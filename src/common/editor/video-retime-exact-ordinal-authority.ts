@@ -10,6 +10,7 @@ import type { BoundVideoSourceTimingView } from './video-source-timing-view.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 import { isNonEmptyString } from '../foundation/scalar-admission.ts';
+import { ownEnumerableDataDescriptor } from '../foundation/data-property-descriptor.ts';
 
 /** Opaque capability shared by every candidate preview, export, and Retimer consumer. */
 export interface VideoRetimeExactOrdinalAuthority {
@@ -93,8 +94,8 @@ function pictureRequest(value: unknown): VideoRetimeExactPictureRequest {
 		throw new TypeError('An exact picture request has an invalid closed shape.');
 	}
 	const read = (key: string): unknown => {
-		const descriptor = Object.getOwnPropertyDescriptor(record, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		const descriptor = ownEnumerableDataDescriptor(record, key);
+		if (!descriptor) {
 			throw new TypeError(`An exact picture request.${key} must be an enumerable data field.`);
 		}
 		return descriptor.value;

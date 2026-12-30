@@ -6,7 +6,7 @@ import { VIDEO_KEYFRAME_CARRIER_EDITED } from './command-projection-transients.t
 import { applyCanonicalVideoTransformPlacement } from './canonical-video-transform-placement.ts';
 import { positiveSafeInteger, safeInteger } from './scalar-guards.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
-import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor } from '../../foundation/data-property-descriptor.ts';
 import { addSafeIntegers as safeAdd } from '../../foundation/safe-integer-range.ts';
 
 type DataRecord = Record<string, unknown>;
@@ -167,8 +167,8 @@ function normalizeSequenceTrimRange(
 }
 
 function rangeField(value: Record<string, unknown>, key: string, name: string) {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+	const descriptor = ownEnumerableDataDescriptor(value, key);
+	if (!descriptor) {
 		throw new TypeError(`${name} sequence trim range fields must be enumerable data properties.`);
 	}
 	return safeInteger(descriptor.value, `${name} sequence trim range.${key}`);

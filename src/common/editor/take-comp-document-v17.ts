@@ -13,7 +13,7 @@ import {
 } from './take-comp-domain.ts';
 import { compareCodeUnits as compareText } from './code-unit-order.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
-import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { isEnumerableDataPropertyDescriptor, ownEnumerableDataDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export interface TakeCompDocumentTake extends TakeCompTake {
 	readonly sourceId: string;
@@ -272,8 +272,8 @@ function dataRecords(value: unknown, name: string) {
 }
 
 function dataValue(value: DataRecord, key: string, name: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+	const descriptor = ownEnumerableDataDescriptor(value, key);
+	if (!descriptor) {
 		throw new TypeError(`${name}.${key} must be an enumerable data property.`);
 	}
 	return descriptor.value;

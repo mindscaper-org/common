@@ -20,7 +20,7 @@ import type {
 	EditorCommandProject,
 } from './protocol.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
-import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 type ChildCommandDispatcher = (project: EditorCommandProject, command: AudioEditorCommand) => void;
 type DataRecord = Record<string, unknown>;
@@ -149,8 +149,8 @@ function ownData(value: CommandObject, key: string, name: string): unknown {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+	const descriptor = ownEnumerableDataDescriptor(value, key);
+	if (!descriptor) {
 		throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;

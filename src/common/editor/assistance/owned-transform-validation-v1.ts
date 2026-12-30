@@ -12,7 +12,7 @@ import {
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
-import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { isEnumerableDataPropertyDescriptor, ownEnumerableDataDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 export const ASSISTANCE_OWNED_TRANSFORM_MAXIMUM_ITEMS = 100_000;
 export const ASSISTANCE_OWNED_TRANSFORM_MAXIMUM_PROPOSALS = 10_000;
@@ -36,8 +36,8 @@ export function ownedExactRecord<const Field extends string>(
 		throw new TypeError(`The ${label} fields are invalid.`);
 	}
 	for (const field of fields) {
-		const descriptor = Object.getOwnPropertyDescriptor(row, field);
-		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+		const descriptor = ownEnumerableDataDescriptor(row, field);
+		if (!descriptor) {
 			throw new TypeError(`The ${label}.${field} must be inert own data.`);
 		}
 	}

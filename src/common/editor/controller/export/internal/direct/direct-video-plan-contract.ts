@@ -12,7 +12,7 @@ import {
 import { isRecordValue as isRecord } from '../../../../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../../../../foundation/safe-integer-range.ts';
 import { isFiniteNumber, isNonEmptyString } from '../../../../../foundation/scalar-admission.ts';
-import { isEnumerableDataPropertyDescriptor } from '../../../../../foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor } from '../../../../../foundation/data-property-descriptor.ts';
 
 export interface VideoFormatDescriptor {
 	readonly audioCodec: string;
@@ -55,8 +55,8 @@ export function captureDirectVideoContract(
 ): DirectVideoContract | null {
 	try {
 		if (!isRecord(plan)) return null;
-		const versionProperty = Object.getOwnPropertyDescriptor(plan, 'version');
-		if (!isEnumerableDataPropertyDescriptor(versionProperty)) return null;
+		const versionProperty = ownEnumerableDataDescriptor(plan, 'version');
+		if (!versionProperty) return null;
 		const version = versionProperty.value;
 		if (version === VIDEO_KEYFRAME_EXPORT_PLAN_VERSION) {
 			if (!isVideoKeyframeExportPlanV7(plan)) return null;

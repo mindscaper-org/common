@@ -9,7 +9,7 @@ import { roundRational, type TimeRoundingPolicy } from './timeline-time.ts';
 import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 import { sameJsonRepresentation } from '../foundation/json-representation.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
-import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor } from '../foundation/data-property-descriptor.ts';
 import { addSafeIntegers as safeAdd } from '../foundation/safe-integer-range.ts';
 
 export const VAMP_ANALYSIS_SCHEMA_VERSION = 1;
@@ -444,8 +444,8 @@ function closedRecord(value: unknown, keys: ReadonlySet<string>, name: string) {
 	if (prototype !== Object.prototype && prototype !== null) throw new TypeError(`${name} must be a plain object.`);
 	for (const key of Reflect.ownKeys(value)) {
 		if (typeof key !== 'string' || !keys.has(key)) throw new RangeError(`Unknown ${name} property ${String(key)}.`);
-		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+		const descriptor = ownEnumerableDataDescriptor(value, key);
+		if (!descriptor) {
 			throw new TypeError(`${name} property ${key} must be an enumerable data property.`);
 		}
 	}

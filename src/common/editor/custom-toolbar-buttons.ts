@@ -3,7 +3,7 @@
 import { MUSESCORE_ICON_CODES } from './audacity-iconcodes.js';
 import { isCustomToolbarButtonImage } from './custom-toolbar-button-image.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
-import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor } from '../foundation/data-property-descriptor.ts';
 import { isNonBlankString } from '../foundation/scalar-admission.ts';
 
 export interface CustomToolbarButton {
@@ -47,8 +47,8 @@ export function normalizeCustomToolbarButtons(value: unknown = []): CustomToolba
 }
 
 function buttonString(button: object, field: keyof CustomToolbarButton, path: string) {
-	const descriptor = Object.getOwnPropertyDescriptor(button, field);
-	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+	const descriptor = ownEnumerableDataDescriptor(button, field);
+	if (!descriptor) {
 		throw new TypeError(`${path}.${field} must be an enumerable data property.`);
 	}
 	const value: unknown = descriptor.value;

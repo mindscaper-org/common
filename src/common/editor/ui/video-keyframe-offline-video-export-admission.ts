@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
-import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { isEnumerableDataPropertyDescriptor, ownEnumerableDataDescriptor } from '../../foundation/data-property-descriptor.ts';
 import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 /** Exact data admission shared only by offline video export and its source planner. */
@@ -13,8 +13,8 @@ export function offlineVideoExportRecord(value: unknown, name: string): Readonly
 }
 
 export function offlineVideoExportData(value: object, key: string, name: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!isEnumerableDataPropertyDescriptor(descriptor)) throw new TypeError(`${name}.${key} must be an own data property.`);
+	const descriptor = ownEnumerableDataDescriptor(value, key);
+	if (!descriptor) throw new TypeError(`${name}.${key} must be an own data property.`);
 	return descriptor.value;
 }
 

@@ -7,6 +7,7 @@ import { nonNegativeSafeInteger, positiveSafeInteger } from './scalar-guards.ts'
 import type { CanonicalVideoPlacementCommandValue } from './protocol.ts';
 import { requireRecordValue, requireNonEmptyString as nonEmptyString } from '../../foundation/required-value.ts';
 import { addSafeIntegers as safeAdd } from '../../foundation/safe-integer-range.ts';
+import { ownEnumerableDataDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 type DataRecord = Record<string | symbol, unknown>;
 
@@ -83,8 +84,8 @@ function canonicalPlacement(value: unknown): CanonicalVideoPlacementCommandValue
 		);
 	}
 	for (const key of keys) {
-		const descriptor = Object.getOwnPropertyDescriptor(placement, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		const descriptor = ownEnumerableDataDescriptor(placement, key);
+		if (!descriptor) {
 			throw new TypeError('Canonical sequence placement fields must be enumerable data properties.');
 		}
 	}

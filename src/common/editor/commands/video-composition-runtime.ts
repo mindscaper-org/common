@@ -6,7 +6,7 @@ import {
 } from '../video-clip-composition.ts';
 import type { EditorCommandProject } from './protocol.ts';
 import type { VideoCompositionCommandHandlers } from './video-composition.ts';
-import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor } from '../../foundation/data-property-descriptor.ts';
 import { requireRecordValue, requireNonEmptyString as nonEmptyString } from '../../foundation/required-value.ts';
 
 type DataRecord = Record<string, unknown>;
@@ -59,8 +59,8 @@ function dataRecord(value: unknown, name: string) {
 }
 
 function dataProperty(value: DataRecord, key: string, name: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+	const descriptor = ownEnumerableDataDescriptor(value, key);
+	if (!descriptor) {
 		throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;

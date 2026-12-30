@@ -10,7 +10,7 @@ import {
 } from './desktop-linked-audio-range-adapter.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
-import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { isEnumerableDataPropertyDescriptor, ownEnumerableDataDescriptor } from '../foundation/data-property-descriptor.ts';
 import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export type LinkedOriginalKind = 'audio' | 'video';
@@ -395,8 +395,8 @@ function possibleAudioReference(value: unknown): LinkedOriginalReference | null 
 	if (!isNonArrayObject(value)) return null;
 	const record = value as Readonly<Record<string, unknown>>;
 	for (const field of ['locatorId', 'locatorRevision']) {
-		const descriptor = Object.getOwnPropertyDescriptor(value, field);
-		if (!isEnumerableDataPropertyDescriptor(descriptor)
+		const descriptor = ownEnumerableDataDescriptor(value, field);
+		if (!descriptor
 			|| typeof descriptor.value !== 'string' || !/^[a-f0-9]{64}$/u.test(descriptor.value)) return null;
 	}
 	return Object.freeze({
@@ -454,8 +454,8 @@ function closedRecord(
 	}
 	const output = Object.create(null) as Record<string, unknown>;
 	for (const field of fields) {
-		const descriptor = Object.getOwnPropertyDescriptor(value, field);
-		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+		const descriptor = ownEnumerableDataDescriptor(value, field);
+		if (!descriptor) {
 			throw new TypeError(`${label} ${field} must be an enumerable data field.`);
 		}
 		output[field] = descriptor.value;

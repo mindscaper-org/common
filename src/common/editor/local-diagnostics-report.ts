@@ -15,7 +15,7 @@ import {
 import { isNonArrayObject, nonArrayRecordOrNull as record } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 import { stringOr } from '../foundation/scalar-admission.ts';
-import { isDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { ownDataDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export {
 	LOCAL_DIAGNOSTICS_CAPABILITY_IDS,
@@ -310,8 +310,7 @@ function stringValue(value: unknown) {
 
 function data(value: Readonly<Record<string, unknown>> | null, key: string): unknown {
 	if (!value) return undefined;
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	return isDataPropertyDescriptor(descriptor) ? descriptor.value : undefined;
+	return ownDataDescriptor(value, key)?.value;
 }
 
 function enumIncludes<const Values extends readonly string[]>(values: Values, value: unknown): value is Values[number] {

@@ -2,7 +2,7 @@
 
 import { requireNonNegativeSafeInteger, requirePositiveSafeInteger } from '../../foundation/safe-integer-range.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
-import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { isEnumerableDataPropertyDescriptor, ownEnumerableDataDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 export type VideoKeyframeUiDataRecord = Readonly<Record<string, unknown>>;
 
@@ -37,8 +37,7 @@ export function safeVideoKeyframeUiDataProperty(
 	value: VideoKeyframeUiDataRecord,
 	key: string,
 ): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	return isEnumerableDataPropertyDescriptor(descriptor) ? descriptor.value : undefined;
+	return ownEnumerableDataDescriptor(value, key)?.value;
 }
 
 export function requiredVideoKeyframeUiDataProperty(
@@ -46,8 +45,8 @@ export function requiredVideoKeyframeUiDataProperty(
 	key: string,
 	name: string,
 ): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+	const descriptor = ownEnumerableDataDescriptor(value, key);
+	if (!descriptor) {
 		throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;

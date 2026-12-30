@@ -16,7 +16,7 @@ import {
 	type LinkedOriginalRangeReadRequest,
 } from './linked-original-range-byte-source.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
-import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 const throwIfAborted = createAbortGuard('Linked original range access was cancelled.');
 
@@ -116,8 +116,8 @@ function rangeLeaseValue(value: LinkedOriginalRangeLease): Readonly<{
 		throw new TypeError('A linked original range lease must be a closed object.');
 	}
 	for (const field of fields) {
-		const descriptor = Object.getOwnPropertyDescriptor(value, field);
-		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+		const descriptor = ownEnumerableDataDescriptor(value, field);
+		if (!descriptor) {
 			throw new TypeError('A linked original range lease must use enumerable data fields.');
 		}
 	}

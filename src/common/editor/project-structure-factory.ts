@@ -16,7 +16,7 @@ import {
 	type TrackNodeV12,
 } from './track-hierarchy-v12.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
-import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor } from '../foundation/data-property-descriptor.ts';
 
 type DataRecord = Record<string, unknown>;
 
@@ -239,8 +239,8 @@ function snapshotSequence(value: unknown, name: string): Readonly<DataRecord> {
 		if (typeof key !== 'string') {
 			throw new TypeError(`${name} contains an unsupported field: ${String(key)}.`);
 		}
-		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+		const descriptor = ownEnumerableDataDescriptor(value, key);
+		if (!descriptor) {
 			throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 		}
 		snapshot[key] = descriptor.value;
@@ -288,8 +288,8 @@ function dataRecord(value: unknown, name: string) {
 }
 
 function dataValue(value: DataRecord, key: string, name: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+	const descriptor = ownEnumerableDataDescriptor(value, key);
+	if (!descriptor) {
 		throw new TypeError(`${name}.${key} must be an enumerable data property.`);
 	}
 	return descriptor.value;

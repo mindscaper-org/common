@@ -5,7 +5,7 @@ import { normalizeFramescaperEditableImageSourceForProfileV1, type FramescaperEd
 import { CUBE_LUT_PROFILE_EFFECT_TYPE_V1, prepareCubeLutProfileResourcePlanV1 } from './video-cube-lut-profile-v1.ts';
 import type { VideoCubeLutReferenceV1 } from '../imaging/cube-lut-reference-contract.ts';
 import { sameJsonRepresentation } from '../foundation/json-representation.ts';
-import { isDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { ownDataDescriptor } from '../foundation/data-property-descriptor.ts';
 export type FramescaperImageSourceV2 = FramescaperEditableImageSourceForProfileV1<'legacy2'>;
 /** Permanently strict Source2 admission. */
 export function normalizeFramescaperImageSourceV2(value: unknown): Readonly<FramescaperImageSourceV2> {
@@ -15,8 +15,8 @@ export function normalizeFramescaperImageSourceV2(value: unknown): Readonly<Fram
 /** Current consumers opt in to this dispatcher; the legacy V1 delegate is unchanged. */
 export function normalizeFramescaperImageSourceV1OrV2(value: unknown): Readonly<FramescaperImageSourceV1 | FramescaperImageSourceV2> {
 	if (!value || typeof value !== 'object') throw new TypeError('Framescaper image source requires an object.');
-	const version = Object.getOwnPropertyDescriptor(value, 'schemaVersion');
-	if (!isDataPropertyDescriptor(version)) throw new TypeError('Framescaper image source requires an own data version.');
+	const version = ownDataDescriptor(value, 'schemaVersion');
+	if (!version) throw new TypeError('Framescaper image source requires an own data version.');
 	if (version.value === 1) return normalizeFramescaperImageSourceV1(value);
 	if (version.value === 2) return normalizeFramescaperImageSourceV2(value);
 	throw new RangeError('Unsupported Framescaper image source version.');

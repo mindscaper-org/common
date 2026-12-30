@@ -9,7 +9,7 @@ import {
 } from '../project-schema-version.ts';
 import { nonArrayRecordOrNull } from '../../foundation/non-array-object.ts';
 import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
-import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor } from '../../foundation/data-property-descriptor.ts';
 import { isNonEmptyArray } from '../../foundation/array-admission.ts';
 
 export type SoundscaperFreezeStatus = 'none' | 'fresh' | 'stale' | 'verifying' | 'unknown';
@@ -204,10 +204,7 @@ function records(value: unknown): readonly DataRecord[] {
 
 function own(record: DataRecord | null, key: string): unknown {
 	if (!record) return undefined;
-	const descriptor = Object.getOwnPropertyDescriptor(record, key);
-	return isEnumerableDataPropertyDescriptor(descriptor)
-		? descriptor.value
-		: undefined;
+	return ownEnumerableDataDescriptor(record, key)?.value;
 }
 
 function hasOwnData(record: DataRecord | null, key: string) {

@@ -3,7 +3,7 @@
 import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 import { clamp } from '../foundation/number-clamp.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
-import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor } from '../foundation/data-property-descriptor.ts';
 export const TRANSIENT_ANALYSIS_ALGORITHM = Object.freeze({
 	id: 'soundscaper.pcm-transient-energy-flux',
 	revision: 1,
@@ -113,8 +113,8 @@ export function normalizeTransientAnalysisParameters(
 		if (typeof key !== 'string' || !PARAMETER_KEY_SET.has(key)) {
 			throw new RangeError(`Unknown transient analysis parameter: ${String(key)}.`);
 		}
-		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+		const descriptor = ownEnumerableDataDescriptor(value, key);
+		if (!descriptor) {
 			throw new TypeError(`Transient analysis parameter ${key} must be an enumerable data property.`);
 		}
 	}

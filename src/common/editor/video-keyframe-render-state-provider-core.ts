@@ -23,7 +23,7 @@ import { isVideoCanvasFit, type VideoCanvasFit } from './video-canvas-fit.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { requirePositiveSafeInteger as positiveSafeInteger } from '../foundation/safe-integer-range.ts';
 import { isFiniteNumber } from '../foundation/scalar-admission.ts';
-import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export interface VideoKeyframeRenderStateRequest {
 	/** One video occurrence from the provider's immutable project snapshot. */
@@ -253,8 +253,8 @@ function clipObject(value: unknown) {
 }
 
 function clipDataProperty(value: object, key: string, name: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+	const descriptor = ownEnumerableDataDescriptor(value, key);
+	if (!descriptor) {
 		throw new TypeError(`${name}.${key} must be an enumerable own data property.`);
 	}
 	return descriptor.value;

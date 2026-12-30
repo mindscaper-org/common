@@ -43,7 +43,7 @@ import type { EmbeddedExportChapter } from './export-embedded-chapters.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { byteViewOf } from '../foundation/data-view.ts';
 import { createAbortError } from '../foundation/abort-error.ts';
-import { isDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { ownDataDescriptor } from '../foundation/data-property-descriptor.ts';
 export interface DesktopAudioCodecRendererBridge {
 	capabilities(query: DesktopAudioCodecCapabilityQuery): unknown | Promise<unknown>;
 	execute(request: DesktopAudioCodecRequest): unknown | Promise<unknown>;
@@ -458,8 +458,8 @@ function settingsRecord(value: unknown, permitted: ReadonlySet<string>, operatio
 		if (typeof key !== 'string' || !permitted.has(key)) {
 			throw new TypeError(`Desktop audio ${operation} settings contain an unsupported field.`);
 		}
-		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!isDataPropertyDescriptor(descriptor)) {
+		const descriptor = ownDataDescriptor(value, key);
+		if (!descriptor) {
 			throw new TypeError(`Desktop audio ${operation} settings must contain only data properties.`);
 		}
 		result[key] = descriptor.value;

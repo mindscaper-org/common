@@ -2,7 +2,7 @@
 
 import { requirePositiveSafeInteger } from '../foundation/safe-integer-range.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
-import { isDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { ownDataDescriptor } from '../foundation/data-property-descriptor.ts';
 import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 /** Shared inert-record operations for project-feature playback projections. */
@@ -34,8 +34,8 @@ export function recordValue(value: unknown, name: string): RecordValue {
 }
 
 export function dataProperty(value: RecordValue, key: string, name: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!isDataPropertyDescriptor(descriptor)) {
+	const descriptor = ownDataDescriptor(value, key);
+	if (!descriptor) {
 		throw new TypeError(`${name}.${key} must be an own data property.`);
 	}
 	return descriptor.value;

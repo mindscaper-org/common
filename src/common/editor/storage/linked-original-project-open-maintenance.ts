@@ -17,7 +17,7 @@ import type {
 } from './linked-video-original-project-reachability-repository.ts';
 import type { ProjectPostCommitMaintenance } from './project-repository.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
-import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 interface CurrentProjectMaintenancePort {
 	maintainCurrentProject?(projectId: string, maintenance: ProjectPostCommitMaintenance): Promise<void>;
@@ -142,8 +142,8 @@ function projectSourceReferences(
 		}
 		const record = candidate as Readonly<Record<string, unknown>>;
 		for (const field of fields) {
-			const descriptor = Object.getOwnPropertyDescriptor(candidate, field);
-			if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+			const descriptor = ownEnumerableDataDescriptor(candidate, field);
+			if (!descriptor) {
 				throw new TypeError(`Linked-original open-maintenance ${field} must be an enumerable data field.`);
 			}
 		}

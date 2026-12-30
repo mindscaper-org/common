@@ -23,7 +23,7 @@ import {
 } from '../audio/audio-rendered-fallback-export.ts';
 import type { VideoRenderedFallbackDeliveryProjection } from '../../../source/playback-project-service.ts';
 import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
-import { isDataPropertyDescriptor } from '../../../../../foundation/data-property-descriptor.ts';
+import { ownDataDescriptor } from '../../../../../foundation/data-property-descriptor.ts';
 
 interface VideoRenderedFallbackDeliveryService {
 	projectForVideoRenderedFallbackDelivery<Project extends object>(
@@ -206,8 +206,8 @@ function projectionDataProperty(
 	projection: VideoRenderedFallbackDeliveryProjection<object>,
 	key: 'requiredVideoSourceIds' | 'videoRenderedFallback',
 ): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(projection, key);
-	if (!isDataPropertyDescriptor(descriptor)) {
+	const descriptor = ownDataDescriptor(projection, key);
+	if (!descriptor) {
 		throw new TypeError(`Video rendered-fallback delivery ${key} must be an own data property.`);
 	}
 	return descriptor.value;

@@ -14,7 +14,7 @@ import { captureLinearKernelDescriptorV1, type LinearKernelDescriptorV1 } from '
 import { prepareLinearSpatialEffectV1, writeLinearSpatialEffectV1 } from './pixel-frame-linear-spatial-v1.ts';
 import { captureRepairSignalV1, checkRepairSignalV1 } from './pixel-frame-repair-lifetime-v1.ts';
 import { isObjectValue } from '../../foundation/object-value.ts';
-import { isDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { ownDataDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 type Vec4 = readonly [number, number, number, number];
 type Effect = ReturnType<typeof normalizeDetailSharpenEffectV1> | ReturnType<typeof normalizePostCropVignetteEffectV1>
@@ -119,8 +119,8 @@ export async function writePixelFrameWebGl2SpatialCurrentV1(value: unknown, sour
 	let pixels: unknown;
 	try {
 		if (!isObjectValue(source)) throw new TypeError('Native GPU spatial effect requires a source frame.');
-		const slot = Object.getOwnPropertyDescriptor(source, 'descriptor');
-		if (!isDataPropertyDescriptor(slot) || slot.enumerable !== true) throw new TypeError('Native GPU spatial source requires an own descriptor.');
+		const slot = ownDataDescriptor(source, 'descriptor');
+		if (!slot || slot.enumerable !== true) throw new TypeError('Native GPU spatial source requires an own descriptor.');
 		const descriptorValue: unknown = slot.value, descriptor = captureLinearKernelDescriptorV1(descriptorValue);
 		if (descriptor.width !== pass.sourceDescriptor.width || descriptor.height !== pass.sourceDescriptor.height
 			|| descriptor.primaries !== pass.sourceDescriptor.primaries) throw new RangeError('Native GPU spatial source differs from its prepared descriptor.');

@@ -17,7 +17,7 @@ import {
 	MAX_LINKED_ORIGINAL_PROVISIONAL_ROOTS,
 } from './linked-original-provisional-root-schema.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
-import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 export {
 	LINKED_ORIGINAL_PROVISIONAL_ROOT_PROJECT_INDEX_NAME,
@@ -307,8 +307,8 @@ function storedBinding(value: unknown, expectedKey: string) {
 	const record = value as Record<string, unknown>;
 	const output = Object.create(null) as Record<string, unknown>;
 	for (const field of fields) {
-		const descriptor = Object.getOwnPropertyDescriptor(record, field);
-		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+		const descriptor = ownEnumerableDataDescriptor(record, field);
+		if (!descriptor) {
 			throw new TypeError(`Provisionally rooted linked original stored binding ${field} must be a data field.`);
 		}
 		output[field] = descriptor.value;
@@ -351,8 +351,8 @@ function closedRootRecord(value: unknown) {
 	}
 	const output = Object.create(null) as Record<string, unknown>;
 	for (const field of ROOT_FIELDS) {
-		const descriptor = Object.getOwnPropertyDescriptor(value, field);
-		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+		const descriptor = ownEnumerableDataDescriptor(value, field);
+		if (!descriptor) {
 			throw new TypeError(`Linked original provisional root ${field} must be an enumerable data field.`);
 		}
 		output[field] = descriptor.value;

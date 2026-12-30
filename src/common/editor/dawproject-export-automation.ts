@@ -6,7 +6,7 @@ import { panToNormalized, rationalToNumber } from './dawproject-format.ts';
 import { xmlElement, type XmlElement } from './dawproject-xml.ts';
 import { type DataRecord, type DawprojectExportContext, finite, parameterIdFor, record, records, stripKey } from './dawproject-export-context.ts';
 import { thrownValueMessage } from '../foundation/thrown-value-message.ts';
-import { isDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { isDataPropertyDescriptor, ownDataDescriptor } from '../foundation/data-property-descriptor.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 /**
@@ -75,8 +75,8 @@ function stripLanes(value: unknown, key: string): ReadonlyMap<string, DataRecord
 
 const UNSAFE_ADDRESS = Symbol('mutable automation address');
 function ownData(value: DataRecord, key: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	return isDataPropertyDescriptor(descriptor) ? descriptor.value : UNSAFE_ADDRESS;
+	const descriptor = ownDataDescriptor(value, key);
+	return descriptor ? descriptor.value : UNSAFE_ADDRESS;
 }
 function frozenRecord(value: unknown): value is DataRecord {
 	return isNonArrayObject(value) && Object.isFrozen(value);

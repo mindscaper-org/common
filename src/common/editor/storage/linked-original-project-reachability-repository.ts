@@ -37,7 +37,7 @@ import {
 import type { EditorMemoryDatabase } from './memory-backend.ts';
 import type { StorageRepositoryPort } from './repository-port.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
-import { isDataPropertyDescriptor, isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { isDataPropertyDescriptor, ownEnumerableDataDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 export const MAX_LINKED_ORIGINAL_PROJECT_REVISIONS = 64;
 export const MAX_LINKED_ORIGINAL_PROJECT_REACHABILITY_ROOTS = 100_000;
@@ -368,8 +368,8 @@ function closedRevisionRecord(value: unknown) {
 	const record = Object.create(null) as Record<string, unknown>;
 	for (const key of keys) {
 		if (typeof key !== 'string') throw new TypeError('A stored project revision has a non-string field.');
-		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+		const descriptor = ownEnumerableDataDescriptor(value, key);
+		if (!descriptor) {
 			throw new TypeError(`Stored project revision ${key} must be an enumerable data field.`);
 		}
 		record[key] = descriptor.value;

@@ -9,7 +9,7 @@ import type { FileSizeWarningOptions } from '../controller/shared/file-size-warn
 import type { LinkedOriginalKind } from './linked-original-binding.ts';
 import { linkedOriginalCanonicalIdentity } from './linked-original-schema.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
-import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 const MAXIMUM_PROTECTED_LINKED_ORIGINAL_SOURCE_REFERENCES = 100_000;
 const MAXIMUM_PROTECTED_LINKED_VIDEO_SOURCE_IDS = 100_000;
@@ -177,8 +177,8 @@ function projectLinkedOriginalSourceReference(
 }
 
 function enumerableDataField(value: object, field: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, field);
-	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+	const descriptor = ownEnumerableDataDescriptor(value, field);
+	if (!descriptor) {
 		throw new TypeError(`Protected linked-original source ${field} must be an enumerable data field.`);
 	}
 	return descriptor.value;

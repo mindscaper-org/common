@@ -29,6 +29,7 @@ import type {
 } from './protocol.ts';
 import { snapshotVideoKeyframesSetCommand } from './video-keyframes.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { ownEnumerableDataDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 type CommandFor<Type extends AudioEditorCommandType> = Extract<AudioEditorCommand, { readonly type: Type }>;
 
@@ -410,8 +411,8 @@ function assertJsonSafeCommandValue(value: unknown, name: string, ancestors: Set
 			if (!Number.isSafeInteger(index) || index < 0 || index >= value.length || String(index) !== key) {
 				throw new TypeError(`${name} contains a non-JSON array field: ${key}.`);
 			}
-			const descriptor = Object.getOwnPropertyDescriptor(value, key);
-			if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+			const descriptor = ownEnumerableDataDescriptor(value, key);
+			if (!descriptor) {
 				throw new TypeError(`${name}[${key}] must be an own enumerable data property.`);
 			}
 		}
@@ -424,8 +425,8 @@ function assertJsonSafeCommandValue(value: unknown, name: string, ancestors: Set
 	}
 	for (const key of Reflect.ownKeys(value)) {
 		if (typeof key !== 'string') throw new TypeError(`${name} cannot contain symbol fields.`);
-		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		const descriptor = ownEnumerableDataDescriptor(value, key);
+		if (!descriptor) {
 			throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 		}
 		assertJsonSafeCommandValue(descriptor.value, `${name}.${key}`, ancestors);

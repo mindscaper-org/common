@@ -3,7 +3,7 @@
 import { planVideoPreviewCapture } from './video-preview-capture-admission.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
-import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor } from '../foundation/data-property-descriptor.ts';
 import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export interface VideoKeyframeOfflineDrawableSource {
@@ -388,8 +388,8 @@ async function failureWithRejectedCleanup(primary: unknown, value: unknown): Pro
 
 function candidateDisposer(value: unknown) {
 	if (!value || (typeof value !== 'object' && typeof value !== 'function')) return null;
-	const descriptor = Object.getOwnPropertyDescriptor(value, 'dispose');
-	if (!isEnumerableDataPropertyDescriptor(descriptor)
+	const descriptor = ownEnumerableDataDescriptor(value, 'dispose');
+	if (!descriptor
 		|| typeof descriptor.value !== 'function') return null;
 	return descriptor.value.bind(value) as () => PromiseLike<void> | void;
 }
@@ -423,8 +423,8 @@ function record(value: unknown, name: string) {
 }
 
 function data(value: Readonly<Record<string, unknown>>, key: string, name: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+	const descriptor = ownEnumerableDataDescriptor(value, key);
+	if (!descriptor) {
 		throw new TypeError(`${name}.${key} must be an enumerable data property.`);
 	}
 	return descriptor.value;

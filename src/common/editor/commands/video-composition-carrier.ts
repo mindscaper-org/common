@@ -6,7 +6,7 @@ import {
 	type VideoClipComposition,
 } from '../video-clip-composition.ts';
 import { isRecordValue as isRecord } from '../../foundation/non-array-object.ts';
-import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 type DataRecord = Record<string, unknown>;
 
@@ -54,8 +54,8 @@ function optionalComposition(value: unknown, name: string): unknown | undefined 
 	if (!descriptor.enumerable || !Object.hasOwn(descriptor, 'value')) {
 		throw new TypeError(`${name}.videoComposition must be an own enumerable data property.`);
 	}
-	const kind = Object.getOwnPropertyDescriptor(value, 'kind');
-	if (!isEnumerableDataPropertyDescriptor(kind) || kind.value !== 'video') {
+	const kind = ownEnumerableDataDescriptor(value, 'kind');
+	if (!kind || kind.value !== 'video') {
 		throw new TypeError(`${name} must be a video clip to carry videoComposition.`);
 	}
 	return descriptor.value;

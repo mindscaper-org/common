@@ -17,7 +17,7 @@ import {
 	type TransientAnalysisCacheRecord,
 } from './transient-analysis-cache.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
-import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 export const TRANSIENT_ANALYSIS_CACHE_ENTRY_KEY_PREFIX = 'transient-analysis-cache-entry-v1:';
 /** Keep one physical prefix-inventory slot free for publication and repair. */
@@ -372,8 +372,8 @@ function closedRecord(
 	const result: Record<string, unknown> = {};
 	for (const key of ownKeys) {
 		if (typeof key !== 'string') throw new TypeError(`${label} has a symbol field.`);
-		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+		const descriptor = ownEnumerableDataDescriptor(value, key);
+		if (!descriptor) {
 			throw new TypeError(`${label}.${key} must be an enumerable data property.`);
 		}
 		result[key] = descriptor.value;

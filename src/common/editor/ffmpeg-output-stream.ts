@@ -2,7 +2,7 @@
 
 import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
-import { isDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { ownDataDescriptor } from '../foundation/data-property-descriptor.ts';
 export const FFMPEG_OUTPUT_STREAM_MAXIMUM_CHUNK_BYTES = 1024 * 1024;
 
 export interface FfmpegOutputFileStat {
@@ -269,8 +269,8 @@ function dataMethod(value: unknown, key: string, name: string) {
 }
 
 function ownData(value: object, key: PropertyKey, name: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!isDataPropertyDescriptor(descriptor)) {
+	const descriptor = ownDataDescriptor(value, key);
+	if (!descriptor) {
 		throw new TypeError(`${name}.${String(key)} must be an own data property.`);
 	}
 	return descriptor.value;

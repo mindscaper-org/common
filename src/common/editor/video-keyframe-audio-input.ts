@@ -6,7 +6,7 @@ import { dataViewOf } from '../foundation/data-view.ts';
 import { requireNonNegativeSafeInteger as nonNegativeSafeInteger } from '../foundation/safe-integer-range.ts';
 import { createAbortError } from '../foundation/abort-error.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
-import { isDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { ownDataDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export const VIDEO_KEYFRAME_AUDIO_MAXIMUM_BYTES = 2 * 1024 * 1024 * 1024;
 export const VIDEO_KEYFRAME_DESKTOP_MAXIMUM_FILE_BYTES = Number.MAX_SAFE_INTEGER;
@@ -270,8 +270,8 @@ function normalizeOptions(
 		if (key !== 'maximumBytes' && key !== 'signal' && key !== 'assertCurrent' && key !== 'confirmFileSizeWarning') {
 			throw new TypeError('Video keyframe audio input admission options have an unsupported field.');
 		}
-		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!isDataPropertyDescriptor(descriptor)) {
+		const descriptor = ownDataDescriptor(value, key);
+		if (!descriptor) {
 			throw new TypeError(`Video keyframe audio input options.${key} must be a data property.`);
 		}
 	}
@@ -300,8 +300,8 @@ function normalizeReadSignal(value: Readonly<{ signal?: AbortSignal }>) {
 	}
 	for (const key of Reflect.ownKeys(value)) {
 		if (key !== 'signal') throw new TypeError('Video keyframe audio input read options have an unsupported field.');
-		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!isDataPropertyDescriptor(descriptor)) {
+		const descriptor = ownDataDescriptor(value, key);
+		if (!descriptor) {
 			throw new TypeError('Video keyframe audio input signal must be a data property.');
 		}
 	}

@@ -17,7 +17,7 @@ import {
 	inspectOperatingSystemMp3SourceProfile,
 } from './os-audio-codec-source-inspection.ts';
 import { dataViewOf } from '../src/common/foundation/data-view.ts';
-import { isDataPropertyDescriptor } from '../src/common/foundation/data-property-descriptor.ts';
+import { ownDataDescriptor } from '../src/common/foundation/data-property-descriptor.ts';
 
 export const OPERATING_SYSTEM_MP3_CANARY_SHA256 =
 	'90971a846ba5d03488be96ada4f9ea6698aa47e7f487adfe65d606519b0270f2';
@@ -327,8 +327,8 @@ function finiteNonSilentFloat32(value: Uint8Array): boolean {
 
 function inspectedRunner(value: unknown) {
 	if (!value || typeof value !== 'object') throw new TypeError('The OS audio canary runner is invalid.');
-	const method = Object.getOwnPropertyDescriptor(value, 'execute');
-	if (!isDataPropertyDescriptor(method) || typeof method.value !== 'function') {
+	const method = ownDataDescriptor(value, 'execute');
+	if (!method || typeof method.value !== 'function') {
 		throw new TypeError('The OS audio canary runner is invalid.');
 	}
 	return value as OperatingSystemAudioCodecOperationRunner;

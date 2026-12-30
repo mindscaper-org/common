@@ -48,7 +48,7 @@ import {
 } from './video-export-plan-version.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isObjectValue } from '../foundation/object-value.ts';
-import { isDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { ownDataDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export {
 	NativeMediaPlanViolationError,
@@ -286,8 +286,7 @@ export function divergentNativeMediaPlanEnvelopeFields(
 
 function acceptedPlanVersion(value: unknown): NativeMediaPlanVersion {
 	const plan = record(value, 'native media plan');
-	const descriptor = Object.getOwnPropertyDescriptor(plan, 'version');
-	const version = isDataPropertyDescriptor(descriptor) ? descriptor.value : undefined;
+	const version = ownDataDescriptor(plan, 'version')?.value;
 	if (!(NATIVE_MEDIA_PLAN_ACCEPTED_VERSIONS as readonly unknown[]).includes(version)) {
 		nativeMediaPlanViolation(
 			'unsupported-version',

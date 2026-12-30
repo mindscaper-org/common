@@ -6,7 +6,7 @@ import { readPixelFrameV1 } from './pixel-frame-contract-v1.ts';
 import { snapshotCanonicalRgba8V1 } from './pixel-frame-canonical-rgba8-v1.ts';
 import type { FramescaperBrowserNativeImageDecodeSessionV1, OpenFramescaperBrowserNativeImageV1 } from '../timeline-image-native-decode-v1.ts';
 import type { StaticImageSourceAdmissionV1 } from './static-image-source-admission-v1.ts';
-import { isDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { ownDataDescriptor } from '../../foundation/data-property-descriptor.ts';
 import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 /** Product photo admission wraps the existing shared native decoder, without owning a raster implementation. */
@@ -17,8 +17,8 @@ export function createStaticImageNativePortV1(admission: StaticImageSourceAdmiss
 	const width = swapped ? admission.height : admission.width, height = swapped ? admission.width : admission.height;
 	return async request => {
 		const session = await openImage(request);
-		const cleanup = Object.getOwnPropertyDescriptor(session, 'close');
-		if (!isDataPropertyDescriptor(cleanup) || typeof cleanup.value !== 'function') throw new TypeError('Photo decoder requires an own data cleanup port.');
+		const cleanup = ownDataDescriptor(session, 'close');
+		if (!cleanup || typeof cleanup.value !== 'function') throw new TypeError('Photo decoder requires an own data cleanup port.');
 		const release = cleanup.value as FramescaperBrowserNativeImageDecodeSessionV1['close'];
 		let closed = false;
 		const close = () => { if (closed) return; closed = true; release.call(session); };

@@ -24,7 +24,7 @@ import {
 } from './video-keyframe-webcodecs-execution.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { createAbortError } from '../foundation/abort-error.ts';
-import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export { VideoKeyframeEncoderExitError } from './video-keyframe-encoder-execution.ts';
 
@@ -404,8 +404,8 @@ async function disposeInputStreamCandidate(value: unknown, failures: unknown[]) 
 
 function candidateMethod(value: unknown, key: string) {
 	if (!value || (typeof value !== 'object' && typeof value !== 'function')) return null;
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!isEnumerableDataPropertyDescriptor(descriptor)
+	const descriptor = ownEnumerableDataDescriptor(value, key);
+	if (!descriptor
 		|| typeof descriptor.value !== 'function') return null;
 	return descriptor.value as (...args: unknown[]) => unknown;
 }
@@ -453,8 +453,8 @@ function closedRecord(
 }
 
 function dataProperty(value: object, key: string, name: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+	const descriptor = ownEnumerableDataDescriptor(value, key);
+	if (!descriptor) {
 		throw new TypeError(`${name}.${key} must be an enumerable own data property.`);
 	}
 	return descriptor.value;

@@ -9,7 +9,7 @@ import { normalizeRiffMarkers, type RiffMarker } from './riff-markers.ts';
 import { dataViewOf } from '../foundation/data-view.ts';
 import { finiteNumberOr } from '../foundation/scalar-admission.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
-import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor } from '../foundation/data-property-descriptor.ts';
 
 const FORM_HEADER_BYTES = 12;
 const CHUNK_HEADER_BYTES = 8;
@@ -413,8 +413,8 @@ function closedDescriptor(value: unknown): Readonly<Record<string, unknown>> {
 	}
 	const output: Record<string, unknown> = {};
 	for (const field of keys as readonly string[]) {
-		const descriptor = Object.getOwnPropertyDescriptor(value, field);
-		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+		const descriptor = ownEnumerableDataDescriptor(value, field);
+		if (!descriptor) {
 			throw new TypeError(`AIFF PCM descriptor ${field} must be an enumerable data field.`);
 		}
 		output[field] = descriptor.value;

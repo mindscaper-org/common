@@ -7,7 +7,7 @@ import {
 } from '../../project-schema-identity.ts';
 import { requireNonNegativeSafeInteger as nonNegativeInteger } from '../../../foundation/safe-integer-range.ts';
 import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
-import { isEnumerableDataPropertyDescriptor } from '../../../foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor } from '../../../foundation/data-property-descriptor.ts';
 
 export const FRAMESCAPER_CAPTURE_ORIGIN_PROTECTED_CODE =
 	'FRAMESCAPER_CAPTURE_ORIGIN_PROTECTED' as const;
@@ -221,8 +221,8 @@ function closedDataRecord(
 	}
 	const result = Object.create(null) as Record<string, unknown>;
 	for (const key of keys) {
-		const descriptor = Object.getOwnPropertyDescriptor(source, key);
-		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+		const descriptor = ownEnumerableDataDescriptor(source, key);
+		if (!descriptor) {
 			throw new TypeError(`${name}.${key} must be an enumerable data property.`);
 		}
 		result[key] = descriptor.value;

@@ -4,7 +4,7 @@ import { isAbsolute } from 'node:path';
 import { linkedPcmMimeTypeForName } from '../src/common/editor/linked-pcm-file-identity.ts';
 import { isObjectValue } from '../src/common/foundation/object-value.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
-import { isEnumerableDataPropertyDescriptor } from '../src/common/foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor } from '../src/common/foundation/data-property-descriptor.ts';
 import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 
 export type LinkedOriginalMediaKind = 'audio' | 'video';
@@ -117,8 +117,8 @@ export function linkedOriginalReconciliationReferences(
 		}
 		const candidate = item as Readonly<Record<string, unknown>>;
 		for (const key of fields) {
-			const descriptor = Object.getOwnPropertyDescriptor(item, key);
-			if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+			const descriptor = ownEnumerableDataDescriptor(item, key);
+			if (!descriptor) {
 				throw new TypeError(`Linked-video reconciliation ${key} must be an enumerable data field.`);
 			}
 		}

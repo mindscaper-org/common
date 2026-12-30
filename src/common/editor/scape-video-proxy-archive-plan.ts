@@ -8,7 +8,7 @@ import {
 } from './video-timing-asset-reference.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange, requirePositiveSafeInteger as positiveSafeInteger } from '../foundation/safe-integer-range.ts';
-import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { isEnumerableDataPropertyDescriptor, ownEnumerableDataDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export interface ScapeVideoProxyArchiveReference {
 	readonly storageKey: string;
@@ -220,8 +220,8 @@ function snapshotClosedRecord<const Field extends string>(
 	)) throw new TypeError(`${name} has invalid fields.`);
 	const snapshot = Object.create(null) as Record<Field, unknown>;
 	for (const field of fields) {
-		const descriptor = Object.getOwnPropertyDescriptor(value, field);
-		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+		const descriptor = ownEnumerableDataDescriptor(value, field);
+		if (!descriptor) {
 			throw new TypeError(`${name} ${field} must be an own enumerable data property.`);
 		}
 		snapshot[field] = descriptor.value;

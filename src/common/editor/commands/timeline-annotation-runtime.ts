@@ -35,7 +35,7 @@ import {
 import type { EditorCommandProject } from './protocol.ts';
 import { nonNegativeSafeInteger, positiveSafeInteger, safeInteger } from './scalar-guards.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
-import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 type DataRecord = Record<string, unknown>;
 
@@ -533,8 +533,8 @@ function assertOnlyKeys(value: DataRecord, keys: readonly string[], name: string
 		if (typeof key !== 'string' || !allowed.has(key)) {
 			throw new TypeError(`${name} contains an unsupported field: ${String(key)}.`);
 		}
-		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+		const descriptor = ownEnumerableDataDescriptor(value, key);
+		if (!descriptor) {
 			throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 		}
 		snapshot[key] = descriptor.value;

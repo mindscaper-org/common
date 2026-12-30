@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
-import { isEnumerableDataPropertyDescriptor } from '../../../../foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor } from '../../../../foundation/data-property-descriptor.ts';
 
 export function snapshotProductActionExtensions<Action extends (...args: never[]) => unknown>(
 	scope: unknown,
@@ -26,8 +26,8 @@ export function snapshotProductActionExtensions<Action extends (...args: never[]
 		if (typeof key !== 'string' || reserved.has(key)) {
 			throw new TypeError('Product action extensions contain a reserved action name.');
 		}
-		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!isEnumerableDataPropertyDescriptor(descriptor)
+		const descriptor = ownEnumerableDataDescriptor(value, key);
+		if (!descriptor
 			|| typeof descriptor.value !== 'function') {
 			throw new TypeError('Product action extensions must contain own enumerable functions.');
 		}

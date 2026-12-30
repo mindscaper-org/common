@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor } from '../foundation/data-property-descriptor.ts';
 import { requireRecordValue as dataRecord } from '../foundation/required-value.ts';
 
 export interface ProjectTrackLock extends Readonly<Record<string, unknown>> {
@@ -20,8 +20,8 @@ export function validateProjectTrackLocks(
 	for (const [index, value] of tracks.entries()) {
 		const name = `project.tracks[${index}]`;
 		const track = dataRecord(value, name);
-		const descriptor = Object.getOwnPropertyDescriptor(track, 'locked');
-		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+		const descriptor = ownEnumerableDataDescriptor(track, 'locked');
+		if (!descriptor) {
 			throw new TypeError(`${name}.locked must be an own enumerable data property.`);
 		}
 		if (typeof descriptor.value !== 'boolean') {
@@ -41,8 +41,8 @@ function dataArray(
 }
 
 function dataValue(value: Record<string, unknown>, key: string, name: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+	const descriptor = ownEnumerableDataDescriptor(value, key);
+	if (!descriptor) {
 		throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;

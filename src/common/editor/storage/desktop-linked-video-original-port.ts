@@ -17,7 +17,7 @@ import { readSourceWithRecovery } from './source-read-recovery.ts';
 import { readLinkedOriginalBridgeResult } from './linked-original-registry-unavailable.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
-import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { isEnumerableDataPropertyDescriptor, ownEnumerableDataDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 const throwIfAborted = createAbortGuard('Linked-video access was cancelled.');
 
@@ -374,8 +374,8 @@ function possibleLocatorReference(value: unknown): LinkedVideoOriginalLocatorRef
 	if (!isNonArrayObject(value)) return null;
 	const output = Object.create(null) as Record<string, string>;
 	for (const field of ['locatorId', 'locatorRevision']) {
-		const descriptor = Object.getOwnPropertyDescriptor(value, field);
-		if (!isEnumerableDataPropertyDescriptor(descriptor)
+		const descriptor = ownEnumerableDataDescriptor(value, field);
+		if (!descriptor
 			|| typeof descriptor.value !== 'string' || !/^[a-f0-9]{64}$/u.test(descriptor.value)) return null;
 		output[field] = descriptor.value;
 	}
@@ -429,8 +429,8 @@ function closedRecord(
 	}
 	const output = Object.create(null) as Record<string, unknown>;
 	for (const field of fields) {
-		const descriptor = Object.getOwnPropertyDescriptor(value, field);
-		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+		const descriptor = ownEnumerableDataDescriptor(value, field);
+		if (!descriptor) {
 			throw new TypeError(`${label} ${field} must be an enumerable data field.`);
 		}
 		output[field] = descriptor.value;

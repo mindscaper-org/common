@@ -17,7 +17,7 @@ import {
 } from './project-validation-budget.ts';
 import { isObjectValue } from '../foundation/object-value.ts';
 import { requireNonNegativeSafeInteger, requirePositiveSafeInteger as positiveSafeInteger } from '../foundation/safe-integer-range.ts';
-import { isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor } from '../foundation/data-property-descriptor.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export const AUDIO_EDITOR_TIMELINE_ANNOTATION_COLORS = Object.freeze([
@@ -408,8 +408,8 @@ function assertClosedOwnDataRecord(value: DataRecord, allowed: ReadonlySet<strin
 		if (typeof key !== 'string' || !allowed.has(key)) {
 			throw new TypeError(`${name} contains an unsupported field: ${String(key)}.`);
 		}
-		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+		const descriptor = ownEnumerableDataDescriptor(value, key);
+		if (!descriptor) {
 			throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 		}
 	}

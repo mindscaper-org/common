@@ -3,6 +3,7 @@
 import { AUDIO_EDITOR_PROJECT_VALIDATION_HARD_LIMITS } from '../project-validation-budget.ts';
 import type { AudioEditorCommand } from './protocol.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { ownEnumerableDataDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 type DataRecord = Record<string, unknown>;
 type SnapshotTarget = DataRecord | unknown[] | null;
@@ -242,8 +243,8 @@ function objectDataValues(value: object, name: string): ReadonlyArray<readonly [
 	const values: Array<readonly [string, unknown]> = [];
 	for (const key of Reflect.ownKeys(value)) {
 		if (typeof key !== 'string') throw new TypeError(`${name} contains an unsupported field.`);
-		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+		const descriptor = ownEnumerableDataDescriptor(value, key);
+		if (!descriptor) {
 			throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 		}
 		values.push([key, descriptor.value]);
@@ -274,8 +275,8 @@ function assertCommandTree(value: unknown, name: string) {
 }
 
 function ownDataValue(value: DataRecord, key: string, name: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {
+	const descriptor = ownEnumerableDataDescriptor(value, key);
+	if (!descriptor) {
 		throw new TypeError(`${name}.${key} must be an own enumerable data property.`);
 	}
 	return descriptor.value;

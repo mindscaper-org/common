@@ -3,7 +3,7 @@
 import { reviewedEffectError } from './errors.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 import { isFiniteNumber, isNonEmptyString } from '../../foundation/scalar-admission.ts';
-import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 export const REVIEWED_EFFECT_MANIFEST_SCHEMA = 'soundscaper-reviewed-effect/v1' as const;
 export const REVIEWED_EFFECT_ABI_SCHEMA = 'soundscaper-planar-f32/v1' as const;
@@ -232,8 +232,8 @@ function closedRecord(value: unknown, keys: ReadonlySet<string>, name: string) {
 	if (ownKeys.length !== keys.size) throw new RangeError(`${name} must contain exactly its closed schema fields.`);
 	for (const key of ownKeys) {
 		if (typeof key !== 'string' || !keys.has(key)) throw new RangeError(`Unknown ${name} field: ${String(key)}.`);
-		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+		const descriptor = ownEnumerableDataDescriptor(value, key);
+		if (!descriptor) {
 			throw new TypeError(`${name} fields must be enumerable data properties.`);
 		}
 	}

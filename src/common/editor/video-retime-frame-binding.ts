@@ -18,7 +18,7 @@ import {
 	type ExactSourceTime,
 } from './video-source-timing-view.ts';
 import { requireSafeInteger as safeInteger } from '../foundation/safe-integer-range.ts';
-import { isDataPropertyDescriptor, isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor, ownDataDescriptor } from '../foundation/data-property-descriptor.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { requireNonEmptyString as nonEmptyString } from '../foundation/required-value.ts';
 
@@ -370,8 +370,8 @@ function snapshotDenseArray<Value>(
 	for (let index = 0; index < length; index += 1) {
 		const key = String(index);
 		if (!keySet.has(key)) throw new TypeError(`${name} must be dense.`);
-		const descriptor = Object.getOwnPropertyDescriptor(array, key);
-		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+		const descriptor = ownEnumerableDataDescriptor(array, key);
+		if (!descriptor) {
 			throw new TypeError(`${name}[${key}] must be an enumerable data property, not an accessor.`);
 		}
 		result.push(snapshotItem(descriptor.value, `${name}[${key}]`));
@@ -383,8 +383,8 @@ function snapshotDenseArrayLength(value: unknown, name: string, maximumLength: n
 	if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype) {
 		throw new TypeError(`${name} must be a standard dense array.`);
 	}
-	const lengthDescriptor = Object.getOwnPropertyDescriptor(value, 'length');
-	if (!isDataPropertyDescriptor(lengthDescriptor)
+	const lengthDescriptor = ownDataDescriptor(value, 'length');
+	if (!lengthDescriptor
 		|| !Number.isSafeInteger(lengthDescriptor.value) || Number(lengthDescriptor.value) < 0) {
 		throw new TypeError(`${name}.length must be an own data property.`);
 	}
@@ -408,8 +408,8 @@ function snapshotClosedRecord(
 	}
 	const snapshot = Object.create(null) as Record<string, unknown>;
 	for (const key of keys) {
-		const descriptor = Object.getOwnPropertyDescriptor(record, key);
-		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+		const descriptor = ownEnumerableDataDescriptor(record, key);
+		if (!descriptor) {
 			throw new TypeError(`${name}.${String(key)} must be an enumerable data property, not an accessor.`);
 		}
 		snapshot[String(key)] = descriptor.value;
@@ -424,8 +424,8 @@ function snapshotRequiredProperties(
 ) {
 	const snapshot = Object.create(null) as Record<string, unknown>;
 	for (const key of keys) {
-		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+		const descriptor = ownEnumerableDataDescriptor(value, key);
+		if (!descriptor) {
 			throw new TypeError(`${name}.${key} must be an own enumerable data property, not an accessor.`);
 		}
 		snapshot[key] = descriptor.value;

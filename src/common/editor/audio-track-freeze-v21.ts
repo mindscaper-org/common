@@ -13,7 +13,7 @@ import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 import { compareCodeUnits } from './code-unit-order.ts';
 import { isNonEmptyString } from '../foundation/scalar-admission.ts';
-import { isDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { ownDataDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export const AUDIO_TRACK_FREEZE_SCHEMA_VERSION_V1 = 1 as const;
 export const AUDIO_TRACK_FREEZE_CAPTURE_POSITION_V1 = 'post-insert-pre-strip' as const;
@@ -400,8 +400,8 @@ function inspectDataRecord(value: unknown, name: string) {
 	const output = Object.create(null) as Record<string, unknown>;
 	for (const key of Reflect.ownKeys(value)) {
 		if (typeof key !== 'string') throw new TypeError(`${name} must contain only named own data properties.`);
-		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!isDataPropertyDescriptor(descriptor) || descriptor.enumerable !== true) {
+		const descriptor = ownDataDescriptor(value, key);
+		if (!descriptor || descriptor.enumerable !== true) {
 			throw new TypeError(`${name}.${key} must be an enumerable own data property.`);
 		}
 		output[key] = descriptor.value;

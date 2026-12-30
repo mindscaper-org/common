@@ -2,7 +2,7 @@
 
 import { frozenRecordIdIndex } from './frozen-record-id-index.ts';
 import type { AdmTerminalStripKind, RoutingProject } from './adm-project-metadata.ts';
-import { isDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { isDataPropertyDescriptor, ownDataDescriptor } from '../foundation/data-property-descriptor.ts';
 
 /** Repeated invalid references still distinguish missing strips from nonterminals. */
 export function createAdmStripExistenceReader(project: RoutingProject): (kind: AdmTerminalStripKind, id: string) => boolean {
@@ -42,8 +42,8 @@ function stripIds(values: readonly { readonly id: string }[], audioOnly: boolean
 	if (!audioOnly) return new Set(records.keys());
 	const ids = new Set<string>();
 	for (const value of values) {
-		const descriptor = Object.getOwnPropertyDescriptor(value, 'type');
-		if (!isDataPropertyDescriptor(descriptor) || typeof descriptor.value !== 'string') return null;
+		const descriptor = ownDataDescriptor(value, 'type');
+		if (!descriptor || typeof descriptor.value !== 'string') return null;
 		if (descriptor.value === 'audio') ids.add(value.id);
 	}
 	return ids;

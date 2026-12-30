@@ -14,3 +14,13 @@ export function isEnumerableDataPropertyDescriptor(
 ): descriptor is DataPropertyDescriptor & { enumerable: true } {
 	return descriptor?.enumerable === true && Object.hasOwn(descriptor, 'value');
 }
+
+export function ownDataDescriptor(value: unknown, key: PropertyKey) {
+	const descriptor = Object.getOwnPropertyDescriptor(value, key);
+	return isDataPropertyDescriptor(descriptor) ? descriptor : undefined;
+}
+
+export function ownEnumerableDataDescriptor(value: unknown, key: PropertyKey) {
+	const descriptor = Object.getOwnPropertyDescriptor(value, key);
+	return isEnumerableDataPropertyDescriptor(descriptor) ? descriptor : undefined;
+}

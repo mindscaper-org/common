@@ -15,7 +15,7 @@ import type {
 } from '../../recording-transaction-types.ts';
 import type { RecordingStartScope } from '../recording-session-service.ts';
 import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
-import { isEnumerableDataPropertyDescriptor } from '../../../../../foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor } from '../../../../../foundation/data-property-descriptor.ts';
 
 export { stableTakeCycleRoutedId, stableTakeCycleRoutedName };
 
@@ -267,8 +267,8 @@ function closedRecord(
 		throw new TypeError(`${name} has an invalid closed shape.`);
 	}
 	for (const key of ownKeys) {
-		const descriptor = Object.getOwnPropertyDescriptor(record, key);
-		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+		const descriptor = ownEnumerableDataDescriptor(record, key);
+		if (!descriptor) {
 			throw new TypeError(`${name}.${String(key)} must be an enumerable data property.`);
 		}
 	}

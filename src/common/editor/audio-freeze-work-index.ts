@@ -2,7 +2,7 @@
 
 import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
-import { isDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { ownDataDescriptor } from '../foundation/data-property-descriptor.ts';
 type DataRecord = Readonly<Record<string, unknown>>;
 
 export function inspectFreezeDataRecord(value: unknown, name: string): DataRecord {
@@ -12,8 +12,8 @@ export function inspectFreezeDataRecord(value: unknown, name: string): DataRecor
 	const output = Object.create(null) as Record<string, unknown>;
 	for (const key of Reflect.ownKeys(value)) {
 		if (typeof key !== 'string') throw new TypeError(`${name} must contain only named own data properties.`);
-		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!isDataPropertyDescriptor(descriptor) || descriptor.enumerable !== true) {
+		const descriptor = ownDataDescriptor(value, key);
+		if (!descriptor || descriptor.enumerable !== true) {
 			throw new TypeError(`${name}.${key} must be an enumerable own data property.`);
 		}
 		output[key] = descriptor.value as unknown;

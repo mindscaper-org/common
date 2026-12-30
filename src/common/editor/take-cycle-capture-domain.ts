@@ -11,7 +11,7 @@ import {
 } from './take-comp-domain.ts';
 import { requireNonNegativeSafeInteger as nonNegativeSafeInteger } from '../foundation/safe-integer-range.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
-import { isDataPropertyDescriptor, isEnumerableDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { isEnumerableDataPropertyDescriptor, ownDataDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export const TAKE_CYCLE_CAPTURE_MAXIMUM_SPANS = TAKE_COMP_MAXIMUM_ENTITIES;
 export const TAKE_CYCLE_CAPTURE_MAXIMUM_PASSES = TAKE_COMP_MAXIMUM_ENTITIES;
@@ -251,8 +251,8 @@ function denseArray(value: unknown, name: string, maximumLength: number) {
 	if (!Array.isArray(value) || Object.getPrototypeOf(value) !== Array.prototype) {
 		throw new TypeError(`${name} must be a standard dense data array.`);
 	}
-	const lengthDescriptor = Object.getOwnPropertyDescriptor(value, 'length');
-	const length = isDataPropertyDescriptor(lengthDescriptor)
+	const lengthDescriptor = ownDataDescriptor(value, 'length');
+	const length = lengthDescriptor
 		? lengthDescriptor.value : null;
 	if (!Number.isSafeInteger(length) || Number(length) < 0 || Number(length) > maximumLength) {
 		throw new RangeError(`${name} exceeds its ${maximumLength} item limit.`);

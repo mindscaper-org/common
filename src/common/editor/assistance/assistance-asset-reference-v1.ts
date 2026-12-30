@@ -5,7 +5,7 @@ import {
 	readClosedDomainField,
 	readClosedDomainRecord,
 } from '../../foundation/closed-domain-value.ts';
-import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor } from '../../foundation/data-property-descriptor.ts';
 import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 import { requireRecordValue } from '../../foundation/required-value.ts';
 import { requireNonNegativeSafeInteger as nonNegativeInteger, requirePositiveSafeInteger as positiveInteger } from '../../foundation/safe-integer-range.ts';
@@ -340,8 +340,8 @@ function dataRecord(value: unknown, name: string) {
 }
 
 function data(record: Readonly<Record<string, unknown>>, field: string, name: string): unknown {
-	const descriptor = Object.getOwnPropertyDescriptor(record, field);
-	if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+	const descriptor = ownEnumerableDataDescriptor(record, field);
+	if (!descriptor) {
 		throw new TypeError(`${name}.${field} must be an own enumerable data property.`);
 	}
 	return descriptor.value;

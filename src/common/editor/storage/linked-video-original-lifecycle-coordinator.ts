@@ -22,7 +22,7 @@ import type {
 	LinkedOriginalTransientBindingReference,
 } from './linked-original-transient-binding-reference.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
-import { isEnumerableDataPropertyDescriptor } from '../../foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 export {
 	admitLocalStoreClear,
@@ -181,8 +181,8 @@ function genericReferenceFromLegacy(value: unknown): Readonly<{
 	}
 	const output = Object.create(null) as Record<string, unknown>;
 	for (const field of fields) {
-		const descriptor = Object.getOwnPropertyDescriptor(value, field);
-		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+		const descriptor = ownEnumerableDataDescriptor(value, field);
+		if (!descriptor) {
 			throw new TypeError(`Linked video original ${field} must be an enumerable data field.`);
 		}
 		output[field] = descriptor.value;

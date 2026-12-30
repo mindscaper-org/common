@@ -27,6 +27,7 @@ import type {
 	DesktopCodecOperation,
 	DesktopCodecPreflightResult,
 } from '../src/common/editor/desktop-codec-coordinator.js';
+import { ownDataDescriptor } from '../src/common/foundation/data-property-descriptor.ts';
 
 export interface BundledAudioCodecHelperWorker {
 	handleMessage(value: unknown): void;
@@ -445,8 +446,8 @@ function exactRecord(value: unknown, fields: readonly string[], label: string) {
 
 function dataProperty(value: unknown, name: string, label: string): unknown {
 	if (!value || typeof value !== 'object') throw new TypeError(`${label} is invalid.`);
-	const descriptor = Object.getOwnPropertyDescriptor(value, name);
-	if (!descriptor || !Object.hasOwn(descriptor, 'value')) throw new TypeError(`${label} is invalid.`);
+	const descriptor = ownDataDescriptor(value, name);
+	if (!descriptor) throw new TypeError(`${label} is invalid.`);
 	return descriptor.value;
 }
 

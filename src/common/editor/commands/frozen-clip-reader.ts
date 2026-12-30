@@ -2,6 +2,7 @@
 
 import { frozenRecordIdIndex, hasOwnDataValue } from '../frozen-record-id-index.ts';
 import { requireClip } from './shared-runtime.js';
+import { ownDataDescriptor } from '../../foundation/data-property-descriptor.ts';
 
 /** Prepare one command against immutable identities after its first eight live reads. */
 export function createFrozenClipReader<Clip extends { readonly id: string }>(
@@ -16,8 +17,8 @@ export function createFrozenClipReader<Clip extends { readonly id: string }>(
 		if (++reads <= 8) return fallback(id);
 		if (!prepared) {
 			prepared = true;
-			const descriptor = Object.getOwnPropertyDescriptor(project, 'clips');
-			if (descriptor && Object.hasOwn(descriptor, 'value') && Array.isArray(descriptor.value)) {
+			const descriptor = ownDataDescriptor(project, 'clips');
+			if (descriptor && Array.isArray(descriptor.value)) {
 				clips = descriptor.value as Clip[];
 				index = frozenRecordIdIndex(clips);
 			}

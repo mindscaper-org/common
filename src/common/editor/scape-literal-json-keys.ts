@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { ProjectTraversalNodeLimitError } from './project-traversal-node-limit-error.ts';
-import { isDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { ownDataDescriptor } from '../foundation/data-property-descriptor.ts';
 
 export const SCAPE_BINARY_TAG = '$soundscaperOpaqueBinary';
 export const SCAPE_LITERAL_KEY_PREFIX = '$soundscaperLiteralKey:';
@@ -21,8 +21,7 @@ export function projectDeclaresScapeLiteralKeys(project: unknown): boolean {
 
 function ownValue(object: unknown, key: string): unknown {
 	if (!object || typeof object !== 'object') return undefined;
-	const descriptor = Object.getOwnPropertyDescriptor(object, key);
-	return isDataPropertyDescriptor(descriptor) ? descriptor.value : undefined;
+	return ownDataDescriptor(object, key)?.value;
 }
 
 /** Source compaction must retire a codec requirement with its final literal key. */
@@ -94,8 +93,8 @@ export function projectHasScapeLiteralKeys(project: Readonly<Record<string, unkn
 			throw new ProjectTraversalNodeLimitError('Scape literal-key inspection exceeds the project node limit.');
 		}
 		for (const key of keys) {
-			const descriptor = Object.getOwnPropertyDescriptor(value, key);
-			if (isDataPropertyDescriptor(descriptor)) pending.push(descriptor.value);
+			const descriptor = ownDataDescriptor(value, key);
+			if (descriptor) pending.push(descriptor.value);
 		}
 	}
 	return false;

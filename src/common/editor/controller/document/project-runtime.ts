@@ -28,7 +28,7 @@ import { createOpaqueProjectConsumer } from '../../project-opaque-consumer.ts';
 import { validateAudioEditorProjectV17 } from '../../project-v17-validation.ts';
 import { AUDIO_EDITOR_PROJECT_V17_SCHEMA_VERSION } from '../../project-schema-version.ts';
 import { isObjectValue } from '../../../foundation/object-value.ts';
-import { isDataPropertyDescriptor } from '../../../foundation/data-property-descriptor.ts';
+import { ownDataDescriptor } from '../../../foundation/data-property-descriptor.ts';
 
 const METHOD_NAMES = [
 	'createProject', 'cloneProject', 'projectForCommandConsumers',
@@ -313,8 +313,8 @@ export function resolveControllerProjectRuntime(
 		throw new TypeError('Controller project runtime assistanceAssetCommands must be boolean.');
 	} else snapshot.assistanceAssetCommands = assistanceAssetCommands.value;
 	for (const name of METHOD_NAMES) {
-		const descriptor = Object.getOwnPropertyDescriptor(runtime, name);
-		if (!isDataPropertyDescriptor(descriptor) || typeof descriptor.value !== 'function') {
+		const descriptor = ownDataDescriptor(runtime, name);
+		if (!descriptor || typeof descriptor.value !== 'function') {
 			throw new TypeError(`A complete controller project runtime requires ${name}.`);
 		}
 		snapshot[name] = descriptor.value;
@@ -327,8 +327,8 @@ export function resolveControllerProjectRuntime(
 		}
 		snapshot[name] = descriptor.value;
 	}
-	const loadProject = Object.getOwnPropertyDescriptor(runtime, 'loadProject');
-	if (!isDataPropertyDescriptor(loadProject) || typeof loadProject.value !== 'function') {
+	const loadProject = ownDataDescriptor(runtime, 'loadProject');
+	if (!loadProject || typeof loadProject.value !== 'function') {
 		throw new TypeError('A complete controller project runtime requires loadProject.');
 	}
 	snapshot.loadProject = loadProject.value;

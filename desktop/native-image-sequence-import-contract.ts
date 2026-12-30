@@ -16,7 +16,7 @@ import {
 	readProjectSchemaIdentity,
 } from '../src/common/editor/project-schema-identity.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
-import { isEnumerableDataPropertyDescriptor } from '../src/common/foundation/data-property-descriptor.ts';
+import { ownEnumerableDataDescriptor } from '../src/common/foundation/data-property-descriptor.ts';
 
 export const FRAMESCAPER_NATIVE_IMAGE_SEQUENCE_IMPORT_CONTROL_MAXIMUM_BYTES = 64 * 1024;
 
@@ -64,8 +64,8 @@ export function assertFramescaperNativeImageSequenceImportRequest(
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError('An image-sequence import request must be a plain record.');
 	}
-	const operationDescriptor = Object.getOwnPropertyDescriptor(value, 'operation');
-	if (!isEnumerableDataPropertyDescriptor(operationDescriptor)) {
+	const operationDescriptor = ownEnumerableDataDescriptor(value, 'operation');
+	if (!operationDescriptor) {
 		throw new TypeError('The image-sequence import operation must be an own enumerable data property.');
 	}
 	const operation = operationDescriptor.value;
@@ -289,8 +289,8 @@ function exactRecord(
 		throw new TypeError(`The ${label} must be an exact plain record.`);
 	}
 	for (const key of keys) {
-		const descriptor = Object.getOwnPropertyDescriptor(value, key);
-		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
+		const descriptor = ownEnumerableDataDescriptor(value, key);
+		if (!descriptor) {
 			throw new TypeError(`The ${label}.${key} must be an enumerable data property.`);
 		}
 	}

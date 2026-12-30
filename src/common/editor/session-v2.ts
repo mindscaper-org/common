@@ -6,13 +6,12 @@ import { createAudioEditorSessionClipboardV2, normalizeAudioEditorSessionClipboa
 import { collectAudioEditorClipboardSourceIdsV7 } from './commands/clipboard-codec-v7.ts';
 import { isCurrentAudioEditorFrameClipboardDescriptorV7 } from './commands/clipboard-command-v2.ts';
 import { collectAudioEditorClipboardSourceIds, createAudioEditorSessionClipboard } from './session-clipboard-codec.ts';
-import { isDataPropertyDescriptor } from '../foundation/data-property-descriptor.ts';
+import { ownDataDescriptor } from '../foundation/data-property-descriptor.ts';
 
 const CURRENT_CLIPBOARD = Object.freeze({ schemaVersion: 2,
 	normalizeClipboard: normalizeAudioEditorSessionClipboardV1OrV2,
 	createClipboard: (project: unknown, options: object) => {
-		const descriptor = Object.getOwnPropertyDescriptor(options, 'descriptor');
-		const value: unknown = isDataPropertyDescriptor(descriptor) ? descriptor.value : undefined;
+		const value: unknown = ownDataDescriptor(options, 'descriptor')?.value;
 		return isCurrentAudioEditorFrameClipboardDescriptorV7(value)
 			? createAudioEditorSessionClipboardV2(project, options as Readonly<{ descriptor: unknown }>)
 			: createAudioEditorSessionClipboard(project, options);
