@@ -58,7 +58,7 @@ function trackMenu(factory: MenuFactory, mounted: Awaited<ReturnType<typeof moun
 	}).trackMenuItems.find(item => item.id === 'track-add-automation');
 }
 
-async function menuFactory(): Promise<MenuFactory> {
+async function menuFactory() {
 	const module = await import('../src/common/editor/ui/timeline/timeline-menu-model.js') as {
 		createTimelineMenuModel: MenuFactory;
 	};

@@ -118,7 +118,7 @@ test('TwoLAME rejects decode operations and treats bad PCM and output as termina
 
 async function requiredRuntime(
 	target: 'linux-x64' | 'linux-arm64' | 'mac-arm64' | 'win-arm64' | 'win-x64',
-): Promise<DesktopAudioCodecProviderRuntime> {
+) {
 	const runtime = await loadBundledTwolameAudioCodecRuntime({ target });
 	assert.ok(runtime);
 	return runtime;

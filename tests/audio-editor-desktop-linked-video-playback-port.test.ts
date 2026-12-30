@@ -232,7 +232,7 @@ function playbackDescriptor() {
 	});
 }
 
-function exactRangeResponse(bytes: Uint8Array, start: number, end: number, total: number): Response {
+function exactRangeResponse(bytes: Uint8Array, start: number, end: number, total: number) {
 	const body = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
 	return new Response(body, {
 		status: 206,

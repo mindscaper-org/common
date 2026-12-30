@@ -449,7 +449,7 @@ function runtimeStarts(project: Readonly<Record<string, unknown>>): Readonly<Rec
 function recordById(
 	values: readonly Readonly<Record<string, unknown>>[],
 	id: string,
-): Readonly<Record<string, unknown>> {
+) {
 	const value = values.find((candidate) => candidate.id === id);
 	if (!value) throw new ReferenceError(`Missing fixture ${id}.`);
 	return value;

@@ -101,7 +101,7 @@ function transportMenu(state: Snapshot, blocked = false, calls: string[] = []) {
 	});
 }
 
-function spectralTransportItem(menu: ReactElement): ReactElement<{ disabled: boolean; onClick(): void }> | undefined {
+function spectralTransportItem(menu: ReactElement) {
 	const children = (menu.props as { children: readonly ReactElement<{ label: string }>[] }).children;
 	return children.find((entry) => entry.props.label === 'Play selected frequencies') as
 		ReactElement<{ disabled: boolean; onClick(): void }> | undefined;

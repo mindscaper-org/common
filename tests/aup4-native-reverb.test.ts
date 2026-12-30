@@ -200,7 +200,7 @@ function nativeEffect(parameters: readonly NativeParameter[], enabled: boolean):
 	}))) }]);
 }
 
-function nativeParameters(effect: XmlNode): Map<string, string> {
+function nativeParameters(effect: XmlNode) {
 	const [container] = audacityXmlChildren(effect, 'parameters');
 	return new Map(audacityXmlChildren(container, 'parameter').map((parameter) => [
 		String(audacityXmlAttribute(parameter, 'name')),

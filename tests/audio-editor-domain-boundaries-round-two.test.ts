@@ -160,7 +160,7 @@ test('case 25: computed waveform peak block sizes expose an immutable contract',
 	assert.equal(Reflect.set(sizes, '0', 1), false);
 });
 
-function words(values: readonly number[]): Uint8Array<ArrayBuffer> {
+function words(values: readonly number[]) {
 	const output = new Uint8Array(values.length * Uint32Array.BYTES_PER_ELEMENT);
 	const view = new DataView(output.buffer);
 	values.forEach((value, index) => {

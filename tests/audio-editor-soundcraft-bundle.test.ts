@@ -6,7 +6,7 @@ import { BlobReader, BlobWriter, TextReader, ZipWriter } from '@zip.js/zip.js/in
 import { openSoundcraftBundle } from '../src/common/editor/soundcraft-bundle.ts';
 import { soundcraftSession } from './helpers/native-daw-import-fixtures.ts';
 
-async function bundle(entries: readonly [string, string | Blob][]): Promise<Blob> {
+async function bundle(entries: readonly [string, string | Blob][]) {
 	const writer = new ZipWriter(new BlobWriter(), { useWebWorkers: false, level: 0 });
 	for (const [name, value] of entries) await writer.add(name, typeof value === 'string' ? new TextReader(value) : new BlobReader(value));
 	return writer.close();

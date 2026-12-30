@@ -109,7 +109,7 @@ async function withReadyRender(run: (fixture: {
 	capture: ReadyCapture;
 	rendering: ReturnType<ReturnType<typeof createAudioEditorEngine>['renderMixRealtime']>;
 	abort: AbortController;
-}) => Promise<void>): Promise<void> {
+}) => Promise<void>) {
 	const previousContext = globalThis.AudioContext;
 	const previousWorklet = globalThis.AudioWorkletNode;
 	const context = new ReadyContext();
@@ -143,7 +143,7 @@ function captureNode(): Pick<AudioWorkletNode, 'port' | 'onprocessorerror'> {
 class ReadyNode {
 	readonly gain = { value: 1, setValueAtTime() {} };
 	connect(target: unknown): unknown { return target; }
-	disconnect(): void {}
+	disconnect() {}
 }
 
 class ReadyContext {
@@ -156,7 +156,7 @@ class ReadyContext {
 	resumeCalls = 0;
 	suspendCalls = 0;
 	async suspend(): Promise<void> { this.suspendCalls += 1; this.state = 'suspended'; }
-	createGain(): ReadyNode { return new ReadyNode(); }
+	createGain() { return new ReadyNode(); }
 	async resume(): Promise<void> {
 		this.resumeCalls += 1;
 		this.state = 'running';

@@ -75,7 +75,7 @@ for (const native of [false, true]) for (const audition of [false, true]) {
 	});
 }
 
-function listeningDestination(output: AudioNode, native: object, browser: object): ListeningNode {
+function listeningDestination(output: AudioNode, native: object, browser: object) {
 	let node = output as unknown as ListeningNode;
 	while (node !== native && node !== browser && node.connections[0]) node = node.connections[0];
 	return node;

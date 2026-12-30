@@ -129,7 +129,7 @@ test('real lossless VP9 alpha survives claim custody, all-frame decode verificat
 	});
 
 /** Exercise the same owned publication and history admission as the controller after a real encode. */
-async function acceptEncodedVideo(result: LocalAssistanceVideoKeyingEncodeResult, body: Blob, frameCount: number): Promise<void> {
+async function acceptEncodedVideo(result: LocalAssistanceVideoKeyingEncodeResult, body: Blob, frameCount: number) {
 	const options = framescaperV20Options();
 	options.selection = { startFrame: 0, endFrame: 48_000, trackIds: ['video-track'], clipIds: ['video-clip'], frequencyRange: null, annotationIds: [] };
 	options.sources = (options.sources as Record<string, unknown>[]).map((source) => source.kind === 'video' ? createVideoSource({ ...source,

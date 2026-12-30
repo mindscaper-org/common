@@ -34,7 +34,7 @@ test('bulk pitch changes prepare clip, ownership and source catalogs once for th
 	const members = PROJECT.tracks[0].clipIds;
 	let clips = 0, owners = 0, sources = 0;
 	const original = Array.prototype[Symbol.iterator];
-	Array.prototype[Symbol.iterator] = function<T>(this: T[]): ArrayIterator<T> {
+	Array.prototype[Symbol.iterator] = function<T>(this: T[]) {
 		const iterator = Reflect.apply(original, this, []) as ArrayIterator<T>;
 		if (this === PROJECT.clips || this === members || this === PROJECT.sources) {
 			const next = iterator.next.bind(iterator);

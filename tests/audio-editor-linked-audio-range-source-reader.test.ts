@@ -468,7 +468,7 @@ async function rangeFixture(
 	};
 }
 
-function waveBlob(channels: readonly Float32Array[]): Blob {
+function waveBlob(channels: readonly Float32Array[]) {
 	const encoded = encodeWav(channels, {
 		float: true,
 		dither: false,
@@ -523,7 +523,7 @@ function rf64Int16WaveBlob(samples: readonly number[]): Blob {
 	return new Blob([bytes], { type: 'audio/rf64' });
 }
 
-function bw64Int16WaveBlob(samples: readonly number[]): Blob {
+function bw64Int16WaveBlob(samples: readonly number[]) {
 	const encoded = encodeWav([Float32Array.from(samples)], {
 		container: 'bw64',
 		bitDepth: 16,

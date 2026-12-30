@@ -42,7 +42,7 @@ test('truncated UTF-16 SESX refuses before resolving or staging media', async ()
 	});
 });
 
-function encode(xml: string, encoding: 'utf-8' | 'utf-16le' | 'utf-16be'): Uint8Array<ArrayBuffer> {
+function encode(xml: string, encoding: 'utf-8' | 'utf-16le' | 'utf-16be') {
 	if (encoding === 'utf-8') return new TextEncoder().encode(xml);
 	const bytes = new Uint8Array(2 + xml.length * 2), view = new DataView(bytes.buffer);
 	view.setUint16(0, 0xfeff, encoding === 'utf-16le');

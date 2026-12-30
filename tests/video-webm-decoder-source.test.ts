@@ -244,18 +244,18 @@ test('a virtual custom Blob is never concatenated as native empty bytes', async 
 
 test('cancellation during a native ranged read is observed before publication', async context => {
 	const input=recording(),controller=new AbortController(),slice=Blob.prototype.slice;
-	context.mock.method(Blob.prototype,'slice',function(this:Blob,...args:Parameters<Blob['slice']>):Blob{
+	context.mock.method(Blob.prototype,'slice',function(this:Blob,...args:Parameters<Blob['slice']>){
 		controller.abort(new DOMException('Stopped in read','AbortError'));return slice.apply(this,args);
 	});
 	await assert.rejects(prepareVideoWebmDecoderSource(input,{signal:controller.signal}),{name:'AbortError'});
 });
 
-function withInfo(extra:Uint8Array<ArrayBuffer>):File{
+function withInfo(extra:Uint8Array<ArrayBuffer>){
 	const bytes=Buffer.from(RECORDED_WEBM,'base64'),length=25+extra.length;
 	assert.ok(length<127);
 	return new File([bytes.subarray(0,52),Uint8Array.of(0x80|length),bytes.subarray(53,78),extra,bytes.subarray(78)],'Metadata.webm',{type:'video/webm'});
 }
-async function durationValue(input:Blob):Promise<number>{
+async function durationValue(input:Blob){
 	const bytes=new Uint8Array(await input.arrayBuffer());
 	const offset=bytes.findIndex((byte,index)=>byte===0x44&&bytes[index+1]===0x89&&bytes[index+2]===0x88);
 	assert.ok(offset>=0);return new DataView(bytes.buffer).getFloat64(offset+3);

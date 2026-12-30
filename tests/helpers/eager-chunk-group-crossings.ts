@@ -401,7 +401,7 @@ export function importsOnlyTypes(clause: string): boolean {
 	return names.length > 0 && names.every((name) => name.startsWith('type '));
 }
 
-function ownerName(path: string): string | null {
+function ownerName(path: string) {
 	const owner = chunkGroupForModulePath(path);
 	return stringOr(owner, null);
 }

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { originalMpegExportSettings } from '../src/common/editor/desktop-original-mpeg-settings.ts';
 
-function protectedVbrFrame(tagOffset: number): Uint8Array<ArrayBuffer> {
+function protectedVbrFrame(tagOffset: number) {
 	const bytes = new Uint8Array(256);
 	bytes.set([0xff, 0xfa, 0x90, 0]);
 	bytes.set(new TextEncoder().encode('Xing'), tagOffset);

@@ -121,7 +121,7 @@ function menus(clips: readonly Clip[], selection: Selection | null,
 			? Reflect.get(target, property, receiver) : () => undefined }),
 	}) as readonly MenuItem[];
 }
-function find(items: readonly MenuItem[], id: string): MenuItem {
+function find(items: readonly MenuItem[], id: string) {
 	for (const item of items) {
 		if (item.id === id) return item;
 		if (item.items) {

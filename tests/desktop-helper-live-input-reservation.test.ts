@@ -183,7 +183,7 @@ class Port extends EventEmitter implements HelperDataPlaneIoPort {
 	}
 }
 
-function portPair(): readonly [Port, Port] {
+function portPair() {
 	const left = new Port(); const right = new Port(); left.peer = right; right.peer = left;
 	return [left, right] as const;
 }

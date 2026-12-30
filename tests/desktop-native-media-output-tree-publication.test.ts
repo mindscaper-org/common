@@ -241,7 +241,7 @@ function publicationRequest(fixture: TreeFixture) {
 	});
 }
 
-async function exists(path: string): Promise<boolean> {
+async function exists(path: string) {
 	try { await lstat(path); return true; }
 	catch (error) {
 		if ((error as NodeJS.ErrnoException).code === 'ENOENT') return false;

@@ -42,16 +42,16 @@ export function installNodeEditorWorkers(context: TestContext): void {
 			this.#worker.on('error', error => { this.onerror?.({ error, message: error instanceof Error ? error.message : String(error) } as ErrorEvent); });
 		}
 		postMessage(message: unknown, transfer: ArrayBuffer[] = []): void { this.#worker.postMessage(message, transfer); }
-		addEventListener(type: string, listener: EventListener): void {
+		addEventListener(type: string, listener: EventListener) {
 			const callback = (value: unknown) => { listener(type === 'message' ? { data: value } as MessageEvent : { error: value } as ErrorEvent); };
 			this.#listeners.set(listener, callback); this.#worker.on(type, callback);
 		}
-		removeEventListener(type: string, listener: EventListener): void {
+		removeEventListener(type: string, listener: EventListener) {
 			const callback = this.#listeners.get(listener);
 			if (callback) this.#worker.off(type, callback);
 			this.#listeners.delete(listener);
 		}
-		terminate(): void { void this.#worker.terminate(); }
+		terminate() { void this.#worker.terminate(); }
 	}
 	Object.defineProperty(globalThis, 'Worker', { configurable: true, writable: true, value: EditorWorker });
 	context.after(async () => {

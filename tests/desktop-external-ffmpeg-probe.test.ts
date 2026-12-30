@@ -336,7 +336,7 @@ function fixtureRunner(
 	};
 }
 
-function capabilityOutput(command: string, version: string): string | undefined {
+function capabilityOutput(command: string, version: string) {
 	const output = CAPABILITY_OUTPUTS.get(command);
 	if (output === undefined) return undefined;
 	const major = Number(/^\d+/u.exec(version)?.[0]);
@@ -355,7 +355,7 @@ function versionOutput(
 	program: 'ffmpeg' | 'ffprobe',
 	version: string,
 	options: RunnerFixtureOptions,
-): string {
+) {
 	if (options.incompleteProgram === program) return `${program} version ${version} Copyright\n`;
 	const configuration = program === 'ffprobe'
 		? (options.ffprobeConfiguration ?? '--enable-gpl --enable-libopus')

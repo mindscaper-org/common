@@ -16,8 +16,8 @@ class ListeningNode {
 	disconnections = 0;
 	readonly frequency = { setValueAtTime(): void {} };
 	readonly Q = { setValueAtTime(): void {} };
-	connect(): void { this.connections++; }
-	disconnect(): void { this.disconnections++; }
+	connect() { this.connections++; }
+	disconnect() { this.disconnections++; }
 }
 
 test('A05 repeated normalized audition ranges reuse the active listening graph', () => {

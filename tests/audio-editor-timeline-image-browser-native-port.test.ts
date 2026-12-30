@@ -15,7 +15,7 @@ test('ImageDecoder reuses the dimensions probe when frame zero is cached', async
 	let decodeCalls = 0;
 	let closedFrames = 0;
 	class FakeImageDecoder {
-		static async isTypeSupported(): Promise<boolean> { return true; }
+		static async isTypeSupported() { return true; }
 		private readonly image = new FakeImage();
 		private readonly completion = deferred<undefined>();
 		readonly completed = this.completion.promise;
@@ -27,14 +27,14 @@ test('ImageDecoder reuses the dimensions probe when frame zero is cached', async
 			decodeCalls += 1;
 			return { image: this.image, complete: true };
 		}
-		close(): void { this.completion.reject(new DOMException('Closed decoder', 'AbortError')); }
+		close() { this.completion.reject(new DOMException('Closed decoder', 'AbortError')); }
 	}
 	class FakeImage {
 		private closed = false;
 		get displayWidth(): number { return this.closed ? 0 : 2; }
 		get displayHeight(): number { return this.closed ? 0 : 1; }
 		readonly duration = null;
-		close(): void { this.closed = true; closedFrames += 1; }
+		close() { this.closed = true; closedFrames += 1; }
 	}
 	class FakeOffscreenCanvas {
 		constructor(readonly width: number, readonly height: number) {}

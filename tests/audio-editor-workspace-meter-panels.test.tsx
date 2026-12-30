@@ -121,7 +121,7 @@ async function meterPanelsFixture(initial: Readonly<{
 	};
 }
 
-function Harness(input: Parameters<typeof useWorkspaceMeterPanels>[0]): null {
+function Harness(input: Parameters<typeof useWorkspaceMeterPanels>[0]) {
 	useWorkspaceMeterPanels(input);
 	return null;
 }

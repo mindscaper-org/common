@@ -48,10 +48,10 @@ test('a user requested regular marker count above capacity has localized limit g
 	assert.equal(presentationFeedbackText(feedbackFailure(error), { 'ui.fileValidation.annotationCapacity': 'Höchstens {maximum} Markierungen' }), 'Höchstens 4096 Markierungen');
 });
 
-function caught(operation: () => unknown): Error {
+function caught(operation: () => unknown) {
 	try { operation(); } catch (error) { assert.ok(error instanceof Error); return error; } throw new Error('Expected validation failure');
 }
-async function failure(operation: () => Promise<unknown>): Promise<Error> {
+async function failure(operation: () => Promise<unknown>) {
 	try { await operation(); } catch (error) { assert.ok(error instanceof Error); return error; } throw new Error('Expected validation failure');
 }
 

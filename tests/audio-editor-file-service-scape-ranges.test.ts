@@ -403,7 +403,7 @@ function scapeDescriptor(overrides: Readonly<Record<string, unknown>> = {}) {
 	});
 }
 
-function exactRangeResponse(bytes: Uint8Array, range: string): Response {
+function exactRangeResponse(bytes: Uint8Array, range: string) {
 	const match = /^bytes=(\d+)-(\d+)$/u.exec(range);
 	assert.ok(match);
 	const offset = Number(match[1]);

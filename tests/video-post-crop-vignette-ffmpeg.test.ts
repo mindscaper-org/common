@@ -56,7 +56,7 @@ test('owning registry dispatch composes repeated natural vignette and inverted c
 	assert.deepEqual(execute(pixels,3,{},[vignette,invert,{...vignette,id:'second'}]),[corner,center,corner,center,center,center,corner,center,corner].flat());
 });
 
-function execute(source:Uint8Array,width:number,params:unknown,effects?:readonly unknown[]):number[] {
+function execute(source:Uint8Array,width:number,params:unknown,effects?:readonly unknown[]) {
 	const operation=serializePostCropVignetteEffectToFfmpegV1(effect(params));if(!effects)assert.ok(operation);const filters:string[]=[],logs:string[]=[];
 	let label='post_crop';
 	if(effects){label='0:v';for(const[n,op]of serializeVideoEffectsToFfmpegOperations(effects).entries()){const next=`vignette_${n}`;appendVideoEffectOperation({filters,inputLabel:label,outputLabel:next,operation:op,width,height:source.length/(4*width)});label=next;}}
@@ -70,7 +70,7 @@ function execute(source:Uint8Array,width:number,params:unknown,effects?:readonly
 
 /** A separate BigInt recipe: source lookup never calls production preparation,
  * coverage or byte evaluation. Plane alpha is copied literally. */
-function reference(source:Uint8Array,width:number,p:{amount:number;midpoint:number;roundness:number;feather:number;highlights:number}):number[] {
+function reference(source:Uint8Array,width:number,p:{amount:number;midpoint:number;roundness:number;feather:number;highlights:number}) {
 	const height=source.length/(4*width),gain=BigInt(Math.round(p.amount*256/100)),r=BigInt(Math.abs(Math.round(p.roundness*256/100)));
 	const midpoint=BigInt(Math.round(p.midpoint*65536/100)),feather=BigInt(Math.max(1,Math.round(p.feather*65536/100))),highlights=BigInt(Math.round(p.highlights*256/100));
 	const floor=(a:bigint,b:bigint)=>a<0n?-((-a+b-1n)/b):a/b,clamp=(n:bigint,min:bigint,max:bigint)=>n<min?min:n>max?max:n;

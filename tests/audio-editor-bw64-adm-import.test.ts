@@ -570,7 +570,7 @@ function writeAscii(output: Uint8Array, offset: number, value: string) {
 	for (let index = 0; index < value.length; index += 1) output[offset + index] = value.charCodeAt(index);
 }
 
-function trackingBlob(blob: Blob): Blob & { readonly reads: Array<{ start: number; byteLength: number }> } {
+function trackingBlob(blob: Blob) {
 	const reads: Array<{ start: number; byteLength: number }> = [];
 	return {
 		size: blob.size,

@@ -46,7 +46,7 @@ type HostedConstructor = new (options: { processorOptions: {
 	staffPadWasmModule?: WebAssembly.Module;
 } }) => HostedProcessor;
 
-function installGlobal(name: string, value: unknown): () => void {
+function installGlobal(name: string, value: unknown) {
 	const descriptor = Object.getOwnPropertyDescriptor(globalThis, name);
 	Object.defineProperty(globalThis, name, { configurable: true, writable: true, value });
 	return () => {
@@ -80,9 +80,9 @@ function signal(frames: number): Float32Array[] {
 	];
 }
 
-async function installStaffPadFetch(): Promise<() => void> {
+async function installStaffPadFetch() {
 	const bytes = new Uint8Array(await readFile(new URL('../src/common/editor/staffpad/staffpad.wasm', import.meta.url)));
-	return installGlobal('fetch', async (source: RequestInfo | URL): Promise<Response> => {
+	return installGlobal('fetch', async (source: RequestInfo | URL) => {
 		assert.match(String(source), /staffpad\/staffpad\.wasm$/);
 		return new Response(bytes);
 	});

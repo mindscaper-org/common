@@ -58,7 +58,7 @@ test('musical viewport projection prepares tempo evaluation once and keeps every
 	const clips = resolveRuntimeProjectProjection(project).clips;
 	const original = Array.prototype.entries;
 	let preparations = 0;
-	Array.prototype.entries = function<T>(this: T[]): ArrayIterator<[number, T]> {
+	Array.prototype.entries = function<T>(this: T[]) {
 		if (this === project.tempoMap.events) preparations++;
 		return Reflect.apply(original, this, []) as ArrayIterator<[number, T]>;
 	};

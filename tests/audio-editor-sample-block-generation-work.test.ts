@@ -34,7 +34,7 @@ test('actual stored playback keeps one immutable admitted block layout and fresh
 	assert.ok(frames * 4 > 32 * 1024 * 1024, 'the real source activation streaming threshold is exceeded');
 	const clone = globalThis.structuredClone;
 	let copies = 0, blockReferences = 0;
-	globalThis.structuredClone = function<T>(value: T, options?: StructuredSerializeOptions): T {
+	globalThis.structuredClone = function<T>(value: T, options?: StructuredSerializeOptions) {
 		if (value && typeof value === 'object' && 'storage' in value && value.storage === 'sample-block-sequence'
 			&& 'sampleBlockChannels' in value && Array.isArray(value.sampleBlockChannels)) {
 			copies++; blockReferences += (value.sampleBlockChannels as unknown[][]).reduce((sum, channel) => sum + channel.length, 0);

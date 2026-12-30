@@ -156,7 +156,7 @@ function preparedRipple(
 	return command;
 }
 
-function trackOf(project: unknown, id: string): Record<string, unknown> | undefined {
+function trackOf(project: unknown, id: string) {
 	const tracks = (project as { tracks?: readonly Record<string, unknown>[] }).tracks ?? [];
 	return tracks.find((track) => track.id === id);
 }

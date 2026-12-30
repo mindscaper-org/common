@@ -34,7 +34,7 @@ test('sinc exact-fit output retains its array without a redundant channel mappin
 	resampler.push(input);
 	let mappedArrays = 0;
 	const original = Array.prototype.map;
-	Array.prototype.map = function<T, U>(this: T[], callback: (value: T, index: number, array: T[]) => U, thisArg?: unknown): U[] {
+	Array.prototype.map = function<T, U>(this: T[], callback: (value: T, index: number, array: T[]) => U, thisArg?: unknown) {
 		mappedArrays++;
 		return Reflect.apply(original, this, [callback, thisArg]) as U[];
 	};

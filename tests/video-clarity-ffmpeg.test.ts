@@ -53,7 +53,7 @@ test('two Clarity instances and wheel/sharpen/curve phases retain distinct ownin
 	assert.deepEqual(execute(mixed,3,[wheel,sharp,invert,clarity(50),clarity(-37.125)]),reference(new Uint8Array(reference(previous,3,50)),3,-37.125));
 });
 
-function reference(source: Uint8Array, width: number, amount: number): number[] {
+function reference(source: Uint8Array, width: number, amount: number) {
 	const height = source.length / (4 * width), bins = [1n,6n,15n,20n,15n,6n,1n], gain = BigInt(Math.round(amount*256/100));
 	const luma = (n: number) => (54n*BigInt(source[n])+183n*BigInt(source[n+1])+19n*BigInt(source[n+2])+128n)/256n;
 	return [...source].map((byte, offset) => {
@@ -69,7 +69,7 @@ function reference(source: Uint8Array, width: number, amount: number): number[] 
 	});
 }
 
-function execute(source: Uint8Array, width: number, effects: readonly unknown[]): number[] {
+function execute(source: Uint8Array, width: number, effects: readonly unknown[]) {
 	const filters: string[] = [], logs: string[] = []; let label = '0:v';
 	for (const [n, operation] of serializeVideoEffectsToFfmpegOperations(effects).entries()) {
 		const next = `clarity_${n}`; appendVideoEffectOperation({ filters, inputLabel: label, outputLabel: next, operation, width, height: source.length/(4*width) }); label = next;

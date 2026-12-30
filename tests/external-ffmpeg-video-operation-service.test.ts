@@ -569,7 +569,7 @@ type FakeChild = ExternalFfmpegVideoChildProcess & Pick<EventEmitter, 'emit'> & 
 	stdio: [null, PassThrough, PassThrough, Writable, Writable?] | [null, PassThrough, PassThrough];
 }>;
 
-function fakeChild(video: Writable, audio: Writable | null, omitPrivatePipes = false): FakeChild {
+function fakeChild(video: Writable, audio: Writable | null, omitPrivatePipes = false) {
 	const stdout = new PassThrough();
 	const stderr = new PassThrough();
 	const stdio = omitPrivatePipes

@@ -57,4 +57,4 @@ void test('the real selected mask authoring command reports localized finite bou
 			'ui.selectedVisualAuthoring.width': 'Breite', 'ui.selectedVisualAuthoring.height': 'Höhe' }), `${label}: 0.01 bis 1`);
 	}
 });
-function caught(operation: () => unknown): Error { try { operation(); } catch (error) { assert.ok(error instanceof Error); return error; } throw new Error('Expected input failure'); }
+function caught(operation: () => unknown) { try { operation(); } catch (error) { assert.ok(error instanceof Error); return error; } throw new Error('Expected input failure'); }

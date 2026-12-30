@@ -162,7 +162,7 @@ async function append(spools: EncodedCaptureSpoolRepository, spool: EncodedCaptu
 	return spools.reconcileAppend(next, next);
 }
 
-async function collect<Value>(parts: AsyncIterable<Value>): Promise<Value[]> {
+async function collect<Value>(parts: AsyncIterable<Value>) {
 	const values: Value[] = [];
 	for await (const part of parts) values.push(part);
 	return values;

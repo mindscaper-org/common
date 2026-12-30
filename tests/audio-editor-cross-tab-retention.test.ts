@@ -299,7 +299,7 @@ class FakeBrowserLocks {
 		name: string,
 		options: Readonly<{ readonly ifAvailable?: boolean }>,
 		callback: (lock: Lock | null) => Result | PromiseLike<Result>,
-	): Promise<Result> {
+	) {
 		if (options.ifAvailable && this.#held.has(name)) return callback(null);
 		if (this.#held.has(name)) throw new Error('A browser lock was requested twice.');
 		this.#held.add(name);

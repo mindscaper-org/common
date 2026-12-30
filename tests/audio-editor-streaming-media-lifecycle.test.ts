@@ -374,7 +374,7 @@ function memoryStore(prefix: string) {
 async function requiredMedia(
 	store: ReturnType<typeof createProjectStore>,
 	sourceId: string,
-): Promise<Blob> {
+) {
 	const value = await store.loadMediaAsset(sourceId);
 	assert.ok(value);
 	return value as Blob;

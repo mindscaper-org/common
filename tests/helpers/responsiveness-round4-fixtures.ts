@@ -45,7 +45,7 @@ export function descriptorReadCounter(targets: readonly object[], property: stri
 /** Selected-only copies have not had their ID consumed by the preceding search. */
 export function selectedFreezeRecordCounter(prefix: string, field: string) {
 	const original = Object.freeze; let selectedOnly = 0;
-	Object.freeze = function <T>(value: T): Readonly<T> {
+	Object.freeze = function <T>(value: T) {
 		const frozen = original(value);
 		if (!frozen || typeof frozen !== 'object' || Object.getPrototypeOf(frozen) !== null) return frozen;
 		const id = Object.getOwnPropertyDescriptor(frozen, 'id')?.value as unknown;

@@ -8,7 +8,7 @@ import { readMidiClip } from '../../src/common/editor/midi-model.ts';
 import { deferred } from './async-test-control.ts';
 import type { RecordingControllerFactoryOptions } from '../../src/common/editor/controller/recording/recording-transaction-types.ts';
 
-function midiPitch(project: unknown): number | undefined {
+function midiPitch(project: unknown) {
 	if (!project || typeof project !== 'object' || !('clips' in project) || !Array.isArray(project.clips)) return undefined;
 	const clips: readonly unknown[] = project.clips;
 	return clips.flatMap(clip => readMidiClip(clip)?.notes ?? [])[0]?.pitch;

@@ -5,7 +5,7 @@ import test from 'node:test';
 
 import { inspectMp3GaplessGeometry } from '../src/common/editor/mp3-gapless-import.ts';
 
-function xingFrame(crcProtected: boolean, shiftForCrc: boolean): Blob {
+function xingFrame(crcProtected: boolean, shiftForCrc: boolean) {
 	const bytes = new Uint8Array(256);
 	bytes.set([0xff, crcProtected ? 0xfa : 0xfb, 0x90, 0x00]);
 	const offset = 4 + 32 + (shiftForCrc ? 2 : 0);

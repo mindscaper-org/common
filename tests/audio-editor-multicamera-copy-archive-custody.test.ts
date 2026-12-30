@@ -83,7 +83,7 @@ function isMulticameraActions(value: unknown): value is FramescaperMulticameraAc
 	return isObjectValue(value) && ['createMulticamera', 'updateMulticamera', 'removeMulticamera', 'switchMulticamera']
 		.every(name => typeof Reflect.get(value, name) === 'function');
 }
-function multicameraActions(value: unknown): FramescaperMulticameraActionsSequence {
+function multicameraActions(value: unknown) {
 	assert.ok(isMulticameraActions(value), 'the actual product controller must expose its complete composed multicamera action port');
 	return value;
 }

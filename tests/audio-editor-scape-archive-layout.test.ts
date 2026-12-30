@@ -365,8 +365,8 @@ async function writeArchive(options: ArchiveOptions) {
 
 async function writeNamedArchive(
 	filename: string,
-	options: ArchiveOptions = classicDescriptorOptions(),
-): Promise<Blob> {
+	options = classicDescriptorOptions(),
+) {
 	const writer = new ZipWriter(new BlobWriter('application/zip'), {
 		...options,
 		extendedTimestamp: options.zip64,
@@ -380,7 +380,7 @@ async function writeNamedArchive(
 	return await writer.close(undefined, { zip64: options.zip64 });
 }
 
-async function writePayloadArchive(payload: Uint8Array, options: ArchiveOptions): Promise<Blob> {
+async function writePayloadArchive(payload: Uint8Array, options: ArchiveOptions) {
 	const writer = new ZipWriter(new BlobWriter('application/zip'), {
 		...options,
 		extendedTimestamp: options.zip64,
@@ -391,7 +391,7 @@ async function writePayloadArchive(payload: Uint8Array, options: ArchiveOptions)
 	return await writer.close(undefined, { zip64: options.zip64 });
 }
 
-async function writeEntriesArchive(filenames: readonly string[]): Promise<Blob> {
+async function writeEntriesArchive(filenames: readonly string[]) {
 	const options = classicDescriptorOptions();
 	const writer = new ZipWriter(new BlobWriter('application/zip'), {
 		...options,
@@ -405,7 +405,7 @@ async function writeEntriesArchive(filenames: readonly string[]): Promise<Blob> 
 	return await writer.close(undefined, { zip64: false });
 }
 
-async function writeStreamArchive(): Promise<Blob> {
+async function writeStreamArchive() {
 	const options = zip64DescriptorOptions();
 	const writer = new ZipWriter(new BlobWriter('application/zip'), {
 		...options,
@@ -451,7 +451,7 @@ function findLastSignature(bytes: Uint8Array, signature: number): number {
 	throw new Error(`ZIP signature ${signature.toString(16)} was not found.`);
 }
 
-function centralRecordOffsets(bytes: Uint8Array): number[] {
+function centralRecordOffsets(bytes: Uint8Array) {
 	const offsets: number[] = [];
 	const view = dataView(bytes);
 	for (let offset = 0; offset <= bytes.byteLength - 46; offset += 1) {

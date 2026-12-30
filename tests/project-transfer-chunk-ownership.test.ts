@@ -37,7 +37,7 @@ const PROTOCOL_MODULES = [
 	'project-transfer-handshake-wire.ts',
 ];
 
-function editorModulesNamed(prefix: string): string[] {
+function editorModulesNamed(prefix: string) {
 	const found: string[] = [];
 	const walk = (directory: string, label: string) => {
 		for (const entry of readdirSync(directory, { withFileTypes: true })) {

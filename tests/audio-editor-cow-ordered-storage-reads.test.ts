@@ -208,7 +208,7 @@ for (const backend of ['memory', 'indexeddb'] as const) {
 	});
 }
 
-async function extendAncestry(fixture: Awaited<ReturnType<typeof storageFixture>>, sample: number): Promise<string> {
+async function extendAncestry(fixture: Awaited<ReturnType<typeof storageFixture>>, sample: number) {
 	let parent = 'top';
 	for (let layer = 0; layer < 13; layer += 1) {
 		const source = `extra-${layer}`;

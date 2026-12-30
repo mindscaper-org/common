@@ -23,7 +23,7 @@ function documentFixture(version: number, movies?: unknown) {
 	})], 'Camera.scraft');
 }
 
-function reportItems(value: unknown): readonly DeliveryReportItem[] {
+function reportItems(value: unknown) {
 	assert.ok(isDispositionReport(value));
 	return value.items as readonly DeliveryReportItem[];
 }

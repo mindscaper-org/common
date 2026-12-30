@@ -125,9 +125,9 @@ class QueuedPort {
 		this.listeners.add(listener);
 		for (const data of this.queued.splice(0)) queueMicrotask(() => listener({ data }));
 	}
-	off(_event: 'message', listener: (event: Readonly<{ data: unknown }>) => void): void { this.listeners.delete(listener); }
-	start(): void {}
-	close(): void { this.closed = true; }
+	off(_event: 'message', listener: (event: Readonly<{ data: unknown }>) => void) { this.listeners.delete(listener); }
+	start() {}
+	close() { this.closed = true; }
 }
 
 function queuedChannel(): Readonly<{ port1: QueuedPort & HelperDataPlaneTransferPort; port2: QueuedPort }> {

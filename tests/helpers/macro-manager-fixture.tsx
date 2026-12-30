@@ -349,7 +349,7 @@ export async function changeText(input: ReactTestElement, value: string): Promis
 	});
 }
 
-function buttonByLabel(root: ReactTestElement, label: string): ReactTestElement {
+function buttonByLabel(root: ReactTestElement, label: string) {
 	const button = root.querySelectorAll('button').find((candidate) => (
 		candidate.getAttribute('aria-label') === label || candidate.textContent.endsWith(label)
 	));

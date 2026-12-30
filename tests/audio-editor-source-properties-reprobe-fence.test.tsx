@@ -19,7 +19,7 @@ test('a completed re-probe cannot publish its outcome beneath a newly inspected 
 	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 	const pending = deferred<unknown>();
 	const calls: string[] = [];
-	const onReprobe = (sourceId: string): Promise<unknown> => {
+	const onReprobe = (sourceId: string) => {
 		calls.push(sourceId);
 		return pending.promise;
 	};

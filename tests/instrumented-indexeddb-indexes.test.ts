@@ -17,7 +17,7 @@ async function database() {
 		opening.onsuccess = () => resolve(opening.result); opening.onerror = () => reject(opening.error);
 	});
 }
-async function transaction<T>(db: IDBDatabase, mode: IDBTransactionMode, run: (store: IDBObjectStore) => Promise<T>): Promise<T> {
+async function transaction<T>(db: IDBDatabase, mode: IDBTransactionMode, run: (store: IDBObjectStore) => Promise<T>) {
 	const native = db.transaction('rows', mode);
 	const completed = new Promise<void>((resolve, reject) => {
 		native.oncomplete = () => resolve(); native.onabort = () => reject(native.error);

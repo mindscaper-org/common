@@ -171,7 +171,7 @@ function assertSelectedRegions(channel: Float32Array): void {
 	}
 }
 
-function constantBuffer(value: number): MockAudioBuffer {
+function constantBuffer(value: number) {
 	const buffer = new MockAudioBuffer(1, 1_000, SAMPLE_RATE);
 	buffer.getChannelData(0).fill(value);
 	return buffer;

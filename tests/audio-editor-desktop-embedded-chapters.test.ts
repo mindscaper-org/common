@@ -200,7 +200,7 @@ async function mp3Fixture(): Promise<Buffer> {
 	} finally { session.close(); }
 }
 
-function atom(type: string, ...parts: Uint8Array[]): Uint8Array<ArrayBuffer> {
+function atom(type: string, ...parts: Uint8Array[]) {
 	const bytes = new Uint8Array(8 + parts.reduce((size, part) => size + part.length, 0));
 	new DataView(bytes.buffer).setUint32(0, bytes.length);
 	bytes.set(new TextEncoder().encode(type), 4);

@@ -25,7 +25,7 @@ function metadataEntry(filename: string, bytes: Uint8Array): ScapeArchiveEntry {
 	};
 }
 
-function archiveEntries(invalidMember: 'manifest.json' | 'project.json'): ScapeArchiveEntry[] {
+function archiveEntries(invalidMember: 'manifest.json' | 'project.json') {
 	const projectBytes = encoder.encode(JSON.stringify({
 		id: 'utf8-project', schemaFamily: 'soundscaper', schemaVersion: 1, title: 'X',
 	}));

@@ -184,7 +184,7 @@ function resultField(value: unknown, key: string): unknown {
 
 class ClosePort {
 	closes = 0;
-	postMessage(): void {}
-	on(): void {}
-	close(): void { this.closes += 1; }
+	postMessage() {}
+	on() {}
+	close() { this.closes += 1; }
 }

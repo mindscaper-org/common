@@ -347,7 +347,7 @@ function oneFramePcmChunks(chunkCount: number): Uint8Array {
 	return bytes;
 }
 
-async function overlappingArchive(): Promise<Blob> {
+async function overlappingArchive() {
 	const innerPayload = TEXT_ENCODER.encode('inner');
 	const innerZip = await writeZip([['inner.bin', innerPayload]]);
 	const innerBytes = new Uint8Array(await innerZip.arrayBuffer());
@@ -367,7 +367,7 @@ async function overlappingArchive(): Promise<Blob> {
 	return new Blob([bytes], { type: 'application/zip' });
 }
 
-async function writeZip(entries: readonly (readonly [string, Uint8Array])[]): Promise<Blob> {
+async function writeZip(entries: readonly (readonly [string, Uint8Array])[]) {
 	const output = new BlobWriter('application/zip');
 	const writer = new ZipWriter(output, { level: 0, useWebWorkers: false });
 	for (const [filename, bytes] of entries) {
@@ -376,7 +376,7 @@ async function writeZip(entries: readonly (readonly [string, Uint8Array])[]): Pr
 	return await writer.close();
 }
 
-async function rewriteArchive(input: Blob, level: number): Promise<Blob> {
+async function rewriteArchive(input: Blob, level: number) {
 	const reader = new ZipReader(new BlobReader(input), { useWebWorkers: false });
 	const entries = await reader.getEntries();
 	const writer = new ZipWriter(new BlobWriter('application/zip'), {

@@ -120,7 +120,7 @@ test('the Audacity confirmation exposes Cancel, Yes, and the prompt-level opt-ou
 	}
 });
 
-function buttonWithText(container: ReactTestElement, text: string): ReactTestElement {
+function buttonWithText(container: ReactTestElement, text: string) {
 	const button = [...container.querySelectorAll('button')]
 		.find((candidate) => candidate.textContent?.trim() === text);
 	assert.ok(button, `Expected a ${text} button.`);

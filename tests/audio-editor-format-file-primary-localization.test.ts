@@ -19,7 +19,7 @@ import { EDITOR_ENGLISH_COPY } from '../src/common/i18n/editor-copy-inventory.ts
 
 const german = { genericError: 'Fehlgeschlagen: {message}', unknownError: 'Unbekannter Fehler', importSummary: '{successes} importiert, {failures} fehlgeschlagen.',
 	...Object.fromEntries(Object.keys(FORMAT_FILE_FAILURE_COPY).map((key) => [`ui.formatFileFailure.${key}`, `Deutsche Erklärung ${key}`])) };
-async function failure(action: () => unknown | Promise<unknown>): Promise<Error> {
+async function failure(action: () => unknown | Promise<unknown>) {
 	try { await action(); } catch (error) { assert.ok(error instanceof Error); return error; }
 	throw new Error('Expected format admission to refuse the file.');
 }

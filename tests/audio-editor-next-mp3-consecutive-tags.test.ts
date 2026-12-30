@@ -24,7 +24,7 @@ import { assertPcmChannelsEqual } from './helpers/assert-pcm-samples.ts';
 import { createReviewedAudioCodecRuntime, useLocalAudioCodecPayloads } from './helpers/reviewed-audio-codec-runtime.ts';
 import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
-async function recording(): Promise<Uint8Array<ArrayBuffer>> {
+async function recording() {
 	const pcm = createFixtureSamples(48_001, (index) => Math.sin(index * .03) * .1);
 	return encodeDedicatedAudioPcm({ format: 'mp3', input: new Uint8Array(pcm.buffer), frameCount: pcm.length,
 		sampleRate: 48_000, channelCount: 1, settings: { bitrateKbps: 128 }, maximumOutputBytes: 1024 ** 2 },

@@ -141,7 +141,7 @@ type Harness = ReturnType<typeof harness>;
  * locale a committed translation catalog serves, in the order the picker
  * sorts their native names for an English visitor.
  */
-function expectedLocaleOptions(): string[] {
+function expectedLocaleOptions() {
 	const names = new Map<string, string>();
 	const routed = new Set(ROUTE_LOCALES.map((descriptor: { locale: string }) => descriptor.locale));
 	for (const tag of ['en', 'de', ...TRANSLATION_CATALOG_LOCALES]) {

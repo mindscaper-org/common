@@ -80,7 +80,7 @@ function project(revision: number) {
 	};
 }
 
-function installCanvasContext(counters: CompositorCounters): () => void {
+function installCanvasContext(counters: CompositorCounters) {
 	const prototype = ReactTestElement.prototype as unknown as Record<string, unknown>;
 	const prior = Object.getOwnPropertyDescriptor(prototype, 'getContext');
 	Object.defineProperty(prototype, 'getContext', {

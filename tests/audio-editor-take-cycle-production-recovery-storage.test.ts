@@ -313,7 +313,7 @@ async function assertTerminalRoots(
 	assert.equal(initialChunkTokens.some((token) => remaining.includes(token)), false);
 }
 
-async function readPcm(sources: SourceRepository, mediaId: string): Promise<number[][]> {
+async function readPcm(sources: SourceRepository, mediaId: string) {
 	const result: number[][] = [];
 	for await (const chunk of sources.chunks(mediaId)) result.push([...chunk.channels[0]]);
 	return result;

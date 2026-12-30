@@ -21,7 +21,7 @@ const edge: MixerEdgeV21 = { id: 'mono-assignment', kind: 'assignment', source: 
 
 function map(sourceWidth: number, declaredWidth: number, destinationWidth: number, channelMap = edge.channelMap) {
 	const created: Node[] = [];
-	const create = (): Node => { const node = new Node(); created.push(node); return node; };
+	const create = () => { const node = new Node(); created.push(node); return node; };
 	const context = { createGain: create, createChannelSplitter: create, createChannelMerger: create } as unknown as BaseAudioContext;
 	const input = new Node();
 	const output = applyChannelMap(context, [], input as unknown as AudioNode, sourceWidth, destinationWidth,

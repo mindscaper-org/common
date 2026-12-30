@@ -122,13 +122,13 @@ function copyValues(): object {
 	});
 }
 
-function topLevelMenu(menus: readonly MenuItem[], id: string): MenuItem {
+function topLevelMenu(menus: readonly MenuItem[], id: string) {
 	const menu = menus.find((candidate) => candidate.id === id);
 	assert.ok(menu, `Missing top-level menu ${id}.`);
 	return menu;
 }
 
-function menuItem(values: unknown, id: string): MenuItem {
+function menuItem(values: unknown, id: string) {
 	const item = findMenuItem(values as readonly MenuItem[], id);
 	assert.ok(item, `Missing menu item ${id}.`);
 	return item;

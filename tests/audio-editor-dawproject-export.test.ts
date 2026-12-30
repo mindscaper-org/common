@@ -76,13 +76,13 @@ function all(root: XmlElement, name: string) {
 	return [...walkXml(root)].filter((element) => element.name === name);
 }
 
-function named(root: XmlElement, elementName: string, name: string): XmlElement {
+function named(root: XmlElement, elementName: string, name: string) {
 	const element = all(root, elementName).find((candidate) => candidate.attributes.name === name);
 	assert.ok(element, `expected a ${elementName} named ${name}`);
 	return element;
 }
 
-function child(element: XmlElement, name: string): XmlElement {
+function child(element: XmlElement, name: string) {
 	const found = element.children.find((candidate) => candidate.name === name);
 	assert.ok(found, `expected a ${name} child of ${element.name}`);
 	return found;

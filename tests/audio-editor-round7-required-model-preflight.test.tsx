@@ -32,7 +32,7 @@ async function mounted(workflowId: AssistanceGuidedWorkflowId,
 		dom: ReturnType<typeof installReactTestDom>, installs: readonly string[], removals: readonly string[],
 		bridge: LocalModelManagerBridge,
 	) => Promise<void>, loseRecognizer = false, lostRecognizerId = PARAKEET.modelId,
-	loseAfterConfiguration = false): Promise<void> {
+	loseAfterConfiguration = false) {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as Element);
 	const scope = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
@@ -63,7 +63,7 @@ async function mounted(workflowId: AssistanceGuidedWorkflowId,
 		},
 		onAssistanceInstallProgress: () => () => undefined,
 	};
-	const unused = async (): Promise<never> => { throw new Error('This preflight test never runs inference.'); };
+	const unused = async () => { throw new Error('This preflight test never runs inference.'); };
 	let loseModel = loseRecognizer;
 	let modelReads = 0;
 	const runtime = loseRecognizer ? { ...rawBridgeFixture().api,

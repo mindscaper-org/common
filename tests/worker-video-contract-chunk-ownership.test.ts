@@ -27,7 +27,7 @@ const CONTRACTS = [
 	'imaging/image-geometry-v1.ts', 'imaging/image-geometry-plan-v1.ts', 'imaging/pixel-frame-contract-v1.ts',
 ];
 const contractPath = (name: string) => relative(ROOT, resolve(ROOT, 'src/common/editor', name)).split(sep).join('/');
-function owner(path: string): string | null {
+function owner(path: string) {
 	const matching = workerChunkGroups.filter(group => group.test instanceof RegExp && group.test.test(path))
 		.sort((first, second) => Number(second.priority) - Number(first.priority));
 	return typeof matching[0]?.name === 'string' ? matching[0].name : null;

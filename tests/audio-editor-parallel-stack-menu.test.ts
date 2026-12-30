@@ -11,7 +11,7 @@ import { organizeNativePreferences } from '../src/common/editor/ui/local-process
 import type { AssistanceMenuEntry } from '../src/common/editor/ui/assistance-task-catalog.ts';
 
 const preferences = { enabled: false, workerLimit: 'auto', pipelineFrames: 768 } as const;
-function find(items: readonly ParallelStackMenuItem[], id: string): ParallelStackMenuItem {
+function find(items: readonly ParallelStackMenuItem[], id: string) {
 	for (const item of items) {
 		if (item.id === id) return item;
 		if (item.items) {

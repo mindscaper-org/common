@@ -69,7 +69,7 @@ for (const retired of ['abort', 'superseded'] as const) test(`decoder preparatio
 	const started = deferred(), release = deferred(), ports = fixture(recording()), abort = new AbortController();
 	const arrayBuffer = Blob.prototype.arrayBuffer;
 	let held = false;
-	context.mock.method(Blob.prototype, 'arrayBuffer', async function(this: Blob): Promise<ArrayBuffer> {
+	context.mock.method(Blob.prototype, 'arrayBuffer', async function(this: Blob) {
 		// Header reads may be batched; fence the first physical decoder read.
 		if (!held) { held = true; started.resolve(); await release.promise; }
 		return arrayBuffer.call(this);

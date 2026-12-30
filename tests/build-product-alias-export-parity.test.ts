@@ -176,7 +176,7 @@ function importedNames(clause: string): { names: string[], opaque: boolean } {
 	return { names, opaque: false };
 }
 
-function moduleImports(text: string): ModuleImport[] {
+function moduleImports(text: string) {
 	const imports: ModuleImport[] = [];
 	for (const [, clause = '', specifier = ''] of text.matchAll(STATIC_IMPORT)) {
 		imports.push({ specifier, typeOnly: /^type\s/u.test(clause), ...importedNames(clause) });
@@ -192,7 +192,7 @@ function moduleImports(text: string): ModuleImport[] {
 }
 
 /** Every name a module makes importable, following `export * from` re-exports. */
-function moduleExports(file: string, seen = new Set<string>()): Set<string> {
+function moduleExports(file: string, seen = new Set<string>()) {
 	const names = new Set<string>();
 	if (seen.has(file) || !existsSync(file)) return names;
 	seen.add(file);

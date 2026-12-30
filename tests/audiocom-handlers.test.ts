@@ -21,7 +21,7 @@ function request(path: string, init: RequestInit = {}): Request {
 	return new Request(`https://soundscaper.org/api/audiocom/${path}`, { ...init, headers });
 }
 const json = (value: unknown, status = 200) => new Response(JSON.stringify(value), { status, headers: { 'Content-Type': 'application/json' } });
-async function session(): Promise<MemoryAudiocomOAuthRepository> {
+async function session() {
 	const repository = new MemoryAudiocomOAuthRepository();
 	repository.grants.set(GRANT, {
 		id: GRANT, user: { id: 'attempt', username: '' },

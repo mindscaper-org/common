@@ -32,7 +32,7 @@ function production(strip: StripMeterSnapshot['strip'] = { kind: 'master' }): St
 		channels: [{ label: 'L', peak: 0.8, rms: 0.4 }, { label: 'R', peak: 0, rms: 0 }] };
 }
 
-function channelPercentages(markup: string, property: string): number[] {
+function channelPercentages(markup: string, property: string) {
 	const parent = /data-meter-orientation="[^"]+" style="([^"]+)"/u.exec(markup)?.[1] ?? '';
 	return [...markup.matchAll(/<span class="kw-audio-editor__playback-meter-channel"[^>]*>/gu)].map(([span]) => {
 		const own = /style="([^"]+)"/u.exec(span)?.[1] ?? '';

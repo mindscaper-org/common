@@ -95,7 +95,7 @@ function pcm() { return [new Float32Array(4800).fill(.25), new Float32Array(4800
 function assertPcm(values: ReadonlyMap<string, number[][]>) {
 	assert.equal(values.size, 1); assertPcmChannelsEqual([...values.values()][0], pcm().map(channel => [...channel]));
 }
-function assignment(project: SoundscaperProject, sourceName: string, destinationName: string): void {
+function assignment(project: SoundscaperProject, sourceName: string, destinationName: string) {
 	const endpoint = (name: string) => {
 		if (name === '$master') return { kind: 'master' as const };
 		const track = project.tracks.find(track => track.name === name); if (track) return { kind: 'track' as const, id: track.id };

@@ -8,7 +8,7 @@ import { createProjectImportService } from './helpers/project-import-runtime-fix
 import { libsndfileRifxSamples } from './helpers/libsndfile-rifx-fixture.ts';
 
 const encoder = new TextEncoder();
-function chunk(id: string, body: Uint8Array): Uint8Array<ArrayBuffer> {
+function chunk(id: string, body: Uint8Array) {
 	const bytes = new Uint8Array(8 + body.length + body.length % 2);
 	bytes.set(encoder.encode(id));
 	new DataView(bytes.buffer).setUint32(4, body.length, false);

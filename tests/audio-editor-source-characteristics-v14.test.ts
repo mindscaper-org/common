@@ -84,7 +84,7 @@ function currentSourceProject(characteristics: unknown = REPORTED) {
 	return sourceProject(characteristics);
 }
 
-function persistedCharacteristics(project: Record<string, unknown>): Record<string, unknown> {
+function persistedCharacteristics(project: Record<string, unknown>) {
 	const sources = project.sources as readonly Record<string, unknown>[];
 	return sources[0].characteristics as Record<string, unknown>;
 }

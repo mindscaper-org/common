@@ -9,7 +9,7 @@ import { createFixture } from './helpers/native-project-service-fixture.ts';
 for (const isDesktop of [false, true]) test(`cloud archive delivery bypasses local pickers and keeps local save state (desktop: ${isDesktop})`, async () => {
 	const fixture = createFixture();
 	fixture.state.saveState = 'dirty';
-	const unexpected = async (): Promise<never> => { throw new Error('Unexpected local save'); };
+	const unexpected = async () => { throw new Error('Unexpected local save'); };
 	const service = createNativeProjectService({ ...fixture.runtime,
 		fileService: { ...fixture.runtime.fileService, isDesktop, chooseSaveTarget: unexpected, saveFile: unexpected },
 		requestAup4FileHandle: unexpected,
@@ -29,7 +29,7 @@ for (const isDesktop of [false, true]) test(`cloud archive delivery bypasses loc
 });
 
 test('buffered audio delivery sends bytes to its callback and never asks for a local destination', async () => {
-	const unexpected = async (): Promise<never> => { throw new Error('Unexpected local save'); };
+	const unexpected = async () => { throw new Error('Unexpected local save'); };
 	const service = { createDownload: unexpected, saveFile: unexpected };
 	const blob = new Blob(['mix']);
 	let delivered: unknown;

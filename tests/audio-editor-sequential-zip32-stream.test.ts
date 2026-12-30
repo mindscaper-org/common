@@ -337,7 +337,7 @@ test('sequential ZIP32 abort is idempotent and surfaces a sink abort failure', a
 function customBlob(
 	byteLength: number,
 	reader: Pick<ReadableStreamDefaultReader<Uint8Array>, 'read' | 'cancel' | 'releaseLock'>,
-): Blob {
+) {
 	const blob = new Blob();
 	Object.defineProperty(blob, 'size', { configurable: true, value: byteLength });
 	Object.defineProperty(blob, 'stream', {

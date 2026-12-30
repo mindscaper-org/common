@@ -273,7 +273,7 @@ function rendererScope(session: MainSession): Record<string, unknown> {
 }
 
 /** Reports the base an earlier reader saw, so main arbitrates the losing publication. */
-function staleBaseScope(session: MainSession, projectSha256: string): Record<string, unknown> {
+function staleBaseScope(session: MainSession, projectSha256: string) {
 	const scope = rendererScope(session) as {
 		soundscaperProjectLibraryDesktop: { v1: Record<string, unknown> };
 	};

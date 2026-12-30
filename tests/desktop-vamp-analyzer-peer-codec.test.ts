@@ -42,7 +42,7 @@ test('the M5A1 PCM codec reserves framing overhead at the public raw-PCM boundar
 	assert.throws(() => writeVampAnalyzerPcm(oversizedWriter, maximumPublicChunk), /transport frame/iu);
 });
 
-function processRequestWriter(): VampPeerWriter {
+function processRequestWriter() {
 	const writer = new VampPeerWriter();
 	writer.byte(VAMP_PEER_VERSION);
 	writer.byte(VAMP_PEER_OPERATION.process);

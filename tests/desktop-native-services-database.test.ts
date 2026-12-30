@@ -308,7 +308,7 @@ function uniqueJobId() {
 	return jobCounter.toString(16).padStart(40, '0');
 }
 
-function open(): DatabaseSync {
+function open() {
 	const database = new DatabaseSync(':memory:');
 	initializeFramescaperNativeServicesDatabase(database);
 	return database;
@@ -358,7 +358,7 @@ function insertRecord(database: DatabaseSync, record: NativeQueueRecordV2) {
 	});
 }
 
-function insertJob(database: DatabaseSync, overrides: Record<string, unknown>): void {
+function insertJob(database: DatabaseSync, overrides: Record<string, unknown>) {
 	const row = {
 		jobId: JOB,
 		recordVersion: 2,

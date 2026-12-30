@@ -269,7 +269,7 @@ function rendererRequest(
 	};
 }
 
-function rendererBridge(): LocalAssistanceBridge {
+function rendererBridge() {
 	const bridge = resolveLocalAssistanceBridge({ localAssistance: {
 		models: async () => [],
 		createJob: async () => ({ contractVersion: 1, jobId: JOB_ID }),

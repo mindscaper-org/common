@@ -13,7 +13,7 @@ import type { ClipTransformProject } from '../src/common/editor/controller/clip-
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 type Data = Record<string, unknown>;
-function records(value: unknown): Data[] {
+function records(value: unknown) {
 	assert.ok(Array.isArray(value));
 	return value.map((item: unknown) => { assert.ok(item && typeof item === 'object' && !Array.isArray(item)); return item as Data; });
 }
@@ -41,7 +41,7 @@ test('linked edge-trim planning indexes each video companion once for all select
 	const project = LINKED_PROJECT;
 	let visits = 0;
 	const original = Array.prototype.filter;
-	Array.prototype.filter = function<T>(this: T[], predicate: (value: T, index: number, array: T[]) => unknown, receiver?: unknown): T[] {
+	Array.prototype.filter = function<T>(this: T[], predicate: (value: T, index: number, array: T[]) => unknown, receiver?: unknown) {
 		const measured = new Error().stack?.includes('frameCanonicalLinkedVideoCompanions');
 		return original.call(this, measured ? (value, index, array) => { visits++; return predicate.call(receiver, value, index, array); } : predicate, receiver) as T[];
 	};
@@ -82,7 +82,7 @@ test('actual multi-track slip preview checks each participant track without repe
 		getTimingViews: resolveVideoSourceTimingViews, editingBlocked: () => false, commit: () => assert.fail('Preview must not commit') });
 	let visits = 0;
 	const original = Array.prototype.find;
-	Array.prototype.find = function<T>(this: T[], predicate: (value: T, index: number, array: T[]) => unknown, receiver?: unknown): T | undefined {
+	Array.prototype.find = function<T>(this: T[], predicate: (value: T, index: number, array: T[]) => unknown, receiver?: unknown) {
 		const measured = new Error().stack?.includes('preflightParticipants');
 		return original.call(this, measured ? (value, index, array) => { visits++; return predicate.call(receiver, value, index, array); } : predicate, receiver) as T | undefined;
 	};

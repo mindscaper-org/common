@@ -368,7 +368,7 @@ function coordinatorFixture(options: Readonly<{ historyLimit?: number }> = {}) {
 	return fixture;
 }
 
-function projectFixture(): SoundscaperProject {
+function projectFixture() {
 	const liveSource = createAudioSource({
 		id: 'voice-live', storageKey: 'pcm:voice-live', contentSha256: LIVE_DIGEST,
 		frameCount: 512, channelCount: 2, sampleRate: 48_000, originalSampleRate: 48_000,

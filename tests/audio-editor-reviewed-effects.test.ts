@@ -397,7 +397,7 @@ test('realtime host uses its static source and prevalidated catalog module', asy
 type FakeWorkerEvent = Readonly<{ data?: unknown; error?: unknown; message?: string }>;
 type FakeWorkerListener = (event: FakeWorkerEvent) => void;
 
-function runtimeWorkerPort(): FakeWorkerPort {
+function runtimeWorkerPort() {
 	const runtime = createReviewedEffectWorkerRuntime();
 	return new FakeWorkerPort((message, currentPort) => {
 		queueMicrotask(() => {

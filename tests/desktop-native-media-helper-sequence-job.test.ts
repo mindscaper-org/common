@@ -8,7 +8,6 @@ import { join } from 'node:path';
 import test from 'node:test';
 
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
-import type { FramescaperMediaHostDescriptor } from '../desktop/framescaper-media-host-payload.ts';
 import type { HelperDataPlaneBinding } from '../desktop/helper-data-plane.ts';
 import { sendHelperDataPlaneFile, type HelperDataPlaneIoPort } from '../desktop/helper-data-plane-io.ts';
 import {
@@ -135,7 +134,7 @@ function sequencePlan() {
 	};
 }
 
-async function mediaHostDescriptor(directory: string): Promise<FramescaperMediaHostDescriptor> {
+async function mediaHostDescriptor(directory: string) {
 	const path = join(directory, 'framescaper-media-host');
 	const bytes = Buffer.from('synthetic executable');
 	await writeFile(path, bytes, { mode: 0o700 });
@@ -158,7 +157,7 @@ async function identity(path: string) {
 	const details = await lstat(path);
 	return Object.freeze({ dev: details.dev, ino: details.ino });
 }
-async function missing(path: string): Promise<boolean> {
+async function missing(path: string) {
 	try { await lstat(path); return false; }
 	catch (error) { if ((error as NodeJS.ErrnoException).code === 'ENOENT') return true; throw error; }
 }
@@ -179,7 +178,7 @@ class Port extends EventEmitter implements HelperDataPlaneIoPort {
 	}
 }
 
-function portPair(): readonly [Port, Port] {
+function portPair() {
 	const left = new Port(); const right = new Port();
 	left.peer = right; right.peer = left;
 	return [left, right] as const;

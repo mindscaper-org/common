@@ -101,7 +101,7 @@ async function callback(
 	repository: MemoryFreesoundOAuthRepository,
 	started: StartedOAuth,
 	fetchImpl: typeof fetch,
-): Promise<Response> {
+) {
 	const state = new URL(started.authorizeUrl).searchParams.get('state');
 	assert(state);
 	return handleFreesoundOAuthCallbackRequest(context(new Request(

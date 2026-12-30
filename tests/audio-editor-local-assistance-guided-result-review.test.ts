@@ -116,7 +116,7 @@ function jsonBlob(value: unknown, slotId: string) {
 	});
 }
 
-function enhancementWorkflow(): AssistanceWorkflowV1 {
+function enhancementWorkflow() {
 	const stageId = 'enhance-dialogue';
 	const model = { bindingVersion: 1 as const, stageId, slotId: 'enhancer',
 		modelId: 'deepfilternet3', version: '3.0.6', artifactSha256s: ['03'.repeat(32)] };
@@ -128,7 +128,7 @@ function enhancementWorkflow(): AssistanceWorkflowV1 {
 	});
 }
 
-function beatWorkflow(publishBeatLabels: boolean, applyTempoMap: boolean): AssistanceWorkflowV1 {
+function beatWorkflow(publishBeatLabels: boolean, applyTempoMap: boolean) {
 	const first = workflowClaim('input', 'track-beats', 'audio', 1);
 	const beatGrid = workflowClaim('output', 'track-beats', 'beat-grid', 2);
 	return assistanceWorkflowFixture({

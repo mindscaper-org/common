@@ -297,7 +297,7 @@ test('frequency projection rejects mismatched or malformed analysis data', () =>
 	}), /source frame count/);
 });
 
-function summaryChannel(rendering: WaveformRendering): SummaryWaveformChannel {
+function summaryChannel(rendering: WaveformRendering) {
 	assert.equal(rendering.mode, 'summary');
 	return rendering.channels[0] as SummaryWaveformChannel;
 }

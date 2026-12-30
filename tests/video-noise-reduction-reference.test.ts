@@ -13,7 +13,7 @@ const GRAY = [40,40,40,255,100,100,100,255,160,160,160,255];
 const CHROMA = [110,110,150,255,130,130,90,255,110,110,150,255];
 const limits = { maximumSidePixels: 32, maximumPixels: 1024, maximumBytes: 4096 };
 
-async function actual(source: readonly number[], width: number, params: NoiseReductionReferenceControlsV1, enabled = true): Promise<number[]> {
+async function actual(source: readonly number[], width: number, params: NoiseReductionReferenceControlsV1, enabled = true) {
 	const pixels = new Uint8Array(source); let borrowed: Uint8Array | undefined, deliveries = 0;
 	const result = await withNoiseReductionPixelFrameV1({ frame: { descriptor: { schemaVersion: 1, width, height: source.length / (4 * width),
 		sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' }, pixels }, effect: { id: 'reference', type: 'noise-reduction-v1', enabled, params } },
@@ -115,7 +115,7 @@ test('ordered repeated stages compare fresh original neighborhoods and release e
 	assert.notDeepEqual(expected, reverse, 'the bounded fixture distinguishes authored operation order');
 });
 
-function fixture(width: number, height: number): number[] {
+function fixture(width: number, height: number) {
 	const palette = [[0,0,0], [255,255,255], [255,0,0], [0,255,0], [0,0,255], [73,128,219], [99,100,101], [130,110,90]];
 	const alpha = [0,1,127,175,254,255]; let seed = width * 8191 + height;
 	return createFixtureArray(width * height, (index) => {

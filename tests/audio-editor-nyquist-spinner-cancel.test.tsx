@@ -16,7 +16,7 @@ interface Fixture {
 	blur(): Promise<void>;
 }
 
-async function withField(check: (fixture: Fixture) => Promise<void>): Promise<void> {
+async function withField(check: (fixture: Fixture) => Promise<void>) {
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previous = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;

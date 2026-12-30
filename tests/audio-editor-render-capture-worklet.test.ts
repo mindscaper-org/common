@@ -144,7 +144,7 @@ test('realtime capture zero-fills missing explicit input channels', () => {
 	});
 });
 
-function captureMessages(processor: RenderCaptureProcessor): WorkletMessage[] {
+function captureMessages(processor: RenderCaptureProcessor) {
 	const messages: WorkletMessage[] = [];
 	processor.port.postMessage = (message: WorkletMessage) => { messages.push(message); };
 	return messages;

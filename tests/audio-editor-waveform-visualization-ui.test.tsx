@@ -220,7 +220,7 @@ function menuInput(
 	};
 }
 
-function requiredItem(items: readonly MenuItem[] | undefined, id: string): MenuItem {
+function requiredItem(items: readonly MenuItem[] | undefined, id: string) {
 	const item = items?.find((candidate) => candidate.id === id);
 	assert.ok(item, `Expected menu item ${id}`);
 	return item;
@@ -232,13 +232,13 @@ function actionId(item: MenuItem) {
 		: null;
 }
 
-function requiredAction(items: readonly MenuItem[] | undefined, id: string): MenuItem {
+function requiredAction(items: readonly MenuItem[] | undefined, id: string) {
 	const item = items?.find((candidate) => actionId(candidate) === id);
 	assert.ok(item, `Expected menu action ${id}`);
 	return item;
 }
 
-function input(root: ReactTestElement, label: string): ReactTestElement {
+function input(root: ReactTestElement, label: string) {
 	const candidate = root.querySelectorAll('input')
 		.find((element) => element.getAttribute('aria-label') === label);
 	assert.ok(candidate, `Expected input ${label}`);

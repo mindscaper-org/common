@@ -10,7 +10,7 @@ import { aacLcM4a48_000Fixture } from './helpers/os-audio-codec-fixtures.ts';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
 import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
-async function withNativeAacFixture(body: (seen: { packets: number; constructors: number; closedData: number; closedDecoders: number; flushes: number }) => Promise<void>, supported = true): Promise<void> {
+async function withNativeAacFixture(body: (seen: { packets: number; constructors: number; closedData: number; closedDecoders: number; flushes: number }) => Promise<void>, supported = true) {
 	const seen = { packets: 0, constructors: 0, closedData: 0, closedDecoders: 0, flushes: 0 };
 	const previous = new Map(['AudioDecoder', 'AudioData', 'EncodedAudioChunk'].map(name => [name, Object.getOwnPropertyDescriptor(globalThis, name)]));
 	class FixtureData {
@@ -22,8 +22,8 @@ async function withNativeAacFixture(body: (seen: { packets: number; constructors
 			this.sample = new AudioSample({ format: this.format, sampleRate: this.sampleRate, numberOfChannels: this.numberOfChannels,
 				timestamp: timestamp / 1e6, data: createFixtureSamples(2048, (index) => firstFrame + index % 1024) });
 		}
-		copyTo(destination: AllowSharedBufferSource, options: AudioDataCopyToOptions): void { this.sample.copyTo(destination, options); }
-		close(): void { if (!this.closed) { this.closed = true; this.sample.close(); seen.closedData++; } }
+		copyTo(destination: AllowSharedBufferSource, options: AudioDataCopyToOptions) { this.sample.copyTo(destination, options); }
+		close() { if (!this.closed) { this.closed = true; this.sample.close(); seen.closedData++; } }
 	}
 	class FixtureChunk {
 		readonly type: EncodedAudioChunkType; readonly timestamp: number; readonly duration: number | null; readonly byteLength: number;
@@ -50,7 +50,7 @@ async function withNativeAacFixture(body: (seen: { packets: number; constructors
 	}
 }
 
-async function encodedFixture(sourceFrames: number, options: { metadata?: string | null; packets?: number; offset?: number } = {}): Promise<Blob> {
+async function encodedFixture(sourceFrames: number, options: { metadata?: string | null; packets?: number; offset?: number } = {}) {
 	const canary = new Input({ source: new BufferSource(aacLcM4a48_000Fixture()), formats: [MP4] });
 	try {
 		const track = await canary.getPrimaryAudioTrack();
@@ -76,7 +76,7 @@ async function encodedFixture(sourceFrames: number, options: { metadata?: string
 	} finally { canary.dispose(); }
 }
 
-async function negativeEditList(blob: Blob): Promise<Blob> {
+async function negativeEditList(blob: Blob) {
 	const bytes = new Uint8Array(await blob.arrayBuffer());
 	const view = new DataView(bytes.buffer);
 	const find = (start: number, end: number, type: string) => {

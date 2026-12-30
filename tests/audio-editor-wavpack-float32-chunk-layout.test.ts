@@ -103,7 +103,7 @@ test('unaligned WavPack word layout preserves overlapping stereo views', () => {
 	assert.deepEqual(readWords(planarFloat32Chunk(storage, 1, 2, 2)), [1, 2, 10, 20]);
 });
 
-function words(values: readonly number[]): Uint8Array<ArrayBuffer> {
+function words(values: readonly number[]) {
 	const output = new Uint8Array(values.length * Uint32Array.BYTES_PER_ELEMENT);
 	writeWords(output, values);
 	return output;
@@ -115,7 +115,7 @@ function writeWords(output: Uint8Array, values: readonly number[]) {
 	values.forEach((value, index) => { view.setUint32(index * Uint32Array.BYTES_PER_ELEMENT, value, true); });
 }
 
-function readWords(input: Uint8Array): number[] {
+function readWords(input: Uint8Array) {
 	const view = dataViewOf(input);
 	return createFixtureArray(input.byteLength / Uint32Array.BYTES_PER_ELEMENT, (index) => view.getUint32(index * Uint32Array.BYTES_PER_ELEMENT, true),
 	);

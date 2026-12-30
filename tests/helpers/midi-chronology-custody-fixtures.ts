@@ -28,7 +28,7 @@ export function programMidi(delta: number, division = 480): Uint8Array<ArrayBuff
 }
 
 export function panicMidi(delta: number): Uint8Array<ArrayBuffer> {
-	function variable(value: number): number[] {
+	function variable(value: number) {
 		const bytes = [value & 127];
 		for (value = Math.floor(value / 128); value; value = Math.floor(value / 128)) bytes.unshift((value & 127) | 128);
 		return bytes;

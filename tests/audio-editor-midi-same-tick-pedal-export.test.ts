@@ -5,7 +5,7 @@ import test from 'node:test';
 import { parseMidiFile } from '../src/common/editor/midi-file.ts';
 import { midiServiceFixture } from './helpers/midi-service-fixture.ts';
 
-function file(events: readonly number[]): Uint8Array<ArrayBuffer> {
+function file(events: readonly number[]) {
 	const track = [...events, 0, 255, 47, 0];
 	return Uint8Array.from([77, 84, 104, 100, 0, 0, 0, 6, 0, 0, 0, 1, 1, 224,
 		77, 84, 114, 107, 0, 0, track.length >> 8, track.length & 255, ...track]);

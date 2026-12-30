@@ -93,7 +93,7 @@ test('global take identity checks consume admitted collections directly', () => 
 		this: unknown[],
 		callback: (entry: unknown, index: number, entries: unknown[]) => Result,
 		thisArg?: unknown,
-	): Result[] {
+	) {
 		const result = Reflect.apply(map, this, [callback, thisArg]);
 		if (Object.isFrozen(this) && this.some(entry => entry && typeof entry === 'object' && 'id' in entry)
 			&& result.every(id => typeof id === 'string')) identityArrays++;
@@ -182,7 +182,7 @@ test('take document admission validates inventory from its existing data snapsho
 	let copies = 0;
 	Array.prototype.map = function <Value, Result>(
 		this: Value[], select: (value: Value, index: number, array: Value[]) => Result, thisArg?: unknown,
-	): Result[] {
+	) {
 		if (inventory.has(this[0])) copies++;
 		return Reflect.apply(map, this, [select, thisArg]) as Result[];
 	};

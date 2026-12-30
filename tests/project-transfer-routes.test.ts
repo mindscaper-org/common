@@ -84,7 +84,7 @@ after(async () => {
  * new product route appears - the route arrives here on its own, and the COOP
  * rule it has no match in `public/_headers` for fails the test that matters.
  */
-function emittedDocumentPaths(): Promise<readonly string[]> {
+function emittedDocumentPaths() {
 	emittedDocuments ??= (async () => {
 		const outputRoot = await allocateTestTempDirectory('scape-transfer-documents-');
 		emittedRoot = outputRoot;
@@ -102,7 +102,7 @@ function emittedDocumentPaths(): Promise<readonly string[]> {
 }
 
 /** Served paths of every `index.html` under `directory`, depth first. */
-async function collectDocumentPaths(root: string, directory: string): Promise<string[]> {
+async function collectDocumentPaths(root: string, directory: string) {
 	const paths: string[] = [];
 	for (const entry of await readdir(directory, { withFileTypes: true })) {
 		if (entry.isDirectory()) {
@@ -348,7 +348,7 @@ async function writeIndexFixture(outputRoot: string) {
  * assertions below run over that, from the same generated root the emitted
  * document paths come from.
  */
-async function composedHeaders(): Promise<string> {
+async function composedHeaders() {
 	await emittedDocumentPaths();
 	assert.ok(emittedRoot, 'the route generator produced no output root');
 	return readFile(join(emittedRoot, '_headers'), 'utf8');

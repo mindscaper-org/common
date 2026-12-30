@@ -422,7 +422,7 @@ function clipFixture(overrides: Readonly<Record<string, unknown>> = {}) {
 	};
 }
 
-function audioBufferFixture(): AudioBuffer {
+function audioBufferFixture() {
 	const channel = createFixtureSamples(4_000, (index) => index / 4_000);
 	return {
 		length: channel.length,

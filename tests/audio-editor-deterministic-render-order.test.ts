@@ -239,7 +239,7 @@ test('AUP4 overlap lanes use code-unit order and equal clips remain drop-ins', (
 	assert.deepEqual(byId.get('alpha-clip')?.envelope, []);
 });
 
-function twoAudioTrackOptions(): Record<string, unknown> {
+function twoAudioTrackOptions() {
 	const options = framescaperV20Options();
 	const sources = options.sources as Record<string, unknown>[];
 	const clips = options.clips as Record<string, unknown>[];
@@ -265,7 +265,7 @@ function twoAudioTrackOptions(): Record<string, unknown> {
 	return options;
 }
 
-function twoVideoSourceOptions(): Record<string, unknown> {
+function twoVideoSourceOptions() {
 	const options = framescaperV20Options();
 	const sources = options.sources as Record<string, unknown>[];
 	const clips = options.clips as Record<string, unknown>[];

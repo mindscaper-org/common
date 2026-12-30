@@ -9,7 +9,7 @@ import { createNativeProjectService } from '../src/common/editor/controller/docu
 import { validateCurrentAudioEditorProject } from '../src/common/editor/project-current.ts';
 import { createFixture } from './helpers/native-project-service-fixture.ts';
 
-function referenceTimeline(): string {
+function referenceTimeline() {
 	const referenceRoot = resolve(import.meta.dirname, '../vendor/interchange-conformance');
 	return execFileSync(interchangePythonExecutable({ referenceRoot }), ['-c', `
 import opentimelineio as otio

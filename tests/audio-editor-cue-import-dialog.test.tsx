@@ -186,7 +186,7 @@ test('confirming a CUE destination cannot dispatch into a reopened activation be
 	}
 });
 
-function buttonWithText(root: ReactTestElement, text: string): ReactTestElement {
+function buttonWithText(root: ReactTestElement, text: string) {
 	const button = root.querySelectorAll('button').find((candidate) => candidate.textContent === text);
 	assert.ok(button, `Missing button ${text}`);
 	const props = reactProps(button);

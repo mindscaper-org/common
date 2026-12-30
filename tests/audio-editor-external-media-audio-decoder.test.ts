@@ -12,7 +12,7 @@ import { decodeImportedVideoAudio } from '../src/common/editor/controller/import
 
 const samples = Float32Array.of(0.25, -0.5, 0.75, 0);
 const source = { kind: 'audio', id: 'audio', name: 'source.wav', sampleRate: 48_000, channelCount: 1, frameCount: 4, chunkFrames: 4 };
-const refuse = async (): Promise<never> => { throw new Error('Unexpected codec decode.'); };
+const refuse = async () => { throw new Error('Unexpected codec decode.'); };
 
 test('external WAV audio rebuilds the exact samples using the maintained PCM reader', async () => {
 	const decode = createExternalMediaAudioDecoder({ decodeNative: refuse, decodeCodec: refuse });

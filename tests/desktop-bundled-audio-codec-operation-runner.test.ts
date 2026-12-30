@@ -51,7 +51,7 @@ class FakeChild implements BundledAudioCodecChild {
 	emitExit(code: number | null): void { for (const listener of this.#exits) listener(code); }
 }
 
-async function scratch(context: TestContext): Promise<string> {
+async function scratch(context: TestContext) {
 	const root = await createTestTempDirectory(context, 'soundscaper-bundled-runner-');
 	return root;
 }

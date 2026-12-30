@@ -13,7 +13,7 @@ async function imported(file: File) {
 	assert.ok(validateAudioEditorProjectV17(fixture.project()));
 	return fixture;
 }
-async function exported(fixture: Awaited<ReturnType<typeof imported>>): Promise<string> {
+async function exported(fixture: Awaited<ReturnType<typeof imported>>) {
 	await fixture.service.exportFile('allegro');
 	const text = fixture.saves[0]?.text;
 	assert.ok(typeof text === 'string');

@@ -47,7 +47,7 @@ export function nightlyKeyingGeneratedEntry(source: string, specPath: string): s
 	return entries[0];
 }
 
-function readEntry(value: Expression, specPath: string): string {
+function readEntry(value: Expression, specPath: string) {
 	if (!isCallExpression(value) || !isIdentifier(value.expression) || value.expression.text !== 'fileURLToPath'
 		|| value.arguments.length !== 1) throw new TypeError('The generated keying entry requires fileURLToPath.');
 	const url = value.arguments[0];

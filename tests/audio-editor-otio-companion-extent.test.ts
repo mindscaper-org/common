@@ -12,7 +12,7 @@ import { createFixture } from './helpers/native-project-service-fixture.ts';
 
 const SAMPLE_RATE = 48_000;
 
-function timeline(withEarlierCut = false): File {
+function timeline(withEarlierCut = false) {
 	const clip = { id: 'cut', kind: 'audio', sourceId: 'media', title: 'Phrase', timelineStartFrame: 24_000, durationFrames: 24_000, sourceStartFrame: 12_000 };
 	const earlier = { ...clip, id: 'lead', title: 'Lead', timelineStartFrame: 0, durationFrames: 3_000, sourceStartFrame: 1_000 };
 	const clips = withEarlierCut ? [earlier, clip] : [clip];

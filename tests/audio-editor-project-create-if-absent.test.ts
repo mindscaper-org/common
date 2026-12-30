@@ -221,7 +221,7 @@ async function repositoryFixture(
 		if (indexedDB) indexedDB.seedRecord(databaseName, storeName, value);
 		else memory[storeName].set(String(value.key ?? value.id ?? value.sourceId), value);
 	};
-	const stored = (storeName: 'sources' | 'mediaAssets'): Record<string, unknown> | null => {
+	const stored = (storeName: 'sources' | 'mediaAssets') => {
 		const value = indexedDB
 			? indexedDB.records(databaseName, storeName)[0]
 			: memory[storeName].get(STORAGE_KEY);

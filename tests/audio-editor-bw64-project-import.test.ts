@@ -338,7 +338,7 @@ function projectImportFixture(descriptor: ReturnType<typeof bw64Descriptor>, pro
 	return { commands, runtime, writtenChannels };
 }
 
-function batchChildren(command: unknown): readonly TestCommand[] {
+function batchChildren(command: unknown) {
 	const candidate = command as TestCommand;
 	return candidate?.type === 'batch' ? candidate.commands ?? [] : [candidate];
 }

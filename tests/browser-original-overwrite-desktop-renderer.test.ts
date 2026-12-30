@@ -70,7 +70,7 @@ test('a supplied overwrite renderer uses its own response policy and survives cl
 	assert.equal(await readFile(join(renderer, 'index.html'), 'utf8'), '<title>Packaged Framescaper</title>');
 });
 
-async function createFixture(context: TestContext): Promise<{ root: string; module: RendererModule }> {
+async function createFixture(context: TestContext) {
 	const root = await createTestTempDirectory(context, 'overwrite-renderer-payload-');
 	for (const file of [
 		'tests/browser/helpers/original-overwrite-desktop-video.js',

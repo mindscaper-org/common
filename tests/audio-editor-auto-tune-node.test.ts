@@ -11,7 +11,7 @@ import { MockAudioBuffer, MockAudioContext } from './helpers/mock-audio-context.
 import { MockAudioWorkletNode, createRackProject } from './helpers/audio-editor-runtime-harness.js';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
 
-function installGlobal(name: string, value: unknown): () => void {
+function installGlobal(name: string, value: unknown) {
 	const descriptor = Object.getOwnPropertyDescriptor(globalThis, name);
 	Object.defineProperty(globalThis, name, { configurable: true, writable: true, value });
 	return () => {
@@ -22,7 +22,7 @@ function installGlobal(name: string, value: unknown): () => void {
 test('Auto-Tune preparation coalesces loads, retries failures, and admits every rack scope only when active', async () => {
 	const bytes = await readFile(new URL('../src/common/editor/staffpad/staffpad.wasm', import.meta.url));
 	let fetches = 0;
-	const restoreFetch = installGlobal('fetch', (): Promise<Response> => { fetches++; return Promise.resolve(new Response(bytes)); });
+	const restoreFetch = installGlobal('fetch', () => { fetches++; return Promise.resolve(new Response(bytes)); });
 	const restoreNode = installGlobal('AudioWorkletNode', MockAudioWorkletNode);
 	try {
 		const context = new MockAudioContext();

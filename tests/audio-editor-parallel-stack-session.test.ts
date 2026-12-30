@@ -33,7 +33,7 @@ class WorkerPort extends Port {
 	terminate(): void { this.terminated = true; }
 }
 
-function project(): EngineProject {
+function project() {
 	const strip = (id: string) => ({ id, name: id, color: '', gain: 1, pan: 0,
 		mute: false, solo: false, collapsed: false, effectsActive: true, effects: [], channelCount: 2 });
 	const edge = (id: string, source: object, destination: object) => ({

@@ -27,11 +27,11 @@ class DelayedShareCache {
 	private delayed = false;
 	constructor(private readonly failFirstBody: boolean) {}
 
-	async match(url: string): Promise<Response | undefined> {
+	async match(url: string) {
 		return this.entries.get(url)?.clone();
 	}
 
-	async put(url: string, response: Response): Promise<void> {
+	async put(url: string, response: Response) {
 		this.entries.set(url, response.clone());
 		if (!this.delayed && url.endsWith('/0')) {
 			this.delayed = true;
@@ -41,22 +41,22 @@ class DelayedShareCache {
 		}
 	}
 
-	async delete(url: string): Promise<boolean> {
+	async delete(url: string) {
 		return this.entries.delete(url);
 	}
 
-	async keys(): Promise<Request[]> {
+	async keys() {
 		return [...this.entries.keys()].map((url) => new Request(`${ORIGIN}${url}`));
 	}
 }
 
-function request(name: string, contents: string): Request {
+function request(name: string, contents: string) {
 	const data = new FormData();
 	data.append('media', new File([contents], name, { type: 'audio/wav' }));
 	return new Request(`${ORIGIN}/share-target`, { method: 'POST', body: data });
 }
 
-async function overlappingShares(handler: ShareHandler, failFirstBody = false): Promise<void> {
+async function overlappingShares(handler: ShareHandler, failFirstBody = false) {
 	const cache = new DelayedShareCache(failFirstBody);
 	const cacheStorage = { open: async () => cache };
 	let tokenNumber = 0;

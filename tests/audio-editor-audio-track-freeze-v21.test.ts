@@ -528,7 +528,7 @@ function sidechain(id: string, targetTrackId: string, effectId: string) {
 	};
 }
 
-function trackById(project: Readonly<Record<string, unknown>>, id: string): Record<string, unknown> {
+function trackById(project: Readonly<Record<string, unknown>>, id: string) {
 	const tracks = project.tracks as readonly Record<string, unknown>[];
 	const track = tracks.find((candidate) => candidate.id === id);
 	assert.ok(track);

@@ -54,7 +54,7 @@ async function dialogFixture(context: TestContext) {
 	};
 }
 
-const sessionRequest = (signal: AbortSignal = new AbortController().signal): SesxBrowserMediaRequest => ({
+const sessionRequest = (signal = new AbortController().signal): SesxBrowserMediaRequest => ({
 	fileName: 'Session.sesx', missingNames: ['Audio/Voice.wav'], signal,
 });
 

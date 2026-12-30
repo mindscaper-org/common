@@ -7,7 +7,7 @@ import React, { act } from 'react';
 import { NumberStepper } from '../vendor/audacity-design-system/components/src/NumberStepper/NumberStepper.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 
-async function stepValue(value: string, direction: 'up' | 'down', min?: number, max?: number): Promise<string> {
+async function stepValue(value: string, direction: 'up' | 'down', min?: number, max?: number) {
 	const dom = installReactTestDom();
 	const emitted: string[] = [];
 	const { createRoot } = await import('react-dom/client');

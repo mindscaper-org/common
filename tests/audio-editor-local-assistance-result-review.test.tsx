@@ -337,7 +337,7 @@ async function reviewBytes(
 	role: 'voice-activity' | 'speaker-turns' | 'shot-boundaries'
 		| 'word-alignment' | 'audio-tags' | 'beat-grid',
 	bytes: Uint8Array,
-): Promise<LocalAssistanceOutputReview> {
+) {
 	const buffer = new ArrayBuffer(bytes.byteLength);
 	new Uint8Array(buffer).set(bytes);
 	const body = new Blob([buffer], { type: `application/vnd.soundscaper.${role}+json` });

@@ -7,7 +7,7 @@ import { createProtocolHandler } from '../desktop/protocol.js';
 test('desktop audio.com API dispatch is Soundscaper-only and reaches its trusted main proxy', async () => {
 	const received: string[] = [];
 	const options = { rendererRoot: '/unused', runtimeRoot: '/unused', readCapabilities: {},
-		audiocomProxy: async (request: Request): Promise<Response> => {
+		audiocomProxy: async (request: Request) => {
 			received.push(request.url);
 			return Response.json({ data: { connected: true } });
 		},

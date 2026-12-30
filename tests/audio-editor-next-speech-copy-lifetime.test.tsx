@@ -79,7 +79,7 @@ test('unavailable speech presentation updates its translated explanation without
 	}
 });
 
-function button(container: ReactTestElement, label: string): ReactTestElement {
+function button(container: ReactTestElement, label: string) {
 	const found = container.querySelectorAll('button').find(candidate => candidate.textContent === label);
 	assert.ok(found, `Missing ${label}`);
 	return found;

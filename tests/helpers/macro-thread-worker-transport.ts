@@ -90,7 +90,7 @@ export function createMacroThreadOwner() {
 	return owner;
 }
 
-function terminate(record: ThreadRecord): Promise<number> {
+function terminate(record: ThreadRecord) {
 	record.terminationRequested = true;
 	return record.termination ??= record.worker.terminate();
 }

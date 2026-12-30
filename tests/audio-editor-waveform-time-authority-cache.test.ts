@@ -43,7 +43,7 @@ function options(): TimelineClipViewModelOptions {
 	};
 }
 
-function spectralSamples(model: TimelineClipViewModel): number[] {
+function spectralSamples(model: TimelineClipViewModel) {
 	const views = model.spectrogramWaveform as readonly SpectrogramSampleView[];
 	return createFixtureArray(8, (index) => views[0].sampleAt(index));
 }

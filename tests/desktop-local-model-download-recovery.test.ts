@@ -18,7 +18,7 @@ const ARTIFACT: LocalModelArtifact = {
 const URL = 'https://models.invalid/model.onnx';
 const recovery = { maxAttempts: 3, timeoutMs: 15, retryDelayMs: 0, log: () => undefined };
 
-async function fixture(context: { after(callback: () => Promise<void>): void }): Promise<FileLocalModelStore> {
+async function fixture(context: { after(callback: () => Promise<void>): void }) {
 	const root = await createTestTempDirectory(context, 'scape-model-recovery-');
 	const store = new FileLocalModelStore(root);
 	await store.initialize();

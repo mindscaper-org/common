@@ -270,13 +270,13 @@ function chunkGroupName(href: string) {
  * does, and one that did could not be checked against a name, so it is reported
  * the same way an unowned module is: as a module whose chunk is not accounted for.
  */
-function chunkOwner(path: string): string | null {
+function chunkOwner(path: string) {
 	const owner = chunkGroupForModulePath(path);
 	return stringOr(owner, null);
 }
 
 /** Every repository-relative module reachable from `entry` through value imports. */
-function staticImportClosure(entry: string): Set<string> {
+function staticImportClosure(entry: string) {
 	const seen = new Set<string>();
 	const pending = [entry];
 	while (pending.length) {
@@ -295,7 +295,7 @@ function staticImportClosure(entry: string): Set<string> {
  * Type-only imports are erased before the bundler sees them, and dynamic
  * imports get their own chunk, so neither one costs the mounted page anything.
  */
-function staticImports(file: string): string[] {
+function staticImports(file: string) {
 	const source = readFileSync(file, 'utf8').replaceAll(/\/\*[\s\S]*?\*\//gu, '');
 	const imports: string[] = [];
 	const pattern = /(?:^|\n)\s*(?:import|export)\s+(type\s+)?(?:[^;=`]*?\sfrom\s*)?['"]([^'"]+)['"]/gu;

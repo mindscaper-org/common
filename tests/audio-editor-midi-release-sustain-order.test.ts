@@ -8,7 +8,7 @@ import { midiServiceFixture } from './helpers/midi-service-fixture.ts';
 const diagnostic = /sustain.*key.release.*order/iu;
 const on = [0, 144, 69, 100], off = [0x87, 0x40, 128, 69, 0];
 const pedal = (value: number, delta = 0, channel = 0) => [delta, 176 | channel, 64, value];
-function file(body: readonly number[], division = 480): Uint8Array<ArrayBuffer> {
+function file(body: readonly number[], division = 480) {
 	const events = [...body, 0, 255, 47, 0];
 	return Uint8Array.from([77,84,104,100,0,0,0,6,0,0,0,1,division >> 8,division & 255,
 		77,84,114,107,0,0,events.length >> 8,events.length & 255,...events]);

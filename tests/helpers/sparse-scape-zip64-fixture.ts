@@ -527,7 +527,7 @@ async function writeExact(handle: FileHandle, bytes: Uint8Array, position: numbe
 	}
 }
 
-function physicalAllocationBytes(details: Readonly<{ blocks?: number }>): number | null {
+function physicalAllocationBytes(details: Readonly<{ blocks?: number }>) {
 	if (!Number.isFinite(details.blocks) || !Number.isSafeInteger(details.blocks) || (details.blocks as number) < 0) {
 		return null;
 	}

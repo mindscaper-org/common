@@ -137,7 +137,7 @@ async function futureArchive(context: TestContext) {
 	);
 }
 
-async function currentArchive(context: TestContext): Promise<Blob> {
+async function currentArchive(context: TestContext) {
 	const store = createProjectStore({
 		indexedDB: null,
 		preferOpfs: false,

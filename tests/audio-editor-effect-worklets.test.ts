@@ -12,7 +12,7 @@ test('Audacity worklet warm-up rejects and disconnects when readiness never arri
 	class SilentAudioWorkletNode {
 		readonly port = { onmessage: null, start() {} };
 		onprocessorerror: (() => void) | null = null;
-		disconnect(): void { disconnected = true; }
+		disconnect() { disconnected = true; }
 	}
 	Object.defineProperty(globalThis, 'AudioWorkletNode', {
 		configurable: true,

@@ -93,7 +93,7 @@ async function withMounted(
 		root: ReturnType<typeof import('react-dom/client')['createRoot']>,
 		dom: ReturnType<typeof installReactTestDom>,
 	) => Promise<void>,
-): Promise<void> {
+) {
 	const dom = installReactTestDom();
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;

@@ -43,7 +43,7 @@ function revisionFor(counts: Counts): EditorProjectHistoryRevision<CountingComma
 }
 
 /** A history whose stacks are deep enough that walking them is visible in the count. */
-function deepHistory(counts: Counts): EditorProjectHistoryState<CountingCommand> {
+function deepHistory(counts: Counts) {
 	let history = createEditorProjectHistory(document(0), revisionFor(counts), 200);
 	for (let index = 0; index < DEPTH; index += 1) {
 		history = executeEditorProjectCommand(history, { type: `edit-${index}` }, revisionFor(counts), {});

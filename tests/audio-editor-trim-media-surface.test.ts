@@ -238,7 +238,7 @@ function createStore() {
 	};
 }
 
-function fileItem(menus: readonly MenuItem[], id: string): MenuItem | null {
+function fileItem(menus: readonly MenuItem[], id: string) {
 	const file = menus.find((menu) => menu.id === 'file');
 	const management = file?.items?.find((item) => item.id === 'project-management');
 	return management?.items?.find((item) => item.id === id) ?? null;

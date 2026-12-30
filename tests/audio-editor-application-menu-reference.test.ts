@@ -196,7 +196,7 @@ function collectRunnableLeaves(
 	manifestAliases: Map<string, Set<string>>,
 	unresolved: string[],
 	invalidManifestRows: string[],
-): void {
+) {
 	if (item.items?.length) {
 		const nextParents = [...parents, item.id === 'soundscaper-freeze' ? 'Freeze' : menuLabel(item)];
 		for (const child of item.items) {
@@ -473,7 +473,7 @@ function sequence(id: string, name: string): Readonly<Record<string, unknown>> {
 	};
 }
 
-function richActions(freezeStatus: 'none' | 'fresh'): Record<string, unknown> {
+function richActions(freezeStatus: 'none' | 'fresh') {
 	const noop = () => undefined;
 	const nativeCapabilitySnapshot = createNativeMediaCapabilitySnapshotV1({
 		masterEnabled: true,

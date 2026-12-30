@@ -127,7 +127,7 @@ test('yielding HSL snapshots native bytes/settings and preserves opaque cancella
 });
 
 // Independent exact rational HSL reference: no production classifier, tables or pixel kernel.
-function reference(rgb:number[],controls:number[]):number[]{
+function reference(rgb:number[],controls:number[]){
 	const Q=65536n,v=rgb.map(BigInt),max=v.reduce((a,b)=>a>b?a:b),min=v.reduce((a,b)=>a<b?a:b),c=max-min;if(c===0n)return rgb;
 	let n=max===v[0]?v[1]-v[2]:max===v[1]?v[2]-v[0]+2n*c:v[0]-v[1]+4n*c;if(n<0n)n+=6n*c;
 	const h=(n*512n+c)/(2n*c),centers=[0n,128n,256n,512n,768n,1024n,1152n,1280n,1536n],left=centers.findIndex((_,i)=>i<8&&h<centers[i+1]);
@@ -141,6 +141,6 @@ function reference(rgb:number[],controls:number[]):number[]{
 	const channels=[[top,x,0n],[x,top,0n],[0n,top,x],[0n,x,top],[x,0n,top],[top,0n,x]][sector];
 	return channels.map(channel=>Number(clamp(nearest(base*Q+2n*channel,2n*Q),0n,255n)));
 }
-function nearest(n:bigint,d:bigint):bigint{const value=2n*n+d;return value>=0n?value/(2n*d):-((-value+2n*d-1n)/(2n*d));}
+function nearest(n:bigint,d:bigint){const value=2n*n+d;return value>=0n?value/(2n*d):-((-value+2n*d-1n)/(2n*d));}
 function abs(n:bigint){return n<0n?-n:n;}
 function clamp(n:bigint,low:bigint,high:bigint){return n<low?low:n>high?high:n;}

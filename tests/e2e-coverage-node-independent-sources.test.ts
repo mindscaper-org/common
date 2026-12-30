@@ -89,7 +89,7 @@ test('genuine loop coverage and coherently omitted zero masks fail before c8 whe
 	for (const preimage of qualifiedPreimages) assert.deepEqual(readFileSync(join(f.evidenceRoot, 'raw', preimage.name)), preimage.bytes);
 });
 
-function omitZeroMasks(evidenceRoot: string, targetUrl: string): number {
+function omitZeroMasks(evidenceRoot: string, targetUrl: string) {
 	const names = readdirSync(join(evidenceRoot, 'captures'));
 	const selected = names.find(name => {
 		const profile = JSON.parse(readFileSync(join(evidenceRoot, 'captures', name), 'utf8')) as QualifiedNodeProfile;

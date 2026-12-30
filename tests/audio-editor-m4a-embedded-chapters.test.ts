@@ -18,7 +18,7 @@ const chapters = [
 	{ startFrame: 24_000, endFrame: 96_000, title: 'Ends in \\' },
 ];
 
-function atom(type: string, ...parts: Uint8Array[]): Uint8Array<ArrayBuffer> {
+function atom(type: string, ...parts: Uint8Array[]) {
 	const bytes = new Uint8Array(8 + parts.reduce((size, part) => size + part.length, 0));
 	new DataView(bytes.buffer).setUint32(0, bytes.length);
 	bytes.set(new TextEncoder().encode(type), 4);
@@ -86,7 +86,7 @@ test('a long streamed desktop M4A admits movie metadata larger than one bridge p
 	assert.deepEqual(new Uint8Array(await output.slice(-3).arrayBuffer()), Uint8Array.of(1, 2, 3));
 });
 
-function virtualAudio(source: Blob): Blob {
+function virtualAudio(source: Blob) {
 	class DesktopScratchSlice extends Blob {
 		constructor(private readonly range: Blob) { super(); }
 		override get size(): number { return this.range.size; }
@@ -110,7 +110,7 @@ interface Core {
 	setLogger(listener: (entry: { message: string }) => void): void;
 }
 
-async function nativeFragments(blob: Blob): Promise<Uint8Array<ArrayBuffer>> {
+async function nativeFragments(blob: Blob) {
 	const input = new Input({ source: new BlobSource(blob), formats: [MP4] });
 	try {
 		const track = await input.getPrimaryAudioTrack();

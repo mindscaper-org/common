@@ -54,7 +54,7 @@ async function withMenu(
 	context: TestContext,
 	check: (dom: ReturnType<typeof installReactTestDom>, dispatch: (event: unknown) => Promise<void>) => Promise<void>,
 	nested = false,
-): Promise<void> {
+) {
 	context.mock.timers.enable({ apis: ['setTimeout'] });
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as Element);

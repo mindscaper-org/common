@@ -377,7 +377,7 @@ function assetAuthority(manifest: Readonly<{ readonly assets: readonly Readonly<
 	}));
 }
 
-async function corruptArchiveEntry(blob: Blob, filename: string): Promise<Blob> {
+async function corruptArchiveEntry(blob: Blob, filename: string) {
 	const reader = new ZipReader(new BlobReader(blob), { useWebWorkers: false });
 	const entries = await reader.getEntries();
 	const contents = await Promise.all(entries.map(async (entry) => {

@@ -237,7 +237,7 @@ async function createRetainedOriginal(fixture: Fixture, kind: RootKind, media = 
 	await retainPublishedOriginal(fixture, kind, media);
 }
 
-async function retainPublishedOriginal(fixture: Fixture, kind: RootKind, media: MediaRepository): Promise<void> {
+async function retainPublishedOriginal(fixture: Fixture, kind: RootKind, media: MediaRepository) {
 	const metadata = await media.getAssetMetadata(assetId);
 	assert.ok(metadata);
 	const reference = { photoId: 'photo', assetId, sourceId: 'camera-source', sha256, size: bytes.length };

@@ -12,7 +12,7 @@ interface Message {
 	readonly entries?: readonly Readonly<{ text: string }>[];
 }
 
-async function evaluate(source: string): Promise<Message[]> {
+async function evaluate(source: string) {
 	const prelude = readFileSync(new URL('../src/common/editor/macro-script/sandbox-prelude.js', import.meta.url), 'utf8');
 	const messages: Message[] = [];
 	const listeners = new Map<string, (event: unknown) => void>();

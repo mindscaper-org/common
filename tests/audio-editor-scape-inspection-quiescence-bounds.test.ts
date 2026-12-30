@@ -337,7 +337,7 @@ test('timed-out inspections retain capacity until each late settlement releases 
 function retainFinished(
 	quiescence: ScapeInspectionQuiescence,
 	settlement: PromiseLike<unknown>,
-): ScapeInspectionAdmission {
+) {
 	const admission = quiescence.admit();
 	admission.retain(settlement);
 	admission.finish({ status: 'fulfilled' });
@@ -425,7 +425,7 @@ class ManualTimers {
 		return this.#pending.size;
 	}
 
-	fireNext(): void {
+	fireNext() {
 		const next = this.#pending.entries().next();
 		if (next.done) throw new Error('Expected a pending Scape inspection settlement deadline.');
 		const [handle, callback] = next.value;
@@ -433,7 +433,7 @@ class ManualTimers {
 		callback();
 	}
 
-	fireAll(): void {
+	fireAll() {
 		while (this.pendingCount > 0) this.fireNext();
 	}
 }

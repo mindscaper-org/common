@@ -11,7 +11,7 @@ import {
 } from '../src/common/editor/engine/scheduled-parameter-registry.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
-function observe(operation: () => number): number | { error: { name: string; message: string } } {
+function observe(operation: () => number) {
 	try { return operation(); } catch (error) {
 		assert.ok(error instanceof Error);
 		return { error: { name: error.name, message: error.message } };

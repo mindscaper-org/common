@@ -154,7 +154,7 @@ function syntheticTimingArchive(options: Readonly<{
 function byteEntry(
 	filename: string,
 	bytes: Uint8Array,
-	declaredBytes: number = bytes.byteLength,
+	declaredBytes = bytes.byteLength,
 ): ScapeArchiveEntry {
 	return {
 		filename,

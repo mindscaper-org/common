@@ -245,8 +245,8 @@ export function useFakeAudioWorklet(context: Readonly<{ after(callback: () => vo
 			},
 		};
 		constructor(_context: unknown, name: string) { this.name = name; nodes.push(this); }
-		connect(): void {}
-		disconnect(): void {}
+		connect() {}
+		disconnect() {}
 	}
 	globalThis.AudioWorkletNode = FakeAudioWorkletNode as unknown as typeof AudioWorkletNode;
 	context.after(() => { globalThis.AudioWorkletNode = original; });

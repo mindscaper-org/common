@@ -121,7 +121,7 @@ async function runVisualStage(
 	stageCase: VisualStageCase,
 	models: AssistanceOperationServiceOptions['models'],
 	additionalRuntime: AssistanceRuntimeFamilyOperationAdapter,
-): Promise<void> {
+) {
 	let ordinal = index * 20;
 	const staging = new AssistanceStagingRegistry({ root: join(root, `staging-${index}`),
 		mintId: () => (++ordinal).toString(16).padStart(40, '0') });

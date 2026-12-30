@@ -87,7 +87,7 @@ interface DeleteCommand {
 }
 
 /** The delete a labelled edit commits, whether or not it collapsed the selection too. */
-function deleteCommand(committed: unknown): DeleteCommand {
+function deleteCommand(committed: unknown) {
 	const command = committed as DeleteCommand & { readonly commands?: readonly DeleteCommand[] };
 	return command.type === 'batch' ? command.commands![0] : command;
 }

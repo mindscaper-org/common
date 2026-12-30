@@ -420,7 +420,7 @@ function encodeRequest(format: DesktopAudioCodecFormat): Record<string, unknown>
 	};
 }
 
-function argumentValue(arguments_: readonly string[], name: string): string | undefined {
+function argumentValue(arguments_: readonly string[], name: string) {
 	const index = arguments_.indexOf(name);
 	return index < 0 ? undefined : arguments_[index + 1];
 }

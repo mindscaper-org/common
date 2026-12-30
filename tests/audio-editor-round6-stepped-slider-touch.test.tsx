@@ -22,7 +22,7 @@ interface InputProps {
 	onKeyDown(event: { key: string; preventDefault(): void; stopPropagation(): void }): void;
 }
 
-async function mounted(run: (props: InputProps, calls: string[]) => void): Promise<void> {
+async function mounted(run: (props: InputProps, calls: string[]) => void) {
 	const dom = installReactTestDom();
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;

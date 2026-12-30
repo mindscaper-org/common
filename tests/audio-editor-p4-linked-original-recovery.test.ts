@@ -94,7 +94,7 @@ async function setup(context: test.TestContext, ranged: boolean) {
 		clips: [source, peer].map(source => createAudioClip({ id: source.id, sourceId: source.id, durationFrames: 4, sourceDurationFrames: 4 })),
 		tracks: [source, peer].map(source => createAudioTrack({ id: source.id, clipIds: [source.id] })) });
 	let error = new Error('No pending failure');
-	const currentBody = async (locatorId: string): Promise<Blob | null> => {
+	const currentBody = async (locatorId: string) => {
 		if (locatorId === 'replacement_locator_00001') return original;
 		if (failure === 'stale') {
 			failure = 'healthy';

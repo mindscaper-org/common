@@ -44,7 +44,7 @@ function key(key: string, shiftKey = false) {
 }
 
 async function withCurve(points: readonly FilterCurvePoint[], commit: (points: readonly FilterCurvePoint[]) => void,
-	check: (dom: ReturnType<typeof installReactTestDom>) => Promise<void>, sampleRate = 48_000): Promise<void> {
+	check: (dom: ReturnType<typeof installReactTestDom>) => Promise<void>, sampleRate = 48_000) {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as HTMLElement);
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };

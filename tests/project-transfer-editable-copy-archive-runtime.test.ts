@@ -260,7 +260,7 @@ function records(value: unknown): readonly Readonly<Record<string, unknown>>[] {
 	return value.map(record);
 }
 
-function record(value: unknown): Readonly<Record<string, unknown>> {
+function record(value: unknown) {
 	assert.ok(value && typeof value === 'object' && !Array.isArray(value));
 	return value as Readonly<Record<string, unknown>>;
 }

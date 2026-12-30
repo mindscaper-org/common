@@ -65,7 +65,7 @@ test('every guided and Advanced recipe crosses the production preload with the d
 	});
 });
 
-function recipe(variant: Variant): AssistanceWorkflowV1 {
+function recipe(variant: Variant) {
 	const { workflowId } = variant;
 	const settings: Record<string, unknown> = { ...defaultAssistanceWorkflowSettingsV1(workflowId), ...variant.settings };
 	if (workflowId === 'generate-editorial-text') settings.enabled = true;

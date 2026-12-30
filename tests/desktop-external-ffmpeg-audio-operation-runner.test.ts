@@ -386,7 +386,7 @@ async function complete(child: FakeChild, outputPath: string | undefined, bytes:
 	child.emit('close', 0, null);
 }
 
-async function temporaryRoot(context: TestContext): Promise<string> {
+async function temporaryRoot(context: TestContext) {
 	const root = await createTestTempDirectory(context, 'soundscaper-ffmpeg-audio-operation-');
 	return root;
 }

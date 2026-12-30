@@ -343,7 +343,7 @@ function isTeardownEvent(event: string): boolean {
 	return event === 'engine-dispose' || event === 'store-close';
 }
 
-async function settlesByNextTurn(value: PromiseLike<unknown>): Promise<boolean> {
+async function settlesByNextTurn(value: PromiseLike<unknown>) {
 	let settled = false;
 	void Promise.resolve(value).then(
 		() => { settled = true; },

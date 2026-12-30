@@ -208,7 +208,7 @@ function whisperWorkflow(language: 'auto' | 'en') {
 	}));
 }
 
-function highlightsWorkflow(): AssistanceWorkflowV1 {
+function highlightsWorkflow() {
 	const stageIds = ['detect-highlight-shots', 'gather-signals', 'rank-highlights', 'rerank-editorial',
 		'assemble-highlights'] as const;
 	const models = [{ bindingVersion: 1 as const, stageId: 'rerank-editorial',

@@ -44,7 +44,7 @@ function ControlHost({ runtime, instanceId, disabled, onClose }: {
 		<button data-native-host-close onClick={close}>Close</button></>
 }
 
-async function fixture(run: (value: Fixture) => Promise<void>): Promise<void> {
+async function fixture(run: (value: Fixture) => Promise<void>) {
 	const dom = installReactTestDom()
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }
 	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT
@@ -67,7 +67,7 @@ async function fixture(run: (value: Fixture) => Promise<void>): Promise<void> {
 			writes.push({ instanceId, index, value, resolve, reject })
 		}),
 	}
-	const input = (id: string): ReactTestElement => {
+	const input = (id: string) => {
 		const found = dom.container.querySelectorAll('[data-native-plugin-parameter]')
 			.find((node) => node.getAttribute('data-native-plugin-parameter') === id)
 		assert.ok(found)

@@ -40,7 +40,7 @@ test('unmodified workspace navigation retains arrow and endpoint selection', asy
 async function mountedTabs(check: (fixture: {
 	readonly tabs: ReturnType<typeof installReactTestDom>['container'][];
 	readonly selected: string[];
-}) => Promise<void>): Promise<void> {
+}) => Promise<void>) {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as HTMLElement);
 	const restoreReact = captureTestProperty(globalThis, 'React');

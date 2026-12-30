@@ -168,7 +168,7 @@ interface RiffChunkLocation {
 	readonly payloadBytes: number;
 }
 
-function riffChunks(bytes: Uint8Array): RiffChunkLocation[] {
+function riffChunks(bytes: Uint8Array) {
 	const view = dataViewOf(bytes);
 	const dataBytes = Number(view.getBigUint64(28, true));
 	const chunks: RiffChunkLocation[] = [];
@@ -220,7 +220,7 @@ function riffChunk(id: string, payload: Uint8Array): Uint8Array {
 	return chunk;
 }
 
-function blobOf(bytes: Uint8Array): Blob {
+function blobOf(bytes: Uint8Array) {
 	const copy = new Uint8Array(bytes.byteLength);
 	copy.set(bytes);
 	return new Blob([copy.buffer], { type: 'audio/wav' });

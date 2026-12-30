@@ -54,7 +54,7 @@ for (const existingLocal of [false, true]) {
 	});
 }
 
-function audioFile(name: string): File {
+function audioFile(name: string) {
 	const bytes = encodeWav([Float32Array.of(0, 0.25, -0.25)], { sampleRate: 8_000, bitDepth: 16 });
 	return new File([Uint8Array.from(bytes).buffer], name, { type: 'audio/wav' });
 }

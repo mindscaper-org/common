@@ -10,7 +10,7 @@ import { deferred } from './helpers/async-test-control.ts';
 
 const operationId = `desktop-audio-stream-${'a'.repeat(32)}`;
 
-async function sourceWma(): Promise<Blob> {
+async function sourceWma() {
 	const frameCount = 2048;
 	const codec = await openWmaEncodeSession({ frameCount, sampleRate: 48_000, channelCount: 1, bitrateKbps: 96 },
 		() => readFile(new URL('../src/common/editor/wma/wma.wasm', import.meta.url)));

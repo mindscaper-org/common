@@ -11,7 +11,7 @@ import { createFixture, deferred } from './audio-editor-project-import-service-f
 import { createProjectImportService } from './helpers/project-import-runtime-fixture.ts';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 
-function LaunchWorkspace(input: LaunchedFileImportsInput): null { useLaunchedFileImports(input); return null; }
+function LaunchWorkspace(input: LaunchedFileImportsInput) { useLaunchedFileImports(input); return null; }
 
 test('an OS project launch waits for work already started from the editor', async () => {
 	const dom = installReactTestDom();

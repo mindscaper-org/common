@@ -8,7 +8,6 @@ import {
 } from '../src/common/editor/video-keyframe-export-presentation-authority.ts';
 import {
 	bindVideoSourceTimingView,
-	type BoundVideoSourceTimingView,
 	type VideoSourceTimingView,
 } from '../src/common/editor/video-source-timing-view.ts';
 import {
@@ -227,7 +226,7 @@ function bindVfr(
 	presentationTicks: readonly bigint[],
 	finalFrameDurationTicks: bigint,
 	timescale: number,
-): BoundVideoSourceTimingView {
+) {
 	const publication = createVideoTimingAssetPublication(DIGEST, {
 		timescale,
 		presentationTicks,

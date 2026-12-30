@@ -240,7 +240,7 @@ function exactRangeResponse(
 	end: number,
 	total: number,
 	mimeType: string,
-): Response {
+) {
 	const body = bytes.buffer.slice(bytes.byteOffset, bytes.byteOffset + bytes.byteLength) as ArrayBuffer;
 	return new Response(body, {
 		status: 206,

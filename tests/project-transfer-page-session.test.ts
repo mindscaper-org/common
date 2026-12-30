@@ -432,15 +432,15 @@ class FakeWindow {
 		queueMicrotask(() => this.dispatch({ origin: from.origin, data: cloned, source: from }));
 	}
 
-	dispatch(event: TransferMessageEventLike): void {
+	dispatch(event: TransferMessageEventLike) {
 		for (const listener of [...this.listeners]) listener(event);
 	}
 
-	addEventListener(_type: 'message', listener: (event: TransferMessageEventLike) => void): void {
+	addEventListener(_type: 'message', listener: (event: TransferMessageEventLike) => void) {
 		this.listeners.add(listener);
 	}
 
-	removeEventListener(_type: 'message', listener: (event: TransferMessageEventLike) => void): void {
+	removeEventListener(_type: 'message', listener: (event: TransferMessageEventLike) => void) {
 		this.listeners.delete(listener);
 	}
 }

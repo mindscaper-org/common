@@ -11,7 +11,7 @@ import { createController, createTwoTrackFixture, storedChannel } from './helper
 
 const runNode = promisify(execFile);
 
-async function encodedConstant(frames: number, value: number): Promise<Uint8Array<ArrayBuffer>> {
+async function encodedConstant(frames: number, value: number) {
 	const pcm = new Float32Array(frames).fill(value);
 	return encodeDedicatedAudioPcm({ format: 'flac', input: new Uint8Array(pcm.buffer), frameCount: frames,
 		sampleRate: 48_000, channelCount: 1, settings: { compressionLevel: 5 }, maximumOutputBytes: 1024 ** 2 },

@@ -216,7 +216,7 @@ test('linked-audio locator admission preserves maintained PCM extensions and MIM
 	}
 });
 
-async function temporaryRoot(context: test.TestContext): Promise<string> {
+async function temporaryRoot(context: test.TestContext) {
 	const root = await createTestTempDirectory(context, 'soundscaper-linked-audio-');
 	return root;
 }

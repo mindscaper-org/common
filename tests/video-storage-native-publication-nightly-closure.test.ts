@@ -55,7 +55,7 @@ void test('nightly staging retains both actual helper bytes and a missing source
 	}
 });
 
-async function readClosure(): Promise<string[]> {
+async function readClosure() {
 	const spec = createSourceFile(SPEC, await readFile(resolve(ROOT, SPEC), 'utf8'), ScriptTarget.Latest, true), entries: string[] = [];
 	function visit(node: Node) {
 		if (isNewExpression(node) && isIdentifier(node.expression) && node.expression.text === 'URL'

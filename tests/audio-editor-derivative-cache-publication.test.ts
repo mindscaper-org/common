@@ -332,7 +332,7 @@ function onlyRecord(
 	indexedDB: InstrumentedIndexedDB,
 	databaseName: string,
 	storeName: string,
-): Record<string, unknown> {
+) {
 	const records = indexedDB.records(databaseName, storeName);
 	assert.equal(records.length, 1);
 	return records[0];
@@ -385,13 +385,13 @@ function derivativeFileCount(files: ReadonlyMap<string, Blob>) {
 	return [...files.keys()].filter((path) => path.startsWith('video-')).length;
 }
 
-async function derivativeText(store: DerivativeProjectStore, sourceId: string): Promise<string> {
+async function derivativeText(store: DerivativeProjectStore, sourceId: string) {
 	const derivative = await store.loadVideoDerivative(sourceId, { type: 'poster' });
 	assert.ok(derivative);
 	return derivative.text();
 }
 
-function sequenceClock(values: readonly number[]): () => number {
+function sequenceClock(values: readonly number[]) {
 	let index = 0;
 	return () => {
 		const value = values[index];
@@ -401,7 +401,7 @@ function sequenceClock(values: readonly number[]): () => number {
 	};
 }
 
-function createOpfsDirectory(files: Map<string, Blob>): FileSystemDirectoryHandle {
+function createOpfsDirectory(files: Map<string, Blob>) {
 	const directory = {
 		async getDirectoryHandle() { return directory; },
 		async getFileHandle(path: string, options: Readonly<{ create?: boolean }> = {}) {

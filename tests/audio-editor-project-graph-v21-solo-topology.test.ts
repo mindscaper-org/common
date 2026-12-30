@@ -11,17 +11,17 @@ class FakeParam {
 
 	constructor(value = 0) { this.value = value; }
 
-	setValueAtTime(value: number): AudioParam {
+	setValueAtTime(value: number) {
 		this.value = value;
 		return this as unknown as AudioParam;
 	}
 
-	linearRampToValueAtTime(value: number): AudioParam {
+	linearRampToValueAtTime(value: number) {
 		this.value = value;
 		return this as unknown as AudioParam;
 	}
 
-	cancelScheduledValues(): AudioParam { return this as unknown as AudioParam; }
+	cancelScheduledValues() { return this as unknown as AudioParam; }
 }
 
 class FakeNode {
@@ -105,7 +105,7 @@ test('an all-silent route cannot make a track audible through a soloed bus', () 
 		project,
 		{ metering: false },
 	);
-	const gateValue = (kind: 'track' | 'mixer-node', id: string): number | undefined => {
+	const gateValue = (kind: 'track' | 'mixer-node', id: string) => {
 		const target = graph.parameterRegistry.get({
 			kind: 'strip', strip: { kind, id }, parameterId: 'mute',
 		});

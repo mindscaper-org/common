@@ -67,7 +67,7 @@ async function update(f: Fixture, kind: Kind, pointerId = 1) {
 function valueOf(params: Params, kind: Kind) {
 	return kind === 'band' ? Math.round(params.bands[0].gain * 10) / 10 : params.outputGain;
 }
-async function withEditor(kind: Kind, run: (f: Fixture) => Promise<void>): Promise<void> {
+async function withEditor(kind: Kind, run: (f: Fixture) => Promise<void>) {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as Element);
 	const saved = new Map<string, PropertyDescriptor | undefined>();
@@ -94,7 +94,7 @@ async function withEditor(kind: Kind, run: (f: Fixture) => Promise<void>): Promi
 		readSpectrum={undefined} parameterAutomation={undefined}
 		onCommit={(next: Params) => { commits.push(next); params = next; render(); }}
 		onCancel={(next: Params) => { if (!retiring) cancellations.push(next); }} />);
-	const owner = (): ReactTestElement => {
+	const owner = () => {
 		if (kind === 'band') return dom.one('.audio-editor-parametric-eq__handle');
 		const input = dom.one('.audio-editor-parametric-eq__output').querySelectorAll('input').find(input => input.type === 'range');
 		assert.ok(input); return input;

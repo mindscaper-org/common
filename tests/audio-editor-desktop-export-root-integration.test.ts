@@ -93,7 +93,7 @@ async function fixture(context: TestContext, mode: Mode, options: { video?: bool
 	return { dom, dialog, state, button, choose, problem, available, healthy };
 }
 
-function findButton(dom: EditorRootDom, label: string, root: ParentNode): HTMLButtonElement {
+function findButton(dom: EditorRootDom, label: string, root: ParentNode) {
 	const button = [...root.querySelectorAll('button')].filter(node => node.textContent?.trim() === label || node.getAttribute('aria-label') === label).at(-1);
 	assert.ok(button instanceof dom.window.HTMLButtonElement, `Missing actual ${label} button`); return button;
 }

@@ -13,11 +13,11 @@ import { unregisterVideoTimingIndex } from '../src/common/editor/video-source-ti
 import { parseXmlDocument, walkXml } from '../src/common/editor/dawproject-xml.ts';
 import { isDeliveryReport } from '../src/common/editor/delivery-report.ts';
 
-function object(value: unknown): Record<string, unknown> {
+function object(value: unknown) {
 	assert.ok(value && typeof value === 'object' && !Array.isArray(value)); return value as Record<string, unknown>;
 }
 
-function otioClips(text: string, kind: string): Record<string, unknown>[] {
+function otioClips(text: string, kind: string) {
 	const document = object(JSON.parse(text)); assert.equal(document.OTIO_SCHEMA, 'Timeline.1');
 	const tracks = object(document.tracks).children; assert.ok(Array.isArray(tracks));
 	const track: unknown = tracks.find((track: unknown) => object(track).kind === kind); const children = object(track).children; assert.ok(Array.isArray(children));

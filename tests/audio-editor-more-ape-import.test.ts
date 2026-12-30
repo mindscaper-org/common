@@ -8,7 +8,7 @@ import { prepareStreamedAudioImport } from '../src/common/editor/browser-streame
 import { prepareImportedSourceProvenance } from '../src/common/editor/controller/import/internal/imported-source-provenance.ts';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
-function apeTags(entries: Readonly<Record<string, string>>): Blob {
+function apeTags(entries: Readonly<Record<string, string>>) {
 	const encoder = new TextEncoder();
 	const items = Object.entries(entries).map(([key, text]) => {
 		const value = encoder.encode(text);

@@ -26,7 +26,7 @@ test('directory sync portability errors are benign but storage failures are not'
 	assert.equal(isLocalModelDirectorySyncErrorBenign(fixtureError('I/O', { code: 'EIO' })), false);
 });
 
-async function createStore(): Promise<{ store: FileLocalModelStore; root: string }> {
+async function createStore() {
 	const root = await allocateTestTempDirectory('scape-local-models-');
 	const store = new FileLocalModelStore(root);
 	await store.initialize();

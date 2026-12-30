@@ -329,7 +329,7 @@ function onlyRecord(
 	indexedDB: InstrumentedIndexedDB,
 	databaseName: string,
 	storeName: string,
-): Record<string, unknown> {
+) {
 	const records = indexedDB.records(databaseName, storeName);
 	assert.equal(records.length, 1);
 	return records[0];
@@ -355,7 +355,7 @@ async function persistOriginal(
 	store: DerivativeProjectStore,
 	sourceId: string,
 	modeledFiles?: Map<string, Blob>,
-): Promise<Record<string, unknown>> {
+) {
 	if (!modeledFiles) return store.writeMediaAsset(sourceId, new Blob([originalBody(sourceId)]));
 	// The streamed model has its own path/lease contract. A structural directory
 	// cannot mint the native witness required by the separate whole-Blob route.
@@ -386,7 +386,7 @@ function originalBody(sourceId: string) {
 	return `retained-original:${sourceId}`;
 }
 
-function createOpfsDirectory(files: Map<string, Blob>): FileSystemDirectoryHandle {
+function createOpfsDirectory(files: Map<string, Blob>) {
 	const directory = {
 		async getDirectoryHandle() { return directory; },
 		async getFileHandle(path: string, options: Readonly<{ create?: boolean }> = {}) {

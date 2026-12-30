@@ -117,7 +117,7 @@ export function runtimeFixture(options: {
 		}])),
 	};
 	const requestedUrls: string[] = [];
-	const fetch = async (input: string | URL | Request): Promise<Response> => {
+	const fetch = async (input: string | URL | Request) => {
 		const url = String(input instanceof Request ? input.url : input);
 		requestedUrls.push(url);
 		if (url === `${RUNTIME_ROOT}latest.json`) return jsonResponse(pointer);

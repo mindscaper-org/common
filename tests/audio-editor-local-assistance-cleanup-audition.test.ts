@@ -30,7 +30,7 @@ test('cleanup audition refuses complete-wave omission', async () => {
 		[{ startSeconds: 0, endSeconds: 1 }]), /complete/iu);
 });
 
-function wave(samples: Float32Array): Blob {
+function wave(samples: Float32Array) {
 	const header = new ArrayBuffer(44);
 	const bytes = new Uint8Array(header);
 	const view = new DataView(header);

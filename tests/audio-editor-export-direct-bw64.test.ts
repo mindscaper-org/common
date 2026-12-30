@@ -391,7 +391,7 @@ function directBw64Plan(options: Readonly<{
 	return { ...plan, outputFileBytesPerRender: wavLayout(plan).byteLength };
 }
 
-function authoredMetadata(layout: AdmBedLayout): AdmAuthoredMetadata {
+function authoredMetadata(layout: AdmBedLayout) {
 	const assignments = admBedChannelOrder(layout).map((bedChannel, sourceChannel) => ({
 		stripKind: 'track' as const,
 		stripId: 'track',

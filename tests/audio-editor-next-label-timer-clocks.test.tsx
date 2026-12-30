@@ -92,7 +92,7 @@ test('actual Manager imports the original 60/120fps clock, commits 96400 samples
 	});
 });
 
-async function enter(dom: ReactTestDom, field: ReactTestElement, format: 'frames' | 'samples', value: string): Promise<void> {
+async function enter(dom: ReactTestDom, field: ReactTestElement, format: 'frames' | 'samples', value: string) {
 	await enterFormat(dom, field, format);
 	const display = field.querySelector('.timecode__display'); assert.ok(display);
 	await act(async () => { reactProps(display).onDoubleClick?.({}); });
@@ -101,7 +101,7 @@ async function enter(dom: ReactTestDom, field: ReactTestElement, format: 'frames
 	await act(async () => { reactProps(input).onKeyDown?.({ key: 'Enter', preventDefault() {}, stopPropagation() {} }); });
 }
 
-async function enterFormat(dom: ReactTestDom, field: ReactTestElement, format: 'frames' | 'samples'): Promise<void> {
+async function enterFormat(dom: ReactTestDom, field: ReactTestElement, format: 'frames' | 'samples') {
 	const button = field.querySelector('.timecode__format-button'); assert.ok(button);
 	await act(async () => { reactProps(button).onClick?.(); });
 	if (format === 'frames') {
@@ -113,7 +113,7 @@ async function enterFormat(dom: ReactTestDom, field: ReactTestElement, format: '
 	await act(async () => { reactProps(item).onClick?.({ stopPropagation() {} }); });
 }
 
-async function withDom(operation: (dom: ReactTestDom, root: Root) => Promise<void>): Promise<void> {
+async function withDom(operation: (dom: ReactTestDom, root: Root) => Promise<void>) {
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previousReact = globals.React, previousAct = globals.IS_REACT_ACT_ENVIRONMENT;

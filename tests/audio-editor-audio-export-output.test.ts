@@ -10,7 +10,7 @@ import {
 } from '../src/common/editor/audio-export-output.ts';
 import { LARGE_AUDIO_FILE_BYTES } from '../src/common/editor/large-audio-policy.ts';
 
-function virtualBlob(size: number): Blob {
+function virtualBlob(size: number) {
 	const blob = new Blob([], { type: 'audio/wav' });
 	Object.defineProperty(blob, 'size', { value: size });
 	Object.defineProperty(blob, 'arrayBuffer', { value: () => { throw new Error('Whole-file read forbidden'); } });

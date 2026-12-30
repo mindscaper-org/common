@@ -8,7 +8,7 @@ import { readMidiClip, type MidiClipData } from '../src/common/editor/midi-model
 import { midiServiceFixture } from './helpers/midi-service-fixture.ts';
 import { midiPitchRangeSetup } from './helpers/midi-parameter-setup-fixture.ts';
 
-async function pitch(data: MidiClipData, start = 4000): Promise<number> {
+async function pitch(data: MidiClipData, start = 4000) {
 	const renderer = await openMidiAudioRenderer(data, 'fluidsynth', 8000);
 	try {
 		const channels = await renderer.render(0, start + 4096);

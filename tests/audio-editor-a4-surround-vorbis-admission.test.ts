@@ -14,7 +14,7 @@ import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
 const WEBKIT = 'Mozilla/5.0 (Macintosh; Intel Mac OS X 10_15_7) AppleWebKit/605.1.15 (KHTML, like Gecko) Version/18.4 Safari/605.1.15';
 
-async function withBackend<Value>(userAgent: string, operation: () => Promise<Value>): Promise<Value> {
+async function withBackend<Value>(userAgent: string, operation: () => Promise<Value>) {
 	const restoreNavigator = captureTestProperty(globalThis, 'navigator');
 	Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { userAgent } });
 	try { return await operation();
@@ -65,7 +65,7 @@ test('the native final-frame view copies only granule-authoritative samples with
 	}
 }));
 
-async function changedPage(index: number, change: (page: Uint8Array<ArrayBuffer>) => void, checksum = true): Promise<File> {
+async function changedPage(index: number, change: (page: Uint8Array<ArrayBuffer>) => void, checksum = true) {
 	const original = surroundVorbisFixture(6), bytes = new Uint8Array(await original.arrayBuffer());
 	let offset = 0;
 	for (let current = 0; offset < bytes.length; current++) {

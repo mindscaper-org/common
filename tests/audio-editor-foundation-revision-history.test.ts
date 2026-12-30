@@ -304,7 +304,7 @@ function assertFoundationSemantics(project: AudioEditorProjectCurrent): void {
 function byId(
 	values: readonly Readonly<Record<string, unknown>>[],
 	id: string,
-): Readonly<Record<string, unknown>> {
+) {
 	const value = values.find((candidate) => candidate.id === id);
 	assert.ok(value, `Missing fixture value ${id}`);
 	return value;

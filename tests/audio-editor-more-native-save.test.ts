@@ -14,7 +14,7 @@ import { deferredSignal as deferred } from './helpers/async-test-control.ts';
 function project() {
 	return createSoundscaperProject({ id: 'project-a' }) as NativeProjectDocument;
 }
-async function archive(value: NativeProjectDocument): Promise<Blob> {
+async function archive(value: NativeProjectDocument) {
 	const result = await exportScapeProject(value, {
 		readSourceChunks: async function* () { yield [new Float32Array(1)]; },
 		loadMediaAsset: async () => null,

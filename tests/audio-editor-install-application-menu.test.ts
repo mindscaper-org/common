@@ -72,7 +72,7 @@ function workspaceHelpMenu(options: Readonly<{
 	isDesktop: boolean;
 	productId?: string;
 	openExternal?: (url: string) => void;
-}>): MenuItem {
+}>) {
 	const project = editorProject();
 	const input = {
 		productId: options.productId ?? 'soundscaper',

@@ -62,7 +62,7 @@ test('owning admission rejects hostile descriptors, future fields, invalid value
 });
 
 // Independent rational implementation: exact signed floor division, no production classifier/kernel.
-function reference(rgb:number[],controls:number[]):number {
+function reference(rgb:number[],controls:number[]) {
 	const [r,g,b]=rgb.map(BigInt) as [bigint,bigint,bigint],max=[r,g,b].reduce((a,c)=>a>c?a:c),min=[r,g,b].reduce((a,c)=>a<c?a:c),c=max-min;
 	const y=(54n*r+183n*g+19n*b+128n)/256n;if(c===0n)return Number(y);
 	let n=max===r?g-b:max===g?b-r+2n*c:r-g+4n*c;if(n<0n)n+=6n*c;

@@ -506,7 +506,7 @@ function onlyPaste(command: CurrentCommand): Extract<CurrentCommand, { readonly 
 	return found[0];
 }
 
-function sourceAddIds(command: CurrentCommand): string[] {
+function sourceAddIds(command: CurrentCommand) {
 	const result: string[] = [];
 	visit(command, (candidate) => {
 		if (candidate.type === 'source/add') result.push(String(candidate.source.id));

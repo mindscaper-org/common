@@ -69,7 +69,7 @@ class FakeContext {
 	createChannelSplitter(channels: number) { return this.#make('splitter', { channels }); }
 	createChannelMerger(channels: number) { return this.#make('merger', { channels }); }
 
-	#make(kind: string, fields: Record<string, unknown>): FakeNode {
+	#make(kind: string, fields: Record<string, unknown>) {
 		this.#counter += 1;
 		const node: FakeNode = {
 			kind, id: `${kind}#${this.#counter}`, ...fields,
@@ -161,7 +161,7 @@ test('a live PDC revision beyond the built delay is refused rather than truncate
 
 function commitRevision(
 	graph: unknown, context: FakeContext, request: EngineNativeEffectPdcRevision,
-): EngineNativeEffectPdcCommit {
+) {
 	const commit = engineNativeEffectPdcControlMethods.commitNativeEffectPdcRevision as (
 		this: unknown, revision: EngineNativeEffectPdcRevision,
 	) => EngineNativeEffectPdcCommit;

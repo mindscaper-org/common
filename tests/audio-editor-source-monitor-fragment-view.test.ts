@@ -14,7 +14,7 @@ import { sourceMonitorFragmentedMedia } from './browser/fixtures/video-timing-pr
 import { hybridAv1VideoFixture } from './browser/fixtures/video-hybrid-av1.js';
 import { videoOnlyFragmentedAvcFixture } from './browser/fixtures/video-only-fragmented-avc.js';
 
-async function pictureBodies(file: Blob): Promise<string[]> {
+async function pictureBodies(file: Blob) {
 	const input = new Input({ formats: [MP4], source: new BlobSource(file) });
 	try {
 		const track = await input.getPrimaryVideoTrack();

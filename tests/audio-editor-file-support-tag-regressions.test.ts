@@ -16,7 +16,7 @@ import { decodeRiffMetadataText } from '../src/common/editor/riff-metadata-text.
 import { createFixtureBytes } from './helpers/generated-fixture-arrays.ts';
 
 const encoder = new TextEncoder();
-function ape(entries: Readonly<Record<string, string>>): Blob {
+function ape(entries: Readonly<Record<string, string>>) {
 	const items = Object.entries(entries).map(([key, value]) => {
 		const bytes = encoder.encode(value);
 		const item = new Uint8Array(8 + key.length + 1 + bytes.length);

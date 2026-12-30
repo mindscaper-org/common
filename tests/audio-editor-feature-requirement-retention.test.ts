@@ -58,7 +58,7 @@ function fallbackProject(projectId: string, fallbackSourceId: string) {
 	});
 }
 
-function sourceIds(project: unknown): string[] {
+function sourceIds(project: unknown) {
 	const candidate = project as Readonly<{
 		sources: readonly Readonly<{ id: string }>[];
 	}>;

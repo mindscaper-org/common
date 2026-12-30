@@ -75,7 +75,7 @@ async function storageFixture(context: TestContext, count: number, frames: numbe
 	return { indexedDB, name, records };
 }
 
-async function pcmSample(records: SourceRecordRepository, token: string, index: number): Promise<number> {
+async function pcmSample(records: SourceRecordRepository, token: string, index: number) {
 	const record = await records.chunk(token, index);
 	assert.ok(record?.payload instanceof ArrayBuffer);
 	return new Float32Array(record.payload)[0];

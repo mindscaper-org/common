@@ -27,7 +27,7 @@ async function loadModule(source: string) {
 	return await import(`data:text/javascript,${encodeURIComponent(source)}`) as Record<string, unknown>;
 }
 
-async function loadPartition(catalog: Record<string, unknown>): Promise<Record<string, unknown>> {
+async function loadPartition(catalog: Record<string, unknown>) {
 	const path = '/catalog.json', partition = partitionTranslationCatalog(catalog, renderTranslationCatalogModule);
 	let source = assembleTranslationCatalogModule(partition, path);
 	for (const [index, part] of partition.parts.entries()) {

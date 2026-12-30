@@ -93,7 +93,7 @@ function assertGain(commits: Commits, kind: Kind, expected: number) {
 }
 
 async function mounted(kind: Kind, run: (target: ReactTestElement, commits: Commits,
-	invoke: (name: string, changes?: object) => Promise<void>) => Promise<void>, routed?: number[]): Promise<void> {
+	invoke: (name: string, changes?: object) => Promise<void>) => Promise<void>, routed?: number[]) {
 	const dom = installReactTestDom();
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;

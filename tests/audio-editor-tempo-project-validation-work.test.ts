@@ -25,7 +25,7 @@ function fixture(mode: 'musical' | 'sampleLocked', size = 128) {
 	return { project: { ...project, tempoMap, signatureMap }, events };
 }
 
-function watchBeats(events: ReturnType<typeof fixture>['events']): () => number {
+function watchBeats(events: ReturnType<typeof fixture>['events']) {
 	let reads = 0;
 	for (const event of events) {
 		const beat = event.beat;
@@ -145,7 +145,7 @@ test('foundation tempo ordering uses the exact geometry of canonically reduced b
 	}, MEDIA), /canonically reduced/u);
 });
 
-function countExactBeat(context: TestContext, beat: bigint): () => number {
+function countExactBeat(context: TestContext, beat: bigint) {
 	const freeze = Object.freeze;
 	let count = 0;
 	context.mock.method(Object, 'freeze', (value: unknown) => {

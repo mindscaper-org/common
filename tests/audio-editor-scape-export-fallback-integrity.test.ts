@@ -164,7 +164,7 @@ function featureProject(id: string, fallbackDigest = FALLBACK_DIGEST): AudioEdit
 	});
 }
 
-function firstSource(project: AudioEditorProjectCurrent): Readonly<Record<string, unknown>> {
+function firstSource(project: AudioEditorProjectCurrent) {
 	const source = (project.sources as readonly Readonly<Record<string, unknown>>[])[0];
 	assert.ok(source);
 	return source;

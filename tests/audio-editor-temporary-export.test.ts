@@ -33,7 +33,7 @@ const copy = {
 async function withNavigator<Value>(
 	navigatorValue: unknown,
 	callback: () => Promise<Value>,
-): Promise<Value> {
+) {
 	const restoreNavigator = captureTestProperty(globalThis, 'navigator');
 	Object.defineProperty(globalThis, 'navigator', {
 		configurable: true,

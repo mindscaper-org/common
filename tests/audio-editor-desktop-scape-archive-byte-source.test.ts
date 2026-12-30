@@ -399,7 +399,7 @@ function exactResponse(options: Readonly<{
 	body: readonly Uint8Array[] | ReadableStream<Uint8Array>;
 	contentRange: string;
 	length: number;
-}>): Response {
+}>) {
 	const body = options.body instanceof ReadableStream
 		? options.body
 		: new ReadableStream<Uint8Array>({
@@ -475,7 +475,7 @@ function responseWithReader(
 	};
 }
 
-async function rejectionOf(operation: () => Promise<unknown>): Promise<unknown> {
+async function rejectionOf(operation: () => Promise<unknown>) {
 	try {
 		await operation();
 	} catch (error) {
@@ -484,7 +484,7 @@ async function rejectionOf(operation: () => Promise<unknown>): Promise<unknown> 
 	throw new Error('Expected the operation to reject.');
 }
 
-async function rejectionWithin(operation: Promise<unknown>): Promise<unknown> {
+async function rejectionWithin(operation: Promise<unknown>) {
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	try {
 		const outcome = await Promise.race([

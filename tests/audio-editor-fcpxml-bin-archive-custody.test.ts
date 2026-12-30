@@ -12,7 +12,7 @@ import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.j
 import { readCustodyPcm } from './helpers/audio-project-archive-pcm-custody.ts';
 import { readWithReference } from './helpers/interchange-reference.ts';
 
-function recordedBedFile(): File {
+function recordedBedFile() {
 	const channels = [new Float32Array(38_400).fill(.125), new Float32Array(38_400).fill(-.25)];
 	const bytes = Uint8Array.from(encodeWav(channels, { sampleRate: 48_000, bitDepth: 32, float: true, dither: false }));
 	return new File([bytes], 'Recorded bed.wav', { type: 'audio/wav' });

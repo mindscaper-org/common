@@ -162,7 +162,7 @@ test('window transfer ports reject allowlist entries that are URLs rather than e
 test('popup admission parses its URL before asking the browser to open anything', () => {
 	let opens = 0;
 	const scope = {
-		open: (): null => { opens += 1; return null; },
+		open: () => { opens += 1; return null; },
 	};
 	for (const url of ['https://', 'http://[invalid', 'https://user:secret@framescaper.org/transfer/receive/']) {
 		assert.throws(() => openTransferPopup({ scope, url }), /absolute http\(s\) URL/u);

@@ -24,7 +24,7 @@ const PROJECT = createSoundscaperProject({ id: 'musical-label-work', sampleRate:
 test('an unrelated command prepares one exact base-tempo projector for all musical labels', () => {
 	let preparations = 0;
 	const original = Array.prototype.entries;
-	Array.prototype.entries = function<T>(this: T[]): ArrayIterator<[number, T]> {
+	Array.prototype.entries = function<T>(this: T[]) {
 		if (new Error().stack?.includes('project-command-projection.ts')) preparations++;
 		return Reflect.apply(original, this, []) as ArrayIterator<[number, T]>;
 	};
@@ -57,7 +57,7 @@ test('real musical label Copy and Paste share one inverse projector and preserve
 	const descriptor = normalizeLabelClipboardDescriptor(state.clipboard);
 	let preparations = 0;
 	const original = Array.prototype.entries;
-	Array.prototype.entries = function<T>(this: T[]): ArrayIterator<[number, T]> {
+	Array.prototype.entries = function<T>(this: T[]) {
 		if (this === PROJECT.tempoMap.events) preparations++;
 		return Reflect.apply(original, this, []) as ArrayIterator<[number, T]>;
 	};

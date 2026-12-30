@@ -24,7 +24,7 @@ test('MIDI source-edge edits preserve speed when source and project sample clock
 	assert.deepEqual(changes, [{ clipId: 'clip', changes: { timelineStartFrame: 24_000, sourceStartFrame: 24_000, durationFrames: 36_000 } }]);
 });
 
-async function resizeSourceEdge(overrides: Partial<EditorAudioClip>, edge: 'left' | 'right', deltaX: number, projectRate = 48_000): Promise<unknown[]> {
+async function resizeSourceEdge(overrides: Partial<EditorAudioClip>, edge: 'left' | 'right', deltaX: number, projectRate = 48_000) {
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previousAct = globals.IS_REACT_ACT_ENVIRONMENT;

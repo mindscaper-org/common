@@ -16,7 +16,7 @@ interface Fixture {
 	readonly gain: () => unknown
 }
 
-async function fixture(run: (value: Fixture) => Promise<void>): Promise<void> {
+async function fixture(run: (value: Fixture) => Promise<void>) {
 	const dom = installReactTestDom()
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }
 	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT

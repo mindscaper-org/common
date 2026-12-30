@@ -13,7 +13,7 @@ const makeGesture = () => createGraphicEqGesture({ minimum: -20, maximum: 20, st
 
 // Independent single-band cosine oracle: Audacity inserts 180 envelope
 // points at i / 179, then interpolates their dB values for CalcFilter.
-function audacitySingleCosineBand(index: number, frequency: number): number {
+function audacitySingleCosineBand(index: number, frequency: number) {
 	const coordinate = (hz: number) => Math.log(hz / 20) / Math.log(24_000 / 20);
 	const center = coordinate(GRAPHIC_EQ_FREQUENCIES[index]);
 	const leftSpan = index ? center - coordinate(GRAPHIC_EQ_FREQUENCIES[index - 1]) : coordinate(25);

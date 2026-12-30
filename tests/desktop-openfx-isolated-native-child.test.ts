@@ -153,7 +153,7 @@ test('the isolated runtime admits the Interact invocation form without write aut
 	}, interactAuthority), /one output directory/u);
 });
 
-async function stageElfClosure(host: string, runtimeRoot: string): Promise<void> {
+async function stageElfClosure(host: string, runtimeRoot: string) {
 	const [{ stdout: programHeaders }, { stdout: dependencies }] = await Promise.all([
 		execFileAsync('readelf', ['-l', host]), execFileAsync('ldd', [host]),
 	]);

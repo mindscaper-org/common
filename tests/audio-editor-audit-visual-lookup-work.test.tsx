@@ -25,7 +25,7 @@ test('nonvideo filmstrips do not look up video opacity owners', async () => {
 	const root = createRoot(dom.container as unknown as Element);
 	const original = Array.prototype.find;
 	let finds = 0;
-	Array.prototype.find = function <T>(this: T[], predicate: (value: T, index: number, values: T[]) => unknown, thisArg?: unknown): T | undefined { if (this === project.clips as unknown) finds++; return original.call(this, predicate, thisArg) as T | undefined; };
+	Array.prototype.find = function <T>(this: T[], predicate: (value: T, index: number, values: T[]) => unknown, thisArg?: unknown) { if (this === project.clips as unknown) finds++; return original.call(this, predicate, thisArg) as T | undefined; };
 	try {
 		await act(async () => root.render(<>{runtime.clips.map(clip => <VideoClipFadeHandles key={clip.id} controller={{ actions: { edit: { commit: noop } } }} project={project as unknown as React.ComponentProps<typeof VideoClipFadeHandles>['project']} clip={clip} selected={false} visibleStartFrame={clip.timelineStartFrame} visibleEndFrame={clip.timelineStartFrame + clip.durationFrames} pixelsPerSecond={2} sampleRate={48000} blocked={false} copy={{}} run={operation => operation()} />)}</>));
 		assert.equal(finds, 0);

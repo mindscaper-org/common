@@ -71,7 +71,7 @@ test('preview planning transports only the five owning bounded integers and disa
 	assert.ok(Object.isFrozen(pass)); assert.ok(Object.isFrozen(pass.params0));
 });
 
-function independentWeight(p: ReturnType<typeof preparePostCropVignetteEffectV1>, width: number, height: number, x: number, y: number): number {
+function independentWeight(p: ReturnType<typeof preparePostCropVignetteEffectV1>, width: number, height: number, x: number, y: number) {
 	const floor = (a: bigint,b: bigint) => a < 0n ? -((-a+b-1n)/b) : a/b;
 	const q = (position: number,size: number,denominator: number) => floor(2n*BigInt(2*position+1-size)*256n+BigInt(denominator),2n*BigInt(denominator));
 	const rx=q(x,width,width),ry=q(y,height,height),ellipse=rx*rx+ry*ry,square=rx*rx>ry*ry?rx*rx:ry*ry;

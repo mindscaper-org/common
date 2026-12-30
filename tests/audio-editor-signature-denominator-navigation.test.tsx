@@ -96,7 +96,7 @@ async function withToolbar(body: (harness: Harness) => Promise<void>, blocked = 
 	}
 }
 
-function denominator(dom: Harness['dom']): ReactTestElement {
+function denominator(dom: Harness['dom']) {
 	const field = dom.container.querySelectorAll('select').find(element => element.getAttribute('aria-label') === 'Time signature: denominator');
 	assert.ok(field, 'the denominator must offer actual admitted choices instead of invalid +/-1 drafts');
 	return field;

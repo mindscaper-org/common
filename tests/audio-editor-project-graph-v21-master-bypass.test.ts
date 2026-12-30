@@ -10,14 +10,14 @@ import { createDefaultMixerGraphV21 } from '../src/common/editor/mixer-graph-v21
 
 class FakeParam {
 	value = 1;
-	setValueAtTime(value: number): AudioParam { this.value = value; return this as unknown as AudioParam; }
-	linearRampToValueAtTime(value: number): AudioParam { this.value = value; return this as unknown as AudioParam; }
-	cancelScheduledValues(): AudioParam { return this as unknown as AudioParam; }
+	setValueAtTime(value: number) { this.value = value; return this as unknown as AudioParam; }
+	linearRampToValueAtTime(value: number) { this.value = value; return this as unknown as AudioParam; }
+	cancelScheduledValues() { return this as unknown as AudioParam; }
 }
 
 class FakeNode {
-	connect(target: FakeNode): FakeNode { return target; }
-	disconnect(): void {}
+	connect(target: FakeNode) { return target; }
+	disconnect() {}
 }
 
 class FakeContext {

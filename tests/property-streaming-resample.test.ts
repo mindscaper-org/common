@@ -58,7 +58,7 @@ function driveResampler(
 	resampler: StreamingResampler,
 	source: readonly Float32Array[],
 	plan: readonly number[],
-): number[][] {
+) {
 	const collected: number[][] = createFixtureArray(source.length, () => []);
 	const frameCount = source[0].length;
 	let offset = 0;
@@ -93,7 +93,7 @@ function peakOf(values: readonly number[]) {
  * edges than in the interior, and why it has to be recomputed per run rather
  * than fixed at one number.
  */
-function windowedSincPeakGain(inputRate: number, outputRate: number, inputFrames: number): number {
+function windowedSincPeakGain(inputRate: number, outputRate: number, inputFrames: number) {
 	const step = inputRate / outputRate;
 	const cutoff = Math.min(1, outputRate / inputRate) * 0.94;
 	// The default filter spans24output samples on either side when decimating.

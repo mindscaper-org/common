@@ -34,7 +34,7 @@ test('individual snapshots clone retained media and remain independently owned',
 	const project = fixture();
 	const original = globalThis.structuredClone;
 	let tracksCopied = 0, clipsCopied = 0;
-	globalThis.structuredClone = function<T>(value: T, options?: StructuredSerializeOptions): T {
+	globalThis.structuredClone = function<T>(value: T, options?: StructuredSerializeOptions) {
 		if (value && typeof value === 'object' && 'tracks' in value && 'clips' in value) {
 			const record = value as { tracks: unknown[]; clips: unknown[] };
 			tracksCopied += record.tracks.length; clipsCopied += record.clips.length;

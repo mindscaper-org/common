@@ -237,14 +237,14 @@ test('companion audio file names carry the export catalog extension', async () =
 	}
 });
 
-function encodedPlan(): UnifiedExactRenderPlanV14 {
+function encodedPlan() {
 	const project = createFramescaperProjectNativeMedia(PROFILE, framescaperV20Options());
 	return createFramescaperProjectUnifiedExactRenderPlanNativeMedia(
 		PROFILE, project, createFramescaperNativeRenderPlanAuthorityNativeMedia(project),
 	);
 }
 
-function imageSequencePlan(): UnifiedExactRenderPlanV14 {
+function imageSequencePlan() {
 	const project = createFramescaperProjectNativeMedia(PROFILE, framescaperV20Options());
 	return createFramescaperProjectUnifiedExactRenderPlanNativeMedia(
 		PROFILE, project, createFramescaperNativeRenderPlanAuthorityNativeMedia(project, {
@@ -258,7 +258,7 @@ function imageSequencePlan(): UnifiedExactRenderPlanV14 {
 function v15Candidate(
 	plan: UnifiedExactRenderPlanV14,
 	delivery: Readonly<{ captionDelivery: unknown; companionAudio: unknown }>,
-): Record<string, unknown> {
+) {
 	const candidate = structuredClone(plan) as Record<string, unknown>;
 	candidate.version = 15;
 	candidate.captionDelivery = delivery.captionDelivery;

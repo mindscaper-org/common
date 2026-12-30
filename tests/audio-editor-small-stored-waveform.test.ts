@@ -7,7 +7,7 @@ import { captureTestProperty } from './helpers/test-property-override.ts';
 
 const copy = { audioAnalysisWorkerFailed: 'worker failed', audioAnalysisFailed: 'analysis failed' };
 
-function rejectWorkerStartup(context: TestContext): () => number {
+function rejectWorkerStartup(context: TestContext) {
 	const restoreWorker = captureTestProperty(globalThis, 'Worker');
 	let starts = 0;
 	Object.defineProperty(globalThis, 'Worker', { configurable: true, value: class {

@@ -45,7 +45,7 @@ function createMacroActions(options: Readonly<{
 		commit(): void;
 		rollback(): void;
 	}>;
-}> = {}): MacroScriptActions {
+}> = {}) {
 	let minted = 0;
 	const lifetime = new EditorControllerLifetime();
 	const state = {

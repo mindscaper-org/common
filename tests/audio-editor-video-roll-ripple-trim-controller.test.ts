@@ -122,7 +122,7 @@ interface TrimActions {
 	readonly rollRipple: RollRippleActions;
 }
 
-function trimActions(controller: Readonly<Record<string, unknown>>): TrimActions {
+function trimActions(controller: Readonly<Record<string, unknown>>) {
 	const actions = record(controller.actions, 'controller.actions');
 	const video = record(actions.video, 'controller.actions.video');
 	const trim = record(video.trim, 'controller.actions.video.trim');
@@ -136,7 +136,7 @@ function trimActions(controller: Readonly<Record<string, unknown>>): TrimActions
 	return trim as unknown as TrimActions;
 }
 
-function record(value: unknown, name: string): Readonly<Record<string, unknown>> {
+function record(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}

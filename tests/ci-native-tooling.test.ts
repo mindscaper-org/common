@@ -13,7 +13,7 @@ const root = resolve(import.meta.dirname, '..');
 const require = createRequire(import.meta.url);
 const { load } = require('js-yaml') as { load: (source: string) => unknown };
 
-function record(value: unknown): Record<string, unknown> {
+function record(value: unknown) {
 	assert.ok(isNonArrayObject(value));
 	return value as Record<string, unknown>;
 }
@@ -95,7 +95,7 @@ function assertNativeArmSetup(
 	row: Record<string, unknown>,
 	matrixBinding: 'matrix' | 'matrix.target' | 'fromJSON(inputs.target)',
 	label: string,
-): void {
+) {
 	assert.ok(Array.isArray(job.steps), `${label} steps`);
 	const steps = job.steps.map(record);
 	const node = steps.findIndex((step) => typeof step.uses === 'string'

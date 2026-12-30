@@ -10,7 +10,7 @@ const programOrder = /program.*(order|onset|assignment)/iu;
 const on = [0, 144, 60, 100], off = [0x83, 0x60, 128, 60, 0];
 const pc = (program: number, channel = 0) => [0, 192 | channel, program];
 const port = (value: number) => [0, 255, 33, 1, value];
-function smf(...tracks: readonly (readonly number[])[]): Uint8Array<ArrayBuffer> {
+function smf(...tracks: readonly (readonly number[])[]) {
 	const bytes = [77, 84, 104, 100, 0, 0, 0, 6, 0, tracks.length === 1 ? 0 : 1, 0, tracks.length, 1, 224];
 	for (const track of tracks) {
 		const body = [...track, 0, 255, 47, 0];

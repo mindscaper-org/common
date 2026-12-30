@@ -132,7 +132,7 @@ function byteSource(bytes: Uint8Array) {
 	};
 }
 
-function byteFile(name: string, bytes: Uint8Array): TestFile {
+function byteFile(name: string, bytes: Uint8Array) {
 	const fileOf = (view: Uint8Array): TestFile => ({
 		name,
 		type: 'audio/wav',

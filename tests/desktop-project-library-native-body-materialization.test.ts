@@ -138,7 +138,7 @@ test('concurrent first ranges share one authenticated file handle', {
 	assert.equal(await openBodyHandles(root), 0);
 });
 
-async function openBodyHandles(root: string): Promise<number> {
+async function openBodyHandles(root: string) {
 	const fdDirectory = '/proc/self/fd';
 	const fds = await readdir(fdDirectory);
 	const paths = await Promise.all(fds.map(fd => readlink(join(fdDirectory, fd)).catch(() => '')));

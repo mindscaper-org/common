@@ -226,7 +226,7 @@ async function* oneChunk(channels: readonly number[]): AsyncIterable<readonly Fl
 	yield Object.freeze([Float32Array.from(channels)]);
 }
 
-function pcmEvidence(channels: readonly number[]): Readonly<{ byteLength: number; sha256: string }> {
+function pcmEvidence(channels: readonly number[]) {
 	const digest = createScapeDigest();
 	const header = new Uint8Array(4);
 	new DataView(header.buffer).setUint32(0, channels.length, true);

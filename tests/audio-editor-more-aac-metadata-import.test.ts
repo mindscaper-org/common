@@ -46,7 +46,7 @@ test('AAC artwork within the editor four MiB image limit cannot prevent audio re
 
 
 /** Add a legal ancillary PNG text chunk; keep the original image pixels and CRCs. */
-function withPngComment(original: Uint8Array): Uint8Array<ArrayBuffer> {
+function withPngComment(original: Uint8Array) {
 	const body = new Uint8Array(1100 * 1024).fill(88);
 	body.set(new TextEncoder().encode('Comment\0'));
 	const chunk = new Uint8Array(body.length + 12);

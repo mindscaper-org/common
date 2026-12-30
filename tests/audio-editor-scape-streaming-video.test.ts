@@ -471,7 +471,7 @@ function videoProject(id: string) {
 	});
 }
 
-async function corruptEntryCrc(archive: Blob, filename: string, payloadBytes: number): Promise<Blob> {
+async function corruptEntryCrc(archive: Blob, filename: string, payloadBytes: number) {
 	const bytes = new Uint8Array(await archive.arrayBuffer());
 	const filenameBytes = TEXT_ENCODER.encode(filename);
 	const fields = dataViewOf(bytes);

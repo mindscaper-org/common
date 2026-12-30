@@ -12,7 +12,7 @@ test('the actual Reverse switch stylesheet keeps its thumb and track distinguish
 	const css = postcss.parse(await readFile(new URL(
 		'../vendor/audacity-design-system/components/src/ClipPropertiesPanel/ClipPropertiesPanel.css', import.meta.url,
 	), 'utf8'));
-	const declaration = (selector: string, property: string): string | undefined => {
+	const declaration = (selector: string, property: string) => {
 		let value: string | undefined;
 		css.walkRules((rule) => {
 			if (rule.selectors.includes(selector)) rule.walkDecls(property, (decl) => { value = decl.value; });

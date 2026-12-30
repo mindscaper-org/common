@@ -10,7 +10,7 @@ import { compileParallelStackPlan } from '../src/common/editor/engine/parallel-s
 import type { EngineProject } from '../src/common/editor/engine/types.ts';
 import type { LateStartResult } from './fixtures/parallel-stack-late-start-worker.ts';
 
-function project(): EngineProject {
+function project() {
 	const strip = (id: string) => ({ id, name: id, color: '', gain: 1, pan: 0,
 		mute: false, solo: false, collapsed: false, effectsActive: true, effects: [], channelCount: 2 });
 	const edge = (id: string, source: object, destination: object) => ({

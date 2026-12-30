@@ -367,7 +367,7 @@ function bindingScalars(record: Record<string, unknown>) {
 	};
 }
 
-function onlyRecord(records: Record<string, unknown>[]): Record<string, unknown> {
+function onlyRecord(records: Record<string, unknown>[]) {
 	assert.equal(records.length, 1);
 	return records[0];
 }

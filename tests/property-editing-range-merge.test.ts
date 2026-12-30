@@ -36,7 +36,7 @@ function merge(ranges: readonly EditingRange[]) {
 }
 
 /** The same union, worked out one frame at a time. */
-function modelMerge(ranges: readonly EditingRange[]): EditingRange[] {
+function modelMerge(ranges: readonly EditingRange[]) {
 	const end = ranges.reduce((maximum, range) => Math.max(maximum, range.endFrame), 0);
 	const merged: EditingRange[] = [];
 	let openedAt: number | null = null;

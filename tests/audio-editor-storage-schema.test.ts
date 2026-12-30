@@ -191,7 +191,7 @@ function assertCurrentSchema(
 	indexedDB: InstrumentedIndexedDB,
 	databaseName: string,
 	expectEmpty = true,
-): void {
+) {
 	assert.equal(database.version, EDITOR_STORAGE_DATABASE_VERSION);
 	const expectations: Record<string, { keyPath: string; indexes: string[] }> = {
 		projects: { keyPath: 'id', indexes: [] },

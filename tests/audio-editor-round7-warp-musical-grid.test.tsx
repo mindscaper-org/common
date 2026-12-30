@@ -75,7 +75,7 @@ test('warp sample-grid musical entry measures from the selected recording rather
 		dom.restore();
 	}
 
-	function namedField(label: string): ReactTestElement {
+	function namedField(label: string) {
 		const field = dom.container.querySelectorAll('[role="group"]').find(node => node.getAttribute('aria-label') === label);
 		assert.ok(field);
 		return field;

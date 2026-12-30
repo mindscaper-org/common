@@ -591,7 +591,7 @@ function nonMonotonicRetimeMap() {
 	};
 }
 
-function videoBlob(type = 'video/mp4'): Blob {
+function videoBlob(type = 'video/mp4') {
 	const buffer = new ArrayBuffer(VIDEO_BYTES.byteLength);
 	new Uint8Array(buffer).set(VIDEO_BYTES);
 	return new Blob([buffer], { type });

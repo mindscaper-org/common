@@ -29,7 +29,7 @@ test('a secondary release cannot complete an active primary ruler click', async 
 
 function mouse(button: number) { return { button, clientX: 112, clientY: 5 }; }
 
-async function mounted(check: (surface: ReturnType<ReturnType<typeof installReactTestDom>['one']>, toggles: boolean[]) => Promise<void>): Promise<void> {
+async function mounted(check: (surface: ReturnType<ReturnType<typeof installReactTestDom>['one']>, toggles: boolean[]) => Promise<void>) {
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean; React?: typeof React };
 	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;

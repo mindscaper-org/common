@@ -392,7 +392,7 @@ test('repair releases its losing stage lease without deleting a competing OPFS w
 });
 
 function loseRepairAcknowledgement(f: RepairFixture, completed: () => void, reconciliationError?: Error,
-	held?: { entered: ReturnType<typeof deferred>; resume: ReturnType<typeof deferred> }): void {
+	held?: { entered: ReturnType<typeof deferred>; resume: ReturnType<typeof deferred> }) {
 	const nativeTransaction = f.database.transaction.bind(f.database); let injected = false;
 	f.database.transaction = (names, mode, options) => {
 		const scope = typeof names === 'string' ? [names] : [...names];

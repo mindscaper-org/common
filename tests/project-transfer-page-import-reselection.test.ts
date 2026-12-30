@@ -16,7 +16,7 @@ import test from 'node:test';
 import { createTransferView } from '../src/common/transfer/transfer-page-view.ts';
 import { deferred, FakeDocument, type FakeElement, settle } from './project-transfer-page-fixture.ts';
 
-function fileInput(document: FakeDocument): FakeElement {
+function fileInput(document: FakeDocument) {
 	const input = document.body.querySelector('input[type=file]');
 	assert.ok(input, 'the view must offer a file input');
 	return input;

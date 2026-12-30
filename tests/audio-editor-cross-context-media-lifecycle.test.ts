@@ -269,7 +269,7 @@ function digest(bytes: Uint8Array) {
 
 function createOpfsDirectory(
 	files: Map<string, { blob: Blob; lastModified: number }>,
-): FileSystemDirectoryHandle {
+) {
 	const directory = {
 		async getDirectoryHandle() { return directory; },
 		async getFileHandle(path: string, options: Readonly<{ create?: boolean }> = {}) {

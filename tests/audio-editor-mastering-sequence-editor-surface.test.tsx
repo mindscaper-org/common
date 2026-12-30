@@ -190,7 +190,7 @@ test('blank or invalid mastering timing is refused instead of becoming zero fram
 	}
 });
 
-function namedControl(root: ReactTestElement, name: string): ReactTestElement {
+function namedControl(root: ReactTestElement, name: string) {
 	const pending = [...root.childNodes];
 	while (pending.length > 0) {
 		const node = pending.shift()!;

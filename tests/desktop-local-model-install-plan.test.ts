@@ -16,7 +16,7 @@ const ARTIFACT: LocalModelArtifact = Object.freeze({
 	sha256: fixtureSha256(CONTENTS),
 });
 
-async function fixture(t: { after: (fn: () => unknown) => void }): Promise<FileLocalModelStore> {
+async function fixture(t: { after: (fn: () => unknown) => void }) {
 	const root = await createTestTempDirectory(t, 'scape-model-plan-');
 	const store = new FileLocalModelStore(root);
 	await store.initialize();

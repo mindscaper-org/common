@@ -60,7 +60,7 @@ function mutableClone(project: AudioEditorProjectCurrent) {
 	return structuredClone(project) as MutableProject;
 }
 
-function record(value: unknown, name: string): MutableProject {
+function record(value: unknown, name: string) {
 	assert.ok(value && typeof value === 'object' && !Array.isArray(value), `${name} fixture must be an object`);
 	return value as MutableProject;
 }

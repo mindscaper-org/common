@@ -35,7 +35,7 @@ test('R06 AUP4 public export partitions dense overlaps without scanning every pr
 });
 
 interface InputClip { readonly id: unknown; readonly timelineStartFrame: unknown; readonly durationFrames: unknown }
-function linearOracle(clips: readonly InputClip[]): unknown[][] {
+function linearOracle(clips: readonly InputClip[]) {
 	const lanes: unknown[][] = [], ends: number[] = [];
 	const frame = (value: unknown, label: string, positive: boolean) => {
 		const number = Number(value);

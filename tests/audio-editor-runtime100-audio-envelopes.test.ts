@@ -8,7 +8,7 @@ import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 test('A17 adaptive native envelope subdivision uses scalar probes', () => {
 	const original = Array.prototype.filter;
 	let filters = 0;
-	Array.prototype.filter = function <T>(this: T[], predicate: (value: T, index: number, array: T[]) => unknown, receiver?: unknown): T[] { filters++; return original.call(this, predicate, receiver) as T[]; };
+	Array.prototype.filter = function <T>(this: T[], predicate: (value: T, index: number, array: T[]) => unknown, receiver?: unknown) { filters++; return original.call(this, predicate, receiver) as T[]; };
 	try {
 		const result = createNativeClipEnvelope({ id: 'clip', durationFrames: 4096, gain: 1, fadeInFrames: 2000, fadeInShape: 1 }, { envelope: [] });
 		assert.equal(createHash('sha256').update(JSON.stringify(result)).digest('hex'), 'd61d4df345c5646bc8617f0bd6bcee1841facff6ed7566747d758f0db1a3bf6e');
@@ -43,7 +43,7 @@ test('A20 export planning normalizes each immutable track envelope once', async 
 		clips, tracks: [{ id: 't', type: 'audio', name: 't', clipIds: clips.map(clip => clip.id), effects: [], envelope }] };
 	const original = Array.prototype.sort;
 	let pointSorts = 0;
-	Array.prototype.sort = function <T>(this: T[], compare?: (a: T, b: T) => number): T[] { if (this.length === 40 && typeof this[0] === 'object' && this[0] !== null && 'frame' in this[0]) pointSorts++; return original.call(this, compare) as T[]; };
+	Array.prototype.sort = function <T>(this: T[], compare?: (a: T, b: T) => number) { if (this.length === 40 && typeof this[0] === 'object' && this[0] !== null && 'frame' in this[0]) pointSorts++; return original.call(this, compare) as T[]; };
 	try {
 		const result = createAup4ExportPlan(project);
 		const renderedClips: readonly {

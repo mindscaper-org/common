@@ -71,7 +71,7 @@ for (const mode of ['shared', 'new', 'different-body', 'unreadable-body', 'diffe
 	assert.deepEqual(await store.loadProject(project.id), project, 'physical consolidation retains the canonical document');
 });
 
-function wav(value: number, frames = 4096): Blob {
+function wav(value: number, frames = 4096) {
 	const bytes = encodeWav([new Float32Array(frames).fill(value)], { sampleRate: 48_000, float: true, dither: 'none' });
 	assert.ok(bytes instanceof Uint8Array); return new Blob([Uint8Array.from(bytes)], { type: 'audio/wav' });
 }

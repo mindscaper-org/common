@@ -12,7 +12,7 @@ for (const requested of ['mono', 'custom', 'empty-custom']) test(`headphone rout
 	const mapping = requested === 'empty-custom' ? 'custom' : requested;
 	const fixture = await mountedExportDialog({ metadata: { adm: createDefaultAdmMetadata({ title: 'Programme', tracks: [] }) } });
 	const radio = (value: string) => elementByTag(fixture.dom.one(`[data-export-channel-option="${value}"]`), 'input');
-	const headphones = (): ReactTestElement => {
+	const headphones = () => {
 		const pending = [...fixture.dom.one('[data-export-field="binaural"]').childNodes];
 		while (pending.length) {
 			const node = pending.shift();

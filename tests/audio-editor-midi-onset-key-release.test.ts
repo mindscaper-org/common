@@ -7,7 +7,7 @@ import { normalizeMidiClipData, readMidiClip, updateMidiNoteData } from '../src/
 import { renderMidiFrames } from '../src/common/editor/engine/midi-synthesis.ts';
 import { midiServiceFixture } from './helpers/midi-service-fixture.ts';
 
-function file(messages: readonly number[]): File {
+function file(messages: readonly number[]) {
 	const body = [...messages, 0x8f, 0, 0x80, 60, 0, 0, 255, 47, 0];
 	return new File([Uint8Array.from([77, 84, 104, 100, 0, 0, 0, 6, 0, 0, 0, 1, 1, 224,
 		77, 84, 114, 107, 0, 0, body.length >> 8, body.length & 255, ...body])], 'Immediate release.mid');

@@ -23,7 +23,7 @@ const COMPILATION_TESTS = [
 	'desktop-native-helper-real-process.test.js',
 ];
 
-async function temporaryRoot(context: TestContext): Promise<string> {
+async function temporaryRoot(context: TestContext) {
 	const root = await createTestTempDirectory(context, 'scape-test-runtime-fixture-');
 	return root;
 }
@@ -47,7 +47,7 @@ test('one fresh compile supplies independent runtime copies to multiple tests', 
 		return { files: ['runtime.js'] };
 	});
 	const environment = { [DESKTOP_RUNTIME_TEST_FIXTURE_ENV]: fixtureRoot };
-	const unexpectedCompile = async (): Promise<never> => {
+	const unexpectedCompile = async () => {
 		throw new Error('A prepared fixture must not compile again.');
 	};
 	const firstRoot = join(root, 'first');

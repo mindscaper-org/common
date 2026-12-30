@@ -12,7 +12,7 @@ import { deferred } from './helpers/async-test-control.ts';
 import { createSesFixture } from './helpers/ses-fixture.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 
-function session(paths: readonly (string | null)[]): File {
+function session(paths: readonly (string | null)[]) {
 	const audio = paths.map((_, index) =>
 		`<audioClip fileID="${index}" name="Cut ${index}" startPoint="${480 + index * 6}" endPoint="${486 + index * 6}" sourceInPoint="2" sourceOutPoint="8"/>`).join('');
 	const files = paths.map((path, index) => path === null ? '' :
@@ -21,7 +21,7 @@ function session(paths: readonly (string | null)[]): File {
 ${audio}</audioTrack></tracks></session><files>${files}</files></sesx>`], 'Session.sesx');
 }
 
-function recording(name: string, value: number, options: { relativePath?: string; frames?: number; sampleRate?: number } = {}): File {
+function recording(name: string, value: number, options: { relativePath?: string; frames?: number; sampleRate?: number } = {}) {
 	const bytes = Uint8Array.from(encodeWav([new Float32Array(options.frames ?? 12).fill(value)], {
 		sampleRate: options.sampleRate ?? 48_000, float: true,
 	}));

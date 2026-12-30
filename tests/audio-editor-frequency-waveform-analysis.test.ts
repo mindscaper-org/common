@@ -483,7 +483,7 @@ function installInProcessFrequencyWorker(transports: FrequencyWorkerTransport[])
 			});
 		}
 
-		terminate(): void {}
+		terminate() {}
 	}
 	Object.defineProperty(globalThis, 'Worker', {
 		configurable: true,

@@ -88,7 +88,7 @@ test('all warped segments share one envelope preparation without changing gain a
 	const buffer = { length: 256, sampleRate: 48_000, numberOfChannels: 1, getChannelData: () => new Float32Array(256) } as unknown as AudioBuffer;
 	const plans = buildClipSchedulePlans({ project: { ...project, clips: [source], tracks: [{ id: 'track', type: 'audio', clipIds: ['warped'] }] },
 		sources: new Map([['source', buffer]]), trackInputs: new Map([['track', {} as AudioNode]]), fromFrame: 0, toFrame: 128, sampleRate: 48_000 });
-	function schedule(options: object, plan: typeof plans[number]): unknown[] {
+	function schedule(options: object, plan: typeof plans[number]) {
 		const events: unknown[] = [];
 		const param = (name: string) => ({ setValueAtTime(value: number, time: number) { events.push([name, 'set', value, time]); },
 			linearRampToValueAtTime(value: number, time: number) { events.push([name, 'linear', value, time]); } }) as AudioParam;

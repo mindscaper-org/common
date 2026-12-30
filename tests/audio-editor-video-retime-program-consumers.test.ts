@@ -376,7 +376,7 @@ function vfrReverseProject(): Readonly<{
 	return Object.freeze({ project, publication });
 }
 
-function videoSource(projectValue: unknown): Record<string, unknown> {
+function videoSource(projectValue: unknown) {
 	const project = projectValue as Record<string, unknown>;
 	const source = (project.sources as Record<string, unknown>[]).find(({ kind }) => kind === 'video');
 	if (!source) throw new Error('The retime consumer fixture requires a video source.');

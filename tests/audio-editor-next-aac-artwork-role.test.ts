@@ -23,7 +23,7 @@ function dialogMetadata(pictureTypes: readonly number[], extra: Readonly<Record<
 	return normalizeMediaMetadata(request.metadata);
 }
 
-async function exportedAac(metadata: Readonly<Record<string, string>>): Promise<Blob> {
+async function exportedAac(metadata: Readonly<Record<string, string>>) {
 	const original = new Input({ source: new BufferSource(aacLcM4a48_000Fixture()), formats: [MP4] });
 	try {
 		const track = await original.getPrimaryAudioTrack();

@@ -6,7 +6,6 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { PROJECT_FEATURE_CAPABILITY_IDS } from '../src/common/editor/project-feature-capabilities.ts';
-import type { ProjectFeatureVideoClipRenderFallback } from '../src/common/editor/project-feature-requirements.ts';
 import {
 	createVideoClip,
 	createVideoSource,
@@ -178,7 +177,7 @@ function assertClipFallbackRelationship(project: AudioEditorProjectCurrent, fall
 	assert.ok(project.sources.some((source) => source.id === fallbackSourceId));
 }
 
-function clipFallback(project: AudioEditorProjectCurrent): ProjectFeatureVideoClipRenderFallback {
+function clipFallback(project: AudioEditorProjectCurrent) {
 	const fallback = project.featureRequirements.requirements.find(
 		({ id }) => id === 'publisher-video-effects-render',
 	)?.fallback;

@@ -56,7 +56,7 @@ test('actual original-alpha transport preserves all256 alpha and distinct ordere
 	}
 });
 
-function execute(source: Uint8Array,width: number,stages: readonly number[]): number[] {
+function execute(source: Uint8Array,width: number,stages: readonly number[]) {
 	const filters: string[] = [],logs: string[] = []; let label = '0:v';
 	for (const [n,amount] of stages.entries()) {
 		const operation = serializeDehazeEffectToFfmpegV1(effect(amount)); if (!operation) continue;

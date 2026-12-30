@@ -232,7 +232,7 @@ function indexOfAscii(bytes: Uint8Array, text: string) {
 	return -1;
 }
 
-function readInterleaved(bytes: Uint8Array): number[] {
+function readInterleaved(bytes: Uint8Array) {
 	const view = dataViewOf(bytes);
 	return createFixtureArray(bytes.byteLength / 4, (index) => view.getFloat32(index * 4, true));
 }

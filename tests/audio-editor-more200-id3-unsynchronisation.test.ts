@@ -27,7 +27,7 @@ function syncSafe(value: number) {
 	return Uint8Array.of(value >>> 21 & 127, value >>> 14 & 127, value >>> 7 & 127, value & 127);
 }
 
-function unsynchronise(bytes: Uint8Array): Uint8Array<ArrayBuffer> {
+function unsynchronise(bytes: Uint8Array) {
 	const output: number[] = [];
 	for (let index = 0; index < bytes.length; index++) {
 		const value = bytes[index];
@@ -212,7 +212,7 @@ for (const encoding of [0, 1, 2, 3] as const) test(`File Open retains every valu
 	assert.equal(contribution.metadata.raw.TDRC, '2024-07-21\u00002025-07-21');
 });
 
-async function mp3(): Promise<Uint8Array<ArrayBuffer>> {
+async function mp3() {
 	const pcm = Float32Array.from({ length: 4800 }, (_, frame) => .2 * Math.sin(frame * .05));
 	return encodeDedicatedAudioPcm({ format: 'mp3', input: new Uint8Array(pcm.buffer), frameCount: pcm.length,
 		sampleRate: 48_000, channelCount: 1, settings: { bitrateKbps: 192 }, maximumOutputBytes: 1024 ** 2 },

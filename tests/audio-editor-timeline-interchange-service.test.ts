@@ -19,7 +19,7 @@ import { hindenburgSession } from './helpers/hindenburg-import-fixture.ts';
 import { soundcraftSession } from './helpers/native-daw-import-fixtures.ts';
 import { proToolsFixture } from './helpers/protools-import-fixture.ts';
 
-function timeline(storageKey = 'voice.wav'): File {
+function timeline(storageKey = 'voice.wav') {
 	const { text } = createOtioExport({ sequenceRate: { num: 25, den: 1 }, project: {
 		id: 'fixture', title: 'Imported edit', sampleRate: 48_000,
 		sources: [{ id: 'src', kind: 'audio', name: 'voice.wav', storageKey, frameCount: 48_000, sampleRate: 48_000, channelCount: 1 }],
@@ -43,7 +43,7 @@ function pathlessOtio(mediaReference: Readonly<Record<string, unknown>>) {
 		] }] } })], 'offline.otio');
 }
 
-function omfWithoutLocator(name: string, embedded?: Uint8Array): File {
+function omfWithoutLocator(name: string, embedded?: Uint8Array) {
 	const writer = new OmfObjectWriter();
 	const head = writer.object('HEAD', 1), kind = writer.object('DDEF');
 	writer.raw(head, 'HEAD:Version', 'VersionType', Uint8Array.of(2, 0));

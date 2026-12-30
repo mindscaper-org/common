@@ -8,11 +8,11 @@ test('actual Delete Project captures its copied linked audio once while preservi
 	const { controller, store, source, pcm } = await linkedClipboardFixture(context, true, 65_536 * 32 + 3, 200);
 	const stringify = JSON.stringify, clone = globalThis.structuredClone;
 	let serializations = 0, copies = 0;
-	JSON.stringify = function(value: unknown, ...rest: unknown[]): string | undefined {
+	JSON.stringify = function(value: unknown, ...rest: unknown[]) {
 		if (isClipboard(value)) serializations++;
 		return Reflect.apply(stringify, JSON, [value, ...rest]) as string | undefined;
 	} as typeof JSON.stringify;
-	globalThis.structuredClone = function<T>(value: T, options?: StructuredSerializeOptions): T {
+	globalThis.structuredClone = function<T>(value: T, options?: StructuredSerializeOptions) {
 		if (isClipboard(value)) copies++;
 		return clone(value, options);
 	};

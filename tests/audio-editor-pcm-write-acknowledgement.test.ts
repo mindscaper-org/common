@@ -46,7 +46,7 @@ for (const backend of ['memory', 'indexeddb', 'opfs'] as const) {
 	});
 }
 
-function opfsRoot(afterFirstBody: () => void): FileSystemDirectoryHandle {
+function opfsRoot(afterFirstBody: () => void) {
 	const files = new Map<string, Blob>();
 	const directory = {
 		async getFileHandle(path: string) {

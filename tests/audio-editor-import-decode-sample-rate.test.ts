@@ -25,7 +25,7 @@ class RealtimeContextStub {
 		return { sampleRate: this.sampleRate, length: 8 };
 	}
 
-	async close(): Promise<void> { this.state = 'closed'; }
+	async close() { this.state = 'closed'; }
 }
 
 class OfflineContextStub {
@@ -74,7 +74,7 @@ function createStubbedEngine({ offline = true } = {}) {
 	return { engine, realtime };
 }
 
-function encodedBytes(): ArrayBuffer {
+function encodedBytes() {
 	const bytes = new ArrayBuffer(16);
 	new Uint8Array(bytes).set(createFixtureBytes(16, (index) => index));
 	return bytes;

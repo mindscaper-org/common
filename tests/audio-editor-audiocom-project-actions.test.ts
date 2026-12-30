@@ -225,7 +225,7 @@ test('owner archive sessions retain revision identity on remount and stop when t
 	const options = { client: {
 		capabilities: async () => ({ formats: ['aup3'] as const, maximumBytes: 100000000 }),
 		list: async () => ({ results: [], page: 1, hasNext: false }),
-		upload: async (): Promise<never> => { throw new Error('Unexpected upload'); },
+		upload: async () => { throw new Error('Unexpected upload'); },
 	} };
 	const first = audiocomProjectArchives(owner, options);
 	assert.equal(audiocomProjectArchives(owner, options), first);

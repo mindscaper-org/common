@@ -10,7 +10,7 @@ const REPOSITORY_ROOT = fileURLToPath(new URL('../', import.meta.url));
 const SOURCE_ROOT = join(REPOSITORY_ROOT, 'src');
 const SOURCE_EXTENSIONS = /\.(?:jsx?|tsx?)$/u;
 
-function sourceFiles(directory: string): string[] {
+function sourceFiles(directory: string) {
 	const found: string[] = [];
 	for (const entry of readdirSync(directory, { withFileTypes: true })) {
 		const path = join(directory, entry.name);

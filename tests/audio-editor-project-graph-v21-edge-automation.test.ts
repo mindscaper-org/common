@@ -124,7 +124,7 @@ test('a shipped over-length channel map still builds, routing only in-range entr
 	// at playback and export start.
 	const connections: { from: unknown; to: unknown; output?: number; input?: number }[] = [];
 	let counter = 0;
-	const makeNode = (kind: string): Record<string, unknown> => {
+	const makeNode = (kind: string) => {
 		const node: Record<string, unknown> = {
 			id: `${kind}#${counter += 1}`, kind,
 			connect(target: unknown, output?: number, input?: number) {

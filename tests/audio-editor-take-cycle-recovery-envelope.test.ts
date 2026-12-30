@@ -189,7 +189,7 @@ test('an exact target project settles, while stale generations and divergent evi
 	);
 });
 
-function stagedEnvelope(): TakeCycleRecoveryEnvelope {
+function stagedEnvelope() {
 	const targetProjectDocument = serializeScapeProjectDocument({
 		id: 'project-cycle',
 		revision: 11,

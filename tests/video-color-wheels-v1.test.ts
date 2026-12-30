@@ -20,7 +20,7 @@ import { deferred as createTestDeferred } from './helpers/async-test-control.ts'
 const effect = (params: unknown = {}, enabled = true) => ({ id: 'wheels', type: 'color-wheels-v1', enabled, params });
 const interpretation = defaultVideoSourceColorInterpretationV1('still', 'wheels-test');
 const limits = { maximumSidePixels: 16, maximumPixels: 256, maximumBytes: 1024 };
-function rendered(params: unknown, source = [0, 0, 0, 1, 128, 128, 128, 127, 255, 255, 255, 255]): number[] {
+function rendered(params: unknown, source = [0, 0, 0, 1, 128, 128, 128, 127, 255, 255, 255, 255]) {
 	const prepared = prepareColorWheelsEffectV1(effect(params));
 	try { return source.map((byte, index) => index % 4 === 3 ? byte : colorWheelsByteChannelV1(prepared, byte, index % 4 as 0 | 1 | 2)); }
 	finally { releaseColorWheelsEffectV1(prepared); }

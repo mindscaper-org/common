@@ -7,7 +7,7 @@ import { validateAdmSxmlPayload } from '../src/common/editor/adm-sxml.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
 import { inspectWavBlobPcm } from '../src/common/editor/wav-import.js';
 
-function chunk(id: string, bytes: Uint8Array): Uint8Array<ArrayBuffer> {
+function chunk(id: string, bytes: Uint8Array) {
 	const output = new Uint8Array(8 + bytes.length + bytes.length % 2);
 	output.set(new TextEncoder().encode(id));
 	new DataView(output.buffer).setUint32(4, bytes.length, true);
@@ -15,7 +15,7 @@ function chunk(id: string, bytes: Uint8Array): Uint8Array<ArrayBuffer> {
 	return output;
 }
 
-function serialXml(xml: string): Uint8Array<ArrayBuffer> {
+function serialXml(xml: string) {
 	const bytes = new TextEncoder().encode(xml);
 	const output = new Uint8Array(26 + bytes.length);
 	const view = new DataView(output.buffer);

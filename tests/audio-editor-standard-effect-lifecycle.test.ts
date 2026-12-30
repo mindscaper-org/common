@@ -21,7 +21,7 @@ interface HostedProcessor extends ProcessorHost {
 		parameters?: Readonly<Record<string, Float32Array>>): boolean;
 }
 
-function installGlobal(name: string, value: unknown): () => void {
+function installGlobal(name: string, value: unknown) {
 	const descriptor = Object.getOwnPropertyDescriptor(globalThis, name);
 	Object.defineProperty(globalThis, name, { configurable: true, writable: true, value });
 	return () => {

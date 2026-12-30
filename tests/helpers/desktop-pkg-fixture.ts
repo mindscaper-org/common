@@ -45,7 +45,7 @@ export async function writeDesktopPkgFixture(path: string, options: {
 	const directories = new Set(files.flatMap(([name]) => name.includes('/') ? [name.slice(0, name.indexOf('/'))] : []));
 	let nextId = 1;
 	let offset = 0;
-	const fileXml = (path: string, contents: Buffer): string => {
+	const fileXml = (path: string, contents: Buffer) => {
 		const name = path.slice(path.lastIndexOf('/') + 1);
 		const metadata = options.xarMetadata?.[path];
 		const mode = metadata?.mode === null ? '' : `<mode>${metadata?.mode ?? '0644'}</mode>`;

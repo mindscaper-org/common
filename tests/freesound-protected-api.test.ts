@@ -49,7 +49,7 @@ function authHeaders(extra: HeadersInit = {}) {
 	});
 }
 
-async function repositoryWithSession(expired = false): Promise<MemoryFreesoundOAuthRepository> {
+async function repositoryWithSession(expired = false) {
 	const repository = new MemoryFreesoundOAuthRepository();
 	repository.grants.set(GRANT_ID, {
 		id: GRANT_ID,

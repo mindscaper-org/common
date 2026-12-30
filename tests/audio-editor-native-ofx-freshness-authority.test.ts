@@ -54,7 +54,7 @@ test('V26 freshness is derived from authored state, source identities, plan inte
 	);
 });
 
-function effect(plan: ReturnType<typeof createUnifiedExactRenderPlan>): UnifiedExactRenderOpenFxNode {
+function effect(plan: ReturnType<typeof createUnifiedExactRenderPlan>) {
 	const value = plan.nodes.find((node): node is UnifiedExactRenderOpenFxNode => node.kind === 'openfx');
 	if (!value) throw new Error('effect fixture unavailable');
 	return value;

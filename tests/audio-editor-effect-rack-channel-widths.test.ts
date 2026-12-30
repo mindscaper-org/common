@@ -29,7 +29,7 @@ test('Invert follows native input width while stateful racks retain their reques
 				data: { type: 'status', status: 'ready' },
 			} as MessageEvent<unknown>));
 		}
-		disconnect(): void {}
+		disconnect() {}
 	}
 	Object.defineProperty(globalThis, 'AudioWorkletNode', {
 		configurable: true,
@@ -104,7 +104,7 @@ test('project worklet preparation waits for the Audacity processor readiness sig
 			this.options = options;
 			if (name === 'kw-audacity-live-effect') resolveProbe(this);
 		}
-		disconnect(): void {}
+		disconnect() {}
 	}
 	Object.defineProperty(globalThis, 'AudioWorkletNode', {
 		configurable: true,

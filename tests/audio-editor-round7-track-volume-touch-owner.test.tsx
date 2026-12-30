@@ -24,7 +24,7 @@ interface Props {
 }
 const pointer = (pointerId: number, isPrimary = true): Pointer => ({ pointerId, button: 0, isPrimary, preventDefault() {} });
 
-async function mounted(check: (props: Props, calls: string[]) => void): Promise<void> {
+async function mounted(check: (props: Props, calls: string[]) => void) {
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;

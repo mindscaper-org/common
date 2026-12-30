@@ -7,7 +7,7 @@ import { createRiffId3Chunk } from '../src/common/editor/id3-metadata.js';
 import { createRiffInfoChunk } from '../src/common/editor/riff-info.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
 
-function codePageChunk(codePage: number): Uint8Array<ArrayBuffer> {
+function codePageChunk(codePage: number) {
 	const bytes = new Uint8Array(16);
 	bytes.set(new TextEncoder().encode('CSET'));
 	new DataView(bytes.buffer).setUint32(4, 8, true);

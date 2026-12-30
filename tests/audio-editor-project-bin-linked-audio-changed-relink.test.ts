@@ -130,7 +130,7 @@ test('linked-audio classification requires the exact UI project target', async (
 	assert.deepEqual(fixture.order, []);
 });
 
-function attributedProject(): ReturnType<typeof projectFixture> {
+function attributedProject() {
 	const project = projectFixture();
 	return Object.freeze({
 		...project,

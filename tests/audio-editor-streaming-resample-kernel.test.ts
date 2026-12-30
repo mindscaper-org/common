@@ -12,7 +12,7 @@ interface Resampler {
 	finish(requestedFrames?: number | null): readonly Float32Array[];
 }
 
-function render(source: readonly Float32Array[], inputRate = 48_000, outputRate = 44_100): number[][] {
+function render(source: readonly Float32Array[], inputRate = 48_000, outputRate = 44_100) {
 	const resampler = createStreamingWindowedSincResampler(inputRate, outputRate, source.length) as Resampler;
 	const output = source.map(() => [] as number[]);
 	function append(channels: readonly Float32Array[]) {

@@ -465,7 +465,7 @@ function setInt24(view: DataView, offset: number, signedValue: number, littleEnd
 	for (const [index, byte] of bytes.entries()) view.setUint8(offset + index, byte);
 }
 
-function observeFloat32Allocations(callback: () => void): number {
+function observeFloat32Allocations(callback: () => void) {
 	const originalDescriptor = Object.getOwnPropertyDescriptor(globalThis, 'Float32Array');
 	const OriginalFloat32Array = globalThis.Float32Array;
 	let allocations = 0;

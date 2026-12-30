@@ -353,7 +353,7 @@ test('changed-content relink still requires the selected and loaded bytes to mat
 async function relinkFixture(
 	context: TestContext,
 	originalBody: Blob,
-	source: LinkedVideoOriginalSource = videoSource(),
+	source = videoSource(),
 ) {
 	const databaseName = `linked-video-relink-${Date.now()}-${Math.random()}`;
 	const snapshots = new Map([

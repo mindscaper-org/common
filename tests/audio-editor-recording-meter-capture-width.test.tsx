@@ -10,7 +10,7 @@ import { DEFAULT_RECORDING_METER_SETTINGS } from '../src/common/editor/ui/meter-
 import { captureTestProperty } from './helpers/test-property-override.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
-function render(channelCount: 1 | 2 | null, selectedCount: 1 | 2, toolbar: boolean): string {
+function render(channelCount: 1 | 2 | null, selectedCount: 1 | 2, toolbar: boolean) {
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const inputMeter = channelCount === null ? null : {

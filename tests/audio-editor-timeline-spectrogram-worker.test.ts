@@ -156,7 +156,7 @@ class TestSpectrumWorker implements OneShotWorkerPort {
 	}
 }
 
-function installWorkers(context: TestContext): TestSpectrumWorker[] {
+function installWorkers(context: TestContext) {
 	context.mock.timers.enable({ apis: ['setTimeout'] });
 	const workers: TestSpectrumWorker[] = [];
 	const restoreWorker = captureTestProperty(globalThis, 'Worker');

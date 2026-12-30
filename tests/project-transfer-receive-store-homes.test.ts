@@ -47,7 +47,7 @@ class FakeFamilyStore {
 		for (const project of projects) this.projects.set(project.id, project);
 	}
 
-	async ready(): Promise<void> {}
+	async ready() {}
 
 	async listProjects(): Promise<readonly unknown[]> {
 		return [...this.projects.values()].map((project) => ({ ...project }));
@@ -66,13 +66,13 @@ class FakeFamilyStore {
 		return stored;
 	}
 
-	async deleteProjectIfCurrent(project: ArchiveDocument): Promise<boolean> {
+	async deleteProjectIfCurrent(project: ArchiveDocument) {
 		if (!this.fenced.has(project) || this.projects.get(project.id) !== project) return false;
 		this.projects.delete(project.id);
 		return true;
 	}
 
-	async close(): Promise<void> {
+	async close() {
 		this.closed = true;
 	}
 }
@@ -87,7 +87,7 @@ interface ReaderCall {
 function fakeScapeReader() {
 	const inspects: ReaderCall[] = [];
 	const imports: ReaderCall[] = [];
-	const read = async (input: unknown): Promise<ArchiveDocument> => {
+	const read = async (input: unknown) => {
 		const bytes = input instanceof Blob
 			? new Uint8Array(await input.arrayBuffer())
 			: input as Uint8Array;

@@ -20,7 +20,7 @@ interface MutableCommandFixture extends Record<string, unknown> {
 	sources: { id: string }[];
 }
 
-function commandFixture(count = 40): MutableCommandFixture {
+function commandFixture(count = 40) {
 	const clips = createFixtureArray(count, (index) => createAudioClip({
 		id: `clip-${index}`, sourceId: 'source', timelineStartFrame: index * 100, durationFrames: 20,
 	}));

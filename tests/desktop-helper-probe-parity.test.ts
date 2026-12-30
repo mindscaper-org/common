@@ -42,7 +42,7 @@ interface LoadedCore {
 	};
 }
 
-async function loadPinnedCore(): Promise<LoadedCore> {
+async function loadPinnedCore() {
 	(globalThis as { self?: unknown }).self ??= globalThis;
 	(globalThis as { location?: unknown }).location ??= new URL(pathToFileURL(CORE_JS_PATH).href);
 	const wasmBinary = await readFile(CORE_WASM_PATH);

@@ -199,7 +199,7 @@ test('Blob-backed worker reads reuse a bounded window and validate addresses', c
 			return chunk;
 		}
 	}
-	class TestReader { readAsArrayBuffer(blob: Blob): ArrayBuffer { return ranges.get(blob)!; } }
+	class TestReader { readAsArrayBuffer(blob: Blob) { return ranges.get(blob)!; } }
 	const restoreFileReaderSync = captureTestProperty(globalThis, 'FileReaderSync');
 	Object.defineProperty(globalThis, 'FileReaderSync', { configurable: true, value: TestReader });
 	context.after(restoreFileReaderSync);

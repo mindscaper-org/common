@@ -6,7 +6,7 @@ import { readMasterMeter } from '../src/common/editor/engine/engine-meter-readin
 import { ensureLiveAnalysisTap, releaseLiveAnalysisTap } from '../src/common/editor/engine/live-analysis-tap.ts';
 import type { ProjectGraph } from '../src/common/editor/engine/project-graph.ts';
 
-function analyser(db: number, sign = 1): AnalyserNode {
+function analyser(db: number, sign = 1) {
 	const bins = new Float32Array(2_048).fill(-120);
 	bins[35] = db;
 	return { fftSize: 256, frequencyBinCount: bins.length,
@@ -28,7 +28,7 @@ test('live spectrum pools channel power before opposite polarity can cancel', ()
 
 test('the spectrum lease splits the declared master channels and releases every side tap', () => {
 	const nodes: Array<AudioNode & { disconnections: number }> = [];
-	const createNode = (): AudioNode & { disconnections: number } => {
+	const createNode = () => {
 		const node = { disconnections: 0, connect() {}, disconnect(this: { disconnections: number }) { this.disconnections++; } } as unknown as AudioNode & { disconnections: number };
 		nodes.push(node);
 		return node;

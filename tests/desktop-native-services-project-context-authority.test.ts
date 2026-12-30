@@ -79,7 +79,7 @@ function contextAuthority(options: Readonly<{
 	}>;
 	readonly bytes?: Uint8Array;
 	readonly projectRevision?: number;
-}> = {}): FramescaperNativeProjectContextAuthority {
+}> = {}) {
 	const bodies = options.body === undefined ? [] : [options.body];
 	const projectRevision = options.projectRevision ?? 1;
 	return new FramescaperNativeProjectContextAuthority({

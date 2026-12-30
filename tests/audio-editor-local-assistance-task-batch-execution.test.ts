@@ -14,7 +14,7 @@ function fixture(failureIndex = -1) {
 	const batch = { preparations, commit: async () => { calls.push('commit'); },
 		dispose: async () => { calls.push('rollback-or-release'); } };
 	let next = 0;
-	const createSession = (): LocalAssistanceGuidedSessionStore => {
+	const createSession = () => {
 		const index = next++;
 		let snapshot = INITIAL_LOCAL_ASSISTANCE_GUIDED_SNAPSHOT;
 		const listeners = new Set<() => void>();

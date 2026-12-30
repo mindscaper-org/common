@@ -47,7 +47,7 @@ let loadCounter = 0;
  * The query string is what makes each load a real evaluation rather than a
  * cache hit, so each case observes its own module-scope side effect.
  */
-async function loadPageModule(scope: FakeScope | null): Promise<Record<string, unknown>> {
+async function loadPageModule(scope: FakeScope | null) {
 	loadCounter += 1;
 	const saved = {
 		document: Reflect.get(globalThis, 'document'),
@@ -317,7 +317,7 @@ class FakeDocument {
 
 	readonly #byId = new Map<string, FakeElement>();
 
-	getElementById(id: string): FakeElement | null {
+	getElementById(id: string) {
 		return this.#byId.get(id) ?? null;
 	}
 
@@ -334,17 +334,17 @@ class FakeDocument {
 		return element;
 	}
 
-	createTextNode(text: string): FakeElement {
+	createTextNode(text: string) {
 		const node = new FakeElement('#text');
 		node.textContent = text;
 		return node;
 	}
 
-	querySelector(selector: string): FakeElement | null {
+	querySelector(selector: string) {
 		return this.head.querySelector(selector) ?? this.body.querySelector(selector);
 	}
 
-	querySelectorAll(selector: string): FakeElement[] {
+	querySelectorAll(selector: string) {
 		return [...this.head.querySelectorAll(selector), ...this.body.querySelectorAll(selector)];
 	}
 }

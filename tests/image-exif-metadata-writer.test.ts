@@ -11,7 +11,7 @@ const EMPTY: Readonly<ImageExifMetadataV1> = Object.freeze({ orientation: null, 
 	lensModel: null, artist: null, copyright: null, description: null, exposureSeconds: null, aperture: null,
 	iso: null, focalLengthMm: null, captureTime: null, captureTimeRaw: null });
 const OPTIONS = Object.freeze({ scope: 'all', width: 3, height: 2, maximumOutputBytes: 65_527 });
-function encode(facts: unknown = EMPTY, options: unknown = OPTIONS): Uint8Array<ArrayBuffer> {
+function encode(facts: unknown = EMPTY, options: unknown = OPTIONS) {
 	const bytes = encodeImageExifTiffV1(facts, options);
 	assert.ok(bytes !== null);
 	return bytes;
@@ -19,7 +19,7 @@ function encode(facts: unknown = EMPTY, options: unknown = OPTIONS): Uint8Array<
 
 // Independent classic-TIFF parser: no production traversal, layout or fixture builder.
 interface Tag { readonly id: number; readonly type: number; readonly count: number; readonly offset: number; readonly data: Uint8Array; }
-function directory(bytes: Uint8Array, offset: number): Tag[] {
+function directory(bytes: Uint8Array, offset: number) {
 	const view = dataViewOf(bytes);
 	assert.deepEqual([...bytes.subarray(0, 8)], [73, 73, 42, 0, 8, 0, 0, 0]);
 	assert.equal(offset % 2, 0);
@@ -39,7 +39,7 @@ function directory(bytes: Uint8Array, offset: number): Tag[] {
 	assert.equal(view.getUint32(offset + 2 + count * 12, true), 0, 'no linked thumbnail IFD');
 	return tags;
 }
-function tag(tags: readonly Tag[], id: number): Tag {
+function tag(tags: readonly Tag[], id: number) {
 	const found = tags.find(value => value.id === id); assert.ok(found); return found;
 }
 function scalar(value: Tag) {
@@ -53,7 +53,7 @@ function parse(bytes: Uint8Array): { root: Tag[]; exif: Tag[] } {
 	return { root, exif: directory(bytes, scalar(tag(root, 0x8769))) };
 }
 function text(value: Tag) { assert.equal(value.type, 2); return String.fromCharCode(...value.data); }
-function fraction(value: Tag): number[] {
+function fraction(value: Tag) {
 	assert.deepEqual([value.type, value.count], [5, 1]);
 	const view = new DataView(value.data.buffer); return [view.getUint32(0, true), view.getUint32(4, true)];
 }

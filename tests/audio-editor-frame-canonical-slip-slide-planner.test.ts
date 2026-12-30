@@ -464,7 +464,7 @@ function commandProject(input: Readonly<{
 	sources: readonly Record<string, unknown>[];
 	clips: readonly Record<string, unknown>[];
 	tracks: readonly Record<string, unknown>[];
-}>): CommandProject {
+}>) {
 	const project = createCurrentAudioEditorProject({
 		id: 'slip-slide', now: '2026-08-11T18:00:00.000Z', sampleRate: SAMPLE_RATE,
 		sequences: [{

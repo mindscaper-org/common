@@ -169,7 +169,7 @@ test('reselecting MP3 keeps the chosen quality for the actual export request', a
 		actGlobal.React = previousReact;
 		dom.restore();
 	}
-	async function select(field: string, label: RegExp): Promise<void> {
+	async function select(field: string, label: RegExp) {
 		const trigger = dom.one(`[data-export-field="${field}"]`).querySelector('.dropdown__trigger');
 		assert.ok(trigger);
 		await act(async () => reactProps(trigger).onClick());
@@ -180,7 +180,7 @@ test('reselecting MP3 keeps the chosen quality for the actual export request', a
 	}
 });
 
-function descendantByTag(root: ReactTestElement, tagName: string): ReactTestElement {
+function descendantByTag(root: ReactTestElement, tagName: string) {
 	const expected = tagName.toUpperCase();
 	const pending = [...root.childNodes];
 	while (pending.length > 0) {

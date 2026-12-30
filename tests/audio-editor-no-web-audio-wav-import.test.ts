@@ -205,7 +205,7 @@ function createImportFixture() {
 	};
 }
 
-function tinyPcmWav(): File {
+function tinyPcmWav() {
 	const channelCount = 2;
 	const frameCount = 2;
 	const dataByteLength = channelCount * frameCount * Int16Array.BYTES_PER_ELEMENT;

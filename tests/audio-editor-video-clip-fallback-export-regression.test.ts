@@ -445,7 +445,7 @@ test('desktop mixed video export composes admitted audio and clip-local video fa
 function recordById(
 	values: readonly Readonly<Record<string, unknown>>[],
 	id: string,
-): Readonly<Record<string, unknown>> {
+) {
 	const matches = values.filter((value) => value.id === id);
 	assert.equal(matches.length, 1, `Expected one record ${id}.`);
 	return matches[0];

@@ -367,7 +367,7 @@ function staticPlan(options: Readonly<{ includeAudio?: boolean }> = {}) {
 	}) as Record<string, unknown>;
 }
 
-function keyedPlan(): Record<string, unknown> {
+function keyedPlan() {
 	const durationFrames = 48_048;
 	return createVideoKeyframeExportPlanV7({
 		format: 'mp4',

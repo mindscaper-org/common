@@ -102,7 +102,7 @@ function archive(media: Uint8Array = MEDIA) {
 }
 
 /** A minimal STORE-only zip, which is what a `.scape` is. */
-function zip(entries: readonly Readonly<{ name: string; bytes: Uint8Array }>[]): Blob {
+function zip(entries: readonly Readonly<{ name: string; bytes: Uint8Array }>[]) {
 	const encoder = new TextEncoder();
 	const locals: Uint8Array[] = [];
 	const centrals: Uint8Array[] = [];

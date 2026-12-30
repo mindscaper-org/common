@@ -32,7 +32,7 @@ const NOW = '2026-08-26T13:00:00.000Z';
 const VIDEO_SHA256 = '12'.repeat(32);
 const AUDIO_SHA256 = '34'.repeat(32);
 
-function project(linked = true): FramescaperProjectAssistance {
+function project(linked = true) {
 	const options = structuredClone(framescaperV20Options());
 	options.id = 'highlight-project';
 	options.title = 'Highlight project';

@@ -304,7 +304,7 @@ interface PreferenceFixture {
 function preferenceFixture(
 	initial: ExternalFfmpegRuntimeAdmission | null,
 	invalidationFailure?: Error,
-): PreferenceFixture {
+) {
 	const fixture = {} as PreferenceFixture;
 	const invalidations: PreferenceFixture['invalidations'] = [];
 	Object.assign(fixture, {
@@ -315,7 +315,7 @@ function preferenceFixture(
 			invalidateAdmission: async (
 				expected: ExternalFfmpegRuntimeAdmission,
 				reason: ExternalFfmpegRuntimeInvalidationReason,
-			): Promise<ExternalFfmpegPreferenceStatus> => {
+			) => {
 				invalidations.push([expected, reason]);
 				if (invalidationFailure) throw invalidationFailure;
 				if (fixture.current === expected) fixture.current = null;

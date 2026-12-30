@@ -475,14 +475,14 @@ function effectSnapshot(
 	};
 }
 
-function descendantByTag(root: ReactTestElement, tagName: string): ReactTestElement {
+function descendantByTag(root: ReactTestElement, tagName: string) {
 	const expected = tagName.toUpperCase();
 	const element = root.querySelectorAll(tagName).find((candidate) => candidate.tagName === expected);
 	assert.ok(element, `Missing mounted ${tagName}.`);
 	return element;
 }
 
-function elementNamed(root: ReactTestElement, tagName: string, text: string): ReactTestElement {
+function elementNamed(root: ReactTestElement, tagName: string, text: string) {
 	const expected = tagName.toUpperCase();
 	const element = root.querySelectorAll(tagName).find((candidate) => (
 		candidate.tagName === expected && candidate.textContent === text
@@ -491,7 +491,7 @@ function elementNamed(root: ReactTestElement, tagName: string, text: string): Re
 	return element;
 }
 
-function menuItemNamed(root: ReactTestElement, label: string): ReactTestElement {
+function menuItemNamed(root: ReactTestElement, label: string) {
 	const item = [...root.ownerDocument.body.querySelectorAll('.context-menu-item')].find((candidate) => (
 		[...candidate.querySelectorAll('.context-menu-item-label')]
 			.some((text) => text.textContent.trim() === label)

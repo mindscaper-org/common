@@ -276,7 +276,7 @@ function rule(overrides: Record<string, unknown> = {}) {
 	});
 }
 
-function settled(fileIdentity = IDENTITY): WatchCandidateStateV1 {
+function settled(fileIdentity = IDENTITY) {
 	const first = observeWatchCandidate(null, fileIdentity, { atMs: 0, sizeBytes: 100, modifiedAtMs: 0 });
 	return observeWatchCandidate(first, fileIdentity, { atMs: 3_000, sizeBytes: 100, modifiedAtMs: 0 });
 }

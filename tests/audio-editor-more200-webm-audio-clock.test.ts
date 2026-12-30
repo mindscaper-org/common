@@ -55,7 +55,7 @@ for (const finiteSegment of [false, true]) test(`bounded Opus header probing ret
 	const audio = (codec: string, enabled = true) => field([0xae], Uint8Array.of(
 		...field([0x83], Uint8Array.of(2)), ...field([0xb9], Uint8Array.of(enabled ? 1 : 0)),
 		...field([0x86], new TextEncoder().encode(codec))));
-	const file = (...entries: Uint8Array<ArrayBuffer>[]): Uint8Array<ArrayBuffer> => {
+	const file = (...entries: Uint8Array<ArrayBuffer>[]) => {
 		const tracks = field([0x16, 0x54, 0xae, 0x6b], Uint8Array.from(entries.flatMap(entry => [...entry])));
 		return Uint8Array.of(...field([0x1a, 0x45, 0xdf, 0xa3], new Uint8Array()), 0x18, 0x53, 0x80, 0x67,
 			finiteSegment ? 128 | tracks.length : 255, ...tracks);

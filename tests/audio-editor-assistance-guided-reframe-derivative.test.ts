@@ -261,7 +261,7 @@ function primitiveFence() {
 		linkMembershipSha256: LINK_SHA256, timingAuthoritySha256: TIMING_SHA256 };
 }
 
-function derivativeRepository(name: string): AssistanceDerivativeRepository {
+function derivativeRepository(name: string) {
 	const memory = getMemoryDatabase(`accepted-reframe-${name}-${Date.now()}`);
 	const port: StorageRepositoryPort = { memory, database: async () => null };
 	return new AssistanceDerivativeRepository(port);

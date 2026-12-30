@@ -49,7 +49,7 @@ test('native mouse custody cancellation and disposal retire only their own lease
 function withDocument(run: (fixture: Readonly<{
 	emit(kind: string, pointerId: number, pointerType: string, button: number, buttons: number): Event;
 	listenerCount(): number;
-}>) => void): void {
+}>) => void) {
 	const dom = installReactTestDom();
 	const listeners = new Map<string, Set<EventListenerOrEventListenerObject>>();
 	Object.defineProperties(document, {

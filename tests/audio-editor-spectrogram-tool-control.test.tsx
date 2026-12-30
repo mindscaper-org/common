@@ -100,7 +100,7 @@ async function mountedControl(timeline: Record<string, unknown>) {
 	};
 }
 
-async function openOptions(fixture: Awaited<ReturnType<typeof mountedControl>>): Promise<ReactTestElement> {
+async function openOptions(fixture: Awaited<ReturnType<typeof mountedControl>>) {
 	const arrow = fixture.dom.one('.kw-audio-editor__split-button-arrow');
 	await act(async () => { reactProps(arrow).onClick({ nativeEvent: { detail: 1 } }); });
 	return fixture.dom.one('.kw-audio-editor__spectrogram-tool-options');
@@ -114,7 +114,7 @@ function menuLabels(menu: ReactTestElement) {
 	return menuItems(menu).map((item) => item.querySelector('.context-menu-item-label')?.textContent ?? '');
 }
 
-function menuItem(menu: ReactTestElement, label: string): ReactTestElement {
+function menuItem(menu: ReactTestElement, label: string) {
 	const item = menuItems(menu).find((candidate) => (
 		candidate.querySelector('.context-menu-item-label')?.textContent === label
 	));

@@ -22,7 +22,7 @@ const accessors = {
 		if (!Array.isArray(value)) throw new TypeError(`${name} must be an array.`);
 		return value;
 	},
-	recordValue: (value: unknown, name: string): RecordValue => {
+	recordValue: (value: unknown, name: string) => {
 		if (!isNonArrayObject(value)) {
 			throw new TypeError(`${name} must be an object.`);
 		}

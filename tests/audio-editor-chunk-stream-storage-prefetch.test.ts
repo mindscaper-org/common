@@ -174,8 +174,8 @@ class LinkedPort {
 	peer: LinkedPort | null = null;
 	onmessage: MessageListener | null = null;
 	readonly sent: StreamMessage[] = [];
-	start(): void {}
-	close(): void {}
+	start() {}
+	close() {}
 	postMessage(message: StreamMessage): void {
 		this.sent.push(message);
 		this.peer?.dispatch(message);

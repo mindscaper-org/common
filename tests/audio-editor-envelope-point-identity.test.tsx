@@ -106,7 +106,7 @@ async function withEnvelope(initial: readonly EnvelopePoint[], check: (fixture: 
 	points(): readonly EnvelopePoint[]; hidden(): readonly number[];
 	begin(index: number): Promise<void>; move(time: number, db?: number): Promise<void>;
 	release(button?: number): Promise<void>; escape(): Promise<void>;
-}) => Promise<void>, enabled = true): Promise<void> {
+}) => Promise<void>, enabled = true) {
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const prior = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;

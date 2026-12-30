@@ -32,7 +32,7 @@ import { isObjectValue } from '../src/common/foundation/object-value.ts';
 const encoder = new TextEncoder();
 type ControllerOptions = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 
-async function rewriteArchive(input: Blob, damage: (entries: Map<string, Uint8Array>) => void): Promise<Blob> {
+async function rewriteArchive(input: Blob, damage: (entries: Map<string, Uint8Array>) => void) {
 	const reader = new ZipReader(new BlobReader(input));
 	const entries = new Map<string, Uint8Array>();
 	try {

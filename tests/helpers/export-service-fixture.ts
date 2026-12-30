@@ -146,7 +146,7 @@ export function createFixture() {
 	let project = defaultProject();
 	let plan = defaultPlan();
 	let corruptOutput = false;
-	function stagedContainerBytes(): Uint8Array<ArrayBuffer> {
+	function stagedContainerBytes() {
 		if (plan.format !== 'wav' && plan.format !== 'bwf' && plan.format !== 'bw64') return Uint8Array.of(7);
 		const staged = stagedWavBytes();
 		// The same corruption the offline path can be told to produce, so a

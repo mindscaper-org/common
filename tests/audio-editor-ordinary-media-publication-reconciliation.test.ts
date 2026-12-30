@@ -135,7 +135,7 @@ async function withMediaFixture(
 	if (failed) throw primary;
 }
 
-async function readMedia(fixture: MediaFixture): Promise<string | null> {
+async function readMedia(fixture: MediaFixture) {
 	const loaded = await fixture.store.loadMediaAsset('video-source', { signal: fixture.signal });
 	return loaded ? new TextDecoder().decode(await loaded.arrayBuffer()) : null;
 }
@@ -204,7 +204,7 @@ function injectPublicationCompletionFailure(
 	};
 }
 
-function fakeOpfs(files: Map<string, Blob>): FileSystemDirectoryHandle {
+function fakeOpfs(files: Map<string, Blob>) {
 	// Explicit test filesystem port for the actual streamed writer, not a
 	// native whole-Blob capability witness. Blob fallback disables OPFS.
 	const directory = {

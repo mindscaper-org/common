@@ -141,7 +141,7 @@ test('applying an export preset on ADM passthrough keeps the read-only source ge
 
 function applyAudioPreset(preset: ReturnType<typeof validateDeliveryPreset>, current: Record<string, unknown>, context = {
 	desktop: false, projectChannelCount: 2, projectSampleRate: 48_000,
-}): Record<string, unknown> {
+}) {
 	let settings = current;
 	createExportPresetActions({
 		controller: { actions: { export: { presets: { apply: () => preset } } } }, settings,

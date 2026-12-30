@@ -375,7 +375,7 @@ const writerOpen = (id: string, path = 'shared.blob') => ({
 });
 const writerConflict = { name: 'NoModificationAllowedError' };
 
-async function initializedRuntime(directory: FileSystemDirectoryHandle): Promise<OpfsSyncWorkerRuntime> {
+async function initializedRuntime(directory: FileSystemDirectoryHandle) {
 	const runtime = new OpfsSyncWorkerRuntime({ supportsSyncAccessHandles: () => true });
 	await runtime.handle({ id: 'init', type: 'initialize', directory });
 	return runtime;

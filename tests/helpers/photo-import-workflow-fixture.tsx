@@ -7,7 +7,7 @@ import { usePhotoLibraryWorkflow } from '../../src/common/editor/ui/lightscaper/
 import { mountPhotoImportUi } from './photo-import-options-react-fixture.tsx';
 
 export function createImportTestPort(): PhotoLibrarySessionPortV1 {
-	const unexpected = async (): Promise<never> => { throw new Error('Unexpected photo operation in import fixture.'); };
+	const unexpected = async () => { throw new Error('Unexpected photo operation in import fixture.'); };
 	const port: PhotoLibrarySessionPortV1 = { readPage: async () => ({ catalogName: 'Library', totalCount: 0, rows: [], cursor: null }),
 		readQueryStepV2: request => port.readQueryStep(request), readStackQueryStepV2: request => port.readStackQueryStep(request),
 		rebuildQueryStepV2: async request => ({ ...await port.rebuildQueryStep(request), writtenBytes: 0 }),

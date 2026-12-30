@@ -14,7 +14,7 @@ interface Band {
 interface Parameters { readonly outputGain: number; readonly bands: readonly Band[] }
 
 async function withEditor(run: (dom: ReturnType<typeof installReactTestDom>, read: () => Parameters,
-	commits: Parameters[]) => Promise<void>): Promise<void> {
+	commits: Parameters[]) => Promise<void>) {
 	const dom = installReactTestDom();
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;

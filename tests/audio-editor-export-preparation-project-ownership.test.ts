@@ -86,7 +86,7 @@ async function decodeDeliveredWave(output: unknown) {
 	return readWavePcm(new Uint8Array(await response.arrayBuffer()));
 }
 
-async function writeArchive(directory: string, name: string, frames: number, level: number): Promise<File> {
+async function writeArchive(directory: string, name: string, frames: number, level: number) {
 	const wavPath = join(directory, `${name}.wav`);
 	const channel = new Float32Array(frames).fill(level);
 	await writeFile(wavPath, encodeWav([channel, channel], { sampleRate: 48_000, float: true }));

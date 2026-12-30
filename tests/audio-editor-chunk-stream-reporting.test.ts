@@ -73,8 +73,8 @@ function render(processor: ChunkStreamPlaybackProcessor): Float32Array {
 class LinkedPort {
 	onmessage: MessageListener | null = null;
 	readonly sent: StreamMessage[] = [];
-	start(): void {}
-	close(): void {}
+	start() {}
+	close() {}
 	postMessage(message: StreamMessage): void {
 		this.sent.push(message);
 	}
@@ -99,7 +99,7 @@ class LinkedWorker {
 		};
 		this.server = installChunkStreamWorker(scope as typeof globalThis);
 	}
-	addEventListener(type: string, listener: MessageListener): void { if (type === 'message') this.listeners.add(listener); }
-	postMessage(data: StreamMessage): void { for (const listener of this.inbound) listener({ data }); }
-	terminate(): void { this.server.dispose(); }
+	addEventListener(type: string, listener: MessageListener) { if (type === 'message') this.listeners.add(listener); }
+	postMessage(data: StreamMessage) { for (const listener of this.inbound) listener({ data }); }
+	terminate() { this.server.dispose(); }
 }

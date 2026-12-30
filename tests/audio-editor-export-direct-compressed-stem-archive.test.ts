@@ -296,12 +296,12 @@ function preparedStream(opened: Array<readonly [number, string]>) {
 	};
 }
 
-function record(value: unknown): Record<string, unknown> {
+function record(value: unknown) {
 	assert.ok(value && typeof value === 'object' && !Array.isArray(value));
 	return value as Record<string, unknown>;
 }
 
-function records(value: unknown): Record<string, unknown>[] {
+function records(value: unknown) {
 	assert.ok(Array.isArray(value));
 	return value as Record<string, unknown>[];
 }

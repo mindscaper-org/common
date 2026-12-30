@@ -485,7 +485,7 @@ type CommandOfType<Type extends CommandType> = Extract<AudioEditorCommand, { rea
 function commandsOfType<Type extends CommandType>(
 	command: AudioEditorCommand,
 	type: Type,
-): CommandOfType<Type>[] {
+) {
 	const result: CommandOfType<Type>[] = [];
 	visit(command);
 	return result;

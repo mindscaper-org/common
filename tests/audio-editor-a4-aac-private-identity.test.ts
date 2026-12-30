@@ -24,7 +24,7 @@ test('ordinary producer variants retain identical selected AAC packets and autho
 	assert.deepEqual(packets[0], packets[1]); assert.deepEqual(packets[0], packets[2]);
 });
 
-function box(type: string, ...parts: Uint8Array[]): Uint8Array<ArrayBuffer> {
+function box(type: string, ...parts: Uint8Array[]) {
 	const bytes = new Uint8Array(8 + parts.reduce((sum, part) => sum + part.length, 0));
 	new DataView(bytes.buffer).setUint32(0, bytes.length); bytes.set(new TextEncoder().encode(type), 4);
 	let offset = 8; for (const part of parts) { bytes.set(part, offset); offset += part.length; }

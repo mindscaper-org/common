@@ -26,7 +26,7 @@ for (const name of ['Opening\nRoom tone', 'Send bus 1']) test(`output rename pre
 		assert.equal(input.ownerDocument.activeElement, input);
 		if (!multiline) assert.equal(input.value, name);
 		const label = dom.one('.audio-editor-output-name-editor');
-		const key = async (value: string, shiftKey = false): Promise<boolean> => {
+		const key = async (value: string, shiftKey = false) => {
 			let prevented = false;
 			await act(async () => { reactProps(label).onKeyDown?.({ key: value, shiftKey, nativeEvent: { isComposing: false },
 				preventDefault() { prevented = true; } }); });

@@ -21,7 +21,7 @@ const coreRequest = {
 	sampleRate: null, channelCount: null, settings: { sampleFormat: 'f32le' }, maximumOutputBytes: 4096,
 } as const;
 
-function rawCore(mode = 16, packetSize = 28): Uint8Array<ArrayBuffer> {
+function rawCore(mode = 16, packetSize = 28) {
 	const bytes = new Uint8Array(4 * packetSize);
 	for (let slot = 0; slot < 4; slot += 1) {
 		bytes.set([mode, (slot << 6) | 8], slot * packetSize);

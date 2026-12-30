@@ -218,7 +218,7 @@ function producer(frameSource: VideoKeyframeExportFrameSource) {
 	});
 }
 
-function floatWav(frameCount: number, sampleRate = 48_000): Blob {
+function floatWav(frameCount: number, sampleRate = 48_000) {
 	const bytes = Uint8Array.from(encodeWav([
 		new Float32Array(frameCount),
 		new Float32Array(frameCount),
@@ -226,7 +226,7 @@ function floatWav(frameCount: number, sampleRate = 48_000): Blob {
 	return new Blob([bytes.buffer], { type: 'audio/wav' });
 }
 
-function integerWav(): Blob {
+function integerWav() {
 	const bytes = Uint8Array.from(encodeWav([
 		new Float32Array(8),
 		new Float32Array(8),

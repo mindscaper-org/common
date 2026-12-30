@@ -264,7 +264,7 @@ function deferred<T>() {
 	return createTestDeferred<T>();
 }
 function typeOf(value: unknown): unknown { return (value as { type?: unknown } | null)?.type; }
-async function within<T>(promise: PromiseLike<T>, label: string): Promise<T> {
+async function within<T>(promise: PromiseLike<T>, label: string) {
 	let timer: NodeJS.Timeout | undefined;
 	try { return await Promise.race([Promise.resolve(promise), new Promise<never>((_resolve, reject) => {
 		timer = setTimeout(() => reject(new Error(`${label} timed out`)), 2_000);

@@ -293,11 +293,11 @@ test('rendering and transport require a loaded project', async () => {
 class TestAudioParam {
 	value = 0;
 
-	setValueAtTime(value: number): void {
+	setValueAtTime(value: number) {
 		this.value = value;
 	}
 
-	linearRampToValueAtTime(value: number): void {
+	linearRampToValueAtTime(value: number) {
 		this.value = value;
 	}
 }
@@ -309,7 +309,7 @@ class TestAudioNode {
 		return this;
 	}
 
-	disconnect(): void {
+	disconnect() {
 		this.disconnected = true;
 	}
 }
@@ -329,7 +329,7 @@ class TestAudioBuffer {
 		this.channels = createFixtureArray(numberOfChannels, () => new Float32Array(length));
 	}
 
-	copyToChannel(values: Float32Array, channel: number): void {
+	copyToChannel(values: Float32Array, channel: number) {
 		this.channels[channel]?.set(values);
 	}
 
@@ -356,7 +356,7 @@ class TestAudioContext {
 
 	constructor(readonly sampleRate: number) {}
 
-	createGain(): TestGainNode {
+	createGain() {
 		return new TestGainNode();
 	}
 

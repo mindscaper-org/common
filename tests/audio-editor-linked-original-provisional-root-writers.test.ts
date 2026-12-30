@@ -444,7 +444,7 @@ async function seedAudioBinding(
 	fixture: WriterFixture,
 	projectId: string,
 	source: LinkedOriginalSource,
-): Promise<LinkedOriginalBinding> {
+) {
 	const binding = await fixture.bindings.putIfCurrent(bindingInput(projectId, source), null);
 	assert.ok(binding);
 	return binding;
@@ -530,7 +530,7 @@ function deterministicOptions() {
 	return { now: () => new Date(NOW), createBindingToken: tokenFactory('binding_token') };
 }
 
-function tokenFactory(prefix: string): () => string {
+function tokenFactory(prefix: string) {
 	let token = 0;
 	return () => `${prefix}_${String(++token).padStart(8, '0')}`;
 }

@@ -195,7 +195,7 @@ function timingFixture() {
 	};
 }
 
-function blobFromBytes(bytes: Uint8Array): Blob {
+function blobFromBytes(bytes: Uint8Array) {
 	const copy = new Uint8Array(bytes.byteLength);
 	copy.set(bytes);
 	return new Blob([copy]);

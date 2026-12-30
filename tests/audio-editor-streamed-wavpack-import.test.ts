@@ -181,7 +181,7 @@ function geometryDecoder() {
 	};
 }
 
-function integerOriginal(): Uint8Array<ArrayBuffer> {
+function integerOriginal() {
 	// FFmpeg 8.0: aevalsrc=0.5*sin(2*PI*1000*t):s=48000:d=0.001, wavpack s16p.
 	const source = Uint8Array.from(Buffer.from('d3Zwa6YAAAAQBAAAMAAAAAAAAAAwAAAABRg8Bb8RIOkCAVdWAwELDAQC7/RZ9AUDoAlCCx0PijoAANf6zPbHc/+Z2X+T839a9H+C8B/k+c/B/Ie6/vsBf3bsL9l8q8/nr32vyyc1HC7vqjdHqTs66w6hq1KOX8rmWdHXgp70fjnvF0s/w/pNkJ/l+B2C994/0/83HJ5T97S79969yf5Bc08Nvxv17PDLs+9D0mIA', 'base64'));
 	return withWavPackTotalFrames(source, 48);
@@ -206,7 +206,7 @@ function splitGroups(bytes: Uint8Array): Uint8Array[] {
 	return groups;
 }
 
-function concat(...parts: readonly Uint8Array[]): Uint8Array<ArrayBuffer> {
+function concat(...parts: readonly Uint8Array[]) {
 	const joined = new Uint8Array(parts.reduce((total, part) => total + part.byteLength, 0));
 	let offset = 0;
 	for (const part of parts) { joined.set(part, offset); offset += part.byteLength; }

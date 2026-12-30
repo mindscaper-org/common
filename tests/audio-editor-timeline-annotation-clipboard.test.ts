@@ -568,7 +568,7 @@ function annotationCoordinates(annotations: readonly TimelineAnnotationV11[]) {
 	});
 }
 
-function findAnnotation(annotations: readonly TimelineAnnotationV11[], id: string): TimelineAnnotationV11 {
+function findAnnotation(annotations: readonly TimelineAnnotationV11[], id: string) {
 	const annotation = annotations.find((candidate) => candidate.id === id);
 	if (!annotation) throw new ReferenceError(`Missing annotation ${id}.`);
 	return annotation;

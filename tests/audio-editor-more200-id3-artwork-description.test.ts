@@ -11,7 +11,7 @@ import { inspectImportedMediaMetadata } from '../src/common/editor/imported-medi
 const png = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl6hxoAAAAASUVORK5CYII=';
 const descriptions = ['Reviewed cover', 'Reviewed cover '];
 
-function artworkFile(): File {
+function artworkFile() {
 	const id3Artwork = JSON.stringify(descriptions.map((description, index) => ({
 		mimeType: 'image/png', pictureType: index ? 4 : 3, description, data: png,
 	})));

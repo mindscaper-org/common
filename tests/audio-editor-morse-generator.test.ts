@@ -160,7 +160,7 @@ test('the morse generator carries a local parity record, not an Audacity one', (
 	assert.deepEqual(definition?.locations, ['Generate']);
 });
 
-function menus(copy: Record<string, string>, opened: string[]): MenuItem[] {
+function menus(copy: Record<string, string>, opened: string[]) {
 	const project = {
 		id: 'project',
 		sampleRate: 48_000,

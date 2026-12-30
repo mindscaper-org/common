@@ -170,14 +170,14 @@ class MemoryCache {
 		this.#storage = storage;
 	}
 
-	async match(input: RequestInfo | URL): Promise<Response | undefined> {
+	async match(input: RequestInfo | URL) {
 		if (this.#deleted) return undefined;
 		const key = cacheKey(input);
 		if (key.endsWith(STREAM_CACHE_PROBE_SUFFIX)) this.#storage.probeMatchCount += 1;
 		return this.entries.get(key)?.clone();
 	}
 
-	async put(input: RequestInfo | URL, response: Response): Promise<void> {
+	async put(input: RequestInfo | URL, response: Response) {
 		if (this.#deleted) throw new Error(`Cache ${this.#name} was deleted.`);
 		const key = cacheKey(input);
 		this.#storage.beforePut(this.#name, key);
@@ -204,7 +204,7 @@ class MemoryCache {
 		this.#storage.events.push(`put:${this.#name}:${key}`);
 	}
 
-	markDeleted(): void {
+	markDeleted() {
 		this.#deleted = true;
 	}
 }

@@ -6,12 +6,12 @@ import { createEditorRootSession } from './helpers/editor-root-session.ts';
 
 type Session = Awaited<ReturnType<typeof createEditorRootSession>>;
 
-function record(value: unknown): Record<string, unknown> {
+function record(value: unknown) {
 	assert.ok(value && typeof value === 'object' && !Array.isArray(value));
 	return value as Record<string, unknown>;
 }
 
-function tracks(project: unknown): Record<string, unknown>[] {
+function tracks(project: unknown) {
 	const value = record(project).tracks;
 	assert.ok(Array.isArray(value));
 	return value.map(record);
@@ -31,7 +31,7 @@ function itemLabel(node: HTMLElement) {
 	return node.querySelector('.context-menu-item-label, .add-track-flyout__option-label')?.textContent?.trim() ?? node.textContent?.trim() ?? '';
 }
 
-function item(session: Session, root: ParentNode, label: string): HTMLElement {
+function item(session: Session, root: ParentNode, label: string) {
 	const result = items(root).find(node => itemLabel(node) === label);
 	assert.ok(result instanceof session.dom.window.HTMLElement, `Missing real menu item: ${label}`);
 	return result;
@@ -55,12 +55,12 @@ async function choose(session: Session, heading: string, label: string, path: re
 	await session.dom.click(item(session, await menu(session, heading, path), label));
 }
 
-async function dialog(session: Session, name: string): Promise<HTMLElement> {
+async function dialog(session: Session, name: string) {
 	await session.dom.wait(() => !!session.dom.document.querySelector(`[role="dialog"][aria-label="${name}"]`), `actual ${name} dialog opens`);
 	return session.dom.element(`[role="dialog"][aria-label="${name}"]`);
 }
 
-async function preferences(session: Session): Promise<Record<string, unknown>> {
+async function preferences(session: Session) {
 	let value: unknown;
 	await session.dom.react.act(async () => { value = await session.storedPreferences(); });
 	return record(value);

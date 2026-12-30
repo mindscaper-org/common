@@ -8,7 +8,7 @@ import { parseAiffMarkChunk } from '../src/common/editor/aiff-markers.ts';
 import { createId3Artwork } from '../src/common/editor/id3-artwork.ts';
 
 const encoder = new TextEncoder();
-function chunk(id: string, body: Uint8Array): Uint8Array<ArrayBuffer> {
+function chunk(id: string, body: Uint8Array) {
 	const bytes = new Uint8Array(8 + body.length + body.length % 2);
 	bytes.set(encoder.encode(id));
 	new DataView(bytes.buffer).setUint32(4, body.length);

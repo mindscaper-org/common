@@ -260,7 +260,7 @@ function seedTrustedChunkedMedia(
 function requiredRecord(
 	store: ReturnType<typeof memoryStore>,
 	sourceId: string,
-): Record<string, unknown> {
+) {
 	const record = store.memory.mediaAssets.get(sourceId);
 	assert.ok(record);
 	return record as Record<string, unknown>;
@@ -347,7 +347,7 @@ function digest(bytes: Uint8Array) {
 	return [...sha256(bytes)].map((byte) => byte.toString(16).padStart(2, '0')).join('');
 }
 
-function exactArrayBuffer(bytes: Uint8Array): ArrayBuffer {
+function exactArrayBuffer(bytes: Uint8Array) {
 	const buffer = new ArrayBuffer(bytes.byteLength);
 	new Uint8Array(buffer).set(bytes);
 	return buffer;

@@ -30,7 +30,7 @@ class DeferredReadSyncWorker implements OpfsSyncStoragePort {
 	readonly files = new Map<string, Uint8Array>();
 	readonly reads: ReadCall[] = [];
 	readonly deferredReadStarted: Promise<void>;
-	#announceDeferredRead: () => void = () => {};
+	#announceDeferredRead = () => {};
 	#release: (() => void) | null = null;
 	#deferralUsed = false;
 
@@ -188,7 +188,7 @@ async function decodeRawChunk(record: Record<string, unknown>): Promise<{
 	};
 }
 
-function workerOnlyRoot(): FileSystemDirectoryHandle {
+function workerOnlyRoot() {
 	const directory = {
 		getFileHandle() { throw new Error('The async OPFS path must not be used.'); },
 		removeEntry() { throw new Error('The async OPFS path must not be used.'); },
@@ -206,13 +206,13 @@ function throwIfAborted(signal?: AbortSignal) {
 	if (signal?.aborted) throw signal.reason;
 }
 
-function exactBuffer(bytes: Uint8Array): ArrayBuffer {
+function exactBuffer(bytes: Uint8Array) {
 	const buffer = new ArrayBuffer(bytes.byteLength);
 	new Uint8Array(buffer).set(bytes);
 	return buffer;
 }
 
-function binaryBuffer(value: unknown): ArrayBuffer {
+function binaryBuffer(value: unknown) {
 	if (value instanceof ArrayBuffer) return value;
 	if (ArrayBuffer.isView(value)) {
 		return exactBuffer(byteViewOf(value));

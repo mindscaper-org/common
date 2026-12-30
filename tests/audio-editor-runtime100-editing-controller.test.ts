@@ -10,7 +10,7 @@ import type { ClipTransformProject } from '../src/common/editor/controller/clip-
 import { commandFixture } from './helpers/round3-command-fixtures.ts';
 import { visits } from './helpers/runtime50-editing-metrics.ts';
 
-function fixture(count = 200): ClipTransformProject {
+function fixture(count = 200) {
 	const project = commandFixture(count, count);
 	for (const clip of project.clips) Object.freeze(clip);
 	Object.freeze(project.clips);

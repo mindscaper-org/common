@@ -61,7 +61,7 @@ test('ordinary ANNO priority stays intact when COMT also supplies a file comment
 	assert.equal(inspected.metadata.raw?.ANNO, 'Original annotation');
 });
 
-function commentChunk(records: readonly Readonly<{ markerId: number; text: string }>[]): Uint8Array<ArrayBuffer> {
+function commentChunk(records: readonly Readonly<{ markerId: number; text: string }>[]) {
 	const texts = records.map(record => new TextEncoder().encode(record.text));
 	const payload = new Uint8Array(2 + texts.reduce((sum, text) => sum + 8 + text.length + text.length % 2, 0));
 	const view = new DataView(payload.buffer);
@@ -75,13 +75,13 @@ function commentChunk(records: readonly Readonly<{ markerId: number; text: strin
 	return chunk('COMT', payload);
 }
 
-function chunk(id: string, payload: Uint8Array): Uint8Array<ArrayBuffer> {
+function chunk(id: string, payload: Uint8Array) {
 	const bytes = new Uint8Array(8 + payload.length + payload.length % 2);
 	bytes.set(new TextEncoder().encode(id)); new DataView(bytes.buffer).setUint32(4, payload.length); bytes.set(payload, 8);
 	return bytes;
 }
 
-function withChunks(chunks: readonly Uint8Array[], metadata = {}): File {
+function withChunks(chunks: readonly Uint8Array[], metadata = {}) {
 	const original = encodeAiff([new Float32Array(4)], { sampleRate: 48_000, bitDepth: 16, metadata });
 	assert.ok(original instanceof Uint8Array);
 	const bytes = new Uint8Array(original.length + chunks.reduce((sum, value) => sum + value.length, 0));

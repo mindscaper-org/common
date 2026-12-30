@@ -298,7 +298,7 @@ function candidatePlan(pluginId = 'org.framescaper.conformance'): UnifiedExactRe
 	return createUnifiedExactRenderPlan(raw) as UnifiedExactRenderPlanV12;
 }
 
-function effectNode(plan: UnifiedExactRenderPlanV12): UnifiedExactRenderOpenFxNode {
+function effectNode(plan: UnifiedExactRenderPlanV12) {
 	const effect = plan.nodes.find((node): node is UnifiedExactRenderOpenFxNode => node.kind === 'openfx');
 	if (!effect) throw new Error('fixture effect is unavailable');
 	return effect;

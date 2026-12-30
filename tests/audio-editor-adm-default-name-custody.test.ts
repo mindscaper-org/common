@@ -83,7 +83,7 @@ for (const mode of ['programme', 'object'] as const) for (const multiline of [fa
 	});
 }
 
-function assertNames(project: SoundscaperProject, title: string, trackName: string, mode: 'programme' | 'object'): void {
+function assertNames(project: SoundscaperProject, title: string, trackName: string, mode: 'programme' | 'object') {
 	assert.equal(project.metadata.title, title, 'ADM defaults leave broader descriptive metadata intact');
 	assert.equal(project.tracks[0]?.name, trackName);
 	const adm = project.metadata.adm;
@@ -96,7 +96,7 @@ function assertNames(project: SoundscaperProject, title: string, trackName: stri
 	}
 }
 
-async function assertSourcePcm(project: SoundscaperProject, store: AudioEditorProjectStore): Promise<void> {
+async function assertSourcePcm(project: SoundscaperProject, store: AudioEditorProjectStore) {
 	const clip = project.clips[0];
 	assert.ok(clip?.kind === 'audio');
 	assert.equal(clip.durationFrames, 4_800);

@@ -11,7 +11,7 @@ const root = resolve(import.meta.dirname, '..');
 const execFileAsync = promisify(execFile);
 interface Suite { suites?: Suite[]; specs?: { title: string; file: string }[] }
 
-async function collect(config: string): Promise<{ title: string; file: string }[]> {
+async function collect(config: string) {
 	const { stdout } = await execFileAsync(process.execPath, [
 		resolve(root, 'node_modules/@playwright/test/cli.js'), 'test', '--list', '--reporter=json', '--config', config,
 	], { cwd: root, maxBuffer: 8 * 1024 ** 2, env: { ...process.env,

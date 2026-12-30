@@ -80,7 +80,7 @@ test('overlapping readbacks keep the newest record for each open project', async
 	assert.ok(currentScapeArchiveManifest(state, 'second')?.manifest);
 });
 
-async function archive(withDirectory = false): Promise<Blob> {
+async function archive(withDirectory = false) {
 	const writer = new ZipWriter(new BlobWriter('application/vnd.soundscaper.scape+zip'), {
 		level: 0,
 		useWebWorkers: false,

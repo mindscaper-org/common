@@ -157,7 +157,7 @@ function sinePcm(frameCount: number, channelCount: number, sampleRate: number): 
 	return new Uint8Array(values.buffer);
 }
 
-function snr(expectedBytes: Uint8Array, actualBytes: Uint8Array): number {
+function snr(expectedBytes: Uint8Array, actualBytes: Uint8Array) {
 	const expected = new Float32Array(expectedBytes.buffer, expectedBytes.byteOffset, expectedBytes.byteLength / 4);
 	const actual = new Float32Array(actualBytes.buffer, actualBytes.byteOffset, actualBytes.byteLength / 4);
 	assert.equal(actual.length, expected.length);

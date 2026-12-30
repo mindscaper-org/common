@@ -53,7 +53,7 @@ function remainingClipRanges(clip: Span, cuts: readonly Span[]): Range[] {
 }
 
 /** The surviving spans, worked out one frame at a time. */
-function modelRemainingRanges(clip: Span, cuts: readonly Span[]): Range[] {
+function modelRemainingRanges(clip: Span, cuts: readonly Span[]) {
 	const start = clip.timelineStartFrame;
 	const end = endFrameOf(clip);
 	const ranges: Range[] = [];

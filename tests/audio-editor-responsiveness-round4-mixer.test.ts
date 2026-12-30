@@ -11,7 +11,7 @@ void test('track removal collects membership IDs without a flattened intermediat
 	const project = commandFixture(120, 1);
 	const previous = Array.prototype.flatMap;
 	let calls = 0;
-	Array.prototype.flatMap = function <U, This>(callback: (this: This, value: unknown, index: number, array: unknown[]) => U | readonly U[], thisArg?: This): U[] {
+	Array.prototype.flatMap = function <U, This>(callback: (this: This, value: unknown, index: number, array: unknown[]) => U | readonly U[], thisArg?: This) {
 		calls++; return Reflect.apply(previous, this, [callback, thisArg]);
 	};
 	try { removeTracksAndDependents(project, ['track-0']); } finally { Array.prototype.flatMap = previous; }

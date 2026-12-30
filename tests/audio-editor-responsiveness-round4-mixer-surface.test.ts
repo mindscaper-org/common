@@ -21,7 +21,7 @@ void test('Soundscaper bus addition checks separate admitted node collections wi
 void test('Soundscaper group routing resolves the selected strip once for endpoint and channel width', () => {
 	const project = mixerSurfaceFixture(), original = Array.prototype.find;
 	let searches = 0;
-	Array.prototype.find = function <T>(predicate: (value: unknown, index: number, array: unknown[]) => unknown, thisArg?: unknown): T | undefined {
+	Array.prototype.find = function <T>(predicate: (value: unknown, index: number, array: unknown[]) => unknown, thisArg?: unknown) {
 		if (this.length === 30 && (this[0] as { id?: unknown } | undefined)?.id === 'group-0') searches++;
 		return Reflect.apply(original, this, [predicate, thisArg]) as T | undefined;
 	};

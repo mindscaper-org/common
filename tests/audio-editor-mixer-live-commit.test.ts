@@ -217,7 +217,7 @@ test('an admitted live Tremolo parameter commit retains folder mute across Pause
 	assert.equal(currentMuteGain(f.engine, lane.address), 0);
 });
 
-function currentMuteGain(engine: ReturnType<typeof createAudioEditorEngine>, address: unknown): number {
+function currentMuteGain(engine: ReturnType<typeof createAudioEditorEngine>, address: unknown) {
 	const graph: unknown = Reflect.get(engine, 'graph');
 	assert.ok(graph && typeof graph === 'object' && 'parameterRegistry' in graph);
 	assert.ok(graph.parameterRegistry instanceof ScheduledParameterRegistry);

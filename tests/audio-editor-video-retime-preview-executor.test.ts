@@ -516,7 +516,7 @@ function assertDeepFrozen(value: unknown, seen = new Set<object>()) {
 		if (isDataPropertyDescriptor(descriptor)) assertDeepFrozen(descriptor.value, seen);
 	}
 }
-function greatestCommonDivisor(left: bigint, right: bigint): bigint {
+function greatestCommonDivisor(left: bigint, right: bigint) {
 	left = left < 0n ? -left : left;
 	right = right < 0n ? -right : right;
 	while (right !== 0n) [left, right] = [right, left % right];

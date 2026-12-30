@@ -13,7 +13,7 @@ import {
 } from '../src/common/editor/ui/dialogs/editor-dialog-model.js';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import {
-	installReactTestDom, reactProps, type ReactTestElement,
+	installReactTestDom, reactProps,
 } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 
@@ -110,7 +110,7 @@ async function mountedResampleDialog() {
 				onClose: () => { state.closes += 1; },
 			})));
 		},
-		confirmButton: (): ReactTestElement => {
+		confirmButton: () => {
 			const button = dom.container.querySelectorAll('button')
 				.find((candidate) => candidate.textContent === ENGLISH_COPY.resample);
 			assert.ok(button, 'the resample dialog confirms through the shared footer');

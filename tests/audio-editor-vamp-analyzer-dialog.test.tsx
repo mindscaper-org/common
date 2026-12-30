@@ -261,14 +261,14 @@ async function click(root: ReactTestElement, text: string) {
 	await act(async () => { void reactProps(candidate).onClick({}); await Promise.resolve(); });
 }
 
-function select(root: ReactTestElement, label: string): ReactTestElement {
+function select(root: ReactTestElement, label: string) {
 	const candidate = root.querySelectorAll('label').find((element) => element.textContent.startsWith(label));
 	const control = candidate?.querySelector('select');
 	if (!control) throw new Error(`Missing select ${label}.`);
 	return control;
 }
 
-function input(root: ReactTestElement, label: string): ReactTestElement {
+function input(root: ReactTestElement, label: string) {
 	const candidate = root.querySelectorAll('label').find((element) => element.textContent.startsWith(label));
 	const control = candidate?.querySelector('input');
 	if (!control) throw new Error(`Missing input ${label}.`);

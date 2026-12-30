@@ -17,7 +17,7 @@ function fixture({pending=true, sourceReady=true, allowed=true}={}) {
   findRepeatedSound:async(...args:unknown[])=>{await method('repeated')(...args);return {trackId:'labels',sourceTrackId:'voice',matches:[]};},cancel:()=>true};
  const ports={hasPendingEdits:()=>pending,getProject:()=>project,captureTarget:()=>JSON.stringify([project.id,selected]),active:()=>active,
   settled:async()=>{settlements++;await ready.promise;},prepareAudio:async()=>{preparations++;await source.promise;}};
- const restrict=<Args extends unknown[],Result>(operation:(...args:Args)=>Result)=>(...args:Args):Result=>{
+ const restrict=<Args extends unknown[],Result>(operation:(...args:Args)=>Result)=>(...args:Args)=>{
   if(!allowed) throw new RangeError('Audio analysis is unsupported.');
   return operation(...args);
  };

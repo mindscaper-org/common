@@ -44,7 +44,7 @@ test('ordinary browser streams retain the MediaStream capture path', () => {
 });
 
 function captureFixture() {
-	const stream = (): MediaStream => {
+	const stream = () => {
 		const track = { readyState: 'live', stop() { this.readyState = 'ended'; } };
 		return { clone: stream, getAudioTracks: () => [track], getTracks: () => [track] } as MediaStream;
 	};

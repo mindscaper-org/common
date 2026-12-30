@@ -188,7 +188,7 @@ function assertRejectedWith(
 	if (result?.status === 'rejected') assert.match(String(result.reason), pattern, message);
 }
 
-async function settlesWithinEventLoopTurns(promise: Promise<unknown>): Promise<boolean> {
+async function settlesWithinEventLoopTurns(promise: Promise<unknown>) {
 	let settled = false;
 	void promise.then(
 		() => { settled = true; },
@@ -203,7 +203,7 @@ async function settlesWithinEventLoopTurns(promise: Promise<unknown>): Promise<b
 async function settlementsBeforeRelease(
 	release: () => void,
 	promises: readonly Promise<unknown>[],
-): Promise<boolean[]> {
+) {
 	try {
 		return await Promise.all(promises.map(settlesWithinEventLoopTurns));
 	} finally {

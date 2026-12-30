@@ -9,7 +9,7 @@ type Session = Awaited<ReturnType<typeof createEditorRootSession>>;
 const UNDO = 'action://trackedit/undo';
 const REDO = 'action://trackedit/redo';
 
-function object(value: unknown): Record<string, unknown> {
+function object(value: unknown) {
 	assert.ok(value && typeof value === 'object' && !Array.isArray(value));
 	return value as Record<string, unknown>;
 }
@@ -28,7 +28,7 @@ async function customization(session: Session): Promise<HTMLElement> {
 	return session.dom.element('[role="dialog"][aria-label="Customize toolbar"]');
 }
 
-async function editor(session: Session, name?: string): Promise<HTMLElement> {
+async function editor(session: Session, name?: string) {
 	const menu = await customization(session);
 	const entry = name
 		? session.dom.element(`[role="menuitem"][aria-label="Edit ${name}"]`, menu)
@@ -61,7 +61,7 @@ async function save(session: Session, dialog: HTMLElement) {
 	session.dom.assertHealthy();
 }
 
-async function readPreferences(session: Session): Promise<unknown> {
+async function readPreferences(session: Session) {
 	let value: unknown;
 	await session.dom.react.act(async () => { value = await session.storedPreferences(); });
 	return value;
@@ -71,7 +71,7 @@ async function storedWorkspace(session: Session) {
 	return object(object(await readPreferences(session)).workspace);
 }
 
-async function storedButtons(session: Session): Promise<Record<string, unknown>[]> {
+async function storedButtons(session: Session) {
 	const value = (await storedWorkspace(session)).customButtons;
 	assert.ok(Array.isArray(value));
 	return value.map(object);

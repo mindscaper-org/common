@@ -32,7 +32,7 @@ interface LoadedCore {
 	FS: { writeFile(name: string, bytes: Uint8Array): void; readFile(name: string): Uint8Array };
 }
 
-async function loadPinnedCore(): Promise<LoadedCore> {
+async function loadPinnedCore() {
 	(globalThis as { self?: unknown }).self ??= globalThis;
 	(globalThis as { location?: unknown }).location ??= new URL(pathToFileURL(CORE_JS).href);
 	const wasmBinary = await readFile(CORE_WASM);
@@ -190,7 +190,7 @@ test('a rotated original yields a proxy that is already turned and declares noth
 });
 
 /** Everything the pinned build prints about one file. */
-function describe(core: LoadedCore, path: string): readonly string[] {
+function describe(core: LoadedCore, path: string) {
 	const logs: string[] = [];
 	core.setLogger(({ message }) => {
 		if (typeof message === 'string') logs.push(message);

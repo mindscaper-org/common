@@ -296,7 +296,7 @@ async function readPortableArchive(blob: Blob, audioEntryName: string): Promise<
 	}
 }
 
-function requiredArchiveEntry(entries: readonly unknown[], filename: string): ArchiveEntry {
+function requiredArchiveEntry(entries: readonly unknown[], filename: string) {
 	const entry = entries.find((candidate) => isObjectValue(candidate)
 		&& Reflect.get(candidate, 'filename') === filename);
 	if (!isObjectValue(entry)
@@ -306,7 +306,7 @@ function requiredArchiveEntry(entries: readonly unknown[], filename: string): Ar
 	return entry as ArchiveEntry;
 }
 
-async function readMonoSamples(store: ProjectStore, storageKey: string): Promise<number[]> {
+async function readMonoSamples(store: ProjectStore, storageKey: string) {
 	const samples: number[] = [];
 	for await (const chunk of store.readSourceChunks(storageKey)) {
 		assert.equal(chunk.channels.length, 1);
@@ -325,7 +325,7 @@ function containsBytes(haystack: Uint8Array, needle: Uint8Array): boolean {
 	return false;
 }
 
-function exactArrayBuffer(bytes: Uint8Array): ArrayBuffer {
+function exactArrayBuffer(bytes: Uint8Array) {
 	const copy = new Uint8Array(bytes.byteLength);
 	copy.set(bytes);
 	return copy.buffer;

@@ -46,7 +46,7 @@ test('Silence labeled audio stores only the occupied duration for each channel w
 		assert.equal(frames, source.frameCount);
 	}
 
-	function wav(name: string, frames: number, channels: number): File {
+	function wav(name: string, frames: number, channels: number) {
 		const pcm = createFixtureArray(channels, () => new Float32Array(frames).fill(0.25));
 		const bytes = Uint8Array.from(encodeWav(pcm, { sampleRate, bitDepth: 32, float: true }));
 		return new File([bytes], `${name}.wav`, { type: 'audio/wav' });

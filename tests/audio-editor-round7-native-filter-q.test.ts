@@ -26,7 +26,7 @@ function installedFilter(type: Direction, q: number, registry?: ScheduledParamet
 /** Evaluate the public Web Audio low/high-pass coefficient equations, which
  * interpret the native Q AudioParam in dB, independently of the authored Q.
  */
-function nativeCutoffGain(filter: ReturnType<typeof installedFilter>): number {
+function nativeCutoffGain(filter: ReturnType<typeof installedFilter>) {
 	const angle = 2 * Math.PI * filter.frequency.value / sampleRate;
 	const cosine = Math.cos(angle);
 	const alpha = Math.sin(angle) / (2 * 10 ** (filter.Q.value / 20));

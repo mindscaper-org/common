@@ -40,13 +40,13 @@ function menuInput(deliveryReport: unknown, actions: Record<string, unknown>) {
 	};
 }
 
-function fileMenu(menus: readonly unknown[]): MenuItem {
+function fileMenu(menus: readonly unknown[]) {
 	const file = (menus as MenuItem[]).find((menu) => menu.id === 'file');
 	assert.ok(file, 'the File menu exists');
 	return file;
 }
 
-function submenu(menus: readonly unknown[], id: string): MenuItem {
+function submenu(menus: readonly unknown[], id: string) {
 	const entry = fileMenu(menus).items?.find((item) => item.id === id);
 	assert.ok(entry, `File holds the ${id} submenu`);
 	return entry;

@@ -29,7 +29,7 @@ for (const latestFails of [false, true]) test(`public speaker choices retain the
 			this.sinkId = value;
 		}
 	}
-	const factory = (options?: AudioContextOptions): EngineAudioContext => {
+	const factory = (options?: AudioContextOptions) => {
 		const audio = new SinkContext(options);
 		contexts.push(audio);
 		return audio as unknown as EngineAudioContext;

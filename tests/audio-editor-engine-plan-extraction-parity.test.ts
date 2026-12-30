@@ -194,10 +194,10 @@ function legacyScheduleProjectGains({
 	contextStartTime: number;
 	sampleRate: number;
 	transportRate: number;
-}>): void {
+}>) {
 	const timelineRate = sampleRate * transportRate;
 	const durationFrames = Math.max(1, 48_000, toFrame);
-	const schedule = (owner: EngineGainOwner | undefined, scheduled?: ScheduledGainParam): void => {
+	const schedule = (owner: EngineGainOwner | undefined, scheduled?: ScheduledGainParam) => {
 		if (!scheduled?.param || !Array.isArray(owner?.envelope) || !owner.envelope.length) return;
 		const baseGain = Math.max(0, finite(owner.gain, 1));
 		const startTime = contextStartTime + nonNegativeInteger(scheduled.latencyFrames, 0)

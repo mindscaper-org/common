@@ -96,7 +96,7 @@ for (const mode of ['dev', 'preview'] as const) {
 	}
 }
 
-async function verifySoundscaperRoutes(origin: string): Promise<void> {
+async function verifySoundscaperRoutes(origin: string) {
 	for (const path of ['/', '/en', '/en/', '/embed/de/', '/privacy/de/', '/transfer/send/']) {
 		const response = await fetch(`${origin}${path}`);
 		assert.equal(response.status, 200, path);

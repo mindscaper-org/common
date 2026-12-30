@@ -149,7 +149,7 @@ async function callMcp(
 	id: number,
 	method: string,
 	params: unknown,
-): Promise<{ result?: unknown; error?: unknown }> {
+) {
 	const response = await fetch(connection.url, {
 		method: 'POST',
 		headers: {

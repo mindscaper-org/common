@@ -78,7 +78,7 @@ class ReactTestNode {
 	// A failing assertion prints its operands with util.inspect. Mounted nodes
 	// carry React's fiber links, so the default deep inspection walks the whole
 	// reconciler graph and exhausts memory before the message is ever shown.
-	[Symbol.for('nodejs.util.inspect.custom')](): string { return this.nodeName; }
+	[Symbol.for('nodejs.util.inspect.custom')]() { return this.nodeName; }
 	get firstChild(): ReactTestNode | null { return this.childNodes[0] ?? null; }
 	get lastChild(): ReactTestNode | null { return this.childNodes.at(-1) ?? null; }
 	get isConnected(): boolean {
@@ -87,7 +87,7 @@ class ReactTestNode {
 	contains(candidate: unknown): boolean {
 		return candidate === this || this.childNodes.some((child) => child.contains(candidate));
 	}
-	appendChild<Value extends ReactTestNode>(child: Value): Value { return this.insertBefore(child, null); }
+	appendChild<Value extends ReactTestNode>(child: Value) { return this.insertBefore(child, null); }
 	insertBefore<Value extends ReactTestNode>(child: Value, before: ReactTestNode | null): Value {
 		child.parentNode?.removeChild(child);
 		const index = before === null ? this.childNodes.length : this.childNodes.indexOf(before);
@@ -103,8 +103,8 @@ class ReactTestNode {
 		child.parentNode = null;
 		return child;
 	}
-	addEventListener(): void {}
-	removeEventListener(): void {}
+	addEventListener() {}
+	removeEventListener() {}
 	get textContent(): string { return this.childNodes.map((child) => child.textContent).join(''); }
 	set textContent(value: string) {
 		for (const child of this.childNodes) child.parentNode = null;
@@ -223,8 +223,8 @@ function dataAttributeName(property: string) {
 
 class ReactTestStyle {
 	readonly values = new Map<string, string>();
-	setProperty(name: string, value: string): void { this.values.set(name, value); }
-	removeProperty(name: string): string {
+	setProperty(name: string, value: string) { this.values.set(name, value); }
+	removeProperty(name: string) {
 		const value = this.values.get(name) ?? '';
 		this.values.delete(name);
 		return value;

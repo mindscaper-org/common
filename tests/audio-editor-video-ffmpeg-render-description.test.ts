@@ -259,7 +259,7 @@ test('a clip authored at the exact scale bounds still exports once rotation comp
 	}
 });
 
-function descriptionFor(changes: Readonly<Record<string, unknown>>): VideoRenderDescription {
+function descriptionFor(changes: Readonly<Record<string, unknown>>) {
 	const crop = changes.crop as Readonly<Record<string, unknown>> | undefined;
 	const transform = changes.transform as Readonly<Record<string, unknown>> | undefined;
 	return resolveVideoRenderDescription({

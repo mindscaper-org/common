@@ -114,7 +114,7 @@ for (const runtime of ['fixture', 'systemd'] as const) test(`check-all command s
 			child.once('exit', code => { process.exitCode = code ?? 1; });
 		`);
 	}
-	async function run(fail: boolean, interrupt = false): Promise<{ code: number | null; output: string }> {
+	async function run(fail: boolean, interrupt = false) {
 		let output = '';
 		const { promise: ready, resolve: started } = createTestDeferred<void>();
 		const child = spawn(process.execPath, ['scripts/check-all.ts'], { cwd: fixture, env: { ...env, FIXTURE_FAIL: fail ? '1' : '0', FIXTURE_HOLD: interrupt ? '1' : '0' }, stdio: ['ignore', 'pipe', 'pipe'] });

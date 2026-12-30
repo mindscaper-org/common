@@ -48,7 +48,7 @@ for (const format of ['legacy-aup', 'aup3'] as const) for (const gain of [8, 10 
 			await assertProgramme(reopened, recipient);
 		} finally { await store.close(); await recipient.close(); await native.dispose(); }
 
-		async function assertProgramme(value: typeof project, repository: typeof store): Promise<void> {
+		async function assertProgramme(value: typeof project, repository: typeof store) {
 			const track = value.tracks.find(row => row.type === 'audio'); assert.ok(track);
 			const clip = value.clips[0]; assert.ok(clip?.kind === 'audio');
 			assert.equal(track.gain * clip.gain, gain);

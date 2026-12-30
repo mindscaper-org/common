@@ -158,7 +158,7 @@ test('missing entries and explicit abort are terminal and abort once', async () 
 function customBlob(
 	byteLength: number,
 	reader: Pick<ReadableStreamDefaultReader<Uint8Array>, 'read' | 'cancel' | 'releaseLock'>,
-): Blob {
+) {
 	const blob = new Blob();
 	Object.defineProperty(blob, 'size', { configurable: true, value: byteLength });
 	Object.defineProperty(blob, 'stream', {

@@ -79,13 +79,13 @@ test('local assistance replaces project-scoped inventory when the active project
 	}
 });
 
-function buttonWithText(root: ReactTestElement, text: string): ReactTestElement {
+function buttonWithText(root: ReactTestElement, text: string) {
 	const button = root.querySelectorAll('button').find((candidate) => candidate.textContent === text);
 	if (!button) throw new Error(`Missing button ${text}.`);
 	return button;
 }
 
-function operationOption(root: ReactTestElement, operation: string): ReactTestElement {
+function operationOption(root: ReactTestElement, operation: string) {
 	const option = root.querySelectorAll('option').find(candidate => candidate.getAttribute('value') === operation);
 	if (!option) throw new Error(`Missing operation ${operation}.`);
 	return option;

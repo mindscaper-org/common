@@ -169,7 +169,7 @@ test('direct audio render admission binds encode geometry and exact pre-roll to 
 function changed(
 	value: Record<string, unknown>,
 	change: (clone: Record<string, unknown>) => void,
-): Record<string, unknown> {
+) {
 	const clone = structuredClone(value);
 	change(clone);
 	return clone;

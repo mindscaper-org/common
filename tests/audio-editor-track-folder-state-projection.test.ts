@@ -5,12 +5,10 @@ import test from 'node:test';
 
 import {
 	deriveTrackFolderStateProjectionV12,
-	type TrackFolderAudioStateV12,
 	type TrackFolderStateProjectionContextV12,
 	type TrackFolderStateAudioTrackV12,
 	type TrackFolderStateLabelTrackV12,
 	type TrackFolderStateVideoTrackV12,
-	type TrackFolderVideoStateV12,
 } from '../src/common/editor/track-folder-state-projection.ts';
 import { createTrackFoldersV12 } from '../src/common/editor/track-folder-v12.ts';
 import {
@@ -62,7 +60,7 @@ function stateById(
 function audioState(
 	states: ReturnType<typeof stateById>,
 	id: string,
-): TrackFolderAudioStateV12 {
+) {
 	const state = states.get(id);
 	if (state?.kind !== 'track' || state.type !== 'audio') throw new Error(`Expected audio state for ${id}.`);
 	return state;
@@ -71,7 +69,7 @@ function audioState(
 function videoState(
 	states: ReturnType<typeof stateById>,
 	id: string,
-): TrackFolderVideoStateV12 {
+) {
 	const state = states.get(id);
 	if (state?.kind !== 'track' || state.type !== 'video') throw new Error(`Expected video state for ${id}.`);
 	return state;

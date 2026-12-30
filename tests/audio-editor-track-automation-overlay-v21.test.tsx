@@ -374,7 +374,7 @@ const TARGET = Object.freeze({
 	}),
 }) satisfies TrackAutomationTargetV21;
 
-function command(value: unknown): Record<string, unknown> {
+function command(value: unknown) {
 	assert.ok(value && typeof value === 'object');
 	return value as Record<string, unknown>;
 }

@@ -357,7 +357,7 @@ interface EntryFixture {
 	reads: number;
 }
 
-function entryFixture(filename: string, contents: string | Uint8Array): EntryFixture {
+function entryFixture(filename: string, contents: string | Uint8Array) {
 	const bytes = typeof contents === 'string' ? TEXT_ENCODER.encode(contents) : contents;
 	const fixture: EntryFixture = {
 		entry: {
@@ -436,7 +436,7 @@ function envelopeFixture(
 	};
 }
 
-async function archiveWithUnreferencedEntry(): Promise<Blob> {
+async function archiveWithUnreferencedEntry() {
 	const project = baselineProject(createCurrentAudioEditorProject({
 		id: 'scape-envelope-project',
 		title: 'Envelope project',
@@ -504,7 +504,7 @@ async function archiveWithProjectAssets(
 		schemaVersion: 1;
 	}>,
 	assets: readonly PortableArchiveAsset[],
-): Promise<Blob> {
+) {
 	const projectText = JSON.stringify(project);
 	const projectBytes = TEXT_ENCODER.encode(projectText);
 	const manifest = {

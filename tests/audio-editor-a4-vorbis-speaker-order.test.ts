@@ -10,7 +10,7 @@ import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const FIREFOX = 'Mozilla/5.0 (X11; Linux x86_64; rv:140.0) Gecko/20100101 Firefox/140.0';
 const CANONICAL = [0, 2, 1, 5, 3, 4];
-async function backend<Value>(userAgent: string, operation: () => Promise<Value>): Promise<Value> {
+async function backend<Value>(userAgent: string, operation: () => Promise<Value>) {
 	const restoreNavigator = captureTestProperty(globalThis, 'navigator');
 	Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { userAgent } });
 	try { return await operation(); } finally {

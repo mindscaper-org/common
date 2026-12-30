@@ -24,12 +24,12 @@ function crc(bytes: Uint8Array) {
 	for (const byte of bytes) { result ^= byte; for (let bit = 0; bit < 8; bit++) result = (result >>> 1) ^ ((result & 1) ? 0xedb88320 : 0); }
 	return (result ^ 0xffffffff) >>> 0;
 }
-function chunk(type: string, payload: Uint8Array): Uint8Array<ArrayBuffer> {
+function chunk(type: string, payload: Uint8Array) {
 	const result = new Uint8Array(payload.length + 12), view = new DataView(result.buffer);
 	view.setUint32(0, payload.length); result.set(Buffer.from(type), 4); result.set(payload, 8);
 	view.setUint32(result.length - 4, crc(result.subarray(4, result.length - 4))); return result;
 }
-function png(...extra: Uint8Array[]): Uint8Array<ArrayBuffer> {
+function png(...extra: Uint8Array[]) {
 	const header = Uint8Array.of(0, 0, 0, 2, 0, 0, 0, 2, 8, 6, 0, 0, 0);
 	return concat(Uint8Array.of(137, 80, 78, 71, 13, 10, 26, 10), chunk('IHDR', header), chunk('sRGB', Uint8Array.of(0)),
 		...extra, chunk('IDAT', deflateSync(ROWS)), chunk('IEND', new Uint8Array(0)));

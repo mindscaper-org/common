@@ -267,7 +267,7 @@ test('metadata inspection preserves cancellation during attachment canonicalizat
 	}), (error: unknown) => error === reason);
 });
 
-function aiffFile(chunks: Uint8Array[]): File {
+function aiffFile(chunks: Uint8Array[]) {
 	const bodyLength = 4 + chunks.reduce((sum, value) => sum + value.byteLength, 0);
 	const header = new Uint8Array(12);
 	header.set(new TextEncoder().encode('FORM'), 0);

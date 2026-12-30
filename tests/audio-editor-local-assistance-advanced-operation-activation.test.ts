@@ -233,7 +233,7 @@ function preparedOutput(operation: AssistanceOperation, slotId: string) {
 	return Object.freeze({ role: slotId, mediaType, maximumByteLength: MAXIMUM_OUTPUT_BYTES });
 }
 
-function visualFramePack(sourceFrame = 0): Blob {
+function visualFramePack(sourceFrame = 0) {
 	const chunks = createAssistanceVisualFramePackV2({ sourceWidth: 16, sourceHeight: 9,
 		rasterWidth: 2, rasterHeight: 1, timescale: 24,
 		frames: [{ sourceFrame, presentationTick: String(sourceFrame), rgba: new Uint8Array(8) }],
@@ -251,7 +251,7 @@ function transcriptBlob() {
 	});
 }
 
-function editorialBlob(): Blob {
+function editorialBlob() {
 	const plan = createAssistanceEditorialGenerationPlanV1([{
 		candidateId: 'selection:fixture', evidenceMode: 'transcript',
 		transcriptExcerpt: 'A bounded transcript.', visualSummary: null,

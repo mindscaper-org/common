@@ -31,7 +31,7 @@ import { DEFAULT_PANELS } from '../src/common/editor/workspace-layout-defaults.t
 import { workspacePanelAvailable as soundscaperPanelAvailable } from '../src/soundscaper/editor-workspace-panel-runtime.ts';
 import { ENGLISH_COPY as BASE_ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { FREESOUND_ATTRIBUTION_COPY_BY_LOCALE } from '../src/common/i18n/freesound-attribution-copy.js';
-import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
+import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 
 const render = (element: ReturnType<typeof React.createElement>) => renderToStaticMarkup(element);
 const ENGLISH_COPY = Object.freeze({
@@ -325,14 +325,14 @@ test('Freesound gestures submit current criteria and expose the minimal drag tra
 			query: 'ocean waves', license: 'commercial', sort: 'downloads', page: 1,
 		}]);
 
-		const button = (label: string): ReactTestElement => {
+		const button = (label: string) => {
 			const match = dom.container.querySelectorAll('button').find((candidate) => (
 				(candidate.querySelector('.button__text')?.textContent ?? candidate.textContent).startsWith(label)
 			));
 			assert.ok(match, `Missing ${label} button`);
 			return match;
 		};
-		const previewButton = (label: string): ReactTestElement => {
+		const previewButton = (label: string) => {
 			const match = dom.container.querySelectorAll('button').find((candidate) => (
 				candidate.getAttribute('aria-label') === label
 			));

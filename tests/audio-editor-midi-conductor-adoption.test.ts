@@ -9,7 +9,7 @@ import { readMidiClip } from '../src/common/editor/midi-model.ts';
 import { validateAudioEditorProjectV17 } from '../src/common/editor/project-v17.ts';
 import { midiServiceFixture } from './helpers/midi-service-fixture.ts';
 
-function source(bpm: number, numerator = 3, exponent = 2): Uint8Array<ArrayBuffer> {
+function source(bpm: number, numerator = 3, exponent = 2) {
 	const micros = 60_000_000 / bpm;
 	assert.ok(Number.isInteger(micros) && micros <= 0xffffff);
 	const delta = bpm * 4; // Exactly half a second at 480 PPQ.

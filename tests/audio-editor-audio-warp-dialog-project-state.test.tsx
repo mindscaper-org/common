@@ -99,7 +99,7 @@ function project(id: string) {
 	});
 }
 
-function buttonWithText(root: ReactTestElement, text: string): ReactTestElement {
+function buttonWithText(root: ReactTestElement, text: string) {
 	const button = root.querySelectorAll('button').find((candidate) => candidate.textContent === text);
 	if (!button) throw new Error(`Missing button ${text}.`);
 	return button;

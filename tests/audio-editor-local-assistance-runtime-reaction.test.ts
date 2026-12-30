@@ -150,7 +150,7 @@ function audioTags() {
 			scores: { laughter: 0.75, applause: 0.1, cheering: 0 } }] };
 }
 
-function derivativeRepository(): AssistanceDerivativeRepository {
+function derivativeRepository() {
 	const memory = getMemoryDatabase(`guided-runtime-reactions-${Date.now()}`);
 	const port: StorageRepositoryPort = { memory, database: async () => null };
 	return new AssistanceDerivativeRepository(port);

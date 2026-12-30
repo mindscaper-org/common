@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash, type Hash } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import { open, rm } from 'node:fs/promises';
 import { join } from 'node:path';
 import { performance } from 'node:perf_hooks';
@@ -66,7 +66,7 @@ class CountingSha256MediaWriter implements ScapeVideoWriter {
 	readonly sourceId: string;
 	readonly expectedBytes: number;
 	readonly expectedSha256: string;
-	readonly #digest: Hash = createHash('sha256');
+	readonly #digest = createHash('sha256');
 	readonly #onCommit: (metadata: Readonly<{ size: number; sha256: string }>) => void;
 	readonly #onAbort: (committed: boolean) => void;
 	readonly #onDiscard: () => boolean;

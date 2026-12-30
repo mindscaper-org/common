@@ -14,7 +14,7 @@ async function withEditor(run: (fixture: { handle(index?: number): ReactTestElem
 	begin(index: number, id: number, isPrimary?: boolean): Promise<void>;
 	move(index: number, id: number): Promise<void>;
 	end(index: number, id: number): Promise<void>;
-	readonly commits: Params[]; readonly cancellations: Params[]; readonly starts: Params[] }) => Promise<void>): Promise<void> {
+	readonly commits: Params[]; readonly cancellations: Params[]; readonly starts: Params[] }) => Promise<void>) {
 	const dom = installReactTestDom();
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;

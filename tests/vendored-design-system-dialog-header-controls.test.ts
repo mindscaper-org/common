@@ -50,7 +50,7 @@ test('every application DialogHeader chooses its control layout explicitly', asy
 	assert.deepEqual(offenders, [], 'an omitted os prop falls back to macOS traffic lights');
 });
 
-async function collectSources(directory: URL): Promise<URL[]> {
+async function collectSources(directory: URL) {
 	const entries = await readdir(directory, { withFileTypes: true });
 	const files: URL[] = [];
 	for (const entry of entries) {

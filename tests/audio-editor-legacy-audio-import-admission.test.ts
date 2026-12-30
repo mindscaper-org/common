@@ -12,7 +12,7 @@ import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const encode = (name: string) => new TextEncoder().encode(name);
 const file = (name: string, ...parts: BlobPart[]) => new File(parts, name);
-function layerOneFrame(): Uint8Array<ArrayBuffer> {
+function layerOneFrame() {
 	const bytes = new Uint8Array(64);
 	bytes.set([0xff, 0xff, 0x24, 0]); // Layer I, 64 kb/s, 48 kHz, stereo.
 	return bytes;
@@ -92,7 +92,7 @@ test('desktop legacy audio staging copies bounded ranges and retires the tempora
 });
 
 test('voice and ATRAC WAV admission checks the fmt tag and does not claim ordinary WAV', async () => {
-	function wave(tag: number): File {
+	function wave(tag: number) {
 		const bytes = new Uint8Array(36);
 		bytes.set(encode('RIFF'));
 		bytes.set(encode('WAVEfmt '), 8);

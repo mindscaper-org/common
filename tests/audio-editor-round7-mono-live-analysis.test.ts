@@ -12,7 +12,7 @@ function nativeGraph(width: number) {
 	const invalidOutputs: number[] = [];
 	const connections: number[] = [];
 	const disconnects = new Map<AudioNode, number>();
-	function node(outputs = 1): AudioNode {
+	function node(outputs = 1) {
 		const value = {
 			connect(_destination: AudioNode, output = 0): void {
 				if (output >= outputs) {

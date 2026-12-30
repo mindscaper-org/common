@@ -31,7 +31,7 @@ function project(id: string): NativeProjectDocument {
 	return { id, title: id, schemaVersion: 5, sources: [], clips: [] };
 }
 
-function nativeFile(name: string): Blob & Readonly<{ name: string }> {
+function nativeFile(name: string) {
 	const file = new Blob(['scape']);
 	Object.defineProperty(file, 'name', { value: name });
 	return file as Blob & Readonly<{ name: string }>;

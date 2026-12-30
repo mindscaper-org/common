@@ -497,7 +497,7 @@ function unavailableSyncWorker(): OpfsSyncStoragePort {
 }
 
 
-function binaryBuffer(value: unknown): ArrayBuffer {
+function binaryBuffer(value: unknown) {
 	if (value instanceof ArrayBuffer) return value;
 	if (ArrayBuffer.isView(value)) {
 		return exactBuffer(byteViewOf(value));

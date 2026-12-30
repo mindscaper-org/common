@@ -499,7 +499,7 @@ function productionProjectV21(): EngineProject {
 	} as EngineProject;
 }
 
-function trackSidechainProjectV21(): EngineProject {
+function trackSidechainProjectV21() {
 	const limiter = (id: string, frames: number) => ({
 		id,
 		type: 'limiter',

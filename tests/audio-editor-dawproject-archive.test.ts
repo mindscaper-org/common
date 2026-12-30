@@ -14,7 +14,7 @@ import { deferred } from './helpers/async-test-control.ts';
 const PROJECT_XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<Project version="1.0"><Application name="t" version="1"/></Project>\n';
 const METADATA_XML = '<?xml version="1.0" encoding="UTF-8" standalone="yes"?>\n<MetaData><Title>T</Title></MetaData>\n';
 
-function wavBlob(frames: number): Blob {
+function wavBlob(frames: number) {
 	const left = new Float32Array(frames).map((_, index) => Math.sin(index / 7));
 	return new Blob([encodeWav([left, left], { sampleRate: 48_000, float: true }) as Uint8Array<ArrayBuffer>], { type: 'audio/wav' });
 }

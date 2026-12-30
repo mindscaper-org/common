@@ -19,7 +19,7 @@ test('mono partners with matching audibility retain Make stereo admission', () =
 	assert.equal(stereoDisabled([left, { ...right, mute: true }, { id: 'third', type: 'audio', clipIds: ['third-clip'] }]), false);
 });
 
-function stereoDisabled(tracks: readonly TrackSelectionContextTrack[]): boolean | undefined {
+function stereoDisabled(tracks: readonly TrackSelectionContextTrack[]) {
 	const project = { tracks, clips: tracks.flatMap(track => (track.clipIds ?? []).map(id => ({ id, sourceId: 'mono' }))),
 		sources: [{ id: 'mono', channelCount: 1 }] };
 	const items = createTrackSelectionContextMenuItems({ project, track: tracks[0],

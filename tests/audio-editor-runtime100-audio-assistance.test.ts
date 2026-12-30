@@ -24,7 +24,7 @@ test('A06 scene median sorts its invocation-owned neighborhood without cloning i
 	const scores = Array.from({ length: 100 }, (_, frame) => ({ frame, score: frame % 10 === 0 ? .9 : .2 }));
 	const original = Array.prototype[Symbol.iterator];
 	let iterations = 0;
-	Array.prototype[Symbol.iterator] = function <T>(this: T[]): ArrayIterator<T> { iterations++; return original.call(this) as ArrayIterator<T>; };
+	Array.prototype[Symbol.iterator] = function <T>(this: T[]) { iterations++; return original.call(this) as ArrayIterator<T>; };
 	try {
 		const result = sceneScoresToBoundaries(scores);
 		assert.deepEqual(result.map(entry => entry.frame), [0, 10, 20, 30, 40, 50, 60, 70, 80, 90]);

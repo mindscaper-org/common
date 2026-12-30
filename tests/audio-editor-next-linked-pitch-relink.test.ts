@@ -68,7 +68,7 @@ test('exact linked-file relocation reuses its content-identical pitch cache', as
 	assert.equal(next.cacheKey, first.cacheKey); assert.equal(renders, 1);
 });
 
-function wav(value: number): Blob {
+function wav(value: number) {
 	const bytes = encodeWav([new Float32Array(4096).fill(value)], { sampleRate: 48_000, float: true, dither: 'none' });
 	assert.ok(bytes instanceof Uint8Array);
 	return new Blob([Uint8Array.from(bytes)], { type: 'audio/wav' });

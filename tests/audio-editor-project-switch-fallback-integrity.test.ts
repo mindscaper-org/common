@@ -590,7 +590,7 @@ function createLock(projectId: string): ProjectLifecycleLock {
 	return { projectId, readOnly: false, method: 'test', release() {} };
 }
 
-async function captureFailure(value: PromiseLike<unknown>): Promise<unknown> {
+async function captureFailure(value: PromiseLike<unknown>) {
 	try {
 		await value;
 		return null;

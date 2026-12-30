@@ -16,7 +16,7 @@ import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const STAGE_ID = 'a1'.repeat(20);
 
-async function temporaryRoot(context: { after: (fn: () => unknown) => void }): Promise<string> {
+async function temporaryRoot(context: { after: (fn: () => unknown) => void }) {
 	const base = await realpath(await allocateTestTempDirectory('framescaper-render-input-root-'));
 	context.after(() => rm(base, { recursive: true, force: true }));
 	return base;

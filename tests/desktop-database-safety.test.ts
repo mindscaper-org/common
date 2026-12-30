@@ -23,7 +23,7 @@ function fixture(t: test.TestContext) {
 	return join(root, 'library.sqlite3');
 }
 
-function catalog(database: DatabaseSync): SoundscaperDesktopProjectLibraryCatalog {
+function catalog(database: DatabaseSync) {
 	initializeSoundscaperDesktopProjectLibraryDatabase(database);
 	const result = SoundscaperDesktopProjectLibraryCatalog.create({
 		database, owner: { product: 'soundscaper', processId: process.pid, instanceId: 'wal-audit-instance' },

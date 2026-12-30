@@ -29,7 +29,7 @@ const copy = {
 	stemArchiveClosed: 'stem archive closed',
 };
 
-async function withMemoryStorage<Value>(callback: () => Promise<Value>): Promise<Value> {
+async function withMemoryStorage<Value>(callback: () => Promise<Value>) {
 	const restoreNavigator = captureTestProperty(globalThis, 'navigator');
 	Object.defineProperty(globalThis, 'navigator', { configurable: true, value: { storage: {} } });
 	try {

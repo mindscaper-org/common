@@ -52,7 +52,7 @@ test('desktop effect inventory ships the emitted dependencies of realtime effect
 	}
 });
 
-async function readEffectSource(member: string): Promise<{ path: string; text: string }> {
+async function readEffectSource(member: string) {
 	const path = join(ROOT, member);
 	try {
 		return { path, text: await readFile(path, 'utf8') };

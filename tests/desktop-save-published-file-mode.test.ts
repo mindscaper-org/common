@@ -92,7 +92,7 @@ async function publish(destination: string, bytes: Uint8Array) {
 	}
 }
 
-async function temporaryRoot(context: TestContext): Promise<string> {
+async function temporaryRoot(context: TestContext) {
 	const root = await createTestTempDirectory(context, 'soundscaper-published-mode-');
 	return root;
 }

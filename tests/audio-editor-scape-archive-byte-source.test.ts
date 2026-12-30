@@ -378,7 +378,7 @@ async function readEntries(
 async function writeArchive(
 	firstName = 'first.bin',
 	firstBody = Uint8Array.of(1, 2, 3),
-): Promise<Blob> {
+) {
 	const writer = new ZipWriter(new BlobWriter('application/zip'), {
 		dataDescriptor: true,
 		extendedTimestamp: false,
@@ -390,7 +390,7 @@ async function writeArchive(
 	return await writer.close();
 }
 
-async function writeCommentedArchive(firstComment: string): Promise<Blob> {
+async function writeCommentedArchive(firstComment: string) {
 	const writer = new ZipWriter(new BlobWriter('application/zip'), {
 		dataDescriptor: true,
 		extendedTimestamp: false,
@@ -408,7 +408,7 @@ async function writeCommentedArchive(firstComment: string): Promise<Blob> {
 	return await writer.close();
 }
 
-async function rejectionOf(operation: () => Promise<unknown>): Promise<unknown> {
+async function rejectionOf(operation: () => Promise<unknown>) {
 	try {
 		await operation();
 	} catch (error) {

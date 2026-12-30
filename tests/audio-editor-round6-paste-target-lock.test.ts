@@ -14,7 +14,7 @@ import { COPY, createAudioEditorController, createMemoryEngine, createProjectSto
 
 interface MenuItem { readonly id?: string; readonly disabled?: boolean; readonly items?: readonly MenuItem[] }
 
-function findItem(items: readonly MenuItem[], id: string): MenuItem {
+function findItem(items: readonly MenuItem[], id: string) {
 	for (const item of items) {
 		if (item.id === id) return item;
 		if (item.items) {

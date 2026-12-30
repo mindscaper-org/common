@@ -32,7 +32,6 @@ import {
 import { applySoundscaperProjectCommand } from '../src/soundscaper/editor-project-commands.ts';
 import {
 	createSoundscaperProject,
-	type SoundscaperProject,
 } from '../src/soundscaper/editor-project.ts';
 
 const NOW = '2026-08-12T15:00:00.000Z';
@@ -321,7 +320,7 @@ function identityProject(): AudioEditorProjectCurrent {
 	});
 }
 
-function soundscaperProject(): SoundscaperProject {
+function soundscaperProject() {
 	const source = createAudioSource({
 		id: 'source', storageKey: 'source', name: 'Source',
 		frameCount: 1_000, channelCount: 1, sampleRate: 48_000,

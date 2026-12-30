@@ -18,7 +18,7 @@ export async function loadBundledTranslationCatalogModule(
 	onDependency?: (dependency: TranslationCatalogDependency) => void | Promise<void>,
 ): Promise<Record<string, unknown>> {
 	const urls = new Map<string, Promise<string>>();
-	async function materialize(text: string, importer: string): Promise<string> {
+	async function materialize(text: string, importer: string) {
 		const syntax = ts.createSourceFile('translation-catalog-generated.mjs', text, ts.ScriptTarget.Latest, true, ts.ScriptKind.JS);
 		const references: Array<Readonly<{ specifier: string; start: number; end: number }>> = [];
 		const visit = (node: ts.Node) => {

@@ -7,7 +7,7 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import LocalProcessingOverlays from '../src/common/editor/ui/workspace/LocalProcessingOverlays.tsx';
 import { createRound7SpeechPreviewBridge } from './helpers/round7-speech-preview-bridge.ts';
-import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
+import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 
 test('menu-owned speech preview follows current, live and paused listening gain', async () => {
 	const dom = installReactTestDom();
@@ -25,12 +25,12 @@ test('menu-owned speech preview follows current, live and paused listening gain'
 			capabilities={{ assistanceAssets: true }} snapshot={snapshot} copy={copy} locale="en"
 			selectedMediaPreparation={null} textToSpeechProjectPort={projectPort} setActiveSurface={() => undefined} />);
 	};
-	const button = (label: string): ReactTestElement => {
+	const button = (label: string) => {
 		const found = dom.container.querySelectorAll('button').find(candidate => candidate.textContent === label);
 		assert.ok(found, `Missing ${label}`);
 		return found;
 	};
-	const generate = async (): Promise<HTMLAudioElement> => {
+	const generate = async () => {
 		await act(async () => { reactProps(button('Generate preview')).onClick({}); });
 		for (let attempt = 0; attempt < 100 && !dom.find('audio') && !dom.find('[role="alert"]'); attempt += 1) {
 			await act(async () => delay(10));

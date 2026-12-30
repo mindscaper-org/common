@@ -39,7 +39,7 @@ function fixture(long: boolean, held?: WaveformPhase, providerAvailable = true) 
 		heldPhaseStarted.resolve();
 		return finishPhase.promise;
 	};
-	const generate = async (signal?: AbortSignal): Promise<Peaks> => {
+	const generate = async (signal?: AbortSignal) => {
 		effects.push('generate');
 		analysisSignals.push(signal);
 		await waitAt('generation');

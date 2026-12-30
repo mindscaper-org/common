@@ -7,7 +7,6 @@ import { fixtureSha256 } from './helpers/fixture-sha256.ts';
 import test from 'node:test';
 
 import { PROJECT_FEATURE_CAPABILITY_IDS } from '../src/common/editor/project-feature-capabilities.ts';
-import type { ProjectFeatureAudioTrackRenderFallback } from '../src/common/editor/project-feature-requirements.ts';
 import {
 	createAudioClip,
 	createAudioSource,
@@ -154,7 +153,7 @@ function assertTrackFallbackRelationship(project: AudioEditorProjectCurrent, fal
 	assert.ok(project.sources.some((source) => source.id === fallbackSourceId));
 }
 
-function trackFallback(project: AudioEditorProjectCurrent): ProjectFeatureAudioTrackRenderFallback {
+function trackFallback(project: AudioEditorProjectCurrent) {
 	const fallback = project.featureRequirements.requirements.find(
 		({ id }) => id === 'publisher-track-render',
 	)?.fallback;
@@ -177,7 +176,7 @@ async function assertStoredPcm(
 	assert.equal(trackFallback(project).sha256, FALLBACK_DIGEST);
 }
 
-async function storedSamples(store: ProjectStore, storageKey: string): Promise<number[]> {
+async function storedSamples(store: ProjectStore, storageKey: string) {
 	const samples: number[] = [];
 	for await (const value of store.readSourceChunks(storageKey)) {
 		const channels = Array.isArray(value)

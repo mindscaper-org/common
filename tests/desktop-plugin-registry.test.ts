@@ -6,7 +6,6 @@ import test from 'node:test';
 import { PluginConsentError, assertPluginRootPath } from '../desktop/plugin-consent.ts';
 import {
 	DesktopPluginRegistry,
-	type PluginEntryView,
 	type PluginRegistryAdmission,
 	PluginRegistryError,
 	type PluginScanObservation,
@@ -91,7 +90,7 @@ function rejection(admission: PluginRegistryAdmission): string {
 	return admission.reason;
 }
 
-function entry(registry: DesktopPluginRegistry, entryId: string): PluginEntryView {
+function entry(registry: DesktopPluginRegistry, entryId: string) {
 	const view = registry.describe().entries.find((candidate) => candidate.entryId === entryId);
 	assert.ok(view, 'the registry must project the recorded entry');
 	return view;

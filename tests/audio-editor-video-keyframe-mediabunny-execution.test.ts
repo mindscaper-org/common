@@ -391,7 +391,7 @@ function executionHarness(options: Readonly<{
 	return harness;
 }
 
-function floatWav(sampleRate: number, channelCount: number, frameCount: number): Blob {
+function floatWav(sampleRate: number, channelCount: number, frameCount: number) {
 	const dataBytes = frameCount * channelCount * Float32Array.BYTES_PER_ELEMENT;
 	const bytes = new Uint8Array(44 + dataBytes);
 	const view = new DataView(bytes.buffer);

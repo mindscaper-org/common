@@ -53,7 +53,7 @@ test('pinned WASM preserves all256 alpha bytes through authored monochrome/globa
 	}
 });
 
-function execute(source:Uint8Array,effects:readonly unknown[]):number[]{
+function execute(source:Uint8Array,effects:readonly unknown[]){
 	const filters:string[]=[];let label='0:v';const logs:string[]=[];
 	for(const [i,operation]of serializeVideoEffectsToFfmpegOperations(effects).entries()){
 		const next=`mono_${i}`;appendVideoEffectOperation({filters,inputLabel:label,outputLabel:next,operation,width:source.length/4,height:1});label=next;

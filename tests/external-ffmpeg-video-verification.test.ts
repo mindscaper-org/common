@@ -358,7 +358,7 @@ type FakeChild = ExternalFfmpegVideoChildProcess & EventEmitter & Readonly<{
 	stdio: [null, PassThrough, PassThrough, Writable, Writable];
 }>;
 
-function fakeChild(video: Writable, audio: Writable): FakeChild {
+function fakeChild(video: Writable, audio: Writable) {
 	const stdout = new PassThrough();
 	const stderr = new PassThrough();
 	return Object.assign(new EventEmitter(), {

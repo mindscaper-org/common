@@ -11,7 +11,7 @@ import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const prefix = [255, 32, 1, 2], lyric = [255, 5, 2, 104, 105];
 const scoped = /text.*channel.*(association|prefix)|channel.*text.*(association|prefix)/iu;
-function smf(events: readonly (readonly number[])[]): Uint8Array<ArrayBuffer> {
+function smf(events: readonly (readonly number[])[]) {
 	const track = [0, 255, 81, 3, 7, 161, 32, ...events.flat(), 0, 255, 47, 0];
 	return Uint8Array.from([77, 84, 104, 100, 0, 0, 0, 6, 0, 0, 0, 1, 1, 224,
 		77, 84, 114, 107, track.length >>> 24, track.length >>> 16 & 255, track.length >>> 8 & 255, track.length & 255, ...track]);

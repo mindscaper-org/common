@@ -191,7 +191,7 @@ test('router restart preserves durable queue authority and reclaims live memory 
 	}
 });
 
-function createRouter(root: string, stageIds: readonly string[]): FramescaperNativeRenderInputRouter {
+function createRouter(root: string, stageIds: readonly string[]) {
 	const remaining = [...stageIds];
 	return new FramescaperNativeRenderInputRouter({
 		root,
@@ -327,7 +327,7 @@ async function writeLiveCarrier(
 	router: FramescaperNativeRenderInputRouter,
 	owner: object,
 	fixture: ReturnType<typeof liveFixture>,
-): Promise<void> {
+) {
 	const chunks: Uint8Array[] = [];
 	const rate = fixture.envelope.summary.frameRate;
 	if (rate.kind !== 'rational') throw new Error('Live fixture cadence is not rational.');

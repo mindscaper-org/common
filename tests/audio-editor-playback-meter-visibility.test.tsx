@@ -118,10 +118,10 @@ class FakeObserver {
 	readonly elements = new Set<Element>();
 	disconnected = false;
 	constructor(private readonly callback: IntersectionObserverCallback) { FakeObserver.latest = this; }
-	observe(element: Element): void { this.elements.add(element); }
-	unobserve(element: Element): void { this.elements.delete(element); }
-	disconnect(): void { this.disconnected = true; this.elements.clear(); }
-	notify(target: Element, visible: boolean): void {
+	observe(element: Element) { this.elements.add(element); }
+	unobserve(element: Element) { this.elements.delete(element); }
+	disconnect() { this.disconnected = true; this.elements.clear(); }
+	notify(target: Element, visible: boolean) {
 		this.callback([{ target, isIntersecting: visible, intersectionRatio: visible ? 1 : 0 } as IntersectionObserverEntry],
 			this as unknown as IntersectionObserver);
 	}

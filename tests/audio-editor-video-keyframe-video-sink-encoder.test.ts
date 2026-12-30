@@ -146,7 +146,7 @@ test('same-size output replacement cannot close after bounded lower-cap delivery
 	assert.equal(fake.rangeSizes().slice(-Math.ceil(MP4.byteLength / 5)).every((size) => size <= 5), true);
 });
 
-function source(): VideoKeyframeExportFrameSource {
+function source() {
 	const project = createFramescaperProjectRetime(
 		FRAMESCAPER_RETIME_PROJECT_MODEL_PROFILE,
 		framescaperV20Options(),

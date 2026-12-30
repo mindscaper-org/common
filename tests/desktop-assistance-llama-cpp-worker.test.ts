@@ -110,7 +110,7 @@ async function fixture(
 	return { job, plan, paths: { input, model, output } };
 }
 
-function highlightCandidatesBody(): string {
+function highlightCandidatesBody() {
 	// The crop fields are insets from each edge, and every ranked candidate now carries the
 	// crop path its reframe stage authored, bound to both exact source boundaries.
 	const crop = { left: 0.25, top: 0, right: 0.25, bottom: 0 };

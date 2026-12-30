@@ -92,7 +92,7 @@ function plan(overrides: Readonly<{
 	boundarySample?: number;
 	authorityPlaybackRate?: number;
 	clamped?: boolean;
-}> = {}): RateStretchPlan {
+}> = {}) {
 	const kind = overrides.kind ?? 'transform';
 	return Object.freeze({
 		kind,

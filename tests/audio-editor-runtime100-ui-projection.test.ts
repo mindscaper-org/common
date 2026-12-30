@@ -51,7 +51,7 @@ void test('U28 annotation viewport queries fuse exact visibility and identity pu
 });
 void test('U29 adaptive automation sampling avoids a mapped probe array per subdivision and retains exact frames', t => {
 	let arrays = 0; const original = Array.prototype.map;
-	Array.prototype.map = function<T, U>(this: T[], callback: (item: T, i: number, values: T[]) => U, thisArg?: unknown): U[] { if (this.length === 3 && this[0] === 0.25 && this[1] === 0.5 && this[2] === 0.75) arrays++; return original.call(this, callback, thisArg) as U[]; };
+	Array.prototype.map = function<T, U>(this: T[], callback: (item: T, i: number, values: T[]) => U, thisArg?: unknown) { if (this.length === 3 && this[0] === 0.25 && this[1] === 0.5 && this[2] === 0.75) arrays++; return original.call(this, callback, thisArg) as U[]; };
 	let result: number[];
 	try { result = automationSampleFrames({ lane: { id: 'l', address: { kind: 'master', parameterId: 'gain' }, timebase: 'absolute-samples', points: [{ id: 'a', position: 0, value: 0 }, { id: 'b', position: 4096, value: 1 }], segments: [{ kind: 'bezier', control1: { x: 0.2, y: 0.1 }, control2: { x: 0.8, y: 0.9 } }] } as never, descriptor: { taper: 'linear' } as never, start: 0, end: 4096, step: 4, authoredFrames: [], pixelsPerFrame: 1, yAtFrame: frame => Math.sin(frame / 300) * 100 }); } finally { Array.prototype.map = original; }
 	assert.equal(result[0], 0); assert.equal(result.at(-1), 4096); assert.ok(result.length > 64); t.diagnostic(`probe arrays ${arrays}; frame digest ${createHash('sha256').update(JSON.stringify(result)).digest('hex')}`); assert.equal(arrays, 0);

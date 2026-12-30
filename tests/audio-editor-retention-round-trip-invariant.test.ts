@@ -82,7 +82,7 @@ for (const { name, project, validate } of persistableDocuments()) {
 	});
 }
 
-function memoryRepository(label: string): ProjectRepository {
+function memoryRepository(label: string) {
 	const memory = getMemoryDatabase(`retention-round-trip-${label}-${Math.random()}`);
 	return new ProjectRepository({ memory, database: async () => null }, 5);
 }
@@ -97,7 +97,7 @@ function referencedSourceIds(
 	declared: ReadonlySet<string>,
 	found = new Set<string>(),
 	key = '',
-): Set<string> {
+) {
 	if (Array.isArray(project)) {
 		for (const entry of project) referencedSourceIds(entry, declared, found, key);
 		return found;

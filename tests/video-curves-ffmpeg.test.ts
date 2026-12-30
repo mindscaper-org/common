@@ -50,7 +50,7 @@ test('pinned WASM follows exact Float64 knots, fractional splits and both ordere
 	}
 });
 
-function execute(source: Uint8Array, effects: readonly unknown[]): number[] {
+function execute(source: Uint8Array, effects: readonly unknown[]) {
 	const filters: string[] = [], logs: string[] = []; let label = '0:v';
 	for (const [n, operation] of serializeVideoEffectsToFfmpegOperations(effects).entries()) {
 		const next = `curve_${n}`; appendVideoEffectOperation({ filters, inputLabel: label, outputLabel: next, operation, width: source.length / 4, height: 1 }); label = next;

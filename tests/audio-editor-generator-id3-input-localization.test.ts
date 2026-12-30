@@ -48,8 +48,8 @@ for (const [key, value, messageKey] of [['commercialUrl', 'javascript:alert(1)',
 	const copy = { genericError: '{message}', unknownError: '?', [`ui.fileValidation.${messageKey}`]: 'Lokalisierte Metadatenprüfung' };
 	assert.equal(workspaceErrorMessage(error, copy), 'Lokalisierte Metadatenprüfung');
 });
-function caught(operation: () => unknown): Error { try { operation(); } catch (error) { assert.ok(error instanceof Error); return error; } throw new Error('Expected invalid metadata'); }
-function assertControllerStatus(error: unknown, copy: Readonly<Record<string, string>> & { genericError: string; unknownError: string }, expected: string): void {
+function caught(operation: () => unknown) { try { operation(); } catch (error) { assert.ok(error instanceof Error); return error; } throw new Error('Expected invalid metadata'); }
+function assertControllerStatus(error: unknown, copy: Readonly<Record<string, string>> & { genericError: string; unknownError: string }, expected: string) {
 	const recorded: unknown[] = [];
 	const state = { status: { message: '', state: 'info' }, exportProgress: 0, analysisResult: null, analysisVisuals: null, analysisReport: null,
 		localDiagnostics: { record: (failure: unknown) => { recorded.push(failure); } } };

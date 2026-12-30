@@ -339,7 +339,7 @@ function project(
 	});
 }
 
-function wavBlob(channel: Float32Array): Blob {
+function wavBlob(channel: Float32Array) {
 	const encoded = encodeWav([channel], { float: true, dither: false, sampleRate: 48_000 });
 	return new Blob([new Uint8Array(encoded)], { type: 'audio/wav' });
 }

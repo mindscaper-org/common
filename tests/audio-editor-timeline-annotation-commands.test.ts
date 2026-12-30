@@ -256,7 +256,7 @@ function musicalRegion(
 	return { ...common(id, sequenceId), kind: 'region', anchor: 'musical', startBeat, endBeat };
 }
 
-function requireAnnotation(project: MutableTimelineAnnotationProject, id: string): TimelineAnnotationV11 {
+function requireAnnotation(project: MutableTimelineAnnotationProject, id: string) {
 	const annotation = project.timelineAnnotations.find((candidate) => candidate.id === id);
 	if (!annotation) throw new ReferenceError(`Missing annotation fixture: ${id}.`);
 	return annotation;
@@ -270,7 +270,7 @@ function requireVariant<
 	id: string,
 	kind: Kind,
 	anchor: Anchor,
-): Extract<TimelineAnnotationV11, { kind: Kind; anchor: Anchor }> {
+) {
 	const annotation = requireAnnotation(project, id);
 	if (annotation.kind !== kind || annotation.anchor !== anchor) {
 		throw new TypeError(`Annotation ${id} has the wrong fixture variant.`);

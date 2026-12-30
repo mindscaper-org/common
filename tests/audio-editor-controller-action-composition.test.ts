@@ -355,7 +355,7 @@ function createMemoryEngine() {
 	return createAudioEditorEngine({ audioContextFactory: null, offlineAudioContextFactory: null });
 }
 
-function recordingSetupVisible(snapshot: unknown): boolean {
+function recordingSetupVisible(snapshot: unknown) {
 	if (!snapshot || typeof snapshot !== 'object') return false;
 	const preferences = (snapshot as Readonly<{ preferences?: unknown }>).preferences;
 	if (!preferences || typeof preferences !== 'object') return false;

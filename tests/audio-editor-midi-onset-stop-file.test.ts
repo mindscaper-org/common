@@ -6,7 +6,7 @@ import { parseMidiFile, writeMidiFile } from '../src/common/editor/midi-file.ts'
 import { readMidiClip } from '../src/common/editor/midi-model.ts';
 import { midiServiceFixture } from './helpers/midi-service-fixture.ts';
 
-function midi(retrigger = false): Uint8Array<ArrayBuffer> {
+function midi(retrigger = false) {
 	const track = [0, 0xb0, 64, 127, 0, 0x90, 60, 100, 0, 0xb0, 120, 0,
 		...(retrigger ? [0, 0x90, 60, 90, 0x83, 0x60, 0x80, 60, 0] : []),
 		0x83, 0x60, 0xb0, 64, 0, 0, 255, 47, 0];

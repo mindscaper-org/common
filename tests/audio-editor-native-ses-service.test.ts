@@ -16,7 +16,7 @@ import { isOfflineInterchangeAudioSource } from '../src/common/editor/audio-medi
 
 const SESSION_ID = 'b'.repeat(64);
 
-function sessionFile(bytes = createSesFixture()): File {
+function sessionFile(bytes = createSesFixture()) {
 	const file = new File([Uint8Array.from(bytes)], 'Legacy.ses', { type: 'application/octet-stream' });
 	registerDesktopReadCapability(file, SESSION_ID);
 	return file;

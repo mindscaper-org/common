@@ -146,21 +146,21 @@ class ResumeGatedWorkletSession extends EventEmitter {
 		return {};
 	}
 
-	#event(sessionId: string, method: string, params: Record<string, unknown>): void {
+	#event(sessionId: string, method: string, params: Record<string, unknown>) {
 		this.emit('Target.receivedMessageFromTarget', {
 			message: JSON.stringify({ method, params }),
 			sessionId,
 		});
 	}
 
-	#reply(sessionId: string, id: number, result: Record<string, unknown>): void {
+	#reply(sessionId: string, id: number, result: Record<string, unknown>) {
 		this.emit('Target.receivedMessageFromTarget', {
 			message: JSON.stringify({ id, result }),
 			sessionId,
 		});
 	}
 
-	#error(sessionId: string, id: number, message: string): void {
+	#error(sessionId: string, id: number, message: string) {
 		this.emit('Target.receivedMessageFromTarget', {
 			message: JSON.stringify({ id, error: { message } }),
 			sessionId,

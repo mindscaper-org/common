@@ -16,7 +16,7 @@ test('individual clip delivery prepares one isolated project per output across a
 	const runtime = projectForRuntimeConsumers(project);
 	let inventoryPasses = 0, clipVisits = 0;
 	const original = Array.prototype.filter;
-	Array.prototype.filter = function<T>(this: T[], predicate: (value: T, index: number, array: T[]) => unknown, receiver?: unknown): T[] {
+	Array.prototype.filter = function<T>(this: T[], predicate: (value: T, index: number, array: T[]) => unknown, receiver?: unknown) {
 		if (this !== runtime.clips) return original.call(this, predicate, receiver) as T[];
 		inventoryPasses++;
 		return original.call(this, (value: T, index: number, array: T[]) => { clipVisits++; return predicate.call(receiver, value, index, array); }) as T[];

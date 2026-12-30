@@ -19,11 +19,11 @@ test('sealed live cycle finalization prepares one immutable manifest while fresh
 	const draft = await writer.seal();
 	const clone = globalThis.structuredClone, stringify = JSON.stringify;
 	let copies = 0, serializations = 0, readFrames = 0;
-	globalThis.structuredClone = function<T>(value: T, options?: StructuredSerializeOptions): T {
+	globalThis.structuredClone = function<T>(value: T, options?: StructuredSerializeOptions) {
 		if (hasManifest(value)) copies++;
 		return clone(value, options);
 	};
-	JSON.stringify = function(value: unknown, ...rest: unknown[]): string | undefined {
+	JSON.stringify = function(value: unknown, ...rest: unknown[]) {
 		if (hasManifest(value)) serializations++;
 		return Reflect.apply(stringify, JSON, [value, ...rest]) as string | undefined;
 	} as typeof JSON.stringify;

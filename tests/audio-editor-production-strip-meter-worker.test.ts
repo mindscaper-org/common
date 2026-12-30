@@ -231,8 +231,8 @@ class FakeClock {
 	readonly clearTimeout = ((_timer: ReturnType<typeof globalThis.setTimeout>) => {
 		this.callbacks.clear();
 	}) as typeof globalThis.clearTimeout;
-	pending(): number { return this.callbacks.size; }
-	fire(): void {
+	pending() { return this.callbacks.size; }
+	fire() {
 		const callbacks = [...this.callbacks];
 		this.callbacks.clear();
 		for (const callback of callbacks) callback();

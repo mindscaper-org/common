@@ -11,17 +11,17 @@ class FakeParam {
 
 	constructor(value = 0) { this.value = value; }
 
-	setValueAtTime(value: number): AudioParam {
+	setValueAtTime(value: number) {
 		this.value = value;
 		return this as unknown as AudioParam;
 	}
 
-	linearRampToValueAtTime(value: number): AudioParam {
+	linearRampToValueAtTime(value: number) {
 		this.value = value;
 		return this as unknown as AudioParam;
 	}
 
-	cancelScheduledValues(): AudioParam { return this as unknown as AudioParam; }
+	cancelScheduledValues() { return this as unknown as AudioParam; }
 }
 
 interface FakeConnection {
@@ -109,7 +109,7 @@ function pannerChannelsByNode(panner: FakeNode): Map<FakeNode, Map<number, Set<n
 	return carried;
 }
 
-function monoPanProject(): EngineProject {
+function monoPanProject() {
 	const edge = (
 		id: string,
 		kind: 'assignment' | 'send',

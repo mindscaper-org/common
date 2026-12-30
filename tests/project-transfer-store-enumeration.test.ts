@@ -38,7 +38,7 @@ interface FakeStore {
 	closed: boolean;
 }
 
-function fakeStore(projects: readonly unknown[]): FakeStore {
+function fakeStore(projects: readonly unknown[]) {
 	const store: FakeStore = {
 		listProjects: async () => projects,
 		ready: async () => undefined,

@@ -46,7 +46,7 @@ function fixture() {
 }
 
 async function mounted(run: (dom: ReturnType<typeof installReactTestDom>,
-	root: import('react-dom/client').Root) => Promise<void>): Promise<void> {
+	root: import('react-dom/client').Root) => Promise<void>) {
 	const dom = installReactTestDom();
 	const scope = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = scope.IS_REACT_ACT_ENVIRONMENT;

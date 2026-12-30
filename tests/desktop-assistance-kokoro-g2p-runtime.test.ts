@@ -286,7 +286,7 @@ test('a runtime-family thread protocol violation stops its hanging G2P child',
 async function assertThreadStopsG2pChild(
 	t: { after(callback: () => Promise<void>): void },
 	malformedAfterSpawn: boolean,
-): Promise<void> {
+) {
 		const files = await fixture(t,
 			"process.on('SIGTERM', () => {}); process.stdin.resume(); setInterval(() => {}, 1000);");
 		const pidPath = join(dirname(files.manifestPath), 'child.pid');

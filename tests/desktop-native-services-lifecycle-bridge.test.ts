@@ -235,7 +235,7 @@ test('the pathless lifecycle bridge owns roots, watch reconciliation, cleanup, p
 		},
 	});
 	const bridge = createFramescaperNativeServicesMainPreloadBridge({
-		invoke: async (channel: string, request?: unknown): Promise<unknown> => {
+		invoke: async (channel: string, request?: unknown) => {
 			const handler = handlers.get(channel);
 			if (!handler) throw new Error(`missing ${channel}`);
 			return handler(owner, request);

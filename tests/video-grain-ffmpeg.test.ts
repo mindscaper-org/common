@@ -55,7 +55,7 @@ test('shader centers/hash stay highp unsigned and bounded compiled GEQ cannot be
 	assert.match(filters[2],/alphaextract/u);assert.match(filters[6],/\[grain_output_a\]alphamerge/u);
 });
 
-function execute(source:Uint8Array,width:number,stages:readonly unknown[]):number[]{
+function execute(source:Uint8Array,width:number,stages:readonly unknown[]){
 	const filters:string[]=[],logs:string[]=[];let label='0:v';
 	for(const [index,params]of stages.entries()){
 		const operation=serializeGrainEffectToFfmpegV1(effect(params));assert.ok(operation);const next=`grain_${index}`;
@@ -70,7 +70,7 @@ function execute(source:Uint8Array,width:number,stages:readonly unknown[]):numbe
 
 /** Independent integer model: no owning preparation or production scalar is
  * called. Original alpha, luma response and clamped common RGB are explicit. */
-function reference(source:Uint8Array,width:number,p:{amount:number;size:number;roughness:number;seed:number}):number[]{
+function reference(source:Uint8Array,width:number,p:{amount:number;size:number;roughness:number;seed:number}){
 	const size=BigInt(Math.round(p.size*256)),rough=BigInt(Math.round(p.roughness*256/100)),amount=BigInt(Math.round(p.amount*256/100));
 	const floor=(n:bigint,d:bigint)=>n<0n?-((-n+d-1n)/d):n/d;
 	const sample=(x:bigint,y:bigint)=>{let h=(x*73n+y*151n+BigInt(p.seed)*199n+101n)%65521n;h=(h*h+31n*h+17n)%65521n;

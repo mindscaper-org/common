@@ -113,7 +113,7 @@ test('the bundled icon font carries the import, share and error toast glyphs', (
 });
 
 /** Reads the character map of a TrueType font as the set of mapped codepoints. */
-function readIconFontCodepoints(font: Buffer): Set<number> {
+function readIconFontCodepoints(font: Buffer) {
 	const tableCount = font.readUInt16BE(4);
 	let cmap = 0;
 	for (let index = 0; index < tableCount; index += 1) {

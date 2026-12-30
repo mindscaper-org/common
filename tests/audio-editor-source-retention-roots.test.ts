@@ -95,7 +95,7 @@ void test('temporary cleanup does not clone any unrelated source metadata in the
 	t.mock.method(store.opfsRepository, 'cleanupOrphans', async (paths: ReadonlySet<string>) => { observed.push(paths); });
 	const clone = globalThis.structuredClone;
 	let clonedBytes = 0;
-	t.mock.method(globalThis, 'structuredClone', function<Value>(value: Value, options?: StructuredSerializeOptions): Value {
+	t.mock.method(globalThis, 'structuredClone', function<Value>(value: Value, options?: StructuredSerializeOptions) {
 		if (value === metadata as unknown) clonedBytes += metadata.payload.byteLength;
 		return clone(value, options);
 	});

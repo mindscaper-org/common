@@ -284,7 +284,7 @@ function cfrTiming(
 	id: string,
 	frameCount: number,
 	rate: Readonly<{ num: number; den: number }>,
-): BoundVideoSourceTimingView {
+) {
 	const source = {
 		id,
 		kind: 'video',
@@ -309,7 +309,7 @@ function vfrTiming(options: Readonly<{
 	presentationTicks: readonly bigint[];
 	finalFrameDurationTicks: bigint;
 	nominalRate?: Readonly<{ num: number; den: number }>;
-}>): BoundVideoSourceTimingView {
+}>) {
 	const publication = createVideoTimingAssetPublication(options.digest, {
 		timescale: options.timescale,
 		presentationTicks: options.presentationTicks,

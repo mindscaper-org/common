@@ -17,7 +17,7 @@ const ARTIFACT: LocalModelArtifact = Object.freeze({
 });
 const URL_UNDER_TEST = 'https://models.invalid/silero/model.onnx';
 
-async function createStore(t: { after: (fn: () => unknown) => void }): Promise<FileLocalModelStore> {
+async function createStore(t: { after: (fn: () => unknown) => void }) {
 	const root = await createTestTempDirectory(t, 'scape-model-download-');
 	const store = new FileLocalModelStore(root);
 	await store.initialize();

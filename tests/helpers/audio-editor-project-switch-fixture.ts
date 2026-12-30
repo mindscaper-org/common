@@ -349,7 +349,7 @@ export function createFixture(
 	async function deferRecovery(
 		kind: string,
 		operation: () => PromiseLike<unknown> | unknown,
-	): Promise<boolean> {
+	) {
 		if (!recoveryBlocked) { await operation(); return true; }
 		const operations = recoveryDeferred.get(kind) ?? [];
 		operations.push(operation);

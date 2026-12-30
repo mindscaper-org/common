@@ -59,7 +59,7 @@ test('blank native AIFF annotations still allow independent ID3 comment fallback
 	assert.equal(inspected.metadata.raw?.ANNO, ' \t ');
 });
 
-function withChunk(id: string, payload: Uint8Array, metadata = {}): File {
+function withChunk(id: string, payload: Uint8Array, metadata = {}) {
 	const original = encodeAiff([new Float32Array(4)], { sampleRate: 48_000, bitDepth: 16, metadata });
 	assert.ok(original instanceof Uint8Array);
 	const bytes = new Uint8Array(original.length + 8 + payload.length + payload.length % 2);

@@ -28,7 +28,7 @@ void test('R12 temporary asset cleanup inventories paths/tokens without cloning 
 	const store = createProjectStore({ indexedDB: null, memoryFallback: true, preferOpfs: false, databaseName }); await store.ready();
 	for (let i = 0; i < 10; i++) memory.mediaAssets.set(`a${i}`, { sourceId: `a${i}`, path: `a${i}.bin`, mediaChunkToken: `token${i}`, encodedBytes: new Uint8Array(65_536), storage: 'indexeddb-bytes' });
 	let clonedBytes = 0; const original = globalThis.structuredClone;
-	globalThis.structuredClone = function<T>(value: T, options?: StructuredSerializeOptions): T { if (value && typeof value === 'object' && 'encodedBytes' in value && value.encodedBytes instanceof Uint8Array) clonedBytes += value.encodedBytes.byteLength; return original(value, options); };
+	globalThis.structuredClone = function<T>(value: T, options?: StructuredSerializeOptions) { if (value && typeof value === 'object' && 'encodedBytes' in value && value.encodedBytes instanceof Uint8Array) clonedBytes += value.encodedBytes.byteLength; return original(value, options); };
 	try { await store.cleanupTemporaryAssets({ maximumAgeMs: 0 }); assert.equal(memory.mediaAssets.size, 10); t.diagnostic(`encoded payload clone bytes ${clonedBytes}`); assert.equal(clonedBytes, 0); }
 	finally { globalThis.structuredClone = original; await store.close(); }
 });
@@ -41,7 +41,7 @@ function repositories() {
 }
 function countInventoryMaps<T>(operation: () => Promise<T>) {
 	let visits = 0; const original = Array.prototype.map;
-	Array.prototype.map = function<Value, Result>(this: Value[], callback: (value: Value, index: number, array: Value[]) => Result, thisArg?: unknown): Result[] { if (this.length === 500) visits += this.length; return original.call(this, callback, thisArg) as Result[]; };
+	Array.prototype.map = function<Value, Result>(this: Value[], callback: (value: Value, index: number, array: Value[]) => Result, thisArg?: unknown) { if (this.length === 500) visits += this.length; return original.call(this, callback, thisArg) as Result[]; };
 	return operation().then(result => ({ result, visits })).finally(() => { Array.prototype.map = original; });
 }
 void test('R13 memory derivative record queries materialize only selected clones', async t => {

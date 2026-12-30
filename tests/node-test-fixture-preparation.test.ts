@@ -82,7 +82,7 @@ async function record(control: string, label: string): Promise<PreparationRecord
 	return { pid: value.pid, directory: value.directory };
 }
 
-async function exists(path: string): Promise<boolean> {
+async function exists(path: string) {
 	try { await readFile(path); return true; }
 	catch (error) {
 		if (error instanceof Error && 'code' in error && error.code === 'ENOENT') return false;

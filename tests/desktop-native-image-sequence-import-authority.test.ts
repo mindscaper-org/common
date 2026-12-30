@@ -473,7 +473,7 @@ function containsBytes(value: unknown) {
 	return Object.values(value as Record<string, unknown>).some(containsBytes);
 }
 
-async function filesBelow(root: string): Promise<string[]> {
+async function filesBelow(root: string) {
 	const results: string[] = [];
 	const visit = async (directory: string) => {
 		let entries;

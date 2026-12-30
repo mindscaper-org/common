@@ -9,7 +9,7 @@ import { createExportDialogInitialSettings } from '../src/common/editor/ui/expor
 import { createExportDialogRequest } from '../src/common/editor/ui/export-dialog-model.js';
 import { exportDialogMetadata } from '../src/common/editor/ui/export-dialog-audio-codec-options.ts';
 
-function dialogMetadata(custom: Readonly<Record<string, string>>, format = 'wav'): Readonly<Record<string, string>> {
+function dialogMetadata(custom: Readonly<Record<string, string>>, format = 'wav') {
 	const settings = { ...createExportDialogInitialSettings({ sampleRate: 48_000 }), format, metadataCustom: JSON.stringify(custom) };
 	const request = createExportDialogRequest(settings, { metadata: exportDialogMetadata(format, false,
 		JSON.parse(settings.metadataCustom) as Readonly<Record<string, string>>) });

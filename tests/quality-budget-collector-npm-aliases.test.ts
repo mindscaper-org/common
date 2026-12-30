@@ -19,7 +19,7 @@ function collectorScripts(): readonly string[] {
 		.sort();
 }
 
-function packageScripts(): Readonly<Record<string, string>> {
+function packageScripts() {
 	const manifest: unknown = JSON.parse(readFileSync(resolve(ROOT, 'package.json'), 'utf8'));
 	assert.ok(isObjectValue(manifest), 'package.json must parse to an object.');
 	const scripts = (manifest as { scripts?: unknown }).scripts;

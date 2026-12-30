@@ -10,7 +10,6 @@ import { AssistanceDerivativeRepository } from
 	'../src/common/editor/storage/assistance-derivative-repository.ts';
 import { getMemoryDatabase } from '../src/common/editor/storage/memory-backend.ts';
 import type { StorageRepositoryPort } from '../src/common/editor/storage/repository-port.ts';
-import type { AssistanceWorkflowV1 } from '../src/common/editor/assistance/workflow.ts';
 import { assistanceWorkflowFixture, WORKFLOW_JOB_ID } from
 	'./helpers/assistance-workflow-fixture.ts';
 
@@ -56,7 +55,7 @@ test('reaction score retention refuses stale, malformed, and foreign workflow cu
 	assert.deepEqual(await repository.listProject('project-a'), []);
 });
 
-function reactionWorkflow(): AssistanceWorkflowV1 {
+function reactionWorkflow() {
 	const stageIds = ['tag-reactions', 'merge-reaction-ranges'];
 	const models = [{ bindingVersion: 1 as const, stageId: 'tag-reactions', slotId: 'audio-tagger',
 		modelId: 'panns-cnn10', version: '1.0.0', artifactSha256s: ['78'.repeat(32)] }];
@@ -75,7 +74,7 @@ function audioTags() {
 	] };
 }
 
-function derivativeRepository(): AssistanceDerivativeRepository {
+function derivativeRepository() {
 	const memory = getMemoryDatabase(`guided-reactions-${Date.now()}-${Math.random().toString(16)}`);
 	const port: StorageRepositoryPort = { memory, database: async () => null };
 	return new AssistanceDerivativeRepository(port);

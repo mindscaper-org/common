@@ -174,12 +174,12 @@ function createOpfsHarness(): Readonly<{
 	};
 }
 
-function onlyRecord(records: readonly Record<string, unknown>[]): Record<string, unknown> {
+function onlyRecord(records: readonly Record<string, unknown>[]) {
 	assert.equal(records.length, 1);
 	return records[0];
 }
 
-function memoryOriginal(store: DerivativeStore): Record<string, unknown> {
+function memoryOriginal(store: DerivativeStore) {
 	const value = store.memory.mediaAssets.get('video-source');
 	assert.ok(value && typeof value === 'object' && !Array.isArray(value));
 	return value as Record<string, unknown>;

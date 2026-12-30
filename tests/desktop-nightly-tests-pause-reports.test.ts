@@ -96,7 +96,7 @@ test('invalid report records reject without leaving either ZIP stream running', 
 	}), SyntaxError);
 });
 
-async function fixtureRoot(context: test.TestContext): Promise<string> {
+async function fixtureRoot(context: test.TestContext) {
 	const root = await createTestTempDirectory(context, 'nightly-pause-reports-');
 	return root;
 }

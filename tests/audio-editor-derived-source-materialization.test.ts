@@ -115,7 +115,7 @@ test('a flattened overlay publishes only while every copied dependency generatio
 async function sourceChain(
 	store: ReturnType<typeof createProjectStore>,
 	sourceId: string,
-): Promise<StorageRecord[]> {
+) {
 	const chain: StorageRecord[] = [];
 	let currentId = sourceId;
 	while (true) {

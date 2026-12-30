@@ -47,7 +47,7 @@ export async function midiEffectsFixture(t: TestContext, blockSourceRegistration
 		buffer.getChannelData(0).set(samples);
 		return buffer;
 	};
-	const engineFactory = (): EnginePublicApi => {
+	const engineFactory = () => {
 		const engine = midiPreviewEngine();
 		let project: Parameters<EnginePublicApi['loadProject']>[0] = null;
 		let providers: EngineChunkSourceInput | undefined, buffers: EngineSourceBufferInput | undefined;

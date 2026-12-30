@@ -35,7 +35,7 @@ for (const target of ['scale', 'rotation', 'integer'] as const) {
 }
 
 /** The browser's number-input range and step constraints, read from the mounted production fields. */
-function nativeNumberAdmits(input: ReactTestElement, value: number): boolean {
+function nativeNumberAdmits(input: ReactTestElement, value: number) {
 	const minimum = Number(input.getAttribute('min'));
 	const maximum = Number(input.getAttribute('max'));
 	if (value < minimum || value > maximum) return false;

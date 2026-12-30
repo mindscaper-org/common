@@ -141,7 +141,7 @@ function slidePlan(overrides: Readonly<{
 	});
 }
 
-function plan(overrides: Readonly<Record<string, unknown>>): FrameCanonicalSlipSlidePlan {
+function plan(overrides: Readonly<Record<string, unknown>>) {
 	const kind = overrides.kind === 'noop' ? 'noop' : 'transform';
 	return Object.freeze({
 		...overrides,

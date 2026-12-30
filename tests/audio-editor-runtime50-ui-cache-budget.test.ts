@@ -108,7 +108,7 @@ void test('oversize public split hit testing preserves the original immediate-hi
 void test('oversize public split snapping scans boundaries without sorting every hover', () => {
 	const clips = frozenClips(SPLIT_TOOL_INDEX_ENTRY_LIMIT / 2 + 1); const tracks = frozenTracks(clips);
 	const original = Array.prototype.sort; let sorts = 0;
-	Array.prototype.sort = function (this: unknown[], ...args: Parameters<typeof original>): unknown[] { if (this.length > SPLIT_TOOL_INDEX_ENTRY_LIMIT) sorts++; return Reflect.apply(original, this, args) as unknown[]; };
+	Array.prototype.sort = function (this: unknown[], ...args: Parameters<typeof original>) { if (this.length > SPLIT_TOOL_INDEX_ENTRY_LIMIT) sorts++; return Reflect.apply(original, this, args) as unknown[]; };
 	try {
 		for (let index = 0; index < 3; index++) assert.equal(resolveSplitToolGuidelineFrame({ project: { clips, tracks }, frame: 149, pixelsPerSecond: 1, sampleRate: 1 }), 150);
 		assert.equal(sorts, 0, 'uncached boundary lists retain the original linear nearest-edge algorithm');

@@ -299,7 +299,7 @@ function desktopSessionDescriptor(file: File) {
 		url: `soundscaper-app://bundle/_desktop/read/${DESKTOP_READ_PROFILE_MATERIALIZED}/${SESSION_READ_ID}/${file.name}` };
 }
 
-function namedBlob(name: string): Blob & Readonly<{ name: string }> {
+function namedBlob(name: string) {
 	const blob = new Blob([name]);
 	Object.defineProperty(blob, 'name', { value: name });
 	return blob as Blob & Readonly<{ name: string }>;

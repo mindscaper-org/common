@@ -381,7 +381,7 @@ function tokenizerFixture() {
 			merges: [['a', 'b'], ['▁', 'c'], ['▁c', 'd']] } };
 }
 
-function yunetSession(): AssistanceOnnxInferenceSessionV1 {
+function yunetSession() {
 	const outputs = ['cls_8', 'cls_16', 'cls_32', 'obj_8', 'obj_16', 'obj_32',
 		'bbox_8', 'bbox_16', 'bbox_32', 'kps_8', 'kps_16', 'kps_32'];
 	return session(['input'], outputs, async () => {
@@ -413,7 +413,7 @@ function dfineSession(): AssistanceOnnxInferenceSessionV1 {
 	});
 }
 
-function ocrSession(name: string): AssistanceOnnxInferenceSessionV1 {
+function ocrSession(name: string) {
 	if (name.startsWith('text_detection')) return session(['x'], ['sigmoid_0.tmp_0'], async () => {
 		const map = new Float32Array(64 * 32);
 		for (let y = 10; y < 20; y += 1) for (let x = 10; x < 30; x += 1) map[y * 64 + x] = 0.9;

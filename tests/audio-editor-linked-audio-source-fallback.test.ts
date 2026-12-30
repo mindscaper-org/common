@@ -168,7 +168,7 @@ function audioSource(overrides: Readonly<Record<string, unknown>> = {}) {
 	});
 }
 
-function blobFromBytes(value: Uint8Array): Blob {
+function blobFromBytes(value: Uint8Array) {
 	const bytes = new Uint8Array(value.byteLength);
 	bytes.set(value);
 	return new Blob([bytes], { type: 'audio/wav' });

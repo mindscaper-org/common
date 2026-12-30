@@ -145,7 +145,7 @@ function copyValues(): object {
 	});
 }
 
-function menuItem(values: readonly MenuItem[], id: string): MenuItem {
+function menuItem(values: readonly MenuItem[], id: string) {
 	const item = findMenuItem(values, id);
 	assert.ok(item, `Missing menu item ${id}.`);
 	return item;

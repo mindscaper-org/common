@@ -229,7 +229,7 @@ test('cancellation aborts the runner and keeps the concurrency gate until it set
 	assert.equal(spawns, 0);
 });
 
-function windowsPlan(): ExternalFfmpegInstallPlan {
+function windowsPlan() {
 	const result = planExternalFfmpegInstall({
 		platform: 'win32', architecture: 'x64', packageManagerExecutable: WINGET_PATH,
 	});

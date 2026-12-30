@@ -207,7 +207,7 @@ async function fixture() {
 	};
 }
 
-function descendants(root: ReactTestElement): ReactTestElement[] {
+function descendants(root: ReactTestElement) {
 	const elements: ReactTestElement[] = [];
 	const visit = (node: ReactTestElement) => {
 		for (const child of node.childNodes) if (child instanceof ReactTestElement) {
@@ -218,7 +218,7 @@ function descendants(root: ReactTestElement): ReactTestElement[] {
 	visit(root);
 	return elements;
 }
-function descendantByTag(root: ReactTestElement, tag: string): ReactTestElement {
+function descendantByTag(root: ReactTestElement, tag: string) {
 	const element = descendants(root).find(node => node.tagName === tag);
 	assert.ok(element, `Missing ${tag}.`);
 	return element;

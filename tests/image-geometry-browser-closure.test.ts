@@ -47,7 +47,7 @@ test('native geometry emits no Node or unresolved runtime imports and is an exac
 	assert.ok(config.include.includes(`../../${HELPER}`)); assert.equal(config.include.includes('../../tests/helpers/**/*.ts'), false);
 });
 
-function assertAdmitted(graph: Metafile, inputs: readonly Input[]): void {
+function assertAdmitted(graph: Metafile, inputs: readonly Input[]) {
 	const missing: string[] = [];
 	assert.ok(Array.isArray(configuration.extraResources));
 	const payload = configuration.extraResources.find(resource => typeof resource === 'object' && resource.to === 'nightly-tests');

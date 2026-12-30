@@ -12,7 +12,7 @@ import { nativeOriginalImportFixture } from './helpers/native-original-import-fi
 import { createNodeWebAudioEngineFactory } from './helpers/node-web-audio-engine.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 
-function compression(bytes: Uint8Array): string | null {
+function compression(bytes: Uint8Array) {
 	const header = Buffer.from(bytes.buffer, bytes.byteOffset, bytes.byteLength);
 	if (header.toString('ascii', 8, 12) === 'AIFF') return null;
 	assert.equal(header.toString('ascii', 8, 12), 'AIFC');

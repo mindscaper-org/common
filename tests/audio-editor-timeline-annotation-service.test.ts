@@ -446,7 +446,7 @@ function musicalRegion(
 	return { ...common(id), kind: 'region', anchor: 'musical', startBeat, endBeat };
 }
 
-function annotation(project: TestProject, id: string): TimelineAnnotationV11 {
+function annotation(project: TestProject, id: string) {
 	const value = project.timelineAnnotations.find((candidate) => candidate.id === id);
 	if (!value) throw new ReferenceError(`Missing annotation ${id}.`);
 	return value;

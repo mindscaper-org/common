@@ -22,7 +22,7 @@ function fixture() {
 			return Promise.resolve({ code: 0, output: '' });
 		},
 	};
-	const probe = (env: NodeJS.ProcessEnv): Promise<string | undefined> => {
+	const probe = (env: NodeJS.ProcessEnv) => {
 		probes.push(env);
 		return Promise.resolve(probes.length <= state.probeFailures ? 'fixture memory probe rejected' : undefined);
 	};

@@ -144,7 +144,7 @@ function isChecked(item: ReactTestElement) {
 	return checkmark.querySelectorAll('.icon').length === 1;
 }
 
-function menuItem(menu: ReactTestElement, label: string): ReactTestElement {
+function menuItem(menu: ReactTestElement, label: string) {
 	const item = menu.childNodes.find((node): node is ReactTestElement => (
 		node instanceof ReactTestElement
 		&& node.getAttribute('role') === 'menuitem'

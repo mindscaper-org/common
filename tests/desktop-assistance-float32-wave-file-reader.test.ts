@@ -74,7 +74,7 @@ test('complete Float32 review detects a late invalid sample with bounded file re
 		{ validateSamples: true, signal }), { name: 'AbortError' });
 });
 
-async function writeFixture(context: TestContext, bytes: Uint8Array): Promise<string> {
+async function writeFixture(context: TestContext, bytes: Uint8Array) {
 	const path = join(tmpdir(), `soundscaper-wave-reader-${crypto.randomUUID()}.wav`);
 	context.after(() => rm(path, { force: true }));
 	const handle = await open(path, 'wx', 0o600);

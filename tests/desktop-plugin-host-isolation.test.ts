@@ -12,9 +12,7 @@ import {
 	type PluginHostLaunch,
 	type PluginHostProcess,
 	type PluginInstanceAcquisition,
-	type PluginInstanceRecord,
 	type PluginVendorUiOutcome,
-	type PluginVendorUiWindow,
 } from '../desktop/plugin-host-isolation.ts';
 import {
 	PLUGIN_OPAQUE_STATE_MAXIMUM_BYTES,
@@ -107,7 +105,7 @@ function createHarness(options: Partial<{
 	};
 }
 
-function hosted(outcome: PluginInstanceAcquisition): PluginInstanceRecord {
+function hosted(outcome: PluginInstanceAcquisition) {
 	assert.equal(outcome.status, 'hosted', outcome.status === 'refused' ? outcome.message : '');
 	if (outcome.status !== 'hosted') throw new Error('unreachable');
 	return outcome.instance;
@@ -119,7 +117,7 @@ function refusal(outcome: PluginInstanceAcquisition | PluginVendorUiOutcome): Re
 	return outcome;
 }
 
-function openedWindow(outcome: PluginVendorUiOutcome): PluginVendorUiWindow {
+function openedWindow(outcome: PluginVendorUiOutcome) {
 	assert.equal(outcome.status, 'opened');
 	if (outcome.status !== 'opened') throw new Error('unreachable');
 	return outcome.window;

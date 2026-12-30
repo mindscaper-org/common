@@ -5,7 +5,7 @@ import { midiControllerPcmFixture } from './helpers/midi-controller-pcm-fixture.
 import { readMidiClip, type MidiNote } from '../src/common/editor/midi-model.ts';
 import { renderMidiFrames } from '../src/common/editor/engine/midi-synthesis.ts';
 
-function channelModeFile(mode: number, sustain: boolean): File {
+function channelModeFile(mode: number, sustain: boolean) {
 	const track = [...(sustain ? [0, 0xb0, 64, 127] : []), 0, 0x90, 60, 100, 0x83, 0x60, 0xb0, mode, 0,
 		...(sustain ? [0x87, 0x40, 0xb0, 64, 0, 0x83, 0x60] : [0x8b, 0x20]), 0x80, 60, 0, 0, 0xff, 0x2f, 0];
 	return new File([Uint8Array.from([0x4d, 0x54, 0x68, 0x64, 0, 0, 0, 6, 0, 0, 0, 1, 1, 0xe0,

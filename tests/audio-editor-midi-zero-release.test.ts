@@ -9,7 +9,7 @@ import { readMidiClip } from '../src/common/editor/midi-model.ts';
 import { validateAudioEditorProjectV17 } from '../src/common/editor/project-v17.ts';
 import { midiServiceFixture } from './helpers/midi-service-fixture.ts';
 
-function raw(zero: boolean, releaseVelocity = 0, endDelta = 16): Uint8Array<ArrayBuffer> {
+function raw(zero: boolean, releaseVelocity = 0, endDelta = 16) {
 	// Standard 480 PPQ / 4 BPM: one input tick is1500 native48kHz frames.
 	const events = [0, 255, 81, 3, 0xe4, 0xe1, 0xc0, 0, 144, 60, 100,
 		zero ? 0 : 1, 128, 60, releaseVelocity, endDelta - (zero ? 0 : 1), 255, 47, 0];

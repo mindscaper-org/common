@@ -104,7 +104,7 @@ for (const cancel of [false, true]) {
 	});
 }
 
-function buttonWithText(parent: ReactTestElement, text: string): ReactTestElement {
+function buttonWithText(parent: ReactTestElement, text: string) {
 	const button = parent.querySelectorAll('button').find((candidate) => candidate.textContent === text);
 	assert.ok(button, `Button ${text} was rendered.`);
 	return button;

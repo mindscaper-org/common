@@ -32,7 +32,7 @@ test('production source imports no retired pre-release project generation', asyn
 	assert.deepEqual(violations, []);
 });
 
-async function sourceFilesUnder(directory: string): Promise<string[]> {
+async function sourceFilesUnder(directory: string) {
 	const result: string[] = [];
 	for (const entry of await readdir(directory, { withFileTypes: true })) {
 		const file = path.join(directory, entry.name);

@@ -22,7 +22,7 @@ const SOURCE_ROOT = new URL(`${ROUTE_ROOT}/source/`, 'https://preview.invalid');
 const COMPOSITOR = 'common/editor/ui/video-preview-compositor.js';
 
 /** Follow browser-visible JavaScript after TS erasure, including literal lazy imports. */
-function runtimeImports(body: string, pathname: string): string[] {
+function runtimeImports(body: string, pathname: string) {
 	const imports: string[] = [];
 	function visit(node: Node) {
 		if (isImportDeclaration(node) || isExportDeclaration(node)) {

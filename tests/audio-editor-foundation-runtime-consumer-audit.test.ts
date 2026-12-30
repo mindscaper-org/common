@@ -384,13 +384,13 @@ function directBoundaryCalls(
 	return calls;
 }
 
-function callName(call: import('typescript').CallExpression): string | null {
+function callName(call: import('typescript').CallExpression) {
 	if (isIdentifier(call.expression)) return call.expression.text;
 	if (isPropertyAccessExpression(call.expression)) return call.expression.name.text;
 	return null;
 }
 
-function callFirstIdentifier(call: import('typescript').CallExpression): string | null {
+function callFirstIdentifier(call: import('typescript').CallExpression) {
 	let argument = call.arguments[0];
 	while (argument && (isAsExpression(argument) || isParenthesizedExpression(argument))) argument = argument.expression;
 	return argument && isIdentifier(argument) ? argument.text : null;
@@ -441,7 +441,7 @@ function scriptKind(file: string): ScriptKind {
 	return ScriptKind.JS;
 }
 
-async function sourceFiles(directory: string): Promise<string[]> {
+async function sourceFiles(directory: string) {
 	const files: string[] = [];
 	for (const entry of await readdir(directory, { withFileTypes: true })) {
 		const path = join(directory, entry.name);

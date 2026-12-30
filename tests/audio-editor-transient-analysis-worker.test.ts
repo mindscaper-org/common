@@ -155,7 +155,7 @@ class LinkedWorker implements TransientAnalysisWorkerPort {
 		this.terminated = true;
 	}
 
-	#emit(type: string, event: Readonly<{ data?: unknown; error?: unknown; message?: string }>): void {
+	#emit(type: string, event: Readonly<{ data?: unknown; error?: unknown; message?: string }>) {
 		for (const listener of this.#listeners.get(type) ?? []) listener(event);
 	}
 }

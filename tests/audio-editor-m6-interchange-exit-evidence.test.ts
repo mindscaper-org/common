@@ -137,7 +137,7 @@ function timecodeFrames(value: string) {
 	return ((hours * 60 + minutes) * 60 + seconds) * RATE.num + frames;
 }
 
-function otioRecordStarts(document: Readonly<Record<string, unknown>>): number[] {
+function otioRecordStarts(document: Readonly<Record<string, unknown>>) {
 	const tracks = document.tracks as { children: { children: Record<string, unknown>[] }[] };
 	let start = 0;
 	const starts: number[] = [];

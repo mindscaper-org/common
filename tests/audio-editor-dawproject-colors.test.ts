@@ -16,7 +16,7 @@ import { AUDIO_EDITOR_TRACK_COLORS } from '../src/common/editor/project-audio-fa
 import { DAWPROJECT_PALETTE_COLORS, dawprojectExportColor, dawprojectImportColor } from '../src/common/editor/dawproject-colors.ts';
 import { createDeliveryReport, isDispositionReport } from '../src/common/editor/delivery-report.ts';
 
-function audio(): Blob {
+function audio() {
 	const encoded = encodeWav([Float32Array.of(0.25, -0.5, 0.75, 0)], { sampleRate: 8000, float: true });
 	assert.ok(encoded instanceof Uint8Array);
 	return new Blob([Uint8Array.from(encoded)]);

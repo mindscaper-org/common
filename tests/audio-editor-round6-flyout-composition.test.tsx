@@ -15,7 +15,7 @@ interface Fixture {
 }
 
 async function withFlyout(context: TestContext, closeOnEscape: boolean,
-	run: (fixture: Fixture) => Promise<void>): Promise<void> {
+	run: (fixture: Fixture) => Promise<void>) {
 	context.mock.timers.enable({ apis: ['setTimeout'] });
 	const dom = installReactTestDom();
 	Object.assign(window, { innerWidth: 1024, innerHeight: 768 });

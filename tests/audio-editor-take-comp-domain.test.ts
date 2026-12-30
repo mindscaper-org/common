@@ -304,7 +304,7 @@ test('promotion preserves the admitted region order without sorting the edited a
 	}));
 	const sort = Array.prototype.sort;
 	let sorts = 0;
-	Array.prototype.sort = function <Value>(this: Value[], compare?: (left: Value, right: Value) => number): Value[] {
+	Array.prototype.sort = function <Value>(this: Value[], compare?: (left: Value, right: Value) => number) {
 		sorts++;
 		return Reflect.apply(sort, this, [compare]) as Value[];
 	};

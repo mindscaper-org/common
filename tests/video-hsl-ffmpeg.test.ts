@@ -43,7 +43,7 @@ test('pinned WASM matches all256 mixed RGB/alpha through fractional HSL and both
 	}
 });
 
-function execute(source:Uint8Array,effects:readonly unknown[]):number[]{
+function execute(source:Uint8Array,effects:readonly unknown[]){
 	const filters:string[]=[];let label='0:v';const logs:string[]=[];
 	for(const [i,operation]of serializeVideoEffectsToFfmpegOperations(effects).entries()){
 		const next=`hsl_${i}`;appendVideoEffectOperation({filters,inputLabel:label,outputLabel:next,operation,width:source.length/4,height:1});label=next;

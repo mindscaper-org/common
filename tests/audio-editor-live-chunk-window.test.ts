@@ -379,7 +379,7 @@ class MockNode {
 		linearRampToValueAtTime(value: number) { this.value = value; },
 	};
 	connect(target: unknown): unknown { return target; }
-	disconnect(): void {}
+	disconnect() {}
 }
 
 class MockChunkNode extends MockNode {

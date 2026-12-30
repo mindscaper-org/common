@@ -41,7 +41,7 @@ function commit(history: SharedHistory, name: string) {
 	return executeEditorCommand(history, { type: 'track/add', track: { name } }) as SharedHistory;
 }
 
-function historyWith(names: readonly string[], limit = LIMIT): SharedHistory {
+function historyWith(names: readonly string[], limit = LIMIT) {
 	let history = createEditorHistory(
 		createCurrentAudioEditorProject({ id: 'macro-bounded-project', title: 'Macro bounded' }),
 		{ limit },

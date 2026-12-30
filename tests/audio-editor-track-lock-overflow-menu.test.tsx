@@ -10,7 +10,7 @@ import React from 'react';
 
 type TimelineMenuModelFactory = (input: unknown) => { trackMenuItems: readonly MenuItem[] };
 
-async function loadTimelineMenuModel(): Promise<TimelineMenuModelFactory> {
+async function loadTimelineMenuModel() {
 	const module = await import('../src/common/editor/ui/timeline/timeline-menu-model.js');
 	return module.createTimelineMenuModel as TimelineMenuModelFactory;
 }
@@ -81,7 +81,7 @@ function trackRemoveItem(model: { trackMenuItems: readonly MenuItem[] }) {
 	));
 }
 
-function trackLockOverflowItem(createTimelineMenuModel: TimelineMenuModelFactory, input: unknown): MenuItem {
+function trackLockOverflowItem(createTimelineMenuModel: TimelineMenuModelFactory, input: unknown) {
 	const model = createTimelineMenuModel(input);
 	const item = model.trackMenuItems.find(({ id }) => id === 'track-lock-toggle');
 	assert.ok(item, 'the track overflow menu carries the lock command');

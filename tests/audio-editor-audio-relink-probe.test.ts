@@ -99,7 +99,7 @@ function file(
 	bytes: ReturnType<typeof encodeWav> | ReturnType<typeof encodeAiff>,
 	name: string,
 	type: string,
-): File {
+) {
 	if (!(bytes instanceof Uint8Array)) throw new TypeError('Expected collected encoded audio bytes');
 	const copy = new Uint8Array(bytes.byteLength);
 	copy.set(bytes);

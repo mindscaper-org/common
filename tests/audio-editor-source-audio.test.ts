@@ -463,7 +463,7 @@ test('audio buffer creation uses context, global constructors, temporary context
 				return bufferFixture(Array.from({ length: channelCount }, () => new Float32Array(length)), sampleRate);
 			}
 
-			async close(): Promise<void> {
+			async close() {
 				closes += 1;
 			}
 		}

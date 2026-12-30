@@ -295,7 +295,7 @@ async function seedOpfsBody(
 	fixture: Fixture,
 	bodyKind: 'proxy' | 'timing',
 	bytes: Uint8Array,
-): Promise<Record<string, unknown>> {
+) {
 	const sha256 = digest(bytes);
 	const bodyKey = `${bodyKind === 'proxy' ? 'video-proxy' : 'video-timing'}-sha256:${sha256}`;
 	const path = `${bodyKind}-${sha256}.bin`;
@@ -379,7 +379,7 @@ function chunkCount(database: IDBDatabase) {
 	));
 }
 
-function opfsRoot(files: Map<string, Blob>): FileSystemDirectoryHandle {
+function opfsRoot(files: Map<string, Blob>) {
 	const directory = {
 		async getDirectoryHandle() { return directory; },
 		async getFileHandle(path: string) {
@@ -396,7 +396,7 @@ function digest(bytes: Uint8Array) {
 	return bytesToHex(sha256(bytes));
 }
 
-function exactBuffer(bytes: Uint8Array): ArrayBuffer {
+function exactBuffer(bytes: Uint8Array) {
 	const buffer = new ArrayBuffer(bytes.byteLength);
 	new Uint8Array(buffer).set(bytes);
 	return buffer;

@@ -18,7 +18,7 @@ const project = { ...createSoundscaperProject(), tracks: [{ id: 'a', type: 'audi
 		{ id: 'off', type: 'lowpass', bypassed: true }] }] };
 let context: AudioContext | undefined;
 
-async function play(): Promise<void> {
+async function play() {
 	await context?.close();
 	context = new AudioContext();
 	await ensureCpuProfileWorklet(context);

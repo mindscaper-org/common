@@ -57,7 +57,7 @@ test('a pending generator admits only one Generate activation', async () => {
 	}
 });
 
-function buttonWithText(root: ReactTestElement, label: string): ReactTestElement {
+function buttonWithText(root: ReactTestElement, label: string) {
 	const button = root.querySelectorAll('button').find((candidate) => candidate.textContent?.trim() === label);
 	assert.ok(button, `Missing button ${label}.`);
 	return button;

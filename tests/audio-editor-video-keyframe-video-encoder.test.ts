@@ -335,7 +335,7 @@ test('the wrapper owns closed options and valid output thresholds', async () => 
 	}
 });
 
-function source(): VideoKeyframeExportFrameSource {
+function source() {
 	const project = createFramescaperProjectRetime(
 		FRAMESCAPER_RETIME_PROJECT_MODEL_PROFILE,
 		framescaperV20Options(),

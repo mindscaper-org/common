@@ -170,7 +170,7 @@ test('import-only profiles resolve their admitted external FFmpeg provider and v
 	assert.deepEqual(executed, FORMATS.map(({ format }) => format));
 });
 
-async function wmaFixture(): Promise<Uint8Array<ArrayBuffer>> {
+async function wmaFixture() {
 	const encoder = await openWmaEncodeSession({ frameCount: 8192, sampleRate: 44_100, channelCount: 1, bitrateKbps: 128 },
 		async () => readFile(new URL('../src/common/editor/wma/wma.wasm', import.meta.url)));
 	try {
@@ -190,7 +190,7 @@ function decodeRequest(format: string) {
 		settings: { sampleFormat: 'f32le' }, maximumOutputBytes: 8_192 });
 }
 
-function compandedWav(format: number): Uint8Array<ArrayBuffer> {
+function compandedWav(format: number) {
 	const bytes = new Uint8Array(46);
 	const view = new DataView(bytes.buffer);
 	bytes.set(new TextEncoder().encode('RIFF'), 0); view.setUint32(4, 38, true);

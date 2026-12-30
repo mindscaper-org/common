@@ -287,7 +287,7 @@ function bestAlignedSnr(
 	actualBytes: Uint8Array,
 	channelCount: number,
 	maximumLag: number,
-): number {
+) {
 	const expected = new Float32Array(
 		expectedBytes.buffer, expectedBytes.byteOffset, expectedBytes.byteLength / Float32Array.BYTES_PER_ELEMENT,
 	);

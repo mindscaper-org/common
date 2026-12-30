@@ -11,7 +11,7 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { applySoundscaperProjectCommand, snapshotSoundscaperProjectCommand } from '../src/soundscaper/editor-project-commands.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
-function pcm16Wave(samples: readonly number[], sampleRate = 24_000): Blob {
+function pcm16Wave(samples: readonly number[], sampleRate = 24_000) {
 	const bytes = new Uint8Array(44 + samples.length * 2);
 	const view = new DataView(bytes.buffer);
 	for (const [offset, value] of [['RIFF', 0], ['WAVE', 8], ['fmt ', 12], ['data', 36]] as const) {

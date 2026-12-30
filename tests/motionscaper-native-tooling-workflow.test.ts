@@ -9,12 +9,12 @@ import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 const require = createRequire(import.meta.url);
 const { load } = require('js-yaml') as { load: (source: string) => unknown };
 
-function record(value: unknown): Record<string, unknown> {
+function record(value: unknown) {
 	assert.ok(isNonArrayObject(value));
 	return value as Record<string, unknown>;
 }
 
-function workflowJob(file: string, id: string): Record<string, unknown> {
+function workflowJob(file: string, id: string) {
 	const directory = file === 'framescaper-media-host-native-build.yml' ? 'evidence/repository-split/workflows' : '.github/workflows';
 	const source = readFileSync(new URL(`../${directory}/${file}`, import.meta.url), 'utf8');
 	return record(record(record(load(source)).jobs)[id]);

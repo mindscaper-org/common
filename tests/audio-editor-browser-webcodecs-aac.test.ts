@@ -177,7 +177,7 @@ test('AAC output validation observes cancellation before demux', async () => {
 	);
 });
 
-async function aacLcM4aAccessUnitFixture(packetCount: number, metadata?: Readonly<Record<string, string>>): Promise<Uint8Array<ArrayBuffer>> {
+async function aacLcM4aAccessUnitFixture(packetCount: number, metadata?: Readonly<Record<string, string>>) {
 	const fixtureInput = new Input({ source: new BufferSource(aacLcM4a48_000Fixture()), formats: [MP4] });
 	try {
 		const [fixtureTrack] = await fixtureInput.getAudioTracks();

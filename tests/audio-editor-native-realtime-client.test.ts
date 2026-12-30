@@ -28,7 +28,7 @@ interface PortProbe {
 	closeCount: number;
 }
 
-function createPort(): PortProbe {
+function createPort() {
 	const probe: PortProbe = {
 		closeCount: 0,
 		port: { close(): void { probe.closeCount += 1; } },

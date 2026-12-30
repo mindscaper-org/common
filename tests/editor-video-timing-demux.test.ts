@@ -248,7 +248,7 @@ test('Matroska uses the video track default duration at nanosecond precision for
 	assert.equal(explicit.finalFrameDurationTicks, 19n);
 });
 
-function fixtureBlob(bytes: Uint8Array): Blob {
+function fixtureBlob(bytes: Uint8Array) {
 	const copy = new Uint8Array(bytes.byteLength);
 	copy.set(bytes);
 	return new Blob([copy.buffer]);

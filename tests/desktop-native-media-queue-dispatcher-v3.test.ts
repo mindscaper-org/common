@@ -127,7 +127,7 @@ test('cancelling native preparation during the root probe prevents project reads
 	const { database, lease, queue, roots, record } = queueFixture();
 	const rootProbe = deferred<void>();
 	const finishProbe = deferred<void>();
-	const unexpected = async (): Promise<never> => { throw new Error('Cancelled preparation must stop.'); };
+	const unexpected = async () => { throw new Error('Cancelled preparation must stop.'); };
 	let now = 1;
 	const reads: string[] = [];
 	const authority = new FramescaperNativeProjectMediaAuthority({

@@ -69,7 +69,7 @@ test('pinned WASM preserves every alpha byte through white balance, tone and bot
 	}
 });
 
-function execute(source: Uint8Array, effects: readonly unknown[]): number[] {
+function execute(source: Uint8Array, effects: readonly unknown[]) {
 	const filters: string[] = []; let label = '0:v';
 	for (const [i, operation] of serializeVideoEffectsToFfmpegOperations(effects).entries()) {
 		const next = `global_${i}`;

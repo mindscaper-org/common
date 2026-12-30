@@ -466,7 +466,7 @@ function effectAddress(stripId: string, effectId: string): Record<string, unknow
 	return { kind: 'effect', strip: { kind: 'mixer-node', id: stripId }, effectId, parameterId: 'mix' };
 }
 
-function verbEffects(value: unknown): MutableEffect[] {
+function verbEffects(value: unknown) {
 	const mixer = (value as { mixer: { sends: MutableStrip[] } }).mixer;
 	return mixer.sends[0].effects;
 }

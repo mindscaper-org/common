@@ -11,7 +11,7 @@ type KeyOptions = Partial<Pick<React.KeyboardEvent<HTMLInputElement>,
 	'ctrlKey' | 'metaKey' | 'altKey' | 'shiftKey' | 'defaultPrevented'>> & { isComposing?: boolean };
 
 async function withStepper(run: (key: (name: string, options?: KeyOptions) => Promise<boolean>,
-	value: () => string, editing: () => boolean) => Promise<void>): Promise<void> {
+	value: () => string, editing: () => boolean) => Promise<void>) {
 	const dom = installReactTestDom();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);

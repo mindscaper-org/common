@@ -11,7 +11,7 @@ import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const dependencies = { loadPayload: async (_format: BrowserDedicatedAudioFormat, url: URL) => Uint8Array.from(await readFile(url)) };
 
-function prependId3(bytes: Uint8Array): File {
+function prependId3(bytes: Uint8Array) {
 	const padding = 1100 * 1024;
 	const header = new Uint8Array(padding + 10);
 	header.set([73, 68, 51, 4, 0, 0]);

@@ -9,7 +9,7 @@ import { validateAssistanceWorkflowReviewAuthorityV1 } from
 	'../src/common/editor/assistance/workflow-review-authority-v1.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
 
-function speechWave(value: number): Blob {
+function speechWave(value: number) {
 	const bytes = encodeWav([Float32Array.of(value, 0, -value)], {
 		sampleRate: 16_000, bitDepth: 32, float: true, dither: false,
 	});

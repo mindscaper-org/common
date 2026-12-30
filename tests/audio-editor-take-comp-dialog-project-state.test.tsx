@@ -137,7 +137,7 @@ test('comp edits retain the chosen take within its group and a different project
 	const render = (currentProject: unknown) => <TakeCompDialog productId="soundscaper"
 		controller={controller} snapshot={{ project: currentProject }} copy={ENGLISH_COPY}
 		run={(operation) => operation()} onClose={() => undefined} />;
-	const selectedTake = (id: string, suffix: string): ReactTestElement => {
+	const selectedTake = (id: string, suffix: string) => {
 		const button = dom.container.querySelectorAll('button').find((candidate) => (
 			candidate.getAttribute('aria-label') === `Select ${id} take ${suffix}`
 		));
@@ -203,7 +203,7 @@ function project(id: string) {
 	});
 }
 
-function buttonWithText(root: ReactTestElement, text: string): ReactTestElement {
+function buttonWithText(root: ReactTestElement, text: string) {
 	const button = root.querySelectorAll('button').find((candidate) => candidate.textContent === text);
 	if (!button) throw new Error(`Missing button ${text}.`);
 	return button;

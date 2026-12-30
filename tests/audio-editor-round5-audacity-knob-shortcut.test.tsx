@@ -23,7 +23,7 @@ async function mountedKnob(run: (control: {
 	readonly changes: number[];
 	readonly ends: number[];
 	readonly cancellations: number[];
-}) => Promise<void>): Promise<void> {
+}) => Promise<void>) {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as HTMLElement);
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };

@@ -19,7 +19,7 @@ interface GeometryFixture {
 	position(): Readonly<{ x: number; y: number }>;
 }
 
-async function withDialog(operation: (fixture: GeometryFixture) => Promise<void>): Promise<void> {
+async function withDialog(operation: (fixture: GeometryFixture) => Promise<void>) {
 	const dom = installReactTestDom();
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
@@ -36,8 +36,8 @@ async function withDialog(operation: (fixture: GeometryFixture) => Promise<void>
 	const observers = new Set<() => void>();
 	class Observer {
 		constructor(private readonly callback: () => void) {}
-		observe(): void { observers.add(this.callback); }
-		disconnect(): void { observers.delete(this.callback); }
+		observe() { observers.add(this.callback); }
+		disconnect() { observers.delete(this.callback); }
 	}
 	Object.defineProperty(globalThis, 'ResizeObserver', { configurable: true, value: Observer });
 	ReactTestElement.prototype.getBoundingClientRect = function () {

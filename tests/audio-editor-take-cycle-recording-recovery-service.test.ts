@@ -260,7 +260,7 @@ async function recoveryFixture(options: RecoveryFixtureOptions = {}): Promise<Re
 	return fixture;
 }
 
-function stagedEnvelope(): TakeCycleRecoveryEnvelope {
+function stagedEnvelope() {
 	const targetProjectDocument = serializeScapeProjectDocument({
 		id: 'project-cycle', revision: 11, takeIds: ['take-a', 'take-b'],
 	});
@@ -296,7 +296,7 @@ function stagedEnvelope(): TakeCycleRecoveryEnvelope {
 	});
 }
 
-function publishedEnvelope(): TakeCycleRecoveryEnvelope {
+function publishedEnvelope() {
 	let envelope = stagedEnvelope();
 	for (let entryIndex = 0; entryIndex < envelope.entries.length; entryIndex += 1) {
 		envelope = transitionTakeCycleRecoveryEnvelopeMedia(envelope, {
@@ -307,7 +307,7 @@ function publishedEnvelope(): TakeCycleRecoveryEnvelope {
 	return envelope;
 }
 
-function committedEnvelope(): TakeCycleRecoveryEnvelope {
+function committedEnvelope() {
 	const envelope = publishedEnvelope();
 	return transitionTakeCycleRecoveryEnvelopeProject(envelope, {
 		currentGeneration: 7, evidence: targetEvidence(envelope),

@@ -22,7 +22,7 @@ const scope = globalThis as unknown as { self?: typeof globalThis; location?: UR
 scope.self ??= globalThis;
 scope.location ??= new URL(import.meta.url);
 
-async function transcode(source: Uint8Array, from: number, to: number, sampleRate = 48_000, channelCount = channels): Promise<Uint8Array<ArrayBuffer>> {
+async function transcode(source: Uint8Array, from: number, to: number, sampleRate = 48_000, channelCount = channels) {
 	const output = Buffer.alloc(512 * 1024);
 	const wasmBinary = await readFile(new URL('../src/common/editor/sndfile/native/sndfile-codec.wasm', import.meta.url));
 	const module = await createSndfileModule({ wasmBinary,

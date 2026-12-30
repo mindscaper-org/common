@@ -100,7 +100,7 @@ test('a rejected lock claim restores the action and reports the failure through 
 	}
 });
 
-function buttonByText(container: ReactTestElement, label: string): ReactTestElement {
+function buttonByText(container: ReactTestElement, label: string) {
 	const button = container.querySelectorAll('button').find((candidate) => candidate.textContent === label);
 	assert.ok(button, `Missing button ${label}`);
 	return button;

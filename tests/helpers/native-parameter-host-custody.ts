@@ -19,10 +19,10 @@ class Port {
 		this.peer?.onmessage?.({ data: value });
 		for (const listener of this.peer?.listeners ?? []) listener({ data: value });
 	}); }
-	on(_type: 'message', listener: (event: Message) => void): void { this.listeners.add(listener); }
-	off(_type: 'message', listener: (event: Message) => void): void { this.listeners.delete(listener); }
-	start(): void {}
-	close(): void {}
+	on(_type: 'message', listener: (event: Message) => void) { this.listeners.add(listener); }
+	off(_type: 'message', listener: (event: Message) => void) { this.listeners.delete(listener); }
+	start() {}
+	close() {}
 }
 
 interface Processor {

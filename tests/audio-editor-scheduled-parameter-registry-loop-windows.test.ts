@@ -29,7 +29,7 @@ interface AudioParamCall {
 	readonly time: number;
 }
 
-function mockAudioParam(): AudioParam & { readonly calls: AudioParamCall[] } {
+function mockAudioParam() {
 	const calls: AudioParamCall[] = [];
 	return {
 		calls,

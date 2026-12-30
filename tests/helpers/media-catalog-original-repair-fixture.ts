@@ -39,7 +39,7 @@ export async function createRepairFixture(context: TestContext, layout: Original
 		if (closing) { retire(); return () => undefined; }
 		terminals.add(retire); return () => { terminals.delete(retire); };
 	};
-	const close = (): Promise<void> => {
+	const close = () => {
 		if (closing) return closing;
 		let resolve!: () => void, reject!: (reason: unknown) => void;
 		closing = new Promise((yes, no) => { resolve = yes; reject = no; });

@@ -174,13 +174,13 @@ test('one timing publication is transferred without regenerating its frame table
 	assert.doesNotMatch(relationship, /createVideoTimingAssetPublication|encodeVideoTimingAsset/u);
 });
 
-function v16Project(): Record<string, unknown> {
+function v16Project() {
 	const current = videoProxyProject();
 	const { takeGroups: _currentTakeGroups, ...retired } = structuredClone(current);
 	return { ...retired, schemaVersion: 16 } as Record<string, unknown>;
 }
 
-function projectWithReservedAttachment(): Record<string, unknown> {
+function projectWithReservedAttachment() {
 	const project = structuredClone(videoProxyProject());
 	const sources = project.sources as Record<string, unknown>[];
 	sources[0].proxyAttachment = null;

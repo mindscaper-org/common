@@ -193,7 +193,7 @@ function bindingProjects(
 	memory: ReturnType<typeof getMemoryDatabase>,
 	indexedDB: ReturnType<typeof createInstrumentedIndexedDB> | null,
 	databaseName: string,
-): string[] {
+) {
 	const values = indexedDB
 		? indexedDB.records(databaseName, LINKED_VIDEO_ORIGINAL_STORE_NAME)
 		: [...memory.linkedVideoOriginalBindings.values()] as Record<string, unknown>[];
@@ -204,7 +204,7 @@ function rootProjects(
 	memory: ReturnType<typeof getMemoryDatabase>,
 	indexedDB: ReturnType<typeof createInstrumentedIndexedDB> | null,
 	databaseName: string,
-): string[] {
+) {
 	const values = indexedDB
 		? indexedDB.records(databaseName, LINKED_ORIGINAL_PROVISIONAL_ROOT_STORE_NAME)
 		: [...memory.linkedOriginalProvisionalRoots.values()] as Record<string, unknown>[];

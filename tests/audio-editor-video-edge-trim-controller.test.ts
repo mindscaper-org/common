@@ -134,7 +134,7 @@ interface VideoTrimActions {
 	commit(request: FrameCanonicalEdgeTrimRequest): FrameCanonicalEdgeTrimPlan;
 }
 
-function videoTrimActions(controller: Readonly<Record<string, unknown>>): VideoTrimActions {
+function videoTrimActions(controller: Readonly<Record<string, unknown>>) {
 	const actions = record(controller.actions, 'controller.actions');
 	const video = record(actions.video, 'controller.actions.video');
 	const trim = record(video.trim, 'controller.actions.video.trim');
@@ -147,7 +147,7 @@ function videoTrimActions(controller: Readonly<Record<string, unknown>>): VideoT
 function mediaClip(
 	project: Readonly<Record<string, unknown>>,
 	clipId: string,
-): Readonly<Record<string, unknown>> {
+) {
 	const clips = Array.isArray(project.clips) ? project.clips : [];
 	const clip = clips.find((candidate) => record(candidate, 'clip').id === clipId);
 	if (!clip) throw new ReferenceError(`Missing clip ${clipId}.`);
@@ -160,7 +160,7 @@ function resolvedEndpoints(project: Readonly<Record<string, unknown>>) {
 	]);
 }
 
-function record(value: unknown, name: string): Readonly<Record<string, unknown>> {
+function record(value: unknown, name: string) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError(`${name} must be an object.`);
 	}

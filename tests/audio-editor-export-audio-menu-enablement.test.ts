@@ -98,7 +98,7 @@ interface MenuItem {
 	readonly onClick?: () => unknown;
 }
 
-function exportAudioItem(project: object | null, productId = 'soundscaper'): MenuItem {
+function exportAudioItem(project: object | null, productId = 'soundscaper') {
 	const menus = createApplicationMenus(menuInput(project, productId)) as readonly MenuItem[];
 	const file = menus.find((menu) => menu.id === 'file');
 	assert.ok(file, 'file');

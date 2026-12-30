@@ -40,7 +40,7 @@ async function readWorkflow(name: string, common = false) {
 	return load(await (common ? readCommonWorkflow : readWorkflowText)(`${name}.yml`)) as Workflow;
 }
 
-function getJob(workflow: Workflow, id: string): WorkflowJob {
+function getJob(workflow: Workflow, id: string) {
 	const job = workflow.jobs[id];
 	assert.ok(job, `missing workflow job ${id}`);
 	return job;
@@ -50,20 +50,20 @@ function dependencies(job: WorkflowJob) {
 	return typeof job.needs === 'string' ? [job.needs] : job.needs ?? [];
 }
 
-function artifactStep(job: WorkflowJob, action: 'upload' | 'download', name: string): WorkflowStep {
+function artifactStep(job: WorkflowJob, action: 'upload' | 'download', name: string) {
 	const step = job.steps?.find(candidate => candidate.uses?.startsWith(`actions/${action}-artifact@`)
 		&& typeof candidate.with?.name === 'string' && candidate.with.name.includes(name));
 	assert.ok(step, `missing ${action} of ${name}`);
 	return step;
 }
 
-function preparationStep(job: WorkflowJob): WorkflowStep {
+function preparationStep(job: WorkflowJob) {
 	const step = job.steps?.find(candidate => /(?:desktop:prepare|scripts\/desktop-prepare\.mjs)/u.test(candidate.run ?? ''));
 	assert.ok(step, 'the packaged consumer must prepare its desktop runtime');
 	return step;
 }
 
-function assertOfflineInputs(job: WorkflowJob, metadataName: string): void {
+function assertOfflineInputs(job: WorkflowJob, metadataName: string) {
 	const metadata = artifactStep(job, 'download', metadataName);
 	const archives = artifactStep(job, 'download', 'assistance-runtime-archives');
 	assert.equal(metadata.with?.path, handoffRoot);

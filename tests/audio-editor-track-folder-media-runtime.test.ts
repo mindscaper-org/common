@@ -364,7 +364,7 @@ function asV12(
 	base: DataRecord,
 	folderOptions: readonly TrackFolderV12Options[],
 	nodes: readonly DataRecord[],
-): FolderProject {
+) {
 	const trackFolders = createTrackFoldersV12(folderOptions);
 	const tracks = base.tracks as readonly DataRecord[];
 	const hierarchy = createTrackHierarchyV12([{ id: 'main', trackNodes: nodes }], {
@@ -402,7 +402,7 @@ function graphRouteGains(project: ReturnType<typeof audioFolderProject>): Record
 
 class MockAudioParam {
 	value = 1;
-	setValueAtTime(value: number): void { this.value = value; }
+	setValueAtTime(value: number) { this.value = value; }
 }
 
 class MockAudioNode {
@@ -417,10 +417,10 @@ class MockAudioContext {
 	readonly sampleRate = 48_000;
 	readonly currentTime = 0;
 	readonly destination = new MockAudioNode();
-	createGain(): MockAudioNode { return new MockAudioNode(true); }
+	createGain() { return new MockAudioNode(true); }
 }
 
-function track(project: Readonly<Record<string, unknown>>, id: string): DataRecord {
+function track(project: Readonly<Record<string, unknown>>, id: string) {
 	const value = (project.tracks as readonly DataRecord[]).find((candidate) => candidate.id === id);
 	if (!value) throw new Error(`Missing track ${id}.`);
 	return value;
@@ -430,7 +430,7 @@ function routeContainer(project: Readonly<Record<string, unknown>>): unknown {
 	return (project.mixer as DataRecord).routes;
 }
 
-function record(value: unknown): DataRecord {
+function record(value: unknown) {
 	if (!isNonArrayObject(value)) throw new TypeError('A record is required.');
 	return value as DataRecord;
 }

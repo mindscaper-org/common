@@ -120,7 +120,7 @@ test('selected-source draft loads, cancelled output stays unpublished, and revie
 	}
 });
 
-function button(root: ReactTestElement, label: string): ReactTestElement {
+function button(root: ReactTestElement, label: string) {
 	const found = root.querySelectorAll('button').find((candidate) => candidate.textContent === label);
 	assert.ok(found, `Missing button ${label}`);
 	return found;

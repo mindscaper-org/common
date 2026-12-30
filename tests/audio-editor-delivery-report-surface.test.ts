@@ -76,7 +76,7 @@ test('a resampling delivery shows the rate change in its item detail', () => {
 	assert.match(detail, /toSampleRate: 44100/u);
 });
 
-function findDeliveryItem(menus: readonly unknown[]): Record<string, unknown> | null {
+function findDeliveryItem(menus: readonly unknown[]) {
 	for (const menu of menus as Array<Record<string, unknown>>) {
 		for (const item of (menu.items ?? []) as Array<Record<string, unknown>>) {
 			if (item.id === 'delivery-report') return item;

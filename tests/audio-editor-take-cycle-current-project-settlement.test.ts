@@ -251,7 +251,7 @@ test('selection clear settles through the production current-project cycle path 
 		await recordPass(recording, captures, 2);
 		await assertSettled(2);
 
-		async function assertSettled(expectedTakes: number): Promise<void> {
+		async function assertSettled(expectedTakes: number) {
 			const persisted = await store.projectRepository.load(PROJECT_ID) as SettlementProject;
 			assert.equal(persisted.selection.endFrame, 0);
 			assert.equal(persisted.takeGroups[0]?.takes.length, expectedTakes);

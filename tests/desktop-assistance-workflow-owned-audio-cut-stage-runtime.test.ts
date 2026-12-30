@@ -257,7 +257,7 @@ async function createHarness(
 	};
 }
 
-function workflow(workflowId: AssistanceWorkflowId): AssistanceWorkflowV1 {
+function workflow(workflowId: AssistanceWorkflowId) {
 	const graph = assistanceWorkflowStageGraph(workflowId);
 	const stages = graph.filter(({ required }) => required);
 	const stageIds = stages.map(({ stageId }) => stageId);
@@ -289,7 +289,7 @@ function workflow(workflowId: AssistanceWorkflowId): AssistanceWorkflowV1 {
 		models, inputs, outputs }));
 }
 
-function videoAuthority(request: AssistanceWorkflowV1): AssistanceWorkflowV1 {
+function videoAuthority(request: AssistanceWorkflowV1) {
 	const source = request.fence.sourceRanges[0];
 	return validateAssistanceWorkflow({ ...request, fence: { ...request.fence, sourceRanges: [{ ...source,
 		slotId: 'primary-video', mediaKind: 'video', sourceSampleRate: null }] } });

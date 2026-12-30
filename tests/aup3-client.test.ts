@@ -18,15 +18,15 @@ interface WorkerMessage {
 class FakeWorker {
 	readonly messages: WorkerMessage[] = [];
 	readonly listeners = new Map<string, (event: { data: Record<string, unknown> }) => void>();
-	addEventListener(type: string, listener: (event: { data: Record<string, unknown> }) => void): void {
+	addEventListener(type: string, listener: (event: { data: Record<string, unknown> }) => void) {
 		this.listeners.set(type, listener);
 	}
-	removeEventListener(type: string, listener: (event: { data: Record<string, unknown> }) => void): void {
+	removeEventListener(type: string, listener: (event: { data: Record<string, unknown> }) => void) {
 		if (this.listeners.get(type) === listener) this.listeners.delete(type);
 	}
 	postMessage(message: WorkerMessage): void { this.messages.push(message); }
-	emit(data: Record<string, unknown>): void { this.listeners.get('message')?.({ data }); }
-	terminate(): void {}
+	emit(data: Record<string, unknown>) { this.listeners.get('message')?.({ data }); }
+	terminate() {}
 }
 
 test('Audacity worker creation carries the requested AUP3 target generation', async () => {

@@ -34,7 +34,7 @@ async function withInspector(capture: boolean | Promise<boolean>, run: (fixture:
 	submit: () => Promise<void>;
 	gestures: SoundscaperRoutingParameterGesture[];
 	levels: number[];
-}>) => Promise<void>): Promise<void> {
+}>) => Promise<void>) {
 	const dom = installReactTestDom();
 	const environment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = environment.IS_REACT_ACT_ENVIRONMENT;

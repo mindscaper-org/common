@@ -439,7 +439,7 @@ function commandProject(input: Readonly<{
 	clips: readonly Record<string, unknown>[];
 	tracks: readonly Record<string, unknown>[];
 	selectedClipIds?: readonly string[];
-}>): CommandProject {
+}>) {
 	const project = createCurrentAudioEditorProject({
 		id: 'roll-ripple', now: '2026-08-11T16:00:00.000Z', sampleRate: SAMPLE_RATE,
 		sequences: [{
@@ -511,7 +511,7 @@ function assertFrozenPlan(plan: Readonly<{
 	shiftedClipIds: readonly string[];
 	transforms: readonly Readonly<{ changes: Readonly<Record<string, unknown>> }>[];
 	previews: readonly object[];
-}>): void {
+}>) {
 	assert.ok(Object.isFrozen(plan));
 	assert.ok(Object.isFrozen(plan.edgeClipIds));
 	assert.ok(Object.isFrozen(plan.neighborClipIds));

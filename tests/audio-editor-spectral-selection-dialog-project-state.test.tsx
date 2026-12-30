@@ -217,7 +217,7 @@ async function click(button: ReactTestElement) {
 	});
 }
 
-function fieldInput(root: ReactTestElement, label: string): ReactTestElement {
+function fieldInput(root: ReactTestElement, label: string) {
 	const field = root.querySelectorAll('label').find((candidate) => (
 		candidate.querySelectorAll('span').some((span) => span.textContent === label)
 	));
@@ -226,7 +226,7 @@ function fieldInput(root: ReactTestElement, label: string): ReactTestElement {
 	return input;
 }
 
-function buttonWithText(root: ReactTestElement, text: string): ReactTestElement {
+function buttonWithText(root: ReactTestElement, text: string) {
 	const button = root.querySelectorAll('button').find((candidate) => candidate.textContent === text);
 	assert.ok(button, `Missing button ${text}.`);
 	return button;

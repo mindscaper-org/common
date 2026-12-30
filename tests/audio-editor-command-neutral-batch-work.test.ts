@@ -23,7 +23,7 @@ test('actual Mute All shares an owned command draft across every necessary track
 	assert.equal(command.commands.length, count);
 	const original = globalThis.structuredClone;
 	let clones = 0, trackRecords = 0;
-	globalThis.structuredClone = function<T>(value: T, options?: StructuredSerializeOptions): T {
+	globalThis.structuredClone = function<T>(value: T, options?: StructuredSerializeOptions) {
 		if (value && typeof value === 'object' && 'tracks' in value && 'clips' in value && new Error().stack?.includes('plainClone')) {
 			clones++; trackRecords += (value as { tracks: unknown[] }).tracks.length;
 		}
@@ -51,7 +51,7 @@ test('a track display command leaves clip authority intact without building timi
 			sourceStartFrame: 0, sourceDurationFrames: 64, durationFrames: 64 })) });
 	const original = Array.prototype.map;
 	let signatures = 0;
-	Array.prototype.map = function<T, R>(this: T[], transform: (value: T, index: number, array: T[]) => R, receiver?: unknown): R[] {
+	Array.prototype.map = function<T, R>(this: T[], transform: (value: T, index: number, array: T[]) => R, receiver?: unknown) {
 		if (this.length === 4 && new Error().stack?.includes('commandTimingSignature')) signatures++;
 		return original.call(this, transform, receiver) as R[];
 	};

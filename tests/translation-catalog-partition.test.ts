@@ -31,7 +31,7 @@ function partitionedCatalog(locale = 'fr'): Record<string, unknown> {
 	])) };
 }
 
-async function evaluate(value: Record<string, unknown>): Promise<Record<string, unknown>> {
+async function evaluate(value: Record<string, unknown>) {
 	const partition = partitionTranslationCatalog(value, renderTranslationCatalogModule), path = '/fr.json';
 	let source = assembleTranslationCatalogModule(partition, path);
 	for (const [index, part] of partition.parts.entries()) {
@@ -142,7 +142,7 @@ type LoadOutcome = Readonly<{ ok: true; source: string | null }> | Readonly<{ ok
 async function withHeldRead(run: (context: Readonly<{
 	plugin: ReturnType<typeof createTranslationCatalogBundlePlugin>; path: string; root: string;
 	load: (id: string) => Promise<string | null>; release: () => void; outcome: Promise<LoadOutcome>;
-}>) => Promise<void>): Promise<void> {
+}>) => Promise<void>) {
 	const directory = await mkdtemp(join(tmpdir(), 'scape-translation-catalog-held-read-'));
 	const catalogDirectory = join(directory, 'src/common/i18n/translations'), path = join(catalogDirectory, 'fr.json');
 	await mkdir(catalogDirectory, { recursive: true }); await writeFile(path, JSON.stringify(partitionedCatalog()));

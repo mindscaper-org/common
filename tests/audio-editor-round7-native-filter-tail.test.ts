@@ -32,7 +32,7 @@ for (const type of ['lowpass', 'highpass'] as const) {
 }
 
 /** Independent reference for the browser's installed low/high-pass biquad. */
-function chargedFilter(type: Direction, frequency: number, q: number): (sample: number) => number {
+function chargedFilter(type: Direction, frequency: number, q: number) {
 	const context = new MockAudioContext({ sampleRate: RATE });
 	const effect = createEffect(type, { params: { frequency, q } });
 	const native = applyEffect(context as unknown as BaseAudioContext,

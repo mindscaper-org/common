@@ -14,7 +14,7 @@ import { validateAudioEditorProjectV17 } from '../src/common/editor/project-v17-
 import { createAudioEditorController, createMemoryEngine, createTwoTrackFixture, ENGLISH_COPY, storedChannel } from './helpers/audio-editor-multitrack-selection-harness.js';
 import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
-async function recording(): Promise<Uint8Array<ArrayBuffer>> {
+async function recording() {
 	const pcm = createFixtureSamples(4608, (index) => Math.sin(index / 30) / 4);
 	return encodeDedicatedAudioPcm({ format: 'flac', input: new Uint8Array(pcm.buffer), frameCount: pcm.length,
 		channelCount: 1, sampleRate: 48_000, settings: { compressionLevel: 5 }, maximumOutputBytes: 1024 ** 2 },

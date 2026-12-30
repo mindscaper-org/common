@@ -21,7 +21,7 @@ function projectDraft(mode: 'musical' | 'sampleLocked', size = 128) {
 	};
 }
 
-function countReads<Event extends object, Key extends keyof Event>(events: readonly Event[], key: Key): () => number {
+function countReads<Event extends object, Key extends keyof Event>(events: readonly Event[], key: Key) {
 	let reads = 0;
 	for (const event of events) {
 		const value = event[key];

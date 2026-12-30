@@ -75,7 +75,7 @@ function expectedColumns(
 	majorEvery: number,
 	scrollX = 0,
 	viewportWidth = 600,
-): (readonly [number, boolean])[] {
+) {
 	const expected: (readonly [number, boolean])[] = [];
 	for (let step = 0; ; step += 1) {
 		const x = CLIP_CONTENT_OFFSET + step * pixelsPerStep - scrollX;

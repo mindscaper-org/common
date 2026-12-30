@@ -216,7 +216,7 @@ interface SendingPage {
  * shadowed by which, which store each row came from, which store could not be
  * listed - is decided by the code under test rather than staged by hand.
  */
-async function withSendingPage(check: (page: SendingPage) => Promise<void>): Promise<void> {
+async function withSendingPage(check: (page: SendingPage) => Promise<void>) {
 	await withUnreferencedTimers(async () => {
 		const sender = new FakeWindow(SOUNDSCAPER);
 		const v31 = listingStore([

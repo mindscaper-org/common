@@ -44,7 +44,7 @@ test('a translation pick suppresses outside pointer and mouse starts until the i
 	}
 });
 
-function controlEvent(type: string, control: HTMLElement): Event {
+function controlEvent(type: string, control: HTMLElement) {
 	const event = new Event(type, { cancelable: true });
 	Object.defineProperty(event, 'target', { value: control });
 	return event;

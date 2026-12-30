@@ -27,7 +27,7 @@ const entry: UnifiedExactRenderVisualFrameEntryV13 = {
 	},
 };
 
-function pixel(pixels: Uint8Array, x: number, y: number): number[] {
+function pixel(pixels: Uint8Array, x: number, y: number) {
 	const offset = (y * 32 + x) * 4;
 	return Array.from(pixels.subarray(offset, offset + 4));
 }

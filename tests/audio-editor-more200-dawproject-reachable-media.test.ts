@@ -37,7 +37,7 @@ for (const location of ['deep', 'cycle'] as const) test(`arrangement reference d
 	assert.equal(opened?.project.clips.length, 1);
 });
 
-async function archive(location: 'disabled' | 'scene' | 'alias' | 'active' | 'deep' | 'cycle'): Promise<File> {
+async function archive(location: 'disabled' | 'scene' | 'alias' | 'active' | 'deep' | 'cycle') {
 	const audio = (path: string, id = '') => `<Audio ${id ? `id="${id}"` : ''} channels="${path === 'wide.wav' ? 33 : 1}" sampleRate="48000" duration="0.01"><File path="${path}"/></Audio>`;
 	const clip = (path: string, enabled = true) => `<Clip time="0" duration="0.01" enable="${enabled}">${audio(path)}</Clip>`;
 	const arrangement = location === 'alias' ? '<Clip time="0" duration="0.01" reference="shared"/>'

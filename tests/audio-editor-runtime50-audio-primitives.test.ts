@@ -71,7 +71,7 @@ test('A09 project duration traverses authoritative clip storage without flatteni
 	const clips = Array.from({ length: 1000 }, (_, i) => ({ timelineStartFrame: i * 10, durationFrames: 3 }));
 	const original = Array.prototype[Symbol.iterator];
 	let traversals = 0;
-	Array.prototype[Symbol.iterator] = function <T>(this: T[]): ArrayIterator<T> {
+	Array.prototype[Symbol.iterator] = function <T>(this: T[]) {
 		traversals++;
 		return original.call(this) as ArrayIterator<T>;
 	};

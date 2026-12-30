@@ -7,7 +7,6 @@ import { lstat, mkdir, readFile, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
-import type { FramescaperMediaHostDescriptor } from '../desktop/framescaper-media-host-payload.ts';
 import { executeNativeMediaPlanV14 } from '../desktop/native-media-v14-executor.ts';
 import {
 	receiveHelperDataPlaneFile,
@@ -396,7 +395,7 @@ test('V14 hardware refusal replays one authenticated live carrier exactly once o
 	});
 });
 
-async function mediaHostDescriptor(directory: string): Promise<FramescaperMediaHostDescriptor> {
+async function mediaHostDescriptor(directory: string) {
 	const path = join(directory, 'framescaper-media-host');
 	const bytes = Uint8Array.of(4, 2, 4, 2);
 	await writeFile(path, bytes, { mode: 0o700 });
@@ -539,7 +538,7 @@ class FailingPort extends Port {
 	override postMessage(): void { throw new Error('plan transfer failed'); }
 }
 
-function portPair(): readonly [Port, Port] {
+function portPair() {
 	const left = new Port();
 	const right = new Port();
 	left.peer = right;

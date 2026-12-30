@@ -15,7 +15,7 @@ function fixture(options: { onOpen?: () => void; publish?: (trackId: string, ins
 	const generation = new EditorProjectGeneration(); generation.activate(project.id);
 	let opened = 0, closed = 0;
 	const ports: MessageChannel[] = [];
-	const refused = async (): Promise<never> => { throw new Error('unavailable'); };
+	const refused = async () => { throw new Error('unavailable'); };
 	const raw: SoundscaperNativePluginHostBridgeV1 & { listNativePlugins(): Promise<{ entries: { entryId: string; format: string; name: string; vendor: string; eligible: boolean; ineligibleReason: null; classification: string; installations: { installationId: string; version: string; allowed: boolean; selected: boolean; quarantined: boolean }[] }[] }> } = {
 		listNativePlugins: async () => ({ entries: [{ entryId: 'synth', format: 'vst3', name: 'Synth', vendor: 'Test', classification: 'instrument', eligible: true, ineligibleReason: null,
 			installations: [{ installationId: 'installation', version: '1', allowed: true, selected: true, quarantined: false }] }] }),

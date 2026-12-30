@@ -25,7 +25,7 @@ test('closing a vendor window refreshes generated controls from the edited nativ
 	let nativeValue = .25;
 	class NativeControlPort {
 		onmessage: ((event: { data: Record<string, unknown> }) => void) | null = null;
-		start(): void {}
+		start() {}
 		postMessage(message: Record<string, unknown>): void {
 			const reply = (fields: Record<string, unknown>) => {
 				queueMicrotask(() => this.onmessage?.({ data: { requestId: message.requestId, ...fields } }));
@@ -40,7 +40,7 @@ test('closing a vendor window refreshes generated controls from the edited nativ
 	}
 	class NativeNode {
 		readonly port = new NativeControlPort();
-		disconnect(): void {}
+		disconnect() {}
 	}
 	globalThis.AudioWorkletNode = NativeNode as unknown as typeof AudioWorkletNode;
 	const instanceId = 'vendor-refresh';

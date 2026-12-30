@@ -162,7 +162,7 @@ test('non-finite PCM and short output bounds are terminal', async () => {
 
 async function requiredRuntime(
 	target: 'linux-x64' | 'linux-arm64' | 'mac-arm64' | 'win-arm64' | 'win-x64',
-): Promise<DesktopAudioCodecProviderRuntime> {
+) {
 	const runtime = await loadBundledLameAudioCodecRuntime({ target });
 	assert.ok(runtime);
 	return runtime;

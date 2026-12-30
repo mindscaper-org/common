@@ -23,7 +23,7 @@ test('Beat This reuses exact fixed FFT roots with bit-identical public log-mel o
 test('BGR model resizing and cropped normalized RGB write identical tensors without per-pixel arrays', context => {
 	const rgba = createFixtureBytes(320 * 180 * 4, (index) => (index * 17 + 31) % 256);
 	const freeze = Object.freeze; let rgbArrays = 0;
-	context.mock.method(Object, 'freeze', <Value>(value: Value): Readonly<Value> => { if (Array.isArray(value) && value.length === 3) rgbArrays += 1; return freeze(value); });
+	context.mock.method(Object, 'freeze', <Value>(value: Value) => { if (Array.isArray(value) && value.length === 3) rgbArrays += 1; return freeze(value); });
 	const bgr = resizeAssistanceRgbaToChwFloatV1(rgba, 320, 180, 640, 640, { channelOrder: 'bgr', scale: 1, mean: [104, 117, 123], standardDeviation: [1, 1, 1] });
 	const rgb = resizeAssistanceRgbaToChwFloatV1(rgba, 320, 180, 31, 37, { channelOrder: 'rgb', scale: 1 / 255, mean: [0.485, 0.456, 0.406], standardDeviation: [0.229, 0.224, 0.225] }, { left: 0.1, top: 0.15, right: 0.8, bottom: 0.95 });
 	assert.equal(hash(bgr), 'c70b58ed3475c6bffe13707f8c2cca7450210a49fb1e8f5e6fb709d5663ad586');

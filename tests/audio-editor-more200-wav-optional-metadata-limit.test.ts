@@ -6,7 +6,7 @@ import { encodeWav } from '../src/common/editor/wav.js';
 import { inspectWavBlobPcm, streamWavBlobPcm } from '../src/common/editor/wav-import.js';
 
 const samples = Float32Array.of(.25, -.25, .5, -.5);
-function recording(id: string, length: number): File {
+function recording(id: string, length: number) {
 	const base = Uint8Array.from(encodeWav([samples], { container: 'bw64', sampleRate: 48_000, dither: false,
 		bext: { description: 'Independent recorder metadata' }, metadata: { title: 'Retained take' },
 		markers: id === 'cue ' ? [] : [{ sampleOffset: 1, label: 'Retained cue' }] }));

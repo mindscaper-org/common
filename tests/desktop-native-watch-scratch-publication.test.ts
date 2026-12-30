@@ -457,14 +457,14 @@ test('image-sequence recovery keeps only one contiguous run of exactly verified 
 	});
 });
 
-function open(): DatabaseSync {
+function open() {
 	const database = new DatabaseSync(':memory:');
 	initializeFramescaperNativeServicesDatabase(database);
 	initializeFramescaperNativeServicesDatabaseV3(database);
 	return database;
 }
 
-function rootRepository(database: DatabaseSync): FramescaperNativeRootRepository {
+function rootRepository(database: DatabaseSync) {
 	const roots = new FramescaperNativeRootRepository(database);
 	const lease = acquireFramescaperNativeServicesWriterLease(database, {
 		leaseId: 'setup-lease', instanceId: 'setup-instance', processId: 1, nowMs: 0,

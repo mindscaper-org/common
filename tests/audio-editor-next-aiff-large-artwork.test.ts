@@ -8,7 +8,7 @@ import { createAudioEditorController, createMemoryEngine, createTwoTrackFixture,
 import { normalizeSourceProvenance } from '../src/common/editor/source-provenance.ts';
 
 /** A legal PNG tEXt chunk changes file size without changing the one-pixel image. */
-function artworkPng(): Uint8Array<ArrayBuffer> {
+function artworkPng() {
 	const image = Uint8Array.from(Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl6hxoAAAAASUVORK5CYII=', 'base64'));
 	const body = new Uint8Array(2300 * 1024).fill(88); body.set(new TextEncoder().encode('Comment\0'));
 	const extra = new Uint8Array(body.length + 12); const view = new DataView(extra.buffer);

@@ -50,17 +50,17 @@ function project(tracks: readonly Record<string, unknown>[]) {
 	};
 }
 
-function composingVideoTrackIds(tracks: readonly Record<string, unknown>[]): string[] {
+function composingVideoTrackIds(tracks: readonly Record<string, unknown>[]) {
 	const composes = createVisibleVideoTrackPredicate(tracks);
 	return tracks.filter((track) => track.type === 'video' && composes(track)).map((track) => String(track.id));
 }
 
-function otioTrackNames(tracks: readonly Record<string, unknown>[]): string[] {
+function otioTrackNames(tracks: readonly Record<string, unknown>[]) {
 	const result = createOtioExport({ project: project(tracks), sequenceRate: PAL });
 	return (result.document.tracks as { children: { name: string }[] }).children.map((track) => track.name);
 }
 
-function fcpxmlClipNames(tracks: readonly Record<string, unknown>[]): string[] {
+function fcpxmlClipNames(tracks: readonly Record<string, unknown>[]) {
 	const result = createFcpxmlExport({ project: project(tracks), sequenceRate: PAL });
 	return [...result.text.matchAll(/<asset-clip[^>]*name="([^"]+)"/gu)].map((match) => match[1]);
 }

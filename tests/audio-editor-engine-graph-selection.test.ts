@@ -59,7 +59,7 @@ function graphTopology(context: RecordingContext) {
 	return JSON.stringify(context.nodeKinds);
 }
 
-function buildInto(project: EngineProject, graph?: 'v21' | 'legacy'): RecordingContext {
+function buildInto(project: EngineProject, graph?: 'v21' | 'legacy') {
 	const context = new MockAudioContext({ sampleRate: SAMPLE_RATE });
 	buildProjectGraph(
 		context as unknown as BaseAudioContext,

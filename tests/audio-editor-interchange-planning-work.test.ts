@@ -10,7 +10,7 @@ import { createFcpxmlExport } from '../src/common/editor/fcpxml-export.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 type Data = Readonly<Record<string, unknown>>;
-function record(value: unknown): Data { assert.ok(value && typeof value === 'object' && !Array.isArray(value)); return value as Data; }
+function record(value: unknown) { assert.ok(value && typeof value === 'object' && !Array.isArray(value)); return value as Data; }
 function records(value: unknown): Data[] { assert.ok(Array.isArray(value)); return value.map((item: unknown) => record(item)); }
 
 const COUNT = 500;
@@ -58,7 +58,7 @@ const OVERLAPPING = projectForRuntimeConsumers(createSoundscaperProject({ id: 'l
 test('overlapping audio interchange packing does bounded work while retaining all parallel lanes', () => {
 	let visits = 0;
 	const find = Array.prototype.find, findIndex = Array.prototype.findIndex;
-	Array.prototype.find = function<T>(this: T[], predicate: (value: T, index: number, array: T[]) => unknown, receiver?: unknown): T | undefined {
+	Array.prototype.find = function<T>(this: T[], predicate: (value: T, index: number, array: T[]) => unknown, receiver?: unknown) {
 		const measured = new Error().stack?.includes('laneFor');
 		return find.call(this, measured ? (value, index, array) => { visits++; return predicate.call(receiver, value, index, array); } : predicate, receiver) as T | undefined;
 	};

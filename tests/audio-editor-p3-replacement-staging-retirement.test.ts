@@ -76,7 +76,7 @@ for (const mode of ['success', 'locked', 'read-only'] as const) for (const short
 	assert.ok(await store.getSourceMetadata(source.storageKey), 'the original recording remains available');
 });
 
-function sourceIds(value: unknown): string[] {
+function sourceIds(value: unknown) {
 	assert.ok(Array.isArray(value));
 	return value.map((row: unknown) => {
 		assert.ok(row && typeof row === 'object' && 'id' in row && typeof row.id === 'string'); return row.id;

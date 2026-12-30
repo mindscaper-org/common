@@ -355,7 +355,7 @@ function decodeRequest(input: Uint8Array) {
 		settings: { sampleFormat: 'f32le' }, input: Uint8Array.from(input), maximumOutputBytes: 1_000_000 } as const;
 }
 
-async function decode(runtime: DesktopAudioCodecProviderRuntime, input: Uint8Array, maximumOutputBytes = 1_000_000): Promise<unknown> {
+async function decode(runtime: DesktopAudioCodecProviderRuntime, input: Uint8Array, maximumOutputBytes = 1_000_000) {
 	const request = { ...decodeRequest(input), maximumOutputBytes };
 	const operation = deriveDesktopAudioCodecOperation(request);
 	const bound = await runtime.selectRequestRuntime?.(request, { operation });

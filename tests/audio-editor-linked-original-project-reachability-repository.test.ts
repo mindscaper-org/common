@@ -150,7 +150,7 @@ test('durable root collection avoids indexing the full source inventory', async 
 	let fullSourceMaps = 0;
 	Array.prototype.map = function <Value, Result>(
 		this: Value[], select: (value: Value, index: number, array: Value[]) => Result, thisArg?: unknown,
-	): Result[] {
+	) {
 		if (knownSourceArrays.has(this)) fullSourceMaps++;
 		return Reflect.apply(map, this, [select, thisArg]) as Result[];
 	};

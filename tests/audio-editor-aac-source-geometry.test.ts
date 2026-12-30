@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { aacSourceMetadata, readAacSourceMetadata, validateAacSourceGeometry } from '../src/common/editor/aac-source-geometry.ts';
 
-function box(type: string, ...parts: Uint8Array[]): Uint8Array<ArrayBuffer> {
+function box(type: string, ...parts: Uint8Array[]) {
 	const size = 8 + parts.reduce((sum, part) => sum + part.length, 0);
 	const bytes = new Uint8Array(size);
 	new DataView(bytes.buffer).setUint32(0, size);
@@ -13,7 +13,7 @@ function box(type: string, ...parts: Uint8Array[]): Uint8Array<ArrayBuffer> {
 	for (const part of parts) { bytes.set(part, offset); offset += part.length; }
 	return bytes;
 }
-function metadataFile(value: string): Blob {
+function metadataFile(value: string) {
 	const data = Uint8Array.of(0, 0, 0, 1, 0, 0, 0, 0);
 	return new Blob([box('ftyp'), box('moov', box('udta', box('meta', new Uint8Array(4),
 		box('ilst', box('scaf', box('data', data, new TextEncoder().encode(value)))))))]);

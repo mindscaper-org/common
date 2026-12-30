@@ -141,7 +141,7 @@ function payload(
 		}) };
 }
 
-function derivativeRepository(): AssistanceDerivativeRepository {
+function derivativeRepository() {
 	const memory = getMemoryDatabase(`semantic-custody-${Date.now()}-${Math.random().toString(16)}`);
 	const port: StorageRepositoryPort = { memory, database: async () => null };
 	return new AssistanceDerivativeRepository(port);

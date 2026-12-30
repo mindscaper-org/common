@@ -74,7 +74,7 @@ interface MountedTooltipFixture {
 	pointer(type: string, target: ReactTestElement, buttons?: number): void;
 }
 
-async function withMountedTooltips(operation: (fixture: MountedTooltipFixture) => Promise<void>): Promise<void> {
+async function withMountedTooltips(operation: (fixture: MountedTooltipFixture) => Promise<void>) {
 	const dom = installReactTestDom();
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;

@@ -146,7 +146,7 @@ function saveWithRoots(
 	return store.saveProject(value, { protectedLinkedOriginalSourceReferences });
 }
 
-function wavBlob(channel: Float32Array): Blob {
+function wavBlob(channel: Float32Array) {
 	const encoded = encodeWav([channel], { float: true, dither: false, sampleRate: 48_000 });
 	const bytes = new Uint8Array(encoded.byteLength);
 	bytes.set(encoded);

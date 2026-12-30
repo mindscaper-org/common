@@ -6,13 +6,13 @@ import { parseMidiFile, writeMidiFile } from '../src/common/editor/midi-file.ts'
 import { renderMidiFrames } from '../src/common/editor/engine/midi-synthesis.ts';
 import { midiServiceFixture } from './helpers/midi-service-fixture.ts';
 
-function variable(value: number): number[] {
+function variable(value: number) {
 	const bytes = [value & 127];
 	for (value = Math.floor(value / 128); value; value = Math.floor(value / 128)) bytes.unshift((value & 127) | 128);
 	return bytes;
 }
 
-function panicMidi(delta: number, stopBefore = false): Uint8Array<ArrayBuffer> {
+function panicMidi(delta: number, stopBefore = false) {
 	const on = [0, 0x90, 69, 100], stop = [...variable(delta), 0xb0, 120, 0];
 	const body = [0, 0xb0, 64, 127, ...(stopBefore ? [...stop, ...on] : [...on, ...stop]),
 		...variable(16_384 - delta), 0xb0, 64, 0, 0, 255, 47, 0];

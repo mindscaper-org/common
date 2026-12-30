@@ -97,7 +97,7 @@ test('existing desktop archive modules emit references to staged neutral leaf fi
 	}
 });
 
-function emittedDependencies(member: string): string[] {
+function emittedDependencies(member: string) {
 	const output = ts.transpileModule(readFileSync(resolve(ROOT, member), 'utf8'), {
 		fileName: member,
 		compilerOptions: { module: ts.ModuleKind.ESNext, target: ts.ScriptTarget.ES2024,

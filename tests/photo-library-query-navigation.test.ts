@@ -18,7 +18,7 @@ function step(rows: readonly typeof row[] = [row], cursor: string | null = null)
 	return { ...page(rows, cursor), scanned: 64 };
 }
 function port(overrides: Partial<PhotoLibraryQueryNavigationPort> = {}): PhotoLibraryQueryNavigationPort {
-	const unexpected = async (): Promise<never> => { throw new Error('Unexpected query navigation port'); };
+	const unexpected = async () => { throw new Error('Unexpected query navigation port'); };
 	return { readPage: unexpected, readQueryStep: unexpected, readStackQueryStep: unexpected,
 		readQueryStepV2: unexpected, readStackQueryStepV2: unexpected, ...overrides };
 }
@@ -34,7 +34,7 @@ function savedStep(rows: readonly typeof row[] = [row], cursor: string | null = 
 		definitionRevision: 1, definitionSha256: 'a'.repeat(64), querySha256: 'b'.repeat(64), stackStateRevision: mode === 'ordinary' ? null : 2 };
 }
 function savedPort(readQueryStep: PhotoLibrarySavedCollectionPortV1['readQueryStep']): PhotoLibrarySavedCollectionPortV1 {
-	const unexpected = async (): Promise<never> => { throw new Error('Navigation cannot load or author recipes'); };
+	const unexpected = async () => { throw new Error('Navigation cannot load or author recipes'); };
 	return { readPage: unexpected, readSnapshot: unexpected, apply: unexpected, readQueryStep };
 }
 

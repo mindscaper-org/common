@@ -18,7 +18,7 @@ for (const phase of ['start', 'chunk', 'finish']) {
 				if (message.type === phase) { entered(); return; }
 				queueMicrotask(() => { this.onmessage?.({ data: { type: message.type === 'start' ? 'ready' : 'ack' } }); });
 			}
-			terminate(): void { terminated += 1; }
+			terminate() { terminated += 1; }
 		}
 		Object.defineProperty(globalThis, 'Worker', { configurable: true, value: ProbeWorker });
 		const abort = new AbortController();

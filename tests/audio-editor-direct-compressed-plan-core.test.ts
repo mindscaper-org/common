@@ -130,7 +130,7 @@ function changedPlan(
 	return { label, plan };
 }
 
-function record(value: unknown): Record<string, unknown> {
+function record(value: unknown) {
 	assert.ok(value && typeof value === 'object' && !Array.isArray(value));
 	return value as Record<string, unknown>;
 }

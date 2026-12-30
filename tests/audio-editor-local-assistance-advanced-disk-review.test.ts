@@ -156,7 +156,7 @@ async function diskReviewFixture(context: TestContext, profile: typeof CASES[num
 	return { store, events, inputPath };
 }
 
-async function diskWave(path: string, sampleRate: number, frameCount: number): Promise<Blob> {
+async function diskWave(path: string, sampleRate: number, frameCount: number) {
 	const header = createWavHeader({ sampleRate, channelCount: 2, totalFrames: frameCount, bitDepth: 32, float: true });
 	const file = await open(path, 'wx');
 	try {

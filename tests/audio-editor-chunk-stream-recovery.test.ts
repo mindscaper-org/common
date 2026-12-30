@@ -91,14 +91,14 @@ class Endpoint {
 	readonly messages: Record<string, unknown>[] = [];
 	readonly listeners = new Map<string, Set<(event: { data: Record<string, unknown> }) => void>>();
 	postMessage(message: Record<string, unknown>): void { this.messages.push(message); }
-	addEventListener(type: string, listener: (event: { data: Record<string, unknown> }) => void): void {
+	addEventListener(type: string, listener: (event: { data: Record<string, unknown> }) => void) {
 		const listeners = this.listeners.get(type) ?? new Set(); listeners.add(listener); this.listeners.set(type, listeners);
 	}
-	removeEventListener(type: string, listener: (event: { data: Record<string, unknown> }) => void): void { this.listeners.get(type)?.delete(listener); }
-	dispatch(data: Record<string, unknown>): void { for (const listener of this.listeners.get('message') ?? []) listener({ data }); }
-	start(): void {}
-	close(): void {}
-	terminate(): void {}
+	removeEventListener(type: string, listener: (event: { data: Record<string, unknown> }) => void) { this.listeners.get(type)?.delete(listener); }
+	dispatch(data: Record<string, unknown>) { for (const listener of this.listeners.get('message') ?? []) listener({ data }); }
+	start() {}
+	close() {}
+	terminate() {}
 }
 
 async function waitUntil(ready: () => boolean) {

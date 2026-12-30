@@ -144,7 +144,7 @@ async function mountDialog() {
 	};
 }
 
-function stereoFile(): File {
+function stereoFile() {
 	const body = new Uint8Array(4 + 4096 * 6);
 	for (let frame = 0; frame < 4096; frame += 1) {
 		for (let channel = 0; channel < 2; channel += 1) {

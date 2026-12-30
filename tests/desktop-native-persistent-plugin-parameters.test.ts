@@ -16,10 +16,10 @@ class FakePort {
 		queueMicrotask(() => { for (const listener of this.peer?.listeners ?? []) listener(event) })
 	}
 
-	on(_event: 'message', listener: (event: FakeMessageEvent) => void): void { this.listeners.add(listener) }
-	off(_event: 'message', listener: (event: FakeMessageEvent) => void): void { this.listeners.delete(listener) }
-	start(): void {}
-	close(): void {}
+	on(_event: 'message', listener: (event: FakeMessageEvent) => void) { this.listeners.add(listener) }
+	off(_event: 'message', listener: (event: FakeMessageEvent) => void) { this.listeners.delete(listener) }
+	start() {}
+	close() {}
 }
 
 function channel(): Readonly<{ host: FakePort; renderer: FakePort }> {

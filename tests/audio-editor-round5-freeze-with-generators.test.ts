@@ -73,7 +73,7 @@ function snapshot(project: unknown) {
 	return { ...value, clips: records(value.clips), sources: records(value.sources) };
 }
 
-function records(value: unknown): readonly Readonly<Record<string, unknown>>[] {
+function records(value: unknown) {
 	assert.ok(Array.isArray(value));
 	for (const row of value as unknown[]) {
 		assert.ok(isNonArrayObject(row));

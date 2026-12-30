@@ -415,7 +415,7 @@ test('linked-video locator grants survive store restart and release only registr
 async function temporaryRoot(
 	context: test.TestContext,
 	prefix: string,
-): Promise<string> {
+) {
 	const root = await mkdtemp(join(tmpdir(), prefix));
 	context.after(async () => { await rm(root, { recursive: true, force: true }); });
 	return root;

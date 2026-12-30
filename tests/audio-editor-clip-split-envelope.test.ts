@@ -57,7 +57,7 @@ function projectWith(envelope: readonly EnvelopePoint[], fades = true) {
 }
 
 /** The gain the engine schedules for one timeline frame, envelope and fades together. */
-function gainAt(current: ReturnType<typeof projectWith>, timelineFrame: number): number {
+function gainAt(current: ReturnType<typeof projectWith>, timelineFrame: number) {
 	const clip = current.clips.find((candidate): candidate is TimelineAudioClip => (
 		candidate.kind === 'audio'
 		&& candidate.timelineStartFrame !== undefined

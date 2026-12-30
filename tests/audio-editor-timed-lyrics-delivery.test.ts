@@ -153,7 +153,7 @@ function masteredProject(entries: readonly Readonly<Record<string, unknown>>[]) 
 	});
 }
 
-function lyricTimes(tag: Uint8Array): number[] {
+function lyricTimes(tag: Uint8Array) {
 	for (let offset = 10; offset + 10 <= tag.length;) {
 		const length = tag.subarray(offset + 4, offset + 8).reduce((value, byte) => value * 128 + byte, 0);
 		const id = new TextDecoder().decode(tag.subarray(offset, offset + 4));

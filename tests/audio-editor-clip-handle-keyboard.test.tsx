@@ -10,7 +10,7 @@ type Ports = Parameters<typeof routeClipHandleKeyboard>[1];
 type Event = Parameters<typeof routeClipHandleKeyboard>[0];
 const clip = { id: 'one', kind: 'audio', timelineStartFrame: 0, durationFrames: 48_000, fadeInFrames: 12_000, fadeOutFrames: 0, fadeInShape: 2 };
 
-async function mounted(check: (dom: ReturnType<typeof installReactTestDom>, ports: Ports, calls: unknown[]) => void): Promise<void> {
+async function mounted(check: (dom: ReturnType<typeof installReactTestDom>, ports: Ports, calls: unknown[]) => void) {
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previous = globals.IS_REACT_ACT_ENVIRONMENT;

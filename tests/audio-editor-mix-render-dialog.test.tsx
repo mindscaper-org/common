@@ -386,14 +386,14 @@ async function clickButton(root: ReactTestElement, label: string, settle = true)
 	});
 }
 
-function checkbox(root: ReactTestElement, label: string): ReactTestElement {
+function checkbox(root: ReactTestElement, label: string) {
 	const result = root.querySelectorAll('[role="checkbox"]')
 		.find((candidate) => candidate.getAttribute('aria-label') === label);
 	assert.ok(result, `Missing checkbox ${label}.`);
 	return result;
 }
 
-function dropdownTrigger(root: ReactTestElement): ReactTestElement {
+function dropdownTrigger(root: ReactTestElement) {
 	const wrapper = root.querySelector('[data-mix-render-channel-count]');
 	assert.ok(wrapper, 'Missing Mix down channel-count wrapper.');
 	const group = wrapper.querySelectorAll('[role="group"]')
@@ -427,7 +427,7 @@ async function chooseDropdown(root: ReactTestElement, optionLabel: string) {
 	});
 }
 
-function buttonWithText(root: ReactTestElement, text: string): ReactTestElement {
+function buttonWithText(root: ReactTestElement, text: string) {
 	const button = root.querySelectorAll('button').find((candidate) => candidate.textContent === text);
 	assert.ok(button, `Missing button ${text}.`);
 	return button;
@@ -437,7 +437,7 @@ function assertOptionHelp(root: ReactTestElement, option: Readonly<{
 	key: string;
 	label: string;
 	description: string;
-}>): void {
+}>) {
 	const control = checkbox(root, option.label);
 	const descriptionId = control.getAttribute('aria-describedby');
 	assert.ok(descriptionId, `Checkbox ${option.label} must retain an accessible description.`);
@@ -453,13 +453,13 @@ function assertOptionHelp(root: ReactTestElement, option: Readonly<{
 	assert.equal(help.hasAttribute('data-tooltip-ignore'), true);
 }
 
-function optionHelp(root: ReactTestElement, key: string): ReactTestElement {
+function optionHelp(root: ReactTestElement, key: string) {
 	const help = root.querySelector(`[data-mix-render-help="${key}"]`);
 	assert.ok(help, `Missing Mix and Render help trigger ${key}.`);
 	return help;
 }
 
-function optionHelpWrapper(root: ReactTestElement, key: string): ReactTestElement {
+function optionHelpWrapper(root: ReactTestElement, key: string) {
 	const wrapper = optionHelp(root, key).closest('.audio-editor-help-wrap');
 	assert.ok(wrapper, `Missing Mix and Render help wrapper ${key}.`);
 	return wrapper;
@@ -484,12 +484,12 @@ async function setOptionTooltipFocus(root: ReactTestElement, key: string, active
 	});
 }
 
-function optionTooltip(key: string): ReactTestElement | null {
+function optionTooltip(key: string) {
 	const body = (globalThis.document as unknown as { body: ReactTestElement }).body;
 	return body.querySelector(`[data-mix-render-tooltip="${key}"]`)?.closest('[role="tooltip"]') ?? null;
 }
 
-function assertVisibleTooltip(key: string, description: string): void {
+function assertVisibleTooltip(key: string, description: string) {
 	const tooltip = optionTooltip(key);
 	assert.ok(tooltip, `Missing visible Mix and Render tooltip ${key}.`);
 	assert.equal(tooltip.getAttribute('role'), 'tooltip');
@@ -509,7 +509,7 @@ function assertDialogButton(
 	root: ReactTestElement,
 	label: string,
 	variant: 'primary' | 'secondary',
-): void {
+) {
 	const footer = root.querySelector('.footer');
 	assert.ok(footer, 'Mix and Render actions must use DialogFooter.');
 	assertClass(footer, 'audio-editor-dialog-footer');

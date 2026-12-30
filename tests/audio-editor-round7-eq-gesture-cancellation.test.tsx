@@ -55,7 +55,7 @@ async function invoke(target: ReactTestElement, name: string, input: object) {
 	await act(async () => { (reactProps(target)[name] as (input: object) => void)(input); });
 }
 
-async function mounted(kind: Kind, run: (target: ReactTestElement, commits: Commits) => Promise<void>): Promise<void> {
+async function mounted(kind: Kind, run: (target: ReactTestElement, commits: Commits) => Promise<void>) {
 	const dom = installReactTestDom();
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;

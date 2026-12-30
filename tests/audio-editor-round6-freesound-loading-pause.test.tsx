@@ -67,7 +67,7 @@ async function withPreview(run: (fixture: Readonly<{
 	press: () => Promise<void>;
 	previewLeft: () => string | undefined;
 	hide: () => Promise<void>;
-}>) => Promise<void>): Promise<void> {
+}>) => Promise<void>) {
 	const dom = installReactTestDom();
 	const environment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = environment.IS_REACT_ACT_ENVIRONMENT;

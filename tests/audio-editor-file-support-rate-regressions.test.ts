@@ -6,13 +6,13 @@ import { inspectDecodedAudioSampleRate, inspectEncodedAudioSampleRate } from '..
 import { oggPageCrc } from '../src/common/editor/ogg-page-crc.ts';
 
 const encoder = new TextEncoder();
-function join(...parts: Uint8Array[]): Uint8Array<ArrayBuffer> {
+function join(...parts: Uint8Array[]) {
 	const bytes = new Uint8Array(parts.reduce((sum, part) => sum + part.length, 0));
 	let offset = 0;
 	for (const part of parts) { bytes.set(part, offset); offset += part.length; }
 	return bytes;
 }
-function flac(rate: number): Uint8Array<ArrayBuffer> {
+function flac(rate: number) {
 	const bytes = new Uint8Array(42);
 	bytes.set(encoder.encode('fLaC'));
 	bytes[4] = 128;
@@ -22,7 +22,7 @@ function flac(rate: number): Uint8Array<ArrayBuffer> {
 	bytes[20] = (rate & 15) << 4;
 	return bytes;
 }
-function page(body: Uint8Array, serial: number): Uint8Array<ArrayBuffer> {
+function page(body: Uint8Array, serial: number) {
 	const bytes = new Uint8Array(28 + body.length);
 	bytes.set(encoder.encode('OggS'));
 	bytes[5] = 2;

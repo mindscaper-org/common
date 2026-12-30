@@ -159,7 +159,7 @@ export function createNodeWebAudioEngineFactory(context: TestContext): NodeWebAu
 			messages: Object.freeze([...record.messages]), processorErrors: Object.freeze([...record.processorErrors]),
 		}))),
 	});
-	const dispose = (): Promise<void> => {
+	const dispose = () => {
 		if (!disposal) {
 			closing = true;
 			disposal = (async () => {
@@ -186,7 +186,7 @@ export function createNodeWebAudioEngineFactory(context: TestContext): NodeWebAu
 }
 
 /** SDK 2.2 has no public offline close; its worker release otherwise runs only after a successful render. */
-function ownWorkletRelease(worklet: AudioWorklet): () => Promise<void> {
+function ownWorkletRelease(worklet: AudioWorklet) {
 	const prototype: object | null = Object.getPrototypeOf(worklet);
 	const releaseKey = prototype && Object.getOwnPropertySymbols(prototype)
 		.find(key => key.description === 'node-web-audio-api:worklet-release');

@@ -105,7 +105,7 @@ async function executableDescriptor(
 	root: string,
 	name: string,
 	source: string,
-): Promise<FramescaperMediaHostDescriptor> {
+) {
 	const path = join(root, name);
 	const bytes = Buffer.from(source);
 	await writeFile(path, bytes);

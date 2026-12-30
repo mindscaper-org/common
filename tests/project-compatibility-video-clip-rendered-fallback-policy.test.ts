@@ -99,7 +99,7 @@ async function securityMatrix() {
 function compatibilityRule(
 	policy: Readonly<{ rules: readonly CompatibilityRule[] }>,
 	id: string,
-): CompatibilityRule {
+) {
 	const rule = policy.rules.find((candidate) => candidate.id === id);
 	if (!rule) throw new ReferenceError(`Missing compatibility rule ${id}.`);
 	return rule;
@@ -108,13 +108,13 @@ function compatibilityRule(
 function securityRisk(
 	matrix: Readonly<{ risks: readonly SecurityRisk[] }>,
 	id: string,
-): SecurityRisk {
+) {
 	const risk = matrix.risks.find((candidate) => candidate.id === id);
 	if (!risk) throw new ReferenceError(`Missing security risk ${id}.`);
 	return risk;
 }
 
-function securityControl(risk: SecurityRisk, id: string): SecurityControl {
+function securityControl(risk: SecurityRisk, id: string) {
 	const control = risk.currentControls.find((candidate) => candidate.id === id);
 	if (!control) throw new ReferenceError(`Missing security control ${id}.`);
 	return control;

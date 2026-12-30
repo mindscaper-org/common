@@ -34,7 +34,7 @@ function projectXml(channelCount: number) {
 `;
 }
 
-async function dawprojectFile(channelCount: number): Promise<Blob & { name: string }> {
+async function dawprojectFile(channelCount: number) {
 	const channels = createFixtureArray(channelCount, (channel) => (
 		new Float32Array(FRAMES).map((_value, index) => ((index + channel) % 100) / 100 - 0.5)
 	));

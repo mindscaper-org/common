@@ -24,7 +24,7 @@ test('opaque ISO discovery leaves explicit identities and non-AAC lossless files
 });
 
 interface Box { readonly type: string; readonly offset: number; readonly size: number }
-function boxes(bytes: Uint8Array, start = 0, end = bytes.length): Box[] {
+function boxes(bytes: Uint8Array, start = 0, end = bytes.length) {
 	const result: Box[] = [], view = dataViewOf(bytes);
 	for (let offset = start; offset < end;) {
 		const size = view.getUint32(offset); assert.ok(size >= 8 && size <= end - offset);
@@ -32,11 +32,11 @@ function boxes(bytes: Uint8Array, start = 0, end = bytes.length): Box[] {
 	}
 	return result;
 }
-function atom(type: string, payload = new Uint8Array()): Uint8Array<ArrayBuffer> {
+function atom(type: string, payload = new Uint8Array()) {
 	const result = new Uint8Array(8 + payload.length); new DataView(result.buffer).setUint32(0, result.length);
 	result.set([...type].map(character => character.charCodeAt(0)), 4); result.set(payload, 8); return result;
 }
-function join(...values: Uint8Array[]): Uint8Array<ArrayBuffer> {
+function join(...values: Uint8Array[]) {
 	const result = new Uint8Array(values.reduce((sum, value) => sum + value.length, 0)); let offset = 0;
 	for (const value of values) { result.set(value, offset); offset += value.length; } return result;
 }

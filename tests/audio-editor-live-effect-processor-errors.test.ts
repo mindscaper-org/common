@@ -36,7 +36,7 @@ class PortRecordingWorkletNode {
 	constructor(_context: BaseAudioContext, _name: string, _options: AudioWorkletNodeOptions) {
 		queueMicrotask(() => this.port.onmessage?.(messageEvent({ type: 'status', status: 'ready' })));
 	}
-	disconnect(): void {}
+	disconnect() {}
 }
 
 function installWorkletNode(value: unknown) {
@@ -67,7 +67,7 @@ function noiseReduction(id: string): UnknownRecord {
 async function liveEffectProcessor(
 	effect: UnknownRecord,
 	onParametricEqError: (error: Readonly<UnknownRecord>) => void,
-): Promise<PortRecordingWorkletNode> {
+) {
 	const context = liveEffectContext();
 	await ensureProjectWorklets(context, { tracks: [{ id: 'track-1', effects: [effect] }] });
 	const input = { connect: () => undefined } as unknown as AudioNode;

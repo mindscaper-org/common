@@ -28,7 +28,7 @@ for (const difference of [-144, 144, 0]) {
 	});
 }
 
-async function recording(durationFrames: number): Promise<File> {
+async function recording(durationFrames: number) {
 	const seconds = durationFrames / RATE;
 	const body = await writeDawprojectArchive({
 		metadataXml: '<MetaData><Title>Fine synchronization</Title></MetaData>',

@@ -45,7 +45,7 @@ test('an unseekable WavPack recording with an unknown first total imports exact 
 
 // pack_utils.c:write_metadata_block emits this zero-sample layout for a trailing
 // MD5 or preserved RIFF trailer after WavpackFlushSamples().
-function md5Block(first: Uint8Array, pcm: Float32Array): Uint8Array<ArrayBuffer> {
+function md5Block(first: Uint8Array, pcm: Float32Array) {
 	const block = new Uint8Array(50);
 	block.set(first.subarray(0, 10));
 	const view = new DataView(block.buffer);

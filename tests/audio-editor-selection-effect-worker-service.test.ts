@@ -35,7 +35,7 @@ class FakeWorker implements EffectWorkerLike {
  * index that is still empty, which the non-null assertion used to hide until it
  * threw on a property of undefined.
  */
-async function firstSpectralWorker(workers: readonly FakeWorker[]): Promise<FakeWorker> {
+async function firstSpectralWorker(workers: readonly FakeWorker[]) {
 	await waitFor(() => workers.length > 0, 'the worker the spectral run creates');
 	const worker = workers[0];
 	assert.ok(worker, 'the spectral run created its worker');

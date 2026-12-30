@@ -403,7 +403,7 @@ function decodeRequest(format: RoundTripFormat): DesktopAudioCodecRequest {
 	};
 }
 
-function encodeRequest(format: DesktopAudioCodecFormat): DesktopAudioCodecRequest {
+function encodeRequest(format: DesktopAudioCodecFormat) {
 	const amr = isAmrFormat(format) ? amrProfile(format) : null;
 	const settings = amr ? { bitrateKbps: amr.defaultBitrate } : format === 'flac' ? { compressionLevel: 5, bitDepth: 24 as const }
 		: format === 'wavpack' ? { compressionLevel: 5 }

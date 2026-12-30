@@ -39,7 +39,7 @@ test('registered Grain export dispatcher matches BigInt CPU goldens through all 
 	assert.deepEqual([...source],createFixtureArray(256, (n)=>[n,255-n,n%2?250:8,n]).flat());
 });
 
-function execute(source:Uint8Array,effects:readonly unknown[]):number[]{
+function execute(source:Uint8Array,effects:readonly unknown[]){
 	const filters:string[]=[],logs:string[]=[];let label='0:v';
 	for(const[n,operation]of serializeVideoEffectsToFfmpegOperations(effects).entries()){
 		const next=`grain_${n}`;appendVideoEffectOperation({filters,inputLabel:label,outputLabel:next,operation,width:16,height:16});label=next;

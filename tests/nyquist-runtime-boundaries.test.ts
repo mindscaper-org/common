@@ -153,7 +153,7 @@ async function pinnedModule() {
 
 type Disposal = ['free' | 'destroy', number];
 
-function trackDisposal(runtime: NyquistWasmRuntime): Disposal[] {
+function trackDisposal(runtime: NyquistWasmRuntime) {
 	const { nyq_free: free, nyq_destroy: destroy } = runtime.instance.exports;
 	assert.ok(typeof free === 'function' && typeof destroy === 'function');
 	const calls: Disposal[] = [];
@@ -169,14 +169,14 @@ function assertDisposal(calls: readonly Disposal[], order: readonly string[]) {
 	assert.ok(calls.every(([, address]) => Number.isInteger(address) && address > 0));
 }
 
-function importModule(kind: 'function' | 'memory', name: string): Uint8Array<ArrayBuffer> {
+function importModule(kind: 'function' | 'memory', name: string) {
 	const type = section(1, [1, 0x60, 0, 0]); // One () -> () function type.
 	const descriptor = kind === 'function' ? [0, 0] : [2, 0, 1]; // Type index 0 or one memory page.
 	const imports = section(2, [1, ...wasmName('env'), ...wasmName(name), ...descriptor]);
 	return Uint8Array.from([...WASM_HEADER, ...(kind === 'function' ? type : []), ...imports]);
 }
 
-function abiModule(exportMemory: boolean): Uint8Array<ArrayBuffer> {
+function abiModule(exportMemory: boolean) {
 	// All required function exports can share the unused void stub except the ABI query.
 	const types = section(1, [2, 0x60, 0, 0, 0x60, 0, 1, 0x7f]);
 	const functions = section(3, [2, 0, 1]);
@@ -190,7 +190,7 @@ function abiModule(exportMemory: boolean): Uint8Array<ArrayBuffer> {
 	return Uint8Array.from([...WASM_HEADER, ...types, ...functions, ...memory, ...exportSection, ...code]);
 }
 
-function wasmName(name: string): number[] {
+function wasmName(name: string) {
 	const bytes = new TextEncoder().encode(name);
 	return [...unsignedLeb128(bytes.length), ...bytes];
 }
@@ -199,7 +199,7 @@ function section(id: number, bytes: number[]) {
 	return [id, ...unsignedLeb128(bytes.length), ...bytes];
 }
 
-function unsignedLeb128(value: number): number[] {
+function unsignedLeb128(value: number) {
 	const bytes = [];
 	while (value >= 128) {
 		bytes.push((value & 0x7f) | 0x80);

@@ -336,7 +336,7 @@ function projectWithVideoClips(
 	id: string,
 	videoClips: readonly Readonly<Record<string, unknown>>[],
 	withAudio: boolean,
-): BaselineCompositionProject {
+) {
 	const audioClip = {
 		kind: 'audio', id: 'audio', sourceId: 'audio-source', title: 'Audio',
 		timelineStartFrame: 0, durationFrames: 20 * FRAME_SAMPLES,
@@ -502,7 +502,7 @@ interface CompositionRecord extends Readonly<Record<string, unknown>> {
 	readonly transform: unknown;
 }
 
-function compositionRecord(value: unknown): CompositionRecord {
+function compositionRecord(value: unknown) {
 	assert.ok(value && typeof value === 'object' && !Array.isArray(value));
 	const result = value as CompositionRecord;
 	assert.ok(result.crop && typeof result.crop === 'object');

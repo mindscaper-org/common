@@ -157,7 +157,7 @@ test('edited ramp highlight trims expose and publish only exact round-trip bound
 	});
 });
 
-function retimedProject(middleSourceFrame = 2): FramescaperProjectAssistance {
+function retimedProject(middleSourceFrame = 2) {
 	const options = structuredClone(framescaperV20Options());
 	options.id = 'retimed-highlight-project';
 	options.title = 'Retimed highlight project';
@@ -186,7 +186,7 @@ function retimedProject(middleSourceFrame = 2): FramescaperProjectAssistance {
 	return createFramescaperProjectAssistance(PROFILE, options);
 }
 
-function rampRetimedProject(): FramescaperProjectAssistance {
+function rampRetimedProject() {
 	const options = structuredClone(framescaperV20Options());
 	options.id = 'ramp-highlight-project';
 	options.title = 'Ramp highlight project';

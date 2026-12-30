@@ -61,7 +61,7 @@ async function openProperties(session: Session): Promise<HTMLElement> {
 	return dom.element('[data-workspace-panel="clip-properties"]', session.container);
 }
 
-function input(session: Session, panel: HTMLElement, field: string): HTMLInputElement {
+function input(session: Session, panel: HTMLElement, field: string) {
 	const result = panel.querySelector(`[data-clip-properties-field="${field}"] input`);
 	assert.ok(result instanceof session.dom.window.HTMLInputElement); return result;
 }

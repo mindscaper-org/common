@@ -554,7 +554,7 @@ function binClip(project: AudioEditorProjectV17, id: string): Record<string, unk
 	return result;
 }
 
-function keyframes(clip: Record<string, unknown>): Record<string, unknown> {
+function keyframes(clip: Record<string, unknown>) {
 	assert.ok(clip.videoKeyframes && typeof clip.videoKeyframes === 'object');
 	return clip.videoKeyframes as Record<string, unknown>;
 }

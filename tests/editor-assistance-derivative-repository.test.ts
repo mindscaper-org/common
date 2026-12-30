@@ -359,7 +359,7 @@ function payload(values: readonly number[]) {
 
 function repositoryFixture(
 	limits = { maximumBytes: 512 * 1024 * 1024, maximumEntries: 4_095, maximumAgeMs: 30_000 },
-	now: () => number = () => 1_000,
+	now = () => 1_000,
 ) {
 	const memory = getMemoryDatabase(`assistance-derivative-${Date.now()}-${Math.random().toString(16)}`);
 	const port: StorageRepositoryPort = { memory, database: async () => null };

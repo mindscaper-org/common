@@ -197,7 +197,7 @@ function enablement(
 	state: SelectionState,
 	applyEffectsToAllAudio = true,
 	lastSelectionType = 'audacity-amplify',
-): Map<string, boolean> {
+) {
 	const enabled = new Map<string, boolean>();
 	const collect = (items: readonly MenuItem[] | undefined) => {
 		for (const item of items ?? []) {

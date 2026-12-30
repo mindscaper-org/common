@@ -128,7 +128,7 @@ async function collectTimeConversionAudit(): Promise<TimeConversionAudit> {
 	return { conversions, rawSampleRateChanges };
 }
 
-function collectRawSampleRateChanges(parsed: SourceFile): string[] {
+function collectRawSampleRateChanges(parsed: SourceFile) {
 	const result: string[] = [];
 	visit(parsed, (node) => {
 		if (!isCallExpression(node)) return;
@@ -160,7 +160,7 @@ function collectConversionSites(parsed: SourceFile): Map<string, Set<FoundationT
 	return conversions;
 }
 
-function conversionAliases(source: SourceFile): Map<string, string> {
+function conversionAliases(source: SourceFile) {
 	const aliases = new Map<string, string>();
 	for (const statement of source.statements) {
 		if (!isImportDeclaration(statement) || !isStringLiteral(statement.moduleSpecifier)) continue;
@@ -196,18 +196,18 @@ function expressionPolicies(expression: Expression | undefined): readonly Founda
 	throw new TypeError(`A timeline conversion policy must be statically named: ${expression.getText()}`);
 }
 
-function assertPolicy(value: string): FoundationTimeConversionPolicy {
+function assertPolicy(value: string) {
 	assert.ok(['point', 'enclosingStart', 'enclosingEnd', 'directional', 'exact'].includes(value));
 	return value as FoundationTimeConversionPolicy;
 }
 
-async function auditedSourceFiles(): Promise<string[]> {
+async function auditedSourceFiles() {
 	const files: string[] = [];
 	for (const root of AUDIT_ROOTS) files.push(...await sourceFiles(new URL('.', root).pathname));
 	return files;
 }
 
-async function sourceFiles(directory: string): Promise<string[]> {
+async function sourceFiles(directory: string) {
 	const files: string[] = [];
 	for (const entry of await readdir(directory, { withFileTypes: true })) {
 		const path = join(directory, entry.name);

@@ -278,7 +278,7 @@ async function mountedViewDefaultsFixture(initial: Readonly<{
 	};
 }
 
-function ViewDefaultsHarness(input: Parameters<typeof useWorkspaceViewDefaults>[0]): null {
+function ViewDefaultsHarness(input: Parameters<typeof useWorkspaceViewDefaults>[0]) {
 	useWorkspaceViewDefaults(input);
 	return null;
 }

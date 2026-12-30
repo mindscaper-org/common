@@ -472,11 +472,11 @@ class FakeWindow {
 		});
 	}
 
-	addEventListener(_type: 'message', listener: (event: TransferMessageEventLike) => void): void {
+	addEventListener(_type: 'message', listener: (event: TransferMessageEventLike) => void) {
 		this.listeners.add(listener);
 	}
 
-	removeEventListener(_type: 'message', listener: (event: TransferMessageEventLike) => void): void {
+	removeEventListener(_type: 'message', listener: (event: TransferMessageEventLike) => void) {
 		this.listeners.delete(listener);
 	}
 }

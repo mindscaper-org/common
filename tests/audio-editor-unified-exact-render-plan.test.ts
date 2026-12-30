@@ -358,13 +358,13 @@ function mutate(
 	return clone;
 }
 
-function node(plan: Record<string, unknown>, kind: string): Record<string, unknown> {
+function node(plan: Record<string, unknown>, kind: string) {
 	const result = (plan.nodes as Record<string, unknown>[]).find((candidate) => candidate.kind === kind);
 	if (!result) throw new RangeError(`Missing ${kind} fixture node.`);
 	return result;
 }
 
-function record(value: unknown): Record<string, unknown> {
+function record(value: unknown) {
 	if (!value || typeof value !== 'object') throw new TypeError('Expected fixture record.');
 	return value as Record<string, unknown>;
 }

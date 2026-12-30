@@ -67,7 +67,7 @@ test('owning graph joins wheel → sharpen → curve and a second sharpen withou
 
 // Independent BigInt rational oracle: literal nine weights, independently
 // addressed pixels, positive blur ties and signed-floor gain ties.
-function reference(source: Uint8Array, width: number, amount: number, threshold: number): number[] {
+function reference(source: Uint8Array, width: number, amount: number, threshold: number) {
 	const height = source.length / (4 * width), gain = BigInt(Math.round(amount * 256 / 100));
 	const neighbors = [[-1,-1,1],[0,-1,2],[1,-1,1],[-1,0,2],[0,0,4],[1,0,2],[-1,1,1],[0,1,2],[1,1,1]] as const;
 	return [...source].map((original, offset) => {
@@ -85,7 +85,7 @@ function reference(source: Uint8Array, width: number, amount: number, threshold:
 	});
 }
 
-function execute(source: Uint8Array, width: number, effects: readonly unknown[]): number[] {
+function execute(source: Uint8Array, width: number, effects: readonly unknown[]) {
 	const filters: string[] = [], logs: string[] = []; let label = '0:v';
 	for (const [n, operation] of serializeVideoEffectsToFfmpegOperations(effects).entries()) {
 		const next = `detail_${n}`; appendVideoEffectOperation({ filters, inputLabel: label, outputLabel: next, operation, width, height: source.length/(4*width) }); label = next;

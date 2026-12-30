@@ -16,14 +16,14 @@ async function fixture(count = 73) {
 	const observed = new Proxy(database, {
 		get(target, key, receiver) {
 			if (key !== 'transaction') return Reflect.get(target, key, receiver) as unknown;
-			return (...args: Parameters<IDBDatabase['transaction']>): IDBTransaction => {
+			return (...args: Parameters<IDBDatabase['transaction']>) => {
 				const transaction = target.transaction(...args);
 				const objectStore = transaction.objectStore.bind(transaction);
-				transaction.objectStore = (storeName): IDBObjectStore => {
+				transaction.objectStore = (storeName) => {
 					const store = objectStore(storeName);
 					if (storeName !== 'sources' && storeName !== 'mediaAssets') return store;
 					const get = store.get.bind(store);
-					store.get = (query): IDBRequest<unknown> => {
+					store.get = (query) => {
 						const request: IDBRequest<unknown> = get(query);
 						work.active++; work.reads++; work.maximum = Math.max(work.maximum, work.active);
 						let settled = false;

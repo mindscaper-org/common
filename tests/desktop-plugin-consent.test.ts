@@ -10,7 +10,6 @@ import {
 	PluginConsentError,
 	type PluginCustomRootOutcome,
 	type PluginFormat,
-	type PluginFormatConsentView,
 	MAXIMUM_CUSTOM_PLUGIN_ROOTS,
 	PLUGIN_FORMATS,
 } from '../desktop/plugin-consent.ts';
@@ -65,7 +64,7 @@ function createConsent(options: Partial<{
 	return { consent, picker };
 }
 
-function formatView(consent: DesktopPluginConsent, format: PluginFormat): PluginFormatConsentView {
+function formatView(consent: DesktopPluginConsent, format: PluginFormat) {
 	const view = consent.describe().formats.find((entry) => entry.format === format);
 	assert.ok(view, `the projection must describe ${format}`);
 	return view;

@@ -157,7 +157,7 @@ interface Harness {
 	resolve(overrides?: ResolveOverrides): Promise<AssistanceNomicTokenizerV1 | null>;
 }
 
-async function createHarness(directory: string): Promise<Harness> {
+async function createHarness(directory: string) {
 	const tokenizer = nomicTokenizerArtifactFixture();
 	const bodies = Object.freeze({
 		model_quantized: Uint8Array.of(1, 2, 3, 4),

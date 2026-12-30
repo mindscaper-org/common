@@ -47,7 +47,7 @@ test('production path PDC groups output routes without whole-edge filter project
 	const original = Array.prototype.filter;
 	replaceArrayMethod(context, 'filter', function (
 		this: unknown[], predicate: (item: unknown, index: number, array: unknown[]) => unknown, thisArg?: unknown,
-	): unknown[] {
+	) {
 		if (this.some(item => isObjectValue(item) && Object.hasOwn(item, 'destination'))) {
 			throw new Error('Scanned and copied every edge for one output');
 		}

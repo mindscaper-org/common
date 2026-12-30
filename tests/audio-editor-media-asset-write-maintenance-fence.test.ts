@@ -41,7 +41,7 @@ test('maintenance aborts an admitted whole-blob digest read before publication',
 		const reason = new Error('Actual media digest barrier did not retire before its deadline.');
 		caller.abort(reason); releaseRead(); refuseReadStarted(reason);
 	}, 13_000);
-	Blob.prototype.arrayBuffer = async function heldNativeArrayBuffer(this: Blob): Promise<ArrayBuffer> {
+	Blob.prototype.arrayBuffer = async function heldNativeArrayBuffer(this: Blob) {
 		const bytes = await nativeArrayBuffer.call(this);
 		nativeReads += 1;
 		assert.equal(new TextDecoder().decode(bytes), 'racing');

@@ -56,7 +56,7 @@ for (const [format, family, field, mode, sampleRate] of [
 	});
 }
 
-function button(root: ReactTestElement, label: string): ReactTestElement {
+function button(root: ReactTestElement, label: string) {
 	const found = root.querySelectorAll('button').find(element => element.getAttribute('aria-label') === label);
 	assert.ok(found, `Missing ${label}`);
 	return found;

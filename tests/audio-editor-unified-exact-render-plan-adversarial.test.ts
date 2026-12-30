@@ -128,13 +128,13 @@ function mutate(value: unknown, change: (record: Record<string, unknown>) => voi
 	return result;
 }
 
-function node(plan: Record<string, unknown>, kind: string): Record<string, unknown> {
+function node(plan: Record<string, unknown>, kind: string) {
 	const result = (plan.nodes as Record<string, unknown>[]).find((candidate) => candidate.kind === kind);
 	if (!result) throw new RangeError(`Missing ${kind} fixture node.`);
 	return result;
 }
 
-function wallClockRow(plan: Record<string, unknown>): Record<string, unknown> {
+function wallClockRow(plan: Record<string, unknown>) {
 	const clip = (plan.nodes as Record<string, unknown>[]).find((candidate) => (
 		candidate.kind === 'clip' && record(candidate.sourceTimeMapping).retimeMap === null
 	));
@@ -142,7 +142,7 @@ function wallClockRow(plan: Record<string, unknown>): Record<string, unknown> {
 	return (record(record(clip.sourceTimeMapping).intent).intersections as Record<string, unknown>[])[0];
 }
 
-function curveIntent(plan: Record<string, unknown>): Record<string, unknown> {
+function curveIntent(plan: Record<string, unknown>) {
 	const clip = (plan.nodes as Record<string, unknown>[]).find((candidate) => (
 		candidate.kind === 'clip' && record(candidate.sourceTimeMapping).retimeMap !== null
 	));
@@ -150,7 +150,7 @@ function curveIntent(plan: Record<string, unknown>): Record<string, unknown> {
 	return record(record(clip.sourceTimeMapping).intent);
 }
 
-function record(value: unknown): Record<string, unknown> {
+function record(value: unknown) {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError('Expected fixture record.');
 	}

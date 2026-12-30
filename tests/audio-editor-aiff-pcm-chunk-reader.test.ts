@@ -18,7 +18,7 @@ function encodedAiff(
 		sampleFormat: 'int16' | 'int24' | 'int32' | 'float32';
 		dither?: 'none';
 	}>,
-): Uint8Array<ArrayBuffer> {
+) {
 	const encoded = encodeAiff(channels, options);
 	assert.ok(encoded instanceof Uint8Array);
 	const copy = new Uint8Array(encoded.byteLength);

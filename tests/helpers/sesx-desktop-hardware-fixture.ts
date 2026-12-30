@@ -89,7 +89,7 @@ export async function sesxDesktopHardwareFixture(document: string | Uint8Array |
 			}, ownerFor: () => owner,
 			pendingOpenProjects: { dispatch: async () => undefined }, readCapabilities: reads, saves, saveTargets: targets,
 			sesxMediaSessions: sessions, windowFor: () => null });
-		const invoke = async (name: string, value: unknown): Promise<unknown> => {
+		const invoke = async (name: string, value: unknown) => {
 			const listener = handlers.get(name); assert.ok(listener); return await listener({}, value);
 		};
 		const protocol = createProtocolHandler({ productId: 'soundscaper', rendererRoot: directory, runtimeRoot: directory, readCapabilities: reads });

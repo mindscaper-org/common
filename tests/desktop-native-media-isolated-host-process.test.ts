@@ -273,7 +273,7 @@ async function writeInput(
 	await sink.complete();
 }
 
-async function stageElfClosure(executable: string, runtime: string): Promise<void> {
+async function stageElfClosure(executable: string, runtime: string) {
 	const [{ stdout: programHeaders }, { stdout: dependencies }] = await Promise.all([
 		execute('readelf', ['-l', executable]), execute('ldd', [executable]),
 	]);

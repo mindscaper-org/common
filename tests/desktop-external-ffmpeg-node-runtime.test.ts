@@ -180,7 +180,7 @@ function request(): ExternalFfmpegProcessRequest {
 	};
 }
 
-function fakeChild(): FakeExternalFfmpegChild {
+function fakeChild() {
 	const child = new EventEmitter() as unknown as FakeExternalFfmpegChild;
 	child.stdout = new EventEmitter();
 	child.stderr = new EventEmitter();

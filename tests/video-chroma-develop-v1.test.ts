@@ -55,7 +55,7 @@ test('chroma admission rejects hostile accessors, future fields, invalid ranges 
 });
 
 // Independently evaluate integer algebra with BigInt division; no production math helper is borrowed.
-function reference(input: number[], saturation: number, vibrance: number): number[] {
+function reference(input: number[], saturation: number, vibrance: number) {
 	const Q = 65536n, sat = BigInt(Math.round((1+saturation/100)*65536)), vib = BigInt(Math.round(vibrance/100*65536));
 	const step = (rgb: bigint[], factor: bigint) => {
 		const y = (54n*rgb[0]+183n*rgb[1]+19n*rgb[2]+128n)/256n;

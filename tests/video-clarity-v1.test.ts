@@ -69,7 +69,7 @@ test('independent BigInt neighborhoods qualify all256 alpha, common-color offset
 
 // Independent integer oracle: literal binomial coefficients, byte luma,
 // full49 source addresses and explicit signed rational nearest rounding.
-function reference(source: Uint8Array, width: number, amount: number): number[] {
+function reference(source: Uint8Array, width: number, amount: number) {
 	const height = source.length / (4 * width), bins = [1n,6n,15n,20n,15n,6n,1n], gain = BigInt(Math.round(amount*256/100));
 	const luma = (n: number) => (54n*BigInt(source[n])+183n*BigInt(source[n+1])+19n*BigInt(source[n+2])+128n)/256n;
 	return [...source].map((byte, offset) => {

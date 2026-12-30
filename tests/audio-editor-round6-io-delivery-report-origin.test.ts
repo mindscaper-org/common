@@ -27,7 +27,7 @@ function runtime(project: SnapshotProject, report: unknown): EditorDocumentSnaps
 	};
 }
 
-async function saved(report: unknown, projectTitle: string): Promise<Readonly<Record<string, unknown>>> {
+async function saved(report: unknown, projectTitle: string) {
 	let document: Readonly<Record<string, unknown>> = {};
 	await saveCurrentDeliveryReport({ state: { deliveryReport: report }, projectTitle,
 		fileService: { saveFile: async (request) => {

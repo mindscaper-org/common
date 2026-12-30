@@ -79,7 +79,7 @@ test('a late waveform worker failure rereads the immutable PCM without rewinding
 			if (message.type === 'chunk' && ++chunksSent === 2) throw new DOMException('Cannot send waveform packet', 'DataCloneError');
 			this.onmessage?.({ data: { type: message.type === 'start' ? 'ready' : 'ack' } });
 		}
-		terminate(): void { terminated++; }
+		terminate() { terminated++; }
 	}
 	Object.defineProperty(globalThis, 'Worker', { configurable: true, value: WorkerProbe });
 	context.after(restoreWorker);

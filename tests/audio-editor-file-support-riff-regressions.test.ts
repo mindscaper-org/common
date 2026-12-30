@@ -9,14 +9,14 @@ import { createRiffMarkerChunks, parseRiffMarkers, type RiffMarker } from '../sr
 import { scanEncodedAudioMarkers } from '../src/common/editor/encoded-audio-marker-scan.ts';
 
 const encoder = new TextEncoder();
-function chunk(id: string, body: Uint8Array, littleEndian = true): Uint8Array<ArrayBuffer> {
+function chunk(id: string, body: Uint8Array, littleEndian = true) {
 	const bytes = new Uint8Array(8 + body.length + body.length % 2);
 	bytes.set(encoder.encode(id));
 	new DataView(bytes.buffer).setUint32(4, body.length, littleEndian);
 	bytes.set(body, 8);
 	return bytes;
 }
-function wave(kind: 'RIFF' | 'RIFX' | 'RF64', parts: Uint8Array<ArrayBuffer>[]): Blob {
+function wave(kind: 'RIFF' | 'RIFX' | 'RF64', parts: Uint8Array<ArrayBuffer>[]) {
 	const header = new Uint8Array(12);
 	header.set(encoder.encode(kind));
 	header.set(encoder.encode('WAVE'), 8);

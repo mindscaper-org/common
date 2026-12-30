@@ -11,7 +11,7 @@ interface InstrumentedGenerator {
 	readonly work: { powers: number; amplitudes: number; geometry: number };
 }
 
-async function instrument(): Promise<InstrumentedGenerator> {
+async function instrument() {
 	const url = new URL('../src/common/editor/signal-generator-renderer.ts', import.meta.url);
 	const source = (await readFile(url, 'utf8'))
 		.replace('frequencyRatio ** progress', '(work.powers++, frequencyRatio ** progress)')

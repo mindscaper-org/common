@@ -512,7 +512,7 @@ test('a desktop workspace claims no launch queue of its own', async (t) => {
 	assert.deepEqual(claims, [true], 'the claim is made but declines itself for desktop');
 });
 
-function LaunchedFileImportsHarness(input: LaunchedFileImportsInput): null {
+function LaunchedFileImportsHarness(input: LaunchedFileImportsInput) {
 	useLaunchedFileImports(input);
 	return null;
 }

@@ -409,7 +409,7 @@ function extension(format: DesktopAudioCodecFormat) {
 	return `.${format === 'ogg-vorbis' ? 'ogg' : format === 'wavpack' ? 'wv' : format === 'aac-m4a' ? 'm4a' : format}`;
 }
 
-function readF32(bytes: Uint8Array): number[] {
+function readF32(bytes: Uint8Array) {
 	const view = dataViewOf(bytes);
 	return createFixtureArray(bytes.byteLength / 4, (index) => view.getFloat32(index * 4, true));
 }
@@ -423,7 +423,7 @@ function interleavedBytes(samples: readonly number[]): Uint8Array {
 
 function flacStreamInfo(
 	sampleRate: number, channelCount: number, frameCount: number,
-): Uint8Array<ArrayBuffer> {
+) {
 	const bytes = new Uint8Array(43);
 	bytes.set([0x66, 0x4c, 0x61, 0x43, 0x80, 0, 0, 34]);
 	const view = new DataView(bytes.buffer);

@@ -217,7 +217,7 @@ function assetDigests(exported: Readonly<{
 	return exported.manifest.assets.map(({ sha256 }) => sha256).sort();
 }
 
-async function storedSamples(store: ProjectStore, storageKey: string): Promise<number[]> {
+async function storedSamples(store: ProjectStore, storageKey: string) {
 	const samples: number[] = [];
 	for await (const value of store.readSourceChunks(storageKey)) {
 		const channels = Array.isArray(value)

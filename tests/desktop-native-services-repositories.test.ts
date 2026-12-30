@@ -238,7 +238,7 @@ test('revoking a root atomically disables every dependent watch rule', () => {
 	database.close();
 });
 
-function open(): DatabaseSync {
+function open() {
 	const database = new DatabaseSync(':memory:');
 	initializeFramescaperNativeServicesDatabase(database);
 	initializeFramescaperNativeServicesDatabaseV3(database);

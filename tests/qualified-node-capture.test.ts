@@ -62,7 +62,7 @@ function execute(f: ReturnType<typeof fixture>, scenario = 'positive') {
 	return result;
 }
 
-function profiles(f: ReturnType<typeof fixture>): QualifiedNodeProfile[] {
+function profiles(f: ReturnType<typeof fixture>) {
 	const directory = join(f.outputRoot, 'captures');
 	return existsSync(directory) ? readdirSync(directory).map(name => JSON.parse(readFileSync(join(directory, name), 'utf8')) as QualifiedNodeProfile) : [];
 }

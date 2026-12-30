@@ -44,7 +44,7 @@ test('two registered Dehaze operations separated by point curves use their curre
 	try { assert.deepEqual([...output.pixels],expected); assert.deepEqual(execute(source,effects),expected); } finally { output.pixels.fill(0); }
 });
 
-function execute(source: Uint8Array,effects: readonly unknown[]): number[] {
+function execute(source: Uint8Array,effects: readonly unknown[]) {
 	const filters: string[] = [],logs: string[] = []; let label = '0:v';
 	for (const [n,operation] of serializeVideoEffectsToFfmpegOperations(effects).entries()) {
 		const next = `dehaze_${n}`; appendVideoEffectOperation({ filters,inputLabel: label,outputLabel: next,operation,width: 16,height: 16 }); label = next;

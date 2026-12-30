@@ -170,7 +170,7 @@ async function storageFixture(context: TestContext) {
 	};
 }
 
-function countByteAllocations(context: TestContext): number[] {
+function countByteAllocations(context: TestContext) {
 	const sizes: number[] = [];
 	const descriptor = Object.getOwnPropertyDescriptor(globalThis, 'Uint8Array')!;
 	Object.defineProperty(globalThis, 'Uint8Array', {

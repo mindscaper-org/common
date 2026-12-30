@@ -118,7 +118,7 @@ test('empty metadata preserves the original file and cancellation interrupts pac
 	await assert.rejects(embedAudioFileMetadata(blob, 'mp3', metadata, controller.signal), { name: 'AbortError' });
 });
 
-async function encodeFixture(format: BrowserDedicatedAudioFormat, settings: Readonly<Record<string, number>>): Promise<Uint8Array<ArrayBuffer>> {
+async function encodeFixture(format: BrowserDedicatedAudioFormat, settings: Readonly<Record<string, number>>) {
 	const pcm = new Float32Array(4608);
 	for (let frame = 0; frame < pcm.length; frame++) pcm[frame] = Math.sin(frame / 10) * 0.2;
 	return encodeDedicatedAudioPcm({ format, settings, input: new Uint8Array(pcm.buffer),

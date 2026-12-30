@@ -162,7 +162,7 @@ export async function exportFixture(options_: Readonly<{
 	});
 }
 
-function addHiddenFolder(options: Record<string, unknown>): void {
+function addHiddenFolder(options: Record<string, unknown>) {
 	const tracks = options.tracks as Array<Record<string, unknown>>;
 	const hiddenTrack = tracks.find(({ id }) => id === 'hidden-track');
 	if (!hiddenTrack) throw new ReferenceError('The folder fixture requires its inactive hidden track.');
@@ -178,7 +178,7 @@ function addHiddenFolder(options: Record<string, unknown>): void {
 	];
 }
 
-function addInactiveSources(options: Record<string, unknown>): void {
+function addInactiveSources(options: Record<string, unknown>) {
 	const sources = options.sources as Array<Record<string, unknown>>;
 	const clips = options.clips as Array<Record<string, unknown>>;
 	const tracks = options.tracks as Array<Record<string, unknown>>;

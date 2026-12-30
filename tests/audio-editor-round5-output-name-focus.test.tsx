@@ -17,7 +17,7 @@ async function mountedEditor(run: (editor: {
 	change(value: string): Promise<void>;
 	key(value: string): Promise<void>;
 	blur(): Promise<void>;
-}) => Promise<void>): Promise<void> {
+}) => Promise<void>) {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as HTMLElement);
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };

@@ -511,7 +511,7 @@ function recordCount(fixture: AliasFixture): number {
 		: fixture.memory.linkedVideoOriginalBindings.size;
 }
 
-function storedRecord(fixture: AliasFixture, key: string): Readonly<Record<string, unknown>> {
+function storedRecord(fixture: AliasFixture, key: string) {
 	const value = fixture.indexedDB
 		? fixture.indexedDB.records(fixture.databaseName, LINKED_VIDEO_ORIGINAL_STORE_NAME)
 			.find((record: Readonly<Record<string, unknown>>) => record.key === key)

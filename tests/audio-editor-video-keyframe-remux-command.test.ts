@@ -23,7 +23,7 @@ interface LoadedCore {
 	FS: { writeFile(name: string, bytes: Uint8Array): void; readFile(name: string): Uint8Array };
 }
 
-async function loadPinnedCore(): Promise<LoadedCore> {
+async function loadPinnedCore() {
 	(globalThis as { self?: unknown }).self ??= globalThis;
 	(globalThis as { location?: unknown }).location ??= new URL(pathToFileURL(CORE_JS).href);
 	const wasmBinary = await readFile(CORE_WASM);

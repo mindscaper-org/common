@@ -40,7 +40,7 @@ test('native IFF16SV nonzero or unexplained endpoint and foreign geometry are re
 	}
 });
 
-function form(chunks: readonly Uint8Array[]): Uint8Array<ArrayBuffer> {
+function form(chunks: readonly Uint8Array[]) {
 	const bytes = new Uint8Array(12 + chunks.reduce((length, chunk) => length + chunk.length, 0));
 	bytes.set(new TextEncoder().encode('FORM')); bytes.set(new TextEncoder().encode('16SV'), 8);
 	new DataView(bytes.buffer).setUint32(4, bytes.length - 8, false);

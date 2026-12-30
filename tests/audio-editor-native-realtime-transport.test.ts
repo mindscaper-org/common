@@ -60,13 +60,13 @@ function createLoop(overrides: { capacity?: number; queueCapacity?: number; now?
 	return { pool, sender, receiver, senderCloses, receiverCloses };
 }
 
-function mustAcquire(sender: NativeRealtimeSender): NativeRealtimePacketLease {
+function mustAcquire(sender: NativeRealtimeSender) {
 	const lease = sender.acquire();
 	assert.ok(lease, 'the pool should still have credit');
 	return lease;
 }
 
-function mustConsume(receiver: NativeRealtimeReceiver): NativeRealtimeAudioMessage {
+function mustConsume(receiver: NativeRealtimeReceiver) {
 	const packet = receiver.consume();
 	assert.ok(packet, 'the receiver should hold a queued packet');
 	return packet;
@@ -79,7 +79,7 @@ function fill(lease: NativeRealtimePacketLease, seed: number) {
 	}
 }
 
-function pump(loop: Loop, seed: number, frameCount?: number): NativeRealtimeAudioMessage {
+function pump(loop: Loop, seed: number, frameCount?: number) {
 	const lease = mustAcquire(loop.sender);
 	fill(lease, seed);
 	const sent = loop.sender.send(lease, frameCount);
@@ -489,7 +489,7 @@ test('no sender or receiver path constructs a SharedArrayBuffer', () => {
 			throw new Error('The native real-time transport must never allocate shared memory.');
 		}
 
-		static [Symbol.hasInstance](): boolean { return false; }
+		static [Symbol.hasInstance]() { return false; }
 	}
 	Object.defineProperty(globalThis, 'SharedArrayBuffer', { value: ForbiddenSharedArrayBuffer, configurable: true, writable: true });
 	try {

@@ -83,7 +83,7 @@ for (const { name, switchTab, estimate } of [
 	} finally { admissionEstimate.resolve(AVAILABLE); await pending; }
 });
 
-async function writeArchive(directory: string, id: string, seconds: 1 | 2): Promise<File> {
+async function writeArchive(directory: string, id: string, seconds: 1 | 2) {
 	const bytes = Uint8Array.from(nativeVideoAudioTailFixture(seconds));
 	const videoPath = join(directory, `${id}.mp4`);
 	await writeFile(videoPath, bytes);

@@ -141,13 +141,13 @@ interface MenuItem {
 	readonly onClick?: () => unknown;
 }
 
-function topLevelMenu(value: unknown, id: string): MenuItem {
+function topLevelMenu(value: unknown, id: string) {
 	const item = (value as readonly MenuItem[]).find((candidate) => candidate.id === id);
 	assert.ok(item, id);
 	return item;
 }
 
-function child(parent: MenuItem, id: string): MenuItem {
+function child(parent: MenuItem, id: string) {
 	const item = parent.items?.find((candidate) => candidate.id === id);
 	assert.ok(item, id);
 	return item;

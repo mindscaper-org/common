@@ -258,7 +258,7 @@ function queueRecord(
 function runningRecord(
 	suffix: string,
 	reservations: NativeQueueRecordV3['reservations'],
-): NativeQueueRecordV3 {
+) {
 	const record = applyNativeQueueTransition(
 		queueRecord(suffix, reservations), { kind: 'dispatch' }, 2,
 	).record;

@@ -387,7 +387,7 @@ test('an inventory failure settles the just-written pair before a later retry', 
 	assert.equal((await repository.save(retry.key, retry)).key, retry.key);
 });
 
-function cacheRecord(seed: number, transientCount: number): Readonly<TransientAnalysisCacheRecord> {
+function cacheRecord(seed: number, transientCount: number) {
 	const sourceRange = Object.freeze({ startFrame: 0, endFrame: 10_000 });
 	const identity = transientAnalysisIdentity({
 		sourceSha256: seed.toString(16).padStart(64, '0'),

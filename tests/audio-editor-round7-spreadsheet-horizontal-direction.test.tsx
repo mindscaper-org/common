@@ -12,7 +12,7 @@ import { reactProps } from './helpers/react-test-dom.ts';
 import { installResponsivenessTestDom } from './helpers/responsiveness-round4-ui-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 
-async function mountedGrid(run: (dom: ReturnType<typeof installResponsivenessTestDom>, history: string[]) => Promise<void>, direction: string = 'ltr') {
+async function mountedGrid(run: (dom: ReturnType<typeof installResponsivenessTestDom>, history: string[]) => Promise<void>, direction = 'ltr') {
 	const dom = installResponsivenessTestDom();
 	const view = dom.container.ownerDocument.defaultView as { getComputedStyle?: (element: unknown) => { direction: string } };
 	view.getComputedStyle = () => ({ direction });

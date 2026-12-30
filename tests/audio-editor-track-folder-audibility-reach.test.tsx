@@ -18,7 +18,7 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 
 type TimelineMenuModelFactory = (input: unknown) => { folderMenuItems: readonly MenuItem[] };
 
-async function loadTimelineMenuModel(): Promise<TimelineMenuModelFactory> {
+async function loadTimelineMenuModel() {
 	const module = await import('../src/common/editor/ui/timeline/timeline-menu-model.js');
 	return module.createTimelineMenuModel as TimelineMenuModelFactory;
 }

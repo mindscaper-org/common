@@ -21,7 +21,7 @@ interface DialogFixture {
 async function withDialog(
 	context: TestContext,
 	operation: (fixture: DialogFixture) => Promise<void>,
-): Promise<void> {
+) {
 	const dom = installReactTestDom();
 	const previousMatches = Object.getOwnPropertyDescriptor(ReactTestElement.prototype, 'matches');
 	Object.defineProperty(ReactTestElement.prototype, 'matches', { configurable: true,

@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { applyAudacityLegacyCompressor } from '../src/common/editor/audacity-effects/basic.js';
 
-function recording(frequency: number): Float32Array<ArrayBuffer> {
+function recording(frequency: number) {
 	const samples = new Float32Array(72_000);
 	for (let frame = 0; frame < 48_000; frame++) samples[frame] = .8 * Math.sin(2 * Math.PI * frequency * frame / 48_000);
 	return samples;

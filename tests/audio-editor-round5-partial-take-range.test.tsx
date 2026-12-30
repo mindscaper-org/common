@@ -8,7 +8,7 @@ import { createAudioSource, createAudioTrack } from '../src/common/editor/projec
 import { createAudioEditorProjectV17 } from '../src/common/editor/project-v17.ts';
 import TakeCompDialog from '../src/common/editor/ui/dialogs/TakeCompDialog.tsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
-import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
+import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 
 for (const partialFirst of [true, false]) {
 	test(`promotion admits the selected take's actual extent with partial first=${partialFirst}`, async () => {
@@ -29,7 +29,7 @@ for (const partialFirst of [true, false]) {
 				controller={controller} snapshot={{ project: currentProject }} copy={ENGLISH_COPY}
 				run={operation => operation()} onClose={() => undefined} />); });
 		};
-		const button = (label: string): ReactTestElement => {
+		const button = (label: string) => {
 			const result = dom.container.querySelectorAll('button').find(candidate =>
 				candidate.textContent === label || candidate.getAttribute('aria-label') === label);
 			assert.ok(result); return result;

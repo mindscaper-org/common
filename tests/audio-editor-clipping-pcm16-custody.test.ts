@@ -59,7 +59,7 @@ for (const [sample, count] of [[32_767, 1], [-32_768, 1], [32_766, 0]] as const)
 	});
 }
 
-function pcm16Recording(sample: number): File {
+function pcm16Recording(sample: number) {
 	const bytes = new Uint8Array(44 + 48_000 * 2 * 2);
 	const view = new DataView(bytes.buffer);
 	const text = (offset: number, value: string) => { bytes.set(new TextEncoder().encode(value), offset); };

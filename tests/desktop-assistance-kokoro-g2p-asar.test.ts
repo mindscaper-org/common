@@ -127,7 +127,7 @@ async function packagedFixture(context: TestContext, { packed = true } = {}): Pr
 		manifestPath: join(archivePath, 'config', MANIFEST_NAME) };
 }
 
-async function runElectron(fixture: Fixture, body: string): Promise<unknown> {
+async function runElectron(fixture: Fixture, body: string) {
 	if (typeof electronPath !== 'string') throw new TypeError('Installed Electron executable is unavailable.');
 	const script = `
 		import * as fs from 'node:fs/promises';

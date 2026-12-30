@@ -15,7 +15,7 @@ function repositories() {
 }
 async function inventoryWork<T>(operation: () => Promise<T>) {
 	let visits = 0; const original = Array.prototype.map;
-	Array.prototype.map = function<Value, Result>(this: Value[], callback: (value: Value, index: number, array: Value[]) => Result, thisArg?: unknown): Result[] { if (this.length === 500) visits += this.length; return original.call(this, callback, thisArg) as Result[]; };
+	Array.prototype.map = function<Value, Result>(this: Value[], callback: (value: Value, index: number, array: Value[]) => Result, thisArg?: unknown) { if (this.length === 500) visits += this.length; return original.call(this, callback, thisArg) as Result[]; };
 	try { return { result: await operation(), visits }; } finally { Array.prototype.map = original; }
 }
 void test('R18 deleting an original media asset selects only related derivative disposal records', async t => {

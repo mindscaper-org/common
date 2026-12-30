@@ -13,7 +13,7 @@ function classicFilterPlot(parameters: Readonly<Record<string, unknown>>, sample
 	return projectAudacityClassicFilterResponse(prepareAudacityClassicFilterResponse(parameters, sampleRate));
 }
 
-function gainAt(response: ReturnType<typeof prepareAudacityClassicFilterResponse>, frequency: number): number {
+function gainAt(response: ReturnType<typeof prepareAudacityClassicFilterResponse>, frequency: number) {
 	const x = Math.log(frequency / response.minimumFrequency)
 		/ Math.log(response.maximumFrequency / response.minimumFrequency) * 100;
 	const upper = response.points.findIndex(point => point.x >= x);

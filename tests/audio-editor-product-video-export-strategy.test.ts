@@ -460,7 +460,7 @@ function legacyPlan() {
 	};
 }
 
-function blobFromBytes(bytes: Uint8Array): Blob {
+function blobFromBytes(bytes: Uint8Array) {
 	const buffer = new ArrayBuffer(bytes.byteLength);
 	new Uint8Array(buffer).set(bytes);
 	return new Blob([buffer]);

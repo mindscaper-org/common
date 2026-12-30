@@ -61,7 +61,7 @@ function bubbleClick(target: ReactTestElement) {
 
 async function mounted(run: (dom: ReturnType<typeof installReactTestDom> & {
 	render(view: React.ReactNode): Promise<void>;
-}) => Promise<void>): Promise<void> {
+}) => Promise<void>) {
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const prior = globals.IS_REACT_ACT_ENVIRONMENT;

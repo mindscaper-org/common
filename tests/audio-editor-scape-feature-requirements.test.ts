@@ -324,7 +324,7 @@ async function persistFallbackSource(
 	await writer.commit();
 }
 
-async function storedSamples(store: ProjectStore, sourceId: string): Promise<number[]> {
+async function storedSamples(store: ProjectStore, sourceId: string) {
 	const samples: number[] = [];
 	for await (const chunk of store.readSourceChunks(sourceId)) {
 		samples.push(...chunk.channels[0]);
@@ -332,7 +332,7 @@ async function storedSamples(store: ProjectStore, sourceId: string): Promise<num
 	return samples;
 }
 
-async function futureProjectArchive(): Promise<Blob> {
+async function futureProjectArchive() {
 	const projectText = JSON.stringify({
 		schemaFamily: SOUNDSCAPER_PROJECT_SCHEMA_FAMILY,
 		schemaVersion: 2,
@@ -380,7 +380,7 @@ function audioAssetDigest(samples: readonly number[]) {
 	return fixtureSha256(bytes);
 }
 
-async function rewriteFallbackDigest(blob: Blob, sha256: string): Promise<Blob> {
+async function rewriteFallbackDigest(blob: Blob, sha256: string) {
 	const reader = new ZipReader(new BlobReader(blob), { useWebWorkers: false });
 	try {
 		const entries = (await reader.getEntries()).map(scapeFixtureEntry);
@@ -428,7 +428,7 @@ interface ScapeFixtureEntry {
 	getData(writer: BlobWriter): Promise<Blob>;
 }
 
-function scapeFixtureEntry(value: unknown): ScapeFixtureEntry {
+function scapeFixtureEntry(value: unknown) {
 	if (!value || typeof value !== 'object' || typeof Reflect.get(value, 'filename') !== 'string'
 		|| typeof Reflect.get(value, 'getData') !== 'function') {
 		throw new TypeError('Expected a Scape fixture file entry.');

@@ -315,7 +315,7 @@ function videoReview(
 	});
 }
 
-function derivativeRepository(): AssistanceDerivativeRepository {
+function derivativeRepository() {
 	const memory = getMemoryDatabase(`guided-index-${Date.now()}-${Math.random().toString(16)}`);
 	const port: StorageRepositoryPort = { memory, database: async () => null };
 	return new AssistanceDerivativeRepository(port);

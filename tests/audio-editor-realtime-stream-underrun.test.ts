@@ -406,11 +406,11 @@ class MockChunkStreamClient {
 		};
 	}
 
-	complete(): void {
+	complete() {
 		this.completion.resolve();
 	}
 
-	dispose(): void {}
+	dispose() {}
 }
 
 class ClockAdvancingChunkStreamClient extends MockChunkStreamClient {
@@ -429,15 +429,15 @@ class ClockAdvancingChunkStreamClient extends MockChunkStreamClient {
 
 class MockParam {
 	value = 1;
-	setValueAtTime(value: number): void { this.value = value; }
-	linearRampToValueAtTime(value: number): void { this.value = value; }
+	setValueAtTime(value: number) { this.value = value; }
+	linearRampToValueAtTime(value: number) { this.value = value; }
 }
 
 class MockNode {
 	readonly gain = new MockParam();
 	disconnected = false;
 	connect(target: unknown): unknown { return target; }
-	disconnect(): void { this.disconnected = true; }
+	disconnect() { this.disconnected = true; }
 }
 
 class MockChunkNode extends MockNode {
@@ -458,7 +458,7 @@ class MockRealtimeAudioContext {
 	autoArmCapture = true;
 	onPostCaptureResume: (() => void) | null = null;
 
-	createGain(): MockNode { return new MockNode(); }
+	createGain() { return new MockNode(); }
 
 	async resume(): Promise<void> {
 		this.resumeCalls += 1;

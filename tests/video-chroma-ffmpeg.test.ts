@@ -49,7 +49,7 @@ test('pinned WASM preserves all256 alpha values through chroma and both global/c
 	}
 });
 
-function execute(source:Uint8Array,effects:readonly unknown[]):number[]{
+function execute(source:Uint8Array,effects:readonly unknown[]){
 	const filters:string[]=[];let label='0:v';const logs:string[]=[];
 	for(const [i,operation]of serializeVideoEffectsToFfmpegOperations(effects).entries()){
 		const next=`chroma_${i}`;appendVideoEffectOperation({filters,inputLabel:label,outputLabel:next,operation,width:source.length/4,height:1});label=next;

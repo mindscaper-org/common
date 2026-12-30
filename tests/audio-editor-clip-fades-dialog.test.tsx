@@ -89,7 +89,7 @@ function retainDelegatedEvents(host: ReactTestElement) {
 	};
 }
 
-function footerButton(dom: MountedDialog['dom'], label: string): ReactTestElement {
+function footerButton(dom: MountedDialog['dom'], label: string) {
 	const button = dom.one('.audio-editor-fades-dialog').querySelectorAll('button')
 		.find(candidate => candidate.textContent === label);
 	assert.ok(button, `Missing ${label} footer button`);

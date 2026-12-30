@@ -18,7 +18,7 @@ interface Core {
 const identity = { authority: 'owned' as const, projectId: 'p', sourceId: 's', storageKey: 's', mimeType: 'video/mp4', byteLength: 1, sha256: 'a'.repeat(64), generationToken: 'g' };
 const current = { assertCurrent() {} };
 
-async function generate(core: Core, original: Blob): Promise<Blob> {
+async function generate(core: Core, original: Blob) {
 	const logs: string[] = [];
 	core.setLogger(({ message }) => logs.push(message));
 	const lease: FfmpegMediaFileLease = {

@@ -64,7 +64,7 @@ test('actual pinned noise graph preserves all alpha bytes and ordered repeated s
 	}
 });
 
-function execute(source: Uint8Array, width: number, stages: readonly unknown[]): number[] {
+function execute(source: Uint8Array, width: number, stages: readonly unknown[]) {
 	const filters: string[] = [], logs: string[] = []; let label = '0:v';
 	for (const [n, params] of stages.entries()) {
 		const operation = serializeNoiseReductionEffectToFfmpegV1(effect(params)); if (!operation) continue;

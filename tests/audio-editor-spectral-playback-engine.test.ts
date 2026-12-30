@@ -39,7 +39,7 @@ function fixture(sampleRate = 48_000) {
 	return { context, engine, host, project, sources };
 }
 
-function listeningPath(host: EngineRuntimeHost): ListeningNode[] {
+function listeningPath(host: EngineRuntimeHost) {
 	const path: ListeningNode[] = [];
 	let node = host.playbackOutputNode as ListeningNode | null;
 	while (node) {
@@ -52,7 +52,7 @@ function listeningPath(host: EngineRuntimeHost): ListeningNode[] {
 }
 
 /** Evaluate the standard Web Audio biquad coefficients, independent of the filter recipe. */
-function listeningResponseDb(host: EngineRuntimeHost, frequency: number): number {
+function listeningResponseDb(host: EngineRuntimeHost, frequency: number) {
 	const sampleRate = host.context!.sampleRate;
 	const omega = 2 * Math.PI * frequency / sampleRate;
 	let magnitude = 1;

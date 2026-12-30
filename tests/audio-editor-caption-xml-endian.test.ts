@@ -8,7 +8,7 @@ function document(encoding: string) {
 	return `<?xml version="1.0" encoding="${encoding}"?>`
 		+ '<tt xmlns="http://www.w3.org/ns/ttml" xmlns:ttp="http://www.w3.org/ns/ttml#parameter" xml:id="captions" xml:lang="fr" xml:space="preserve" ttp:timeBase="media" ttp:contentProfiles="http://www.w3.org/ns/ttml/profile/imsc1.1/text" ttp:tickRate="1000"><body><div><p xml:id="cue" begin="0t" end="1000t">Élodie au café</p></div></body></tt>';
 }
-function encoded(text: string, encoding: 'utf8' | 'utf16le' | 'utf16be', marked = false): Uint8Array<ArrayBuffer> {
+function encoded(text: string, encoding: 'utf8' | 'utf16le' | 'utf16be', marked = false) {
 	const bytes = Buffer.from(text, encoding === 'utf8' ? 'utf8' : 'utf16le');
 	if (encoding === 'utf16be') bytes.swap16();
 	const marker = !marked ? [] : encoding === 'utf16be' ? [254, 255] : encoding === 'utf16le' ? [255, 254] : [239, 187, 191];

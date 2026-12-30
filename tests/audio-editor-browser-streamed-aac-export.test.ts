@@ -138,7 +138,7 @@ test('native AAC failure while a fragment write is blocked rejects without await
 	assert.equal(writes, 2);
 });
 
-async function outcomeBeforeDeadline(operation: Promise<unknown>): Promise<unknown> {
+async function outcomeBeforeDeadline(operation: Promise<unknown>) {
 	let timer: ReturnType<typeof setTimeout> | undefined;
 	try {
 		return await Promise.race([operation.then(() => 'completed', (error: unknown) => error),
@@ -146,7 +146,7 @@ async function outcomeBeforeDeadline(operation: Promise<unknown>): Promise<unkno
 	} finally { clearTimeout(timer); }
 }
 
-async function encodeFixture(frameCount: number, offsets?: readonly number[], signal?: AbortSignal, options: { chunkFrames?: number; pcmFill?: number; write?(bytes: Uint8Array): Promise<void> } = {}): Promise<Blob> {
+async function encodeFixture(frameCount: number, offsets?: readonly number[], signal?: AbortSignal, options: { chunkFrames?: number; pcmFill?: number; write?(bytes: Uint8Array): Promise<void> } = {}) {
 	const parts: Uint8Array<ArrayBuffer>[] = [];
 	await encodeBrowserAacStreamed({
 		sampleRate: 48_000, channelCount: 2, bitrate: 192_000, frameCount, metadata: { title: 'Exact source duration' }, ...(!!signal && { signal }),
@@ -181,7 +181,7 @@ async function withNativeAacFixture(primingFrames: number, body: (seen: { encode
 		constructor(init: { numberOfFrames: number; timestamp: number; data: Uint8Array }) {
 			this.numberOfFrames = init.numberOfFrames; this.timestamp = init.timestamp; seen.data.push(Uint8Array.from(init.data));
 		}
-		close(): void { /* The fixture does not retain PCM. */ }
+		close() { /* The fixture does not retain PCM. */ }
 	}
 	class FixtureChunk {
 		readonly type = 'key';
@@ -189,7 +189,7 @@ async function withNativeAacFixture(primingFrames: number, body: (seen: { encode
 		readonly timestamp: number;
 		readonly duration: number;
 		constructor(timestamp: number, duration = 1_024 / 48_000 * 1e6) { this.timestamp = Math.round(timestamp); this.duration = Math.round(duration); }
-		copyTo(destination: Uint8Array): void { destination.set(packet!.data); }
+		copyTo(destination: Uint8Array) { destination.set(packet!.data); }
 	}
 	class FixtureEncoder extends EventTarget {
 		get encodeQueueSize(): number { return options.stallQueue ? 4 : 0; }

@@ -214,7 +214,7 @@ export function createFixture(options: Readonly<{
 
 	async function deferRecovery(
 		operation: () => PromiseLike<unknown> | unknown,
-	): Promise<boolean> {
+	) {
 		if (!recoveryBlocked) { await operation(); return true; }
 		deferredRecovery.push(operation);
 		return false;

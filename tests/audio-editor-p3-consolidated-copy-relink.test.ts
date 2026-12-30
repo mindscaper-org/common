@@ -51,7 +51,7 @@ for (const mode of ['changed', 'exact', 'read-failed', 'unconsolidated'] as cons
 	assert.deepEqual(await store.loadProject(project.id), project, 'Relink never changes either canonical document');
 });
 
-function wav(value: number): Blob {
+function wav(value: number) {
 	const bytes = encodeWav([new Float32Array(4096).fill(value)], { sampleRate: 48_000, float: true, dither: 'none' });
 	assert.ok(bytes instanceof Uint8Array); return new Blob([Uint8Array.from(bytes)], { type: 'audio/wav' });
 }

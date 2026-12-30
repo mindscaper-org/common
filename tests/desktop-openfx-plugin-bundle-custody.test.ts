@@ -110,7 +110,7 @@ test('helper reopening grants resources read-only and only native bundle code re
 	), /masquerade|executable-mappable code/iu);
 });
 
-async function bundleFixture(root: string): Promise<string> {
+async function bundleFixture(root: string) {
 	const bundle = join(root, 'Effect.ofx.bundle');
 	await mkdir(join(bundle, 'Contents/Linux-x86-64'), { recursive: true });
 	await mkdir(join(bundle, 'Contents/Resources'), { recursive: true });
@@ -124,7 +124,7 @@ function elf(value: string): Buffer {
 	return Buffer.concat([Buffer.from([0x7f, 0x45, 0x4c, 0x46]), Buffer.from(value)]);
 }
 
-async function fixture(context: TestContext): Promise<string> {
+async function fixture(context: TestContext) {
 	const root = await createTestTempDirectory(context, 'soundscaper-openfx-custody-');
 	return root;
 }

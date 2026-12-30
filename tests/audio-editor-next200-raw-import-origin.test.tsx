@@ -64,7 +64,7 @@ for (const { extension, desktop } of cases) test(`${extension} import and Scape 
 	assert.deepEqual(chunk.channels, [Float32Array.of(.25, -.25)]);
 });
 
-async function importRawFile(controller: ReturnType<typeof createAudioEditorController>, input: File, desktop: boolean): Promise<void> {
+async function importRawFile(controller: ReturnType<typeof createAudioEditorController>, input: File, desktop: boolean) {
 	const dom = installReactTestDom();
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previous = actGlobal.IS_REACT_ACT_ENVIRONMENT; actGlobal.IS_REACT_ACT_ENVIRONMENT = true;

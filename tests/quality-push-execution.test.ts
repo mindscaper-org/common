@@ -52,7 +52,7 @@ test('a direct push publishes its matrix and must meet the real product coverage
 	const planFile = join(root, '.wrangler/module-plan.json');
 	const output = join(root, '.wrangler/job-outputs');
 	const env = { ...process.env, GITHUB_EVENT_NAME: 'push', GITHUB_REF: 'refs/heads/next', GITHUB_OUTPUT: output, GITHUB_STEP_SUMMARY: '' };
-	const plan = (event: string, ref: string, comparison: string): RepositoryModulePlan => {
+	const plan = (event: string, ref: string, comparison: string) => {
 		execFileSync(process.execPath, [join(source, 'scripts/check-modules.ts'), '--ci', '--list', `--root=${root}`,
 			`--base=${comparison}`, `--output=${planFile}`], { env: { ...env, GITHUB_EVENT_NAME: event, GITHUB_REF: ref } });
 		return JSON.parse(readFileSync(planFile, 'utf8')) as RepositoryModulePlan;

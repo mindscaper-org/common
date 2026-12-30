@@ -5,7 +5,7 @@ import test from 'node:test';
 import { localAudioFolderFromSelection, readLocalAudioFolder } from '../src/common/editor/controller/import/local-audio-browser.ts';
 import { beginLocalAudioDrag, LOCAL_AUDIO_DRAG_TYPE, takeLocalAudioDrag } from '../src/common/editor/controller/import/local-audio-drag.ts';
 
-function folderFile(path: string): File {
+function folderFile(path: string) {
 	const file = new File([], path.split('/').at(-1)!);
 	Object.defineProperty(file, 'webkitRelativePath', { value: path });
 	return file;

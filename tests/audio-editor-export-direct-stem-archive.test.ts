@@ -152,7 +152,7 @@ function eligiblePlan() {
 	};
 }
 
-function ineligiblePlans(): Array<ReturnType<typeof eligiblePlan> & { label: string }> {
+function ineligiblePlans() {
 	const base = eligiblePlan();
 	return [
 		{ ...base, label: 'mix mode', mode: 'mix' },

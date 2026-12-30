@@ -61,7 +61,7 @@ async function runMacroProgram(
 	return posted;
 }
 
-function failureOf(posted: readonly PostedMessage[]): PostedMessage {
+function failureOf(posted: readonly PostedMessage[]) {
 	const failure = posted.find((message) => message.type === 'failed');
 	assert.ok(failure, 'the program must report a failure');
 	return failure;

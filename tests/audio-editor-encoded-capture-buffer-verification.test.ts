@@ -69,7 +69,7 @@ test('encoded capture recovery verifies stored buffers and preserves an injected
 	await assert.rejects(collect(spools.read(acknowledged)), /digest changed/iu);
 });
 
-async function collect<Value>(values: AsyncIterable<Value>): Promise<Value[]> {
+async function collect<Value>(values: AsyncIterable<Value>) {
 	const collected: Value[] = [];
 	for await (const value of values) collected.push(value);
 	return collected;

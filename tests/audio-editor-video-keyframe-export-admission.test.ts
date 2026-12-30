@@ -72,7 +72,7 @@ test('an authored clip outside the exported intervals does not block a static ra
 	assert.deepEqual(plan.intervals.map((interval: { kind: string }) => interval.kind), ['black']);
 });
 
-function exportRuntimeProject(project: unknown): Record<string, unknown> {
+function exportRuntimeProject(project: unknown) {
 	const runtime = structuredClone(project) as Record<string, unknown>;
 	runtime.schemaVersion = 17;
 	return runtime;

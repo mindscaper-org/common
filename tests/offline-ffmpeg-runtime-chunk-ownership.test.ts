@@ -19,7 +19,7 @@ import {
 const encoder = new TextEncoder();
 const version = FFMPEG_RUNTIME_PUBLIC_PREFIX.split('/').at(-1)!;
 
-function mutatingResponse(bytes: Uint8Array, index: number, contentType: string): Response {
+function mutatingResponse(bytes: Uint8Array, index: number, contentType: string) {
 	const shared = bytes.slice();
 	let emitted = false;
 	return new Response(new ReadableStream<Uint8Array>({

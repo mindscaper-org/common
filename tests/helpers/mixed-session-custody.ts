@@ -127,7 +127,7 @@ export async function mixedSessionCustody(context: TestContext, row: MixedSessio
 	return { project: delivered, split };
 }
 
-function snapshot(project: unknown): SoundscaperProject { assert.ok(validateSoundscaperProject(project)); return structuredClone(project); }
+function snapshot(project: unknown) { assert.ok(validateSoundscaperProject(project)); return structuredClone(project); }
 function content(project: SoundscaperProject) { const { revision: _revision, updatedAt: _updatedAt, selection: _selection, ...rest } = project; return rest; }
 async function session(context: TestContext, indexedDB: ReturnType<typeof createInstrumentedIndexedDB>) {
 	const runtime = createSoundscaperProjectRuntimeSelection();

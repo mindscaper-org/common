@@ -37,7 +37,7 @@ for (const [format, upperSample, lowerSample] of [
 		await controller.actions.project.openById(original.id);
 		assert.deepEqual(clipboardProject(controller.project).clips, original.clips);
 
-		async function assertPcm(project: ReturnType<typeof clipboardProject>): Promise<void> {
+		async function assertPcm(project: ReturnType<typeof clipboardProject>) {
 			assert.equal(project.clips.length, 1);
 			const [clip] = project.clips;
 			assert.ok(clip?.kind === 'audio');

@@ -29,7 +29,7 @@ for (const variant of ['secondary-down', 'foreign-up', 'foreign-cancel', 'own-co
 				onPreview={undefined} onCommit={(next: { outputGain: number }) => { committed.push(next.outputGain); }}
 				onCancel={(next: { outputGain: number }) => { canceled.push(next.outputGain); }}
 				onAudition={undefined} readSpectrum={undefined} parameterAutomation={undefined} />); });
-			const slider = (): ReactTestElement => {
+			const slider = () => {
 				const found = dom.one('.audio-editor-parametric-eq__output').querySelectorAll('input').find(node => node.type === 'range');
 				assert.ok(found); return found;
 			};

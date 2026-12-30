@@ -41,7 +41,7 @@ const ORIGIN = 'https://soundscaper.org';
 class ShareCacheStorage {
 	readonly caches = new Map<string, ShareCache>();
 
-	async open(name: string): Promise<ShareCache> {
+	async open(name: string) {
 		let cache = this.caches.get(name);
 		if (!cache) {
 			cache = new ShareCache();
@@ -50,11 +50,11 @@ class ShareCacheStorage {
 		return cache;
 	}
 
-	async keys(): Promise<string[]> {
+	async keys() {
 		return [...this.caches.keys()];
 	}
 
-	shareCache(): ShareCache {
+	shareCache() {
 		return this.caches.get(SHARED_FILES_CACHE_NAME) ?? new ShareCache();
 	}
 }
@@ -62,19 +62,19 @@ class ShareCacheStorage {
 class ShareCache {
 	readonly entries = new Map<string, Response>();
 
-	async match(url: string): Promise<Response | undefined> {
+	async match(url: string) {
 		return this.entries.get(url)?.clone();
 	}
 
-	async put(url: string, response: Response): Promise<void> {
+	async put(url: string, response: Response) {
 		this.entries.set(url, response.clone());
 	}
 
-	async delete(url: string): Promise<boolean> {
+	async delete(url: string) {
 		return this.entries.delete(url);
 	}
 
-	async keys(): Promise<Request[]> {
+	async keys() {
 		return [...this.entries.keys()].map((url) => new Request(`${ORIGIN}${url}`));
 	}
 }
@@ -88,7 +88,7 @@ async function stashShare(
 	cacheStorage: ShareCacheStorage,
 	files: readonly File[],
 	fill = 0x2b,
-): Promise<string> {
+) {
 	const response = await handleShareTargetSubmission({
 		configuration: { scope: '/', fallbacks: { standard: '/en/', embedded: '/embed/en/' } },
 		cacheStorage,
@@ -242,7 +242,7 @@ test('a claimant keeps every body while a new worker submission prunes its manif
 	const release = new Promise<void>((resolve) => { releaseBody = resolve; });
 	const started = new Promise<void>((resolve) => { bodyReadStarted = resolve; });
 	const gatedCache = {
-		match: async (url: string): Promise<Response | undefined> => {
+		match: async (url: string) => {
 			const response = await cache.match(url);
 			if (!response || url !== sharedFilesBodyUrl(token, 0)) return response;
 			const bytes = new Uint8Array(await response.arrayBuffer());
@@ -346,7 +346,7 @@ test('a body read failure still consumes and deletes the one-time stash', async 
 				? manifest.clone()
 				: { body: new ReadableStream({ pull: () => { throw failure; } }) } as Response
 		),
-		delete: async (url: string): Promise<boolean> => { deleted.push(url); return true; },
+		delete: async (url: string) => { deleted.push(url); return true; },
 	};
 	const result = await collectSharedFiles({
 		href: `${ORIGIN}/en/?share=${token}`,
@@ -492,7 +492,7 @@ test('a desktop workspace still asks, and is answered, without a share', async (
 	assert.deepEqual(workspace.imported, []);
 });
 
-function LaunchedFileImportsHarness(input: LaunchedFileImportsInput): null {
+function LaunchedFileImportsHarness(input: LaunchedFileImportsInput) {
 	useLaunchedFileImports(input);
 	return null;
 }

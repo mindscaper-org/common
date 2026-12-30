@@ -34,7 +34,7 @@ test('File Open keeps verified PCM and computes waveform peaks when the worker c
 			assert.equal(data.type, 'start');
 			queueMicrotask(() => this.onerror?.({ message: 'Waveform worker could not load' }));
 		}
-		terminate(): void { terminated++; }
+		terminate() { terminated++; }
 	}
 	const restoreWorker = captureTestProperty(globalThis, 'Worker');
 	Object.defineProperty(globalThis, 'Worker', { configurable: true, value: UnavailablePeaksWorker });

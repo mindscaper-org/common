@@ -221,7 +221,7 @@ function audioFile() {
 		arrayBuffer: async () => new ArrayBuffer(8) };
 }
 
-function command(batch: Record<string, unknown> | null, type: string): Record<string, unknown> {
+function command(batch: Record<string, unknown> | null, type: string) {
 	assert.ok(batch);
 	const commands = batch.commands as readonly Record<string, unknown>[];
 	const value = commands.find((candidate) => candidate.type === type);

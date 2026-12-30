@@ -26,7 +26,7 @@ test('body responses are acquired before the manifest is claimed', async () => {
 			assert.equal(manifestAvailable, true, 'body matching must precede the manifest claim');
 			return new Response('held');
 		},
-		delete: async (url: string): Promise<boolean> => {
+		delete: async (url: string) => {
 			if (url !== manifestUrl) return true;
 			const claimed = manifestAvailable;
 			manifestAvailable = false;
@@ -68,7 +68,7 @@ for (const stage of ['cache open', 'manifest lookup', 'manifest read', 'manifest
 				bodies += 1;
 				return new Response('wave');
 			},
-			delete: async (url: string): Promise<boolean> => {
+			delete: async (url: string) => {
 				deleted.push(url);
 				return true;
 			},
@@ -175,7 +175,7 @@ test('a stashed body is streamed only until its actual bytes exceed its declarat
 		match: async (url: string): Promise<Response | undefined> => (
 			url === sharedFilesManifestUrl(token) ? manifest.clone() : body
 		),
-		delete: async (url: string): Promise<boolean> => { deleted.push(url); return true; },
+		delete: async (url: string) => { deleted.push(url); return true; },
 	};
 
 	const result = await collectSharedFiles({
@@ -321,7 +321,7 @@ test('stash cleanup attempts every body after an individual deletion fails', asy
 				}))
 				: new Response('x')
 		),
-		delete: async (url: string): Promise<boolean> => {
+		delete: async (url: string) => {
 			deleted.push(url);
 			if (url === sharedFilesBodyUrl(token, 0)) throw failure;
 			return true;
@@ -365,7 +365,7 @@ test('concurrent collectors let only the manifest claimant read and deliver a st
 	const bodyBytes = new TextEncoder().encode(contents);
 	const { promise: bothMatched, resolve: releaseMatches } = createTestDeferred<void>();
 	const cache = {
-		match: async (url: string): Promise<Response | undefined> => {
+		match: async (url: string) => {
 			if (url === bodyUrl) {
 				let sent = false;
 				return new Response(new ReadableStream<Uint8Array>({

@@ -474,7 +474,7 @@ function createFixture(options: Readonly<{
 	});
 }
 
-function renderedFallbackProject(id: string): TestProject {
+function renderedFallbackProject(id: string) {
 	const source = createAudioSource({
 		id: 'original-source', storageKey: 'original-source', frameCount: 4,
 		channelCount: 2, sampleRate: 48_000,
@@ -498,7 +498,7 @@ function renderedFallbackProject(id: string): TestProject {
 	}) as TestProject;
 }
 
-function videoRenderedFallbackProject(id: string): TestProject {
+function videoRenderedFallbackProject(id: string) {
 	const original = createVideoSource({
 		id: 'original-video', storageKey: 'original-video', frameCount: 4,
 		sampleRate: 48_000, width: 1_920, height: 1_080, frameRate: 30,
@@ -523,6 +523,6 @@ function lock(projectId: string): ProjectLifecycleLock {
 	return { projectId, readOnly: false, method: 'test', release() {} };
 }
 
-async function captureFailure(value: PromiseLike<unknown>): Promise<unknown> {
+async function captureFailure(value: PromiseLike<unknown>) {
 	try { await value; return null; } catch (error) { return error; }
 }

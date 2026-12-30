@@ -408,7 +408,7 @@ function decodeJob(request: NativeMediaHelperPoolJobRequest) {
 async function receivePlan(
 	directory: string, binding: HelperDataPlaneBinding, port: Port,
 	ordinal: number, signal?: AbortSignal,
-): Promise<Record<string, unknown>> {
+) {
 	const path = join(directory, `helper-plan-${ordinal}.json`);
 	await receiveHelperDataPlaneFile({
 		binding, port, path,
@@ -467,7 +467,7 @@ function decodedPack(): Uint8Array {
 	return bytes;
 }
 
-function exactClaim(value: unknown): Claim {
+function exactClaim(value: unknown) {
 	assert.ok(value && typeof value === 'object' && !Array.isArray(value));
 	const row = value as Record<string, unknown>;
 	assert.equal(typeof row.claimId, 'string');
@@ -514,7 +514,7 @@ class Port extends EventEmitter implements HelperDataPlaneIoPort {
 	}
 }
 
-function channel(): Readonly<{ hostPort: Port; helperPort: Port }> {
+function channel() {
 	const hostPort = new Port();
 	const helperPort = new Port();
 	hostPort.peer = helperPort;

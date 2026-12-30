@@ -8,7 +8,7 @@ import { prepareStreamedAudioImport } from '../src/common/editor/browser-streame
 import { apePreviewMp3Fixture, crcOffsetMp3Fixture } from './helpers/ordinary-cover-mp3-fixture.ts';
 import { dataViewOf } from '../src/common/foundation/data-view.ts';
 
-async function duration(file: Blob): Promise<number> {
+async function duration(file: Blob) {
 	const input = new Input({ source: new BlobSource(file), formats: [MP3] });
 	try {
 		const track = await input.getPrimaryAudioTrack(); assert.ok(track);

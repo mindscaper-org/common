@@ -9,7 +9,7 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
 
-async function withMarker(runCase: (marker: ReactTestElement, calls: string[]) => Promise<void>): Promise<void> {
+async function withMarker(runCase: (marker: ReactTestElement, calls: string[]) => Promise<void>) {
 	const dom = installReactTestDom();
 	const descriptors = ['React', 'IS_REACT_ACT_ENVIRONMENT'].map(key => [key, Object.getOwnPropertyDescriptor(globalThis, key)] as const);
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });

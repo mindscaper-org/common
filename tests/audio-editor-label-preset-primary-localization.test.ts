@@ -13,7 +13,7 @@ import { workspaceErrorMessage } from '../src/common/editor/ui/workspace/workspa
 
 const copy = { genericError: 'Fehler: {message}', unknownError: 'Unbekannt',
 	...Object.fromEntries(Object.keys(FORMAT_FILE_FAILURE_COPY).map((key) => [`ui.formatFileFailure.${key}`, `DE ${key} {line} {parameter}`])) };
-function failed(action: () => unknown): Error {
+function failed(action: () => unknown) {
 	try { action(); } catch (error) { assert.ok(error instanceof Error); return error; }
 	throw new Error('Expected admission refusal.');
 }

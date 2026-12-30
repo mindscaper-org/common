@@ -8,7 +8,7 @@ import { nativeNistFixture } from './helpers/native-nist-fixture.ts';
 import { inspectNistPcmSourceGeometry } from '../src/common/editor/nist-pcm-source-geometry.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
-async function rewriteHeader(change: (text: string) => string, size = 1024): Promise<Uint8Array<ArrayBuffer>> {
+async function rewriteHeader(change: (text: string) => string, size = 1024) {
 	const original = new Uint8Array(await nativeNistFixture().file.arrayBuffer());
 	const header = new TextDecoder().decode(original.subarray(16, 1024)).split('\nend_head\n')[0];
 	const text = new TextEncoder().encode(`NIST_1A\n${String(size).padStart(7)}\n${change(header)}\nend_head\n`);

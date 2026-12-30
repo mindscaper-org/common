@@ -80,7 +80,7 @@ function signal(type: typeof cases[number]['type']): Float32Array[] {
 		+ (type === 'vocoder' && channel === 1 ? .4 * Math.sin(2 * Math.PI * 5000 * frame / RATE) : 0)));
 }
 
-function checkOutput(type: typeof cases[number]['type'], channels: readonly Float32Array[]): void {
+function checkOutput(type: typeof cases[number]['type'], channels: readonly Float32Array[]) {
 	assert.equal(channels.length, 2);
 	for (const channel of channels) { assert.equal(channel.length, RATE); assert.ok(channel.every(Number.isFinite)); }
 	if (type === 'multi-tap-delay') {

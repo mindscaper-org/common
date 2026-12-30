@@ -216,7 +216,7 @@ async function invokeListener(listener: EventListenerOrEventListenerObject) {
 
 function onlyBlurListener(
 	listeners: ReadonlySet<EventListenerOrEventListenerObject>,
-): EventListenerOrEventListenerObject {
+) {
 	assert.equal(listeners.size, 1);
 	return [...listeners][0];
 }

@@ -378,7 +378,7 @@ function musicalRegion(
 function annotation(
 	project: ReturnType<typeof createCurrentAudioEditorProject>,
 	id: string,
-): TimelineAnnotationV11 {
+) {
 	const result = project.timelineAnnotations.find((candidate) => candidate.id === id);
 	if (!result) throw new ReferenceError(`Missing annotation fixture ${id}.`);
 	return result;

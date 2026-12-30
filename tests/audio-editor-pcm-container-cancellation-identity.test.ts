@@ -93,7 +93,7 @@ class ReadDirectory implements FileSystemDirectoryHandle {
 	[Symbol.asyncIterator]() { return this.entries(); }
 }
 
-async function container(): Promise<ContainerFile> {
+async function container() {
 	const parts: BlobPart[] = [];
 	const payload = Float32Array.of(0.25, -0.5, 0.75, -0.125).buffer;
 	const writer = new PcmContainerWriter({ async write(input) {

@@ -13,7 +13,7 @@ interface InstrumentedLoudness {
 	readonly work: { taps: number; bins: number; ranks: number };
 }
 
-async function instrument(): Promise<InstrumentedLoudness> {
+async function instrument() {
 	const source = await readFile(new URL('../src/common/editor/ebu-r128.js', import.meta.url), 'utf8');
 	const weighting = new URL('../src/common/editor/ebu-r128/k-weighting.ts', import.meta.url);
 	const counted = source.replace('./ebu-r128/k-weighting.ts', weighting.href)

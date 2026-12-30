@@ -457,7 +457,7 @@ export function bindFixtureTiming(sourceId = ORIGINAL_SOURCE_ID): BoundVideoSour
 	return bindOriginalTiming(videoSource(sourceId, ORIGINAL_SHA256));
 }
 
-function bindOriginalTiming(source: Readonly<Record<string, unknown>>): BoundVideoSourceTimingView {
+function bindOriginalTiming(source: Readonly<Record<string, unknown>>) {
 	const sourceId = String(source.id);
 	const view: VideoSourceTimingView = Object.freeze({
 		kind: 'cfr', rate: RATE, frameCount: Number(source.sourceFrameCount),

@@ -189,7 +189,7 @@ async function mountedActionBar(displayAudioSupported: boolean) {
 	};
 }
 
-function inputOptions(body: ReactTestElement): string[] {
+function inputOptions(body: ReactTestElement) {
 	const flyout = body.querySelector('[data-audio-devices-flyout]');
 	assert.ok(flyout, 'the Audio setup flyout is mounted');
 	const input = flyout.querySelector('select');

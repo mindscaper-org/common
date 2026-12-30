@@ -409,7 +409,7 @@ test('a file sender fills its chunk across short reads and rejects genuine trunc
 type PositionalRead = (this: FileHandle, buffer: Uint8Array, offset: number, length: number, position: number)
 	=> Promise<{ bytesRead: number }>;
 
-async function fileHandlePrototype(path: string): Promise<Pick<FileHandle, 'read' | 'sync'>> {
+async function fileHandlePrototype(path: string) {
 	const handle = await open(path, 'r');
 	const prototype = Object.getPrototypeOf(handle) as Pick<FileHandle, 'read' | 'sync'>;
 	await handle.close();
@@ -468,7 +468,7 @@ class Port extends EventEmitter implements HelperDataPlaneIoPort {
 	acknowledged(): void { this.#unacknowledged -= 1; }
 }
 
-function portPair(): readonly [Port, Port] {
+function portPair() {
 	const left = new Port();
 	const right = new Port();
 	left.peer = right;

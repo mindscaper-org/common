@@ -339,7 +339,7 @@ interface SelectionMenuItem {
 function selectionApplicationMenus(
 	value: ReturnType<typeof project>,
 	executeEdit: (action: string) => void,
-): readonly SelectionMenuItem[] {
+) {
 	const actions = createMenuActionFixture({ executeEdit });
 	const copy = new Proxy({}, { get: (_target, property) => String(property) });
 	return createApplicationMenus({

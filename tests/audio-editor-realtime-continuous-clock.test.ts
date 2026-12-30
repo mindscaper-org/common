@@ -45,7 +45,7 @@ test('realtime capture keeps the clock running and rejects bounded sink overflow
 class MockNode {
 	readonly gain = { value: 1, setValueAtTime() {} };
 	connect(target: unknown): unknown { return target; }
-	disconnect(): void {}
+	disconnect() {}
 }
 
 class MockRealtimeAudioContext {
@@ -58,7 +58,7 @@ class MockRealtimeAudioContext {
 	suspendCalls = 0;
 	closeCalls = 0;
 
-	createGain(): MockNode { return new MockNode(); }
+	createGain() { return new MockNode(); }
 
 	async resume(): Promise<void> {
 		this.state = 'running';

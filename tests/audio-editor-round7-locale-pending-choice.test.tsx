@@ -32,7 +32,7 @@ test('returning to the current language cancels a pending saved-project navigati
 			copy={ENGLISH_COPY} locale="en" productId="soundscaper"
 			fileService={{ isDesktop: true, setLocale: async (locale: string) => { navigations.push(locale); } }}
 			run={(operation: () => Promise<unknown>) => { const promise = operation(); operations.push(promise); return promise; }} />));
-		const choose = async (label: string): Promise<void> => {
+		const choose = async (label: string) => {
 			const group = dom.container.querySelectorAll('[role="group"]')
 				.find(element => element.getAttribute('aria-label') === ENGLISH_COPY.languageLabel);
 			assert.ok(group);

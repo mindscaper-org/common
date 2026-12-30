@@ -82,7 +82,7 @@ for (const failure of ['messageerror', 'processor error', 'cancel during recover
 				}
 			} else this.onmessage?.({ data: { type: 'ack' } });
 		}
-		terminate(): void { terminated++; }
+		terminate() { terminated++; }
 	}
 	const restorePrevious = captureTestProperty(globalThis, 'Worker');
 	Object.defineProperty(globalThis, 'Worker', { configurable: true, value: ProbeWorker });

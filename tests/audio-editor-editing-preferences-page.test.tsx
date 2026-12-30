@@ -296,7 +296,7 @@ async function chooseRadio(root: ReactTestElement, name: string, value: string) 
 	});
 }
 
-async function dropdownOptions(root: ReactTestElement, label: string): Promise<string[]> {
+async function dropdownOptions(root: ReactTestElement, label: string) {
 	const trigger = dropdownTrigger(root, label);
 	await act(async () => {
 		reactProps(trigger).onClick({});
@@ -329,7 +329,7 @@ async function chooseDropdown(root: ReactTestElement, label: string, optionLabel
 	});
 }
 
-function dropdownTrigger(root: ReactTestElement, label: string): ReactTestElement {
+function dropdownTrigger(root: ReactTestElement, label: string) {
 	const group = root.querySelectorAll('[role="group"]')
 		.find((candidate) => candidate.getAttribute('aria-label') === label);
 	assert.ok(group, `Missing dropdown group ${label}.`);

@@ -201,7 +201,7 @@ test('inspection quiescence retains a signal-ignoring collision lookup after pro
 	}
 });
 
-async function projectOnlyArchive(project: ReturnType<typeof createCurrentAudioEditorProject>): Promise<Blob> {
+async function projectOnlyArchive(project: ReturnType<typeof createCurrentAudioEditorProject>) {
 	const exported = await exportScapeProject(project, {
 		async *readSourceChunks() { return; },
 		async loadMediaAsset() { return null; },
@@ -215,7 +215,7 @@ function deferred<Value>() {
 	return { promise, resolve };
 }
 
-async function settlesByNextTurn(promise: Promise<unknown>): Promise<boolean> {
+async function settlesByNextTurn(promise: Promise<unknown>) {
 	let settled = false;
 	void promise.then(
 		() => { settled = true; },

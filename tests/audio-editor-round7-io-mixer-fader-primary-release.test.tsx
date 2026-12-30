@@ -27,7 +27,7 @@ const pointer = (changes: Partial<Pointer> = {}): Pointer => ({
 	clientY: 124, preventDefault() {}, ...changes,
 });
 
-async function mounted(check: (props: Props, calls: string[], released: number[]) => void): Promise<void> {
+async function mounted(check: (props: Props, calls: string[], released: number[]) => void) {
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previous = globals.IS_REACT_ACT_ENVIRONMENT;

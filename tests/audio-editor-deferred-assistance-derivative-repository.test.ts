@@ -37,7 +37,7 @@ test('assistance derivative storage loads only on first use and reuses one repos
 			return [];
 		}
 
-		async load(): Promise<null> {
+		async load() {
 			calls.push('load');
 			return null;
 		}
@@ -47,12 +47,12 @@ test('assistance derivative storage loads only on first use and reuses one repos
 			return [];
 		}
 
-		async purgeProject(projectId: string): Promise<number> {
+		async purgeProject(projectId: string) {
 			calls.push(`purgeProject:${projectId}`);
 			return 2;
 		}
 
-		async purge(): Promise<number> {
+		async purge() {
 			calls.push('purge');
 			return 3;
 		}
@@ -84,10 +84,10 @@ test('assistance derivative storage retries a failed implementation load', async
 	class Repository {
 		async save(): Promise<never> { throw new Error('unused'); }
 		async saveBatch(): Promise<readonly never[]> { return []; }
-		async load(): Promise<null> { return null; }
+		async load() { return null; }
 		async listProject(): Promise<readonly never[]> { return []; }
-		async purgeProject(): Promise<number> { return 0; }
-		async purge(): Promise<number> { return 1; }
+		async purgeProject() { return 0; }
+		async purge() { return 1; }
 	}
 	const repository = createDeferredAssistanceDerivativeRepository(
 		VALUES,

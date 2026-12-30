@@ -103,7 +103,7 @@ test('reviewed Opus packet decoding preserves the OpusHead output gain', async (
 	const originalFetch = globalThis.fetch;
 	globalThis.fetch = async (url) => { assert.ok(url instanceof URL); return new Response(await readFile(url)); };
 	try {
-		const energy = async (input: Uint8Array<ArrayBuffer>): Promise<number> => {
+		const energy = async (input: Uint8Array<ArrayBuffer>) => {
 			const prepared = await prepareStreamedAudioImport(new File([input], 'gain.opus', { type: 'audio/ogg' }));
 			let total = 0;
 			await prepared.stream({ chunkFrames: 16_384, onChunk(channels) {

@@ -68,7 +68,7 @@ test('concurrent Scape imports keep both PCM bodies when source IDs collide acro
 	assert.deepEqual((await secondStore.loadProject('second-project'))?.sources, second.project.sources);
 });
 
-async function audioArchive(context: TestContext, projectId: string, sample: number): Promise<Blob> {
+async function audioArchive(context: TestContext, projectId: string, sample: number) {
 	const store = createProjectStore({
 		indexedDB: null,
 		preferOpfs: false,
@@ -100,7 +100,7 @@ async function audioArchive(context: TestContext, projectId: string, sample: num
 	return exported.blob;
 }
 
-async function sourceSamples(store: ReturnType<typeof createProjectStore>, sourceId: string): Promise<number[]> {
+async function sourceSamples(store: ReturnType<typeof createProjectStore>, sourceId: string) {
 	const samples: number[] = [];
 	for await (const chunk of store.readSourceChunks(sourceId)) {
 		const channels = chunk.channels || chunk;

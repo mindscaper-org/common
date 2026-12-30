@@ -12,7 +12,7 @@ import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 
 async function mounted(check: (move: (event: Readonly<Record<string, unknown>>) => Promise<void>,
-	change: (value: number) => Promise<void>, up: () => Promise<void>, calls: number[]) => Promise<void>): Promise<void> {
+	change: (value: number) => Promise<void>, up: () => Promise<void>, calls: number[]) => Promise<void>) {
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previousAct = globals.IS_REACT_ACT_ENVIRONMENT;

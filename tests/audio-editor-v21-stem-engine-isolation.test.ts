@@ -270,7 +270,7 @@ class GainPropagatingOfflineContext {
 		this.sampleRate = options.sampleRate;
 	}
 
-	createGain(): TestAudioNode {
+	createGain() {
 		return new TestAudioNode('gain', new TestAudioParam(1));
 	}
 
@@ -282,8 +282,8 @@ class GainPropagatingOfflineContext {
 		return Object.assign(new TestAudioNode('delay'), { delayTime: new TestAudioParam(0) });
 	}
 
-	createChannelSplitter(): TestAudioNode { return new TestAudioNode('splitter'); }
-	createChannelMerger(): TestAudioNode { return new TestAudioNode('merger'); }
+	createChannelSplitter() { return new TestAudioNode('splitter'); }
+	createChannelMerger() { return new TestAudioNode('merger'); }
 
 	createBufferSource(): TestBufferSourceNode {
 		const sourceNode = new TestBufferSourceNode();
@@ -291,7 +291,7 @@ class GainPropagatingOfflineContext {
 		return sourceNode;
 	}
 
-	createBuffer(channels: number, length: number, sampleRate: number): AudioBuffer {
+	createBuffer(channels: number, length: number, sampleRate: number) {
 		return new TestAudioBuffer(channels, length, sampleRate) as unknown as AudioBuffer;
 	}
 

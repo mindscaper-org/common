@@ -174,9 +174,9 @@ function scanJob() {
 
 class ClosePort {
 	closes = 0;
-	postMessage(): void {}
-	on(): void {}
-	close(): void { this.closes += 1; }
+	postMessage() {}
+	on() {}
+	close() { this.closes += 1; }
 }
 
 async function tick() {

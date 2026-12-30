@@ -46,10 +46,10 @@ test('ImageDecoder track admission happens before its first native raster decode
 	const restoreImageDecoder = captureTestProperty(globalThis, 'ImageDecoder');
 	let decoded = false, closed = false;
 	class Decoder {
-		static async isTypeSupported(): Promise<boolean> { return true; }
+		static async isTypeSupported() { return true; }
 		readonly tracks = { ready: Promise.resolve(), selectedTrack: { frameCount: 4097 } };
 		async decode(): Promise<never> { decoded = true; throw new Error('Must not allocate.'); }
-		close(): void { closed = true; }
+		close() { closed = true; }
 	}
 	Object.defineProperty(globalThis, 'ImageDecoder', { configurable: true, value: Decoder });
 	context.after(restoreImageDecoder);

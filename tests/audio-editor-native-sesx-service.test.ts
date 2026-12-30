@@ -24,13 +24,13 @@ const SESX = `<?xml version="1.0"?><!DOCTYPE sesx><sesx version="1.9">
 <files><file id="0" relativePath="Audio/first.wav"/><file id="1" relativePath="Audio/second.wav"/></files>
 </sesx>`;
 
-function sessionFile(name = 'Session.sesx'): File {
+function sessionFile(name = 'Session.sesx') {
 	const file = new File([SESX], name, { type: 'application/xml' });
 	registerDesktopReadCapability(file, SESSION_ID);
 	return file;
 }
 
-function wav(): Blob {
+function wav() {
 	const samples = new Float32Array(6_000).fill(0.25);
 	return new Blob([encodeWav([samples, samples], { sampleRate: SAMPLE_RATE, float: true }) as Uint8Array<ArrayBuffer>], {
 		type: 'audio/wav',

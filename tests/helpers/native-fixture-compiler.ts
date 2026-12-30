@@ -41,7 +41,7 @@ export function createNativeFixtureCompiler(options: NativeFixtureCompilerOption
 		return compilation.outputPath;
 	}
 
-	function executable(compilation: ExecutableCompilation): string {
+	function executable(compilation: ExecutableCompilation) {
 		const objects = compilation.sources.map((source) => {
 			const arguments_ = [...compilation.arguments, ...compilation.objectArguments ?? [], '-c', source];
 			const identity = JSON.stringify(arguments_);

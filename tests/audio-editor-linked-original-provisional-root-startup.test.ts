@@ -12,7 +12,6 @@ import {
 } from '../src/common/editor/project-media-factory.ts';
 import {
 	LINKED_ORIGINAL_BINDING_SCHEMA_VERSION,
-	type LinkedOriginalBinding,
 } from '../src/common/editor/storage/linked-original-binding.ts';
 import {
 	linkedOriginalProvisionalRoot,
@@ -127,7 +126,7 @@ async function createFixture(context: TestContext, label: string): Promise<Fixtu
 	};
 }
 
-async function seedRootedBinding(fixture: Fixture, kind: 'audio'): Promise<LinkedOriginalBinding> {
+async function seedRootedBinding(fixture: Fixture, kind: 'audio') {
 	const binding = await fixture.bindings.putIfCurrent(bindingInput(fixture.projectId, kind), null);
 	assert.ok(binding);
 	await transact(

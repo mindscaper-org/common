@@ -402,7 +402,7 @@ function bindVfrTiming(
 	presentationTicks: readonly bigint[],
 	finalFrameDurationTicks: bigint,
 	timescale: number,
-): BoundVideoSourceTimingView {
+) {
 	const publication = createVideoTimingAssetPublication(SOURCE_SHA256, {
 		timescale, presentationTicks, finalFrameDurationTicks,
 	});

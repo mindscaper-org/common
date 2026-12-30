@@ -419,7 +419,7 @@ interface Fixture {
 function createFixture(options: Readonly<{
 	release?: (reference: Fixture['releases'][number]) => Promise<boolean>;
 	onCleanupError?: (error: unknown) => void;
-}> = {}): Fixture {
+}> = {}) {
 	const memory = getMemoryDatabase(`linked-original-lifecycle-${Date.now()}-${Math.random()}`);
 	const bindings = new LinkedOriginalRepository({ memory, database: async () => null });
 	const releases: Fixture['releases'] = [];

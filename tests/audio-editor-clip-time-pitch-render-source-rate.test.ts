@@ -149,7 +149,7 @@ function createHarness(options: Readonly<{
 	};
 }
 
-function batchCommand(commits: readonly AudioEditorCommand[]): readonly AudioEditorCommand[] {
+function batchCommand(commits: readonly AudioEditorCommand[]) {
 	const command = commits[0];
 	if (command?.type !== 'batch') assert.fail('Expected a render replacement batch.');
 	return command.commands;

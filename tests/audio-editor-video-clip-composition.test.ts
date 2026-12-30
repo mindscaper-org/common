@@ -222,7 +222,7 @@ test('the stable property vocabulary includes numeric and hold-only composition 
 function withValues(
 	values: Readonly<Record<string, unknown>>,
 	base: unknown = DEFAULT_VIDEO_CLIP_COMPOSITION,
-): Record<string, unknown> {
+) {
 	let result = structuredClone(base) as Record<string, unknown>;
 	for (const [path, value] of Object.entries(values)) result = withValue(path, value, result);
 	return result;
@@ -232,7 +232,7 @@ function withValue(
 	path: string,
 	value: unknown,
 	base: unknown = DEFAULT_VIDEO_CLIP_COMPOSITION,
-): Record<string, unknown> {
+) {
 	const result = structuredClone(base) as Record<string, unknown>;
 	const [parent, child] = path.split('.');
 	if (child === undefined) result[parent] = value;

@@ -264,7 +264,7 @@ class ControlledStreams {
 		if (this.primeLater || this.handles.length === 1) handle.prime();
 		return handle;
 	}
-	dispose(): void {}
+	dispose() {}
 }
 
 class ControlledHandle {
@@ -276,10 +276,10 @@ class ControlledHandle {
 	readonly plays: number[] = [];
 	cancelled = false;
 	play(options: { contextStartFrame: number }): void { this.plays.push(options.contextStartFrame); }
-	cancel(): void { this.cancelled = true; }
-	prime(): void { this.priming.resolve(); }
-	failPriming(error: unknown): void { this.priming.reject(error); this.completion.reject(error); }
-	fail(error: unknown): void { this.completion.reject(error); }
+	cancel() { this.cancelled = true; }
+	prime() { this.priming.resolve(); }
+	failPriming(error: unknown) { this.priming.reject(error); this.completion.reject(error); }
+	fail(error: unknown) { this.completion.reject(error); }
 }
 
 function deferred<Value>() {

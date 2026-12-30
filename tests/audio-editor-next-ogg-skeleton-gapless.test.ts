@@ -10,7 +10,7 @@ import { resolveDesktopOriginalExportSettings } from '../src/common/editor/deskt
 import { createController, createTwoTrackFixture, storedSample } from './helpers/audio-editor-multitrack-selection-harness.js';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
-function skeletonPage(): Uint8Array<ArrayBuffer> {
+function skeletonPage() {
 	// Standard 64-byte fishead with version3 and rational presentation/base times.
 	const page = new Uint8Array(28 + 64);
 	page.set(new TextEncoder().encode('OggS'));

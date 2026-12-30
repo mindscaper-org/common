@@ -474,7 +474,7 @@ function publicationHarness(
 	});
 }
 
-function silentVideoOptions(): Record<string, unknown> {
+function silentVideoOptions() {
 	const options = framescaperV20Options();
 	options.sources = (options.sources as Array<Record<string, unknown>>).filter(({ kind }) => kind !== 'audio');
 	options.clips = (options.clips as Array<Record<string, unknown>>).filter(({ kind }) => kind !== 'audio');

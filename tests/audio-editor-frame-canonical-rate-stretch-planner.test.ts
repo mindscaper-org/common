@@ -394,7 +394,7 @@ function assertFrozen(plan: Readonly<{
 	transforms: readonly Readonly<{ changes: object; sequencePlacement?: object }>[];
 	previews: readonly object[];
 	durationScale: object;
-}>): void {
+}>) {
 	assert.ok(Object.isFrozen(plan));
 	assert.ok(Object.isFrozen(plan.participantClipIds));
 	assert.ok(Object.isFrozen(plan.durationScale));

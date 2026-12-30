@@ -156,7 +156,7 @@ function supportingEncoder() {
 	return Object.freeze({ isConfigSupported: async () => ({ supported: true }) });
 }
 
-async function withVideoFrame<Value>(run: () => Promise<Value>): Promise<Value> {
+async function withVideoFrame<Value>(run: () => Promise<Value>) {
 	const globals = globalThis as Record<string, unknown>;
 	const original = Object.hasOwn(globals, 'VideoFrame') ? globals.VideoFrame : undefined;
 	globals.VideoFrame = class {};
@@ -168,7 +168,7 @@ async function withVideoFrame<Value>(run: () => Promise<Value>): Promise<Value> 
 	}
 }
 
-async function withWebCodecsMedia<Value>(run: () => Promise<Value>): Promise<Value> {
+async function withWebCodecsMedia<Value>(run: () => Promise<Value>) {
 	const globals = globalThis as Record<string, unknown>;
 	const original = Object.hasOwn(globals, 'AudioData') ? globals.AudioData : undefined;
 	globals.AudioData = class {};

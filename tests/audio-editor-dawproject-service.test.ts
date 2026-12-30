@@ -38,12 +38,12 @@ const PROJECT_XML = `<?xml version="1.0" encoding="UTF-8" standalone="yes"?>
 </Project>
 `;
 
-function wavBlob(): Blob {
+function wavBlob() {
 	const channel = new Float32Array(FRAMES).map((_, index) => (index % 100) / 100 - 0.5);
 	return new Blob([encodeWav([channel, channel], { sampleRate: SAMPLE_RATE, float: true }) as Uint8Array<ArrayBuffer>], { type: 'audio/wav' });
 }
 
-async function dawprojectFile(name = 'Session.dawproject'): Promise<Blob & { name: string }> {
+async function dawprojectFile(name = 'Session.dawproject') {
 	const archive = await writeDawprojectArchive({
 		projectXml: PROJECT_XML, metadataXml: '<MetaData><Title>Imported</Title></MetaData>',
 		files: [{ path: 'audio/take.wav', blob: wavBlob() }],
