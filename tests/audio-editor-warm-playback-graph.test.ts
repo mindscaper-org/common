@@ -184,7 +184,7 @@ test('retiring a run cancels future track gain automation on the retained mixer'
 	engine.stop();
 	assert.equal(canceledAt, 0.02);
 	await engine.scrub(2_400);
-	assert.equal(currentGraph()?.trackGainParams.get('track')?.param === gain, true);
+	assert.ok(currentGraph()?.trackGainParams.get('track')?.param === gain);
 });
 
 test('bitcrusher and band dynamics retain their worklets and reset on each source clock', async t => {

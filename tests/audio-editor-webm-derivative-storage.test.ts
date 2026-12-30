@@ -26,7 +26,7 @@ for (const type of ['poster', 'thumbnail']) test(`a ${type} survives IndexedDB i
 	const fixture = await storageFixture();
 	try {
 		const saved: unknown = await fixture.store.saveVideoDerivative('video', { type, timestamp: .4, blob: poster() });
-		assertRecord(saved); assert.equal('encodedBytes' in saved, false); assert.equal('blob' in saved, false);
+		assertRecord(saved); assert.ok(!('encodedBytes' in saved)); assert.ok(!('blob' in saved));
 		assert.equal((await fixture.store.listVideoDerivatives('video')).length, 1);
 		await fixture.store.close();
 		const reopened = fixture.reopen();

@@ -81,8 +81,8 @@ test('assistance acceptance remains absent when the project has no assistance st
 	const preparation = createDeferredLocalAssistancePreparation({} as DeferredLocalAssistanceRuntimeDependencies, async () => {
 		throw new Error('must not load during composition');
 	});
-	assert.equal('acceptValidatedResult' in preparation, false);
-	assert.equal('prepareTranscriptCleanup' in preparation, false);
+	assert.ok(!('acceptValidatedResult' in preparation));
+	assert.ok(!('prepareTranscriptCleanup' in preparation));
 });
 
 test('assistance loader failures preserve the original rejection', async () => {

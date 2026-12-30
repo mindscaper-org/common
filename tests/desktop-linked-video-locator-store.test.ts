@@ -38,7 +38,7 @@ test('linked-video locators expose only bounded opaque snapshot metadata', async
 	assert.equal(locator.name, 'selected.mp4');
 	assert.equal(locator.size, 17);
 	assert.equal(locator.mimeType, 'video/mp4');
-	assert.equal('path' in locator, false);
+	assert.ok(!('path' in locator));
 	assert.equal(Object.isFrozen(locator), true);
 
 	const loaded = await store.load(locator.locatorId, {
@@ -54,7 +54,7 @@ test('linked-video locators expose only bounded opaque snapshot metadata', async
 		mimeType: 'video/mp4',
 		displayName: 'selected.mp4',
 	}]);
-	assert.equal('path' in loaded, false);
+	assert.ok(!('path' in loaded));
 });
 
 test('linked-video locators fail closed before read admission for a revoked owner or revision', async (context) => {

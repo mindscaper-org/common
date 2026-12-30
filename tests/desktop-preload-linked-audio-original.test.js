@@ -23,13 +23,13 @@ test('preload exposes pathless linked-WAV choose and materialized-load methods',
 
 	assert.deepEqual({ ...choice }, locator());
 	assert.equal(Object.isFrozen(choice), true);
-	assert.equal('path' in choice, false);
+	assert.ok(!('path' in choice));
 	assert.deepEqual({ ...loaded, descriptor: { ...loaded.descriptor } }, {
 		locatorRevision: REVISION, descriptor: readDescriptor(),
 	});
 	assert.equal(Object.isFrozen(loaded), true);
 	assert.equal(Object.isFrozen(loaded.descriptor), true);
-	assert.equal('path' in loaded.descriptor, false);
+	assert.ok(!('path' in loaded.descriptor));
 	assert.deepEqual(fixture.invocations.map(([channel, value]) => [
 		channel, value && typeof value === 'object' ? { ...value } : value,
 	]), [
@@ -54,7 +54,7 @@ test('preload accepts only exact linked-audio range requests and sanitizes their
 	});
 
 	assert.equal(loaded.descriptor.readProfile, 'linked-audio-range-v1');
-	assert.equal('path' in loaded.descriptor, false);
+	assert.ok(!('path' in loaded.descriptor));
 	assert.deepEqual(fixture.invocations.map(([channel, value]) => [channel, { ...value }]), [[
 		'soundscaper:v1:linked-audio:load',
 		{ locatorId: LOCATOR_ID, expectedRevision: REVISION, range: true },
@@ -106,7 +106,7 @@ test('preload admits exact maintained PCM locator, materialized, and range DTOs'
 		});
 
 		assert.deepEqual({ ...choice }, locator({ name, mimeType }));
-		assert.equal('path' in choice, false);
+		assert.ok(!('path' in choice));
 		for (const [loaded, readProfile] of [
 			[materialized, 'materialized-v1'],
 			[range, 'linked-audio-range-v1'],
@@ -114,7 +114,7 @@ test('preload admits exact maintained PCM locator, materialized, and range DTOs'
 			assert.equal(loaded.descriptor.name, name);
 			assert.equal(loaded.descriptor.mimeType, mimeType);
 			assert.equal(loaded.descriptor.readProfile, readProfile);
-			assert.equal('path' in loaded.descriptor, false);
+			assert.ok(!('path' in loaded.descriptor));
 		}
 	}
 });

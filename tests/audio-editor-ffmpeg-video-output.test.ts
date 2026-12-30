@@ -62,7 +62,7 @@ test('FFmpeg video sink output streams exact MP4 and WebM ranges without a whole
 			[1024 * 1024, 1024 * 1024],
 			[2 * 1024 * 1024, 17],
 		]);
-		assert.equal(currentnessChecks > 0, true);
+		assert.ok(currentnessChecks > 0);
 		assert.match(runtime.instance.lastExec.at(-1) ?? '', new RegExp(`\\.${fixture.format}$`, 'u'));
 		assert.deepEqual(runtime.instance.deletedFiles, [runtime.instance.lastExec.at(-1)]);
 		if (fixture.format === 'webm') {

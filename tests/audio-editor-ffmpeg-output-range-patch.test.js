@@ -133,7 +133,7 @@ async function loadWorkerFixture() {
 			if (originalImportScripts === undefined) delete globalThis.importScripts;
 			else globalThis.importScripts = originalImportScripts;
 			assert.equal(waiters.size, 0);
-			assert.equal(messages.length > 0, true);
+			assert.ok(messages.length > 0);
 		},
 	};
 }

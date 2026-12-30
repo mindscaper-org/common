@@ -113,7 +113,7 @@ test('Web VCR snapshot members are deeply frozen and exclude browser title or pr
 		assert.equal(Object.isFrozen(snapshot[property]), true);
 	}
 	assert.deepEqual(snapshot.captureSurface, { width: 1_920, height: 1_080 });
-	assert.equal('title' in snapshot, false);
+	assert.ok(!('title' in snapshot));
 	assert.throws(
 		() => normalizeWebVcrSnapshot({ ...snapshot, title: 'remote title' }),
 		/invalid closed shape/iu,

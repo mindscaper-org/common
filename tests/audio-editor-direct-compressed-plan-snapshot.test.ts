@@ -33,8 +33,8 @@ test('owned compressed snapshots preserve all seven actual direct mix contracts'
 			const contract = captureDirectCompressedContract(plan);
 			assert.ok(core, `${entry.format}:${livePcmBytes}`);
 			assert.ok(contract, `${entry.format}:${livePcmBytes}`);
-			assert.equal(core.fingerprint.length > 0, true);
-			assert.equal(contract.fingerprint.length > 0, true);
+			assert.ok(core.fingerprint.length > 0);
+			assert.ok(contract.fingerprint.length > 0);
 		}
 	}
 });

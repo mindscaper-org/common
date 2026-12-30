@@ -64,7 +64,7 @@ test('prepares fresh frozen exact relationships with opaque source bytes and ign
 	const secondInfo = videoProxyRelationshipInfo(second.relationship);
 	const expectedSha256 = await digestMediaContent(first.candidate);
 
-	assert.equal(first.candidate instanceof Blob, true);
+	assert.ok(first.candidate instanceof Blob);
 	assert.notStrictEqual(first.candidate, adversarialCandidate);
 	assert.strictEqual(fixture.seen.probeCandidate, second.candidate);
 	assert.deepEqual(firstInfo, {
@@ -241,7 +241,7 @@ test('captures generator and probe method receivers without retaining their raw 
 			async probe(this: Readonly<{ id: string }>, input: Blob) {
 				probeCalls += 1;
 				assert.equal(this.id, 'receiver-probe');
-				assert.equal(input instanceof Blob, true);
+				assert.ok(input instanceof Blob);
 				return exactProbeResult();
 			},
 		}))]),

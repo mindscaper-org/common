@@ -227,10 +227,10 @@ test('cancel, reconciliation, collection, notices, and relocation are explicit p
 		{ installedModelIds: [], incompleteModelIds: [], rejected: [] });
 	assert.equal((await handlers.get(CHANNELS.collectAssistanceModelGarbage)?.(null) as { reclaimedBytes: number }).reclaimedBytes, 5);
 	const notices = await handlers.get(CHANNELS.listAssistanceModelNotices)?.(null) as Record<string, unknown>[];
-	assert.equal('noticeDocument' in notices[0], false);
+	assert.ok(!('noticeDocument' in notices[0]));
 	const relocation = await handlers.get(CHANNELS.relocateAssistanceModels)?.(null, '/renderer/path') as Record<string, unknown>;
 	assert.deepEqual(relocation, { contractVersion: 1, totalBytes: 9, fileCount: 2, sourceRemoved: true });
-	assert.equal('modelsDirectory' in relocation, false);
+	assert.ok(!('modelsDirectory' in relocation));
 	assert.deepEqual(called, [
 		'cancel:silero-vad-v6', 'reconcile', 'garbage', 'notices', 'relocate:/trusted/native/target',
 	]);

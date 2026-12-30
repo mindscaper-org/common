@@ -4,11 +4,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { registerDesktopCodecProviders } from '../desktop/desktop-codec-main-integration.mjs';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 test('desktop codec integration owns both providers behind one revoke and shutdown barrier', async () => {
 	const events = [];
-	let releaseDisposal;
-	const disposalBarrier = new Promise((resolve) => { releaseDisposal = resolve; });
+	const { promise: disposalBarrier, resolve: releaseDisposal } = deferredResolution();
 	const registrations = [provider('audio'), provider('video')];
 	const options = Object.freeze({ productId: 'soundscaper' });
 	const codecs = await registerDesktopCodecProviders(options, {

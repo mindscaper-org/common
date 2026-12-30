@@ -61,6 +61,6 @@ for (const otherPitch of [0, -1200]) test(`an isolated mix render cannot retire 
 	assert.equal(service.projectHasTimePitchClips(project as ProjectVisualProject), true);
 	// Actual document retention remains able to reclaim a deleted clip and its buffer.
 	cache.retainClipIds(['print']);
-	assert.equal(cache.getLastValid('loop') === null, true);
-	assert.equal(cache.getCommitted(preparedKey) === null, true);
+	assert.ok(cache.getLastValid('loop') === null);
+	assert.ok(cache.getCommitted(preparedKey) === null);
 });

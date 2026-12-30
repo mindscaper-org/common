@@ -53,7 +53,7 @@ test('start invokes the picker in the click stack and reports saved only after e
 	assert.deepEqual(f.events, ['picker', 'backup', 'open', 'commit']); assert.deepEqual(f.writes, [BYTES]);
 	assert.deepEqual(receipt, { status: 'saved', catalogId: 'catalog-1', catalogName: 'Summer', photoCount: 3,
 		byteLength: 4, fileName: 'Summer.liscape', method: 'file-system-access', notices: [] });
-	assert.equal('blob' in receipt, false); assert.equal(Object.isFrozen(receipt), true); assert.equal(f.controller.isPending(), false);
+	assert.ok(!('blob' in receipt)); assert.equal(Object.isFrozen(receipt), true); assert.equal(f.controller.isPending(), false);
 });
 
 test('a held picker blocks close/reopen and another generation until late prepared-target cleanup settles', async () => {
@@ -147,7 +147,7 @@ test('Blob fallback reuses the selected target and reports download-started with
 		saveFile: async request => { assert.equal(request.target, target); assert.equal(request.blob, blob); assert.equal(request.useFileSystemAccess, false);
 			assert.equal(request.suggestedName, 'chosen.liscape'); return { method: 'download', fileName: 'chosen.liscape', size: 4 }; },
 	});
-	assert.equal(receipt.status, 'download-started'); assert.equal('blob' in receipt, false);
+	assert.equal(receipt.status, 'download-started'); assert.ok(!('blob' in receipt));
 });
 
 test('a missing download environment, cancelled delivery or inconsistent Blob cannot produce a saved receipt', async () => {
@@ -249,7 +249,7 @@ test('the owning archive bound stages an authentic photo archive before native c
 				byteLength: exported.byteLength, blob: exported.blob, notices: [] };
 		},
 	});
-	assert.equal(committed, true); assert.equal(receipt.status, 'saved'); assert.equal('blob' in receipt, false);
+	assert.equal(committed, true); assert.equal(receipt.status, 'saved'); assert.ok(!('blob' in receipt));
 	assert.equal(receipt.byteLength, parts.reduce((sum, part) => sum + part.length, 0));
 	let recovered = 0;
 	assert.deepEqual(await importPhotoCatalogArchiveV1(new Blob(parts), async () => ({

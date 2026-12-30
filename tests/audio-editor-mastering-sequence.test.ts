@@ -39,8 +39,8 @@ test('a sequence stores order, identity and delivery metadata, and nothing about
 	// The one structural rule that matters: no entry carries a time range. The
 	// region model owns where a piece is, and a copy would be a second answer.
 	for (const entry of created.entries) {
-		assert.equal('startFrame' in entry, false);
-		assert.equal('endFrame' in entry, false);
+		assert.ok(!('startFrame' in entry));
+		assert.ok(!('endFrame' in entry));
 	}
 	assert.equal(created.entries[1].gapBeforeFrames, 96_000);
 	assert.deepEqual(created.entries[2].metadata, { isrc: 'GBAYE0000123', performer: 'The Band' });

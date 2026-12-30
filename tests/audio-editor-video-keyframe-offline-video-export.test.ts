@@ -213,7 +213,7 @@ test('authenticates exact float32 audio before resolver or GL and forwards its b
 		signal: new AbortController().signal,
 		assertCurrent: () => undefined,
 	}, dependencies);
-	assert.equal(captured?.audioMix instanceof Blob, true);
+	assert.ok(captured?.audioMix instanceof Blob);
 	assert.notEqual(captured?.audioMix, audioMix);
 	assert.equal(captured?.audioRingCapacityBytes, 8_192);
 	assert.equal(captured?.maximumAudioBytes, audioMix.size);

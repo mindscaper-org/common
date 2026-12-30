@@ -44,7 +44,7 @@ test('direct keyed delivery stats and streams bounded ranges before MEMFS deleti
 	assert.equal(result.extension, '.mp4');
 	assert.equal(result.mimeType, 'video/mp4');
 	assert.deepEqual(sink.bytes(), [...MP4]);
-	assert.equal(Math.max(...fake.rangeSizes()) <= 1024 * 1024, true);
+	assert.ok(Math.max(...fake.rangeSizes()) <= 1024 * 1024);
 	assert.equal(fake.rangeSizes().slice(-result.outputChunkCount).every((size) => size <= 5), true);
 	assert.ok(events.indexOf('stat-output') < events.indexOf('open-sink'));
 	assert.ok(events.indexOf('close-sink') < events.indexOf('delete-output'));

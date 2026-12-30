@@ -79,7 +79,7 @@ test('portable page collection authenticates a built Wasm URL even when V8 emits
 	assert.deepEqual(profile.result.map(({ url }) => url), [
 		'file:///__soundscaper_e2e__/browser/soundscaper/assets/app.js',
 	]);
-	assert.equal(WASM_URL in profile['script-source-cache'], false);
+	assert.ok(!(WASM_URL in profile['script-source-cache']));
 });
 
 function fakeContext() {

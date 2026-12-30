@@ -83,7 +83,7 @@ for (const control of ['label-box', 'left-ear', 'right-ear'] as const) {
 			const saved: unknown = persisted[0];
 			assert.ok(isRecord(saved));
 			assert.equal(saved.anchor, 'musical');
-			assert.equal('startFrame' in saved || 'endFrame' in saved || 'coordinateDomain' in saved, false);
+			assert.ok(!('startFrame' in saved || 'endFrame' in saved || 'coordinateDomain' in saved));
 			assert.deepEqual(saved.startBeat, control === 'right-ear' ? { num: 3, den: 1 } : { num: 7, den: 2 });
 			assert.deepEqual(saved.endBeat, control === 'left-ear' ? { num: 5, den: 1 } : { num: 21, den: 4 });
 			history = undoSoundscaperProjectCommand(history);

@@ -31,7 +31,7 @@ test('public editor facade exposes intentional controller, model, protocol, and 
 		'EditorStoreClosedError',
 		'FfmpegDisposedError',
 	]) {
-		assert.equal(typeof editor[name as keyof typeof editor] !== 'undefined', true, name);
+		assert.ok(typeof editor[name as keyof typeof editor] !== 'undefined', name);
 	}
 	for (const input of [
 		'createAiffStreamEncoder',
@@ -39,7 +39,7 @@ test('public editor facade exposes intentional controller, model, protocol, and 
 		'createAudioEditorProjectV5',
 		'createAudioEditorProjectV12',
 	] as const) {
-		assert.equal(input in editor, false);
+		assert.ok(!(input in editor));
 	}
 });
 

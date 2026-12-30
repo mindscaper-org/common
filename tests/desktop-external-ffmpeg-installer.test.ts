@@ -149,7 +149,7 @@ test('a confirmed plan runs with one fixed, sanitized, shell-free process policy
 		signal: invocation.options.signal,
 	});
 	assert.equal(invocation.options.signal.aborted, false);
-	assert.equal('AWS_SECRET_ACCESS_KEY' in invocation.options.env, false);
+	assert.ok(!('AWS_SECRET_ACCESS_KEY' in invocation.options.env));
 	assert.deepEqual(brokerValue.status(), { state: 'idle' });
 });
 

@@ -25,7 +25,7 @@ test('a refused default-view save restores the last live track view and permits 
 	});
 	try {
 		await controller.ready;
-		await Promise.resolve(controller.actions.preferences.setDefaultView('waveform-rainbow'));
+		await controller.actions.preferences.setDefaultView('waveform-rainbow');
 		assert.equal(controller.getSnapshot().timeline.view, 'waveform-rainbow');
 		refuseNextPreferenceSave = true;
 		await assert.rejects(Promise.resolve(controller.actions.preferences.setDefaultView('half-wave')),
@@ -33,7 +33,7 @@ test('a refused default-view save restores the last live track view and permits 
 		assert.equal((controller.getSnapshot().preferences as ReturnType<typeof createAudioEditorPreferencesV1>)
 			.appearance.defaultView, 'waveform-rainbow');
 		assert.equal(controller.getSnapshot().timeline.view, 'waveform-rainbow');
-		await Promise.resolve(controller.actions.preferences.setDefaultView('half-wave'));
+		await controller.actions.preferences.setDefaultView('half-wave');
 		assert.equal((controller.getSnapshot().preferences as ReturnType<typeof createAudioEditorPreferencesV1>)
 			.appearance.defaultView, 'half-wave');
 		assert.equal(controller.getSnapshot().timeline.view, 'half-wave');
@@ -85,7 +85,7 @@ async function defaultViewFixture(refused: readonly number[]) {
 		ffmpeg: { dispose() {} } as Options['ffmpeg'],
 	});
 	await controller.ready;
-	await Promise.resolve(controller.actions.preferences.setDefaultView('waveform-rainbow'));
+	await controller.actions.preferences.setDefaultView('waveform-rainbow');
 	const saveSetting = store.saveSetting.bind(store);
 	let attempt = 0;
 	store.saveSetting = async (key: string, value: unknown) => {

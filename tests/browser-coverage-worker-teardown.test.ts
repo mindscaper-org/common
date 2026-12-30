@@ -9,6 +9,7 @@ import {
 	createBrowserServiceWorkerCoverageCollector,
 	WORKLET_COVERAGE_CHECKPOINT_URL,
 } from '../scripts/lib/browser-service-worker-coverage.mjs';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const WASM_URL = 'wasm://wasm/00091612';
 const WORKER_URL = 'http://127.0.0.1:4322/worker.js';
@@ -145,12 +146,7 @@ function coverage(scriptId: string, url: string) {
 }
 
 function deferred<Value>() {
-	let reject!: (error: Error) => void;
-	let resolve!: (value: Value) => void;
-	const promise = new Promise<Value>((resolvePromise, rejectPromise) => {
-		reject = rejectPromise;
-		resolve = resolvePromise;
-	});
+	const { promise, resolve, reject } = createTestDeferred<Value>();
 	return { promise, reject, resolve };
 }
 

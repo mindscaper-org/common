@@ -46,7 +46,7 @@ test('Vamp preload exposes a pathless catalog and exact finite-session requests'
 		'soundscaper:v1:native-vamp:session:finish', 'soundscaper:v1:native-vamp:session:cancel',
 	]);
 	const pushed = fixture.invocations[3][1];
-	assert.equal(pushed.channels[0] instanceof Float32Array, true);
+	assert.ok(pushed.channels[0] instanceof Float32Array);
 	assert.notEqual(pushed.channels[0], inputChannel);
 });
 

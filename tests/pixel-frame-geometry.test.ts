@@ -85,7 +85,7 @@ test('pre-cancellation preserves an opaque reason before reflecting on source or
 	stop.abort(hostile); Object.defineProperty(stop.signal, 'throwIfAborted', { get() { probes++; throw new Error('override'); } });
 	const observed = await withGeometryPixelFrameV1({ frame: hostile, geometry: hostile, signal: stop.signal }, () => null, { limits: LIMITS })
 		.then(() => ({ reason: undefined as unknown }), error => ({ reason: error as unknown }));
-	assert.equal(observed.reason === hostile, true); assert.equal(probes, 0);
+	assert.ok(observed.reason === hostile); assert.equal(probes, 0);
 });
 
 test('actual task cancellation and source transfer refuse incomplete output before consumer publication', async () => {

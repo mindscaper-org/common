@@ -94,8 +94,8 @@ test('stem archive planning keeps exact small exports in ZIP and routes ZIP32 ov
 	assert.equal(sevenZip.format, '7z');
 	assert.equal(sevenZip.fileName, 'session.7z');
 	assert.equal(sevenZip.mimeType, 'application/x-7z-compressed');
-	assert.equal(sevenZip.expectedByteLength! > ZIP32_UINT32_SENTINEL, true);
-	assert.equal(sevenZip.requiredTemporaryBytes! > sevenZip.expectedByteLength!, true);
+	assert.ok(sevenZip.expectedByteLength! > ZIP32_UINT32_SENTINEL);
+	assert.ok(sevenZip.requiredTemporaryBytes! > sevenZip.expectedByteLength!);
 
 	const unknown = createStemArchivePlan('encoded', [
 		{ fileName: 'lead.flac', expectedByteLength: null },
@@ -324,8 +324,8 @@ test('native stem plans require persistent storage when archive plus staging exc
 			fileName: 'lead.wav',
 			expectedByteLength: 50 * 1024 ** 2,
 		}]);
-		assert.equal(plan.expectedByteLength! < 96 * 1024 ** 2, true);
-		assert.equal(plan.requiredTemporaryBytes! > 96 * 1024 ** 2, true);
+		assert.ok(plan.expectedByteLength! < 96 * 1024 ** 2);
+		assert.ok(plan.requiredTemporaryBytes! > 96 * 1024 ** 2);
 		await assert.rejects(
 			() => createStreamingStemArchive(plan, copy),
 			/size warning threshold/u,

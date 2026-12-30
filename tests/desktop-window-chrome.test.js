@@ -21,8 +21,8 @@ import {
 test('main wires the custom chrome channels and no longer owns an application command template', async () => {
 	assert.equal(IPC.windowAction, 'soundscaper:v1:window:action');
 	assert.equal(IPC.windowStateChanged, 'soundscaper:v1:event:window-state-changed');
-	assert.equal('setFullscreen' in IPC, false);
-	assert.equal('fullscreenChanged' in IPC, false);
+	assert.ok(!('setFullscreen' in IPC));
+	assert.ok(!('fullscreenChanged' in IPC));
 	assert.ok(MENU_COMMANDS.includes('preferences'));
 	assert.ok(MENU_COMMANDS.includes('view:toggle-fullscreen'));
 

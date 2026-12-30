@@ -140,7 +140,7 @@ test('cancelling a stalled native-input sink aborts it without acknowledging the
 	await entered.promise;
 	abort.abort(new Error('cancelled by queue'));
 	await assert.rejects(receiving, /cancelled|aborted/iu);
-	assert.equal(aborts >= 1, true);
+	assert.ok(aborts >= 1);
 	assert.equal(host.received.some((message) => messageType(message) === 'ack'), false);
 });
 
@@ -164,7 +164,7 @@ test('a changed live-input trailer aborts the native sink fail-closed', async ()
 	host.postMessage({ ...sender.complete(), sha256: '00'.repeat(32) });
 	await assert.rejects(receiving, /trailer disagrees/iu);
 	assert.equal(completes, 0);
-	assert.equal(aborts >= 1, true);
+	assert.ok(aborts >= 1);
 });
 
 class Port extends EventEmitter implements HelperDataPlaneIoPort {

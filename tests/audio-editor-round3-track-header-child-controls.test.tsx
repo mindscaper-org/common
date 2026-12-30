@@ -81,7 +81,7 @@ for (const child of ['Effects', 'Track menu', 'Volume', 'Pan'] as const) {
 			assert.deepEqual(focused, []);
 			assert.deepEqual(effects, child === 'Effects' ? ['last'] : []);
 			assert.equal(menus.length, child === 'Track menu' ? 1 : 0);
-			if (child === 'Track menu') assert.equal(menus[0] === control, true);
+			if (child === 'Track menu') assert.ok(menus[0] === control);
 			assert.equal(previews.length, child === 'Volume' || child === 'Pan' ? 1 : 0);
 			assert.equal(commits.length, child === 'Volume' || child === 'Pan' ? 1 : 0);
 			for (const modifiers of [{ ctrlKey: true }, { metaKey: true }, { shiftKey: true }]) {

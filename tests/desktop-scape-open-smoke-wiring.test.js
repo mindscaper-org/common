@@ -107,7 +107,7 @@ test('desktop Scape smoke receives descriptor-only read-capability evidence', as
 	]);
 	assert.doesNotMatch(JSON.stringify(evidence), /private|read-authority/u);
 	for (const authority of ['path', 'filePath', 'handle', 'owner', 'createReadStream', 'close', 'retire']) {
-		assert.equal(authority in evidence, false, `${authority} must not escape the capability store`);
+		assert.ok(!(authority in evidence), `${authority} must not escape the capability store`);
 	}
 });
 

@@ -28,7 +28,7 @@ test('embedding labels is opt-in and remains a single compressed mix delivery', 
 	const range = { startFrame: 24_000, endFrame: 96_000 };
 	for (const format of ['mp3', 'aac-m4a']) {
 		const ordinary = createExportPlan(project, { format, range });
-		assert.equal('embeddedChapters' in ordinary.encoding, false);
+		assert.ok(!('embeddedChapters' in ordinary.encoding));
 		const plan = createExportPlan(project, { format, range, sampleRate: 24_000, embedLabelChapters: true });
 		assert.deepEqual(plan.encoding.embeddedChapters, [
 			{ startFrame: 0, endFrame: 12_000, title: 'Intro / 日本語' },

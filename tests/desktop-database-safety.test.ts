@@ -132,7 +132,7 @@ test('an interrupted rollback-journal transaction recovers its last committed da
 		process.kill(process.pid, 'SIGKILL');
 	`, path], { timeout: 10_000 });
 	assert.ifError(crashed.error);
-	assert.equal(crashed.status === 0, false);
+	assert.ok(!(crashed.status === 0));
 	assert.equal(existsSync(`${path}-journal`), true);
 	const recovered = openLocalDesktopDatabase(path);
 	try {

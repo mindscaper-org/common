@@ -25,7 +25,7 @@ test('memory storage persists immutable media assets and timestamped video deriv
 	assert.equal(metadata.name, 'scene.webm');
 	assert.equal(metadata.size, original.size);
 	assert.equal(metadata.sha256, 'ddc5852cf5d92b542ec7d6efcc6d9c02a53f9692fd5f36e954896c21c7a8ac4e');
-	assert.equal('blob' in metadata, false);
+	assert.ok(!('blob' in metadata));
 	assert.equal(await (await store.loadMediaAsset('video-source')).text(), 'original-video');
 	assert.deepEqual(await store.getMediaAssetMetadata('video-source'), metadata);
 	await assert.rejects(
@@ -338,7 +338,7 @@ test('derivative cache trimming reports exact disposal while preserving durable 
 		type: 'thumbnail',
 		blob: new Blob(['thumbnail']),
 	});
-	assert.equal('cacheToken' in first, false, 'internal compare-and-delete tokens are not public metadata');
+	assert.ok(!('cacheToken' in first), 'internal compare-and-delete tokens are not public metadata');
 
 	const report = await store.trimVideoDerivativeCache({ maximumBytes: 0, maximumEntries: 0 });
 

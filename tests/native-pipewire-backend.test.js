@@ -175,7 +175,7 @@ test('the ALSA backup actually moves frames when it is the granted backend', { s
 	const channels = [new Float32Array(1_024), new Float32Array(1_024)];
 	const transfer = native.writeAudioDevice(result.session, 1_024, channels);
 	assert.match(transfer.status, /^(?:ok|recovered)$/u);
-	assert.equal(transfer.framesTransferred > 0, true, 'a granted ALSA session must actually transfer frames');
+	assert.ok(transfer.framesTransferred > 0, 'a granted ALSA session must actually transfer frames');
 	native.closeAudioDevice(result.session);
 });
 

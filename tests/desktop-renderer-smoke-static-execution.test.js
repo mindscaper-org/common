@@ -68,7 +68,7 @@ test('packaged renderer smoke launchers are closed data-only recipes', async () 
 });
 
 test('renderer smoke execution has no arbitrary-expression escape hatch', () => {
-	assert.equal('executeAttestedRendererExpression' in rendererExecution, false);
+	assert.ok(!('executeAttestedRendererExpression' in rendererExecution));
 	const webContents = { executeJavaScript: () => Promise.resolve() };
 	assert.throws(() => executeDesktopRendererSmoke(webContents, {
 		productId: 'framescaper', operation: 'artifact-baseline\n//# sourceURL=https://bad.invalid/',

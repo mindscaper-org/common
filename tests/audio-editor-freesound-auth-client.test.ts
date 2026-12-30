@@ -226,7 +226,7 @@ test('the API client normalizes auth, upload and describe responses', async () =
 		categoryId: 'is-e', license: 'cc-by',
 	}), { soundId: 9, status: 'pending_moderation' });
 	assert.equal(requests[1]?.[1]?.body, JSON.stringify({ client: 'web' }));
-	assert.equal(requests[2]?.[1]?.headers instanceof Headers, true);
+	assert.ok(requests[2]?.[1]?.headers instanceof Headers);
 	assert.equal((requests[2]?.[1]?.headers as Headers).get('X-Freesound-Filename'), 'tone.wav');
 	assert.equal((requests[2]?.[1]?.headers as Headers).get('X-Freesound-Content-Length'), '1');
 });

@@ -116,7 +116,7 @@ test('linked-audio protocol serves exact stable-handle ranges and releases once 
 		expectedIdentity: fileIdentity(details),
 	});
 	assert.equal(descriptor.readProfile, READ_PROFILE_LINKED_AUDIO_RANGE_V1);
-	assert.equal('path' in descriptor, false);
+	assert.ok(!('path' in descriptor));
 	await rename(selectedPath, admittedPath);
 	await writeFile(selectedPath, 'replacement');
 	const handler = createProtocolHandler({ rendererRoot: root, runtimeRoot: root, readCapabilities: store });

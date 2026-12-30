@@ -234,7 +234,7 @@ test('encodeFileToSink streams bounded FFmpeg ranges without a whole-file read',
 	assert.equal(runtime.mountCalls[0].options.blobs.length, 1);
 	assert.match(runtime.lastExec[1], /^\/editor-encode-.+\/editor-.+\.wav$/u);
 	assert.match(runtime.lastExec.at(-1), /^editor-.+\.mp3$/u);
-	assert.equal(currentnessChecks > 0, true);
+	assert.ok(currentnessChecks > 0);
 	assert.equal(runtime.unmountCalls.length, 1);
 	assert.equal(runtime.deleteDirCalls.length, 1);
 	ffmpeg.dispose();

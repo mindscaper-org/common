@@ -41,7 +41,7 @@ for (const initialOutput of ['', 'speakers-a', 'native:asio']) test(`mounted lis
 		assert.equal(player.volume, 0);
 		assert.equal(player.paused, true);
 		assert.equal(player.currentTime, .25);
-		assert.equal(dom.one('audio') === (player as unknown as ReactTestElement), true);
+		assert.ok(dom.one('audio') === (player as unknown as ReactTestElement));
 	} finally {
 		await act(async () => root.unmount());
 		if (priorSetSink) Object.defineProperty(ReactTestElement.prototype, 'setSinkId', priorSetSink);

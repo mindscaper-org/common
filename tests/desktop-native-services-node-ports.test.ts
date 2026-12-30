@@ -247,7 +247,7 @@ test('watch locator registration keeps the path main-private and rejects post-re
 	const digest = fixtureSha256('video-one');
 	const locator = await ports.watchRegisterLocator(entry, digest, Object.freeze({ owner: 1 }));
 	assert.equal(paths[0], videoPath);
-	assert.equal('path' in locator, false);
+	assert.ok(!('path' in locator));
 
 	await writeFile(videoPath, 'video-one');
 	const refreshed = await ports.watchScan({

@@ -3,6 +3,7 @@ import test from 'node:test';
 import { setTimeout as delay } from 'node:timers/promises';
 
 import { createAudioEditorFileService } from '../src/common/editor/file-service.js';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 test('desktop file service streams acknowledged chunks and applies backpressure', async () => {
 	const calls = [];
@@ -401,8 +402,7 @@ test('desktop reads honor a pre-aborted signal and await exactly-once capability
 test('desktop reads promptly abort a stalled body, cancel its reader, and release its capability', async () => {
 	const controller = new AbortController();
 	const reason = new DOMException('cancel stalled open', 'AbortError');
-	let startRead;
-	const readStarted = new Promise((resolve) => { startRead = resolve; });
+	const { promise: readStarted, resolve: startRead } = deferredResolution();
 	const cancelled = [];
 	const released = [];
 	const reader = {

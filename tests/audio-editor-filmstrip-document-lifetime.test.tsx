@@ -72,9 +72,9 @@ for (const retirement of ['pagehide', 'unmount', 'pagehide-rerender', 'pagehide-
 				const originalDocument = dom.container.ownerDocument;
 				incoming = installReactTestDom(); incomingEvents = installNativeEvents(window);
 				await act(async () => { render('replacement'); });
-				assert.equal(dom.one('[data-clip-id="clip"]').ownerDocument === originalDocument, true,
+				assert.ok(dom.one('[data-clip-id="clip"]').ownerDocument === originalDocument,
 					'the key-remounted host retains its actual old React root document');
-				assert.equal(originalDocument === (globalThis.document as unknown), false,
+				assert.ok(!(originalDocument === (globalThis.document as unknown)),
 					'the incoming global document is a distinct native owner');
 				assert.equal(requests.length, 1, 'an old-root remount must not admit work into the incoming document');
 				incoming.restore(); incoming = undefined;

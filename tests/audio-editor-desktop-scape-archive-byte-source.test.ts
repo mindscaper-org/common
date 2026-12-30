@@ -39,7 +39,7 @@ test('desktop .scape sources issue exact bounded 206 requests without release au
 		size: DESCRIPTOR.size, read: () => new Uint8Array(),
 	})), false);
 
-	assert.equal('release' in source, false);
+	assert.ok(!('release' in source));
 	assert.equal(source.maximumReadBytes, 16 * 1024 * 1024);
 	assert.equal(source.maximumReadBytes, DESKTOP_SCAPE_RANGE_MAXIMUM_READ_BYTES);
 	assert.equal(source.size, DESCRIPTOR.size);

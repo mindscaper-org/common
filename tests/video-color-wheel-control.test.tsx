@@ -160,7 +160,7 @@ test('pointer capture or host preview failure preserves its opaque primary besid
 			let failure: unknown;
 			await act(async () => { try { reactProps(mounted.dom.one('[data-video-color-wheel]')).onPointerDown?.({ currentTarget: target,
 				pointerId: 1, button: 0, clientX: 170, clientY: 140, preventDefault() {} }); } catch (error) { failure = error; } });
-			assert.equal(failure === cleanup, false, 'Retirement must not replace the original pointer failure.');
+			assert.ok(!(failure === cleanup), 'Retirement must not replace the original pointer failure.');
 			assert.ok(failure instanceof AggregateError); assert.equal(failure.errors[0], primary); assert.equal(failure.errors[1], cleanup);
 			assert.equal(failure.cause, cleanup); assert.equal(cancels, 1); assert.equal(inspections, 0);
 		} finally { await mounted.dispose(); }

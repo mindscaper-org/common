@@ -288,7 +288,7 @@ test('decode plans use only fixed relative names and closed FFmpeg 4.4-9 argumen
 	assert.deepEqual(argumentValue(plan.arguments, '-f'), 'flac');
 	const inputIndex = plan.arguments.indexOf('-i');
 	assert.deepEqual(plan.arguments.slice(inputIndex - 2, inputIndex), ['-c:a', 'flac']);
-	assert.equal(plan.arguments.lastIndexOf('-c:a') > inputIndex, true);
+	assert.ok(plan.arguments.lastIndexOf('-c:a') > inputIndex);
 	for (const [input, expected] of [
 		['-af', false],
 		['-ar', false],

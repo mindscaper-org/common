@@ -11,6 +11,7 @@ import {
 	createRecordingControllerFactory,
 	createRecordingEngine,
 } from './helpers/audio-editor-recording-controller-harness.js';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 test('idle microphone metering owns a live analyser and shares its input with recording', async () => {
 	const store = createProjectStore({ databaseName: 'recording-controller-idle-metering' });
@@ -240,8 +241,7 @@ test('a pending input route change cannot re-enable disabled microphone metering
 	const defaultInput = createMockStream([createMockTrack('audio', { channelCount: 1 })]);
 	const routedInput = createMockStream([createMockTrack('audio', { channelCount: 1 })]);
 	let routedInputRequested = false;
-	let resolveRoutedInput;
-	const routedInputGate = new Promise((resolve) => { resolveRoutedInput = resolve; });
+	const { promise: routedInputGate, resolve: resolveRoutedInput } = deferredResolution();
 	const controller = createAudioEditorController(null, {
 		store,
 		engine,

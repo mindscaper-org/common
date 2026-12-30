@@ -13,6 +13,7 @@ import {
 	MockOfflineAudioContext,
 	createProject,
 } from './helpers/audio-editor-runtime-harness.js';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 test('playhead scrubbing auditions independent 50 ms project-time frames', async () => {
 	const context = new MockAudioContext();
@@ -51,8 +52,7 @@ test('playhead scrubbing auditions independent 50 ms project-time frames', async
 
 test('ending a rapid scrub invalidates pending audio scheduling without resetting the cursor', async () => {
 	const context = new MockAudioContext();
-	let allowResume;
-	const resumeGate = new Promise((resolve) => { allowResume = resolve; });
+	const { promise: resumeGate, resolve: allowResume } = deferredResolution();
 	context.resume = () => resumeGate;
 	const project = createProject();
 	const engine = createAudioEditorEngine({ audioContextFactory: () => context });
@@ -99,8 +99,7 @@ test('play at speed couples naive interpolation to project-time transport timing
 
 test('aborting play at speed while AudioContext resume is delayed never schedules audio', async () => {
 	const context = new MockAudioContext();
-	let allowResume;
-	const resumeGate = new Promise((resolve) => { allowResume = resolve; });
+	const { promise: resumeGate, resolve: allowResume } = deferredResolution();
 	context.resume = () => resumeGate;
 	const abort = new AbortController();
 	const engine = createAudioEditorEngine({ audioContextFactory: () => context });

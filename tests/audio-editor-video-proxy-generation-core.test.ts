@@ -127,10 +127,9 @@ test('the shipped proxy arguments produce a body that conforms to its original',
 	for (let boundary = 0; boundary <= original.index.frameCount; boundary += 1) {
 		const originalTime = videoBoundaryTime(original, boundary);
 		const proxyTime = videoBoundaryTime(proxy, boundary);
-		assert.equal(
+		assert.ok(
 			originalTime.numerator === proxyTime.numerator
 				&& originalTime.denominator === proxyTime.denominator,
-			true,
 			`boundary ${boundary}: ${originalTime.numerator}/${originalTime.denominator}`
 				+ ` against ${proxyTime.numerator}/${proxyTime.denominator}`,
 		);

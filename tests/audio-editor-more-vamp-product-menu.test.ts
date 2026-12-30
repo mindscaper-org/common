@@ -26,7 +26,7 @@ test('the Analyze menu refuses a selection that extends past the audio timeline'
 		const item = menu(true, true, durationFrames).analyze.find((item: { id: string }) => item.id === 'native-analyzer-use');
 		assert.ok(item);
 		assert.equal(item.disabled, true);
-		assert.equal('onClick' in item, false);
+		assert.ok(!('onClick' in item));
 	}
 });
 

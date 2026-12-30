@@ -107,5 +107,5 @@ test('saved voice profiles round-trip through the existing preset library with t
 	const imported = importAudioEditorEffectPresets(createAudioEditorEffectPresets(), encoded);
 	assert.deepEqual(imported.presets[0]!.params.reference, reference);
 	assert.equal(imported.presets[0]!.name, 'Studio voice');
-	assert.equal('curve' in imported.presets[0]!.params, false);
+	assert.ok(!('curve' in imported.presets[0]!.params));
 });

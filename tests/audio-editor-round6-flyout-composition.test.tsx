@@ -69,7 +69,7 @@ test('shared flyout leaves native composing Escape with the unfinished search', 
 		assert.equal(closed(), 0);
 		assert.equal(search.isConnected, true);
 		assert.equal(search.value, 'とう');
-		assert.equal(search.ownerDocument.activeElement === search, true);
+		assert.ok(search.ownerDocument.activeElement === search);
 	})
 );
 
@@ -80,7 +80,7 @@ test('shared flyout retains completed Escape, trigger focus and listener cleanup
 		assert.equal(closed(), 1);
 		assert.equal(search.isConnected, false);
 		assert.equal(listeners.size, 0);
-		assert.equal(dom.container.ownerDocument.activeElement === dom.one('[data-trigger]'), true);
+		assert.ok(dom.container.ownerDocument.activeElement === dom.one('[data-trigger]'));
 	})
 );
 

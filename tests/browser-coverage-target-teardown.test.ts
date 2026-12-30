@@ -6,6 +6,7 @@ import test from 'node:test';
 import { setImmediate } from 'node:timers/promises';
 
 import { createBrowserCoverageCollector } from '../scripts/lib/browser-coverage-profile.mjs';
+import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const ORIGIN = 'http://127.0.0.1:4322';
 
@@ -264,11 +265,6 @@ function coverage(url: string) {
 }
 
 function deferred() {
-	let reject!: (error: Error) => void;
-	let resolve!: (value: unknown) => void;
-	const promise = new Promise((resolvePromise, rejectPromise) => {
-		reject = rejectPromise;
-		resolve = resolvePromise;
-	});
+	const { promise, resolve, reject } = createTestDeferred();
 	return { promise, reject, resolve };
 }

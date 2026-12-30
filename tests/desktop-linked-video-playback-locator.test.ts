@@ -39,8 +39,8 @@ test('an exact locator mints one pathless stable-handle playback lease', async (
 	assert.ok(lease);
 	assert.equal(lease.locatorRevision, locator.locatorRevision);
 	assert.equal(lease.descriptor.readProfile, READ_PROFILE_LINKED_VIDEO_RANGE_V1);
-	assert.equal('path' in lease, false);
-	assert.equal('path' in lease.descriptor, false);
+	assert.ok(!('path' in lease));
+	assert.ok(!('path' in lease.descriptor));
 
 	await rename(selectedPath, admittedPath);
 	await writeFile(selectedPath, 'replacement');

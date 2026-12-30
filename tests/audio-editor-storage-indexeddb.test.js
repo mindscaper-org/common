@@ -194,7 +194,7 @@ test('IndexedDB derivative cache trimming deletes only reproducible derivative r
 
 	assert.equal(report.removedEntries, 1);
 	assert.equal(report.after.entries, 1);
-	assert.equal(report.after.bytes <= 9, true);
+	assert.ok(report.after.bytes <= 9);
 	assert.equal(report.satisfied, true);
 	for (const input of ['videoDerivatives', 'mediaAssets', 'projects']) {
 		assert.equal(indexedDB.recordCount(databaseName, input), 1);

@@ -295,8 +295,7 @@ test('unsupported targets and invalid runtime modules fail before IPC registrati
 });
 
 test('registration teardown waits the streaming helper despite an earlier IPC cleanup failure', async () => {
-	const childExit = deferred(); const ipcError = new Error('IPC cleanup failed'); let entered;
-	const enteredCleanup = new Promise((resolve) => { entered = resolve; }); let settled = false;
+	const childExit = deferred(); const ipcError = new Error('IPC cleanup failed'); const { promise: enteredCleanup, resolve: entered } = createTestDeferredResolution(); let settled = false;
 	const registration = await registerDesktopAudioCodecs({
 		channels: CHANNELS, handle() {}, removeHandler() {}, ownerFor: () => ({}),
 		externalFfmpegPreferences: externalPreferences(), platform: 'linux', architecture: 'x64',

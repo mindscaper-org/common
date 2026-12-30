@@ -62,8 +62,8 @@ test('audio delivery applies only the maintained whole-mix fallback and preserve
 		false,
 		'the video rendered fallback must not be composed into audio delivery',
 	);
-	assert.equal('videoRenderedFallback' in delivery, false);
-	assert.equal('videoEffectPlaybackBypass' in delivery, false);
+	assert.ok(!('videoRenderedFallback' in delivery));
+	assert.ok(!('videoEffectPlaybackBypass' in delivery));
 });
 
 test('audio delivery leaves available and bypass-only requirements unprojected', () => {

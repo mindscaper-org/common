@@ -22,7 +22,7 @@ test('M4A chapter preflight refuses region ends its start-only metadata cannot p
 		assert.throws(() => createExportPlan(admitted, { format: 'aac-m4a', embedLabelChapters: true, includeTail: false }),
 			/M4A.*chapter.*end|chapter.*end.*M4A/u);
 		const ordinary = createExportPlan(admitted, { format: 'aac-m4a', embedLabelChapters: false, includeTail: false });
-		assert.equal('embeddedChapters' in ordinary.encoding, false);
+		assert.ok(!('embeddedChapters' in ordinary.encoding));
 		const mp3 = createExportPlan(admitted, { format: 'mp3', embedLabelChapters: true, includeTail: false });
 		assert.equal(mp3.encoding.embeddedChapters?.[0]?.endFrame, spans[0][1]);
 	}

@@ -18,7 +18,7 @@ test('delay selection preserves validated speed and duration controls while reti
 	const normalized = normalizeAudioSelectionEffectParams('multi-tap-delay', { pitchMode: 'speed', duration: 'extend', pitchQuality: 'fast' }) as Record<string, unknown>;
 	assert.equal(normalized.pitchMode, 'speed');
 	assert.equal(normalized.duration, 'extend');
-	assert.equal('pitchQuality' in normalized, false);
+	assert.ok(!('pitchQuality' in normalized));
 	assert.throws(() => normalizeAudioSelectionEffectParams('multi-tap-delay', { pitchMode: 'moving-heads' }), /pitchMode/);
 	assert.throws(() => normalizeAudioSelectionEffectParams('multi-tap-delay', { duration: 'unknown' }), /duration/);
 });

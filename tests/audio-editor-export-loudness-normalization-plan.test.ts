@@ -38,7 +38,7 @@ test('the target rides on the plan, so no encoder ever receives a loudness flag'
 	const plan = createExportPlan(project(), { ...options, loudnessNormalization: 'ebu-r128' });
 	assert.deepEqual(plan.loudnessNormalization, { integratedLufs: -23, truePeakCeilingDb: -1 });
 	// The encoding settings the format encoder is handed must say nothing about it.
-	assert.equal('loudnessNormalization' in plan.encoding, false);
+	assert.ok(!('loudnessNormalization' in plan.encoding));
 });
 
 test('an explicit target survives the plan exactly as given', () => {
@@ -69,15 +69,15 @@ test('every format that can be delivered offline can be normalized identically',
 test('a preserve-mapped BWF plan retains authored 7.1 loudness semantics without carrying ADM', () => {
 	const authored = authoredSevenPointOneProject();
 	const plan = createExportPlan(authored, { ...options, format: 'bwf', measureLoudness: true });
-	assert.equal('adm' in plan, false, 'BWF does not embed the project ADM document');
+	assert.ok(!('adm' in plan), 'BWF does not embed the project ADM document');
 	assert.deepEqual(plan.loudnessChannelWeights, SEVEN_POINT_ONE_WEIGHTS);
 
 	const remapped = createExportPlan(authored, {
 		...options, format: 'bwf', channelMapping: 'stereo', measureLoudness: true,
 	});
-	assert.equal('loudnessChannelWeights' in remapped, false, 'a remap no longer has the authored bed order');
-	assert.equal('loudnessChannelWeights' in createExportPlan(project(), options), false);
-	assert.equal('loudnessChannelWeights' in createExportPlan(authored, { ...options, format: 'bwf' }), false);
+	assert.ok(!('loudnessChannelWeights' in remapped), 'a remap no longer has the authored bed order');
+	assert.ok(!('loudnessChannelWeights' in createExportPlan(project(), options)));
+	assert.ok(!('loudnessChannelWeights' in createExportPlan(authored, { ...options, format: 'bwf' })));
 });
 
 test('stems refuse normalization rather than drifting apart', () => {

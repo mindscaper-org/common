@@ -62,7 +62,7 @@ test('only an explicit file-load boundary marks a capacity failure for the promp
 	const corrupt = new Error('Invalid AUP4 database');
 	await assert.rejects(withWebFileLoadLimitContext(() => { throw corrupt; }), corrupt);
 	assert.equal(isWebFileLimitFailure(quota), true);
-	assert.equal(quota instanceof WebFileLoadLimitError, false);
+	assert.ok(!(quota instanceof WebFileLoadLimitError));
 });
 
 test('a large AUP4 whose OPFS import fails reports the browser memory limit', () => {

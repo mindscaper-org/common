@@ -12,6 +12,7 @@ import {
 	createAudioEditorController,
 	createMemoryEngine,
 } from './helpers/audio-editor-controller-harness.js';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 
 test('live project tabs retain independent history and cross-project clipboard source roots', async () => {
@@ -243,8 +244,7 @@ test('a read-only project automatically becomes writable after its competing loc
 });
 
 test('a queued project lock promotes the existing read-only controller without polling', async () => {
-	let resolveAvailable;
-	const available = new Promise((resolve) => { resolveAvailable = resolve; });
+	const { promise: available, resolve: resolveAvailable } = deferredResolution();
 	let lock;
 	const controller = createAudioEditorController(null, {
 		headless: true,

@@ -89,7 +89,7 @@ test('actual toolbar symbol choices preserve literal glyphs and their persisted 
 	let dialog = await editor(session);
 	assert.equal(button(session, 'VIDEO', dialog).textContent, '\uF4C2');
 	assert.equal(button(session, 'PAGE_LOCK', dialog).textContent, '\uF4C3');
-	assert.equal(dialog.querySelector('button[aria-label="NONE"]') === null, true);
+	assert.ok(dialog.querySelector('button[aria-label="NONE"]') === null);
 	await configure(session, dialog, 'Monitor undo', UNDO, 'DESKTOP_MONITOR');
 	assert.equal(button(session, 'DESKTOP_MONITOR', dialog).textContent, '\uF35E');
 	await save(session, dialog);
@@ -189,8 +189,8 @@ test('actual custom-button edits, visibility and removal retain exact durable id
 	assert.deepEqual(await storedButtons(session), []);
 	await session.reopen();
 	menu = await customization(session);
-	assert.equal(menu.querySelector('[role="checkbox"][aria-label="My redo"]') === null, true);
-	assert.equal(menu.querySelector('[role="menuitem"][aria-label="Edit My redo"]') === null, true);
+	assert.ok(menu.querySelector('[role="checkbox"][aria-label="My redo"]') === null);
+	assert.ok(menu.querySelector('[role="menuitem"][aria-label="Edit My redo"]') === null);
 	assert.deepEqual(await storedButtons(session), []);
 	dom.assertHealthy();
 });
@@ -231,9 +231,9 @@ test('actual shortcut preferences sort the full product inventory and omit nonas
 	assert.equal(groups[0]?.textContent, 'File');
 	assert.equal(preferences.querySelector('[data-shortcut-action]')?.getAttribute('data-shortcut-action'), 'file-new');
 	for (const action of ['snap-1-128', 'about-audacity']) {
-		assert.equal(preferences.querySelector(`[data-shortcut-action="${action}"]`) === null, true, action);
+		assert.ok(preferences.querySelector(`[data-shortcut-action="${action}"]`) === null, action);
 	}
-	assert.equal(preferences.querySelector('[data-shortcut-action*="%1"]') === null, true);
+	assert.ok(preferences.querySelector('[data-shortcut-action*="%1"]') === null);
 	assert.equal(preferences.querySelectorAll('[data-shortcut-action="snap-enabled"]').length, 1);
 	await choosePreference(dom, dom.element('[role="group"][aria-label="Sort commands"]', preferences), 'Alphabetical');
 	assert.equal(preferences.querySelectorAll('[data-shortcut-group]').length, 0);
@@ -242,6 +242,6 @@ test('actual shortcut preferences sort the full product inventory and omit nonas
 	assert.ok(labels.length > 0);
 	assert.ok(labels.every((value): value is string => typeof value === 'string'));
 	assert.deepEqual(labels, [...labels].sort((left, right) => left.localeCompare(right, 'en')));
-	assert.equal(preferences.querySelector('[data-shortcut-action="about-audacity"]') === null, true);
+	assert.ok(preferences.querySelector('[data-shortcut-action="about-audacity"]') === null);
 	dom.assertHealthy();
 });

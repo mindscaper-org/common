@@ -34,7 +34,7 @@ for (const kind of ['visual', 'finishing'] as const) for (const selected of [fal
 			}
 			assert.equal(picker.value, '');
 			assert.equal(effectivelyDisabled(removal), true);
-			assert.equal(picker.ownerDocument.activeElement === picker, true, 'removal keeps keyboard library access');
+			assert.ok(picker.ownerDocument.activeElement === picker, 'removal keeps keyboard library access');
 		} finally { await fixture.cleanup(); }
 	});
 }

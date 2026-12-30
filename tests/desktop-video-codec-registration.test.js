@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { registerDesktopVideoCodecs } from '../desktop/desktop-video-codec-registration.mjs';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 test('desktop video registration binds one main-owned service and owner-scoped IPC', async () => {
 	const channels = Object.fromEntries([
@@ -14,8 +15,7 @@ test('desktop video registration binds one main-owned service and owner-scoped I
 	const revoked = [];
 	let serviceDisposals = 0;
 	let ipcDisposals = 0;
-	let releaseDisposal;
-	const disposalBarrier = new Promise((resolve) => { releaseDisposal = resolve; });
+	const { promise: disposalBarrier, resolve: releaseDisposal } = deferredResolution();
 	const service = {
 		capabilities: async () => ({ schemaVersion: 1 }), revokeOwner: async () => false,
 		dispose: async () => { serviceDisposals += 1; await disposalBarrier; },

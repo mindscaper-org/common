@@ -36,9 +36,9 @@ test('annotation time publication preserves focused start and end control identi
 				? { ...annotation, startFrame: 48, timelineStartFrame: 48, durationFrames: 23_952 }
 				: { ...annotation, endFrame: 30_000, timelineEndFrame: 30_000, durationFrames: 29_952 };
 			await act(async () => { render(); });
-			assert.equal(dom.one(`[aria-label="${label}"]`) === control, true, 'a changed frame must not replace its editing control');
+			assert.ok(dom.one(`[aria-label="${label}"]`) === control, 'a changed frame must not replace its editing control');
 			assert.equal(control.isConnected, true);
-			assert.equal(document.activeElement === (control as unknown as Element), true);
+			assert.ok(document.activeElement === (control as unknown as Element));
 		}
 	} finally {
 		await act(async () => { root.unmount(); });

@@ -325,8 +325,8 @@ test('macro drafts are immutable settings-only chains with stable private IDs', 
 		{ id: 'invert-step', type: 'audacity-invert' },
 		{ id: 'effect-2', type: 'highpass' },
 	]);
-	assert.equal('context' in draft.effects[0], false);
-	assert.equal('state' in draft.effects[0], false);
+	assert.ok(!('context' in draft.effects[0]));
+	assert.ok(!('state' in draft.effects[0]));
 	assert.ok(draft.effects.every(({ enabled }) => enabled));
 	assert.ok(Object.isFrozen(draft));
 	assert.ok(Object.isFrozen(draft.effects));

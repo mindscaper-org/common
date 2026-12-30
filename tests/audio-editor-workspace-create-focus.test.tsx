@@ -42,7 +42,7 @@ for (const moved of [false, true]) test(`workspace creation completion respects 
 		await act(async () => { finish(); await pending; });
 		assert.equal(name.value, '');
 		assert.equal(create.hasAttribute('disabled'), true);
-		assert.equal(dom.container.ownerDocument.activeElement === (moved ? later : name), true);
+		assert.ok(dom.container.ownerDocument.activeElement === (moved ? later : name));
 	} finally {
 		finish();
 		await act(async () => { root.unmount(); });

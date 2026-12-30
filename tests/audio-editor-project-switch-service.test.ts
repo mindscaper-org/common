@@ -41,7 +41,7 @@ test('project activation resets scoped state and publishes only after sources ar
 	assert.ok(fixture.events.includes('save-now'));
 	assert.ok(fixture.events.includes('save-project:next-project') && !fixture.events.includes('maintain-opened:next-project'));
 	assert.equal(fixture.state.readOnly, false);
-	assert.equal(fixture.getTabMetadata(next.id)?.featureRequirementsReport != null, true);
+	assert.ok(fixture.getTabMetadata(next.id)?.featureRequirementsReport != null);
 	assert.equal(fixture.getTabMetadata(next.id)?.featureRequirementsAudioEffectPlaybackBypass, null);
 	assert.equal(nativeSave.signal.aborted, true);
 	assert.ok(playbackApply.signal.aborted && playbackApply.signal.reason instanceof DOMException && playbackApply.signal.reason.name === 'AbortError'); assert.equal(linkedVideoRelink.signal.aborted, true);

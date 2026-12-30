@@ -83,12 +83,12 @@ test('actual menus retain literal capability inventories, visibility glyphs and 
 	assert.equal(checked('RMS in waveform'), 'false');
 	assert.equal(eye('RMS in waveform')?.textContent, '\uEF54');
 	for (const label of ['Fade shape handles', 'Clipping in waveform', 'Master track', 'Markers', 'Status bar']) assert.ok(eye(label));
-	assert.equal(eye('Enable multi-track recording') === null, true);
+	assert.ok(eye('Enable multi-track recording') === null);
 	current = await menu(session, 'Window');
 	for (const label of ['Project bin', 'Video preview', 'Effects']) assert.ok(eye(label));
 	assert.equal(items(current).some(node => itemLabel(node) === 'Tracks panel'), false);
 	current = await menu(session, 'View', ['Snapping']);
-	assert.equal(eye('Snap to grid') === null, true);
+	assert.ok(eye('Snap to grid') === null);
 	await dom.key(current, 'Escape');
 	await dom.key(dom.element('[data-application-menubar] [role="menuitem"]'), 'Escape');
 

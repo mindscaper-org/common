@@ -50,7 +50,7 @@ for (const key of ['Escape', 'Enter']) test(`the frequency flyout retains native
 		assert.equal(claimed, 0);
 		assert.deepEqual(changes, [], 'native composition cannot publish its unfinished frequency');
 		assert.equal(input.value, '2e3');
-		assert.equal(dom.container.ownerDocument.activeElement === input, true);
+		assert.ok(dom.container.ownerDocument.activeElement === input);
 		await act(async () => { reactProps(field).onKeyDown({ key: 'Enter', nativeEvent: { isComposing: false } }); });
 		assert.deepEqual(changes, [2000]);
 	} finally {

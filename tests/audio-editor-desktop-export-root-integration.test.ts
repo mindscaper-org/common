@@ -87,7 +87,7 @@ async function fixture(context: TestContext, mode: Mode, options: { video?: bool
 	};
 	const available = async () => {
 		await dom.wait(() => !button('Export', dialog).disabled, 'the actual chosen format becomes exportable');
-		assert.equal(dom.document.querySelector('[role="alertdialog"]') === null, true);
+		assert.ok(dom.document.querySelector('[role="alertdialog"]') === null);
 	};
 	const healthy = () => { assert.deepEqual(requests, [], 'capability selection never starts an export'); dom.assertHealthy(); };
 	return { dom, dialog, state, button, choose, problem, available, healthy };
@@ -177,7 +177,7 @@ test('real sample-rate drafts suppress capability interruptions until blur and a
 	const input = value.dom.element('[data-export-field="sampleRate"] input', value.dialog);
 	assert.ok(input instanceof value.dom.window.HTMLInputElement);
 	await value.dom.setValue(input, ''); await value.dom.setValue(input, '96000');
-	assert.equal(value.dom.document.querySelector('[role="alertdialog"]') === null, true);
+	assert.ok(value.dom.document.querySelector('[role="alertdialog"]') === null);
 	await value.dom.react.act(async () => { input.blur(); });
 	const problem = await value.problem('MP3 export unavailable'); assert.match(problem.textContent ?? '', /96000 Hz/u);
 	await value.dom.click(value.button('Close', problem));
@@ -187,7 +187,7 @@ test('real sample-rate drafts suppress capability interruptions until blur and a
 
 test('real desktop chapter opt in survives MP3 to M4A and hides for split stems', async context => {
 	const value = await fixture(context, 'available');
-	assert.equal(value.dialog.querySelector('[data-export-field="embedLabelChapters"]') !== null, true);
+	assert.ok(value.dialog.querySelector('[data-export-field="embedLabelChapters"]') !== null);
 	await value.choose('format', 'MP3'); await value.available();
 	const checkbox = value.dom.element('[data-export-field="embedLabelChapters"] [role="checkbox"]', value.dialog);
 	assert.equal(checkbox.getAttribute('aria-checked'), 'false');
@@ -195,5 +195,5 @@ test('real desktop chapter opt in survives MP3 to M4A and hides for split stems'
 	await value.choose('format', 'AAC'); await value.available();
 	assert.equal(value.dom.element('[data-export-field="embedLabelChapters"] [role="checkbox"]', value.dialog).getAttribute('aria-checked'), 'true');
 	await value.choose('output', 'Individual stems (split by tracks)');
-	assert.equal(value.dialog.querySelector('[data-export-field="embedLabelChapters"]') === null, true); value.healthy();
+	assert.ok(value.dialog.querySelector('[data-export-field="embedLabelChapters"]') === null); value.healthy();
 });

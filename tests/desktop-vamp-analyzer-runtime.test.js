@@ -3,6 +3,7 @@
 import assert from 'node:assert/strict';
 import { registerHooks } from 'node:module';
 import test from 'node:test';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 registerHooks({
 	resolve(specifier, context, nextResolve) {
@@ -46,8 +47,7 @@ function harness({ isEnabled = () => true, deferredOpen = false } = {}) {
 		rebind: async () => false,
 		capture: async (registry) => { persisted.push(registry.describe()); },
 	};
-	let releaseOpen;
-	const openGate = new Promise((resolve) => { releaseOpen = resolve; });
+	const { promise: openGate, resolve: releaseOpen } = deferredResolution();
 	const runtime = createDesktopVampAnalyzerRuntime({
 		supervisor: {
 			runJob: async () => ({ format: 'vamp', status: 'scanned', detail: '', libraries: [observation()] }),

@@ -63,7 +63,7 @@ for (const target of ['drawer-toggle', 'other-toggle', 'panel-field', 'workspace
 
 			focusOpenedWorkspacePanel(panel as unknown as HTMLElement, openingFocus);
 
-			assert.equal(owner.activeElement === (target === 'drawer-toggle' ? panel : next), true);
+			assert.ok(owner.activeElement === (target === 'drawer-toggle' ? panel : next));
 		} finally {
 			dom.restore();
 		}

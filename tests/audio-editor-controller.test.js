@@ -569,13 +569,13 @@ test('controller waits for first clip caches, refreshes stale playback, exports 
 	assert.equal(cache.resolveCalls.length, 2);
 	staleGate.resolve();
 	await waitFor(() => engine.appliedProjects.length > applyCount);
-	assert.equal(cache.getCommitted('cache-updated')?.audioBuffer != null, true);
+	assert.ok(cache.getCommitted('cache-updated')?.audioBuffer != null);
 	controller.actions.transport.playPause();
 
 	const output = await controller.actions.export.start({ format: 'wav', bitDepth: 16, includeTail: false });
 	assert.equal(output?.mimeType, 'audio/wav');
-	assert.equal(cache.prepareCalls.length > 0, true, 'offline export requests the exact committed revision');
-	assert.equal(renderEngines.length > 0, true);
+	assert.ok(cache.prepareCalls.length > 0, 'offline export requests the exact committed revision');
+	assert.ok(renderEngines.length > 0);
 	assert.equal(renderEngines.every((renderEngine) => renderEngine.sourceResolver === cache.sourceResolver), true);
 
 	await controller.actions.project.save();

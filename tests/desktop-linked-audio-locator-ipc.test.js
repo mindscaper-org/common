@@ -32,7 +32,7 @@ test('linked-audio IPC chooses supported uncompressed originals and returns path
 	}]);
 	assert.deepEqual(result, locator());
 	assert.equal(Object.isFrozen(result), true);
-	assert.equal('path' in result, false);
+	assert.ok(!('path' in result));
 
 	for (const path of [
 		process.platform === 'win32' ? 'C:\\media\\selected.mp3' : '/media/selected.mp3',
@@ -84,7 +84,7 @@ test('linked-audio IPC loads only materialized WAV descriptors through the audio
 	assert.deepEqual(result, fixture.loaded);
 	assert.equal(Object.isFrozen(result), true);
 	assert.equal(Object.isFrozen(result.descriptor), true);
-	assert.equal('path' in result.descriptor, false);
+	assert.ok(!('path' in result.descriptor));
 	assert.equal(fixture.storeCalls.some(({ method }) => method === 'leaseRange'), false);
 });
 

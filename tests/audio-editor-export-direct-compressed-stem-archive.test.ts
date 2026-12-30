@@ -101,7 +101,7 @@ test('compressed stem entry acceptance grows with raw render payload above its f
 	assert.ok(contract);
 	assert.ok(plan.outputBytesPerRender > DIRECT_COMPRESSED_STEM_MINIMUM_ENTRY_BYTES);
 	assert.equal(contract.entryMaximumByteLength, plan.outputBytesPerRender);
-	assert.equal(contract.maximumZip32.localByteLength > plan.outputBytesPerRender * 2, true);
+	assert.ok(contract.maximumZip32.localByteLength > plan.outputBytesPerRender * 2);
 });
 
 test('offline compressed entry acceptance follows its input-width staging payload', () => {

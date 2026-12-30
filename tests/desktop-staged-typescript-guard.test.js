@@ -176,7 +176,7 @@ async function assertSoundscaperLinkedAudioRuntime(applicationDesktopRoot, tempo
 		const choice = await handlers.get(IPC.chooseLinkedAudioOriginal)({});
 		assert.equal(choice.name, 'selected.bw64');
 		assert.equal(choice.mimeType, 'audio/bw64');
-		assert.equal('path' in choice, false);
+		assert.ok(!('path' in choice));
 		const request = { locatorId: choice.locatorId, expectedRevision: choice.locatorRevision, range: true };
 		const reference = { kind: 'audio', locatorId: choice.locatorId, locatorRevision: choice.locatorRevision };
 		await first.dispose();

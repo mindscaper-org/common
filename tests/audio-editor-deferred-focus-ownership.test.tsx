@@ -45,7 +45,7 @@ for (const modal of [false, true]) for (const transfer of ['unchanged', 'workspa
 			await act(async () => { frames.flush(); });
 			const expected = transfer === 'dialog' ? '[data-chosen]'
 				: transfer === 'workspace' && !modal ? '[data-workspace-control]' : '[role="dialog"]';
-			assert.equal(dom.container.ownerDocument.activeElement === dom.one(expected), true);
+			assert.ok(dom.container.ownerDocument.activeElement === dom.one(expected));
 		} finally {
 			await act(async () => { root.unmount(); });
 			dom.restore(); restoreActEnvironment();
@@ -62,7 +62,7 @@ test('a deferred panel opening preserves focus handed to a different workspace c
 		opener.focus(); const initialFocus = document.activeElement;
 		next.focus();
 		focusOpenedWorkspacePanel(panel as unknown as HTMLElement, initialFocus);
-		assert.equal(owner.activeElement === next, true);
+		assert.ok(owner.activeElement === next);
 	} finally { dom.restore(); }
 });
 
@@ -83,6 +83,6 @@ for (const transfer of [false, true]) test(`a deferred panel remount ${transfer 
 		}, 'effects', old);
 		if (transfer) next.focus();
 		frames.flush();
-		assert.equal(owner.activeElement === (transfer ? next : replacement), true);
+		assert.ok(owner.activeElement === (transfer ? next : replacement));
 	} finally { dom.restore(); }
 });

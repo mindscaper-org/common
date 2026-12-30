@@ -76,14 +76,14 @@ test('the helper probe bridge refuses malformed completions from main', async ()
 	const failed = await loadPreload([{ status: 'failed', code: 'helper-disabled', message: 'x'.repeat(5_000) }]);
 	const completion = await failed.bridge.awaitVideoSourceProbe({ probeId: PROBE_ID });
 	assert.equal(completion.code, 'helper-disabled');
-	assert.equal(completion.message.length <= 2_048, true, 'failure messages are truncated');
+	assert.ok(completion.message.length <= 2_048, 'failure messages are truncated');
 });
 
 test('the helper probe availability report is reduced to two booleans', async () => {
 	const fixture = await loadPreload([{ enabled: 1, quarantined: 'yes', secret: true }]);
 	const availability = await fixture.bridge.probeHelperAvailability();
 	assert.deepEqual({ ...availability }, { enabled: false, quarantined: false });
-	assert.equal('secret' in availability, false);
+	assert.ok(!('secret' in availability));
 });
 
 test('the native-audio setter validates its acknowledgement with its own contract error', async () => {

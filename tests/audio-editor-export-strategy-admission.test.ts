@@ -103,7 +103,7 @@ test('export planning preserves the earlier mobile threshold and reason', () => 
 	assert.equal(plan.outputBytesPerRender, 97 * MIB);
 	assert.equal(plan.render.strategy, 'realtime-stream');
 	assert.equal(plan.render.reason, 'output-memory');
-	assert.equal('offlineRenderAdmission' in plan.render, false);
+	assert.ok(!('offlineRenderAdmission' in plan.render));
 });
 
 test('export admission uses project render rate and width before encode conversion', () => {

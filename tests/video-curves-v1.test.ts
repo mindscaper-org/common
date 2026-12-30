@@ -120,7 +120,7 @@ for (const [type, params, first] of [
 	assert.equal(outputs.length, 1); assert.equal(outputs[0][0], first); assert.equal(lookups.length, 1);
 	queueMicrotask(() => { stop.abort(reason); }); await Promise.resolve(); await Promise.resolve();
 	assert.equal(settled, false); assert.equal(consumed, 0);
-	const failure = await observed; assert.equal(failure.rejected, true); assert.equal(failure.reason === reason, true);
+	const failure = await observed; assert.equal(failure.rejected, true); assert.ok(failure.reason === reason);
 	assert.equal(inspections, 0); assert.equal(consumed, 0);
 	assert.equal(outputs[0].every(byte => byte === 0), true); assert.equal(lookups[0].every(byte => byte === 0), true);
 	assert.equal(pixels.every(byte => byte === 64), true);

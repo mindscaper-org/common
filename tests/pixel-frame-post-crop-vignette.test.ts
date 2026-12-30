@@ -60,7 +60,7 @@ test('opaque caller cancellation joins held delivery and wipes output without pr
 	},{limits});
 	const observed=work.then(()=>({failed:false,reason:undefined as unknown}),(error:unknown)=>({failed:true,reason:error}));
 	await entered.promise;stop.abort(reason);assert.equal(await remainsPending(work),true);release.resolve();const result=await observed;
-	assert.equal(result.failed,true);assert.equal(result.reason===reason,true);assert.equal(traps,0);assert.ok(borrowed?.every(n=>n===0));assert.deepEqual([...pixels],[7,19,233,127]);
+	assert.equal(result.failed,true);assert.ok(result.reason===reason);assert.equal(traps,0);assert.ok(borrowed?.every(n=>n===0));assert.deepEqual([...pixels],[7,19,233,127]);
 });
 
 test('consumer failure retires the captured buffer and an already aborted signal allocates no delivery',async()=>{

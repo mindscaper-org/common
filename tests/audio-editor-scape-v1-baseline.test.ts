@@ -130,7 +130,7 @@ test('baseline binary payloads decode only for the current project family', () =
 	const foreign = parseScapeProjectDocument(encoded, {
 		currentProjectSchemaFamily: 'soundscaper',
 	}) as { opaqueExtensions: { bytes: unknown } };
-	assert.equal(foreign.opaqueExtensions.bytes instanceof Uint8Array, false);
+	assert.ok(!(foreign.opaqueExtensions.bytes instanceof Uint8Array));
 });
 
 test('inspection validates manifest/root identity and makes known foreign and future tuples opaque', async () => {

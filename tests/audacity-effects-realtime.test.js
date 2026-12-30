@@ -45,7 +45,7 @@ function maximumDifference(left, right) {
 
 function assertFiniteChannels(channels, expectedLength) {
 	for (const channel of channels) {
-		assert.equal(channel instanceof Float32Array, true);
+		assert.ok(channel instanceof Float32Array);
 		assert.equal(channel.length, expectedLength);
 		assert.equal(channel.every(Number.isFinite), true);
 	}

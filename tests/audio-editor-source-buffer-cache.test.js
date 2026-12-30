@@ -22,7 +22,7 @@ test('source buffer cache accounts for Float32 planar PCM bytes', () => {
 	assert.equal(cache.byteLength, 900);
 	assert.equal(cache.size, 2);
 	assert.deepEqual([...cache.entries()], [['stereo', stereo], ['mono', mono]]);
-	assert.equal(cache instanceof Map, true);
+	assert.ok(cache instanceof Map);
 	assert.deepEqual(new Map(cache), new Map([['stereo', stereo], ['mono', mono]]));
 });
 

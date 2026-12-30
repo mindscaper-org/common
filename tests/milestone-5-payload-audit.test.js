@@ -22,7 +22,7 @@ test('Milestone 5 payload audit authenticates all twenty exact target rows', asy
 	]);
 	assert.equal(audit.schemaVersion, 3);
 	assert.equal(Object.keys(audit.inputDigests).length, 4);
-	assert.equal('reviewPolicy' in audit, false);
+	assert.ok(!('reviewPolicy' in audit));
 	assert.ok(audit.rows.every((row) => row.verified === (row.buildStatus === 'built')));
 	assert.ok(audit.rows.every((row) => !('productionReadiness' in row)));
 	assert.equal(isAuditedMilestone5Payloads(structuredClone(audit)), false);
@@ -59,7 +59,7 @@ test('professional and Framescaper build bytes are audited from their payload de
 		for (const input of ['status', 'automatedReady', 'automatedEvidenceSha256', 'payloadEvidence']) {
 			assert.equal(Object.hasOwn(built, input), false);
 		}
-		assert.equal('productionReadiness' in built, false);
+		assert.ok(!('productionReadiness' in built));
 
 		const changedPayload = createMilestone5PayloadAuditRow({
 			product,

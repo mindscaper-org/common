@@ -38,8 +38,8 @@ test('a command step keeps only the parameters it was given', () => {
 		command: 'SelectTime',
 		params: { start: 1.5 },
 	});
-	assert.equal('end' in step.params, false);
-	assert.equal('relativeTo' in step.params, false);
+	assert.ok(!('end' in step.params));
+	assert.ok(!('relativeTo' in step.params));
 	assert.ok(Object.isFrozen(step) && Object.isFrozen(step.params));
 });
 

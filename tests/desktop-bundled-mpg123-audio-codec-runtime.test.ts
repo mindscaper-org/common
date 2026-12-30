@@ -32,7 +32,7 @@ test('the exact mpg123 artifact gates MP3 and MP2 decoding on all five targets',
 		assert.equal(runtime.provider.implementation, 'libmpg123-wasm-feed-f32');
 		assert.match(runtime.provider.capabilityGeneration, new RegExp(BUNDLED_MPG123_WASM_SHA256, 'u'));
 	}
-	assert.equal(BUNDLED_MPG123_WASM_BYTE_LENGTH > 0, true);
+	assert.ok(BUNDLED_MPG123_WASM_BYTE_LENGTH > 0);
 	assert.equal(await loadBundledMpg123AudioCodecRuntime({
 		target: 'win-x64', readPayload: async () => new Uint8Array(BUNDLED_MPG123_WASM_BYTE_LENGTH),
 	}), null);

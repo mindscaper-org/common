@@ -148,7 +148,7 @@ test('an explicit legacy graph selection cannot be replaced by parallel admissio
 		return { abortController: new AbortController() } as ProjectGraph;
 	});
 	const graph = buildPlaybackGraph(engine, context.destination as unknown as AudioNode, 0);
-	assert.equal(graph instanceof Promise, false);
+	assert.ok(!(graph instanceof Promise));
 	assert.ok(graph);
 	assert.equal(preparations, 0);
 	assert.match(readParallelStackStatus(engine).reason ?? '', /production V21 mixer graph/);

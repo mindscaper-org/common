@@ -191,9 +191,8 @@ test('markers a format cannot carry are reported as omitted, not silently droppe
 	assert.equal(omitted?.disposition, 'omitted');
 	assert.equal(omitted.severity, 'warning');
 	assert.deepEqual(omitted.data, { markers: 1, format: 'mp3' });
-	assert.equal(
+	assert.ok(
 		countUnreportedDeliveryConversions(markedPlan('mp3'), source, { items: [] }) > 0,
-		true,
 		'and a report that never mentioned it would not pass the gate',
 	);
 

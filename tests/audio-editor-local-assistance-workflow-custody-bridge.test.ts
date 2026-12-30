@@ -54,7 +54,7 @@ test('renderer workflow custody hashes Blobs and correlates main-minted slot han
 		workflowId: 'enhance-dialogue', stageId: 'enhance-dialogue', slotId: 'enhanced-audio',
 		maximumByteLength: 4096 });
 	assert.equal(reserved.custody.maximumByteLength, 4096);
-	assert.equal((calls[0] as { bytes?: unknown }).bytes instanceof Blob, true);
+	assert.ok((calls[0] as { bytes?: unknown }).bytes instanceof Blob);
 	assert.equal(released, 1);
 	assert.doesNotMatch(JSON.stringify(calls), /path|private/iu);
 	assert.equal(await bridge.custody.release(WORKFLOW_JOB_ID), true);

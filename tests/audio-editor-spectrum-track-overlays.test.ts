@@ -73,7 +73,7 @@ test('changing selected tracks invalidates the overlay cache without a document 
 	f.select(['high']);
 	const report = await f.service.repeatLast();
 	assert.ok(report && typeof report === 'object');
-	assert.equal('tracks' in report, false, 'single-track selections keep the ordinary spectrum');
+	assert.ok(!('tracks' in report), 'single-track selections keep the ordinary spectrum');
 	assert.equal(f.rendered.length, 4);
 });
 
@@ -81,7 +81,7 @@ test('explicit track scope keeps its single isolated spectrum', async () => {
 	const f = fixture();
 	const report = await f.service.plotSpectrum('track');
 	assert.ok(report && typeof report === 'object');
-	assert.equal('tracks' in report, false);
+	assert.ok(!('tracks' in report));
 	assert.deepEqual(f.rendered, [{ scope: 'track', trackId: 'unselected' }]);
 });
 

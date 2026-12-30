@@ -110,10 +110,10 @@ test('native cancellation remains opaque, avoids signal shadows and joins the he
 	void work.then(() => { settled = true; }, () => { settled = true; }); await Promise.resolve();
 	assert.equal(settled, false); gate.release();
 	const rejected = await work.then(() => ({ rejected: false, reason: undefined as unknown }), error => ({ rejected: true, reason: error as unknown }));
-	assert.equal(rejected.rejected, true); assert.equal(rejected.reason === reason, true);
+	assert.equal(rejected.rejected, true); assert.ok(rejected.reason === reason);
 	assert.equal(reads, 0); assert.equal(output?.every(byte => byte === 0), true);
 	const stopped = await render([], frame(), controller.signal).then(() => ({ reason: undefined as unknown }), error => ({ reason: error as unknown }));
-	assert.equal(stopped.reason === reason, true); assert.equal(reads, 0);
+	assert.ok(stopped.reason === reason); assert.equal(reads, 0);
 });
 
 test('large frames yield a real task and cancellation stops before publishing output', async () => {

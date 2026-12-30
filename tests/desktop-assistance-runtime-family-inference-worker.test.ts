@@ -85,7 +85,7 @@ test('adapter failures become a strict typed error without exposing paths or a s
 	assert.equal(message.error.code, 'ADAPTER_UNAVAILABLE');
 	assert.ok(Buffer.byteLength(message.error.message) <= 2_048);
 	assert.equal(message.error.message.includes('/private/input'), false);
-	assert.equal('stack' in message, false);
+	assert.ok(!('stack' in message));
 });
 
 test('foreign descriptor identity fails closed before invoking any runner', async () => {

@@ -33,7 +33,7 @@ test('native cancellation joins a held consumer and never reads opaque reasons o
 	void work.then(() => { settled = true; }, () => { settled = true; }); await Promise.resolve(); stop.abort(reason); await Promise.resolve();
 	assert.equal(settled, false); gate.release();
 	const result = await work.then(() => ({ failed: false, reason: undefined as unknown }), error => ({ failed: true, reason: error as unknown }));
-	assert.equal(result.failed, true); assert.equal(result.reason === reason, true); assert.equal(reads, 0); assert.ok(output?.every(byte => byte === 0));
+	assert.equal(result.failed, true); assert.ok(result.reason === reason); assert.equal(reads, 0); assert.ok(output?.every(byte => byte === 0));
 });
 
 test('noise reduction yields to native cancellation before delivery and retains the caller source', async () => {
@@ -82,6 +82,6 @@ test('failure of the second allocation wipes the owned snapshot and preserves th
 	try { result = await withNoiseReductionPixelFrameV1({ frame: source, effect: effect() }, () => assert.fail('No delivery after allocation failure'), { limits })
 		.then(() => ({ failed: false, reason: undefined }), error => ({ failed: true, reason: error as unknown })); }
 	finally { globalThis.Uint8Array = Native; }
-	assert.equal(result.failed, true); assert.equal(result.reason === failure, true); assert.equal(reads, 0); assert.equal(copied, 2);
+	assert.equal(result.failed, true); assert.ok(result.reason === failure); assert.equal(reads, 0); assert.equal(copied, 2);
 	assert.ok(snapshot); assert.ok(snapshot.every(byte => byte === 0)); assert.deepEqual([...source.pixels], [40,40,40,255,100,100,100,255,160,160,160,255]);
 });

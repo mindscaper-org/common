@@ -40,7 +40,7 @@ test('unaffected spreadsheet rows skip cell renders while focus, checkbox and dr
 	try {
 		await act(async () => root.render(<Harness revision={0} />)); const work = reads;
 		for (let revision = 1; revision <= 30; revision++) await act(async () => root.render(<Harness revision={revision} />)); assert.equal(reads, work);
-		index.focus(0, 0, true); assert.equal(dom.container.ownerDocument.activeElement === dom.one('[data-column="name"]'), true);
+		index.focus(0, 0, true); assert.ok(dom.container.ownerDocument.activeElement === dom.one('[data-column="name"]'));
 		const mounted = registrations;
 		activeColumn = 0; await act(async () => root.render(<Harness revision={31} />)); assert.equal(reactProps(dom.one('[data-column="name"]')).tabIndex, 0);
 		assert.equal(registrations, mounted, 'moving focus does not detach or re-register cells');
@@ -74,7 +74,7 @@ test('the production spreadsheet uses direct cell focus and dispatches retained 
 		const table = dom.one('table'); table.querySelector = () => { throw new Error('Grid navigation traversed the table.'); };
 		const cell = dom.one('[data-column="name"]');
 		await act(async () => { reactProps(cell).onMouseDown({ button: 0, target: {}, shiftKey: false, preventDefault() {} }); });
-		assert.equal(dom.container.ownerDocument.activeElement === cell, true);
+		assert.ok(dom.container.ownerDocument.activeElement === cell);
 		await act(async () => root.render(<ClipSpreadsheetPanel controller={controller('current')} snapshot={{ project }} copy={ENGLISH_COPY} />));
 		await act(async () => { reactProps(table).onKeyDown({ key: 'F2', code: 'F2', target: {}, preventDefault() {}, stopPropagation() {} }); });
 		const input = dom.one('[aria-label="Name"]'); assert.equal(selectCalls, 1);

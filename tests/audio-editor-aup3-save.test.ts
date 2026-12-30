@@ -75,7 +75,7 @@ test('AUP3 export creates a fresh legacy-target database and publishes an .aup3 
 			useFileSystemAccess: false,
 		});
 
-		assert.equal('cancelled' in result, false);
+		assert.ok(!('cancelled' in result));
 		if ('cancelled' in result) assert.fail('The AUP3 save was unexpectedly cancelled.');
 		assert.equal(savedFiles.length, 1);
 		assert.equal(savedFiles[0]?.suggestedName, 'legacy-copy.aup3');

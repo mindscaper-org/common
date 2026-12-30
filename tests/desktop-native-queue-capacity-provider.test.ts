@@ -113,7 +113,7 @@ test('the production sampler uses real bounded host and scratch-volume observati
 		snapshot.volumeFreeBytes,
 		snapshot.reservedFreeBytes,
 	]) assert.equal(isSafeIntegerInRange(value, 0), true);
-	assert.equal(snapshot.availableCpuCores >= 1, true);
+	assert.ok(snapshot.availableCpuCores >= 1);
 	assert.deepEqual(snapshot.busyHardwareBackends, []);
 });
 

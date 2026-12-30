@@ -69,7 +69,7 @@ test('canary decodes embedded MP3 through the supervised runner and binds an exa
 			assert.equal(decodeRequest.channelCount, null);
 			assert.equal(createHash('sha256').update(decodeRequest.input).digest('hex'),
 				OPERATING_SYSTEM_MP3_CANARY_SHA256);
-			assert.equal(options?.signal instanceof AbortSignal, true);
+			assert.ok(options?.signal instanceof AbortSignal);
 			return {
 				status: 'executed', output,
 				decodedGeometry: { sampleRate: 48_000, channelCount: 2, frameCount: 2 },
@@ -136,7 +136,7 @@ test('canary encodes deterministic float PCM and verifies exact AAC-LC M4A outpu
 			assert.equal(encodeRequest.input.byteLength, 16_384);
 			assert.equal(createHash('sha256').update(encodeRequest.input).digest('hex'),
 				OPERATING_SYSTEM_AAC_M4A_ENCODE_CANARY_SHA256);
-			assert.equal(options?.signal instanceof AbortSignal, true);
+			assert.ok(options?.signal instanceof AbortSignal);
 			return { status: 'executed', output };
 		},
 	};

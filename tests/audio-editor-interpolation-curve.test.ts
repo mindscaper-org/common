@@ -420,7 +420,7 @@ test('non-exact inversion at the maximum-safe endpoint never creates an unsafe s
 	if (occurrence.kind !== 'bracket') return;
 	assert.equal(Number.isSafeInteger(occurrence.lower.num), true);
 	assert.equal(Number.isSafeInteger(occurrence.upper.num), true);
-	assert.equal(occurrence.upper.num <= maximum, true);
+	assert.ok(occurrence.upper.num <= maximum);
 	assert.equal(occurrence.upper.num - occurrence.lower.num, 1);
 });
 

@@ -81,6 +81,6 @@ test('Photo Grain consumer scope joins opaque native cancellation before retirin
 	});
 	const observed=pending.then(()=>({rejected:false,reason:undefined as unknown}),(error:unknown)=>({rejected:true,reason:error}));
 	await entered.promise; stop.abort(reason); assert.equal(await remainsPending(pending),true); assert.ok(borrowed?.some(byte=>byte!==0)); release.resolve();
-	const result=await observed; assert.equal(result.rejected,true); assert.equal(result.reason===reason,true); assert.equal(traps,0);
+	const result=await observed; assert.equal(result.rejected,true); assert.ok(result.reason===reason); assert.equal(traps,0);
 	assert.ok(borrowed?.every(byte=>byte===0)); assert.deepEqual([...pixels],[...source()]);
 });

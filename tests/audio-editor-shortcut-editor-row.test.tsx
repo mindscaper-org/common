@@ -166,7 +166,7 @@ test('pressing an extra mouse button captures its chord and keeps focus on the s
 			});
 		});
 		assert.equal(field.value, 'Ctrl+Shift+Mouse5');
-		assert.equal(dom.container.ownerDocument.activeElement === field, true);
+		assert.ok(dom.container.ownerDocument.activeElement === field);
 		assert.equal(prevented, 1, 'capture suppresses the mouse button browser action');
 		assert.equal(stopped, 1, 'capture stays inside the shortcut editor');
 		await act(async () => { reactProps(dom.one('.button')).onClick?.({}); });

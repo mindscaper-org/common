@@ -16,7 +16,7 @@ import {
 	type ExternalFfmpegVideoSpawn,
 } from '../desktop/external-ffmpeg-video-operation-service.ts';
 import type { ExternalFfmpegVideoVerifier } from '../desktop/external-ffmpeg-video-verified-capabilities.ts';
-import { waitFor } from './helpers/async-test-control.ts';
+import { deferredSignal, waitFor } from './helpers/async-test-control.ts';
 
 const HASH_A = 'a'.repeat(64);
 const HASH_B = 'b'.repeat(64);
@@ -217,8 +217,7 @@ test('video service reserves input close while its private stream is finishing',
 test('video service cancellation terminates the child and owner revocation drains the session', async () => {
 	const root = await mkdtemp(join(tmpdir(), 'soundscaper-video-service-cancel-'));
 	let killed = 0;
-	let markSpawned!: () => void;
-	const spawned = new Promise<void>((resolve) => { markSpawned = resolve; });
+	const { promise: spawned, resolve: markSpawned } = deferredSignal();
 	const spawn: ExternalFfmpegVideoSpawn = () => {
 		const child = fakeChild(new PassThrough(), null);
 		child.kill = () => { killed += 1; queueMicrotask(() => child.emit('close', null, 'SIGTERM')); return true; };
@@ -362,8 +361,7 @@ test('video service coalesces verification, reruns it for a new admission, and g
 
 test('video service reserves owner capacity while asynchronous verification is pending', async () => {
 	const root = await mkdtemp(join(tmpdir(), 'soundscaper-video-service-concurrent-begin-'));
-	let release!: () => void;
-	const verificationReady = new Promise<void>((resolve) => { release = resolve; });
+	const { promise: verificationReady, resolve: release } = deferredSignal();
 	const fixture = serviceFixture(root, () => fakeChild(new PassThrough(), null), {
 		verify: async (value) => {
 			await verificationReady;
@@ -384,8 +382,7 @@ test('video service reserves owner capacity while asynchronous verification is p
 
 test('an identical rescan admission cannot inherit in-flight verification authority', async () => {
 	const root = await mkdtemp(join(tmpdir(), 'soundscaper-video-service-rescan-identity-'));
-	let release!: () => void;
-	const verificationReady = new Promise<void>((resolve) => { release = resolve; });
+	const { promise: verificationReady, resolve: release } = deferredSignal();
 	let calls = 0;
 	const fixture = serviceFixture(root, () => fakeChild(new PassThrough(), null), {
 		verify: async (value) => {
@@ -409,8 +406,7 @@ test('an identical rescan admission cannot inherit in-flight verification author
 
 test('owner revocation cancels and drains a begin that is awaiting verification', async () => {
 	const root = await mkdtemp(join(tmpdir(), 'soundscaper-video-service-revoke-begin-'));
-	let release!: () => void;
-	const verificationReady = new Promise<void>((resolve) => { release = resolve; });
+	const { promise: verificationReady, resolve: release } = deferredSignal();
 	const fixture = serviceFixture(root, () => fakeChild(new PassThrough(), null), {
 		verify: async (value) => {
 			await verificationReady;
@@ -436,8 +432,7 @@ test('service disposal aborts and drains an in-flight real verification child', 
 	const root = await mkdtemp(join(tmpdir(), 'soundscaper-video-service-dispose-verification-'));
 	const child = { current: null as FakeChild | null };
 	let killed = 0;
-	let markSpawned!: () => void;
-	const spawned = new Promise<void>((resolve) => { markSpawned = resolve; });
+	const { promise: spawned, resolve: markSpawned } = deferredSignal();
 	const fixture = serviceFixture(root, () => {
 		child.current = fakeChild(new PassThrough(), new PassThrough());
 		child.current.kill = () => { killed += 1; return true; };

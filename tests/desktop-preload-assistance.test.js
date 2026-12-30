@@ -29,8 +29,8 @@ test('the assistance bridge sanitizes status in both directions', async () => {
 	const status = await fixture.bridge.listAssistanceModels();
 
 	assert.deepEqual(fixture.invocations, [['soundscaper:v1:assistance:list', undefined]]);
-	assert.equal('secretPath' in status, false, 'unknown fields never reach the renderer');
-	assert.equal('modelsDirectory' in status, false, 'the configured store remains main-process-only');
+	assert.ok(!('secretPath' in status), 'unknown fields never reach the renderer');
+	assert.ok(!('modelsDirectory' in status), 'the configured store remains main-process-only');
 	assert.equal(Object.isFrozen(status), true);
 	assert.equal(Object.isFrozen(status.models[0]), true);
 	assert.deepEqual({ ...status.models[0] }, { ...STATUS.models[0] });
@@ -97,7 +97,7 @@ test('install progress is sanitized before it reaches a listener', async () => {
 	});
 
 	assert.equal(seen.length, 1);
-	assert.equal('path' in seen[0], false, 'a filesystem path never crosses the bridge');
+	assert.ok(!('path' in seen[0]), 'a filesystem path never crosses the bridge');
 	assert.deepEqual({ ...seen[0] }, {
 		modelId: 'parakeet-tdt-0.6b-v2',
 		fileName: 'encoder.int8.onnx',
@@ -130,12 +130,12 @@ test('model lifecycle operations are pathless and sanitize every result', async 
 	const notices = await fixture.bridge.listAssistanceModelNotices();
 	const relocation = await fixture.bridge.relocateAssistanceModels();
 
-	assert.equal('path' in cancellation, false);
+	assert.ok(!('path' in cancellation));
 	assert.equal(seeded.modelId, 'parakeet-tdt-0.6b-v2');
 	assert.deepEqual(reconciliation.installedModelIds, ['parakeet-tdt-0.6b-v2']);
-	assert.equal('deletedPath' in garbage, false);
-	assert.equal('noticeDocument' in notices[0], false);
-	assert.equal('modelsDirectory' in relocation, false);
+	assert.ok(!('deletedPath' in garbage));
+	assert.ok(!('noticeDocument' in notices[0]));
+	assert.ok(!('modelsDirectory' in relocation));
 	assert.deepEqual(fixture.invocations, [
 		['soundscaper:v1:assistance:install:cancel', 'parakeet-tdt-0.6b-v2'],
 		['soundscaper:v1:assistance:install-preseeded', 'parakeet-tdt-0.6b-v2'],

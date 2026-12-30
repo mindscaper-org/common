@@ -167,8 +167,8 @@ test('streaming analysis handles silence, anti-phase stereo, clipping, and short
 	right[5] = -1.2;
 	const antiPhase = analyzeAudioChannels([left, right], sampleRate);
 	assert.ok(Math.abs(antiPhase.stereoCorrelation + 1) < 1e-12);
-	assert.equal(antiPhase.clippedSamples >= 2, true);
-	assert.equal(antiPhase.clippedFrames >= 1, true);
+	assert.ok(antiPhase.clippedSamples >= 2);
+	assert.ok(antiPhase.clippedFrames >= 1);
 	assert.equal(antiPhase.shortTermLufs, null);
 });
 

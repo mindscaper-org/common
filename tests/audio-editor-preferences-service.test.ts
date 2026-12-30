@@ -172,7 +172,7 @@ test('preferences mutations cover toolbar, panel, shortcut, and workspace operat
 	await service.setShortcut('play', [' Ctrl + P ', 'CTRL+P', '', 'Shift+P']);
 	assert.deepEqual(fixture.preferences().shortcuts.play, ['ctrl+p', 'shift+p']);
 	await service.setShortcut('play', []);
-	assert.equal('play' in fixture.preferences().shortcuts, false);
+	assert.ok(!('play' in fixture.preferences().shortcuts));
 
 	await service.setWorkspace('compact');
 	assert.equal(fixture.preferences().workspace.activeId, 'compact');
@@ -188,7 +188,7 @@ test('preferences mutations cover toolbar, panel, shortcut, and workspace operat
 	await service.revertFactorySettings();
 	assert.equal(fixture.readOnly(), false);
 	assert.equal(fixture.preferences().workspace.activeId, 'modern');
-	assert.equal(fixture.publishes() > 10, true);
+	assert.ok(fixture.publishes() > 10);
 	assert.equal(fixture.persisted.some(([key]) => key === 'audio-editor-preferences-v1'), true);
 });
 

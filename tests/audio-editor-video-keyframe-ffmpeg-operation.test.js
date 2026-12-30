@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import { register } from 'node:module';
 import test from 'node:test';
 import { fixtureError } from './helpers/fixture-error.ts';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 const ffmpegModuleUrl = `data:text/javascript,${encodeURIComponent(`
 	export class FFmpeg {
@@ -44,8 +45,7 @@ test('video keyframe operations hold one queued runtime lease through cleanup an
 		clearTimeout: timers.clearTimeout,
 	});
 	const events = [];
-	let releaseFirst;
-	const firstGate = new Promise((resolve) => { releaseFirst = resolve; });
+	const { promise: firstGate, resolve: releaseFirst } = deferredResolution();
 	let retainedLease;
 	const first = editor.runVideoKeyframeEncoderOperation(async (lease) => {
 		retainedLease = lease;
@@ -82,8 +82,7 @@ test('queued abort never invokes its callback and scoped termination cannot targ
 		coreBaseURL: 'https://assets.invalid/ffmpeg',
 		idleTimeoutMs: false,
 	});
-	let releaseFirst;
-	const firstGate = new Promise((resolve) => { releaseFirst = resolve; });
+	const { promise: firstGate, resolve: releaseFirst } = deferredResolution();
 	let firstLease;
 	const first = editor.runVideoKeyframeEncoderOperation(async (lease) => {
 		firstLease = lease;
@@ -188,8 +187,7 @@ test('queued operation readiness is an immutable detached snapshot', async () =>
 test('operation scope rejects escaped calls and input streams before advancing the queue', async () => {
 	for (const escape of ['call', 'stream']) {
 		let terminated = false;
-		let release;
-		const pending = new Promise((resolve) => { release = resolve; });
+		const { promise: pending, resolve: release } = deferredResolution();
 		const rawStream = Object.freeze({
 			path: '/escaped.rgba',
 			capacityBytes: 1024,

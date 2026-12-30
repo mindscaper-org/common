@@ -4,13 +4,13 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { DesktopRendererOwnershipCleanup } from '../desktop/renderer-ownership-cleanup.js';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 test('renderer ownership is revoked synchronously and repeated drains share one cleanup barrier', async () => {
 	const webContents = {};
 	const owner = {};
 	const events = [];
-	let release;
-	const barrier = new Promise((resolve) => { release = resolve; });
+	const { promise: barrier, resolve: release } = deferredResolution();
 	const cleanup = new DesktopRendererOwnershipCleanup({
 		linkedVideoLocators: () => ({ revokeOwner: async () => { events.push('linked'); await barrier; } }),
 		ownership: {

@@ -26,7 +26,7 @@ for (const newerPrepared of [false, true]) {
 			if (rejectOlder) fixture.release.reject(failure);
 			else fixture.release.resolve();
 			const result = await olderSettled;
-			assert.equal(rejectOlder ? result === failure : result instanceof DOMException, true);
+			assert.ok(rejectOlder ? result === failure : result instanceof DOMException);
 			assert.equal(fixture.engineState(), 'playing', 'old retirement must not stop the current graph');
 			assert.equal(fixture.stops(), 0);
 			assert.equal(fixture.firstDisposals(), 1, 'unpublished old providers are still released');

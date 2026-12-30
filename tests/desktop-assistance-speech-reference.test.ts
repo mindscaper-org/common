@@ -97,7 +97,7 @@ test('the assistance path runs from the product mirror to cleanup proposals', {
 
 	const proposals = findDisfluencyProposals(transcript, { fillerLexicon: ['um', 'uh'] });
 	const ranges = acceptedProposalRanges(proposals, proposals.map(({ id }) => id));
-	assert.equal(acceptedProposalFrames(ranges) >= 0, true);
+	assert.ok(acceptedProposalFrames(ranges) >= 0);
 
 	const reclaimed = await store.removeModel(MODEL_ID);
 	assert.equal(reclaimed, installed.totalBytes, 'removal reclaims exactly what was installed');

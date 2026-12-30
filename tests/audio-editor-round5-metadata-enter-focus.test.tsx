@@ -76,12 +76,12 @@ for (const kind of ['bext', 'adm-text', 'adm-number'] as const) test(`metadata E
 			await act(async () => { reactProps(input).onChange({ currentTarget: { value: '200' } }); });
 			await act(async () => { reactProps(input).onKeyDown({ key: 'Enter', currentTarget: input, preventDefault() {} }); });
 			assert.equal(commits.length, 0); assert.equal(input.value, '0');
-			assert.equal(input.ownerDocument.activeElement === input, true);
+			assert.ok(input.ownerDocument.activeElement === input);
 		}
 		await act(async () => { reactProps(input).onChange({ currentTarget: { value: kind === 'adm-number' ? '45' : 'Location unit' } }); });
 		let prevented = false;
 		await act(async () => { reactProps(input).onKeyDown({ key: 'Enter', currentTarget: input, preventDefault() { prevented = true; } }); });
-		assert.equal(input.ownerDocument.activeElement === input, true);
+		assert.ok(input.ownerDocument.activeElement === input);
 		assert.equal(prevented, true);
 		assert.equal(commits.length, 1);
 		await act(async () => { reactProps(input).onBlur({ currentTarget: input }); });

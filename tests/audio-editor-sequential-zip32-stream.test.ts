@@ -141,13 +141,12 @@ test('sequential ZIP32 streams slice byte inputs and await each sink write', asy
 	assert.equal(sliceCount, 1);
 	firstWrite.resolve();
 	await addition;
-	assert.equal(sliceCount > 1, true);
+	assert.ok(sliceCount > 1);
 	// The qualified m2-direct-stem workload publishes a 65,536-byte maximum
 	// input-slice counter; the bound is asserted here, not merely configured.
 	const maximumInputSliceBytes = Math.max(...sink.chunks.map(({ byteLength }) => byteLength));
-	assert.equal(
+	assert.ok(
 		maximumInputSliceBytes <= 65_536,
-		true,
 		'no sink write exceeds the qualified 64 KiB input-slice bound',
 	);
 	assert.equal(

@@ -468,7 +468,7 @@ test('one plug-in path admission serves every gate, bounded in what a filesystem
 	// code units, the other UTF-8 bytes — so a path one gate admitted the next
 	// rejected. The bound is bytes, because that is what the syscall sees.
 	const wide = `/opt/plug-ins/${'\u00e9'.repeat(2_100)}.vst3`;
-	assert.equal(wide.length < MAXIMUM_PLUGIN_PATH_BYTES, true, 'the probe path is short in code units');
+	assert.ok(wide.length < MAXIMUM_PLUGIN_PATH_BYTES, 'the probe path is short in code units');
 	assert.equal(isAdmissiblePluginPath(wide), false, 'and too long in the bytes a filesystem counts');
 	assert.equal(rejection(createRegistry().record(observation({ binaryPath: wide }))), 'malformed');
 	assert.throws(() => assertPluginRootPath(wide), PluginConsentError);

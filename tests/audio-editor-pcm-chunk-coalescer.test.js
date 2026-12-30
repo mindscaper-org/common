@@ -6,6 +6,7 @@ import {
 	createPlanarPcmChunkCoalescer,
 } from '../src/common/editor/pcm-chunks.js';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 test('recording-sized packets coalesce into 65,536-frame planar chunks and one remainder', async () => {
 	const chunks = [];
@@ -54,8 +55,7 @@ test('recording-sized packets coalesce into 65,536-frame planar chunks and one r
 
 test('write awaits chunk consumers and rejects overlapping producers', async () => {
 	let releaseFirstChunk;
-	let firstChunkStarted;
-	const firstChunk = new Promise((resolve) => { firstChunkStarted = resolve; });
+	const { promise: firstChunk, resolve: firstChunkStarted } = deferredResolution();
 	const release = new Promise((resolve) => { releaseFirstChunk = resolve; });
 	const chunks = [];
 	const coalescer = createPlanarPcmChunkCoalescer({

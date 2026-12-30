@@ -16,7 +16,7 @@ test('preload exposes a frozen pathless linked-video chooser result', async () =
 
 	assert.deepEqual({ ...result }, locator());
 	assert.equal(Object.isFrozen(result), true);
-	assert.equal('path' in result, false);
+	assert.ok(!('path' in result));
 	assert.deepEqual(fixture.invocations, [[
 		'soundscaper:v1:linked-video:choose', undefined,
 	]]);
@@ -41,8 +41,8 @@ test('preload validates linked-video load requests and sanitizes materialized de
 	});
 	assert.equal(Object.isFrozen(result), true);
 	assert.equal(Object.isFrozen(result.descriptor), true);
-	assert.equal('path' in result, false);
-	assert.equal('path' in result.descriptor, false);
+	assert.ok(!('path' in result));
+	assert.ok(!('path' in result.descriptor));
 	assert.deepEqual([fixture.invocations[0][0], { ...fixture.invocations[0][1] }], [
 		'soundscaper:v1:linked-video:load',
 		{ locatorId: LOCATOR_ID, expectedRevision: LOCATOR_REVISION, playback: false },

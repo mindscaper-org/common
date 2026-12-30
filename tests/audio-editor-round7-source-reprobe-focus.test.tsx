@@ -34,7 +34,7 @@ for (const outcome of ['unchanged', 'refused'] as const) test(`Source properties
 			await Promise.resolve();
 		});
 		assert.equal(control.hasAttribute('disabled'), false);
-		assert.equal(document.activeElement === control, true, 'the existing source action remains keyboard usable');
+		assert.ok(document.activeElement === control, 'the existing source action remains keyboard usable');
 	} finally {
 		await act(async () => root.unmount());
 		restoreActEnvironment();

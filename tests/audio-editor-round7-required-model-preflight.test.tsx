@@ -218,7 +218,7 @@ test('a ready default transcript task admits without requiring optional models o
 test('installed exact editorial model admits its default opt-in control without requiring another download', async () => {
 	const qwen = model('qwen3-4b-q4-k-m', '1.0.0', 'editorial-generation', 'installed');
 	await mounted('generate-editorial-text', [qwen], async (dom, installs) => {
-		assert.equal(dom.find('[data-assistance-model-prerequisites]') === null, true,
+		assert.ok(dom.find('[data-assistance-model-prerequisites]') === null,
 			'installed exact Qwen must admit the existing Generate text suggestions choice');
 		for (let attempt = 0; attempt < 100 && !dom.find('[data-local-assistance]'); attempt += 1) {
 			await act(async () => delay(10));

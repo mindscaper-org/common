@@ -18,7 +18,7 @@ test('bundled MPEG audio decoding is an exact signed mpg123 1.33.7 artifact', as
 	assert.equal(result.archiveSha256, '31d0e35a4ca567ec9b5ebda6c3062bb4435d6d3eacd6ef0d95cadd7854dc03ee');
 	assert.equal(result.signatureSha256, '48037de26dd56d479b5a54d91ba301d9958476bd03c1b135ee183c3b23c2793c');
 	assert.equal(result.signingFingerprint, 'D021FF8ECF4BE09719D61A27231C4CBC60D5CAFE');
-	assert.equal(result.wasmBytes > 0 && result.wasmBytes <= 512 * 1024, true);
+	assert.ok(result.wasmBytes > 0 && result.wasmBytes <= 512 * 1024);
 	assert.match(result.wasmSha256, /^[0-9a-f]{64}$/u);
 });
 

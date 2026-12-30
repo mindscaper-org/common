@@ -86,8 +86,8 @@ test('the production host reserves only a main-minted capability for the isolate
 	if (outcome.status !== 'opened') return;
 	assert.match(outcome.window.windowHandleId, /^[a-f\d]{40}\.[a-f\d]{64}$/u);
 	assert.equal(JSON.stringify(outcome).includes('/tmp/example.clap'), false);
-	assert.equal('nativeHandle' in outcome.window, false);
-	assert.equal('dom' in outcome.window, false);
+	assert.ok(!('nativeHandle' in outcome.window));
+	assert.ok(!('dom' in outcome.window));
 	assert.deepEqual(runtime.isolation.vendorUiWindows(), [outcome.window]);
 	assert.equal(runtime.service.closeVendorUi(owner, {
 		instanceId: instance.instanceId, windowHandleId: outcome.window.windowHandleId,

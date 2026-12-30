@@ -28,7 +28,7 @@ test('held native cancellation joins consumer settlement without opaque reason o
 	const work=withClarityPixelFrameV1({frame:source,effect:effect(),signal:stop.signal},async view=>{output=view.pixels;await gate.promise;},{limits});
 	const observed=work.then(()=>({failed:false,reason:undefined as unknown}),error=>({failed:true,reason:error as unknown}));
 	void work.then(()=>{settled=true;},()=>{settled=true;});await Promise.resolve();stop.abort(reason);await Promise.resolve();assert.equal(settled,false);gate.release();
-	const result=await observed;assert.equal(result.failed,true);assert.equal(result.reason===reason,true);assert.equal(reads,0);assert.ok(output?.every(n=>n===0));
+	const result=await observed;assert.equal(result.failed,true);assert.ok(result.reason===reason);assert.equal(reads,0);assert.ok(output?.every(n=>n===0));
 	assert.deepEqual([...source.pixels],[64,64,64,255,128,128,128,255,192,192,192,255]);
 });
 
@@ -60,6 +60,6 @@ test('opaque second output allocation failure wipes the owned snapshot and prese
 	let result:Readonly<{failed:boolean;reason:unknown}>;
 	try{result=await withClarityPixelFrameV1({frame:source,effect:effect()},()=>assert.fail('No failed allocation delivery'),{limits})
 		.then(()=>({failed:false,reason:undefined}),error=>({failed:true,reason:error as unknown}));}finally{globalThis.Uint8Array=Native;}
-	assert.equal(result.failed,true);assert.equal(result.reason===reason,true);assert.equal(reads,0);assert.equal(copied,2);assert.ok(snapshot?.every(n=>n===0));
+	assert.equal(result.failed,true);assert.ok(result.reason===reason);assert.equal(reads,0);assert.equal(copied,2);assert.ok(snapshot?.every(n=>n===0));
 	assert.deepEqual([...source.pixels],[64,64,64,255,128,128,128,255,192,192,192,255]);
 });

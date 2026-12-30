@@ -114,5 +114,5 @@ test('Apply presents synchronous busy and completion mutations together without 
 	assert.equal(value.presentationEvents.length, 4);
 	assert.equal(value.presentationEvents.every((event) => event.depth > 0), true);
 	assert.deepEqual(value.presentationEvents.filter((event) => event.kind === 'publish').map((event) => event.processing), [true, false]);
-	assert.equal(value.presentationEvents[3].last !== null, true);
+	assert.ok(value.presentationEvents[3].last !== null);
 });

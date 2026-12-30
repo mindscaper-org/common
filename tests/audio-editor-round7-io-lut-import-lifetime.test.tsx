@@ -132,7 +132,7 @@ async function actualLutLifetime(context: test.TestContext): Promise<void> {
 		assert.ok(Array.isArray(project.videoVisualPresentations)); assert.equal(project.videoVisualPresentations.length, 1);
 		const presentation = normalizeVideoVisualPresentationV1(project.videoVisualPresentations[0]);
 		assert.equal(presentation.opacity, .5);
-		assert.equal(presentation.grade?.lut != null, false);
+		assert.ok(!(presentation.grade?.lut != null));
 		const storageKey = `lut-sha256:${sha256}`;
 		assert.deepEqual(project, before, 'closed actual target cannot publish a LUT or repository edit');
 		assert.deepEqual(controller.getSnapshot().history, history);

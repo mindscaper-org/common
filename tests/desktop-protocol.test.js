@@ -427,7 +427,7 @@ test('real capability leases keep unread bodies exclusive and retire their handl
 	const completeResponse = await handler(new Request(requestUrl));
 	assert.equal(await completeResponse.text(), 'done');
 	assert.ok(store.get(descriptor.id), 'normal body completion preserves the capability');
-	assert.equal(handles[0].fd >= 0, true, 'normal stream completion preserves the pinned handle');
+	assert.ok(handles[0].fd >= 0, 'normal stream completion preserves the pinned handle');
 
 	const unreadResponse = await handler(new Request(requestUrl));
 	assert.equal(unreadResponse.status, 200, 'normal body completion releases the request slot');

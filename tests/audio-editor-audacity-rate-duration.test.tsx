@@ -40,8 +40,8 @@ for (const effect of [
 			const desired = dom.one('[data-effect-param="effectAudacityNewLength"]');
 			assert.match(current.textContent, /Current duration/u);
 			assert.match(desired.textContent, /Desired duration/u);
-			assert.equal(current.querySelector('[data-timecode-input="seconds"]')?.textContent !== undefined, true);
-			assert.equal(desired.querySelector('[data-timecode-input="seconds"]')?.textContent !== undefined, true);
+			assert.ok(current.querySelector('[data-timecode-input="seconds"]')?.textContent !== undefined);
+			assert.ok(desired.querySelector('[data-timecode-input="seconds"]')?.textContent !== undefined);
 			const currentInput = current.querySelector('[data-timecode-direct-entry="true"]');
 			assert.ok(currentInput);
 			assert.equal(reactProps(currentInput).disabled, true);

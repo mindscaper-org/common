@@ -51,7 +51,7 @@ test('transcript index publication reconstructs exact live aggregate authority a
 		assert.deepEqual(state.loads, [STORAGE_KEY]);
 		assert.deepEqual(state.preparations, [],
 			'publication authority must not render selected audio');
-		assert.equal(state.assertions >= 2, true);
+		assert.ok(state.assertions >= 2);
 	});
 
 test('transcript index publication refuses deleted, corrupt, and stale live custody', async () => {

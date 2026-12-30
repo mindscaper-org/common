@@ -27,8 +27,8 @@ test('selection effect workers admit only non-executable context fields', () => 
 		noiseProfile: { bands: [1] },
 		spectralSelection: { minimumFrequency: 100 },
 	});
-	assert.equal('staffPadRuntime' in normalized, false);
-	assert.equal('staffPadWasmSource' in normalized, false);
+	assert.ok(!('staffPadRuntime' in normalized));
+	assert.ok(!('staffPadWasmSource' in normalized));
 });
 
 test('selection effect worker context rejects malformed container values', () => {

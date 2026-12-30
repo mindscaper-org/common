@@ -59,7 +59,7 @@ test('source-pack v1 is deterministic, inventory/rate bound, and frame-stream re
 		await reader.readFrame(index, (chunk) => { decoded.push(chunk.slice()); });
 		assert.deepEqual(concatenate(decoded), frames[index]);
 	}
-	assert.equal(Math.max(...reads) <= 16 * 1024 * 1024, true);
+	assert.ok(Math.max(...reads) <= 16 * 1024 * 1024);
 });
 
 test('pack creation authenticates every frame and emits no reference after tamper', async () => {

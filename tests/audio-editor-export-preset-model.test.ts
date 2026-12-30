@@ -427,9 +427,8 @@ test('a loudness target chosen in the dialog reaches the plan, and a preset can 
 	);
 
 	// An untouched dialog still states nothing, so existing deliveries are unchanged.
-	assert.equal(
-		'loudnessNormalization' in createExportDialogRequest({ ...DIALOG, customArguments: '' }, {}),
-		false,
+	assert.ok(
+		!('loudnessNormalization' in createExportDialogRequest({ ...DIALOG, customArguments: '' }, {})),
 	);
 });
 

@@ -80,7 +80,7 @@ for (const key of ['Enter', 'Escape']) {
 			await editor.change('Keyboard return');
 			await editor.key(key);
 			assert.equal(editor.input.isConnected, false);
-			assert.equal(editor.panel.ownerDocument.activeElement === editor.panel, true);
+			assert.ok(editor.panel.ownerDocument.activeElement === editor.panel);
 			assert.deepEqual(editor.committed, key === 'Enter' ? ['Keyboard return'] : []);
 			await editor.blur();
 			assert.deepEqual(editor.committed, key === 'Enter' ? ['Keyboard return'] : [],
@@ -96,6 +96,6 @@ test('ordinary output name blur commits once and preserves the deliberately focu
 		await editor.blur();
 		assert.equal(editor.input.isConnected, false);
 		assert.deepEqual(editor.committed, ['Dialogue send']);
-		assert.equal(editor.other.ownerDocument.activeElement === editor.other, true);
+		assert.ok(editor.other.ownerDocument.activeElement === editor.other);
 	})
 );

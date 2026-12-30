@@ -37,6 +37,7 @@ import {
 } from '../desktop/native-helper-results.ts';
 import { NATIVE_AUDIO_INVENTORY_HANDLE } from '../desktop/native-helper-service.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 const JOB_ID = 'a'.repeat(40);
 const OTHER_JOB_ID = 'b'.repeat(40);
@@ -272,8 +273,7 @@ test('a cancelled job acknowledges cancellation and never also answers', async (
 test('a result that arrives after cancellation is suppressed rather than sent', async () => {
 	let handle;
 	const { worker, types } = createWorker(() => {
-		let resolveCompletion;
-		const completion = new Promise((resolve) => { resolveCompletion = resolve; });
+		const { promise: completion, resolve: resolveCompletion } = deferredResolution();
 		handle = { completion, cancel: async () => resolveCompletion({ late: true }) };
 		return handle;
 	});

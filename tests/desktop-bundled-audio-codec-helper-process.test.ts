@@ -168,7 +168,7 @@ test('helper runs bounded preflight and execution jobs through private files', a
 		contractVersion: 1, status: 'preflight', disposition: 'unsupported',
 		reason: 'exact profile mismatch',
 	});
-	assert.equal((observed[0] as { request: { input: Uint8Array } }).request.input instanceof Uint8Array, true);
+	assert.ok((observed[0] as { request: { input: Uint8Array } }).request.input instanceof Uint8Array);
 	assert.deepEqual((observed[0] as { request: { input: Uint8Array } }).request.input, staged.input);
 
 	const execute = await runBundledAudioCodecHelperJob({

@@ -13,7 +13,7 @@ import {
 	terminateDesktopProjectLibraryLeaseSmokeRenderer,
 } from '../desktop/project-library-lease-smoke.js';
 import { attachDesktopMainWindowRecovery } from '../desktop/main-window-recovery.ts';
-import { waitFor } from './helpers/async-test-control.ts';
+import { deferredResolution, waitFor } from './helpers/async-test-control.ts';
 
 test('lease smoke keeps fault paths in main and records catalog descriptor evidence', async (context) => {
 	const root = await createTestTempDirectory(context, 'scape-lease-smoke-');
@@ -221,8 +221,7 @@ test('the staged crash composes with one cleanup-gated application reload', asyn
 	let cleanupCalls = 0;
 	let crashes = 0;
 	let reloads = 0;
-	let releaseCleanup;
-	const cleanupBarrier = new Promise((resolve) => { releaseCleanup = resolve; });
+	const { promise: cleanupBarrier, resolve: releaseCleanup } = deferredResolution();
 	const webContents = new EventEmitter();
 	webContents.forcefullyCrashRenderer = () => {
 		crashes += 1;

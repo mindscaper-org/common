@@ -69,7 +69,7 @@ export function rawBridgeFixture(outputBody = new Blob([TRANSCRIPT_BODY], {
 			calls.push(`stage:${request.role}`);
 			assert.ok(request.bytes instanceof Blob);
 			assert.equal(request.sha256, INPUT_SHA256);
-			assert.equal('byteLength' in request, false);
+			assert.ok(!('byteLength' in request));
 			return { claimVersion: 1, claimId: INPUT_CLAIM_ID, jobId: JOB_ID,
 				role: 'audio', mediaType: 'audio/wav', byteLength: 5, sha256: INPUT_SHA256 };
 		},

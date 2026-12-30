@@ -6,6 +6,7 @@ import {
 	createFixture,
 	createPreviewEngine,
 } from './helpers/audio-editor-nyquist-controller-harness.js';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 test('Nyquist preview keeps full selection context, evaluates every selected track, and mixes only six seconds', async () => {
 	const sampleRate = 8_000;
@@ -121,8 +122,7 @@ test('Nyquist cancellation retains processing ownership until the evaluator unwi
 	let evaluatorCalls = 0;
 	let releaseAbort = null;
 	let observedAbort = false;
-	let markStarted;
-	const started = new Promise((resolve) => { markStarted = resolve; });
+	const { promise: started, resolve: markStarted } = deferredResolution();
 	const controller = createController(store, new Map([['cancel-track', input]]), async (_request, { signal }) => {
 		evaluatorCalls += 1;
 		markStarted();

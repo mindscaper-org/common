@@ -59,10 +59,9 @@ test('rendered routing connection handles leave normal intermediate bus cards re
 				'the mounted handle publishes numeric CSS coordinates');
 			const left = Number.parseFloat(style.left);
 			const top = Number.parseFloat(style.top);
-			for (const node of layout.nodes) assert.equal(
-				left < node.x + node.width && left + 24 > node.x
-					&& top < node.y + node.height && top + 24 > node.y,
-				false, `${edge.id} must leave ${node.label}'s pointer target clear`,
+			for (const node of layout.nodes) assert.ok(
+				!(left < node.x + node.width && left + 24 > node.x
+					&& top < node.y + node.height && top + 24 > node.y), `${edge.id} must leave ${node.label}'s pointer target clear`,
 			);
 		}
 	}

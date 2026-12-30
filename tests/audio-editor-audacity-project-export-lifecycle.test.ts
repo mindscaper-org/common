@@ -48,7 +48,7 @@ test('Audacity project export keeps the authoritative project dirty and threads 
 	fixture.state.saveState = 'dirty';
 	const result = await createNativeProjectService(fixture.runtime).saveAup3({ useFileSystemAccess: false });
 
-	assert.equal('cancelled' in result, false);
+	assert.ok(!('cancelled' in result));
 	assert.equal(fixture.state.saveState, 'dirty');
 	assert.equal(signals.length, 5);
 	assert.ok(signals[0] instanceof AbortSignal);

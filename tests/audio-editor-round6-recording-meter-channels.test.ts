@@ -35,7 +35,7 @@ test('loudness callbacks retain programme fields and independently measured inpu
 	harness.publish(programme);
 	assert.equal(harness.state.inputMeterDb, -6);
 	assert.deepEqual(harness.state.inputMeter, { ...programme, channels: [{ peak: .5, rms: .5 }, { peak: 0, rms: 0 }] });
-	assert.equal('channels' in programme, false);
+	assert.ok(!('channels' in programme));
 	harness.levels[0] = .25;
 	harness.tick();
 	assert.deepEqual(harness.state.inputMeter, { ...programme, channels: [{ peak: .25, rms: .25 }, { peak: 0, rms: 0 }] });

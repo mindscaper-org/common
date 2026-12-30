@@ -30,7 +30,7 @@ for (const chooseLaterFocus of [false, true]) test(`skin persistence recovers di
 		if (chooseLaterFocus) later.focus(); else document.body.focus();
 		await act(async () => { finish(); await pending; render('techno'); });
 		assert.equal(chosen.hasAttribute('disabled'), false);
-		assert.equal(dom.container.ownerDocument.activeElement === (chooseLaterFocus ? later : chosen), true,
+		assert.ok(dom.container.ownerDocument.activeElement === (chooseLaterFocus ? later : chosen),
 			'completed persistence retains the chosen carousel focus or a later user focus choice');
 	} finally {
 		await act(async () => root.unmount());

@@ -45,7 +45,7 @@ test('external originals reopen through a freshly selected project after a nativ
 		assert.equal(await handlers.get(IPC.captureExternalMedia)!(null, archive.id), null);
 		const resolved = await handlers.get(IPC.resolveExternalMedia)!(null, { projectReadId: archive.id, sourceId: 'audio' });
 		assert.ok(resolved && typeof resolved === 'object' && 'id' in resolved);
-		assert.equal('path' in resolved, false);
+		assert.ok(!('path' in resolved));
 		assert.equal((await reads.resolveHelperGrant(String(resolved.id), { owner }))?.path, originalPath);
 		await assert.rejects(handlers.get(IPC.resolveExternalMedia)!(null, { projectReadId: archive.id, sourceId: 'forged' }), /source|selected project/u);
 		await reads.release(archive.id, { owner });

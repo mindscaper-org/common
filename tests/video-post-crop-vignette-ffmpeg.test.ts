@@ -44,7 +44,7 @@ test('integer GLSL transport and branded export reject copied recipes and preser
 	assert.match(POST_CROP_VIGNETTE_GLSL_V1,/min\(131072,cx\*cx\+cy\*cy\)/u);assert.doesNotMatch(POST_CROP_VIGNETTE_GLSL_V1,/float (?:weight|distance|coverage)/u);
 	const operation=serializePostCropVignetteEffectToFfmpegV1(effect({amount:-50}));assert.ok(operation);assert.ok(Object.isFrozen(operation));
 	const registers=[...operation.expression.matchAll(/(?:st|ld)\((\d+)/gu)].map(match=>Number(match[1]));assert.equal(Math.max(...registers),9);
-	assert.equal(operation.expression.length<8192,true);assert.equal(serializePostCropVignetteEffectToFfmpegV1(effect({amount:0})),null);
+	assert.ok(operation.expression.length<8192);assert.equal(serializePostCropVignetteEffectToFfmpegV1(effect({amount:0})),null);
 	assert.throws(()=>appendPostCropVignetteFfmpegOperationV1({filters:[],inputLabel:'0:v',outputLabel:'safe',operation:{...operation}}));
 });
 

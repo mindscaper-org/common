@@ -164,9 +164,8 @@ test('one host per owner and digest: shared within the pair, never across one', 
 	assert.equal(harness.launches.length, 3);
 	assert.equal(harness.registry.snapshot().hostCount, 3);
 
-	assert.equal(
-		pluginHostIsolationKey(firstInstance.ownerId, LIMITER) === pluginHostIsolationKey(otherOwner.ownerId, LIMITER),
-		false,
+	assert.ok(
+		!(pluginHostIsolationKey(firstInstance.ownerId, LIMITER) === pluginHostIsolationKey(otherOwner.ownerId, LIMITER)),
 	);
 	// The launch main performs names the digest, not a path on disk.
 	assert.deepEqual(Object.keys(harness.launches[0]).sort(), ['binarySha256', 'format', 'hostId', 'ownerId']);

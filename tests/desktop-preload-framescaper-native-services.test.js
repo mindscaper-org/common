@@ -24,8 +24,8 @@ test('the public v1 bridge exposes a pathless, frozen native-services snapshot',
 	});
 	assert.equal(Object.isFrozen(result), true);
 	assert.equal(Object.isFrozen(result.queue), true);
-	assert.equal('secretPath' in result, false);
-	assert.equal('rootPath' in result.roots[0], false);
+	assert.ok(!('secretPath' in result));
+	assert.ok(!('rootPath' in result.roots[0]));
 	assert.deepEqual(fixture.invocations, [
 		['framescaper:v1:native-services:capabilities', undefined],
 		['framescaper:v1:native-services:snapshot', undefined],

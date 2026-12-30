@@ -11,7 +11,7 @@ test('analysis visuals mix a centered spectrum and bounded mono overview', () =>
 
 	assert.equal(visuals.spectrum.samples.length, 16_384);
 	assert.equal(visuals.spectrum.startFrame, Math.floor((200_000 - 16_384) / 2));
-	assert.equal(visuals.overview.samples.length <= 131_072, true);
+	assert.ok(visuals.overview.samples.length <= 131_072);
 	assert.equal(visuals.overview.sampleRate, 24_000);
 	assert.equal(visuals.overview.step, 2);
 	assert.equal(visuals.overview.samples[0], 0);

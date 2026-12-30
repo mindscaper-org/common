@@ -33,7 +33,7 @@ test('held consumers join cancellation and failure while captured output backing
 		},{limits});
 		const observed=work.then(()=>({failed:false,reason:undefined as unknown}),(error:unknown)=>({failed:true,reason:error}));
 		await entered.promise;if(!fail)stop.abort(reason);assert.equal(await remainsPending(work),true);release.resolve();
-		const result=await observed;assert.equal(result.failed,true);assert.equal(result.reason===reason,true);assert.equal(traps,0);
+		const result=await observed;assert.equal(result.failed,true);assert.ok(result.reason===reason);assert.equal(traps,0);
 		assert.ok(delivered?.every(n=>n===0));assert.deepEqual([...source],[128,128,128,127]);
 	}
 });

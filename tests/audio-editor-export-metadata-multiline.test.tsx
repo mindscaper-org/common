@@ -41,8 +41,8 @@ for(const original of ['Opening\nRoom tone','Ordinary title'])test(`export metad
 		for(const value of [`${original}!`,'Plain title']){
 			await act(async()=>{reactProps(field).onChange?.({target:{value}});});
 			assert.equal(changed.at(-1),value,'export overrides update immediately during typing');
-			assert.equal(title()===field,true,'editing keeps its focused native control');
-			assert.equal(dom.container.ownerDocument.activeElement===field,true);
+			assert.ok(title()===field,'editing keeps its focused native control');
+			assert.ok(dom.container.ownerDocument.activeElement===field);
 		}
 	}finally{
 		await act(async()=>{root.unmount();});

@@ -61,7 +61,7 @@ test('live spectrum publishes bounded numeric columns and keeps the exact first 
 	expected[69] = 8; expected[104] = 8; expected[127] = 31;
 	assert.deepEqual(report.columns, expected);
 	assert.ok(Object.isFrozen(report.columns));
-	assert.equal('bins' in report, false);
+	assert.ok(!('bins' in report));
 	assert.deepEqual(report.peak, { frequency: 750, db: -6 });
 });
 

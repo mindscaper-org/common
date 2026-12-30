@@ -193,8 +193,8 @@ test('every native preset retains a browser fallback without being disabled', ()
 		assert.equal(resolvePlatformDeliveryAvailability(preset, MATRIX).available, true);
 		const fallback = findPlatformDeliveryPreset(preset.fallbackPresetId);
 		assert.ok(fallback, `${preset.id} degrades to nothing`);
-		assert.equal(fallback.execution.kind === 'web-video-plan'
-			|| fallback.fallbackPresetId !== null, true, `${preset.id} has no browser fallback route`);
+		assert.ok(fallback.execution.kind === 'web-video-plan'
+			|| fallback.fallbackPresetId !== null, `${preset.id} has no browser fallback route`);
 	}
 });
 

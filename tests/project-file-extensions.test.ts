@@ -118,7 +118,7 @@ test('a disguised or partial suffix is not a project file', () => {
 
 test('extension parsing stays private and the retired compatibility aliases are absent', () => {
 	for (const input of ['projectFileExtensionOf', 'isLegacyProjectFileName', 'SCAPE_FILE_EXTENSION'] as const) {
-		assert.equal(input in projectFileExtensions, false);
+		assert.ok(!(input in projectFileExtensions));
 	}
 });
 

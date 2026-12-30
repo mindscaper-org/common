@@ -71,7 +71,7 @@ for (const kind of ['visual', 'finishing'] as const) for (const focusMode of ['b
 			assert.equal(commits, 1);
 			assert.equal(reactProps(removal).disabled, true);
 			assert.equal(picker.value, '', 'the existing removed-identity reconciliation remains intact');
-			assert.equal(picker.ownerDocument.activeElement === (focusMode === 'deliberate' ? other : picker), true);
+			assert.ok(picker.ownerDocument.activeElement === (focusMode === 'deliberate' ? other : picker));
 		} finally {
 			await act(async () => { root.unmount(); });
 			restoreReact();

@@ -28,7 +28,7 @@ async function exercise(file: File, containerAvailable: boolean, rate = 48_000, 
 for (const mode of ['legacy', 'selected'] as const) test(`${mode} 900-second programmes refuse the output before any decoder allocation`, async () => {
 	const observed = await exercise(videoAudioRouteWorkloadFixture('shared-long'), false, 48_000, mode);
 	assert.equal(observed.calls.native, 0); assert.equal(observed.calls.container, 0); assert.equal(observed.calls.ffmpeg, 0);
-	assert.equal(observed.failure instanceof RangeError, true);
+	assert.ok(observed.failure instanceof RangeError);
 });
 
 test('the selected short AAC programme opens natively without the oversized disabled programme', async () => {
@@ -57,27 +57,27 @@ test('the selected short AAC programme opens natively without the oversized disa
 test('an oversized unselected FIRST programme preserves the bounded2s primary container route', async () => {
 	const observed = await exercise(videoAudioRouteWorkloadFixture('first-long'), true);
 	assert.equal(observed.calls.native, 0); assert.equal(observed.calls.container, 1); assert.equal(observed.calls.ffmpeg, 0);
-	assert.equal(observed.durations[0], 2); assert.equal(observed.result?.decodedAudio === observed.small, true);
+	assert.equal(observed.durations[0], 2); assert.ok(observed.result?.decodedAudio === observed.small);
 	assert.equal(observed.result?.programmeFrameCount, undefined); assert.equal(observed.failure, undefined);
 });
 
 test('FIRST fallback checks its own900s output before leasing whole-file FFmpeg', async () => {
 	const observed = await exercise(videoAudioRouteWorkloadFixture('first-long'), false);
 	assert.equal(observed.calls.native, 0); assert.equal(observed.calls.container, 1); assert.equal(observed.calls.ffmpeg, 0);
-	assert.equal(observed.failure instanceof RangeError, true);
+	assert.ok(observed.failure instanceof RangeError);
 });
 
 test('shared authored2s edits retain bounded primary decode without whole coded900s allocation', async () => {
 	const observed = await exercise(videoAudioRouteWorkloadFixture('shared-long', [2, 2]), true);
 	assert.equal(observed.calls.native, 0); assert.equal(observed.calls.container, 1); assert.equal(observed.calls.ffmpeg, 0);
-	assert.equal(observed.durations[0], 2); assert.equal(observed.result?.decodedAudio === observed.small, true);
+	assert.equal(observed.durations[0], 2); assert.ok(observed.result?.decodedAudio === observed.small);
 	assert.equal(observed.result?.programmeFrameCount, undefined); assert.equal(observed.failure, undefined);
 });
 
 test('a short FIRST edit does not authorize whole coded900s FFmpeg work after primary failure', async () => {
 	const observed = await exercise(videoAudioRouteWorkloadFixture('first-long', [2, 2]), false);
 	assert.equal(observed.calls.native, 0); assert.equal(observed.calls.container, 1); assert.equal(observed.calls.ffmpeg, 0);
-	assert.equal(observed.failure instanceof RangeError, true);
+	assert.ok(observed.failure instanceof RangeError);
 });
 
 test('shared raw packet ends cannot bind native selection across different authored edits', async () => {
@@ -86,5 +86,5 @@ test('shared raw packet ends cannot bind native selection across different autho
 	const observed = await exercise(videoAudioRouteWorkloadFixture('shared-long', [1, 5]), true, 8_000);
 	assert.equal(observed.calls.native, 0); assert.equal(observed.calls.container, 1); assert.equal(observed.calls.ffmpeg, 0);
 	assert.equal(observed.durations[0], 5); assert.equal(observed.result?.programmeFrameCount, 40_000);
-	assert.equal(observed.result?.decodedAudio === observed.small, true); assert.equal(observed.failure, undefined);
+	assert.ok(observed.result?.decodedAudio === observed.small); assert.equal(observed.failure, undefined);
 });

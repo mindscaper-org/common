@@ -150,7 +150,7 @@ test('the preview resolves against the whole canvas record the export resolver r
 		sourceDisplaySize: { width: 1_920, height: 1_080 },
 		canvas: { ...canvas, width: 1_080, height: 1_920, fit: 'cover' },
 	});
-	assert.equal(covered!.renderDescription.sourceDisplayToCanvas[0] > 1, true, 'cover fills, not letterboxes');
+	assert.ok(covered!.renderDescription.sourceDisplayToCanvas[0] > 1, 'cover fills, not letterboxes');
 });
 
 function previewProject() {

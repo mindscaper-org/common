@@ -57,7 +57,7 @@ test('OPFS reads and snapshots queue per file while other files remain independe
 	assert.deepEqual(results.map(result => result.status), ['fulfilled', 'fulfilled', 'fulfilled', 'fulfilled']);
 	assert.deepEqual(f.attempts, ['source.scpcm', 'other.scpcm', 'source.scpcm', 'source.scpcm']);
 	assert.deepEqual(new Uint8Array(independent.bytes as ArrayBuffer), Uint8Array.of(42));
-	assert.equal((await snapshot).file instanceof Blob, true);
+	assert.ok((await snapshot).file instanceof Blob);
 });
 
 test('cancelling a queued OPFS read opens no handle and does not block the next reader', async () => {

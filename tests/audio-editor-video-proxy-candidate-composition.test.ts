@@ -140,7 +140,7 @@ test('a pathless existing proxy composes without an encoder and retains no file 
 		assertCurrent() {},
 	});
 	const material = consumeVideoProxyCandidateObservation(observation);
-	assert.equal(material.candidate instanceof File, false);
+	assert.ok(!(material.candidate instanceof File));
 	assert.equal(material.candidate.type, candidate.type);
 	assert.deepEqual(new Uint8Array(await material.candidate.arrayBuffer()), Uint8Array.of(7, 8, 9));
 	assert.equal(material.generatorId, 'framescaper-pathless-existing-proxy');

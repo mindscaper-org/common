@@ -31,7 +31,7 @@ test('linked WAV audio shares the persisted locator inventory and serves materia
 	assert.deepEqual(Object.keys(locator), [
 		'locatorId', 'locatorRevision', 'name', 'size', 'mimeType', 'lastModified',
 	]);
-	assert.equal('path' in locator, false);
+	assert.ok(!('path' in locator));
 	const loaded = await first.load(locator.locatorId, {
 		owner, expectedRevision: locator.locatorRevision, expectedKind: 'audio',
 	});

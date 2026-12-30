@@ -164,7 +164,7 @@ test('progress names the candidate before it is touched, not after', async () =>
 		onProgress: (value) => order.push(`progress:${String(value)}`),
 	}).completion;
 	assert.equal(order[0], 'progress:0.5', 'the candidate must be announced before anything dangerous happens');
-	assert.equal(order.indexOf('progress:0.5') < order.indexOf('inspect:/roots/one.scapefx'), true);
+	assert.ok(order.indexOf('progress:0.5') < order.indexOf('inspect:/roots/one.scapefx'));
 });
 
 test('a candidate that will not load keeps a digest-keyed identity and reports why', async () => {

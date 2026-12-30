@@ -54,7 +54,7 @@ test('linked-video IPC chooses one video and returns only frozen opaque metadata
 		lastModified: 123,
 	});
 	assert.equal(Object.isFrozen(result), true);
-	assert.equal('path' in result, false);
+	assert.ok(!('path' in result));
 });
 
 test('linked-video IPC handles cancellation and rejects non-video or ambiguous dialog results', async () => {
@@ -109,8 +109,8 @@ test('linked-video IPC validates load input and returns a materialized pathless 
 	});
 	assert.equal(Object.isFrozen(result), true);
 	assert.equal(Object.isFrozen(result.descriptor), true);
-	assert.equal('path' in result, false);
-	assert.equal('path' in result.descriptor, false);
+	assert.ok(!('path' in result));
+	assert.ok(!('path' in result.descriptor));
 
 	fixture.loaded = null;
 	assert.equal(await fixture.handlers.get(IPC.loadLinkedVideoOriginal)(fixture.event, {

@@ -12,6 +12,7 @@ import {
 	READ_PROFILE_MATERIALIZED_V1,
 } from '../desktop/constants.js';
 import { AtomicSaveManager, SaveTargetStore } from '../desktop/save-targets.js';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 const TEST_OWNER = Object.freeze({ name: 'renderer-test-owner' });
 const REPLACEMENT_TEST_OWNER = Object.freeze({ name: 'replacement-renderer-test-owner' });
@@ -266,8 +267,7 @@ test('bounded streaming mode rejects non-project save capabilities', async (cont
 
 test('save-session abort waits for an acknowledged write before closing staging', async () => {
 	let releaseWrite;
-	let markWriteStarted;
-	const writeStarted = new Promise((resolve) => { markWriteStarted = resolve; });
+	const { promise: writeStarted, resolve: markWriteStarted } = deferredResolution();
 	const writeGate = new Promise((resolve) => { releaseWrite = resolve; });
 	const events = [];
 	const targets = new SaveTargetStore();

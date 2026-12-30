@@ -201,7 +201,7 @@ test('Web Audio engine reports unsupported non-default outputs without creating 
 	const engine = createAudioEditorEngine({ audioContextFactory: MockAudioContext });
 	await engine.setOutputDevice('speaker-a');
 	const context = await engine.getAudioContext({ resume: false });
-	assert.equal(context instanceof MockAudioContext, true);
+	assert.ok(context instanceof MockAudioContext);
 	assert.equal(engine.getOutputDeviceState().activeDeviceId, '');
 	assert.equal(engine.getOutputDeviceState().error?.name, 'NotSupportedError');
 	await assert.rejects(engine.setOutputDevice('speaker-b'), { name: 'NotSupportedError' });

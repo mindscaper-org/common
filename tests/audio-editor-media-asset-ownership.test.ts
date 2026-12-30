@@ -29,7 +29,7 @@ test('owned media rollback preserves a concurrent chunk-backed replacement', asy
 
 	assert.equal(publication.metadata.sha256, digest(bytes));
 	for (const input of ['path', 'mediaChunkToken', 'mediaContentToken'] as const) {
-		assert.equal(input in publication.metadata, false);
+		assert.ok(!(input in publication.metadata));
 	}
 	assert.equal(await publication.discardIfCurrent(), false);
 	assert.deepEqual(store.memory.mediaAssets.get('video-source'), replacement);
@@ -61,7 +61,7 @@ test('owned media rollback deletes only its exact OPFS path', async () => {
 	const [acquired] = indexedDB.records(databaseName, 'mediaAssets') as Record<string, unknown>[];
 	assert.equal(typeof acquired?.path, 'string');
 	const acquiredPath = acquired?.path as string;
-	assert.equal('path' in publication.metadata, false);
+	assert.ok(!('path' in publication.metadata));
 	assert.notEqual(publication.metadata.path, acquiredPath);
 	const replacementPath = 'replacement-video.blob';
 	opfs.files.set(replacementPath, new Blob(['replacement']));

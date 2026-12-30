@@ -44,7 +44,7 @@ test('linked video resolver derives exact body identity and resolves a fenced Bl
 		size: body.size,
 		sha256: binding.sha256,
 	});
-	assert.equal('locatorId' in resolved.metadata, false);
+	assert.ok(!('locatorId' in resolved.metadata));
 	assert.deepEqual(reads.at(-1), {
 		locatorId: 'locator_0000000000000001',
 		expectedRevision: 'snapshot_0000000000000001',

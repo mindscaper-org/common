@@ -36,7 +36,7 @@ test('Desktop protected Save Copy verifies its newly committed range after relea
 	}, {}), /owner|invalid|unavailable/iu);
 	const receipt = await fixture.controller.actions.project.saveScape({ saveCopy: true });
 	assert.ok('method' in receipt && receipt.method === 'desktop');
-	assert.equal('scapeReadback' in receipt, false);
+	assert.ok(!('scapeReadback' in receipt));
 	assert.ok(fixture.receipts[0]?.scapeReadback);
 	const readId = fixture.receipts[0].scapeReadback.id;
 	await waitFor(() => Boolean(fixture.controller.getSnapshot().archiveManifest?.manifest), 'Desktop opaque copy checksums');
@@ -98,7 +98,7 @@ test('Desktop Save As exposes independently read checksums without carrying the 
 	const fixture = await prepareFixture(context, { verifyForeignOwner: true });
 	const saved = await fixture.controller.actions.project.saveAs();
 	assert.ok('method' in saved && saved.method === 'desktop');
-	assert.equal('scapeReadback' in saved, false, 'the read lease is not part of the controller receipt');
+	assert.ok(!('scapeReadback' in saved), 'the read lease is not part of the controller receipt');
 	const committed = fixture.receipts[0];
 	assert.ok(committed?.scapeReadback);
 	assert.equal(committed.scapeReadback.originalFile, undefined);

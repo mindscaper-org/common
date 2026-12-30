@@ -315,10 +315,10 @@ test('public derivative listings retain metadata omitted from the disposal compa
 	assert.equal(listed.width, 320);
 	assert.equal(listed.height, 180);
 	assert.equal(listed.mimeType, 'image/webp');
-	assert.equal('blob' in listed, false);
+	assert.ok(!('blob' in listed));
 	const companion = onlyRecord(indexedDB, databaseName, DERIVATIVE_CACHE_ENTRY_STORE_NAME);
-	assert.equal('width' in companion, false);
-	assert.equal('mimeType' in companion, false);
+	assert.ok(!('width' in companion));
+	assert.ok(!('mimeType' in companion));
 });
 
 function instrumentedIndexedDB() {

@@ -13,6 +13,7 @@ import {
 	runOperatingSystemAudioCodecJob,
 	runOperatingSystemAudioDecodeJob,
 } from '../desktop/os-audio-codec-helper-process.js';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 const sha256 = (bytes) => fixtureSha256(bytes);
 const job = (value) => ({ configuration: value.configuration, request: value.request });
@@ -239,8 +240,7 @@ test('one-shot worker closes its wire and binds configuration to the process tar
 	};
 	const messages = [];
 	const exits = [];
-	let resolveJob;
-	const completion = new Promise((resolve) => { resolveJob = resolve; });
+	const { promise: completion, resolve: resolveJob } = deferredResolution();
 	const worker = createOperatingSystemAudioCodecHelperWorker({
 		configuration, platform: 'darwin', arch: 'arm64',
 		post: (message) => messages.push(message),

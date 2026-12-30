@@ -146,7 +146,7 @@ test('legacy entries retain contained identity geometry and default normal blend
 
 		assert.equal(report.status, 'rendered');
 		assert.equal(report.renderedEntryCount, 1);
-		assert.equal('composition' in report, false);
+		assert.ok(!('composition' in report));
 		assert.ok(effectDraws.length >= 2);
 		for (const draw of effectDraws) {
 			assert.ok(approximatelyEqual(

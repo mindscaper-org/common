@@ -19,7 +19,7 @@ test('Texture scopes both backings through held consumer success and opaque fail
 		const work=withTexturePixelFrameV1({frame:source,effect:effect()},async view=>{output=view.pixels;await gate.promise;if(fail)throw reason;return'used';},{limits});
 		const observed=work.then(result=>({failed:false,result,reason:undefined as unknown}),(error:unknown)=>({failed:true,result:'',reason:error}));
 		await Promise.resolve();assert.equal(output?.[0],59);assert.equal(await remainsPending(work),true);gate.resolve();
-		const result=await observed;assert.equal(result.failed,fail);if(fail)assert.equal(result.reason===reason,true);else assert.equal(result.result,'used');
+		const result=await observed;assert.equal(result.failed,fail);if(fail)assert.ok(result.reason===reason);else assert.equal(result.result,'used');
 		assert.equal(traps,0);assert.ok(output?.every(n=>n===0));assert.equal(source.pixels[0],64);
 	}
 });
@@ -33,7 +33,7 @@ test('native cancellation after the callback enters joins it and preserves exact
 	},{limits});
 	const observed=work.then(()=>({failed:false,reason:undefined as unknown}),(error:unknown)=>({failed:true,reason:error}));
 	await Promise.resolve();stop.abort(reason);assert.equal(await remainsPending(work),true);gate.resolve();
-	const result=await observed;assert.equal(result.failed,true);assert.equal(result.reason===reason,true);assert.equal(traps,0);
+	const result=await observed;assert.equal(result.failed,true);assert.ok(result.reason===reason);assert.equal(traps,0);
 	assert.ok(output?.every(n=>n===0));assert.deepEqual([...source.pixels],[64,64,64,255,128,128,128,255,192,192,192,255]);
 });
 
@@ -43,7 +43,7 @@ test('real processing yield cancellation joins and wipes both private byte alloc
 	const timer=setTimeout(()=>{stop.abort(reason);},0);
 	try{const result=await withTexturePixelFrameV1({frame:source,effect:effect(),signal:stop.signal},()=>{delivered=true;},{limits})
 		.then(()=>({failed:false,reason:undefined as unknown}),(error:unknown)=>({failed:true,reason:error}));
-		assert.equal(result.failed,true);assert.equal(result.reason===reason,true);
+		assert.equal(result.failed,true);assert.ok(result.reason===reason);
 	}finally{clearTimeout(timer);globalThis.Uint8Array=Native;}
 	assert.equal(delivered,false);assert.equal(copies.length,2);assert.ok(copies.every(copy=>copy.every(n=>n===0)));assert.equal(source.pixels[0],96);
 });
@@ -65,7 +65,7 @@ test('second owned allocation failure retires the first snapshot and preserves o
 		const next=Reflect.construct(target,args)as Uint8Array;snapshot=next;return next;}return Reflect.construct(target,args);}});
 	try{const result=await withTexturePixelFrameV1({frame:source,effect:effect()},()=>assert.fail('No delivery'),{limits})
 		.then(()=>({failed:false,reason:undefined as unknown}),(error:unknown)=>({failed:true,reason:error}));
-		assert.equal(result.failed,true);assert.equal(result.reason===reason,true);
+		assert.equal(result.failed,true);assert.ok(result.reason===reason);
 	}finally{globalThis.Uint8Array=Native;}
 	assert.equal(copies,2);assert.equal(traps,0);assert.ok(snapshot?.every(n=>n===0));assert.equal(source.pixels[0],64);
 });

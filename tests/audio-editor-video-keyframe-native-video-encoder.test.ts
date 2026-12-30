@@ -98,7 +98,7 @@ test('Motion owned Main709 chunks retain finite default lazy Mediabunny containe
 		}, { createJobToken: () => TOKEN });
 
 		assert.equal(result.videoEncoder, 'webcodecs');
-		assert.equal(result.bytes.byteLength > 100, true);
+		assert.ok(result.bytes.byteLength > 100);
 		assert.deepEqual(
 			[...result.bytes.subarray(format === 'mp4' ? 4 : 0, format === 'mp4' ? 8 : 4)],
 			format === 'mp4' ? [...new TextEncoder().encode('ftyp')] : [0x1a, 0x45, 0xdf, 0xa3],

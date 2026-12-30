@@ -35,7 +35,7 @@ test('linked audio resolution binds exact canonical geometry to one pathless WAV
 	assert.equal(audioKind, 'audio');
 	assert.equal(binding.byteLength, body.size);
 	assert.deepEqual(binding.sourceShape, sourceShape());
-	assert.equal('path' in binding, false);
+	assert.ok(!('path' in binding));
 
 	const resolved = await resolver.resolve('project-linked-audio', source);
 	assert.ok(resolved);

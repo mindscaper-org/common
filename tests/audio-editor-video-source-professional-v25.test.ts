@@ -74,10 +74,9 @@ test('V25 professional source facts are closed, exact, and internally consistent
 test('mastering luminance ordering uses exact integer cross-products', () => {
 	const minimumLuminance = { num: 999_999_997, den: 999_999_999 };
 	const maximumLuminance = { num: 999_999_995, den: 999_999_997 };
-	assert.equal(
-		minimumLuminance.num * maximumLuminance.den
-			> maximumLuminance.num * minimumLuminance.den,
-		false,
+	assert.ok(
+		!(minimumLuminance.num * maximumLuminance.den
+			> maximumLuminance.num * minimumLuminance.den),
 	);
 	assert.throws(() => normalizeVideoSourceCharacteristicsV25({
 		colour: {

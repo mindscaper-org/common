@@ -62,7 +62,7 @@ test('bounded transfer factories reject oversized or malformed chunks and messag
 	assert.equal(message.type, 'progress');
 	assert.equal(message.payload.completed, 3);
 	assert.equal(Object.isFrozen(message.payload), true);
-	assert.equal(message.encodedByteLength <= message.maximumEncodedBytes, true);
+	assert.ok(message.encodedByteLength <= message.maximumEncodedBytes);
 	assert.throws(() => createBoundedPortMessage('progress', { detail: 'x'.repeat(256) }, {
 		sequence: 0,
 		maximumEncodedBytes: 32,

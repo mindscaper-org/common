@@ -104,7 +104,7 @@ test('the real source repository deletes derived PCM only after its last bounded
 			now: pruneNow,
 		});
 		assert.deepEqual(result.deletedSourceIds, []);
-		assert.equal(await store.getSourceMetadata(sourceId) !== null, true);
+		assert.ok(await store.getSourceMetadata(sourceId) !== null);
 
 		fixture.rename('Retire frozen history 1');
 		fixture.rename('Retire frozen history 2');

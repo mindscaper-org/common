@@ -116,7 +116,7 @@ test('distinct opaque body and source cleanup failures are retained after both s
 	void outcome.then(() => { settled = true; });
 	await started; await Promise.resolve(); assert.equal(settled, false); release();
 	const error = (await outcome).error;
-	assert.equal(error instanceof AggregateError, true);
+	assert.ok(error instanceof AggregateError);
 	assert.deepEqual((error as AggregateError).errors, [primary, cleanup]);
 	assert.equal((error as AggregateError).cause, primary);
 	assert.equal(output?.pixels.every(byte => byte === 0), true); assert.equal(traps, 0);

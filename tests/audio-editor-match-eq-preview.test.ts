@@ -86,7 +86,7 @@ test('target analysis, original A/B, and corrected preview share full targets an
 	assert.deepEqual(f.renders, [f.frames, f.frames, f.frames]);
 	assert.deepEqual(f.processingModes, ['dry', 'dry', 'dry']);
 	assert.equal(f.played[1]?.[0]?.length, f.rate * 6);
-	assert.equal('source' in f.jobs[1].params!, false);
+	assert.ok(!('source' in f.jobs[1].params!));
 	assert.equal(f.state.audacityEffectProcessing, false);
 });
 

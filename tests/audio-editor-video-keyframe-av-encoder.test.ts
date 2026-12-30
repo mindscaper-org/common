@@ -131,7 +131,7 @@ test('an authenticated float32 WAV is sliced into the second bounded stream with
 	assert.equal(result.audioByteLength, audioMix.size);
 	assert.equal(result.audioChunkCount, Math.ceil(audioMix.size / 4_096));
 	assert.deepEqual(fake.capacities(), [4_096, 4_096]);
-	assert.equal(Math.max(...fake.audioWrites().map((chunk) => chunk.byteLength)) <= 4_096, true);
+	assert.ok(Math.max(...fake.audioWrites().map((chunk) => chunk.byteLength)) <= 4_096);
 	assert.equal(fake.audioWrites().reduce((total, chunk) => total + chunk.byteLength, 0), audioMix.size);
 	assert.deepEqual(fake.events().slice(0, 4), ['lease-start', 'create-video', 'create-audio', 'exec']);
 	assert.equal(fake.arguments_().includes('/framescaper-keyframes-abcdef0123456789abcdef0123456789.wav'), true);

@@ -536,6 +536,6 @@ test('a read-only Save Copy never replaces the original destination for its tab'
 	const service = createNativeProjectService(fixture.runtime);
 	fixture.state.readOnly = true;
 	const copy = await service.saveScape({ saveCopy: true });
-	assert.equal('manifest' in copy, true);
+	assert.ok('manifest' in copy);
 	assert.deepEqual(publications, []);
 });

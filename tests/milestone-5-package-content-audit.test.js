@@ -62,7 +62,7 @@ test('a genuine package audit binds one exact target manifest and every packaged
 	assert.equal(Object.hasOwn(audit, 'automatedStatus'), false);
 	assert.equal(Object.hasOwn(audit, 'automatedEvidenceSha256'), false);
 	assert.equal(extractionCalls, 2);
-	assert.equal('releaseAuthentication' in audit, false);
+	assert.ok(!('releaseAuthentication' in audit));
 	assert.deepEqual({
 		productId: audit.productId,
 		targetId: audit.targetId,

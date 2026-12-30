@@ -57,7 +57,7 @@ test('Photo staged frame holds exact opaque cancellation until delivery settles 
 	const work=withPhotoDevelopProxyV1({frame:{descriptor:{schemaVersion:1,width:3,height:3,sampleFormat:'unorm8',primaries:'srgb',transfer:'srgb'},pixels},develop:{...defaultImageDevelopStateV1(),effects:[vignette()]},signal:stop.signal},async result=>{view=result.frame.pixels;entered.resolve();await release.promise;});
 	const observed=work.then(()=>({ok:true,error:undefined as unknown}),(error:unknown)=>({ok:false,error}));
 	await entered.promise;stop.abort(reason);assert.equal(await remainsPending(work),true);release.resolve();const result=await observed;
-	assert.equal(result.ok,false);assert.equal(result.error===reason,true);assert.equal(traps,0);assert.ok(view?.every(byte=>byte===0));assert.deepEqual([...pixels],[...source()]);
+	assert.equal(result.ok,false);assert.ok(result.error===reason);assert.equal(traps,0);assert.ok(view?.every(byte=>byte===0));assert.deepEqual([...pixels],[...source()]);
 });
 test('natural crop before vignette recomputes centers, while vignette before crop retains the original stage mask',async()=>{
 	const pixels=source(),crop=createVideoEffect('develop-geometry-v1',{id:'crop',params:{cropX:0,cropY:0,cropWidth:1/3,cropHeight:1/3}});

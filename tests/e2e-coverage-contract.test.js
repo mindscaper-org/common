@@ -242,7 +242,7 @@ test('one uncovered statement, function or branch fails the E2E union instead of
 	});
 
 	for (const property of ['statements', 'functions', 'branches']) {
-		assert.equal(result.metrics[property].percentage < 100, true);
+		assert.ok(result.metrics[property].percentage < 100);
 	}
 	assert.match(result.failures.join('\n'), /statements coverage is .* below the required 100%/u);
 	assert.match(result.failures.join('\n'), /functions coverage is .* below the required 100%/u);

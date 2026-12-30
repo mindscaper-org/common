@@ -45,7 +45,7 @@ test('ordinary waveform PCM windows retain their cached identity without frequen
 
 	assert.equal(first, fixture.clipWaveformPcmWindows.get('clip'));
 	assert.equal(cached, first);
-	assert.equal('visibleStartFrame' in (first ?? {}), false);
+	assert.ok(!('visibleStartFrame' in (first ?? {})));
 });
 
 for (const residency of ['cached window', 'newly decoded buffer'] as const) {
@@ -241,7 +241,7 @@ test('a shared PCM read keeps analysis metadata private to each caller', async (
 	assert.equal(analysisWindow.visibleStartFrame, 10);
 	assert.equal(analysisWindow.visibleEndFrame, 40);
 	assert.ok(ordinaryWindow);
-	assert.equal('visibleStartFrame' in ordinaryWindow, false);
+	assert.ok(!('visibleStartFrame' in ordinaryWindow));
 	assert.strictEqual(ordinaryWindow, fixture.clipWaveformPcmWindows.get('clip'));
 });
 

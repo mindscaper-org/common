@@ -70,7 +70,7 @@ test('play supersedes a foreground cache preparation started by project hydratio
 	});
 	const hydration = harness.beginPlaybackCachePreparation();
 	await Promise.resolve();
-	assert.equal(harness.state.playbackCacheAbort !== null, true);
+	assert.ok(harness.state.playbackCacheAbort !== null);
 
 	assert.equal(await harness.transport.handleTransport('play'), 'played');
 	await assert.rejects(hydration, { name: 'AbortError' });

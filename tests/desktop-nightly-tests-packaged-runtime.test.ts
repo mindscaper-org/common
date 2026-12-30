@@ -108,7 +108,7 @@ test('packaged-runtime diagnostics do not invent host metadata when none is supp
 		'SOUNDSCAPER_PACKAGED_RUNTIME_POWER_MODE',
 		'SOUNDSCAPER_PACKAGED_RUNTIME_DISPLAY_MODE',
 	] as const) {
-		assert.equal(input in plan.env, false);
+		assert.ok(!(input in plan.env));
 	}
 });
 
@@ -126,7 +126,7 @@ test('packaged-runtime diagnostics allow partial best-effort host metadata', () 
 		},
 	});
 	assert.equal(plan.env.SOUNDSCAPER_PACKAGED_RUNTIME_GPU_DRIVER_VERSION, '555.42.02');
-	assert.equal('SOUNDSCAPER_PACKAGED_RUNTIME_GPU_DEVICE_ID' in plan.env, false);
+	assert.ok(!('SOUNDSCAPER_PACKAGED_RUNTIME_GPU_DEVICE_ID' in plan.env));
 });
 
 test('packaged-runtime fingerprints preserve optional and partial host metadata', () => {

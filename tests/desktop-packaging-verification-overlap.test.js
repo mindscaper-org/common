@@ -7,6 +7,7 @@ import test from 'node:test';
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import hardenPackagedElectron from '../scripts/desktop-after-pack.mjs';
 import verifyDesktopRuntimeBeforePack from '../scripts/desktop-before-pack.mjs';
+import { deferredResolution } from './helpers/async-test-control.ts';
 const repositoryRoot = resolve(import.meta.dirname, '..');
 const X64 = 1;
 
@@ -14,8 +15,7 @@ test('afterPack starts payload verification without waiting for the codec absenc
 	const root = await createTestTempDirectory(context, 'soundscaper-overlap-after-');
 	const resources = join(root, 'resources');
 	const started = [];
-	let releaseAudit;
-	const audit = new Promise((resolvePromise) => { releaseAudit = resolvePromise; });
+	const { promise: audit, resolve: releaseAudit } = deferredResolution();
 	const packagingContext = {
 		electronPlatformName: 'linux',
 		arch: X64,
@@ -58,8 +58,7 @@ test('afterPack starts payload verification without waiting for the codec absenc
 
 test('beforePack runs the absence audit and native runtime verification at once', async () => {
 	const started = [];
-	let releaseAudit;
-	const audit = new Promise((resolvePromise) => { releaseAudit = resolvePromise; });
+	const { promise: audit, resolve: releaseAudit } = deferredResolution();
 	const settled = verifyDesktopRuntimeBeforePack(
 		{ electronPlatformName: 'linux', arch: X64, packager: { projectDir: repositoryRoot } },
 		{

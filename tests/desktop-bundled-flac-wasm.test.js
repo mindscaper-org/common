@@ -17,7 +17,7 @@ test('bundled FLAC is an exact narrow libFLAC 1.5.0 artifact', async () => {
 	assert.equal(result.version, '1.5.0');
 	assert.equal(result.revision, '1507800de4b70e21be71f38caa0d9079d0bc6e45');
 	assert.equal(result.archiveSha256, 'f2c1c76592a82ffff8413ba3c4a1299b6c7ab06c734dee03fd88630485c2b920');
-	assert.equal(result.wasmBytes > 0 && result.wasmBytes <= 512 * 1024, true);
+	assert.ok(result.wasmBytes > 0 && result.wasmBytes <= 512 * 1024);
 	assert.match(result.wasmSha256, /^[0-9a-f]{64}$/u);
 });
 

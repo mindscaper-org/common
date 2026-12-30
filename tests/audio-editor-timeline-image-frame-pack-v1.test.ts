@@ -53,10 +53,9 @@ test('frame-pack v1 is deterministic and exposes authenticated original, receipt
 	assert.deepEqual(await reader.readFrame(0), input.frames[0].rgba);
 	assert.deepEqual(await reader.readFrame(1), input.frames[1].rgba);
 	assert.ok(reads.every(({ length }) => length <= 16 * 1024 * 1024));
-	assert.equal(
+	assert.ok(
 		first.bytes.byteLength > FRAMESCAPER_IMAGE_FRAME_PACK_HEADER_BYTES
 			+ 2 * FRAMESCAPER_IMAGE_FRAME_PACK_INDEX_BYTES,
-		true,
 	);
 });
 

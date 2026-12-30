@@ -11,6 +11,7 @@ import test from 'node:test';
 import { createTestTempDirectory } from './helpers/test-temp-directory.ts';
 import { terminatePackagedRuntime } from './browser/helpers/packaged-runtime-process.js';
 import { terminateWindowsPackagedRuntimeTree } from './browser/helpers/packaged-runtime-windows-containment.ts';
+import { deferredSignal } from './helpers/async-test-control.ts';
 
 test('Windows runtime teardown contains descendants before accepting the main process exit', async () => {
 	const signals: NodeJS.Signals[] = [];
@@ -25,8 +26,7 @@ test('Windows runtime teardown contains descendants before accepting the main pr
 			return true;
 		},
 	});
-	let release!: () => void;
-	const treeContained = new Promise<void>((resolve) => { release = resolve; });
+	const { promise: treeContained, resolve: release } = deferredSignal();
 	const killedTrees: number[] = [];
 	let settled = false;
 	const teardown = terminatePackagedRuntime(child, 0, 100, {

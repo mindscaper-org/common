@@ -55,5 +55,5 @@ test('MI14: Export Labels resolves musical labels from an opened SCAPE through i
 	assert.ok(isRecord(track) && Array.isArray(track.labels));
 	const label: unknown = track.labels[0];
 	assert.ok(isRecord(label));
-	assert.equal('startFrame' in label, false, 'export must preserve persisted beat authority');
+	assert.ok(!('startFrame' in label), 'export must preserve persisted beat authority');
 });

@@ -54,8 +54,8 @@ test('the macro palette preserves valid multiline step names and keyed switching
 		for (const name of [`${original}!`, 'Plain name']) {
 			await act(async () => { reactProps(field).onChange?.({ target: { value: name } }); });
 			assert.equal(library.list().find(macro => macro.id === 'first')?.name, name);
-			assert.equal(nameField() === field, true);
-			assert.equal(dom.container.ownerDocument.activeElement === field, true);
+			assert.ok(nameField() === field);
+			assert.ok(dom.container.ownerDocument.activeElement === field);
 		}
 		const second = dom.container.querySelectorAll('[data-macro-id]').find(node => node.getAttribute('data-macro-id') === 'second');
 		assert.ok(second);
@@ -63,7 +63,7 @@ test('the macro palette preserves valid multiline step names and keyed switching
 		await act(async () => { reactProps(second).onClick?.({}); });
 		assert.equal(nameField().tagName, 'INPUT');
 		assert.equal(nameField().value, 'Second macro');
-		assert.equal(dom.container.ownerDocument.activeElement === second, true);
+		assert.ok(dom.container.ownerDocument.activeElement === second);
 	} finally {
 		await library.flush();
 		await act(async () => { root.unmount(); });

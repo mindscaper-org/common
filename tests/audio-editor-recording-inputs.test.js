@@ -122,8 +122,8 @@ test('recording controller can preserve legacy channel interpretation for mono-t
 		},
 	});
 
-	assert.equal('channelCountMode' in nodeOptions, false);
-	assert.equal('channelInterpretation' in nodeOptions, false);
+	assert.ok(!('channelCountMode' in nodeOptions));
+	assert.ok(!('channelInterpretation' in nodeOptions));
 	assert.deepEqual(nodeOptions.outputChannelCount, [2]);
 	await controller.detach();
 });

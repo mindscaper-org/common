@@ -41,10 +41,10 @@ for (const operation of ['move', 'remove-overlap'] as const) test(`automation po
 			key: 'ArrowRight', shiftKey: true, preventDefault() {}, stopPropagation() {},
 		}));
 		else { clips = clips.slice(1); await act(async () => render()); }
-		assert.equal(dom.one('[data-automation-point-id="edited"]') === original, true,
+		assert.ok(dom.one('[data-automation-point-id="edited"]') === original,
 			'The surviving authored point must retain its mounted node when its clip presentation changes.');
 		assert.equal(original.isConnected, true);
-		assert.equal(dom.container.ownerDocument.activeElement === original, true);
+		assert.ok(dom.container.ownerDocument.activeElement === original);
 		await act(async () => reactProps(original).onKeyDown?.({
 			key: 'ArrowDown', shiftKey: false, preventDefault() {}, stopPropagation() {},
 		}));

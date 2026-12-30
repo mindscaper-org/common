@@ -50,15 +50,15 @@ for (const original of ['Opening\nRoom tone', 'Single line']) test(`macro progra
 				if (!stopped) reactProps(label).onKeyDown?.(event);
 			});
 			assert.equal(names.at(-1), next);
-			assert.equal(nameField().field === field, true, 'editing a name keeps its focused native control');
-			assert.equal(dom.container.ownerDocument.activeElement === field, true);
+			assert.ok(nameField().field === field, 'editing a name keeps its focused native control');
+			assert.ok(dom.container.ownerDocument.activeElement === field);
 		}
 		const switcher = dom.one('[data-switch]');
 		switcher.focus();
 		await act(async () => { reactProps(switcher).onClick?.({}); });
 		assert.equal(nameField().field.tagName, 'INPUT');
 		assert.equal(nameField().field.value, 'Second program');
-		assert.equal(dom.container.ownerDocument.activeElement === switcher, true, 'switching programs retains the later selected focus');
+		assert.ok(dom.container.ownerDocument.activeElement === switcher, 'switching programs retains the later selected focus');
 	} finally {
 		await act(async () => { root.unmount(); });
 		restoreReact();

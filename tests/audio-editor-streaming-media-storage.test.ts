@@ -82,7 +82,7 @@ for (const backend of ['memory', 'indexeddb', 'opfs'] as const) {
 		assert.equal(metadata.size, bytes.byteLength);
 		assert.equal(metadata.mimeType, 'video/mp4');
 		for (const input of ['mediaChunkToken', 'sourceToken', 'mediaChunkBytes', 'mediaChunkCount'] as const) {
-			assert.equal(input in metadata, false);
+			assert.ok(!(input in metadata));
 		}
 		const loaded = await store.loadMediaAsset('streamed-video');
 		assert.ok(loaded);
@@ -93,7 +93,7 @@ for (const backend of ['memory', 'indexeddb', 'opfs'] as const) {
 		const internal = store.memory.mediaAssets.get('streamed-video') as Record<string, unknown> | undefined;
 		if (backend === 'memory') {
 			assert.equal(typeof internal?.mediaChunkToken, 'string');
-			assert.equal('sourceToken' in (internal || {}), false);
+			assert.ok(!('sourceToken' in (internal || {})));
 			assert.equal(store.memory.mediaAssetChunks.size, 1);
 		} else if (backend === 'indexeddb') {
 			assert.equal(indexedDB?.recordCount(databaseName, 'mediaAssetChunks'), 1);

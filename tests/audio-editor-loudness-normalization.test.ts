@@ -296,6 +296,6 @@ test('a delivery nothing measured back reports projections only, with no deliver
 		computeLoudnessNormalization({ loudnessValue: -30, maxTruePeakLevel: -12 }, R128),
 	);
 	const item = report.items.find((entry) => entry.code === 'delivery.loudness-normalized');
-	assert.equal('deliveredLoudnessLufs' in item!.data, false, 'an absent measurement is absent, not null');
+	assert.ok(!('deliveredLoudnessLufs' in item!.data), 'an absent measurement is absent, not null');
 	assert.equal(item?.data.projectedLoudnessLufs, -23);
 });

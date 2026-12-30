@@ -87,7 +87,7 @@ test('actual root neutral percent pitch and speed leave the authored clip and fu
 	assert.equal(toggle.getAttribute('aria-pressed'), 'true');
 	assert.equal(input(session, panel, 'pitch').value, '0');
 	assert.equal(input(session, panel, 'speed').value, '100');
-	assert.equal(session.container.querySelector('[aria-label="Clip speed"]') === null, true);
+	assert.ok(session.container.querySelector('[aria-label="Clip speed"]') === null);
 	assert.deepEqual(clipboardDocument(clipboardProject(session.controller.project)), clipboardDocument(before));
 	await dom.react.act(async () => { await session.controller.actions.project.flush(); });
 	assertPcmChannelsEqual(await storedPcm(session, source), recording.pcm);

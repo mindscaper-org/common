@@ -96,7 +96,7 @@ test('desktop MCP pages large Unicode metadata within the byte bound', async () 
 		});
 		assert.equal(response?.success, true);
 		const page = response.result as { content: string; nextCursor: string | null };
-		assert.equal(new TextEncoder().encode(page.content).byteLength <= 64 * 1024, true);
+		assert.ok(new TextEncoder().encode(page.content).byteLength <= 64 * 1024);
 		chunks.push(page.content);
 		cursor = page.nextCursor ?? undefined;
 	} while (cursor !== undefined);

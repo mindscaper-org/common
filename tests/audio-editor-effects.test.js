@@ -116,7 +116,7 @@ test('manifest capabilities, rack registry, and live predicate share one exact b
 		assert.equal(capability.mode, expectedLive ? 'live' : 'selection-only');
 		assert.equal(isAudacityLiveEffect(type), expectedLive);
 		assert.equal(isAudacityRackEffectType(type), expectedLive);
-		if (!expectedLive) assert.equal(typeof capability.reason === 'string' && capability.reason.length > 0, true);
+		if (!expectedLive) assert.ok(typeof capability.reason === 'string' && capability.reason.length > 0);
 	}
 
 	for (const type of Object.keys(AUDIO_EFFECT_DEFINITIONS)) assert.equal(isAudacityLiveEffect(type), false);
@@ -252,7 +252,7 @@ test('missing rack effects preserve identity but are permanently inert locally',
 	const replacement = updateEffect(missing, { type: 'highpass', params: { frequency: 160 } });
 	assert.equal(replacement.type, 'highpass');
 	assert.equal(replacement.params.frequency, 160);
-	assert.equal('missing' in replacement, false);
+	assert.ok(!('missing' in replacement));
 });
 
 test('zero-wet native delay and reverb racks are tail-free', () => {
@@ -291,8 +291,8 @@ test('parametric EQ normalizes the legacy four-band model into the canonical ext
 		q: 1,
 		slope: 12,
 	})));
-	assert.equal('outputGain' in legacy.params, false);
-	assert.equal('id' in legacy.params.bands[0], false);
+	assert.ok(!('outputGain' in legacy.params));
+	assert.ok(!('id' in legacy.params.bands[0]));
 	assert.deepEqual(audioSelectionEffectDefaults('eq').bands.map((band) => band.id), [
 		'band-1',
 		'band-2',

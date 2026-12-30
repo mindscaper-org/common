@@ -6,14 +6,14 @@ import {
 	AUDIO_EDITOR_PCM_SINK_MAX_PENDING_CHUNKS,
 	createAsyncPlanarPcmSinkQueue,
 } from '../src/common/editor/pcm-sink.js';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 function packet(...values) {
 	return [Float32Array.from(values)];
 }
 
 test('async PCM sink queue serializes writes and reports committed geometry', async () => {
-	let releaseFirst;
-	const firstWrite = new Promise((resolve) => { releaseFirst = resolve; });
+	const { promise: firstWrite, resolve: releaseFirst } = deferredResolution();
 	const calls = [];
 	let activeWrites = 0;
 	let maximumActiveWrites = 0;
@@ -162,10 +162,8 @@ test('renderTrackToSink forces isolated-track mixer semantics', async () => {
 });
 
 test('realtime engine drains serialized sink writes before completing', async () => {
-	let releaseFirst;
-	const firstWrite = new Promise((resolve) => { releaseFirst = resolve; });
-	let markFirstStarted;
-	const firstStarted = new Promise((resolve) => { markFirstStarted = resolve; });
+	const { promise: firstWrite, resolve: releaseFirst } = deferredResolution();
+	const { promise: firstStarted, resolve: markFirstStarted } = deferredResolution();
 	let activeWrites = 0;
 	let maximumActiveWrites = 0;
 	const writes = [];
@@ -352,17 +350,15 @@ test('realtime engine pauses production while a bounded slow sink drains', async
 		assert.deepEqual(writes.map(({ metadata }) => metadata.frameOffset), [0, 1, 2, 3, 4, 5, 6, 7]);
 		assert.deepEqual(writes.map(({ channels }) => channels[0][0]), [0, 1, 2, 3, 4, 5, 6, 7]);
 		assert.equal(result.chunkCount, chunkCount);
-		assert.equal(contexts[0].suspendCalls > 0, true);
-		assert.equal(contexts[0].resumeCalls > 1, true);
+		assert.ok(contexts[0].suspendCalls > 0);
+		assert.ok(contexts[0].resumeCalls > 1);
 		assert.equal(contexts[0].closed, true);
 	});
 });
 
 test('realtime engine can suspend production for every accepted sink chunk', async () => {
-	let releaseWrite;
-	const writeBlocked = new Promise((resolve) => { releaseWrite = resolve; });
-	let markWriteStarted;
-	const writeStarted = new Promise((resolve) => { markWriteStarted = resolve; });
+	const { promise: writeBlocked, resolve: releaseWrite } = deferredResolution();
+	const { promise: writeStarted, resolve: markWriteStarted } = deferredResolution();
 	await withMockRealtimeRenderer((context) => {
 		context.emit({
 			type: 'audio-chunk', frameOffset: 0, frames: 1,
@@ -390,10 +386,8 @@ test('realtime engine can suspend production for every accepted sink chunk', asy
 });
 
 test('realtime engine reserves hard-bound capacity while suspension is pending', async () => {
-	let releaseSuspend;
-	const suspendBlocked = new Promise((resolve) => { releaseSuspend = resolve; });
-	let markSuspendStarted;
-	const suspendStarted = new Promise((resolve) => { markSuspendStarted = resolve; });
+	const { promise: suspendBlocked, resolve: releaseSuspend } = deferredResolution();
+	const { promise: suspendStarted, resolve: markSuspendStarted } = deferredResolution();
 	let resumePhase = 0;
 	const writes = [];
 	await withMockRealtimeRenderer((context) => {
@@ -462,10 +456,8 @@ test('realtime engine never resumes a backpressure cycle after its worklet finis
 
 test('realtime engine never resumes a backpressure cycle after cancellation', async () => {
 	const cancellation = new AbortController();
-	let releaseWrite;
-	const writeBlocked = new Promise((resolve) => { releaseWrite = resolve; });
-	let markWriteStarted;
-	const writeStarted = new Promise((resolve) => { markWriteStarted = resolve; });
+	const { promise: writeBlocked, resolve: releaseWrite } = deferredResolution();
+	const { promise: writeStarted, resolve: markWriteStarted } = deferredResolution();
 	await withMockRealtimeRenderer((context) => {
 		context.emit({
 			type: 'audio-chunk', frameOffset: 0, frames: 1,

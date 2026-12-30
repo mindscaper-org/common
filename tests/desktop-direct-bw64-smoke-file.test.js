@@ -120,11 +120,10 @@ test('authored-BW64 completed geometry and metadata form one exact packaged fixt
 	});
 	assert.equal(Object.isFrozen(DESKTOP_DIRECT_BW64_SMOKE_FIXTURE), true);
 	assert.equal(Object.isFrozen(DESKTOP_DIRECT_BW64_SMOKE_FIXTURE.output), true);
-	assert.equal(DESKTOP_DIRECT_BW64_SMOKE_FIXTURE.input.floatPcmBytes > 32 * 1024 ** 2, true);
-	assert.equal(
+	assert.ok(DESKTOP_DIRECT_BW64_SMOKE_FIXTURE.input.floatPcmBytes > 32 * 1024 ** 2);
+	assert.ok(
 		DESKTOP_DIRECT_BW64_SMOKE_FIXTURE.plan.floatPcmBytes
 			> DESKTOP_DIRECT_BW64_SMOKE_FIXTURE.plan.directThresholdBytes,
-		true,
 	);
 	assert.deepEqual(DESKTOP_DIRECT_BW64_SIGNAL_LIMITS, {
 		minimumNonzeroFrames: 16_800_000,

@@ -94,7 +94,7 @@ test('active video layers are frozen, bottom-to-top, and expose complementary cr
 	assert.ok(layers.every((layer) => Object.isFrozen(layer.clips)));
 	assert.ok(layers.flatMap((layer) => layer.clips).every(Object.isFrozen));
 	assert.equal(layers.some((layer) => layer.trackId === 'hidden-track'), false);
-	assert.equal('renderDescription' in layers[0].clips[0], false, 'the canvas opt-in preserves legacy shape');
+	assert.ok(!('renderDescription' in layers[0].clips[0]), 'the canvas opt-in preserves legacy shape');
 });
 
 test('media composition delegates dissolve weights to the exact shared resolver and ignores visual clips', () => {

@@ -144,7 +144,7 @@ test('source pruning preserves live history and retained revisions before removi
 	});
 	assert.deepEqual(result.deletedSourceIds, ['abandoned']);
 	for (const input of ['original', 'effect-1', 'effect-2']) {
-		assert.equal(await store.getSourceMetadata(input) != null, true);
+		assert.ok(await store.getSourceMetadata(input) != null);
 	}
 	assert.equal(await store.getSourceMetadata('abandoned'), null);
 	for (const input of [
@@ -182,7 +182,7 @@ test('source pruning preserves live history and retained revisions before removi
 	result = await store.pruneUnreferencedSources({ minimumAgeMs: 0, now: pruneNow });
 	assert.deepEqual(result.deletedSourceIds, ['effect-1']);
 	assert.equal(await store.getSourceMetadata('effect-1'), null);
-	assert.equal(await store.getSourceMetadata('effect-2') != null, true);
+	assert.ok(await store.getSourceMetadata('effect-2') != null);
 	assert.deepEqual((await store.loadProject('retained-project', { revision: 3 })).sources.map((source) => source.id), ['effect-2']);
 });
 
@@ -200,7 +200,7 @@ test('source pruning durably protects unpublished sources and reports when aband
 	assert.deepEqual(result.deletedSourceIds, []);
 	assert.deepEqual(result.deferredSourceIds, ['fresh-orphan']);
 	assert.equal(result.nextEligibleAt, pendingProjectUntil);
-	assert.equal(await store.getSourceMetadata('fresh-orphan') != null, true);
+	assert.ok(await store.getSourceMetadata('fresh-orphan') != null);
 
 	result = await store.pruneUnreferencedSources({ minimumAgeMs: 5_000, now: pendingProjectUntil });
 	assert.deepEqual(result.deletedSourceIds, ['fresh-orphan']);

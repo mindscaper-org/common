@@ -33,7 +33,7 @@ test('native cancellation preserves an opaque reason without reading mutable sig
 	void work.then(() => { settled = true; }, () => { settled = true; }); await Promise.resolve(); stop.abort(reason); await Promise.resolve();
 	assert.equal(settled,false); gate.release();
 	const result = await work.then(() => ({ failed: false, reason: undefined as unknown }), error => ({ failed: true, reason: error as unknown }));
-	assert.equal(result.failed,true); assert.equal(result.reason === reason,true); assert.equal(reads,0); assert.ok(output?.every(byte => byte === 0));
+	assert.equal(result.failed,true); assert.ok(result.reason === reason); assert.equal(reads,0); assert.ok(output?.every(byte => byte === 0));
 });
 
 test('positive Dehaze yields to native cancellation before delivery and retains the immutable caller bytes', async () => {
@@ -48,7 +48,7 @@ test('positive Dehaze yields to native cancellation before delivery and retains 
 	try { result = await withDehazePixelFrameV1({ frame: source,effect: effect(),signal: stop.signal },() => { consumed = true; },{ limits })
 		.then(() => ({ failed: false,reason: undefined }),error => ({ failed: true,reason: error as unknown })); }
 	finally { clearTimeout(timer); globalThis.Uint8Array = Native; }
-	assert.equal(result.failed,true); assert.equal(result.reason === reason,true); assert.equal(reads,0);
+	assert.equal(result.failed,true); assert.ok(result.reason === reason); assert.equal(reads,0);
 	assert.equal(fired,true); assert.equal(consumed,false); assert.equal(owned.length,2); assert.ok(owned.every(bytes => bytes.every(byte => byte === 0)));
 	assert.deepEqual(source.pixels,before);
 });
@@ -91,7 +91,7 @@ test('second allocation refusal wipes the owned source and preserves its opaque 
 	try { result = await withDehazePixelFrameV1({ frame: source,effect: effect() },() => assert.fail('No delivery after allocation refusal'),{ limits })
 		.then(() => ({ failed: false,reason: undefined }),error => ({ failed: true,reason: error as unknown })); }
 	finally { globalThis.Uint8Array = Native; }
-	assert.equal(result.failed,true); assert.equal(result.reason === failure,true); assert.equal(reads,0); assert.equal(copied,2);
+	assert.equal(result.failed,true); assert.ok(result.reason === failure); assert.equal(reads,0); assert.equal(copied,2);
 	assert.ok(snapshot?.every(byte => byte === 0)); assert.deepEqual([...source.pixels],DEHAZE_SOURCE_V1);
 });
 

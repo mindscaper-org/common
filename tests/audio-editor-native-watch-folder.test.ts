@@ -227,9 +227,8 @@ test('identity and content together suppress repeats, renames, and restarts', ()
 		'import',
 	);
 	// A different rule watching the same file keeps its own ledger.
-	assert.equal(
-		watchImportKey(rule({ ruleId: 'dd'.repeat(16) }), IDENTITY, DIGEST) === key,
-		false,
+	assert.ok(
+		!(watchImportKey(rule({ ruleId: 'dd'.repeat(16) }), IDENTITY, DIGEST) === key),
 	);
 });
 

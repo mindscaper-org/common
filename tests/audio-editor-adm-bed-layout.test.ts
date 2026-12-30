@@ -130,7 +130,7 @@ test('a layout names each speaker once and puts no two of them in the same place
 		);
 		const positions = speakers.map((speaker) => `${speaker.azimuth}:${speaker.elevation}`);
 		assert.equal(new Set(positions).size, positions.length, `${layout} positions`);
-		assert.equal(speakers.filter((speaker) => speaker.lowFrequencyEffects).length <= 1, true);
+		assert.ok(speakers.filter((speaker) => speaker.lowFrequencyEffects).length <= 1);
 	}
 });
 

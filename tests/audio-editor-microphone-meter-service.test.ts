@@ -117,7 +117,7 @@ test('loudness graph connection failure disposes the partial worklet before peak
 
 	assert.equal(harness.service.getSession()?.loudnessMeter, null);
 	assert.equal(harness.loudnessDisposeCount, 1);
-	assert.equal(harness.disconnectCount > 0, true);
+	assert.ok(harness.disconnectCount > 0);
 });
 
 test('concurrent enable requests share one acquisition and one meter session', async () => {
@@ -152,7 +152,7 @@ test('route synchronization replaces a live meter exactly once', async () => {
 
 	assert.equal(harness.service.getSession()?.deviceId, 'replacement');
 	assert.equal(harness.acquireCount, 2);
-	assert.equal(harness.disconnectCount > 0, true);
+	assert.ok(harness.disconnectCount > 0);
 	assert.equal(harness.service.synchronizeTarget(), false);
 });
 

@@ -77,7 +77,7 @@ function sourceRepository(database: boolean, opfs: boolean) {
 			release: async () => undefined,
 		}) } as never,
 		opfs: { createPcmWriter: async (_token: string, metadata: Record<string, unknown>) => {
-			assert.equal('requirePersistentPcm' in metadata, false);
+			assert.ok(!('requirePersistentPcm' in metadata));
 			return opfs ? { abort: async () => undefined } : null;
 		} } as never,
 		pcm: {} as never,
@@ -85,9 +85,9 @@ function sourceRepository(database: boolean, opfs: boolean) {
 			writeChunk: async () => undefined,
 			deleteChunks: async () => undefined,
 			getMetadata: async () => null,
-			putMetadata: async (metadata: Record<string, unknown>) => { assert.equal('requirePersistentPcm' in metadata, false); },
+			putMetadata: async (metadata: Record<string, unknown>) => { assert.ok(!('requirePersistentPcm' in metadata)); },
 			publishStagedMetadata: async (metadata: Record<string, unknown>) => {
-				assert.equal('requirePersistentPcm' in metadata, false);
+				assert.ok(!('requirePersistentPcm' in metadata));
 				return true;
 			},
 		} as never,

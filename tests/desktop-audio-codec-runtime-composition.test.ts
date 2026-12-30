@@ -281,7 +281,7 @@ test('external execution uses one immutable admission snapshot and the fixed pat
 	assert.match(observations[0]?.receipt.capabilityGeneration ?? '',
 		/^ffmpeg-admission-[0-9a-f]{64}$/u);
 	assert.notEqual(observations[0]?.receipt.capabilityGeneration, first.capabilityGeneration);
-	assert.equal('receipt' in result, false);
+	assert.ok(!('receipt' in result));
 });
 
 test('external receipt generation changes with the admitted executable identity', async () => {

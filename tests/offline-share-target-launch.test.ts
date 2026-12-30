@@ -478,7 +478,7 @@ test('the workspace keeps malformed share refusals as ordinary errors', async (t
 	await workspace.mount();
 	await workspace.settle();
 	assert.equal(workspace.errors.length, 1);
-	assert.equal(workspace.errors[0] instanceof WebFileLoadLimitError, false);
+	assert.ok(!(workspace.errors[0] instanceof WebFileLoadLimitError));
 });
 
 test('a desktop workspace still asks, and is answered, without a share', async (t) => {

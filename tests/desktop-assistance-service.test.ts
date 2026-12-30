@@ -107,7 +107,7 @@ test('status is pathless while the service keeps its models directory internally
 	const status = await service.status();
 
 	assert.ok(service.modelsDirectory.endsWith(join('models')), 'the default lives under userData');
-	assert.equal('modelsDirectory' in status, false);
+	assert.ok(!('modelsDirectory' in status));
 	assert.equal(status.runtimeAvailable, true);
 	assert.deepEqual(status.models.map(({ modelId, availability }) => [modelId, availability]), [
 		['silero-vad-v6', 'installable'],
@@ -122,7 +122,7 @@ test('a chosen models directory overrides the default', { timeout: 20_000 }, asy
 	const service = await serviceIn(t, { settingsDirectory: chosen });
 
 	assert.equal(service.modelsDirectory, chosen);
-	assert.equal('modelsDirectory' in await service.status(), false);
+	assert.ok(!('modelsDirectory' in await service.status()));
 });
 
 test('installing fetches, verifies, and reports the model as installed', { timeout: 20_000 }, async (t) => {

@@ -33,6 +33,7 @@ import {
 import { collectHistorySourceIds } from '../src/common/editor/retention.js';
 import { createProjectStore } from '../src/common/editor/storage.js';
 import { fixtureError } from './helpers/fixture-error.ts';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 const SOURCE = Object.freeze({
 	id: 'source-original',
@@ -362,10 +363,8 @@ function sampleEditServiceFixture({ activationFailure, cleanupFailure = null, re
 	};
 	const events = [];
 	const statuses = [];
-	let markCleanupStarted;
-	const cleanupStarted = new Promise((resolve) => { markCleanupStarted = resolve; });
-	let resolveCleanup;
-	const cleanupGate = new Promise((resolve) => { resolveCleanup = resolve; });
+	const { promise: cleanupStarted, resolve: markCleanupStarted } = deferredResolution();
+	const { promise: cleanupGate, resolve: resolveCleanup } = deferredResolution();
 	const persisted = {
 		source: { ...SOURCE, id: derivedSourceId, storageKey: derivedSourceId },
 		metadata: { id: derivedSourceId },

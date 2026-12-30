@@ -4,6 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { createAssistanceHelperWorker } from '../desktop/assistance-helper-process.js';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 const JOB_ID = 'ab'.repeat(20);
 
@@ -46,8 +47,7 @@ test('the speech process exits on an incomplete job envelope', () => {
 
 test('the speech process acknowledges cancellation only after its runner is quiescent', async () => {
 	const posted = [];
-	let releaseCancellation;
-	const cancellation = new Promise((resolve) => { releaseCancellation = resolve; });
+	const { promise: cancellation, resolve: releaseCancellation } = deferredResolution();
 	const worker = createAssistanceHelperWorker({
 		post: (message) => posted.push(message),
 		runJob: () => ({

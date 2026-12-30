@@ -12,6 +12,7 @@ import {
 	MockOfflineAudioContext,
 	createProject,
 } from './helpers/audio-editor-runtime-harness.js';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 test('engine streams persisted long sources live and schedules bounded chunks through the same offline graph', async () => {
 	const realtime = new MockAudioContext();
@@ -96,8 +97,7 @@ test('stopping playback disconnects a long-source node whose factory resolves la
 		async readStorageChunk() { return [new Float32Array(48_000)]; },
 	};
 	let resolveFactory;
-	let markFactoryStarted;
-	const factoryStarted = new Promise((resolve) => { markFactoryStarted = resolve; });
+	const { promise: factoryStarted, resolve: markFactoryStarted } = deferredResolution();
 	const lateNode = context.make('late-chunk-stream', {
 		port: { postMessage() {}, addEventListener() {}, removeEventListener() {}, start() {} },
 	});
