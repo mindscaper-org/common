@@ -137,7 +137,7 @@ export function editingParityCases(): ParityCase[] {
 		if (variant === 'custom-flat-map') Object.defineProperty(removed, 'flatMap', { value: () => ['clip-1'] });
 		let calls = 0;
 		Object.defineProperty(tracks, 'filter', { value: function (callback: (value: unknown, index: number, array: unknown[]) => unknown) {
-			if (calls++ === 0) return removed; return Array.prototype.filter.call(this, callback) as unknown[];
+			return calls++ === 0 ? removed : Array.prototype.filter.call(this, callback) as unknown[];
 		} });
 		capture(`track-remove-${variant}`, project, () => removeTracksAndDependents(project, ['track-0']));
 	}

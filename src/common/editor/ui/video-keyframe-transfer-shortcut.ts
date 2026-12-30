@@ -16,6 +16,5 @@ export function videoKeyframeTransferShortcut(
 	if (disabled || value.ctrlKey !== true || value.shiftKey !== true
 		|| value.altKey === true || value.metaKey === true || typeof value.key !== 'string') return null;
 	if (value.key.toLowerCase() === 'c') return 'copy';
-	if (value.key.toLowerCase() === 'v') return 'paste';
-	return null;
+	return value.key.toLowerCase() === 'v' ? 'paste' : null;
 }

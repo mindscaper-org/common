@@ -67,8 +67,7 @@ export function trackSources(project, track) {
 
 export function moveAudioEditorTrackBlock(controller, tracks, trackId, direction) {
 	const destination = mediaTrackBlockDestination(tracks, trackId, direction);
-	if (destination === null) return null;
-	return controller.actions.track.reorder(trackId, destination);
+	return destination === null ? null : controller.actions.track.reorder(trackId, destination);
 }
 
 export function trackSourceChannelCount(project, track) {

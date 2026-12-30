@@ -18,6 +18,5 @@ export function stableSerialize(value: unknown): string {
 
 export function cloneJson<Value>(value: Value): Value {
 	if (value == null) return value;
-	if (typeof structuredClone === 'function') return structuredClone(value);
-	return JSON.parse(JSON.stringify(value)) as Value;
+	return typeof structuredClone === 'function' ? structuredClone(value) : JSON.parse(JSON.stringify(value)) as Value;
 }

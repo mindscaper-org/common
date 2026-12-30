@@ -26,8 +26,7 @@ const resources: ParallelStackRegistrationResources = {
 			sampleRate: request.context.sampleRate, workerCount,
 			parametricEqWasmModule: getParametricEqWasmModule(request.context),
 		});
-		const graph = await createParallelStackSession(request, plan, preferences.pipelineFrames, signal, undefined, workerOwner);
-		return graph;
+		return await createParallelStackSession(request, plan, preferences.pipelineFrames, signal, undefined, workerOwner);
 	},
 };
 

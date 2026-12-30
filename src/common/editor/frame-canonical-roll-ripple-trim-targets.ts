@@ -205,6 +205,5 @@ function selectionClipIds(project: FrameTrimDataRecord): readonly string[] {
 	const selection = project.selection;
 	if (!isNonArrayObject(selection)) return [];
 	const clipIds = (selection as FrameTrimDataRecord).clipIds;
-	if (!Array.isArray(clipIds)) return [];
-	return clipIds.map((value) => nonEmptyString(value, 'selection clip ID'));
+	return !Array.isArray(clipIds) ? [] : clipIds.map((value) => nonEmptyString(value, 'selection clip ID'));
 }

@@ -24,10 +24,7 @@ export function scapeAbortReason(signal: AbortSignal): Error {
 
 /** Restores only abort reasons wrapped by this module's Scape boundary. */
 export function restoreNormalizedScapeAbortReason(error: unknown): unknown {
-	if (error instanceof DOMException && NORMALIZED_ABORT_REASONS.has(error)) {
-		return NORMALIZED_ABORT_REASONS.get(error);
-	}
-	return error;
+	return error instanceof DOMException && NORMALIZED_ABORT_REASONS.has(error) ? NORMALIZED_ABORT_REASONS.get(error) : error;
 }
 
 export async function awaitScapeOperation<Value>(

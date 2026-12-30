@@ -239,15 +239,13 @@ function namesForContext(context) {
 	if (context === 'generator') return [];
 	if (context === 'transition') return ['SourceFrom', 'SourceTo'];
 	if (context === 'paint') return ['Source', 'Mask'];
-	if (context === 'general') return ['InputA', 'InputB'];
-	return ['Source'];
+	return context === 'general' ? ['InputA', 'InputB'] : ['Source'];
 }
 
 function attachmentTargetForContext(context) {
 	if (context === 'generator') return 'generator-1';
 	if (context === 'transition') return 'transition-1';
-	if (context === 'general') return 'source-1';
-	return 'clip-out';
+	return context === 'general' ? 'source-1' : 'clip-out';
 }
 
 function expectedOutput(context) {

@@ -114,8 +114,7 @@ function timelinePosition(session: CutPreviewData, offsetFrames: number) {
 /** Report the original timeline position of the audio on either side of the skipped gap. */
 export function readCutPreviewPosition(engine: EngineRuntimeHost): number | null {
 	const session = sessionFor(engine);
-	if (!session || !engine.context) return null;
-	return timelinePosition(session, elapsedFrames(engine, session));
+	return !session || !engine.context ? null : timelinePosition(session, elapsedFrames(engine, session));
 }
 
 /** Only a genuine pause retains the bounded buffer after its graph is retired. */

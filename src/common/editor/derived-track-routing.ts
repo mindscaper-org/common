@@ -226,8 +226,7 @@ function edgeDestinationWidthReader(
 			if (strip.kind === 'master') {
 				return mainWidth;
 			}
-			if (strip.kind === 'track') return trackWidths.get(strip.id) ?? 2;
-			return nodes.get(strip.id) ?? 2;
+			return strip.kind === 'track' ? trackWidths.get(strip.id) ?? 2 : nodes.get(strip.id) ?? 2;
 		}
 		if (destination.kind === 'master') {
 			return mainWidth;
@@ -235,10 +234,7 @@ function edgeDestinationWidthReader(
 		if (destination.kind === 'output') {
 			return outputs.get(destination.id) ?? 2;
 		}
-		if (destination.kind === 'mixer-node') {
-			return nodes.get(destination.id) ?? 2;
-		}
-		return 2;
+		return destination.kind === 'mixer-node' ? nodes.get(destination.id) ?? 2 : 2;
 	};
 }
 

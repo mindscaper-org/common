@@ -358,8 +358,7 @@ test('the nightly launcher ASAR satisfies its local imports and synchronous edit
 			name: 'nightly-test-launcher-imports',
 			setup(api) {
 				api.onResolve({ filter: /.*/ }, ({ path, importer }) => {
-					if (!importer || path.startsWith('.') || isAbsolute(path)) return null;
-					return { path, external: true };
+					return !importer || path.startsWith('.') || isAbsolute(path) ? null : { path, external: true };
 				});
 			},
 		}],
@@ -371,10 +370,7 @@ test('the nightly launcher ASAR satisfies its local imports and synchronous edit
 		.flatMap((input) => {
 			const packaged = packagedPathOf(input);
 			if (packaged === null) return [`NIGHTLY_TEST_PAYLOAD_INPUTS is missing ${input}`];
-			if (!included.some((pattern) => matchesGlob(packaged, pattern))) {
-				return [`the nightly launcher ASAR drops ${packaged}`];
-			}
-			return [];
+			return !included.some((pattern) => matchesGlob(packaged, pattern)) ? [`the nightly launcher ASAR drops ${packaged}`] : [];
 		})
 		.sort();
 	assert.deepEqual(

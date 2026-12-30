@@ -60,8 +60,7 @@ function labelFor(mode) {
 	if (mode === DESKTOP_SCAPE_REOPEN_SMOKE_MODE) return 'Scape persisted-reopen';
 	if (mode === DESKTOP_VIDEO_TIMING_PROBE_MODE) return 'Video timing-probe';
 	if (mode === FRAMESCAPER_WEB_VCR_DORMANT_SMOKE_MODE) return 'Framescaper Web VCR dormant';
-	if (mode === FRAMESCAPER_WEB_VCR_PACKAGED_SMOKE_MODE) return 'Framescaper Web VCR packaged';
-	return 'Unsupported desktop';
+	return mode === FRAMESCAPER_WEB_VCR_PACKAGED_SMOKE_MODE ? 'Framescaper Web VCR packaged' : 'Unsupported desktop';
 }
 
 function valuesForPrefix(argv, prefix) {

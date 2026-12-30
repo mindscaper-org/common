@@ -87,8 +87,7 @@ export function classifyProductionCoveragePath(path) {
 	for (const [prefix, scopeId] of COVERAGE_SCOPE_PREFIXES) {
 		if (normalized.startsWith(prefix)) return scopeId;
 	}
-	if (/^src\/[^/]+\.(?:[cm]?[jt]sx?)$/u.test(normalized)) return 'shared-root';
-	return null;
+	return /^src\/[^/]+\.(?:[cm]?[jt]sx?)$/u.test(normalized) ? 'shared-root' : null;
 }
 
 export function analyzeCoverageSummary(summary, repositoryRoot) {

@@ -341,8 +341,7 @@ export async function createRecordingController({
 			return writeError ? Promise.reject(writeError) : writeQueue;
 		}
 		if (disposing) return stopRequest?.promise || Promise.reject(writeError || new Error('The recording controller is being disposed.'));
-		if (state === 'failed') return drainWithFailure();
-		return beginStop();
+		return state === 'failed' ? drainWithFailure() : beginStop();
 	}
 
 	function beginStop() {

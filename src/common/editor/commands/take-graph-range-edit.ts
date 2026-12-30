@@ -108,8 +108,7 @@ export function planTakeGraphRangeKeep(
 		dropped = true;
 		return false;
 	});
-	if (!dropped) return null;
-	return () => { project.takeGroups = next; };
+	return !dropped ? null : () => { project.takeGroups = next; };
 }
 
 function planTakeGraphRangeShift(
@@ -141,8 +140,7 @@ function planTakeGraphRangeShift(
 		moved = true;
 		return [shiftGroup(group, delta)];
 	});
-	if (!moved) return null;
-	return () => { project.takeGroups = next; };
+	return !moved ? null : () => { project.takeGroups = next; };
 }
 
 /**
@@ -181,8 +179,7 @@ export function planTakeGraphClipRipple(
 		moved = true;
 		return shiftGroup(group, delta);
 	});
-	if (!moved) return null;
-	return () => { project.takeGroups = next; };
+	return !moved ? null : () => { project.takeGroups = next; };
 }
 
 function shiftGroup(group: DataRecord | TakeCompDocumentGroup, delta: number): DataRecord {

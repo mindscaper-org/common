@@ -99,8 +99,7 @@ export function isSplitToolShortcutTargetExcluded(
 	if (candidate.closest(ALWAYS_EXCLUDED_TARGET_SELECTOR) !== null) return true;
 	if (candidate.closest(CONTROL_TARGET_SELECTOR) !== null) {
 		if (!event) return true;
-		if (event.altKey || event.ctrlKey || event.metaKey) return false;
-		return NATIVE_CONTROL_KEYS.has(event.key.toLowerCase());
+		return event.altKey || event.ctrlKey || event.metaKey ? false : NATIVE_CONTROL_KEYS.has(event.key.toLowerCase());
 	}
 	return isSplitToolShortcutModalContext(candidate);
 }
@@ -330,6 +329,5 @@ function normalizedKey(key: string) {
 	if (value === 'esc' || value === 'escape') return 'escape';
 	if (value === 'del' || value === 'delete') return 'delete';
 	if (value === 'return' || value === 'enter') return 'enter';
-	if (value.startsWith('arrow')) return value.slice('arrow'.length);
-	return value;
+	return value.startsWith('arrow') ? value.slice('arrow'.length) : value;
 }

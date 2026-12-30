@@ -532,8 +532,7 @@ test('scoped desktop read failure releases current and unattempted capabilities 
 		},
 		fetch: async (url) => {
 			fetched.push(url);
-			if (url.endsWith('f')) return new Response('failed', { status: 500 });
-			return new Response('e', { headers: { 'Content-Length': '1' } });
+			return url.endsWith('f') ? new Response('failed', { status: 500 }) : new Response('e', { headers: { 'Content-Length': '1' } });
 		},
 	});
 	await assert.rejects(() => service.withReadDescriptors(descriptors, {}, async () => undefined), (error) => {

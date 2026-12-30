@@ -347,8 +347,7 @@ test('a manual output selection retires an older device reconciliation', async (
 		setOutputDevice: (deviceId) => {
 			sinkCalls.push(deviceId);
 			if (deviceId === 'speaker-a') return speakerA.promise;
-			if (deviceId === 'speaker-b') return speakerB.promise;
-			return Promise.resolve({ activeDeviceId: '' });
+			return deviceId === 'speaker-b' ? speakerB.promise : Promise.resolve({ activeDeviceId: '' });
 		},
 	});
 	fixture.state.audioOutputDevices = [

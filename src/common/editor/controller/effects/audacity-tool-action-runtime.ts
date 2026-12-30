@@ -67,8 +67,7 @@ export function createAudacityToolActionRuntime(
 	dependencies: AudacityToolActionDependencies,
 ) {
 	function setUiFlag(name: ExclusiveUiToolFlag, value: boolean) {
-		if (Boolean(dependencies.getUiFlags()[name]) === value) return value;
-		return dependencies.setUiFlag(name, value);
+		return Boolean(dependencies.getUiFlags()[name]) === value ? value : dependencies.setUiFlag(name, value);
 	}
 
 	function clearUiTools(except: ExclusiveUiToolFlag | null = null) {

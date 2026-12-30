@@ -53,6 +53,5 @@ function sourceLabel(locale, { bundledLocaleTags, machineLocaleTags, audacityLoc
 	const audacity = audacityLocaleTags.includes(locale);
 	if (machine && audacity) return "Machine translated, with Audacity's reviewed strings";
 	if (machine) return 'Machine translated';
-	if (audacity) return "Audacity's reviewed strings over English";
-	return 'English';
+	return audacity ? "Audacity's reviewed strings over English" : 'English';
 }

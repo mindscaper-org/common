@@ -74,8 +74,7 @@ export async function copyTree(source, destination, options = {}) {
 		verbatimSymlinks: true,
 		filter: (candidate) => {
 			const relativePath = relative(source, candidate);
-			if (!relativePath) return true;
-			return !excludedRootNames.has(relativePath.split(sep)[0]);
+			return !relativePath ? true : !excludedRootNames.has(relativePath.split(sep)[0]);
 		},
 	});
 }

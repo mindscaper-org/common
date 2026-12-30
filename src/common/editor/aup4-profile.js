@@ -269,8 +269,7 @@ export function createAup4ProjectTree(project, channelBlocks = new Map(), preOri
 		if (entry.kind !== 'node') return null;
 		if (entry.node?.name === 'tags') return 'tags';
 		if (entry.node?.name === 'wavetrack' || entry.node?.name === 'labeltrack') return 'track';
-		if (entry.node?.name === 'effects' && index === masterEffectsContentIndex) return 'master-effects';
-		return null;
+		return entry.node?.name === 'effects' && index === masterEffectsContentIndex ? 'master-effects' : null;
 	});
 	const templateTrackSlots = (rootTemplate?.content || []).filter((entry) => (
 		entry?.kind === 'node'

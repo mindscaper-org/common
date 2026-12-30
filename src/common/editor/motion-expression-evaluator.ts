@@ -36,8 +36,7 @@ export function evaluateMotionExpression(program: MotionExpressionProgram, conte
 			case 'call': result = evaluateMotionIntrinsic(node.name, node.arguments.map(evaluate), context, budget, node); break;
 		}
 		if (typeof result === 'number') return number(result, node);
-		if (Array.isArray(result)) return Object.freeze(vector(result, node));
-		return result;
+		return Array.isArray(result) ? Object.freeze(vector(result, node)) : result;
 	};
 	const result = evaluate(program.ast); budget.consume(0, program.ast); return result;
 }

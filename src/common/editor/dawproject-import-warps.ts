@@ -129,6 +129,5 @@ export function collectDawprojectWarpAnchors(warps: readonly Warp[], start: numb
 
 function interpolate(from: Warp, to: Warp, time: number) {
 	const span = to.time - from.time;
-	if (span === 0) return from.contentTime;
-	return from.contentTime + (time - from.time) * (to.contentTime - from.contentTime) / span;
+	return span === 0 ? from.contentTime : from.contentTime + (time - from.time) * (to.contentTime - from.contentTime) / span;
 }

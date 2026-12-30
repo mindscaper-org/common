@@ -67,6 +67,5 @@ function exactTick(seconds: number, timescale: number) {
 	const value = seconds * timescale;
 	const tick = Math.round(value);
 	// The adjacent integer must remain distinguishable after the packet API's float conversion.
-	if (!Number.isSafeInteger(tick) || Math.abs(value) >= 2 ** 48 || Math.abs(tick - value) > 0.125) return null;
-	return BigInt(tick);
+	return !Number.isSafeInteger(tick) || Math.abs(value) >= 2 ** 48 || Math.abs(tick - value) > 0.125 ? null : BigInt(tick);
 }

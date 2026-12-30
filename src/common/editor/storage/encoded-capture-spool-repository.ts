@@ -208,8 +208,7 @@ export class EncodedCaptureSpoolRepository {
 			this.#values, this.#chunks, record, spoolKey(projectId, spoolId), normalizeRecord,
 			(current) => recoverEncodedCaptureSpoolTail(this.#values, this.#chunks, current),
 		);
-		if (!record) return null;
-		return record;
+		return !record ? null : record;
 	}
 
 	async listAll(): Promise<readonly EncodedCaptureSpoolRecord[]> {

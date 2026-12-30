@@ -288,8 +288,7 @@ function saturatedSafeDifference(left: number, right: number) {
 	const difference = BigInt(left) - BigInt(right);
 	const maximum = BigInt(Number.MAX_SAFE_INTEGER);
 	if (difference > maximum) return Number.MAX_SAFE_INTEGER;
-	if (difference < -maximum) return -Number.MAX_SAFE_INTEGER;
-	return Number(difference);
+	return difference < -maximum ? -Number.MAX_SAFE_INTEGER : Number(difference);
 }
 
 function relationId(value: unknown): string | null {

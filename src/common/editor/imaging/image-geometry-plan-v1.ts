@@ -90,7 +90,6 @@ function rotation(degrees: number): { cosine: number; sine: number } {
 	if (turn === 0) return { cosine: 1, sine: 0 };
 	if (turn === 90) return { cosine: 0, sine: 1 };
 	if (turn === 180) return { cosine: -1, sine: 0 };
-	if (turn === 270) return { cosine: 0, sine: -1 };
-	return { cosine: Math.cos(turn * Math.PI / 180), sine: Math.sin(turn * Math.PI / 180) };
+	return turn === 270 ? { cosine: 0, sine: -1 } : { cosine: Math.cos(turn * Math.PI / 180), sine: Math.sin(turn * Math.PI / 180) };
 }
 function canonical(value: number) { return value === 0 ? 0 : value; }

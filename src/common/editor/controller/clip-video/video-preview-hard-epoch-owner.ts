@@ -43,8 +43,7 @@ export function createVideoPreviewHardEpochOwner(port: ExactRetirementPort, requ
 	}
 	function supersede(): Promise<void> {
 		if (retirement) return retirement;
-		if (failure) return Promise.reject(failure.value);
-		return start(supersedePort, false);
+		return failure ? Promise.reject(failure.value) : start(supersedePort, false);
 	}
 	function retire() {
 		if (retirement) return retirement;

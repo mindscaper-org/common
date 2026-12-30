@@ -46,8 +46,7 @@ export function normalizeMotionCompositionLinkState(value: unknown): MotionCompo
 export function receiveMotionCompositionUpdate(state: MotionCompositionLinkState, value: unknown): MotionCompositionLinkState {
 	assertIssued(state); const offer = normalizeMotionCompositionOffer(value); assertIdentity(state, offer);
 	if (offer.revision.revision <= newest(state).revision.revision) return state;
-	if (!state.paused && compatible(state.accepted, offer)) return issue(offer, null, false);
-	return issue(state.accepted, offer, state.paused);
+	return !state.paused && compatible(state.accepted, offer) ? issue(offer, null, false) : issue(state.accepted, offer, state.paused);
 }
 
 /** Explicit output conform changes render authority while retaining an existing Undo pause. */

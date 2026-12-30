@@ -325,8 +325,7 @@ function valueAtPath(value, path) {
 
 function activeYaml(source) {
 	return source.split(/\r?\n/u).map((line) => {
-		if (line.trimStart().startsWith('#')) return '';
-		return line.replace(/\s+#.*$/u, '');
+		return line.trimStart().startsWith('#') ? '' : line.replace(/\s+#.*$/u, '');
 	}).join('\n');
 }
 

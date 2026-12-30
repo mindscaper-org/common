@@ -5,9 +5,5 @@ export function withBase(href: string) {
 
 	const base = (import.meta.env?.BASE_URL ?? '').replace(/\/$/, '');
 
-	if (!base || href.startsWith(`${base}/`)) {
-		return href;
-	}
-
-	return `${base}${href.startsWith('/') ? href : `/${href}`}`;
+	return !base || href.startsWith(`${base}/`) ? href : `${base}${href.startsWith('/') ? href : `/${href}`}`;
 }

@@ -36,9 +36,7 @@ test('Monkey’s Audio export writes an exact seek table and decodes each 24-bit
 	const frameCount = 147_457;
 	const request = { format: 'ape', frameCount, sampleRate: 32_000, channelCount: 2, settings: {} } as const;
 	const session = await openBrowserAudioEncodeWorkerSession(request, { loadApePayload: apePayload });
-	const pcm = createFixtureSamples(frameCount * 2, (index) => {
-		return Math.round(Math.sin(index / 137) * 7_000_000) / 8_388_608;
-	});
+	const pcm = createFixtureSamples(frameCount * 2, (index) => Math.round(Math.sin(index / 137) * 7_000_000) / 8_388_608);
 	const output: Uint8Array[] = [];
 	try {
 		for (let offset = 0; offset < frameCount; offset += 4096) {

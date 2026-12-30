@@ -13,8 +13,7 @@ function waveformValue(waveform: TremoloParams['waveform'], phase: number) {
 		case 'square':
 			if (phase < .005) return -1 + 2 * phase / .005;
 			if (phase < .5) return 1;
-			if (phase < .505) return 1 - 2 * (phase - .5) / .005;
-			return -1;
+			return phase < .505 ? 1 - 2 * (phase - .5) / .005 : -1;
 	}
 }
 

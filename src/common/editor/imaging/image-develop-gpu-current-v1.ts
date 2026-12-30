@@ -56,7 +56,6 @@ export async function withImageDevelopGpuCurrentV1<Result>(value: unknown,
 	}
 	return withPixelFrameWebGl2CurrentV1({ frame, passes: gpu.passes,
 		...(!!gpu.luts.references.length && { lutSource: plan.source }), ...(!!signal && { signal }) }, view => {
-		if (view.backend === 'cpu') return cpu(view.source, view.reason);
-		return consume(view.frame, Object.freeze({ backend: 'webgl2' }));
+		return view.backend === 'cpu' ? cpu(view.source, view.reason) : consume(view.frame, Object.freeze({ backend: 'webgl2' }));
 	});
 }

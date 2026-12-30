@@ -222,8 +222,7 @@ export function excludedMessageReason(message) {
 	const type = String(message.translationType || '').toLowerCase();
 	if (type === 'unfinished' || type === 'vanished' || type === 'obsolete' || type === 'fuzzy') return type;
 	if (type && type !== 'finished') return 'inactive';
-	if (!message.translation || !message.translation.trim()) return 'empty';
-	return null;
+	return !message.translation || !message.translation.trim() ? 'empty' : null;
 }
 
 export function validatePlaceholderAdapter(entry) {
@@ -247,8 +246,7 @@ export function samePlaceholderMultiset(source, translation) {
 
 export function applyPlaceholderAdapter(value, adapter) {
 	return String(value).replace(/%%|%L?\d+|%(?:\d+\$)?[-+ #0']*(?:\d+|\*)?(?:\.(?:\d+|\*))?(?:hh|h|ll|l|j|z|t|L)?[diuoxXfFeEgGaAcsp]/gu, (token) => {
-		if (token === '%%') return token;
-		return adapter[token] || token;
+		return token === '%%' ? token : adapter[token] || token;
 	});
 }
 

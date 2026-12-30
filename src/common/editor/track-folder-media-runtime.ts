@@ -98,10 +98,7 @@ export function projectTrackFolderMediaStateV12<Project extends object>(project:
 				solo: state.effectiveSoloed,
 			});
 		}
-		if (state.type === 'video') {
-			return replaceDataProperties(track, { hidden: state.effectiveHidden });
-		}
-		return track;
+		return state.type === 'video' ? replaceDataProperties(track, { hidden: state.effectiveHidden }) : track;
 	});
 	const projected = replaceDataProperties(candidate, {
 		tracks: Object.freeze(projectedTracks),

@@ -376,8 +376,7 @@ export function planSharedCompBoundaryEdit(
 	const boundarySample = nonNegativeSafeInteger(request.boundarySample, 'shared comp boundary edit sample');
 	const nextRegions = group.compRegions.map((region, index) => {
 		if (index === leftIndex) return Object.freeze({ ...region, endSample: boundarySample });
-		if (index === rightIndex) return Object.freeze({ ...region, startSample: boundarySample });
-		return region;
+		return index === rightIndex ? Object.freeze({ ...region, startSample: boundarySample }) : region;
 	});
 	const nextGroup = groupWithRegions(group, nextRegions);
 	return Object.freeze({

@@ -40,8 +40,7 @@ export function ebuAmplitudeToDb(amplitude) {
 
 export function ebuChannelWeights(channelCount) {
 	if (channelCount === 5) return [1, 1, 1, Math.SQRT2, Math.SQRT2];
-	if (channelCount === 6) return [1, 1, 1, 0, Math.SQRT2, Math.SQRT2];
-	return Array.from({ length: channelCount }, () => 1);
+	return channelCount === 6 ? [1, 1, 1, 0, Math.SQRT2, Math.SQRT2] : Array.from({ length: channelCount }, () => 1);
 }
 
 export function calculateEbuIntegratedLufs(blockEnergies) {
@@ -66,8 +65,7 @@ export function calculateEbuLoudnessRange(shortTermEnergies) {
 		.map(ebuEnergyToLufs)
 		.filter((loudness) => loudness > relativeGate)
 		.sort((first, second) => first - second);
-	if (gated.length < 2) return null;
-	return percentile(gated, 0.95) - percentile(gated, 0.1);
+	return gated.length < 2 ? null : percentile(gated, 0.95) - percentile(gated, 0.1);
 }
 
 /**

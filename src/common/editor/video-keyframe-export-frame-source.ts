@@ -431,8 +431,7 @@ function optionalDataProperty(
 	fallback: unknown,
 	name: string,
 ): unknown {
-	if (!Object.hasOwn(value, key)) return fallback;
-	return dataProperty(value, key, name);
+	return !Object.hasOwn(value, key) ? fallback : dataProperty(value, key, name);
 }
 
 function optionalFunction(

@@ -68,16 +68,14 @@ export function resolveAifcPcmCompression(compression: unknown, bitDepth: number
 		return { aifcCompression: compression, sampleFormat: aiffIntegerSampleFormat(bitDepth), ...(!!littleEndian && { littleEndian }) };
 	}
 	if (bitDepth === 32 && compression.toLowerCase() === 'fl32') return { aifcCompression: compression, sampleFormat: 'float32' };
-	if (bitDepth === 64 && compression.toLowerCase() === 'fl64') return { aifcCompression: compression, sampleFormat: 'float64' };
-	return null;
+	return bitDepth === 64 && compression.toLowerCase() === 'fl64' ? { aifcCompression: compression, sampleFormat: 'float64' } : null;
 }
 
 export function aiffIntegerSampleFormat(value: number): AiffPcmSampleFormat {
 	if (Number.isInteger(value) && value > 0 && value <= 32) {
 		if (value <= 8) return 'int8';
 		if (value <= 16) return 'int16';
-		if (value <= 24) return 'int24';
-		return 'int32';
+		return value <= 24 ? 'int24' : 'int32';
 	}
 	throw new RangeError(`AIFF integer PCM bit depth ${value} is unsupported.`);
 }

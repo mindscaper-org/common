@@ -278,16 +278,14 @@ export function createDesktopLinkedOriginalAccess(
 
 	async function release(referenceValue: LinkedOriginalReference): Promise<boolean> {
 		const reference = linkedOriginalReferences([referenceValue])[0];
-		if (reference.kind === 'video' && !options.videoPort) return false;
-		return (await bridge?.releaseLinkedOriginal?.(reference)) === true;
+		return reference.kind === 'video' && !options.videoPort ? false : (await bridge?.releaseLinkedOriginal?.(reference)) === true;
 	}
 
 	async function releaseAudio(reference: Readonly<{
 		locatorId: string;
 		locatorRevision: string;
 	}>) {
-		if (!port) return false;
-		return release({ kind: 'audio', ...reference });
+		return !port ? false : release({ kind: 'audio', ...reference });
 	}
 }
 

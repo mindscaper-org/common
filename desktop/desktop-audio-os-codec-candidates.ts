@@ -148,8 +148,7 @@ function implementationForTarget(
 	target: DesktopCodecTarget,
 ): DesktopAudioOperatingSystemImplementation | null {
 	if (target === 'win-x64' || target === 'win-arm64') return 'windows-media-foundation';
-	if (target === 'mac-arm64') return 'apple-audiotoolbox-avfoundation';
-	return null;
+	return target === 'mac-arm64' ? 'apple-audiotoolbox-avfoundation' : null;
 }
 
 function capabilityId(

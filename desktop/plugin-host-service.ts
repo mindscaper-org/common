@@ -316,8 +316,7 @@ export class DesktopPluginHostService {
 	reportInstanceHostStopped(owner: object, instanceId: unknown, reason: PluginHostStopReason): readonly Readonly<PluginContinuityDecision>[] {
 		const entry = this.#owned(owner, instanceId, true)
 		const hosted = this.#isolation.describeInstance(entry.instanceId)
-		if (!hosted?.hostId) return Object.freeze([])
-		return this.reportHostStopped({ hostId: hosted.hostId, reason })
+		return !hosted?.hostId ? Object.freeze([]) : this.reportHostStopped({ hostId: hosted.hostId, reason });
 	}
 
 	close(owner: object, instanceId: unknown): boolean {

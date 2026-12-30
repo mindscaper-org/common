@@ -283,8 +283,7 @@ function selectedVideoClip(project: DataRecord): DataRecord | null {
 	const selection = record(project.selection);
 	const clipIds = Array.isArray(selection?.clipIds) ? selection.clipIds : [];
 	const selectedId = clipIds.length === 1 ? string(clipIds[0]) : null;
-	if (!selectedId) return null;
-	return records(project.clips).find(({ id, kind }) => id === selectedId && kind === 'video') ?? null;
+	return !selectedId ? null : records(project.clips).find(({ id, kind }) => id === selectedId && kind === 'video') ?? null;
 }
 
 function leaf(

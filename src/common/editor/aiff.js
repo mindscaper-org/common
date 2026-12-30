@@ -283,8 +283,7 @@ function normalizeAiffSampleFormat(options) {
 		if (!['int16', 'int24', 'int32', 'float32'].includes(options.sampleFormat)) throw new RangeError(`Unsupported AIFF sample format: ${options.sampleFormat}.`);
 		return options.sampleFormat;
 	}
-	if (options.float) return 'float32';
-	return `int${normalizeIntegerBitDepth(options.bitDepth)}`;
+	return options.float ? 'float32' : `int${normalizeIntegerBitDepth(options.bitDepth)}`;
 }
 
 function normalizeIntegerBitDepth(value) {
@@ -307,8 +306,7 @@ function getChannels(input) {
 	if (input && typeof input.numberOfChannels === 'number' && typeof input.getChannelData === 'function') {
 		return Array.from({ length: input.numberOfChannels }, (_, index) => input.getChannelData(index));
 	}
-	if (!input || typeof input.length !== 'number') return [];
-	return Array.from(input);
+	return !input || typeof input.length !== 'number' ? [] : Array.from(input);
 }
 
 function writeAscii(view, offset, value) {

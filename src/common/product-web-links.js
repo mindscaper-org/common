@@ -25,8 +25,7 @@ export const PRODUCT_WEB_ORIGINS = Object.freeze({
 export function editorNavigationProductIds(product) {
 	const selected = normalizeProductId(product);
 	if (selected === 'soundscaper') return ['framescaper'];
-	if (selected === 'framescaper') return ['soundscaper'];
-	return otherProductIds(selected);
+	return selected === 'framescaper' ? ['soundscaper'] : otherProductIds(selected);
 }
 
 /** The origin a product is served from once it owns one, refusing an unknown product. */
@@ -49,8 +48,7 @@ export function productHref(product, locale, options = {}) {
 	const built = normalizeProductId(options.builtProductId ?? BUILT_PRODUCT_ID);
 	const target = normalizeProductId(product);
 	const suffix = localeSuffix(locale, options.embedded === true);
-	if (target === built) return suffix;
-	return `${productWebOrigin(target)}${suffix}`;
+	return target === built ? suffix : `${productWebOrigin(target)}${suffix}`;
 }
 
 function localeSuffix(locale, embedded) {

@@ -316,8 +316,7 @@ export function prepareDisjointRangeDeleteCommand(project, options = {}, idFacto
 
 function rangeDeleteRippleMode(type) {
 	if (type === 'range/ripple-delete') return 'track';
-	if (type === 'range/per-clip-ripple-delete') return 'clip';
-	return 'none';
+	return type === 'range/per-clip-ripple-delete' ? 'clip' : 'none';
 }
 
 /** @returns {import('./protocol.ts').AudioEditorCommand} */

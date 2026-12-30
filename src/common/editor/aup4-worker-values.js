@@ -31,8 +31,7 @@ export function audacitySourceGeneration(userVersion, xmlVersion) {
 	if (major === 3) return 'aup3';
 	if (major === 4) return 'aup4';
 	if (xmlVersion === AUP3_BINARY_XML_VERSION) return 'aup3';
-	if (xmlVersion === AUP4_BINARY_XML_VERSION) return 'aup4';
-	return null;
+	return xmlVersion === AUP4_BINARY_XML_VERSION ? 'aup4' : null;
 }
 
 export function normalizeProjectId(value) {
@@ -65,8 +64,7 @@ export function storageAvailable(args) {
 	if (args.quota == null || args.usage == null) return null;
 	const quota = Number(args.quota);
 	const usage = Number(args.usage);
-	if (!Number.isFinite(quota) || !Number.isFinite(usage)) return null;
-	return Math.max(0, quota - usage);
+	return !Number.isFinite(quota) || !Number.isFinite(usage) ? null : Math.max(0, quota - usage);
 }
 
 export function estimatePlannedSnapshotBytes(variants) {

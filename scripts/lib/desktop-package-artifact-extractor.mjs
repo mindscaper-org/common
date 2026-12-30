@@ -188,8 +188,7 @@ function unsigned32(bytes, offset, littleEndian) {
 
 function unsigned64(bytes, offset, littleEndian) {
 	const value = littleEndian ? bytes.readBigUInt64LE(offset) : bytes.readBigUInt64BE(offset);
-	if (value > BigInt(Number.MAX_SAFE_INTEGER)) return Number.NaN;
-	return Number(value);
+	return value > BigInt(Number.MAX_SAFE_INTEGER) ? Number.NaN : Number(value);
 }
 
 export async function withMountedDmg(artifact, operation, {

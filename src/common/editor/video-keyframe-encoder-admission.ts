@@ -454,8 +454,7 @@ function ffmpegDuration(numerator: bigint, denominator: bigint) {
 	const seconds = numerator / denominator;
 	const remainder = numerator % denominator;
 	const nanoseconds = (remainder * nanosecondsPerSecond + denominator - 1n) / denominator;
-	if (nanoseconds === nanosecondsPerSecond) return `${seconds + 1n}.000000000`;
-	return `${seconds}.${String(nanoseconds).padStart(9, '0')}`;
+	return nanoseconds === nanosecondsPerSecond ? `${seconds + 1n}.000000000` : `${seconds}.${String(nanoseconds).padStart(9, '0')}`;
 }
 
 function ceilDivide(numerator: bigint, denominator: bigint) {

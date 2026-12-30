@@ -234,8 +234,7 @@ function browserPlatform(value: string): Platform {
 	if (/iPhone|iPad|iPod/iu.test(value)) return 'ios';
 	if (/Win/iu.test(value)) return 'win32';
 	if (/Mac/iu.test(value)) return 'darwin';
-	if (/Linux/iu.test(value)) return 'linux';
-	return 'unknown';
+	return /Linux/iu.test(value) ? 'linux' : 'unknown';
 }
 
 function normalizedPlatform(value: unknown): Platform {
@@ -247,8 +246,7 @@ function normalizedArchitecture(value: unknown): Architecture {
 	if (/arm64|aarch64/iu.test(text)) return 'arm64';
 	if (/\barm\b/iu.test(text)) return 'arm';
 	if (/x86_64|x64|Win64/iu.test(text)) return 'x64';
-	if (/ia32|i[3-6]86/iu.test(text)) return 'ia32';
-	return 'unknown';
+	return /ia32|i[3-6]86/iu.test(text) ? 'ia32' : 'unknown';
 }
 
 function normalizedLocale(value: unknown) {

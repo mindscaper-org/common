@@ -71,8 +71,7 @@ async function fixture() {
 		async send(method: string, parameters?: unknown): Promise<Record<string, unknown>> {
 			this.calls.push([method, parameters]);
 			if (method === 'Profiler.takePreciseCoverage') return { result: [] };
-			if (method === 'Debugger.getScriptSource') return { scriptSource: 'worker source' };
-			return this.replies.get(method) ?? {};
+			return method === 'Debugger.getScriptSource' ? { scriptSource: 'worker source' } : this.replies.get(method) ?? {};
 		},
 		close(this: EventEmitter) { this.emit('close'); },
 		async detach() { this.detaches += 1; },

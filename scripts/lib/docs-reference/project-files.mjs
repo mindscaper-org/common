@@ -15,8 +15,7 @@ const UNCLAIMED_SUFFIX_NOTE = 'Accepted so that no later product can claim it by
 function suffixOwner(extension, extensionByProduct, products) {
 	const ownerId = Object.entries(extensionByProduct)
 		.find(([, suffix]) => suffix === extension)?.[0] ?? null;
-	if (!ownerId) return null;
-	return products.find((product) => product.id === ownerId) ?? { id: ownerId, name: null };
+	return !ownerId ? null : products.find((product) => product.id === ownerId) ?? { id: ownerId, name: null };
 }
 
 export function renderProjectFileReference({

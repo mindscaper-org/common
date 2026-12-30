@@ -457,8 +457,7 @@ function storageStateMatches(
 	if (manifestState === 'capturing') return spoolState === 'capturing' || spoolState === 'sealed';
 	if (manifestState === 'discarded') return spoolState !== 'adopted';
 	if (manifestState === 'committed' && spoolState === 'deleting') return true;
-	if (!hasData) return spoolState === 'capturing';
-	return spoolState === 'sealed' || spoolState === 'adopted';
+	return !hasData ? spoolState === 'capturing' : spoolState === 'sealed' || spoolState === 'adopted';
 }
 
 function frameTimeMicroseconds(frames: number, sampleRate: number) {

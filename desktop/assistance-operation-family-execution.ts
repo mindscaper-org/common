@@ -233,8 +233,7 @@ async function resolveExactModel(
 	if (view === null) return null;
 	const task = taskForSingleModel(request, view.task, binding.modelId);
 	const captures = await resolveModelCaptures(binding, installed, models, signal, kokoroVoice);
-	if (captures === null) return null;
-	return Object.freeze({ task, captures });
+	return captures === null ? null : Object.freeze({ task, captures });
 }
 
 /** Resolve only the pinned, already-installed text tower used by indexed search. */

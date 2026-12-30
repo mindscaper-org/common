@@ -26,8 +26,7 @@ export function audacity41NyquistStep(step: Audacity41NativeStep) {
 		controls[control.variable] = value;
 		entries.delete(key);
 	}
-	if (entries.size) return null;
-	return { ...plugin, controls };
+	return entries.size ? null : { ...plugin, controls };
 }
 
 function findPlugin(effectId: string) {

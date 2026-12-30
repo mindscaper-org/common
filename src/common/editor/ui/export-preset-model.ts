@@ -183,8 +183,7 @@ export function statedVideoQuality(
 	settings: Readonly<Record<string, unknown>> | undefined,
 ): string | null {
 	const quality = settings?.videoQuality;
-	if (!isNonEmptyString(quality) || quality === VIDEO_QUALITY_DEFAULT) return null;
-	return quality;
+	return !isNonEmptyString(quality) || quality === VIDEO_QUALITY_DEFAULT ? null : quality;
 }
 
 /**
@@ -300,8 +299,7 @@ export function statedVideoAudioLayout(
 	settings: Readonly<Record<string, unknown>> | undefined,
 ): string | null {
 	const layout = settings?.videoAudioLayout;
-	if (!isNonEmptyString(layout) || layout === AUDIO_LAYOUT_DEFAULT) return null;
-	return layout;
+	return !isNonEmptyString(layout) || layout === AUDIO_LAYOUT_DEFAULT ? null : layout;
 }
 
 /**

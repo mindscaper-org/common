@@ -130,8 +130,7 @@ export function applyAudacityItemNavigationAction(
 	}
 	if (label) return resizeLabel(controller, label, action, step);
 	const boundaryClip = clip || selectedInteractionClip(project);
-	if (boundaryClip) return resizeClip(controller, project, boundaryClip, action, step);
-	return adjustSelection(controller, project, action);
+	return boundaryClip ? resizeClip(controller, project, boundaryClip, action, step) : adjustSelection(controller, project, action);
 }
 
 function resolveInteractionClip(
@@ -142,8 +141,7 @@ function resolveInteractionClip(
 	const focused = project.clips.find((clip) => clip.id === selectedClipId) ?? null;
 	if (!focused) return null;
 	const selectedIds = project.selection?.clipIds || [];
-	if (!selectedIds.length || selectedIds.includes(focused.id)) return focused;
-	return selectedInteractionClip(project) || focused;
+	return !selectedIds.length || selectedIds.includes(focused.id) ? focused : selectedInteractionClip(project) || focused;
 }
 
 function selectedInteractionClip(project: ControllerProject) {

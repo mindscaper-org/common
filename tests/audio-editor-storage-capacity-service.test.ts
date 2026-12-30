@@ -240,8 +240,7 @@ test('cancelling a pending estimate restores settled state and consumes a late p
 			const service = createStorageCapacityService({
 				estimateStorage: () => {
 					estimateCalls += 1;
-					if (estimateCalls === 1) return { usage: 100, quota: 1_000 };
-					return pending.promise;
+					return estimateCalls === 1 ? { usage: 100, quota: 1_000 } : pending.promise;
 				},
 				isInactive: () => false,
 				setSnapshot: (value) => { snapshot = value; },

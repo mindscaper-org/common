@@ -86,8 +86,7 @@ test('a later rejected setting retains its existing fatal-read semantics', async
 		store: {
 			...fixture.runtime.store,
 			loadSetting(key, fallback) {
-				if (key === 'recording-latency-offset-ms') return Promise.reject(failure);
-				return fixture.runtime.store.loadSetting(key, fallback);
+				return key === 'recording-latency-offset-ms' ? Promise.reject(failure) : fixture.runtime.store.loadSetting(key, fallback);
 			},
 		},
 	});

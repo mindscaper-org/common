@@ -17,11 +17,11 @@ interface SessionRow {
 }
 
 export class MemoryAudiocomOAuthRepository implements AudiocomOAuthRepository {
-	public readonly attempts = new Map<string, OAuthAttemptRecord>();
-	public readonly grants = new Map<string, OAuthGrantRecord>();
-	public readonly sessions = new Map<string, SessionRow>();
+	readonly attempts = new Map<string, OAuthAttemptRecord>();
+	readonly grants = new Map<string, OAuthGrantRecord>();
+	readonly sessions = new Map<string, SessionRow>();
 
-	public cleanupExpired(now: number) {
+	cleanupExpired(now: number) {
 		for (const [id, attempt] of this.attempts) {
 			if (attempt.expiresAt <= now) this.attempts.delete(id);
 		}
@@ -37,23 +37,23 @@ export class MemoryAudiocomOAuthRepository implements AudiocomOAuthRepository {
 		return Promise.resolve();
 	}
 
-	public createAttempt(attempt: OAuthAttemptRecord): Promise<void> {
+	createAttempt(attempt: OAuthAttemptRecord): Promise<void> {
 		if (this.attempts.has(attempt.id)) return Promise.reject(new Error('Duplicate attempt.'));
 		this.attempts.set(attempt.id, attempt);
 		return Promise.resolve();
 	}
 
-	public findAttemptById(id: string) {
+	findAttemptById(id: string) {
 		return Promise.resolve(this.attempts.get(id) ?? null);
 	}
 
-	public findAttemptByStateHash(stateHash: string) {
+	findAttemptByStateHash(stateHash: string) {
 		return Promise.resolve(
 			[...this.attempts.values()].find((attempt) => attempt.stateHash === stateHash) ?? null,
 		);
 	}
 
-	public claimAttempt(id: string, now: number): Promise<boolean> {
+	claimAttempt(id: string, now: number): Promise<boolean> {
 		const attempt = this.attempts.get(id);
 		if (attempt === undefined || attempt.status !== 'pending' || attempt.expiresAt <= now) {
 			return Promise.resolve(false);
@@ -62,7 +62,7 @@ export class MemoryAudiocomOAuthRepository implements AudiocomOAuthRepository {
 		return Promise.resolve(true);
 	}
 
-	public completeAttempt(id: string, grant: OAuthGrantWrite): Promise<boolean> {
+	completeAttempt(id: string, grant: OAuthGrantWrite): Promise<boolean> {
 		const attempt = this.attempts.get(id);
 		if (attempt === undefined || attempt.status !== 'exchanging') return Promise.resolve(false);
 		const previous = this.grants.get(grant.id);
@@ -76,7 +76,7 @@ export class MemoryAudiocomOAuthRepository implements AudiocomOAuthRepository {
 		return Promise.resolve(true);
 	}
 
-	public failAttempt(
+	failAttempt(
 		id: string,
 		status: 'denied' | 'failed',
 		errorCode: string,
@@ -88,7 +88,7 @@ export class MemoryAudiocomOAuthRepository implements AudiocomOAuthRepository {
 		return Promise.resolve();
 	}
 
-	public claimAttemptSession(id: string, tokenHash: string, tokenCiphertext: string): Promise<boolean> {
+	claimAttemptSession(id: string, tokenHash: string, tokenCiphertext: string): Promise<boolean> {
 		const attempt = this.attempts.get(id);
 		if (attempt === undefined || attempt.status !== 'connected' || attempt.sessionTokenHash !== null) {
 			return Promise.resolve(false);
@@ -101,26 +101,25 @@ export class MemoryAudiocomOAuthRepository implements AudiocomOAuthRepository {
 		return Promise.resolve(true);
 	}
 
-	public ensureSession(input: SessionRow) {
+	ensureSession(input: SessionRow) {
 		if (!this.sessions.has(input.tokenHash)) this.sessions.set(input.tokenHash, { ...input });
 		return Promise.resolve();
 	}
 
-	public findSession(tokenHash: string, now: number): Promise<OAuthSessionRecord | null> {
+	findSession(tokenHash: string, now: number): Promise<OAuthSessionRecord | null> {
 		const session = this.sessions.get(tokenHash);
 		if (session === undefined || session.expiresAt <= now) return Promise.resolve(null);
 		const grant = this.grants.get(session.grantId);
-		if (grant === undefined) return Promise.resolve(null);
-		return Promise.resolve({ ...session, grant });
+		return grant === undefined ? Promise.resolve(null) : Promise.resolve({ ...session, grant });
 	}
 
-	public touchSession(tokenHash: string, _now: number, expiresAt: number) {
+	touchSession(tokenHash: string, _now: number, expiresAt: number) {
 		const session = this.sessions.get(tokenHash);
 		if (session !== undefined) session.expiresAt = expiresAt;
 		return Promise.resolve();
 	}
 
-	public deleteSessionAndOrphanGrant(tokenHash: string) {
+	deleteSessionAndOrphanGrant(tokenHash: string) {
 		const session = this.sessions.get(tokenHash);
 		if (session === undefined) return Promise.resolve();
 		this.sessions.delete(tokenHash);
@@ -133,11 +132,11 @@ export class MemoryAudiocomOAuthRepository implements AudiocomOAuthRepository {
 		return Promise.resolve();
 	}
 
-	public findGrant(id: string) {
+	findGrant(id: string) {
 		return Promise.resolve(this.grants.get(id) ?? null);
 	}
 
-	public acquireRefreshLease(input: Readonly<{
+	acquireRefreshLease(input: Readonly<{
 		grantId: string;
 		generation: number;
 		owner: string;
@@ -157,7 +156,7 @@ export class MemoryAudiocomOAuthRepository implements AudiocomOAuthRepository {
 		return Promise.resolve(true);
 	}
 
-	public completeRefresh(input: Readonly<{
+	completeRefresh(input: Readonly<{
 		grantId: string;
 		generation: number;
 		owner: string;
@@ -181,7 +180,7 @@ export class MemoryAudiocomOAuthRepository implements AudiocomOAuthRepository {
 		return Promise.resolve(true);
 	}
 
-	public releaseRefreshLease(grantId: string, generation: number, owner: string) {
+	releaseRefreshLease(grantId: string, generation: number, owner: string) {
 		const grant = this.grants.get(grantId);
 		if (grant !== undefined && grant.refreshGeneration === generation && grant.refreshLeaseOwner === owner) {
 			this.grants.set(grantId, { ...grant, refreshLeaseOwner: null, refreshLeaseExpiresAt: null });

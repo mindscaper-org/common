@@ -10,6 +10,5 @@
  * test, with both claiming to enforce the same number. One definition keeps them honest.
  */
 export function sourceLineCount(text) {
-	if (!text) return 0;
-	return text.split(/\r\n|\n|\r/u).length - (/\r\n$|[\n\r]$/u.test(text) ? 1 : 0);
+	return !text ? 0 : text.split(/\r\n|\n|\r/u).length - (/\r\n$|[\n\r]$/u.test(text) ? 1 : 0);
 }

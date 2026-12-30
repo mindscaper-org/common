@@ -20,6 +20,5 @@ export function relativeNavigationClipId(
 	})).sort((left, right) => left.startFrame - right.startFrame
 		|| (left.id < right.id ? -1 : left.id > right.id ? 1 : 0));
 	const index = clips.findIndex(clip => clip.id === selectedClipId);
-	if (index < 0) return clips[0]?.id ?? null;
-	return clips[Math.max(0, Math.min(clips.length - 1, index + direction))]?.id ?? null;
+	return index < 0 ? clips[0]?.id ?? null : clips[Math.max(0, Math.min(clips.length - 1, index + direction))]?.id ?? null;
 }

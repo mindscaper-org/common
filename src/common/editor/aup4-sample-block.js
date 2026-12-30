@@ -121,8 +121,7 @@ function float32ToLittleEndianBytes(values) {
 
 function normalizeSamples(input) {
 	if (input instanceof Float32Array) {
-		if (input.every(Number.isFinite)) return input;
-		return Float32Array.from(input, (value) => finiteNumberOr(value, 0));
+		return input.every(Number.isFinite) ? input : Float32Array.from(input, (value) => finiteNumberOr(value, 0));
 	}
 	if (ArrayBuffer.isView(input) || Array.isArray(input)) return Float32Array.from(input, (value) => Number.isFinite(Number(value)) ? Number(value) : 0);
 	throw new TypeError('A Float32 sample array is required.');

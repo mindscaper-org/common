@@ -81,8 +81,7 @@ export function normalizeRecordingInputGain(value) {
 
 /** Normalize capture channels to Soundscaper's planar PCM limit. */
 export function normalizeRecordingChannelCount(value) {
-	if (!Number.isFinite(value)) return 1;
-	return clamp(Math.floor(value), 1, RECORDING_CHANNEL_COUNT_MAXIMUM);
+	return !Number.isFinite(value) ? 1 : clamp(Math.floor(value), 1, RECORDING_CHANNEL_COUNT_MAXIMUM);
 }
 
 export function exposedAudioChannelCount(stream) {

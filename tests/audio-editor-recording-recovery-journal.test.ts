@@ -14,8 +14,7 @@ function fixture() {
 			rows.set(key, structuredClone(next)); return true;
 		},
 		deleteIfCurrent(key: string, expected: unknown) {
-			if (JSON.stringify(rows.get(key)) !== JSON.stringify(expected)) return false;
-			return rows.delete(key);
+			return JSON.stringify(rows.get(key)) !== JSON.stringify(expected) ? false : rows.delete(key);
 		},
 	};
 	return { repository: new RecordingRecoveryJournalRepository(port), rows };

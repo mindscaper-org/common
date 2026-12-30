@@ -45,8 +45,7 @@ function immutableGeometry(value: unknown): value is EngineClip {
 }
 function membership(track: EngineTrack): Readonly<{ kind: 'ids' | 'clips'; values: readonly unknown[] }> | null {
 	if (Array.isArray(track.clipIds)) return { kind: 'ids', values: track.clipIds };
-	if (Array.isArray(track.clips)) return { kind: 'clips', values: track.clips };
-	return null;
+	return Array.isArray(track.clips) ? { kind: 'clips', values: track.clips } : null;
 }
 function signature(value: unknown, kind: 'ids' | 'clips'): unknown {
 	return kind === 'clips' && value && typeof value === 'object' ? value : String(value);

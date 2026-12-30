@@ -37,8 +37,7 @@ const DISPLAY_MODE_SET = new Set(AUDIO_EDITOR_DISPLAY_MODES);
 
 function clone(value) {
 	if (value === undefined || value === null) return value;
-	if (typeof structuredClone === 'function') return structuredClone(value);
-	return JSON.parse(JSON.stringify(value));
+	return typeof structuredClone === 'function' ? structuredClone(value) : JSON.parse(JSON.stringify(value));
 }
 
 function nonEmptyString(value, name) {

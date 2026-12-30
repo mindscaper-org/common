@@ -472,8 +472,7 @@ function displayName(persisted: unknown, path: string) {
 
 function sanitizeSegment(value: string) {
 	const cleaned = value.replace(/[\u0000-\u001f\u007f\\/]/gu, ' ').trim();
-	if (cleaned.length === 0 || /^[A-Za-z]:$/u.test(cleaned)) return null;
-	return cleaned.slice(0, 64);
+	return cleaned.length === 0 || /^[A-Za-z]:$/u.test(cleaned) ? null : cleaned.slice(0, 64);
 }
 
 function trimTrailingSeparator(value: string, separator: string) {

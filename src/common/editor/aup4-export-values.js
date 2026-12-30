@@ -54,8 +54,7 @@ export function positiveFrame(value, name) {
 }
 
 export function clone(value) {
-	if (typeof structuredClone === 'function') return structuredClone(value);
-	return JSON.parse(JSON.stringify(value));
+	return typeof structuredClone === 'function' ? structuredClone(value) : JSON.parse(JSON.stringify(value));
 }
 
 export function exportError(message, code) {

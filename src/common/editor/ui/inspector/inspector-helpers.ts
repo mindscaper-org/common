@@ -141,8 +141,7 @@ export function clipPitchUnitFieldLabel(copy: InspectorCopy, unit: ClipPitchUnit
  */
 export function clipPitchInUnit(cents: unknown, unit: ClipPitchUnit) {
 	const amount = Number(cents) || 0;
-	if (unit === 'percent') return (100 * (2 ** (amount / 1_200) - 1)).toFixed(3);
-	return (amount / 100).toFixed(2);
+	return unit === 'percent' ? (100 * (2 ** (amount / 1_200) - 1)).toFixed(3) : (amount / 100).toFixed(2);
 }
 
 /**

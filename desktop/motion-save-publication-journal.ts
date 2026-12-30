@@ -130,7 +130,6 @@ export async function motionSavePublicationEligibility(path: string, file: FileH
 	const actual = await hashMotionSaveFile(file, fingerprint);
 	const after = await readMotionSaveJournal(path);
 	if (before.checksum !== after?.checksum) throw new Error('Motion Save publication changed during discovery; retry.');
-	if (actual !== before.journal.sha256) return 'independent';
-	return `${before.journal.transactionId}:${before.journal.phase}`;
+	return actual !== before.journal.sha256 ? 'independent' : `${before.journal.transactionId}:${before.journal.phase}`;
 }
 function transaction(value: unknown) { if (typeof value !== 'string' || !/^[a-f0-9-]{36}$/u.test(value)) throw new Error('Invalid Motion Save transaction identity.'); return value; }

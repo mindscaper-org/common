@@ -243,8 +243,7 @@ function classifyCdpEntry({ dynamicScripts, entry, evidence, profile, repository
 	if (captured !== script.source) {
 		throw new Error(`Packaged coverage script bytes are stale for ${entry.url}.`);
 	}
-	if (!script.owned) return null;
-	return { entry: { ...entry, url: script.coverageUrl }, script, surface };
+	return !script.owned ? null : { entry: { ...entry, url: script.coverageUrl }, script, surface };
 }
 
 function classifyNodeEntry(entry, evidence, ffmpegCoverage, runtimes) {
@@ -319,8 +318,7 @@ function installedPackagedPath(url, runtime) {
 	const prefix = `${runtime.appAsar}/`;
 	const comparison = runtime.platform === 'win32' ? pathname.toLowerCase() : pathname;
 	const expected = runtime.platform === 'win32' ? prefix.toLowerCase() : prefix;
-	if (!comparison.startsWith(expected)) return null;
-	return `app.asar/${pathname.slice(prefix.length)}`;
+	return !comparison.startsWith(expected) ? null : `app.asar/${pathname.slice(prefix.length)}`;
 }
 
 function installedFilePath(url, platform) {
@@ -345,8 +343,7 @@ function productResourceScript(url, runtime) {
 
 function excludedRuntimeScript(url, evidence, runtime) {
 	const path = installedResourceScriptPath(url, runtime);
-	if (path === null) return null;
-	return evidence.electron.get(runtime.productId).excludedRuntimeScriptsByPath.get(path) ?? null;
+	return path === null ? null : evidence.electron.get(runtime.productId).excludedRuntimeScriptsByPath.get(path) ?? null;
 }
 
 function installedResourceScriptPath(url, runtime) {
@@ -354,8 +351,7 @@ function installedResourceScriptPath(url, runtime) {
 	if (path === null || !SCRIPT_PATTERN.test(path)) return null;
 	const actual = runtime.platform === 'win32' ? path.toLowerCase() : path;
 	const root = runtime.platform === 'win32' ? runtime.resources.toLowerCase() : runtime.resources;
-	if (!actual.startsWith(`${root}/`)) return null;
-	return path.slice(runtime.resources.length + 1);
+	return !actual.startsWith(`${root}/`) ? null : path.slice(runtime.resources.length + 1);
 }
 
 function authenticateExcludedRuntimeSource(source, descriptor, url) {

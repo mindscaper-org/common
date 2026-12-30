@@ -20,6 +20,5 @@ export function isVisibleVideoTrack(track) {
 export function createVisibleVideoTrackPredicate(tracks) {
 	const videoTracks = arrayOrEmpty(tracks).filter((track) => track?.type === 'video');
 	const soloed = videoTracks.some((track) => track.solo === true);
-	if (!soloed) return isVisibleVideoTrack;
-	return (track) => Boolean(track && track.type === 'video' && track.solo === true);
+	return !soloed ? isVisibleVideoTrack : (track) => Boolean(track && track.type === 'video' && track.solo === true);
 }

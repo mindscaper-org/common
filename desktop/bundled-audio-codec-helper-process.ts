@@ -387,8 +387,7 @@ function codecMatches(codec: BundledAudioCodecId, operation: string, format: str
 	if (codec === 'ac3') return format === 'ac3';
 	if (codec === 'wma') return format === 'wma';
 	if (codec === 'twolame') return operation === 'audio-encode' && format === 'mp2';
-	if (codec === 'vorbis') return format === 'ogg-vorbis';
-	return format === codec;
+	return codec === 'vorbis' ? format === 'ogg-vorbis' : format === codec;
 }
 
 function fileOperations(ports: HelperPorts) {

@@ -108,8 +108,7 @@ function usageError(detail = '') {
 
 
 function isMainModule() {
-	if (!process.argv[1]) return false;
-	return pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url;
+	return !process.argv[1] ? false : pathToFileURL(path.resolve(process.argv[1])).href === import.meta.url;
 }
 
 if (isMainModule()) {

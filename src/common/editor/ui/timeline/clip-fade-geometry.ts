@@ -62,8 +62,7 @@ export function fadeShapeAtPointer<Initial extends ClipFadeShape>(
 	const gain = startGain - (clientY - startY) / Math.max(1, gainHeight);
 	const invertibleBase = clampNumber(baseGain, 0.000001, 0.999999);
 	if (gain <= invertibleBase ** MAXIMUM_FADE_SHAPE) return MAXIMUM_FADE_SHAPE;
-	if (gain >= invertibleBase ** MINIMUM_FADE_SHAPE) return MINIMUM_FADE_SHAPE;
-	return Math.log(gain) / Math.log(invertibleBase);
+	return gain >= invertibleBase ** MINIMUM_FADE_SHAPE ? MINIMUM_FADE_SHAPE : Math.log(gain) / Math.log(invertibleBase);
 }
 
 export function fadeShapeAtKey(key: string, shift: boolean, current: number): number | null {

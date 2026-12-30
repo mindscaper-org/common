@@ -14,8 +14,7 @@ test('Sherpa attempts only authenticated providers, preferring GPU before CPU', 
 	const executor = createSherpaNativeExecutorV1({ executionProviders: ['cpu', 'coreml', 'webgpu'] });
 	const result = await executor.run(undefined, (provider) => {
 		attempted.push(provider);
-		if (provider !== 'cpu') return callSherpaNativeV1(() => { throw new Error('unsupported GPU'); });
-		return 'recognized';
+		return provider !== 'cpu' ? callSherpaNativeV1(() => { throw new Error('unsupported GPU'); }) : 'recognized';
 	});
 	assert.equal(result, 'recognized');
 	assert.deepEqual(attempted, ['coreml', 'webgpu', 'cpu']);

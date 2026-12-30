@@ -14,8 +14,7 @@ test('project actions dispatch stable-ID musical map commands', () => {
 	const runtime = new Proxy(base, {
 		get(target, name, receiver) {
 			if (name === 'commit') return (command: unknown) => { commands.push(command); return command; };
-			if (name === 'createStableId') return (prefix: unknown) => `${String(prefix)}-${++stableId}`;
-			return Reflect.get(target, name, receiver);
+			return name === 'createStableId' ? (prefix: unknown) => `${String(prefix)}-${++stableId}` : Reflect.get(target, name, receiver);
 		},
 	});
 	const actions = createGroupedEditorActions(runtime).project;
@@ -166,8 +165,7 @@ test('recording actions expose one capability-guarded sound activation preferenc
 
 	const blocked = createGroupedEditorActions(new Proxy(runtime, {
 		get(target, name, receiver) {
-			if (name === 'capabilities') return { audioRecording: false };
-			return Reflect.get(target, name, receiver);
+			return name === 'capabilities' ? { audioRecording: false } : Reflect.get(target, name, receiver);
 		},
 	})).recording.soundActivation;
 	if (!isObjectValue(blocked)) {
@@ -286,8 +284,7 @@ test('controller action facade exposes the complete native timeline annotation w
 	const base = createActionFacadeRuntime();
 	const runtime = new Proxy(base, {
 		get(target, name, receiver) {
-			if (name === 'timelineAnnotationService') return service;
-			return Reflect.get(target, name, receiver);
+			return name === 'timelineAnnotationService' ? service : Reflect.get(target, name, receiver);
 		},
 	});
 	const actions = createGroupedEditorActions(runtime).timelineAnnotations;

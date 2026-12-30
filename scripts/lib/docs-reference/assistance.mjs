@@ -75,8 +75,7 @@ const DISTRIBUTION_LABELS = Object.freeze({
 
 function operationMenuEntry(operation) {
 	if (operation === 'text-to-speech') return 'Generate > Text to Speech';
-	if (operation === 'video-keying') return 'Framescaper: Effect > Video effects > CorridorKey 2.0';
-	return `\`advanced:${operation}\``;
+	return operation === 'video-keying' ? 'Framescaper: Effect > Video effects > CorridorKey 2.0' : `\`advanced:${operation}\``;
 }
 
 function operationSequence(stages, wanted) {

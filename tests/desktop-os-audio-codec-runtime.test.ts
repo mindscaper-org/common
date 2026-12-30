@@ -161,8 +161,7 @@ class FakeChild implements OperatingSystemAudioCodecChild {
 }
 
 async function scratch(context: TestContext) {
-	const root = await createTestTempDirectory(context, 'soundscaper-os-audio-runtime-');
-	return root;
+	return await createTestTempDirectory(context, 'soundscaper-os-audio-runtime-');
 }
 
 function successfulSpawn(

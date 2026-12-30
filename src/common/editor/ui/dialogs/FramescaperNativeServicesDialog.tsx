@@ -204,8 +204,7 @@ function RuntimeNotice({ copy, snapshot }: Readonly<{
 	snapshot: FramescaperNativeServicesRendererSnapshot;
 }>) {
 	if (!snapshot.services.runtimeAvailable) return <p>{copy.runtimeUnavailable}</p>;
-	if (!snapshot.services.nativeMediaEnabled) return <p>{copy.nativeMediaDisabled}</p>;
-	return null;
+	return !snapshot.services.nativeMediaEnabled ? <p>{copy.nativeMediaDisabled}</p> : null;
 }
 
 function QueuePanel({ copy, snapshot, busy, perform, projectActions, projectId }: Readonly<{
@@ -502,8 +501,7 @@ function queueActionLabel(
 	if (action === 'cancel') return copy.queueCancel;
 	if (action === 'retry') return copy.queueRetry;
 	if (action === 'regenerate-carrier') return copy.queueRegenerateCarrier;
-	if (action === 'reauthorize-root') return copy.queueReauthorizeRoot;
-	return copy.queueRemove;
+	return action === 'reauthorize-root' ? copy.queueReauthorizeRoot : copy.queueRemove;
 }
 
 function reorderable(job: FramescaperNativeQueueProjection): boolean {
@@ -525,8 +523,7 @@ function surfaceTitle(
 	if (surface === 'native-media-preferences') return copy.nativeMediaPreferences;
 	if (surface === 'ofx-add') return copy.ofxAdd;
 	if (surface === 'ofx-manage') return copy.ofxManage;
-	if (surface === 'ofx-interact') return copy.ofxInteract;
-	return copy.nativeServices;
+	return surface === 'ofx-interact' ? copy.ofxInteract : copy.nativeServices;
 }
 
 function pendingSnapshot(): FramescaperNativeServicesRendererSnapshot {

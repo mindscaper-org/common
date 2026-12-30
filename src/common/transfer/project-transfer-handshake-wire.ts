@@ -405,8 +405,7 @@ export function describeProjectTransferReason(error: unknown): string {
 
 export function describeProjectTransferValue(value: unknown): string {
 	if (typeof value === 'string') return JSON.stringify(value);
-	if (typeof value === 'object' && value !== null) return Object.prototype.toString.call(value);
-	return String(value);
+	return typeof value === 'object' && value !== null ? Object.prototype.toString.call(value) : String(value);
 }
 
 function admitSequence(value: unknown): number {
@@ -421,8 +420,7 @@ function admitStatus(value: unknown): ProjectTransferStatus {
 }
 
 function admitSessionId(value: unknown, allowUnbound: boolean): string {
-	if (allowUnbound && value === '') return '';
-	return admitProjectTransferId(value, 'sessionId');
+	return allowUnbound && value === '' ? '' : admitProjectTransferId(value, 'sessionId');
 }
 
 function asClosedRecord(

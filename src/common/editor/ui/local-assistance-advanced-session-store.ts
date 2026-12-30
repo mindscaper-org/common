@@ -422,8 +422,7 @@ function workflowProgress(
 
 function mapUnavailable(reason: string): LocalAssistanceUiUnavailableReason {
 	if (reason === 'model-unavailable') return 'model-unavailable';
-	if (reason === 'stage-unavailable') return 'adapter-unavailable';
-	return 'runtime-unavailable';
+	return reason === 'stage-unavailable' ? 'adapter-unavailable' : 'runtime-unavailable';
 }
 
 function freezeSnapshot(

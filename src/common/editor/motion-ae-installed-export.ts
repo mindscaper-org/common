@@ -92,7 +92,7 @@ function propertyHost(profile: MotionAeShapeProfile | null, sampling?: Readonly<
 function layerKind(layer: AeLayer): MotionAeLayer['kind'] {
 	if (layer instanceof CameraLayer) return 'camera'; if (layer instanceof LightLayer) return 'light';
 	if (layer instanceof TextLayer) return 'text'; if (layer instanceof ShapeLayer) return 'shape'; if (layer.nullLayer) return 'null';
-	if (layer.source instanceof CompItem) return 'composition'; if (layer.source?.file) return 'footage'; return 'solid';
+	if (layer.source instanceof CompItem) return 'composition'; return layer.source?.file ? 'footage' : 'solid';
 }
 function sceneMetadata(layer: AeLayer, kind: MotionAeLayer['kind']): MotionAeLayer['scene'] {
 	if (kind !== 'camera' && kind !== 'light') return undefined;

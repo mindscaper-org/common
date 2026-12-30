@@ -49,8 +49,7 @@ function signatureFormat(bytes: Uint8Array): DesktopAudioDecodeFormat | null {
 	if (ascii(bytes, 0, 4) === 'fLaC') return 'flac';
 	if (ascii(bytes, 0, 4) === 'wvpk') return 'wavpack';
 	if (ascii(bytes, 0, 4) === 'OggS') {
-		if (containsAscii(bytes.subarray(0, Math.min(bytes.byteLength, 256)), 'OpusHead')) return 'opus';
-		return 'ogg-vorbis';
+		return containsAscii(bytes.subarray(0, Math.min(bytes.byteLength, 256)), 'OpusHead') ? 'opus' : 'ogg-vorbis';
 	}
 	if (ascii(bytes, 0, 3) === 'ID3') return 'mp3';
 	if (bytes.byteLength >= 2 && bytes[0] === 0xff && (bytes[1] & 0xe0) === 0xe0) {
@@ -58,8 +57,7 @@ function signatureFormat(bytes: Uint8Array): DesktopAudioDecodeFormat | null {
 		if (layer === 2) return 'mp2';
 		if (layer === 1) return 'mp3';
 	}
-	if (ascii(bytes, 4, 4) === 'ftyp' || hasAdtsAudioSync(bytes)) return 'aac-m4a';
-	return null;
+	return ascii(bytes, 4, 4) === 'ftyp' || hasAdtsAudioSync(bytes) ? 'aac-m4a' : null;
 }
 
 function ascii(bytes: Uint8Array, offset: number, length: number) {

@@ -234,8 +234,7 @@ export function resolveAudacityActionHandler(id, actionRuntime) {
 	if (typeof candidate !== 'function') return null;
 	if (definition.handler === 'track.audacityMixer') return () => candidate(definition.id);
 	if (!match.dynamic || match.template) return candidate;
-	if (!match.valid) return null;
-	return () => candidate(...match.parameters);
+	return !match.valid ? null : () => candidate(...match.parameters);
 }
 
 /** Return a deterministic release-gate report for a concrete action runtime. */

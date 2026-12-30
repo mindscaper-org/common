@@ -266,8 +266,7 @@ export function aup4InteropOptionsFromArgs(argv = process.argv.slice(2), environ
 }
 
 function isMainModule() {
-	if (!process.argv[1]) return false;
-	return pathToFileURL(process.argv[1]).href === import.meta.url;
+	return !process.argv[1] ? false : pathToFileURL(process.argv[1]).href === import.meta.url;
 }
 
 if (isMainModule()) {

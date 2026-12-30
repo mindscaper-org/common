@@ -17,8 +17,7 @@ export function isAudioEditorLabelClipboardDescriptor(value: unknown): value is 
 
 /** Retain legacy media1–6 and the separate Label7 wire; Frame7 keeps its named owner. */
 export function normalizeAudioEditorClipboardDescriptor(value: unknown) {
-	if (hasLabelShape(value)) return normalizeLabelClipboardDescriptor(value);
-	return normalizeAudioEditorClipboardDescriptorCore(value, OWNER);
+	return hasLabelShape(value) ? normalizeLabelClipboardDescriptor(value) : normalizeAudioEditorClipboardDescriptorCore(value, OWNER);
 }
 
 function hasLabelShape(value: unknown) {

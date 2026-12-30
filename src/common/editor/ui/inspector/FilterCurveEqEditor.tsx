@@ -92,12 +92,10 @@ export default function FilterCurveEqEditor({
 		const session = gesture.current;
 		return () => { session.cancel(); };
 	}, []);
-	const atEvent = (event: PointerEvent<SVGSVGElement>, rect = event.currentTarget.getBoundingClientRect()): FilterCurvePosition => {
-		return {
-			x: ((event.clientX - rect.left) * 640 / rect.width - BOX.x) / BOX.width,
-			y: ((event.clientY - rect.top) * 300 / rect.height - BOX.y) / BOX.height,
-		};
-	};
+	const atEvent = (event: PointerEvent<SVGSVGElement>, rect = event.currentTarget.getBoundingClientRect()): FilterCurvePosition => ({
+		x: ((event.clientX - rect.left) * 640 / rect.width - BOX.x) / BOX.width,
+		y: ((event.clientY - rect.top) * 300 / rect.height - BOX.y) / BOX.height,
+	});
 	const begin = (event: PointerEvent<SVGSVGElement>) => {
 		if (disabled || event.button !== 0 || pointer.current !== null) return;
 		const rect = event.currentTarget.getBoundingClientRect();
@@ -156,18 +154,14 @@ export default function FilterCurveEqEditor({
 			}}>
 			<defs><clipPath id={`${id}-clip`}><rect x={BOX.x} y={BOX.y} width={BOX.width} height={BOX.height} /></clipPath></defs>
 			<rect className="audio-editor-filter-curve__border" x={BOX.x} y={BOX.y} width={BOX.width} height={BOX.height} />
-			{gridModel.frequencies.map(({ frequency, x, label }, index) => {
-				return <g key={frequency}>
-					{grid && <path className="audio-editor-filter-curve__grid" d={`M${x} 16 V260`} />}
-					<text x={x} y={279} textAnchor={index === 0 ? 'start' : index === gridModel.frequencies.length - 1 ? 'end' : 'middle'}>{label}</text>
-				</g>;
-			})}
-			{gridModel.gains.map(({ gain, y }) => {
-				return <g key={gain}>
-					{grid && <path className="audio-editor-filter-curve__grid" d={`M56 ${y} H624`} />}
-					<text x={46} y={y + 4} textAnchor="end">{Number(gain.toFixed(1))}</text>
-				</g>;
-			})}
+			{gridModel.frequencies.map(({ frequency, x, label }, index) => <g key={frequency}>
+				{grid && <path className="audio-editor-filter-curve__grid" d={`M${x} 16 V260`} />}
+				<text x={x} y={279} textAnchor={index === 0 ? 'start' : index === gridModel.frequencies.length - 1 ? 'end' : 'middle'}>{label}</text>
+			</g>)}
+			{gridModel.gains.map(({ gain, y }) => <g key={gain}>
+				{grid && <path className="audio-editor-filter-curve__grid" d={`M56 ${y} H624`} />}
+				<text x={46} y={y + 4} textAnchor="end">{Number(gain.toFixed(1))}</text>
+			</g>)}
 			<text x={24} y={12}>{'dB'}</text><text x={624} y={296} textAnchor="end">{'Hz'}</text>
 			<g clipPath={`url(#${id}-clip)`}>
 				<path className="audio-editor-filter-curve__zero" d={`M56 ${gridModel.zeroY} H624`} />

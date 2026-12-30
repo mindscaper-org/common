@@ -30,8 +30,7 @@ export function createRecursiveBinarySnapshotAuthority(
 		if (value === null || typeof value !== 'object') return value;
 		if (value instanceof Uint8Array) return binarySnapshot(value, 'uint8-array');
 		if (value instanceof ArrayBuffer) return binarySnapshot(new Uint8Array(value), 'array-buffer');
-		if (Array.isArray(value)) return Object.freeze(value.map(snapshotValue));
-		return snapshotRecord(record(value));
+		return Array.isArray(value) ? Object.freeze(value.map(snapshotValue)) : snapshotRecord(record(value));
 	}
 
 	function sameSnapshot(left: unknown, right: unknown): boolean {

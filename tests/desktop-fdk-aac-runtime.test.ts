@@ -361,8 +361,7 @@ async function decode(runtime: DesktopAudioCodecProviderRuntime, input: Uint8Arr
 	const bound = await runtime.selectRequestRuntime?.(request, { operation });
 	assert.ok(bound?.preflightRequest);
 	const preflight = await bound.preflightRequest(request, { operation });
-	if (preflight.disposition !== 'supported') return null;
-	return await bound.execute(request, { operation });
+	return preflight.disposition !== 'supported' ? null : await bound.execute(request, { operation });
 }
 
 async function scratch() {

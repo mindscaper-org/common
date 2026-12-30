@@ -41,8 +41,7 @@ export function desktopExternalDestination(url) {
 	if (href.startsWith('mailto:')) return 'support';
 	if (/\/privacy\/de\/$/u.test(href)) return 'privacy-de';
 	if (/\/privacy\/en\/$/u.test(href)) return 'privacy-en';
-	if (externalUrlHostname(href) === DESKTOP_MANUAL_HOST) return 'manual';
-	return 'homepage';
+	return externalUrlHostname(href) === DESKTOP_MANUAL_HOST ? 'manual' : 'homepage';
 }
 
 export function isDesktopTextEditingElement(element, action) {

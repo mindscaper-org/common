@@ -14,8 +14,7 @@ export function organizeNativePreferences(
 	const sectionFor = (id: string): NativePreferenceEntry['section'] | null => {
 		if (id === 'parallel-stack-processing' || id === 'framescaper-native-media-preferences') return 'advanced';
 		if (id === 'native-audio' || id.includes('audio-helper')) return 'audio';
-		if (id === 'desktop-discover-native-effects') return 'effects';
-		return null;
+		return id === 'desktop-discover-native-effects' ? 'effects' : null;
 	};
 	return menus.map((menu) => {
 		if (menu.id !== 'tools') return menu;

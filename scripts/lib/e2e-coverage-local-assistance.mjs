@@ -309,8 +309,7 @@ function aliasedPackagedPath(url, runtime) {
 	const path = installedFilePath(url, runtime.platform);
 	if (path === null) return null;
 	const prefix = `${runtime.alias}/`;
-	if (!pathStartsWith(path, prefix, runtime.platform)) return null;
-	return `app.asar/${path.slice(prefix.length)}`;
+	return !pathStartsWith(path, prefix, runtime.platform) ? null : `app.asar/${path.slice(prefix.length)}`;
 }
 
 function excludedResource(url, runtime, evidence) {

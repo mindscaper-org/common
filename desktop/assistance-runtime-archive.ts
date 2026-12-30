@@ -44,8 +44,7 @@ class ExactStreamReader {
 	}
 
 	async exhausted(): Promise<boolean> {
-		if (this.#offset < this.#buffer.length) return false;
-		return (await this.#iterator.next()).done === true;
+		return this.#offset < this.#buffer.length ? false : (await this.#iterator.next()).done === true;
 	}
 }
 

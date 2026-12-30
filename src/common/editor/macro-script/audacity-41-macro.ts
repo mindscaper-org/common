@@ -142,8 +142,7 @@ export function serializeAudacity41Macro(name: string, effects: readonly unknown
 function selectionExportCommand(id: string, fields: ReadonlyMap<string, string>) {
 	if (id !== 'Select' || !fields.size) return id;
 	if ([...fields.keys()].every(key => Object.values(TIME_PARAMETERS).includes(key))) return 'SelectTime';
-	if ([...fields.keys()].every(key => Object.values(TRACK_PARAMETERS).includes(key))) return 'SelectTracks';
-	return id;
+	return [...fields.keys()].every(key => Object.values(TRACK_PARAMETERS).includes(key)) ? 'SelectTracks' : id;
 }
 
 function nativeFields(codec: Codec, values: DataRecord, index: number) {

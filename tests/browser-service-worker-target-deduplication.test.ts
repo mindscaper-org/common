@@ -102,7 +102,6 @@ class FakeTargetSession extends EventEmitter {
 
 	async send(method: string, parameters?: unknown): Promise<unknown> {
 		this.calls.push([method, parameters]);
-		if (method === 'Profiler.takePreciseCoverage') return { result: [] };
-		return {};
+		return method === 'Profiler.takePreciseCoverage' ? { result: [] } : {};
 	}
 }

@@ -275,8 +275,7 @@ function equalizerResponsePath(parameters) {
 function responsePath(type, parameters = {}) {
 	if (['compressor', 'limiter', 'gate'].includes(type)) return dynamicsResponsePath(type, parameters);
 	if (['filter', 'highpass', 'lowpass'].includes(type)) return filterResponsePath(type, parameters);
-	if (type === 'equalizer') return equalizerResponsePath(parameters);
-	return RESPONSE_PATHS[type] || RESPONSE_PATHS.equalizer;
+	return type === 'equalizer' ? equalizerResponsePath(parameters) : RESPONSE_PATHS[type] || RESPONSE_PATHS.equalizer;
 }
 
 function layoutGroups(effectType, parameterNames) {

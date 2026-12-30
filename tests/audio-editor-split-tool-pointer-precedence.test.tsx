@@ -220,8 +220,7 @@ function pointerEvent(shiftKey = false, overClip = true, altKey = false, rulerIn
 		target: {
 			closest: (selector: string) => {
 				if (selector === '[data-clip-id]') return overClip ? clip : null;
-				if (selector === '[data-track-lane]') return lane;
-				return null;
+				return selector === '[data-track-lane]' ? lane : null;
 			},
 		},
 		currentTarget: { setPointerCapture: () => undefined },

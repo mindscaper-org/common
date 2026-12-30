@@ -66,8 +66,7 @@ test('Framescaper video navigation actions share one capability-gated service', 
 
 	const unavailable = createGroupedEditorActions(new Proxy(runtime, {
 		get(target, name, receiver) {
-			if (name === 'capabilities') return { videoCompositing: false };
-			return Reflect.get(target, name, receiver);
+			return name === 'capabilities' ? { videoCompositing: false } : Reflect.get(target, name, receiver);
 		},
 	})).video.navigation;
 	const unavailableForward = isObjectValue(unavailable)
@@ -86,8 +85,7 @@ test('ordinary transport retires Framescaper shuttle without touching Soundscape
 			get(target, name, receiver) {
 				if (name === 'capabilities') return { videoCompositing };
 				if (name === 'videoNavigationService') return { shuttleStop: () => calls.push('shuttle-stop') };
-				if (name === 'handleTransport') return () => calls.push('play');
-				return Reflect.get(target, name, receiver);
+				return name === 'handleTransport' ? () => calls.push('play') : Reflect.get(target, name, receiver);
 			},
 		});
 		const playPause = createGroupedEditorActions(runtime).transport.playPause;

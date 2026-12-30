@@ -124,8 +124,7 @@ const SHORTCUT_ADD_CONTROL = '[data-shortcut-add="true"]';
  * focus there.
  */
 export function shortcutFocusTargetAfterRemove(index: number, remaining: number): string {
-	if (remaining < 2) return SHORTCUT_ADD_CONTROL;
-	return `[data-shortcut-remove="${Math.min(index, remaining - 1)}"]`;
+	return remaining < 2 ? SHORTCUT_ADD_CONTROL : `[data-shortcut-remove="${Math.min(index, remaining - 1)}"]`;
 }
 
 export function ShortcutEditorRow({ productId = 'soundscaper', command, commands = [], preferences, controller, copy, run, conflictFor, drafts }: ShortcutEditorRowProps) {

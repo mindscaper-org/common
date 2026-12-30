@@ -75,8 +75,7 @@ export function captureDirectVideoContract(
 				|| !canonicalVideoInputs(plan, descriptor)) return null;
 		}
 		const fingerprint = JSON.stringify(plan);
-		if (!isNonEmptyString(fingerprint)) return null;
-		return Object.freeze({ descriptor, fileName, fingerprint });
+		return !isNonEmptyString(fingerprint) ? null : Object.freeze({ descriptor, fileName, fingerprint });
 	} catch {
 		return null;
 	}

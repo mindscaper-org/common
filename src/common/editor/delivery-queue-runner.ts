@@ -175,6 +175,5 @@ export function createDeliveryQueueRunner(runtime: DeliveryQueueRunnerRuntime) {
 
 function failureCode(error: unknown): string {
 	const name = (error as { name?: unknown } | null)?.name;
-	if (isNonEmptyString(name)) return name;
-	return 'delivery-job-failed';
+	return isNonEmptyString(name) ? name : 'delivery-job-failed';
 }

@@ -257,8 +257,7 @@ function subjectFocus(subjects: readonly AssistanceReframeSubjectV1[]) {
 		x += (subject.box.x + subject.box.width / 2) * weight;
 		y += (subject.box.y + subject.box.height / 2) * weight;
 	}
-	if (!(totalWeight > 0)) return CENTER;
-	return Object.freeze({ x: x / totalWeight, y: y / totalWeight });
+	return !(totalWeight > 0) ? CENTER : Object.freeze({ x: x / totalWeight, y: y / totalWeight });
 }
 
 function cropAtFocus(
@@ -359,8 +358,7 @@ function positiveUnit(value: unknown, label: string): number {
 
 function canonicalUnit(value: number) {
 	if (Math.abs(value) < Number.EPSILON) return 0;
-	if (Math.abs(1 - value) < Number.EPSILON) return 1;
-	return Math.round(value * 1e15) / 1e15;
+	return Math.abs(1 - value) < Number.EPSILON ? 1 : Math.round(value * 1e15) / 1e15;
 }
 
 function clamp(value: number, minimum: number, maximum: number) {

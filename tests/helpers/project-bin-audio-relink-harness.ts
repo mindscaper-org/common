@@ -125,13 +125,11 @@ export function createHarness(options: HarnessOptions = {}) {
 		async getSourceMetadata(storageKey) {
 			order.push('metadata');
 			metadataKeys.push(storageKey);
-			if (options.metadata) return options.metadata(storageKey);
-			return Object.freeze({ id: storageKey, chunkCount: 1 });
+			return options.metadata ? options.metadata(storageKey) : Object.freeze({ id: storageKey, chunkCount: 1 });
 		},
 		async activateStoredSource(...args) {
 			order.push('activate');
-			if (options.activate) return options.activate(...args);
-			return Object.freeze({ levels: [] });
+			return options.activate ? options.activate(...args) : Object.freeze({ levels: [] });
 		},
 		publish() {
 			order.push('publish');

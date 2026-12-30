@@ -17,8 +17,7 @@ test('object admission accepts arrays and other non-null objects without inspect
 
 function describe(value: { label: string } | (() => string) | null) {
 	if (isObjectValue(value)) return value.label;
-	if (typeof value === 'function') return value();
-	return 'absent';
+	return typeof value === 'function' ? value() : 'absent';
 }
 
 test('object narrowing supports the object branch and preserves a callable alternative', () => {

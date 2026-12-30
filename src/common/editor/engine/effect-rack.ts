@@ -406,8 +406,7 @@ function buildEffect(
 		return shaper;
 	}
 	if (type === 'delay') return connectDelay(context, input, effect, params, nodes, options);
-	if (type === 'reverb' || type === 'convolver') return connectReverb(context, input, params, nodes);
-	return input;
+	return type === 'reverb' || type === 'convolver' ? connectReverb(context, input, params, nodes) : input;
 }
 
 function registerEffectGraphNodes(

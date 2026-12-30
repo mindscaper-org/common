@@ -290,8 +290,7 @@ function loudnessFinding(
  * missing stamp never compares equal to a measured one.
  */
 function quantizeBextLoudness(value: unknown) {
-	if (!isFiniteNumber(value)) return null;
-	return Math.round(value * 100);
+	return !isFiniteNumber(value) ? null : Math.round(value * 100);
 }
 
 function unverified(format: string, reason: string): DeliveryConformanceFinding {

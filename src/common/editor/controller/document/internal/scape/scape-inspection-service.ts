@@ -104,6 +104,5 @@ function throwIfAborted(signal: AbortSignal) {
 
 function quiescenceOutcomeReason(error: unknown, signal: AbortSignal): unknown {
 	const restoredReason = restoreNormalizedScapeAbortReason(error);
-	if (signal.aborted && Object.is(restoredReason, signal.reason)) return restoredReason;
-	return error;
+	return signal.aborted && Object.is(restoredReason, signal.reason) ? restoredReason : error;
 }

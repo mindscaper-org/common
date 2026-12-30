@@ -536,6 +536,5 @@ function arrayOrEmpty(value) {
 }
 
 function textValue(value) {
-	if (typeof value === 'string' || typeof value === 'number') return String(value).trim();
-	return '';
+	return typeof value === 'string' || typeof value === 'number' ? String(value).trim() : '';
 }

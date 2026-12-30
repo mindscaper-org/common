@@ -56,8 +56,7 @@ export function normalizeBlob(input: unknown): BlobLike {
 
 export function blobWithMimeType(blob: BlobLike, mimeType: unknown): BlobLike {
 	const requestedType = String(mimeType || '');
-	if (!requestedType || blob.type === requestedType) return blob;
-	return blob.slice(0, blob.size, requestedType);
+	return !requestedType || blob.type === requestedType ? blob : blob.slice(0, blob.size, requestedType);
 }
 
 export function binaryMetadata(metadata: unknown): Record<string, unknown> {

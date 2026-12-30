@@ -27,8 +27,7 @@ export function scapeHex(bytes: Uint8Array): string {
 export function safeScapeEntryId(value: unknown) {
 	const encoded = encodeProjectIdKey(String(value || '')).replaceAll('_', '_5F').replaceAll('%', '_');
 	if (encoded === '.') return '_2E';
-	if (encoded === '..') return '_2E_2E';
-	return encoded;
+	return encoded === '..' ? '_2E_2E' : encoded;
 }
 
 function exactArrayBuffer(bytes: Uint8Array) {

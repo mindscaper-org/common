@@ -104,8 +104,7 @@ test('prefix patching loops over partial writes at position zero without advanci
 		write: async (buffer, offset, length, position) => {
 			writes.push({ length, position, value: buffer[offset] });
 			call += 1;
-			if (call === 1) return { bytesWritten: length };
-			return { bytesWritten: Math.min(length, call === 2 ? 5 : 9) };
+			return call === 1 ? { bytesWritten: length } : { bytesWritten: Math.min(length, call === 2 ? 5 : 9) };
 		},
 	});
 	const target = targets.registerPath('/tmp/partial-final-prefix.wav', { owner: OWNER });

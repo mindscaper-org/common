@@ -55,8 +55,7 @@ test('nightly test launcher rejects malformed or mismatched staged manifests', a
 });
 
 async function createPayloadRoot(context) {
-	const root = await createTestTempDirectory(context, 'soundscaper-nightly-manifest-');
-	return root;
+	return await createTestTempDirectory(context, 'soundscaper-nightly-manifest-');
 }
 
 async function writeManifest(payloadRoot, override) {

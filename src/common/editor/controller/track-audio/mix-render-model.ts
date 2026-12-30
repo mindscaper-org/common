@@ -342,8 +342,7 @@ export function v21StripLaneRemovalCommands(
 	project: ControllerProject,
 	trackId: string,
 ): AudioEditorCommand[] {
-	if (!isSoundscaperProductionProject(project)) return [];
-	return v21TrackAutomationRemovalCommands(project, trackId);
+	return !isSoundscaperProductionProject(project) ? [] : v21TrackAutomationRemovalCommands(project, trackId);
 }
 
 function cloneProject(project: ControllerProject) {

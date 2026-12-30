@@ -99,10 +99,7 @@ export function framescaperNativeServicesActionKey(
 	if (action.type === 'watch-reconcile') return 'watch:reconcile';
 	if (action.type === 'scratch-cleanup') return 'scratch:cleanup';
 	if (action.type === 'scratch-settle') return `scratch:${action.jobId}:settle`;
-	if (action.type === 'set-preference') {
-		return `preference:${action.preference}:${action.enabled}`;
-	}
-	return 'refresh';
+	return action.type === 'set-preference' ? `preference:${action.preference}:${action.enabled}` : 'refresh';
 }
 
 export function reduceFramescaperNativeServicesDialog(
@@ -167,10 +164,7 @@ export function framescaperNativeQueueUiActions(
 	if (job.state === 'paused') {
 		return Object.freeze(runtimeUsable ? ['resume', 'cancel'] : ['cancel']);
 	}
-	if (job.state === 'queued' || job.state === 'running') {
-		return Object.freeze(['pause', 'cancel']);
-	}
-	return Object.freeze(['cancel']);
+	return job.state === 'queued' || job.state === 'running' ? Object.freeze(['pause', 'cancel']) : Object.freeze(['cancel']);
 }
 
 async function perform(

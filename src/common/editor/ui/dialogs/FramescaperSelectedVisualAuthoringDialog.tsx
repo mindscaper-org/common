@@ -222,8 +222,7 @@ function AuthoringFields(props: Readonly<{
 	}
 	if (props.surface === 'video-adjustment-layer') return <AdjustmentFields {...props} />;
 	if (props.surface === 'video-mask-matte') return <MaskFields {...props} />;
-	if (props.surface === 'video-visual-preset') return <PresetFields {...props} />;
-	return <FreezeFields {...props} />;
+	return props.surface === 'video-visual-preset' ? <PresetFields {...props} /> : <FreezeFields {...props} />;
 }
 
 function DissolveFields({ text, model, frameRate, sampleRate, blocked, values, setters, onPerform }: Parameters<typeof AuthoringFields>[0]) {
@@ -420,13 +419,11 @@ function initialFocus(surface: FramescaperSelectedVisualAuthoringSurface): strin
 	if (surface === 'video-adjustment-layer') return '[data-framescaper-authoring-brightness]';
 	if (surface === 'video-mask-matte') return '[data-framescaper-authoring-mask]';
 	if (surface === 'video-visual-preset') return '[data-framescaper-authoring-preset-name]';
-	if (surface === 'video-freeze') return '[data-framescaper-authoring-freeze-duration]';
-	return '[data-framescaper-authoring-pair]';
+	return surface === 'video-freeze' ? '[data-framescaper-authoring-freeze-duration]' : '[data-framescaper-authoring-pair]';
 }
 
 function successText(operation: string, text: Parameters<typeof AuthoringFields>[0]['text']) {
 	if (operation.startsWith('remove')) return text.removed;
 	if (operation === 'save-visual') return text.presetSaved;
-	if (operation === 'create') return text.freezeCreated;
-	return text.applied;
+	return operation === 'create' ? text.freezeCreated : text.applied;
 }

@@ -56,6 +56,5 @@ export function focusFirst(element) {
 
 export function moveMediaTrackBlock(controller, tracks, trackId, direction) {
 	const destination = mediaTrackBlockDestination(tracks, trackId, direction);
-	if (destination === null) return null;
-	return controller.actions.track.reorder(trackId, destination);
+	return destination === null ? null : controller.actions.track.reorder(trackId, destination);
 }

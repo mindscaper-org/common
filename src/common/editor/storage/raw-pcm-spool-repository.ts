@@ -182,8 +182,7 @@ export class RawPcmSpoolRepository {
 			spoolId: stableId(identityValue?.spoolId, 'raw PCM spool ID'),
 			spoolToken: stableId(identityValue?.spoolToken, 'raw PCM spool token'),
 		});
-		if (await this.load(identity.projectId, identity.spoolId)) return false;
-		return this.#releaseGlobalIdentity(identity);
+		return await this.load(identity.projectId, identity.spoolId) ? false : this.#releaseGlobalIdentity(identity);
 	}
 
 	async append(

@@ -85,6 +85,5 @@ export function useWorkspaceAssistanceSearchRuntime({ project, source }) {
 
 function semanticSearchReason(error) {
 	if (error?.reason === 'query-models-unavailable') return 'modelsUnavailable';
-	if (error?.reason === 'desktop-unavailable') return 'desktopUnavailable';
-	return 'openFailed';
+	return error?.reason === 'desktop-unavailable' ? 'desktopUnavailable' : 'openFailed';
 }

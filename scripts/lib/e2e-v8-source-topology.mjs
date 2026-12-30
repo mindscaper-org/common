@@ -356,10 +356,7 @@ export function validateBranch(branch, countAt, properRanges) {
 		return null;
 	}
 	if (branch.kind === 'implicit-alternative' || branch.kind === 'short-circuit' || branch.kind === 'catch') {
-		if (outcomeCounts[0] >= decisionCount) {
-			return `${branch.label} has collapsed implicit branch topology.`;
-		}
-		return null;
+		return outcomeCounts[0] >= decisionCount ? `${branch.label} has collapsed implicit branch topology.` : null;
 	}
 	if (branch.kind === 'switch') {
 		const rangedOutcomes = branch.outcomes.filter(({ offset }) => (

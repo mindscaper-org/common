@@ -272,10 +272,8 @@ function claimsForSlots<Claim extends Readonly<{ stageId: string; slotId: string
 	stageId: string,
 	slots: readonly Readonly<{ slotId: string }>[],
 ) {
-	return Object.freeze(slots.flatMap(({ slotId }) => {
-		return claims.filter((candidate) => candidate.stageId === stageId
-			&& candidate.slotId === slotId);
-	}));
+	return Object.freeze(slots.flatMap(({ slotId }) => claims.filter((candidate) => candidate.stageId === stageId
+		&& candidate.slotId === slotId)));
 }
 
 function validateCustodyResult(

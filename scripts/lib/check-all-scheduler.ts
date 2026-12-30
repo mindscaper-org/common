@@ -34,8 +34,7 @@ export async function runCheckTasks(
 			states.set(task.id, 'running');
 			// Defer the call so even a synchronous throw releases its slot.
 			const completion = Promise.resolve().then(() => {
-				if (options.signal?.aborted) return 1;
-				return execute(task);
+				return options.signal?.aborted ? 1 : execute(task);
 			}).then(code => {
 				states.set(task.id, code === 0 ? 'passed' : 'failed');
 			}, (error: unknown) => {

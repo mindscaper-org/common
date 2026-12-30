@@ -295,6 +295,5 @@ function outputInvalid(message: string) {
 
 function chunkBytes(chunk: unknown): Buffer {
 	if (Buffer.isBuffer(chunk)) return chunk;
-	if (chunk instanceof Uint8Array) return Buffer.from(chunk);
-	return Buffer.from(String(chunk));
+	return chunk instanceof Uint8Array ? Buffer.from(chunk) : Buffer.from(String(chunk));
 }

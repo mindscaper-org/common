@@ -158,8 +158,7 @@ export function soundscaperNativeServicesActionKey(
 	if (action.type === 'restore-plugin-state') return `restore-plugin-state:${action.instanceId}`;
 	if (action.type === 'open-plugin-vendor-ui') return `open-plugin-vendor-ui:${action.instanceId}`;
 	if (action.type === 'close-plugin-vendor-ui') return `close-plugin-vendor-ui:${action.instanceId}`;
-	if (action.type === 'close-plugin') return `close-plugin:${action.instanceId}`;
-	return 'refresh';
+	return action.type === 'close-plugin' ? `close-plugin:${action.instanceId}` : 'refresh';
 }
 
 export function reduceSoundscaperNativeServicesDialog(

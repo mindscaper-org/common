@@ -348,8 +348,7 @@ function requiredName(tag: SaxesTagNS, name: string) {
 
 function parsedLanguage(tag: SaxesTagNS, name: string) {
 	const value = attribute(tag, name);
-	if (value === undefined) return '';
-	return boundedString(value, `ADM ${name}`, MAX_ATTRIBUTE_BYTES).trim();
+	return value === undefined ? '' : boundedString(value, `ADM ${name}`, MAX_ATTRIBUTE_BYTES).trim();
 }
 
 function decodeAxml(input: string | Uint8Array | ArrayBuffer | ArrayBufferView) {

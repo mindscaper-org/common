@@ -477,8 +477,7 @@ export function OutputTrackControls({
 				onTabOut={onTabOut}
 				onShiftTabOut={() => {
 					const panel = controlsRef.current?.querySelector('.track-control-panel');
-					if (document.activeElement !== panel) return onFocusPanel?.();
-					return onShiftTabOut?.();
+					return document.activeElement !== panel ? onFocusPanel?.() : onShiftTabOut?.();
 				}}
 			/>
 			{editingName && <OutputTrackNameEditor

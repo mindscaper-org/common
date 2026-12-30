@@ -153,7 +153,6 @@ class FakeSession extends EventEmitter {
 				url: 'soundscaper-coverage://navigation-checkpoint.js',
 			});
 		}
-		if (method === 'Page.addScriptToEvaluateOnNewDocument') return { identifier: 'coverage-hook' };
-		return {};
+		return method === 'Page.addScriptToEvaluateOnNewDocument' ? { identifier: 'coverage-hook' } : {};
 	}
 }

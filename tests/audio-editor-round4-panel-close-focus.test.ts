@@ -76,8 +76,7 @@ test('closing a middle tab follows the next surviving member rather than an inac
 		let closed = false;
 		closeWorkspacePanelAndRestoreFocus({ querySelector: (selector: string) => {
 			if (selector === '[data-workspace-panel="markers"]') return group;
-			if (selector === '[data-workspace-panel-menu="metadata"] button' && closed) return surviving;
-			return null;
+			return selector === '[data-workspace-panel-menu="metadata"] button' && closed ? surviving : null;
 		} }, 'markers', () => { closed = true; });
 		assert.equal(dom.container.ownerDocument.activeElement, surviving);
 	} finally {

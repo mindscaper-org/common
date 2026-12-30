@@ -507,8 +507,7 @@ function reportProjectOmissions(context: DawprojectExportContext, sequenceId?: s
 
 function tempoMapOf(project: DataRecord) {
 	const map = record(project.tempoMap);
-	if (!Array.isArray(map.events) || map.events.length === 0) return null;
-	return map as unknown as HoldTempoMap;
+	return !Array.isArray(map.events) || map.events.length === 0 ? null : map as unknown as HoldTempoMap;
 }
 
 function masterChannels(context: DawprojectExportContext) {

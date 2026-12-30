@@ -42,8 +42,7 @@ export async function readIsoAudioPresentationEnd(file: Blob, trackId: number, s
 		if (mediaTime !== -1) body = true;
 	}
 	if (!body && duration > 0) throw new RangeError('This MP4 audio edit list contains no presented audio. Flatten or render its programme before importing.');
-	if (!body) return null;
-	return duration / timescale;
+	return !body ? null : duration / timescale;
 }
 
 /** A classic movie view for audio-only decoding, leaving every sample offset intact. */

@@ -64,8 +64,7 @@ export function resolveMixRenderOutputChannelCount(
 			`Mix and Render cannot mix this project down to ${requestedChannelCount} channels.`,
 		);
 	}
-	if (predicted === null || requestedChannelCount === null) return predicted;
-	return requestedChannelCount;
+	return predicted === null || requestedChannelCount === null ? predicted : requestedChannelCount;
 }
 
 function predictOutputChannelCount(

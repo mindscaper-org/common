@@ -202,8 +202,7 @@ export function resolveNativeMediaCapability(
 	if (!facts.buildSupported) return resolution('unavailable', 'build-does-not-support');
 	if (!facts.probeSucceeded) return resolution('unavailable', 'driver-probe-failed');
 	if (!facts.selfTestPassed) return resolution('unavailable', 'self-test-failed');
-	if (facts.degraded) return resolution('degraded', 'degraded-after-failure');
-	return resolution('available', 'ready');
+	return facts.degraded ? resolution('degraded', 'degraded-after-failure') : resolution('available', 'ready');
 }
 
 /** Build a snapshot, resolving each entry against the shared master switch. */
@@ -303,8 +302,7 @@ export function nativeMediaCapabilityEntry(
 export function isNativeMediaCapabilityUsable(
 	entry: NativeMediaCapabilityEntryV1 | null,
 ) {
-	if (!entry) return false;
-	return entry.userEnabled && (entry.state === 'available' || entry.state === 'degraded');
+	return !entry ? false : entry.userEnabled && (entry.state === 'available' || entry.state === 'degraded');
 }
 
 /** Rows the report should surface to the user as an explained refusal. */

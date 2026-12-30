@@ -184,8 +184,7 @@ function createRealtimeEffectNode(effect, opaqueNode, rackIndex) {
 		// Older browser snapshots sometimes materialized an unavailable native
 		// effect as an opaque-only rack item. It has no executable browser type,
 		// so retaining the native node is the only safe round trip.
-		if (!effect?.type && opaqueNode) return cloneNode(opaqueNode);
-		return createBrowserEffectNode(effect, opaqueNode, rackIndex);
+		return !effect?.type && opaqueNode ? cloneNode(opaqueNode) : createBrowserEffectNode(effect, opaqueNode, rackIndex);
 	}
 	const opaqueParameters = audacityXmlChildren(opaqueNode, 'parameters')[0];
 	const opaqueNames = new Set(audacityXmlChildren(opaqueParameters, 'parameter')

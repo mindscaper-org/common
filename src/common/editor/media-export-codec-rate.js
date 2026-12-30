@@ -85,8 +85,7 @@ export function normalizeMp3RateSettings(settings, descriptor, options) {
 function inferredMp3BitRateMode(options, descriptor) {
 	if (options.bitRate != null) return 'constant';
 	if (options.averageBitRate != null) return 'average';
-	if (options.vbrQuality != null) return 'variable';
-	return descriptor.defaults.bitRateMode;
+	return options.vbrQuality != null ? 'variable' : descriptor.defaults.bitRateMode;
 }
 
 /**

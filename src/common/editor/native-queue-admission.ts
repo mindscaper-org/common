@@ -224,10 +224,7 @@ function firstUnmetReservation(
 	// reserve or the one this job declared for itself.
 	const floor = Math.max(budget.reservedFreeBytes, reservations.minimumFreeBytes);
 	if (budget.freeBytes - reservations.scratchBytes < floor) return 'free-space-reservation';
-	if (reservations.hardwareBackend !== null && budget.busyHardware.has(reservations.hardwareBackend)) {
-		return 'hardware-busy';
-	}
-	return null;
+	return reservations.hardwareBackend !== null && budget.busyHardware.has(reservations.hardwareBackend) ? 'hardware-busy' : null;
 }
 
 function fifo(queued: readonly NativeQueueRecordV1[]): readonly NativeQueueRecordV1[] {

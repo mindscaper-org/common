@@ -199,6 +199,5 @@ export function timeCodeUnit(effectType, name, unit, range) {
 	if (!effectParameterTakesTimeCode(effectType, name, range)) return null;
 	if (unit === 's') return 'seconds';
 	if (unit === 'ms') return 'milliseconds';
-	if (unit === 'samples') return 'samples';
-	return null;
+	return unit === 'samples' ? 'samples' : null;
 }

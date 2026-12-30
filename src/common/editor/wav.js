@@ -427,8 +427,7 @@ function getChannels(input) {
 	if (input && typeof input.numberOfChannels === 'number' && typeof input.getChannelData === 'function') {
 		return Array.from({ length: input.numberOfChannels }, (_, index) => input.getChannelData(index));
 	}
-	if (!input || typeof input.length !== 'number') return [];
-	return Array.from(input);
+	return !input || typeof input.length !== 'number' ? [] : Array.from(input);
 }
 
 function writeUnditheredInt16(target, channels, frameLength) {
@@ -503,8 +502,7 @@ function safeIntegerFromBigInt(value, name) {
 }
 
 function clampSample(value) {
-	if (!Number.isFinite(value)) return 0;
-	return clampNumber(value, -1, 1);
+	return !Number.isFinite(value) ? 0 : clampNumber(value, -1, 1);
 }
 
 function finiteSample(value) {

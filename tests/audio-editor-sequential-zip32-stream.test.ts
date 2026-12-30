@@ -91,8 +91,7 @@ test('sequential ZIP32 streams apply sink backpressure and reject overlapping ad
 		async read(): Promise<ReadableStreamReadResult<Uint8Array>> {
 			readCount += 1;
 			if (readCount === 1) return { done: false, value: Uint8Array.of(1) };
-			if (readCount === 2) return { done: false, value: Uint8Array.of(2) };
-			return { done: true, value: undefined };
+			return readCount === 2 ? { done: false, value: Uint8Array.of(2) } : { done: true, value: undefined };
 		},
 		async cancel() {},
 		releaseLock() {},

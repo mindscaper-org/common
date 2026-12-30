@@ -159,10 +159,7 @@ function mergeMetadataValues(
 	override: SourceMetadataValue,
 ): SourceMetadataValue {
 	if (metadataValuesEqual(base, override)) return override;
-	if (isMetadataRecord(base) && isMetadataRecord(override)) {
-		return mergeMetadataRecords(base, override);
-	}
-	return [base, override];
+	return isMetadataRecord(base) && isMetadataRecord(override) ? mergeMetadataRecords(base, override) : [base, override];
 }
 
 function metadataValuesEqual(left: SourceMetadataValue, right: SourceMetadataValue): boolean {
@@ -187,8 +184,7 @@ function isMetadataRecord(value: SourceMetadataValue): value is SourceMetadataRe
 
 function compareText(left: string, right: string): number {
 	if (left < right) return -1;
-	if (left > right) return 1;
-	return 0;
+	return left > right ? 1 : 0;
 }
 
 function canonicalFileTimestamp(value: number) {

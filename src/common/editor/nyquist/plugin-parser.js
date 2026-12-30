@@ -251,17 +251,11 @@ function unwrapText(value) {
 	if (value[0] === "_" && value.length > 1) {
 		return unwrapText(value[1]);
 	}
-	if (value.length === 1) {
-		return unwrapText(value[0]);
-	}
-	return value.map(unwrapText).filter(Boolean).join(" ");
+	return value.length === 1 ? unwrapText(value[0]) : value.map(unwrapText).filter(Boolean).join(" ");
 }
 
 function scalarValue(value) {
-	if (Array.isArray(value)) {
-		return unwrapText(value);
-	}
-	return value;
+	return Array.isArray(value) ? unwrapText(value) : value;
 }
 
 function controlKind(type) {
@@ -368,10 +362,7 @@ function inferRole(declaredTypes) {
 	if (declaredTypes.includes("generate")) {
 		return "generate";
 	}
-	if (declaredTypes.includes("analyze")) {
-		return "analyze";
-	}
-	return "tool";
+	return declaredTypes.includes("analyze") ? "analyze" : "tool";
 }
 
 export function parseNyquistPluginHeader(source) {

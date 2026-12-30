@@ -119,6 +119,5 @@ export class MemoryCache {
 }
 
 function cacheKey(input) {
-	if (input instanceof Request) return input.url;
-	return String(input);
+	return input instanceof Request ? input.url : String(input);
 }

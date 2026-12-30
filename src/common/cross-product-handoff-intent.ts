@@ -82,8 +82,7 @@ export function createCrossProductHandoffLaunchIntent(
 
 function createIntentId(prefix: string): string {
 	const randomUuid = globalThis.crypto?.randomUUID?.();
-	if (randomUuid) return `${prefix}-${randomUuid}`;
-	return `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
+	return randomUuid ? `${prefix}-${randomUuid}` : `${prefix}-${Date.now().toString(36)}-${Math.random().toString(36).slice(2, 12)}`;
 }
 
 /** Serialize as one bounded query value; the object inside remains a closed versioned record. */

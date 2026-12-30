@@ -46,8 +46,7 @@ export function resolveVideoTransitionPreviewOpacity(options, transition, clip, 
  */
 function curveDomainPosition(curve, localFrame, overlapFrames) {
 	const domain = curve.anchors.at(-1).position;
-	if (!(overlapFrames > 0)) return localFrame;
-	return multiplyDivideRationals(localFrame, domain, overlapFrames);
+	return !(overlapFrames > 0) ? localFrame : multiplyDivideRationals(localFrame, domain, overlapFrames);
 }
 
 function previewCurve(value) {

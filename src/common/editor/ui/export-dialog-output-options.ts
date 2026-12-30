@@ -60,8 +60,7 @@ export function exportDialogOutputValue(settings: DataRecord | ExportDialogOutpu
 	if (settings.mode === 'clips') return 'clips';
 	if (settings.mode === 'chapters') return settings.chapterSource === 'markers' ? MARKER_CHAPTERS : LABEL_CHAPTERS;
 	if (settings.range === 'selection') return 'selection';
-	if (settings.range === 'loop') return 'loop';
-	return 'project';
+	return settings.range === 'loop' ? 'loop' : 'project';
 }
 
 /** The form, span, sequence, and chapter source one chosen option means, stated together. */

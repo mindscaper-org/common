@@ -512,8 +512,7 @@ function object(value: unknown, name: string) {
 
 function clone<Value>(value: Value) {
 	if (value === undefined || value === null) return value;
-	if (typeof structuredClone === 'function') return structuredClone(value);
-	return JSON.parse(JSON.stringify(value)) as Value;
+	return typeof structuredClone === 'function' ? structuredClone(value) : JSON.parse(JSON.stringify(value)) as Value;
 }
 
 function optionalId(value: unknown, name: string) {
@@ -521,8 +520,7 @@ function optionalId(value: unknown, name: string) {
 }
 
 function optionalString(value: unknown, name: string) {
-	if (value == null || value === '') return null;
-	return nonEmptyString(value, name);
+	return value == null || value === '' ? null : nonEmptyString(value, name);
 }
 
 function nonEmptyString(value: unknown, name: string) {

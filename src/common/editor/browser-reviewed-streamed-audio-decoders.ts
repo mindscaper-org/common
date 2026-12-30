@@ -80,8 +80,7 @@ class ReviewedAudioImportDecoder extends CustomAudioDecoder {
 		if (codec === 'flac') return config.numberOfChannels <= 8;
 		if (config.numberOfChannels > 2) return false;
 		if (codec === 'opus') return config.sampleRate === 48_000;
-		if (codec === 'mp3') return [32_000, 44_100, 48_000].includes(config.sampleRate);
-		return codec === 'vorbis';
+		return codec === 'mp3' ? [32_000, 44_100, 48_000].includes(config.sampleRate) : codec === 'vorbis';
 	}
 
 	override async init(): Promise<void> {

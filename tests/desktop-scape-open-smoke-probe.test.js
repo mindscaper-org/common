@@ -313,8 +313,7 @@ function rendererDocumentFixture(plan, { alertCount = 0, busyAlertPolls = 0, pro
 			if (!currentReady) return [];
 			if (selector === '.kw-audio-editor__project-tabs [role="tab"][aria-selected="true"]') return [tab];
 			if (selector === `[data-track-row][data-track-id="${plan.project.trackId}"]`) return [track];
-			if (selector === '[data-editor-status][data-state="success"]') return [status];
-			return [];
+			return selector === '[data-editor-status][data-state="success"]' ? [status] : [];
 		},
 	};
 	let now = 0;

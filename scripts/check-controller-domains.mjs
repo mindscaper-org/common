@@ -60,8 +60,7 @@ async function cruiseControllerDependencies(tsPreCompilationDeps) {
 
 function loadCurrentPolicy() {
 	if (existsSync(policyPath)) return readJson(policyPath);
-	if (existsSync(legacyPolicyPath)) return readJson(legacyPolicyPath);
-	return null;
+	return existsSync(legacyPolicyPath) ? readJson(legacyPolicyPath) : null;
 }
 
 function bootstrapPolicy(legacy, dependencies) {

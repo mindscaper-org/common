@@ -535,8 +535,7 @@ function importedVideoMimeType(type: string, name: string) {
 	if (type.startsWith('video/')) return type;
 	if (/\.mkv$/iu.test(name)) return 'video/x-matroska';
 	if (/\.mov$/iu.test(name)) return 'video/quicktime';
-	if (/\.webm$/iu.test(name)) return 'video/webm';
-	return 'video/mp4';
+	return /\.webm$/iu.test(name) ? 'video/webm' : 'video/mp4';
 }
 
 function throwIfImportAborted(signal?: AbortSignal) {

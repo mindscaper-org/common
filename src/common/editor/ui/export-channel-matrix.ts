@@ -79,8 +79,7 @@ export function ensureExportChannelMatrixWidth(
 /** The output count a stepper's text means, kept inside the delivered bounds. */
 export function boundedExportChannelCount(value: unknown, fallback: number) {
 	const count = Number(value);
-	if (!Number.isSafeInteger(count) || count < 1) return fallback;
-	return Math.min(count, MAXIMUM_EXPORT_CHANNELS);
+	return !Number.isSafeInteger(count) || count < 1 ? fallback : Math.min(count, MAXIMUM_EXPORT_CHANNELS);
 }
 
 export function toggleExportChannelMatrix(

@@ -349,8 +349,7 @@ function verifyDescriptor(bytes, descriptor, label) {
 
 function readRegularFileSync(root, path, label) {
 	const absolute = resolve(root, ...path.split('/'));
-	const bytes = requireRegularFileSync(absolute, label);
-	return bytes;
+	return requireRegularFileSync(absolute, label);
 }
 
 function requireRegularFileSync(path, label) {

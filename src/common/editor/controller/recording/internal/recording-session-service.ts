@@ -215,12 +215,10 @@ export function createRoutedRecordingController(
 			return frame;
 		},
 		pause() {
-			if (controllerState !== 'recording') return false;
-			return transitionSources('pause');
+			return controllerState !== 'recording' ? false : transitionSources('pause');
 		},
 		resume() {
-			if (controllerState !== 'paused') return false;
-			return transitionSources('resume');
+			return controllerState !== 'paused' ? false : transitionSources('resume');
 		},
 		async resumeConfirmed(options) {
 			const current = generation;
@@ -232,8 +230,7 @@ export function createRoutedRecordingController(
 		},
 		stop() {
 			if (stopPromise) return stopPromise;
-			if (controllerState === 'stopped' || controllerState === 'disposed') return Promise.resolve();
-			return beginStop();
+			return controllerState === 'stopped' || controllerState === 'disposed' ? Promise.resolve() : beginStop();
 		},
 		setMonitoring(enabled) {
 			for (const session of sourceSessions) {

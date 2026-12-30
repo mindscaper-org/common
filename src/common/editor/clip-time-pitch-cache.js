@@ -166,8 +166,7 @@ export class ClipTimePitchRenderCacheCoordinator {
 	async resolveForPlayback(clip, source, options = {}) {
 		const request = await this.requestClipRender(clip, source, options);
 		if (request.committed) return resolvedEntry(request.committed, request, false);
-		if (request.current) return resolvedEntry(request.current, request, true);
-		return resolvedEntry(await request.pending, request, false);
+		return request.current ? resolvedEntry(request.current, request, true) : resolvedEntry(await request.pending, request, false);
 	}
 
 	/** Export and first playback wait for the requested revision's atomic commit. */

@@ -133,8 +133,7 @@ function pluginUnavailableReason(
 ) {
 	if (snapshot.pluginQuarantined) return copy.pluginHelperQuarantined;
 	if (!snapshot.pluginPayloadAvailable) return snapshot.pluginPayloadDetail || copy.pluginRuntimeUnavailable;
-	if (!snapshot.pluginEnabled) return copy.discoveryDisabled;
-	return null;
+	return !snapshot.pluginEnabled ? copy.discoveryDisabled : null;
 }
 
 function entry({ id, label, disabledReason, open }: Readonly<{

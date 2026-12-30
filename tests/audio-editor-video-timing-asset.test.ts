@@ -204,8 +204,7 @@ test('.scape export plans and admission preserve the exact timing-asset binding'
 	const plan = await prepareScapeExport(project, {
 		async getMediaAssetMetadata(storageKey: string) {
 			if (storageKey === 'video-original') return { size: 12, sha256: SOURCE_SHA256 };
-			if (storageKey === reference.storageKey) return { size: reference.byteLength, sha256: reference.sha256 };
-			return null;
+			return storageKey === reference.storageKey ? { size: reference.byteLength, sha256: reference.sha256 } : null;
 		},
 	}, { output: 'blob', ...SCAPE_IDENTITY_OPTIONS });
 	assert.deepEqual(plan.assets.map(({ kind, sourceId, entry, encoding }) => ({ kind, sourceId, entry, encoding })), [

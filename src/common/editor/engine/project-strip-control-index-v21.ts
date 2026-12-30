@@ -15,8 +15,7 @@ export function createProjectVcaGainResolverV21(vcas: readonly MixerVcaV21[], re
 		for (const key of members) gains.set(key, (gains.get(key) ?? 1) * factor);
 	}
 	return (ref, includeMaster) => {
-		if (!includeMaster && ref.kind === 'master') return 1;
-		return gains.get(mixerEndpointKeyV21(ref)) ?? 1;
+		return !includeMaster && ref.kind === 'master' ? 1 : gains.get(mixerEndpointKeyV21(ref)) ?? 1;
 	};
 }
 

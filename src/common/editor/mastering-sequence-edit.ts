@@ -117,8 +117,7 @@ export function renameMasteringSequence(
 	sequence: MasteringSequenceV23,
 	name: string,
 ): MasteringSequenceV23 {
-	if (name === sequence.name) return sequence;
-	return createMasteringSequenceV23({ ...sequence, name });
+	return name === sequence.name ? sequence : createMasteringSequenceV23({ ...sequence, name });
 }
 
 function replaceEntry(

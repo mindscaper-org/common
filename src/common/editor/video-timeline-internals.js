@@ -44,8 +44,7 @@ export function videoTrackVisibility(project, requested) {
 	const visible = createVisibleVideoTrackPredicate(project?.tracks);
 	if (typeof requested !== 'function') return visible;
 	// An explicit predicate still replaces the default outright for a legacy project.
-	if (!isTrackFolderMediaStateProjectionV12(project)) return requested;
-	return (track) => visible(track) && requested(track);
+	return !isTrackFolderMediaStateProjectionV12(project) ? requested : (track) => visible(track) && requested(track);
 }
 
 export function normalizeClipLookup(value) {

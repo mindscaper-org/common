@@ -18,8 +18,7 @@ for (const changed of [false, true]) test(`Duplicate protects ${changed ? 'dirty
 	const quota = new DOMException('Project storage is full', 'QuotaExceededError');
 	const controllerStore = new Proxy(store, { get(target, key) {
 		if (key === 'saveProjectIfCurrentWithWriteFence') return (...args: Parameters<typeof store.saveProjectIfCurrentWithWriteFence>) => {
-			if (rejectProjectSave) return Promise.reject(quota);
-			return store.saveProjectIfCurrentWithWriteFence(...args);
+			return rejectProjectSave ? Promise.reject(quota) : store.saveProjectIfCurrentWithWriteFence(...args);
 		};
 		const value: unknown = Reflect.get(target, key, target); return typeof value === 'function' ? value.bind(target) : value;
 	} });

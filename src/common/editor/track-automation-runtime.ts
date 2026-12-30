@@ -37,6 +37,5 @@ export function trackAutomationModeForLane(
 	runtime: Readonly<TrackAutomationRuntime> | null | undefined,
 	laneId: string | null | undefined,
 ): TrackAutomationMode {
-	if (!laneId || runtime?.snapshot.laneId !== laneId) return 'read';
-	return normalizeTrackAutomationMode(runtime.snapshot.mode);
+	return !laneId || runtime?.snapshot.laneId !== laneId ? 'read' : normalizeTrackAutomationMode(runtime.snapshot.mode);
 }

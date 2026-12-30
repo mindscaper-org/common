@@ -241,8 +241,7 @@ export function resolveAudioEditorDefaultPaste(
 ): AudioEditorDefaultPasteMode {
 	const normalized = normalizeAudioEditorEditingPreferences(editing);
 	if (normalized.pasteBehavior === 'overlap') return 'overlap';
-	if (normalized.pasteInsertBehavior === 'track') return 'insert-track';
-	return 'insert-all';
+	return normalized.pasteInsertBehavior === 'track' ? 'insert-track' : 'insert-all';
 }
 
 export interface AudioEditorZoomSelection {

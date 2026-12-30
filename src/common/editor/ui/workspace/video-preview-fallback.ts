@@ -115,8 +115,7 @@ export function boundedOmissionSummary(effectIds: readonly string[]) {
 }
 
 function stringArray(value: unknown) {
-	if (!Array.isArray(value)) return Object.freeze([]);
-	return uniqueStrings(value.filter((item): item is string => typeof item === 'string'));
+	return !Array.isArray(value) ? Object.freeze([]) : uniqueStrings(value.filter((item): item is string => typeof item === 'string'));
 }
 
 function uniqueStrings(values: readonly string[]) {

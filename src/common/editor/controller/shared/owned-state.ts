@@ -155,8 +155,7 @@ function readonlyMapView(
 			if (key === 'keys') return keys;
 			if (key === 'values') return values;
 			if (key === 'entries' || key === Symbol.iterator) return entries;
-			if (key === 'forEach') return forEach;
-			return readonlyView(Reflect.get(target, key, target));
+			return key === 'forEach' ? forEach : readonlyView(Reflect.get(target, key, target));
 		},
 	}) as ReadonlyMap<unknown, unknown>;
 	views.set(target, view);
@@ -189,8 +188,7 @@ function readonlySetView(
 			if (key === 'has') return has;
 			if (key === 'keys' || key === 'values' || key === Symbol.iterator) return values;
 			if (key === 'entries') return entries;
-			if (key === 'forEach') return forEach;
-			return readonlyView(Reflect.get(target, key, target));
+			return key === 'forEach' ? forEach : readonlyView(Reflect.get(target, key, target));
 		},
 	}) as ReadonlySet<unknown>;
 	views.set(target, view);

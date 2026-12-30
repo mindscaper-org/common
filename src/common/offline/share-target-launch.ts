@@ -239,8 +239,7 @@ async function matchStashedFileBody(cache: SharedFileStashCache, url: string, re
 	try {
 		return { response: await cache.match(url) };
 	} catch (error) {
-		if (retry && isInterruptedCacheRead(error)) return matchStashedFileBody(cache, url, false);
-		return { error };
+		return retry && isInterruptedCacheRead(error) ? matchStashedFileBody(cache, url, false) : { error };
 	}
 }
 

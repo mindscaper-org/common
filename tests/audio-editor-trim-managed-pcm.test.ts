@@ -124,9 +124,7 @@ test('ordinary Trim Media leaves a linked original and its coincident managed ca
 	const { controller, store, project, source } = await managedProject(context);
 	const binding = store.getLinkedOriginalBinding.bind(store);
 	const writes = context.mock.method(store, 'beginSourceWrite', () => assert.fail('linked PCM must not be rewritten'));
-	context.mock.method(store, 'getLinkedOriginalBinding', async (projectId: string, sourceId: string) => {
-		return projectId === project.id && sourceId === source.id ? { kind: 'audio' } : await binding(projectId, sourceId);
-	});
+	context.mock.method(store, 'getLinkedOriginalBinding', async (projectId: string, sourceId: string) => projectId === project.id && sourceId === source.id ? { kind: 'audio' } : await binding(projectId, sourceId));
 	const result = await controller.actions.media.trim();
 	assert.equal(result?.run.sources[0]?.outcome, 'linked-original-refused');
 	assert.equal(writes.mock.callCount(), 0);

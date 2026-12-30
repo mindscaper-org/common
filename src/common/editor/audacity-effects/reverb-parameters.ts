@@ -112,6 +112,5 @@ function numberInRange(value: unknown, fallback: number, minimum: number, maximu
 }
 
 function normalizeBoolean(value: unknown) {
-	if (typeof value === 'string') return value === 'true' || value === '1' || value === 'on';
-	return Boolean(value);
+	return typeof value === 'string' ? value === 'true' || value === '1' || value === 'on' : Boolean(value);
 }

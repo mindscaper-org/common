@@ -419,8 +419,7 @@ async function boundedInputBytes(value: Blob | ArrayBuffer | ArrayBufferView, si
 }
 
 function wavBlob(value: Blob | ArrayBuffer | ArrayBufferView) {
-	if (value instanceof Blob) return value;
-	return new Blob([ownedBytes(value)], { type: 'audio/wav' });
+	return value instanceof Blob ? value : new Blob([ownedBytes(value)], { type: 'audio/wav' });
 }
 
 function ownedBytes(value: ArrayBuffer | ArrayBufferView) {

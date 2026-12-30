@@ -12,12 +12,10 @@ export const shell = { openExternal: async (url) => { opened.push(url); } };
 
 registerHooks({
 	resolve(specifier, context, nextResolve) {
-		if (specifier === 'electron/main') return { url: ELECTRON_STUB, shortCircuit: true };
-		return nextResolve(specifier, context);
+		return specifier === 'electron/main' ? { url: ELECTRON_STUB, shortCircuit: true } : nextResolve(specifier, context);
 	},
 	load(url, context, nextLoad) {
-		if (url === ELECTRON_STUB) return { format: 'module', source: ELECTRON_STUB_SOURCE, shortCircuit: true };
-		return nextLoad(url, context);
+		return url === ELECTRON_STUB ? { format: 'module', source: ELECTRON_STUB_SOURCE, shortCircuit: true } : nextLoad(url, context);
 	},
 });
 

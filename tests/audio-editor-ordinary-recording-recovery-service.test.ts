@@ -10,7 +10,7 @@ function fixture() {
 		get: (key) => structuredClone(rows.get(key)),
 		putIfAbsent(key, value) { if (rows.has(key)) return false; rows.set(key, structuredClone(value)); return true; },
 		replaceIfCurrent(key, expected, next) { if (JSON.stringify(rows.get(key)) !== JSON.stringify(expected)) return false; rows.set(key, structuredClone(next)); return true; },
-		deleteIfCurrent(key, expected) { if (JSON.stringify(rows.get(key)) !== JSON.stringify(expected)) return false; return rows.delete(key); },
+		deleteIfCurrent(key, expected) { return JSON.stringify(rows.get(key)) !== JSON.stringify(expected) ? false : rows.delete(key); },
 	});
 	let project = { id: 'project', revision: 0, sourceIds: [] as string[], selection: { startFrame: 0, endFrame: 0 } };
 	let live = structuredClone(project);

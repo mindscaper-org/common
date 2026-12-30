@@ -49,8 +49,7 @@ export function registerProjectSavingIpc(d: Options) {
 			}
 			case 'open': {
 				const file = await refs.resolve(opaque(request.id, 48));
-				if (file === null) return null;
-				return { version: file.version, descriptor: await reads.register(file, owner, request.edit === true) };
+				return file === null ? null : { version: file.version, descriptor: await reads.register(file, owner, request.edit === true) };
 			}
 			case 'version': return (await refs.resolve(opaque(request.id, 48)))?.version ?? null;
 			default: throw new TypeError('Invalid Scape file request');

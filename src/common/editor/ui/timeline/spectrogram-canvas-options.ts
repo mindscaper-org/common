@@ -80,8 +80,7 @@ export function spectrogramCanvasDrawKey(options: SpectrogramCanvasOptions) {
 
 function normalizeWindowType(value: unknown): SpectrogramCanvasWindowType {
 	const windowType = String(value || 'hann').toLowerCase();
-	if (windowType === 'hamming' || windowType === 'blackman') return windowType;
-	return 'hann';
+	return windowType === 'hamming' || windowType === 'blackman' ? windowType : 'hann';
 }
 
 function powerOfTwoOr(value: unknown, fallback: number) {

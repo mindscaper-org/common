@@ -489,8 +489,7 @@ function inputByteLength(input: SevenZipCopyInput) {
 
 function toUint8Array(input: Uint8Array | ArrayBuffer | ArrayBufferView): Uint8Array {
 	if (input instanceof Uint8Array) return input;
-	if (ArrayBuffer.isView(input)) return byteViewOf(input);
-	return new Uint8Array(input);
+	return ArrayBuffer.isView(input) ? byteViewOf(input) : new Uint8Array(input);
 }
 
 function addSafeIntegers(...values: readonly number[]) {
@@ -506,8 +505,7 @@ function addSafeIntegers(...values: readonly number[]) {
 
 function combinedCleanupError(errors: readonly Error[]) {
 	if (!errors.length) return null;
-	if (errors.length === 1) return errors[0];
-	return new AggregateError(errors, 'Multiple 7z Copy cleanup operations failed.');
+	return errors.length === 1 ? errors[0] : new AggregateError(errors, 'Multiple 7z Copy cleanup operations failed.');
 }
 
 function normalizeError(error: unknown) {

@@ -226,8 +226,7 @@ function defaultBedChannel(
 	bedChannels: readonly AdmBedChannel[],
 	sourceChannel: number,
 ): AdmBedChannel | null {
-	if (bedChannels.length === 1) return bedChannels[0] ?? null;
-	return bedChannels[sourceChannel] ?? null;
+	return bedChannels.length === 1 ? bedChannels[0] ?? null : bedChannels[sourceChannel] ?? null;
 }
 
 function sameSourceChannel(

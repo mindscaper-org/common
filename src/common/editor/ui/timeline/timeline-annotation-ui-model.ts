@@ -325,8 +325,7 @@ export function timelineAnnotationPointerSelectionIds(
 			? selected.filter((candidate) => candidate !== id)
 			: [...selected, id]);
 	}
-	if (options.additive) return Object.freeze(selected.includes(id) ? selected : [...selected, id]);
-	return Object.freeze([id]);
+	return options.additive ? Object.freeze(selected.includes(id) ? selected : [...selected, id]) : Object.freeze([id]);
 }
 
 export function planTimelineAnnotationPointerGesture(

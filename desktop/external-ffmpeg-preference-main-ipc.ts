@@ -100,6 +100,5 @@ function actionFor(
 	if (field === 'externalFfmpegStatus') return 'status';
 	if (field === 'externalFfmpegChoose') return 'choose';
 	if (field === 'externalFfmpegClear') return 'clear';
-	if (field === 'externalFfmpegRescan') return 'rescan';
-	return 'install';
+	return field === 'externalFfmpegRescan' ? 'rescan' : 'install';
 }

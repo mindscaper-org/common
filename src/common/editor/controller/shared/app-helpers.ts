@@ -121,8 +121,7 @@ export function formatLegacyAupWarning(warning: unknown) {
 	if (typeof warning === 'string') return warning.trim();
 	const value = objectRecord(warning);
 	if (value.message) return String(value.message).trim();
-	if (value.code) return String(value.code).trim();
-	return '';
+	return value.code ? String(value.code).trim() : '';
 }
 
 export function generatorName(type: string, copy: GeneratorCopy) {
@@ -145,8 +144,7 @@ export function stripExtension(name: unknown) {
 export function labelMimeType(format: string): string {
 	if (format === 'json') return 'application/json+chapters';
 	if (format === 'vtt') return 'text/vtt;charset=utf-8';
-	if (format === 'srt') return 'application/x-subrip;charset=utf-8';
-	return 'text/plain;charset=utf-8';
+	return format === 'srt' ? 'application/x-subrip;charset=utf-8' : 'text/plain;charset=utf-8';
 }
 
 export function labelExportFileName(value: unknown, format: string) {
@@ -189,8 +187,7 @@ export function normalizeAup4CompatibilityReport(report: unknown, direction: unk
 	const suppliedCounts = objectRecord(value.counts);
 	const count = (disposition: string) => {
 		const supplied = Number(suppliedCounts[disposition]);
-		if (isSafeIntegerInRange(supplied, 0)) return supplied;
-		return items.filter((item) => item?.disposition === disposition).length;
+		return isSafeIntegerInRange(supplied, 0) ? supplied : items.filter((item) => item?.disposition === disposition).length;
 	};
 	return Object.freeze({
 		...value,

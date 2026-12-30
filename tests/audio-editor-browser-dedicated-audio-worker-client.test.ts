@@ -320,8 +320,7 @@ function workerHarness(onCreate?: (worker: ReturnType<typeof createWorkerPort>) 
 	};
 	const nextWorker = (): Promise<ReturnType<typeof createWorkerPort>> => {
 		const worker = workers.shift();
-		if (worker) return Promise.resolve(worker);
-		return new Promise((resolve) => { waiters.push(resolve); });
+		return worker ? Promise.resolve(worker) : new Promise((resolve) => { waiters.push(resolve); });
 	};
 	return Object.freeze({ createWorker, nextWorker });
 

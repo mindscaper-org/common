@@ -62,8 +62,7 @@ function deliveredByteSource(encoded: EncodedDelivery): DeliveredByteSource | nu
 	}
 	// A Blob already reads the way the inspector wants, including the temporary
 	// file-backed ones a large delivery stages.
-	if (encoded.blob) return encoded.blob as DeliveredByteSource;
-	return null;
+	return encoded.blob ? encoded.blob as DeliveredByteSource : null;
 }
 
 function emptySource(): DeliveredByteSource {

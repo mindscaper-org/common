@@ -218,8 +218,7 @@ async function sourceFiles(directory: string) {
 function scriptKind(file: string): ScriptKind {
 	if (/\.tsx$/u.test(file)) return ScriptKind.TSX;
 	if (/\.jsx$/u.test(file)) return ScriptKind.JSX;
-	if (/\.ts$/u.test(file)) return ScriptKind.TS;
-	return ScriptKind.JS;
+	return /\.ts$/u.test(file) ? ScriptKind.TS : ScriptKind.JS;
 }
 
 function visit(node: Node, callback: (node: Node) => void) {

@@ -332,8 +332,7 @@ function outputToken(
 
 function role(slotId: string): AssistanceOutputClaim['role'] {
 	if (slotId === 'dialogue' || slotId === 'music' || slotId === 'effects') return 'separated-audio';
-	if (slotId === 'visual-embeddings') return 'embeddings';
-	return slotId as AssistanceOutputClaim['role'];
+	return slotId === 'visual-embeddings' ? 'embeddings' : slotId as AssistanceOutputClaim['role'];
 }
 
 function mediaType(slotId: string): string {

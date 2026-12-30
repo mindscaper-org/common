@@ -318,8 +318,7 @@ function rendererFixture(options: FixtureOptions = {}) {
 		textContent: '',
 		getAttribute(name) {
 			if (name === 'data-waveform-renderer') return 'audacity';
-			if (name === 'data-waveform-source') return waveformSource;
-			return null;
+			return name === 'data-waveform-source' ? waveformSource : null;
 		},
 	};
 	const clip: FakeElement = {

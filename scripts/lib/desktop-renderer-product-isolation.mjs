@@ -60,8 +60,7 @@ export function soundscaperRendererModuleForbidden(moduleIdValue) {
 export function soundscaperRendererAssetForbidden(pathValue) {
 	const path = normalizedOutputPath(pathValue);
 	// The peer mark is shared sidebar chrome, not callable Framescaper runtime.
-	if (path === 'logo/framescaper.svg') return false;
-	return SOUNDSCAPER_FORBIDDEN_RENDERER_ASSET.test(path);
+	return path === 'logo/framescaper.svg' ? false : SOUNDSCAPER_FORBIDDEN_RENDERER_ASSET.test(path);
 }
 
 /** Select the public tree before Vite emits it; no product file is removed after emission. */
@@ -194,8 +193,7 @@ function rendererProduct(value) {
 }
 
 function normalizedModuleId(value) {
-	if (typeof value !== 'string' || value === '') return '';
-	return value.replaceAll('\\', '/').split('?')[0];
+	return typeof value !== 'string' || value === '' ? '' : value.replaceAll('\\', '/').split('?')[0];
 }
 
 function repositoryModuleSuffix(value) {

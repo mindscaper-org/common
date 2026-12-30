@@ -85,8 +85,7 @@ export function productNames(products) {
 /** Product names as a sentence reads them, rather than as a table cell does. */
 export function productSentence(products) {
 	const names = products.map(({ name }) => name);
-	if (names.length <= 1) return names.join('');
-	return `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
+	return names.length <= 1 ? names.join('') : `${names.slice(0, -1).join(', ')} and ${names[names.length - 1]}`;
 }
 
 export function assertProducts(products) {
@@ -132,8 +131,7 @@ export function formatRange(minimum, maximum) {
 	const noMaximum = isUnbounded(maximum);
 	if (noMinimum && noMaximum) return 'Any value';
 	if (noMaximum) return `${formatNumber(minimum)} or more`;
-	if (noMinimum) return `${formatNumber(maximum)} or less`;
-	return `${formatNumber(minimum)} to ${formatNumber(maximum)}`;
+	return noMinimum ? `${formatNumber(maximum)} or less` : `${formatNumber(minimum)} to ${formatNumber(maximum)}`;
 }
 
 /** Bytes as the whole binary units the memory floors are actually written in. */

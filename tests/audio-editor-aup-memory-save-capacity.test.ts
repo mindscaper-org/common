@@ -28,8 +28,7 @@ function fullDisk(path: PathLike, options?: StatFsOptions & { bigint?: false }):
 function fullDisk(path: PathLike, options: StatFsOptions & { bigint: true }): Promise<BigIntStatsFs>;
 function fullDisk(path: PathLike, options?: StatFsOptions): Promise<StatsFs | BigIntStatsFs>;
 async function fullDisk(path: PathLike, options?: StatFsOptions): Promise<StatsFs | BigIntStatsFs> {
-	if (options?.bigint) return { ...await statfs(path, { bigint: true }), bavail: 0n };
-	return { ...await statfs(path), bavail: 0 };
+	return options?.bigint ? { ...await statfs(path, { bigint: true }), bavail: 0n } : { ...await statfs(path), bavail: 0 };
 }
 
 async function setup(context: TestContext, generation: AudacityProjectGeneration, options: {

@@ -18,8 +18,7 @@ export function resolveSpatialDelivery(
 }
 
 export function spatialLoudnessMetadata(ear: EarDeliveryPlan | null, fallback: unknown): unknown {
-	if (!ear) return fallback;
-	return { ...ear.metadata, bed: { ...ear.metadata.bed, layout: ear.layout, assignments: [] }, objects: [] };
+	return !ear ? fallback : { ...ear.metadata, bed: { ...ear.metadata.bed, layout: ear.layout, assignments: [] }, objects: [] };
 }
 
 /** The worker clones its inputs and returns one additional output buffer. */

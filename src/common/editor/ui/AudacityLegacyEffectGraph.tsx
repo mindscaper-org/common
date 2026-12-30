@@ -18,8 +18,7 @@ const DECIBEL_UNIT = 'dB';
 export default function AudacityLegacyEffectGraph({ effectType, parameters, sampleRate = 48_000, copy = {} }: GraphProps) {
 	if (effectType === 'audacity-auto-duck') return <AutoDuckGraph parameters={parameters} copy={copy} />;
 	if (effectType === 'audacity-classic-filters') return <ClassicFilterGraph parameters={parameters} sampleRate={sampleRate} copy={copy} />;
-	if (effectType !== 'audacity-legacy-compressor') return null;
-	return <LegacyCompressorGraph parameters={parameters} copy={copy} />;
+	return effectType !== 'audacity-legacy-compressor' ? null : <LegacyCompressorGraph parameters={parameters} copy={copy} />;
 }
 
 function LegacyCompressorGraph({ parameters, copy }: Pick<GraphProps, 'parameters' | 'copy'>) {

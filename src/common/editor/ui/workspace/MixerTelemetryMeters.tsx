@@ -42,8 +42,7 @@ export function MixerTelemetryMeters({
 			const production = productionStripMeter(telemetry.meters?.productionMeters, scope, targetId);
 			if (production) return production;
 			if (scope === 'track') return telemetry.meters?.tracks?.[targetId];
-			if (scope === 'master') return telemetry.meters?.master;
-			return telemetry.meters?.[`${scope}s`]?.[targetId];
+			return scope === 'master' ? telemetry.meters?.master : telemetry.meters?.[`${scope}s`]?.[targetId];
 		},
 		sameMeterChannelDisplay,
 	);

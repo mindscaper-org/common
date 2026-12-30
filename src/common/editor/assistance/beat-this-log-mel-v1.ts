@@ -182,8 +182,7 @@ function fillWindowedFrame(
 /** torch.stft(center=true, pad_mode="reflect") for the single required pad. */
 function reflectedIndex(index: number, length: number) {
 	if (index < 0) return -index;
-	if (index >= length) return 2 * length - 2 - index;
-	return index;
+	return index >= length ? 2 * length - 2 - index : index;
 }
 
 function fftInPlace(real: Float32Array, imaginary: Float32Array) {

@@ -21,8 +21,7 @@ type MeterPosition = NonNullable<WorkspaceViewDefaults['playbackMeterPosition']>
 // on first mount (the stored meter and ruler state is the user's), never when
 // the id did not change, and never for presets and custom workspaces without one.
 export function resolveWorkspaceViewTransition(previous: string | null, next: string): WorkspaceViewDefaults {
-	if (previous === null || previous === next) return {};
-	return workspaceViewDefaults(next) ?? {};
+	return previous === null || previous === next ? {} : workspaceViewDefaults(next) ?? {};
 }
 
 export function useWorkspaceViewDefaults(input: Readonly<{

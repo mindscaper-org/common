@@ -485,8 +485,7 @@ class HookedKeyValuePort implements TransientAnalysisCacheKeyValuePort {
 			this.#beforeDelete.delete(key);
 			beforeDelete();
 		}
-		if (!sameJsonRepresentation(this.#values.get(key), expected)) return false;
-		return this.#values.delete(key);
+		return !sameJsonRepresentation(this.#values.get(key), expected) ? false : this.#values.delete(key);
 	}
 
 	delete(key: string) {

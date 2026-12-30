@@ -201,8 +201,7 @@ export function bindSourceMonitorClock(rate: RationalRate, sourceFrameCount: num
 function monitorTimingView(sourceValue: unknown): VideoSourceTimingView | null {
 	if (sourceValue == null) return null;
 	const source = record(sourceValue, 'source');
-	if (source.timingDecision == null) return null;
-	return videoSourceTimingView(resolveVideoSourceTimingViews({ sources: [source] }), source);
+	return source.timingDecision == null ? null : videoSourceTimingView(resolveVideoSourceTimingViews({ sources: [source] }), source);
 }
 
 function boundarySeconds(timing: VideoSourceTimingView, frame: number) {
@@ -297,8 +296,7 @@ export function normalizeSourceMonitorMarks(
 	);
 	const markIn = inside(marks?.markIn ?? null, sourceFrameCount - 1);
 	const markOut = inside(marks?.markOut ?? null, sourceFrameCount);
-	if (markIn != null && markOut != null && markOut <= markIn) return SOURCE_MONITOR_NO_MARKS;
-	return Object.freeze({ markIn, markOut });
+	return markIn != null && markOut != null && markOut <= markIn ? SOURCE_MONITOR_NO_MARKS : Object.freeze({ markIn, markOut });
 }
 
 function arrayOf(value: unknown): DataRecord[] {

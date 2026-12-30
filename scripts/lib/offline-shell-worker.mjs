@@ -333,8 +333,7 @@ export async function activateOfflineShell({ configuration, cacheStorage, client
 
 function pathWithinShellScope(pathname, configuration) {
 	const within = (path, scope) => path === scope.slice(0, -1) || path.startsWith(scope);
-	if (!within(pathname, configuration.scope)) return false;
-	return !configuration.foreignScopes.some((scope) => within(pathname, scope));
+	return !within(pathname, configuration.scope) ? false : !configuration.foreignScopes.some((scope) => within(pathname, scope));
 }
 
 /**

@@ -29,6 +29,5 @@ export function clipFadeShapeGain(progress: number, shape: ClipFadeShape | undef
 
 /** Continuous curve handles edit the power of a sine, starting at today's midpoint gain. */
 export function editableClipFadeExponent(shape: ClipFadeShape | undefined) {
-	if (typeof shape === 'number') return shape;
-	return clamp(Math.log(clipFadeShapeGain(0.5, shape)) / Math.log(Math.SQRT1_2), 0.15, 6);
+	return typeof shape === 'number' ? shape : clamp(Math.log(clipFadeShapeGain(0.5, shape)) / Math.log(Math.SQRT1_2), 0.15, 6);
 }

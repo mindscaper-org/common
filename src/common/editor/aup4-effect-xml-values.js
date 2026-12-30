@@ -45,6 +45,5 @@ export function cloneNode(node) {
 
 export function cloneEntry(entry) {
 	if (entry.kind === 'node') return { kind: 'node', node: cloneNode(entry.node) };
-	if (entry.value instanceof Uint8Array) return { ...entry, value: entry.value.slice() };
-	return { ...entry };
+	return entry.value instanceof Uint8Array ? { ...entry, value: entry.value.slice() } : { ...entry };
 }

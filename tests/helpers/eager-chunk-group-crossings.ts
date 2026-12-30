@@ -320,8 +320,7 @@ let eagerlyReachable: ReadonlySet<string> | null = null;
  */
 export function isEagerlyLoadedModule(path: string): boolean {
 	const owner = ownerName(path);
-	if (owner !== null) return EAGER_CHUNK_GROUPS.has(owner);
-	return eagerlyReachableModules().has(resolve(REPOSITORY_ROOT, path));
+	return owner !== null ? EAGER_CHUNK_GROUPS.has(owner) : eagerlyReachableModules().has(resolve(REPOSITORY_ROOT, path));
 }
 
 /**

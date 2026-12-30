@@ -239,8 +239,7 @@ function flacOffset(bytes: Uint8Array) {
 
 function flacBitDepth(bytes: Uint8Array) {
 	const offset = flacOffset(bytes);
-	if (offset === null) return null;
-	return ((bytes[offset + 20] & 1) << 4 | bytes[offset + 21] >>> 4) + 1;
+	return offset === null ? null : ((bytes[offset + 20] & 1) << 4 | bytes[offset + 21] >>> 4) + 1;
 }
 
 function id3Offset(bytes: Uint8Array) {

@@ -20,6 +20,5 @@ export function scaleWaveformAmplitude(sample: number, scale: WaveformAmplitudeS
 export function unscaleWaveformAmplitude(value: number, scale: WaveformAmplitudeScale = 'linear') {
 	if (!Number.isFinite(value)) return 0;
 	if (scale === 'linear') return value;
-	if (value === 0) return 0;
-	return Math.sign(value) * 10 ** ((Math.abs(value) - 1) * WAVEFORM_DB_RANGE / 20);
+	return value === 0 ? 0 : Math.sign(value) * 10 ** ((Math.abs(value) - 1) * WAVEFORM_DB_RANGE / 20);
 }

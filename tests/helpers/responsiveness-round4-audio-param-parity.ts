@@ -66,8 +66,7 @@ function run(
 		{ param: param(0) },
 		{ param: param(1), transformValue(value: number) {
 			if (value === 1 && fail === 'transform-throws') throw new Error('transform sentinel');
-			if (value === 1 && fail === 'transform-nonfinite') return Infinity;
-			return value * .5;
+			return value === 1 && fail === 'transform-nonfinite' ? Infinity : value * .5;
 		} },
 	]);
 	const events = [

@@ -117,10 +117,7 @@ export function createMacroCommandService(runtime: MacroCommandServiceRuntime) {
 			throw new RangeError(`This build cannot run the macro command ${step.command}.`);
 		}
 		const menuCommand = audacityMacroMenuCommand(step.command);
-		if (menuCommand) {
-			return runMenuCommand(step, menuCommand.path);
-		}
-		return runSelection(step);
+		return menuCommand ? runMenuCommand(step, menuCommand.path) : runSelection(step);
 	}
 
 	function validateNativeStep(step: Audacity41NativeStep): boolean | Promise<boolean> {
@@ -450,8 +447,7 @@ export function createMacroCommandService(runtime: MacroCommandServiceRuntime) {
 		const covered = (index: number) => first <= index && index < last;
 		return project.tracks.filter((track, index) => {
 			if (mode === TRACK_MODES.set) return covered(index);
-			if (!covered(index)) return selected.has(track.id);
-			return mode === TRACK_MODES.add;
+			return !covered(index) ? selected.has(track.id) : mode === TRACK_MODES.add;
 		}).map(({ id }) => id);
 	}
 }

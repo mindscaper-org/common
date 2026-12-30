@@ -424,8 +424,7 @@ function entryOf<Command, Options extends EditorHistoryCommandOptions>(
 	playheadFrame: number | undefined,
 	revision: Revision<Command, Options>,
 ): Entry<Command> {
-	if (revision.tracksPlayhead !== true) return { project, command };
-	return { project, command, playheadFrame };
+	return revision.tracksPlayhead !== true ? { project, command } : { project, command, playheadFrame };
 }
 
 function cloneEntry<Command, Options extends EditorHistoryCommandOptions>(

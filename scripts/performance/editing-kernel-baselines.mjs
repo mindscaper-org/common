@@ -58,8 +58,7 @@ export function baselineTone(options) {
 
 function baselineOscillator(phase, waveform) {
 	if (waveform === 'square') return phase < 0.5 ? 1 : -1;
-	if (waveform === 'sawtooth') return phase * 2 - 1;
-	return Math.sin(phase * Math.PI * 2);
+	return waveform === 'sawtooth' ? phase * 2 - 1 : Math.sin(phase * Math.PI * 2);
 }
 
 export function baselineLinkedDynamics(channels, sampleRate, settings) {

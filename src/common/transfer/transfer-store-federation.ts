@@ -443,8 +443,7 @@ async function listOneStore(store: unknown): Promise<readonly unknown[]> {
  */
 function describeStoreFault(error: unknown): string {
 	if (error instanceof Error) return error.message || error.name;
-	if (typeof error === 'string' && error) return error;
-	return 'The store failed to answer for an unreported reason.';
+	return typeof error === 'string' && error ? error : 'The store failed to answer for an unreported reason.';
 }
 
 function storeFor(state: TransferStoreFederationState, storeId: string): unknown {
@@ -463,8 +462,7 @@ export function isTransferStoreFederation(store: unknown): boolean {
  * store and has to derive its own rows.
  */
 export function transferStoreInventory(store: unknown): TransferStoreInventory | null {
-	if (typeof store !== 'object' || store === null) return null;
-	return FEDERATIONS.get(store)?.inventory ?? null;
+	return typeof store !== 'object' || store === null ? null : FEDERATIONS.get(store)?.inventory ?? null;
 }
 
 /**
@@ -477,8 +475,7 @@ export function transferStoreInventory(store: unknown): TransferStoreInventory |
 export function transferStoreForProject(store: unknown, project: unknown): unknown {
 	if (typeof store !== 'object' || store === null) return null;
 	const state = FEDERATIONS.get(store);
-	if (!state || typeof project !== 'object' || project === null) return null;
-	return state.owners.get(project) ?? null;
+	return !state || typeof project !== 'object' || project === null ? null : state.owners.get(project) ?? null;
 }
 
 function frozenHome(home: TransferStoreHomeSource, store: unknown): TransferStoreHome {

@@ -61,6 +61,5 @@ test('legacy Sherpa payloads cannot claim unbuilt GPU providers', () => {
 });
 
 async function temporaryRoot(context) {
-	const root = await createTestTempDirectory(context, 'assistance-native-runtime-');
-	return root;
+	return await createTestTempDirectory(context, 'assistance-native-runtime-');
 }

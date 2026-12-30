@@ -272,8 +272,7 @@ function boundedText(value: unknown, maximum: number, label: string): string {
 }
 
 function nullableText(value: unknown, maximum: number, label: string) {
-	if (value === null || value === undefined) return null;
-	return boundedText(value, maximum, label);
+	return value === null || value === undefined ? null : boundedText(value, maximum, label);
 }
 
 function boolean(value: unknown, label: string): boolean {

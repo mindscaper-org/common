@@ -170,8 +170,7 @@ function editorValueInUnit(
 	to: AudioEditorTimeUnit,
 	rate: number,
 ) {
-	if (from === to) return value;
-	return timeCodeSecondsToEditorValue(timeCodeSecondsFromEditorValue(value, from, rate), to, rate);
+	return from === to ? value : timeCodeSecondsToEditorValue(timeCodeSecondsFromEditorValue(value, from, rate), to, rate);
 }
 
 export function timeCodeSecondsFromEditorValue(
@@ -181,8 +180,7 @@ export function timeCodeSecondsFromEditorValue(
 ) {
 	finiteTimeValue(value);
 	if (unit === 'seconds') return value;
-	if (unit === 'milliseconds') return value / 1_000;
-	return value / editorTimeRate(unit, rate);
+	return unit === 'milliseconds' ? value / 1_000 : value / editorTimeRate(unit, rate);
 }
 
 export function timeCodeSecondsToEditorValue(
@@ -192,8 +190,7 @@ export function timeCodeSecondsToEditorValue(
 ) {
 	finiteTimeValue(seconds);
 	if (unit === 'seconds') return seconds;
-	if (unit === 'milliseconds') return seconds * 1_000;
-	return Math.round(seconds * editorTimeRate(unit, rate));
+	return unit === 'milliseconds' ? seconds * 1_000 : Math.round(seconds * editorTimeRate(unit, rate));
 }
 
 export function clampAudioEditorTimeValue(value: number, minimum: number, maximum: number) {

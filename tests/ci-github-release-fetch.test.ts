@@ -74,8 +74,7 @@ test('an interrupted HTTP/2 request can use the release API, while cancellation 
 	const fetchImpl: typeof fetch = async input => {
 		requests += 1;
 		if (String(input) === url) throw new TypeError('fetch failed', { cause: { code: 'ERR_HTTP2_STREAM_ERROR' } });
-		if (String(input) === metadataUrl) return Response.json({ tag_name: 'tool@1.0', assets: [asset] });
-		return new Response('archive');
+		return String(input) === metadataUrl ? Response.json({ tag_name: 'tool@1.0', assets: [asset] }) : new Response('archive');
 	};
 	assert.equal(await (await fetchGithubReleaseAsset(url, {}, { fetchImpl })).text(), 'archive');
 	assert.equal(requests, 3);

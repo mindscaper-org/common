@@ -126,8 +126,7 @@ export default function AudioEditorMixerPanel({ controller, snapshot, copy, run,
 		};
 		const busUpdate = (changes) => {
 			if (isTrack) return controller.actions.track.update(targetId, changes);
-			if (isMaster) return controller.actions.mixer.updateMaster(changes);
-			return controller.actions.mixer.updateBus(type, targetId, changes);
+			return isMaster ? controller.actions.mixer.updateMaster(changes) : controller.actions.mixer.updateBus(type, targetId, changes);
 		};
 		const stripAddress = (parameterId) => ({
 			kind: 'strip', strip: isMaster ? { kind: 'master' }

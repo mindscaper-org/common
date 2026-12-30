@@ -222,16 +222,14 @@ function nestedPayloadHasField(value: unknown, payloadKey: string, field: string
 	if (!isNonArrayObject(value)) return false;
 	const payload = Object.getOwnPropertyDescriptor(value, payloadKey);
 	if (!payload) return false;
-	if (!payload.enumerable || !Object.hasOwn(payload, 'value')) return true;
-	return hasPossiblyDisguisedOwnField(payload.value, field);
+	return !payload.enumerable || !Object.hasOwn(payload, 'value') ? true : hasPossiblyDisguisedOwnField(payload.value, field);
 }
 
 function transformListHasField(value: unknown, field: string) {
 	const transformsValue = ownEnumerableDataValue(value, 'transforms');
 	if (transformsValue === INVALID_DATA_VALUE) return true;
 	const transforms = denseArrayDataValues(transformsValue, 100_000);
-	if (!transforms) return true;
-	return transforms.some((transform) => nestedPayloadHasField(transform, 'changes', field));
+	return !transforms ? true : transforms.some((transform) => nestedPayloadHasField(transform, 'changes', field));
 }
 
 function optionalArrayPayloadHasField(value: unknown, key: string, field: string) {
@@ -296,13 +294,11 @@ function hasAuthoredWarpMap(value: unknown) {
 	if (!isNonArrayObject(value)) return false;
 	const descriptor = Object.getOwnPropertyDescriptor(value, 'warpMap');
 	if (!descriptor) return false;
-	if (!descriptor.enumerable || !Object.hasOwn(descriptor, 'value')) return true;
-	return descriptor.value != null;
+	return !descriptor.enumerable || !Object.hasOwn(descriptor, 'value') ? true : descriptor.value != null;
 }
 
 function hasWarpMapMutation(value: unknown) {
-	if (!isNonArrayObject(value)) return false;
-	return Object.getOwnPropertyDescriptor(value, 'warpMap') !== undefined;
+	return !isNonArrayObject(value) ? false : Object.getOwnPropertyDescriptor(value, 'warpMap') !== undefined;
 }
 
 /** Inspect V1..V6 clip payloads through descriptors so accessors cannot disguise a map. */
@@ -331,8 +327,7 @@ const INVALID_DATA_VALUE = Symbol('invalid command data value');
 function ownEnumerableDataValue(value: unknown, key: string): unknown | typeof INVALID_DATA_VALUE {
 	if (!isNonArrayObject(value)) return INVALID_DATA_VALUE;
 	const descriptor = Object.getOwnPropertyDescriptor(value, key);
-	if (!isEnumerableDataPropertyDescriptor(descriptor)) return INVALID_DATA_VALUE;
-	return descriptor.value;
+	return !isEnumerableDataPropertyDescriptor(descriptor) ? INVALID_DATA_VALUE : descriptor.value;
 }
 
 function denseArrayDataValues(
@@ -365,8 +360,7 @@ function clipboardRequiresTakeCompCapability(value: unknown) {
 	if (schema.value !== 4 && schema.value !== 5
 		&& schema.value !== AUDIO_EDITOR_COMMAND_CLIPBOARD_SCHEMA_VERSION) return false;
 	const takeGroups = Object.getOwnPropertyDescriptor(value, 'takeGroups');
-	if (!isEnumerableDataPropertyDescriptor(takeGroups)) return true;
-	return !Array.isArray(takeGroups.value) || takeGroups.value.length > 0;
+	return !isEnumerableDataPropertyDescriptor(takeGroups) ? true : !Array.isArray(takeGroups.value) || takeGroups.value.length > 0;
 }
 
 function hasOwn(value: CommandObject, key: string) {

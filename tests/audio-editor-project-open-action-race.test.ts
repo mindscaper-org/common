@@ -51,8 +51,7 @@ function createRuntime(options: Readonly<{
 			};
 			if (name === 'store') return { loadProject: options.loadProject };
 			if (name === 'openProject') return options.openProject;
-			if (name === 'sessionTab') return () => null;
-			return Reflect.get(target, name, receiver);
+			return name === 'sessionTab' ? () => null : Reflect.get(target, name, receiver);
 		},
 	});
 }

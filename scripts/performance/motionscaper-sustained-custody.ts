@@ -61,7 +61,6 @@ export class MotionSustainedProcessCustody {
 	finish<T>(read: () => Promise<T>): Promise<T> {
 		if (this.#closing) return Promise.reject(new Error('Motion process observation admission is closed.'));
 		this.#closing = true;
-		if (this.#failure) return Promise.reject(this.#failure);
-		return this.#enqueue(read, true);
+		return this.#failure ? Promise.reject(this.#failure) : this.#enqueue(read, true);
 	}
 }

@@ -292,8 +292,7 @@ function denominatorPulseLength(signature: SignatureEvent) {
 
 function metronomeAccent(signature: SignatureEvent, pulseIndex: number): AudioEditorMetronomeAccent {
 	if (pulseIndex === 0) return 'bar';
-	if (signature.numerator > 3 && signature.numerator % 3 === 0 && pulseIndex % 3 === 0) return 'group';
-	return 'beat';
+	return signature.numerator > 3 && signature.numerator % 3 === 0 && pulseIndex % 3 === 0 ? 'group' : 'beat';
 }
 
 function normalizedSampleRateValue(value: unknown) {

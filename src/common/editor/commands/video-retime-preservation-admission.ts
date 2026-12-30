@@ -350,8 +350,7 @@ function records(value: unknown, name: string) {
 }
 
 function stringArray(value: unknown) {
-	if (!Array.isArray(value) || value.some((candidate) => typeof candidate !== 'string')) return [];
-	return value as string[];
+	return !Array.isArray(value) || value.some((candidate) => typeof candidate !== 'string') ? [] : value as string[];
 }
 
 function stableId(value: unknown, name: string): string {

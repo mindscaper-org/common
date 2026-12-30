@@ -462,8 +462,7 @@ function readSample(view: DataView, offset: number, format: Exclude<AiffPcmSampl
 		return finiteNumberOr(value, 0);
 	}
 	if (format === 'int8') return view.getInt8(offset) / 0x80;
-	if (format === 'int16') return view.getInt16(offset, littleEndian) / 0x8000;
-	return view.getInt32(offset, littleEndian) / 0x80000000;
+	return format === 'int16' ? view.getInt16(offset, littleEndian) / 0x8000 : view.getInt32(offset, littleEndian) / 0x80000000;
 }
 
 async function readSourceBytes(

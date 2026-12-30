@@ -83,8 +83,7 @@ function ungradedBytePaletteKey(prepared: PreparedManagedSdrGradeStackV1) {
 	if (decoding === 'linear') return 0;
 	if ((decoding !== 'file' && decoding !== 'canvas-readback') || typeof limitedRange !== 'boolean') return null;
 	if (transfer === 'srgb') return 1 + Number(limitedRange);
-	if (transfer === 'bt709') return 3 + Number(limitedRange);
-	return null;
+	return transfer === 'bt709' ? 3 + Number(limitedRange) : null;
 }
 
 /** Retain the explicit byte boundary used by native/effect adapters. */

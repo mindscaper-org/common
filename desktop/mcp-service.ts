@@ -241,8 +241,7 @@ function hasDuplicateHeader(request: IncomingMessage, name: string) {
 function validBearer(header: string | undefined, token: string) {
 	if (!header?.startsWith('Bearer ')) return false;
 	const candidate = header.slice(7);
-	if (!/^[0-9a-f]{64}$/.test(candidate)) return false;
-	return timingSafeEqual(Buffer.from(candidate, 'hex'), Buffer.from(token, 'hex'));
+	return !/^[0-9a-f]{64}$/.test(candidate) ? false : timingSafeEqual(Buffer.from(candidate, 'hex'), Buffer.from(token, 'hex'));
 }
 
 function reply(response: ServerResponse, status: number, body: string) {

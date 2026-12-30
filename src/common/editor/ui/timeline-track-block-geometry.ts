@@ -38,8 +38,5 @@ export function mediaTrackBlockDestination(
 	if (direction === 'top') return 0;
 	if (direction === 'bottom') return Math.max(0, tracks.length - 1);
 	if (direction === 'up') return Math.max(0, bounds.start - 1);
-	if (direction === 'down') {
-		return Math.min(Math.max(0, tracks.length - 1), bounds.end + 1);
-	}
-	return bounds.start;
+	return direction === 'down' ? Math.min(Math.max(0, tracks.length - 1), bounds.end + 1) : bounds.start;
 }

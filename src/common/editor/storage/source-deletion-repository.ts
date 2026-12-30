@@ -258,8 +258,7 @@ export class SourceDeletionRepository {
 			const staging = stores[MEDIA_ASSET_STAGING_STORE_NAME];
 			const current = asStorageRecord(await request(sources.get(sourceId)));
 			if (!sameStoredSourceIdentity(current, expected)) {
-				if (!path) return false;
-				return matchPublishedDiscard(await request(staging.get(publishedDiscardKey(owner))), owner, path) ?? false;
+				return !path ? false : matchPublishedDiscard(await request(staging.get(publishedDiscardKey(owner))), owner, path) ?? false;
 			}
 			const [projects, revisions, otherSession] = await Promise.all([
 				request(stores.projects.getAll()),

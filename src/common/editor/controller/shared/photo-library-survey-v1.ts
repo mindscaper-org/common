@@ -223,8 +223,7 @@ function nextFocus(view: View, ids: readonly string[], culledId: string, advance
 	const index = view.ids.indexOf(focused);
 	const next = view.ids.slice(index + 1).find(id => ids.includes(id));
 	if (next) return next;
-	if (ids.includes(focused)) return focused;
-	return view.ids.slice(0, index).reverse().find(id => ids.includes(id)) ?? ids[0] ?? null;
+	return ids.includes(focused) ? focused : view.ids.slice(0, index).reverse().find(id => ids.includes(id)) ?? ids[0] ?? null;
 }
 function sameContext(left: PhotoLibrarySurveyContextV1, right: PhotoLibrarySurveyContextV1) {
 	return Object.is(left.generation, right.generation) && Object.is(left.pageIdentity, right.pageIdentity);

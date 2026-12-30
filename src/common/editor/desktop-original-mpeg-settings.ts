@@ -21,8 +21,7 @@ export async function readOriginalMpegFrameHeader(file: Id3PrefixByteSource, pre
 	const offset = await leadingId3AudioOffset(file, prefix);
 	if (offset === null || offset + 4 > file.size) return null;
 	const end = Math.min(file.size, offset + 4096);
-	if (end <= prefix.length) return prefix.subarray(offset, end);
-	return new Uint8Array(await file.slice(offset, end).arrayBuffer());
+	return end <= prefix.length ? prefix.subarray(offset, end) : new Uint8Array(await file.slice(offset, end).arrayBuffer());
 }
 
 /** The source's first frame and Xing/LAME tag retain its bitrate strategy. */

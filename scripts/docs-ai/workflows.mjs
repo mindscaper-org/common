@@ -493,6 +493,5 @@ export async function checkDraft(options) {
 	if (!provenance) return { status: 'missing-provenance' };
 	if (provenance.operation !== 'draft') return { status: 'wrong-operation' };
 	if (provenance.promptVersion !== DRAFT_PROMPT_VERSION) return { status: 'stale-prompt' };
-	if (provenance.sourceSha256 !== sha256(source)) return { status: 'stale-source' };
-	return { status: 'current' };
+	return provenance.sourceSha256 !== sha256(source) ? { status: 'stale-source' } : { status: 'current' };
 }

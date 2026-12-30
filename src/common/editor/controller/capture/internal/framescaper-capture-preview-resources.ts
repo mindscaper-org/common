@@ -66,8 +66,7 @@ export function currentCaptureTrackRecord(
 	if (typeof operation !== 'function') return fallback;
 	try {
 		const value = operation.call(track);
-		if (!isNonArrayObject(value)) return fallback;
-		return Object.freeze({ ...(value as Record<string, unknown>) });
+		return !isNonArrayObject(value) ? fallback : Object.freeze({ ...(value as Record<string, unknown>) });
 	} catch {
 		return fallback;
 	}

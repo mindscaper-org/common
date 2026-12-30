@@ -286,8 +286,7 @@ function assertPortableJson(value, name) {
 }
 
 function clonePortableValue(value) {
-	if (typeof structuredClone === 'function') return structuredClone(value);
-	return JSON.parse(JSON.stringify(value));
+	return typeof structuredClone === 'function' ? structuredClone(value) : JSON.parse(JSON.stringify(value));
 }
 
 function encodeBase64(bytes) {

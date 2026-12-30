@@ -31,13 +31,11 @@ export class AnalysisCacheRoutingRepository {
 
 	get(key: string): Promise<unknown> {
 		if (isTransientAnalysisCacheNamespaceKey(key)) return this.#transients.load(key);
-		if (isTransientAnalysisCacheEntryNamespaceKey(key)) return Promise.resolve(undefined);
-		return this.#values.get(key);
+		return isTransientAnalysisCacheEntryNamespaceKey(key) ? Promise.resolve(undefined) : this.#values.get(key);
 	}
 
 	delete(key: string) {
 		if (isTransientAnalysisCacheNamespaceKey(key)) return this.#transients.delete(key);
-		if (isTransientAnalysisCacheEntryNamespaceKey(key)) return Promise.resolve();
-		return this.#values.delete(key);
+		return isTransientAnalysisCacheEntryNamespaceKey(key) ? Promise.resolve() : this.#values.delete(key);
 	}
 }

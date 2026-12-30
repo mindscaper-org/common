@@ -114,8 +114,7 @@ export function workspacePanelLabel(copy: EditorCopy, panelId: string) {
 		analysis: copy.analysisCommand,
 		'macros-palette': copy.macrosPalette,
 	};
-	if (analyzerLabels[panelId]) return analyzerLabels[panelId];
-	return copy[`panel${panelId[0].toUpperCase()}${panelId.slice(1)}`] || panelId;
+	return analyzerLabels[panelId] ? analyzerLabels[panelId] : copy[`panel${panelId[0].toUpperCase()}${panelId.slice(1)}`] || panelId;
 }
 
 export function workspaceDockLabel(copy: EditorCopy, dockId: string) {

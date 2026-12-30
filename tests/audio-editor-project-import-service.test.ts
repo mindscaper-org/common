@@ -21,8 +21,7 @@ function createRuntime(): ProjectImportRuntime {
 		get(target, name) {
 			if (Object.hasOwn(target, name)) return target[name as keyof typeof target];
 			if (name === 'copy') return { timelineFramesFinite: 'Frames must be finite.' };
-			if (name === 'getProject') return () => ({ tracks: [], sources: [] });
-			return callable;
+			return name === 'getProject' ? () => ({ tracks: [], sources: [] }) : callable;
 		},
 	});
 }

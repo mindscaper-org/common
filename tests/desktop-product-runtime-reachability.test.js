@@ -94,6 +94,5 @@ export const worker = new URL(${expression}, import.meta.url);
 });
 
 async function fixtureRoot(context) {
-	const root = await createTestTempDirectory(context, 'scape-runtime-reachability-');
-	return root;
+	return await createTestTempDirectory(context, 'scape-runtime-reachability-');
 }

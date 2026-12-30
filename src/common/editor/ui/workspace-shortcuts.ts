@@ -173,8 +173,7 @@ export function videoNavigationShortcut(
 	if (event.key === 'ArrowDown') return 'nextEdit';
 	if (event.key.toUpperCase() === 'J') return 'shuttleBackward';
 	if (event.key.toUpperCase() === 'K') return 'shuttleStop';
-	if (event.key.toUpperCase() === 'L') return 'shuttleForward';
-	return null;
+	return event.key.toUpperCase() === 'L' ? 'shuttleForward' : null;
 }
 
 export function handleProjectZoomShortcut(
@@ -210,8 +209,7 @@ function normalizedProjectZoomEvent(event: KeyboardEventLike, actionId: string):
 export function projectZoomShortcut(event: Pick<KeyboardEventLike, 'altKey' | 'code' | 'ctrlKey' | 'key' | 'metaKey'>): string | null {
 	if (event.altKey || (!event.ctrlKey && !event.metaKey)) return null;
 	if (event.key === '+' || event.key === '=' || event.code === 'NumpadAdd') return 'zoom-in';
-	if (event.key === '-' || event.key === '_' || event.code === 'Minus' || event.code === 'NumpadSubtract') return 'zoom-out';
-	return null;
+	return event.key === '-' || event.key === '_' || event.code === 'Minus' || event.code === 'NumpadSubtract' ? 'zoom-out' : null;
 }
 
 export function matchAudioEditorShortcut(
@@ -254,8 +252,7 @@ export function matchesAudioEditorShortcutBinding(
 	const meta = modifiers.has('Meta');
 	if (ctrl && meta) return event.ctrlKey && event.metaKey;
 	if (ctrl) return event.ctrlKey !== event.metaKey;
-	if (meta) return event.metaKey && !event.ctrlKey;
-	return !event.ctrlKey && !event.metaKey;
+	return meta ? event.metaKey && !event.ctrlKey : !event.ctrlKey && !event.metaKey;
 }
 
 export function resolveAudioEditorShortcutHandler(

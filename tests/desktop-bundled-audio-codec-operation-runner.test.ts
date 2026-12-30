@@ -52,8 +52,7 @@ class FakeChild implements BundledAudioCodecChild {
 }
 
 async function scratch(context: TestContext) {
-	const root = await createTestTempDirectory(context, 'soundscaper-bundled-runner-');
-	return root;
+	return await createTestTempDirectory(context, 'soundscaper-bundled-runner-');
 }
 
 const configuration: BundledAudioCodecHelperConfiguration = Object.freeze({

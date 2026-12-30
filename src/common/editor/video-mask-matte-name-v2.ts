@@ -44,8 +44,7 @@ export function renameVideoMaskMatteGraphV2(value: unknown, nameValue: unknown):
 	const graph = normalizeVideoMaskMatteGraphV1OrV2(value);
 	if (typeof nameValue !== 'string') throw new TypeError('A mask name requires primitive text.');
 	const name = Reflect.apply(NORMALIZE, Reflect.apply(TRIM, nameValue, []), ['NFC']);
-	if (name === '') return computation(graph);
-	return Object.freeze({ ...computation(graph), schemaVersion: 2, name: canonicalName(name) });
+	return name === '' ? computation(graph) : Object.freeze({ ...computation(graph), schemaVersion: 2, name: canonicalName(name) });
 }
 
 function computation(graph: VideoMaskMatteGraphV1OrV2) {

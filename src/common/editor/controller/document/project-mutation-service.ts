@@ -492,8 +492,7 @@ export function createProjectMutationService<
 		const moment: EditorCommandMoment = dependencies.getMicrofadeNewClips
 			? { microfadeNewClips: dependencies.getMicrofadeNewClips() } : {};
 		const frame = dependencies.getPlayheadFrame?.();
-		if (!isFiniteNumber(frame) || frame < 0) return moment;
-		return { ...moment, playheadFrame: Math.round(frame) };
+		return !isFiniteNumber(frame) || frame < 0 ? moment : { ...moment, playheadFrame: Math.round(frame) };
 	}
 
 	function assertWritable() {

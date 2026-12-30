@@ -78,8 +78,7 @@ export function sndfileMaximumChannels(format: SndfileExportFormat, sampleFormat
 }
 
 export function sndfileFixedSampleRate(format: SndfileExportFormat, sampleFormat: string): number | undefined {
-	if (sampleFormat === 'gsm610') return 8_000;
-	return SNDFILE_EXPORT_FORMATS[format].fixedSampleRate;
+	return sampleFormat === 'gsm610' ? 8_000 : SNDFILE_EXPORT_FORMATS[format].fixedSampleRate;
 }
 
 export function sndfileMaximumSampleRate(format: SndfileExportFormat): number {

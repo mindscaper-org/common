@@ -344,8 +344,7 @@ function taperOf(definition: NumericMetadata, minimum: number): ParameterTaper {
 	}
 	const unit = unitOf(definition);
 	if (unit === 'dB' || unit === 'dBFS' || unit === 'LUFS') return 'decibel';
-	if (unit === 'Hz' && minimum > 0) return 'logarithmic';
-	return 'linear';
+	return unit === 'Hz' && minimum > 0 ? 'logarithmic' : 'linear';
 }
 
 function toleranceOf(definition: NumericMetadata, minimum: number, maximum: number) {
@@ -373,8 +372,7 @@ function positiveSampleRate(value: unknown) {
 
 function nonNegativeFrames(value: unknown) {
 	const number = Number(value);
-	if (!Number.isFinite(number) || number < 0) return 0;
-	return Math.ceil(number);
+	return !Number.isFinite(number) || number < 0 ? 0 : Math.ceil(number);
 }
 
 function frozenInventory(

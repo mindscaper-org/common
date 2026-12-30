@@ -261,9 +261,7 @@ function createFixture(options: FixtureOptions) {
 			events.push('product-plan');
 			events.push(`product-format:${request.format}`);
 			assert.strictEqual(request.canonicalProject, project);
-			if (options.staticRange) return null;
-
-			return keyedPlan;
+			return options.staticRange ? null : keyedPlan;
 		},
 		async encode(request: ProductVideoExportStrategyEncodeRequest) {
 			events.push('product-encode');
@@ -384,8 +382,7 @@ function createFixture(options: FixtureOptions) {
 				}
 				if (storageKey === 'active-video-storage') {
 					events.push('active-video-load');
-					if (options.linkedOriginal) return null;
-					return new Blob([Uint8Array.of(9)], { type: 'video/mp4' });
+					return options.linkedOriginal ? null : new Blob([Uint8Array.of(9)], { type: 'video/mp4' });
 				}
 				if (storageKey === 'off-range-video-storage') {
 					events.push('off-range-video-load');

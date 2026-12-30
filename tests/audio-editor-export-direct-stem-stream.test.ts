@@ -382,8 +382,7 @@ function serviceFixture(
 			prepareSave: () => {
 				events.push('picker');
 				if (mode === 'stream') return target;
-				if (mode === 'cancelled') return { mode: 'cancelled', cancelled: true };
-				return { mode: 'blob' };
+				return mode === 'cancelled' ? { mode: 'cancelled', cancelled: true } : { mode: 'blob' };
 			},
 			createDownload: async (request: Readonly<Record<string, unknown>>) => {
 				downloads.push(request);

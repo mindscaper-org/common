@@ -28,8 +28,7 @@ test('P transport play/pause pauses and resumes the active recording instead of 
 			if (name === 'capabilities') return { videoCompositing: false };
 			if (name === 'state') return { ...target.state, recorder: {} };
 			if (name === 'toggleRecordingPause') return () => { calls.push('recording-pause'); };
-			if (name === 'handleTransport') return (action: string) => { calls.push(action); };
-			return Reflect.get(target, name, receiver);
+			return name === 'handleTransport' ? (action: string) => { calls.push(action); } : Reflect.get(target, name, receiver);
 		},
 	});
 	const transport = createGroupedEditorActions(runtime).transport;

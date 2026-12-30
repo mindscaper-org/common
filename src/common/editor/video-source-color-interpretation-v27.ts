@@ -75,10 +75,7 @@ function primaries(value: unknown): VideoSourceColorInterpretationV1['primaries'
 	if (['srgb'].includes(tag)) return 'srgb';
 	if (['bt709', 'bt-709', 'rec709', 'rec-709'].includes(tag)) return 'bt709';
 	if (['display-p3', 'p3-d65', 'smpte432', 'smpte432-1'].includes(tag)) return 'display-p3';
-	if (['bt2020', 'bt-2020', 'rec2020', 'rec-2020', 'bt2020-10', 'bt2020-12'].includes(tag)) {
-		return 'bt2020';
-	}
-	return 'unknown';
+	return ['bt2020', 'bt-2020', 'rec2020', 'rec-2020', 'bt2020-10', 'bt2020-12'].includes(tag) ? 'bt2020' : 'unknown';
 }
 
 function transfer(value: unknown): VideoSourceColorInterpretationV1['transfer'] {
@@ -86,16 +83,14 @@ function transfer(value: unknown): VideoSourceColorInterpretationV1['transfer'] 
 	if (['srgb', 'iec61966-2-1', 'iec-61966-2-1'].includes(tag)) return 'srgb';
 	if (['bt709', 'bt-709', 'rec709', 'rec-709', 'smpte170m'].includes(tag)) return 'bt709';
 	if (['pq', 'smpte2084', 'smpte-st-2084'].includes(tag)) return 'pq';
-	if (['hlg', 'arib-std-b67'].includes(tag)) return 'hlg';
-	return 'unknown';
+	return ['hlg', 'arib-std-b67'].includes(tag) ? 'hlg' : 'unknown';
 }
 
 function matrix(value: unknown): VideoSourceColorInterpretationV1['matrix'] {
 	const tag = normalizedTag(value);
 	if (['rgb', 'gbr', 'identity'].includes(tag)) return 'rgb';
 	if (['bt709', 'bt-709', 'rec709', 'rec-709'].includes(tag)) return 'bt709';
-	if (['bt2020nc', 'bt2020-nc', 'bt2020-ncl', 'bt-2020-ncl'].includes(tag)) return 'bt2020-ncl';
-	return 'unknown';
+	return ['bt2020nc', 'bt2020-nc', 'bt2020-ncl', 'bt-2020-ncl'].includes(tag) ? 'bt2020-ncl' : 'unknown';
 }
 
 function range(value: unknown): VideoSourceColorInterpretationV1['range'] {

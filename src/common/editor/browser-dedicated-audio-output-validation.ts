@@ -59,8 +59,7 @@ function admittedMp3Bitrate(
 	if (Object.hasOwn(request.settings, 'bitrateKbps')) {
 		return bitrateKbps === request.settings.bitrateKbps;
 	}
-	if (request.settings.preset === 0) return bitrateKbps === 320;
-	return bitrateKbps === null || bitrateKbps >= 32 && bitrateKbps <= 320;
+	return request.settings.preset === 0 ? bitrateKbps === 320 : bitrateKbps === null || bitrateKbps >= 32 && bitrateKbps <= 320;
 }
 
 function sameGeometry(

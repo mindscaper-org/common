@@ -86,8 +86,7 @@ test('a proxied native selection preserves its bound live iterator', () => {
 	const selection = new Proxy(actual, {
 		get(target, key) {
 			if (key === Symbol.iterator) return target.values.bind(target);
-			if (key === 'size') return target.size;
-			return Reflect.get(target, key, target);
+			return key === 'size' ? target.size : Reflect.get(target, key, target);
 		},
 	});
 	const reader = createAudioTrackRowPropReader();

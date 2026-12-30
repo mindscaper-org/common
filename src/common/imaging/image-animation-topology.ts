@@ -6,8 +6,7 @@ import type { ReviewedImageFormat } from './image-format-signature.ts';
 export function encodedImageIsAnimated(bytes: Uint8Array, format: ReviewedImageFormat) {
 	if (format === 'png') return animatedPng(bytes);
 	if (format === 'webp') return animatedWebP(bytes);
-	if (format === 'gif') return gifAnimation(bytes) !== null;
-	return false;
+	return format === 'gif' ? gifAnimation(bytes) !== null : false;
 }
 
 /** Encoded timing for a PNG animation or a verified single-frame GIF loop. */

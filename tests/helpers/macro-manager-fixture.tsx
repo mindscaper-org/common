@@ -176,8 +176,7 @@ export async function mountedMacroManagerFixture(initialDraft: MacroEntry = {
 						return Promise.reject(cause);
 					}
 					const response = profileResponses.shift();
-					if (response) return response;
-					return Promise.resolve(SERIALIZED_NOISE_PROFILE);
+					return response ? response : Promise.resolve(SERIALIZED_NOISE_PROFILE);
 				},
 			},
 		},

@@ -178,8 +178,7 @@ function evaluateCurveAtPosition(
 	const first = nonNullable(curve.anchors[0]);
 	const last = nonNullable(curve.anchors.at(-1));
 	if (compareFractions(position, first.position) <= 0) return first.value;
-	if (compareFractions(position, last.position) >= 0) return last.value;
-	return evaluateSegment(segmentAt(curve, position), position);
+	return compareFractions(position, last.position) >= 0 ? last.value : evaluateSegment(segmentAt(curve, position), position);
 }
 
 /**
@@ -378,15 +377,13 @@ function invertMovingSegment(
 		if ((direction === 1 && evaluated < target) || (direction === -1 && evaluated > target)) low = middle + 1;
 		else high = middle;
 	}
-	if (evaluateSegmentAtInteger(segment, low) === target) return pointOccurrence(integerFraction(low));
-	return integerBracket(low);
+	return evaluateSegmentAtInteger(segment, low) === target ? pointOccurrence(integerFraction(low)) : integerBracket(low);
 }
 
 function evaluateSegmentAtInteger(segment: InternalSegment, position: number) {
 	const exact = integerFraction(position);
 	if (compareFractions(exact, segment.start.position) <= 0) return segment.start.value;
-	if (compareFractions(exact, segment.end.position) >= 0) return segment.end.value;
-	return evaluateSegment(segment, exact);
+	return compareFractions(exact, segment.end.position) >= 0 ? segment.end.value : evaluateSegment(segment, exact);
 }
 
 function integerBracket(upper: number): InverseOccurrence {

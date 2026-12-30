@@ -38,8 +38,7 @@ test('controller timeline facade exposes every clip-selection navigation action'
 	});
 	const runtime = new Proxy(base, {
 		get(target, name, receiver) {
-			if (name === 'selection') return selection;
-			return Reflect.get(target, name, receiver);
+			return name === 'selection' ? selection : Reflect.get(target, name, receiver);
 		},
 	}) satisfies EditorActionRuntime;
 

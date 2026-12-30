@@ -413,8 +413,7 @@ function stableId(value: unknown) {
 
 /** Returns null rather than throwing: this pass runs on the snapshot path. */
 function boundedString(value: unknown, maximumLength: number): string | null {
-	if (!isNonEmptyString(value) || value.length > maximumLength) return null;
-	return value;
+	return !isNonEmptyString(value) || value.length > maximumLength ? null : value;
 }
 
 function lowerOnlyLimit(value: unknown, production: number, name: string) {

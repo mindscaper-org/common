@@ -26,8 +26,7 @@ for (const sender of ['track', 'bus'] as const) for (const parallel of [true, fa
 		const project = createSoundscaperProject({ ...base, mixer: { ...base.mixer, groups: sender === 'bus' ? [bus] : [], sends: [send], edges: [
 			...base.mixer.edges.flatMap(edge => {
 				if (edge.source.kind !== 'track') return [edge];
-				if (sender === 'bus') return [{ ...edge, destination: { kind: 'mixer-node' as const, id: bus.id } }];
-				return [edge];
+				return sender === 'bus' ? [{ ...edge, destination: { kind: 'mixer-node' as const, id: bus.id } }] : [edge];
 			}),
 			...(sender === 'bus' ? [{ id: 'bus-dry', kind: 'assignment', source: sourceEndpoint, destination: { kind: 'master' },
 				position: 'post-fader', level: 1, enabled: true, channelMap: [0, 1] }] : []),

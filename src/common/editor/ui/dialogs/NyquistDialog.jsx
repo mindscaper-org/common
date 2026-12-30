@@ -259,8 +259,7 @@ function NyquistControl({ control, value, sampleRate, disabled, onChange }) {
 function nyquistTimeUnit(unit) {
 	if (unit === 's' || unit === 'sec' || unit === 'seconds') return 'seconds';
 	if (unit === 'ms' || unit === 'milliseconds') return 'milliseconds';
-	if (unit === 'samples') return 'samples';
-	return null;
+	return unit === 'samples' ? 'samples' : null;
 }
 
 function nyquistControlDefaults(plugin) {

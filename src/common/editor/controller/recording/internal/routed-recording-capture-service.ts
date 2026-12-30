@@ -82,8 +82,7 @@ export function createRoutedRecordingCaptureService(runtime: RoutedRecordingCapt
 		let punchStarted = false;
 		const ownsGeneration = () => scope.generation === state.recordingStartGeneration;
 		const isCurrent = () => {
-			if (!ownsGeneration()) return false;
-			return isCurrentAssertion(() => scope.assertCurrent());
+			return !ownsGeneration() ? false : isCurrentAssertion(() => scope.assertCurrent());
 		};
 		const maybeFinalizeDisconnectedSession = () => {
 			if ((!punchInputs || punchStarted) && isCurrent() && state.recorder === routedRecorder

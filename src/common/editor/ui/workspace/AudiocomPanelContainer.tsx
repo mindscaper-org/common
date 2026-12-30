@@ -41,10 +41,8 @@ export default function AudiocomPanelContainer({
 	}, [apiOrigin, controller, session]);
 	const archiveState = useSyncExternalStore(archives.subscribe, archives.getSnapshot, archives.getSnapshot);
 	const resolved = useTranslationScope('audiocom', AUDIOCOM_COPY_BY_LOCALE.en, locale ?? snapshot.locale, copy);
-	const localizedCopy = useMemo(() => {
-		return archiveState.provider?.kind === 'audiocity'
-			? Object.fromEntries(Object.entries(resolved).map(([key, value]) => [key, value.replaceAll('audio.com', 'Audiocity')])) : resolved;
-	}, [resolved, archiveState.provider]);
+	const localizedCopy = useMemo(() => archiveState.provider?.kind === 'audiocity'
+		? Object.fromEntries(Object.entries(resolved).map(([key, value]) => [key, value.replaceAll('audio.com', 'Audiocity')])) : resolved, [resolved, archiveState.provider]);
 	const [linkError, setLinkError] = useState('');
 	const [projectActionError, setProjectActionError] = useState('');
 	const [projectActionPending, setProjectActionPending] = useState(false);

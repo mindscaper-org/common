@@ -266,12 +266,10 @@ function inspectIsoAudioSampleEntryRate(entry, view) {
 	const version = view.getUint16(entry.payload + 8, false);
 	if (version === 0) return sampleRate(view.getUint32(entry.payload + 24, false) / 65_536);
 	if (version === 1) {
-		if (entry.payload + 44 > entry.end) return null;
-		return sampleRate(view.getUint32(entry.payload + 24, false) / 65_536);
+		return entry.payload + 44 > entry.end ? null : sampleRate(view.getUint32(entry.payload + 24, false) / 65_536);
 	}
 	if (version === 2) {
-		if (entry.payload + 64 > entry.end) return null;
-		return sampleRate(view.getFloat64(entry.payload + 32, false));
+		return entry.payload + 64 > entry.end ? null : sampleRate(view.getFloat64(entry.payload + 32, false));
 	}
 	return null;
 }
@@ -431,8 +429,7 @@ function sampleRate(value) {
 
 function byteView(input) {
 	if (input instanceof ArrayBuffer) return new Uint8Array(input);
-	if (ArrayBuffer.isView(input)) return byteViewOf(input);
-	return null;
+	return ArrayBuffer.isView(input) ? byteViewOf(input) : null;
 }
 
 function dataView(bytes) {

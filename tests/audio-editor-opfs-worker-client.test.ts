@@ -60,8 +60,7 @@ test('OPFS sync worker client detects support before issuing bounded operations'
 		if (message.type === 'snapshot') {
 			return { type: 'result', result: { size: 3, file: new Blob(['abc']) } };
 		}
-		if (message.type === 'open-writer') return { type: 'result', result: { writerId: 'writer-1' } };
-		return { type: 'result', result: null };
+		return message.type === 'open-writer' ? { type: 'result', result: { writerId: 'writer-1' } } : { type: 'result', result: null };
 	});
 	const client = new OpfsSyncWorkerClient({ workerFactory: () => worker });
 	const directory = { kind: 'directory' } as FileSystemDirectoryHandle;
@@ -231,8 +230,7 @@ async function heldWriterClose() {
 	const worker = new FakeWorker(message => {
 		if (message.type === 'initialize') return { type: 'result', result: { supported: true } };
 		if (message.type === 'open-writer') return { type: 'result', result: { writerId: 'staged' } };
-		if (message.type === 'close-writer') return null;
-		return { type: 'result', result: { removed: true } };
+		return message.type === 'close-writer' ? null : { type: 'result', result: { removed: true } };
 	});
 	const client = new OpfsSyncWorkerClient({ workerFactory: () => worker });
 	await client.initialize({} as FileSystemDirectoryHandle);
@@ -280,8 +278,7 @@ test('OPFS sync worker client removes a staged path when close finished after ca
 		if (message.type === 'initialize') return { type: 'result', result: { supported: true } };
 		if (message.type === 'open-writer') return { type: 'result', result: { writerId: 'writer-1' } };
 		if (message.type === 'abort-writer') return { type: 'result', result: { removed: true } };
-		if (message.type === 'remove') return { type: 'result', result: { removed: true } };
-		return null;
+		return message.type === 'remove' ? { type: 'result', result: { removed: true } } : null;
 	});
 	const client = new OpfsSyncWorkerClient({ workerFactory: () => worker });
 	await client.initialize({} as FileSystemDirectoryHandle);
@@ -323,8 +320,7 @@ test('a timed-out writer still reclaims its late identity while the worker remai
 test('a cancelled writer refusal cannot dispatch a path-only deletion', async () => {
 	const worker = new FakeWorker((message) => {
 		if (message.type === 'initialize') return { type: 'result', result: { supported: true } };
-		if (message.type === 'remove') return { type: 'result', result: { removed: true } };
-		return null;
+		return message.type === 'remove' ? { type: 'result', result: { removed: true } } : null;
 	});
 	const client = new OpfsSyncWorkerClient({ workerFactory: () => worker });
 	await client.initialize({} as FileSystemDirectoryHandle);
@@ -346,8 +342,7 @@ test('a cancelled writer refusal cannot dispatch a path-only deletion', async ()
 test('an acquisition cleanup failure retains the cancellation cause without retrying path deletion', async () => {
 	const worker = new FakeWorker((message) => {
 		if (message.type === 'initialize') return { type: 'result', result: { supported: true } };
-		if (message.type === 'remove') return { type: 'result', result: { removed: true } };
-		return null;
+		return message.type === 'remove' ? { type: 'result', result: { removed: true } } : null;
 	});
 	const client = new OpfsSyncWorkerClient({ workerFactory: () => worker });
 	await client.initialize({} as FileSystemDirectoryHandle);
@@ -382,8 +377,7 @@ test('retried worker aborts finish only the old generation after the runtime for
 		if (message.type === 'abort-writer') return ++aborts === 1
 			? { type: 'error', error: { name: 'Error', message: 'Temporary deletion failure.' } }
 			: { type: 'result', result: { removed: false } };
-		if (message.type === 'remove') return { type: 'result', result: { removed: false } };
-		return null;
+		return message.type === 'remove' ? { type: 'result', result: { removed: false } } : null;
 	});
 	const client = new OpfsSyncWorkerClient({ workerFactory: () => worker });
 	try {

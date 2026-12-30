@@ -170,8 +170,7 @@ test('blank or invalid mastering timing is refused instead of becoming zero fram
 			value: class {
 				get(name: string): string {
 					if (name === 'metadata') return '{}';
-					if (name === 'gapBeforeFrames') return '';
-					return '0';
+					return name === 'gapBeforeFrames' ? '' : '0';
 				}
 			},
 		});

@@ -374,8 +374,7 @@ export class DesktopPluginRegistry {
 		if (observation.classification === 'unknown') return 'classification-unknown';
 		if (!observation.realtimeSupported && !observation.offlineSupported) return 'no-supported-mode';
 		if (!selectPluginHostTopology(observation)) return 'incompatible';
-		if (!active.allowed) return 'allowance-required';
-		return null;
+		return !active.allowed ? 'allowance-required' : null;
 	}
 
 	/**

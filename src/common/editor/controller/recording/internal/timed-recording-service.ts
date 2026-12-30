@@ -215,8 +215,7 @@ export function createTimedRecordingService<TimerHandle>(
 				timer = null;
 				if (clearActiveDeadline !== clear || state.activeTimedRecording !== scheduled
 					|| state.recorder !== recorder || state.disposed || scheduled.projectId !== runtime.getProjectId()) return;
-				if (runtime.currentTimeMs() < deadline) return arm();
-				return settleTimedRecorder(recorder);
+				return runtime.currentTimeMs() < deadline ? arm() : settleTimedRecorder(recorder);
 			}, delay);
 		};
 		arm();

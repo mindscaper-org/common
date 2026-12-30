@@ -130,8 +130,7 @@ function validateExitCode(value: number) {
 }
 
 function preferredExitCode(current: number | null, requested: number) {
-	if (current === null || (current === 0 && requested !== 0)) return requested;
-	return current;
+	return current === null || (current === 0 && requested !== 0) ? requested : current;
 }
 
 function absolutePath(value: string | undefined, label: string) {

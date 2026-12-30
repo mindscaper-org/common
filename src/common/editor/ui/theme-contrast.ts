@@ -43,8 +43,7 @@ export function relativeLuminance(color: string): number | null {
 export function wcagContrastRatio(foreground: string, background: string) {
 	const first = relativeLuminance(foreground);
 	const second = relativeLuminance(background);
-	if (first === null || second === null) return 0;
-	return (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
+	return first === null || second === null ? 0 : (Math.max(first, second) + 0.05) / (Math.min(first, second) + 0.05);
 }
 
 /**

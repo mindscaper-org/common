@@ -413,8 +413,7 @@ export function normalizeCommandIds(values, name) {
 
 export function normalizeSelectionIds(values, name) {
 	if (!Array.isArray(values)) throw new TypeError(`${name} must be an array.`);
-	if (!values.length) return [];
-	return normalizeCommandIds(values, name);
+	return !values.length ? [] : normalizeCommandIds(values, name);
 }
 
 export function normalizeFrequencyRange(value, sampleRate) {

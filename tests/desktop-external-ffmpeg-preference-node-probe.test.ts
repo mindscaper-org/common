@@ -123,23 +123,21 @@ test('macOS x64 is rejected before discovery or process execution', () => {
 	}), /unsupported.*darwin-x64/iu);
 });
 
-test('a preference rescan admits an unlinked Homebrew Cellar installation without PATH', { skip: process.platform === 'win32' }, async () => {
-	return await withTestTempDirectory('soundscaper-ffmpeg-rescan-', async (prefix) => {
-		const bin = join(prefix, 'Cellar', 'ffmpeg', '8.1.2', 'bin');
-		await mkdir(bin, { recursive: true });
-		for (const name of ['ffmpeg', 'ffprobe']) await writeFile(join(bin, name), name, { mode: 0o700 });
-		const probe = createExternalFfmpegPreferenceNodeProbe({
-			platform: 'linux', architecture: 'x64', workingDirectory: prefix,
-			environment: { HOMEBREW_PREFIX: prefix }, runner: runner([]),
-		});
-		const result = await probe(null);
-		assert.equal(result.status, 'available');
-		if (result.status !== 'available') return;
-		assert.equal(result.evidence.executablePath, join(bin, 'ffmpeg'));
-		assert.equal(result.evidence.identity.ffprobePath, join(bin, 'ffprobe'));
-		assert.equal(result.evidence.identity.version, '8.1.2');
+test('a preference rescan admits an unlinked Homebrew Cellar installation without PATH', { skip: process.platform === 'win32' }, async () => await withTestTempDirectory('soundscaper-ffmpeg-rescan-', async (prefix) => {
+	const bin = join(prefix, 'Cellar', 'ffmpeg', '8.1.2', 'bin');
+	await mkdir(bin, { recursive: true });
+	for (const name of ['ffmpeg', 'ffprobe']) await writeFile(join(bin, name), name, { mode: 0o700 });
+	const probe = createExternalFfmpegPreferenceNodeProbe({
+		platform: 'linux', architecture: 'x64', workingDirectory: prefix,
+		environment: { HOMEBREW_PREFIX: prefix }, runner: runner([]),
 	});
-});
+	const result = await probe(null);
+	assert.equal(result.status, 'available');
+	if (result.status !== 'available') return;
+	assert.equal(result.evidence.executablePath, join(bin, 'ffmpeg'));
+	assert.equal(result.evidence.identity.ffprobePath, join(bin, 'ffprobe'));
+	assert.equal(result.evidence.identity.version, '8.1.2');
+}));
 
 function runner(
 	calls: ExternalFfmpegProcessRequest[],

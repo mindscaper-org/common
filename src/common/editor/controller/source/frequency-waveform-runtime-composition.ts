@@ -133,8 +133,7 @@ export function createFrequencyWaveformRuntime(inputs: FrequencyWaveformRuntimeI
 			try {
 				if (!requestsWindow) {
 					const service = await loadFrequencyWaveformService();
-					if (generation !== frequencyWaveformRuntimeGeneration) return null;
-					return service.requestFrequencyWaveform(clipId, options);
+					return generation !== frequencyWaveformRuntimeGeneration ? null : service.requestFrequencyWaveform(clipId, options);
 				}
 				const windowService = await loadFrequencyWaveformWindowService();
 				if (!viewportCurrent()) return null;
@@ -142,8 +141,7 @@ export function createFrequencyWaveformRuntime(inputs: FrequencyWaveformRuntimeI
 				if (!viewportCurrent()) return null;
 				if (window) return window;
 				const sourceService = await loadFrequencyWaveformService();
-				if (!viewportCurrent()) return null;
-				return await sourceService.requestFrequencyWaveform(clipId, options);
+				return !viewportCurrent() ? null : await sourceService.requestFrequencyWaveform(clipId, options);
 			} catch {
 				return null;
 			} finally {

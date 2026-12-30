@@ -71,8 +71,7 @@ export function parseOfxRetryableNativeGpuErrorV1(stderr: string): OfxRetryableG
 	if (!isNonEmptyString(message) || message.length > 4_096) return null;
 	const code = error === 'unsupported-backend' ? 'OFX_UNSUPPORTED_BACKEND'
 		: error === 'gpu-execution-failed' ? 'OFX_GPU_EXECUTION_FAILED' : null;
-	if (code === null || stderr !== `${JSON.stringify({ error, message })}\n`) return null;
-	return new OfxRetryableGpuError(code, message);
+	return code === null || stderr !== `${JSON.stringify({ error, message })}\n` ? null : new OfxRetryableGpuError(code, message);
 }
 
 export const OFX_INTERACT_MODIFIERS_V1 = Object.freeze([

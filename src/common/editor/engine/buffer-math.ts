@@ -123,8 +123,7 @@ export function playRangeStopFrame(
 	fromFrame: number,
 	durationFrames: number,
 ) {
-	if (!range || range.endFrame <= fromFrame) return durationFrames;
-	return Math.min(range.endFrame, durationFrames);
+	return !range || range.endFrame <= fromFrame ? durationFrames : Math.min(range.endFrame, durationFrames);
 }
 
 export function normalizeLoop(value: unknown, durationFrames: number, defaultEndFrame = durationFrames): NormalizedLoop {

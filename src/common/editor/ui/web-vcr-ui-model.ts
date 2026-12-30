@@ -120,8 +120,7 @@ export function adjustWebVcrCropFromKeyboard(
 ): WebVcrCrop | null {
 	const step = largeStep ? 10 : 1;
 	const delta = arrowDelta(key, step);
-	if (!delta) return null;
-	return adjustWebVcrCropByPixels(crop, handle, delta.x, delta.y, surface, aspect);
+	return !delta ? null : adjustWebVcrCropByPixels(crop, handle, delta.x, delta.y, surface, aspect);
 }
 
 export function adjustWebVcrCropByPixels(

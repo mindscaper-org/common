@@ -57,8 +57,7 @@ function createRackWidthReader(project: RackChannelProject): (scope: string, tar
 		}
 		if (scope === 'track') return rackSignalChannelCount(project.tracks?.find(track => track.id === targetId), clipOutputWidths.get(String(targetId)) ?? (production ? masterWidth : 2));
 		if (!production) return legacyWidth;
-		if (scope === 'master') return masterWidth;
-		return (scope === 'group' ? widths.groups : widths.sends).get(String(targetId)) ?? masterWidth;
+		return scope === 'master' ? masterWidth : (scope === 'group' ? widths.groups : widths.sends).get(String(targetId)) ?? masterWidth;
 	};
 }
 

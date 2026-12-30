@@ -235,8 +235,7 @@ function runtimeProxy<Runtime extends object>(values: Partial<Runtime>): Runtime
 	const noop = () => undefined;
 	return new Proxy(values, {
 		get(target, name) {
-			if (Reflect.has(target, name)) return Reflect.get(target, name);
-			return noop;
+			return Reflect.has(target, name) ? Reflect.get(target, name) : noop;
 		},
 	}) as Runtime;
 }

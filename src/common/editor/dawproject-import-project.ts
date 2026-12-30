@@ -329,8 +329,7 @@ function offlineGeometry(info: OfflineAudio | undefined, projectRate: number): D
 	// An extent inferred from cuts must include the last cut after rounding both endpoints.
 	const referencedFrames = Math.ceil(info.referencedSeconds * sampleRate) + 1;
 	const frameCount = authoredFrames > 0 && Number.isSafeInteger(authoredFrames) ? authoredFrames : referencedFrames;
-	if (!Number.isSafeInteger(frameCount)) return null;
-	return { sampleRate, channelCount: info.channelCount ?? 2, frameCount };
+	return !Number.isSafeInteger(frameCount) ? null : { sampleRate, channelCount: info.channelCount ?? 2, frameCount };
 }
 
 function createSource(event: DawprojectAudioEvent, info: DawprojectDecodedMediaInfo, build: Build, stagedId?: string): DataRecord {

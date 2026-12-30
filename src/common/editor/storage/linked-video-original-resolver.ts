@@ -327,8 +327,7 @@ export class LinkedVideoOriginalResolver {
 	async reconcileLocators(canonicalProjectIds: readonly string[]): Promise<number | null> {
 		if (!this.canReconcileLocators()) return null;
 		const references = await this.#bindings.reconcileDurableLocatorReferences(canonicalProjectIds);
-		if (references === null) return null;
-		return this.reconcileLocatorReferences(references);
+		return references === null ? null : this.reconcileLocatorReferences(references);
 	}
 
 	canReconcileLocators() { return typeof this.#port.reconcile === 'function'; }

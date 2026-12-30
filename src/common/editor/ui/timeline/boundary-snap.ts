@@ -225,6 +225,5 @@ function microfadeOverlapFrames(
 	if (overlap < 1) return 0;
 	const start = edge === 'left' ? boundary - overlap : boundary - moving.durationFrames + overlap;
 	const end = start + moving.durationFrames;
-	if (geometry?.intervals.query(start, end).some((clip) => clip.id !== neighbor.id)) return 0;
-	return overlap;
+	return geometry?.intervals.query(start, end).some((clip) => clip.id !== neighbor.id) ? 0 : overlap;
 }

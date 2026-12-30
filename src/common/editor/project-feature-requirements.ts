@@ -115,8 +115,7 @@ function normalizeSourceId(value: unknown) {
 
 function sourceKind(source: ProjectSourceReference): ProjectFeatureFallbackKind | null {
 	if (source.kind === undefined || source.kind === 'audio') return 'audio';
-	if (source.kind === 'video') return 'video';
-	return null;
+	return source.kind === 'video' ? 'video' : null;
 }
 
 function normalizeFallback(

@@ -25,9 +25,7 @@ test('immutable punch reads preserve ordinary output and stable lookup tracing',
 			const original = project.clips;
 			if (frozen) { for (const clip of original) if (clip) Object.freeze(clip); Object.freeze(original); }
 			if (variant === 'get-array') Object.defineProperty(project, 'clips', { get() { arrayReads++; return original; }, configurable: true });
-			const makeId = (prefix = 'clip') => {
-				return `${prefix}-${next++}`;
-			};
+			const makeId = (prefix = 'clip') => `${prefix}-${next++}`;
 			let result: unknown, error: unknown;
 			try { result = preparePunchCommand(project, { trackId: 'track-0', startFrame: 5, endFrame: 10, clipId: 'replacement' }, makeId); }
 			catch (failure) { assert.ok(failure instanceof Error); error = { name: failure.name, message: failure.message }; }

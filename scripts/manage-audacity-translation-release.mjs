@@ -32,8 +32,7 @@ async function runCli(argv) {
 }
 
 function isMainModule() {
-	if (!process.argv[1]) return false;
-	return pathToFileURL(resolve(process.argv[1])).href === import.meta.url;
+	return !process.argv[1] ? false : pathToFileURL(resolve(process.argv[1])).href === import.meta.url;
 }
 
 if (isMainModule()) {

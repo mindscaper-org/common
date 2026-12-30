@@ -435,8 +435,7 @@ function admitRequest(request: PluginScanRequest) {
 		|| record.rootId.length > MAXIMUM_ROOT_ID_LENGTH) {
 		return null;
 	}
-	if (typeof record.format !== 'string') return null;
-	return Object.freeze({ owner, rootId: record.rootId, format: record.format });
+	return typeof record.format !== 'string' ? null : Object.freeze({ owner, rootId: record.rootId, format: record.format });
 }
 
 function failure(

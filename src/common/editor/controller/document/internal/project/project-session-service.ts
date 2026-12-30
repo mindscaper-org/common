@@ -67,8 +67,7 @@ export function createProjectSessionService<
 	});
 
 	function sessionTab(projectId: string | null | undefined) {
-		if (!projectId) return null;
-		return dependencies.getTabs().find((tab) => tab.projectId === projectId) || null;
+		return !projectId ? null : dependencies.getTabs().find((tab) => tab.projectId === projectId) || null;
 	}
 
 	function persistActiveSessionUiState() {

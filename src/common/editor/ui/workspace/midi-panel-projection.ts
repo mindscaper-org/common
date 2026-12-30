@@ -37,8 +37,7 @@ export function midiPanelDraftNotes(notes: readonly MidiNote[], drafts: MidiPane
 	if (!drafts.size) return notes;
 	const changes = new Map<string, Partial<MidiNote>>();
 	for (const operation of drafts.values()) for (const [id, update] of operation) changes.set(id, { ...changes.get(id), ...update });
-	if (!changes.size) return notes;
-	return notes.map(note => changes.has(note.id) ? { ...note, ...changes.get(note.id) } : note);
+	return !changes.size ? notes : notes.map(note => changes.has(note.id) ? { ...note, ...changes.get(note.id) } : note);
 }
 
 export function discardMidiPanelDraftNotes(drafts: MidiPanelNoteDrafts, ids: ReadonlySet<string>): MidiPanelNoteDrafts {

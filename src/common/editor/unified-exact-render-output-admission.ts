@@ -126,8 +126,7 @@ function legacyDescriptor(value: UnifiedOutputAdmission) {
 	if (container === 'mp4' || container === 'webm') return LEGACY_TUPLES[container];
 	const { video } = value.codecs;
 	if (value.version === 13 && container === 'mov') return LEGACY_TUPLES.cineform;
-	if (value.version === 13 && container === 'asf' && (video === 'wmv1' || video === 'wmv2')) return WMV_TUPLES[video];
-	return null;
+	return value.version === 13 && container === 'asf' && (video === 'wmv1' || video === 'wmv2') ? WMV_TUPLES[video] : null;
 }
 
 function legacyBundledDescriptor(value: UnifiedOutputAdmission) {

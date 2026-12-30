@@ -499,8 +499,7 @@ function fakeStreamAudioChannelCount(stream: MeterMediaStream) {
 	const track = stream.getAudioTracks?.()[0];
 	if (!track || !('getSettings' in track) || typeof track.getSettings !== 'function') return 1;
 	const settings: unknown = track.getSettings();
-	if (!settings || typeof settings !== 'object' || !('channelCount' in settings)) return 1;
-	return Number(settings.channelCount) || 1;
+	return !settings || typeof settings !== 'object' || !('channelCount' in settings) ? 1 : Number(settings.channelCount) || 1;
 }
 
 function fakeLoudnessMeter() {

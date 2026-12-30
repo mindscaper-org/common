@@ -207,8 +207,7 @@ export class ChunkStreamClient {
 				if (stream.settled) return 'closed';
 				if (stream.playing) return 'playing';
 				if (stream.primed.settled) return 'primed';
-				if (stream.ready.settled) return 'buffering';
-				return 'opening';
+				return stream.ready.settled ? 'buffering' : 'opening';
 			},
 		};
 		return Object.freeze(handle);
@@ -511,8 +510,7 @@ function nonNegativeFinite(value, name) {
 }
 
 function normalizeOptionalStartFrame(value) {
-	if (value == null) return null;
-	return nonNegativeInteger(value, 'contextStartFrame');
+	return value == null ? null : nonNegativeInteger(value, 'contextStartFrame');
 }
 
 function boundedInteger(value, minimum, maximum, name) {

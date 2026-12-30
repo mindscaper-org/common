@@ -119,8 +119,7 @@ function useEffectGesture({ actions, clipId, effectId, disabled, onError }) {
 function VideoEffectParameter(props) {
 	if (props.parameter.control === 'curve') return <VideoEffectCurve {...props} />;
 	if (props.parameter.control === 'color') return <VideoEffectColor {...props} />;
-	if (props.parameter.control === 'select') return <VideoEffectSelect {...props} />;
-	return <VideoEffectSlider {...props} />;
+	return props.parameter.control === 'select' ? <VideoEffectSelect {...props} /> : <VideoEffectSlider {...props} />;
 }
 
 function VideoEffectWheels({ effect, clipId, actions, copy, disabled, onError }) {
@@ -260,8 +259,7 @@ function labelFor(descriptor, copy) { return copy[descriptor.labelKey] || descri
 function parameterLabel(parameter, copy) { return copy[parameter.labelKey] || parameter.label; }
 function parameterUnit(parameter, copy) {
 	if (parameter.unit === 'degrees') return '°';
-	if (parameter.unit === 'pixels') return copy.videoEffectUnitPixels;
-	return '';
+	return parameter.unit === 'pixels' ? copy.videoEffectUnitPixels : '';
 }
 function parameterValue(value, parameter, copy) {
 	const decimals = parameter.integer ? 0 : Math.max(0, String(parameter.step).split('.')[1]?.length || 0);

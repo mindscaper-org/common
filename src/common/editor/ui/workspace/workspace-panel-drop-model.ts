@@ -62,8 +62,7 @@ export function resolveWorkspacePanelDropIntent(
 		? (point.x - bounds.left) / bounds.width
 		: (point.y - bounds.top) / bounds.height;
 	if (position <= 1 / 3) return 'before';
-	if (position <= 2 / 3) return 'tab';
-	return 'after';
+	return position <= 2 / 3 ? 'tab' : 'after';
 }
 
 export function resolveWorkspacePanelDropPreview(

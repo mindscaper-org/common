@@ -403,8 +403,7 @@ function videoBlobExtension(mimeType: string): string {
 	const normalized = String(mimeType || '').toLowerCase().split(';', 1)[0].trim();
 	if (normalized === 'video/webm') return 'webm';
 	if (normalized === 'video/quicktime') return 'mov';
-	if (normalized === 'video/x-m4v') return 'm4v';
-	return 'mp4';
+	return normalized === 'video/x-m4v' ? 'm4v' : 'mp4';
 }
 
 function numberSetting(value: unknown) {

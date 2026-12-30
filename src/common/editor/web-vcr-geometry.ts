@@ -389,8 +389,7 @@ function intersectRects(
 	const y = Math.max(left.y, right.y);
 	const farX = Math.min(left.x + left.width, right.x + right.width);
 	const farY = Math.min(left.y + left.height, right.y + right.height);
-	if (farX <= x || farY <= y) return null;
-	return freezeRect({ x, y, width: farX - x, height: farY - y });
+	return farX <= x || farY <= y ? null : freezeRect({ x, y, width: farX - x, height: farY - y });
 }
 
 function denseCandidates(
@@ -475,10 +474,7 @@ function enumValue<const Values extends readonly string[]>(
 function canonicalNumber(value: number) {
 	if (Object.is(value, -0) || Math.abs(value) < 1e-12) return 0;
 	const nearestInteger = Math.round(value);
-	if (Math.abs(value - nearestInteger) <= Math.max(1, Math.abs(value)) * 1e-12) {
-		return nearestInteger;
-	}
-	return value;
+	return Math.abs(value - nearestInteger) <= Math.max(1, Math.abs(value)) * 1e-12 ? nearestInteger : value;
 }
 
 function canonicalUnitArithmetic(value: number) {

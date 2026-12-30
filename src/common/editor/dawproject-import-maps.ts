@@ -222,6 +222,5 @@ export function buildSignatureMap(document: DawprojectDocument, draft: Draft, be
 
 function signaturePointBeat(point: XmlElement, unit: string | null, beatAtSecond: (seconds: number) => number) {
 	const time = numberAttribute(point, 'time') ?? Number.NaN;
-	if (unit !== 'seconds' || !Number.isFinite(time) || time < 0) return time;
-	return beatAtSecond(time);
+	return unit !== 'seconds' || !Number.isFinite(time) || time < 0 ? time : beatAtSecond(time);
 }

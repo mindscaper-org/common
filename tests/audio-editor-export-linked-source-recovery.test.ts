@@ -119,8 +119,7 @@ test('export progress cleanup cannot keep the export task or its ownership alive
 		...fixture.runtime,
 		taskProgress: {
 			begin() {
-				if (++begins > 1) return null;
-				return { setPhase() {}, setCancellation() {}, update() {}, finish() { throw failure; } };
+				return ++begins > 1 ? null : { setPhase() {}, setCancellation() {}, update() {}, finish() { throw failure; } };
 			},
 		},
 	});

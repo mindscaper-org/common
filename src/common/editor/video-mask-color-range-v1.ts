@@ -16,8 +16,7 @@ export function prepareVideoMaskColorRangeCoverageV1(node: Readonly<VideoColorRa
 		const b = sample(pixels[offset + 2], linear) - blue;
 		const distance = Math.sqrt((r * r + g * g + b * b) / 3);
 		if (distance <= node.radius) return 255;
-		if (node.falloff === 0) return 0;
-		return Math.round(255 * Math.max(0, Math.min(1, 1 - (distance - node.radius) / node.falloff)));
+		return node.falloff === 0 ? 0 : Math.round(255 * Math.max(0, Math.min(1, 1 - (distance - node.radius) / node.falloff)));
 	};
 }
 

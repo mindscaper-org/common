@@ -97,8 +97,7 @@ function sanitizeEntry(entry, report) {
 		report.attributeNames.add(String(entry.name));
 		return null;
 	}
-	if (entry.value instanceof Uint8Array) return { ...entry, value: entry.value.slice() };
-	return { ...entry };
+	return entry.value instanceof Uint8Array ? { ...entry, value: entry.value.slice() } : { ...entry };
 }
 
 function createReport() {

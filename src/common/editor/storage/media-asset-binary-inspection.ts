@@ -132,8 +132,7 @@ async function inspectChunks(
 		index += 1;
 	}
 	throwIfAborted(signal);
-	if (index !== expectedChunks || size !== expectedBytes) return Object.freeze({ status: 'missing', reason: 'chunk' });
-	return null;
+	return index !== expectedChunks || size !== expectedBytes ? Object.freeze({ status: 'missing', reason: 'chunk' }) : null;
 }
 
 function malformed() { return new TypeError('Retained media chunk geometry or ownership is malformed.'); }

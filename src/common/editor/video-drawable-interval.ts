@@ -21,8 +21,7 @@ export function drawableVideoIntervalInteriorSeconds(
 	const allowArrayRationals = options.allowArrayRationals === true;
 	const start = optionalExactSeconds(descriptor.drawableSourceStartTime, allowArrayRationals);
 	const end = optionalExactSeconds(descriptor.drawableSourceEndTime, allowArrayRationals);
-	if (start === null || end === null || !(start < end)) return null;
-	return browserVideoFrameSeekSeconds(start, end);
+	return start === null || end === null || !(start < end) ? null : browserVideoFrameSeekSeconds(start, end);
 }
 
 function optionalExactSeconds(value: unknown, allowArrayRationals: boolean) {

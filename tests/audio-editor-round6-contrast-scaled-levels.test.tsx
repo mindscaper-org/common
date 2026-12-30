@@ -31,9 +31,7 @@ function fixture() {
 		loadAnalysis: async () => null, saveAnalysis: async () => undefined,
 		renderAudio: async () => ({ sampleRate: 8000, numberOfChannels: 1, length: 32,
 			getChannelData: () => new Float32Array(32).fill(sample) }),
-		analyzeChannels: async (channels: Float32Array[]) => {
-			return analyzeAudioChannels(channels, 8000);
-		},
+		analyzeChannels: async (channels: Float32Array[]) => analyzeAudioChannels(channels, 8000),
 		createVisuals: () => null,
 		showAnalysis() {}, setProcessing() {}, setStatus() {}, publish() {},
 		handleError(error: unknown) { throw error; },

@@ -336,8 +336,7 @@ export function createRendererScope({ admLayoutDelayMs = 0, aiffExportFailure = 
 	const admRouteRows = () => fixture.admRouteLabels.map((label, index) => element({
 		query(selector) {
 			if (selector === 'span') return element({ textContent: label });
-			if (selector === 'select') return admRouteSelect(index);
-			return null;
+			return selector === 'select' ? admRouteSelect(index) : null;
 		},
 	}));
 	const metadataTabs = [
@@ -359,8 +358,7 @@ export function createRendererScope({ admLayoutDelayMs = 0, aiffExportFailure = 
 			if (name === 'version') return bextVersion;
 			if (name === 'adm-bed-layout' && fixture.metadataTab === 'adm') return admLayout;
 			if (name && fixture.metadataTab === 'adm') return admControls[name] ?? null;
-			if (name && fixture.metadataTab === 'bext') return bextControls[name] ?? null;
-			return null;
+			return name && fixture.metadataTab === 'bext' ? bextControls[name] ?? null : null;
 		},
 		queryAll(selector) {
 			if (selector === '.audio-editor-metadata-table input, .audio-editor-metadata-table textarea') return metadataControls;
@@ -469,8 +467,7 @@ export function createRendererScope({ admLayoutDelayMs = 0, aiffExportFailure = 
 			}
 			if (selector === '[data-export-action="start"] button') return fixture.exporting ? null : start;
 			if (selector === '[data-export-action="cancel"] button') return fixture.exporting ? cancel : null;
-			if (selector.endsWith(' button')) return fields[selector.slice(0, -7)]?.querySelector('button') || null;
-			return null;
+			return selector.endsWith(' button') ? fields[selector.slice(0, -7)]?.querySelector('button') || null : null;
 		},
 		queryAll(selector) {
 			if (selector === '.audio-editor-dialog-footer button') {

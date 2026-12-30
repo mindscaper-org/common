@@ -286,8 +286,7 @@ test('a stale persistence failure cannot roll back a newer preference publicatio
 		productId: 'framescaper',
 		persistSetting: () => {
 			persistenceCall += 1;
-			if (persistenceCall === 1) return new Promise((_resolve, reject) => { rejectFirst = reject; });
-			return Promise.resolve();
+			return persistenceCall === 1 ? new Promise((_resolve, reject) => { rejectFirst = reject; }) : Promise.resolve();
 		},
 	});
 	const service = createEditorPreferencesService(fixture.dependencies);

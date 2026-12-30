@@ -34,8 +34,7 @@ export async function inspectOpfsBinaryRecord(
 	const mimeType = record.mimeType;
 	if (storage === 'indexeddb-blob') {
 		const body = record.blob;
-		if (body === undefined || body === null) return missing('inline-blob');
-		return present(normalizeBlob(body), mimeType, signal);
+		return body === undefined || body === null ? missing('inline-blob') : present(normalizeBlob(body), mimeType, signal);
 	}
 	const path = record.path;
 	if (!isNonEmptyString(path) || path.length > 512) {

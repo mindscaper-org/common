@@ -248,8 +248,7 @@ export function commitPreparedDirectStemArchiveDestination(
 function captureContract(plan: DirectStemArchivePlan): DirectStemArchiveContract | null {
 	const format = ownStringField(plan, 'format');
 	if (!format) return null;
-	if (!DIRECT_STEM_FORMATS.has(format)) return captureCompressedContract(plan);
-	return captureDirectNativeStemArchiveContract(plan);
+	return !DIRECT_STEM_FORMATS.has(format) ? captureCompressedContract(plan) : captureDirectNativeStemArchiveContract(plan);
 }
 
 function ownStringField(value: unknown, field: string) {

@@ -326,8 +326,7 @@ function inputByteLength(input: Blob | Uint8Array | ArrayBuffer | ArrayBufferVie
 
 function toUint8Array(input: Uint8Array | ArrayBuffer | ArrayBufferView): Uint8Array {
 	if (input instanceof Uint8Array) return input;
-	if (ArrayBuffer.isView(input)) return byteViewOf(input);
-	return new Uint8Array(input);
+	return ArrayBuffer.isView(input) ? byteViewOf(input) : new Uint8Array(input);
 }
 
 

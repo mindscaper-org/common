@@ -149,8 +149,7 @@ export default function ProjectBinPanel({ controller, snapshot, copy: providedCo
 		const projects = [], media = [];
 		for (const file of files) (/\.aup[34]$/iu.test(file?.name || '') ? projects : media).push(file);
 		for (const projectFile of projects) await controller.actions.project.openAudacityProject(projectFile);
-		if (media.length) return controller.actions.project.importFiles(media, { destination: 'project-bin' });
-		return projects.length;
+		return media.length ? controller.actions.project.importFiles(media, { destination: 'project-bin' }) : projects.length;
 	});
 	const chooseFiles = () => run(async () => {
 		if (mutationBlocked) return;

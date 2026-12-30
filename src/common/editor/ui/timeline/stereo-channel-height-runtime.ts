@@ -34,10 +34,7 @@ export function audioEditorStereoChannelHeightRatioForDisplay(
 	asymmetricHeightsAvailable: boolean,
 	_displayMode: unknown,
 ) {
-	if (!asymmetricHeightsAvailable) {
-		return AUDIO_EDITOR_DEFAULT_STEREO_CHANNEL_HEIGHT_RATIO;
-	}
-	return normalizedRatio(value);
+	return !asymmetricHeightsAvailable ? AUDIO_EDITOR_DEFAULT_STEREO_CHANNEL_HEIGHT_RATIO : normalizedRatio(value);
 }
 
 /** Locate the synchronized channel splitter inside each visible waveform/spectrogram view. */
@@ -86,10 +83,7 @@ export function audioEditorStereoChannelHeightRatioAtPointer(
 
 function normalizedRatio(value: unknown) {
 	const ratio = Number(value);
-	if (!Number.isFinite(ratio) || ratio <= 0 || ratio >= 1) {
-		return AUDIO_EDITOR_DEFAULT_STEREO_CHANNEL_HEIGHT_RATIO;
-	}
-	return ratio;
+	return !Number.isFinite(ratio) || ratio <= 0 || ratio >= 1 ? AUDIO_EDITOR_DEFAULT_STEREO_CHANNEL_HEIGHT_RATIO : ratio;
 }
 
 function finiteNonNegative(value: unknown) {

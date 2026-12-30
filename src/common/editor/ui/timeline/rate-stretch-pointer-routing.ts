@@ -129,8 +129,7 @@ function adaptPreview(
 
 function stretchEdge(session: TimelineRateStretchPointerSession): FrameCanonicalTrimEdge | null {
 	if (session.kind === 'stretch-left') return 'left';
-	if (session.kind === 'stretch-right') return 'right';
-	return null;
+	return session.kind === 'stretch-right' ? 'right' : null;
 }
 
 function mediaKind(value: Readonly<Record<string, unknown>> | undefined): 'audio' | 'video' | null {

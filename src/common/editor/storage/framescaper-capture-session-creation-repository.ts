@@ -465,8 +465,7 @@ function sameCreationValue(
 	value: unknown,
 	expected: FramescaperCaptureSessionCreationV1,
 ) {
-	if (value === undefined || value === null) return false;
-	return sameCreation(normalizeFramescaperCaptureSessionCreation(value), expected);
+	return value === undefined || value === null ? false : sameCreation(normalizeFramescaperCaptureSessionCreation(value), expected);
 }
 
 export function framescaperCaptureCreationFenceKey(projectId: string, sessionId: string) {

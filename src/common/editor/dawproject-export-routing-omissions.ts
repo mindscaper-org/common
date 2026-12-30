@@ -107,6 +107,5 @@ function positiveWidth(value: unknown, fallback: number) {
 }
 
 function decibelLabel(level: number) {
-	if (level === 0) return '−∞ dB';
-	return `${String(Number((20 * Math.log10(level)).toFixed(6))).replace('-', '−')} dB`;
+	return level === 0 ? '−∞ dB' : `${String(Number((20 * Math.log10(level)).toFixed(6))).replace('-', '−')} dB`;
 }

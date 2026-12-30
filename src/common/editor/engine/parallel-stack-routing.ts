@@ -60,7 +60,7 @@ export function parallelStripControls(input: readonly Float32Array[], output: re
 			const left = Math.fround(input[0][frame] * gain);
 			const right = input.length === 1 ? left : Math.fround(input[1][frame] * gain);
 			const outLeft = input.length === 1 ? left * leftGain : pan <= 0 ? left + right * leftGain : left * leftGain;
-			const outRight = input.length === 1 ? right * rightGain : pan <= 0 ? right * rightGain : right + left * rightGain;
+			const outRight = (input.length === 1) || (pan <= 0) ? right * rightGain : right + left * rightGain;
 			output[0][frame] = Math.fround(Math.fround(outLeft) * gate) * vca;
 			output[1][frame] = Math.fround(Math.fround(outRight) * gate) * vca;
 		}

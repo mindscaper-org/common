@@ -393,8 +393,7 @@ function authoredCallbackTime(mediaTime: number, request: ActiveSeek['request'])
 	const atEnd = reportsBoundary(mediaTime, request.intervalEndSeconds);
 	if (atStart && atEnd) return Number.NaN;
 	if (atStart) return request.intervalStartSeconds;
-	if (atEnd) return request.intervalEndSeconds;
-	return mediaTime;
+	return atEnd ? request.intervalEndSeconds : mediaTime;
 }
 
 function reportsBoundary(mediaTime: number, boundary: number) {

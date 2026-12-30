@@ -138,8 +138,7 @@ export function listSelectableExternalDisplays(
 	displays: readonly ExternalDisplayDescriptorV1[],
 	windowingSystem: NativeExternalDisplayWindowingSystem,
 ): readonly ExternalDisplayDescriptorV1[] {
-	if (windowingSystem === 'wayland') return Object.freeze([]);
-	return Object.freeze(displays.filter((display) => !display.primary));
+	return windowingSystem === 'wayland' ? Object.freeze([]) : Object.freeze(displays.filter((display) => !display.primary));
 }
 
 /** A surface claims HDR only when the display is both capable and managed. */
@@ -211,8 +210,7 @@ export function createExternalDisplaySessionStore(
 		): ExternalDisplayClosureV1 | null {
 			if (session === null) return null;
 			const current = displays.find((display) => display.displayId === session?.displayId);
-			if (current && !current.primary) return null;
-			return this.close(current ? 'display-became-primary' : 'display-removed', atMs);
+			return current && !current.primary ? null : this.close(current ? 'display-became-primary' : 'display-removed', atMs);
 		},
 		snapshot() {
 			return session;

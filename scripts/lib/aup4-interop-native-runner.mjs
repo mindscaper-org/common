@@ -142,8 +142,7 @@ export function nativeExecutableFormat(header) {
 	if (header[0] === 0x4d && header[1] === 0x5a) return 'pe';
 	const magic = header.readUInt32BE(0);
 	if (new Set([0xfeedface, 0xfeedfacf, 0xcefaedfe, 0xcffaedfe]).has(magic)) return 'mach-o';
-	if (new Set([0xcafebabe, 0xbebafeca, 0xcafebabf, 0xbfbafeca]).has(magic)) return 'universal-mach-o';
-	return null;
+	return new Set([0xcafebabe, 0xbebafeca, 0xcafebabf, 0xbfbafeca]).has(magic) ? 'universal-mach-o' : null;
 }
 
 export async function queryNativeRunnerRevision(runner) {

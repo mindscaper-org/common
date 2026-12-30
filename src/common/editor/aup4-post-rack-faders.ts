@@ -99,8 +99,7 @@ function followingFaderGroupName(name: string) {
 }
 
 function hasStaticOutputLevel(envelope: readonly Readonly<{ frame: number; value: number }>[], level: number) {
-	if (level === 1) return envelope.length === 0;
-	return envelope.length === 1 && envelope[0]?.frame === 0 && envelope[0].value === level;
+	return level === 1 ? envelope.length === 0 : envelope.length === 1 && envelope[0]?.frame === 0 && envelope[0].value === level;
 }
 
 function restoreLegacyRoutes(mixer: ProjectDocumentLegacyMixer, owners: ReadonlyMap<string, string>): ProjectDocumentLegacyMixer | null {

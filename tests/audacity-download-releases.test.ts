@@ -72,8 +72,7 @@ test('independent release lookups keep committed fallbacks when Soundscaper is e
 	const warnings: string[] = [];
 	context.mock.method(console, 'warn', (message: string) => warnings.push(message));
 	const releases = await currentDownloadReleases(async url => {
-		if (String(url).includes('raw.githubusercontent.com')) return Promise.reject('upstream unavailable');
-		return Response.json([]);
+		return String(url).includes('raw.githubusercontent.com') ? Promise.reject('upstream unavailable') : Response.json([]);
 	});
 	for (const property of ['soundscaper', 'audacity4', 'audacity3'] as const) {
 		assert.ok(releases[property].assets.length > 0);

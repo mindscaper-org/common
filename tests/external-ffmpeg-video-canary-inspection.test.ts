@@ -205,10 +205,7 @@ function stream(index: number, codecType: string, codecName: string) {
 	if (codecType === 'video') {
 		return Object.freeze({ ...common, width: 16, height: 16, pix_fmt: 'yuv420p' });
 	}
-	if (codecType === 'audio') {
-		return Object.freeze({ ...common, sample_rate: '48000', channels: 2 });
-	}
-	return Object.freeze(common);
+	return codecType === 'audio' ? Object.freeze({ ...common, sample_rate: '48000', channels: 2 }) : Object.freeze(common);
 }
 
 type ProbeChild = ExternalFfmpegVideoChildProcess & EventEmitter & Readonly<{

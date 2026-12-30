@@ -23,6 +23,5 @@ export function workspacePreferencesPage(requestedSection: unknown) {
 	}
 	if (requestedSection === 'waveform' || requestedSection === 'spectrogram') return 'track-display';
 	if (requestedSection === 'snap') return 'editing';
-	if (requestedSection === 'panels') return 'workspace';
-	return 'general';
+	return requestedSection === 'panels' ? 'workspace' : 'general';
 }

@@ -185,6 +185,5 @@ function assistanceCause(cause: HelperSupervisionError['cause_']): string {
 	if (cause === 'helper-exit') return 'helper-exit';
 	if (cause === 'cancelled') return 'cancelled';
 	if (cause === 'cancellation-timeout') return 'cancellation-timeout';
-	if (cause === 'disposed') return 'disposed';
-	return 'helper-error';
+	return cause === 'disposed' ? 'disposed' : 'helper-error';
 }

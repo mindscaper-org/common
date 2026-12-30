@@ -288,7 +288,7 @@ test('raw uploads use a canonical encoded filename and become one server-owned m
 	class TestFixedLengthStream {
 		readonly readable: ReadableStream<Uint8Array>;
 		readonly writable: WritableStream<Uint8Array>;
-		public constructor(length: number) {
+		constructor(length: number) {
 			fixedLength = length;
 			const stream = new TransformStream<Uint8Array, Uint8Array>();
 			this.readable = stream.readable;

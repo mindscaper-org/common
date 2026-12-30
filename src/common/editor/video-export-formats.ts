@@ -85,8 +85,7 @@ export function isVideoExportFormatId(value: unknown): value is VideoExportForma
 export function canonicalVideoExportFormat(format: unknown) {
 	const value = String(format || 'mp4').trim().toLowerCase();
 	if (value === 'h264' || value === 'mpeg4') return 'mp4';
-	if (value === 'vp9') return 'webm';
-	return value;
+	return value === 'vp9' ? 'webm' : value;
 }
 
 export function getVideoExportFormat(format: unknown = 'mp4') {

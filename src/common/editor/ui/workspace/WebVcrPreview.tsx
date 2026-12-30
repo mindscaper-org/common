@@ -237,8 +237,7 @@ export function webVcrPreviewKeyDisposition(
 	key: string,
 ): 'forward' | 'local-navigation' | 'release-focus' {
 	if (key === 'Tab') return 'local-navigation';
-	if (key === 'Escape') return 'release-focus';
-	return 'forward';
+	return key === 'Escape' ? 'release-focus' : 'forward';
 }
 
 export function normalizeWebVcrPreviewPoint(

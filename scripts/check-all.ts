@@ -83,8 +83,7 @@ async function checkAll(): Promise<void> {
 				servers ??= startServers();
 				await servers;
 			}
-			if (controller.signal.aborted) return 1;
-			return execute(task);
+			return controller.signal.aborted ? 1 : execute(task);
 		}, {
 			signal: controller.signal, onChange: states => display.states(states),
 			onError: (task, error) => display.failure(task.id, String(error)),

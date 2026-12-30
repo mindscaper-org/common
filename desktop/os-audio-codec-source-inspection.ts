@@ -419,8 +419,7 @@ function inspectDescriptor(input: Uint8Array, offsetValue: number, end: number):
 		bytes = bytes * 128 + (value & 0x7f);
 		if ((value & 0x80) === 0) { complete = true; break; }
 	}
-	if (!complete || bytes > end - offset) return null;
-	return Object.freeze({ tag, payload: offset, end: offset + bytes });
+	return !complete || bytes > end - offset ? null : Object.freeze({ tag, payload: offset, end: offset + bytes });
 }
 
 function unsigned16(input: Uint8Array, offset: number): number {

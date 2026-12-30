@@ -56,8 +56,7 @@ export function parseCliArguments(argv) {
 
 /** The languages a handbook command acts on: those named, or those that already have pages. */
 function handbookLocales(options) {
-	if (options.locale) return options.locale.split(',').map((locale) => locale.trim()).filter(Boolean);
-	return handbookTranslationLocales();
+	return options.locale ? options.locale.split(',').map((locale) => locale.trim()).filter(Boolean) : handbookTranslationLocales();
 }
 
 function required(options, key) {

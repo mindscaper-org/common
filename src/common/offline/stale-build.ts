@@ -113,8 +113,7 @@ const MODULE_LOAD_FAILURE_PATTERNS = Object.freeze([
 export function isModuleLoadFailure(error: unknown) {
 	const message = error instanceof Error ? error.message
 		: stringOr(error, '');
-	if (!message) return false;
-	return MODULE_LOAD_FAILURE_PATTERNS.some((pattern) => pattern.test(message));
+	return !message ? false : MODULE_LOAD_FAILURE_PATTERNS.some((pattern) => pattern.test(message));
 }
 
 /**

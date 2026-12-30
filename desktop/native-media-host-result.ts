@@ -256,10 +256,7 @@ function parsedRecord(stdout: string) {
 	let parsed: unknown;
 	try { parsed = JSON.parse(stdout) as unknown; }
 	catch { return invalid(); }
-	if (!isNonArrayObject(parsed) || ArrayBuffer.isView(parsed)) {
-		return invalid();
-	}
-	return parsed as Record<string, unknown>;
+	return !isNonArrayObject(parsed) || ArrayBuffer.isView(parsed) ? invalid() : parsed as Record<string, unknown>;
 }
 
 function common(record: Record<string, unknown>, operation: NativeMediaHelperPoolJobKind) {
@@ -272,25 +269,21 @@ function exactKeys(record: Record<string, unknown>, expected: readonly string[])
 }
 
 function safeInteger(value: unknown) {
-	if (!Number.isSafeInteger(value)) return invalid();
-	return Number(value);
+	return !Number.isSafeInteger(value) ? invalid() : Number(value);
 }
 
 function nonNegativeInteger(value: unknown) {
 	const admitted = safeInteger(value);
-	if (admitted < 0) return invalid();
-	return admitted;
+	return admitted < 0 ? invalid() : admitted;
 }
 
 function positiveInteger(value: unknown) {
 	const admitted = nonNegativeInteger(value);
-	if (admitted === 0) return invalid();
-	return admitted;
+	return admitted === 0 ? invalid() : admitted;
 }
 
 function digest(value: unknown) {
-	if (typeof value !== 'string' || !SHA256.test(value)) return invalid();
-	return value;
+	return typeof value !== 'string' || !SHA256.test(value) ? invalid() : value;
 }
 
 function invalid(): never {

@@ -469,8 +469,7 @@ function validateTopology(nodes: readonly VideoMaskMatteNodeV1[], byId: Readonly
 
 function nodeReferences(node: VideoMaskMatteNodeV1) {
 	if (node.kind === 'feather' || node.kind === 'invert') return [node.inputNodeId];
-	if (node.kind === 'boolean') return node.inputNodeIds;
-	return [];
+	return node.kind === 'boolean' ? node.inputNodeIds : [];
 }
 
 function stableId(value: unknown, name: string) {

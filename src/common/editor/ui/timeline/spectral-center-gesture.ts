@@ -30,8 +30,7 @@ export function spectralBandEdgeLimits(band: FrequencyBand): Readonly<{ highestM
 function frequencyAt(position: number, scale: SpectrogramScale, minimum: number, maximum: number) {
 	if (scale === 'linear') return minimum + position * (maximum - minimum);
 	if (position <= 0) return minimum;
-	if (position >= 1) return maximum;
-	return spectrogramFrequencyAtFraction(position, scale, minimum, maximum);
+	return position >= 1 ? maximum : spectrogramFrequencyAtFraction(position, scale, minimum, maximum);
 }
 
 export function spectralBandCenter(band: FrequencyBand, scale: SpectrogramScale, minimum: number, maximum: number) {

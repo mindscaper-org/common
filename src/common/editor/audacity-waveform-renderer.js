@@ -27,8 +27,7 @@ const sampleHeightScratch = new WeakMap();
 export function audacityWaveformMode(pixelsPerSample) {
 	const scale = waveformSampleScale(pixelsPerSample);
 	if (scale < CONNECTING_DOTS_THRESHOLD) return 'summary';
-	if (scale < STEM_THRESHOLD) return 'connecting-dots';
-	return 'stem';
+	return scale < STEM_THRESHOLD ? 'connecting-dots' : 'stem';
 }
 
 /** Audacity switches to four-pixel sample heads and zero-line stems at this zoom. */

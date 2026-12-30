@@ -17,8 +17,7 @@ export const EDITOR_TIMELINE_MINIMUM_SECONDS = 30;
 
 /** @template Value @param {Value} value @returns {Value} */
 function plainClone(value) {
-	if (typeof structuredClone === 'function') return structuredClone(value);
-	return JSON.parse(JSON.stringify(value));
+	return typeof structuredClone === 'function' ? structuredClone(value) : JSON.parse(JSON.stringify(value));
 }
 
 function isoTimestamp(value = new Date()) {

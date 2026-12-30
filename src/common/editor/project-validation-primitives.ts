@@ -41,8 +41,7 @@ export function decodeProjectIdKey(value: string) {
 }
 
 export function projectOptionalId(value: unknown, name: string): string | null {
-	if (value === null) return null;
-	return projectString(value, name);
+	return value === null ? null : projectString(value, name);
 }
 
 export function projectBoolean(value: unknown, name: string): boolean {

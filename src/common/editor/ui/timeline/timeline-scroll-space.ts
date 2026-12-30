@@ -114,8 +114,7 @@ export function timelineContentLeft(contentX: number) {
 
 function clampScroll(value: number, maximum: number) {
 	const numeric = Number(value);
-	if (!Number.isFinite(numeric)) return 0;
-	return clamp(numeric, 0, Math.max(0, maximum));
+	return !Number.isFinite(numeric) ? 0 : clamp(numeric, 0, Math.max(0, maximum));
 }
 
 function positiveFinite(value: number, name: string) {

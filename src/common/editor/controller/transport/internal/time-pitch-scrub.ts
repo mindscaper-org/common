@@ -48,8 +48,7 @@ export function createTimePitchScrub<Project>(dependencies: Dependencies<Project
 		if (active && active.project === project && !active.abort.signal.aborted) {
 			active.frame = next;
 			if (active.mode === 'audible') return scrub(next);
-			if (active.mode === 'seek') return engine.seek(next);
-			return active.pending!;
+			return active.mode === 'seek' ? engine.seek(next) : active.pending!;
 		}
 		cancel();
 		const owned: ScrubRequest<Project> = { project, frame: next, abort: new AbortController(), mode: 'pending' };

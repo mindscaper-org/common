@@ -229,8 +229,7 @@ function saturatingSafeInteger(value: bigint) {
 	const maximum = BigInt(Number.MAX_SAFE_INTEGER);
 	const minimum = BigInt(Number.MIN_SAFE_INTEGER);
 	if (value > maximum) return Number.MAX_SAFE_INTEGER;
-	if (value < minimum) return Number.MIN_SAFE_INTEGER;
-	return Number(value);
+	return value < minimum ? Number.MIN_SAFE_INTEGER : Number(value);
 }
 
 function saturatingPointRound(numerator: bigint, denominator: bigint) {

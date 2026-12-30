@@ -157,8 +157,7 @@ export class OrderedSourcePcmReader {
 					}
 				}
 				const inherited = select && await select(index, frames);
-				if (inherited || !matched || !record) return inherited;
-				return pcm.decodeRecord(await record.load(signal), source, signal);
+				return inherited || !matched || !record ? inherited : pcm.decodeRecord(await record.load(signal), source, signal);
 			});
 			for await (const chunk of chunks) yield verifySourcePcmChunk(source, Number(chunk.index), chunk);
 			if (matched) next = await replacements.next();

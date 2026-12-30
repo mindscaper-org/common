@@ -190,19 +190,17 @@ export function registerAssistanceIpc(options: AssistanceIpcOptions): void {
 			Object.freeze((await resolve().installedNotices()).map(noticeView)),
 		'Installed local-model notices could not be read.'));
 
-	handle(channels.relocateAssistanceModels, async (): Promise<AssistanceRelocationView | null> => {
-		return pathlessOperation(async () => {
-			const targetDirectory = selectedDirectory(await chooseRelocationDirectory());
-			if (targetDirectory === null) return null;
-			const result = await resolve().relocate(targetDirectory);
-			return Object.freeze({
-				contractVersion: ASSISTANCE_RELOCATION_CONTRACT_VERSION,
-				totalBytes: result.totalBytes,
-				fileCount: result.fileCount,
-				sourceRemoved: result.sourceRemoved,
-			});
-		}, 'Local-model storage could not be relocated safely.');
-	});
+	handle(channels.relocateAssistanceModels, async (): Promise<AssistanceRelocationView | null> => pathlessOperation(async () => {
+		const targetDirectory = selectedDirectory(await chooseRelocationDirectory());
+		if (targetDirectory === null) return null;
+		const result = await resolve().relocate(targetDirectory);
+		return Object.freeze({
+			contractVersion: ASSISTANCE_RELOCATION_CONTRACT_VERSION,
+			totalBytes: result.totalBytes,
+			fileCount: result.fileCount,
+			sourceRemoved: result.sourceRemoved,
+		});
+	}, 'Local-model storage could not be relocated safely.'));
 
 	handle(channels.removeAssistanceModel, (_event, modelId): Promise<number> => {
 		// Validate before resolving: argument evaluation would otherwise build the

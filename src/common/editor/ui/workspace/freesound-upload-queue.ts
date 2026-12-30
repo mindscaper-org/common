@@ -444,8 +444,7 @@ function freezeSnapshot(active: boolean, records: readonly QueueRecord[]): Frees
 
 function normalizedTitle(value: string, fileName: string) {
 	const trimmed = value.trim();
-	if (trimmed) return trimmed.slice(0, 512);
-	return fileName.replace(/\.[^.]+$/u, '').trim().slice(0, 512) || 'Untitled audio';
+	return trimmed ? trimmed.slice(0, 512) : fileName.replace(/\.[^.]+$/u, '').trim().slice(0, 512) || 'Untitled audio';
 }
 
 function boundedRequiredText(value: unknown, label: string, maximum: number) {
@@ -459,6 +458,5 @@ function defaultUploadId(): string {
 }
 
 function errorMessage(error: unknown, fallback: string) {
-	if (error instanceof Error && error.message) return error.message;
-	return fallback;
+	return error instanceof Error && error.message ? error.message : fallback;
 }

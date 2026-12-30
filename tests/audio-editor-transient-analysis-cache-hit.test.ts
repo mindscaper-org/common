@@ -55,8 +55,7 @@ class CountingKeyValuePort implements TransientAnalysisCacheKeyValuePort {
 		return true;
 	}
 	deleteIfCurrent(key: string, expected: unknown) {
-		if (!sameJsonRepresentation(this.#values.get(key), expected)) return false;
-		return this.#values.delete(key);
+		return !sameJsonRepresentation(this.#values.get(key), expected) ? false : this.#values.delete(key);
 	}
 	listByPrefix(prefix: string): readonly Readonly<{ key: string; projectId: string; value: unknown }>[] {
 		this.prefixScans += 1;

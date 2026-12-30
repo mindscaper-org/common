@@ -78,8 +78,7 @@ export class MediaAssetLifecycleCoordinator {
 
 	/** Startup never aborts a legitimate operation, including one without an identity yet. */
 	tryBeginIdleMaintenance(): MediaAssetMaintenance | null {
-		if (this.#permanentlyClosed || this.#maintenanceCount || this.#active.size) return null;
-		return this.beginMaintenance();
+		return this.#permanentlyClosed || this.#maintenanceCount || this.#active.size ? null : this.beginMaintenance();
 	}
 
 	activeMediaChunkTokens() {
@@ -93,8 +92,7 @@ export class MediaAssetLifecycleCoordinator {
 
 async function abortAll(active: readonly ActiveMediaAssetOperation[]): Promise<void> {
 	const results = await Promise.allSettled(active.map(({ abort }) => {
-		if (!abort) return Promise.reject(new Error('An active media operation has no abort handler.'));
-		return abort();
+		return !abort ? Promise.reject(new Error('An active media operation has no abort handler.')) : abort();
 	}));
 	const errors = results
 		.filter((result): result is PromiseRejectedResult => result.status === 'rejected')

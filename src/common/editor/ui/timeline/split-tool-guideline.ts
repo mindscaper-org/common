@@ -91,8 +91,7 @@ export function setSplitToolGuidelineAllTracks(
 	guideline: SplitToolGuideline | null,
 	allTracks: boolean,
 ): SplitToolGuideline | null {
-	if (!guideline || guideline.allTracks === allTracks) return guideline;
-	return Object.freeze({ ...guideline, allTracks });
+	return !guideline || guideline.allTracks === allTracks ? guideline : Object.freeze({ ...guideline, allTracks });
 }
 
 /** Recover the lane beneath a captured pointer after its event target becomes the scroll root. */

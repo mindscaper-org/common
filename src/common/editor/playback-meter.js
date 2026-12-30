@@ -58,16 +58,14 @@ export function ebuMeterTicks(scale = 'plus9', unit = 'absolute', meterSize = 28
 export function playbackMeterAmplitudeToDb(amplitude, dbRange = 60) {
 	const range = Math.max(1, Number(dbRange) || 60);
 	const value = Number(amplitude);
-	if (!Number.isFinite(value) || value <= 0) return -range;
-	return Math.max(-range, Math.min(0, 20 * Math.log10(value)));
+	return !Number.isFinite(value) || value <= 0 ? -range : Math.max(-range, Math.min(0, 20 * Math.log10(value)));
 }
 
 export function playbackMeterPercent(dbfs, type = 'db-log', dbRange = 60) {
 	const range = Math.max(1, Number(dbRange) || 60);
 	const db = Math.max(-range, Math.min(0, Number.isFinite(dbfs) ? dbfs : -range));
 	if (type === 'amplitude') {
-		if (db <= -60) return 0;
-		return Math.max(0, Math.min(100, 10 ** (db / 20) * 100));
+		return db <= -60 ? 0 : Math.max(0, Math.min(100, 10 ** (db / 20) * 100));
 	}
 	if (type !== 'db-linear') return (db + range) / range * 100;
 	const depth = -db / range;

@@ -184,8 +184,7 @@ function validationLimitOverrides(
 			throw new TypeError(`Unsupported project hierarchy validation option: ${key}.`);
 		}
 	}
-	if (!Object.hasOwn(candidate, 'limits')) return {};
-	return dataRecord(candidate.limits, 'Project hierarchy validation limits');
+	return !Object.hasOwn(candidate, 'limits') ? {} : dataRecord(candidate.limits, 'Project hierarchy validation limits');
 }
 
 function sequenceHierarchyProjection(

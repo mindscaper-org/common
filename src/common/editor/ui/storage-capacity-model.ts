@@ -117,8 +117,7 @@ function capacityLabel(
 	const usage = formatBytes(storage.usage, locale);
 	const quota = formatBytes(storage.quota, locale);
 	const free = formatBytes(storage.free, locale);
-	if (!usage || !quota || !free) return copy.estimateUnavailable;
-	return `${usage} ${copy.usedOf} ${quota} · ${free} ${copy.free}`;
+	return !usage || !quota || !free ? copy.estimateUnavailable : `${usage} ${copy.usedOf} ${quota} · ${free} ${copy.free}`;
 }
 
 function backendLabel(storage: Readonly<StorageUiSnapshot>, copy: StorageCapacityUiCopy) {
@@ -129,8 +128,7 @@ function backendLabel(storage: Readonly<StorageUiSnapshot>, copy: StorageCapacit
 function evictionLabel(value: StorageEvictionProtection, copy: StorageCapacityUiCopy) {
 	if (value === 'granted') return copy.protected;
 	if (value === 'best-effort') return copy.bestEffort;
-	if (value === 'unavailable') return copy.protectionUnavailable;
-	return copy.protectionUnknown;
+	return value === 'unavailable' ? copy.protectionUnavailable : copy.protectionUnknown;
 }
 
 function preflightLabel(

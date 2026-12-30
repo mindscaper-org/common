@@ -426,8 +426,7 @@ export function transferArchiveTitle(fileName: unknown): string {
 
 export function describeTransferError(error: unknown): string {
 	if (error instanceof Error) return error.message || error.name;
-	if (typeof error === 'string' && error) return error;
-	return 'The operation failed for an unreported reason.';
+	return typeof error === 'string' && error ? error : 'The operation failed for an unreported reason.';
 }
 
 export function admitTotalByteCeiling(value: unknown): number {

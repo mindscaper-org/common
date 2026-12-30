@@ -47,8 +47,7 @@ test('cancelling a pending native PCM read uses the stream cancellation signal',
 	const controller = new AbortController();
 	const fixture = bridgeFixture();
 	const { commands, send } = bridgeFixture({ read: command => {
-		if (command.type === 'read' && command.offset > 0) return new Promise(() => controller.abort());
-		return fixture.send(command);
+		return command.type === 'read' && command.offset > 0 ? new Promise(() => controller.abort()) : fixture.send(command);
 	} });
 	const session = await openDesktopSndfileImport(file, send, new AbortController().signal);
 	assert.ok(session);

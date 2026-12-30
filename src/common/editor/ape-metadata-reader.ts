@@ -115,8 +115,7 @@ function artworkMimeType(bytes: Uint8Array): string {
 	const text = new TextDecoder().decode(bytes.subarray(0, 12));
 	if (text.startsWith('GIF87a') || text.startsWith('GIF89a')) return 'image/gif';
 	if (text.startsWith('RIFF') && text.slice(8, 12) === 'WEBP') return 'image/webp';
-	if (starts(66, 77)) return 'image/bmp';
-	return 'application/octet-stream';
+	return starts(66, 77) ? 'image/bmp' : 'application/octet-stream';
 }
 
 /** Older native tag writers zero the released tag extent instead of truncating it. */

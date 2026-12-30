@@ -21,8 +21,7 @@ export function toggleTrackAutomationControls(
 		return frozenEntries(Object.entries(state).filter(([candidate]) => candidate !== trackId));
 	}
 	const target = firstAvailableTarget(targets);
-	if (!target) return state;
-	return Object.freeze({ ...state, [trackId]: target.key });
+	return !target ? state : Object.freeze({ ...state, [trackId]: target.key });
 }
 
 export function selectTrackAutomationTarget(
@@ -35,8 +34,7 @@ export function selectTrackAutomationTarget(
 	if (!target || target.disabledReason) {
 		throw new RangeError('The requested automation target is not available.');
 	}
-	if (state[trackId] === target.key) return state;
-	return Object.freeze({ ...state, [trackId]: target.key });
+	return state[trackId] === target.key ? state : Object.freeze({ ...state, [trackId]: target.key });
 }
 
 export function reconcileTrackAutomationControlsState(

@@ -93,8 +93,7 @@ export function createControllerResources(options: ControllerResourceOptions, ca
 		loadSourceChannels: async (source: Readonly<{ id: string; frameCount: number; channelCount: number; storageKey?: string }>, context = {}) => {
 			const buffer: AudioBuffer | undefined = sourceBuffers.get(source.id);
 			// Web Audio lends channel views. Transfer only copies owned by the worker.
-			if (buffer) return audioBufferChannels(buffer).map(channel => channel.slice());
-			return loadStoredSourceChannels(store, source, context);
+			return buffer ? audioBufferChannels(buffer).map(channel => channel.slice()) : loadStoredSourceChannels(store, source, context);
 		},
 		transferLoadedSourceChannels: true,
 		maximumResidentChannelBytes: options.clipTimePitchMaximumResidentChannelBytes,

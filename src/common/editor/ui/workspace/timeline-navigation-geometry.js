@@ -60,8 +60,7 @@ export function pagedTimelineScroll(scroll, direction) {
  */
 export function timelineWheelZoomFactor(precision) {
 	const steps = Number(precision);
-	if (!Number.isFinite(steps) || steps < 1) return 2;
-	return 2 ** (1 / Math.min(16, Math.floor(steps)));
+	return !Number.isFinite(steps) || steps < 1 ? 2 : 2 ** (1 / Math.min(16, Math.floor(steps)));
 }
 
 /** Convert high-resolution wheel input into at most one discrete zoom notch. */

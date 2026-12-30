@@ -341,8 +341,7 @@ function rendererFixture(plan, {
 		getAttribute(name) {
 			if (name === 'data-waveform-renderer') return 'audacity';
 			if (name === 'data-waveform-source') return waveformSource;
-			if (name === 'data-waveform-error') return waveformError;
-			return null;
+			return name === 'data-waveform-error' ? waveformError : null;
 		},
 	};
 	const zoomIn = {
@@ -374,8 +373,7 @@ function rendererFixture(plan, {
 	const meter = {
 		getAttribute(name) {
 			if (name === 'aria-valuemin') return '-60';
-			if (name === 'aria-valuenow') return String(meterValue);
-			return null;
+			return name === 'aria-valuenow' ? String(meterValue) : null;
 		},
 	};
 	const clip = {
@@ -430,8 +428,7 @@ function rendererFixture(plan, {
 					return currentReady ? [root] : [];
 				}
 				if (selector === '[role="alert"], [role="alertdialog"]') return Array(alertCount).fill({});
-				if (selector === '[role="dialog"], [role="alertdialog"]') return Array(dialogCount).fill({});
-				return [];
+				return selector === '[role="dialog"], [role="alertdialog"]' ? Array(dialogCount).fill({}) : [];
 			},
 		},
 		soundscaperProjectLibraryDesktop: {

@@ -45,8 +45,7 @@ for (const mode of ['levels', 'contrast'] as const) test(`regular ${mode} can an
 	const subject = await openAnalysisProject(context, `subject-${mode}`, native);
 	const analyze = (controller: typeof control) => {
 		const analysis = controller.actions.analysis;
-		if (mode === 'levels') return analysis.run('master');
-		return analysis.contrast('foreground', 'master');
+		return mode === 'levels' ? analysis.run('master') : analysis.contrast('foreground', 'master');
 	};
 	const expected = await analyze(control);
 	assert.ok(expected);

@@ -327,8 +327,7 @@ function dangerousOrUnresolvedWorkerSource(source) {
 	if (source === undefined) return true;
 	if (safeAssetUrl(source)) return false;
 	const value = literalText(source);
-	if (value !== null) return !safeLocalSpecifier(value);
-	return true;
+	return value !== null ? !safeLocalSpecifier(value) : true;
 }
 
 function dangerousOrUnresolvedSource(source, unresolvedIsDangerous) {
@@ -351,8 +350,7 @@ function safeAssetUrl(node) {
 
 function safeModuleExpression(node) {
 	const value = literalText(node);
-	if (value === null) return false;
-	return safeLocalSpecifier(value) || SAFE_MODULE_SCHEME.test(value) || barePackageSpecifier(value);
+	return value === null ? false : safeLocalSpecifier(value) || SAFE_MODULE_SCHEME.test(value) || barePackageSpecifier(value);
 }
 
 function safeLocalSpecifier(value) {
@@ -407,6 +405,5 @@ function serviceWorkerRegister(node) {
 function scriptKind(artifactPath) {
 	if (/\.tsx$/iu.test(artifactPath)) return ts.ScriptKind.TSX;
 	if (/\.ts$/iu.test(artifactPath)) return ts.ScriptKind.TS;
-	if (/\.jsx$/iu.test(artifactPath)) return ts.ScriptKind.JSX;
-	return ts.ScriptKind.JS;
+	return /\.jsx$/iu.test(artifactPath) ? ts.ScriptKind.JSX : ts.ScriptKind.JS;
 }

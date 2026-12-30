@@ -313,8 +313,7 @@ function mixerWithoutCommittedRackSidechains(project: DataRecord, trackId: strin
 	const edges = graph.edges.filter((edge) => edge.destination.kind !== 'effect-sidechain'
 		|| edge.destination.strip.kind !== 'track'
 		|| edge.destination.strip.id !== trackId);
-	if (edges.length === graph.edges.length) return project.mixer;
-	return normalizeMixerGraphV21({ ...graph, edges });
+	return edges.length === graph.edges.length ? project.mixer : normalizeMixerGraphV21({ ...graph, edges });
 }
 
 function normalizeDerivedSource(

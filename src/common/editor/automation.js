@@ -3,8 +3,7 @@ const DEFAULT_ENVELOPE_VALUE = 1;
 /** Convert the editor's linear envelope value to the design system's dB value. */
 export function envelopeValueToDb(value) {
 	const linear = Number(value);
-	if (!Number.isFinite(linear) || linear <= 0) return -Infinity;
-	return 20 * Math.log10(linear);
+	return !Number.isFinite(linear) || linear <= 0 ? -Infinity : 20 * Math.log10(linear);
 }
 
 /** Convert a design-system dB value to the editor's linear envelope value. */

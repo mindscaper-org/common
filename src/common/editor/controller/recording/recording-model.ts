@@ -124,13 +124,11 @@ export function normalizeRecordingSampleRate(value: unknown) {
 
 export function normalizePreferredInputDeviceId(deviceId: unknown) {
 	if (deviceId == null || deviceId === '') return RECORDING_DEFAULT_DEVICE_ID;
-	if (typeof deviceId !== 'string') return RECORDING_DEFAULT_DEVICE_ID;
-	return deviceId.trim() || RECORDING_DEFAULT_DEVICE_ID;
+	return typeof deviceId !== 'string' ? RECORDING_DEFAULT_DEVICE_ID : deviceId.trim() || RECORDING_DEFAULT_DEVICE_ID;
 }
 
 export function normalizePreferredOutputDeviceId(deviceId: unknown) {
-	if (deviceId == null || deviceId === 'default' || typeof deviceId !== 'string') return '';
-	return deviceId.trim();
+	return deviceId == null || deviceId === 'default' || typeof deviceId !== 'string' ? '' : deviceId.trim();
 }
 
 export function streamAudioChannelCount(stream: MediaStreamLike | null | undefined) {

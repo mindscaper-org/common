@@ -153,6 +153,5 @@ function supervisionStopReason(error) {
 	if (code === 'resource-violation') return 'resource-violation';
 	if (code === 'malformed-message') return 'malformed-answer';
 	if (code === 'disposed') return 'editor-shutdown';
-	if (code === 'cancelled') return 'user-cancelled';
-	return 'crash';
+	return code === 'cancelled' ? 'user-cancelled' : 'crash';
 }

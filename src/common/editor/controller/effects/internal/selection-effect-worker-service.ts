@@ -440,8 +440,7 @@ function executeWorker<Result>(options: ExecuteWorkerOptions<Result>): Promise<R
 function selectionWorkerMessage(data: unknown): SelectionEffectWorkerResult | Error | null {
 	if (!isRecord(data)) return null;
 	if (data.type === 'error') return workerReportedError(data);
-	if (data.type !== 'result' && data.type !== 'noise-profile') return null;
-	return data;
+	return data.type !== 'result' && data.type !== 'noise-profile' ? null : data;
 }
 
 function spectralWorkerMessage(

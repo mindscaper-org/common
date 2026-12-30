@@ -266,8 +266,7 @@ async function canonicalFile(value, label) {
 }
 
 function absentPath(value, label) {
-	const path = absoluteNormalizedPath(value, label);
-	return path;
+	return absoluteNormalizedPath(value, label);
 }
 
 function absoluteNormalizedPath(value, label) {

@@ -55,8 +55,7 @@ export function createProjectFeatureCompatibilityNotice(
 			effectiveDisposition: item.disposition,
 		}));
 	}
-	if (items.length === 0) return null;
-	return Object.freeze({ counts: Object.freeze(counts), items: Object.freeze(items) });
+	return items.length === 0 ? null : Object.freeze({ counts: Object.freeze(counts), items: Object.freeze(items) });
 }
 
 export function projectFeatureAvailabilityLabel(

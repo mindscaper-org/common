@@ -67,8 +67,7 @@ function createHarness(options: HarnessOptions = {}) {
 		}),
 		persistSetting: async (key, value, persistenceOptions) => {
 			persistence.push([key, value, persistenceOptions.policy]);
-			if (options.persistSetting) return options.persistSetting(key, value, persistenceOptions);
-			return value;
+			return options.persistSetting ? options.persistSetting(key, value, persistenceOptions) : value;
 		},
 		publishDocumentSnapshot: () => { publications += 1; },
 		setStatus: (message) => { statuses.push(message); },

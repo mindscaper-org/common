@@ -105,8 +105,7 @@ function parameterInventory(
 ): ReturnType<typeof effectParameterInventory> | null {
 	if (!options.parameterRegistry || typeof effect?.id !== 'string' || !effect.id) return null;
 	const strip = effectStripRef(options.scope, options.targetId);
-	if (!strip) return null;
-	return effectParameterInventory(strip, effect);
+	return !strip ? null : effectParameterInventory(strip, effect);
 }
 
 function effectStripRef(scope: unknown, targetId: unknown): StripRef | null {

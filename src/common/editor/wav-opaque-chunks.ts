@@ -33,8 +33,7 @@ const ADM_SEQUENCE_STRUCTURAL_CHUNK_IDS = new Set([
 ]);
 
 export function shouldPreserveWavOpaqueRiffChunk(id: string, listType: string | null) {
-	if (WRITER_OWNED_CHUNK_IDS.has(id)) return false;
-	return id !== 'LIST' || (listType !== 'adtl' && listType !== 'INFO');
+	return WRITER_OWNED_CHUNK_IDS.has(id) ? false : id !== 'LIST' || (listType !== 'adtl' && listType !== 'INFO');
 }
 
 export function shouldPreserveWavAdmRiffSequenceChunk(id: string) {

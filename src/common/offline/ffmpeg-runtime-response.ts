@@ -98,8 +98,7 @@ async function readResponseChunk(
 export function hasEncodedWireRepresentation(response: Response) {
 	// Fetch exposes decoded body bytes while retaining the encoded wire length.
 	const contentEncoding = response.headers.get('content-encoding');
-	if (contentEncoding === null) return false;
-	return contentEncoding.split(',').some((coding) => coding.trim().toLowerCase() !== 'identity');
+	return contentEncoding === null ? false : contentEncoding.split(',').some((coding) => coding.trim().toLowerCase() !== 'identity');
 }
 
 export function throwIfAborted(signal?: AbortSignal) {

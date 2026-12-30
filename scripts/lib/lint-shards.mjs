@@ -56,8 +56,7 @@ export function classifyLintFile(file) {
 	if (path.startsWith('src/common/')) return `source-common-${stableBucket(path, 2) + 1}`;
 	if (path.startsWith('src/')) return 'source-products';
 	if (path.startsWith('tests/')) return `tests-${stableBucket(path, 3) + 1}`;
-	if (path.startsWith('desktop/')) return 'desktop';
-	return 'tooling';
+	return path.startsWith('desktop/') ? 'desktop' : 'tooling';
 }
 
 export function partitionLintFiles(files) {
@@ -114,8 +113,7 @@ export function parseLintSelection(argv) {
 function normalizeRepositoryPath(file) {
 	if (typeof file !== 'string') return null;
 	const path = file.replaceAll('\\', '/').replace(/^\.\//u, '');
-	if (path.length === 0 || path.startsWith('/') || path === '..' || path.startsWith('../')) return null;
-	return path;
+	return path.length === 0 || path.startsWith('/') || path === '..' || path.startsWith('../') ? null : path;
 }
 
 function stableBucket(path, bucketCount) {

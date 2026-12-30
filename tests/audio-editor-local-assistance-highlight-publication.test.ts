@@ -358,8 +358,7 @@ function selection(value: FramescaperProjectAssistance) {
 function records(value: unknown): Record<string, unknown>[];
 function records(value: unknown[] | readonly unknown[]): Record<string, unknown>[];
 function records(value: unknown): Record<string, unknown>[] {
-	if (!Array.isArray(value)) return [];
-	return value.map((entry) => entry as Record<string, unknown>);
+	return !Array.isArray(value) ? [] : value.map((entry) => entry as Record<string, unknown>);
 }
 
 function strings(value: unknown) {

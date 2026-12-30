@@ -25,8 +25,7 @@ function snapshotValue(value: unknown, depth: number, budget: SnapshotBudget): u
 	if (value instanceof Uint8Array) return snapshotUint8Array(value, budget);
 	if (value instanceof ArrayBuffer) return snapshotArrayBuffer(value, budget);
 	if (ArrayBuffer.isView(value)) return value;
-	if (Array.isArray(value)) return snapshotArray(value, depth, budget);
-	return snapshotRecord(value, depth, budget);
+	return Array.isArray(value) ? snapshotArray(value, depth, budget) : snapshotRecord(value, depth, budget);
 }
 
 function snapshotArray(value: unknown[], depth: number, budget: SnapshotBudget): unknown[] {

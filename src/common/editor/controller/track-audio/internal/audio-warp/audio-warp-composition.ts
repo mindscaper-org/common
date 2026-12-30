@@ -189,8 +189,7 @@ export function createAudioWarpControllerComposition(
 	function createIdentityMapSelected(): unknown {
 		const clipId = requireSelectedAudioClip();
 		const preparation = authoring.prepareClipEdit(clipId);
-		if (preparation.warpMap !== null) return preparation.warpMap;
-		return authoring.setWarpMap(preparation, identityWarpMap(preparation));
+		return preparation.warpMap !== null ? preparation.warpMap : authoring.setWarpMap(preparation, identityWarpMap(preparation));
 	}
 
 	function addMarkerSelected(marker: AudioWarpMarkerInput): unknown {

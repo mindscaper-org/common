@@ -112,6 +112,5 @@ function shouldOmitEntry(value: unknown, omitted: ReadonlySet<AudacityBlob>): bo
 
 function containsOmittedBlob(value: unknown, omitted: ReadonlySet<AudacityBlob>): boolean {
 	if (!value || typeof value !== 'object' || value instanceof Uint8Array || value instanceof ArrayBuffer) return false;
-	if (isAudacityBlob(value)) return omitted.has(value);
-	return Object.values(value).some(entry => containsOmittedBlob(entry, omitted));
+	return isAudacityBlob(value) ? omitted.has(value) : Object.values(value).some(entry => containsOmittedBlob(entry, omitted));
 }

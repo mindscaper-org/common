@@ -267,8 +267,7 @@ function errorCode(error: unknown) {
 
 function chunkBytes(chunk: unknown): Buffer {
 	if (Buffer.isBuffer(chunk)) return chunk;
-	if (chunk instanceof Uint8Array) return Buffer.from(chunk.buffer, chunk.byteOffset, chunk.byteLength);
-	return Buffer.from(String(chunk));
+	return chunk instanceof Uint8Array ? Buffer.from(chunk.buffer, chunk.byteOffset, chunk.byteLength) : Buffer.from(String(chunk));
 }
 
 function boundedTextOutput(

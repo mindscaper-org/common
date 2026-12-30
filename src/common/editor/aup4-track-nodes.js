@@ -251,8 +251,7 @@ function createWaveClipNode(project, clip, channel, channelBlocks, rate, project
 		if (entry.kind !== 'node') return null;
 		if (entry.node?.name === 'waveclip') return OMIT_OPAQUE_CHILD;
 		if (entry.node?.name === 'sequence') return 'sequence';
-		if (entry.node?.name === 'envelope') return 'envelope';
-		return null;
+		return entry.node?.name === 'envelope' ? 'envelope' : null;
 	});
 	return createAudacityXmlNode('waveclip', mergeAttributes(clipAttributes, aup4OpaqueClipAttributesWithoutFades(opaqueClip?.content)), clipContent);
 }
@@ -395,8 +394,7 @@ export function trackChannelCount(project, track, media = createAup4TrackMediaIn
 	// that declares samples it has no blocks for.
 	if (resolvedSource) return 1;
 	const importedChannels = track.opaqueExtensions?.aup4WaveTracks?.length;
-	if (Number.isSafeInteger(importedChannels) && importedChannels > 1) return 2;
-	return 1;
+	return Number.isSafeInteger(importedChannels) && importedChannels > 1 ? 2 : 1;
 }
 
 function trackSampleRate(project, track, projectRate, media) {

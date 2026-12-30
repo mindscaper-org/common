@@ -31,8 +31,7 @@ for (const productId of ['soundscaper', 'framescaper']) {
 				querySelector: (selector: string) => selector === '[data-audio-editor]' ? editor : null,
 				querySelectorAll: (selector: string) => {
 					if (selector.includes('menubar')) return [file];
-					if (selector.includes('menuitem') && menuMounted) return [importItem];
-					return [];
+					return selector.includes('menuitem') && menuMounted ? [importItem] : [];
 				},
 			},
 			setTimeout: (callback: () => void) => {

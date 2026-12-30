@@ -162,6 +162,5 @@ function data(value: object, key: string, name: string): unknown {
 }
 
 function optionalData(value: object, key: string, name: string): unknown {
-	if (!Object.hasOwn(value, key)) return null;
-	return data(value, key, name);
+	return !Object.hasOwn(value, key) ? null : data(value, key, name);
 }

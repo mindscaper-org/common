@@ -98,8 +98,7 @@ export function provisionState() {
 	const actual = currentStamp();
 	if (!expected) return { ready: false, reason: 'no-python' };
 	if (!actual) return { ready: false, reason: 'not-provisioned' };
-	if (JSON.stringify(actual) !== JSON.stringify(expected)) return { ready: false, reason: 'stale' };
-	return { ready: true, reason: 'ready' };
+	return JSON.stringify(actual) !== JSON.stringify(expected) ? { ready: false, reason: 'stale' } : { ready: true, reason: 'ready' };
 }
 
 function expectedStampSafe() {

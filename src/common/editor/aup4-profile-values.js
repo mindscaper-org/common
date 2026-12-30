@@ -32,8 +32,7 @@ export class Aup4Error extends Error {
 
 export function cloneCompatibilityValue(value) {
 	if (value === undefined || value === null) return value;
-	if (typeof structuredClone === 'function') return structuredClone(value);
-	return JSON.parse(JSON.stringify(value));
+	return typeof structuredClone === 'function' ? structuredClone(value) : JSON.parse(JSON.stringify(value));
 }
 
 export function colorIndex(value, fallback) {

@@ -88,8 +88,7 @@ export function createRecordingPreferenceActionFacade(
 ) {
 	const soundActivation = scope.soundActivationPolicyService;
 	const guardedFactoryReset = restricted('audioRecording', () => {
-		if (soundActivation.getSnapshot().preferenceMutationBlocked) return false;
-		return scope.revertFactorySettings();
+		return soundActivation.getSnapshot().preferenceMutationBlocked ? false : scope.revertFactorySettings();
 	});
 	return Object.freeze({
 		update(patch: unknown) {

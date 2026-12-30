@@ -222,8 +222,7 @@ function fadeWeight(frame: number, fadeIn: boolean, fadeOut: boolean) {
 	const fade = ASSISTANCE_DEREVERB_ROOM_FADE_FRAMES;
 	if (fadeIn && frame < fade) return frame / (fade - 1);
 	const fromEnd = ASSISTANCE_DEREVERB_ROOM_CHUNK_FRAMES - 1 - frame;
-	if (fadeOut && fromEnd < fade) return fromEnd / (fade - 1);
-	return 1;
+	return fadeOut && fromEnd < fade ? fromEnd / (fade - 1) : 1;
 }
 
 function validatePlan(value: unknown): DereverbRoomChunkPlanV1 {

@@ -456,13 +456,11 @@ function positiveEvenLimit(value, name) {
 }
 
 function optionalPositiveInteger(value, name) {
-	if (value == null) return null;
-	return positiveSafeInteger(value, name);
+	return value == null ? null : positiveSafeInteger(value, name);
 }
 
 function optionalPositiveExactRate(value, name) {
-	if (value == null) return null;
-	return positiveExactRate(value, name);
+	return value == null ? null : positiveExactRate(value, name);
 }
 
 function positiveExactRate(value, name) {

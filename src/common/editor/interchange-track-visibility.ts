@@ -94,8 +94,7 @@ export function createInterchangeVisibility(
 		contributes,
 		reason: (track: TrackLike): string => {
 			if (track?.type === 'video') {
-				if (track.hidden === true) return 'hidden';
-				return 'not soloed while another video track is';
+				return track.hidden === true ? 'hidden' : 'not soloed while another video track is';
 			}
 			if (graph) {
 				const reason = graph.reason(String(track.id));
@@ -104,8 +103,7 @@ export function createInterchangeVisibility(
 					? 'not soloed while another strip is'
 					: 'routed only through strips that silence it';
 			}
-			if (track?.mute === true && !muteMayOpen('track', String(track.id))) return 'muted';
-			return 'not soloed while another audio track is';
+			return track?.mute === true && !muteMayOpen('track', String(track.id)) ? 'muted' : 'not soloed while another audio track is';
 		},
 	});
 }

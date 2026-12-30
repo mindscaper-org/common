@@ -123,8 +123,7 @@ export function createVideoRetimeOutputCadence(
 		safeSum(sequenceStartFrame, outerFrameCount, 'video retime clip sequence range');
 		const sequenceFrame = frameAt(indexValue).sequenceFrame;
 		const localCell = BigInt(sequenceFrame) - BigInt(sequenceStartFrame);
-		if (localCell < 0n || localCell >= BigInt(outerFrameCount)) return null;
-		return Number(localCell);
+		return localCell < 0n || localCell >= BigInt(outerFrameCount) ? null : Number(localCell);
 	};
 
 	return Object.freeze({

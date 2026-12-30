@@ -93,8 +93,7 @@ export function createTimelineAnnotationClipboardDescriptors(
 		const overlaps = annotation.kind === 'marker'
 			? annotation.timelineStartFrame >= startFrame && annotation.timelineStartFrame < endFrame
 			: annotation.timelineStartFrame < endFrame && annotation.timelineEndFrame > startFrame;
-		if (!selected && (!participating || !overlaps)) return [];
-		return [annotationDescriptor(annotation, startFrame, startBeat)];
+		return !selected && (!participating || !overlaps) ? [] : [annotationDescriptor(annotation, startFrame, startBeat)];
 	}));
 }
 

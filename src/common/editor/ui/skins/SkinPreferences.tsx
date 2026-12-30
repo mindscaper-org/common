@@ -35,13 +35,11 @@ export default function SkinPreferences({ controller, copy, run, savedSkin }: {
 	return <section className="editor-skin-preferences" aria-label={copy.skin}>
 		<h4>{copy.skin}</h4>
 		<SkinCarousel current={effective} copy={copy}>
-			{SKIN_IDS.map((id) => {
-				return <button type="button" key={id} className="editor-skin-choice" data-skin-choice={id}
-					aria-pressed={effective === id} disabled={saving} onClick={() => { select(id); }}>
-					<img className="editor-skin-swatch" src={appearancePreview(id, skin.mode)} alt="" />
-					<span>{name(id)}</span>
-				</button>;
-			})}
+			{SKIN_IDS.map((id) => <button type="button" key={id} className="editor-skin-choice" data-skin-choice={id}
+				aria-pressed={effective === id} disabled={saving} onClick={() => { select(id); }}>
+				<img className="editor-skin-swatch" src={appearancePreview(id, skin.mode)} alt="" />
+				<span>{name(id)}</span>
+			</button>)}
 		</SkinCarousel>
 		{skin.preview !== null && <>
 			<p role="status">{copy.skinPreview?.replace('{skin}', name(skin.preview) ?? skin.preview)}</p>

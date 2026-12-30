@@ -19,8 +19,7 @@ export function activeRackEffects(owner: Readonly<{
 	effectsActive?: boolean;
 	effects?: readonly EngineEffect[];
 }> | null | undefined): readonly EngineEffect[] {
-	if (!owner || owner.effectsActive === false || !Array.isArray(owner.effects)) return [];
-	return owner.effects;
+	return !owner || owner.effectsActive === false || !Array.isArray(owner.effects) ? [] : owner.effects;
 }
 
 export function effectRackMatchesTrack(project: EngineProject | null | undefined, rack: EngineEffectRackLocation, trackId: unknown) {

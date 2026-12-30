@@ -41,8 +41,7 @@ export function audacityTrackRangeSelection(input: AudacityTrackSelectionInput):
 	const focusedIndex = trackIds.indexOf(input.focusedTrackId || '');
 	if (focusedIndex < 0) return Object.freeze([]);
 	const anchorIndex = trackIds.indexOf(input.selectedTrackIds[0] || '');
-	if (anchorIndex < 0) return Object.freeze([trackIds[focusedIndex]]);
-	return anchoredTrackRange(trackIds, anchorIndex, focusedIndex);
+	return anchorIndex < 0 ? Object.freeze([trackIds[focusedIndex]]) : anchoredTrackRange(trackIds, anchorIndex, focusedIndex);
 }
 
 function anchoredTrackRange(trackIds: readonly string[], anchorIndex: number, focusedIndex: number) {

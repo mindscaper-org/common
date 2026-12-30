@@ -97,8 +97,7 @@ function fakePage(dynamic: DynamicScriptFixture) {
 			if (method === 'Debugger.getScriptSource') {
 				return { bytecode: dynamic.bytecode, scriptSource: dynamic.source };
 			}
-			if (method === 'Profiler.takePreciseCoverage') return { result: [] };
-			return {};
+			return method === 'Profiler.takePreciseCoverage' ? { result: [] } : {};
 		},
 		on(event: string, listener: (value: unknown) => void) {
 			if (event === 'Debugger.scriptParsed') parsed = listener;

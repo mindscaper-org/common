@@ -35,8 +35,7 @@ export class DesktopCodecOperationQueue {
 			throw error;
 		}
 		try {
-			if (options.signal?.aborted) return options.refused('cancelled');
-			return await operation(queued);
+			return options.signal?.aborted ? options.refused('cancelled') : await operation(queued);
 		} finally { release(); }
 	}
 

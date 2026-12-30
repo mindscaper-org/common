@@ -18,8 +18,7 @@ export function booleanValue(value, fallback) {
 	if (value === false || value === 0) return false;
 	const text = String(value).trim().toLowerCase();
 	if (text === '1' || text === 'true') return true;
-	if (text === '0' || text === 'false') return false;
-	return fallback;
+	return text === '0' || text === 'false' ? false : fallback;
 }
 export function lastAttribute(node, name, fallback) { return audacityXmlAttributes(node, name).at(-1)?.value ?? fallback; }
 export function sampleFormatName(value) { return Number(value) === 0x00020001 ? 'int16' : Number(value) === 0x00040001 ? 'int24' : Number(value) === 0x0004000f ? 'float32' : 'unknown'; }

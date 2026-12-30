@@ -223,8 +223,7 @@ function normalizeOptionalProgress(value: number | null) {
 
 function clampProgress(value: number) {
 	const number = Number(value);
-	if (!Number.isFinite(number)) return 0;
-	return clampNumber(number, 0, 1);
+	return !Number.isFinite(number) ? 0 : clampNumber(number, 0, 1);
 }
 
 function normalizeLabel(value: string) {

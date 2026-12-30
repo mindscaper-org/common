@@ -280,8 +280,7 @@ function staleBaseScope(session: MainSession, projectSha256: string) {
 	const bridge = scope.soundscaperProjectLibraryDesktop.v1;
 	bridge.readProjectBundle = async (projectId: string) => {
 		const bundle = await session.readProjectBundle(projectId);
-		if (!bundle) return null;
-		return { ...bundle, project: { ...bundle.project, projectRevision: 1, sha256: projectSha256 } };
+		return !bundle ? null : { ...bundle, project: { ...bundle.project, projectRevision: 1, sha256: projectSha256 } };
 	};
 	return scope as Record<string, unknown>;
 }

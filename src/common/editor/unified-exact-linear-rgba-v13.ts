@@ -466,8 +466,7 @@ function blend(backdrop: number, source: number, mode: UnifiedExactLinearBlendMo
 	if (mode === 'darken') return Math.min(backdrop, source);
 	if (mode === 'lighten') return Math.max(backdrop, source);
 	if (mode === 'difference') return Math.abs(backdrop - source);
-	if (mode === 'exclusion') return backdrop + source - 2 * backdrop * source;
-	return source;
+	return mode === 'exclusion' ? backdrop + source - 2 * backdrop * source : source;
 }
 
 function rgbaFrame(value: unknown, name: string) {

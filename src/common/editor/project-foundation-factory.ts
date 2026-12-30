@@ -344,6 +344,5 @@ function dataRecord(value: unknown, name: string) {
 
 function clone<Value>(value: Value) {
 	if (value === undefined || value === null) return value;
-	if (typeof structuredClone === 'function') return structuredClone(value);
-	return JSON.parse(JSON.stringify(value)) as Value;
+	return typeof structuredClone === 'function' ? structuredClone(value) : JSON.parse(JSON.stringify(value)) as Value;
 }

@@ -39,8 +39,7 @@ export function normalizeNyquistRole(value: unknown): 'process' | 'generate' | '
 	const role = String(value || 'prompt').trim().toLowerCase();
 	if (role === 'process' || role === 'effect') return 'process';
 	if (role === 'generate' || role === 'generator') return 'generate';
-	if (role === 'analyze' || role === 'analyzer' || role === 'tool analyze' || role === 'tool-analyze') return 'analyze';
-	return 'prompt';
+	return role === 'analyze' || role === 'analyzer' || role === 'tool analyze' || role === 'tool-analyze' ? 'analyze' : 'prompt';
 }
 
 export function nyquistAudioResultBytes(result: NyquistAudioResult | null | undefined) {

@@ -99,8 +99,7 @@ test('linked video resolver fails closed for missing, replaced, or corrupt locat
 	let revision = 'snapshot_0000000000000001';
 	const resolver = fixtureResolver({
 		async load(_locatorId, { expectedRevision }) {
-			if (!current || expectedRevision && expectedRevision !== revision) return null;
-			return { blob: current, locatorRevision: revision };
+			return !current || expectedRevision && expectedRevision !== revision ? null : { blob: current, locatorRevision: revision };
 		},
 	});
 	await resolver.bind('project-linked-video', source, 'locator_0000000000000001');

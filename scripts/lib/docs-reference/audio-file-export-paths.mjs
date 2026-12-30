@@ -50,6 +50,5 @@ function exportAvailability(id, sd2Id, browser, browserWithoutAac) {
 	if (id === sd2Id) return 'Use Soundscaper Desktop for this export.';
 	if (!browser[id] || !browserWithoutAac[id]) throw new Error(`Audio export format ${id} lacks browser capability evidence.`);
 	if (!browser[id].available) return 'Use Soundscaper Desktop for this export.';
-	if (!browserWithoutAac[id].available) return 'On the web, this export requires a browser with WebCodecs AAC encoding.';
-	return null;
+	return !browserWithoutAac[id].available ? 'On the web, this export requires a browser with WebCodecs AAC encoding.' : null;
 }

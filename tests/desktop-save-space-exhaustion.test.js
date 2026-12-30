@@ -134,8 +134,7 @@ function createFixture({ writeImpl, syncImpl } = {}) {
 				return undefined;
 			},
 			async write(_buffer, _offset, length, position) {
-				if (writeImpl) return writeImpl(length, position);
-				return { bytesWritten: length };
+				return writeImpl ? writeImpl(length, position) : { bytesWritten: length };
 			},
 		}),
 		renameImpl: async (from, to) => { renamed.push([from, to]); },

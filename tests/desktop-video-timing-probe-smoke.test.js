@@ -243,8 +243,7 @@ test('timing probe identifies a revision jump before the first import publicatio
 			querySelector(selector) {
 				if (selector === '[data-audio-editor]') return editor;
 				if (selector === '[data-project-bin-import] button') return importButton;
-				if (selector === '[data-project-id]') return { getAttribute: () => 'project-1' };
-				return null;
+				return selector === '[data-project-id]' ? { getAttribute: () => 'project-1' } : null;
 			},
 			querySelectorAll: () => [],
 		},
@@ -283,8 +282,7 @@ test('timing probe refuses an enabled Import control until readiness reports suc
 		document: {
 			querySelector(selector) {
 				if (selector === '[data-audio-editor]') return editor;
-				if (selector === '[data-project-bin-import] button') return importButton;
-				return null;
+				return selector === '[data-project-bin-import] button' ? importButton : null;
 			},
 			querySelectorAll: () => [],
 		},
@@ -354,8 +352,7 @@ test('timing probe reads a project the desktop path published rather than stored
 			querySelector(selector) {
 				if (selector === '[data-audio-editor]') return editor;
 				if (selector === '[data-project-bin-import] button') return { disabled: false, click() {} };
-				if (selector === '[data-project-id]') return { getAttribute: () => 'project-1' };
-				return null;
+				return selector === '[data-project-id]' ? { getAttribute: () => 'project-1' } : null;
 			},
 			querySelectorAll: () => [],
 		},

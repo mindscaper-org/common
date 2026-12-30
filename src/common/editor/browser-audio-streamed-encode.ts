@@ -183,8 +183,7 @@ function codecSettings(format: Exclude<BrowserAudioFileFormat, 'aac-m4a'>, media
 	if (format === 'mp3') return mp3CodecRateSettings(media);
 	if (format === 'opus') return opusCodecRateSettings(media);
 	if (format === 'flac' || format === 'wavpack') return { compressionLevel: media.compressionLevel! };
-	if (format === 'ogg-vorbis') return { quality: media.quality! };
-	return { bitrateKbps: media.bitRate! };
+	return format === 'ogg-vorbis' ? { quality: media.quality! } : { bitrateKbps: media.bitRate! };
 }
 function defaultSink() {
 	return createTemporaryFileSink(`encoded-audio-${crypto.randomUUID()}.tmp`, {

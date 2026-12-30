@@ -52,8 +52,7 @@ export async function loadWbPlusCoreRuntime(options: Readonly<{
 					try {
 						await runDecoder(executable, [inputPath, outputPath, String(request.maximumOutputBytes)], directory, signal);
 					} catch (error) {
-						if (signal?.aborted) return failed('cancelled', 'AMR-WB+ import was cancelled.');
-						return failed('process-failed', decoderError(error));
+						return signal?.aborted ? failed('cancelled', 'AMR-WB+ import was cancelled.') : failed('process-failed', decoderError(error));
 					}
 					if (signal?.aborted) return failed('cancelled', 'AMR-WB+ import was cancelled.');
 					if (await executableDigest(executable).catch(() => null) !== digest) {

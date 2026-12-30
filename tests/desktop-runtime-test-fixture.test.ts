@@ -24,8 +24,7 @@ const COMPILATION_TESTS = [
 ];
 
 async function temporaryRoot(context: TestContext) {
-	const root = await createTestTempDirectory(context, 'scape-test-runtime-fixture-');
-	return root;
+	return await createTestTempDirectory(context, 'scape-test-runtime-fixture-');
 }
 
 test('only desktop compilation consumers request the shared fixture', () => {

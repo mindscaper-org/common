@@ -107,8 +107,7 @@ async function exactClosure(
 		return true;
 	} catch (error) {
 		if (signal?.aborted) signal.throwIfAborted();
-		if (noEntry(error)) return false;
-		return false;
+		return noEntry(error) ? false : false;
 	}
 }
 
@@ -167,8 +166,7 @@ export function createAssistanceRuntimeInstaller(options: AssistanceRuntimeInsta
 		const current = pending.get(familyId);
 		if (current) return current;
 		const work = bundleFor(familyId).then(async (bundle) => {
-			if (await hasRuntime(bundle) || await cache.verifyArtifact(archivePin(bundle))) return 0;
-			return bundle.archive.byteLength;
+			return await hasRuntime(bundle) || await cache.verifyArtifact(archivePin(bundle)) ? 0 : bundle.archive.byteLength;
 		});
 		pending.set(familyId, work);
 		void work.finally(() => { if (pending.get(familyId) === work) pending.delete(familyId); })

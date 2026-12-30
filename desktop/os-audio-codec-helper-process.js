@@ -399,8 +399,7 @@ function digest(value) { return createHash('sha256').update(value).digest('hex')
 
 function targetForRuntime(platform, arch) {
 	if (platform === 'darwin' && arch === 'arm64') return 'mac-arm64';
-	if (platform === 'win32' && (arch === 'x64' || arch === 'arm64')) return `win-${arch}`;
-	return null;
+	return platform === 'win32' && (arch === 'x64' || arch === 'arm64') ? `win-${arch}` : null;
 }
 
 const parentPort = globalThis.process?.parentPort;

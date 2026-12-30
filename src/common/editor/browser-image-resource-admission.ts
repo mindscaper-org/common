@@ -47,8 +47,7 @@ function encodedCanvas(bytes: Uint8Array, format: ReviewedImageFormat) {
 		}
 	}
 	if (format === 'jpeg') return jpegCanvas(bytes, view);
-	if (format === 'webp') return webpCanvas(bytes, view);
-	return null;
+	return format === 'webp' ? webpCanvas(bytes, view) : null;
 }
 
 // ITU-T T.81 B.2.2 frame headers; segment extents are checked before every read.

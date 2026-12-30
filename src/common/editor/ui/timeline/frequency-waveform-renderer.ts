@@ -155,6 +155,5 @@ function columnAt(x: number, width: number, columnCount: number) {
 }
 
 function finiteOpacity(value: number) {
-	if (!Number.isFinite(value)) return 1;
-	return clampNumber(value, 0, 1);
+	return !Number.isFinite(value) ? 1 : clampNumber(value, 0, 1);
 }

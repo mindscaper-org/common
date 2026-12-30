@@ -180,6 +180,5 @@ function ContrastResult({ report, copy }) {
 }
 
 function formatContrastRms(selection) {
-	if (!selection) return '—';
-	return formatDb(selection.rmsAmplitude === 0 ? -Infinity : selection.rmsDb, 'dBFS');
+	return !selection ? '—' : formatDb(selection.rmsAmplitude === 0 ? -Infinity : selection.rmsDb, 'dBFS');
 }

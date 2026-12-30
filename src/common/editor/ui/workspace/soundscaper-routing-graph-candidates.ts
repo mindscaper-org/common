@@ -287,8 +287,7 @@ export function routingSelectionAddresses(
 	if (selection.kind === 'edge') return [edgeAddress(selection.id)];
 	if (selection.kind === 'track') return stripAddresses({ kind: 'track', id: selection.id });
 	if (selection.kind === 'node') return stripAddresses({ kind: 'mixer-node', id: selection.id });
-	if (selection.kind === 'master') return stripAddresses({ kind: 'master' });
-	return [];
+	return selection.kind === 'master' ? stripAddresses({ kind: 'master' }) : [];
 }
 
 export function routingDeleteSummary(graph: MixerGraphV21, selection: RoutingSelection, copy: SoundscaperRoutingGraphCopy = SOUNDSCAPER_ROUTING_GRAPH_COPY) {
@@ -340,8 +339,7 @@ function defaultEdge(
 
 function semanticEdgeKind(graph: MixerGraphV21, destination: MixerEdgeV21['destination']): MixerEdgeKindV21 {
 	if (destination.kind === 'effect-sidechain') return 'sidechain';
-	if (destination.kind === 'mixer-node' && graph.sends.some(({ id }) => id === destination.id)) return 'send';
-	return 'assignment';
+	return destination.kind === 'mixer-node' && graph.sends.some(({ id }) => id === destination.id) ? 'send' : 'assignment';
 }
 
 export function endpointWidth(
@@ -489,8 +487,7 @@ function stripEqual(left: StripRef, right: StripRef) {
 }
 
 function endpointEqual(left: MixerEndpointV21, right: MixerEndpointV21 | StripRef): boolean {
-	if (left.kind !== right.kind) return false;
-	return left.kind === 'master' || (right.kind !== 'master' && left.id === right.id);
+	return left.kind !== right.kind ? false : left.kind === 'master' || (right.kind !== 'master' && left.id === right.id);
 }
 
 function numberArraysEqual(left: readonly number[], right: readonly number[]) {

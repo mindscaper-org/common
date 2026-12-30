@@ -268,8 +268,7 @@ export function createSoundActivationPolicyService(
 	}
 
 	function readPreferences() {
-		if (pendingPreferences) return pendingPreferences;
-		return readPublishedPreferences();
+		return pendingPreferences ? pendingPreferences : readPublishedPreferences();
 	}
 
 	function readPublishedPreferences() {
@@ -284,8 +283,7 @@ export function createSoundActivationPolicyService(
 			return 'recording-scheduling';
 		}
 		if (state.timedRecording) return 'recording-prepared';
-		if (state.recorder) return 'recording-active';
-		return null;
+		return state.recorder ? 'recording-active' : null;
 	}
 }
 
@@ -381,6 +379,5 @@ function preferencesEqual(
 
 function compareSourceKeys(left: string, right: string): number {
 	if (left < right) return -1;
-	if (left > right) return 1;
-	return 0;
+	return left > right ? 1 : 0;
 }

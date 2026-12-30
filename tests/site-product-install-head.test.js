@@ -289,8 +289,7 @@ class FakeElement {
 		if (tagName && this.tagName !== tagName.toUpperCase()) return false;
 		if (!attribute) return true;
 		const held = this.getAttribute(attribute);
-		if (held === null) return false;
-		return value === undefined || held === value;
+		return held === null ? false : value === undefined || held === value;
 	}
 
 	descendants() {

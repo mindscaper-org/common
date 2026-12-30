@@ -398,8 +398,7 @@ function phaseMessage(copy: Copy, snapshot: LocalAssistanceSnapshot) {
 	if (snapshot.phase === 'accepted') return text(copy, 'localAssistanceAccepted', 'The proposal was accepted.');
 	if (snapshot.phase === 'cancelled') return text(copy, 'localAssistanceCancelled', 'The local operation was cancelled.');
 	if (snapshot.phase === 'error') return snapshot.error || text(copy, 'localAssistanceError', 'The local-assistance operation failed.');
-	if (snapshot.phase === 'unavailable') return unavailableMessage(copy, snapshot.unavailableReason);
-	return null;
+	return snapshot.phase === 'unavailable' ? unavailableMessage(copy, snapshot.unavailableReason) : null;
 }
 
 function unavailableMessage(copy: Copy, reason: LocalAssistanceUiUnavailableReason | null) {

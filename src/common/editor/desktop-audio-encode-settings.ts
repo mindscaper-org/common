@@ -31,8 +31,7 @@ export function encodeDesktopAudioSettings(format: DesktopAudioCodecFormat, medi
 	if (format === 'wavpack') return Object.freeze({ compressionLevel: Number(media.compressionLevel) });
 	if (format === 'ogg-vorbis') return Object.freeze({ quality: Number(media.quality) });
 	if (format === 'mp3') return mp3CodecRateSettings(media);
-	if (format === 'opus') return opusCodecRateSettings(media);
-	return Object.freeze({ bitrateKbps: Number(media.bitRate) });
+	return format === 'opus' ? opusCodecRateSettings(media) : Object.freeze({ bitrateKbps: Number(media.bitRate) });
 }
 
 export function normalizeDesktopAudioEncoding(format: DesktopAudioCodecFormat, settings: DesktopAudioCodecRuntimeSettings,

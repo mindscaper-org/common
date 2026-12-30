@@ -52,8 +52,7 @@ export function parseTrackSampleRate(value) {
 export function applyTrackRateDialog({ trackId, value, run, setRate }) {
 	if (!trackId) return TRACK_RATE_DIALOG_MISSING_TRACK;
 	const sampleRate = parseTrackSampleRate(value);
-	if (sampleRate === null) return TRACK_RATE_DIALOG_INVALID_RATE;
-	return run(() => setRate(trackId, sampleRate));
+	return sampleRate === null ? TRACK_RATE_DIALOG_INVALID_RATE : run(() => setRate(trackId, sampleRate));
 }
 
 export function aup4CompatibilityItems(report) {
@@ -114,8 +113,7 @@ export function formatAup4CompatibilityScope(scope) {
 
 export function compatibilityCount(value, items = [], disposition = '') {
 	const count = Number(value);
-	if (Number.isSafeInteger(count) && count >= 0) return count;
-	return items.filter((item) => item?.disposition === disposition).length;
+	return Number.isSafeInteger(count) && count >= 0 ? count : items.filter((item) => item?.disposition === disposition).length;
 }
 
 export function recordingOffsetSources(snapshot, copy) {

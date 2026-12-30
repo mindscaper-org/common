@@ -49,6 +49,5 @@ export function resolveSelectedTimelineVideoAuthority<Clip, Track>(
 	if (clip == null || !options.isVideoClip(clip)
 		|| options.admitTargetClip?.(clip) === false) return null;
 	const owners = options.owningTracksForClipId(clipId);
-	if (owners === null || owners.length !== 1) return null;
-	return Object.freeze({ clipId, clip, track: owners[0]! });
+	return owners === null || owners.length !== 1 ? null : Object.freeze({ clipId, clip, track: owners[0]! });
 }

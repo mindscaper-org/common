@@ -65,8 +65,7 @@ export function intersect(outer: Window | null, inner: Window): Window | null {
 	const end = outer?.end === null || outer?.end === undefined
 		? inner.end
 		: inner.end === null ? outer.end : Math.min(outer.end, inner.end);
-	if (end !== null && end <= start) return null;
-	return { start, end };
+	return end !== null && end <= start ? null : { start, end };
 }
 
 export function timeUnit(value: string | null): DawprojectTimeUnit | null {

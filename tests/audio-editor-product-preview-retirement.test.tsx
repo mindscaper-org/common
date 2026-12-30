@@ -72,9 +72,7 @@ test('native preview can draw after a new programme effect session fails to open
 	const requestFrame = () => { if (render.mayRender()) nativeDraws++; };
 	let retireVisualSession = () => Promise.resolve();
 	const joinSession = () => retireVisualSession();
-	bindProductVideoVisualPreviewRuntime(owner, createProductVideoVisualPreviewRuntime(async () => {
-		return ++factories === 1 ? session(async () => undefined) : opening.promise;
-	}));
+	bindProductVideoVisualPreviewRuntime(owner, createProductVideoVisualPreviewRuntime(async () => ++factories === 1 ? session(async () => undefined) : opening.promise));
 	function View() {
 		render = useVideoPreviewRenderLifetime({ canvasRef, compositorRef, create, joinSession, requestFrame,
 			onReady() {}, onFailure() {}, onContextLost() {}, onRetire() {} });

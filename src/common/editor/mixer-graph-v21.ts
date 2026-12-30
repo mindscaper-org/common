@@ -361,8 +361,7 @@ function stripKey(strip: StripRef) {
 
 function destinationKey(destination: MixerEdgeV21['destination']) {
 	if (destination.kind === 'effect-sidechain') return stripKey(destination.strip)
-	if (destination.kind === 'output') return null
-	return mixerEndpointKeyV21(destination)
+	return destination.kind === 'output' ? null : mixerEndpointKeyV21(destination);
 }
 
 function effectId(effect: { readonly id?: unknown }) {
@@ -396,8 +395,7 @@ export function validateMixerGraphV21(
 	}
 	const existingStrip = (strip: StripRef) => {
 		if (strip.kind === 'track') return trackIds.has(strip.id)
-		if (strip.kind === 'mixer-node') return nodeById.has(strip.id)
-		return true
+		return strip.kind === 'mixer-node' ? nodeById.has(strip.id) : true;
 	}
 	const effectsForStrip = (strip: StripRef): readonly { readonly id?: unknown }[] => {
 		if (strip.kind === 'track') return context.audioTracks.find((track) => track.id === strip.id)?.effects ?? []
@@ -586,8 +584,7 @@ export function defaultMixerChannelMapV21(
 	const destinationWidth = normalizePositiveInteger(destinationChannels, 'destinationChannels')
 	return Object.freeze(Array.from({ length: destinationWidth }, (_value, index) => {
 		if (index < sourceWidth) return index
-		if (sourceWidth === 1 && index === 1) return 0
-		return -1
+		return sourceWidth === 1 && index === 1 ? 0 : -1;
 	}))
 }
 

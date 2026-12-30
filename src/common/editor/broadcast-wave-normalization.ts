@@ -59,8 +59,7 @@ export function validDate(value: string) {
 export function validTime(value: string) {
 	if (!value) return true;
 	const match = /^(\d{2})[\x20-\x7e](\d{2})[\x20-\x7e](\d{2})$/u.exec(value);
-	if (!match) return false;
-	return Number(match[1]) <= 23 && Number(match[2]) <= 59 && Number(match[3]) <= 59;
+	return !match ? false : Number(match[1]) <= 23 && Number(match[2]) <= 59 && Number(match[3]) <= 59;
 }
 
 export function normalizeTimeReference(value: string) {

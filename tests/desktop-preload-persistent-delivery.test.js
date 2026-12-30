@@ -15,8 +15,7 @@ test('preload exposes only the closed pathless persistent-delivery UI bridge', a
 	const calls = [];
 	const bridge = await preloadBridge(async (channel, value) => {
 		calls.push({ channel, value });
-		if (channel.endsWith(':root:select')) return { grantId: '1'.repeat(48) };
-		return true;
+		return channel.endsWith(':root:select') ? { grantId: '1'.repeat(48) } : true;
 	});
 	const delivery = bridge.v1.persistentDelivery;
 	assert.deepEqual(Object.keys(delivery).sort(), [...METHODS].sort());

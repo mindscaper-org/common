@@ -518,8 +518,7 @@ function gainInRange(value, outputIndex) {
 }
 
 function formatGain(value) {
-	if (Object.is(value, -0)) return '0';
-	return Number(value.toFixed(8)).toString();
+	return Object.is(value, -0) ? '0' : Number(value.toFixed(8)).toString();
 }
 
 function normalizeExtension(value) {
@@ -536,8 +535,7 @@ function normalizeMimeType(value) {
 
 function ffmpegSampleFormat(value) {
 	if (value === 'int16') return 's16';
-	if (value === 'float32') return 'flt';
-	return 's32';
+	return value === 'float32' ? 'flt' : 's32';
 }
 
 function deepFreeze(value) {

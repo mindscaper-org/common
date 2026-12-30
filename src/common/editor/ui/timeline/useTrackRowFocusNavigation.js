@@ -18,41 +18,29 @@ export function createTrackRowFocusRouter({
 	onFocusSelectionToolbar,
 	onExtendTrackSelection = /** @type {((index: number) => unknown) | null} */ (null),
 }) {
-	const focusAfterTrack = () => {
-		return focusTrackRowNeighbor(trackIndex, trackCount, 1, onFocusTrackContainer)
-			|| onFocusSelectionToolbar();
-	};
-	const focusBeforeTrack = () => {
-		return focusTrackRowNeighbor(trackIndex, trackCount, -1, (previousTrack) => {
-			if (hasTrackRuler && onFocusTrackRuler(previousTrack)) return true;
-			if (onFocusTrackClip(previousTrack, true)) return true;
-			if (onFocusTrackPanelControl(previousTrack, true)) return true;
-			return onFocusTrackContainer(previousTrack);
-		}) || onFocusTimelineRuler();
-	};
+	const focusAfterTrack = () => focusTrackRowNeighbor(trackIndex, trackCount, 1, onFocusTrackContainer)
+		|| onFocusSelectionToolbar();
+	const focusBeforeTrack = () => focusTrackRowNeighbor(trackIndex, trackCount, -1, (previousTrack) => {
+		if (hasTrackRuler && onFocusTrackRuler(previousTrack)) return true;
+		if (onFocusTrackClip(previousTrack, true)) return true;
+		if (onFocusTrackPanelControl(previousTrack, true)) return true;
+		return onFocusTrackContainer(previousTrack);
+	}) || onFocusTimelineRuler();
 	const focusAfterPanel = () => {
 		if (onFocusTrackClip(trackIndex)) return true;
-		if (hasTrackRuler) return onFocusTrackRuler(trackIndex);
-		return focusAfterTrack();
+		return hasTrackRuler ? onFocusTrackRuler(trackIndex) : focusAfterTrack();
 	};
 	const focusBeforeRuler = () => {
 		if (onFocusTrackClip(trackIndex, true)) return true;
-		if (onFocusTrackPanelControl(trackIndex, true)) return true;
-		return onFocusTrackContainer(trackIndex);
+		return onFocusTrackPanelControl(trackIndex, true) ? true : onFocusTrackContainer(trackIndex);
 	};
-	const focusPanelVertical = (direction) => {
-		return focusTrackRowNeighbor(trackIndex, trackCount, direction === 'down' ? 1 : -1, onFocusTrackPanelControl);
-	};
-	const focusTrackVertical = (direction, extend = false) => {
-		return focusTrackRowNeighbor(trackIndex, trackCount, direction, (targetIndex) => {
-			if (!onFocusTrackContainer(targetIndex)) return false;
-			if (extend) onExtendTrackSelection?.(targetIndex);
-			return true;
-		});
-	};
-	const focusRulerVertical = (direction) => {
-		return focusTrackRowNeighbor(trackIndex, trackCount, direction === 'down' ? 1 : -1, onFocusTrackRuler);
-	};
+	const focusPanelVertical = (direction) => focusTrackRowNeighbor(trackIndex, trackCount, direction === 'down' ? 1 : -1, onFocusTrackPanelControl);
+	const focusTrackVertical = (direction, extend = false) => focusTrackRowNeighbor(trackIndex, trackCount, direction, (targetIndex) => {
+		if (!onFocusTrackContainer(targetIndex)) return false;
+		if (extend) onExtendTrackSelection?.(targetIndex);
+		return true;
+	});
+	const focusRulerVertical = (direction) => focusTrackRowNeighbor(trackIndex, trackCount, direction === 'down' ? 1 : -1, onFocusTrackRuler);
 
 	return {
 		focusAfterPanel,

@@ -25,8 +25,7 @@ function createRuntime() {
 			if (name === 'getProject') return () => ({ sampleRate: 48_000 });
 			if (name === 'projectDurationFrames' || name === 'editorTimelineDurationFrames') return () => 100;
 			if (name === 'AUDIO_EDITOR_SAMPLE_RATE') return 44_100;
-			if (name === 'publishDocumentSnapshot') return () => { publishes += 1; };
-			return callable;
+			return name === 'publishDocumentSnapshot' ? () => { publishes += 1; } : callable;
 		},
 	}) as unknown as TransportServiceRuntime;
 	return { runtime, state, publishes: () => publishes };

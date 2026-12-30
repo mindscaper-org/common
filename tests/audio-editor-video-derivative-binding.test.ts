@@ -341,10 +341,7 @@ function createFixture(backend: 'memory' | 'indexeddb', suffix: string) {
 		store,
 		records(storeName: string): Record<string, unknown>[] {
 			if (indexedDB) return indexedDB.records(databaseName, storeName);
-			if (storeName === VIDEO_DERIVATIVE_STORE_NAME) {
-				return [...store.memory.videoDerivatives.values()] as Record<string, unknown>[];
-			}
-			return [];
+			return storeName === VIDEO_DERIVATIVE_STORE_NAME ? [...store.memory.videoDerivatives.values()] as Record<string, unknown>[] : [];
 		},
 		seedMediaAsset(sourceId: string, record: Record<string, unknown>) {
 			if (indexedDB) indexedDB.seedRecord(databaseName, 'mediaAssets', record);

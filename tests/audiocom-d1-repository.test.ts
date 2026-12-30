@@ -21,25 +21,25 @@ class SqliteD1Statement implements D1PreparedStatementLike {
 	readonly #statement: StatementSync;
 	readonly #values: readonly unknown[];
 
-	public constructor(statement: StatementSync, values: readonly unknown[] = []) {
+	constructor(statement: StatementSync, values: readonly unknown[] = []) {
 		this.#statement = statement;
 		this.#values = values;
 	}
 
-	public bind(...values: unknown[]): D1PreparedStatementLike {
+	bind(...values: unknown[]): D1PreparedStatementLike {
 		return new SqliteD1Statement(this.#statement, values);
 	}
 
-	public first<T = Record<string, unknown>>(): Promise<T | null> {
+	first<T = Record<string, unknown>>(): Promise<T | null> {
 		const row = this.#statement.get(...this.#values.map(sqlValue));
 		return Promise.resolve(row === undefined ? null : row as T);
 	}
 
-	public run() {
+	run() {
 		return Promise.resolve(this.runSync());
 	}
 
-	public runSync(): D1ResultLike {
+	runSync(): D1ResultLike {
 		const result = this.#statement.run(...this.#values.map(sqlValue));
 		return { meta: { changes: Number(result.changes) } };
 	}
@@ -48,15 +48,15 @@ class SqliteD1Statement implements D1PreparedStatementLike {
 class SqliteD1Database implements D1DatabaseLike {
 	readonly #database: DatabaseSync;
 
-	public constructor(database: DatabaseSync) {
+	constructor(database: DatabaseSync) {
 		this.#database = database;
 	}
 
-	public prepare(query: string): D1PreparedStatementLike {
+	prepare(query: string): D1PreparedStatementLike {
 		return new SqliteD1Statement(this.#database.prepare(query));
 	}
 
-	public batch(statements: D1PreparedStatementLike[]): Promise<D1ResultLike[]> {
+	batch(statements: D1PreparedStatementLike[]): Promise<D1ResultLike[]> {
 		this.#database.exec('BEGIN IMMEDIATE');
 		try {
 			const results = statements.map((statement) => {
@@ -71,7 +71,7 @@ class SqliteD1Database implements D1DatabaseLike {
 		}
 	}
 
-	public withSession(): D1DatabaseSessionLike {
+	withSession(): D1DatabaseSessionLike {
 		return this;
 	}
 }

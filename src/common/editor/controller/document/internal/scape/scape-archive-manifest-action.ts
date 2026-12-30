@@ -172,6 +172,5 @@ export async function saveCurrentScapeArchiveManifest(
 		record.manifest,
 		runtime.fileService as Parameters<typeof saveArchiveManifest>[1],
 	);
-	if (saved.cancelled) return Object.freeze({ saved: false, reason: null });
-	return Object.freeze({ saved: true, reason: null });
+	return saved.cancelled ? Object.freeze({ saved: false, reason: null }) : Object.freeze({ saved: true, reason: null });
 }

@@ -103,9 +103,7 @@ export default function EditorDialog({ type, value, onValueChange, trackId, cont
 	// Re-read the clock on every call rather than once per render: a start time
 	// that was still in the future when the dialog painted may have passed by
 	// the time the footer button is pressed.
-	const timedRecordingReady = () => {
-		return timedRecordingDialogRange(value) !== null;
-	};
+	const timedRecordingReady = () => timedRecordingDialogRange(value) !== null;
 	const submitTimedRecording = () => {
 		const range = timedRecordingDialogRange(value);
 		if (!range) return;

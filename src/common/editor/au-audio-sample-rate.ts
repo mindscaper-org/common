@@ -14,6 +14,5 @@ export function inspectAuAudioSampleRate(bytes: Uint8Array): number | null {
 	if (!sampleBytes || offset < 24 || offset > bytes.length || channels < 1 || channels > 64
 		|| sampleRate < 1000 || sampleRate > 1_000_000) return null;
 	const available = bytes.length - offset, dataBytes = declaredBytes === 0xffff_ffff ? available : declaredBytes;
-	if (dataBytes < 1 || dataBytes > available || dataBytes % (channels * sampleBytes) !== 0) return null;
-	return sampleRate;
+	return dataBytes < 1 || dataBytes > available || dataBytes % (channels * sampleBytes) !== 0 ? null : sampleRate;
 }

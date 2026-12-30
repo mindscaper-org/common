@@ -402,8 +402,7 @@ export function createNativeEffectLatencyLedgerV21(options: NativeEffectLatencyL
 			const at = now()
 			state.changes = state.changes.filter((stamp) => at - stamp < stabilityWindowMs)
 			state.changes.push(at)
-			if (state.changes.length > maxChanges) return fault(state, 'latency-unstable')
-			return staged(stage(state), state, 'staged')
+			return state.changes.length > maxChanges ? fault(state, 'latency-unstable') : staged(stage(state), state, 'staged');
 		},
 		setBypassed(instanceId: string, bypassed: boolean): NativeEffectLatencyReportV21 {
 			const state = resolve(instanceId)

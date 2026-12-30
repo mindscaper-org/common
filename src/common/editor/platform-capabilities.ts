@@ -290,8 +290,7 @@ export function createPlatformCapabilitiesSnapshot(
 type UnknownRecord = Readonly<Record<string, unknown>>;
 
 function asRecord(value: unknown): UnknownRecord | null {
-	if ((!isObjectValue(value)) && typeof value !== 'function') return null;
-	return value as UnknownRecord;
+	return (!isObjectValue(value)) && typeof value !== 'function' ? null : value as UnknownRecord;
 }
 
 function property(value: unknown, key: string): unknown {
@@ -364,8 +363,7 @@ function hasMethods(value: unknown, methods: readonly string[]) {
 function normalizeProjectStoreProbe(
 	probe: PlatformProjectStoreProbe | undefined,
 ) {
-	if (probe?.ready !== true || probe.backend !== 'indexeddb' && probe.backend !== 'memory') return null;
-	return probe;
+	return probe?.ready !== true || probe.backend !== 'indexeddb' && probe.backend !== 'memory' ? null : probe;
 }
 
 function supportStatus(evidence: readonly boolean[]): PlatformTierStatus {

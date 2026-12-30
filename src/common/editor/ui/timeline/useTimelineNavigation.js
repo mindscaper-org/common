@@ -52,12 +52,8 @@ export function useTimelineNavigation({
 		})));
 	}, [automationVisibleTrackIds, controller, project?.tracks, showArmControls, visualTrackHeight]);
 
-	const focusTimelineRuler = useCallback(() => {
-		return focusFirst(navigationRootRef.current?.querySelector('[data-ruler-focus]'));
-	}, []);
-	const focusTrackContainer = useCallback((trackIndex) => {
-		return focusFirst(trackNavigationRow(navigationRootRef.current, trackIndex)?.querySelector('.track'));
-	}, []);
+	const focusTimelineRuler = useCallback(() => focusFirst(navigationRootRef.current?.querySelector('[data-ruler-focus]')), []);
+	const focusTrackContainer = useCallback((trackIndex) => focusFirst(trackNavigationRow(navigationRootRef.current, trackIndex)?.querySelector('.track')), []);
 	const focusTrackPanelControl = useCallback((trackIndex, last = false) => {
 		const focusPanel = () => focusPanelControl(
 			trackNavigationRow(navigationRootRef.current, trackIndex)?.querySelector('.track-control-panel'),
@@ -80,9 +76,7 @@ export function useTimelineNavigation({
 		}
 		return focusCandidate(row, '[data-clip-id][role="group"]', last);
 	}, []);
-	const focusTrackRuler = useCallback((trackIndex) => {
-		return focusFirst(trackNavigationRow(navigationRootRef.current, trackIndex)?.querySelector('[data-track-ruler]'));
-	}, []);
+	const focusTrackRuler = useCallback((trackIndex) => focusFirst(trackNavigationRow(navigationRootRef.current, trackIndex)?.querySelector('[data-track-ruler]')), []);
 	const focusSelectionToolbar = useCallback(() => {
 		const editor = navigationRootRef.current?.closest('#kw-audio-editor-design-system');
 		const selectionToolbar = editor?.querySelector('[data-selection-toolbar] .selection-toolbar');

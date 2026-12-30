@@ -75,8 +75,7 @@ export function desktopExportFormatAvailable(
 ) {
 	const canonical = String(format);
 	if (canonical === 'custom-ffmpeg') return false;
-	if (!COMPRESSED.has(canonical)) return true;
-	return capabilities?.formats[canonical]?.available === true;
+	return !COMPRESSED.has(canonical) ? true : capabilities?.formats[canonical]?.available === true;
 }
 
 export function desktopExportFormatReason(

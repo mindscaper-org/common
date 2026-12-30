@@ -269,8 +269,7 @@ function edgeSurvivesCombined(
 	if (detectorEdgeIds.has(edge.id)) return true;
 	const strip = edge.destination.strip;
 	if (strip.kind === 'master') return false;
-	if (strip.kind === 'track') return targetTrackIds.has(strip.id);
-	return nodeIds.has(strip.id);
+	return strip.kind === 'track' ? targetTrackIds.has(strip.id) : nodeIds.has(strip.id);
 }
 
 function reconcileMixRenderRequirementsV21(
@@ -293,8 +292,7 @@ function laneSurvivesMixSnapshot(
 	if (address.kind !== 'strip' && address.kind !== 'effect') return false;
 	const strip = dataRecord(address.strip, 'automation lane strip');
 	if (strip.kind === 'master') return false;
-	if (strip.kind === 'track') return trackIds.has(String(strip.id));
-	return strip.kind === 'mixer-node' && nodeIds.has(String(strip.id));
+	return strip.kind === 'track' ? trackIds.has(String(strip.id)) : strip.kind === 'mixer-node' && nodeIds.has(String(strip.id));
 }
 
 function laneTargetsTrack(value: unknown, trackId: string) {

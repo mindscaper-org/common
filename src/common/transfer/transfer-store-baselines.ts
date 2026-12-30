@@ -236,6 +236,5 @@ export function transferStoreBaselinesPresent(
 	present: ReadonlySet<string> | null,
 	baselines: readonly TransferStoreBaseline[] = TRANSFER_STORE_BASELINES,
 ): readonly TransferStoreBaseline[] {
-	if (!present) return baselines;
-	return Object.freeze(baselines.filter((entry) => present.has(entry.databaseName)));
+	return !present ? baselines : Object.freeze(baselines.filter((entry) => present.has(entry.databaseName)));
 }

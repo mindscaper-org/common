@@ -79,8 +79,7 @@ function createMemoryProjectRepository(projects) {
 	return Object.freeze({
 		async load(projectId, options = {}) {
 			const project = projects.get(projectId);
-			if (!project || (options.revision !== undefined && options.revision !== project.revision)) return null;
-			return structuredClone(project);
+			return !project || (options.revision !== undefined && options.revision !== project.revision) ? null : structuredClone(project);
 		},
 		async saveIfCurrent(expected, project) {
 			if (expected.id !== project.id) throw new Error('Test project CAS cannot change project identity.');

@@ -94,8 +94,7 @@ export function createIntegratedLoudnessPowerMeter(channelCount, sampleRate) {
 			if (histogramCount === 0) {
 				histogramCount += addLoudnessBlock(histogram, ring, Math.min(ringSize, blockSize));
 			}
-			if (histogramCount === 0) return 0;
-			return EBU_POWER_SCALE * histogram.meanPower();
+			return histogramCount === 0 ? 0 : EBU_POWER_SCALE * histogram.meanPower();
 		},
 	};
 }
@@ -151,6 +150,5 @@ function addLoudnessBlock(histogram, ring, validLength) {
 	if (validLength <= 0) return 0;
 	let blockPower = 0;
 	for (let index = 0; index < validLength; index += 1) blockPower += ring[index];
-	if (!(blockPower > 0)) return 0;
-	return histogram.add(blockPower / validLength);
+	return !(blockPower > 0) ? 0 : histogram.add(blockPower / validLength);
 }

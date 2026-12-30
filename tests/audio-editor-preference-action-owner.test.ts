@@ -13,8 +13,7 @@ test('default-view changes persist the preference and update the active view bef
 	const actions = createGroupedEditorActions(new Proxy(runtime, {
 		get(target, name, receiver) {
 			if (name === 'updatePreferences') return (patch: unknown) => { calls.push(['update', patch]); return updated; };
-			if (name === 'setTimelineView') return (view: unknown) => { calls.push(['view', view]); };
-			return Reflect.get(target, name, receiver);
+			return name === 'setTimelineView' ? (view: unknown) => { calls.push(['view', view]); } : Reflect.get(target, name, receiver);
 		},
 	})).preferences;
 	const changed = actions.setDefaultView('spectrogram');

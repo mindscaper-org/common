@@ -28,8 +28,7 @@ export function aafOperationCurve(file: AafObjectTable, object: AafObject, issue
 	const op = aafOperationId(object), parameterId = GAIN.has(op) ? AMPLITUDE : op === PAN ? PAN_VALUE : null;
 	if (!parameterId) return null;
 	const parameter = file.refs(object, 0x0b03).find(param => aafHex(param.properties.get(0x4c01)?.data ?? new Uint8Array()) === parameterId);
-	if (!parameter) return null;
-	return { kind: op === PAN ? 'pan' as const : 'gain' as const, curve: readCurve(file, parameter, issues) };
+	return !parameter ? null : { kind: op === PAN ? 'pan' as const : 'gain' as const, curve: readCurve(file, parameter, issues) };
 }
 
 export function aafDissolveCurves(file: AafObjectTable, transition: AafObject, issues: DeliveryReportItem[]) {

@@ -315,8 +315,7 @@ export function createProjectSaveService<Project extends ProjectSaveSnapshot>(
 			dependencies.prepareSnapshot !== undefined,
 			'project-save',
 		);
-		if (operation) return operation;
-		return state.saveQueue;
+		return operation ? operation : state.saveQueue;
 	}
 
 	function flushCurrentProject(

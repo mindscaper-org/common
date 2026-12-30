@@ -467,8 +467,7 @@ function exactRate(value: unknown): SequenceRationalRate | null {
 	const rate = value as Readonly<Record<string, unknown>>;
 	const num = Number(rate.num);
 	const den = Number(rate.den);
-	if (!Number.isSafeInteger(num) || !Number.isSafeInteger(den) || num <= 0 || den <= 0) return null;
-	return { num, den };
+	return !Number.isSafeInteger(num) || !Number.isSafeInteger(den) || num <= 0 || den <= 0 ? null : { num, den };
 }
 
 /** Nested sequences are named, never inlined: a silent flatten is unrecoverable. */
@@ -497,8 +496,7 @@ function reportNesting(project: Readonly<Record<string, unknown>>, draft: Draft)
 function toTimebase(sampleFrame: number, walk: TrackWalk, context: {
 	sampleRate: number; sequenceRate: SequenceRationalRate;
 }) {
-	if (walk.kind === 'Audio') return sampleFrame;
-	return sequenceFrameAtSample(sampleFrame, context.sequenceRate, context.sampleRate);
+	return walk.kind === 'Audio' ? sampleFrame : sequenceFrameAtSample(sampleFrame, context.sequenceRate, context.sampleRate);
 }
 
 function rationalTime(value: number, rate: number, fractional = false): Record<string, unknown> {

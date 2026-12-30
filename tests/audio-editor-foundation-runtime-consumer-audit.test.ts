@@ -394,8 +394,7 @@ function directBoundaryCalls(
 
 function callName(call: import('typescript').CallExpression) {
 	if (isIdentifier(call.expression)) return call.expression.text;
-	if (isPropertyAccessExpression(call.expression)) return call.expression.name.text;
-	return null;
+	return isPropertyAccessExpression(call.expression) ? call.expression.name.text : null;
 }
 
 function callFirstIdentifier(call: import('typescript').CallExpression) {
@@ -445,8 +444,7 @@ function directTimingReads(node: FunctionLikeDeclaration): readonly { readonly n
 function scriptKind(file: string): ScriptKind {
 	if (/\.tsx$/u.test(file)) return ScriptKind.TSX;
 	if (/\.jsx$/u.test(file)) return ScriptKind.JSX;
-	if (/\.ts$/u.test(file)) return ScriptKind.TS;
-	return ScriptKind.JS;
+	return /\.ts$/u.test(file) ? ScriptKind.TS : ScriptKind.JS;
 }
 
 async function sourceFiles(directory: string) {

@@ -152,8 +152,7 @@ export function routeImageDecoder(requestValue: ImageDecoderRoutingRequest): Ima
 function ffmpegRouteSupports(format: ReviewedImageFormat, topology: ImageTopology) {
 	if (topology === 'single') return FFMPEG_SINGLE_FORMATS.has(format);
 	if (topology === 'animated') return FFMPEG_ANIMATED_FORMATS.has(format);
-	if (topology === 'multipage') return FFMPEG_MULTIPAGE_FORMATS.has(format);
-	return false;
+	return topology === 'multipage' ? FFMPEG_MULTIPAGE_FORMATS.has(format) : false;
 }
 
 function normalizationFor(colour: Exclude<
@@ -162,8 +161,7 @@ function normalizationFor(colour: Exclude<
 >): ImageNormalizationRecipe {
 	if (colour === 'srgb-8-bit') return 'sdr-srgb-rgba8';
 	if (colour === 'standardized-sdr-high-precision') return 'standardized-sdr-to-srgb-rgba8';
-	if (colour === 'icc-sdr') return 'icc-relative-bpc-to-srgb-rgba8';
-	return 'pq-mobius-to-srgb-rgba8';
+	return colour === 'icc-sdr' ? 'icc-relative-bpc-to-srgb-rgba8' : 'pq-mobius-to-srgb-rgba8';
 }
 
 function decoderVerifiedRoutes(value: unknown): ReadonlySet<string> {

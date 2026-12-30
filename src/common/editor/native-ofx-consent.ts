@@ -97,8 +97,7 @@ export function grantOfxScanConsent(record: OfxConsentRecordV1): OfxConsentRecor
 	if (record.state === 'quarantined') {
 		throw new OfxConsentError('A quarantined OFX binary cannot be consented to until it is cleared.');
 	}
-	if (record.state === 'enabled') return record;
-	return next(record, 'consented');
+	return record.state === 'enabled' ? record : next(record, 'consented');
 }
 
 /** Enablement: this specific binary may run. Requires prior scan consent. */

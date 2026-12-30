@@ -17,8 +17,7 @@ const FFMPEG_HEX_COLOR = /^0x[0-9a-f]{6}(?:[0-9a-f]{2})?$/iu;
 const NAMED_COLOR = /^[a-z][a-z0-9_-]*(?:@(?:0(?:\.\d+)?|1(?:\.0+)?))?$/iu;
 
 export function isVideoDeliveryColor(value: unknown): value is string {
-	if (typeof value !== 'string') return false;
-	return HEX_COLOR.test(value) || FFMPEG_HEX_COLOR.test(value) || NAMED_COLOR.test(value);
+	return typeof value !== 'string' ? false : HEX_COLOR.test(value) || FFMPEG_HEX_COLOR.test(value) || NAMED_COLOR.test(value);
 }
 
 /**

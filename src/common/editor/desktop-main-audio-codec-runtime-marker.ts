@@ -17,6 +17,5 @@ export function isDesktopMainAudioCodecRuntime(
 ): value is DesktopMainAudioCodecRuntimeMarker {
 	if ((!isObjectValue(value)) && typeof value !== 'function') return false;
 	const descriptor = Object.getOwnPropertyDescriptor(value, DESKTOP_MAIN_AUDIO_CODEC_RUNTIME_MARKER);
-	if (!isDataPropertyDescriptor(descriptor)) return false;
-	return (descriptor as Readonly<{ value: unknown }>).value === true;
+	return !isDataPropertyDescriptor(descriptor) ? false : (descriptor as Readonly<{ value: unknown }>).value === true;
 }

@@ -211,10 +211,7 @@ export class FakeContext {
 						? { bytecode: 'AGFzbQEAAAA=', scriptSource: '' }
 						: { scriptSource: `source:${parameters?.scriptId}` };
 				}
-				if (method === 'Profiler.takePreciseCoverage') {
-					return { result: page.takeCoverageEntries() };
-				}
-				return {};
+				return method === 'Profiler.takePreciseCoverage' ? { result: page.takeCoverageEntries() } : {};
 			},
 		});
 	}

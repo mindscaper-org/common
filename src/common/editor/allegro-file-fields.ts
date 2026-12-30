@@ -74,8 +74,7 @@ export function allegroPitch(value: string, _previous: number) {
 	if (!match) throw new RangeError(`Invalid Allegro pitch: ${value}.`);
 	const pitchClass = PITCH_CLASSES[match[1].toUpperCase()];
 	const accidental = [...`${match[2]}${match[4]}`.toUpperCase()].reduce((sum, char) => sum + (char === 'S' ? 1 : -1), 0);
-	if (match[3] !== undefined) return (Number(match[3]) + 1) * 12 + pitchClass + accidental;
-	return 12 + pitchClass + accidental;
+	return match[3] !== undefined ? (Number(match[3]) + 1) * 12 + pitchClass + accidental : 12 + pitchClass + accidental;
 }
 
 export function allegroVelocity(value: string) {

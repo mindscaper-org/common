@@ -54,10 +54,7 @@ export async function scanEncodedAudioMarkers(
 			return await scanRiffMarkers(scanSource, Math.min(source.size, directory?.riffEnd ?? payloadBytes + 8), littleEndian, directory);
 		}
 		const formType = ascii(signature, 8, 4);
-		if (container === 'FORM' && (formType === 'AIFF' || formType === 'AIFC')) {
-			return await scanAiffMarkers(scanSource);
-		}
-		return null;
+		return container === 'FORM' && (formType === 'AIFF' || formType === 'AIFC') ? await scanAiffMarkers(scanSource) : null;
 	} catch {
 		signal?.throwIfAborted();
 		return null;
@@ -137,8 +134,7 @@ async function scanAiffMarkers(source: EncodedAudioMarkerScanSource): Promise<En
 	}
 	if (!mark) return null;
 	const markers = parseAiffMarkChunk(mark);
-	if (!markers.length) return null;
-	return Object.freeze({ markers, sampleRate });
+	return !markers.length ? null : Object.freeze({ markers, sampleRate });
 }
 
 /** The COMM sample rate is an 80-bit extended float; anything irregular scans as unknown. */

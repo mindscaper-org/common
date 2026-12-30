@@ -238,8 +238,7 @@ export function normalizeEffectMacroDraft(value, options = {}) {
  * so its settings need the extension.
  */
 function audacityMacroCommand(type) {
-	if (type === 'audacity-noise-reduction') return null;
-	return AUDACITY_EFFECT_MACRO_COMMANDS[type] ?? null;
+	return type === 'audacity-noise-reduction' ? null : AUDACITY_EFFECT_MACRO_COMMANDS[type] ?? null;
 }
 
 /**

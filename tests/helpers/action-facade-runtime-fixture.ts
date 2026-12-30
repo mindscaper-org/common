@@ -88,8 +88,7 @@ export function createActionFacadeRuntime(capability = true): EditorActionRuntim
 			if (name === 'engine' || name === 'analysisService' || name === 'store') {
 				return new Proxy({}, { get: () => callable });
 			}
-			if (name === 'AUDIO_EDITOR_DEFAULT_SHORTCUTS') return {};
-			return callable;
+			return name === 'AUDIO_EDITOR_DEFAULT_SHORTCUTS' ? {} : callable;
 		},
 	});
 	return runtime as unknown as EditorActionRuntime;

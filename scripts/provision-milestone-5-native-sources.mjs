@@ -188,8 +188,7 @@ async function acquireArchive(source, staging) {
 	if (existsSync(retained)) return readFileSync(retained);
 	// GitHub's public release route may fail while its exact asset API works.
 	if (githubReleaseDownload(source.archive.url)) return downloadArchiveWithFetch(source);
-	if (curlExecutable()) return downloadArchiveWithCurl(source, staging);
-	return downloadArchiveWithFetch(source);
+	return curlExecutable() ? downloadArchiveWithCurl(source, staging) : downloadArchiveWithFetch(source);
 }
 
 function downloadArchiveWithCurl(source, staging) {

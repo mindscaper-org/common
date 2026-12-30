@@ -400,8 +400,7 @@ export function describeModelAvailability(
 ): LocalModelAvailability {
 	if (!entry.platforms.includes(context.platform as LocalModelPlatform)) return 'unsupported-platform';
 	if (context.totalMemoryBytes < entry.minimumMemoryBytes) return 'insufficient-memory';
-	if (context.installedModelIds.includes(entry.modelId)) return 'installed';
-	return 'installable';
+	return context.installedModelIds.includes(entry.modelId) ? 'installed' : 'installable';
 }
 
 /** Total digest-pinned download size. */

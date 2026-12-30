@@ -304,8 +304,5 @@ function sourceSettingsText(source: FramescaperCaptureUiSource) {
 	if (settings.width && settings.height) {
 		return `${settings.width} × ${settings.height}${settings.frameRate ? ` · ${settings.frameRate} fps` : ''}`;
 	}
-	if (settings.sampleRate) {
-		return `${settings.sampleRate} Hz${settings.channelCount ? ` · ${settings.channelCount}` : ''}`;
-	}
-	return '';
+	return settings.sampleRate ? `${settings.sampleRate} Hz${settings.channelCount ? ` · ${settings.channelCount}` : ''}` : '';
 }

@@ -193,8 +193,7 @@ export function createStreamingWindowedSincResampler(inputSampleRate, outputSamp
 		}
 		totalOutputFrames += written;
 		pruneHistory();
-		if (written === estimated) return output;
-		return output.map((values) => written === values.length ? values : values.slice(0, written));
+		return written === estimated ? output : output.map((values) => written === values.length ? values : values.slice(0, written));
 	}
 
 	function pruneHistory() {

@@ -173,8 +173,7 @@ async function readRangedBox(reader: VideoTimingDemuxReader, offset: number, end
 		size = Number(bigEndianUnsigned(header, 8, 16));
 		body = offset + 16;
 	} else if (size === 0) size = end - offset;
-	if (!Number.isSafeInteger(size) || size < body - offset || offset + size > end) return null;
-	return { type, body, end: offset + size };
+	return !Number.isSafeInteger(size) || size < body - offset || offset + size > end ? null : { type, body, end: offset + size };
 }
 
 async function readTrack(

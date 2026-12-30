@@ -149,8 +149,7 @@ function boundedPositiveInteger(value: unknown, maximum: number) {
 }
 
 function codecName(value: unknown) {
-	if (typeof value !== 'string') return null;
-	return tag(CODEC_NAMES[value] ?? value);
+	return typeof value !== 'string' ? null : tag(CODEC_NAMES[value] ?? value);
 }
 
 function tag(value: unknown) {

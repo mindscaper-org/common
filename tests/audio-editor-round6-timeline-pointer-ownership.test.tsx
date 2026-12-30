@@ -226,8 +226,7 @@ function pointerEvent(pointerId: number, pointerType: string, clientX: number, c
 		target: { closest: (selector: string) => {
 			if (selector === '[data-clip-id]') return clip;
 			if (selector === '[data-track-lane]') return lane;
-			if (selector === '.clip-header') return {};
-			return null;
+			return selector === '.clip-header' ? {} : null;
 		} }, currentTarget: { setPointerCapture: (id: number) => { captures.push(id); } },
 		preventDefault() {}, stopPropagation() {},
 	};

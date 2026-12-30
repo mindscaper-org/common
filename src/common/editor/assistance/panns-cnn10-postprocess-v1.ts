@@ -229,8 +229,7 @@ function sigmoid(value: number) {
 
 function canonicalProbability(value: number) {
 	if (value <= 0) return 0;
-	if (value >= 1) return 1;
-	return Math.round(value * 1e12) / 1e12;
+	return value >= 1 ? 1 : Math.round(value * 1e12) / 1e12;
 }
 
 function boundedLabel(value: unknown, label: string): string {

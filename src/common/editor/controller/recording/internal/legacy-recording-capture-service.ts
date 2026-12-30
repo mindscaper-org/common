@@ -57,8 +57,7 @@ export function createLegacyRecordingCaptureService(runtime: RecordingCaptureCom
 		let playbackStarted = false;
 		const ownsGeneration = () => scope.generation === state.recordingStartGeneration;
 		const ownsStart = () => {
-			if (!ownsGeneration()) return false;
-			return isCurrentAssertion(() => scope.assertCurrent());
+			return !ownsGeneration() ? false : isCurrentAssertion(() => scope.assertCurrent());
 		};
 		try {
 			scope.assertCurrent();

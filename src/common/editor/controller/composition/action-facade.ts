@@ -504,9 +504,7 @@ export function createGroupedEditorActions(scope: EditorActionRuntime) {
 				const source = state.audacityPreviewSource;
 				return source && 'readSpectrum' in source ? source.readSpectrum?.(...args) ?? null : null;
 			},
-			auditionSelectionParametricEq: (bandId: string | number | null) => {
-				return effectPreviewState.auditionParametricEq(bandId);
-			},
+			auditionSelectionParametricEq: (bandId: string | number | null) => effectPreviewState.auditionParametricEq(bandId),
 			remove: restricted('audioEffects', (scope: AudioEditorCommandPayloads['effect/remove']['scope'], trackId: string | null, effectId: string) => commit({ type: 'effect/remove', scope, trackId, busId: trackId, effectId })),
 			reorder: restricted('audioEffects', (scope: AudioEditorCommandPayloads['effect/remove']['scope'], trackId: string | null, effectId: string, toIndex: number) => commit({ type: 'effect/reorder', scope, trackId, busId: trackId, effectId, toIndex })),
 			copyStack: restricted('audioEffects', copyEffectStack),

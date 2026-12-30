@@ -511,8 +511,7 @@ function calibrationUnavailableReason(
 ): NativeAudioSessionProjection['calibrationUnavailableReason'] {
 	if (session.format.direction !== 'duplex') return 'duplex-required'
 	if (session.state === 'device-lost') return 'device-lost'
-	if (session.state !== 'bound') return 'bind-required'
-	return null
+	return session.state !== 'bound' ? 'bind-required' : null;
 }
 
 function calibrationUnavailableMessage(

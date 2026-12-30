@@ -141,6 +141,5 @@ function writeAscii(view, offset, value) {
 
 function positionWithTotal(frameId, value, metadata) {
 	const total = frameId === 'TRCK' ? metadata.tracksTotal : frameId === 'TPOS' ? metadata.discsTotal : undefined;
-	if (total === undefined || !/^\d+$/.test(value) || !/^\d+$/.test(total)) return value;
-	return `${value}/${total}`;
+	return total === undefined || !/^\d+$/.test(value) || !/^\d+$/.test(total) ? value : `${value}/${total}`;
 }

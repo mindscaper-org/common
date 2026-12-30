@@ -93,8 +93,7 @@ function serializeCatalog(catalog) {
 
 function formatBytes(bytes) {
 	if (bytes >= 1024 ** 3) return `${(bytes / 1024 ** 3).toFixed(2)} GiB`;
-	if (bytes >= 1024 ** 2) return `${(bytes / 1024 ** 2).toFixed(1)} MiB`;
-	return `${bytes} B`;
+	return bytes >= 1024 ** 2 ? `${(bytes / 1024 ** 2).toFixed(1)} MiB` : `${bytes} B`;
 }
 
 async function main() {

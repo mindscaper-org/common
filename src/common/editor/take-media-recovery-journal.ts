@@ -154,12 +154,10 @@ export function transitionTakeMediaPublicationJournal(
 		throw new RangeError('Take media publication event must be media-published or project-committed.');
 	}
 	if (request.event === 'media-published') {
-		if (journal.state === 'published' || journal.state === 'committed') return journal;
-		return freezeJournal(journal, 'published');
+		return journal.state === 'published' || journal.state === 'committed' ? journal : freezeJournal(journal, 'published');
 	}
 	if (journal.state === 'staged') throw new RangeError('Take media journal cannot commit before media publication.');
-	if (journal.state === 'committed') return journal;
-	return freezeJournal(journal, 'committed');
+	return journal.state === 'committed' ? journal : freezeJournal(journal, 'committed');
 }
 
 /** Decide restart recovery without touching storage or project state. */

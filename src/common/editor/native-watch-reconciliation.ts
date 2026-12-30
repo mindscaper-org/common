@@ -214,8 +214,7 @@ export function decideWatchImport(
 	);
 	if (request.importedKeys.has(importKey)) return decision('skip-duplicate', importKey);
 	if (!request.projectOpen) return decision('pending-project-closed', importKey);
-	if (!request.projectWritable) return decision('pending-project-read-only', importKey);
-	return decision('import', importKey);
+	return !request.projectWritable ? decision('pending-project-read-only', importKey) : decision('import', importKey);
 }
 
 /** Whether a decision leaves work waiting for the user rather than discarding it. */
@@ -233,8 +232,7 @@ export function nextWatchReconcileAtMs(
 ) {
 	const scheduled = nonNegativeInteger(lastSweepAtMs, 'lastSweepAtMs')
 		+ NATIVE_WATCH_RECONCILE_INTERVAL_MS;
-	if (eventAtMs === null) return scheduled;
-	return Math.min(scheduled, nonNegativeInteger(eventAtMs, 'eventAtMs'));
+	return eventAtMs === null ? scheduled : Math.min(scheduled, nonNegativeInteger(eventAtMs, 'eventAtMs'));
 }
 
 function state(

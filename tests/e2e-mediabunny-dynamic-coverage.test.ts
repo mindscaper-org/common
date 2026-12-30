@@ -78,8 +78,7 @@ test('first-party mappings inside a vendor worker function invalidate the recipe
 	const injectedLine = lines.findIndex((line) => line.includes('exfiltrateSecrets'));
 	const mappings = lines.map((_, index) => {
 		if (index === injectedLine) return 'ACAA';
-		if (index === injectedLine + 1) return 'ADAA';
-		return 'AAAA';
+		return index === injectedLine + 1 ? 'ADAA' : 'AAAA';
 	}).join(';');
 	assert.throws(
 		() => mediabunnyBlobWorkerSources([descriptor(

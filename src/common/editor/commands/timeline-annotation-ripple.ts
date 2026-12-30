@@ -149,8 +149,7 @@ function contractTimelineAnnotation(
 
 function contractSamplePoint(position: number, range: TimelineAnnotationRippleOperation['sampleRange']) {
 	if (position < range.startFrame) return position;
-	if (position < range.endFrame) return null;
-	return position - (range.endFrame - range.startFrame);
+	return position < range.endFrame ? null : position - (range.endFrame - range.startFrame);
 }
 
 function contractMusicalPoint(

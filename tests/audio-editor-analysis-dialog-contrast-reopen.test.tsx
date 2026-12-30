@@ -64,8 +64,7 @@ for (const [previousFailed, description] of [
 		let captures = 0;
 		const controller = { actions: { analysis: { contrast: async () => {
 			captures++;
-			if (captures === 1) return previousCapture.promise;
-			return { type: 'contrast', foreground: { rmsDb: -12 } };
+			return captures === 1 ? previousCapture.promise : { type: 'contrast', foreground: { rmsDb: -12 } };
 		} } } };
 		const { createRoot } = await import('react-dom/client');
 		const root = createRoot(dom.container as unknown as Element);

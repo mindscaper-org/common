@@ -30,8 +30,7 @@ export function resolveAdmEbuChannelWeights(
 		const metadata = normalizeAdmProjectMetadata(metadataValue as AdmProjectMetadataInput);
 		if (metadata.mode !== 'authored' || metadata.bed.layout !== '7.1') return null;
 		const delivery = authoredAdmDeliveryChannels(metadata);
-		if (delivery.length !== channelCount || delivery.some(({ kind }) => kind !== 'bed')) return null;
-		return CANONICAL_7_1_WEIGHTS;
+		return delivery.length !== channelCount || delivery.some(({ kind }) => kind !== 'bed') ? null : CANONICAL_7_1_WEIGHTS;
 	} catch {
 		return null;
 	}

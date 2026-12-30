@@ -245,12 +245,10 @@ export class FakeElement {
 			const held = name.startsWith('data-')
 				? this.dataset[key]
 				: this.getAttribute(name) ?? (this as Record<string, unknown>)[name];
-			if (held === undefined || held === null) return false;
-			return value === undefined || held === value.replaceAll('"', '');
+			return held === undefined || held === null ? false : value === undefined || held === value.replaceAll('"', '');
 		}
 		const [tag, rest] = selector.split(/(?=\[)/u);
-		if (tag && this.tagName !== tag) return false;
-		return rest === undefined || this.matches(rest);
+		return tag && this.tagName !== tag ? false : rest === undefined || this.matches(rest);
 	}
 
 	querySelector(selector: string): FakeElement | null {

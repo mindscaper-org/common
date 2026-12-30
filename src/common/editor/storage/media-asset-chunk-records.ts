@@ -364,8 +364,7 @@ function hasPersistedChunkEncoding(value: object) {
 }
 
 function cloneValue(value: unknown): unknown {
-	if (typeof globalThis.structuredClone === 'function') return globalThis.structuredClone(value);
-	return value;
+	return typeof globalThis.structuredClone === 'function' ? globalThis.structuredClone(value) : value;
 }
 
 function admitChunkCount(count: number, inventory?: ChunkInventory) {

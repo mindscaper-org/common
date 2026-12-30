@@ -499,15 +499,13 @@ function nodeSelection(node: RoutingLayoutNode): RoutingSelection {
 function nodeSource(node: RoutingLayoutNode): MixerEdgeV21['source'] | null {
 	if (node.kind === 'track') return { kind: 'track', id: node.id };
 	if (node.kind === 'master') return { kind: 'master' };
-	if (node.kind === 'group' || node.kind === 'send' || node.kind === 'cue') return { kind: 'mixer-node', id: node.id };
-	return null;
+	return node.kind === 'group' || node.kind === 'send' || node.kind === 'cue' ? { kind: 'mixer-node', id: node.id } : null;
 }
 
 function selectionKey(selection: RoutingSelection | null) {
 	if (!selection || selection.kind === 'edge') return null;
 	if (selection.kind === 'master') return 'master';
-	if (selection.kind === 'node') return `mixer-node:${selection.id}`;
-	return `${selection.kind}:${selection.id}`;
+	return selection.kind === 'node' ? `mixer-node:${selection.id}` : `${selection.kind}:${selection.id}`;
 }
 
 function edgeHandleStyle(source: RoutingLayoutNode, destination: RoutingLayoutNode, parallelOffset = 0): React.CSSProperties {
@@ -538,8 +536,7 @@ function statusKeyForCommit(kind: RoutingCommitKind): string {
 	if (kind === 'edge-create') return 'connectionAdded';
 	if (kind === 'edge-rewire') return 'connectionRewired';
 	if (kind.endsWith('delete')) return 'routingItemDeleted';
-	if (kind === 'item-create') return 'routingItemAdded';
-	return 'routingUpdated';
+	return kind === 'item-create' ? 'routingItemAdded' : 'routingUpdated';
 }
 
 function fill(template: string, values: Readonly<Record<string, string>>) {

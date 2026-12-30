@@ -247,10 +247,7 @@ export function projectTransferImportStop(
 	if (error instanceof TransferManualImportRefusalError) {
 		return Object.freeze({ code: error.code, index, reason: describeProjectTransferError(error) });
 	}
-	if (signal?.aborted) {
-		return Object.freeze({ code: 'aborted' as const, index, reason: describeProjectTransferError(error) });
-	}
-	return null;
+	return signal?.aborted ? Object.freeze({ code: 'aborted' as const, index, reason: describeProjectTransferError(error) }) : null;
 }
 
 export interface AdmittedProjectTransferExportRequest {

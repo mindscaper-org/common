@@ -45,8 +45,7 @@ export function createPlanarPcmChunkCoalescer(options = {}) {
 
 	function closedError() {
 		if (state === 'aborted') return abortReason;
-		if (state === 'failed') return failure;
-		return new Error('The PCM chunk coalescer is closed.');
+		return state === 'failed' ? failure : new Error('The PCM chunk coalescer is closed.');
 	}
 
 	function fail(error) {

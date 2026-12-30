@@ -163,8 +163,7 @@ function spectrogramWindow(size, value) {
 	const window = Float32Array.from({ length: size }, (_, index) => {
 		const phase = 2 * Math.PI * index / denominator;
 		if (type === 'hann') return 0.5 - 0.5 * Math.cos(phase);
-		if (type === 'blackman') return 0.42 - 0.5 * Math.cos(phase) + 0.08 * Math.cos(phase * 2);
-		return 0.54 - 0.46 * Math.cos(phase);
+		return type === 'blackman' ? 0.42 - 0.5 * Math.cos(phase) + 0.08 * Math.cos(phase * 2) : 0.54 - 0.46 * Math.cos(phase);
 	});
 	const coherentGain = Math.max(Number.EPSILON,
 		window.reduce((sum, coefficient) => sum + coefficient, 0) / size);

@@ -11,8 +11,7 @@ export function midiImportDestinationKey(destination: MidiImportDestination) {
 export function midiImportSelector(previous: MidiImportDestination, event: MidiFileEvent): MidiImportDestination {
 	if (event.status !== 255) return previous;
 	if (event.metaType === 9) return { ...previous, device: event.data };
-	if (event.metaType === 0x21 && event.data.length === 1) return { ...previous, port: event.data[0] };
-	return previous;
+	return event.metaType === 0x21 && event.data.length === 1 ? { ...previous, port: event.data[0] } : previous;
 }
 
 /** Parsed onset summaries avoid guessing whether a same-frame selector preceded a note. */

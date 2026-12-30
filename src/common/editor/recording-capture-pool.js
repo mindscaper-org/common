@@ -117,8 +117,7 @@ export function createRecordingCapturePool(options = {}) {
 		if (disposed) throw new Error('The recording capture pool has been disposed.');
 		if (pending.has(DISPLAY_INPUT_KEY)) return pending.get(DISPLAY_INPUT_KEY);
 		const current = getLiveEntry(DISPLAY_INPUT_KEY, 'display');
-		if (current) return current.stream;
-		return requestAndRetainDisplay(acquireOptions, DISPLAY_INPUT_KEY);
+		return current ? current.stream : requestAndRetainDisplay(acquireOptions, DISPLAY_INPUT_KEY);
 	}
 
 	async function replaceDisplay(acquireOptions = {}) {

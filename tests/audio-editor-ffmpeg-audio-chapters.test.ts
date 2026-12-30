@@ -223,8 +223,7 @@ const runtimeModuleUrl = `data:text/javascript,${encodeURIComponent(`
 `)}`;
 registerHooks({
 	resolve(specifier, context, nextResolve) {
-		if (specifier === '@ffmpeg/ffmpeg') return { url: runtimeModuleUrl, shortCircuit: true };
-		return nextResolve(specifier, context);
+		return specifier === '@ffmpeg/ffmpeg' ? { url: runtimeModuleUrl, shortCircuit: true } : nextResolve(specifier, context);
 	},
 });
 

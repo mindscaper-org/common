@@ -47,8 +47,7 @@ function emptyDependencies(domains) {
 function dependencyCategory(dependencies, source, target) {
 	const entry = dependencies?.[source];
 	if (Array.isArray(entry?.runtime) && entry.runtime.includes(target)) return 'runtime';
-	if (Array.isArray(entry?.typeOnly) && entry.typeOnly.includes(target)) return 'typeOnly';
-	return 'none';
+	return Array.isArray(entry?.typeOnly) && entry.typeOnly.includes(target) ? 'typeOnly' : 'none';
 }
 
 function dependencyPairs(dependencies, domains) {

@@ -179,8 +179,7 @@ export function validateAssistanceOperationRequest(value: unknown): AssistanceOp
 }
 
 function hasOwnSettings(value: unknown) {
-	if (!isNonArrayObject(value)) return false;
-	return Object.hasOwn(value, 'settings');
+	return !isNonArrayObject(value) ? false : Object.hasOwn(value, 'settings');
 }
 
 function validateOperationSettings(

@@ -268,8 +268,7 @@ function normalizeEbuMeterSnapshot(value: unknown): EbuMeterSnapshot | null {
 	const peak = finiteNumber(value.peak);
 	const rms = finiteNumber(value.rms);
 	const dbfs = decibel(value.dbfs);
-	if (peak === null || peak < 0 || rms === null || rms < 0 || dbfs === null) return null;
-	return Object.freeze({ peak, rms, dbfs, loudness });
+	return peak === null || peak < 0 || rms === null || rms < 0 || dbfs === null ? null : Object.freeze({ peak, rms, dbfs, loudness });
 }
 
 function normalizeEbuLoudness(value: unknown): EbuLoudnessValue | null {

@@ -102,8 +102,7 @@ export function createProductWorkspaceApplicationMenuRuntime({
 					project, FRAMESCAPER_PROJECT_SCHEMA_FAMILY,
 				)
 					? framescaperSelectedVisualAuthoringSurfaceId(surface) : null;
-				if (selectedSurface !== null) return openSurface(selectedSurface);
-				return run(() => candidateAuthoringRuntime.run(surface));
+				return selectedSurface !== null ? openSurface(selectedSurface) : run(() => candidateAuthoringRuntime.run(surface));
 			},
 		}),
 		openFramescaperFinishing: (surface: FramescaperFinishingSurface) => openSurface(

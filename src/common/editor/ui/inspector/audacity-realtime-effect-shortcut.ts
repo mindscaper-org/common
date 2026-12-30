@@ -80,6 +80,5 @@ function shortcutDirection(event: RealtimeEffectShortcutEvent, shortcuts: Shortc
 }
 
 function closestCapable(target: EventTarget | null) {
-	if (!target || typeof (target as Partial<ClosestElement>).closest !== 'function') return null;
-	return target as unknown as ClosestElement;
+	return !target || typeof (target as Partial<ClosestElement>).closest !== 'function' ? null : target as unknown as ClosestElement;
 }

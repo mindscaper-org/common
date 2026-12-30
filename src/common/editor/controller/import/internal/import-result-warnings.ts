@@ -30,8 +30,7 @@ export function createImportResultWithWarnings(copy: LegacyPort) {
 			if (isBextMetadataWarning(warning)) {
 				return remember(copy.bextMetadataImportWarning || warning.message, 'bextMetadataImportWarning');
 			}
-			if (typeof warning?.message === 'string') return warning.message;
-			return String(warning?.code || 'WAV metadata warning.');
+			return typeof warning?.message === 'string' ? warning.message : String(warning?.code || 'WAV metadata warning.');
 		}), ...interchangeMessages].filter(Boolean))];
 		return Object.freeze({
 			...result,

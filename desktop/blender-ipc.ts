@@ -35,8 +35,7 @@ export function registerBlenderIpc(options: BlenderIpcOptions): {
 			title: request.live ? 'Connect project to Blender' : 'Export project to Blender',
 			properties: ['openDirectory', 'createDirectory'],
 		});
-		if (selected.canceled || !selected.filePaths[0]) return null;
-		return store.create(owner, selected.filePaths[0], request.live);
+		return selected.canceled || !selected.filePaths[0] ? null : store.create(owner, selected.filePaths[0], request.live);
 	});
 	options.handle(BLENDER_CHANNELS.begin, async (event, value) => store.begin(options.ownerFor(event), validateBlenderBegin(value)));
 	options.handle(BLENDER_CHANNELS.write, async (event, value) => store.write(options.ownerFor(event), validateBlenderWrite(value)));

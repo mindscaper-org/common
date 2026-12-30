@@ -25,8 +25,7 @@ export function timelineSelectedTrackIds(
 	const selected = Array.isArray(trackIds)
 		? trackIds.filter((trackId): trackId is string => isNonEmptyString(trackId))
 		: [];
-	if (selected.length) return new Set(selected);
-	return new Set(isNonEmptyString(focusedTrackId) ? [focusedTrackId] : []);
+	return selected.length ? new Set(selected) : new Set(isNonEmptyString(focusedTrackId) ? [focusedTrackId] : []);
 }
 
 interface SelectionDragLane {

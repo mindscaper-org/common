@@ -328,10 +328,7 @@ function transferStop(
 	if (error instanceof Error && error.name === 'ProjectTransferProtocolError' && typeof code === 'string') {
 		return Object.freeze({ code, reason: describeTransferError(error) });
 	}
-	if (signal?.aborted) {
-		return Object.freeze({ code: 'ABORTED', reason: describeTransferError(error) });
-	}
-	return null;
+	return signal?.aborted ? Object.freeze({ code: 'ABORTED', reason: describeTransferError(error) }) : null;
 }
 
 export interface ReceiveTransferArchivesOptions extends TransferChannelOptions {

@@ -29,8 +29,7 @@ export async function nativeOggFlacAdmission(file: Blob, options: Readonly<{
 	const maximumFrames = Math.floor(MAXIMUM_PCM_BYTES / (channelCount * 4));
 	if (sampleRate < 8000 || sampleRate > 192_000 || declaredFrames > maximumFrames) return null;
 	const frameCount = declaredFrames || await streamedOggFlacFrameCount(file, bytes, { sampleRate, channelCount, maximumFrames }, options.signal);
-	if (frameCount < 1) return null;
-	return Object.freeze({ sampleRate, channelCount, frameCount });
+	return frameCount < 1 ? null : Object.freeze({ sampleRate, channelCount, frameCount });
 }
 
 /** Do not publish a native decode that differs from the bounded, declared source geometry. */

@@ -150,8 +150,7 @@ function applyUnfedBusFallback(widths: Map<string, number>, fallback: number) {
 
 function supportedChannelCount(value: unknown) {
 	const channelCount = Number(value);
-	if (!isSafeIntegerInRange(channelCount, 1)) return 0;
-	return Math.min(channelCount, MAX_WEB_AUDIO_CHANNELS);
+	return !isSafeIntegerInRange(channelCount, 1) ? 0 : Math.min(channelCount, MAX_WEB_AUDIO_CHANNELS);
 }
 
 function normalizedId(value: unknown) {

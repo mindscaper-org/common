@@ -22,8 +22,7 @@ export function createTransportActionGroup({ controller, controllerActions, proj
 		pause: controllerActions.transport.playPause,
 		playStop: async () => {
 			if (recording()) return controllerActions.recording.stop();
-			if (!playing()) return controllerActions.transport.playPause();
-			return controllerActions.transport.stop();
+			return !playing() ? controllerActions.transport.playPause() : controllerActions.transport.stop();
 		},
 		playFromCursor: () => {
 			if (playing()) return controllerActions.transport.playPause();

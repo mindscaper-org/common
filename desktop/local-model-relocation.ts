@@ -92,8 +92,7 @@ async function assertAbsent(path: string) {
 
 function validOwnedFile(directory: typeof STORE_DIRECTORIES[number], name: string) {
 	if (directory === 'blobs') return BLOB_NAME_PATTERN.test(name);
-	if (directory === 'manifests') return MODEL_MANIFEST_PATTERN.test(name);
-	return PARTIAL_NAME_PATTERN.test(name);
+	return directory === 'manifests' ? MODEL_MANIFEST_PATTERN.test(name) : PARTIAL_NAME_PATTERN.test(name);
 }
 
 async function authenticateStoreSnapshot(store: FileLocalModelStore): Promise<StoreSnapshot> {

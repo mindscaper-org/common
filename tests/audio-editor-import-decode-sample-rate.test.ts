@@ -21,8 +21,7 @@ class RealtimeContextStub {
 
 	async decodeAudioData(encoded: ArrayBuffer): Promise<DecodedStub> {
 		this.decoded.push(encoded);
-		if (this.stalls) return new Promise(() => {});
-		return { sampleRate: this.sampleRate, length: 8 };
+		return this.stalls ? new Promise(() => {}) : { sampleRate: this.sampleRate, length: 8 };
 	}
 
 	async close() { this.state = 'closed'; }

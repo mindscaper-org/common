@@ -158,8 +158,7 @@ export function recoverNativeQueueRecord(
 	if (blockCode !== null) {
 		return applyNativeQueueTransition(record, { kind: 'block', code: blockCode }, timestamp);
 	}
-	if (record.state === 'paused') return unchanged(record);
-	return requeueForRecovery(record, revalidation, timestamp);
+	return record.state === 'paused' ? unchanged(record) : requeueForRecovery(record, revalidation, timestamp);
 }
 
 function firstBlockCode(revalidation: NativeQueueRevalidationV1): NativeQueueBlockCode | null {
@@ -168,8 +167,7 @@ function firstBlockCode(revalidation: NativeQueueRevalidationV1): NativeQueueBlo
 	if (!revalidation.planFingerprintMatches) return 'plan-fingerprint-changed';
 	if (!revalidation.inputFingerprintsMatch) return 'input-fingerprint-changed';
 	if (!revalidation.helperBuildMatches) return 'helper-build-changed';
-	if (!revalidation.scratchIdentityMatches) return 'scratch-identity-changed';
-	return null;
+	return !revalidation.scratchIdentityMatches ? 'scratch-identity-changed' : null;
 }
 
 /**

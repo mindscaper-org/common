@@ -35,10 +35,7 @@ const ELECTRON_HEADERS = Object.freeze({
 
 export function osAudioCodecNativeTargetFor(platform, architecture) {
 	if (platform === 'darwin' && architecture === 'arm64') return 'mac-arm64';
-	if (platform === 'win32' && (architecture === 'x64' || architecture === 'arm64')) {
-		return `win-${architecture}`;
-	}
-	return null;
+	return platform === 'win32' && (architecture === 'x64' || architecture === 'arm64') ? `win-${architecture}` : null;
 }
 
 export async function describeOsAudioCodecNativePayload(location, operations = {}) {

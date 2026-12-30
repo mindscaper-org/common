@@ -261,8 +261,7 @@ export function createFramescaperNativeServicesNodePorts(
 			locator: Readonly<{ locatorId: string; locatorRevision: string }>,
 			owner: object,
 		) => {
-			if (!options.watchLocator) return Promise.resolve(false);
-			return options.watchLocator.release(locator, owner);
+			return !options.watchLocator ? Promise.resolve(false) : options.watchLocator.release(locator, owner);
 		},
 		scratchCleanup,
 		publicationPortFor,

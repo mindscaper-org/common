@@ -77,8 +77,7 @@ export function translationStatus({ source, target }) {
 	if (!provenance) return { status: 'missing-provenance' };
 	if (provenance.operation !== 'translate') return { status: 'wrong-operation' };
 	if (provenance.promptVersion !== 'docs-translate-v1') return { status: 'stale-prompt' };
-	if (provenance.sourceSha256 !== sha256(source)) return { status: 'stale-source' };
-	return { status: 'current' };
+	return provenance.sourceSha256 !== sha256(source) ? { status: 'stale-source' } : { status: 'current' };
 }
 
 export function cacheKey(identity) {

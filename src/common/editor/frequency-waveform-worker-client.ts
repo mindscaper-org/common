@@ -299,8 +299,7 @@ function throwIfAborted(signal?: AbortSignal) {
 }
 
 function abortError(signal?: AbortSignal): Error {
-	if (signal?.reason instanceof Error) return signal.reason;
-	return new DOMException('The operation was aborted.', 'AbortError');
+	return signal?.reason instanceof Error ? signal.reason : new DOMException('The operation was aborted.', 'AbortError');
 }
 
 function yieldToEventLoop(): Promise<void> {

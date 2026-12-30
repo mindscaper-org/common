@@ -63,8 +63,7 @@ export function transcriptCaretWord(root: HTMLElement, words: readonly Transcrip
 		before.setEnd(anchor, selection.anchorOffset);
 		const precedingLength = before.toString().length;
 		if (direction === 'backward' && !precedingLength) return words[index - 1] ?? null;
-		if (direction === 'forward' && precedingLength === span.textContent?.length) return words[index + 1] ?? null;
-		return words[index] ?? null;
+		return direction === 'forward' && precedingLength === span.textContent?.length ? words[index + 1] ?? null : words[index] ?? null;
 	}
 	// Native arrow navigation also places the caret in separator text and at
 	// paragraph boundaries. Find the word on the requested side of that point.

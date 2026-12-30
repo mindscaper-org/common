@@ -116,14 +116,12 @@ function liveTailFrames(type, sampleRate, params) {
 			.map(({ b0, b1, b2, a1, a2 }) => [b0, b1, b2, a1, a2]));
 	}
 	if (type === 'audacity-reverb') return audacityBrowserReverbTailFrames(sampleRate, settings);
-	if (type === 'audacity-filter-curve-eq' || type === 'audacity-graphic-eq') return (settings.filterLength - 1) / 2;
-	return 0;
+	return type === 'audacity-filter-curve-eq' || type === 'audacity-graphic-eq' ? (settings.filterLength - 1) / 2 : 0;
 }
 
 export function liveParamRanges(type) {
 	if (type === 'audacity-echo') return { delaySeconds: [0.001, MAX_LIVE_DELAY_SECONDS], decay: [0, 0.999] };
-	if (type === 'audacity-auto-duck') return { maximumPause: [0, 7] };
-	return {};
+	return type === 'audacity-auto-duck' ? { maximumPause: [0, 7] } : {};
 }
 
 function freezeParamRanges(ranges) {

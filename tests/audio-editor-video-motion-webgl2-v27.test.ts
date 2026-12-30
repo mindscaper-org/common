@@ -56,8 +56,7 @@ test('successful motion admission releases only contexts it owns and only once',
 	const gl = new Proxy({}, { get(_target, key) {
 		if (key === 'getExtension') return (name: string) => name === 'WEBGL_lose_context'
 			? { loseContext() { releases += 1; } } : {};
-		if (key === 'getParameter') return () => 32;
-		return () => ({});
+		return key === 'getParameter' ? () => 32 : () => ({});
 	} });
 	createVideoMotionWebGl2AcceleratorV1(gl).dispose();
 	assert.equal(releases, 0, 'a caller-owned context remains available');

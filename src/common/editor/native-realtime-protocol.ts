@@ -260,6 +260,5 @@ export function asNativeRealtimeError(error: unknown) {
 
 export function describeNativeRealtimeValue(value: unknown) {
 	if (typeof value === 'string') return JSON.stringify(value);
-	if (isObjectValue(value)) return Object.prototype.toString.call(value);
-	return String(value);
+	return isObjectValue(value) ? Object.prototype.toString.call(value) : String(value);
 }

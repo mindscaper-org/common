@@ -36,8 +36,7 @@ function fileIdentity(path: string, admits: (entry: BigIntStats) => boolean = (e
 	} catch {
 		return null;
 	}
-	if (!admits(entry)) return null;
-	return portableNativeChildFileIdentity(nativeChildFileIdentityFromStat(entry));
+	return !admits(entry) ? null : portableNativeChildFileIdentity(nativeChildFileIdentityFromStat(entry));
 }
 
 export function pluginCandidateIdentity(path: string) {

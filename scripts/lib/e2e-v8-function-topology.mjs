@@ -90,8 +90,7 @@ export function validateV8OwnerMultiplicity(entries, owners, scriptId) {
 
 export function isV8FunctionNode(node) {
 	if (ts.isFunctionLike(node)) return true;
-	if (!ts.isClassStaticBlockDeclaration(node)) return false;
-	return staticInitializerMembers(node.parent).length === 1;
+	return !ts.isClassStaticBlockDeclaration(node) ? false : staticInitializerMembers(node.parent).length === 1;
 }
 
 export function v8FunctionStart(node, sourceFile) {
@@ -148,10 +147,7 @@ function v8FunctionNames(node, sourceFile) {
 	if (node.name && !ts.isComputedPropertyName(node.name)) {
 		return nonemptyNames(propertyName(node.name, sourceFile));
 	}
-	if (ts.isFunctionDeclaration(node) && hasModifier(node, ts.SyntaxKind.DefaultKeyword)) {
-		return new Set(['default']);
-	}
-	return null;
+	return ts.isFunctionDeclaration(node) && hasModifier(node, ts.SyntaxKind.DefaultKeyword) ? new Set(['default']) : null;
 }
 
 function propertyName(node, sourceFile) {
@@ -187,8 +183,7 @@ function staticInitializerMembers(node) {
 }
 
 function initializerMemberEnd(member) {
-	if (ts.isPropertyDeclaration(member)) return member.initializer?.end ?? member.name.end;
-	return member.end;
+	return ts.isPropertyDeclaration(member) ? member.initializer?.end ?? member.name.end : member.end;
 }
 
 function contextualSourceBoundaries(sourceFile) {

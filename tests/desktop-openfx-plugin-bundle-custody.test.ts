@@ -125,6 +125,5 @@ function elf(value: string): Buffer {
 }
 
 async function fixture(context: TestContext) {
-	const root = await createTestTempDirectory(context, 'soundscaper-openfx-custody-');
-	return root;
+	return await createTestTempDirectory(context, 'soundscaper-openfx-custody-');
 }

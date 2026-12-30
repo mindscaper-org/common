@@ -359,8 +359,7 @@ export function createSelectionViewService<
 
 	function selectTrackStartToEnd() {
 		const range = selectedTracksTimeRange();
-		if (!range) return null;
-		return setExactSelection(range.startFrame, range.endFrame, trackRangeSelectionDetails()).selection;
+		return !range ? null : setExactSelection(range.startFrame, range.endFrame, trackRangeSelectionDetails()).selection;
 	}
 
 	function selectedTracksTimeRange() {

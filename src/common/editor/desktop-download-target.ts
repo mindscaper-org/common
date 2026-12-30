@@ -31,8 +31,7 @@ export function desktopDownloadTargetForHeaders(headers: Headers): DesktopDownlo
 	if (architecture !== 'x64' && architecture !== 'arm64') return null;
 	if (platform === 'win') return `win-${architecture}.exe`;
 	if (platform === 'linux') return `linux-${architecture}.AppImage`;
-	if (platform === 'mac' && architecture === 'arm64') return 'mac-arm64.pkg';
-	return null;
+	return platform === 'mac' && architecture === 'arm64' ? 'mac-arm64.pkg' : null;
 }
 
 /** Retain a known platform even when the browser withholds the processor architecture. */

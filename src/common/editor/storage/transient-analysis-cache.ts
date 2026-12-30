@@ -214,8 +214,7 @@ export function inspectTransientAnalysisCacheRecord(
 	} catch {
 		return inspection('corrupt', true, null);
 	}
-	if (!sameIdentity(record, expected)) return inspection('stale', true, null);
-	return inspection('hit', false, analysisFromRecord(record));
+	return !sameIdentity(record, expected) ? inspection('stale', true, null) : inspection('hit', false, analysisFromRecord(record));
 }
 
 function normalizeTransientAnalysisIdentity(

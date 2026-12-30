@@ -107,8 +107,7 @@ export const VIDEO_EFFECT_V5_TYPES = Object.freeze(VIDEO_EFFECT_TYPES.slice(0, 6
 
 function plainClone(value) {
 	if (value === undefined || value === null) return value;
-	if (typeof structuredClone === 'function') return structuredClone(value);
-	return JSON.parse(JSON.stringify(value));
+	return typeof structuredClone === 'function' ? structuredClone(value) : JSON.parse(JSON.stringify(value));
 }
 
 function nonEmptyString(value, name) {

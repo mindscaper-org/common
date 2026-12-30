@@ -102,10 +102,7 @@ test('Framescaper projects project placed sound visualizers into exact visual no
 	const node = visual.nodes.find((candidate) => candidate.modelId === 'generator-clip');
 	assert.equal(node?.modelKind, 'sound-visualizer');
 	assert.deepEqual(
-		node.authoredState && 'source' in node.authoredState
-			? node.authoredState.source.kind === 'generator'
-				? node.authoredState.source.generator : null
-			: null,
+		(node.authoredState && 'source' in node.authoredState) && (node.authoredState.source.kind === 'generator') ? node.authoredState.source.generator : null,
 		{ ...generator, sourceIds: ['audio-source'] },
 	);
 	const plan = finalizeFramescaperUnifiedRenderPlan(foundation, 10, visual.nodes);

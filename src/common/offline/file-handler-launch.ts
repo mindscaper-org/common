@@ -218,10 +218,7 @@ async function routeLaunch(
 function launchHandles(params: FileHandlerLaunchParams) {
 	const files = params?.files;
 	if (Array.isArray(files)) return files as readonly unknown[];
-	if (files && typeof files === 'object' && Symbol.iterator in files) {
-		return [...(files as Iterable<unknown>)];
-	}
-	return [];
+	return files && typeof files === 'object' && Symbol.iterator in files ? [...(files as Iterable<unknown>)] : [];
 }
 
 /**

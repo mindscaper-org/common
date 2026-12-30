@@ -59,8 +59,7 @@ export function createAsyncPlanarPcmSinkQueue(sink, options = {}) {
 	}
 
 	function closedError() {
-		if (failure) return failure;
-		return new Error('The PCM sink queue is closed.');
+		return failure ? failure : new Error('The PCM sink queue is closed.');
 	}
 
 	const queue = {
@@ -168,6 +167,5 @@ function normalizeSink(sink) {
 }
 
 function normalizeError(reason, fallbackMessage) {
-	if (reason instanceof Error) return reason;
-	return new Error(isNonEmptyString(reason) ? reason : fallbackMessage);
+	return reason instanceof Error ? reason : new Error(isNonEmptyString(reason) ? reason : fallbackMessage);
 }

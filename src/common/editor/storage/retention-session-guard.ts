@@ -123,8 +123,7 @@ export class RetentionSessionGuard {
 		operation: () => PromiseLike<Value> | Value,
 	): Promise<Readonly<{ admitted: false } | { admitted: true; value: Value }>> {
 		if (!database) return this.#withMemoryAdmission(async () => {
-			if (this.hasOtherMemorySession()) return { admitted: false } as const;
-			return { admitted: true, value: await operation() } as const;
+			return this.hasOtherMemorySession() ? { admitted: false } as const : { admitted: true, value: await operation() } as const;
 		});
 		if (!this.#locks) return { admitted: false };
 		return this.#locks.request(SESSION_ADMISSION_LOCK, { mode: 'exclusive' }, async (lock) => {
@@ -133,8 +132,7 @@ export class RetentionSessionGuard {
 			const other = await transact(database, 'settings', 'readonly', ({ settings }) => (
 				this.hasOtherOrLostSession(settings)
 			));
-			if (other) return { admitted: false } as const;
-			return { admitted: true, value: await operation() } as const;
+			return other ? { admitted: false } as const : { admitted: true, value: await operation() } as const;
 		});
 	}
 

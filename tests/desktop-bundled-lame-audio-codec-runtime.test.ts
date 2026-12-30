@@ -170,8 +170,7 @@ async function requiredRuntime(
 
 function minimumLameBitrate(sampleRate: number, channelCount: number): number {
 	if (sampleRate === 32_000) return channelCount === 1 ? 40 : 48;
-	if (sampleRate === 44_100 && channelCount === 1) return 56;
-	return 64;
+	return sampleRate === 44_100 && channelCount === 1 ? 56 : 64;
 }
 
 async function execute(runtime: DesktopAudioCodecProviderRuntime, request: DesktopAudioCodecRequest) {

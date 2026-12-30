@@ -15,8 +15,7 @@ test('ARA preload exposes pathless native operations with private PCM ownership'
 	const bridge = createAraPreloadBridge(async (channel, value) => {
 		calls.push({ channel, value })
 		if (channel === ARA_CHANNELS.start) return { sessionId: 'session-1' }
-		if (channel === ARA_CHANNELS.render) return { startFrame: 0, channels: [rendered] }
-		return true
+		return channel === ARA_CHANNELS.render ? { startFrame: 0, channels: [rendered] } : true;
 	})
 	const session = await bridge.start({ installationId: 'installed-1', source })
 	const input = Float32Array.of(1, 2, 3, 4)

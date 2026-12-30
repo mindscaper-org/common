@@ -246,8 +246,7 @@ function windowDynamics(
 		minimum = Math.min(minimum, envelope[block]);
 		maximum = Math.max(maximum, envelope[block]);
 	}
-	if (!Number.isFinite(minimum) || maximum <= 1e-12) return 0;
-	return quantize(clampNumber((maximum - minimum) / maximum, 0, 1));
+	return !Number.isFinite(minimum) || maximum <= 1e-12 ? 0 : quantize(clampNumber((maximum - minimum) / maximum, 0, 1));
 }
 
 function reviewSourceTimeAuthority(value: unknown) {

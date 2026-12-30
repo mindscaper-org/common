@@ -378,8 +378,7 @@ function highlightExternalInput(
 	if (slotId === 'video') return inputs.video;
 	if (slotId === 'audio') return inputs.audio;
 	if (slotId === 'transcript') return inputs.transcript;
-	if (slotId === 'embeddings') return inputs.embeddings;
-	return null;
+	return slotId === 'embeddings' ? inputs.embeddings : null;
 }
 
 function resolveModelBindings(
@@ -453,8 +452,7 @@ function optionalModelEnabled(stageId: string, settings: AssistanceWorkflowSetti
 
 function shotMode(settings: AssistanceWorkflowSettingsV1) {
 	if (settings.workflowId === 'mark-cuts') return settings.mode;
-	if (settings.workflowId === 'index-video') return settings.shotMode;
-	return 'fast';
+	return settings.workflowId === 'index-video' ? settings.shotMode : 'fast';
 }
 
 function externalReason(slotId: string): LocalAssistanceGuidedPreparationUnavailableReason {

@@ -38,8 +38,7 @@ export default function FramescaperNestedSequenceDialog(props: DialogProps) {
 	const options = useMemo(() => readFramescaperNestedSequenceOptions(project), [project]);
 	const projectId = project && typeof project === 'object' && 'id' in project ? project.id : null;
 	const session = editorProjectEditSessionKey(controller, projectId);
-	if (!options || request.projectSession !== session) return null;
-	return <NestedSequenceDialogForm {...props} options={options} />;
+	return !options || request.projectSession !== session ? null : <NestedSequenceDialogForm {...props} options={options} />;
 }
 
 function NestedSequenceDialogForm({

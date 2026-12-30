@@ -472,8 +472,7 @@ export function createLocalAssistanceGuidedSessionStore(
 function reframeResult(
 	review: LocalAssistanceGuidedReviewedResult,
 ) {
-	if (review.workflowId !== 'reframe') return null;
-	return createLocalAssistanceGuidedReframeDraftV1(reframeOriginal(review));
+	return review.workflowId !== 'reframe' ? null : createLocalAssistanceGuidedReframeDraftV1(reframeOriginal(review));
 }
 
 function reframeOriginal(review: LocalAssistanceGuidedReviewedResult): unknown {
@@ -495,8 +494,7 @@ function openReframeDraft(value: LocalAssistanceGuidedSnapshot) {
 function highlightResult(
 	review: LocalAssistanceGuidedReviewedResult,
 ) {
-	if (review.workflowId !== 'make-highlights') return null;
-	return createLocalAssistanceGuidedHighlightDraftV1(highlightOriginal(review));
+	return review.workflowId !== 'make-highlights' ? null : createLocalAssistanceGuidedHighlightDraftV1(highlightOriginal(review));
 }
 
 function highlightOriginal(review: LocalAssistanceGuidedReviewedResult): unknown {
@@ -520,10 +518,7 @@ function openHighlightDraft(
 function availability(options: Options): LocalAssistanceGuidedUnavailableReason | null {
 	if (!options.bridge?.workflow) return 'workflow-bridge-unavailable';
 	if (!options.bridge.workflow.custody) return 'aggregate-custody-unavailable';
-	if (typeof options.preparation?.prepareGuidedWorkflow !== 'function') {
-		return 'aggregate-preparation-unavailable';
-	}
-	return null;
+	return typeof options.preparation?.prepareGuidedWorkflow !== 'function' ? 'aggregate-preparation-unavailable' : null;
 }
 
 function freezeSnapshot(

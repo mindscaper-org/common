@@ -516,8 +516,7 @@ function bandUsesSlope(type) {
 
 function automationValue(key, value) {
 	if (key === 'enabled') return value ? 1 : 0;
-	if (key === 'type') return Math.max(0, Object.keys(PARAMETRIC_EQ_BAND_COPY).indexOf(value));
-	return Number(value);
+	return key === 'type' ? Math.max(0, Object.keys(PARAMETRIC_EQ_BAND_COPY).indexOf(value)) : Number(value);
 }
 
 function createBandId(effectId, bands) {

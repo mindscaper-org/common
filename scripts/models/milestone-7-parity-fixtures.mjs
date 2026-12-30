@@ -48,10 +48,7 @@ export const MILESTONE_7_PARITY_GENERATORS = Object.freeze({
 
 export function createMilestone7ParityFixture(value) {
 	const generator = validateGenerator(value);
-	if (Object.hasOwn(AUDIO_GENERATORS, generator.id)) {
-		return audioFixture(generator);
-	}
-	return videoFixture(generator);
+	return Object.hasOwn(AUDIO_GENERATORS, generator.id) ? audioFixture(generator) : videoFixture(generator);
 }
 
 function validateGenerator(value) {
@@ -97,8 +94,7 @@ function audioFixture(generator) {
 function audioSample(id, frame, channel) {
 	if (id === 'tiger-dnr-audio-v1') return tigerSample(frame, channel);
 	if (id === 'panns-cnn10-audio-v1') return pannsSample(frame);
-	if (id === 'dereverb-room-audio-v1') return dereverbRoomSample(frame);
-	return beatSample(frame);
+	return id === 'dereverb-room-audio-v1' ? dereverbRoomSample(frame) : beatSample(frame);
 }
 
 function tigerSample(frame, channel) {

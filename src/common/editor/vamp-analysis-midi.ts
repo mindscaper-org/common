@@ -10,8 +10,7 @@ import { isNonBlankString } from '../foundation/scalar-admission.ts';
 export function vampMidiOutputKind(output: Readonly<VampOutputDescriptor>): 'frequency' | 'midi' | null {
 	if (!output.hasDuration || output.sampleType !== 'variable-sample-rate') return null;
 	if (output.id === 'notes' && output.unit === 'Hz') return 'frequency';
-	if (['notes', 'chordnotes'].includes(output.id) && ['MIDI units', 'MIDI note'].includes(output.unit)) return 'midi';
-	return null;
+	return ['notes', 'chordnotes'].includes(output.id) && ['MIDI units', 'MIDI note'].includes(output.unit) ? 'midi' : null;
 }
 
 /** Note positions remain relative to the analyzed selection; the importer owns timeline placement. */

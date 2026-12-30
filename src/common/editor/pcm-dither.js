@@ -34,8 +34,7 @@ export const PCM_ENCODER_DITHER_MODES = Object.freeze([
 /** Resolve an encoder dither option, defaulting to triangular. */
 export function normalizePcmEncoderDither(value) {
 	if (value === false || value === 'none') return 'none';
-	if (value === 'triangular-highpass') return value;
-	return 'triangular';
+	return value === 'triangular-highpass' ? value : 'triangular';
 }
 
 /**
@@ -47,8 +46,7 @@ export function normalizePcmEncoderDither(value) {
  */
 export function pcmDitherNoise(mode, random, channel, state) {
 	if (mode === 'none') return 0;
-	if (mode === 'rectangular') return random() - 0.5;
-	return ditherFromUniforms(mode, random(), random(), channel, state);
+	return mode === 'rectangular' ? random() - 0.5 : ditherFromUniforms(mode, random(), random(), channel, state);
 }
 
 /**

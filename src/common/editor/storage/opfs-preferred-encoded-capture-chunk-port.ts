@@ -153,8 +153,7 @@ export class OpfsPreferredEncodedCaptureChunkPort {
 		if (!selection) return this.#fallback.deleteOwned(token, sourceId);
 		if (selection.sourceId !== sourceId) return false;
 		if (selection.backend === 'chunk-fallback') {
-			if (!await this.#fallback.deleteOwned(token, sourceId)) return false;
-			return this.#values.deleteIfCurrent(selectionKey(token), selection);
+			return !await this.#fallback.deleteOwned(token, sourceId) ? false : this.#values.deleteIfCurrent(selectionKey(token), selection);
 		}
 		const references: OpfsCaptureChunkReference[] = [];
 		for (let index = 0; ; index += 1) {
@@ -251,14 +250,12 @@ export class OpfsPreferredEncodedCaptureChunkPort {
 
 	async #selection(token: string): Promise<CaptureChunkStorageSelection | null> {
 		const value = await this.#values.get(selectionKey(token));
-		if (value === undefined || value === null) return null;
-		return normalizeSelection(value, token);
+		return value === undefined || value === null ? null : normalizeSelection(value, token);
 	}
 
 	async #reference(token: string, index: number): Promise<OpfsCaptureChunkReference | null> {
 		const value = await this.#values.get(referenceKey(token, index));
-		if (value === undefined || value === null) return null;
-		return normalizeReference(value, token, index);
+		return value === undefined || value === null ? null : normalizeReference(value, token, index);
 	}
 
 	async #deleteReference(reference: OpfsCaptureChunkReference): Promise<boolean> {

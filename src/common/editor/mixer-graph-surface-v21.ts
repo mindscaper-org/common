@@ -168,8 +168,7 @@ export function applyMixerSurfaceCommandV21(
 	const graph = normalizeMixerGraphV21(project.mixer);
 	if (command.type === 'mixer/bus-add') return addBus(project, graph, command);
 	if (command.type === 'mixer/bus-update') return updateBus(graph, command);
-	if (command.type === 'mixer/bus-remove') return removeBus(project, graph, command);
-	return updateRoute(project, graph, command);
+	return command.type === 'mixer/bus-remove' ? removeBus(project, graph, command) : updateRoute(project, graph, command);
 }
 
 function addBus(
@@ -447,8 +446,7 @@ function busKind(value: unknown): 'group' | 'send' {
 }
 
 function nullableId(value: unknown, name: string) {
-	if (value === null || value === '') return null;
-	return stableId(value, name);
+	return value === null || value === '' ? null : stableId(value, name);
 }
 
 function stableId(value: unknown, name: string): string {

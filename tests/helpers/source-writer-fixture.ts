@@ -49,8 +49,7 @@ export function sourceWriterFixture(hooks: FixtureHooks) {
 		},
 		async publishStagedMetadata(record: StorageRecord, _stage: unknown, ifAbsent: boolean, expectedSourceToken?: string) {
 			if (ifAbsent) return this.putMetadataIfAbsent(record);
-			if (metadata.get(String(record.id))?.sourceToken !== expectedSourceToken) return false;
-			return this.putMetadata(record).then(() => true);
+			return metadata.get(String(record.id))?.sourceToken !== expectedSourceToken ? false : this.putMetadata(record).then(() => true);
 		},
 		async putDerivedMetadataIfBaseCurrent(record: StorageRecord, expectedBase: StorageRecord) {
 			const currentBase = metadata.get(String(expectedBase.id));

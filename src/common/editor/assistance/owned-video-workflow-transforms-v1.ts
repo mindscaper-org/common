@@ -277,6 +277,5 @@ function boundedOcrSearchText(value: string, index: number) {
 }
 
 function binaryBytes(value: ArrayBuffer | ArrayBufferView): Uint8Array {
-	if (value instanceof ArrayBuffer) return new Uint8Array(value);
-	return byteViewOf(value);
+	return value instanceof ArrayBuffer ? new Uint8Array(value) : byteViewOf(value);
 }

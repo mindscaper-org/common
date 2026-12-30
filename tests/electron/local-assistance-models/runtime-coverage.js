@@ -347,8 +347,7 @@ async function fileIdentity(path, fileSystem) {
 }
 
 async function rawFileSystem() {
-	if (!process.versions.electron) return { lstat, readFile, readdir };
-	return (await import('node:original-fs')).promises;
+	return !process.versions.electron ? { lstat, readFile, readdir } : (await import('node:original-fs')).promises;
 }
 
 async function atomicWrite(path, value) {

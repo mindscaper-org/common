@@ -489,8 +489,7 @@ function cloneRecord(value: FrameTrimDataRecord): FrameTrimDataRecord {
 
 function cloneValue(value: unknown): unknown {
 	if (Array.isArray(value)) return value.map(cloneValue);
-	if (!value || typeof value !== 'object') return value;
-	return cloneRecord(value as FrameTrimDataRecord);
+	return !value || typeof value !== 'object' ? value : cloneRecord(value as FrameTrimDataRecord);
 }
 
 function omitUnchanged(
@@ -532,8 +531,7 @@ function saturatedPositiveBigInt(value: bigint, name: string) {
 
 function clampBigInt(value: bigint, minimum: number, maximum: number) {
 	if (value <= BigInt(minimum)) return minimum;
-	if (value >= BigInt(maximum)) return maximum;
-	return Number(value);
+	return value >= BigInt(maximum) ? maximum : Number(value);
 }
 
 function stretchEdge(value: unknown): FrameCanonicalTrimEdge {

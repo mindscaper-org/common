@@ -210,8 +210,7 @@ test('rendering reuse derives bounded compatibility samples without rescanning s
 	const frameCount = 256;
 	const values = createFixtureArray(frameCount, (frame) => {
 		if (frame === 42) return 1;
-		if (frame === 200) return -0.75;
-		return Math.sin(frame / 9) * 0.25;
+		return frame === 200 ? -0.75 : Math.sin(frame / 9) * 0.25;
 	});
 	let indexedReads = 0;
 	const source = new Proxy(values, {

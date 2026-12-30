@@ -47,8 +47,7 @@ test('encoded pointer, manifest, and runtime wire lengths do not replace decoded
 	const store = new MemoryRuntimeStore();
 	const fetchImpl = encodedFetch(fixture.fetch, (url, decodedBytes) => {
 		if (url.endsWith('/latest.json')) return 2 * 1024 * 1024;
-		if (url.endsWith('/manifest.json')) return decodedBytes + 17;
-		return decodedBytes + 23;
+		return url.endsWith('/manifest.json') ? decodedBytes + 17 : decodedBytes + 23;
 	});
 
 	const result = await installLatestFfmpegRuntime({

@@ -190,8 +190,7 @@ async function exactCandidate(root, parts) {
 	const physical = await realpath(current);
 	if (!isWithin(root, physical)) return null;
 	const details = await stat(physical);
-	if (!details.isFile()) return null;
-	return Object.freeze({ path: physical, identity: fileIdentity(details) });
+	return !details.isFile() ? null : Object.freeze({ path: physical, identity: fileIdentity(details) });
 }
 
 async function uniqueBasenameCandidate(root, fileName, maxEntries) {

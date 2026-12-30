@@ -26,8 +26,7 @@ for (const scenario of ['quota', 'healthy', 'collision'] as const) test(`File Ne
 	const quota = new DOMException('Project storage is full', 'QuotaExceededError');
 	const wrapped = new Proxy(store, { get(target, key) {
 		if (key === 'createProjectIfAbsent') return (...args: Parameters<typeof store.createProjectIfAbsent>) => {
-			if (full) return Promise.reject(quota);
-			return store.createProjectIfAbsent(...args);
+			return full ? Promise.reject(quota) : store.createProjectIfAbsent(...args);
 		};
 		const value: unknown = Reflect.get(target, key, target); return typeof value === 'function' ? value.bind(target) : value;
 	} });

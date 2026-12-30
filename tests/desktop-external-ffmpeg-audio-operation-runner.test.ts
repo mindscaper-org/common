@@ -387,8 +387,7 @@ async function complete(child: FakeChild, outputPath: string | undefined, bytes:
 }
 
 async function temporaryRoot(context: TestContext) {
-	const root = await createTestTempDirectory(context, 'soundscaper-ffmpeg-audio-operation-');
-	return root;
+	return await createTestTempDirectory(context, 'soundscaper-ffmpeg-audio-operation-');
 }
 
 async function assertRemoved(path: string) {

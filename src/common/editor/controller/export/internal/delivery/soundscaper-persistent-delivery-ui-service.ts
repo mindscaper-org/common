@@ -467,8 +467,7 @@ function definedValue(value: unknown, label: string): unknown {
 		}
 		return Object.freeze(value.map((child) => definedValue(child, label)));
 	}
-	if (value && typeof value === 'object') return definedRecord(value, label);
-	return value;
+	return value && typeof value === 'object' ? definedRecord(value, label) : value;
 }
 
 function text(value: unknown, label: string): string {

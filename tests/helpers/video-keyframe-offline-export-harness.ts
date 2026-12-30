@@ -87,8 +87,7 @@ export function harnessDependencies(
 			});
 		}),
 	};
-	const frozen = Object.freeze(dependencies);
-	return frozen;
+	return Object.freeze(dependencies);
 }
 
 export function capturedAssets(

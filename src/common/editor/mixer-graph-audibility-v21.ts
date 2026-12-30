@@ -88,8 +88,7 @@ export function createMixerGraphAudibilityV21(project: unknown, options: Readonl
 		const state = strips.get(key);
 		if (state === undefined) return true;
 		if (state.muted || mutedByVca.has(key)) return false;
-		if (soloed.length === 0) return true;
-		return soloRelated!.has(key);
+		return soloed.length === 0 ? true : soloRelated!.has(key);
 	};
 	const programmeReachable = programmeReachableStrips(programmeTopology, strips.keys(), programmeOutputs,
 		(from, to) => open(from) || preFaderSuccessors.get(from)?.has(to) === true);
@@ -97,15 +96,13 @@ export function createMixerGraphAudibilityV21(project: unknown, options: Readonl
 	return Object.freeze({
 		audibleTrack: (trackId: string) => {
 			const key = `track:${trackId}`;
-			if (!strips.has(key)) return true;
-			return programmeReachable.has(key);
+			return !strips.has(key) ? true : programmeReachable.has(key);
 		},
 		reason: (trackId: string): 'muted' | 'not-soloed' | 'routed-to-silence' => {
 			const key = `track:${trackId}`;
 			const state = strips.get(key);
 			if (state?.muted === true || mutedByVca.has(key)) return 'muted';
-			if (!open(key)) return 'not-soloed';
-			return 'routed-to-silence';
+			return !open(key) ? 'not-soloed' : 'routed-to-silence';
 		},
 	});
 }

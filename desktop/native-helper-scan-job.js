@@ -245,8 +245,7 @@ function describeEntry(path, digest, inspection) {
 function compatibilityFor(status) {
 	if (status === 'ok') return 'compatible';
 	if (status === 'not-a-module') return 'wrong-architecture';
-	if (status === 'no-entry') return 'unsupported-format';
-	return 'malformed';
+	return status === 'no-entry' ? 'unsupported-format' : 'malformed';
 }
 
 function refusal(format, status, detail) {

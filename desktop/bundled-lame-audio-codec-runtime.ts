@@ -377,8 +377,7 @@ function admittedMp3Bitrate(
 ) {
 	const record = settings as Readonly<Record<string, number>>;
 	if (Object.hasOwn(record, 'bitrateKbps')) return bitrateKbps === record.bitrateKbps;
-	if (record.preset === 0) return bitrateKbps === 320;
-	return bitrateKbps === null || bitrateKbps >= 32 && bitrateKbps <= 320;
+	return record.preset === 0 ? bitrateKbps === 320 : bitrateKbps === null || bitrateKbps >= 32 && bitrateKbps <= 320;
 }
 
 class LameRuntimeError extends Error {}

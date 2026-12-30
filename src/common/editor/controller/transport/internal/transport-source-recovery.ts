@@ -11,8 +11,7 @@ export function createTransportSourceRecovery<Project>({
 }>) {
 	let pending: AbortController | null = null;
 	function prepareSources(signal: AbortSignal): boolean | Promise<boolean> {
-		if (!hasMissingTimelineSources()) return true;
-		return recoverOfflineTimelineSources(signal).then(() => !hasMissingTimelineSources());
+		return !hasMissingTimelineSources() ? true : recoverOfflineTimelineSources(signal).then(() => !hasMissingTimelineSources());
 	}
 	return {
 		prepareSources,

@@ -41,8 +41,7 @@ interface Ports {
 function baseKey(event: Pick<KeyEvent, 'code' | 'key'>) {
 	if (event.code?.startsWith('Key')) return event.code.slice(3).toLowerCase();
 	if (event.code === 'BracketLeft') return '[';
-	if (event.code === 'BracketRight') return ']';
-	return event.key.toLowerCase();
+	return event.code === 'BracketRight' ? ']' : event.key.toLowerCase();
 }
 
 /** Keep context keys ahead of global commands; editable fields and menus retain their keys. */

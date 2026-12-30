@@ -154,8 +154,7 @@ export function createVideoProxyFixture(options: VideoProxyFixtureOptions = {}) 
 		},
 		resolveOriginalTiming: (source) => {
 			counters.timingResolutions += 1;
-			if (timingOverride) return timingOverride;
-			return bindOriginalTiming(source);
+			return timingOverride ? timingOverride : bindOriginalTiming(source);
 		},
 		observeOriginal: async (request: Readonly<Record<string, unknown>>) => {
 			counters.originalOpens += 1;
@@ -288,8 +287,7 @@ export function createSplitReadProjectAuthority(
 	let sourceReads = 0;
 	const project = new Proxy(live, { getOwnPropertyDescriptor(target, key) {
 		const descriptor = Reflect.getOwnPropertyDescriptor(target, key);
-		if (key !== 'sources' || !descriptor || ++sourceReads % 2 === 1) return descriptor;
-		return { ...descriptor, value: changedSources };
+		return key !== 'sources' || !descriptor || ++sourceReads % 2 === 1 ? descriptor : { ...descriptor, value: changedSources };
 	} });
 	return createVideoProxyRelationshipAuthority({
 		...fixture.relationshipDependencies, getProject: () => project,

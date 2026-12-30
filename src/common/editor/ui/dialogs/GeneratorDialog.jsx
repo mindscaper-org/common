@@ -456,8 +456,7 @@ function generatorDefaults(type, project) {
 	}
 	// Morse takes its length from the message and the sending speed, so the
 	// shared duration default would only describe a clip it never produces.
-	if (type === 'morse') return { amplitude: 0.8, frequency: 700, text: 'SOS', wordsPerMinute: 20 };
-	return common;
+	return type === 'morse' ? { amplitude: 0.8, frequency: 700, text: 'SOS', wordsPerMinute: 20 } : common;
 }
 
 function generatorLabel(type, copy) {

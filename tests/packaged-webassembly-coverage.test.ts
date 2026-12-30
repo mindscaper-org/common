@@ -110,8 +110,7 @@ test('packaged authentication stays bound to unique immutable prelaunch records'
 });
 
 async function workspace(context: { after(callback: () => Promise<void>): void }) {
-	const root = await createTestTempDirectory(context, 'soundscaper-packaged-wasm-');
-	return root;
+	return await createTestTempDirectory(context, 'soundscaper-packaged-wasm-');
 }
 
 function record(path: string) {

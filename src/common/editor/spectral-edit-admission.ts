@@ -418,8 +418,7 @@ function intrinsicArrayBufferGeometry(input: unknown): Readonly<{
 	try {
 		const byteLength = ARRAY_BUFFER_BYTE_LENGTH_GETTER.call(input);
 		const resizable = ARRAY_BUFFER_RESIZABLE_GETTER?.call(input) ?? false;
-		if (typeof byteLength !== 'number' || typeof resizable !== 'boolean') return null;
-		return { buffer: input, byteLength, resizable };
+		return typeof byteLength !== 'number' || typeof resizable !== 'boolean' ? null : { buffer: input, byteLength, resizable };
 	} catch {
 		return null;
 	}

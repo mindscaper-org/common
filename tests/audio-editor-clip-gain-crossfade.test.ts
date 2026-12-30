@@ -41,8 +41,7 @@ function scheduledValueAt(calls: readonly ParamCall[], time: number) {
 		}
 		if (kind === 'set') return previous[1];
 		const span = at - previous[2];
-		if (span <= 0) return value;
-		return previous[1] + ((value - previous[1]) * (time - previous[2]) / span);
+		return span <= 0 ? value : previous[1] + ((value - previous[1]) * (time - previous[2]) / span);
 	}
 	return previous[1];
 }

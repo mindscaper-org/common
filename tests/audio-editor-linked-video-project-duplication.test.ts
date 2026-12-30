@@ -239,8 +239,7 @@ async function duplicationFixture(
 		load: async (locatorId, { expectedRevision }) => {
 			loads.push(Object.freeze({ locatorId, expectedRevision }));
 			const snapshot = bodies.get(locatorId);
-			if (!snapshot || expectedRevision !== null && expectedRevision !== snapshot.locatorRevision) return null;
-			return snapshot;
+			return !snapshot || expectedRevision !== null && expectedRevision !== snapshot.locatorRevision ? null : snapshot;
 		},
 		release: async (value) => {
 			releases.push(Object.freeze({ ...value }));

@@ -159,8 +159,7 @@ const METADATA_ONLY_ACTION_IDS = new Set([
 
 function sourceStatus(upstreamActionId: string): AudacityShortcutSourceStatus {
 	if (STALE_ACTION_IDS.has(upstreamActionId)) return 'stale';
-	if (METADATA_ONLY_ACTION_IDS.has(upstreamActionId)) return 'metadata-only';
-	return 'live';
+	return METADATA_ONLY_ACTION_IDS.has(upstreamActionId) ? 'metadata-only' : 'live';
 }
 
 function canonicalActionId(upstreamActionId: string): string {

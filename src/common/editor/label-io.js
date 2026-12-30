@@ -45,8 +45,7 @@ export function detectAudioEditorLabelFormat(options = {}) {
 	if (mimeType === 'text/vtt') return 'vtt';
 	const text = stripBom(String(options.text || '')).trimStart();
 	if (/^WEBVTT(?:\s|$)/i.test(text)) return 'vtt';
-	if (/^(?:\d+\s*\r?\n)?\s*\d{1,}:\d{2}:\d{2}[,.]\d{1,3}\s+-->\s+/m.test(text)) return 'srt';
-	return 'txt';
+	return /^(?:\d+\s*\r?\n)?\s*\d{1,}:\d{2}:\d{2}[,.]\d{1,3}\s+-->\s+/m.test(text) ? 'srt' : 'txt';
 }
 
 /**
@@ -91,8 +90,7 @@ export function serializeAudioEditorLabels(labels, options = {}) {
 	const context = createSerializeContext(options, format);
 	const normalized = normalizeLabels(labels, context);
 	if (format === 'txt') return serializeTxt(normalized, context);
-	if (format === 'json') return serializePodcastJson(normalized, context);
-	return serializeTimed(normalized, context, format);
+	return format === 'json' ? serializePodcastJson(normalized, context) : serializeTimed(normalized, context, format);
 }
 
 export function serializeAudacityLabelsTxt(labels, options = {}) {
@@ -507,8 +505,7 @@ function detectAudioEditorLabelExportFormat(options) {
 	const explicit = String(options.format || '').trim().toLowerCase().replace(/^\./, '');
 	if (explicit) return assertExportFormat(explicit);
 	const match = String(options.filename || '').trim().toLowerCase().match(/\.([^.]+)$/);
-	if (match && EXPORT_FORMAT_SET.has(match[1])) return match[1];
-	return detectAudioEditorLabelFormat(options);
+	return match && EXPORT_FORMAT_SET.has(match[1]) ? match[1] : detectAudioEditorLabelFormat(options);
 }
 
 function assertExportFormat(value) {

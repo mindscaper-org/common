@@ -262,8 +262,7 @@ export function inspectInHomeStore(
 ): TransferRuntime['inspectProject'] {
 	return async (input, store, options) => {
 		const home = await transferArchiveHome(inspectProject, input, store, options);
-		if (!home) return inspectProject(input, store, options);
-		return inspectProject(input, home.store, homeArchiveOptions(options, home));
+		return !home ? inspectProject(input, store, options) : inspectProject(input, home.store, homeArchiveOptions(options, home));
 	};
 }
 
@@ -471,8 +470,7 @@ function transferStoreHomes(
  */
 function describeStoreOpenFailure(error: unknown): string {
 	if (error instanceof Error) return error.message || error.name;
-	if (typeof error === 'string' && error) return error;
-	return 'The store could not be opened, for an unreported reason.';
+	return typeof error === 'string' && error ? error : 'The store could not be opened, for an unreported reason.';
 }
 
 async function openStoreHandle(

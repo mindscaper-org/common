@@ -239,8 +239,7 @@ function VideoCompositionDialogSession({
 }
 
 function leavesCompositionDialog(relatedTarget: EventTarget | null) {
-	if (!(relatedTarget instanceof Element)) return true;
-	return relatedTarget.closest('[data-video-composition-dialog]') === null;
+	return !(relatedTarget instanceof Element) ? true : relatedTarget.closest('[data-video-composition-dialog]') === null;
 }
 
 function NumberField({

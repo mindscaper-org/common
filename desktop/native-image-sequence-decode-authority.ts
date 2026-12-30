@@ -123,8 +123,7 @@ export class FramescaperNativeImageSequenceDecodeAuthority {
 		const owner = exactOwner(ownerValue);
 		if (request.operation === 'decode') return this.#decode(owner, request);
 		if (request.operation === 'cancel') return Promise.resolve(this.#cancel(owner, request.requestId));
-		if (request.operation === 'read') return this.#read(owner, request);
-		return this.#release(owner, request.claimId);
+		return request.operation === 'read' ? this.#read(owner, request) : this.#release(owner, request.claimId);
 	}
 
 	async revokeOwner(ownerValue: object) {

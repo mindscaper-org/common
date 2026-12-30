@@ -51,8 +51,7 @@ export function prepareProjectEdgeGeometryV21(
 		isGroup(id: string) { return groupIds.has(id); },
 		admTerminal(source: MixerEdgeV21['source']): Readonly<{ kind: AdmTerminalStripKind; id: string }> | null {
 			if (source.kind === 'track') return Object.freeze({ kind: 'track', id: source.id });
-			if (source.kind !== 'mixer-node') return null;
-			return Object.freeze({ kind: groupIds.has(source.id) ? 'group' : 'send', id: source.id });
+			return source.kind !== 'mixer-node' ? null : Object.freeze({ kind: groupIds.has(source.id) ? 'group' : 'send', id: source.id });
 		},
 	});
 }

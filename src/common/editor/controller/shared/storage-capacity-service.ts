@@ -293,8 +293,7 @@ export function createStorageCapacityService(
 		if (operation === 'recording') return dependencies.copy.storageOperationRecording;
 		if (operation === 'export') return dependencies.copy.storageOperationExport;
 		if (operation === 'effect') return dependencies.copy.storageOperationEffect;
-		if (operation === 'project') return dependencies.copy.storageOperationProject;
-		return dependencies.copy.storageOperationImport;
+		return operation === 'project' ? dependencies.copy.storageOperationProject : dependencies.copy.storageOperationImport;
 	}
 }
 
@@ -313,8 +312,7 @@ function storagePressure(usage: number | null, quota: number | null): StoragePre
 	if (usage === null || quota === null || quota <= 0) return 'unknown';
 	const ratio = usage / quota;
 	if (ratio >= 0.9) return 'critical';
-	if (ratio >= 0.75) return 'warning';
-	return 'normal';
+	return ratio >= 0.75 ? 'warning' : 'normal';
 }
 
 function persistenceStatus(

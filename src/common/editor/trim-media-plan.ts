@@ -393,8 +393,7 @@ function mergeRanges(ranges: readonly TrimMediaRange[]) {
 /** How many pictures a video clip reads, stated in the source's own domain. */
 function videoReferencedDuration(clip: Readonly<Record<string, unknown>>) {
 	const explicit = Number(clip.sourceFrameCount);
-	if (isSafeIntegerInRange(explicit, 1)) return explicit;
-	return referencedDuration(clip);
+	return isSafeIntegerInRange(explicit, 1) ? explicit : referencedDuration(clip);
 }
 
 function referencedDuration(clip: Readonly<Record<string, unknown>>) {
@@ -403,8 +402,7 @@ function referencedDuration(clip: Readonly<Record<string, unknown>>) {
 	const duration = Number(clip.durationFrames);
 	if (!isSafeIntegerInRange(duration, 1)) return 0;
 	const speed = Number(clip.speedRatio);
-	if (Number.isFinite(speed) && speed > 0 && speed !== 1) return Math.ceil(duration * speed);
-	return duration;
+	return Number.isFinite(speed) && speed > 0 && speed !== 1 ? Math.ceil(duration * speed) : duration;
 }
 
 function asRecords(value: unknown): readonly Readonly<Record<string, unknown>>[] {

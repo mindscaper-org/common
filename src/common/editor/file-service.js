@@ -476,8 +476,7 @@ function createNamedFile(blob, descriptor, scope) {
 }
 
 function toBlob(input, mimeType) {
-	if (input instanceof Blob) return input;
-	return new Blob([input], { type: mimeType || 'application/octet-stream' });
+	return input instanceof Blob ? input : new Blob([input], { type: mimeType || 'application/octet-stream' });
 }
 
 function normalizePurpose(value, allowed) {

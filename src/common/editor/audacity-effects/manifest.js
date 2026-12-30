@@ -502,8 +502,7 @@ function normalizeNumber(value, descriptor, name) {
 }
 
 function normalizeBoolean(value) {
-	if (typeof value === 'string') return value === 'true' || value === '1' || value === 'on';
-	return Boolean(value);
+	return typeof value === 'string' ? value === 'true' || value === '1' || value === 'on' : Boolean(value);
 }
 
 function normalizeEnum(value, descriptor, name) {
@@ -541,8 +540,7 @@ function normalizeBands(value, descriptor, name) {
 }
 
 function clone(value) {
-	if (value == null || typeof value !== 'object') return value;
-	return JSON.parse(JSON.stringify(value));
+	return value == null || typeof value !== 'object' ? value : JSON.parse(JSON.stringify(value));
 }
 
 function deepFreeze(value) {

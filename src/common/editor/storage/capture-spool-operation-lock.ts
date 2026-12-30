@@ -64,8 +64,7 @@ export async function acquireCaptureSessionLifetime(
 		announce(lock !== null);
 		return lock ? released : undefined;
 	});
-	if (!await Promise.race([acquired, finished.then(() => false)])) return null;
-	return async () => { release(); await finished; };
+	return !await Promise.race([acquired, finished.then(() => false)]) ? null : async () => { release(); await finished; };
 }
 
 async function withCrossContextLock<Result>(

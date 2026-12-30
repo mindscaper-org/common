@@ -229,8 +229,7 @@ function folderBusRecord(
 }
 
 function boundedNumber(value: unknown, fallback: number, minimum: number, maximum: number) {
-	if (!isFiniteNumber(value) || value < minimum || value > maximum) return fallback;
-	return value;
+	return !isFiniteNumber(value) || value < minimum || value > maximum ? fallback : value;
 }
 
 function mixerRecord(project: Record<string, unknown>) {

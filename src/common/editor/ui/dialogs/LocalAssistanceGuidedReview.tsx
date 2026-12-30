@@ -366,8 +366,7 @@ function editorialCandidates(review: LocalAssistanceGuidedReviewedResult): reado
 	const semantic = review.outputs.find(({ slotId }) => slotId === 'editorial-proposal')?.semantic;
 	if (!isNonArrayObject(semantic)) return [];
 	const values = (semantic as Readonly<Record<string, unknown>>).candidates;
-	if (!Array.isArray(values)) return [];
-	return values.filter(isEditorialCandidate);
+	return !Array.isArray(values) ? [] : values.filter(isEditorialCandidate);
 }
 
 function isEditorialCandidate(value: unknown): value is EditorialCandidate {

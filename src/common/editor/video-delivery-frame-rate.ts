@@ -61,8 +61,7 @@ export function videoDeliveryFrameRateLabel(value: unknown) {
 		const choice = VIDEO_DELIVERY_FRAME_RATE_CHOICES.find(({ rate }) => (
 			typeof rate === 'object' && rate.num === num && rate.den === den
 		));
-		if (choice) return choice.label;
-		return String(Number(num) / Number(den));
+		return choice ? choice.label : String(Number(num) / Number(den));
 	}
 	return String(value ?? '');
 }

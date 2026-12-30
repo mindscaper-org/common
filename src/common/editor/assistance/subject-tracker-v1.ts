@@ -479,6 +479,5 @@ function interpolate(left: number, right: number, weight: number) {
 
 function canonical(value: number) {
 	if (Math.abs(value) < 1e-15) return 0;
-	if (Math.abs(value - 1) < 1e-15) return 1;
-	return Math.round(value * 1e12) / 1e12;
+	return Math.abs(value - 1) < 1e-15 ? 1 : Math.round(value * 1e12) / 1e12;
 }

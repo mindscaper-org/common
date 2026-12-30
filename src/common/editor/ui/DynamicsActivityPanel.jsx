@@ -38,8 +38,7 @@ export function supportsDynamicsActivity(effectType) {
 
 export function peakToDecibels(peak) {
 	const value = Number(peak);
-	if (!Number.isFinite(value) || value <= 0) return FLOOR_DB;
-	return Math.max(FLOOR_DB, 20 * Math.log10(value));
+	return !Number.isFinite(value) || value <= 0 ? FLOOR_DB : Math.max(FLOOR_DB, 20 * Math.log10(value));
 }
 
 /**
@@ -174,6 +173,5 @@ export default function DynamicsActivityPanel({ readAnalysis, copy, audacity = f
 }
 
 export function formatDecibels(value) {
-	if (!Number.isFinite(value)) return '—';
-	return `${value <= FLOOR_DB ? '−∞' : value.toFixed(1)} dB`;
+	return !Number.isFinite(value) ? '—' : `${value <= FLOOR_DB ? '−∞' : value.toFixed(1)} dB`;
 }

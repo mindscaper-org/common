@@ -53,8 +53,7 @@ function command(plan: DesktopAudioTransferPlan): readonly string[] | null {
 		return ['encode', profile, String(plan.sampleRate), String(plan.channelCount), String(plan.bitDepth),
 			String(plan.frameCount), String(plan.maximumOutputBytes)];
 	}
-	if ('pcmDecode' in plan) return ['decode', String(plan.inputBytes), String(plan.maximumOutputBytes)];
-	return null;
+	return 'pcmDecode' in plan ? ['decode', String(plan.inputBytes), String(plan.maximumOutputBytes)] : null;
 }
 
 type SndfileRuntime = Readonly<{

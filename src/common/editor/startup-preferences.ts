@@ -32,6 +32,5 @@ export function resolveStartupProjectId(
 ): string | null {
 	const mode = startup?.mode ?? AUDIO_EDITOR_DEFAULT_STARTUP_MODE;
 	if (mode === 'new-project') return null;
-	if (mode === 'project') return startup?.projectId || null;
-	return lastProjectId || null;
+	return mode === 'project' ? startup?.projectId || null : lastProjectId || null;
 }

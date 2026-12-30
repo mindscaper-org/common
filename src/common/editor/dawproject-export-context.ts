@@ -373,6 +373,5 @@ function videoExtension(source: DataRecord) {
 	if (match) return `.${match[1].toLowerCase()}`;
 	const mimeType = String(source.mimeType ?? '');
 	if (mimeType === 'video/webm') return '.webm';
-	if (mimeType === 'video/quicktime') return '.mov';
-	return '.mp4';
+	return mimeType === 'video/quicktime' ? '.mov' : '.mp4';
 }

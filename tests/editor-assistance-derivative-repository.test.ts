@@ -463,8 +463,7 @@ class InventoryObservingPort implements AssistanceDerivativeKeyValuePort {
 	}
 	delete(key: string) { this.#values.delete(key); }
 	deleteIfCurrent(key: string, expected: unknown) {
-		if (this.#values.get(key) !== expected) return false;
-		return this.#values.delete(key);
+		return this.#values.get(key) !== expected ? false : this.#values.delete(key);
 	}
 	deleteIfCurrentAndUpdate(
 		key: string,

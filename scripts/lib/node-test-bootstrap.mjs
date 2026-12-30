@@ -94,8 +94,7 @@ function runtimeModuleSurface(source) {
 				bindings: node.exportClause ? ts.isNamespaceExport(node.exportClause) ? node.exportClause.name.text
 					: node.exportClause.elements.map(value => [value.propertyName?.text ?? value.name.text, value.name.text]) : '*' }];
 		}
-		if (ts.isExportAssignment(node)) return [{ kind: 'default', value: node.expression.getText(syntax) }];
-		return [];
+		return ts.isExportAssignment(node) ? [{ kind: 'default', value: node.expression.getText(syntax) }] : [];
 	}));
 }
 

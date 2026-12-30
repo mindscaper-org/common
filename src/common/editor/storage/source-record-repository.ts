@@ -426,6 +426,5 @@ function detachChunk(record: SourceChunkRecord, ownsRecord: boolean) {
 }
 
 function asChunk(value: unknown) {
-	if (!value || typeof value !== 'object') return null;
-	return value as SourceChunkRecord;
+	return !value || typeof value !== 'object' ? null : value as SourceChunkRecord;
 }

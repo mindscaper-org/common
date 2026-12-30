@@ -137,9 +137,7 @@ export class LinkedVideoOriginalLifecycleCoordinator {
 		) => PromiseLike<LinkedVideoOriginalProjectBindingPruneResult | null>
 			| LinkedVideoOriginalProjectBindingPruneResult | null,
 	) {
-		return this.#coordinator.saveProject(projectId, operation, async (transientBindings) => {
-			return originalPruneResult(await prune(transientBindings));
-		});
+		return this.#coordinator.saveProject(projectId, operation, async (transientBindings) => originalPruneResult(await prune(transientBindings)));
 	}
 
 	maintainOpenedProject(
@@ -149,9 +147,7 @@ export class LinkedVideoOriginalLifecycleCoordinator {
 		) => PromiseLike<LinkedVideoOriginalProjectBindingPruneResult | null>
 			| LinkedVideoOriginalProjectBindingPruneResult | null,
 	) {
-		return this.#coordinator.maintainOpenedProject(projectId, async (transientBindings) => {
-			return originalPruneResult(await prune(transientBindings));
-		});
+		return this.#coordinator.maintainOpenedProject(projectId, async (transientBindings) => originalPruneResult(await prune(transientBindings)));
 	}
 
 	deleteProject<Value>(

@@ -512,8 +512,7 @@ function estimatedOutputBytes(targets: readonly ExistingClipPasteTarget[]) {
 }
 
 function boundedFrame(value: unknown, maximum: number) {
-	if (value === undefined) return 0;
-	return Math.min(maximum, safeFrame(value, 'clip fade frame'));
+	return value === undefined ? 0 : Math.min(maximum, safeFrame(value, 'clip fade frame'));
 }
 
 function finiteDefault(value: unknown, fallback: number) {

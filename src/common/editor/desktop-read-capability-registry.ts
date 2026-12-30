@@ -17,6 +17,5 @@ export function registerDesktopReadCapability(media: object, capabilityId: strin
 }
 
 export function desktopReadCapabilityIdFor(media: unknown): string | null {
-	if (!media || typeof media !== 'object') return null;
-	return capabilityIds.get(media) ?? null;
+	return !media || typeof media !== 'object' ? null : capabilityIds.get(media) ?? null;
 }

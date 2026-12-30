@@ -31,8 +31,7 @@ test('preload exposes closed primitive video session DTOs without path or argv a
 		if (channel.endsWith(':close')) return { offset: value.offset };
 		if (channel.endsWith(':execute')) return { exitCode: 0 };
 		if (channel.endsWith(':stat')) return { byteLength: 24 };
-		if (channel.endsWith(':read')) return Uint8Array.of(1, 2, 3);
-		return true;
+		return channel.endsWith(':read') ? Uint8Array.of(1, 2, 3) : true;
 	});
 	assert.equal(JSON.stringify(await fixture.bridge.getDesktopVideoExportCapabilities()), JSON.stringify(CAPABILITIES));
 	assert.equal((await fixture.bridge.beginDesktopVideoCodecOperation(PLAN)).operationId, ID);

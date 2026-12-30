@@ -352,8 +352,7 @@ export function stripRecord(value: StripBuild): DataRecord {
 }
 
 function panOf(parameter: Readonly<{ value: number | null; unit: string | null }> | null | undefined) {
-	if (!parameter || parameter.value === null) return 0;
-	return parameterToPan(parameter.value, parameter.unit) ?? 0;
+	return !parameter || parameter.value === null ? 0 : parameterToPan(parameter.value, parameter.unit) ?? 0;
 }
 
 /** Regular native strip widths come from their sources, not a separately authored mixer width. */

@@ -159,8 +159,7 @@ export function collectRelatedClipIds(
 ): string[] {
 	const requested: readonly unknown[] = Array.isArray(clipIds) ? clipIds : [clipIds];
 	const seeds = requested.filter((id): id is string => typeof id === 'string');
-	if (!seeds.length) return [];
-	return expandRelatedClipIds(project.clips, seeds);
+	return !seeds.length ? [] : expandRelatedClipIds(project.clips, seeds);
 }
 
 interface EditingSelectionOptions {
@@ -287,8 +286,7 @@ function firstTargets(
 ): readonly [readonly string[], EditingTargetSource] {
 	if (explicit.length) return [explicit, 'explicit'];
 	if (persisted.length) return [persisted, 'persisted'];
-	if (focused.length) return [focused, 'focus'];
-	return [EMPTY_IDS, 'none'];
+	return focused.length ? [focused, 'focus'] : [EMPTY_IDS, 'none'];
 }
 
 function validUniqueIds<RecordValue>(

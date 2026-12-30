@@ -121,10 +121,7 @@ async function demuxContainer(
 		const timing = await demuxMatroskaVideoTiming(reader, { ...(!!signal && { signal }) });
 		return timing?.needsDecoderTiming ? null : timing;
 	}
-	if (isIsobmffHeader(head)) {
-		return demuxIsobmffVideoTiming(reader, { ...(!!signal && { signal }) });
-	}
-	return null;
+	return isIsobmffHeader(head) ? demuxIsobmffVideoTiming(reader, { ...(!!signal && { signal }) }) : null;
 }
 
 function isIsobmffHeader(head: Uint8Array) {

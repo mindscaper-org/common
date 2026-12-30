@@ -64,8 +64,7 @@ export function selectedModuleBrowserReport(value: unknown, selectedFiles: reado
 		const suite = record(value, 'suite');
 		const specs = rows(suite.specs ?? [], 'specs').filter(value => {
 			const spec = record(value, 'spec');
-			if (rows(spec.tests, 'tests').length === 0) return false;
-			return selected.has(resolve(root, (spec.file ?? suite.file) as string));
+			return rows(spec.tests, 'tests').length === 0 ? false : selected.has(resolve(root, (spec.file ?? suite.file) as string));
 		});
 		const suites = rows(suite.suites ?? [], 'suites').flatMap(selectSuite);
 		return specs.length || suites.length ? [{ ...suite,

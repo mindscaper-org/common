@@ -16,8 +16,7 @@ function stableId(id: string) {
 	if (id.startsWith('macro-library:')) return 'macro-library';
 	if (id.startsWith('clip-move-preserve-time-')) return 'clip-move-destination';
 	if (id.startsWith('track-label-size-')) return 'context-label-size';
-	if (id.startsWith('nyquist:') && !MENU_TOOLTIP_COPY[id]) return 'nyquist-extension';
-	return id;
+	return id.startsWith('nyquist:') && !MENU_TOOLTIP_COPY[id] ? 'nyquist-extension' : id;
 }
 
 /** Bind localized menu labels to their independently owned explanation strings. */

@@ -139,8 +139,7 @@ export function selectLabeledAudioTargets(
 	const regions = selectLabeledAudioRegions(project, selection, selectedTrackIds);
 	if (regions.length === 0) return null;
 	const trackIds = selectLabeledAudioEditTrackIds(project, selectedTrackIds);
-	if (trackIds.length === 0) return null;
-	return Object.freeze({ regions, trackIds });
+	return trackIds.length === 0 ? null : Object.freeze({ regions, trackIds });
 }
 
 /** Regions that cover audio, which is every operation except Split and Join. */

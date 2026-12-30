@@ -122,14 +122,12 @@ export function spectrogramScaleValue(frequency: number, scale: SpectrogramScale
 	if (scale === 'logarithmic') return Math.log1p(value);
 	if (scale === 'bark') return 13 * Math.atan(0.00076 * value) + 3.5 * Math.atan((value / 7_500) ** 2);
 	if (scale === 'erb') return 21.4 * Math.log10(1 + 0.00437 * value);
-	if (scale === 'period') return value / (value + 1_000);
-	return 2_595 * Math.log10(1 + value / 700);
+	return scale === 'period' ? value / (value + 1_000) : 2_595 * Math.log10(1 + value / 700);
 }
 
 export function secondsDeltaToFrames(seconds: number, sampleRate = 48_000) {
 	const value = Number(seconds);
-	if (!Number.isFinite(value) || value === 0) return 0;
-	return secondsToFrames(Math.abs(value), { sampleRate }) * Math.sign(value);
+	return !Number.isFinite(value) || value === 0 ? 0 : secondsToFrames(Math.abs(value), { sampleRate }) * Math.sign(value);
 }
 
 export function compatibleMediaTrack(

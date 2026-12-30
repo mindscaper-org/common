@@ -43,8 +43,7 @@ export function normalizeSelectionEffectWorkerContext(
 export function asFloat32Array(value: unknown): Float32Array {
 	if (value instanceof Float32Array) return value;
 	if (typeof value === 'number') return new Float32Array(value);
-	if (value == null) return new Float32Array();
-	return new Float32Array(value as ArrayLike<number>);
+	return value == null ? new Float32Array() : new Float32Array(value as ArrayLike<number>);
 }
 
 function isRecord(value: unknown): value is Record<PropertyKey, unknown> {

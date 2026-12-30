@@ -113,12 +113,10 @@ export function createDeliveryPresetService(runtime: DeliveryPresetServiceRuntim
 				fallbackPresetId: options.fallbackPresetId,
 				now: options.now,
 			});
-			return await enqueueMutation(async () => {
-				return await commit(current => {
-					const next = saveDeliveryPresetToState(current, { ...snapshot, idFactory });
-					return { state: next.state, result: next.preset };
-				});
-			});
+			return await enqueueMutation(async () => await commit(current => {
+				const next = saveDeliveryPresetToState(current, { ...snapshot, idFactory });
+				return { state: next.state, result: next.preset };
+			}));
 		},
 		async delete(presetId: string): Promise<true> {
 			const id = presetId;
@@ -130,12 +128,10 @@ export function createDeliveryPresetService(runtime: DeliveryPresetServiceRuntim
 		async import(input: unknown): Promise<readonly DeliveryPreset[]> {
 			const capturedInput = typeof input === 'string' ? input : structuredClone(input);
 			const snapshot = importDeliveryPresets(createDeliveryPresetState(), capturedInput);
-			return await enqueueMutation(async () => {
-				return await commit(current => {
-					const state = importDeliveryPresets(current, snapshot, { idFactory });
-					return { state, result: listDeliveryPresets(state) };
-				});
-			});
+			return await enqueueMutation(async () => await commit(current => {
+				const state = importDeliveryPresets(current, snapshot, { idFactory });
+				return { state, result: listDeliveryPresets(state) };
+			}));
 		},
 		export: (presetId: string) =>
 			exportDeliveryPreset(runtime.state.deliveryPresets, presetId),

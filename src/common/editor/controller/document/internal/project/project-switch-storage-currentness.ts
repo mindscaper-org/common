@@ -16,8 +16,5 @@ export async function verifyProjectSwitchStorageCurrent<Project>(
 	if (existingSession && options.adoptSessionRevision !== true) {
 		return storage.isPersistedSnapshotCurrent?.(projectId) ?? true;
 	}
-	if (options.adoptSessionRevision === true || !options.save) {
-		return storage.isActivatedProjectCurrent?.(project) ?? true;
-	}
-	return true;
+	return options.adoptSessionRevision === true || !options.save ? storage.isActivatedProjectCurrent?.(project) ?? true : true;
 }

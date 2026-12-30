@@ -207,8 +207,7 @@ export function createAudacityActionRuntime(controller, options = {}) {
 
 	function updateSelectedClip(changes) {
 		const clip = selectedClip();
-		if (!clip) return openSurface('clip');
-		return controllerActions.clip.update(clip.id, changes);
+		return !clip ? openSurface('clip') : controllerActions.clip.update(clip.id, changes);
 	}
 
 	function updateSelectedTrack(changes) { const track = selectedTrack(); return track ? controllerActions.track.update(track.id, changes) : null; }
@@ -255,8 +254,7 @@ export function createAudacityActionRuntime(controller, options = {}) {
 	function removeRealtimeEffect(effectId = null) {
 		const track = selectedTrack();
 		const effect = selectedRackEffect(effectId);
-		if (!track || !effect) return null;
-		return controllerActions.effects.remove('track', track.id, effect.id);
+		return !track || !effect ? null : controllerActions.effects.remove('track', track.id, effect.id);
 	}
 
 	function moveRealtimeEffect(direction, effectId = null) {
@@ -274,8 +272,7 @@ export function createAudacityActionRuntime(controller, options = {}) {
 		const track = selectedTrack();
 		if (!track) return null;
 		if (replaceEffectId) removeRealtimeEffect(replaceEffectId);
-		if (!type) return openPanel('effects');
-		return controllerActions.effects.add({ scope: 'track', trackId: track.id, type });
+		return !type ? openPanel('effects') : controllerActions.effects.add({ scope: 'track', trackId: track.id, type });
 	}
 
 	const runtime = {
@@ -392,9 +389,7 @@ export function createAudacityActionRuntime(controller, options = {}) {
 				if (!selection) return controllerActions.timeline.zoomFit();
 				return controllerActions.timeline.setZoom(960 / ((selection.endFrame - selection.startFrame) / sampleRate));
 			},
-			zoomToggle: () => {
-				return applyAudacityZoomToggle(controller, ui, selectedClipId());
-			},
+			zoomToggle: () => applyAudacityZoomToggle(controller, ui, selectedClipId()),
 			fitHeight: controllerActions.timeline.fitHeight,
 			centerOnPlayhead: () => ui.issue('center-playhead'),
 			configureSnap: () => openSurface('preferences', { section: 'snap' }),

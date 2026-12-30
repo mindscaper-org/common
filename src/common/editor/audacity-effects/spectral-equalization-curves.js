@@ -82,8 +82,7 @@ export function createGraphicEqCurve(allGains, interpolation, nyquist) {
 
 	const atPosition = (x) => {
 		if (interpolation === 'cosine') return graphicCosine(x, positions, gains);
-		if (interpolation === 'cubic') return cubic(x);
-		return graphicBspline(x, positions, gains);
+		return interpolation === 'cubic' ? cubic(x) : graphicBspline(x, positions, gains);
 	};
 	// GraphicEQ samples its spline into a dB envelope. CalcFilter evaluates
 	// that piecewise-linear envelope, rather than the spline directly.
@@ -132,8 +131,7 @@ function graphicBspline(x, positions, gains) {
 	if (x < positions[0]) {
 		const amount = (x - positions[0]) / (positions[1] - positions[0]);
 		if (amount < -1.5) return 0;
-		if (amount < -0.5) return gains[0] * (amount + 1.5) ** 2 / 2;
-		return gains[0] * (0.75 - amount ** 2) + gains[1] * (amount + 0.5) ** 2 / 2;
+		return amount < -0.5 ? gains[0] * (amount + 1.5) ** 2 / 2 : gains[0] * (0.75 - amount ** 2) + gains[1] * (amount + 0.5) ** 2 / 2;
 	}
 	if (x > positions[last]) {
 		const amount = (x - positions[last]) / (positions[last] - positions[last - 1]);

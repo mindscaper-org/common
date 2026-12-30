@@ -53,8 +53,7 @@ test('an unavailable loop fragment cannot publish a partial spectrogram', async 
 	const result = await generateSpectrogramPcmTiles({ clip, width: 4, fftWindowSize: 32, maximumSourceFrames: 128,
 		async requestPcmWindow(startFrame, endFrame) {
 			reads += 1;
-			if (startFrame >= 640) return null;
-			return { startFrame, endFrame, channels: [new Float32Array(endFrame - startFrame)] };
+			return startFrame >= 640 ? null : { startFrame, endFrame, channels: [new Float32Array(endFrame - startFrame)] };
 		}, analyze: () => [[0]],
 	});
 	assert.equal(result, null);

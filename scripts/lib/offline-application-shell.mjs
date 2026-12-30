@@ -249,8 +249,7 @@ function staticManifestClosure(manifest, rootKey) {
 }
 
 function installCoreAsset(path) {
-	if (/\.(?:woff2?|[ot]tf|wasm|ny)$/iu.test(path)) return false;
-	return !/(?:^|[/_.-])(?:worker|worklet)(?:[/_.-]|$)/iu.test(path);
+	return /\.(?:woff2?|[ot]tf|wasm|ny)$/iu.test(path) ? false : !/(?:^|[/_.-])(?:worker|worklet)(?:[/_.-]|$)/iu.test(path);
 }
 
 function previousInstallUrls({ assets, previousAudit, productId }) {
@@ -447,8 +446,7 @@ function excluded(relativePath, control) {
 
 function publicUrl(relativePath) {
 	if (relativePath === 'index.html') return '/';
-	if (relativePath.endsWith('/index.html')) return `/${relativePath.slice(0, -'index.html'.length)}`;
-	return `/${relativePath}`;
+	return relativePath.endsWith('/index.html') ? `/${relativePath.slice(0, -'index.html'.length)}` : `/${relativePath}`;
 }
 
 function sha256(bytes) {

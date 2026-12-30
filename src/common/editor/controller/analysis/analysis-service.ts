@@ -522,8 +522,7 @@ function isAbortError(error: unknown) {
 
 /** Cache records are shared with other analysis kinds and may predate this schema. */
 function readStoredAnalysis(value: unknown): StoredAnalysis | null {
-	if (!isRecord(value) || !isRecord(value.result)) return null;
-	return { result: value.result, visuals: value.visuals, report: value.report };
+	return !isRecord(value) || !isRecord(value.result) ? null : { result: value.result, visuals: value.visuals, report: value.report };
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

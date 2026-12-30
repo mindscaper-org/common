@@ -416,8 +416,7 @@ export class OpfsSyncWorkerClient implements OpfsSyncStoragePort {
 				this.#settleWriterRequest(id, { ok: false, error, nativeTerminal: false }); throw error;
 			}
 		} }).then((value): WorkerOutcome => ({ ok: true, value }), (error: unknown): WorkerOutcome => {
-			if (receipt?.ok === false && Object.is(receipt.error, error)) return receipt;
-			return { ok: false, error, nativeTerminal: false };
+			return receipt?.ok === false && Object.is(receipt.error, error) ? receipt : { ok: false, error, nativeTerminal: false };
 		});
 		return { normal, terminal };
 	}

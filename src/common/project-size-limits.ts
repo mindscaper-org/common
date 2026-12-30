@@ -12,6 +12,5 @@ export function getPortableProjectSizeLimit(options: PortableProjectSizeLimitOpt
 	if (options.opfs === false) return 64 * MEBIBYTE;
 	const memory = Number(options.deviceMemory);
 	if (options.mobile || (Number.isFinite(memory) && memory <= 4)) return 128 * MEBIBYTE;
-	if (Number.isFinite(memory) && memory >= 8) return 512 * MEBIBYTE;
-	return 256 * MEBIBYTE;
+	return Number.isFinite(memory) && memory >= 8 ? 512 * MEBIBYTE : 256 * MEBIBYTE;
 }

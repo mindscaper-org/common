@@ -394,8 +394,7 @@ function createFixture(format: NativeFormat, options: FixtureOptions = {}) {
 			async prepareSave() {
 				events.push('picker');
 				if (options.destinationMode === 'cancelled') return Object.freeze({ mode: 'cancelled', cancelled: true });
-				if (options.destinationMode === 'blob') return Object.freeze({ mode: 'blob' });
-				return prepared;
+				return options.destinationMode === 'blob' ? Object.freeze({ mode: 'blob' }) : prepared;
 			},
 			async createDownload(request: Readonly<{ blob: Blob; suggestedName: string }>) {
 				events.push('download');

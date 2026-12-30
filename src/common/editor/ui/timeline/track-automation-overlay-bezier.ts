@@ -38,8 +38,7 @@ export function trackAutomationSegmentKindKey(key: string): TrackAutomationSegme
 	if (key.toLowerCase() === 'h') return 'hold';
 	if (key.toLowerCase() === 'l') return 'linear';
 	if (key.toLowerCase() === 'e') return 'eased';
-	if (key.toLowerCase() === 'b') return 'bezier';
-	return null;
+	return key.toLowerCase() === 'b' ? 'bezier' : null;
 }
 
 export function trackAutomationSegmentKinds(
@@ -56,8 +55,7 @@ export function trackAutomationSegmentKindLabel(
 ) {
 	const key = `automationSegment${kind[0].toUpperCase()}${kind.slice(1)}`;
 	if (copy?.[key]) return copy[key];
-	if (kind === 'bezier') return 'Bézier';
-	return `${kind[0].toUpperCase()}${kind.slice(1)}`;
+	return kind === 'bezier' ? 'Bézier' : `${kind[0].toUpperCase()}${kind.slice(1)}`;
 }
 
 export function selectedTrackAutomationSegmentKind(

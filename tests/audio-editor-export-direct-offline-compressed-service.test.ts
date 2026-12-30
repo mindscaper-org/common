@@ -245,8 +245,7 @@ function serviceFixture(
 			prepareSave: () => {
 				events.push('picker');
 				if (options.prepareMode === 'cancelled') return { mode: 'cancelled', cancelled: true };
-				if (options.prepareMode === 'blob') return { mode: 'blob' };
-				return target;
+				return options.prepareMode === 'blob' ? { mode: 'blob' } : target;
 			},
 			createDownload: async (request: Readonly<Record<string, unknown>>) => {
 				downloads.push(request);

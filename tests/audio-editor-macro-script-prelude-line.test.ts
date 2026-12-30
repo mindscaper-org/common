@@ -175,6 +175,5 @@ test('an uncloneable editor call does not consume call or in-flight capacity', a
 
 function containsFunction(value: unknown) {
 	if (typeof value === 'function') return true;
-	if (!value || typeof value !== 'object') return false;
-	return Object.values(value).some(containsFunction);
+	return !value || typeof value !== 'object' ? false : Object.values(value).some(containsFunction);
 }

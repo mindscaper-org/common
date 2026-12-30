@@ -302,8 +302,7 @@ function rewriteEntry(
 			node: rewriteNode(entry.node, nodePath, omissions, projectTempo, rackActive),
 		};
 	}
-	if (entry.kind === 'attribute') return cloneAttribute(entry);
-	return { ...entry };
+	return entry.kind === 'attribute' ? cloneAttribute(entry) : { ...entry };
 }
 
 function rewriteNode(
@@ -391,8 +390,7 @@ function shouldOmitAttribute(nodeName: string, entry: Aup3XmlAttribute) {
 	}
 	if (nodeName === 'labeltrack') return LABEL_TRACK_OMISSIONS.has(entry.name);
 	if (nodeName === 'waveclip') return WAVE_CLIP_OMISSIONS.has(entry.name);
-	if (nodeName === 'label') return LABEL_OMISSIONS.has(entry.name);
-	return false;
+	return nodeName === 'label' ? LABEL_OMISSIONS.has(entry.name) : false;
 }
 
 function omissionReason(
@@ -424,10 +422,7 @@ function rewriteAttribute(
 	if (nodeName === 'project' && entry.name === 'audacityversion') return {
 		kind: 'attribute', name: entry.name, type: 'string', value: AUP3_AUDACITY_VERSION,
 	};
-	if (monoWaveTrack && entry.name === 'channel') {
-		return { ...cloneAttribute(entry), value: 2 };
-	}
-	return cloneAttribute(entry);
+	return monoWaveTrack && entry.name === 'channel' ? { ...cloneAttribute(entry), value: 2 } : cloneAttribute(entry);
 }
 
 function cloneAttribute(entry: Aup3XmlAttribute): Aup3XmlAttribute {

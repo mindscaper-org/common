@@ -220,8 +220,7 @@ function ixmlDocumentField(name: string): DocumentField | null {
 	if (name === 'CIRCLED') return 'circled';
 	if (name === 'TIMECODE_RATE') return 'timecodeRate';
 	if (name === 'TIMECODE_FLAG') return 'timecodeFlag';
-	if (name === 'FAMILY_UID') return 'fileSetId';
-	return null;
+	return name === 'FAMILY_UID' ? 'fileSetId' : null;
 }
 
 function applyCapturedText(capture: TextCapture, document: Partial<Record<DocumentField, string>>) {

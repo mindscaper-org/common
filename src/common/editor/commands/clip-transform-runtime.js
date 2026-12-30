@@ -194,8 +194,7 @@ export function transformClips(project, command) {
 	}
 	project.clips = project.clips.flatMap((clip) => {
 		if (updatedById.has(clip.id)) return [updatedById.get(clip.id)];
-		if (replacementsById.has(clip.id)) return replacementsById.get(clip.id);
-		return [clip];
+		return replacementsById.has(clip.id) ? replacementsById.get(clip.id) : [clip];
 	});
 	const clipById = firstById(project.clips);
 

@@ -477,10 +477,7 @@ function rejectingRuntime(
 		...base,
 		importBundle: ((options: unknown) => {
 			seen += 1;
-			if (seen !== refusal.at) {
-				return (base.importBundle as (value: unknown) => unknown)(options);
-			}
-			return Promise.reject(refusal.error);
+			return seen !== refusal.at ? (base.importBundle as (value: unknown) => unknown)(options) : Promise.reject(refusal.error);
 		}) as TransferRuntime['importBundle'],
 	};
 }

@@ -103,8 +103,7 @@ export function preparationFixture(
 		preflightStorage: async (bytes) => { preflights.push(bytes); },
 		currentSelectionFence: () => preparedFence,
 		...(!!transcript && { loadTranscriptBody: async (storageKey: string) => {
-			if (storageKey !== transcript.storageKey) return null;
-			return Uint8Array.from(transcript.bytes);
+			return storageKey !== transcript.storageKey ? null : Uint8Array.from(transcript.bytes);
 		} }),
 		selected: {
 			listSelectedMedia: async () => ({ sources: [{ sourceId: 'voice-source',

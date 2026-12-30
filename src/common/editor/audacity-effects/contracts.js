@@ -69,8 +69,7 @@ export function estimateAudacityEffectOutputFrames(type, inputFrames, params = {
 	const normalized = normalizeAudacityEffectParams(type, params);
 	if (isAudacityStaffPadEffect(type)) return safeFrames(staffPadTransformOutputFrames(frames, audacityStaffPadTransform(type, normalized)));
 	if (type === 'audacity-repeat') return safeFrames(frames * (normalized.count + 1));
-	if (type === 'audacity-paulstretch') return safeFrames(Math.ceil(frames * normalized.stretchFactor));
-	return frames;
+	return type === 'audacity-paulstretch' ? safeFrames(Math.ceil(frames * normalized.stretchFactor)) : frames;
 }
 
 /**

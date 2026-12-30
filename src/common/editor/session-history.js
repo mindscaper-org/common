@@ -8,8 +8,7 @@ import { isDataPropertyDescriptor } from '../foundation/data-property-descriptor
 /** @template Value @param {Value} value @returns {Value} */
 export function clone(value) {
 	if (value === undefined || value === null) return value;
-	if (typeof structuredClone === 'function') return structuredClone(value);
-	return JSON.parse(JSON.stringify(value));
+	return typeof structuredClone === 'function' ? structuredClone(value) : JSON.parse(JSON.stringify(value));
 }
 
 /** Return only detached retention identifiers, never projects or history nodes. */

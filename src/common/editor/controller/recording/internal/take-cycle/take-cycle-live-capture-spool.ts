@@ -270,8 +270,7 @@ export function createTakeCycleLiveCaptureSpool(
 		if (!record) return true;
 		if (record.spoolToken !== draftValue.draftToken) return false;
 		const draft = draftFromRecord(record);
-		if (!sameDraft(draft, draftValue)) return false;
-		return repository.remove(record);
+		return !sameDraft(draft, draftValue) ? false : repository.remove(record);
 	}
 
 	async function materialize(

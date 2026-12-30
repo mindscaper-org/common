@@ -106,8 +106,7 @@ export function captureCanonicalCompressedPlanCore(
 ): CanonicalCompressedPlanCore | null {
 	try {
 		const snapshot = captureCanonicalCompressedPlanSnapshot(plan);
-		if (!snapshot) return null;
-		return captureCanonicalCore(snapshot);
+		return !snapshot ? null : captureCanonicalCore(snapshot);
 	} catch {
 		return null;
 	}

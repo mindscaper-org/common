@@ -499,8 +499,7 @@ function numericOptions(values: readonly number[], suffix = ''): readonly Dialog
 /** Keep a stale preset or variable-quality index inside its own row. */
 function clampedIndex(value: unknown, maximum: number, fallback: number) {
 	const requested = Number(value);
-	if (!Number.isSafeInteger(requested)) return String(fallback);
-	return String(clampNumber(requested, 0, maximum));
+	return !Number.isSafeInteger(requested) ? String(fallback) : String(clampNumber(requested, 0, maximum));
 }
 
 function closestOption(

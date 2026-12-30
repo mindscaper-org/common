@@ -41,8 +41,7 @@ function chromeScope(platform, fileAccessKey) {
 		querySelector: (selector) => {
 			if (selector === '.application-header__windows-titlebar') return titlebar;
 			if (selector === '.kw-audio-editor__window-actions') return actions;
-			if (selector === '[data-application-menubar] [role="menuitem"]') return file;
-			return null;
+			return selector === '[data-application-menubar] [role="menuitem"]' ? file : null;
 		},
 	};
 	const editor = {
@@ -55,8 +54,7 @@ function chromeScope(platform, fileAccessKey) {
 			documentElement: { dataset: { desktop: 'true' } },
 			querySelector: (selector) => {
 				if (selector === '[data-audio-editor-bound="true"]') return editor;
-				if (selector === '.website-site-shell') return shell;
-				return null;
+				return selector === '.website-site-shell' ? shell : null;
 			},
 		},
 		innerWidth: 1_000,

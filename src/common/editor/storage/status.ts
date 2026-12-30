@@ -59,8 +59,5 @@ export class EditorStoreClearInUseError extends Error {
 export function memoryFallbackReason(error: unknown): string | null {
 	if (!error || typeof error !== 'object') return null;
 	const name = 'name' in error ? String(error.name || '') : '';
-	if (['SecurityError', 'NotAllowedError', 'InvalidStateError', 'QuotaExceededError'].includes(name)) {
-		return name;
-	}
-	return null;
+	return ['SecurityError', 'NotAllowedError', 'InvalidStateError', 'QuotaExceededError'].includes(name) ? name : null;
 }

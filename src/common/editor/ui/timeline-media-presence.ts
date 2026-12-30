@@ -58,6 +58,5 @@ function holdsClipKind(
 	for (const track of project.tracks) {
 		if (track?.type === trackType) track.clipIds?.forEach(id => referenced.add(id));
 	}
-	if (referenced.size === 0) return false;
-	return project.clips.some(clip => matches(clip?.kind) && referenced.has(clip?.id));
+	return referenced.size === 0 ? false : project.clips.some(clip => matches(clip?.kind) && referenced.has(clip?.id));
 }

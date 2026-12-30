@@ -6,7 +6,7 @@ export type FreesoundPublishLicense = 'cc0' | 'cc-by' | 'cc-by-nc';
 export type FreesoundOAuthPlatform = 'web' | 'desktop';
 
 export class FreesoundApiError extends Error {
-	public constructor(
+	constructor(
 		readonly status: number,
 		readonly code: string,
 		message: string,
@@ -172,8 +172,7 @@ export function createFreesoundApiClient(
 		platform,
 		session: async (signal?: AbortSignal) => {
 			const response = await transport.request(`${API_PREFIX}oauth/session`, { signal });
-			if (response.status === 401) return Object.freeze({ connected: false });
-			return normalizeSession(await responseData(response));
+			return response.status === 401 ? Object.freeze({ connected: false }) : normalizeSession(await responseData(response));
 		},
 		startOAuth: async (requestedPlatform = platform, signal?: AbortSignal) => normalizeOAuthAttempt(
 			await responseData(await transport.request(`${API_PREFIX}oauth/start`, jsonRequest(
@@ -186,8 +185,7 @@ export function createFreesoundApiClient(
 			const response = await transport.request(`${API_PREFIX}oauth/poll`, jsonRequest(
 				'POST', { attemptId, handoffToken }, signal,
 			));
-			if (response.status === 202) return null;
-			return normalizeSession(await responseData(response));
+			return response.status === 202 ? null : normalizeSession(await responseData(response));
 		},
 		disconnect: async (signal?: AbortSignal) => {
 			const response = await transport.request(`${API_PREFIX}oauth/session`, { method: 'DELETE', signal });

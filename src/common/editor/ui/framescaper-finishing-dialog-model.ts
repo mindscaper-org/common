@@ -109,8 +109,7 @@ export function createFramescaperFinishingCommand(
 	const parsed = parseDocument(documentText, maximum);
 	const commands = surfaceCommands(surface, project, parsed);
 	if (commands.length === 0) throw new RangeError('The finishing document contains no changes.');
-	if (commands.length === 1) return commands[0];
-	return Object.freeze({ type: 'batch', commands: Object.freeze(commands) });
+	return commands.length === 1 ? commands[0] : Object.freeze({ type: 'batch', commands: Object.freeze(commands) });
 }
 
 export function importFramescaperCaptionSidecar(input: Readonly<{
@@ -180,8 +179,7 @@ function finishingDocument(
 	};
 	if (surface === 'captions') return project.videoCaptionTracks;
 	if (surface === 'automation') return project.automationLanes;
-	if (surface === 'mixer') return project.mixer;
-	return null;
+	return surface === 'mixer' ? project.mixer : null;
 }
 
 function surfaceCommands(

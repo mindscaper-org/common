@@ -89,8 +89,7 @@ function publicArtifactFetch(body = PAYLOAD, observe = () => undefined) {
 }
 
 async function staging(t) {
-	const root = await createTestTempDirectory(t, 'scape-model-mirror-');
-	return root;
+	return await createTestTempDirectory(t, 'scape-model-mirror-');
 }
 
 test('a mirrored artifact takes a versioned key under the publication prefix', () => {

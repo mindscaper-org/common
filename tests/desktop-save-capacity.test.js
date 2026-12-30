@@ -536,8 +536,7 @@ function fakeHandle({ closeImpl, syncImpl, writeImpl } = {}) {
 			await syncImpl?.();
 		},
 		async write(_buffer, _offset, length) {
-			if (writeImpl) return writeImpl(length);
-			return { bytesWritten: length };
+			return writeImpl ? writeImpl(length) : { bytesWritten: length };
 		},
 	};
 }

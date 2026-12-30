@@ -97,8 +97,7 @@ test('invalid report records reject without leaving either ZIP stream running', 
 });
 
 async function fixtureRoot(context: test.TestContext) {
-	const root = await createTestTempDirectory(context, 'nightly-pause-reports-');
-	return root;
+	return await createTestTempDirectory(context, 'nightly-pause-reports-');
 }
 
 function reportPaths(root: string) {

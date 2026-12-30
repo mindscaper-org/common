@@ -183,8 +183,7 @@ class EncodedAudioRangeBlob extends Blob {
 	}
 	override async arrayBuffer(): Promise<ArrayBuffer> {
 		if (this.size > DESKTOP_AUDIO_STREAM_MAXIMUM_PACKET_BYTES) throw new RangeError('Desktop encoded audio requires bounded 1 MiB reads.');
-		if (!this.size) return new ArrayBuffer(0);
-		return (await this.#read(this.#offset, this.size)).buffer;
+		return !this.size ? new ArrayBuffer(0) : (await this.#read(this.#offset, this.size)).buffer;
 	}
 	override async bytes(): Promise<Uint8Array<ArrayBuffer>> { return new Uint8Array(await this.arrayBuffer()); }
 	override async text(): Promise<string> { return new TextDecoder().decode(await this.arrayBuffer()); }

@@ -393,8 +393,7 @@ function ownershipExtension(
 function owned(annotation: TimelineAnnotationV11, ownership: DataRecord): boolean {
 	const extensions = dataRecordOrNull(annotation.opaqueExtensions);
 	const value = dataRecordOrNull(extensions?.[EXTENSION_KEY]);
-	if (!value) return false;
-	return STABLE_OWNERSHIP_FIELDS.every((key) => sameJsonRepresentation(value[key], ownership[key]));
+	return !value ? false : STABLE_OWNERSHIP_FIELDS.every((key) => sameJsonRepresentation(value[key], ownership[key]));
 }
 
 function fenceDigest(fence: AssistanceSelectionFence) {

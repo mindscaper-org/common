@@ -233,8 +233,7 @@ function sourceChannelCount(sourceKey, devices, route, minimum) {
 function routeSourceKey(route) {
 	if (!route) return '';
 	if (route.kind === 'display') return DISPLAY_SOURCE_KEY;
-	if (route.kind === 'device' && route.deviceId) return `${DEVICE_SOURCE_PREFIX}${route.deviceId}`;
-	return '';
+	return route.kind === 'device' && route.deviceId ? `${DEVICE_SOURCE_PREFIX}${route.deviceId}` : '';
 }
 
 function routeHealth(route, devices, sources = []) {
@@ -244,8 +243,7 @@ function routeHealth(route, devices, sources = []) {
 	if (source?.status || source?.state) return source.status || source.state;
 	if (route.kind === 'device') {
 		const device = devices.find((candidate) => candidate.deviceId === route.deviceId);
-		if (!device) return 'unavailable';
-		return device.status || 'available';
+		return !device ? 'unavailable' : device.status || 'available';
 	}
 	return 'available';
 }
@@ -273,6 +271,5 @@ function channelOptionLabel(copy, channelStart, channelCount) {
 
 function deviceOptionLabel(copy, device, index) {
 	const name = device.label || (device.deviceId === 'default' ? copy.recordingDefaultInput : copy.recordingInputUnnamedDevice.replace('{number}', String(index + 1)));
-	if (!['unavailable', 'disconnected', 'ended'].includes(device.status)) return name;
-	return `${name} (${copy.recordingInputUnavailable})`;
+	return !['unavailable', 'disconnected', 'ended'].includes(device.status) ? name : `${name} (${copy.recordingInputUnavailable})`;
 }
