@@ -43,6 +43,7 @@ export const COMMON_CODEC_CONTROL_DEPENDENCIES = Object.freeze([
 	'desktop/desktop-wma-stream-decode.js',
 	'src/common/editor/large-audio-policy.js',
 	'src/common/editor/wavpack-float32-chunk-layout.js',
+	'src/common/foundation/number-clamp.js',
 ]);
 
 const COMMON_EXECUTION_DEPENDENCIES = Object.freeze([...COMMON_CODEC_CONTROL_DEPENDENCIES,
