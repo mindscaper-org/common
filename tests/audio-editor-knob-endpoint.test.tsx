@@ -6,12 +6,11 @@ import React, { act, useState } from 'react';
 
 import { Knob } from '../vendor/audacity-design-system/components/src/Knob/Knob.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('Home and End publish knob endpoints with one completed gesture each', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const starts: number[] = [];
@@ -35,7 +34,7 @@ test('Home and End publish knob endpoints with one completed gesture each', asyn
 		assert.deepEqual(ends, [-100, 100]);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

@@ -4,14 +4,13 @@ import test from 'node:test';
 import React, { act } from 'react';
 import { ParametricEqNumericInput } from '../src/common/editor/ui/ParametricEqNumericInput.jsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 (globalThis as { React: unknown }).React = React;
 
 test('focusing and leaving a rounded EQ field retains exact authored precision', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const prior = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const commits: number[] = [];
@@ -34,6 +33,6 @@ test('focusing and leaving a rounded EQ field retains exact authored precision',
 		await act(async () => reactProps(input).onBlur());
 		assert.deepEqual(commits, [.1], 'an explicit decimal edit remains an intentional change');
 	} finally {
-		await act(async () => root.unmount()); globals.IS_REACT_ACT_ENVIRONMENT = prior; dom.restore();
+		await act(async () => root.unmount()); restoreActEnvironment(); dom.restore();
 	}
 });

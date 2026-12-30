@@ -9,13 +9,13 @@ import { confirmFileSizeWarning } from '../src/common/editor/controller/shared/f
 import FileSizeWarningDialog from '../src/common/editor/ui/dialogs/FileSizeWarningDialog.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('the file warning displays literal filename replacement tokens and template placeholders', async () => {
 	const dom = installReactTestDom();
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT; actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	const confirmation = createFileSizeWarningConfirmation();
 	const label = "$&-{size}-$`-$'.raw";
@@ -30,7 +30,7 @@ test('the file warning displays literal filename replacement tokens and template
 		const failure = await operation; assert.ok(failure instanceof Error); assert.equal(failure.name, 'AbortError');
 	} finally {
 		await act(async () => { confirmation.dispose(); root.unmount(); });
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		restoreReact();
 		dom.restore();
 	}

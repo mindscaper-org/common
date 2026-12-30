@@ -7,11 +7,11 @@ import { createRoot } from 'react-dom/client';
 import ClipFadesDialog from '../src/common/editor/ui/timeline/ClipFadesDialog.tsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const draft of ['0.', '0.125', '0.0005', '', '1e', '-', '.', '-1', '1.001', '1e308']) test(`Fades retains the typed draft ${JSON.stringify(draft)} without rounding or deleting audio`, async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	const previews: Array<{ fadeInFrames?: number }> = [];
 	try {
@@ -26,5 +26,5 @@ for (const draft of ['0.', '0.125', '0.0005', '', '1e', '-', '.', '-1', '1.001',
 			assert.ok(apply); assert.equal(reactProps(apply).disabled, true);
 		}
 		else assert.equal(previews.at(-1)?.fadeInFrames, Math.round(Number(draft) * 48_000));
-	} finally { await act(async () => root.unmount()); globals.IS_REACT_ACT_ENVIRONMENT = previous; dom.restore(); }
+	} finally { await act(async () => root.unmount()); restoreActEnvironment(); dom.restore(); }
 });

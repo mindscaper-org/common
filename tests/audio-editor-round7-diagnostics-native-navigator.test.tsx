@@ -9,6 +9,7 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { serializeLocalDiagnosticsReport } from '../src/common/editor/local-diagnostics-report.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('the actual Diagnostics surface snapshots native Navigator accessors before its data-only report boundary', async () => {
 	const nativeNavigator = globalThis.navigator;
@@ -18,9 +19,7 @@ test('the actual Diagnostics surface snapshots native Navigator accessors before
 	Object.defineProperty(globalThis, 'navigator', { configurable: true, value: nativeNavigator });
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	const reports: unknown[] = [];
 	const errors: unknown[] = [];
@@ -68,7 +67,7 @@ test('the actual Diagnostics surface snapshots native Navigator accessors before
 		assert.deepEqual(errors, []);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		restoreReact();
 		dom.restore();
 	}

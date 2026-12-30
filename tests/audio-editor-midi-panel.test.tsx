@@ -13,6 +13,7 @@ import type { EditorProject } from '../src/common/editor/types.ts';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { chooseMidiDropdown } from './helpers/midi-panel-controls.ts';
 import { deferred } from './helpers/async-test-control.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const telemetry = { positionFrame: 0 };
 const noop = () => undefined;
@@ -56,9 +57,9 @@ for (const action of ['commit on the same track', 'select another track', 'choos
 	test(`a pending native instrument selection follows the current request when users ${action}`, async () => {
 		const dom = installReactTestDom();
 		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean; soundscaperDesktop?: unknown };
-		const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
+		const actEnvironment = captureReactActEnvironment(actGlobal);
 		const previousDesktop = actGlobal.soundscaperDesktop;
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+		actEnvironment.enable();
 		actGlobal.soundscaperDesktop = { v1: new Proxy({
 			listNativePlugins: async () => ({ entries: [{ classification: 'instrument', format: 'vst3',
 				name: 'Native synth', eligible: true, installations: [{ installationId: 'native-synth', allowed: true }] }] }),
@@ -97,7 +98,7 @@ for (const action of ['commit on the same track', 'select another track', 'choos
 		} finally {
 			await act(async () => { preflight.resolve(); await Promise.allSettled(pending); root.unmount(); });
 			detach();
-			actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+			actEnvironment.restore();
 			actGlobal.soundscaperDesktop = previousDesktop;
 			dom.restore();
 		}

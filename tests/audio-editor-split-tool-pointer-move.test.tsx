@@ -8,6 +8,7 @@ import { SplitToolGuideline } from '../src/common/editor/ui/timeline/TimelineOve
 import { useTimelinePointerMove } from '../src/common/editor/ui/timeline/useTimelinePointerMove.js';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('active Split Tool publishes its snapped hover guideline and follows live Shift state', async () => {
 	const fixture = await mountPointerMove();
@@ -76,11 +77,10 @@ test('Split Tool resets an all-track span when blur loses the Shift keyup', asyn
 
 test('Split Tool guideline renders its snapped frame over one track or the complete track list', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	try {
@@ -125,7 +125,7 @@ test('Split Tool guideline renders its snapped frame over one track or the compl
 	} finally {
 		await act(async () => root.unmount());
 		restoreReact();
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		actEnvironment.restore();
 		dom.restore();
 	}
 });

@@ -15,6 +15,7 @@ import { COPY, createAudioEditorController, createMemoryEngine, createProjectSto
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const cases = [
 	{ extension: 'raw', desktop: false }, { extension: 'pcm', desktop: false },
@@ -66,8 +67,7 @@ for (const { extension, desktop } of cases) test(`${extension} import and Scape 
 
 async function importRawFile(controller: ReturnType<typeof createAudioEditorController>, input: File, desktop: boolean) {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = actGlobal.IS_REACT_ACT_ENVIRONMENT; actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client'); const root = createRoot(dom.container as unknown as Element);
 	const running: Promise<unknown>[] = [];
 	try {
@@ -80,6 +80,6 @@ async function importRawFile(controller: ReturnType<typeof createAudioEditorCont
 			await Promise.all(running);
 		});
 	} finally {
-		await act(async () => root.unmount()); actGlobal.IS_REACT_ACT_ENVIRONMENT = previous; dom.restore();
+		await act(async () => root.unmount()); restoreActEnvironment(); dom.restore();
 	}
 }

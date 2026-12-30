@@ -16,6 +16,7 @@ import AudacityDynamicsEffectLayout from '../src/common/editor/ui/AudacityDynami
 import { createAdmBedAssignmentReader } from '../src/common/editor/ui/adm-bed-assignment-reader.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 void test('U17 custom toolbar rendering resolves action identities once for the whole button group', t => {
 	let reads = 0;
@@ -34,7 +35,7 @@ void test('U18 keyboard-map keys and context detail use one current visible bind
 });
 void test('U19 keyboard-map modifier changes reuse the owned extra-key rows', async t => {
 	const dom = installReactTestDom(); const restoreReact = captureTestProperty(globalThis, 'React'); Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }; const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT; actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client'); const root = createRoot(dom.container as unknown as Element);
 	let flats = 0; const original = Array.prototype.flat;
 	Array.prototype.flat = function<A, D extends number = 1>(this: A, depth?: D) { if (Object.is(this, KEYBOARD_MAP_ROWS)) flats++; return Reflect.apply(original, this, [depth]); };
@@ -43,7 +44,7 @@ void test('U19 keyboard-map modifier changes reuse the owned extra-key rows', as
 		const initial = flats; const modifier = dom.one('[data-state="Ctrl"]');
 		await act(async () => { reactProps(modifier).onClick(); });
 		t.diagnostic(`layout flatten passes initial ${initial}, modifier ${flats - initial}`); assert.equal(flats - initial, 0);
-	} finally { Array.prototype.flat = original; await act(async () => root.unmount()); actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct; restoreReact(); dom.restore(); }
+	} finally { Array.prototype.flat = original; await act(async () => root.unmount()); restoreActEnvironment(); restoreReact(); dom.restore(); }
 });
 void test('U20 custom action search reuses bounded frozen action text over repeated search edits', t => {
 	let reads = 0; const actions = Object.freeze(createFixtureArray(200, (i) => { const path = Object.freeze(['Edit', `Action ${i}`]); return new Proxy(Object.freeze({ actionId: `a${i}`, path, label: `Action ${i}`, disabled: false }), { get(target, key, receiver) { if (key === 'path') reads++; return Reflect.get(target, key, receiver) as unknown; } }); }));

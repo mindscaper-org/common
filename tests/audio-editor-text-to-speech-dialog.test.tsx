@@ -7,6 +7,7 @@ import TextToSpeechDialog, { TextToSpeechDialogView } from '../src/common/editor
 import type { TextToSpeechDialogState } from '../src/common/editor/ui/dialogs/TextToSpeechDialog.tsx';
 import type { TextToSpeechPort, TextToSpeechReviewed } from '../src/common/editor/ui/text-to-speech-port.ts';
 import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const voices = Object.freeze([
 	{ id: 'voice-a', label: 'American voice', language: 'a' },
@@ -67,9 +68,7 @@ test('generated speech requires an explicit preview acceptance', () => {
 
 test('selected-source draft loads, cancelled output stays unpublished, and reviewed output is accepted once', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const request = { text: 'Saved narration', language: 'a', voiceId: 'voice-a', speed: 1 };
@@ -115,7 +114,7 @@ test('selected-source draft loads, cancelled output stays unpublished, and revie
 		assert.match(dom.container.textContent, /Selected speech clip replaced/u);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

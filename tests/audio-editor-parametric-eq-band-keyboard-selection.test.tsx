@@ -6,14 +6,14 @@ import React, { act } from 'react';
 import { ParametricEqEditor } from '../src/common/editor/ui/ParametricEqEditor.jsx';
 import { installReactTestDom, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('an arrow-edited EQ band becomes the inspector subject', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	const priorContext = Object.getOwnPropertyDescriptor(ReactTestElement.prototype, 'getContext');
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	Object.defineProperty(ReactTestElement.prototype, 'getContext', { configurable: true, value: () => null });
 	const { createRoot } = await import('react-dom/client');
@@ -42,7 +42,7 @@ test('an arrow-edited EQ band becomes the inspector subject', async () => {
 		assert.equal(dom.one('.audio-editor-parametric-eq__handle').getAttribute('aria-pressed'), 'false');
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		actEnvironment.restore();
 		restoreReact();
 		if (priorContext) Object.defineProperty(ReactTestElement.prototype, 'getContext', priorContext);
 		else Reflect.deleteProperty(ReactTestElement.prototype, 'getContext');

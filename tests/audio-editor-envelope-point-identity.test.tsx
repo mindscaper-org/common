@@ -9,6 +9,7 @@ import { createAudioClip, createAudioSource, createAudioTrack } from '../src/com
 import { createCurrentAudioEditorProject } from '../src/common/editor/project-current.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const original = [{ time: .2, db: 0 }, { time: .4, db: -12 }, { time: .8, db: 0 }];
 const crossingCases = [
@@ -108,8 +109,7 @@ async function withEnvelope(initial: readonly EnvelopePoint[], check: (fixture: 
 	release(button?: number): Promise<void>; escape(): Promise<void>;
 }) => Promise<void>, enabled = true) {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const prior = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const document = dom.container.ownerDocument as unknown as Document;
 	const listeners = new Map<string, Set<EventListener>>();
 	document.addEventListener = (type: string, listener: EventListenerOrEventListenerObject | null) => {
@@ -138,6 +138,6 @@ async function withEnvelope(initial: readonly EnvelopePoint[], check: (fixture: 
 			escape: () => dispatch('keydown', { key: 'Escape', preventDefault() {}, stopPropagation() {} }),
 		});
 	} finally {
-		await act(async () => root.unmount()); globals.IS_REACT_ACT_ENVIRONMENT = prior; dom.restore();
+		await act(async () => root.unmount()); restoreActEnvironment(); dom.restore();
 	}
 }

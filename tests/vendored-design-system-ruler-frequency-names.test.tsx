@@ -7,12 +7,12 @@ import { createRoot } from 'react-dom/client';
 import { RulerFlyout } from '../vendor/audacity-design-system/components/src/RulerFlyout/RulerFlyout.tsx';
 import { ComponentCopyProvider } from '../vendor/audacity-design-system/components/src/contexts/ComponentCopyContext.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const [locale, minimum, maximum] of [['en', 'Min', 'Max'], ['de', 'Untergrenze', 'Obergrenze']] as const) {
 	test(`${locale} ruler frequency inputs carry distinct localized names and retain editing`, async () => {
 		const dom = installReactTestDom();
-		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const previousAct = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		const root = createRoot(dom.container as unknown as Element);
 		const writes: Readonly<{ edge: string; frequency: number }>[] = [];
 		function Flyout() {
@@ -40,7 +40,7 @@ for (const [locale, minimum, maximum] of [['en', 'Min', 'Max'], ['de', 'Untergre
 			assert.deepEqual(writes, [{ edge: 'minimum', frequency: 500 }, { edge: 'maximum', frequency: 12_000 }]);
 			assert.deepEqual(fields.map(field => field.value), ['500', '12000']);
 		} finally {
-			await act(async () => root.unmount()); globals.IS_REACT_ACT_ENVIRONMENT = previousAct; dom.restore();
+			await act(async () => root.unmount()); restoreActEnvironment(); dom.restore();
 		}
 	});
 }

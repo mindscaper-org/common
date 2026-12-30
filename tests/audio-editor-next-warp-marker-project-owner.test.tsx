@@ -13,6 +13,7 @@ import { COPY, createAudioEditorController, createMemoryEngine } from './helpers
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { isRecordValue as isRecord } from '../src/common/foundation/non-array-object.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 function project(id: string) {
 	const source = createAudioSource({ id: 'voice-source', name: 'Voice', frameCount: 12_000, channelCount: 1, sampleRate: 48_000 });
@@ -38,8 +39,7 @@ test('NP022: warp marker row drafts cannot rewrite a newly activated native proj
 	};
 	const dialogController = { ...controller, actions: { ...controller.actions, audioWarp: { ...controller.actions.audioWarp, view: warpView } } };
 	const dom = installReactTestDom(); const root = createRoot(dom.container as unknown as Element);
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const render = async () => { await act(async () => root.render(<AudioWarpDialog productId="soundscaper" controller={dialogController}
 		snapshot={controller.getSnapshot()} copy={ENGLISH_COPY} run={operation => operation()} onClose={() => undefined} />)); };
 	const marker = () => dom.one('[aria-label="Marker 1 outer position"]');
@@ -60,5 +60,5 @@ test('NP022: warp marker row drafts cannot rewrite a newly activated native proj
 		await act(async () => reactProps(move).onClick());
 		assert.notDeepEqual(warpView().warpMap, map, 'a fresh row edit still commits');
 		controller.actions.edit.undo(); assert.deepEqual(warpView().warpMap, map);
-	} finally { await act(async () => root.unmount()); globals.IS_REACT_ACT_ENVIRONMENT = priorAct; dom.restore(); }
+	} finally { await act(async () => root.unmount()); restoreActEnvironment(); dom.restore(); }
 });

@@ -7,13 +7,12 @@ import { createRoot } from 'react-dom/client';
 import { ThemeProvider } from '@soundscaper/design-system/ThemeProvider';
 import AudacityParameterKnob from '../src/common/editor/ui/AudacityParameterKnob.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('the accessible Audacity knob owns endpoint gestures in actual units', async () => {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as HTMLElement);
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const starts: number[] = [];
 	const changes: number[] = [];
 	const ends: number[] = [];
@@ -54,6 +53,6 @@ test('the accessible Audacity knob owns endpoint gestures in actual units', asyn
 	} finally {
 		await act(async () => { root.unmount(); });
 		dom.restore();
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 	}
 });

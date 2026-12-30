@@ -6,6 +6,7 @@ import React, { act } from 'react';
 import { ParametricEqEditor } from '../src/common/editor/ui/ParametricEqEditor.jsx';
 import { installReactTestDom, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 interface Band {
 	readonly id: string; readonly enabled: boolean; readonly type: string;
@@ -16,11 +17,10 @@ interface Parameters { readonly outputGain: number; readonly bands: readonly Ban
 async function withEditor(run: (dom: ReturnType<typeof installReactTestDom>, read: () => Parameters,
 	commits: Parameters[]) => Promise<void>) {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	const priorContext = Object.getOwnPropertyDescriptor(ReactTestElement.prototype, 'getContext');
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	Object.defineProperty(ReactTestElement.prototype, 'getContext', { configurable: true, value: () => null });
 	const { createRoot } = await import('react-dom/client');
@@ -39,7 +39,7 @@ async function withEditor(run: (dom: ReturnType<typeof installReactTestDom>, rea
 		await run(dom, () => params, commits);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		actEnvironment.restore();
 		restoreReact();
 		if (priorContext) Object.defineProperty(ReactTestElement.prototype, 'getContext', priorContext);
 		else Reflect.deleteProperty(ReactTestElement.prototype, 'getContext');

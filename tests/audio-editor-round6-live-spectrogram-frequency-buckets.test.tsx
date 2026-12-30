@@ -8,15 +8,15 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { DEFAULT_PLAYBACK_METER_SETTINGS } from '../src/common/editor/ui/meter-settings.ts';
 import { installReactTestDom, ReactTestElement, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const bucket of [95, 127, 94, -1]) {
 	test(`live Spectrogram paints ${bucket < 0 ? 'silence without a peak' : `frequency bucket ${bucket}`}`, async () => {
 		const dom = installReactTestDom();
-		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
+		const actEnvironment = captureReactActEnvironment();
 		const restoreReact = captureTestProperty(globalThis, 'React');
 		const previousContext = Object.getOwnPropertyDescriptor(ReactTestElement.prototype, 'getContext');
-		globals.IS_REACT_ACT_ENVIRONMENT = true;
+		actEnvironment.enable();
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 		const frames: FrameRequestCallback[] = [];
 		globalThis.requestAnimationFrame = (callback) => { frames.push(callback); return frames.length; };
@@ -53,7 +53,7 @@ for (const bucket of [95, 127, 94, -1]) {
 			if (previousContext) Object.defineProperty(ReactTestElement.prototype, 'getContext', previousContext);
 			else Reflect.deleteProperty(ReactTestElement.prototype, 'getContext');
 			restoreReact();
-			globals.IS_REACT_ACT_ENVIRONMENT = previousAct;
+			actEnvironment.restore();
 			dom.restore();
 		}
 	});

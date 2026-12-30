@@ -13,6 +13,7 @@ import { selectionControllerCustody, selectionWav } from './helpers/selection-co
 import { clipboardDocument, clipboardProject } from './helpers/clipboard-source-custody.ts';
 import { readCustodyPcm } from './helpers/audio-project-archive-pcm-custody.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const [locked, selected, focused, expectedBlocked] of [
 	['one', ['one'], 'one', true], ['two', ['one', 'two'], 'one', true],
@@ -23,9 +24,7 @@ for (const [locked, selected, focused, expectedBlocked] of [
 		const dom = installReactTestDom();
 		const restoreReact = captureTestProperty(globalThis, 'React');
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		const root = createRoot(dom.container as unknown as Element);
 		let calls = 0;
 		let closes = 0;
@@ -60,7 +59,7 @@ for (const [locked, selected, focused, expectedBlocked] of [
 			}
 		} finally {
 			await act(async () => { root.unmount(); });
-			actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+			restoreActEnvironment();
 			restoreReact();
 			dom.restore();
 		}

@@ -6,6 +6,7 @@ import { createRoot } from 'react-dom/client';
 import { NoteGrid } from '../vendor/audacity-design-system/components/src/PianoRoll/NoteGrid.tsx';
 import type { MidiNote } from '../vendor/audacity-design-system/core/src/types/index.ts';
 import { installReactTestDom, ReactTestElement, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const triplet of [false, true]) test(`selected left-edge resize retains offsets and fixed right edges with triplet=${triplet}`, async () => {
 	const notes = [
@@ -39,8 +40,7 @@ test('selected right-edge shrinking shares the shortest note limit without movin
 
 async function resize(notes: MidiNote[], dx: number, triplet: boolean, edge: 'left' | 'right' = 'left'): Promise<MidiNote[]> {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const descriptor = Object.getOwnPropertyDescriptor(ReactTestElement.prototype, 'getContext');
 	Object.defineProperty(ReactTestElement.prototype, 'getContext', { configurable: true, value: () => null });
 	const document = dom.container.ownerDocument as unknown as Document;
@@ -71,6 +71,6 @@ async function resize(notes: MidiNote[], dx: number, triplet: boolean, edge: 'le
 	await act(async () => root.unmount());
 	if (descriptor) Object.defineProperty(ReactTestElement.prototype, 'getContext', descriptor);
 	else Reflect.deleteProperty(ReactTestElement.prototype, 'getContext');
-	globals.IS_REACT_ACT_ENVIRONMENT = previous; dom.restore();
+	restoreActEnvironment(); dom.restore();
 	}
 }

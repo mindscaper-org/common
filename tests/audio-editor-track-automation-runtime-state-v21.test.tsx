@@ -8,12 +8,11 @@ import React, { act } from 'react';
 import type { TrackAutomationRuntime } from '../src/common/editor/track-automation-runtime.ts';
 import { useTrackAutomationControls } from '../src/common/editor/ui/timeline/useTrackAutomationControls.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('hiding controls and reconciling a disappeared route both force the runtime to Read', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const modes: unknown[][] = [];
 	const runtime: TrackAutomationRuntime = {
 		snapshot: { mode: 'touch', laneId: 'route-lane', gestureActive: false },
@@ -45,7 +44,7 @@ test('hiding controls and reconciling a disappeared route both force the runtime
 		assert.equal(dom.one('[data-selected-target]').textContent, '');
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

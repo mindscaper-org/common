@@ -8,14 +8,13 @@ import { createRoot } from 'react-dom/client';
 import { ContextMenu } from '../vendor/audacity-design-system/components/src/ContextMenu/ContextMenu.tsx';
 import { ContextMenuItem } from '../vendor/audacity-design-system/components/src/ContextMenuItem/ContextMenuItem.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const key of ['Enter', ' '] as const) for (const focusAction of [false, true]) {
 	test(`context-menu ${key} completion returns focus before its action; action takes focus: ${focusAction}`, async () => {
 		const dom = installReactTestDom();
 		const root = createRoot(dom.container as unknown as Element);
-		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		let open = false;
 		let activeAtInvocation: unknown;
 		const close = () => { open = false; root.render(render()); };
@@ -44,7 +43,7 @@ for (const key of ['Enter', ' '] as const) for (const focusAction of [false, tru
 			assert.ok(dom.container.ownerDocument.activeElement === (focusAction ? next : trigger));
 		} finally {
 			await act(async () => { root.unmount(); });
-			actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+			restoreActEnvironment();
 			dom.restore();
 		}
 	});

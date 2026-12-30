@@ -16,6 +16,7 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import createApplicationMenus from '../src/common/editor/ui/application-menus.js';
 import ProjectFeatureCompatibilityNotice from '../src/common/editor/ui/workspace/ProjectFeatureCompatibilityNotice.tsx';
 import { hasProjectFeatureCompatibilityReport } from '../src/common/editor/ui/workspace/project-feature-compatibility-notice.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const incompatible = {
 	schemaVersion: 1,
@@ -105,9 +106,7 @@ test('opening the report defers its modal body until the requested surface loads
 test('dismissal stays with its project when switching A to B and back to A', async (context) => {
 	context.mock.timers.enable({ apis: ['setTimeout'] });
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const render = async (id: string) => {
@@ -143,7 +142,7 @@ test('dismissal stays with its project when switching A to B and back to A', asy
 		assert.equal(dom.find('[data-project-feature-compatibility-summary]'), null, 'B stays dismissed');
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

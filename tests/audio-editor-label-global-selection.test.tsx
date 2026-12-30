@@ -7,16 +7,16 @@ import { LabelTrackRow } from '../src/common/editor/ui/timeline/LabelTrackRow.js
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 interface SelectedLabel { readonly trackId: string; readonly labelId: string; }
 
 test('label banners use native global selection and preserve Shift selections through context menus', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	const priorSelect = Object.getOwnPropertyDescriptor(ReactTestElement.prototype, 'select');
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	Object.defineProperty(ReactTestElement.prototype, 'select', { configurable: true, value() {} });
 	const { createRoot } = await import('react-dom/client');
@@ -89,7 +89,7 @@ test('label banners use native global selection and preserve Shift selections th
 		assert.equal(dom.one('[data-label-id="added-label"]').getAttribute('data-selected-label'), 'true');
 	} finally {
 		await act(async () => root.unmount());
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		actEnvironment.restore();
 		restoreReact();
 		if (priorSelect) Object.defineProperty(ReactTestElement.prototype, 'select', priorSelect);
 		else Reflect.deleteProperty(ReactTestElement.prototype, 'select');

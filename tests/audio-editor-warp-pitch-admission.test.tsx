@@ -15,6 +15,7 @@ import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const reason = 'Independent pitch editing is unavailable while an audio warp map controls playback.';
 
@@ -84,9 +85,7 @@ for (const mode of ['plain', 'warped', 'linked-warp', 'mixed'] as const) {
 		const project = projectFixture({ warped: mode !== 'plain', linked: mode === 'linked-warp', ordinaryPeer: mode === 'mixed' });
 		const dom = installReactTestDom();
 		const restoreReact = captureTestProperty(globalThis, 'React');
-		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-		globals.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 		const root = createRoot(dom.container as unknown as Element);
 		try {
@@ -100,7 +99,7 @@ for (const mode of ['plain', 'warped', 'linked-warp', 'mixed'] as const) {
 			assert.equal(field.querySelector('input')?.getAttribute('aria-label'), ENGLISH_COPY.clipPitchField);
 		} finally {
 			await act(async () => root.unmount());
-			globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+			restoreActEnvironment();
 			restoreReact();
 			dom.restore();
 		}

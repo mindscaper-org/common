@@ -11,13 +11,13 @@ import {
 	installReactTestDom, reactProps, type ReactTestElement,
 } from './helpers/react-test-dom.ts';
 import { captureTestProperty, restoreTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('delete confirmation cannot target a project activated after the prompt opened', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const removals: unknown[] = [];
 	let closes = 0;
@@ -51,7 +51,7 @@ test('delete confirmation cannot target a project activated after the prompt ope
 		assert.equal(closes, 1);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		actEnvironment.restore();
 		restoreReact();
 		dom.restore();
 	}
@@ -59,10 +59,9 @@ test('delete confirmation cannot target a project activated after the prompt ope
 
 test('a mutation dialog stays open when the shared runner reports a synchronous failure', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restorePriorReact = captureTestProperty(globalThis, 'React');
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const expected = new Error('rename refused');
 	const reported: unknown[] = [];
@@ -106,7 +105,7 @@ test('a mutation dialog stays open when the shared runner reports a synchronous 
 		assert.deepEqual(reported, [expected]);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		actEnvironment.restore();
 		restorePriorReact();
 		dom.restore();
 	}
@@ -114,10 +113,9 @@ test('a mutation dialog stays open when the shared runner reports a synchronous 
 
 test('the track-rate dialog waits for async action success before closing', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const expected = new Error('sample rate update refused');
 	const rejectedRate = Promise.reject(expected);
@@ -164,7 +162,7 @@ test('the track-rate dialog waits for async action success before closing', asyn
 		assert.deepEqual(reported, [expected]);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		actEnvironment.restore();
 		restoreTestProperty(globalThis, 'React', priorReact);
 		dom.restore();
 	}

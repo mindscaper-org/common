@@ -7,14 +7,14 @@ import React, { act } from 'react';
 import SkinCarousel from '../src/common/editor/ui/skins/SkinCarousel.tsx';
 import { installReactTestDom, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('terminal skin carousel actions stay focusable and suppress unavailable browsing', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const globals = new Map(['ResizeObserver', 'getComputedStyle'].map((key) => [key, Object.getOwnPropertyDescriptor(globalThis, key)]));
 	const geometry = new Map(['clientWidth', 'scrollWidth', 'scrollLeft', 'scrollBy'].map((key) => [key, Object.getOwnPropertyDescriptor(ReactTestElement.prototype, key)]));
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	Object.defineProperty(globalThis, 'ResizeObserver', { configurable: true, value: class {
 		observe() {} disconnect() {}
 	} });
@@ -53,7 +53,7 @@ test('terminal skin carousel actions stay focusable and suppress unavailable bro
 		assert.equal(next.getAttribute('aria-disabled'), 'false');
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		actEnvironment.restore();
 		for (const [key, descriptor] of globals) {
 			restoreTestProperty(globalThis, key, descriptor);
 		}

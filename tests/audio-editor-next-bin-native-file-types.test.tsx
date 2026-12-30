@@ -11,6 +11,7 @@ import ProjectBinPanel from '../src/common/editor/ui/workspace/ProjectBinPanel.j
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 interface OpenPanel {
 	readonly filters: readonly { readonly name: string; readonly extensions: readonly string[] }[];
@@ -40,10 +41,9 @@ test('Project Bin native Import offers source media without CUE sheets or label 
 		importFiles: () => { throw new Error('A cancelled picker cannot import.'); },
 	} } };
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const root = createRoot(dom.container as unknown as Element);
 	let operation: Promise<unknown> = Promise.resolve();
@@ -66,7 +66,7 @@ test('Project Bin native Import offers source media without CUE sheets or label 
 			assert.equal(acceptsFile('media', `labels.${extension}`), true, 'File Import retains its existing label/CUE route');
 		}
 	} finally {
-		await act(async () => root.unmount()); dom.restore(); globals.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		await act(async () => root.unmount()); dom.restore(); actEnvironment.restore();
 		restoreReact();
 	}
 });

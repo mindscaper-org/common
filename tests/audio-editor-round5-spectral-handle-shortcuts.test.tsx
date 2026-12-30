@@ -6,14 +6,15 @@ import React, { act } from 'react';
 import { SpectralSelectionOverlay } from '../src/common/editor/ui/timeline/SpectralSelectionOverlay.jsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const kind of ['time-start', 'time-end', 'frequency-minimum', 'frequency-maximum', 'frequency-center']) {
 	test(`spectral ${kind} leaves modified and handled commands available`, async () => {
 		const dom = installReactTestDom();
 		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean; React?: typeof React };
-		const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
+		const actEnvironment = captureReactActEnvironment(globals);
 		const restoreReact = captureTestProperty(globalThis, 'React');
-		globals.IS_REACT_ACT_ENVIRONMENT = true;
+		actEnvironment.enable();
 		globals.React = React;
 		const { createRoot } = await import('react-dom/client');
 		const root = createRoot(dom.container as unknown as Element);
@@ -43,7 +44,7 @@ for (const kind of ['time-start', 'time-end', 'frequency-minimum', 'frequency-ma
 			assert.notEqual(handle.getAttribute('aria-valuenow'), original);
 		} finally {
 			await act(async () => root.unmount());
-			globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+			actEnvironment.restore();
 			restoreReact();
 			dom.restore();
 		}

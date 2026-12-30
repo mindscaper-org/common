@@ -8,12 +8,11 @@ import TimedRecordingDialogFields from '../src/common/editor/ui/dialogs/TimedRec
 import { createTimedRecordingDialogValue, timedRecordingDialogRange } from '../src/common/editor/ui/dialogs/timed-recording-dialog-model.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('Timed Recording Duration displays the subsecond interval entered as an end time', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	const start = Date.now() + 60_000;
 	const initial = createTimedRecordingDialogValue(start, start + 250);
@@ -34,7 +33,7 @@ test('Timed Recording Duration displays the subsecond interval entered as an end
 		assert.deepEqual(requests, [{ startTimeMs: start, endTimeMs: start + 250 }]);
 	} finally {
 		await act(async () => root.unmount());
-		globals.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

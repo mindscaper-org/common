@@ -9,6 +9,7 @@ import { createAudioClip, createAudioSource, createAudioTrack } from '../src/com
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 interface RangeKey {
 	readonly key: string;
@@ -30,9 +31,7 @@ interface Sliders {
 
 async function withSliders(run: (controls: Sliders) => Promise<void>) {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const source = createAudioSource({ id: 'source', storageKey: 'source', name: 'Recording',
 		frameCount: 48_000, channelCount: 1, sampleRate: 48_000 });
 	const clip = createAudioClip({ id: 'clip', sourceId: source.id, title: 'Recording',
@@ -66,7 +65,7 @@ async function withSliders(run: (controls: Sliders) => Promise<void>) {
 	} finally {
 		await act(async () => { root.unmount(); });
 		dom.restore();
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 	}
 }
 

@@ -32,6 +32,7 @@ import { workspacePanelAvailable as soundscaperPanelAvailable } from '../src/sou
 import { ENGLISH_COPY as BASE_ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { FREESOUND_ATTRIBUTION_COPY_BY_LOCALE } from '../src/common/i18n/freesound-attribution-copy.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const render = (element: ReturnType<typeof React.createElement>) => renderToStaticMarkup(element);
 const ENGLISH_COPY = Object.freeze({
@@ -260,9 +261,7 @@ test('Freesound loading, errors and empty results are announced', () => {
 
 test('Freesound search error toast can be dismissed and returns on the next failure', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const props = {
@@ -284,16 +283,14 @@ test('Freesound search error toast can be dismissed and returns on the next fail
 		assert.ok(dom.find('[data-editor-toast="freesound-search-error"]'));
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
 
 test('Freesound gestures submit current criteria and expose the minimal drag transfer', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const calls: Array<readonly [string, ...unknown[]]> = [];
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
@@ -371,7 +368,7 @@ test('Freesound gestures submit current criteria and expose the minimal drag tra
 		]]);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
@@ -470,9 +467,7 @@ test('Project attribution contains invalid semantic provenance without exposing 
 
 test('Attribution export delegates through its presentation callback', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	let exportCount = 0;
@@ -488,7 +483,7 @@ test('Attribution export delegates through its presentation callback', async () 
 		assert.equal(exportCount, 1);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

@@ -12,6 +12,7 @@ import type { LocalAssistanceGuidedReviewedResult } from
 	'../src/common/editor/assistance/local-assistance-guided-result-review.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const CROP = Object.freeze({ left: 0.2, top: 0, right: 0.2, bottom: 0 });
 const DRAFT = Object.freeze({
@@ -57,9 +58,7 @@ const REVIEW = Object.freeze({
 
 test('Guided highlight trim refusal restores the authored value and reports the error', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	let calls = 0;
@@ -95,7 +94,7 @@ test('Guided highlight trim refusal restores the authored value and reports the 
 		assert.match(dom.container.textContent, /trim refused/u);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

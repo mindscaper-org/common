@@ -8,15 +8,15 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import ClipResampleDialog from '../src/common/editor/ui/inspector/ClipResampleDialog.jsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const scenario of ['valid', 'omitted', 'disabled', 'modified', 'spinner'] as const) {
 	test(`completed resample field Enter respects ${scenario} admission`, async () => {
 		const dom = installReactTestDom();
 		const root = createRoot(dom.container as unknown as HTMLElement);
-		const global = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const priorAct = global.IS_REACT_ACT_ENVIRONMENT;
+		const actEnvironment = captureReactActEnvironment();
 		const restoreReact = captureTestProperty(globalThis, 'React');
-		global.IS_REACT_ACT_ENVIRONMENT = true;
+		actEnvironment.enable();
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 		const applied: unknown[] = [];
 		try {
@@ -36,7 +36,7 @@ for (const scenario of ['valid', 'omitted', 'disabled', 'modified', 'spinner'] a
 		} finally {
 			await act(async () => { root.unmount(); });
 			restoreReact();
-			dom.restore(); global.IS_REACT_ACT_ENVIRONMENT = priorAct;
+			dom.restore(); actEnvironment.restore();
 		}
 	});
 }

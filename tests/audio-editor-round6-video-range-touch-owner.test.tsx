@@ -10,15 +10,15 @@ import type { VideoEffectLeaf } from '../src/common/editor/project-media-types.t
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const pointerType of ['mouse', 'touch']) for (const variant of ['secondary-down', 'foreign-up', 'foreign-cancel']) test(`video ${pointerType} range owns its primary gesture through ${variant}`, async () => {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as HTMLElement);
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	const seeded = createVideoEffect('color-adjust', { id: 'color' });
 	let effect: VideoEffectLeaf & Readonly<{ params: Readonly<Record<string, number>> & Readonly<{ brightness: number }> }>
 		= { ...seeded, params: { ...seeded.params, brightness: 0 } };
@@ -72,6 +72,6 @@ for (const pointerType of ['mouse', 'touch']) for (const variant of ['secondary-
 	} finally {
 		await act(async () => { root.unmount(); });
 		restoreReact();
-		dom.restore(); actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		dom.restore(); actEnvironment.restore();
 	}
 });

@@ -9,6 +9,7 @@ import { createFixture, createAudioEditorController, createMemoryEngine, ENGLISH
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { deferred } from './helpers/async-test-control.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('File New retires the outgoing raw conversion without waiting or clearing a newer import', async () => {
 	type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
@@ -19,9 +20,7 @@ test('File New retires the outgoing raw conversion without waiting or clearing a
 		ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
 	await controller.ready;
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const oldRead = delayedRaw('old-project.raw');
@@ -66,7 +65,7 @@ test('File New retires the outgoing raw conversion without waiting or clearing a
 		newRead.read.resolve(new ArrayBuffer(2));
 		await act(async () => { await Promise.allSettled(running); root.unmount(); });
 		await controller.dispose();
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

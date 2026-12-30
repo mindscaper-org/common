@@ -13,6 +13,7 @@ import {
 } from '../src/common/editor/ui/timeline/geometry.ts';
 import { RulerFlyout } from '../vendor/audacity-design-system/components/src/RulerFlyout/RulerFlyout.tsx';
 import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('waveform ruler menu offers logarithmic dB alongside both linear formats', () => {
 	const markup = renderToStaticMarkup(<RulerFlyout
@@ -30,9 +31,7 @@ test('waveform ruler menu offers logarithmic dB alongside both linear formats', 
 
 test('selecting logarithmic dB updates the controlled ruler menu and retains linear dB by default', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const selected: WaveformRulerFormat[] = [];
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
@@ -63,7 +62,7 @@ test('selecting logarithmic dB updates the controlled ruler menu and retains lin
 		assert.equal(logarithmicInput.checked, true);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

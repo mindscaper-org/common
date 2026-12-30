@@ -6,6 +6,7 @@ import React, { act } from 'react';
 import { TrackFolderRow } from '../src/common/editor/ui/timeline/TrackFolderRow.jsx';
 import type { TrackFolderRowUiModel, TrackListRowPlan } from '../src/common/editor/ui/timeline/track-folder-ui-model.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const row: TrackFolderRowUiModel = {
 	id: 'folder', sequenceId: 'sequence', name: 'Folder', parentFolderId: null,
@@ -19,9 +20,7 @@ const plan: TrackListRowPlan = {
 for (const key of ['ContextMenu', 'F10', 'ArrowRight', 'modified-F10', 'descendant'] as const) {
 	test(`folder row routes ${key} without stealing tree or descendant keys`, async () => {
 		const dom = installReactTestDom();
-		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
-		globals.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		const { createRoot } = await import('react-dom/client');
 		const root = createRoot(dom.container as unknown as Element);
 		const menuCalls: { folderId: string; position: { x: number; y: number } }[] = [];
@@ -49,7 +48,7 @@ for (const key of ['ContextMenu', 'F10', 'ArrowRight', 'modified-F10', 'descenda
 			assert.equal(stopped, opensMenu ? 1 : 0);
 		} finally {
 			await act(async () => root.unmount());
-			globals.IS_REACT_ACT_ENVIRONMENT = previousAct;
+			restoreActEnvironment();
 			dom.restore();
 		}
 	});

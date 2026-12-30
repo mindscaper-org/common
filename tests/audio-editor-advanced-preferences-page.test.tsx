@@ -10,6 +10,7 @@ import { createAudioEditorPreferencesV1 } from '../src/common/editor/preferences
 import WorkspacePreferencesDialog from '../src/common/editor/ui/dialogs/WorkspacePreferencesDialog.jsx';
 import AdvancedPreferencesPage from '../src/common/editor/ui/dialogs/AdvancedPreferencesPage.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 (globalThis as { React: unknown }).React = React;
 
@@ -54,9 +55,7 @@ test('Advanced owns Optimize for in both products while the audio server remains
 
 test('Advanced leaves optimization unchanged until the user chooses a mode in either product', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const updates: Record<string, unknown>[] = [];
 	const controller = { actions: { preferences: {
 		update: async (value: Record<string, unknown>) => { updates.push(value); },
@@ -93,7 +92,7 @@ test('Advanced leaves optimization unchanged until the user chooses a mode in ei
 		]);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
@@ -124,8 +123,7 @@ test('Advanced offers the 4 GiB effect memory preference only on desktop in both
 
 test('the desktop effect memory preference commits a larger limit through the existing preference action', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT; actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const updates: unknown[] = [];
 	const { createRoot } = await import('react-dom/client'); const root = createRoot(dom.container as unknown as Element);
 	try {
@@ -136,5 +134,5 @@ test('the desktop effect memory preference commits a larger limit through the ex
 		await act(async () => { reactProps(input).onChange({ currentTarget: { value: '8' } }); });
 		await act(async () => { reactProps(input).onBlur(); });
 		assert.deepEqual(updates, [{ advanced: { effectMemoryLimitGiB: 8 } }]);
-	} finally { await act(async () => root.unmount()); actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct; dom.restore(); }
+	} finally { await act(async () => root.unmount()); restoreActEnvironment(); dom.restore(); }
 });

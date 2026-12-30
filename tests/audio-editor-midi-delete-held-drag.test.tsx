@@ -7,11 +7,11 @@ import PianoRollWorkspacePanel from '../src/common/editor/ui/workspace/PianoRoll
 import { withMidiClipData, withMidiTrackData, type MidiNote } from '../src/common/editor/midi-model.ts';
 import type { EditorProject } from '../src/common/editor/types.ts';
 import { installReactTestDom, ReactTestElement, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('Delete retires a held note drag and its unpublished host updates', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const descriptors = new Map(['getContext', 'getBoundingClientRect'].map(key => [key, Object.getOwnPropertyDescriptor(ReactTestElement.prototype, key)]));
 	Object.defineProperty(ReactTestElement.prototype, 'getContext', { configurable: true, value: () => null });
 	Object.defineProperty(ReactTestElement.prototype, 'getBoundingClientRect', { configurable: true,
@@ -65,6 +65,6 @@ test('Delete retires a held note drag and its unpublished host updates', async (
 	for (const [key, descriptor] of descriptors) {
 	if (descriptor) Object.defineProperty(ReactTestElement.prototype, key, descriptor); else Reflect.deleteProperty(ReactTestElement.prototype, key);
 	}
-	globals.IS_REACT_ACT_ENVIRONMENT = previous; dom.restore();
+	restoreActEnvironment(); dom.restore();
 	}
 });

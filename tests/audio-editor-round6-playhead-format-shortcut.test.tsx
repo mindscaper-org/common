@@ -6,13 +6,12 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import TimeCodeFormatControl from '../src/common/editor/ui/toolbar/TimeCodeFormatControl.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const variant of ['ctrl', 'meta', 'alt', 'handled', 'ordinary'] as const) {
 	test(`playhead format keyboard entry admits its own unmodified chord: ${variant}`, async () => {
 		const dom = installReactTestDom();
-		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		const root = createRoot(dom.container as unknown as Element);
 		try {
 			await act(async () => { root.render(<div data-audio-editor>
@@ -29,7 +28,7 @@ for (const variant of ['ctrl', 'meta', 'alt', 'handled', 'ordinary'] as const) {
 			assert.equal(Boolean(dom.find('[role="menu"]')), variant === 'ordinary');
 		} finally {
 			await act(async () => { root.unmount(); });
-			actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+			restoreActEnvironment();
 			dom.restore();
 		}
 	});

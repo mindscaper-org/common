@@ -5,6 +5,7 @@ import test from 'node:test';
 import React, { act } from 'react';
 import { ParametricEqEditor } from '../src/common/editor/ui/ParametricEqEditor.jsx';
 import { installReactTestDom, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 interface Band { readonly id: string; readonly enabled: boolean; readonly type: string;
 	readonly gain: number; readonly frequency: number; readonly q: number; readonly slope: number }
@@ -16,12 +17,11 @@ async function withEditor(run: (fixture: { handle(index?: number): ReactTestElem
 	end(index: number, id: number): Promise<void>;
 	readonly commits: Params[]; readonly cancellations: Params[]; readonly starts: Params[] }) => Promise<void>) {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
 	const priorContext = Object.getOwnPropertyDescriptor(ReactTestElement.prototype, 'getContext');
 	const priorRect = Object.getOwnPropertyDescriptor(ReactTestElement.prototype, 'getBoundingClientRect');
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	Object.defineProperty(ReactTestElement.prototype, 'getContext', { configurable: true, value: () => null });
 	Object.defineProperty(ReactTestElement.prototype, 'getBoundingClientRect', { configurable: true,
@@ -55,7 +55,7 @@ async function withEditor(run: (fixture: { handle(index?: number): ReactTestElem
 		});
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		actEnvironment.restore();
 		for (const [target, key, descriptor] of [
 			[globalThis, 'React', priorReact], [ReactTestElement.prototype, 'getContext', priorContext],
 			[ReactTestElement.prototype, 'getBoundingClientRect', priorRect],

@@ -10,6 +10,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import WaveformDisplayPreferencesPanel from '../src/common/editor/ui/dialogs/WaveformDisplayPreferencesPanel.tsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 (globalThis as { React: unknown }).React = React;
 
@@ -40,9 +41,7 @@ test('waveform display preferences show saved values and respect preference writ
 
 test('waveform display controls reuse the RMS action and persist individual defaults', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const calls: unknown[] = [];
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
@@ -74,16 +73,14 @@ test('waveform display controls reuse the RMS action and persist individual defa
 		]);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
 
 test('the Half-wave default view is checked and can be disabled from waveform preferences', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const calls: unknown[] = [];
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
@@ -106,7 +103,7 @@ test('the Half-wave default view is checked and can be disabled from waveform pr
 		]);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

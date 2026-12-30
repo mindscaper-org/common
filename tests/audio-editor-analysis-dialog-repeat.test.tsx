@@ -8,6 +8,7 @@ import AnalysisDialog from '../src/common/editor/ui/dialogs/AnalysisDialog.jsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('repeat opens the remembered spectrum result in its analysis dialog', async () => {
 	await checkRepeatedDialog(
@@ -30,10 +31,9 @@ test('repeat captures the remembered contrast role and shows its result', async 
 
 async function checkRepeatedDialog(request: Readonly<Record<string, unknown>>, report: Readonly<Record<string, unknown>>, mode: string) {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	let repeated = 0;
 	const controller = { actions: { analysis: { repeatLast: async () => { repeated += 1; return report; } } } };
@@ -58,7 +58,7 @@ async function checkRepeatedDialog(request: Readonly<Record<string, unknown>>, r
 		assert.equal(dom.one('[data-analysis-mode]').getAttribute('aria-modal'), mode === 'contrast' ? null : 'true');
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		actEnvironment.restore();
 		restoreReact();
 		dom.restore();
 	}

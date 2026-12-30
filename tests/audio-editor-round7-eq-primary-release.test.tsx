@@ -9,6 +9,7 @@ import type { FilterCurvePoint } from '../src/common/editor/audacity-effects/fil
 import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 import { isObjectValue } from '../src/common/foundation/object-value.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 type Kind = 'graphic' | 'curve';
 type Commits = Array<readonly number[] | readonly FilterCurvePoint[]>;
@@ -95,11 +96,10 @@ function assertGain(commits: Commits, kind: Kind, expected: number) {
 async function mounted(kind: Kind, run: (target: ReactTestElement, commits: Commits,
 	invoke: (name: string, changes?: object) => Promise<void>) => Promise<void>, routed?: number[]) {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const commits: Commits = [];
@@ -127,7 +127,7 @@ async function mounted(kind: Kind, run: (target: ReactTestElement, commits: Comm
 		});
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		actEnvironment.restore();
 		restoreReact();
 		dom.restore();
 	}

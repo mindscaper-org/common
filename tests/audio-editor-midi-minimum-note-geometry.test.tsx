@@ -5,11 +5,11 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { NoteGrid } from '../vendor/audacity-design-system/components/src/PianoRoll/NoteGrid.tsx';
 import { installReactTestDom, ReactTestElement, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('a marquee intersecting the painted minimum-width note body selects it', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const prior = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const context = Object.getOwnPropertyDescriptor(ReactTestElement.prototype, 'getContext');
 	Object.defineProperty(ReactTestElement.prototype, 'getContext', { configurable: true, value: () => null });
 	const document = dom.container.ownerDocument as unknown as Document;
@@ -43,6 +43,6 @@ test('a marquee intersecting the painted minimum-width note body selects it', as
 	} finally {
 		await act(async () => root.unmount());
 		if (context) Object.defineProperty(ReactTestElement.prototype, 'getContext', context); else Reflect.deleteProperty(ReactTestElement.prototype, 'getContext');
-		globals.IS_REACT_ACT_ENVIRONMENT = prior; dom.restore();
+		restoreActEnvironment(); dom.restore();
 	}
 });

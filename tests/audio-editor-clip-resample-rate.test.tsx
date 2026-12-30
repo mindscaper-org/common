@@ -7,6 +7,7 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import ClipResampleDialog from '../src/common/editor/ui/inspector/ClipResampleDialog.jsx';
 import { parseClipResampleRate } from '../src/common/editor/ui/inspector/clip-resample-rate.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 (globalThis as { React: unknown }).React = React;
 
@@ -21,9 +22,7 @@ test('clip rate admission refuses omitted, fractional and unsupported rates', ()
 
 test('invalid clip rate drafts disable Apply and cannot submit the resample form', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const applied: unknown[] = [];
@@ -42,7 +41,7 @@ test('invalid clip rate drafts disable Apply and cannot submit the resample form
 		assert.deepEqual(applied, [{ sampleRate: 44100 }]);
 	} finally {
 		await act(async () => root.unmount());
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

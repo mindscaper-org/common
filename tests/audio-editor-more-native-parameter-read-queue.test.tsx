@@ -9,14 +9,14 @@ import { nativeParameterHostCustody } from './helpers/native-parameter-host-cust
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const retire of [false, true]) test(`${retire ? 'closing' : 'opening'} generated native controls leaves room for audio in the production host queue`, async context => {
 	const dom = installReactTestDom();
 	const restoreReact = captureTestProperty(globalThis, 'React');
-	const reactGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = reactGlobal.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-	reactGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	const root = createRoot(dom.container as unknown as Element);
 	let mounted = true;
 	const parameters = createFixtureArray(32, (index) => ({ index, id: `parameter-${index}`,
@@ -46,7 +46,7 @@ for (const retire of [false, true]) test(`${retire ? 'closing' : 'opening'} gene
 		fixture?.releaseReads();
 		if (mounted) await act(async () => { root.unmount(); });
 		await fixture?.dispose();
-		reactGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		actEnvironment.restore();
 		restoreReact();
 		dom.restore();
 	}

@@ -6,14 +6,13 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import AudioEditorSplitButton from '../src/common/editor/ui/AudioEditorSplitButton.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const keyboard of [true, false]) for (const actionFocus of [false, true]) {
 	test(`split-button action returns popup focus before completion: ${keyboard}, action focus ${actionFocus}`, async context => {
 		context.mock.timers.enable({ apis: ['setTimeout'] });
 		const dom = installReactTestDom();
-		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		const root = createRoot(dom.container as unknown as Element);
 		let focusedAtAction: unknown;
 		try {
@@ -42,7 +41,7 @@ for (const keyboard of [true, false]) for (const actionFocus of [false, true]) {
 			else assert.equal(dom.container.ownerDocument.activeElement, trigger);
 		} finally {
 			await act(async () => { root.unmount(); });
-			actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+			restoreActEnvironment();
 			context.mock.timers.reset();
 			dom.restore();
 		}

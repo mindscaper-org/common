@@ -11,6 +11,7 @@ import {
 import { EditorStartupProgress } from '../src/common/site/EditorStartupProgress.tsx';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const INVENTORY = {
 	schemaVersion: 1,
@@ -138,9 +139,7 @@ function installStartupGlobal(context: TestContext, key: 'document' | 'location'
 
 test('the editor-area indicator changes from a real percentage to unnumbered preparation', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const store = createEditorStartupProgressStore();
@@ -156,7 +155,7 @@ test('the editor-area indicator changes from a real percentage to unnumbered pre
 		assert.match(dom.one('[data-editor-startup-progress]').textContent ?? '', /Preparing editor/u);
 		act(() => root.unmount());
 	} finally {
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

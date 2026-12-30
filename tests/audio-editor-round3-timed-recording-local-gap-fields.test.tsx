@@ -10,14 +10,13 @@ import type { TimedRecordingDialogValue } from '../src/common/editor/ui/dialogs/
 import { RECORDING_COPY_BY_LOCALE } from '../src/common/i18n/recording-copy.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('timer fields associate localized gap validation with the invalid active date and clear it after repair', async () => {
 	const dom = installReactTestDom();
 	const previousTimeZone = process.env.TZ;
 	process.env.TZ = 'Europe/Berlin';
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const restoreMutationObserver = captureTestProperty(globalThis, 'MutationObserver');
 	Object.defineProperty(globalThis, 'MutationObserver', { configurable: true, value: class {
 		observe() {} disconnect() {}
@@ -51,7 +50,7 @@ test('timer fields associate localized gap validation with the invalid active da
 		assert.equal(dates[1]?.getAttribute('aria-invalid'), null);
 	} finally {
 		await act(async () => { root.unmount(); });
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		if (previousTimeZone === undefined) delete process.env.TZ;
 		else process.env.TZ = previousTimeZone;
 		restoreMutationObserver();

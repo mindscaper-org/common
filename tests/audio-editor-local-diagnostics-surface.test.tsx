@@ -17,6 +17,7 @@ import { WORKSPACE_PANEL_IDS } from '../src/common/editor/ui/workspace/workspace
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { createAudioEditorFileService } from '../src/common/editor/file-service.js';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const REPORT = buildLocalDiagnosticsReport({
 	generatedAt: '2026-08-29T10:11:12.000Z',
@@ -85,10 +86,9 @@ test('the dialog is inert before generation and exposes only diagnostic summarie
 
 test('a failed refresh removes the prior diagnostics report and its Export action', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
@@ -126,7 +126,7 @@ test('a failed refresh removes the prior diagnostics report and its Export actio
 		assert.equal(Boolean(dom.find('[data-local-diagnostics-export]')), false);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		actEnvironment.restore();
 		restoreReact();
 		dom.restore();
 	}
@@ -151,10 +151,9 @@ test('Help reaches local diagnostics in both product menus', () => {
 
 test('cancelling the desktop diagnostic report save leaves the report ready for retry', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restorePriorReact = captureTestProperty(globalThis, 'React');
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
@@ -202,7 +201,7 @@ test('cancelling the desktop diagnostic report save leaves the report ready for 
 		assert.match(dom.one('[role="status"]').textContent, /report was exported/u);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		actEnvironment.restore();
 		restorePriorReact();
 		dom.restore();
 	}

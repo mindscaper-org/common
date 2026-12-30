@@ -9,6 +9,7 @@ import { MixerTelemetryMeters } from '../src/common/editor/ui/workspace/MixerTel
 import { productionStripMeter, meterChannelReadings, type ChannelMeterSource } from '../src/common/editor/ui/meter-channel-readings.ts';
 import type { StripMeterSnapshot } from '../src/common/editor/production-audio/strip-meter-session.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 function meter(id: string, peak = 0.5): StripMeterSnapshot {
 	return Object.freeze({ strip: Object.freeze({ kind: 'track', id }), sequence: 1, channelCount: 2, channels: Object.freeze([Object.freeze({ label: 'L', peak, rms: 0 }), Object.freeze({ label: 'R', peak, rms: 0 })]), correlation: null, phaseDegrees: null });
@@ -21,7 +22,7 @@ void test('U31 unchanged strip-meter display equality avoids repeated dB project
 	for (const left of values) for (const right of values) { const a = meterChannelReadings(left), b = meterChannelReadings(right); assert.equal(sameTrackMeterDisplay(left, right), a.every((reading, i) => reading.level === b[i]?.level && reading.clipped === b[i]?.clipped)); }
 });
 void test('U32 mixer selectors suppress fresh meter publications whose displayed bars are unchanged', async t => {
-	const dom = installReactTestDom(); const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }; const prior = actGlobal.IS_REACT_ACT_ENVIRONMENT; actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const dom = installReactTestDom(); const restoreActEnvironment = enableReactActEnvironment();
 	const listeners = new Set<() => void>(); let telemetry = { meters: { productionMeters: [meter('t')] } };
 	const controller = { getTelemetrySnapshot: () => telemetry, subscribeTelemetry(listener: () => void) { listeners.add(listener); return () => listeners.delete(listener); } };
 	const { createRoot } = await import('react-dom/client'); const root = createRoot(dom.container as unknown as Element);
@@ -33,7 +34,7 @@ void test('U32 mixer selectors suppress fresh meter publications whose displayed
 		t.diagnostic(`unchanged mixer display logarithms ${logs}`); assert.equal(logs, 0);
 		await act(async () => { telemetry = { meters: { productionMeters: [meter('t', 1)] } }; for (const listener of listeners) listener(); });
 		assert.ok(logs > 0); assert.equal(dom.container.querySelectorAll('.mixer-channel__meter-clip--active').length, 2);
-	} finally { Math.log10 = original; await act(async () => root.unmount()); actGlobal.IS_REACT_ACT_ENVIRONMENT = prior; dom.restore(); }
+	} finally { Math.log10 = original; await act(async () => root.unmount()); restoreActEnvironment(); dom.restore(); }
 });
 void test('U33 production strip selectors index one bounded frozen meter publication', t => {
 	let reads = 0, preparation = 0;

@@ -6,12 +6,12 @@ import { createRoot } from 'react-dom/client';
 import { MidiNoteNumberField } from '../src/common/editor/ui/workspace/MidiNoteNumberField.tsx';
 import { blurMidiNumber, changeMidiNumber, focusMidiNumber, midiNumberOwner } from './helpers/midi-panel-controls.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const scenario of ['outside', 'inside', 'secondary', 'invalid', 'cancelled'] as const) {
 	test(`the ${scenario} pointer preserves the owning MIDI number draft before selection teardown`, async () => {
 		const dom = installReactTestDom();
-		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const previous = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		const listeners = new Set<EventListener>();
 		const document = dom.container.ownerDocument;
 		Object.defineProperty(document, 'addEventListener', { configurable: true, value: (type: string, listener: EventListener) => {
@@ -53,7 +53,7 @@ for (const scenario of ['outside', 'inside', 'secondary', 'invalid', 'cancelled'
 		} finally {
 			await act(async () => root.unmount());
 			assert.equal(listeners.size, 0, 'field-owned document listeners retire with the field');
-			globals.IS_REACT_ACT_ENVIRONMENT = previous; dom.restore();
+			restoreActEnvironment(); dom.restore();
 		}
 	});
 }

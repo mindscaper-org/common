@@ -8,6 +8,7 @@ import { MusicalTimelineControls } from '../src/common/editor/ui/toolbar/Musical
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const field of [
 	{ name: 'tempo', selector: '[data-action-id="playback-bpm"]', saved: '120', draft: '130', next: '140', change: { bpm: { num: 130, den: 1 } } },
@@ -16,9 +17,7 @@ for (const field of [
 	const dom = installReactTestDom();
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	const commits: unknown[] = [];
 	const project = { sampleRate: 48_000, tempo: { bpm: 120 },
@@ -53,7 +52,7 @@ for (const field of [
 		assert.equal(commits.length, 1);
 	} finally {
 		await act(async () => { root.unmount(); });
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		restoreReact();
 		dom.restore();
 	}

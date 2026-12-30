@@ -7,12 +7,11 @@ import React, { act } from 'react';
 import { useWorkspaceAssistanceSearchRuntime } from '../src/common/editor/ui/workspace/useWorkspaceAssistanceSearchRuntime.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { deferredResolution } from './helpers/async-test-control.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('a superseded assistance-search session contains disposal rejection and leaves the latest open ready', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const openings = [deferred<Session>(), deferred<Session>()];
 	let openingIndex = 0;
 	const source = { open: () => openings[openingIndex++].promise };
@@ -33,7 +32,7 @@ test('a superseded assistance-search session contains disposal rejection and lea
 		assert.equal(dom.one('[data-search-status="true"]').textContent, 'ready');
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

@@ -12,14 +12,13 @@ import { createAudioClip, createAudioSource, createAudioTrack } from '../src/com
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { isObjectValue } from '../src/common/foundation/object-value.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const change of ['none', 'rename', 'same-points', 'replace-points', 'undo'] as const) {
 	test(`native clip-gain draft preserves authoritative points after ${change} before mouse release`, async context => {
 		context.mock.timers.enable({ apis: ['setTimeout'] });
 		const dom = installReactTestDom();
-		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-		globals.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		const document = dom.container.ownerDocument as unknown as Document;
 		const listeners = new Map<string, Set<EventListenerOrEventListenerObject>>();
 		document.addEventListener = (type: string, listener: EventListenerOrEventListenerObject | null) => {
@@ -78,7 +77,7 @@ for (const change of ['none', 'rename', 'same-points', 'replace-points', 'undo']
 		} finally {
 			await act(async () => { root.unmount(); context.mock.timers.runAll(); });
 			assert.equal(listeners.get('mouseup')?.size ?? 0, 0);
-			globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+			restoreActEnvironment();
 			dom.restore();
 		}
 	});

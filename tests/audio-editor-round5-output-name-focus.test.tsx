@@ -8,6 +8,7 @@ import { ThemeProvider } from '@soundscaper/design-system/ThemeProvider';
 import { OutputTrackNameEditor } from '../src/common/editor/ui/timeline/OutputTrackRows.jsx';
 import { installReactTestDom, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 async function mountedEditor(run: (editor: {
 	readonly input: ReactTestElement;
@@ -20,14 +21,13 @@ async function mountedEditor(run: (editor: {
 }) => Promise<void>) {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as HTMLElement);
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = actGlobal.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const priorSelect = Object.getOwnPropertyDescriptor(ReactTestElement.prototype, 'select');
 	Object.defineProperty(ReactTestElement.prototype, 'select', { configurable: true,
 		value(this: ReactTestElement) { Object.assign(this, { selectionStart: 0, selectionEnd: this.value.length }); } });
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	const committed: string[] = [];
 	function Control() {
 		const [open, setOpen] = useState(true);
@@ -67,7 +67,7 @@ async function mountedEditor(run: (editor: {
 		});
 	} finally {
 		await act(async () => { root.unmount(); });
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previous;
+		actEnvironment.restore();
 		restoreReact();
 		if (priorSelect) Object.defineProperty(ReactTestElement.prototype, 'select', priorSelect);
 		else Reflect.deleteProperty(ReactTestElement.prototype, 'select');

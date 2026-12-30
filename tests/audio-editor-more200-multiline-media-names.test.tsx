@@ -7,12 +7,12 @@ import { createRoot } from 'react-dom/client';
 import ProjectBinNameEditor from '../src/common/editor/ui/workspace/ProjectBinNameEditor.tsx';
 import { ClipHeader } from '../vendor/audacity-design-system/components/src/ClipHeader/ClipHeader.tsx';
 import { installReactTestDom, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const original of ['Opening\nRoom tone', 'Single line']) {
 	test(`inline media name keeps its existing keyboard contract for ${JSON.stringify(original)}`, async () => {
 		const dom = installReactTestDom();
-		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const previous = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		const select = Object.getOwnPropertyDescriptor(ReactTestElement.prototype, 'select');
 		Object.defineProperty(ReactTestElement.prototype, 'select', { configurable: true, value() {} });
 		const root = createRoot(dom.container as unknown as Element), commits: string[] = [];
@@ -33,7 +33,7 @@ for (const original of ['Opening\nRoom tone', 'Single line']) {
 			assert.deepEqual(commits, [`${original}\nReview`]);
 			assert.equal(dom.find('textarea'), null);
 		} finally {
-			await act(async () => root.unmount()); globals.IS_REACT_ACT_ENVIRONMENT = previous;
+			await act(async () => root.unmount()); restoreActEnvironment();
 			if (select) Object.defineProperty(ReactTestElement.prototype, 'select', select); else Reflect.deleteProperty(ReactTestElement.prototype, 'select');
 			dom.restore();
 		}

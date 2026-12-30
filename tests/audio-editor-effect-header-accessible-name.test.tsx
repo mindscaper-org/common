@@ -8,13 +8,13 @@ import AudacityEffectHeader from '../src/common/editor/ui/inspector/AudacityEffe
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 void test('preset accessible names include the visible choice after selection changes', async () => {
 	const dom = installReactTestDom(), root = createRoot(dom.container as unknown as Element);
-	const environment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = environment.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
-	environment.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	try {
 		for (const presetName of ['Default preset', 'Speech cleanup']) {
@@ -26,7 +26,7 @@ void test('preset accessible names include the visible choice after selection ch
 		}
 	} finally {
 		await act(async () => root.unmount());
-		environment.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		actEnvironment.restore();
 		restoreReact();
 		dom.restore();
 	}

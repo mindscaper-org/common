@@ -11,11 +11,11 @@ import { useProjectBinSourceProperties } from '../src/common/editor/ui/workspace
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 void test('bin grouping, source joins, PCM paths, badges, durations and instance scans survive preview publications', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	let groupingReads = 0, sourceReads = 0, pcmReads = 0, badgeReads = 0, instanceCalls = 0, timingReads = 0, formatterCalls = 0;
 	const numberFormat = Intl.NumberFormat;
 	Intl.NumberFormat = new Proxy(numberFormat, { construct(target, argumentsList, newTarget) { formatterCalls++; return Reflect.construct(target, argumentsList, newTarget) as Intl.NumberFormat; } });
@@ -50,13 +50,12 @@ void test('bin grouping, source joins, PCM paths, badges, durations and instance
 		assert.equal(result[4], formatProjectBinDuration(96000, 48000, 'en'));
 		project = { ...project, sequences: [{ ...project.sequences[0], rate: { num: 50, den: 1 } }] };
 		await act(async () => root.render(<Harness revision={32} />)); assert.equal(result[6], 96000);
-	} finally { await act(async () => root.unmount()); Intl.NumberFormat = numberFormat; globals.IS_REACT_ACT_ENVIRONMENT = previous; dom.restore(); }
+	} finally { await act(async () => root.unmount()); Intl.NumberFormat = numberFormat; restoreActEnvironment(); dom.restore(); }
 });
 
 void test('preview publications keep settled card content while polling current visual availability', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const { createRoot } = await import('react-dom/client');
@@ -85,15 +84,14 @@ void test('preview publications keep settled card content while polling current 
 		await act(async () => root.render(<ProjectBinCard {...props} preview={null} />));
 		assert.equal(dom.one('[data-project-bin-item="clip"]').getAttribute('data-unavailable'), 'true');
 	} finally {
-		await act(async () => root.unmount()); globals.IS_REACT_ACT_ENVIRONMENT = previous; dom.restore();
+		await act(async () => root.unmount()); restoreActEnvironment(); dom.restore();
 		restoreReact();
 	}
 });
 
 void test('open bin Source properties reuses the panel source index on unrelated updates', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	let sourceIdReads = 0;
@@ -140,6 +138,6 @@ void test('open bin Source properties reuses the panel source index on unrelated
 		await act(async () => root.render(<Harness position={35} />));
 		assert.equal(dom.find(`[data-source-properties="${sourceId}"]`), null);
 	} finally {
-		await act(async () => root.unmount()); globals.IS_REACT_ACT_ENVIRONMENT = previous; dom.restore();
+		await act(async () => root.unmount()); restoreActEnvironment(); dom.restore();
 	}
 });

@@ -9,15 +9,14 @@ import { MIDI_EXTENSION_KEY, readMidiClip, withMidiClipData, withMidiTrackData }
 import type { EditorProject } from '../src/common/editor/types.ts';
 import { installReactTestDom, ReactTestElement, reactProps } from './helpers/react-test-dom.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('piano-roll view and drag updates keep note options virtualized while edited labels stay live', async () => {
 	const dom = installReactTestDom();
 	const testDocument = dom.container.ownerDocument;
 	const createElement = testDocument.createElement.bind(testDocument);
 	testDocument.createElement = tagName => Object.assign(createElement(tagName), { scrollTop: 0, clientHeight: 240 });
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const canvasContext = Object.getOwnPropertyDescriptor(ReactTestElement.prototype, 'getContext');
 	Object.defineProperty(ReactTestElement.prototype, 'getContext', { configurable: true, value: () => null });
 	const getComputedStyle = window.getComputedStyle;
@@ -97,7 +96,7 @@ test('piano-roll view and drag updates keep note options virtualized while edite
 		await act(async () => root.unmount());
 		if (canvasContext) Object.defineProperty(ReactTestElement.prototype, 'getContext', canvasContext);
 		else Reflect.deleteProperty(ReactTestElement.prototype, 'getContext');
-		globals.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

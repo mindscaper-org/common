@@ -6,14 +6,13 @@ import React, { act } from 'react';
 import { CommitField } from '../src/common/editor/ui/inspector/inspector-controls.jsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { deferred } from './helpers/async-test-control.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 (globalThis as { React: unknown }).React = React;
 
 test('inspector draft keyboard submission commits once and Escape cancels the pending blur', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const committed: string[] = [];
@@ -39,16 +38,14 @@ test('inspector draft keyboard submission commits once and Escape cancels the pe
 		assert.deepEqual(committed, ['Opening tone', 'Later title']);
 	} finally {
 		await act(async () => root.unmount());
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
 
 test('a rejected inspector commit reports its invalid field state', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	try {
@@ -63,21 +60,19 @@ test('a rejected inspector commit reports its invalid field state', async () => 
 		assert.equal(field.getAttribute('aria-invalid'), null);
 	} finally {
 		await act(async () => root.unmount());
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
 
 async function mountDeferredField(context: test.TestContext) {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	context.after(async () => {
 		try { await act(async () => root.unmount()); }
-		finally { globals.IS_REACT_ACT_ENVIRONMENT = priorAct; dom.restore(); }
+		finally { restoreActEnvironment(); dom.restore(); }
 	});
 	const committed: Array<{ name: string; value: string }> = [];
 	const render = (value: string, name = 'gainDb') => root.render(<CommitField label="Amplification" name={name} value={value}

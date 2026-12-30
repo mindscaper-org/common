@@ -10,15 +10,15 @@ import type { VideoEffectLeaf } from '../src/common/editor/project-media-types.t
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const terminal of ['outside-up', 'outside-primary', 'outside-cancel', 'unmount']) {
 	test(`native video mouse custody retains own ${terminal} without capturing its thumb`, async () => {
 		const dom = installReactTestDom();
-		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
+		const actEnvironment = captureReactActEnvironment();
 		const restoreReact = captureTestProperty(globalThis, 'React');
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-		globals.IS_REACT_ACT_ENVIRONMENT = true;
+		actEnvironment.enable();
 		const root = createRoot(dom.container as unknown as Element);
 		const listeners = new Map<string, Set<EventListener>>();
 		Reflect.set(document, 'addEventListener', (kind: string, listener: EventListener) => {
@@ -89,7 +89,7 @@ for (const terminal of ['outside-up', 'outside-primary', 'outside-cancel', 'unmo
 		} finally {
 			if (!unmounted) await act(async () => { root.unmount(); });
 			restoreReact();
-			globals.IS_REACT_ACT_ENVIRONMENT = previousAct;
+			actEnvironment.restore();
 			dom.restore();
 		}
 	});

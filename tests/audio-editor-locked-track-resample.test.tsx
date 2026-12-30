@@ -13,6 +13,7 @@ import createApplicationMenus from '../src/common/editor/ui/application-menus.js
 import EditorDialog from '../src/common/editor/ui/dialogs/EditorDialog.jsx';
 import { AUDIO_EDITOR_APPLICATION_MENU_ACTION_IDS } from '../src/common/editor/ui/application-menu-registry.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('Tracks Resample follows the selected recording lock and refuses publication before writing PCM', async context => {
 	type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
@@ -58,8 +59,7 @@ test('Tracks Resample follows the selected recording lock and refuses publicatio
 test('the Resample dialog follows its captured target lock while preserving its draft and Cancel', async () => {
 	const dom = installReactTestDom(), root = createRoot(dom.container as unknown as Element);
 	const restoreReact = captureTestProperty(globalThis, 'React');
-	const environment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = environment.IS_REACT_ACT_ENVIRONMENT; environment.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	let calls = 0; const pending: Promise<unknown>[] = [];
 	const controller = { actions: { track: { resample: () => { calls++; } } } };
@@ -85,7 +85,7 @@ test('the Resample dialog follows its captured target lock while preserving its 
 		await act(async () => { reactProps(button(ENGLISH_COPY.resample)).onClick(); await Promise.all(pending); });
 		assert.equal(calls, 1);
 	} finally {
-		await act(async () => { root.unmount(); }); environment.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		await act(async () => { root.unmount(); }); restoreActEnvironment();
 		restoreReact(); dom.restore();
 	}
 });

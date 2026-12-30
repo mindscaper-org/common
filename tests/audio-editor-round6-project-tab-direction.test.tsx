@@ -8,17 +8,17 @@ import ProjectTabs from '../src/common/editor/ui/workspace/ProjectTabs.jsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const direction of ['rtl', 'ltr'] as const) test(`project arrows follow the rendered ${direction} order`, async () => {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as HTMLElement);
-	const environment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = environment.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	const priorStyle = Object.getOwnPropertyDescriptor(window, 'getComputedStyle');
 	Object.defineProperty(window, 'getComputedStyle', { configurable: true, value: () => ({ direction }) });
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-	environment.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	const selected: string[] = [];
 	try {
 		await act(async () => root.render(<ProjectTabs activeProjectId="second" disabled={false} copy={ENGLISH_COPY}
@@ -37,7 +37,7 @@ for (const direction of ['rtl', 'ltr'] as const) test(`project arrows follow the
 		assert.equal(selected.length, 4);
 	} finally {
 		await act(async () => root.unmount());
-		environment.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		actEnvironment.restore();
 		restoreReact();
 		if (priorStyle) Object.defineProperty(window, 'getComputedStyle', priorStyle);
 		else Reflect.deleteProperty(window, 'getComputedStyle');

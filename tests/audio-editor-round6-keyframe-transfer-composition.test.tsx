@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client';
 import VideoKeyframeDialog from '../src/common/editor/ui/inspector/VideoKeyframeDialog.tsx';
 import { DEFAULT_VIDEO_CLIP_COMPOSITION } from '../src/common/editor/video-clip-composition.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const project = {
 	schemaFamily: 'framescaper', schemaVersion: 1,
@@ -23,9 +24,7 @@ const project = {
 
 for (const composing of [false, true]) test(`curve Copy shortcut ${composing ? 'releases composition' : 'keeps completed copying'}`, async () => {
 	const dom = installReactTestDom();
-	const environment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = environment.IS_REACT_ACT_ENVIRONMENT;
-	environment.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	try {
 		await act(async () => root.render(<VideoKeyframeDialog productId="framescaper" capability
@@ -47,7 +46,7 @@ for (const composing of [false, true]) test(`curve Copy shortcut ${composing ? '
 		else { assert.notEqual(value, 'とう'); assert.doesNotThrow(() => JSON.parse(value) as unknown); }
 	} finally {
 		await act(async () => root.unmount());
-		environment.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

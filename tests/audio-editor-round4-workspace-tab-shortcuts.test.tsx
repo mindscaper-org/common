@@ -8,6 +8,7 @@ import { createRoot } from 'react-dom/client';
 import WorkspacePanelHeader from '../src/common/editor/ui/workspace/WorkspacePanelHeader.jsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const Header = WorkspacePanelHeader as unknown as React.ComponentType<Record<string, unknown>>;
 
@@ -46,9 +47,7 @@ async function mountedTabs(check: (fixture: {
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	Object.defineProperty(window, 'getComputedStyle', { configurable: true, value: () => ({ direction: 'ltr' }) });
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const selected: string[] = [];
 	try {
 		await act(async () => { root.render(<Header panelId="history" activePanelId="history" label="History"
@@ -60,6 +59,6 @@ async function mountedTabs(check: (fixture: {
 		await act(async () => { root.unmount(); });
 		dom.restore();
 		restoreReact();
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 	}
 }

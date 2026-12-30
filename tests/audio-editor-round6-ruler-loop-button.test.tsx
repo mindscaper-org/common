@@ -6,6 +6,7 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { TimelineRuler } from '../vendor/audacity-design-system/components/src/TimelineRuler/TimelineRuler.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const button of [0, 1, 2]) test(`playback loop ruler admission, mouse button ${button}`, async () => {
 	await mounted(async (surface, toggles) => {
@@ -32,9 +33,9 @@ function mouse(button: number) { return { button, clientX: 112, clientY: 5 }; }
 async function mounted(check: (surface: ReturnType<ReturnType<typeof installReactTestDom>['one']>, toggles: boolean[]) => Promise<void>) {
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean; React?: typeof React };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment(globals);
 	const priorReact = globals.React;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	globals.React = React;
 	const document = dom.container.ownerDocument;
 	const create = document.createElement.bind(document);
@@ -53,7 +54,7 @@ async function mounted(check: (surface: ReturnType<ReturnType<typeof installReac
 		await check(surface, toggles);
 	} finally {
 		await act(async () => root.unmount());
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		actEnvironment.restore();
 		globals.React = priorReact;
 		dom.restore();
 	}

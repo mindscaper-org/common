@@ -8,16 +8,16 @@ import MacroManagerLibraryList from '../src/common/editor/ui/inspector/MacroMana
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const destination of ['empty', 'remaining', 'other-control'] as const) {
 	test(`macro deletion preserves the ${destination} keyboard destination`, async () => {
 		const dom = installReactTestDom();
 		const root = createRoot(dom.container as unknown as HTMLElement);
-		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
+		const actEnvironment = captureReactActEnvironment();
 		const restoreReact = captureTestProperty(globalThis, 'React');
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+		actEnvironment.enable();
 		let deletions = 0;
 		const render = async (selectedId: string | null) => {
 			await act(async () => { root.render(<>
@@ -45,7 +45,7 @@ for (const destination of ['empty', 'remaining', 'other-control'] as const) {
 		} finally {
 			await act(async () => { root.unmount(); });
 			restoreReact();
-			dom.restore(); actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+			dom.restore(); actEnvironment.restore();
 		}
 	});
 }

@@ -6,13 +6,12 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { handleWorkspaceKeyboard } from '../src/common/editor/ui/workspace-shortcuts.ts';
 import { installReactTestDom, type ReactTestElement } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const key of ['Enter', ' '] as const) {
 	test(`native drawer retains its ${key === ' ' ? 'Space' : key} activation without editor commands`, async () => {
 		const dom = installReactTestDom();
-		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-		globals.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		const root = createRoot(dom.container as unknown as Element);
 		let commands = 0;
 		try {
@@ -40,7 +39,7 @@ for (const key of ['Enter', ' '] as const) {
 			assert.equal(commands, 2);
 		} finally {
 			await act(async () => root.unmount());
-			globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+			restoreActEnvironment();
 			dom.restore();
 		}
 	});

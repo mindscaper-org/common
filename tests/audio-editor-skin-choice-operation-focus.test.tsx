@@ -8,11 +8,11 @@ import SkinPreferences from '../src/common/editor/ui/skins/SkinPreferences.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const chooseLaterFocus of [false, true]) test(`skin persistence recovers disabled-control focus and preserves later choices=${chooseLaterFocus}`, async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const restoreResizeObserver = captureTestProperty(globalThis, 'ResizeObserver');
 	Object.defineProperty(globalThis, 'ResizeObserver', { configurable: true, value: class { observe() {} disconnect() {} } });
 	const { promise: pending, resolve: finish } = createTestDeferred<void>();
@@ -35,6 +35,6 @@ for (const chooseLaterFocus of [false, true]) test(`skin persistence recovers di
 	} finally {
 		await act(async () => root.unmount());
 		restoreResizeObserver();
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct; dom.restore();
+		restoreActEnvironment(); dom.restore();
 	}
 });

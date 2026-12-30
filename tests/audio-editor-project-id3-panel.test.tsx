@@ -6,14 +6,13 @@ import React, { act } from 'react';
 import ProjectMetadataPanel from '../src/common/editor/ui/workspace/ProjectMetadataPanel.tsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 
 test('project ID3 is menu-panel opt-in, shares General metadata and edits extended tags', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const changes: Readonly<Record<string, unknown>>[] = [];
@@ -40,7 +39,7 @@ test('project ID3 is menu-panel opt-in, shares General metadata and edits extend
 		assert.ok(dom.container.textContent.includes('Add artwork'));
 	} finally {
 		await act(async () => root.unmount());
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

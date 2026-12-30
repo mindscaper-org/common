@@ -6,15 +6,16 @@ import React, { act, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import AudioEditorSearch from '../src/common/editor/ui/AudioEditorSearch.jsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const Search = AudioEditorSearch as unknown as React.ComponentType<Record<string, unknown>>;
 
 test('a retired Search opening frame leaves focus on the outside control', async () => {
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean; React?: typeof React };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment(globals);
 	const priorReact = globals.React;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	globals.React = React;
 	const frames: FrameRequestCallback[] = [];
 	globalThis.requestAnimationFrame = callback => { frames.push(callback); return frames.length; };
@@ -40,7 +41,7 @@ test('a retired Search opening frame leaves focus on the outside control', async
 		assert.strictEqual(dom.container.ownerDocument.activeElement, outside);
 	} finally {
 		await act(async () => root.unmount());
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		actEnvironment.restore();
 		globals.React = priorReact;
 		dom.restore();
 	}

@@ -7,12 +7,11 @@ import ClipSourceEditor from '../src/common/editor/ui/inspector/ClipSourceEditor
 import type { ClipSourceController, ClipSourceProject } from '../src/common/editor/ui/inspector/clip-source-editor-types.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('source Select All honors uppercase Caps Lock key spelling and selects all native-rate samples', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const constructors = new Map<string, PropertyDescriptor | undefined>();
 	for (const key of ['HTMLInputElement', 'HTMLButtonElement']) {
 		constructors.set(key, Object.getOwnPropertyDescriptor(globalThis, key));
@@ -51,7 +50,7 @@ test('source Select All honors uppercase Caps Lock key spelling and selects all 
 		for (const [key, descriptor] of constructors) {
 			restoreTestProperty(globalThis, key, descriptor);
 		}
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

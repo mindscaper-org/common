@@ -9,6 +9,7 @@ import { TrackAutomationOverlay } from '../src/common/editor/ui/timeline/TrackAu
 import type { AutomationLaneV21 } from '../src/common/editor/automation-lane-v21.ts';
 import type { TrackAutomationTargetV21 } from '../src/common/editor/track-automation-targets-v21.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const address = { kind: 'strip' as const, strip: { kind: 'track' as const, id: 'voice' }, parameterId: 'pan' as const };
 const descriptor = stripParameterDescriptor(address);
@@ -22,9 +23,7 @@ const target: TrackAutomationTargetV21 = { key: descriptor.id, address, descript
 for (const kind of ['point', 'bezier'] as const) for (const interference of ['none', 'move', 'release', 'cancel', 'restart'] as const) {
 	test(`${kind} automation retains its owner during ${interference}`, async () => {
 		const dom = installReactTestDom();
-		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-		globals.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		const root = createRoot(dom.container as unknown as Element);
 		const commands: unknown[] = [], captures: number[] = [];
 		try {
@@ -71,7 +70,7 @@ for (const kind of ['point', 'bezier'] as const) for (const interference of ['no
 			assert.deepEqual(lane.points, [{ id: 'origin', position: 0, value: -1 }, { id: 'end', position: 100, value: 1 }]);
 		} finally {
 			await act(async () => root.unmount());
-			globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+			restoreActEnvironment();
 			dom.restore();
 		}
 	});

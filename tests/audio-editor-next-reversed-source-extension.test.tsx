@@ -7,12 +7,12 @@ import ClipSourceEditor from '../src/common/editor/ui/inspector/ClipSourceEditor
 import { clipSourceDisplayRange } from '../src/common/editor/clip-source-timing.ts';
 import type { ClipSourceController, ClipSourceProject } from '../src/common/editor/ui/inspector/clip-source-editor-types.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const reversed of [false, true]) for (const speed of [.5, 2]) for (const edge of ['start', 'end'] as const) {
 	for (const sourceRate of [24_000, 48_000]) test(`Source ${edge} extension uses the unused-media clock (${sourceRate}Hz,${speed}x,reversed=${reversed})`, async () => {
 		const dom = installReactTestDom();
-		const environment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const previousAct = environment.IS_REACT_ACT_ENVIRONMENT; environment.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		const { createRoot } = await import('react-dom/client');
 		const root = createRoot(dom.container as unknown as Element);
 		const source = { id: 'source', sampleRate: sourceRate, frameCount: 4000, channelCount: 1 };
@@ -50,7 +50,7 @@ for (const reversed of [false, true]) for (const speed of [.5, 2]) for (const ed
 			assert.deepEqual(trims, [{ sourceStartFrame: edge === 'start' ? 500 : 1000,
 				sourceDurationFrames: 2500, durationFrames: clip.durationFrames * 1.25 }]);
 		} finally {
-			await act(async () => root.unmount()); environment.IS_REACT_ACT_ENVIRONMENT = previousAct; dom.restore();
+			await act(async () => root.unmount()); restoreActEnvironment(); dom.restore();
 		}
 	});
 }

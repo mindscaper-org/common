@@ -8,6 +8,7 @@ import React, { act } from 'react';
 import DesktopSpeedWarmupGate from '../src/common/editor/ui/DesktopSpeedWarmupGate.tsx';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 type Mode = 'memory' | 'speed';
 
@@ -29,9 +30,7 @@ function controllerFor(initialReady: boolean, initialMode: Mode) {
 
 test('desktop Speed warms after readiness, blocks interactions, and keeps the mounted workspace', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const controller = controllerFor(false, 'memory');
 	const { promise: pending, resolve: finishWarmup } = createTestDeferred<void>();
 	let warmupCalls = 0;
@@ -63,16 +62,14 @@ test('desktop Speed warms after readiness, blocks interactions, and keeps the mo
 		assert.equal(dom.one('[data-mounted-workspace="true"]'), workspace);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
 
 test('web and initial Memory mode do not warm after a live switch to Speed', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const controller = controllerFor(true, 'memory');
 	let warmupCalls = 0;
 	const loadWarmup = async () => { warmupCalls += 1; };
@@ -95,16 +92,14 @@ test('web and initial Memory mode do not warm after a live switch to Speed', asy
 		assert.equal(dom.find('[data-desktop-speed-warmup]'), null);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
 
 test('desktop Speed releases the gate after a fatal warmup failure and invokes once in Strict Mode', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const controller = controllerFor(true, 'speed');
 	let warmupCalls = 0;
 	const { createRoot } = await import('react-dom/client');
@@ -124,7 +119,7 @@ test('desktop Speed releases the gate after a fatal warmup failure and invokes o
 		assert.equal(dom.one('button').textContent, 'Workspace');
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

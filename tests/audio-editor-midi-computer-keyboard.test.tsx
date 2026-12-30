@@ -9,12 +9,11 @@ import { withMidiClipData, withMidiTrackData } from '../src/common/editor/midi-m
 import type { EditorProject } from '../src/common/editor/types.ts';
 import { blurMidiNumber, changeMidiNumber, focusMidiNumber } from './helpers/midi-panel-controls.ts';
 import { installReactTestDom, ReactTestElement, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('enabling the computer keyboard immediately admits note/octave keys while text fields keep editing keys', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const context = Object.getOwnPropertyDescriptor(ReactTestElement.prototype, 'getContext');
 	Object.defineProperty(ReactTestElement.prototype, 'getContext', { configurable: true, value: () => null });
 	const root = createRoot(dom.container as unknown as Element);
@@ -49,6 +48,6 @@ test('enabling the computer keyboard immediately admits note/octave keys while t
 		await act(async () => root.unmount());
 		if (context) Object.defineProperty(ReactTestElement.prototype, 'getContext', context);
 		else Reflect.deleteProperty(ReactTestElement.prototype, 'getContext');
-		globals.IS_REACT_ACT_ENVIRONMENT = previousAct; dom.restore();
+		restoreActEnvironment(); dom.restore();
 	}
 });

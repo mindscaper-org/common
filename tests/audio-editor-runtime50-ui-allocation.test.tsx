@@ -8,6 +8,7 @@ import { createAudioTrackRowPropReader, type AudioTrackRowMemoProps } from '../s
 import { useSpreadsheetRows, type SpreadsheetRowPresentation } from '../src/common/editor/ui/clip-spreadsheet/row-presentation.ts';
 import type { ClipSpreadsheetRow } from '../src/common/editor/clip-spreadsheet.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 void test('U10 unchanged visual polls avoid scratch revision storage while observing every mutable visual', () => {
 	let polls = 0, revisionWrites = 0;
@@ -54,8 +55,7 @@ void test('U11 row selection narrowing allocates no intersection Sets for unchan
 
 void test('U12 spreadsheet rows share column descriptors by editability shape and refresh locale and row flags', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const prior = actGlobal.IS_REACT_ACT_ENVIRONMENT; actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	let labelReads = 0;
 	let labels = { selectRow: 'Row {row}', get pitch() { labelReads++; return 'Pitch'; }, readOnly: 'Read only', linkedPitchReadOnly: 'Linked' };
 	let rows = createFixtureArray(500, (index) => ({ id: String(index), editable: true, pitchLinked: false, warpMapped: false, cells: {} } as ClipSpreadsheetRow));
@@ -75,5 +75,5 @@ void test('U12 spreadsheet rows share column descriptors by editability shape an
 		await act(async () => root.render(<Harness />));
 		assert.notEqual(presentation[1]?.cells, first);
 		assert.equal(presentation[1]?.cells.find(cell => cell.id === 'pitch')?.label, 'Tonhöhe');
-	} finally { await act(async () => root.unmount()); actGlobal.IS_REACT_ACT_ENVIRONMENT = prior; dom.restore(); }
+	} finally { await act(async () => root.unmount()); restoreActEnvironment(); dom.restore(); }
 });

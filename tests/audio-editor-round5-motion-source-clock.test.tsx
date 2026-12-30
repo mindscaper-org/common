@@ -13,13 +13,12 @@ import { createVideoTimingAssetPublication, validateVideoTimingAssetBytes } from
 import { registerVideoTimingIndex, unregisterVideoTimingIndex } from '../src/common/editor/video-source-time.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('the mounted motion range reads native source frames at the source rate', async () => {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as HTMLElement);
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const restoreMutationObserver = captureTestProperty(globalThis, 'MutationObserver');
 	Object.defineProperty(globalThis, 'MutationObserver', { configurable: true, value: class {
 		observe() {} disconnect() {}
@@ -46,7 +45,7 @@ test('the mounted motion range reads native source frames at the source rate', a
 		assert.equal(end.textContent, '000,001.000s');
 	} finally {
 		await act(async () => { root.unmount(); });
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previous;
+		restoreActEnvironment();
 		restoreMutationObserver();
 		dom.restore();
 	}
@@ -110,9 +109,7 @@ test('video source range fields show native ordinals while exact timestamps are 
 test('the source-in field observes timing index retirement and registration for the same source', async () => {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as HTMLElement);
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const restoreObserver = captureTestProperty(globalThis, 'MutationObserver');
 	Object.defineProperty(globalThis, 'MutationObserver', { configurable: true, value: class {
 		observe() {} disconnect() {}
@@ -134,7 +131,7 @@ test('the source-in field observes timing index retirement and registration for 
 	} finally {
 		unregisterVideoTimingIndex(source);
 		await act(() => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previous;
+		restoreActEnvironment();
 		restoreObserver();
 		dom.restore();
 	}

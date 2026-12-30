@@ -10,13 +10,12 @@ import { SOUNDSCAPER_NATIVE_SERVICES_COPY } from '../src/common/editor/ui/sounds
 import { EMPTY_SOUNDSCAPER_NATIVE_SERVICES_DIALOG_STATE } from '../src/common/editor/ui/soundscaper-native-services-dialog-model.ts';
 import type { NativePluginAvailability } from '../src/common/editor/ui/soundscaper-native-services-bridge.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const outcome of ['removed', 'refused', 'other-focus'] as const) test(`custom folder removal focus: ${outcome}`, async () => {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as Element);
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const custom = { rootId: 'custom', origin: 'custom', name: 'plugins', displayPath: '/opt/vendor/plugins', admitted: true };
 	let plugins: NativePluginAvailability = { enabled: false, quarantined: false,
 		payload: { status: 'unavailable', reason: 'not-built' }, formats: [],
@@ -46,7 +45,7 @@ for (const outcome of ['removed', 'refused', 'other-focus'] as const) test(`cust
 			'focus continues on the surviving action, or the independently chosen preference');
 	} finally {
 		await act(async () => root.unmount());
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

@@ -8,15 +8,14 @@ import { createAudioEditorPreferencesV1 } from '../src/common/editor/preferences
 import WorkspacePreferencesDialog from '../src/common/editor/ui/dialogs/WorkspacePreferencesDialog.jsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 
 for (const mode of ['unchanged', 'newer', 'restored', 'refused'] as const) test(`Workspace Create completion owns only its ${mode} name draft`, async () => {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as HTMLElement);
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	let resolveSave: () => void = () => { throw new Error('No pending workspace save'); };
 	let rejectSave: (error: Error) => void = () => { throw new Error('No pending workspace save'); };
 	const save = new Promise<void>((resolve, reject) => { resolveSave = resolve; rejectSave = reject; });
@@ -48,6 +47,6 @@ for (const mode of ['unchanged', 'newer', 'restored', 'refused'] as const) test(
 		resolveSave();
 		await act(async () => { root.unmount(); });
 		dom.restore();
-		globals.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 	}
 });

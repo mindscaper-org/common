@@ -8,6 +8,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import { TrackCrossfadeVisual } from '../vendor/audacity-design-system/components/src/Track/TrackCrossfadeVisual.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { compareNumbersAscending } from '../src/common/foundation/number-order.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const keyboardAdjustment = () => undefined;
 
@@ -60,9 +61,7 @@ test('a two-pixel crossfade keeps one painted pixel inside the clip outlines', (
 
 test('the crossfade slider owns accessible keyboard adjustment and disabled focus semantics', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const adjustments: Array<[string, boolean]> = [];
@@ -105,7 +104,7 @@ test('the crossfade slider owns accessible keyboard adjustment and disabled focu
 		assert.equal(disabled.getAttribute('aria-disabled'), 'true');
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

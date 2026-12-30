@@ -5,12 +5,11 @@ import test from 'node:test';
 import React, { act } from 'react';
 import ClipSourceRuler, { INITIAL_SOURCE_RULER_OPTIONS } from '../src/common/editor/ui/inspector/ClipSourceRuler.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const disabled of [false, true]) test(`source ruler reports the displayed clock and admits plain seeking only when disabled=${disabled}`, async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const positions: number[] = [];
@@ -46,7 +45,7 @@ for (const disabled of [false, true]) test(`source ruler reports the displayed c
 		assert.deepEqual(positions, disabled ? [] : [0, 38_400, 14_400, 38_400]);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

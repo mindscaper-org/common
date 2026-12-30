@@ -9,16 +9,16 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for(const original of ['Opening\nRoom tone','Ordinary title'])test(`export metadata keeps the native editor for ${JSON.stringify(original)}`,async()=>{
 	const project=createSoundscaperProject({id:'export-title',metadata:{title:original}});
 	const settings=createExportDialogInitialSettings(project);
 	assert.equal(settings.metadataTitle,original);
 	const dom=installReactTestDom(),root=createRoot(dom.container as unknown as HTMLElement);
-	const globals=globalThis as typeof globalThis & {IS_REACT_ACT_ENVIRONMENT?:boolean};
-	const previousAct=globals.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
-	globals.IS_REACT_ACT_ENVIRONMENT=true;
+	actEnvironment.enable();
 	Object.defineProperty(globalThis,'React',{configurable:true,value:React});
 	const changed:unknown[]=[];
 	function Fixture(){
@@ -47,6 +47,6 @@ for(const original of ['Opening\nRoom tone','Ordinary title'])test(`export metad
 	}finally{
 		await act(async()=>{root.unmount();});
 		restoreReact();
-		globals.IS_REACT_ACT_ENVIRONMENT=previousAct;dom.restore();
+		actEnvironment.restore();dom.restore();
 	}
 });

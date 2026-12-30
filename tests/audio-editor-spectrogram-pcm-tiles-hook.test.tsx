@@ -9,6 +9,7 @@ import { useSpectrogramPcmTiles } from '../src/common/editor/ui/timeline/useSpec
 import type { SpectrogramPcmColumns } from '../src/common/editor/ui/timeline/spectrogram-pcm-tiles.ts';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const SOURCE = Object.freeze({ id: 'source', sampleRate: 48_000, frameCount: 300_000 });
 const CLIP = Object.freeze({
@@ -22,9 +23,7 @@ test('streamed spectrogram tiles survive each PCM publication without restarting
 	const dom = installReactTestDom();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const sourceLookup = new Map([[SOURCE.id, SOURCE]]);
 	const projectedClips = [CLIP];
 	const calls: Array<{ startFrame: number; endFrame: number }> = [];
@@ -82,7 +81,7 @@ test('streamed spectrogram tiles survive each PCM publication without restarting
 		assert.equal(calls.length, completedCallCount, 'document snapshots reuse the completed columns');
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
@@ -91,9 +90,7 @@ for (const failure of ['retired', 'rejected'] as const) test(`${failure} PCM rea
 	const dom = installReactTestDom();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const sourceLookup = new Map([[SOURCE.id, SOURCE]]);
 	const projectedClips = [CLIP];
 	let calls = 0;
@@ -138,7 +135,7 @@ for (const failure of ['retired', 'rejected'] as const) test(`${failure} PCM rea
 		assert.equal(calls, completedCalls, 'successful retries still reuse completed columns');
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
@@ -147,9 +144,7 @@ test('a visual publication during a retiring PCM read retries after that read se
 	const dom = installReactTestDom();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const sourceLookup = new Map([[SOURCE.id, SOURCE]]);
 	const projectedClips = [CLIP];
 	const retiringReads: Array<(value: null) => void> = [];
@@ -187,7 +182,7 @@ test('a visual publication during a retiring PCM read retries after that read se
 		assert.ok(calls > 1, 'retirement after a publication retries without another user action');
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
@@ -196,9 +191,7 @@ for (const failure of ['retired', 'rejected'] as const) test(`${failure} later P
 	const dom = installReactTestDom();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const source = { ...SOURCE, frameCount: 700_000 };
 	const clip = { ...CLIP, durationFrames: source.frameCount, sourceDurationFrames: source.frameCount,
 		waveformEndFrame: source.frameCount };
@@ -250,7 +243,7 @@ for (const failure of ['retired', 'rejected'] as const) test(`${failure} later P
 		assert.equal(calls, 5, 'a later source publication recovers the final tile after the automatic retry is spent');
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
@@ -259,9 +252,7 @@ test('a changed spectral width aborts stale tiles and unmount aborts the replace
 	const dom = installReactTestDom();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const clip = CLIP;
 	const source = SOURCE;
 	const sourceLookup = new Map([[source.id, source]]);
@@ -303,7 +294,7 @@ test('a changed spectral width aborts stale tiles and unmount aborts the replace
 		await act(async () => root.unmount());
 		assert.equal(pending[1]?.signal?.aborted, true);
 	} finally {
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
@@ -312,9 +303,7 @@ test('FFT context over the PCM cap uses tiles even when a narrow window covers t
 	const dom = installReactTestDom();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const source = { id: 'source', sampleRate: 48_000, frameCount: 400_000 };
 	const clip = { ...CLIP, durationFrames: 400_000, sourceDurationFrames: 400_000,
 		waveformStartFrame: 1_000, waveformEndFrame: 261_000 };
@@ -348,7 +337,7 @@ test('FFT context over the PCM cap uses tiles even when a narrow window covers t
 	} finally {
 		await act(async () => root.unmount());
 		assert.equal(requests[0]?.signal?.aborted, true);
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

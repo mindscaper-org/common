@@ -6,12 +6,11 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { NoteGrid } from '../vendor/audacity-design-system/components/src/PianoRoll/NoteGrid.tsx';
 import { installReactTestDom, ReactTestElement } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('piano-roll wheel line and page units address the complete lane and viewport', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const descriptors = new Map(['addEventListener', 'removeEventListener', 'getContext']
 		.map(key => [key, Object.getOwnPropertyDescriptor(ReactTestElement.prototype, key)]));
 	let wheel: EventListener | null = null;
@@ -51,7 +50,7 @@ test('piano-roll wheel line and page units address the complete lane and viewpor
 			if (descriptor) Object.defineProperty(ReactTestElement.prototype, key, descriptor);
 			else Reflect.deleteProperty(ReactTestElement.prototype, key);
 		}
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

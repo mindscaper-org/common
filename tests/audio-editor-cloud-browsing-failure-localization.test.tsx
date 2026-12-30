@@ -16,6 +16,7 @@ import { AudiocomApiError } from '../src/common/editor/controller/import/interna
 import { onlineMediaFailure } from '../src/common/editor/online-media-failure.ts';
 import { createFreesoundClientTransport } from '../src/common/editor/ui/workspace/freesound-auth-upload-client.ts';
 import { settle, waitFor, deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 const noop = () => {};
 const copy = { ...AUDIOCOM_COPY_BY_LOCALE.en, projectUploadCancelled: 'Abgebrochen. Cloud-Liste vor erneutem Speichern aktualisieren.',
 	projectArchiveInvalid: 'Ungültige Projektdatei.', previewFailed: 'Vorschau konnte nicht abgespielt werden.' };
@@ -82,8 +83,7 @@ test('actual Freesound empty503 search carries authoritative status and renders 
 
 test('actual mounted Freesound search publishes typed503 feedback and re-renders its current locale', async () => {
 	const dom = installReactTestDom(), previousFetch = globalThis.fetch;
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT; actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	let searchRequests = 0;
 	globalThis.fetch = async (input) => {
 		if (String(input).includes('/search')) { searchRequests += 1; return new Response(null, { status: 503 }); }
@@ -108,7 +108,7 @@ test('actual mounted Freesound search publishes typed503 feedback and re-renders
 		assert.doesNotMatch(dom.container.textContent, /Freesound request failed/);
 		await act(async () => root.render(<FreesoundPanelContainer {...props} copy={{ 'ui.freesoundAttribution.searchRequestHttpFailed': 'Service indisponible, HTTP {status}.' }} />));
 		assert.match(dom.container.textContent, /Service indisponible, HTTP 503/);
-	} finally { await act(async () => root.unmount()); globalThis.fetch = previousFetch; actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct; dom.restore(); }
+	} finally { await act(async () => root.unmount()); globalThis.fetch = previousFetch; restoreActEnvironment(); dom.restore(); }
 });
 
 

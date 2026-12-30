@@ -11,6 +11,7 @@ import TelemetryTimeCode from '../src/common/editor/ui/toolbar/TelemetryTimeCode
 import { closeWorkspacePanelAndRestoreFocus } from '../src/common/editor/ui/workspace/workspace-panel-focus.js';
 import { createAudioEditorPreferencesV1, updateAudioEditorPreferencesV1 } from '../src/common/editor/preferences.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const copy = { playhead: 'Playhead', format: 'Format', panelClock: 'Clock',
 	timecodeUndock: 'Undock timecode', timecodeRedock: 'Return to toolbar' };
@@ -79,9 +80,7 @@ test('the clock renders live sample telemetry in the selected toolbar format', (
 
 test('the existing timecode format dropdown exposes undocking beside grouped format choices', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	dom.container.setAttribute('data-audio-editor', 'true');
 	const root = createRoot(dom.container as unknown as Element);
@@ -118,7 +117,7 @@ test('the existing timecode format dropdown exposes undocking beside grouped for
 		assert.equal(undocks, 1);
 	} finally {
 		await act(async () => root.unmount());
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

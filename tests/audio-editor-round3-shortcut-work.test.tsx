@@ -8,6 +8,7 @@ import { useShortcutCommandGroups, useShortcutCommands } from '../src/common/edi
 import { findAudioEditorShortcutConflicts } from '../src/common/editor/preferences.js';
 import type { AudacityShortcutCommand } from '../src/common/editor/ui/dialogs/workspace-preferences-shortcut-commands.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 void test('shortcut draft conflicts preserve whole-map order and reserved keys without repeated map reads', () => {
 	let reads = 0;
@@ -32,8 +33,7 @@ void test('shortcut draft conflicts preserve whole-map order and reserved keys w
 });
 
 void test('inactive shortcut page skips catalog work, and search reuses prepared command text', async () => {
-	const dom = installReactTestDom(); const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const dom = installReactTestDom(); const restoreActEnvironment = enableReactActEnvironment();
 	let reads = 0; const menus = [{ get id() { reads++; return 'test'; }, label: 'Test' }];
 	let enabled = false, query = '', searchReads = 0; let groups: ReturnType<typeof useShortcutCommandGroups> = [];
 	const searchable: AudacityShortcutCommand[] = createFixtureArray(500, (index) => ({ id: `action${index}`, preferenceId: `action${index}`,
@@ -48,5 +48,5 @@ void test('inactive shortcut page skips catalog work, and search reuses prepared
 		const preparedReads = searchReads;
 		query = 'play'; await act(async () => root.render(<Harness />)); assert.equal(reads, work); assert.equal(searchReads, preparedReads);
 		assert.ok(groups.flatMap(group => group.commands).every(command => `${command.label} ${command.id}`.toLowerCase().includes('play')));
-	} finally { await act(async () => root.unmount()); globals.IS_REACT_ACT_ENVIRONMENT = previous; dom.restore(); }
+	} finally { await act(async () => root.unmount()); restoreActEnvironment(); dom.restore(); }
 });

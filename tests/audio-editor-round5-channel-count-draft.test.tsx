@@ -6,13 +6,12 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import ExportChannelMappingDialog from '../src/common/editor/ui/inspector/ExportChannelMappingDialog.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('the production channel grid retains a cleared count draft and hidden routing columns', async () => {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as HTMLElement);
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	let committed = '';
 	try {
 		await act(async () => { root.render(<ExportChannelMappingDialog copy={{}} inputChannelCount={2}
@@ -43,6 +42,6 @@ test('the production channel grid retains a cleared count draft and hidden routi
 		await act(async () => { reactProps(field).onBlurCapture({ target: input, relatedTarget: null, currentTarget: field }); });
 		assert.equal(input.value, '12', 'an unfinished empty entry restores the last admitted grid on blur');
 	} finally {
-		await act(async () => { root.unmount(); }); dom.restore(); globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		await act(async () => { root.unmount(); }); dom.restore(); restoreActEnvironment();
 	}
 });

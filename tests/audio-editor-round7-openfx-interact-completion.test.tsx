@@ -14,13 +14,12 @@ import { resolveFramescaperNativeServicesCopy } from '../src/common/editor/ui/fr
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { deferred } from './helpers/async-test-control.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const motions of [0, 300]) for (const heldModifiers of [false, true]) test(`a normal OpenFX drag with ${motions} moves saves after releases${heldModifiers ? ' with held modifiers' : ''}`, async () => {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as Element);
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const instance = authoredInstance();
 	const requests: FramescaperOpenFxInteractRequestV1[] = [];
 	const commits: FramescaperOpenFxInteractRequestV1[] = [];
@@ -78,7 +77,7 @@ for (const motions of [0, 300]) for (const heldModifiers of [false, true]) test(
 		['focus:true', 'keyboard:down', 'keyboard:up', 'focus:false']);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
@@ -118,9 +117,7 @@ test('one busy OpenFX Interact draw collapses queued draft replays without chang
 async function mountInteract(waitForRequest: (request: FramescaperOpenFxInteractRequestV1) => Promise<void>) {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as Element);
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const copy = resolveFramescaperNativeServicesCopy();
 	const instance = authoredInstance();
 	const requests: FramescaperOpenFxInteractRequestV1[] = [];
@@ -146,7 +143,7 @@ async function mountInteract(waitForRequest: (request: FramescaperOpenFxInteract
 	await act(async () => root.render(panel));
 	return { dom, requests, commits, async close() {
 		try { await act(async () => root.unmount()); }
-		finally { actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct; dom.restore(); }
+		finally { restoreActEnvironment(); dom.restore(); }
 	} };
 }
 

@@ -6,6 +6,7 @@ import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { useWorkspaceDockPresentation } from '../src/common/editor/ui/workspace/useWorkspaceDockPresentation.ts';
 import type { WorkspacePanelPreference } from '../src/common/editor/workspace-panel-layout.ts';
 import { workspacePanelAvailable as soundscaperPanelAvailable } from '../src/soundscaper/editor-workspace-panel-runtime.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('Soundscaper panel port accepts the shared context contract while retaining panel policy', () => {
 	assert.equal(soundscaperPanelAvailable('soundscaper', 'history', null, { phase: 'armed' }), true);
@@ -14,8 +15,7 @@ test('Soundscaper panel port accepts the shared context contract while retaining
 });
 
 void test('workspace dock layout keeps its groups and arrangement targets across unrelated publications', async () => {
-	const dom = installReactTestDom(); const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const dom = installReactTestDom(); const restoreActEnvironment = enableReactActEnvironment();
 	let reads = 0;
 	const preferences: Record<string, WorkspacePanelPreference> = { history: { get visible() { reads++; return true; }, dock: 'left', order: 1 }, clock: { visible: true, dock: 'right', order: 1 } };
 	let copy = { panelHistory: 'History', panelClock: 'Clock' }; let showBin = false;
@@ -29,5 +29,5 @@ void test('workspace dock layout keeps its groups and arrangement targets across
 		copy = { ...copy, panelHistory: 'Verlauf' }; await act(async () => root.render(<Harness revision={31} />));
 		assert.ok(result.arrangeTargets.some(target => target.label === 'Verlauf'));
 		showBin = true; await act(async () => root.render(<Harness revision={32} />)); assert.ok(reads > work);
-	} finally { await act(async () => root.unmount()); globals.IS_REACT_ACT_ENVIRONMENT = previous; dom.restore(); }
+	} finally { await act(async () => root.unmount()); restoreActEnvironment(); dom.restore(); }
 });

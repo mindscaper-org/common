@@ -7,13 +7,12 @@ import AnalysisDialog from '../src/common/editor/ui/dialogs/AnalysisDialog.jsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const switchProject of [false, true]) test(`a Contrast report save failure stays ${switchProject ? 'out of the next' : 'visible in its own'} project`, async () => {
 	const dom = installReactTestDom();
 	const restoreReact = captureTestProperty(globalThis, 'React');
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
@@ -42,7 +41,7 @@ for (const switchProject of [false, true]) test(`a Contrast report save failure 
 		}
 	} finally {
 		await act(async () => { root.unmount(); });
-		globals.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		restoreReact();
 		dom.restore();
 	}

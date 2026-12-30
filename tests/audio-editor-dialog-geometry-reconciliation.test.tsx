@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client';
 import AudioEditorDialogShell from '../src/common/editor/ui/AudioEditorDialogShell.tsx';
 import { installReactTestDom, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 interface GeometryFixture {
 	readonly header: ReactTestElement;
@@ -21,9 +22,7 @@ interface GeometryFixture {
 
 async function withDialog(operation: (fixture: GeometryFixture) => Promise<void>) {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const originalBounds = ReactTestElement.prototype.getBoundingClientRect;
 	const restoreResizeObserver = captureTestProperty(globalThis, 'ResizeObserver');
 	const windowEvents = new EventTarget(), documentEvents = new EventTarget();
@@ -79,7 +78,7 @@ async function withDialog(operation: (fixture: GeometryFixture) => Promise<void>
 		await act(async () => { root.unmount(); });
 		ReactTestElement.prototype.getBoundingClientRect = originalBounds;
 		restoreResizeObserver();
-		dom.restore(); actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		dom.restore(); restoreActEnvironment();
 	}
 }
 

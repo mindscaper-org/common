@@ -4,12 +4,11 @@ import test from 'node:test';
 import React, { act } from 'react';
 import { ClipStrip } from '../vendor/audacity-design-system/components/src/ClipPropertiesPanel/clip-properties-controls.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('clip property strip previews a trim and publishes only release; Escape and cancellation leave history alone', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const changes: number[] = [];
@@ -34,5 +33,5 @@ test('clip property strip previews a trim and publishes only release; Escape and
 		await act(async () => reactProps(handle).onKeyDown({ key: 'Escape', preventDefault() {}, stopPropagation() {} }));
 		await act(async () => reactProps(handle).onPointerUp());
 		assert.deepEqual(changes, [4]);
-	} finally { await act(async () => root.unmount()); globals.IS_REACT_ACT_ENVIRONMENT = previous; dom.restore(); }
+	} finally { await act(async () => root.unmount()); restoreActEnvironment(); dom.restore(); }
 });

@@ -9,10 +9,10 @@ import LocalAssistanceOutputReviewList from '../src/common/editor/ui/dialogs/Loc
 import { useLocalAssistanceReviewIdentity, localAssistanceReviewIdentity } from '../src/common/editor/ui/dialogs/local-assistance-review-identity.ts';
 import type { LocalAssistanceValidatedResult } from '../src/common/editor/ui/local-assistance-session-types.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 void test('model progress does not rebuild catalog filters, task options, maintenance choices or activity membership', async () => {
-	const dom = installReactTestDom(); const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const dom = installReactTestDom(); const restoreActEnvironment = enableReactActEnvironment();
 	let modelReads = 0, labelCalls = 0;
 	const models: LocalModelManagerModel[] = createFixtureArray(500, (index) => ({ modelId: `model${index}`, version: '1',
 		get task() { modelReads++; return 'speech-recognition'; }, availability: 'installable', installedBytes: null, downloadBytes: 100, attributionRequired: false }));
@@ -33,12 +33,11 @@ void test('model progress does not rebuild catalog filters, task options, mainte
 		query = 'model49'; await act(async () => root.render(<Harness revision={31} />));
 		assert.deepEqual((result[0] as LocalModelManagerModel[]).map(model => model.modelId), models.filter(model => model.modelId.includes(query)).map(model => model.modelId));
 		assert.equal(labelCalls, work.labelCalls, 'search reuses localized model search text');
-	} finally { await act(async () => root.unmount()); globals.IS_REACT_ACT_ENVIRONMENT = previous; dom.restore(); }
+	} finally { await act(async () => root.unmount()); restoreActEnvironment(); dom.restore(); }
 });
 
 void test('retained output identity and read-only semantic review skip deep output reads during progress', async () => {
-	const dom = installReactTestDom(); const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const dom = installReactTestDom(); const restoreActEnvironment = enableReactActEnvironment();
 	let claimReads = 0, segmentReads = 0; let identity: string | null = null;
 	const copy = {};
 	const result: LocalAssistanceValidatedResult = { operation: 'speech-recognition', outputs: [{ bytes: new Blob(),
@@ -53,12 +52,11 @@ void test('retained output identity and read-only semantic review skip deep outp
 		for (let revision = 1; revision <= 30; revision++) await act(async () => root.render(<Harness revision={revision} />));
 		assert.deepEqual({ claimReads, segmentReads }, work); assert.equal(dom.container.querySelectorAll('li').length, 1001);
 		assert.equal(identity, localAssistanceReviewIdentity({ result }));
-	} finally { await act(async () => root.unmount()); globals.IS_REACT_ACT_ENVIRONMENT = previous; dom.restore(); }
+	} finally { await act(async () => root.unmount()); restoreActEnvironment(); dom.restore(); }
 });
 
 void test('activity membership survives fresh progress snapshot arrays and invalidates when membership changes', async () => {
-	const dom = installReactTestDom(); const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const dom = installReactTestDom(); const restoreActEnvironment = enableReactActEnvironment();
 	let ids = ['model1']; let activity: ReturnType<typeof useLocalModelActivity> | undefined;
 	function Harness({ completedBytes }: { completedBytes: number }) {
 		activity = useLocalModelActivity([{ modelId: 'model1', fileName: 'weights', completedBytes, totalBytes: 100 }], [...ids], [...ids], []);
@@ -73,5 +71,5 @@ void test('activity membership survives fresh progress snapshot arrays and inval
 		assert.equal(activity.progress.get('model1')?.completedBytes, 30);
 		ids = ['model2']; await act(async () => root.render(<Harness completedBytes={31} />));
 		assert.notEqual(activity.busy, first.busy); assert.deepEqual([...activity.busy], ['model2']);
-	} finally { await act(async () => root.unmount()); globals.IS_REACT_ACT_ENVIRONMENT = previous; dom.restore(); }
+	} finally { await act(async () => root.unmount()); restoreActEnvironment(); dom.restore(); }
 });

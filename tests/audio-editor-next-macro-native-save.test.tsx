@@ -16,6 +16,7 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 interface SavePanel {
 	readonly defaultPath: string;
@@ -45,11 +46,10 @@ test('Export program offers the macro program file type in the actual native sav
 	scripts.save({ name: 'Review program', source: "sound.log.info('review');" });
 	const project = createSoundscaperProject({ id: 'program-native-save' });
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = globals.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	const root = createRoot(dom.container as unknown as Element);
 	try {
 		await act(async () => root.render(<AudioEditorMacroManagerDialog isOpen productId="soundscaper"
@@ -66,7 +66,7 @@ test('Export program offers the macro program file type in the actual native sav
 		assert.deepEqual(panels[0]?.filters[0]?.extensions, [MACRO_SCRIPT_FILE_EXTENSION.slice(1)],
 			'the native save dialog must offer the program being exported');
 	} finally {
-		await act(async () => root.unmount()); dom.restore(); globals.IS_REACT_ACT_ENVIRONMENT = previous;
+		await act(async () => root.unmount()); dom.restore(); actEnvironment.restore();
 		restoreReact();
 	}
 });

@@ -13,14 +13,14 @@ import { acceptNativePluginPortOffer, createNativePluginEffectNode, registerNati
 import { NATIVE_PLUGIN_CONTROL as CONTROL } from '../src/common/editor/native-plugin-realtime-contract.ts';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('closing a vendor window refreshes generated controls from the edited native instance', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const priorNode = globalThis.AudioWorkletNode;
 	const restoreReact = captureTestProperty(globalThis, 'React');
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	let nativeValue = .25;
 	class NativeControlPort {
@@ -79,7 +79,7 @@ test('closing a vendor window refreshes generated controls from the edited nativ
 		await act(async () => { root.unmount(); });
 		releaseNativePluginRuntime(instanceId);
 		globalThis.AudioWorkletNode = priorNode;
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		actEnvironment.restore();
 		restoreReact();
 		dom.restore();
 	}

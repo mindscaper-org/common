@@ -7,13 +7,12 @@ import { createRoot } from 'react-dom/client';
 import type { TakeCyclePendingOpenRecovery } from '../src/common/editor/controller/recording/take-cycle-capture-orchestrator.ts';
 import TakeCycleRecoveryDialog from '../src/common/editor/ui/dialogs/TakeCycleRecoveryDialog.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const decision of ['recover', 'discard'] as const) test(`a completed ${decision} cannot close a replacement surface`, async () => {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as Element);
-	const environment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = environment.IS_REACT_ACT_ENVIRONMENT;
-	environment.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	let complete!: () => void;
 	let delayed = false;
 	let closed = 0;
@@ -53,7 +52,7 @@ for (const decision of ['recover', 'discard'] as const) test(`a completed ${deci
 		assert.equal(dom.one('[role="dialog"]').textContent, 'Preferences');
 	} finally {
 		await act(async () => root.unmount());
-		environment.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

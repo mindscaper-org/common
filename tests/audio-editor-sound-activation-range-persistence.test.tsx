@@ -9,13 +9,12 @@ import { createSoundActivationPolicyService, type SoundActivationPolicyRecording
 import { DEFAULT_SOUND_ACTIVATION_PREFERENCES } from '../src/common/editor/sound-activation-preferences.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const interrupt of [false, true]) {
 	test(`sound threshold ${interrupt ? 'stops queued writes when read-only admission changes' : 'keeps native dragging operable and persists its latest admitted value'}`, async () => {
 		const dom = installReactTestDom();
-		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const prior = globals.IS_REACT_ACT_ENVIRONMENT;
-		globals.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		const root = createRoot(dom.container as unknown as Element);
 		let preferences = DEFAULT_SOUND_ACTIVATION_PREFERENCES;
 		let readOnly = false;
@@ -63,7 +62,7 @@ for (const interrupt of [false, true]) {
 		} finally {
 			await act(async () => { for (const reply of replies.splice(0)) reply(); });
 			await act(async () => root.unmount());
-			globals.IS_REACT_ACT_ENVIRONMENT = prior;
+			restoreActEnvironment();
 			dom.restore();
 		}
 	});

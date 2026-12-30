@@ -8,6 +8,7 @@ import { createRoot } from 'react-dom/client';
 import ClipFadesDialog from '../src/common/editor/ui/timeline/ClipFadesDialog.tsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 type DialogProps = React.ComponentProps<typeof ClipFadesDialog>;
 type Changes = Parameters<DialogProps['onApply']>[0];
@@ -26,9 +27,7 @@ interface MountedDialog {
 
 async function withDialog(value: DialogProps['clip'], run: (mounted: MountedDialog) => Promise<void>) {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const timeline = dom.container.ownerDocument.createElement('div');
 	const host = dom.container.ownerDocument.createElement('div');
 	host.setAttribute('data-editor-overlay', '');
@@ -60,7 +59,7 @@ async function withDialog(value: DialogProps['clip'], run: (mounted: MountedDial
 		});
 	} finally {
 		await act(async () => root.unmount());
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 }

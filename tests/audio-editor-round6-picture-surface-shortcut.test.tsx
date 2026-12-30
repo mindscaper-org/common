@@ -8,6 +8,7 @@ import { VideoTrackRow } from '../src/common/editor/ui/timeline/VideoTrackRow.js
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const ownership of ['ctrlKey', 'metaKey', 'altKey', 'defaultPrevented', 'plain'] as const) {
 	test(`native picture-surface traversal preserves ${ownership} ownership`, async () => {
@@ -16,9 +17,7 @@ for (const ownership of ['ctrlKey', 'metaKey', 'altKey', 'defaultPrevented', 'pl
 		const restoreMutationObserver = captureTestProperty(globalThis, 'MutationObserver');
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 		Object.defineProperty(globalThis, 'MutationObserver', { configurable: true, value: class { observe() {} disconnect() {} } });
-		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-		globals.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		const root = createRoot(dom.container as unknown as Element);
 		const navigation: string[] = [];
 		const selections: unknown[] = [];
@@ -58,7 +57,7 @@ for (const ownership of ['ctrlKey', 'metaKey', 'altKey', 'defaultPrevented', 'pl
 			} else assert.deepEqual(selections, []);
 		} finally {
 			await act(async () => root.unmount());
-			globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+			restoreActEnvironment();
 			restoreReact();
 			restoreMutationObserver();
 			dom.restore();

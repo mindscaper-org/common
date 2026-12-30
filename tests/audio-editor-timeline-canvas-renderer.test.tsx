@@ -10,14 +10,14 @@ import { resolveSkinTheme } from '../src/common/editor/ui/skins/skin-themes.ts';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { createTestAnimationFrames } from './helpers/animation-frame-driver.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('scale changes repaint cached waveforms and pending zoom aligns changed viewport ranges', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	const restoreGetComputedStyle = captureTestProperty(globalThis, 'getComputedStyle');
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	Object.defineProperty(globalThis, 'getComputedStyle', {
 		configurable: true,
@@ -221,7 +221,7 @@ test('scale changes repaint cached waveforms and pending zoom aligns changed vie
 			'a pending clip with a changed source cannot reuse the previous audio');
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		actEnvironment.restore();
 		restoreReact();
 		restoreGetComputedStyle();
 		dom.restore();

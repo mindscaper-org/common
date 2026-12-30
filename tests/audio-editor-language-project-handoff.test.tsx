@@ -10,13 +10,13 @@ import { consumeLocaleProjectHandoff, rememberLocaleProjectHandoff, LOCALE_PROJE
 	from '../src/common/editor/controller/document/locale-project-handoff.ts';
 import { resolveStartupProjectId } from '../src/common/editor/startup-preferences.ts';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('language navigation flushes and hands off the current project without changing startup preferences', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const prior = new Map(['React', 'location', 'sessionStorage'].map(name => [name, Object.getOwnPropertyDescriptor(globalThis, name)]));
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const values = new Map<string, string>();
 	const navigations: string[] = [];
@@ -53,7 +53,7 @@ test('language navigation flushes and hands off the current project without chan
 	} finally {
 		await act(async () => { root.unmount(); });
 		dom.restore();
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		actEnvironment.restore();
 		for (const [name, descriptor] of prior) {
 			restoreTestProperty(globalThis, name, descriptor);
 		}

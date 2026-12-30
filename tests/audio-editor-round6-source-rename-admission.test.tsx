@@ -11,14 +11,13 @@ import ClipSourceEditor from '../src/common/editor/ui/inspector/ClipSourceEditor
 import type { ClipSourceController, ClipSourceProject } from '../src/common/editor/ui/inspector/clip-source-editor-types.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 Object.assign(ReactTestElement.prototype, { select: () => undefined });
 
 for (const initiallyBlocked of [true, false]) test(`Source rename releases live mutation admission (initially blocked=${initiallyBlocked})`, async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	const source = createAudioSource({ id: 'source', storageKey: 'source', sampleRate: 48_000, frameCount: 48_000, channelCount: 1 });
 	const document = createSoundscaperProject({ id: 'source-rename', now: '2026-10-09T12:00:00.000Z', sampleRate: 48_000,
@@ -65,7 +64,7 @@ for (const initiallyBlocked of [true, false]) test(`Source rename releases live 
 		assert.deepEqual(updates, [{ title: 'Ordinary name' }]);
 	} finally {
 		await act(async () => { root.unmount(); });
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

@@ -9,12 +9,11 @@ import { stripParameterDescriptor } from '../src/common/editor/effect-parameter-
 import { TrackAutomationOverlay } from '../src/common/editor/ui/timeline/TrackAutomationOverlay.tsx';
 import type { TrackAutomationTargetV21 } from '../src/common/editor/track-automation-targets-v21.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('inline automation exposes keyboard insertion, explicit deletion, and one-command Bézier drags', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const commands: unknown[] = [];
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
@@ -62,16 +61,14 @@ test('inline automation exposes keyboard insertion, explicit deletion, and one-c
 		assert.equal(command(firstControl.position).num, 60);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
 
 test('clip gain keeps the selected lane visible but owns every pointer hit', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	try {
@@ -87,16 +84,14 @@ test('clip gain keeps the selected lane visible but owns every pointer hit', asy
 		assert.equal(reactProps(svg).onClick, undefined);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
 
 test('the first pointer edit uses pointer height while retaining the frame-zero baseline', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const commands: unknown[] = [];
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
@@ -122,16 +117,14 @@ test('the first pointer edit uses pointer height while retaining the frame-zero 
 		), [[0, 0], [50, 1]]);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
 
 test('invalid discrete curve shortcuts announce feedback without committing', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const commands: unknown[] = [];
 	const muteAddress = Object.freeze({
 		kind: 'strip',
@@ -170,16 +163,14 @@ test('invalid discrete curve shortcuts announce feedback without committing', as
 		assert.match(dom.one('[role="status"]').textContent ?? '', /discrete|hold/iu);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
 
 test('pointer cancellation discards its draft and a later release creates one history entry', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const commands: unknown[] = [];
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
@@ -222,7 +213,7 @@ test('pointer cancellation discards its draft and a later release creates one hi
 		assert.equal(command(commands[0]).expected, TARGET.lane);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
@@ -231,9 +222,7 @@ test('Escape restores an automation draft and prevents its later pointer release
 	const dom = installReactTestDom();
 	let frame: FrameRequestCallback | null = null;
 	globalThis.requestAnimationFrame = callback => { frame = callback; return 1; };
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const commands: unknown[] = [];
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
@@ -277,16 +266,14 @@ test('Escape restores an automation draft and prevents its later pointer release
 	} finally {
 		await act(async () => root.unmount());
 		assert.equal(listeners.size, 0);
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
 
 test('a stale drag release is announced without adding a history entry', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const attempts: unknown[] = [];
 	const history: unknown[] = [];
 	let currentLane: unknown = TARGET.lane;
@@ -321,7 +308,7 @@ test('a stale drag release is announced without adding a history entry', async (
 		assert.match(dom.one('[role="status"]').textContent ?? '', /stale automation/iu);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

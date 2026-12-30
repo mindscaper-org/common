@@ -8,6 +8,7 @@ import { FadeShapeMenu } from '../src/common/editor/ui/timeline/FadeShapeMenu.ts
 import { LabelContextMenu } from '../src/common/editor/ui/timeline/LabelContextMenu.tsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const owner of ['fade', 'label'] as const) test(`native ${owner} popup preserves modified project commands and plain local ownership`, async () => {
 	const dom = installReactTestDom();
@@ -16,9 +17,7 @@ for (const owner of ['fade', 'label'] as const) test(`native ${owner} popup pres
 	const trigger = dom.container.ownerDocument.createElement('button');
 	dom.container.appendChild(mount); dom.container.appendChild(trigger);
 	const root = createRoot(mount as unknown as HTMLElement);
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	try {
 		const position = { x: 0, y: 0, target: trigger as unknown as HTMLElement };
 		await act(async () => { root.render(owner === 'fade'
@@ -39,7 +38,7 @@ for (const owner of ['fade', 'label'] as const) test(`native ${owner} popup pres
 		}
 	} finally {
 		await act(async () => { root.unmount(); });
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

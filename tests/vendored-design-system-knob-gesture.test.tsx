@@ -13,6 +13,7 @@ import {
 	type ReactTestElement,
 } from './helpers/react-test-dom.ts';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('asymmetric bipolar knobs center the neutral value and sweep both sides in their original units', () => {
 	for (const [min, max, neutralValue, values] of [
@@ -48,9 +49,7 @@ test('knob pointer gestures settle once across capture loss, cancellation, blur,
 		},
 	});
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const starts: number[] = [];
 	const changes: number[] = [];
 	const ends: number[] = [];
@@ -134,7 +133,7 @@ test('knob pointer gestures settle once across capture loss, cancellation, blur,
 		assert.equal(cancellations, 3);
 	} finally {
 		if (mounted) await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 		restoreGlobalProperty('addEventListener', priorAddEventListener);
 		restoreGlobalProperty('removeEventListener', priorRemoveEventListener);
@@ -144,9 +143,7 @@ test('knob pointer gestures settle once across capture loss, cancellation, blur,
 for (const heldButtons of [2, 4]) {
 	test(`knob primary release commits before native capture loss with auxiliary buttons ${heldButtons}`, async () => {
 		const dom = installReactTestDom();
-		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		const ends: number[] = [], changes: number[] = [], releases: number[] = [];
 		let cancellations = 0;
 		const captured = new Set<number>();
@@ -195,7 +192,7 @@ for (const heldButtons of [2, 4]) {
 			assert.deepEqual(ends, [24, 24, 24], 'later ordinary touch input is still admitted');
 		} finally {
 			await act(async () => root.unmount());
-			actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+			restoreActEnvironment();
 			dom.restore();
 		}
 	});

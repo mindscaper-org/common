@@ -6,14 +6,14 @@ import { createRoot } from 'react-dom/client';
 import { handleClipPointerClick, markClipPointerDrag } from '../src/common/editor/ui/timeline/clip-pointer-selection.ts';
 import { useTimelineMenuActions } from '../src/common/editor/ui/timeline/useTimelineMenuActions.js';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const project = { tracks: [{ id: 'track', clipIds: ['a', 'b'] }],
 	clips: [{ id: 'a', timelineStartFrame: 10, durationFrames: 100 }, { id: 'b', timelineStartFrame: 200, durationFrames: 50 }] };
 
 test('clip body clicks toggle, select audio, ignore controls and consume completed drag clicks', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	const commands: unknown[] = [];
 	const actions = { selectClip: (...args: unknown[]) => commands.push(['clip', ...args]), setExactSelection: (...args: unknown[]) => commands.push(['range', ...args]) };
@@ -36,13 +36,12 @@ test('clip body clicks toggle, select audio, ignore controls and consume complet
 		handleClipPointerClick(event(body, 1, true), project, actions, operation => operation());
 		assert.deepEqual(commands, []);
 		assert.equal(prevented, true);
-	} finally { await act(async () => root.unmount()); globals.IS_REACT_ACT_ENVIRONMENT = previous; dom.restore(); }
+	} finally { await act(async () => root.unmount()); restoreActEnvironment(); dom.restore(); }
 });
 
 test('opening an unselected clip context menu does not replace the current selection', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	const selected: unknown[] = [], menus: unknown[] = [];
 	let open: ((id: string, x: number, y: number) => void) | undefined;
@@ -57,5 +56,5 @@ test('opening an unselected clip context menu does not replace the current selec
 		assert.ok(open); open('b', 30, 40);
 		assert.deepEqual(selected, []);
 		assert.deepEqual(menus, [{ clipId: 'b', x: 30, y: 40, autoFocus: false }]);
-	} finally { await act(async () => root.unmount()); globals.IS_REACT_ACT_ENVIRONMENT = previous; dom.restore(); }
+	} finally { await act(async () => root.unmount()); restoreActEnvironment(); dom.restore(); }
 });

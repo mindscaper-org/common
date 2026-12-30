@@ -8,14 +8,14 @@ import WorkspacePreferencesDialog from '../src/common/editor/ui/dialogs/Workspac
 import { createAudioEditorPreferencesV1, createCustomAudioEditorWorkspace, deleteCustomAudioEditorWorkspace } from '../src/common/editor/preferences.js';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 (globalThis as { React: unknown }).React = React;
 
 for (const mode of ['removed', 'moved', 'retained', 'owner'] as const) test(`mounted workspace deletion focus respects ${mode}`, async () => {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as HTMLElement);
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	let preferences = createCustomAudioEditorWorkspace(createAudioEditorPreferencesV1({}), { id: 'review', name: 'Keyboard review' });
 	const deleted: string[] = [];
 	let controller = { actions: { preferences: { deleteWorkspace(id: string) { deleted.push(id); } } } };
@@ -37,6 +37,6 @@ for (const mode of ['removed', 'moved', 'retained', 'owner'] as const) test(`mou
 		await act(async () => { render(); });
 		assert.equal(dom.container.ownerDocument.activeElement, mode === 'removed' ? picker : mode === 'moved' ? name : mode === 'retained' ? remove : dom.container.ownerDocument.body);
 	} finally {
-		await act(async () => { root.unmount(); }); dom.restore(); globals.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		await act(async () => { root.unmount(); }); dom.restore(); restoreActEnvironment();
 	}
 });

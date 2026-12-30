@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client';
 import AdmMetadataFields from '../src/common/editor/ui/AdmMetadataFields.tsx';
 import { addAdmEditorObject, createDefaultAdmMetadata, listAdmEditorSourceChannels } from '../src/common/editor/ui/adm-metadata-editor-model.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const project = { title: 'Programme', masterChannels: 1, metadata: {}, sources: [{ id: 'source', channelCount: 1 }],
 	clips: [{ id: 'clip', sourceId: 'source' }], tracks: [{ id: 'track', type: 'audio', name: 'Track', clipIds: ['clip'] }],
@@ -14,9 +15,7 @@ const project = { title: 'Programme', masterChannels: 1, metadata: {}, sources: 
 
 for (const key of ['Enter', 'Escape']) test(`ADM numeric metadata releases composing ${key}`, async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	const commits: unknown[] = [];
 	const [source] = listAdmEditorSourceChannels(project);
@@ -49,6 +48,6 @@ for (const key of ['Enter', 'Escape']) test(`ADM numeric metadata releases compo
 		assert.equal((commits[0] as { objects: { position: { azimuth: number } }[] }).objects[0]?.position.azimuth, 30);
 	} finally {
 		await act(async () => { root.unmount(); });
-		dom.restore(); actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		dom.restore(); restoreActEnvironment();
 	}
 });

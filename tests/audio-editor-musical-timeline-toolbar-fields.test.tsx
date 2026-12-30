@@ -8,6 +8,7 @@ import { MusicalTimelineControls } from '../src/common/editor/ui/toolbar/Musical
 import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
 import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
 import { thrownValueMessage } from '../src/common/foundation/thrown-value-message.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 // The .jsx modules compile against the global React the browser build provides.
 (globalThis as { React: unknown }).React = React;
@@ -126,9 +127,7 @@ async function withMusicalToolbar(
 	/>;
 
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const rerender = async (): Promise<void> => {
@@ -183,7 +182,7 @@ async function withMusicalToolbar(
 		});
 	} finally {
 		await act(async () => { root.unmount(); });
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 }

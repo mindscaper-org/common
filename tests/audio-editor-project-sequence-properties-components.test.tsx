@@ -10,6 +10,7 @@ import EditorToolToolbar from '../src/common/editor/ui/toolbar/EditorToolToolbar
 import { SequenceTimingProjectProperties } from '../src/common/editor/ui/toolbar/SequenceTimingControls.jsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 
@@ -47,9 +48,7 @@ test('project properties can choose and edit either timeline sequence', () => {
 
 test('the sequence name refreshes when the authoritative saved name changes', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const renderName = (name: string) => <SequenceTimingProjectProperties
@@ -65,16 +64,14 @@ test('the sequence name refreshes when the authoritative saved name changes', as
 		assert.equal(field.value, 'Main sequence');
 	} finally {
 		await act(async () => root.unmount());
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
 
 test('replacing a rejected timecode draft clears its obsolete validation state', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const renderTiming = (dropFrame: boolean) => <SequenceTimingProjectProperties
@@ -95,7 +92,7 @@ test('replacing a rejected timecode draft clears its obsolete validation state',
 		assert.equal(dom.container.textContent.includes(ENGLISH_COPY.sequenceTimecodeInvalid), false);
 	} finally {
 		await act(async () => root.unmount());
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

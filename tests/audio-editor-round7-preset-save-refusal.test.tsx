@@ -7,15 +7,14 @@ import { createRoot } from 'react-dom/client';
 import EffectPresetBar from '../src/common/editor/ui/inspector/EffectPresetBar.jsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 
 test('the mounted preset name prompt retains a refused save and closes only after successful persistence', async () => {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as HTMLElement);
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const attempts: string[] = [];
 	let finishSave: (success: boolean) => void = () => undefined;
 	try {
@@ -54,6 +53,6 @@ test('the mounted preset name prompt retains a refused save and closes only afte
 		finishSave(false);
 		await act(async () => { root.unmount(); });
 		dom.restore();
-		globals.IS_REACT_ACT_ENVIRONMENT = previous;
+		restoreActEnvironment();
 	}
 });

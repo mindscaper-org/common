@@ -8,15 +8,15 @@ import FramescaperVisualInspectorDialog from '../src/common/editor/ui/dialogs/Fr
 import { normalizeVideoGeneratorClipV1, normalizeVideoGeneratorSourceV1 } from '../src/common/editor/video-visual-model-v24.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const initiallyLocked of [false, true]) {
 	test(`generator source fields follow a live owning track lock from ${initiallyLocked}`, async () => {
 		const dom = installReactTestDom();
-		const environment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const priorAct = environment.IS_REACT_ACT_ENVIRONMENT;
+		const actEnvironment = captureReactActEnvironment();
 		const restoreReact = captureTestProperty(globalThis, 'React');
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-		environment.IS_REACT_ACT_ENVIRONMENT = true;
+		actEnvironment.enable();
 		const root = createRoot(dom.container as unknown as Element);
 		let commits = 0;
 		const controller = { actions: { edit: { commit: () => { commits++; } } } };
@@ -39,7 +39,7 @@ for (const initiallyLocked of [false, true]) {
 		} finally {
 			await act(async () => root.unmount());
 			restoreReact();
-			environment.IS_REACT_ACT_ENVIRONMENT = priorAct;
+			actEnvironment.restore();
 			dom.restore();
 		}
 	});

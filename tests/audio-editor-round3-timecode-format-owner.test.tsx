@@ -7,15 +7,14 @@ import { TimeCode } from '../vendor/audacity-design-system/components/src/TimeCo
 import TimeCodeFormatControl from '../src/common/editor/ui/toolbar/TimeCodeFormatControl.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const scenario of ['format', 'search', 'delegated-format'] as const) test(scenario === 'format'
 	? 'a pointer-opened time format popup retires digit editing before its arrows can change the value'
 	: scenario === 'search' ? 'a time-code digit editor cannot consume numeric input after search takes keyboard focus'
 		: 'the application format trigger inside a time control owns its own popup arrow keys', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const restoreMutationObserver = captureTestProperty(globalThis, 'MutationObserver');
 	Object.defineProperty(globalThis, 'MutationObserver', { configurable: true, value: class {
 		observe() {} disconnect() {}
@@ -76,7 +75,7 @@ for (const scenario of ['format', 'search', 'delegated-format'] as const) test(s
 		assert.equal(dom.find('[role="menu"]'), null);
 	} finally {
 		await act(async () => { root.unmount(); });
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		restoreMutationObserver();
 		dom.restore();
 	}

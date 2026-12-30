@@ -9,6 +9,7 @@ import { createRoot } from 'react-dom/client';
 import { COMMUNITY_TRANSLATIONS_COPY_BY_LOCALE } from '../src/common/i18n/community-translations-copy.ts';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const rawTextHook = registerHooks({ load(url, context, nextLoad) {
 	if (url.endsWith('/translations/LICENSE.txt?raw')) return { format: 'module', source: "export default '';", shortCircuit: true };
@@ -19,8 +20,7 @@ rawTextHook.deregister();
 
 for (const failure of ['malformed', 'read-error']) test(`retired translation-file ${failure} does not fail the newly chosen language`, async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	let state: ReturnType<typeof useCommunityTranslationDraft> | null = null;
 	const port = { publishedCopy: {}, getSnapshot: () => ({ locale: 'en', copy: {}, revision: 0 }),
@@ -51,6 +51,6 @@ for (const failure of ['malformed', 'read-error']) test(`retired translation-fil
 		await assert.rejects(current().importContributionFile({ text: async () => '{' }), SyntaxError,
 			'a malformed file still reports a refusal in its own active language');
 	} finally {
-		await act(async () => root.unmount()); dom.restore(); globals.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		await act(async () => root.unmount()); dom.restore(); restoreActEnvironment();
 	}
 });

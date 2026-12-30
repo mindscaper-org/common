@@ -7,13 +7,12 @@ import { Button } from '../vendor/audacity-design-system/components/src/Button/B
 import { ContextMenu } from '../vendor/audacity-design-system/components/src/ContextMenu/ContextMenu.tsx';
 import { ContextMenuItem } from '../vendor/audacity-design-system/components/src/ContextMenuItem/ContextMenuItem.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('checkbox menu items expose their state and participate in initial focus and arrow navigation', async context => {
 	context.mock.timers.enable({ apis: ['setTimeout'] });
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const listeners = new Set<EventListener>();
 	const document = dom.container.ownerDocument as unknown as Document;
 	document.addEventListener = (name: string, listener: EventListenerOrEventListenerObject | null) => { if (name === 'keydown' && typeof listener === 'function') listeners.add(listener); };
@@ -44,7 +43,7 @@ test('checkbox menu items expose their state and participate in initial focus an
 		assert.equal(toggles, 1);
 	} finally {
 		await act(async () => root.unmount());
-		context.mock.timers.reset(); globals.IS_REACT_ACT_ENVIRONMENT = priorAct; dom.restore();
+		context.mock.timers.reset(); restoreActEnvironment(); dom.restore();
 	}
 });
 

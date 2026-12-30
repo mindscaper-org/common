@@ -9,12 +9,12 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { DIRECT_ENABLED_MENU_ITEM_SELECTOR, DIRECT_MENU_ITEM_SELECTOR } from '../src/common/editor/ui/application-menu-items.jsx';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const keyboard of [false, true]) test(`an already-open Edit menu reflects an import completing after ${keyboard ? 'keyboard' : 'pointer'} opening`, async () => {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as HTMLElement);
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	const restoreMutationObserver = captureTestProperty(globalThis, 'MutationObserver');
 	Object.defineProperty(globalThis, 'MutationObserver', { configurable: true, value: class { observe() {} disconnect() {} } });
@@ -29,7 +29,7 @@ for (const keyboard of [false, true]) test(`an already-open Edit menu reflects a
 		}
 		return dom.container.querySelector(selector);
 	} });
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const render = async (importing: boolean) => {
 		await act(async () => { root.render(<AudioEditorMenuBar appName="Soundscaper" copy={ENGLISH_COPY} locale="en"
@@ -64,7 +64,7 @@ for (const keyboard of [false, true]) test(`an already-open Edit menu reflects a
 		assert.notEqual(undo.getAttribute('aria-disabled'), 'true');
 	} finally {
 		await act(async () => { root.unmount(); });
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		actEnvironment.restore();
 		restoreReact();
 		restoreMutationObserver();
 		dom.restore();

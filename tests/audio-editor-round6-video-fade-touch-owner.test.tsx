@@ -10,14 +10,13 @@ import { createSetVideoKeyframesCommand } from '../src/common/editor/commands/fa
 import { VideoClipFadeHandles } from '../src/common/editor/ui/timeline/VideoClipFadeHandles.tsx';
 import { readVideoFadeEnvelope } from '../src/common/editor/ui/timeline/video-fade-envelope.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const edge of ['in', 'out'] as const) {
 	for (const interrupt of ['same handle', 'opposite handle', 'foreign cancel', 'owning control', 'owning cancel'] as const) {
 		test(`video ${edge} opacity retains its pointer through ${interrupt}`, async () => {
 			const dom = installReactTestDom();
-			const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-			const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-			globals.IS_REACT_ACT_ENVIRONMENT = true;
+			const restoreActEnvironment = enableReactActEnvironment();
 			const root = createRoot(dom.container as unknown as Element);
 			const commits: ReturnType<typeof createSetVideoKeyframesCommand>[] = [];
 			const captures: number[] = [];
@@ -68,7 +67,7 @@ for (const edge of ['in', 'out'] as const) {
 				assert.deepEqual(clip.videoKeyframes, createDefaultVideoKeyframeCurves(120));
 			} finally {
 				await act(async () => root.unmount());
-				globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+				restoreActEnvironment();
 				dom.restore();
 			}
 		});

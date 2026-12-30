@@ -4,14 +4,13 @@ import test from 'node:test';
 import React, { act } from 'react';
 import AudioEditorButtonTooltips from '../src/common/editor/ui/AudioEditorButtonTooltips.jsx';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 (globalThis as typeof globalThis & { React: typeof React }).React = React;
 
 test('an open button tooltip updates all bindings and removes cleared assignments without changing its accessible name', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const editor = dom.container as unknown as HTMLElement;
 	const events = new EventTarget();
 	editor.addEventListener = events.addEventListener.bind(events);
@@ -36,7 +35,7 @@ test('an open button tooltip updates all bindings and removes cleared assignment
 		assert.equal(dom.one('[role="tooltip"]').textContent, 'Werkzeug zum Teilen');
 	} finally {
 		await act(async () => root.unmount());
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

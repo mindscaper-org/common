@@ -6,12 +6,11 @@ import React, { act } from 'react';
 import WorkspacePanelDock from '../src/common/editor/ui/workspace/WorkspacePanelDock.jsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const buttons of [2, 4]) test(`the mounted workspace resize completes its primary release with buttons ${buttons} remaining`, async () => {
 	const dom = installReactTestDom();
-	const environment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = environment.IS_REACT_ACT_ENVIRONMENT;
-	environment.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const events = new EventTarget();
@@ -76,7 +75,7 @@ for (const buttons of [2, 4]) test(`the mounted workspace resize completes its p
 	} finally {
 		await act(async () => root.unmount());
 		restoreReact();
-		environment.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

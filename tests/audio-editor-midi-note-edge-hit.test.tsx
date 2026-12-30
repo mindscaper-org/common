@@ -6,12 +6,11 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { NoteRect, type NoteEdge } from '../vendor/audacity-design-system/components/src/NoteRect/NoteRect.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('note resize hit testing uses current bounds after a pan without another mousemove', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	const edges: NoteEdge[] = [];
 	try {
@@ -29,16 +28,14 @@ test('note resize hit testing uses current bounds after a pan without another mo
 		assert.deepEqual(edges, ['right', 'left']);
 	} finally {
 		await act(async () => root.unmount());
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
 
 test('the minimum-width note keeps center movement and both resize edges', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	const edges: NoteEdge[] = [];
 	try {
@@ -52,7 +49,7 @@ test('the minimum-width note keeps center movement and both resize edges', async
 		assert.deepEqual(edges, ['left', 'body', 'right']);
 	} finally {
 		await act(async () => root.unmount());
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

@@ -5,14 +5,13 @@ import test from 'node:test';
 import React, { act } from 'react';
 import VideoRetimeDialog from '../src/common/editor/ui/dialogs/VideoRetimeDialog.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 (globalThis as { React: unknown }).React = React;
 
 test('exact retime fields reject absent fraction tokens before invoking the controller', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const calls: unknown[] = [];
@@ -39,7 +38,7 @@ test('exact retime fields reject absent fraction tokens before invoking the cont
 		assert.deepEqual(calls, [{ clipId: 'video', expectedRetimeMap: null, sourceFrame: { num: 3, den: 1 } }]);
 	} finally {
 		await act(async () => root.unmount());
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

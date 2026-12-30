@@ -5,14 +5,13 @@ import test from 'node:test';
 import React, { act } from 'react';
 import ClipFadeShapeField from '../src/common/editor/ui/inspector/ClipFadeShapeField.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 (globalThis as { React: unknown }).React = React;
 
 test('fade-shape previews publish one completed edit and cancellation publishes none', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const committed: number[] = [];
@@ -47,7 +46,7 @@ test('fade-shape previews publish one completed edit and cancellation publishes 
 		assert.deepEqual(committed, [4, 2]);
 	} finally {
 		await act(async () => root.unmount());
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

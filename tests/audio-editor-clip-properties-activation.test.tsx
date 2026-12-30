@@ -11,14 +11,14 @@ import { createVideoTimingAssetPublication, validateVideoTimingAssetBytes } from
 import { videoTimingProbeMedia } from './browser/fixtures/video-timing-probe-media.js';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const pending of ['bootstrap', 'project-activation'] as const) {
 	test(`restored clip properties wait for ${pending} before reading exact source timing`, async () => {
 		const dom = installReactTestDom();
-		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
+		const actEnvironment = captureReactActEnvironment();
 		const restoreReact = captureTestProperty(globalThis, 'React');
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+		actEnvironment.enable();
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 		const recording = videoTimingProbeMedia.find(({ kind }) => kind === 'vfr');
 		assert.ok(recording);
@@ -67,7 +67,7 @@ for (const pending of ['bootstrap', 'project-activation'] as const) {
 		} finally {
 			await act(async () => { root.unmount(); });
 			unregisterVideoTimingIndex(source);
-			dom.restore(); actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+			dom.restore(); actEnvironment.restore();
 			restoreReact();
 		}
 	});

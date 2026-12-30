@@ -9,12 +9,11 @@ import TakeCompDialog from '../src/common/editor/ui/dialogs/TakeCompDialog.tsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('read-only take audition keeps authoring, busy work, and locked tracks blocked', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const calls: string[] = [];
 	const { promise: audition, resolve: finish } = createTestDeferred<void>();
 	const controller = { actions: { takeComp: {
@@ -52,7 +51,7 @@ test('read-only take audition keeps authoring, busy work, and locked tracks bloc
 		finish();
 		await act(async () => { root.unmount(); });
 		dom.restore();
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 	}
 });
 

@@ -14,6 +14,7 @@ import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.j
 import { createAudioEditorController, createMemoryEngine } from './helpers/audio-editor-controller-harness.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('MP62: opening another native project retires a focused musical tempo draft', async () => {
 	type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
@@ -30,8 +31,7 @@ test('MP62: opening another native project retires a focused musical tempo draft
 	const incomingFile = new File([archiveBlob], 'Incoming.sscape');
 	const dom = installReactTestDom(); const root = createRoot(dom.container as unknown as Element);
 	const restoreReact = captureTestProperty(globalThis, 'React'); Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT; actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const render = () => { const snapshot = controller.getSnapshot(); root.render(<MusicalTimelineControls controller={controller} project={snapshot.project}
 		snapshot={snapshot} copy={ENGLISH_COPY} run={(operation: () => unknown) => operation()} />); };
 	try {
@@ -46,7 +46,7 @@ test('MP62: opening another native project retires a focused musical tempo draft
 		await act(async () => reactProps(current).onBlur({ currentTarget: current }));
 		assert.equal(controller.project?.tempoMap.events[0]?.bpm.num, 120, 'outgoing focused draft must not alter the reopened project');
 	} finally {
-		await act(async () => root.unmount()); actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		await act(async () => root.unmount()); restoreActEnvironment();
 		restoreReact();
 		dom.restore(); await controller.dispose();
 	}

@@ -6,12 +6,11 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { useApplicationMenuKeyboard } from '../src/common/editor/ui/useApplicationMenuKeyboard.js';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('deferred application-menu Tab focus yields to a later pointer focus', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const frames: FrameRequestCallback[] = [];
 	globalThis.requestAnimationFrame = callback => { frames.push(callback); return frames.length; };
 	const events = new EventTarget();
@@ -41,7 +40,7 @@ test('deferred application-menu Tab focus yields to a later pointer focus', asyn
 		assert.strictEqual(dom.container.ownerDocument.activeElement, outside);
 	} finally {
 		await act(async () => root.unmount());
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

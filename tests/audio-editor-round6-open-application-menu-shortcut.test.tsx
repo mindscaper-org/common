@@ -5,6 +5,7 @@ import test from 'node:test';
 import React, { act } from 'react';
 import { useApplicationMenuKeyboard } from '../src/common/editor/ui/useApplicationMenuKeyboard.js';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const modifier of ['ctrlKey', 'altKey', 'metaKey', 'handled'] as const) test(`the open application popup releases ${modifier} after plain endpoint navigation`, async () => {
 	const dom = installReactTestDom();
@@ -15,9 +16,7 @@ for (const modifier of ['ctrlKey', 'altKey', 'metaKey', 'handled'] as const) tes
 	window.removeEventListener = (kind: string, listener: EventListenerOrEventListenerObject | null) => {
 		if (kind === 'keydown' && listener) listeners.delete(listener);
 	};
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	let closed = 0;
 	let navigated = 0;
 	function Menu() {
@@ -72,7 +71,7 @@ for (const modifier of ['ctrlKey', 'altKey', 'metaKey', 'handled'] as const) tes
 		assert.equal(closed, 1);
 	} finally {
 		await act(async () => { root.unmount(); });
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

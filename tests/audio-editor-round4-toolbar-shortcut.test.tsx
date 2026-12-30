@@ -7,13 +7,12 @@ import { Toolbar } from '../vendor/audacity-design-system/components/src/Toolbar
 import { AccessibilityProfileProvider } from '../vendor/audacity-design-system/components/src/contexts/AccessibilityProfileContext.tsx';
 import { handleEditorToolbarKeyDown } from '../src/common/editor/ui/workspace-shortcuts.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const phase of ['capture', 'bubble'] as const) test(`toolbar ${phase} leaves modified commands available while retaining ordinary navigation`, async () => {
 	const dom = installReactTestDom();
 	Object.defineProperty(window, 'getComputedStyle', { value: () => ({ display: '', visibility: '' }) });
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	try {
@@ -51,7 +50,7 @@ for (const phase of ['capture', 'bubble'] as const) test(`toolbar ${phase} leave
 		assert.equal(play.ownerDocument.activeElement, stop);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

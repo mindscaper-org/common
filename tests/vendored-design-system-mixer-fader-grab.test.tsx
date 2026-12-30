@@ -6,6 +6,7 @@ import React, { act, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MixerFader } from '../vendor/audacity-design-system/components/src/MixerFader/MixerFader.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 interface Pointer {
 	readonly pointerId: number;
@@ -26,8 +27,7 @@ interface FaderActions {
 
 async function withFader(check: (actions: FaderActions) => Promise<void>): Promise<void> {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	const calls: { phase: string; value: number }[] = [];
 	function Fader() {
@@ -54,7 +54,7 @@ async function withFader(check: (actions: FaderActions) => Promise<void>): Promi
 			move: (y, changes) => dispatch('onPointerMove', y, changes),
 			up: (y, changes) => dispatch('onPointerUp', y, changes) });
 	} finally {
-		await act(async () => root.unmount()); globals.IS_REACT_ACT_ENVIRONMENT = previous; dom.restore();
+		await act(async () => root.unmount()); restoreActEnvironment(); dom.restore();
 	}
 }
 

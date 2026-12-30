@@ -11,15 +11,15 @@ import { SpectralSelectionOverlay } from '../src/common/editor/ui/timeline/Spect
 import { spectrogramFrequencyAtFraction } from '../src/common/editor/ui/timeline/geometry.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty, restoreTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('spectral brush normalizes the persisted log scale before mapping frequency', async () => {
 	const commits: Array<{ centerFrequency: number }> = [];
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const runtimeGlobal = globalThis as typeof globalThis & { React?: typeof React };
 	const restoreReact = captureTestProperty(globalThis, 'React');
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	runtimeGlobal.React = React;
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
@@ -54,7 +54,7 @@ test('spectral brush normalizes the persisted log scale before mapping frequency
 		);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		actEnvironment.restore();
 		restoreReact();
 		dom.restore();
 	}

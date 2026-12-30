@@ -5,6 +5,7 @@ import test from 'node:test';
 import React, { act } from 'react';
 import { useOperationFocusRecovery } from '../src/common/editor/ui/useOperationFocusRecovery.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 function Probe({ pending, owner, fallback = false }: Readonly<{ pending: boolean; owner: string; fallback?: boolean }>) {
 	const capture = useOperationFocusRecovery(pending, owner);
@@ -14,9 +15,7 @@ function Probe({ pending, owner, fallback = false }: Readonly<{ pending: boolean
 
 test('operation focus recovery retains its owner and never steals a newly chosen focus target', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const render = async (pending: boolean, owner = 'clip-a') => {
@@ -55,7 +54,7 @@ test('operation focus recovery retains its owner and never steals a newly chosen
 		assert.equal(document.activeElement, other, 'a disabled active submitter must yield to its editable fallback');
 	} finally {
 		await act(async () => root.unmount());
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

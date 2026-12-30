@@ -10,6 +10,7 @@ import { stripParameterDescriptor } from '../src/common/editor/effect-parameter-
 import { TrackAutomationSelectors } from '../src/common/editor/ui/timeline/TrackAutomationSelectors.tsx';
 import type { TrackAutomationTargetV21 } from '../src/common/editor/track-automation-targets-v21.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const strip = Object.freeze({ kind: 'track', id: 'voice' });
 
@@ -32,9 +33,7 @@ test('automation selectors expose disabled targets with their actual reason', ()
 
 test('choosing a parameter on a second track does not stop the first track writing automation', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const container = dom.container as unknown as HTMLElement;
 	const root = createRoot(container);
@@ -54,7 +53,7 @@ test('choosing a parameter on a second track does not stop the first track writi
 		assert.deepEqual(stopped, []);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previous;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

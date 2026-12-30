@@ -7,13 +7,12 @@ import { createRoot } from 'react-dom/client';
 import { ThemeProvider } from '@soundscaper/design-system/ThemeProvider';
 import { OutputTrackNameEditor } from '../src/common/editor/ui/timeline/OutputTrackNameEditor.tsx';
 import { installReactTestDom, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const name of ['Opening\nRoom tone', 'Send bus 1']) test(`output rename preserves ${JSON.stringify(name)}`, async () => {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as Element);
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const previousSelect = Object.getOwnPropertyDescriptor(ReactTestElement.prototype, 'select');
 	Object.defineProperty(ReactTestElement.prototype, 'select', { configurable: true, value() {} });
 	const commits: string[] = [];
@@ -42,7 +41,7 @@ for (const name of ['Opening\nRoom tone', 'Send bus 1']) test(`output rename pre
 		assert.deepEqual(closes, [true]);
 	} finally {
 		await act(async () => root.unmount());
-		globals.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		if (previousSelect) Object.defineProperty(ReactTestElement.prototype, 'select', previousSelect);
 		else Reflect.deleteProperty(ReactTestElement.prototype, 'select');
 		dom.restore();

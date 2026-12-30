@@ -8,6 +8,7 @@ import { formatRecordingNotes, parseRecordingNotesMarkdown } from '../src/common
 import RecordingNotesPanel from '../src/common/editor/ui/workspace/RecordingNotesPanel.tsx';
 import { WORKSPACE_LAYOUT_COPY_BY_LOCALE } from '../src/common/i18n/workspace-layout-copy.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const literal of ['echo `date`', 'record ``take`` then `pickup`', ' use `mic A` ', '`mic A` for pickup', 'literal ```take``` then pickup']) {
 	test(`Code preserves literal delimiters and toggles its own complete span: ${literal}`, () => {
@@ -24,9 +25,7 @@ for (const literal of ['echo `date`', 'record ``take`` then `pickup`', ' use `mi
 
 test('the mounted Code action restores the literal selection and previews a single uninterpreted span', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	const literal = 'echo `date`';
 	let value = literal;
@@ -54,7 +53,7 @@ test('the mounted Code action restores the literal selection and previews a sing
 		assert.equal(value, literal);
 	} finally {
 		await act(async () => { root.unmount(); });
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

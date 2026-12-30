@@ -16,6 +16,7 @@ import { createPresentationLocalization } from '../src/common/editor/controller/
 import { useTranslationScope } from '../src/common/editor/ui/use-translation-scope.ts';
 import { deferred } from './helpers/async-test-control.ts';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const OWNERS = { audiocom: AUDIOCOM_COPY_BY_LOCALE.en, freesoundAttribution: FREESOUND_ATTRIBUTION_ENGLISH_COPY };
 
@@ -66,9 +67,7 @@ test('core English catalog meanings and all string inventories remain unchanged'
 test('lazy copy uses owned English before a failed chunk and follows later namespaced locale revisions', async () => {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as HTMLElement);
-	const environment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = environment.IS_REACT_ACT_ENVIRONMENT;
-	environment.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const pending = deferred<Readonly<Record<string, string>> | null>();
 	const german = await resolveCatalog('de');
 	const loader = () => pending.promise;
@@ -87,7 +86,7 @@ test('lazy copy uses owned English before a failed chunk and follows later names
 		assert.equal(dom.one('span').textContent, ['Titel', OWNERS.audiocom.noProjects, OWNERS.freesoundAttribution.intro, 'Nicht erreichbar'].join('|'));
 		await act(async () => root.render(<Panel locale="en" copy={await resolveCatalog('en')} />));
 		assert.equal(dom.one('span').textContent, expected);
-	} finally { await act(async () => root.unmount()); dom.restore(); environment.IS_REACT_ACT_ENVIRONMENT = previous; }
+	} finally { await act(async () => root.unmount()); dom.restore(); restoreActEnvironment(); }
 });
 
 test('forwarded origins reuse one descriptor until the controller publishes another snapshot', async () => {

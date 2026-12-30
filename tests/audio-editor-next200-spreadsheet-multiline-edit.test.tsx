@@ -12,12 +12,11 @@ import type { ClipSpreadsheetEdit } from '../src/common/editor/clip-spreadsheet.
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const operation of ['paste paragraph', 'insert line break']) test(`multiline clip-name drafts retain native editing for ${operation}`, async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const descriptors = new Map(['React', 'HTMLButtonElement'].map(name => [name, Object.getOwnPropertyDescriptor(globalThis, name)]));
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	Object.defineProperty(globalThis, 'HTMLButtonElement', { configurable: true, value: class {} });
@@ -63,7 +62,7 @@ for (const operation of ['paste paragraph', 'insert line break']) test(`multilin
 		assert.deepEqual(edits, [[{ clipId: 'first', column: 'name', value: 'Revised\nparagraph' }]]);
 	} finally {
 		await act(async () => root.unmount());
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		for (const [name, descriptor] of descriptors) {
 			restoreTestProperty(globalThis, name, descriptor);
 		}

@@ -9,14 +9,13 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import type { AudioEditorEditBlockingSnapshot } from '../src/common/editor/edit-blocking.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('an open generator follows live editing admission and preserves cancellation', async () => {
 	const dom = installReactTestDom();
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	let calls = 0;
 	let closes = 0;
@@ -55,7 +54,7 @@ test('an open generator follows live editing admission and preserves cancellatio
 		assert.equal(closes, 2, 'the blocked draft remains dismissible');
 	} finally {
 		await act(async () => { root.unmount(); });
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		restoreReact();
 		dom.restore();
 	}

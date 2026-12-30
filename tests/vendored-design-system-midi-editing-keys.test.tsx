@@ -6,6 +6,7 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { NoteGrid } from '../vendor/audacity-design-system/components/src/PianoRoll/NoteGrid.tsx';
 import { installReactTestDom, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 interface KeyRequest {
 	readonly key: string;
@@ -18,8 +19,7 @@ interface KeyRequest {
 
 async function pressGridKey(request: KeyRequest) {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const previousContext = Object.getOwnPropertyDescriptor(ReactTestElement.prototype, 'getContext');
 	Object.defineProperty(ReactTestElement.prototype, 'getContext', { configurable: true, value: () => null });
 	const root = createRoot(dom.container as unknown as Element);
@@ -45,7 +45,7 @@ async function pressGridKey(request: KeyRequest) {
 		await act(async () => root.unmount());
 		if (previousContext) Object.defineProperty(ReactTestElement.prototype, 'getContext', previousContext);
 		else Reflect.deleteProperty(ReactTestElement.prototype, 'getContext');
-		globals.IS_REACT_ACT_ENVIRONMENT = previousAct; dom.restore();
+		restoreActEnvironment(); dom.restore();
 	}
 }
 

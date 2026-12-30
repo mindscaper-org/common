@@ -16,6 +16,7 @@ import { EditorProjectGeneration } from '../src/common/editor/controller/shared/
 import { editorProjectEditSessionKey } from '../src/common/editor/ui/project-edit-session-key.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('the shared File import input always targets the timeline', () => {
 	const imports: Array<Readonly<{ files: readonly File[]; options: unknown }>> = [];
@@ -45,9 +46,7 @@ test('desktop File import always targets the timeline', () => {
 
 test('normal file import asks whether a CUE sheet becomes markers or labels', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const imports: Array<Readonly<{ file: File; destination: string }>> = [];
 	let requestCueImport: ((file: File) => Promise<unknown>) | null = null;
 	const controller = { actions: { labels: {
@@ -74,16 +73,14 @@ test('normal file import asks whether a CUE sheet becomes markers or labels', as
 		assert.equal(dom.find('[data-cue-import-choice]'), null);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
 
 test('a project change cancels a pending CUE destination choice', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	let requestCueImport: ((file: File) => Promise<unknown>) | null = null;
 	const controller = { actions: { labels: {
 		importCueFile: () => { throw new Error('A cancelled prompt must not import.'); },
@@ -104,16 +101,14 @@ test('a project change cancels a pending CUE destination choice', async () => {
 		assert.equal(dom.find('[data-cue-import-choice]'), null);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
 
 test('File Open keeps a CUE choice when its callback predates the new project render', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const imports: Array<Readonly<{ file: File; destination: string }>> = [];
 	let requestCueImport: ((file: File, projectId?: string) => Promise<unknown>) | null = null;
 	const controller = { actions: { labels: {
@@ -142,7 +137,7 @@ test('File Open keeps a CUE choice when its callback predates the new project re
 		assert.equal(dom.find('[data-cue-import-choice]'), null);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

@@ -15,6 +15,7 @@ import {
 	subscribeStaleBuild,
 } from '../src/common/offline/stale-build-runtime.ts';
 import type { StaleBuildVerdict } from '../src/common/offline/stale-build.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const RUNNING_MODULE = 'https://soundscaper.org/assets/index-D6uVhEs0.js';
 const RETIRED_CHUNK = new TypeError(
@@ -40,15 +41,13 @@ const settle = async () => { await Promise.resolve(); await Promise.resolve(); }
 /** Mounts an element for real, so its mount effects run, then takes it back down. */
 async function mount(element: React.ReactElement) {
 	const dom = installReactTestDom();
-	const actEnvironment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorActEnvironment = actEnvironment.IS_REACT_ACT_ENVIRONMENT;
-	actEnvironment.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	try {
 		await act(async () => { root.render(element); });
 		await act(async () => { root.unmount(); });
 	} finally {
-		actEnvironment.IS_REACT_ACT_ENVIRONMENT = priorActEnvironment;
+		restoreActEnvironment();
 		dom.restore();
 	}
 }

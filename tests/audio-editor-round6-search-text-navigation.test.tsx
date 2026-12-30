@@ -7,15 +7,15 @@ import { createRoot } from 'react-dom/client';
 import AudioEditorSearch from '../src/common/editor/ui/AudioEditorSearch.jsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const Search = AudioEditorSearch as unknown as React.ComponentType<Record<string, unknown>>;
 for (const modifier of ['shiftKey', 'ctrlKey', 'metaKey', 'altKey']) test(`search releases ${modifier} arrows to native text navigation`, async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	const root = createRoot(dom.container as unknown as Element);
 	try {
 		await act(async () => { root.render(<Search copy={{}} locale="en" open
@@ -40,6 +40,6 @@ for (const modifier of ['shiftKey', 'ctrlKey', 'metaKey', 'altKey']) test(`searc
 	} finally {
 		await act(async () => { root.unmount(); });
 		restoreReact();
-		dom.restore(); actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		dom.restore(); actEnvironment.restore();
 	}
 });

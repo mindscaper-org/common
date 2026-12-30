@@ -11,6 +11,7 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { useTranslationRemovalFocus } from '../src/common/editor/ui/community-translations/useTranslationRemovalFocus.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment, enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const rawTextHook = registerHooks({ load(url, context, nextLoad) {
 	if (url.endsWith('/translations/LICENSE.txt?raw')) return {
@@ -26,15 +27,14 @@ for (const mode of ['filtered', 'retained', 'moved'] as const) test(`mounted tra
 	await loadCommunityTranslationSnapshot('de');
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as HTMLElement);
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restoreLocalStorage = captureTestProperty(globalThis, 'localStorage');
 	const values = new Map<string, string>();
 	Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
 		getItem: (key: string) => values.get(key) ?? null,
 		setItem: (key: string, value: string) => { values.set(key, value); },
 	} });
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	const port: CommunityTranslationPresentationPort = {
 		publishedCopy: ENGLISH_COPY, getSnapshot: () => ({ copy: ENGLISH_COPY, locale: 'en', revision: 0 }),
 		subscribe: () => () => {}, applyPreview() {}, resetPreview() {},
@@ -67,7 +67,7 @@ for (const mode of ['filtered', 'retained', 'moved'] as const) test(`mounted tra
 		assert.equal(remove.isConnected, mode === 'retained');
 		assert.equal(search.ownerDocument.activeElement, mode === 'moved' ? contributor : search);
 	} finally {
-		await act(async () => { root.unmount(); }); dom.restore(); actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		await act(async () => { root.unmount(); }); dom.restore(); actEnvironment.restore();
 		restoreLocalStorage();
 	}
 });
@@ -75,9 +75,7 @@ for (const mode of ['filtered', 'retained', 'moved'] as const) test(`mounted tra
 test('translation removal belongs to its locale and does not recover after unmount', async () => {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as HTMLElement);
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	function Fixture({ locale, visible }: { locale: string; visible: boolean }) {
 		const search = useRef<HTMLInputElement>(null);
 		const remember = useTranslationRemovalFocus(locale, search);
@@ -96,6 +94,6 @@ test('translation removal belongs to its locale and does not recover after unmou
 		await act(async () => { reactProps(next).onClick({ currentTarget: next }); root.unmount(); });
 		assert.equal(next.ownerDocument.activeElement, next);
 	} finally {
-		dom.restore(); actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		dom.restore(); restoreActEnvironment();
 	}
 });

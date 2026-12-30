@@ -7,12 +7,11 @@ import { createRoot } from 'react-dom/client';
 import { MidiNoteNumberField } from '../src/common/editor/ui/workspace/MidiNoteNumberField.tsx';
 import { blurMidiNumber, changeMidiNumber, focusMidiNumber, midiNumberOwner } from './helpers/midi-panel-controls.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('MIDI note numbers keep partial typing local and commit a complete valid value once', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	const commits: number[] = [];
 	try {
@@ -39,6 +38,6 @@ test('MIDI note numbers keep partial typing local and commit a complete valid va
 		assert.deepEqual(commits, [67]);
 	} finally {
 		await act(async () => root.unmount());
-		globals.IS_REACT_ACT_ENVIRONMENT = previousAct; dom.restore();
+		restoreActEnvironment(); dom.restore();
 	}
 });

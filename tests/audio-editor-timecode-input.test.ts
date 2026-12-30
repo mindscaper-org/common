@@ -16,6 +16,7 @@ import { timeCodeFormatOptionsForDomain } from
 	'../vendor/audacity-design-system/components/src/TimeCode/TimeCode.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('timecode input converts seconds, samples, and frames through their owning rates', () => {
 	for (const [input, input2, input3] of [
@@ -67,9 +68,7 @@ test('timecode dropdown domains keep Hz exclusive to frequencies', () => {
 
 test('a rejected timecode commit does not erase an edit made while it was pending', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const { promise: firstCommit, resolve: rejectFirst } = createTestDeferred<boolean>();
@@ -86,7 +85,7 @@ test('a rejected timecode commit does not erase an edit made while it was pendin
 		assert.equal(input.value, '20');
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

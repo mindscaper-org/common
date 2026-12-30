@@ -8,12 +8,11 @@ import { createRoot } from 'react-dom/client';
 import LocalProcessingOverlays from '../src/common/editor/ui/workspace/LocalProcessingOverlays.tsx';
 import { createRound7SpeechPreviewBridge } from './helpers/round7-speech-preview-bridge.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('menu-owned speech preview follows current, live and paused listening gain', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	const bridge = createRound7SpeechPreviewBridge();
 	const projectPort = { loadInitial: async () => null, accept: async () => undefined };
@@ -66,7 +65,7 @@ test('menu-owned speech preview follows current, live and paused listening gain'
 		assert.equal(replacement.volume ?? 1, 0, 'newly generated previews inherit current gain');
 	} finally {
 		await act(async () => root.unmount());
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

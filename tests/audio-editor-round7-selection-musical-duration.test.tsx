@@ -10,16 +10,17 @@ import EditorMusicalTimeCodeProvider from '../src/common/editor/ui/EditorMusical
 import { AccessibleSelectionToolbar } from '../src/common/editor/ui/toolbar/AudioEditorTransportControls.jsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('the actual Selection duration measures a local musical interval while endpoints remain absolute', async () => {
 	const dom = installReactTestDom();
 	window.getComputedStyle = () => ({ display: 'block', visibility: 'visible' }) as CSSStyleDeclaration;
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean; React?: typeof React };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment(globals);
 	const priorReact = globals.React;
 	const restoreMutationObserver = captureTestProperty(globalThis, 'MutationObserver');
 	Object.defineProperty(globalThis, 'MutationObserver', { configurable: true, value: class { observe() {} disconnect() {} } });
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	globals.React = React;
 	const root = createRoot(dom.container as unknown as Element);
 	const project = createSoundscaperProject({ id: 'selection-musical-duration',
@@ -78,7 +79,7 @@ test('the actual Selection duration measures a local musical interval while endp
 		assert.equal(digits('duration'), '0011', 'a later selection refresh uses its new start');
 	} finally {
 		await act(async () => { root.unmount(); });
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		actEnvironment.restore();
 		globals.React = priorReact;
 		restoreMutationObserver();
 		dom.restore();

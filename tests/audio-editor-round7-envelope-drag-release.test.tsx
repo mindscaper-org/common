@@ -6,13 +6,12 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { EnvelopeInteractionLayer, type EnvelopePoint } from '../vendor/audacity-design-system/components/src/EnvelopeInteractionLayer/EnvelopeInteractionLayer.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const existingPoint of [false, true]) for (const button of [1, 2]) {
 	test(`clip gain ${existingPoint ? 'point' : 'segment'} preserves primary ownership through auxiliary release ${button}`, async () => {
 		const dom = installReactTestDom();
-		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-		globals.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		const document = dom.container.ownerDocument as unknown as Document;
 		const listeners = new Map<string, Set<EventListenerOrEventListenerObject>>();
 		document.addEventListener = (type: string, listener: EventListenerOrEventListenerObject | null) => {
@@ -71,7 +70,7 @@ for (const existingPoint of [false, true]) for (const button of [1, 2]) {
 			await act(async () => root.unmount());
 			assert.equal(listeners.get('mouseup')?.size ?? 0, 0);
 			assert.equal(listeners.get('mousedown')?.size ?? 0, 0);
-			globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+			restoreActEnvironment();
 			dom.restore();
 		}
 	});

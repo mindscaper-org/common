@@ -10,6 +10,7 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('raw PCM import leaves the dialog open for a retry when no clip was imported', async context => {
 	const { controller, store } = await controllerSession(context);
@@ -20,9 +21,7 @@ test('raw PCM import leaves the dialog open for a retry when no clip was importe
 		return await beginSourceWrite(...args);
 	});
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const operations: Promise<unknown>[] = [];
@@ -44,7 +43,7 @@ test('raw PCM import leaves the dialog open for a retry when no clip was importe
 		assert.equal(closes, 1);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 	async function submit() {
@@ -57,9 +56,7 @@ test('raw PCM import leaves the dialog open for a retry when no clip was importe
 
 test('raw PCM import admits only one rapid submit while conversion and import remain pending', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const readPending = deferred<ArrayBuffer>();
 	const readStarted = deferred<void>();
 	const importPending = deferred<{ importedFileCount: number }>();
@@ -134,16 +131,14 @@ test('raw PCM import admits only one rapid submit while conversion and import re
 		readPending.resolve(Uint8Array.of(0, 0).buffer);
 		importPending.resolve({ importedFileCount: 1 });
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
 
 test('raw PCM import cannot cross a project switch while conversion is pending', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const readPending = deferred<ArrayBuffer>();
 	const readStarted = deferred<void>();
 	const running: Promise<unknown>[] = [];
@@ -216,16 +211,14 @@ test('raw PCM import cannot cross a project switch while conversion is pending',
 	} finally {
 		readPending.resolve(Uint8Array.of(0, 0).buffer);
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
 
 test('Cancel aborts the in-progress import and completion does not close a later surface', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const importPending = deferred<void>();
 	const importStarted = deferred<void>();
 	const running: Promise<unknown>[] = [];
@@ -276,7 +269,7 @@ test('Cancel aborts the in-progress import and completion does not close a later
 	} finally {
 		importPending.resolve();
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

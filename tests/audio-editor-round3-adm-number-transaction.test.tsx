@@ -6,6 +6,7 @@ import React, { act } from 'react';
 import AdmMetadataFields from '../src/common/editor/ui/AdmMetadataFields.tsx';
 import { addAdmEditorObject, createDefaultAdmMetadata, listAdmEditorSourceChannels } from '../src/common/editor/ui/adm-metadata-editor-model.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const project = {
 	title: 'ADM', masterChannels: 2, metadata: { adm: null },
@@ -20,9 +21,7 @@ test('ADM numeric edits publish the completed value once and cancel an unfinishe
 	const authored = addAdmEditorObject(createDefaultAdmMetadata(project), source, () => 'object');
 	const commits: unknown[] = [];
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	try {
@@ -44,7 +43,7 @@ test('ADM numeric edits publish the completed value once and cancel an unfinishe
 		assert.equal(commits.length, 1, 'canceled drafts do not later publish on blur');
 	} finally {
 		await act(async () => { root.unmount(); });
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

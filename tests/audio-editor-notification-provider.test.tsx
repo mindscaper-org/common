@@ -7,12 +7,11 @@ import EditorToast from '../src/common/editor/ui/EditorToast.tsx';
 import { EditorNotificationProvider, useEditorNotifications } from '../src/common/editor/ui/EditorNotificationProvider.tsx';
 import type { EditorNotificationSession } from '../src/common/editor/controller/composition/editor-notification-session.ts';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('the editor provider archives muted arrivals and keeps active and critical notifications visible', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const prior = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	let session: EditorNotificationSession | null = null;
@@ -38,7 +37,7 @@ test('the editor provider archives muted arrivals and keeps active and critical 
 		assert.ok(dom.find('[data-editor-toast="critical"]'), 'clearing history does not dismiss an active error');
 	} finally {
 		await act(async () => root.unmount());
-		globals.IS_REACT_ACT_ENVIRONMENT = prior;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

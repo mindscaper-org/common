@@ -7,13 +7,13 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import ProjectBinPanel from '../src/common/editor/ui/workspace/ProjectBinPanel.jsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const sameId of [false, true]) test(`MP37: a bin name draft cannot rename a replacement clip with ${sameId ? 'the same' : 'a different'} project ID`, async () => {
 	const dom = installReactTestDom();
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const clip = { id: 'shared-clip', kind: 'audio', sourceId: 'source', title: 'Recording', durationFrames: 8,
 		sourceDurationFrames: 8, sourceStartFrame: 0 };
 	let project = { id: 'project-a', revision: 0, sampleRate: 48_000, tracks: [], clips: [],
@@ -40,7 +40,7 @@ for (const sameId of [false, true]) test(`MP37: a bin name draft cannot rename a
 		assert.deepEqual(renamed, []);
 		assert.equal(currentInput.value, 'Recording');
 	} finally {
-		await act(async () => root.unmount()); globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		await act(async () => root.unmount()); restoreActEnvironment();
 		restoreReact();
 		dom.restore();
 	}

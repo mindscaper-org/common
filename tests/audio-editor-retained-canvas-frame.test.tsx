@@ -6,12 +6,11 @@ import React, { act, StrictMode, useLayoutEffect, useRef, type RefObject } from 
 import { useRetainedCanvasFrame } from '../src/common/editor/ui/timeline/useRetainedCanvasFrame.ts';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { captureTestProperty, restoreTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment, enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 void test('a child acquires its canvas root after host attachment and retains the latest scheduled draw', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const frames = new Map<number, FrameRequestCallback>();
 	let nextFrame = 0;
 	const previousRequest = window.requestAnimationFrame;
@@ -61,16 +60,14 @@ void test('a child acquires its canvas root after host attachment and retains th
 		window.requestAnimationFrame = previousRequest;
 		window.cancelAnimationFrame = previousCancel;
 		restoreResizeObserver();
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
 
 void test('missing roots retain one cancellable retry and replaced roots release stale draws', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const frames = new Map<number, FrameRequestCallback>();
 	let nextFrame = 0;
 	const previousRequest = window.requestAnimationFrame;
@@ -138,16 +135,14 @@ void test('missing roots retain one cancellable retry and replaced roots release
 		window.requestAnimationFrame = previousRequest;
 		window.cancelAnimationFrame = previousCancel;
 		restorePreviousObserver();
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
 
 void test('unmount cancels a missing-root retry before any observer or draw is acquired', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const frames = new Map<number, FrameRequestCallback>();
 	let nextFrame = 0;
 	const previousRequest = window.requestAnimationFrame;
@@ -177,17 +172,16 @@ void test('unmount cancels a missing-root retry before any observer or draw is a
 		await act(async () => root.unmount());
 		window.requestAnimationFrame = previousRequest;
 		window.cancelAnimationFrame = previousCancel;
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
 
 void test('strict effect cleanup cancels attachment retries and reacquires the mounted parent once', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const previousObserver = Object.getOwnPropertyDescriptor(globalThis, 'ResizeObserver');
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	const frames = new Map<number, FrameRequestCallback>();
 	let nextFrame = 0;
 	let observers = 0;
@@ -224,7 +218,7 @@ void test('strict effect cleanup cancels attachment retries and reacquires the m
 	} finally {
 		await act(async () => root.unmount());
 		restoreTestProperty(globalThis, 'ResizeObserver', previousObserver);
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		actEnvironment.restore();
 		dom.restore();
 	}
 });

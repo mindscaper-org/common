@@ -7,6 +7,7 @@ import AudacityRateControls from '../src/common/editor/ui/AudacityRateControls.j
 import { estimateAudioSelectionEffectOutputFrames } from '../src/common/editor/selection-effects.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 function ParameterControl(_props: Readonly<{ onCommit(value: number): void }>) {
 	return <span data-rate-parameter />;
@@ -18,11 +19,10 @@ for (const effect of [
 ] as const) for (const sampleRate of [44_100, 48_000]) {
 	test(`${effect.type} sample-duration display agrees with its delivered ${sampleRate}-Hz frame count`, async () => {
 		const dom = installReactTestDom();
-		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
+		const actEnvironment = captureReactActEnvironment();
 		const restoreReact = captureTestProperty(globalThis, 'React');
 		const restoreMutationObserver = captureTestProperty(globalThis, 'MutationObserver');
-		globals.IS_REACT_ACT_ENVIRONMENT = true;
+		actEnvironment.enable();
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 		Object.defineProperty(globalThis, 'MutationObserver', { configurable: true, value: class {
 			observe() {} disconnect() {}
@@ -61,7 +61,7 @@ for (const effect of [
 			assert.deepEqual(commits, [], 'changing the display format and blurring cannot change the effect');
 		} finally {
 			await act(async () => { root.unmount(); });
-			globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+			actEnvironment.restore();
 			restoreReact();
 			restoreMutationObserver();
 			dom.restore();

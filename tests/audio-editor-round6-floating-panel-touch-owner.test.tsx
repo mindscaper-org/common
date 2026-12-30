@@ -5,12 +5,11 @@ import test from 'node:test';
 import React, { act, useRef } from 'react';
 import { useFloatingWorkspacePanelMove } from '../src/common/editor/ui/workspace/useFloatingWorkspacePanelMove.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('a mounted floating move retains its first pointer and publishes its completed position', async () => {
 	const dom = installReactTestDom();
-	const environment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = environment.IS_REACT_ACT_ENVIRONMENT;
-	environment.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const native = new EventTarget();
 	window.addEventListener = native.addEventListener.bind(native);
 	window.removeEventListener = native.removeEventListener.bind(native);
@@ -71,7 +70,7 @@ test('a mounted floating move retains its first pointer and publishes its comple
 		assert.deepEqual(persisted, [{ x: 120, y: 100 }, { x: 130, y: 100 }]);
 	} finally {
 		await act(async () => root.unmount());
-		environment.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

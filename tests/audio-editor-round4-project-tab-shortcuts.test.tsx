@@ -8,6 +8,7 @@ import ProjectTabs from '../src/common/editor/ui/workspace/ProjectTabs.jsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const modified of [true, false]) {
 	test(`project tab navigation ${modified ? 'preserves command chords' : 'keeps its plain arrow and endpoint contract'}`, async () => {
@@ -15,9 +16,7 @@ for (const modified of [true, false]) {
 		Object.defineProperty(window, 'getComputedStyle', { configurable: true,
 			value: () => ({ direction: 'ltr' }) });
 		const root = createRoot(dom.container as unknown as HTMLElement);
-		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		const selected: string[] = [];
 		const restoreReact = captureTestProperty(globalThis, 'React');
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
@@ -39,7 +38,7 @@ for (const modified of [true, false]) {
 		} finally {
 			await act(async () => { root.unmount(); });
 			restoreReact();
-			dom.restore(); actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+			dom.restore(); restoreActEnvironment();
 		}
 	});
 }

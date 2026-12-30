@@ -10,13 +10,13 @@ import { createAudioEditorEffectPresets, saveAudioEditorEffectPreset, deleteAudi
 import PluginEffectPresetHeader from '../src/common/editor/ui/inspector/PluginEffectPresetHeader.tsx';
 import AdvancedPreferencesPage from '../src/common/editor/ui/dialogs/AdvancedPreferencesPage.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 
 test('the common overflow checkbox inherits the global choice, pins a user override, and exposes it below the global preference', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = actGlobal.IS_REACT_ACT_ENVIRONMENT; actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const listeners = new Set<() => void>();
 	let snapshot = { preferences: createAudioEditorPreferencesV1(), project: { id: 'project' } };
 	const update = (patch: Record<string, unknown>) => {
@@ -56,14 +56,13 @@ test('the common overflow checkbox inherits the global choice, pins a user overr
 		await act(async () => render());
 		item = await open(); assert.equal(item.getAttribute('aria-checked'), 'false');
 	} finally {
-		await act(async () => root.unmount()); actGlobal.IS_REACT_ACT_ENVIRONMENT = previous; dom.restore();
+		await act(async () => root.unmount()); restoreActEnvironment(); dom.restore();
 	}
 });
 
 test('the shared plug-in header saves and restores presets and exposes realtime bypass', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = actGlobal.IS_REACT_ACT_ENVIRONMENT; actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const listeners = new Set<() => void>();
 	let collection = createAudioEditorEffectPresets();
 	let snapshot = { preferences: createAudioEditorPreferencesV1(), project: { id: 'project' }, revision: 0 };
@@ -98,5 +97,5 @@ test('the shared plug-in header saves and restores presets and exposes realtime 
 		assert.equal(gain, 0.25);
 		await act(async () => { reactProps(dom.container.querySelectorAll('.effect-header__icon-button')[2]).onClick({}); await Promise.resolve(); });
 		assert.equal(collection.presets.length, 0);
-	} finally { await act(async () => root.unmount()); actGlobal.IS_REACT_ACT_ENVIRONMENT = previous; dom.restore(); }
+	} finally { await act(async () => root.unmount()); restoreActEnvironment(); dom.restore(); }
 });

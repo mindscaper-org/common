@@ -13,12 +13,11 @@ import {
 	installReactTestDom, reactProps, type ReactTestElement,
 } from './helpers/react-test-dom.ts';
 import { deferredResolution as deferred } from './helpers/async-test-control.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('take-comp work from another project cannot retain or publish dialog state', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const audition = deferred<void>();
 	const controller = {
 		actions: { takeComp: {
@@ -66,16 +65,14 @@ test('take-comp work from another project cannot retain or publish dialog state'
 		assert.equal(dom.container.textContent.includes(ENGLISH_COPY.takeCompOperationComplete), false);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
 
 test('a successful remove reports after its own group leaves the project', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const removal = deferred<void>();
 	const controller = {
 		actions: { takeComp: {
@@ -118,16 +115,14 @@ test('a successful remove reports after its own group leaves the project', async
 	} finally {
 		removal.resolve();
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
 
 test('comp edits retain the chosen take within its group and a different project resets the choice', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const controller = { actions: { takeComp: {
 		auditionTake() {}, auditionLane() {}, stopAudition() {}, promoteTake() {},
 		editCompBoundary() {}, editSharedCompBoundary() {}, flatten() {}, removeGroup() {},
@@ -163,7 +158,7 @@ test('comp edits retain the chosen take within its group and a different project
 		assert.equal(dom.one('[data-timecode-direct-entry]').value, '100');
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

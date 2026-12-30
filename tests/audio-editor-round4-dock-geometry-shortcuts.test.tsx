@@ -8,16 +8,16 @@ import WorkspacePanelDock from '../src/common/editor/ui/workspace/WorkspacePanel
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const dock of ['left', 'right', 'top', 'bottom', 'floating']) {
 	for (const modified of [true, false]) {
 		test(`${dock} workspace geometry preserves ${modified ? 'modified commands' : 'plain and accelerated editing'}`, async () => {
 			const dom = installReactTestDom();
 			const root = createRoot(dom.container as unknown as HTMLElement);
-			const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-			const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
+			const actEnvironment = captureReactActEnvironment();
 			const restoreReact = captureTestProperty(globalThis, 'React');
-			actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+			actEnvironment.enable();
 			Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 			Object.defineProperty(window, 'getComputedStyle', { value: () => ({ direction: 'ltr', display: '', visibility: '' }) });
 			Object.defineProperty(window, 'innerWidth', { value: 1000 });
@@ -73,7 +73,7 @@ for (const dock of ['left', 'right', 'top', 'bottom', 'floating']) {
 			} finally {
 				await act(async () => { root.unmount(); });
 				restoreReact();
-				dom.restore(); actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+				dom.restore(); actEnvironment.restore();
 			}
 		});
 	}

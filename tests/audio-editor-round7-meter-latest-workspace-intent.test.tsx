@@ -11,6 +11,7 @@ import { COPY, createAudioEditorController, createMemoryEngine } from './helpers
 import { createMemoryStore } from './helpers/audio-editor-memory-store-baseline.js';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('a successful pending meter save reconciles the newer Audacity workspace intent', async () => {
 	type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
@@ -37,11 +38,10 @@ test('a successful pending meter save reconciles the newer Audacity workspace in
 		await saveSetting(key, value);
 	};
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const pending: Promise<unknown>[] = [];
@@ -93,7 +93,7 @@ test('a successful pending meter save reconciles the newer Audacity workspace in
 		await act(async () => { root.unmount(); });
 		await Promise.all(pending);
 		await controller.dispose();
-		globals.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		actEnvironment.restore();
 		restoreReact();
 		dom.restore();
 	}

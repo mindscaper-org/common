@@ -10,13 +10,12 @@ import { ThemeProvider } from '../vendor/audacity-design-system/components/src/T
 import { lightTheme } from '../vendor/audacity-design-system/tokens/src/themes/light.v2.ts';
 import { darkTheme } from '../vendor/audacity-design-system/tokens/src/themes/dark.v2.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const primitive of ['checkbox', 'radio'] as const) for (const owner of ['ctrlKey', 'metaKey', 'altKey', 'defaultPrevented', 'plain'] as const) {
 	for (const key of ['Enter', ' ']) test(`${primitive} ${JSON.stringify(key)} respects keyboard ownership for ${owner}`, async () => {
 		const dom = installReactTestDom();
-		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const prior = globals.IS_REACT_ACT_ENVIRONMENT;
-		globals.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		const root = createRoot(dom.container as unknown as Element);
 		const changes: boolean[] = [];
 		const Choice = primitive === 'checkbox' ? Checkbox : Radio;
@@ -35,7 +34,7 @@ for (const primitive of ['checkbox', 'radio'] as const) for (const owner of ['ct
 			assert.equal(checkbox.getAttribute('aria-checked'), owner === 'plain' ? 'true' : 'false');
 		} finally {
 			await act(async () => root.unmount());
-			globals.IS_REACT_ACT_ENVIRONMENT = prior;
+			restoreActEnvironment();
 			dom.restore();
 		}
 	});
@@ -43,9 +42,7 @@ for (const primitive of ['checkbox', 'radio'] as const) for (const owner of ['ct
 
 for (const primitive of ['checkbox', 'radio'] as const) test(`${primitive} preserves every light and dark theme variable`, async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const prior = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	const Choice = primitive === 'checkbox' ? Checkbox : Radio;
 	try {
@@ -69,7 +66,7 @@ for (const primitive of ['checkbox', 'radio'] as const) test(`${primitive} prese
 		}
 	} finally {
 		await act(async () => root.unmount());
-		globals.IS_REACT_ACT_ENVIRONMENT = prior;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
@@ -77,9 +74,7 @@ for (const primitive of ['checkbox', 'radio'] as const) test(`${primitive} prese
 for (const primitive of ['checkbox', 'radio'] as const) for (const checked of [false, true]) {
 	test(`${primitive} retains disabled and checked activation policy: checked=${checked}`, async () => {
 		const dom = installReactTestDom();
-		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const prior = globals.IS_REACT_ACT_ENVIRONMENT;
-		globals.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		const root = createRoot(dom.container as unknown as Element);
 		const changes: boolean[] = [];
 		const Choice = primitive === 'checkbox' ? Checkbox : Radio;
@@ -93,7 +88,7 @@ for (const primitive of ['checkbox', 'radio'] as const) for (const checked of [f
 			assert.deepEqual(changes, primitive === 'checkbox' && checked ? [false] : []);
 		} finally {
 			await act(async () => root.unmount());
-			globals.IS_REACT_ACT_ENVIRONMENT = prior;
+			restoreActEnvironment();
 			dom.restore();
 		}
 	});

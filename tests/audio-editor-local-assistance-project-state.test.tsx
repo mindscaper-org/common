@@ -14,12 +14,11 @@ import {
 	installReactTestDom, reactProps, type ReactTestElement,
 } from './helpers/react-test-dom.ts';
 import { MODEL } from './helpers/local-assistance-fixtures.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('local assistance replaces project-scoped inventory when the active project changes', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const bridge = {
 		models: async () => [MODEL],
 		workflow: {
@@ -74,7 +73,7 @@ test('local assistance replaces project-scoped inventory when the active project
 		assert.equal(reactProps(operationOption(dom.container, 'voice-activity-detection')).disabled, false);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

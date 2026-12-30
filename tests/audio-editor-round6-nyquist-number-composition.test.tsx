@@ -6,13 +6,12 @@ import React, { act } from 'react'
 
 import NyquistNumberInput from '../src/common/editor/ui/dialogs/NyquistNumberInput.tsx'
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts'
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const key of ['Enter', 'Escape']) for (const composing of [true, false]) {
 	test(`Nyquist ${key} ${composing ? 'releases native composition' : 'retains completed draft behavior'}`, async () => {
 		const dom = installReactTestDom()
-		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }
-		const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = true
+		const restoreActEnvironment = enableReactActEnvironment();
 		const { createRoot } = await import('react-dom/client')
 		const root = createRoot(dom.container as unknown as Element)
 		let current = .8
@@ -44,7 +43,7 @@ for (const key of ['Enter', 'Escape']) for (const composing of [true, false]) {
 			}
 		} finally {
 			await act(async () => root.unmount())
-			actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct
+			restoreActEnvironment();
 			dom.restore()
 		}
 	})

@@ -12,6 +12,7 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import type { RegularIntervalAnnotationOptions } from '../src/common/editor/controller/document/regular-interval-annotation-service.ts';
 import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const originSeconds of [0, 4, 2]) {
 	test(`regular annotation musical interval measures from its authored ${originSeconds}s start`, async () => {
@@ -20,9 +21,7 @@ for (const originSeconds of [0, 4, 2]) {
 		const restoreMutationObserver = captureTestProperty(globalThis, 'MutationObserver');
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 		Object.defineProperty(globalThis, 'MutationObserver', { configurable: true, value: class { observe() {} disconnect() {} } });
-		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
-		globals.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		const root = createRoot(dom.container as unknown as Element);
 		const keys = new Set<EventListenerOrEventListenerObject>();
 		document.addEventListener = (kind: string, listener: EventListenerOrEventListenerObject | null) => { if (kind === 'keydown' && listener) keys.add(listener); };
@@ -67,7 +66,7 @@ for (const originSeconds of [0, 4, 2]) {
 			assert.equal(request.intervalFrames, originSeconds === 0 ? 192_000 : originSeconds === 4 ? 96_000 : 144_000,
 				'one bar follows the authored interval start and any crossed tempo event');
 		} finally {
-			await act(async () => root.unmount()); globals.IS_REACT_ACT_ENVIRONMENT = previousAct;
+			await act(async () => root.unmount()); restoreActEnvironment();
 			restoreReact();
 			restoreMutationObserver(); dom.restore();
 		}

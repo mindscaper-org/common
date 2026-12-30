@@ -6,6 +6,7 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import NyquistNumberInput from '../src/common/editor/ui/dialogs/NyquistNumberInput.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 interface Fixture {
 	readonly value: () => number;
@@ -18,8 +19,7 @@ interface Fixture {
 
 async function withField(check: (fixture: Fixture) => Promise<void>) {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	let value = 0;
 	const render = () => root.render(<NyquistNumberInput value={value} minimum={-100} maximum={100}
@@ -42,7 +42,7 @@ async function withField(check: (fixture: Fixture) => Promise<void>) {
 			blur: async () => { await act(async () => { reactProps(input).onBlur(); }); },
 		});
 	} finally {
-		await act(async () => root.unmount()); globals.IS_REACT_ACT_ENVIRONMENT = previous; dom.restore();
+		await act(async () => root.unmount()); restoreActEnvironment(); dom.restore();
 	}
 }
 

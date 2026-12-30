@@ -12,13 +12,12 @@ import {
 	type AudiocomPanelSnapshot,
 } from '../src/common/editor/controller/import/audiocom-panel-session.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('audio.com container forwards listening preferences, actions, visibility, and owner cleanup', async context => {
 	context.mock.method(globalThis, 'fetch', async () => Response.json({ data: { projectStorageSupported: false } }));
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const calls: unknown[] = [];
 	const snapshot: AudiocomPanelSnapshot = {
 		auth: { status: 'disconnected' }, search: { query: '', page: 1, hasNext: false, status: 'idle', results: [] },
@@ -54,7 +53,7 @@ test('audio.com container forwards listening preferences, actions, visibility, a
 		assert.equal(calls.at(-1), 'dispose');
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
@@ -62,9 +61,7 @@ test('audio.com container forwards listening preferences, actions, visibility, a
 test('closing and reopening the owner panel retains search and queued files without reconnecting', async context => {
 	context.mock.method(globalThis, 'fetch', async () => Response.json({ data: { projectStorageSupported: false } }));
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	let accountChecks = 0;
 	const owner = {};
 	const client: AudiocomApiClient = {
@@ -99,7 +96,7 @@ test('closing and reopening the owner panel retains search and queued files with
 	} finally {
 		await act(async () => root.unmount());
 		session.dispose();
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

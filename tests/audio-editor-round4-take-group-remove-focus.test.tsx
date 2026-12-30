@@ -10,14 +10,13 @@ import { createAudioEditorProjectV17 } from '../src/common/editor/project-v17.ts
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const destination of ['group-picker', 'close', 'other-control'] as const) {
 	test(`take group removal preserves the ${destination} focus destination after completion`, async () => {
 		const dom = installReactTestDom();
 		const root = createRoot(dom.container as unknown as HTMLElement);
-		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		const { promise: pending, resolve: finish } = createTestDeferred<void>();
 		const removed: string[] = [];
 		const controller = { actions: { takeComp: {
@@ -51,7 +50,7 @@ for (const destination of ['group-picker', 'close', 'other-control'] as const) {
 				: destination === 'group-picker' ? dom.one('[data-take-comp-group]') : close);
 		} finally {
 			finish(); await act(async () => { root.unmount(); });
-			dom.restore(); actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+			dom.restore(); restoreActEnvironment();
 		}
 	});
 }

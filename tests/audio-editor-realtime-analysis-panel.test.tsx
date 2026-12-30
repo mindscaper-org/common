@@ -9,14 +9,13 @@ import RealtimeAnalysisPanel from '../src/common/editor/ui/inspector/RealtimeAna
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { DEFAULT_PLAYBACK_METER_SETTINGS } from '../src/common/editor/ui/meter-settings.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 (globalThis as { React: unknown }).React = React;
 
 test('live analyzers subscribe and paint only while their sections are expanded', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	let subscribers = 0;
 	let visualLeases = 0;
 	const telemetry = { meters: { master: {
@@ -83,7 +82,7 @@ test('live analyzers subscribe and paint only while their sections are expanded'
 		await act(async () => root.unmount());
 		assert.equal(subscribers, 0);
 		assert.equal(visualLeases, 0);
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previous;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

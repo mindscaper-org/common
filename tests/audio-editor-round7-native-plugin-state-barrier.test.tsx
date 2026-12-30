@@ -9,6 +9,7 @@ import NativePluginParameterControls, { type NativePluginParameterRuntime } from
 import { createSoundscaperNativeServicesDialogRuntime, type SoundscaperNativeServicesDialogRuntime } from '../src/common/editor/ui/soundscaper-native-services-dialog-runtime.ts';
 import type { SoundscaperNativeServicesBridge } from '../src/common/editor/ui/soundscaper-native-services-bridge.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 function Host({ parameters, runtime }: Readonly<{
 	parameters: NativePluginParameterRuntime;
@@ -24,9 +25,7 @@ function Host({ parameters, runtime }: Readonly<{
 for (const outcome of ['applied', 'refused'] as const) test(`Store state waits for accepted native parameter positions before disabling and capturing them: ${outcome}`, async () => {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as Element);
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	let current = .25;
 	const stored: number[] = [];
 	const writes: { value: number; resolve(value: number): void; reject(error: Error): void }[] = [];
@@ -72,7 +71,7 @@ for (const outcome of ['applied', 'refused'] as const) test(`Store state waits f
 	} finally {
 		for (const write of writes) write.resolve(write.value);
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

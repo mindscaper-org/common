@@ -8,6 +8,7 @@ import type { AssistanceOwnedReframePathV1 } from '../src/common/editor/assistan
 import type { LocalAssistanceGuidedReviewedResult } from '../src/common/editor/assistance/local-assistance-guided-result-review.ts';
 import LocalAssistanceGuidedReview from '../src/common/editor/ui/dialogs/LocalAssistanceGuidedReview.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const draft = {
 	schemaVersion: 1, kind: 'reframe-path', fallbackChain: ['subject', 'saliency', 'center'],
@@ -23,9 +24,7 @@ const review = {
 
 for (const button of [0, 1, 2]) test(`Guided crop reserves editing for primary pointer ${button}`, async () => {
 	const dom = installReactTestDom();
-	const environment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = environment.IS_REACT_ACT_ENVIRONMENT;
-	environment.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	const edits: unknown[] = [];
 	let captures = 0;
@@ -47,7 +46,7 @@ for (const button of [0, 1, 2]) test(`Guided crop reserves editing for primary p
 			crop: { left: 0.6234375, top: 0.1, right: 0.1234375, bottom: 0.1 } }]);
 	} finally {
 		await act(async () => root.unmount());
-		environment.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

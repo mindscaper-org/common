@@ -10,6 +10,7 @@ import type { CommunityTranslationPresentationPort } from '../src/common/editor/
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const rawTextHook = registerHooks({ load(url, context, nextLoad) {
 	if (url.endsWith('/translations/LICENSE.txt?raw')) return {
@@ -25,15 +26,14 @@ test('translation surface releases composing Escape and retains ordinary dismiss
 	await loadCommunityTranslationSnapshot('de');
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as HTMLElement);
-	const environment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = environment.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restoreLocalStorage = captureTestProperty(globalThis, 'localStorage');
 	const values = new Map<string, string>();
 	Object.defineProperty(globalThis, 'localStorage', { configurable: true, value: {
 		getItem: (key: string) => values.get(key) ?? null,
 		setItem: (key: string, value: string) => { values.set(key, value); },
 	} });
-	environment.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	const port: CommunityTranslationPresentationPort = {
 		publishedCopy: ENGLISH_COPY, getSnapshot: () => ({ copy: ENGLISH_COPY, locale: 'en', revision: 0 }),
 		subscribe: () => () => {}, applyPreview() {}, resetPreview() {},
@@ -62,7 +62,7 @@ test('translation surface releases composing Escape and retains ordinary dismiss
 		assert.equal(closed, 1, 'completed Escape retains the surface dismissal');
 	} finally {
 		await act(async () => root.unmount());
-		dom.restore(); environment.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		dom.restore(); actEnvironment.restore();
 		restoreLocalStorage();
 	}
 });

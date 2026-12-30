@@ -9,17 +9,17 @@ import { createEffectMacroStep } from '../src/common/editor/effect-macro-steps.t
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const destination of ['next-step', 'add-effect', 'other-control'] as const) {
 	test(`macro step removal preserves the ${destination} keyboard destination`, async () => {
 		const dom = installReactTestDom();
 		Object.assign(globalThis.window, { getComputedStyle: () => ({ display: '', visibility: '' }) });
 		const root = createRoot(dom.container as unknown as HTMLElement);
-		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
+		const actEnvironment = captureReactActEnvironment();
 		const restoreReact = captureTestProperty(globalThis, 'React');
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+		actEnvironment.enable();
 		const removed: string[] = [];
 		const effects = [createEffectMacroStep('audacity-invert', { id: 'first' }),
 			createEffectMacroStep('audacity-fade-in', { id: 'second' })];
@@ -52,7 +52,7 @@ for (const destination of ['next-step', 'add-effect', 'other-control'] as const)
 		} finally {
 			await act(async () => { root.unmount(); });
 			restoreReact();
-			dom.restore(); actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+			dom.restore(); actEnvironment.restore();
 		}
 	});
 }

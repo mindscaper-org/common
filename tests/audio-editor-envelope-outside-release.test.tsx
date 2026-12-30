@@ -12,6 +12,7 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { createSoundscaperProjectHistory, executeSoundscaperProjectCommand, undoSoundscaperProjectCommand } from '../src/soundscaper/editor-project-history.ts';
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const existingPoint of [false, true]) for (const release of ['mouseup', 'blur', 'lost primary'] as const) {
 	test(`clip-gain ${existingPoint ? 'point' : 'segment'} completes once after ${release}`, async context => {
@@ -92,8 +93,7 @@ interface Fixture {
 async function withEnvelope(context: TestContext, existingPoint: boolean, run: (f: Fixture) => Promise<void>) {
 	context.mock.timers.enable({ apis: ['setTimeout'] });
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const document = dom.container.ownerDocument as unknown as Document;
 	type Listeners = Map<string, Map<EventListenerOrEventListenerObject, boolean>>;
 	const listeners: Listeners = new Map(), windowListeners: Listeners = new Map();
@@ -161,6 +161,6 @@ async function withEnvelope(context: TestContext, existingPoint: boolean, run: (
 		for (const type of ['mousedown', 'mousemove', 'mouseup', 'keydown', 'blur']) {
 			assert.equal((listeners.get(type)?.size ?? 0) + (windowListeners.get(type)?.size ?? 0), 0, `${type} gesture listeners are released`);
 		}
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct; dom.restore();
+		restoreActEnvironment(); dom.restore();
 	}
 }

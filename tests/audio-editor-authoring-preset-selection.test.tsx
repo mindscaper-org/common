@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client';
 
 import { useAvailableAuthoringPreset } from '../src/common/editor/ui/dialogs/useAvailableAuthoringPreset.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 Reflect.set(globalThis, 'React', React);
 
@@ -19,9 +20,7 @@ function Picker({ presets }: Readonly<{ presets: readonly Readonly<{ id: string 
 test('removing an authoring preset chooses a surviving target and clears an empty inventory', async () => {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as HTMLElement);
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	try {
 		await act(async () => { root.render(<Picker presets={[{ id: 'first' }, { id: 'second' }]} />); });
 		const input = dom.container.querySelectorAll('input')[0];
@@ -36,6 +35,6 @@ test('removing an authoring preset chooses a surviving target and clears an empt
 	} finally {
 		await act(async () => { root.unmount(); });
 		dom.restore();
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 	}
 });

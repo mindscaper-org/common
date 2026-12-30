@@ -6,6 +6,7 @@ import React, { act, useRef } from 'react';
 import { createRoot } from 'react-dom/client';
 import { useTimelineNavigation } from '../src/common/editor/ui/workspace/useTimelineNavigation.js';
 import { installReactTestDom, ReactTestElement } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const cases = [
 	{ name: 'claimed local Ctrl zoom', ctrlKey: true, claimed: true, expected: null },
@@ -21,8 +22,7 @@ const cases = [
 
 for (const options of cases) test(`timeline wheel preserves ${options.name}`, async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const prior = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	const add = Object.getOwnPropertyDescriptor(ReactTestElement.prototype, 'addEventListener');
 	const remove = Object.getOwnPropertyDescriptor(ReactTestElement.prototype, 'removeEventListener');
@@ -59,6 +59,6 @@ for (const options of cases) test(`timeline wheel preserves ${options.name}`, as
 		assert.equal(listeners.size, 0);
 		if (add) Object.defineProperty(ReactTestElement.prototype, 'addEventListener', add); else Reflect.deleteProperty(ReactTestElement.prototype, 'addEventListener');
 		if (remove) Object.defineProperty(ReactTestElement.prototype, 'removeEventListener', remove); else Reflect.deleteProperty(ReactTestElement.prototype, 'removeEventListener');
-		globals.IS_REACT_ACT_ENVIRONMENT = prior; dom.restore();
+		restoreActEnvironment(); dom.restore();
 	}
 });

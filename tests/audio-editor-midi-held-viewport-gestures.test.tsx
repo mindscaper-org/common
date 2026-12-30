@@ -8,11 +8,11 @@ import { NoteGrid } from '../vendor/audacity-design-system/components/src/PianoR
 import { PianoRollClipStrip } from '../vendor/audacity-design-system/components/src/PianoRoll/PianoRollClipStrip.tsx';
 import type { MidiNote } from '../vendor/audacity-design-system/core/src/types/index.ts';
 import { installReactTestDom, ReactTestElement, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const surface of ['placement', 'grid-boundary', 'strip-boundary', 'marquee'] as const) test(`held MIDI ${surface} follows the current viewport after a pan or zoom`, async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const context = Object.getOwnPropertyDescriptor(ReactTestElement.prototype, 'getContext');
 	Object.defineProperty(ReactTestElement.prototype, 'getContext', { configurable: true, value: () => null });
 	const document = dom.container.ownerDocument as unknown as Document;
@@ -64,6 +64,6 @@ for (const surface of ['placement', 'grid-boundary', 'strip-boundary', 'marquee'
 	} finally {
 		await act(async () => root.unmount());
 		if (context) Object.defineProperty(ReactTestElement.prototype, 'getContext', context); else Reflect.deleteProperty(ReactTestElement.prototype, 'getContext');
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct; dom.restore();
+		restoreActEnvironment(); dom.restore();
 	}
 });

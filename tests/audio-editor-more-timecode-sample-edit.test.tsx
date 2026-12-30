@@ -7,13 +7,13 @@ import { createRoot } from 'react-dom/client';
 import { TimeCode } from '@soundscaper/design-system/TimeCode';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const rate of [44_100, 48_000, 96_000]) test(`sample digit editing replaces the requested integer at ${rate} Hz`, async () => {
 	const dom = installReactTestDom();
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT; actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const keys = new Set<EventListenerOrEventListenerObject>();
 	document.addEventListener = (kind: string, listener: EventListenerOrEventListenerObject | null) => { if (kind === 'keydown' && listener) keys.add(listener); };
 	document.removeEventListener = (kind: string, listener: EventListenerOrEventListenerObject | null) => { if (kind === 'keydown' && listener) keys.delete(listener); };
@@ -33,7 +33,7 @@ for (const rate of [44_100, 48_000, 96_000]) test(`sample digit editing replaces
 		assert.equal(Math.round(value * rate), 1, 'sample entry must not retain a hidden fraction that rounds up at an edit boundary');
 	} finally {
 		await act(async () => { root.unmount(); });
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		restoreReact();
 		dom.restore();
 	}

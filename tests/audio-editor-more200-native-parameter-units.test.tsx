@@ -8,12 +8,11 @@ import NativePluginParameterControls from '../src/common/editor/ui/dialogs/Nativ
 import { pendingNativePluginParameterWrites } from '../src/common/editor/ui/native-plugin-parameter-write-drain.ts';
 import { nativeParameterHostCustody } from './helpers/native-parameter-host-custody.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('native normalized parameter positions never masquerade as plug-in engineering units', async context => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	try {
 		for (const [id, name, label, defaultValue] of [['gain', 'Gain', 'dB', .25], ['frequency', 'Frequency', 'Hz', .5]] as const) {
@@ -42,7 +41,7 @@ test('native normalized parameter positions never masquerade as plug-in engineer
 		}
 	} finally {
 		await act(async () => { root.unmount(); });
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

@@ -5,12 +5,11 @@ import test from 'node:test';
 import React, { act } from 'react';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { useTimelineLabelTrackContentHeights } from '../src/common/editor/ui/timeline/useTimelineViewportDerived.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 void test('unrelated audio-track edits reuse immutable label heights and font completion repaints geometry', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const fonts = new EventTarget();
 	const createElement = document.createElement.bind(document);
 	let measurements = 0, width = 20;
@@ -52,7 +51,7 @@ void test('unrelated audio-track edits reuse immutable label heights and font co
 	} finally {
 		await act(async () => root.unmount());
 		Object.defineProperty(Array.prototype, 'sort', originalSort);
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

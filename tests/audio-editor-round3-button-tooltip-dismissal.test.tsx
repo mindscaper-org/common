@@ -7,14 +7,13 @@ import AudioEditorButtonTooltips from '../src/common/editor/ui/AudioEditorButton
 import { retainAudioEditorDialogEscapeOwner } from '../src/common/editor/ui/dialog-escape-ownership.ts';
 import { retainResizableSurfaceMouseLifecycle } from '../src/common/editor/ui/resizable-surface-mouse-lifecycle.ts';
 import { installReactTestDom, type ReactTestDom, type ReactTestElement } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 (globalThis as { React: typeof React }).React = React;
 
 test('a hovered button tooltip owns dismissal without moving focus or closing its underlying dialog', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const rootEvents = new EventTarget();
 	const documentEvents = new EventTarget();
 	const editor = dom.container as unknown as HTMLElement;
@@ -63,7 +62,7 @@ test('a hovered button tooltip owns dismissal without moving focus or closing it
 	} finally {
 		await act(async () => { root.unmount(); });
 		releaseModal();
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
@@ -76,9 +75,7 @@ interface MountedTooltipFixture {
 
 async function withMountedTooltips(operation: (fixture: MountedTooltipFixture) => Promise<void>) {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const rootEvents = new EventTarget(), documentEvents = new EventTarget();
 	const editor = dom.container as unknown as HTMLElement;
 	editor.addEventListener = rootEvents.addEventListener.bind(rootEvents);
@@ -104,7 +101,7 @@ async function withMountedTooltips(operation: (fixture: MountedTooltipFixture) =
 		} });
 	} finally {
 		await act(async () => { root.unmount(); });
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 }

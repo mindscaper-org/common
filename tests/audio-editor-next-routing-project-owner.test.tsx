@@ -12,6 +12,7 @@ import { SOUNDSCAPER_ROUTING_GRAPH_COPY as copy } from '../src/common/editor/ui/
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 function project(id: string) {
 	const base = createSoundscaperProject({ id, title: id });
@@ -27,8 +28,7 @@ test('NP020: routing delete confirmation cannot delete a node in another native 
 		engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'] });
 	context.after(async () => { await controller.dispose(); }); await controller.ready;
 	const dom = installReactTestDom();
-	const environment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = environment.IS_REACT_ACT_ENVIRONMENT; environment.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	const current = () => { const value: unknown = controller.project; assert.ok(validateSoundscaperProject(value)); return value; };
 	const render = async () => {
@@ -58,6 +58,6 @@ test('NP020: routing delete confirmation cannot delete a node in another native 
 		assert.equal(current().mixer.cues.length, 0, 'a fresh confirmation still applies its own native command');
 		controller.actions.edit.undo(); assert.equal(current().mixer.cues.length, 1);
 	} finally {
-		await act(async () => root.unmount()); environment.IS_REACT_ACT_ENVIRONMENT = priorAct; dom.restore();
+		await act(async () => root.unmount()); restoreActEnvironment(); dom.restore();
 	}
 });

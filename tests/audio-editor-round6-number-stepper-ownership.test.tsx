@@ -6,6 +6,7 @@ import React, { act } from 'react';
 
 import { NumberStepper } from '../vendor/audacity-design-system/components/src/NumberStepper/NumberStepper.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 type KeyOptions = Partial<Pick<React.KeyboardEvent<HTMLInputElement>,
 	'ctrlKey' | 'metaKey' | 'altKey' | 'shiftKey' | 'defaultPrevented'>> & { isComposing?: boolean };
@@ -15,9 +16,7 @@ async function withStepper(run: (key: (name: string, options?: KeyOptions) => Pr
 	const dom = installReactTestDom();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	try {
 		await act(async () => { root.render(<NumberStepper defaultValue="1000" />); });
 		const input = dom.one('.number-stepper__input');
@@ -32,7 +31,7 @@ async function withStepper(run: (key: (name: string, options?: KeyOptions) => Pr
 		}, () => input.value, () => dom.one('.number-stepper').getAttribute('class')?.includes('number-stepper--editing') === true);
 	} finally {
 		await act(async () => { root.unmount(); });
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 }

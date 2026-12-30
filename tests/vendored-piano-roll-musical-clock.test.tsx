@@ -12,6 +12,7 @@ import type { MidiNote } from '../vendor/audacity-design-system/core/src/types/i
 import { createMidiPanelMusicalClock } from '../src/common/editor/ui/workspace/midi-panel-musical-clock.ts';
 import { pianoRollGridMath } from '../vendor/audacity-design-system/components/src/PianoRoll/musical-clock.ts';
 import { installReactTestDom, ReactTestElement, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const clock = createMidiPanelMusicalClock({ sampleRate: 48_000, tempoMap: { mode: 'musical', events: [
 	{ beat: { num: 0, den: 1 }, bpm: { num: 120, den: 1 } }, { beat: { num: 8, den: 1 }, bpm: { num: 60, den: 1 } },
@@ -29,8 +30,7 @@ test('an anchored duration keeps a native source frame at half a project frame',
 for (const gesture of ['draw', 'triplet', 'move', 'right', 'left'] as const) test(`authored musical source clock controls note ${gesture}`, async () => {
 	const drawingNote = gesture === 'draw' || gesture === 'triplet';
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const prior = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const canvas = Object.getOwnPropertyDescriptor(ReactTestElement.prototype, 'getContext');
 	Object.defineProperty(ReactTestElement.prototype, 'getContext', { configurable: true, value: () => null });
 	const document = dom.container.ownerDocument as unknown as Document;
@@ -81,14 +81,13 @@ for (const gesture of ['draw', 'triplet', 'move', 'right', 'left'] as const) tes
 	} finally {
 		await act(async () => root.unmount());
 		if (canvas) Object.defineProperty(ReactTestElement.prototype, 'getContext', canvas); else Reflect.deleteProperty(ReactTestElement.prototype, 'getContext');
-		globals.IS_REACT_ACT_ENVIRONMENT = prior; dom.restore();
+		restoreActEnvironment(); dom.restore();
 	}
 });
 
 for (const edge of ['left', 'right'] as const) test(`source-local clip ${edge} boundary snaps through the authored clock`, async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const prior = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const document = dom.container.ownerDocument as unknown as Document;
 	const listeners = new Map<string, Set<EventListener>>();
 	document.addEventListener = (type: string, listener: EventListenerOrEventListenerObject | null) => {
@@ -110,7 +109,7 @@ for (const edge of ['left', 'right'] as const) test(`source-local clip ${edge} b
 		assert.deepEqual(resized.at(-1), edge === 'left' ? { start: 10.5, duration: 1.5, trim: 4.5 } : { start: 10, duration: 2.5, trim: 4 });
 	} finally {
 		await act(async () => root.unmount());
-		globals.IS_REACT_ACT_ENVIRONMENT = prior; dom.restore();
+		restoreActEnvironment(); dom.restore();
 	}
 });
 
@@ -119,8 +118,7 @@ for (const changing of [false, true]) test(`ruler and grid share ${changing ? 'l
 		{ bar: 0, numerator: 4, denominator: changing ? 4 : 8 }, ...(changing ? [{ bar: 2, numerator: 3, denominator: 4 }] : []),
 	] } });
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const prior = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const canvas = Object.getOwnPropertyDescriptor(ReactTestElement.prototype, 'getContext');
 	const strokes: { x: number; style: string }[] = [], labels: { x: number; text: string }[] = [];
 	let x = 0;
@@ -143,6 +141,6 @@ for (const changing of [false, true]) test(`ruler and grid share ${changing ? 'l
 	} finally {
 		await act(async () => root.unmount());
 		if (canvas) Object.defineProperty(ReactTestElement.prototype, 'getContext', canvas); else Reflect.deleteProperty(ReactTestElement.prototype, 'getContext');
-		globals.IS_REACT_ACT_ENVIRONMENT = prior; dom.restore();
+		restoreActEnvironment(); dom.restore();
 	}
 });

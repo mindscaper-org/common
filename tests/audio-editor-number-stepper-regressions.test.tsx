@@ -6,15 +6,14 @@ import React, { act } from 'react';
 
 import { NumberStepper } from '../vendor/audacity-design-system/components/src/NumberStepper/NumberStepper.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 async function stepValue(value: string, direction: 'up' | 'down', min?: number, max?: number) {
 	const dom = installReactTestDom();
 	const emitted: string[] = [];
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	try {
 		await act(async () => { root.render(<NumberStepper value={value} step={10} min={min} max={max}
 			onChange={(next) => emitted.push(next)} />); });
@@ -26,7 +25,7 @@ async function stepValue(value: string, direction: 'up' | 'down', min?: number, 
 		return emitted[0];
 	} finally {
 		await act(async () => { root.unmount(); });
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 }

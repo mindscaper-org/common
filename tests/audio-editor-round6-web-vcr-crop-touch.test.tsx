@@ -9,6 +9,7 @@ import type { WebVcrCrop, WebVcrUiSnapshot } from '../src/common/editor/ui/web-v
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const handle of ['move', 'top-left'] as const) {
 	test(`${handle} crop keeps the first pointer when a second finger arrives`, async () => {
@@ -38,11 +39,10 @@ for (const handle of ['move', 'top-left'] as const) {
 
 async function withPreview(check: (dom: ReturnType<typeof installReactTestDom>, crops: WebVcrCrop[]) => Promise<void>) {
 	const dom = installReactTestDom();
-	const environment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = environment.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-	environment.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	const root = createRoot(dom.container as unknown as Element);
 	const crops: WebVcrCrop[] = [];
 	const snapshot: WebVcrUiSnapshot = { capability: { status: 'available', reason: null }, phase: 'ready', modeActive: true,
@@ -59,7 +59,7 @@ async function withPreview(check: (dom: ReturnType<typeof installReactTestDom>, 
 	} finally {
 		await act(async () => root.unmount());
 		restoreReact();
-		environment.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		actEnvironment.restore();
 		dom.restore();
 	}
 }

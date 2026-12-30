@@ -10,14 +10,14 @@ import { createVideoTimingAssetPublication, validateVideoTimingAssetBytes } from
 import { videoTimingProbeMedia } from './browser/fixtures/video-timing-probe-media.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const variableRate of [false, true]) {
 	test(`video Source in displays authenticated ${variableRate ? 'variable' : 'constant'} source time and commits a native ordinal`, async () => {
 		const dom = installReactTestDom();
-		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
+		const actEnvironment = captureReactActEnvironment();
 		const restoreReact = captureTestProperty(globalThis, 'React');
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+		actEnvironment.enable();
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 		const recording = videoTimingProbeMedia.find(({ kind }) => kind === (variableRate ? 'vfr' : 'cfr'));
 		assert.ok(recording);
@@ -59,7 +59,7 @@ for (const variableRate of [false, true]) {
 			await act(async () => { root.unmount(); });
 			if (variableRate) unregisterVideoTimingIndex(source);
 			dom.restore();
-			actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+			actEnvironment.restore();
 			restoreReact();
 		}
 	});

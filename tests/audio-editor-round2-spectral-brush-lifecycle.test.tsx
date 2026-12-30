@@ -6,13 +6,14 @@ import React, { act } from 'react';
 import { SpectralBrushOverlay } from '../src/common/editor/ui/timeline/SpectralBrushOverlay.jsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('Escape discards a spectral brush draft and pointer release cannot commit it', async () => {
 	const dom = installReactTestDom();
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean; React?: typeof React };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment(actGlobal);
 	const restoreReact = captureTestProperty(globalThis, 'React');
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	actGlobal.React = React;
 	const document = dom.container.ownerDocument.defaultView as Window;
 	const callbacks = new Set<EventListenerOrEventListenerObject>();
@@ -50,7 +51,7 @@ test('Escape discards a spectral brush draft and pointer release cannot commit i
 	} finally {
 		await act(async () => root.unmount());
 		assert.equal(callbacks.size, 0);
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		actEnvironment.restore();
 		restoreReact();
 		dom.restore();
 	}

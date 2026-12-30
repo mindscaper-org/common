@@ -14,6 +14,7 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('an actual full macro library retains its import refusal instead of announcing success', async () => {
 	const initial = createInitialEffectMacroLibrary({ schemaVersion: 1, defaultsInitialized: true,
@@ -25,10 +26,9 @@ test('an actual full macro library retains its import refusal instead of announc
 	const project = createSoundscaperProject({ id: 'full-library' });
 	const dom = installReactTestDom();
 	Object.assign(globalThis.window, { getComputedStyle: () => ({ display: '', visibility: '' }) });
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const root = createRoot(dom.container as unknown as Element);
 	try {
@@ -50,7 +50,7 @@ test('an actual full macro library retains its import refusal instead of announc
 		assert.match(message.textContent, /library is full/iu);
 	} finally {
 		await library.flush(); await act(async () => root.unmount()); dom.restore();
-		globals.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		actEnvironment.restore();
 		restoreReact();
 	}
 });

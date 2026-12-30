@@ -27,6 +27,7 @@ import {
 	framescaperNativeServiceSnapshot,
 } from './helpers/framescaper-native-services-surface-fixture.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const IDS = ['1a', '2b', '3c'].map((suffix) => suffix.repeat(20));
 
@@ -74,9 +75,7 @@ test('Background jobs moves queued jobs around each other after an ordinary canc
 	});
 	const initial = framescaperNativeRendererSnapshot({ runtimeAvailable: true, nativeMediaEnabled: true });
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const reactRoot = createRoot(dom.container as unknown as Element);
 	const button = (jobId: string, label: string) => {
@@ -116,7 +115,7 @@ test('Background jobs moves queued jobs around each other after an ordinary canc
 		assert.equal(button(IDS[0], 'Move later').hasAttribute('disabled'), true);
 	} finally {
 		await act(async () => reactRoot.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 		database.close();
 	}

@@ -6,6 +6,7 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import AudioEditorDialogShell from '../src/common/editor/ui/AudioEditorDialogShell.tsx';
 import { installReactTestDom, ReactTestElement } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const transition of ['compact', 'desktop', 'hidden', 'unchanged'] as const) {
 	test(`dialog dismissal resolves its ${transition} layout's surviving visible opener`, async () => {
@@ -14,9 +15,7 @@ for (const transition of ['compact', 'desktop', 'hidden', 'unchanged'] as const)
 		Object.defineProperty(ReactTestElement.prototype, 'parentElement', { configurable: true,
 			get(this: ReactTestElement) { return this.parentNode instanceof ReactTestElement ? this.parentNode : null; } });
 		const root = createRoot(dom.container as unknown as HTMLElement);
-		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		const render = async (compact: boolean, open: boolean) => {
 			await act(async () => { root.render(<div data-audio-editor>
 				{transition === 'hidden' ? <>
@@ -53,7 +52,7 @@ for (const transition of ['compact', 'desktop', 'hidden', 'unchanged'] as const)
 			await act(async () => { root.unmount(); });
 			if (previousParent) Object.defineProperty(ReactTestElement.prototype, 'parentElement', previousParent);
 			else Reflect.deleteProperty(ReactTestElement.prototype, 'parentElement');
-			dom.restore(); actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+			dom.restore(); restoreActEnvironment();
 		}
 	});
 }

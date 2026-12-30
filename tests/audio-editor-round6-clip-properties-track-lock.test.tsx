@@ -12,6 +12,7 @@ import { applySoundscaperProjectCommand } from '../src/soundscaper/editor-projec
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const panel of [false, true]) test(`the ${panel ? 'live panel' : 'properties body'} follows canonical lock and unlock`, async () => {
 	const source = createAudioSource({ id: 'source', storageKey: 'source', name: 'Recording',
@@ -24,10 +25,9 @@ for (const panel of [false, true]) test(`the ${panel ? 'live panel' : 'propertie
 			createAudioTrack({ id: 'other-track', clipIds: [other.id] })] });
 	project = applySoundscaperProjectCommand(project, { type: 'track/update', trackId: 'other-track', changes: { locked: true } });
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const root = createRoot(dom.container as unknown as Element);
 	const render = async () => {
@@ -59,7 +59,7 @@ for (const panel of [false, true]) test(`the ${panel ? 'live panel' : 'propertie
 		assert.equal(project.clips[0]?.title, 'Recording');
 	} finally {
 		await act(async () => root.unmount());
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		actEnvironment.restore();
 		restoreReact();
 		dom.restore();
 	}

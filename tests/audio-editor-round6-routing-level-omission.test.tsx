@@ -11,6 +11,7 @@ import { SOUNDSCAPER_ROUTING_GRAPH_COPY } from '../src/common/editor/ui/workspac
 import { installReactTestDom, ReactTestElement, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const savedLevel = 10 ** (-12 / 20);
 const graph: MixerGraphV21 = {
@@ -36,9 +37,7 @@ async function withInspector(capture: boolean | Promise<boolean>, run: (fixture:
 	levels: number[];
 }>) => Promise<void>) {
 	const dom = installReactTestDom();
-	const environment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = environment.IS_REACT_ACT_ENVIRONMENT;
-	environment.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const restoreFormData = captureTestProperty(globalThis, 'FormData');
 	const NativeFormData = globalThis.FormData;
 	const root = createRoot(dom.container as unknown as Element);
@@ -78,7 +77,7 @@ async function withInspector(capture: boolean | Promise<boolean>, run: (fixture:
 	} finally {
 		await act(async () => root.unmount());
 		restoreFormData();
-		environment.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 }

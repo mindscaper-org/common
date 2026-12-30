@@ -13,6 +13,7 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { RECORDING_COPY_BY_LOCALE } from '../src/common/i18n/recording-copy.js';
 import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const owner of ['fields', 'dialog']) for (const originSeconds of [0, 4, 2]) {
 	test(`Timed recording ${owner} measures an elapsed bar at programme insertion ${originSeconds}s`, async () => {
@@ -21,9 +22,7 @@ for (const owner of ['fields', 'dialog']) for (const originSeconds of [0, 4, 2])
 		const restoreMutationObserver = captureTestProperty(globalThis, 'MutationObserver');
 		Object.defineProperty(globalThis, 'MutationObserver', { configurable: true, value: class { observe() {} disconnect() {} } });
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
-		globals.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		const root = createRoot(dom.container as unknown as Element);
 		const keys = new Set<EventListenerOrEventListenerObject>();
 		document.addEventListener = (kind: string, listener: EventListenerOrEventListenerObject | null) => { if (kind === 'keydown' && listener) keys.add(listener); };
@@ -67,7 +66,7 @@ for (const owner of ['fields', 'dialog']) for (const originSeconds of [0, 4, 2])
 			assert.equal(value.endMode, 'duration');
 
 		} finally {
-			await act(async () => { root.unmount(); }); globals.IS_REACT_ACT_ENVIRONMENT = previousAct;
+			await act(async () => { root.unmount(); }); restoreActEnvironment();
 			restoreReact();
 			restoreMutationObserver(); dom.restore();
 		}

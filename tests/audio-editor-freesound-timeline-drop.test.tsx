@@ -8,12 +8,11 @@ import { AUDIO_EDITOR_FREESOUND_RESULT_DRAG_TYPE } from '../src/common/editor/pr
 import { useTimelineProjectBinDnd } from '../src/common/editor/ui/timeline/useTimelineProjectBinDnd.js';
 import type { FileSizeWarningConfirmation } from '../src/common/editor/controller/shared/file-size-warning.ts';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('a Freesound result dropped on the timeline imports at the exact audio target', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const eventGlobal = globalThis as typeof globalThis & {
 		addEventListener?: typeof window.addEventListener;
 		removeEventListener?: typeof window.removeEventListener;
@@ -73,7 +72,7 @@ test('a Freesound result dropped on the timeline imports at the exact audio targ
 		else Reflect.deleteProperty(eventGlobal, 'addEventListener');
 		if (priorRemoveEventListener) eventGlobal.removeEventListener = priorRemoveEventListener;
 		else Reflect.deleteProperty(eventGlobal, 'removeEventListener');
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

@@ -6,15 +6,14 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ManualValueDialog } from '../vendor/audacity-design-system/components/src/ManualValueDialog/ManualValueDialog.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const key of ['Enter', 'Escape']) {
 	for (const nativeEvent of [{ isComposing: true }, { keyCode: 229 }]) {
 		test(`manual entry preserves composing ${key} (${Object.keys(nativeEvent)[0]})`, async context => {
 			context.mock.timers.enable({ apis: ['setTimeout'] });
 			const dom = installReactTestDom();
-			const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-			const prior = globals.IS_REACT_ACT_ENVIRONMENT;
-			globals.IS_REACT_ACT_ENVIRONMENT = true;
+			const restoreActEnvironment = enableReactActEnvironment();
 			const root = createRoot(dom.container as unknown as Element);
 			const applied: number[] = [];
 			let closed = 0, prevented = false, stopped = false;
@@ -38,7 +37,7 @@ for (const key of ['Enter', 'Escape']) {
 			} finally {
 				await act(async () => root.unmount());
 				context.mock.timers.reset();
-				globals.IS_REACT_ACT_ENVIRONMENT = prior;
+				restoreActEnvironment();
 				dom.restore();
 			}
 		});

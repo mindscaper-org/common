@@ -9,6 +9,7 @@ import AudioEditorDialogShell from '../src/common/editor/ui/AudioEditorDialogShe
 import { focusOpenedWorkspacePanel } from '../src/common/editor/ui/workspace/workspace-panel-opening-focus.ts';
 import { focusWorkspacePanelMenuButton } from '../src/common/editor/ui/workspace/workspace-panel-focus.js';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 function installFrames(): { flush(): void } {
 	const callbacks = new Map<number, FrameRequestCallback>();
@@ -25,9 +26,7 @@ for (const modal of [false, true]) for (const transfer of ['unchanged', 'workspa
 	test(`deferred ${modal ? 'modal' : 'nonmodal'} dialog focus respects a ${transfer} focus target`, async () => {
 		const dom = installReactTestDom(), frames = installFrames();
 		const root = createRoot(dom.container as unknown as HTMLElement);
-		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		const render = async (open: boolean) => {
 			await act(async () => { root.render(<div data-audio-editor>
 				<button type="button" data-opener>Open settings</button>
@@ -49,7 +48,7 @@ for (const modal of [false, true]) for (const transfer of ['unchanged', 'workspa
 			assert.equal(dom.container.ownerDocument.activeElement === dom.one(expected), true);
 		} finally {
 			await act(async () => { root.unmount(); });
-			dom.restore(); actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+			dom.restore(); restoreActEnvironment();
 		}
 	});
 }

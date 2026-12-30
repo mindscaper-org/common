@@ -6,12 +6,11 @@ import React, { act } from 'react';
 
 import { WorkspacePanelOverlayPortal } from '../src/common/editor/ui/workspace/WorkspacePanelOverlayPortal.tsx';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('panel dialogs leave the dock subtree and retire from the editor overlay on unmount', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const host = document.createElement('div');
 	const overlay = document.createElement('div');
 	dom.container.appendChild(host as never);
@@ -34,7 +33,7 @@ test('panel dialogs leave the dock subtree and retire from the editor overlay on
 		assert.equal(overlay.childNodes.length, 0, 'retiring the target removes its dialog');
 	} finally {
 		await act(async () => { root.unmount(); });
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

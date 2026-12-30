@@ -8,6 +8,7 @@ import { renderToStaticMarkup } from 'react-dom/server';
 import EditorToast, { EditorWarningToast, type EditorToastProps } from '../src/common/editor/ui/EditorToast.tsx';
 import { iconNameToChar } from '../src/common/editor/audacity-iconcodes.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('error toasts use the ERROR glyph from the bundled MuseScore icon map', () => {
 	const markup = renderToStaticMarkup(<EditorToast id="capture-error" title="Unknown error" type="error" />);
@@ -139,9 +140,7 @@ async function mountedToast() {
 test('warning dismissal is local and resets when the warning condition returns', async (context) => {
 	context.mock.timers.enable({ apis: ['setTimeout'] });
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const render = async (monitoring: boolean, description = 'Use headphones.') => {
@@ -165,7 +164,7 @@ test('warning dismissal is local and resets when the warning condition returns',
 		assert.equal(dom.find('[data-editor-toast="storage"]'), null);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

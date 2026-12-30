@@ -9,6 +9,7 @@ import { resolveRuntimeProjectProjection } from '../src/common/editor/runtime-cl
 import { useTimelineViewportModel } from '../src/common/editor/ui/timeline/useTimelineViewportModel.js';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const scenario of [
 	{ name: 'dense point labels', count: 9, fontSizePt: 9, height: 96, autoFit: false, expected: 234 },
@@ -16,9 +17,7 @@ for (const scenario of [
 	{ name: 'a taller manual track', count: 3, fontSizePt: 48, height: 500, autoFit: false, expected: 500 },
 ]) test(`label row height reserves every packed banner for ${scenario.name}`, async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	const labels = createFixtureArray(scenario.count, (index) => ({
 		id: `cue-${index}`, title: `Cue ${index + 1}`,
@@ -62,7 +61,7 @@ for (const scenario of [
 		assert.equal(project.tracks[0]?.height, scenario.height, 'content fitting preserves the saved track height');
 	} finally {
 		await act(async () => root.unmount());
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

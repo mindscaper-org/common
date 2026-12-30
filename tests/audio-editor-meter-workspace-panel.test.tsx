@@ -11,6 +11,7 @@ import MeterWorkspacePanel from '../src/common/editor/ui/workspace/MeterWorkspac
 import { WORKSPACE_DISCOVERABLE_PANEL_IDS, workspacePanelLabel } from '../src/common/editor/ui/workspace/workspace-panel-model.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 (globalThis as { React: unknown }).React = React;
 
@@ -30,9 +31,7 @@ test('meter and clock panels remain hidden until selected through a menu', () =>
 
 test('docked meters use their entire orientation and release telemetry in an inactive tab', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	let subscriptions = 0;
 	const telemetry = { meters: { master: { peak: 0.5, rms: 0.25, dbfs: -6 } }, inputMeterDb: -12 };
 	const controller = {
@@ -70,7 +69,7 @@ test('docked meters use their entire orientation and release telemetry in an ina
 	} finally {
 		await act(async () => root.unmount());
 		assert.equal(subscriptions, 0);
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previous;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

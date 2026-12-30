@@ -14,13 +14,12 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const key of ['Enter', 'Escape']) {
 	test(`a macro command numeric draft releases native composing ${key}`, async () => {
 		const dom = installReactTestDom();
-		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		const root = createRoot(dom.container as unknown as Element);
 		let step = createMacroCommandStep('SelectTime', { params: { start: 0.1, end: 0.5 } });
 		const writes: MacroCommandStep[] = [];
@@ -49,7 +48,7 @@ for (const key of ['Enter', 'Escape']) {
 			assert.deepEqual(step.params, { start: 0.4, end: 0.5 });
 		} finally {
 			await act(async () => { root.unmount(); });
-			dom.restore(); actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+			dom.restore(); restoreActEnvironment();
 		}
 	});
 }

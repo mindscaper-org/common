@@ -5,14 +5,14 @@ import { createRoot } from 'react-dom/client';
 import assert from 'node:assert/strict';
 import { installReactTestDom } from './react-test-dom.ts';
 import { captureTestProperty } from './test-property-override.ts';
+import { captureReactActEnvironment } from './react-act-environment.ts';
 
 /** Supply only DOM hosting; controller state, commands and persistence remain the product owners. */
 export function mountControllerDataDom() {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const root = createRoot(dom.container as unknown as Element);
 	let pending: Promise<unknown> | undefined;
@@ -23,7 +23,7 @@ export function mountControllerDataDom() {
 		async dispose(): Promise<void> {
 			try { await act(async () => { await pending; root.unmount(); }); }
 			finally {
-				dom.restore(); globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+				dom.restore(); actEnvironment.restore();
 				restoreReact();
 			}
 		},

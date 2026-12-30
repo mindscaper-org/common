@@ -8,14 +8,14 @@ import FilterCurveEqEditor from '../src/common/editor/ui/inspector/FilterCurveEq
 import type { FilterCurvePoint } from '../src/common/editor/audacity-effects/filter-curve.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('deleting a focused curve point hands editing to a remaining point or the graph', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	let points: readonly FilterCurvePoint[] = [{ frequency: 100, gain: 0 }, { frequency: 1_000, gain: 0 }];
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
@@ -42,7 +42,7 @@ test('deleting a focused curve point hands editing to a remaining point or the g
 		assert.equal(globalThis.document.activeElement, dom.one('svg'));
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		actEnvironment.restore();
 		restoreReact();
 		dom.restore();
 	}

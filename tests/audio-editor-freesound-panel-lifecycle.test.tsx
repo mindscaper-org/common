@@ -15,6 +15,7 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { settle } from './helpers/async-test-control.ts';
 import { createFreesoundClientTransport } from '../src/common/editor/ui/workspace/freesound-auth-upload-client.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const RESULT = Object.freeze({
 	id: 42,
@@ -87,11 +88,10 @@ test('Freesound waveforms use the hosting web origin and the public proxy in the
 
 test('Freesound waveform seeks, starts or resumes preview, and reuses the active audio', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const priorAudio = globalThis.Audio;
 	const priorFetch = globalThis.fetch;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	const audioInstances: MockAudio[] = [];
 	globalThis.Audio = class extends MockAudio {
 		constructor(source?: string) {
@@ -188,7 +188,7 @@ test('Freesound waveform seeks, starts or resumes preview, and reuses the active
 		await act(async () => root.unmount());
 		globalThis.Audio = priorAudio;
 		globalThis.fetch = priorFetch;
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		actEnvironment.restore();
 		dom.restore();
 	}
 	function previewLineLeft() {
@@ -198,10 +198,9 @@ test('Freesound waveform seeks, starts or resumes preview, and reuses the active
 
 test('connected original imports retain an explicit HQ preview choice after a provider refusal', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const priorFetch = globalThis.fetch;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	const publicPaths: string[] = [];
 	const authenticatedPaths: string[] = [];
 	let sizeApprovals = 0;
@@ -312,7 +311,7 @@ test('connected original imports retain an explicit HQ preview choice after a pr
 	} finally {
 		await act(async () => root.unmount());
 		globalThis.fetch = priorFetch;
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		actEnvironment.restore();
 		dom.restore();
 	}
 });

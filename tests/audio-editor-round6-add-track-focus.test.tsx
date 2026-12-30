@@ -8,15 +8,14 @@ import { ContainerAddTrackFlyout } from '../src/common/editor/ui/timeline/Timeli
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const detail of [0, 1]) test(`Add track completion restores keyboard focus only for keyboard activation: detail ${detail}`, async () => {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as HTMLElement);
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const selected: string[] = [];
 	function Control() {
 		const [open, setOpen] = useState(true);
@@ -40,7 +39,7 @@ for (const detail of [0, 1]) test(`Add track completion restores keyboard focus 
 		assert.equal(trigger.ownerDocument.activeElement === trigger, detail === 0);
 	} finally {
 		await act(async () => { root.unmount(); });
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		restoreReact();
 		dom.restore();
 	}

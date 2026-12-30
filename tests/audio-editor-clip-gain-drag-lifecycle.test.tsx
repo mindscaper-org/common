@@ -8,13 +8,12 @@ import React, { act, useRef, useState } from 'react';
 import { useAudioTrackEnvelope } from '../src/common/editor/ui/timeline/useAudioTrackEnvelope.js';
 import { useEnvelopeDragLifecycle } from '../vendor/audacity-design-system/components/src/EnvelopeInteractionLayer/useEnvelopeDragLifecycle.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const nativeCheckpoint of [false, true]) test(`clip gain cancellation and publication survive native listener checkpoints: ${nativeCheckpoint}`, async (context) => {
 	context.mock.timers.enable({ apis: ['setTimeout'] });
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const updates: unknown[] = [];
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
@@ -86,7 +85,7 @@ for (const nativeCheckpoint of [false, true]) test(`clip gain cancellation and p
 		assert.equal(updates.length, committedBeforeUnmount, 'disposed event tasks cannot commit');
 		assert.equal(listeners.get('keydown')?.size ?? 0, 0);
 		assert.equal(listeners.get('mouseup')?.size ?? 0, 0);
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

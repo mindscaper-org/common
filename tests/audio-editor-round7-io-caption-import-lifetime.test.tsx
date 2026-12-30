@@ -16,12 +16,11 @@ import { nativeSidecarFixture } from './helpers/framescaper-native-sidecar-fixtu
 import { mountControllerDataDom } from './helpers/controller-data-dom.ts';
 import { framescaperLifetimeController, LifetimeFinishingDialog, lifetimeButton, lifetimeChange } from './helpers/framescaper-lifetime-controller-fixture.tsx';
 import { deferred, deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const mode of ['healthy', 'closed', 'new-project', 'retargeted'] as const) test(`pending caption file belongs to its original dialog and project (${mode})`, async context => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	let current = createFramescaperProject(PROFILE, { id: 'original' });
@@ -72,7 +71,7 @@ for (const mode of ['healthy', 'closed', 'new-project', 'retargeted'] as const) 
 	} finally {
 		resolveChoice([]);
 		await act(async () => { root.unmount(); });
-		dom.restore(); actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		dom.restore(); restoreActEnvironment();
 	}
 	if (mode === 'new-project') await actualCaptionLifetime(context);
 });

@@ -13,6 +13,7 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { deferred, waitFor } from './helpers/async-test-control.ts';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const phase of ['worker', 'source staging', 'source cleanup failure'] as const) test(`Stop and Quit settles the owned selection effect during ${phase}`, async () => {
 	const lifetime = new EditorControllerLifetime();
@@ -82,10 +83,9 @@ for (const phase of ['worker', 'source staging', 'source cleanup failure'] as co
 	});
 
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restoreConfirm = captureTestProperty(globalThis, 'confirm');
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	let confirm = false;
 	const prompts: string[] = [];
 	Object.defineProperty(globalThis, 'confirm', { configurable: true, value: (message: string) => { prompts.push(message); return confirm; } });
@@ -185,7 +185,7 @@ for (const phase of ['worker', 'source staging', 'source cleanup failure'] as co
 		finishWork.resolve();
 		finishCleanup.resolve();
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		actEnvironment.restore();
 		restoreConfirm();
 		dom.restore();
 		lifetime.beginDisposal();

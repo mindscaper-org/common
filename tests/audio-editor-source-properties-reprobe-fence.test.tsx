@@ -9,14 +9,13 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { SourcePropertiesPanel } from '../src/common/editor/ui/toolbar/SourcePropertiesPanel.jsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const PAL = Object.freeze({ num: 25, den: 1 });
 
 test('a completed re-probe cannot publish its outcome beneath a newly inspected source', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const pending = deferred<unknown>();
 	const calls: string[] = [];
 	const onReprobe = (sourceId: string) => {
@@ -52,7 +51,7 @@ test('a completed re-probe cannot publish its outcome beneath a newly inspected 
 			'a source-a completion must not be reported as source-b\'s outcome');
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

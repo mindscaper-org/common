@@ -7,10 +7,10 @@ import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { TimelineAnnotationLayer } from '../src/common/editor/ui/timeline/TimelineAnnotationLayer.jsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import type { RuntimeTimelineAnnotationProjection } from '../src/common/editor/runtime-timeline-annotation-projection.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 void test('annotation drags publish one latest preview per frame, skip repeated positions and flush the final move', async () => {
-	const dom = installReactTestDom(); const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT; actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const dom = installReactTestDom(); const restoreActEnvironment = enableReactActEnvironment();
 	const frames = new Map<number, FrameRequestCallback>(); let nextFrame = 0; let commits = 0;
 	globalThis.requestAnimationFrame = callback => { frames.set(++nextFrame, callback); return nextFrame; };
 	globalThis.cancelAnimationFrame = id => { frames.delete(id); };
@@ -50,5 +50,5 @@ void test('annotation drags publish one latest preview per frame, skip repeated 
 		assert.deepEqual(moves, [30, 30], 'a foreign pointer cannot overwrite the owning drag final sample'); assert.equal(frames.size, 0);
 		await act(async () => { reactProps(row).onPointerDown?.(event(100)); reactProps(row).onPointerMove?.(event(150)); reactProps(row).onPointerCancel?.(event(150)); });
 		assert.deepEqual(moves, [30, 30]); assert.equal(frames.size, 0);
-	} finally { await act(async () => root.unmount()); actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct; dom.restore(); }
+	} finally { await act(async () => root.unmount()); restoreActEnvironment(); dom.restore(); }
 });

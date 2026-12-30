@@ -12,12 +12,11 @@ import { projectForRuntimeConsumers } from '../src/common/editor/project-current
 import { secondsToSampleFrame } from '../src/common/editor/timeline-time.ts';
 import { blurMidiNumber, changeMidiNumber, chooseMidiDropdown, focusMidiNumber } from './helpers/midi-panel-controls.ts';
 import { installReactTestDom, ReactTestElement } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('the duration step endpoint commits one positive source frame through the actual note editor', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const prior = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const context = Object.getOwnPropertyDescriptor(ReactTestElement.prototype, 'getContext');
 	Object.defineProperty(ReactTestElement.prototype, 'getContext', { configurable: true, value: () => null });
 	const root = createRoot(dom.container as unknown as Element);
@@ -50,7 +49,7 @@ test('the duration step endpoint commits one positive source frame through the a
 	} finally {
 		await act(async () => root.unmount());
 		if (context) Object.defineProperty(ReactTestElement.prototype, 'getContext', context); else Reflect.deleteProperty(ReactTestElement.prototype, 'getContext');
-		globals.IS_REACT_ACT_ENVIRONMENT = prior;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

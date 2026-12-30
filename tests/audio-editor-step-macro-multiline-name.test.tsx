@@ -12,6 +12,7 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('the macro palette preserves valid multiline step names and keyed switching focus', async () => {
 	const original = 'Opening\nRoom tone';
@@ -24,10 +25,9 @@ test('the macro palette preserves valid multiline step names and keyed switching
 	const project = createSoundscaperProject({ id: 'macro-names' });
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as HTMLElement);
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const controller = { project, actions: { macros: { library, scripts: {} } } };
 	function Fixture() {
@@ -69,7 +69,7 @@ test('the macro palette preserves valid multiline step names and keyed switching
 		await library.flush();
 		await act(async () => { root.unmount(); });
 		restoreReact();
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		actEnvironment.restore();
 		dom.restore();
 	}
 });

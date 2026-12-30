@@ -9,6 +9,7 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const image = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl6hxoAAAAASUVORK5CYII=';
 
@@ -16,9 +17,7 @@ for (const scenario of ['final', 'survivor', 'later-focus'] as const) test(`ID3 
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as HTMLElement);
 	const restoreReact = captureTestProperty(globalThis, 'React');
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	let metadata: Readonly<Record<string, unknown>> = { tags: { id3Artwork: JSON.stringify(
 		createFixtureArray(scenario === 'survivor' ? 2 : 1, (index) => ({
@@ -56,7 +55,7 @@ for (const scenario of ['final', 'survivor', 'later-focus'] as const) test(`ID3 
 	} finally {
 		await act(async () => { root.unmount(); });
 		restoreReact();
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

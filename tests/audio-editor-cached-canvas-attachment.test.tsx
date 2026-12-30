@@ -8,14 +8,14 @@ import { AudacityWaveformCanvases } from '../src/common/editor/ui/timeline/Timel
 import { resolveSkinTheme } from '../src/common/editor/ui/skins/skin-themes.ts';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 void test('cached waveform rows paint on attachment and virtualized remount without media publications', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	const restoreGetComputedStyle = captureTestProperty(globalThis, 'getComputedStyle');
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	Object.defineProperty(globalThis, 'getComputedStyle', { configurable: true, value: () => ({ getPropertyValue: () => '' }) });
 	const frames = new Map<number, FrameRequestCallback>();
@@ -70,7 +70,7 @@ void test('cached waveform rows paint on attachment and virtualized remount with
 		assert.equal(clears, 2);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		actEnvironment.restore();
 		restoreReact();
 		restoreGetComputedStyle();
 		dom.restore();

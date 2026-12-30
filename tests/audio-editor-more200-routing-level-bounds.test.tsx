@@ -5,11 +5,11 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import RoutingEdgeLevelInput, { routingLevelDraftValue } from '../src/common/editor/ui/workspace/RoutingEdgeLevelInput.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const draft of ['13', '-61', '1e308']) test(`out-of-range routing draft ${draft} cannot enter or release an automation gesture`, async () => {
 	const dom = installReactTestDom();
-	const environment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = environment.IS_REACT_ACT_ENVIRONMENT; environment.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	const previews: number[] = [], releases: number[] = []; let cancelled = 0;
 	try {
@@ -22,7 +22,7 @@ for (const draft of ['13', '-61', '1e308']) test(`out-of-range routing draft ${d
 		assert.deepEqual(previews, [], 'invalid text must never preview a different audible gain');
 		await act(async () => reactProps(input).onBlur({ currentTarget: input }));
 		assert.deepEqual(releases, []); assert.equal(cancelled, 1); assert.equal(input.value, '-6.02');
-	} finally { await act(async () => root.unmount()); environment.IS_REACT_ACT_ENVIRONMENT = previous; dom.restore(); }
+	} finally { await act(async () => root.unmount()); restoreActEnvironment(); dom.restore(); }
 });
 
 test('valid routing bounds and unchanged precise native gains retain their existing meaning', () => {

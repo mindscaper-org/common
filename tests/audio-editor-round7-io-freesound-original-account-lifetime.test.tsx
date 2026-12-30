@@ -9,6 +9,7 @@ import type { FreesoundClientTransport } from '../src/common/editor/ui/workspace
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const SOUND = {
 	id: 42, name: 'Rain in the garden', pageUrl: 'https://freesound.org/s/42/',
@@ -25,10 +26,9 @@ const SOUND = {
 
 for (const changeAccount of [false, true]) test(`mounted original-download expiry ${changeAccount ? 'preserves the replacement' : 'expires its original'} account`, async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const priorFetch = globalThis.fetch;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	let release!: (response: Response) => void;
 	const { promise: originalRequested, resolve: requested } = createTestDeferred<void>();
 	const originalResponse = new Promise<Response>(resolve => { release = resolve; });
@@ -94,7 +94,7 @@ for (const changeAccount of [false, true]) test(`mounted original-download expir
 		release(new Response(null, { status: 401 }));
 		await act(async () => root.unmount());
 		globalThis.fetch = priorFetch;
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		actEnvironment.restore();
 		dom.restore();
 	}
 });

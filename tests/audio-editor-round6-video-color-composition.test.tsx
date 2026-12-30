@@ -9,15 +9,15 @@ import { createVideoEffect } from '../src/common/editor/video-effects.js';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const key of ['Enter', 'Escape']) for (const composing of [false, true]) {
 	test(`video color ${key} ${composing ? 'releases unfinished composition' : 'retains completed editing'}`, async () => {
 		const dom = installReactTestDom();
-		const environment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const priorAct = environment.IS_REACT_ACT_ENVIRONMENT;
+		const actEnvironment = captureReactActEnvironment();
 		const restoreReact = captureTestProperty(globalThis, 'React');
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-		environment.IS_REACT_ACT_ENVIRONMENT = true;
+		actEnvironment.enable();
 		const root = createRoot(dom.container as unknown as Element);
 		const calls: string[] = [];
 		const failures: string[] = [];
@@ -55,7 +55,7 @@ for (const key of ['Enter', 'Escape']) for (const composing of [false, true]) {
 		} finally {
 			await act(async () => root.unmount());
 			restoreReact();
-			environment.IS_REACT_ACT_ENVIRONMENT = priorAct;
+			actEnvironment.restore();
 			dom.restore();
 		}
 	});

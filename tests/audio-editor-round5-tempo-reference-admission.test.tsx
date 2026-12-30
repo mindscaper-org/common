@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client';
 import AudacityRateControls from '../src/common/editor/ui/AudacityRateControls.jsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 function ParameterControl(_props: Readonly<{ onCommit(value: number): void }>) { return null; }
 
@@ -16,10 +17,9 @@ for (const [destination, rejected, valid, expectedPercent] of [
 	test(`From BPM preserves the chosen ${destination} BPM destination within its supported rate ratio`, async () => {
 		const dom = installReactTestDom();
 		const root = createRoot(dom.container as unknown as Element);
-		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
+		const actEnvironment = captureReactActEnvironment();
 		const restoreReact = captureTestProperty(globalThis, 'React');
-		globals.IS_REACT_ACT_ENVIRONMENT = true;
+		actEnvironment.enable();
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 		const commits: number[] = [];
 		function Harness() {
@@ -48,7 +48,7 @@ for (const [destination, rejected, valid, expectedPercent] of [
 			assert.equal(Number(field('To').value), destination);
 			assert.equal(commits.at(-1), expectedPercent);
 		} finally {
-			await act(async () => { root.unmount(); }); dom.restore(); globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+			await act(async () => { root.unmount(); }); dom.restore(); actEnvironment.restore();
 			restoreReact();
 		}
 	});

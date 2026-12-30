@@ -9,13 +9,13 @@ import EffectPresetBar from '../src/common/editor/ui/inspector/EffectPresetBar.j
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('Save as retains an admitted multiline delivery preset label through its existing name prompt', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const prior = globals.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const root = createRoot(dom.container as unknown as Element);
 	const original = 'Opening\nRoom tone';
@@ -42,7 +42,7 @@ test('Save as retains an admitted multiline delivery preset label through its ex
 		assert.deepEqual(saved, [`${original}!`]);
 	} finally {
 		await act(async () => root.unmount());
-		globals.IS_REACT_ACT_ENVIRONMENT = prior;
+		actEnvironment.restore();
 		restoreReact();
 		dom.restore();
 	}

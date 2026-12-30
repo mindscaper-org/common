@@ -5,12 +5,11 @@ import test from 'node:test';
 import React, { act } from 'react';
 import { EffectsPanel } from '../vendor/audacity-design-system/components/src/EffectsPanel/EffectsPanel.tsx';
 import { installReactTestDom, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const button of [1, 2]) test(`the real rack divider retains its primary resize after button ${button} releases`, async () => {
 	const dom = installReactTestDom();
-	const environment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = environment.IS_REACT_ACT_ENVIRONMENT;
-	environment.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	window.getComputedStyle = () => ({ display: 'block', visibility: 'visible' }) as CSSStyleDeclaration;
 	const priorClassList = Object.getOwnPropertyDescriptor(ReactTestElement.prototype, 'classList');
 	Object.defineProperty(ReactTestElement.prototype, 'classList', { configurable: true,
@@ -59,7 +58,7 @@ for (const button of [1, 2]) test(`the real rack divider retains its primary res
 		await act(async () => root.unmount());
 		if (priorClassList) Object.defineProperty(ReactTestElement.prototype, 'classList', priorClassList);
 		else Reflect.deleteProperty(ReactTestElement.prototype, 'classList');
-		environment.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

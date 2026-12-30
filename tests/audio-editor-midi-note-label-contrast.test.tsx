@@ -9,12 +9,11 @@ import { NoteRect } from '../vendor/audacity-design-system/components/src/NoteRe
 import { ThemeProvider } from '../vendor/audacity-design-system/components/src/ThemeProvider/ThemeProvider.tsx';
 import { wcagContrastRatio } from '../src/common/editor/ui/theme-contrast.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('MIDI pitch labels stay readable across velocity, selection, track colors and themes', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	try {
 		for (const theme of [lightTheme, darkTheme]) {
@@ -32,7 +31,7 @@ test('MIDI pitch labels stay readable across velocity, selection, track colors a
 		}
 	} finally {
 		await act(async () => root.unmount());
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

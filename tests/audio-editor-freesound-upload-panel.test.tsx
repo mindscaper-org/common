@@ -24,6 +24,7 @@ import { useTimelineClipUploadDrag } from '../src/common/editor/ui/timeline/useT
 import { freesoundClipUploadReference } from '../src/common/editor/ui/workspace/freesound-clip-upload-command.ts';
 import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
 import { deferred } from './helpers/async-test-control.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const COPY = FREESOUND_ATTRIBUTION_COPY_BY_LOCALE.en;
 const STATE: FreesoundPanelState = {
@@ -82,9 +83,7 @@ test('a connected account gains a collapsed upload drop area with queue status',
 
 test('the upload area accepts files plus Project Bin and timeline audio clips, but rejects video clips', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const files: File[][] = [];
 	const clips: Array<{ projectId: string; clipId: string }> = [];
 	const { createRoot } = await import('react-dom/client');
@@ -152,16 +151,14 @@ test('the upload area accepts files plus Project Bin and timeline audio clips, b
 	} finally {
 		clearActiveTimelineClipDragPayload();
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
 
 test('timeline audio clip menu handles export a drop payload without changing video clip pointer surfaces', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	try {
@@ -193,7 +190,7 @@ test('timeline audio clip menu handles export a drop payload without changing vi
 	} finally {
 		clearActiveTimelineClipDragPayload();
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
@@ -220,9 +217,7 @@ test('Freesound clip commands admit audio and reject visual Project Bin media', 
 
 test('ready uploads open an editable publish dialog with CC BY selected', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const submissions: unknown[] = [];
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
@@ -255,16 +250,14 @@ test('ready uploads open an editable publish dialog with CC BY selected', async 
 		assert.equal(category?.options.length, 28);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
 
 test('closing after a publish failure restores focus to the remounted queue action', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	try {
@@ -302,7 +295,7 @@ test('closing after a publish failure restores focus to the remounted queue acti
 		assert.equal(document.activeElement, ready());
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
@@ -341,9 +334,7 @@ test('publish taxonomy options use the selected locale', () => {
 
 test('the original-size fallback requires an explicit confirm or decline', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const calls: string[] = [];
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
@@ -364,7 +355,7 @@ test('the original-size fallback requires an explicit confirm or decline', async
 		assert.deepEqual(calls, ['confirm', 'cancel']);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

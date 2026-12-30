@@ -9,6 +9,7 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { settle } from './helpers/async-test-control.ts';
 import { createFreesoundClientTransport } from '../src/common/editor/ui/workspace/freesound-auth-upload-client.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const RESULT = Object.freeze({
 	id: 42,
@@ -69,11 +70,10 @@ async function withPreview(run: (fixture: Readonly<{
 	hide: () => Promise<void>;
 }>) => Promise<void>) {
 	const dom = installReactTestDom();
-	const environment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = environment.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const priorAudio = globalThis.Audio;
 	const priorFetch = globalThis.fetch;
-	environment.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	const audios: PendingAudio[] = [];
 	globalThis.Audio = class extends PendingAudio {
 		constructor(source?: string) { super(source); audios.push(this); }
@@ -109,7 +109,7 @@ async function withPreview(run: (fixture: Readonly<{
 		await act(async () => root.unmount());
 		globalThis.Audio = priorAudio;
 		globalThis.fetch = priorFetch;
-		environment.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		actEnvironment.restore();
 		dom.restore();
 	}
 }

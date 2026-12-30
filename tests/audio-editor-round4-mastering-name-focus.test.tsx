@@ -10,6 +10,7 @@ import { SOUNDSCAPER_MASTERING_SEQUENCE_COPY } from '../src/common/editor/ui/sou
 import type { DocumentMasteringSequenceSnapshot } from '../src/common/editor/controller/document/document-mastering-sequence-snapshot.ts';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 function sequence(id: string, name: string): DocumentMasteringSequenceSnapshot {
 	return { id, name, sequenceId: 'main', entries: [], deliverable: true, issues: [], totalFrames: 0 };
@@ -18,9 +19,7 @@ function sequence(id: string, name: string): DocumentMasteringSequenceSnapshot {
 test('mastering name publication and Undo update the focused field without replacing it', async () => {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as HTMLElement);
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const render = async (sequences: readonly DocumentMasteringSequenceSnapshot[]) => {
 		await act(async () => { root.render(<SoundscaperMasteringSequenceEditor
 			copy={SOUNDSCAPER_MASTERING_SEQUENCE_COPY} disabled={false} sequences={sequences}
@@ -46,16 +45,14 @@ test('mastering name publication and Undo update the focused field without repla
 	} finally {
 		await act(async () => { root.unmount(); });
 		dom.restore();
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 	}
 });
 
 test('the mastering transaction restores a surviving field after its temporary disabled state', async () => {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as HTMLElement);
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	let finish: () => void = () => { throw new Error('The mastering operation has not started.'); };
 	const operation = new Promise<void>(resolve => { finish = resolve; });
 	try {
@@ -74,6 +71,6 @@ test('the mastering transaction restores a surviving field after its temporary d
 	} finally {
 		await act(async () => { root.unmount(); });
 		dom.restore();
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 	}
 });

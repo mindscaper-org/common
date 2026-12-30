@@ -13,6 +13,7 @@ import { assertPcmChannelsEqual } from './helpers/assert-pcm-samples.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('real Split, history and Scape preserve two distinct colon-bearing crossfade pairs', async context => {
 	const fixture = await createClipboardCustody(context);
@@ -29,10 +30,9 @@ test('real Split, history and Scape preserve two distinct colon-bearing crossfad
 	const historyCount = controller.getSnapshot().history.undoEntries.length;
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as HTMLElement);
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const render = async (project: typeof before, firstId: string) => {
 		const trackClips = project.clips.map(clip => {
@@ -75,6 +75,6 @@ test('real Split, history and Scape preserve two distinct colon-bearing crossfad
 	} finally {
 		await act(async () => { root.unmount(); });
 		restoreReact();
-		dom.restore(); globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		dom.restore(); actEnvironment.restore();
 	}
 });

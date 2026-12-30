@@ -12,6 +12,7 @@ import DynamicsActivityPanel, {
 } from '../src/common/editor/ui/DynamicsActivityPanel.jsx';
 import { installReactTestDom, ReactTestElement } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const READING = Object.freeze({
 	sequence: 1,
@@ -84,14 +85,13 @@ test('Audacity histories retain reduction throughout their labelled compressor a
 
 test('pausing playback retains the limiter history while realtime telemetry is unavailable', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	const priorContext = Object.getOwnPropertyDescriptor(ReactTestElement.prototype, 'getContext');
 	const frames = new Map<number, FrameRequestCallback>();
 	let nextFrame = 0;
 	let reading: typeof READING | null = READING;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	Object.defineProperty(globalThis, 'requestAnimationFrame', {
 		configurable: true,
@@ -135,7 +135,7 @@ test('pausing playback retains the limiter history while realtime telemetry is u
 		assert.equal(dom.one('[data-dynamics-activity-reduction]').textContent, '-6.0 dB');
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		actEnvironment.restore();
 		restoreReact();
 		if (priorContext) Object.defineProperty(ReactTestElement.prototype, 'getContext', priorContext);
 		else Reflect.deleteProperty(ReactTestElement.prototype, 'getContext');

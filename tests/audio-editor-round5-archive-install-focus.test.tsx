@@ -11,6 +11,7 @@ import { createNyquistArchiveStore, nyquistArchiveStore } from '../src/common/ed
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { deferred } from './helpers/async-test-control.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 (globalThis as { React: unknown }).React = React;
 const manifest = gunzipSync(readFileSync(new URL('./fixtures/nyquist-archive/manifest.json.gz', import.meta.url)));
@@ -21,8 +22,7 @@ for (const moved of [false, true]) test(`mounted archive installation ${moved ? 
 	const dom = installReactTestDom();
 	const document = dom.container.ownerDocument;
 	const root = createRoot(dom.container as unknown as HTMLElement);
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const previousFetch = globalThis.fetch;
 	const previousStore = { list: nyquistArchiveStore.list, install: nyquistArchiveStore.install,
 		remove: nyquistArchiveStore.remove, updateCatalogMetadata: nyquistArchiveStore.updateCatalogMetadata };
@@ -73,7 +73,7 @@ for (const moved of [false, true]) test(`mounted archive installation ${moved ? 
 		assert.equal(remove.hasAttribute('disabled'), false);
 		assert.equal(document.activeElement, moved ? search : remove);
 	} finally {
-		await act(async () => { root.unmount(); }); dom.restore(); globals.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		await act(async () => { root.unmount(); }); dom.restore(); restoreActEnvironment();
 		globalThis.fetch = previousFetch; Object.assign(nyquistArchiveStore, previousStore);
 	}
 });

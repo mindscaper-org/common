@@ -18,16 +18,16 @@ import { reviewedVideoProjectCustody, currentReviewedVideoProject } from './help
 import { reopenVisualAuthoringArchive } from './helpers/framescaper-visual-authoring-archive-custody.ts';
 import { mountControllerDataDom } from './helpers/controller-data-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const kind of ['visual', 'finishing'] as const) for (const focusMode of ['body', 'retained', 'deliberate'] as const) {
 	test(`production ${kind} preset removal ${focusMode === 'deliberate' ? 'preserves deliberate focus' : `recovers its picker from ${focusMode}`}`, async () => {
 		const dom = installReactTestDom();
 		const root = createRoot(dom.container as unknown as HTMLElement);
-		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
+		const actEnvironment = captureReactActEnvironment();
 		const restoreReact = captureTestProperty(globalThis, 'React');
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+		actEnvironment.enable();
 		let project: Record<string, unknown> = {
 			schemaFamily: 'framescaper', schemaVersion: 1, id: 'project', revision: 0, sampleRate: 48_000,
 			selection: { clipIds: ['picture'] }, primarySequenceId: 'sequence',
@@ -76,7 +76,7 @@ for (const kind of ['visual', 'finishing'] as const) for (const focusMode of ['b
 		} finally {
 			await act(async () => { root.unmount(); });
 			restoreReact();
-			actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+			actEnvironment.restore();
 			dom.restore();
 		}
 	});

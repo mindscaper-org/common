@@ -12,13 +12,13 @@ import { projectForRuntimeConsumers } from '../src/common/editor/project-current
 import { secondsToSampleFrame } from '../src/common/editor/timeline-time.ts';
 import { clickMidiGrid } from './helpers/midi-panel-controls.ts';
 import { installReactTestDom, ReactTestElement } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const mode of ['constant', 'musical', 'sampleLocked'] as const) for (const placement of ['origin', 'moved', 'reversed', 'stretched', 'cross rate', 'imported carrier'] as const) {
 	test(`${placement} MIDI source grid follows ${mode} project clock`, async () => {
 		const changing = mode !== 'constant';
 		const dom = installReactTestDom();
-		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const prior = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		const canvas = Object.getOwnPropertyDescriptor(ReactTestElement.prototype, 'getContext');
 		Object.defineProperty(ReactTestElement.prototype, 'getContext', { configurable: true, value: () => null });
 		const listeners = new Map<string, Set<EventListener>>();
@@ -76,7 +76,7 @@ for (const mode of ['constant', 'musical', 'sampleLocked'] as const) for (const 
 			await act(async () => root.unmount());
 			if (originalAdd) Object.defineProperty(ReactTestElement.prototype, 'addEventListener', originalAdd); else Reflect.deleteProperty(ReactTestElement.prototype, 'addEventListener');
 			if (canvas) Object.defineProperty(ReactTestElement.prototype, 'getContext', canvas); else Reflect.deleteProperty(ReactTestElement.prototype, 'getContext');
-			globals.IS_REACT_ACT_ENVIRONMENT = prior; dom.restore();
+			restoreActEnvironment(); dom.restore();
 		}
 	});
 }

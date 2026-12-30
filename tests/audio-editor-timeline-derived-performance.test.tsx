@@ -8,12 +8,11 @@ import { useTimelineTrackCounts, useTimelineFrequencyRuler, useTimelineOutputDoc
 	useTimelineTotalTrackHeight, useTimelineTimeSelection, useTimelineWaveformCacheMembership,
 	useTimelineDocumentDuration } from '../src/common/editor/ui/timeline/useTimelineViewportDerived.ts';
 import { useTimelineRulerModels } from '../src/common/editor/ui/timeline/useTimelineRulerModels.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 void test('viewport derivations retain results through unrelated React renders and invalidate relevant edits', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	let trackReads = 0;
 	let busReads = 0;
 	let heightCalls = 0;
@@ -67,6 +66,6 @@ void test('viewport derivations retain results through unrelated React renders a
 		await act(async () => root.render(<Harness revision={32} />));
 		assert.equal(durationCalls, priorDurationCalls + 1, 'switching the primary sequence invalidates fallback clip geometry');
 	} finally {
-		await act(async () => root.unmount()); actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct; dom.restore();
+		await act(async () => root.unmount()); restoreActEnvironment(); dom.restore();
 	}
 });

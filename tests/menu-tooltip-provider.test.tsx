@@ -5,14 +5,14 @@ import React, { act } from 'react';
 import { MenuTooltipProvider } from '../src/common/editor/ui/MenuTooltipProvider.tsx';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('hover explanations render rich content for disabled entries and dispose pending work', async (context) => {
 	context.mock.timers.enable({ apis: ['setTimeout'] });
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restoreMutationObserver = captureTestProperty(globalThis, 'MutationObserver');
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	Object.defineProperty(globalThis, 'MutationObserver', { configurable: true, value: class { observe() {} disconnect() {} } });
 	Object.assign(window, { innerWidth: 1024, innerHeight: 768 });
 	const listeners = new Map<string, Set<EventListenerOrEventListenerObject>>();
@@ -69,7 +69,7 @@ test('hover explanations render rich content for disabled entries and dispose pe
 		await act(async () => root.unmount());
 		context.mock.timers.reset();
 		restoreMutationObserver();
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		actEnvironment.restore();
 		dom.restore();
 	}
 });

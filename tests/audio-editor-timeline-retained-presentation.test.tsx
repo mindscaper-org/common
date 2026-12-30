@@ -9,11 +9,11 @@ import type { TrackAutomationOverlaySpanV21 } from '../src/common/editor/ui/time
 import { useVideoFilmstripCells } from '../src/common/editor/ui/timeline/video-filmstrip-cell-model.ts';
 import { useTimelineAnnotationModels } from '../src/common/editor/ui/timeline/useTimelineAnnotationModels.ts';
 import type { RuntimeTimelineAnnotationProjection } from '../src/common/editor/runtime-timeline-annotation-projection.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 void test('automation paths, authored handles, filmstrip cells and annotation timing survive unrelated React publications', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT; actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	let coordinateReads = 0; let pointReads = 0; let thumbnailReads = 0; let annotationReads = 0;
 	const samples = [{ frame: 0, value: 1, get x() { coordinateReads++; return 12; }, y: 1 }];
 	const spans: readonly TrackAutomationOverlaySpanV21[] = [{ clipId: 'clip', startFrame: 0, endFrame: 100, samples,
@@ -40,5 +40,5 @@ void test('automation paths, authored handles, filmstrip cells and annotation ti
 		assert.equal(paths, first.paths); assert.equal(points, first.points); assert.equal(cells, first.cells);
 		assert.equal(timing, '0.000 s');
 		assert.deepEqual(paths, ['M 12 1']); assert.deepEqual(cells, [{ left: 0, width: 100, title: '5.0 s', time: '0:05' }]);
-	} finally { await act(async () => root.unmount()); actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct; dom.restore(); }
+	} finally { await act(async () => root.unmount()); restoreActEnvironment(); dom.restore(); }
 });

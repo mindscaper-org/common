@@ -7,13 +7,14 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AudacityToolbarFlyoutButton } from '../src/common/editor/ui/toolbar/AudioEditorMeterControls.jsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('a meter trigger remains the toggle authority during its pointer press', async () => {
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean; React?: typeof React };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment(globals);
 	const priorReact = globals.React;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	globals.React = React;
 	const events = new EventTarget();
 	document.addEventListener = events.addEventListener.bind(events);
@@ -34,7 +35,7 @@ test('a meter trigger remains the toggle authority during its pointer press', as
 		assert.equal(dom.container.querySelector('[role="dialog"]'), null);
 	} finally {
 		await act(async () => root.unmount());
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		actEnvironment.restore();
 		globals.React = priorReact;
 		dom.restore();
 	}

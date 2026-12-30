@@ -5,6 +5,7 @@ import test from 'node:test';
 import React, { act } from 'react';
 import AudioEditorResizableSurface from '../src/common/editor/ui/AudioEditorResizableSurface.jsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const ResizableSurface = AudioEditorResizableSurface as React.ComponentType<{
 	readonly style: React.CSSProperties;
@@ -14,9 +15,7 @@ const ResizableSurface = AudioEditorResizableSurface as React.ComponentType<{
 for (const modifier of ['ctrlKey', 'metaKey', 'altKey', 'defaultPrevented']) {
 	test(`modal resize preserves geometry for ${modifier} while plain arrows work`, async () => {
 		const dom = installReactTestDom();
-		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-		globals.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		Object.assign(window, { innerWidth: 1200, innerHeight: 900 });
 		const { createRoot } = await import('react-dom/client');
 		const root = createRoot(dom.container as unknown as Element);
@@ -41,7 +40,7 @@ for (const modifier of ['ctrlKey', 'metaKey', 'altKey', 'defaultPrevented']) {
 			assert.equal(Reflect.get(surface.style, 'height'), '384px');
 		} finally {
 			await act(async () => root.unmount());
-			globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+			restoreActEnvironment();
 			dom.restore();
 		}
 	});

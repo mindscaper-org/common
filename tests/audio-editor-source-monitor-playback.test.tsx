@@ -8,14 +8,13 @@ import { createSourceMonitorService } from '../src/common/editor/controller/clip
 import SourceMonitorPanel from '../src/common/editor/ui/workspace/SourceMonitorPanel.jsx';
 import { stoppedSourceMonitorTelemetry } from './helpers/source-monitor-telemetry-fixture.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 Reflect.set(globalThis, 'React', React);
 
 test('source playback publishes its live clock before mark, step, and ending, preserving exact stopped marks', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	let frame = 7;
@@ -60,15 +59,13 @@ test('source playback publishes its live clock before mark, step, and ending, pr
 	} finally {
 		await act(async () => { root.unmount(); });
 		dom.restore();
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 	}
 });
 
 test('opening a different source clears playback before positioning its stopped media', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	let sourceId = 'first';
@@ -93,15 +90,13 @@ test('opening a different source clears playback before positioning its stopped 
 	} finally {
 		await act(async () => { root.unmount(); });
 		dom.restore();
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 	}
 });
 
 test('detaching a source monitor publishes only the current playback session clock', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const project = { id: 'editor', sources: [{ id: 'camera', kind: 'video', frameRate: { num: 25, den: 1 }, sourceFrameCount: 150 }] };
@@ -130,15 +125,13 @@ test('detaching a source monitor publishes only the current playback session clo
 	} finally {
 		await act(async () => { root.unmount(); });
 		dom.restore();
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 	}
 });
 
 test('Match frame reopening the current source cancels playback but ordinary marks leave it playing', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	let openRevision = 1;
@@ -175,15 +168,13 @@ test('Match frame reopening the current source cancels playback but ordinary mar
 	} finally {
 		await act(async () => { root.unmount(); });
 		dom.restore();
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 	}
 });
 
 test('a queued playback clock cannot overwrite a same-source Match frame session before React commits', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	let openRevision = 1, mediaSeconds = 0;
@@ -216,15 +207,13 @@ test('a queued playback clock cannot overwrite a same-source Match frame session
 		assert.deepEqual(published, [0.48], 'A fresh playback session retains normal clock publication.');
 	} finally {
 		await act(async () => { root.unmount(); });
-		dom.restore(); actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		dom.restore(); restoreActEnvironment();
 	}
 });
 
 test('a newly committed clock handler cannot adopt the previous playback session before passive effects stop it', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	let openRevision = 1, mediaSeconds = 0, pauses = 0, dispatched = 0;
@@ -268,6 +257,6 @@ test('a newly committed clock handler cannot adopt the previous playback session
 		assert.deepEqual(published, [0.48], 'A newly started playback owns the replacement session clock.');
 	} finally {
 		await act(async () => { root.unmount(); });
-		dom.restore(); actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		dom.restore(); restoreActEnvironment();
 	}
 });

@@ -10,6 +10,7 @@ import { MUSICAL_TIMELINE_COPY_BY_LOCALE } from '../src/common/i18n/musical-time
 import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 interface Harness {
 	readonly dom: ReturnType<typeof installReactTestDom>;
@@ -22,9 +23,7 @@ async function withToolbar(body: (harness: Harness) => Promise<void>, blocked = 
 	const dom = installReactTestDom();
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const createElement = dom.container.ownerDocument.createElement.bind(dom.container.ownerDocument);
 	dom.container.ownerDocument.createElement = (tagName: string) => {
 		const element = createElement(tagName);
@@ -87,7 +86,7 @@ async function withToolbar(body: (harness: Harness) => Promise<void>, blocked = 
 	try { await render(); await body({ dom, commits, render, setDenominator: async value => { replaceDenominator(value); await render(); } }); }
 	finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		restoreReact();
 		if (previousReset) Object.defineProperty(elementPrototype, 'reset', previousReset);
 		else Reflect.deleteProperty(elementPrototype, 'reset');

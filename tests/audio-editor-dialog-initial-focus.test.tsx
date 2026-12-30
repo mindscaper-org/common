@@ -6,6 +6,7 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import AudioEditorDialogShell from '../src/common/editor/ui/AudioEditorDialogShell.tsx';
 import { installReactTestDom, ReactTestElement } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 interface DialogFixture {
 	readonly opener: ReactTestElement;
@@ -29,9 +30,7 @@ async function withDialog(
 			return selector === ':disabled' ? this.disabled : this.closest(selector) === this;
 		},
 	});
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const frames = new Map<number, FrameRequestCallback>();
 	let nextFrame = 0;
 	context.mock.method(globalThis, 'requestAnimationFrame', (callback: FrameRequestCallback) => {
@@ -79,7 +78,7 @@ async function withDialog(
 		if (previousMatches) Object.defineProperty(ReactTestElement.prototype, 'matches', previousMatches);
 		else Reflect.deleteProperty(ReactTestElement.prototype, 'matches');
 		dom.restore();
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 	}
 }
 

@@ -13,6 +13,7 @@ import { ordinaryOggOpusFixture } from './helpers/ordinary-ogg-opus-fixture.ts';
 import { createFixture, deferred } from './audio-editor-project-import-service-fixture.ts';
 import { createProjectImportService } from './helpers/project-import-runtime-fixture.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const pendingOriginal of [false, true]) {
 	test(`Freesound preview fallback stays with its original project when original response pending=${pendingOriginal}`, async () => {
@@ -50,8 +51,7 @@ for (const pendingOriginal of [false, true]) {
 			throw new Error(`Unexpected local fixture path ${path}`);
 		}, openAuthorization() {} };
 		const dom = installReactTestDom();
-		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT; actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		const { createRoot } = await import('react-dom/client');
 		const root = createRoot(dom.container as unknown as Element);
 		const render = () => <FreesoundPanelContainer controller={controller} copy={ENGLISH_COPY}
@@ -81,7 +81,7 @@ for (const pendingOriginal of [false, true]) {
 			original.resolve(); await flush();
 			await act(async () => { await Promise.allSettled(importWork); });
 			await act(async () => root.unmount());
-			globalThis.fetch = priorFetch; actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct; dom.restore();
+			globalThis.fetch = priorFetch; restoreActEnvironment(); dom.restore();
 		}
 	});
 }

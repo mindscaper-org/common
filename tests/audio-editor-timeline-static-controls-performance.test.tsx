@@ -11,10 +11,10 @@ import type { TrackAutomationTargetV21 } from '../src/common/editor/track-automa
 import { createAudioTrackRowClipViewModels } from '../src/common/editor/ui/timeline/audio-track-row-view-model.js';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 void test('ruler child elements and automation target groups stay retained when controls receive unrelated updates', async () => {
-	const dom = installReactTestDom(); const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT; actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const dom = installReactTestDom(); const restoreActEnvironment = enableReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	let groupReads = 0; let children: unknown;
@@ -38,7 +38,7 @@ void test('ruler child elements and automation target groups stay retained when 
 		assert.equal(children, first, 'exact React element reuse prevents child rulers from rendering again');
 		assert.equal(groupReads, reads, 'target grouping performs zero repeated group-label reads');
 	} finally {
-		await act(async () => root.unmount()); actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		await act(async () => root.unmount()); restoreActEnvironment();
 		restoreReact();
 		dom.restore();
 	}

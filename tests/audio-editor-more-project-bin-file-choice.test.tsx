@@ -12,6 +12,7 @@ import { findMenuItem } from './helpers/application-menu-fixture.ts';
 import { deferred, deferred as createTestDeferred } from './helpers/async-test-control.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 interface FixtureMenuItem {
 	readonly id?: string;
@@ -37,8 +38,7 @@ for (const sameId of [false, true]) for (const kind of ['audio', 'video'] as con
 		const dom = installReactTestDom();
 		const restoreReact = captureTestProperty(globalThis, 'React');
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const priorAct = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		let project = { id: 'project-a', revision: 0, tracks: [], clips: [], sources: [], projectBin: { clips: [] } };
 		const imported: string[] = [], released: unknown[] = [];
 		let generation = 1;
@@ -94,7 +94,7 @@ for (const sameId of [false, true]) for (const kind of ['audio', 'video'] as con
 			assert.deepEqual(imported, []);
 			assert.deepEqual(released, [{ locatorId: 'chosen-locator', locatorRevision: 'chosen-revision' }]);
 		} finally {
-			await act(async () => root.unmount()); globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+			await act(async () => root.unmount()); restoreActEnvironment();
 			restoreReact();
 			dom.restore();
 		}
@@ -105,8 +105,7 @@ for (const sameId of [false, true]) test(`MP36: a replacement picker cannot targ
 	const dom = installReactTestDom();
 	const restorePriorReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	Object.assign(globalThis.window, { getComputedStyle: () => ({ display: '', visibility: '' }) });
 	const clip = { id: 'shared-clip', kind: 'audio', sourceId: 'source', title: 'Recording', durationFrames: 8,
 		sourceDurationFrames: 8, sourceStartFrame: 0 };
@@ -145,7 +144,7 @@ for (const sameId of [false, true]) test(`MP36: a replacement picker cannot targ
 		});
 		assert.deepEqual(prepared, []);
 	} finally {
-		await act(async () => root.unmount()); globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		await act(async () => root.unmount()); restoreActEnvironment();
 		restorePriorReact();
 		dom.restore();
 	}
@@ -153,8 +152,7 @@ for (const sameId of [false, true]) test(`MP36: a replacement picker cannot targ
 
 for (const phase of ['preparing', 'awaiting review'] as const) test(`workspace retires a replacement ${phase} after a same-ID project activation`, async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const prepared = deferred<{ token: string; requiresChoice: boolean; shortenedClipIds: readonly string[] }>();
@@ -192,6 +190,6 @@ for (const phase of ['preparing', 'awaiting review'] as const) test(`workspace r
 		assert.deepEqual(cancelled, ['staged']);
 		assert.deepEqual(applied, []);
 	} finally {
-		await act(async () => root.unmount()); globals.IS_REACT_ACT_ENVIRONMENT = priorAct; dom.restore();
+		await act(async () => root.unmount()); restoreActEnvironment(); dom.restore();
 	}
 });

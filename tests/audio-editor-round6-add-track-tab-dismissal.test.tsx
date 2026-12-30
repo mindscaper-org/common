@@ -8,6 +8,7 @@ import { ContainerAddTrackFlyout } from '../src/common/editor/ui/timeline/Timeli
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const target of ['inside', 'outside'] as const) for (const shiftKey of [false, true]) {
 	test(`Add track Tab preserves the browser origin: ${target}, Shift ${shiftKey}`, async context => {
@@ -15,9 +16,7 @@ for (const target of ['inside', 'outside'] as const) for (const shiftKey of [fal
 		const dom = installReactTestDom();
 		const restoreReact = captureTestProperty(globalThis, 'React');
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		const listeners = new Set<EventListenerOrEventListenerObject>();
 		const owner = dom.container.ownerDocument as unknown as Document;
 		owner.addEventListener = (type: string, listener: EventListenerOrEventListenerObject | null) => { if (type === 'keydown' && listener) listeners.add(listener); };
@@ -58,7 +57,7 @@ for (const target of ['inside', 'outside'] as const) for (const shiftKey of [fal
 		} finally {
 			await act(async () => { root.unmount(); });
 			context.mock.timers.reset();
-			actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+			restoreActEnvironment();
 			restoreReact();
 			dom.restore();
 		}

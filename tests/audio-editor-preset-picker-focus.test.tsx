@@ -8,14 +8,14 @@ import EffectPresetBar from '../src/common/editor/ui/inspector/EffectPresetBar.j
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('preset import gives the picker a surviving focus return target before removing its menu', async () => {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as HTMLElement);
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	try {
 		await act(async () => { root.render(<EffectPresetBar copy={ENGLISH_COPY} presets={[]}
@@ -39,7 +39,7 @@ test('preset import gives the picker a surviving focus return target before remo
 	} finally {
 		await act(async () => { root.unmount(); });
 		restoreReact();
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		actEnvironment.restore();
 		dom.restore();
 	}
 });

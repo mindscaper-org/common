@@ -7,11 +7,11 @@ import { createRoot } from 'react-dom/client';
 import { EnvelopeInteractionLayer, type EnvelopePoint } from '../vendor/audacity-design-system/components/src/EnvelopeInteractionLayer/EnvelopeInteractionLayer.tsx';
 import { projectTimelineEnvelopeDesignPoints } from '../src/common/editor/ui/timeline/envelope-design-projection.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 void test('the production envelope editor copies frozen display points during drag and Escape', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const document = dom.container.ownerDocument as unknown as Document;
 	const listeners = new Map<string, Set<EventListenerOrEventListenerObject>>();
 	document.addEventListener = (type: string, listener: EventListenerOrEventListenerObject | null) => {
@@ -44,7 +44,7 @@ void test('the production envelope editor copies frozen display points during dr
 		assert.equal(updates.length, 2); assert.notEqual(updates[1], original);
 		assert.deepEqual(updates[1], original, 'Escape publishes its own snapshot without mutating retained display points');
 	} finally {
-		await act(async () => root.unmount()); dom.restore(); globals.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		await act(async () => root.unmount()); dom.restore(); restoreActEnvironment();
 		assert.equal(listeners.get('mousemove')?.size ?? 0, 0); assert.equal(listeners.get('keydown')?.size ?? 0, 0);
 	}
 });

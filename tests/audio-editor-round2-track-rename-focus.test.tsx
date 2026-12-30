@@ -6,13 +6,14 @@ import React, { act, useState } from 'react';
 import { TrackNameEditor } from '../src/common/editor/ui/timeline/TrackControls.jsx';
 import { installReactTestDom, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const key of ['Enter', 'Escape']) test(`${key} closes inline track rename without losing track-control focus`, async () => {
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean; React?: typeof React };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment(globals);
 	const restoreReact = captureTestProperty(globalThis, 'React');
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	globals.React = React;
 	Object.defineProperty(ReactTestElement.prototype, 'select', { configurable: true, value() {} });
 	const { createRoot } = await import('react-dom/client');
@@ -39,7 +40,7 @@ for (const key of ['Enter', 'Escape']) test(`${key} closes inline track rename w
 	} finally {
 		await act(async () => root.unmount());
 		Reflect.deleteProperty(ReactTestElement.prototype, 'select');
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		actEnvironment.restore();
 		restoreReact();
 		dom.restore();
 	}

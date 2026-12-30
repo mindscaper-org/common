@@ -10,12 +10,11 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { deferred } from './helpers/async-test-control.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const count of [1, 2]) test(`removing warp marker ${count} hands focus to the surviving marker action or Add marker`, async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const removal = deferred<unknown>();
 	const calls: number[] = [];
 	const controller = { actions: { audioWarp: {
@@ -54,7 +53,7 @@ for (const count of [1, 2]) test(`removing warp marker ${count} hands focus to t
 		removal.resolve(undefined);
 		await act(async () => { root.unmount(); });
 		dom.restore();
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 	}
 });
 

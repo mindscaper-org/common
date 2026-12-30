@@ -10,14 +10,14 @@ import type { LocalModelManagerSnapshot } from '../src/common/editor/ui/local-mo
 import type { LocalModelManagerModel } from '../src/common/editor/ui/local-model-manager-bridge.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('keyboard model removal continues on the replacement Install action', async () => {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as Element);
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const installed: LocalModelManagerModel = { modelId: 'deepfilternet3', version: '3.0.0',
 		task: 'speech-enhancement', availability: 'installed', downloadBytes: 4096,
@@ -45,7 +45,7 @@ test('keyboard model removal continues on the replacement Install action', async
 		assert.equal(dom.container.ownerDocument.activeElement, install, 'the surviving row action receives focus');
 	} finally {
 		await act(async () => root.unmount());
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		actEnvironment.restore();
 		restoreReact();
 		dom.restore();
 	}

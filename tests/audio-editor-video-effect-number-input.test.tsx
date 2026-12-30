@@ -5,12 +5,11 @@ import test from 'node:test';
 import React, { act } from 'react';
 import VideoEffectNumberInput from '../src/common/editor/ui/inspector/VideoEffectNumberInput.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('video effect numeric drafts retain prefixes through live preview and cancel to the original value', async () => {
 	const dom = installReactTestDom();
-	const global = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const prior = global.IS_REACT_ACT_ENVIRONMENT;
-	global.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	let current = 0, commits = 0;
@@ -45,7 +44,7 @@ test('video effect numeric drafts retain prefixes through live preview and cance
 		assert.equal(current, 1);
 	} finally {
 		await act(async () => root.unmount());
-		global.IS_REACT_ACT_ENVIRONMENT = prior;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

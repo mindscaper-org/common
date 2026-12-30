@@ -9,6 +9,7 @@ import { createCurrentAudioEditorProject } from '../src/common/editor/project-cu
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 interface Move { readonly panelId: string; readonly kind: string; readonly targetPanelId: string }
 async function mountedGroup(
@@ -20,9 +21,7 @@ async function mountedGroup(
 	view.getComputedStyle = () => ({ direction });
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const moves: Move[] = [];
 	const groups = (groupIndex === 0 ? ['history', 'markers', 'labels'] : ['markers', 'history', 'labels']).map(id => ({
 		id, activePanelId: id, entries: [[id, { size: 200 }]],
@@ -42,7 +41,7 @@ async function mountedGroup(
 		await run(dom.one('[data-workspace-panel-drag-handle="history"]'), moves);
 	} finally {
 		await act(async () => { root.unmount(); });
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		restoreReact();
 		dom.restore();
 	}

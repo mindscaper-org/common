@@ -8,13 +8,14 @@ import { createPortal } from 'react-dom';
 
 import WorkspaceChromeDrawer from '../src/common/editor/ui/workspace/WorkspaceChromeDrawer.jsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('the compact chrome drawer retains its own portalled popup and closes for outside focus', async () => {
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean; React?: typeof React };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment(globals);
 	const priorReact = globals.React;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	globals.React = React;
 	const root = createRoot(dom.container as unknown as Element);
 	const portal = dom.container.ownerDocument.createElement('div');
@@ -41,7 +42,7 @@ test('the compact chrome drawer retains its own portalled popup and closes for o
 	} finally {
 		await act(async () => root.unmount());
 		portal.parentNode?.removeChild(portal);
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		actEnvironment.restore();
 		globals.React = priorReact;
 		dom.restore();
 	}
@@ -50,9 +51,9 @@ test('the compact chrome drawer retains its own portalled popup and closes for o
 test('Escape within a drawer-owned popup leaves its opener available until the popup closes', async () => {
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean; React?: typeof React };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment(globals);
 	const priorReact = globals.React;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	globals.React = React;
 	const events = new EventTarget();
 	document.addEventListener = events.addEventListener.bind(events);
@@ -90,7 +91,7 @@ test('Escape within a drawer-owned popup leaves its opener available until the p
 	} finally {
 		await act(async () => root.unmount());
 		portal.parentNode?.removeChild(portal);
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		actEnvironment.restore();
 		globals.React = priorReact;
 		dom.restore();
 	}

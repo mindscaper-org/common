@@ -7,12 +7,11 @@ import React, { act } from 'react';
 import EditorHelpTooltip from '../src/common/editor/ui/EditorHelpTooltip.tsx';
 import { withinHelpTooltipPointerPath } from '../src/common/editor/ui/help-tooltip-pointer-path.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('help can be hovered across its gap and is dismissed once the pointer leaves its reading path', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	try {
@@ -30,7 +29,7 @@ test('help can be hovered across its gap and is dismissed once the pointer leave
 		assert.equal(dom.find('[role="tooltip"]'), null, 'leaving the reading path still dismisses hover help');
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

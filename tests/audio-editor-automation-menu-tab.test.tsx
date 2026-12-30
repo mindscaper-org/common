@@ -7,12 +7,11 @@ import { createRoot } from 'react-dom/client';
 import { stripParameterDescriptor } from '../src/common/editor/effect-parameter-descriptors.ts';
 import { TrackAutomationCurveMenu } from '../src/common/editor/ui/timeline/TrackAutomationCurveMenu.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const shiftKey of [false, true]) test(`automation menu dismisses for ${shiftKey ? 'Shift+Tab' : 'Tab'} while allowing native navigation`, async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const prior = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	const anchor = dom.container.ownerDocument.createElementNS('http://www.w3.org/2000/svg', 'path');
 	anchor.setAttribute('tabindex', '0');
@@ -41,7 +40,7 @@ for (const shiftKey of [false, true]) test(`automation menu dismisses for ${shif
 	} finally {
 		await act(async () => root.unmount());
 		anchor.parentNode?.removeChild(anchor);
-		globals.IS_REACT_ACT_ENVIRONMENT = prior;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

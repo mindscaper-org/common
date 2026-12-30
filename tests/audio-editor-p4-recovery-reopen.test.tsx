@@ -8,14 +8,13 @@ import ProjectRecoveryDialog from '../src/common/editor/ui/dialogs/ProjectRecove
 import { PROJECT_RECOVERY_COPY_BY_LOCALE } from '../src/common/i18n/editor-project-recovery-copy.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const outcome of ['success', 'failure'] as const) {
 	test(`dismissed Recovery ${outcome} leaves the reopened instance and its reviewed candidate intact`, async () => {
 		const dom = installReactTestDom();
 		const root = createRoot(dom.container as unknown as Element);
-		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const previous = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		const { promise: pending, resolve, reject } = createTestDeferred<void>();
 		const inspection = { projectId: 'original', title: 'Original', candidates: [{
 			key: 'current', kind: 'current' as const, revision: 1, status: 'usable' as const, changes: [], error: null,
@@ -58,7 +57,7 @@ for (const outcome of ['success', 'failure'] as const) {
 		} finally {
 			resolve(); await pending.catch(() => undefined);
 			await act(async () => root.unmount());
-			actGlobal.IS_REACT_ACT_ENVIRONMENT = previous; dom.restore();
+			restoreActEnvironment(); dom.restore();
 		}
 	});
 }

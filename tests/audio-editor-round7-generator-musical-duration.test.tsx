@@ -13,6 +13,7 @@ import { createMusicalDurationTimeCodeMap, createMusicalTimeCodeMap,
 	type MusicalTimeCodeProject } from '../src/common/editor/ui/time-code-musical-map.ts';
 import { secondsToSampleFrame } from '../src/common/editor/timeline-time.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('native generator Duration bar editing measures from the insertion playhead after a tempo change', async () => {
 	const dom = installReactTestDom();
@@ -20,9 +21,7 @@ test('native generator Duration bar editing measures from the insertion playhead
 	const restoreMutationObserver = captureTestProperty(globalThis, 'MutationObserver');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	Object.defineProperty(globalThis, 'MutationObserver', { configurable: true, value: class { observe() {} disconnect() {} } });
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	const keys = new Set<EventListenerOrEventListenerObject>();
 	document.addEventListener = (kind: string, listener: EventListenerOrEventListenerObject | null) => { if (kind === 'keydown' && listener) keys.add(listener); };
@@ -75,7 +74,7 @@ test('native generator Duration bar editing measures from the insertion playhead
 		}
 	} finally {
 		await act(async () => { root.unmount(); });
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		restoreReact();
 		restoreMutationObserver();
 		dom.restore();

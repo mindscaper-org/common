@@ -7,14 +7,14 @@ import FilterCurveEqEditor from '../src/common/editor/ui/inspector/FilterCurveEq
 import type { FilterCurvePoint } from '../src/common/editor/audacity-effects/filter-curve.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('EQ points leave modified commands available and retain plain and Shift point editing', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const commits: Array<readonly FilterCurvePoint[]> = [];
@@ -43,7 +43,7 @@ test('EQ points leave modified commands available and retain plain and Shift poi
 		assert.deepEqual(commits, [[{ frequency: 100, gain: 0.1 }], [{ frequency: 100, gain: -1 }], []]);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		actEnvironment.restore();
 		restoreReact();
 		dom.restore();
 	}

@@ -10,6 +10,7 @@ import { normalizeVideoGeneratorClipV1, normalizeVideoGeneratorSourceV1,
 	type VideoGeneratorDocumentV1 } from '../src/common/editor/video-visual-model-v24.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const cases: readonly { generator: VideoGeneratorDocumentV1; selector: string;
 	draft: string; expected: number; field: string }[] = [
@@ -31,10 +32,9 @@ for (const fixture of cases) {
 	test(`Visual Inspector ${fixture.field} retains a native numeric draft until Apply`, async () => {
 		const dom = installReactTestDom();
 		const root = createRoot(dom.container as unknown as Element);
-		const scope = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const priorAct = scope.IS_REACT_ACT_ENVIRONMENT;
+		const actEnvironment = captureReactActEnvironment();
 		const restoreReact = captureTestProperty(globalThis, 'React');
-		scope.IS_REACT_ACT_ENVIRONMENT = true;
+		actEnvironment.enable();
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 		const commits: unknown[] = [];
 		try {
@@ -65,7 +65,7 @@ for (const fixture of cases) {
 				?.source?.generator[fixture.field], fixture.expected);
 		} finally {
 			await act(async () => root.unmount());
-			scope.IS_REACT_ACT_ENVIRONMENT = priorAct;
+			actEnvironment.restore();
 			restoreReact();
 			dom.restore();
 		}

@@ -6,14 +6,13 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MixerFader } from '../vendor/audacity-design-system/components/src/MixerFader/MixerFader.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const modified of [true, false]) {
 	test(`mixer fader ${modified ? 'preserves command chords without changing gain' : 'retains complete plain keyboard gestures'}`, async () => {
 		const dom = installReactTestDom();
 		const root = createRoot(dom.container as unknown as HTMLElement);
-		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		const events: [string, number][] = [];
 		try {
 			await act(async () => { root.render(<MixerFader value={50} min={0} max={100} ariaLabel="Volume"
@@ -34,7 +33,7 @@ for (const modified of [true, false]) {
 			}
 		} finally {
 			await act(async () => { root.unmount(); });
-			dom.restore(); actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+			dom.restore(); restoreActEnvironment();
 		}
 	});
 }

@@ -5,15 +5,15 @@ import test from 'node:test';
 import React, { act } from 'react';
 import { useParametricEqSpectrum } from '../src/common/editor/ui/useParametricEqSpectrum.ts';
 import { installReactTestDom, ReactTestElement } from './helpers/react-test-dom.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 async function draw(bin: number, nativeRate: number, width = 800, peakDb = -12): Promise<readonly (readonly [number, number])[]> {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const priorReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
 	const priorContext = Object.getOwnPropertyDescriptor(ReactTestElement.prototype, 'getContext');
 	const priorRect = Object.getOwnPropertyDescriptor(ReactTestElement.prototype, 'getBoundingClientRect');
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const points: Array<readonly [number, number]> = [];
 	const context = { clearRect() { points.length = 0; }, beginPath() {}, moveTo() {}, closePath() {}, fill() {},
@@ -39,7 +39,7 @@ async function draw(bin: number, nativeRate: number, width = 800, peakDb = -12):
 		const frame = frames.shift(); assert.ok(frame); await act(async () => frame(40));
 		return [...points];
 	} finally {
-		await act(async () => root.unmount()); actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		await act(async () => root.unmount()); actEnvironment.restore();
 		for (const [target, key, descriptor] of [
 			[globalThis, 'React', priorReact], [ReactTestElement.prototype, 'getContext', priorContext],
 			[ReactTestElement.prototype, 'getBoundingClientRect', priorRect],

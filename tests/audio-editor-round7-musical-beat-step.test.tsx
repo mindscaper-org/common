@@ -10,6 +10,7 @@ import { createMusicalTimeCodeMap, createMusicalDurationTimeCodeMap,
 	type MusicalTimeCodeProject } from '../src/common/editor/ui/time-code-musical-map.ts';
 import { secondsToSampleFrame } from '../src/common/editor/timeline-time.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const mode of ['musical', 'sampleLocked'] as const) test(`native beat stepping crosses back through a ${mode} bar with a changed meter`, async () => {
 	const project: MusicalTimeCodeProject = { sampleRate: 48000,
@@ -18,9 +19,7 @@ for (const mode of ['musical', 'sampleLocked'] as const) test(`native beat stepp
 		signatureMap: { events: [{ bar: 0, numerator: 4, denominator: 4 }, { bar: 1, numerator: 3, denominator: 8 }] },
 	};
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const keys = new Set<EventListenerOrEventListenerObject>();
 	document.addEventListener = (kind: string, listener: EventListenerOrEventListenerObject | null) => { if (kind === 'keydown' && listener) keys.add(listener); };
 	document.removeEventListener = (kind: string, listener: EventListenerOrEventListenerObject | null) => { if (kind === 'keydown' && listener) keys.delete(listener); };
@@ -87,7 +86,7 @@ for (const mode of ['musical', 'sampleLocked'] as const) test(`native beat stepp
 		assert.equal(current, 3, 'a two-digit meter still crosses backward from its padded beat01');
 	} finally {
 		await act(async () => { root.unmount(); });
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

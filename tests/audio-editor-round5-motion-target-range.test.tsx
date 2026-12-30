@@ -8,15 +8,15 @@ import FramescaperFinishingDialog from '../src/common/editor/ui/dialogs/Framesca
 import { bindFramescaperMotionAnalysisActionsFinishing } from '../src/framescaper/editor-motion-analysis-actions-finishing.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('a tracking target appearing in the mounted finishing dialog initializes its native range', async () => {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as HTMLElement);
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	const source = { id: 'camera', kind: 'video', frameRate: { num: 15, den: 1 }, sourceFrameCount: 32,
 		timingDecision: { mode: 'conform-cfr-at-ingest', rate: { num: 15, den: 1 } } };
 	const target = { stackId: 'tracking', sourceId: source.id, sourceName: 'camera.webm', startFrame: 0,
@@ -50,6 +50,6 @@ test('a tracking target appearing in the mounted finishing dialog initializes it
 	} finally {
 		await act(async () => { root.unmount(); });
 		restoreReact();
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct; dom.restore();
+		actEnvironment.restore(); dom.restore();
 	}
 });

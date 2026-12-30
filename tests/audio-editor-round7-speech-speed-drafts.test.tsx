@@ -8,13 +8,12 @@ import { createRoot } from 'react-dom/client';
 import TextToSpeechDialog from '../src/common/editor/ui/dialogs/TextToSpeechDialog.tsx';
 import type { TextToSpeechPort, TextToSpeechRequest } from '../src/common/editor/ui/text-to-speech-port.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('Text to Speech preserves a fractional speed draft and generates with the completed value', async () => {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as Element);
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const requests: TextToSpeechRequest[] = [];
 	const port: TextToSpeechPort = {
 		load: async () => ({ installed: true, voices: [{ id: 'af_heart', label: 'af_heart', language: 'a' }],
@@ -42,7 +41,7 @@ test('Text to Speech preserves a fractional speed draft and generates with the c
 		assert.equal(speed.value, '0.75', 'invalid completed speed restores the last accepted value');
 	} finally {
 		await act(async () => root.unmount());
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

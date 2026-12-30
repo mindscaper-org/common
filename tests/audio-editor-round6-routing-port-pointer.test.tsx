@@ -8,13 +8,12 @@ import { createDefaultMixerGraphV21 } from '../src/common/editor/mixer-graph-v21
 import SoundscaperRoutingGraphView, { type SoundscaperRoutingGraphCommit } from '../src/common/editor/ui/workspace/SoundscaperRoutingGraphView.tsx';
 import { SOUNDSCAPER_ROUTING_GRAPH_COPY } from '../src/common/editor/ui/workspace/soundscaper-routing-graph-copy.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const [down, up] of [[0, 0], [2, 2], [1, 1], [0, 2], [0, 1]]) {
 	test(`routing connection pointer ${down}/${up} requires primary admission`, async () => {
 		const dom = installReactTestDom();
-		const environment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const priorAct = environment.IS_REACT_ACT_ENVIRONMENT;
-		environment.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		const root = createRoot(dom.container as unknown as Element);
 		const project = { schemaVersion: 21, masterChannels: 2, master: { effects: [] },
 			tracks: [{ id: 'voice', type: 'audio', name: 'Voice', channelCount: 2, effects: [] }],
@@ -38,7 +37,7 @@ for (const [down, up] of [[0, 0], [2, 2], [1, 1], [0, 2], [0, 1]]) {
 			}
 		} finally {
 			await act(async () => root.unmount());
-			environment.IS_REACT_ACT_ENVIRONMENT = priorAct;
+			restoreActEnvironment();
 			dom.restore();
 		}
 	});

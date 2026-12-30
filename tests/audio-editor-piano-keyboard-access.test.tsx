@@ -7,11 +7,11 @@ import { createRoot } from 'react-dom/client';
 import { PianoKeyboard } from '../vendor/audacity-design-system/components/src/PianoRoll/PianoKeyboard.tsx';
 import { AccessibilityProfileProvider } from '../vendor/audacity-design-system/components/src/contexts/AccessibilityProfileContext.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('piano preview keys expose names and one roving keyboard stop with semitone navigation', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	Object.defineProperty(window, 'getComputedStyle', { configurable: true, value: () => ({ display: '', visibility: '' }) });
 	const pitches: number[] = [];
 	const root = createRoot(dom.container as unknown as Element);
@@ -30,6 +30,6 @@ test('piano preview keys expose names and one roving keyboard stop with semitone
 		assert.deepEqual(pitches, [61]);
 	} finally {
 		await act(async () => root.unmount());
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct; dom.restore();
+		restoreActEnvironment(); dom.restore();
 	}
 });

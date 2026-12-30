@@ -6,13 +6,14 @@ import React, { act } from 'react';
 import { SpectralSelectionOverlay } from '../src/common/editor/ui/timeline/SpectralSelectionOverlay.jsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('existing spectral band cancellation restores its draft and cannot publish on release', async () => {
 	const dom = installReactTestDom();
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean; React?: typeof React };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment(globals);
 	const restoreReact = captureTestProperty(globalThis, 'React');
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	globals.React = React;
 	const owner = dom.container.ownerDocument.defaultView as Window;
 	const callbacks = new Set<EventListenerOrEventListenerObject>();
@@ -50,7 +51,7 @@ test('existing spectral band cancellation restores its draft and cannot publish 
 	} finally {
 		await act(async () => root.unmount());
 		assert.equal(callbacks.size, 0);
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		actEnvironment.restore();
 		restoreReact();
 		dom.restore();
 	}

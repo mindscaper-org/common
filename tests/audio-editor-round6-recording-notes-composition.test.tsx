@@ -7,15 +7,14 @@ import { createRoot } from 'react-dom/client';
 import RecordingNotesPanel from '../src/common/editor/ui/workspace/RecordingNotesPanel.tsx';
 import { WORKSPACE_LAYOUT_COPY_BY_LOCALE } from '../src/common/i18n/workspace-layout-copy.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const [key, ctrlKey, metaKey, expected] of [
 	['b', true, false, '**とう**'], ['i', false, true, '*とう*'],
 ] as const) {
 	for (const composing of [false, true]) test(`notes ${key} formatting ${composing ? 'releases native composition' : 'keeps ordinary completion'}`, async () => {
 		const dom = installReactTestDom();
-		const environment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const priorAct = environment.IS_REACT_ACT_ENVIRONMENT;
-		environment.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		const root = createRoot(dom.container as unknown as Element);
 		let value = 'とう';
 		const updates: string[] = [];
@@ -44,7 +43,7 @@ for (const [key, ctrlKey, metaKey, expected] of [
 			assert.equal(dom.one('[data-recording-notes-editor]'), textarea);
 		} finally {
 			await act(async () => root.unmount());
-			environment.IS_REACT_ACT_ENVIRONMENT = priorAct;
+			restoreActEnvironment();
 			dom.restore();
 		}
 	});

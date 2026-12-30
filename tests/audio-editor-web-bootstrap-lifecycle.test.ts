@@ -13,6 +13,7 @@ import type { MonoConversionConfirmation } from
 	'../src/common/editor/ui/dialogs/mono-conversion-confirmation.ts';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 function deferred<T>() {
 	return createTestDeferred<T>();
@@ -272,9 +273,7 @@ test('unmount reports storage cleanup failure even when localized copy never set
 	const events: string[] = [];
 	const closeFailure = new Error('storage close failed');
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const lifecycle = createAudioEditorWebRuntimeLifecycle({
@@ -315,7 +314,7 @@ test('unmount reports storage cleanup failure even when localized copy never set
 		for (let attempt = 0; attempt < 20 && events.length < 3; attempt += 1) await delay(1);
 		assert.deepEqual(events, ['storage-start', 'storage-close', 'cleanup-reported']);
 	} finally {
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
@@ -323,9 +322,7 @@ test('unmount reports storage cleanup failure even when localized copy never set
 test('returning to a locale waits for its new startup rather than showing disposed or failed state', async () => {
 	for (const firstState of ['ready', 'failure']) {
 		const dom = installReactTestDom();
-		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		const { createRoot } = await import('react-dom/client');
 		const root = createRoot(dom.container as unknown as Element);
 		const secondFrench = deferred<Readonly<Record<string, unknown>>>();
@@ -365,7 +362,7 @@ test('returning to a locale waits for its new startup rather than showing dispos
 			assert.equal(dom.one('[data-editor]').textContent, 'New French');
 			act(() => root.unmount());
 		} finally {
-			actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+			restoreActEnvironment();
 			dom.restore();
 		}
 	}

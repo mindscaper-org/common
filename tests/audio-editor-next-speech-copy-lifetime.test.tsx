@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client';
 import TextToSpeechDialog from '../src/common/editor/ui/dialogs/TextToSpeechDialog.tsx';
 import type { TextToSpeechPort, TextToSpeechReviewed } from '../src/common/editor/ui/text-to-speech-port.ts';
 import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const request = { text: 'A reviewed narration.', language: 'a', voiceId: 'voice-a', speed: 1 };
 const reviewed: TextToSpeechReviewed = {
@@ -16,9 +17,7 @@ const reviewed: TextToSpeechReviewed = {
 
 for (const pending of [false, true]) test(`speech presentation changes retain ${pending ? 'pending generation' : 'reviewed audio'}`, async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	let loads = 0;
 	let finish: (value: TextToSpeechReviewed) => void = () => { throw new Error('Generation has not started.'); };
@@ -55,16 +54,14 @@ for (const pending of [false, true]) test(`speech presentation changes retain ${
 		assert.deepEqual(accepted, [reviewed]);
 	} finally {
 		await act(async () => root.unmount());
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
 
 test('unavailable speech presentation updates its translated explanation without a reload', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	try {
 		for (const unavailable of ['Unavailable here.', 'Narration is unavailable.']) {
@@ -74,7 +71,7 @@ test('unavailable speech presentation updates its translated explanation without
 		}
 	} finally {
 		await act(async () => root.unmount());
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

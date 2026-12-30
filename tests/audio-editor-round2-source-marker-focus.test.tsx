@@ -6,12 +6,11 @@ import React, { act } from 'react';
 import ClipSourceEditor from '../src/common/editor/ui/inspector/ClipSourceEditor.tsx';
 import type { ClipSourceController, ClipSourceProject } from '../src/common/editor/ui/inspector/clip-source-editor-types.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('source-marker deletion focuses its waveform after publishing the replacement warp map', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	let project: ClipSourceProject = {
@@ -48,7 +47,7 @@ test('source-marker deletion focuses its waveform after publishing the replaceme
 		assert.equal(dom.container.ownerDocument.activeElement, dom.one('.audio-editor-source-wave-area'));
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

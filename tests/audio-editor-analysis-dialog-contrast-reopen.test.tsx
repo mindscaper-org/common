@@ -8,13 +8,13 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { deferred } from './helpers/async-test-control.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty, restoreTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment, enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('Contrast restores the current saved report without recapture and clears it on a project switch', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const project = {
 		id: 'first', title: 'Project', sampleRate: 48_000,
@@ -43,7 +43,7 @@ test('Contrast restores the current saved report without recapture and clears it
 		assert.equal(dom.find('[data-analysis-report="contrast"]'), null);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		actEnvironment.restore();
 		restoreReact();
 		dom.restore();
 	}
@@ -55,10 +55,9 @@ for (const [previousFailed, description] of [
 ] as const) {
 	test(description, async () => {
 		const dom = installReactTestDom();
-		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
+		const actEnvironment = captureReactActEnvironment();
 		const restorePreviousReact = captureTestProperty(globalThis, 'React');
-		globals.IS_REACT_ACT_ENVIRONMENT = true;
+		actEnvironment.enable();
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 		const previousCapture = deferred<{ type: 'contrast'; foreground: { rmsDb: number } }>();
 		let captures = 0;
@@ -97,7 +96,7 @@ for (const [previousFailed, description] of [
 			assert.match(dom.one('[data-analysis-report="contrast"]').textContent, /-12\.0 dBFS/u);
 		} finally {
 			await act(async () => root.unmount());
-			globals.IS_REACT_ACT_ENVIRONMENT = previousAct;
+			actEnvironment.restore();
 			restorePreviousReact();
 			dom.restore();
 		}
@@ -108,9 +107,7 @@ test('Contrast separates an uncaptured role from silence and preserves an infini
 	const dom = installReactTestDom();
 	const previousReact = Object.getOwnPropertyDescriptor(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const project = {
 		id: 'foreground', title: 'Foreground', sampleRate: 48_000,
 		clips: [{ id: 'clip', timelineStartFrame: 0, durationFrames: 48_000 }],
@@ -143,7 +140,7 @@ test('Contrast separates an uncaptured role from silence and preserves an infini
 		assert.equal(report.differenceDbState, 'positive-infinity');
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		restoreTestProperty(globalThis, 'React', previousReact);
 		dom.restore();
 	}

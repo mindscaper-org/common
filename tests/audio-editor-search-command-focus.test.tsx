@@ -6,16 +6,16 @@ import React, { act, useState } from 'react';
 import AudioEditorSearch from '../src/common/editor/ui/AudioEditorSearch.jsx';
 import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const Search = AudioEditorSearch as unknown as React.ComponentType<Record<string, unknown>>;
 
 for (const destination of ['previous control', 'command dialog'] as const) {
 	test(`search activation restores focus before the command and respects ${destination}`, async () => {
 		const dom = installReactTestDom();
-		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
+		const actEnvironment = captureReactActEnvironment();
 		const restoreReact = captureTestProperty(globalThis, 'React');
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+		actEnvironment.enable();
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 		const { createRoot } = await import('react-dom/client');
 		const root = createRoot(dom.container as unknown as Element);
@@ -46,7 +46,7 @@ for (const destination of ['previous control', 'command dialog'] as const) {
 				destination === 'command dialog' ? dom.one('[data-destination]') : previous);
 		} finally {
 			await act(async () => root.unmount());
-			actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+			actEnvironment.restore();
 			restoreReact();
 			dom.restore();
 		}

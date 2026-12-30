@@ -12,6 +12,7 @@ import { createBextMetadataEditorValue } from '../src/common/editor/ui/bext-meta
 import { MetadataEditorField } from '../src/common/editor/ui/workspace/LabelManagerRows.jsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const project = { title: 'Programme', masterChannels: 1, metadata: {}, mixer: { groups: [], sends: [], routes: {} },
 	sources: [], clips: [], tracks: [] };
@@ -21,9 +22,7 @@ for (const kind of ['general', 'bext', 'adm'] as const) for (const key of ['Ente
 		const dom = installReactTestDom();
 		const restoreReact = captureTestProperty(globalThis, 'React');
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		const root = createRoot(dom.container as unknown as Element);
 		const commits: unknown[] = [];
 		try {
@@ -58,7 +57,7 @@ for (const kind of ['general', 'bext', 'adm'] as const) for (const key of ['Ente
 			assert.equal(commits.length, 1, 'ordinary Enter publishes the completed text');
 		} finally {
 			await act(async () => { root.unmount(); });
-			actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+			restoreActEnvironment();
 			restoreReact();
 			dom.restore();
 		}

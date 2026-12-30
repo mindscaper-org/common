@@ -6,6 +6,7 @@ import React, { act, useRef } from 'react';
 import { ClipLoopOverlays } from '../src/common/editor/ui/timeline/ClipLoopOverlays.tsx';
 import { clipLoopUpdateFields, type LoopAudioClip } from '../src/common/editor/audio-clip-loop.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const clip = {
 	id: 'clip', kind: 'audio', anchor: 'samples', timelineStartFrame: 0,
@@ -32,9 +33,7 @@ function OverlayFixture({ current, selected = true, onChange }: {
 
 test('selected single-pass clips expose the loop icon and keyboard handle without opting in', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const changes: LoopChanges[] = [];
@@ -60,16 +59,14 @@ test('selected single-pass clips expose the loop icon and keyboard handle withou
 			offsetFrames: 0, sourceStartFrame: 24_000, sourceDurationFrames: 48_000 } });
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
 
 test('trim stays at its native position for a single pass and returns there after repeats shrink', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const onChange = () => {};
@@ -90,7 +87,7 @@ test('trim stays at its native position for a single pass and returns there afte
 		assert.ok(dom.container.querySelector('.clip-display__handle--loop-right'));
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

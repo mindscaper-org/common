@@ -11,6 +11,7 @@ import AnalysisDialog from '../src/common/editor/ui/dialogs/AnalysisDialog.jsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 function fixture() {
 	const lifetime = new EditorControllerLifetime(); lifetime.markReady();
@@ -87,10 +88,9 @@ test('Contrast retains the zero-against-zero decision', async () => {
 for (const [differenceDb, label, passes] of [[Infinity, '∞ dB', true], [-Infinity, '−∞ dB', false], [25, '25.00 dB', true]] as const) {
 	test(`Contrast displays a classified relative difference of ${label}`, async () => {
 		const dom = installReactTestDom();
-		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
+		const actEnvironment = captureReactActEnvironment();
 		const restoreReact = captureTestProperty(globalThis, 'React');
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+		actEnvironment.enable();
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 		const project = { id: 'contrast', title: 'Contrast', sampleRate: 48_000,
 			clips: [{ id: 'clip', timelineStartFrame: 0, durationFrames: 48_000 }],
@@ -108,7 +108,7 @@ for (const [differenceDb, label, passes] of [[Infinity, '∞ dB', true], [-Infin
 			assert.ok(report.textContent.includes(passes ? ENGLISH_COPY.contrastPass : ENGLISH_COPY.contrastFail));
 		} finally {
 			await act(async () => root.unmount());
-			actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+			actEnvironment.restore();
 			restoreReact();
 			dom.restore();
 		}

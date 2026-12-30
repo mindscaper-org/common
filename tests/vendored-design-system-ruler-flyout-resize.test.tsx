@@ -6,11 +6,11 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RulerFlyout } from '../vendor/audacity-design-system/components/src/RulerFlyout/RulerFlyout.tsx';
 import { installReactTestDom, ReactTestElement } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('an open ruler flyout keeps its frequency fields onscreen without replacing focused input', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const previousRect = Object.getOwnPropertyDescriptor(ReactTestElement.prototype, 'getBoundingClientRect');
 	Object.defineProperty(ReactTestElement.prototype, 'getBoundingClientRect', { configurable: true,
 		value(this: ReactTestElement) {
@@ -55,6 +55,6 @@ test('an open ruler flyout keeps its frequency fields onscreen without replacing
 	} finally {
 		await act(async () => root.unmount());
 		if (previousRect) Object.defineProperty(ReactTestElement.prototype, 'getBoundingClientRect', previousRect);
-		globals.IS_REACT_ACT_ENVIRONMENT = previousAct; dom.restore();
+		restoreActEnvironment(); dom.restore();
 	}
 });

@@ -7,12 +7,11 @@ import React, { act, type KeyboardEvent as ReactKeyboardEvent } from 'react';
 import { controlOwnsNavigationKeys } from '../vendor/audacity-design-system/components/src/hooks/control-navigation-ownership.ts';
 import { handleEditorToolbarKeyDown } from '../src/common/editor/ui/workspace-shortcuts.ts';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('editable toolbar widgets retain navigation keys while action buttons still participate in roving navigation', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	try {
@@ -32,7 +31,7 @@ test('editable toolbar widgets retain navigation keys while action buttons still
 		assert.equal(controlOwnsNavigationKeys(null), false);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

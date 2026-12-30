@@ -10,14 +10,13 @@ import { encodeWav } from '../src/common/editor/wav.js';
 import { createFixture, deferred } from './audio-editor-project-import-service-fixture.ts';
 import { createProjectImportService } from './helpers/project-import-runtime-fixture.ts';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 function LaunchWorkspace(input: LaunchedFileImportsInput) { useLaunchedFileImports(input); return null; }
 
 test('an OS project launch waits for work already started from the editor', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const listeners = new Set<() => void>();
@@ -44,7 +43,7 @@ test('an OS project launch waits for work already started from the editor', asyn
 		assert.equal(listeners.size, 0);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
@@ -64,9 +63,7 @@ test('separate OS file launches wait for the prior production import instead of 
 	const installation = installFileHandlerLaunchConsumer({ desktop: false,
 		launchQueue: { setConsumer: handler => { consumer = handler; } }, onError: error => errors.push(error) });
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const bytes = encodeWav([new Float32Array(4)], { sampleRate: 48_000 });
@@ -95,7 +92,7 @@ test('separate OS file launches wait for the prior production import instead of 
 		await Promise.allSettled(completed);
 		await act(async () => root.unmount());
 		installation.release();
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
@@ -108,9 +105,7 @@ test('a replaced workspace retains OS-launched files that were still waiting for
 	const installation = installFileHandlerLaunchConsumer({ desktop: false,
 		launchQueue: { setConsumer: handler => { consumer = handler; } }, onError: error => errors.push(error) });
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const props = {
@@ -135,16 +130,14 @@ test('a replaced workspace retains OS-launched files that were still waiting for
 		ready.resolve();
 		await act(async () => root.unmount());
 		installation.release();
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
 
 test('an OS file handle read failure reaches the mounted workspace error handler', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	let consumer: ((params: FileHandlerLaunchParams) => void) | undefined;
@@ -166,7 +159,7 @@ test('an OS file handle read failure reaches the mounted workspace error handler
 	} finally {
 		await act(async () => root.unmount());
 		installation?.release();
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

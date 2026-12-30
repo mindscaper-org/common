@@ -13,6 +13,7 @@ import {
 import { WAVEFORM_PEAKS_VERSION } from '../src/common/editor/waveform-peak-contract.ts';
 import type { TimelineClipVisualData } from '../src/common/editor/ui/timeline/waveform-view-model.ts';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const EMPTY_SET = new Set<string>();
 const EMPTY_MAP = new Map<string, never>();
@@ -212,9 +213,7 @@ test('audio row reuses visual models on unrelated publications and refreshes whe
 		return null;
 	}
 	const root = createRoot(dom.container as unknown as Element);
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	try {
 		await act(async () => { root.render(<Harness publication={{ revision: 1 }} />); });
 		const initial = observed.at(-1)!;
@@ -258,7 +257,7 @@ test('audio row reuses visual models on unrelated publications and refreshes whe
 		assert.deepEqual(requests[3], ['clip', { releaseViewport: true }], 'scrolling past the clip releases its pending read');
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
@@ -380,9 +379,7 @@ async function frequencyRequestsAtSummaryZoom(options: Readonly<{
 		return null;
 	}
 	const root = createRoot(dom.container as unknown as Element);
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	try {
 		await act(async () => { root.render(<Harness revision={1} />); });
 		if (options.resolvedBlockSize !== undefined || options.changeCrossovers) {
@@ -395,7 +392,7 @@ async function frequencyRequestsAtSummaryZoom(options: Readonly<{
 		return requests;
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 }

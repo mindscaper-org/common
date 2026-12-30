@@ -6,10 +6,11 @@ import { createRoot } from 'react-dom/client';
 import TextToSpeechDialog from '../src/common/editor/ui/dialogs/TextToSpeechDialog.tsx';
 import type { TextToSpeechPort } from '../src/common/editor/ui/text-to-speech-port.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const invalidScript of [true, false]) void test(`speech ${invalidScript ? 'control-character validation' : 'generation failure'} has localized primary feedback that follows copy changes`, async () => {
 	const dom = installReactTestDom(); const root = createRoot(dom.container as unknown as Element);
-	const scope = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }; const prior = scope.IS_REACT_ACT_ENVIRONMENT; scope.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	let generated = 0;
 	const request = { text: invalidScript ? 'Hello\tworld' : 'Hello world', language: 'a', voiceId: 'voice', speed: 1 };
 	const port: TextToSpeechPort = { load: async () => ({ installed: true, voices: [{ id: 'voice', language: 'a', label: 'Authored voice' }], initial: request, placement: 'new-track' }),
@@ -25,5 +26,5 @@ for (const invalidScript of [true, false]) void test(`speech ${invalidScript ? '
 		await act(async () => root.render(render('Message français')));
 		assert.equal(dom.one('[role="alert"]').textContent, 'Message français');
 		if (!invalidScript) assert.match(dom.one('details').textContent, /Original engine\/model diagnostic/u);
-	} finally { await act(async () => root.unmount()); scope.IS_REACT_ACT_ENVIRONMENT = prior; dom.restore(); }
+	} finally { await act(async () => root.unmount()); restoreActEnvironment(); dom.restore(); }
 });

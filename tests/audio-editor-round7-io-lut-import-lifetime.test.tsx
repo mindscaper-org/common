@@ -22,6 +22,7 @@ import { nativeSidecarFixture } from './helpers/framescaper-native-sidecar-fixtu
 import { mountControllerDataDom } from './helpers/controller-data-dom.ts';
 import { framescaperLifetimeController, LifetimeFinishingDialog, lifetimeButton } from './helpers/framescaper-lifetime-controller-fixture.tsx';
 import { deferred } from './helpers/async-test-control.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const LUT = ['TITLE "Identity"', 'LUT_3D_SIZE 2', '0 0 0', '1 0 0', '0 1 0', '1 1 0',
 	'0 0 1', '1 0 1', '0 1 1', '1 1 1', ''].join('\n');
@@ -29,9 +30,7 @@ const LUT = ['TITLE "Identity"', 'LUT_3D_SIZE 2', '0 0 0', '1 0 0', '0 1 0', '1 
 for (const phase of ['choice', 'read', 'metadata'] as const) {
 for (const closed of [false, true]) test(`pending LUT ${phase} ${closed ? 'is retired by Close' : 'publishes for its original open dialog'}`, { timeout: 5000 }, async context => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	let current = createFramescaperProject(PROFILE, { id: 'original', finishing: { finishingPresets: [{
@@ -86,7 +85,7 @@ for (const closed of [false, true]) test(`pending LUT ${phase} ${closed ? 'is re
 		assert.equal(presets[0]?.template.grade != null, !closed);
 	} finally {
 		resume(); await act(async () => root.unmount());
-		dom.restore(); actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		dom.restore(); restoreActEnvironment();
 	}
 	if (phase === 'read' && closed) await actualLutLifetime(context);
 });

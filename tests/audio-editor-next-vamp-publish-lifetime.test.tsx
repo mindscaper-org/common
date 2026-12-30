@@ -11,13 +11,13 @@ import type { SoundscaperNativeServicesBridge } from '../src/common/editor/ui/so
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const retire of [false, true]) test(`Vamp publication ${retire ? 'retires on activation' : 'survives its own revision'}`, async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const root = createRoot(dom.container as unknown as Element);
 	let generation = 1, commits = 0, closes = 0;
@@ -72,7 +72,7 @@ for (const retire of [false, true]) test(`Vamp publication ${retire ? 'retires o
 		assert.equal(commits, 1);
 	} finally {
 		acknowledge(); await act(async () => root.unmount()); dom.restore();
-		globals.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		actEnvironment.restore();
 		restoreReact();
 	}
 });

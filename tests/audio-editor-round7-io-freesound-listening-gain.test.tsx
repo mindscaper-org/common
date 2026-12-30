@@ -7,6 +7,7 @@ import { FreesoundPanelContainer } from '../src/common/editor/ui/workspace/Frees
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { settle } from './helpers/async-test-control.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const SOUND = {
 	id: 42, name: 'Rain.ogg', creator: { username: 'field-recorder', pageUrl: 'https://freesound.org/people/field-recorder/' },
@@ -23,10 +24,9 @@ const SOUND = {
 
 for (const [initialGain, loadingGain] of [[0, 0], [1, 1], [1, .25], [1, 0]] as const) test(`Freesound listening gain starts at ${initialGain}, loads at ${loadingGain} and follows live and paused output changes`, async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const priorAudio = globalThis.Audio, priorFetch = globalThis.fetch;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	const audios: PreviewAudio[] = [];
 	globalThis.Audio = class extends PreviewAudio {
 		constructor(source = '') { super(source); audios.push(this); }
@@ -99,7 +99,7 @@ for (const [initialGain, loadingGain] of [[0, 0], [1, 1], [1, .25], [1, 0]] as c
 	} finally {
 		if (!unmounted) await act(async () => root.unmount());
 		globalThis.Audio = priorAudio; globalThis.fetch = priorFetch;
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct; dom.restore();
+		actEnvironment.restore(); dom.restore();
 	}
 });
 

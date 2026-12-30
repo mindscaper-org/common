@@ -6,6 +6,7 @@ import React, { act } from 'react';
 import { SteppedSlider } from '../src/common/editor/ui/inspector/SteppedSlider.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 interface Pointer {
 	readonly pointerId: number;
@@ -28,10 +29,9 @@ const pointer = (pointerId = 7, buttons = 1, button = 0, pointerType = 'mouse'):
 });
 async function mounted(run: (props: Props, calls: string[]) => void) {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
@@ -46,7 +46,7 @@ async function mounted(run: (props: Props, calls: string[]) => void) {
 		await act(async () => { run(props, calls); });
 	} finally {
 		await act(async () => { root.unmount(); });
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		actEnvironment.restore();
 		restoreReact();
 		dom.restore();
 	}

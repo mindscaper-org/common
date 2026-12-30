@@ -6,10 +6,10 @@ import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { useCompatibilityOwnerLookup, useFeatureAffectedLookup } from '../src/common/editor/ui/dialogs/useCompatibilityPresentation.ts';
 import type { ProjectFeatureAffectedObjectIndex } from '../src/common/editor/project-feature-affected-objects.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 void test('compatibility owner and requirement queries use prepared indexes and refresh changed requirements', async () => {
-	const dom = installReactTestDom(); const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const dom = installReactTestDom(); const restoreActEnvironment = enableReactActEnvironment();
 	let ownerReads = 0, requirementReads = 0, objectReads = 0;
 	const tracks = createFixtureArray(4000, (index) => ({ get id() { ownerReads++; return `track${index}`; }, name: `Track ${index}` }));
 	const project = { tracks };
@@ -27,5 +27,5 @@ void test('compatibility owner and requirement queries use prepared indexes and 
 		assert.deepEqual({ ownerReads, requirementReads, objectReads }, work); assert.equal(owners!('timeline', 'missing'), undefined);
 		index = { ...index, requirements: [{ ...index.requirements[0], omittedObjectCount: 3 }] }; await act(async () => root.render(<Harness revision={31} />));
 		assert.equal(affected!.get('requirement0')?.omittedObjectCount, 3);
-	} finally { await act(async () => root.unmount()); globals.IS_REACT_ACT_ENVIRONMENT = previous; dom.restore(); }
+	} finally { await act(async () => root.unmount()); restoreActEnvironment(); dom.restore(); }
 });

@@ -9,6 +9,7 @@ import SoundscaperRoutingGraphView from '../src/common/editor/ui/workspace/Sound
 import { SOUNDSCAPER_ROUTING_GRAPH_COPY } from '../src/common/editor/ui/workspace/soundscaper-routing-graph-copy.ts';
 import { layoutSoundscaperRoutingGraph } from '../src/common/editor/ui/workspace/soundscaper-routing-graph-layout.ts';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const assignment = (id: string, source: MixerGraphV21['edges'][number]['source'], destination: MixerGraphV21['edges'][number]['destination']) => ({
 	id, kind: 'assignment' as const, source, destination, position: 'post-fader' as const,
@@ -26,9 +27,7 @@ const project = { schemaVersion: 21, masterChannels: 2, master: { effects: [] },
 
 test('rendered routing connection handles leave normal intermediate bus cards reachable', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const render = async (value: MixerGraphV21) => {
@@ -47,7 +46,7 @@ test('rendered routing connection handles leave normal intermediate bus cards re
 		assertHandlesClear(withBus);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 

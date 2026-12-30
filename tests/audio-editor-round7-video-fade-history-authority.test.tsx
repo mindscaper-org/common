@@ -10,13 +10,12 @@ import { DEFAULT_VIDEO_CLIP_COMPOSITION } from '../src/common/editor/video-clip-
 import { createDefaultVideoKeyframeCurves } from '../src/common/editor/video-keyframe-curves.ts';
 import { createSetVideoKeyframesCommand } from '../src/common/editor/commands/factories.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const mutation of ['opacity Undo', 'equivalent publication', 'title update'] as const) {
 	test(`video fade keeps its field authority through ${mutation}`, async () => {
 		const dom = installReactTestDom();
-		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-		globals.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		const base = { id: 'video', title: 'Camera', sequenceFrameCount: 120, videoComposition: DEFAULT_VIDEO_CLIP_COMPOSITION,
 			videoEffects: [], videoKeyframes: createDefaultVideoKeyframeCurves(120) };
 		let clip = { ...base, videoKeyframes: createVideoFadeKeyframes(base, 'in', 15) };
@@ -57,7 +56,7 @@ for (const mutation of ['opacity Undo', 'equivalent publication', 'title update'
 			}
 		} finally {
 			await act(async () => { root.unmount(); });
-			globals.IS_REACT_ACT_ENVIRONMENT = priorAct; dom.restore();
+			restoreActEnvironment(); dom.restore();
 		}
 	});
 }

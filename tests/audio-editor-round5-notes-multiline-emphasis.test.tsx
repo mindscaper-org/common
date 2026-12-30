@@ -9,6 +9,7 @@ import { formatRecordingNotes, parseRecordingNotesMarkdown } from '../src/common
 import RecordingNotesPanel from '../src/common/editor/ui/workspace/RecordingNotesPanel.tsx';
 import { WORKSPACE_LAYOUT_COPY_BY_LOCALE } from '../src/common/i18n/workspace-layout-copy.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const [format, kind, marker] of [['bold', 'strong', '**'], ['italic', 'emphasis', '*']] as const) {
 	test(`${format} preserves selected paragraph boundaries, separators and its toggle`, () => {
@@ -79,9 +80,7 @@ for (const [action, element] of [['bold', 'strong'], ['code', 'code']] as const)
 			return;
 		}
 		const dom = installReactTestDom();
-		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		const root = createRoot(dom.container as unknown as Element);
 		const original = 'First take\n\nPickup notes';
 		let value = original;
@@ -108,7 +107,7 @@ for (const [action, element] of [['bold', 'strong'], ['code', 'code']] as const)
 			assert.equal(value, original);
 		} finally {
 			await act(async () => { root.unmount(); });
-			actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+			restoreActEnvironment();
 			dom.restore();
 		}
 	});

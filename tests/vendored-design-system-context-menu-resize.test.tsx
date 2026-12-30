@@ -6,13 +6,12 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ContextMenu } from '../vendor/audacity-design-system/components/src/ContextMenu/ContextMenu.tsx';
 import { installReactTestDom, ReactTestElement } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('an open menu follows viewport bounds and restores its anchor when space returns', async () => {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as HTMLElement);
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const priorRect = Object.getOwnPropertyDescriptor(ReactTestElement.prototype, 'getBoundingClientRect');
 	Object.defineProperty(ReactTestElement.prototype, 'getBoundingClientRect', { configurable: true, value(this: ReactTestElement) {
 		const left = Number.parseFloat(String(Reflect.get(this.style, 'left') ?? 0));
@@ -53,7 +52,7 @@ test('an open menu follows viewport bounds and restores its anchor when space re
 		await act(async () => { root.unmount(); });
 		assert.equal(listeners.get('resize')?.size ?? 0, 0);
 		if (priorRect) Object.defineProperty(ReactTestElement.prototype, 'getBoundingClientRect', priorRect);
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

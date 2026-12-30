@@ -8,13 +8,13 @@ import ProjectBinPanel from '../src/common/editor/ui/workspace/ProjectBinPanel.j
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('Project Bin import admits MIDI files while audio replacement keeps its media filter', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const root = createRoot(dom.container as unknown as Element);
 	const project = { id: 'project', revision: 0, tracks: [], sources: [], projectBin: { clips: [] } };
@@ -31,6 +31,6 @@ test('Project Bin import admits MIDI files while audio replacement keeps its med
 	} finally {
 		await act(async () => root.unmount());
 		restoreReact();
-		globals.IS_REACT_ACT_ENVIRONMENT = previousAct; dom.restore();
+		actEnvironment.restore(); dom.restore();
 	}
 });

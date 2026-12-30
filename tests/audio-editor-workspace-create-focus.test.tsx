@@ -10,14 +10,14 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const moved of [false, true]) test(`workspace creation completion respects later focus=${moved}`, async () => {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as HTMLElement);
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const { promise: pending, resolve: finish } = createTestDeferred<void>();
 	let preferences = createAudioEditorPreferencesV1({});
@@ -48,7 +48,7 @@ for (const moved of [false, true]) test(`workspace creation completion respects 
 		finish();
 		await act(async () => { root.unmount(); });
 		restoreReact();
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		actEnvironment.restore();
 		dom.restore();
 	}
 });

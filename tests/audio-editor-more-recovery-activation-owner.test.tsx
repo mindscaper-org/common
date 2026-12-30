@@ -14,6 +14,7 @@ import { createSoundscaperProjectStore } from '../src/soundscaper/editor-project
 import { bindSoundscaperProjectRecovery } from '../src/soundscaper/editor-project-recovery-binding.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 register(`data:text/javascript,${encodeURIComponent(`export async function resolve(specifier, context, nextResolve) {
 	if (specifier === '@ffmpeg/core?url' || specifier === '@ffmpeg/core/wasm?url') return { url: 'data:text/javascript,export default "mock-ffmpeg-asset"', shortCircuit: true };
@@ -48,8 +49,7 @@ test('MP59: dismissed pending File Recovery cannot replace a newer workspace', a
 	document.addEventListener = (type: string, listener: EventListenerOrEventListenerObject | null, options?: boolean | AddEventListenerOptions) => { if (type === 'keydown' && listener) keyListeners.add(listener); if (listener) add(type, listener, options); };
 	document.removeEventListener = (type: string, listener: EventListenerOrEventListenerObject | null, options?: boolean | EventListenerOptions) => { if (type === 'keydown' && listener) keyListeners.delete(listener); if (listener) remove(type, listener, options); };
 	const root = createRoot(dom.container as unknown as Element);
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const prior = actGlobal.IS_REACT_ACT_ENVIRONMENT; actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	let completion: Promise<unknown> | undefined;
 	const recovery = controller.actions.project.recovery;
 	let receipt: Parameters<typeof recovery.recover>[0] | undefined;
@@ -88,7 +88,7 @@ test('MP59: dismissed pending File Recovery cannot replace a newer workspace', a
 		assert.equal((await environment.controllerStore.listProjects()).length, beforeRetry.length, 'retry reuses the published copy');
 	} finally {
 		release(); await completion?.catch(() => undefined);
-		await act(async () => root.unmount()); actGlobal.IS_REACT_ACT_ENVIRONMENT = prior; dom.restore();
+		await act(async () => root.unmount()); restoreActEnvironment(); dom.restore();
 		await controller.dispose(); await environment.close();
 	}
 });

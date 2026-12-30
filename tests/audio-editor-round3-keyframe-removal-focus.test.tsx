@@ -7,12 +7,11 @@ import VideoKeyframeDialog from '../src/common/editor/ui/inspector/VideoKeyframe
 import { DEFAULT_VIDEO_CLIP_COMPOSITION } from '../src/common/editor/video-clip-composition.ts';
 import { deferred } from './helpers/async-test-control.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const count of [1, 2]) test(`removing a keyframe curve restores focus to ${count === 1 ? 'Add curve' : 'the surviving removal action'}`, async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const completion = deferred<unknown>();
 	const controller = { actions: { edit: { commit: () => completion.promise } } };
 	const original = project(count);
@@ -43,7 +42,7 @@ for (const count of [1, 2]) test(`removing a keyframe curve restores focus to ${
 		completion.resolve(undefined);
 		await act(async () => { root.unmount(); });
 		dom.restore();
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 	}
 });
 

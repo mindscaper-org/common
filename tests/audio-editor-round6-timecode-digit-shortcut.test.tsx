@@ -5,12 +5,11 @@ import test from 'node:test';
 import React, { act } from 'react';
 import { TimeCode } from '../vendor/audacity-design-system/components/src/TimeCode/TimeCode.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const modifier of ['ctrlKey', 'altKey', 'metaKey', 'handled'] as const) test(`active time digits release ${modifier} navigation after an ordinary edit`, async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const listeners = new Set<EventListenerOrEventListenerObject>();
 	document.addEventListener = (kind: string, listener: EventListenerOrEventListenerObject | null) => { if (kind === 'keydown' && listener) listeners.add(listener); };
 	document.removeEventListener = (kind: string, listener: EventListenerOrEventListenerObject | null) => { if (kind === 'keydown' && listener) listeners.delete(listener); };
@@ -52,7 +51,7 @@ for (const modifier of ['ctrlKey', 'altKey', 'metaKey', 'handled'] as const) tes
 		assert.equal(dom.find('[data-state="active"]'), null);
 	} finally {
 		await act(async () => { root.unmount(); });
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

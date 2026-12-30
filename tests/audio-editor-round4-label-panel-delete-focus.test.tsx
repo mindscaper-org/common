@@ -8,16 +8,16 @@ import WorkspacePanelContent from '../src/common/editor/ui/workspace/WorkspacePa
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const destination of ['next-row', 'new-label', 'other-control'] as const) {
 	test(`label manager deletion preserves the ${destination} destination`, async () => {
 		const dom = installReactTestDom();
 		const root = createRoot(dom.container as unknown as HTMLElement);
-		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
+		const actEnvironment = captureReactActEnvironment();
 		const restoreReact = captureTestProperty(globalThis, 'React');
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+		actEnvironment.enable();
 		const removed: string[] = [];
 		const controller = { actions: { labels: { remove(_trackId: string, id: string) { removed.push(id); },
 			update() {}, add() {} }, timeline: { setExactSelection() {} } }, getTelemetrySnapshot: () => ({ positionFrame: 0 }) };
@@ -49,7 +49,7 @@ for (const destination of ['next-row', 'new-label', 'other-control'] as const) {
 		} finally {
 			await act(async () => { root.unmount(); });
 			restoreReact();
-			dom.restore(); actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+			dom.restore(); actEnvironment.restore();
 		}
 	});
 }

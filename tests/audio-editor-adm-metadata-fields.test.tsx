@@ -11,6 +11,7 @@ import {
 	listAdmEditorSourceChannels,
 } from '../src/common/editor/ui/adm-metadata-editor-model.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const PROJECT = {
 	title: 'ADM', masterChannels: 2, metadata: { adm: null },
@@ -27,9 +28,7 @@ test('ADM numeric fields ignore invalid typed values before committing', async (
 	const authored = addAdmEditorObject(base, source, () => 'object');
 	const commits: unknown[] = [];
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	try {
@@ -71,7 +70,7 @@ test('ADM numeric fields ignore invalid typed values before committing', async (
 			.objects[0]?.position.azimuth, 45);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

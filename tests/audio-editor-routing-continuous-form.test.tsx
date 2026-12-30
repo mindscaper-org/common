@@ -8,6 +8,7 @@ import SoundscaperRoutingGraphInspector from '../src/common/editor/ui/workspace/
 import { SOUNDSCAPER_ROUTING_GRAPH_COPY as copy } from '../src/common/editor/ui/workspace/soundscaper-routing-graph-copy.ts';
 import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
 import { finiteNumberOr } from '../src/common/foundation/scalar-admission.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 // The mounted DOM delegates validity to this native-number adapter. The paired
 // production regression verifies the same stepMismatch with Chromium itself.
@@ -56,9 +57,7 @@ test('disabled routing controls cannot publish through form submission', async (
 
 async function fixture(gain: number, name: string, draft?: string, disabled = false) {
 	const dom = installReactTestDom();
-	const environment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = environment.IS_REACT_ACT_ENVIRONMENT;
-	environment.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as HTMLElement);
 	const base = createSoundscaperProject({ id: 'continuous-routing' });
 	const project = createSoundscaperProject({ ...base, mixer: { ...base.mixer,
@@ -101,7 +100,7 @@ async function fixture(gain: number, name: string, draft?: string, disabled = fa
 	} finally {
 		await act(async () => root.unmount());
 		globalThis.FormData = priorFormData;
-		environment.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 }

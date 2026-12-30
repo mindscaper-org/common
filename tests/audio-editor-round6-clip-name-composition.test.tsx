@@ -8,12 +8,11 @@ import { ClipHeader } from '../vendor/audacity-design-system/components/src/Clip
 import { TrackNew } from '../vendor/audacity-design-system/components/src/Track/TrackNew.tsx';
 import { ThemeProvider } from '../vendor/audacity-design-system/components/src/ThemeProvider/ThemeProvider.tsx';
 import { installReactTestDom, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const key of ['Enter', 'Escape']) test(`clip rename releases native composing ${key}`, async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const priorSelect = Object.getOwnPropertyDescriptor(ReactTestElement.prototype, 'select');
 	Object.defineProperty(ReactTestElement.prototype, 'select', { configurable: true, value() {} });
 	const root = createRoot(dom.container as unknown as Element);
@@ -44,7 +43,7 @@ for (const key of ['Enter', 'Escape']) test(`clip rename releases native composi
 		assert.equal(finished, 1);
 	} finally {
 		await act(async () => root.unmount());
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		if (priorSelect) Object.defineProperty(ReactTestElement.prototype, 'select', priorSelect); else Reflect.deleteProperty(ReactTestElement.prototype, 'select');
 		dom.restore();
 	}
@@ -53,9 +52,7 @@ for (const key of ['Enter', 'Escape']) test(`clip rename releases native composi
 test('clip rename composition retains its native input inside the actual track wrapper', async () => {
 	const dom = installReactTestDom();
 	Object.defineProperty(window, 'getComputedStyle', { configurable: true, value: () => ({ display: 'block', visibility: 'visible' }) });
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const priorSelect = Object.getOwnPropertyDescriptor(ReactTestElement.prototype, 'select');
 	Object.defineProperty(ReactTestElement.prototype, 'select', { configurable: true, value() {} });
 	const root = createRoot(dom.container as unknown as Element);
@@ -87,7 +84,7 @@ test('clip rename composition retains its native input inside the actual track w
 		assert.equal(commits.length, 0);
 	} finally {
 		await act(async () => root.unmount());
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		if (priorSelect) Object.defineProperty(ReactTestElement.prototype, 'select', priorSelect); else Reflect.deleteProperty(ReactTestElement.prototype, 'select');
 		dom.restore();
 	}

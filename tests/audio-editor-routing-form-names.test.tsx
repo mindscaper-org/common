@@ -9,6 +9,7 @@ import { RoutingNameInput } from '../src/common/editor/ui/workspace/RoutingInspe
 import { addSoundscaperRoutingItem } from '../src/common/editor/ui/workspace/soundscaper-routing-graph-candidates.ts';
 import { SOUNDSCAPER_ROUTING_GRAPH_COPY as copy } from '../src/common/editor/ui/workspace/soundscaper-routing-graph-copy.ts';
 import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const kind of ['cue', 'output', 'vca'] as const) {
 	for (const name of ['Opening room tone', 'Opening\nRoom tone', 'Opening\r\nRoom tone']) {
@@ -26,9 +27,7 @@ for (const kind of ['cue', 'output', 'vca'] as const) {
 
 test('multiline form completion leaves composing, modified and Shift+Enter keys to their owner', async () => {
 	const dom = installReactTestDom();
-	const environment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = environment.IS_REACT_ACT_ENVIRONMENT;
-	environment.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as HTMLElement);
 	try {
 		await act(async () => root.render(<RoutingNameInput value={'Opening\nRoom tone'} disabled={false} />));
@@ -56,16 +55,14 @@ test('multiline form completion leaves composing, modified and Shift+Enter keys 
 		assert.equal(submits, 1, 'plain Enter still submits exactly once');
 	} finally {
 		await act(async () => root.unmount());
-		environment.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
 
 async function save(kind: 'cue' | 'output' | 'vca', name: string, edited?: string) {
 	const dom = installReactTestDom();
-	const environment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = environment.IS_REACT_ACT_ENVIRONMENT;
-	environment.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as HTMLElement);
 	const base = createSoundscaperProject({ id: 'routing-form-name' });
 	const added = addSoundscaperRoutingItem(base, base.mixer, kind);
@@ -106,7 +103,7 @@ async function save(kind: 'cue' | 'output' | 'vca', name: string, edited?: strin
 	} finally {
 		await act(async () => root.unmount());
 		globalThis.FormData = priorFormData;
-		environment.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 }

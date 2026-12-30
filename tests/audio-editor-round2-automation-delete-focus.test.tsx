@@ -7,14 +7,13 @@ import { stripParameterDescriptor } from '../src/common/editor/effect-parameter-
 import type { AutomationLaneV21 } from '../src/common/editor/automation-lane-v21.ts';
 import { TrackAutomationOverlay, type TrackAutomationOverlayProps } from '../src/common/editor/ui/timeline/TrackAutomationOverlay.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const address = { kind: 'strip', strip: { kind: 'track', id: 'track' }, parameterId: 'gain' } as const;
 
 for (const deleteLane of [false, true]) test(`keyboard deletion focuses ${deleteLane ? 'the curve after deleting the lane' : 'a surviving point'}`, async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	let lane: AutomationLaneV21 | null = {
@@ -56,7 +55,7 @@ for (const deleteLane of [false, true]) test(`keyboard deletion focuses ${delete
 		assert.equal(lane?.points.length ?? 0, deleteLane ? 0 : 1);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

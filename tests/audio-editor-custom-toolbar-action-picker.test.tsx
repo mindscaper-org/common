@@ -6,12 +6,11 @@ import CustomToolbarActionPicker from '../src/common/editor/ui/dialogs/CustomToo
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('action results open at three characters or fewer than ten matches, without choosing an action', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const actions = createFixtureArray(12, (index) => ({
@@ -40,16 +39,14 @@ test('action results open at three characters or fewer than ten matches, without
 		assert.equal(input.getAttribute('aria-expanded'), 'false');
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
 
 test('Escape cancels an action search and restores the existing custom-button action', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const actions = [{ actionId: 'undo', label: 'Undo', disabled: false, path: ['Edit', 'Undo'] },
@@ -67,6 +64,6 @@ test('Escape cancels an action search and restores the existing custom-button ac
 		assert.equal(input.getAttribute('aria-expanded'), 'false');
 	} finally {
 		await act(async () => root.unmount());
-		globals.IS_REACT_ACT_ENVIRONMENT = previousAct; dom.restore();
+		restoreActEnvironment(); dom.restore();
 	}
 });

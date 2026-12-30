@@ -10,6 +10,7 @@ import { generateAudioEditorSignal } from '../src/common/editor/generators.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { COMPONENT_COPY } from '../vendor/audacity-design-system/components/src/component-copy.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const entry of ['free text', 'digits', 'seconds digits']) for (const sampleRate of [44_100, 48_000, 96_000]) for (const type of ['tone', 'chirp', 'noise', 'silence']) test(`Generate ${type} at ${sampleRate} Hz retains an exact duration entered through ${entry}`, async () => {
 	const dom = installReactTestDom();
@@ -17,8 +18,7 @@ for (const entry of ['free text', 'digits', 'seconds digits']) for (const sample
 	const restoreMutationObserver = captureTestProperty(globalThis, 'MutationObserver');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	Object.defineProperty(globalThis, 'MutationObserver', { configurable: true, value: class { observe() {} disconnect() {} } });
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT; actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	const keys = new Set<EventListenerOrEventListenerObject>();
 	document.addEventListener = (kind: string, listener: EventListenerOrEventListenerObject | null) => { if (kind === 'keydown' && listener) keys.add(listener); };
@@ -70,7 +70,7 @@ for (const entry of ['free text', 'digits', 'seconds digits']) for (const sample
 			'the displayed duration must not retain an invisible minimum after typing through zero');
 	} finally {
 		await act(async () => { root.unmount(); });
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		restoreReact();
 		restoreMutationObserver();
 		dom.restore();

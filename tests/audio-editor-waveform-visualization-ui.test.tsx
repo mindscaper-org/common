@@ -19,6 +19,7 @@ import {
 	reactProps,
 	type ReactTestElement,
 } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 (globalThis as { React: unknown }).React = React;
 
@@ -148,9 +149,7 @@ test('the waveform preferences page is routable, localized, and hidden without s
 
 test('waveform crossover fields commit one valid pair and reject invalid drafts', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const updates: unknown[] = [];
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
@@ -175,7 +174,7 @@ test('waveform crossover fields commit one valid pair and reject invalid drafts'
 		assert.equal(reactProps(high)['aria-invalid'], true);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

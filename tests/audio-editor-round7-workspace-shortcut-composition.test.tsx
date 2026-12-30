@@ -8,13 +8,12 @@ import { handleWorkspaceKeyboard } from '../src/common/editor/ui/workspace-short
 import RecordingNotesPanel from '../src/common/editor/ui/workspace/RecordingNotesPanel.tsx';
 import { WORKSPACE_LAYOUT_COPY_BY_LOCALE } from '../src/common/i18n/workspace-layout-copy.js';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const nativeState of [{ isComposing: true, keyCode: 118 }, { isComposing: false, keyCode: 229 }]) {
 	test(`workspace commands release native notes conversion (${nativeState.isComposing ? 'composition' : '229'})`, async () => {
 		const dom = installReactTestDom();
-		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
-		globals.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		const root = createRoot(dom.container as unknown as Element);
 		let calls = 0;
 		try {
@@ -43,7 +42,7 @@ for (const nativeState of [{ isComposing: true, keyCode: 118 }, { isComposing: f
 			assert.equal(calls, 2);
 		} finally {
 			await act(async () => root.unmount());
-			globals.IS_REACT_ACT_ENVIRONMENT = previousAct;
+			restoreActEnvironment();
 			dom.restore();
 		}
 	});

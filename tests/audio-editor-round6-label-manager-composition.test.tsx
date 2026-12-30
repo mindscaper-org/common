@@ -8,14 +8,13 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { LabelManagerRow } from '../src/common/editor/ui/workspace/LabelManagerRows.jsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const key of ['Enter', 'Escape'] as const) test(`Manage labels releases composing ${key} without committing its unfinished title`, async () => {
 	const dom = installReactTestDom();
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	const commits: unknown[] = [];
 	try {
@@ -44,7 +43,7 @@ for (const key of ['Enter', 'Escape'] as const) test(`Manage labels releases com
 		assert.deepEqual(commits, [['track', 'label', { title: '東京の録音' }]]);
 	} finally {
 		await act(async () => { root.unmount(); });
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		restoreReact();
 		dom.restore();
 	}

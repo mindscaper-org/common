@@ -10,12 +10,11 @@ import { AudioEditorListeningGainContext } from '../src/common/editor/ui/audio-e
 import LocalAssistanceGuidedReview from '../src/common/editor/ui/dialogs/LocalAssistanceGuidedReview.tsx';
 import { floatWave } from './helpers/float32-wave-fixture.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const initialGain of [1, 0]) test(`actual original and enhanced Guided auditions start at ${initialGain} and preserve review through live and paused gain changes`, async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	const bytes = new Uint8Array(floatWave(48_000, 1, new Uint8Array(Float32Array.of(0, 0.1, -0.1, 0).buffer)));
 	const original = new Blob([bytes], { type: 'audio/wav' });
@@ -64,7 +63,7 @@ for (const initialGain of [1, 0]) test(`actual original and enhanced Guided audi
 		assert.deepEqual(choices, [['enhanced-audio', true]], 'review authority and choice identity remain usable');
 	} finally {
 		await act(async () => root.unmount());
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

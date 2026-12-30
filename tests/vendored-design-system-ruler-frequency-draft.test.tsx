@@ -6,12 +6,12 @@ import { createRoot } from 'react-dom/client';
 import { RulerFlyout } from '../vendor/audacity-design-system/components/src/RulerFlyout/RulerFlyout.tsx';
 import { ComponentCopyProvider } from '../vendor/audacity-design-system/components/src/contexts/ComponentCopyContext.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('frequency typing stays a draft while button and keyboard stepping commit once', async () => {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as Element);
-	const environment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = environment.IS_REACT_ACT_ENVIRONMENT; environment.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const writes: number[] = [];
 	function Fixture() {
 		const [maximum, setMaximum] = useState(20_000);
@@ -51,6 +51,6 @@ test('frequency typing stays a draft while button and keyboard stepping commit o
 		assert.equal(field.value, '13100');
 		assert.equal(writes.length, 4);
 	} finally {
-		await act(async () => root.unmount()); environment.IS_REACT_ACT_ENVIRONMENT = previous; dom.restore();
+		await act(async () => root.unmount()); restoreActEnvironment(); dom.restore();
 	}
 });

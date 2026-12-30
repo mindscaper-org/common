@@ -8,13 +8,12 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import type { RuntimeTimelineAnnotationProjection } from '../src/common/editor/runtime-timeline-annotation-projection.ts';
 import { TimelineAnnotationLayer } from '../src/common/editor/ui/timeline/TimelineAnnotationLayer.jsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const kind of ['marker', 'region', 'start', 'end'] as const) for (const mutation of ['range Undo', 'name change', 'equivalent publication'] as const) {
 	test(`${kind} annotation retains its range authority through ${mutation}`, async () => {
 		const dom = installReactTestDom();
-		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		const frames = new Map<number, FrameRequestCallback>();
 		let nextFrame = 0;
 		globalThis.requestAnimationFrame = callback => { frames.set(++nextFrame, callback); return nextFrame; };
@@ -75,7 +74,7 @@ for (const kind of ['marker', 'region', 'start', 'end'] as const) for (const mut
 			assert.equal(frames.size, 0);
 		} finally {
 			await act(async () => root.unmount());
-			actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+			restoreActEnvironment();
 			dom.restore();
 		}
 	});

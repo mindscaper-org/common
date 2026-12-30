@@ -7,14 +7,13 @@ import { createRoot } from 'react-dom/client';
 import { stripParameterDescriptor } from '../src/common/editor/effect-parameter-descriptors.ts';
 import { TrackAutomationCurveMenu } from '../src/common/editor/ui/timeline/TrackAutomationCurveMenu.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const owner of ['ctrlKey', 'metaKey', 'altKey', 'defaultPrevented', 'plain'] as const) {
 	test(`automation curve menu respects existing keyboard ownership: ${owner}`, async () => {
 		const dom = installReactTestDom();
 		const root = createRoot(dom.container as unknown as HTMLElement);
-		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		try {
 			const returnFocus = dom.container.ownerDocument.createElementNS('http://www.w3.org/2000/svg', 'path');
 			await act(async () => { root.render(<svg><TrackAutomationCurveMenu
@@ -38,7 +37,7 @@ for (const owner of ['ctrlKey', 'metaKey', 'altKey', 'defaultPrevented', 'plain'
 			assert.equal(first.ownerDocument.activeElement, owner === 'plain' ? close : first);
 		} finally {
 			await act(async () => { root.unmount(); });
-			actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+			restoreActEnvironment();
 			dom.restore();
 		}
 	});

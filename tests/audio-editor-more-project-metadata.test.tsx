@@ -8,15 +8,14 @@ import ProjectMetadataPanel from '../src/common/editor/ui/workspace/ProjectMetad
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const sameId of [false, true]) test(`MP21: project metadata drafts cannot leak into a replacement with ${sameId ? 'the same' : 'a different'} project ID`, async () => {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as Element);
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-	const environment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = environment.IS_REACT_ACT_ENVIRONMENT;
-	environment.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const updates: unknown[] = [];
 	let generation = 0, activeId = '';
 	const controller = { captureProjectGeneration: () => ({ projectId: activeId, generation }) };
@@ -38,7 +37,7 @@ for (const sameId of [false, true]) test(`MP21: project metadata drafts cannot l
 		assert.deepEqual(updates, []);
 	} finally {
 		await act(async () => root.unmount());
-		environment.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		restoreReact();
 		dom.restore();
 	}

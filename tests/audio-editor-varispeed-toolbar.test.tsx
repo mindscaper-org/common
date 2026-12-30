@@ -8,6 +8,7 @@ import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { createAudioEditorPreferencesV1 } from '../src/common/editor/preferences.js';
 import { normalizePlayAtSpeedRate } from '../src/common/editor/engine/buffer-math.ts';
 import { VarispeedControl } from '../vendor/audacity-design-system/components/src/VarispeedControl/VarispeedControl.tsx';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('upstream speed control is opt-in even for preferences that enabled the retired speed button', () => {
 	for (const workspace of ['classic', 'music', 'modern', 'audacity', 'video-editor']) {
@@ -24,9 +25,7 @@ test('the transport accepts the upstream 1–300 percent range and rejects inval
 
 test('speed readout steps without drag snapping and the slider resets to normal on double click', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	const changes: number[] = [];
 	try {
@@ -43,7 +42,7 @@ test('speed readout steps without drag snapping and the slider resets to normal 
 		assert.equal(dom.one('[data-varispeed-display]').textContent, '90%');
 	} finally {
 		await act(async () => root.unmount());
-		globals.IS_REACT_ACT_ENVIRONMENT = previous;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

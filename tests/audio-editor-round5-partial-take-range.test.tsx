@@ -9,14 +9,13 @@ import { createAudioEditorProjectV17 } from '../src/common/editor/project-v17.ts
 import TakeCompDialog from '../src/common/editor/ui/dialogs/TakeCompDialog.tsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const partialFirst of [true, false]) {
 	test(`promotion admits the selected take's actual extent with partial first=${partialFirst}`, async () => {
 		const dom = installReactTestDom();
 		const root = createRoot(dom.container as unknown as Element);
-		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		const calls: unknown[] = [];
 		const controller = { actions: { takeComp: {
 			auditionTake() {}, auditionLane() {}, stopAudition() {},
@@ -58,7 +57,7 @@ for (const partialFirst of [true, false]) {
 				'field admission uses the selected take rather than the larger group');
 		} finally {
 			await act(async () => { root.unmount(); }); dom.restore();
-			actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+			restoreActEnvironment();
 		}
 	});
 }

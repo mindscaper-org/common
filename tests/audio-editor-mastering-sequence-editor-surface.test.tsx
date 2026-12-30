@@ -20,6 +20,7 @@ import {
 } from '../src/common/editor/ui/soundscaper-mastering-sequence-copy.ts';
 import { installReactTestDom, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const NOW = '2026-08-18T00:00:00.000Z';
 function albumProject(entries: readonly unknown[] = [{ id: 'e1', annotationId: 'r-one' }]) {
@@ -88,9 +89,7 @@ test('the title field holds the override, not the region name it falls back to',
 
 test('an entry form refreshes when the document updates the same entry id', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const initial = createDocumentMasteringSequenceSnapshot(albumProject());
 	const entry = initial.sequences[0].entries[0];
 	const updated = Object.freeze({
@@ -134,7 +133,7 @@ test('an entry form refreshes when the document updates the same entry id', asyn
 			'the updated document owns a fresh form rather than the stale same-id form');
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
@@ -147,9 +146,7 @@ test('blank or invalid mastering timing is refused instead of becoming zero fram
 	assert.equal(parseMasteringSequenceEntryFrames('42'), 42);
 
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const restoreFormData = captureTestProperty(globalThis, 'FormData');
 	const operations: unknown[] = [];
 	const snapshot = createDocumentMasteringSequenceSnapshot(albumProject());
@@ -184,7 +181,7 @@ test('blank or invalid mastering timing is refused instead of becoming zero fram
 	} finally {
 		await act(async () => root.unmount());
 		restoreFormData();
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
@@ -233,9 +230,7 @@ test('the New sequence button states the sequence the new one orders', () => {
 
 test('a newly created mastering sequence becomes the selected sequence', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	let project = albumProject();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
@@ -265,7 +260,7 @@ test('a newly created mastering sequence becomes the selected sequence', async (
 		assert.equal(reactProps(dom.one('[data-mastering-sequence-picker]')).value, 'generated');
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

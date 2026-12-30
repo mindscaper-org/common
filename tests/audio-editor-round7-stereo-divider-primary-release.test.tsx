@@ -6,13 +6,12 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { StereoChannelDivider } from '../src/common/editor/ui/timeline/StereoChannelDivider.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const buttons of [4, 2]) for (const phase of ['release', 'auxiliary', 'foreign', 'pen', 'touch'] as const) {
 	test(`stereo divider preserves ${phase} ownership with buttons ${buttons}`, async () => {
 		const dom = installReactTestDom();
-		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
-		globals.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		const root = createRoot(dom.container as unknown as Element);
 		const commits: number[] = [], previews: (number | null)[] = [];
 		try {
@@ -43,7 +42,7 @@ for (const buttons of [4, 2]) for (const phase of ['release', 'auxiliary', 'fore
 			assert.deepEqual(commits, [.55, .6], 'the next ordinary resize remains available');
 		} finally {
 			await act(async () => root.unmount());
-			globals.IS_REACT_ACT_ENVIRONMENT = previousAct;
+			restoreActEnvironment();
 			dom.restore();
 		}
 	});

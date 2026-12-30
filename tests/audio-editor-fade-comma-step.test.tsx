@@ -7,12 +7,11 @@ import { createRoot } from 'react-dom/client';
 import ClipFadesDialog from '../src/common/editor/ui/timeline/ClipFadesDialog.tsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const draft of ['0,1', '0.1', '0,1 s']) test(`Fades increments the admitted draft ${JSON.stringify(draft)} without corrupting it`, async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	const previews: Array<{ readonly fadeInFrames?: number }> = [];
 	try {
@@ -34,7 +33,7 @@ for (const draft of ['0,1', '0.1', '0,1 s']) test(`Fades increments the admitted
 		assert.equal(previews.at(-1)?.fadeInFrames, 9_600);
 	} finally {
 		await act(async () => root.unmount());
-		globals.IS_REACT_ACT_ENVIRONMENT = previous;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

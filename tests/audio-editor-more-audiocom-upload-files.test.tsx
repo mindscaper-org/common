@@ -9,6 +9,7 @@ import type { AudiocomApiClient, AudiocomUploadDraft } from '../src/common/edito
 import AudiocomPublishDialog from '../src/common/editor/ui/workspace/AudiocomPublishDialog.tsx';
 import { AUDIOCOM_COPY_BY_LOCALE } from '../src/common/i18n/audiocom-copy.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const name of [`${'a'.repeat(199)}😀tail.wav`, '.wav']) {
 	test(`audio.com file ${name.length > 20 ? 'with a long name' : 'without a stem'} has immediately usable publication defaults`, async () => {
@@ -18,9 +19,7 @@ for (const name of [`${'a'.repeat(199)}😀tail.wav`, '.wav']) {
 		const item = queue.snapshot().items[0];
 		assert.ok(item);
 		const dom = installReactTestDom();
-		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		const { createRoot } = await import('react-dom/client');
 		const root = createRoot(dom.container as unknown as Element);
 		let closes = 0;
@@ -42,7 +41,7 @@ for (const name of [`${'a'.repeat(199)}😀tail.wav`, '.wav']) {
 		} finally {
 			queue.dispose();
 			await act(async () => root.unmount());
-			actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+			restoreActEnvironment();
 			dom.restore();
 		}
 	});

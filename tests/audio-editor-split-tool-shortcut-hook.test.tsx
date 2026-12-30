@@ -7,6 +7,7 @@ import React, { act, useRef } from 'react';
 import { useSplitToolShortcut } from '../src/common/editor/ui/timeline/useSplitToolShortcut.ts';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 type ShortcutEvent = KeyboardEvent & { readonly relatedTarget?: EventTarget | null };
 type Listener = EventListenerOrEventListenerObject;
@@ -17,9 +18,7 @@ const SHIFT_SPLIT_BINDINGS = Object.freeze(['Shift+S']);
 test('Split Tool shortcut is root-scoped, works after toolbar focus, and cleans up globally', async () => {
 	const dom = installReactTestDom();
 	const globalEvents = captureGlobalEvents();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	let momentary = false;
@@ -120,7 +119,7 @@ test('Split Tool shortcut is root-scoped, works after toolbar focus, and cleans 
 	} finally {
 		await act(async () => root.unmount());
 		globalEvents.restore();
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
@@ -128,9 +127,7 @@ test('Split Tool shortcut is root-scoped, works after toolbar focus, and cleans 
 test('Split Tool requires an open project and deactivates persistent and momentary state on close', async () => {
 	const dom = installReactTestDom();
 	const globalEvents = captureGlobalEvents();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	let momentary = false;
@@ -176,7 +173,7 @@ test('Split Tool requires an open project and deactivates persistent and momenta
 	} finally {
 		await act(async () => root.unmount());
 		globalEvents.restore();
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

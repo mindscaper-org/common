@@ -10,6 +10,7 @@ import { fingerprintNativeMediaPlan } from '../src/common/editor/native-media-pl
 import { normalizeVideoGeneratorSourceV1, normalizeVideoGeneratorClipV1 } from '../src/common/editor/video-visual-model-v24.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 function projectFor() {
 	const common = { schemaVersion: 1, kind: 'generator', width: 1920, height: 1080,
@@ -47,11 +48,10 @@ test('a Title Inspector includes its sequence audio for a selectable visualizer 
 test('the mounted preset draft retains real audio choices before applying its generator change', async () => {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as HTMLElement);
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	let commits = 0;
 	try {
 		await act(async () => { root.render(<FramescaperVisualInspectorDialog project={projectFor()}
@@ -69,7 +69,7 @@ test('the mounted preset draft retains real audio choices before applying its ge
 	} finally {
 		await act(async () => { root.unmount(); });
 		restoreReact();
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		actEnvironment.restore();
 		dom.restore();
 	}
 });

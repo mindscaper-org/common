@@ -6,15 +6,15 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import MetadataEditorTabs from '../src/common/editor/ui/MetadataEditorTabs.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const direction of ['rtl', 'ltr']) test(`metadata section arrows use their rendered ${direction} order`, async () => {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as HTMLElement);
-	const environment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = environment.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const priorStyle = Object.getOwnPropertyDescriptor(window, 'getComputedStyle');
 	Object.defineProperty(window, 'getComputedStyle', { configurable: true, value: () => ({ direction }) });
-	environment.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	const selected: string[] = [];
 	try {
 		await act(async () => root.render(<MetadataEditorTabs activeTab="bext" showBext showAdm
@@ -28,7 +28,7 @@ for (const direction of ['rtl', 'ltr']) test(`metadata section arrows use their 
 			? ['general', 'adm', 'general', 'adm'] : ['adm', 'general', 'general', 'adm']);
 	} finally {
 		await act(async () => root.unmount());
-		environment.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		actEnvironment.restore();
 		if (priorStyle) Object.defineProperty(window, 'getComputedStyle', priorStyle);
 		else Reflect.deleteProperty(window, 'getComputedStyle');
 		dom.restore();

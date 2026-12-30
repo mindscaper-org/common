@@ -9,14 +9,14 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const direction of ['ltr', 'rtl']) test(`source tabs follow physical horizontal navigation in ${direction}`, async () => {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as HTMLElement);
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	Object.defineProperty(window, 'getComputedStyle', { configurable: true, value: () => ({ direction }) });
 	const source = createAudioSource({ id: 'source', frameCount: 1_000, channelCount: 1, sampleRate: 48_000 });
@@ -43,6 +43,6 @@ for (const direction of ['ltr', 'rtl']) test(`source tabs follow physical horizo
 	} finally {
 		await act(async () => { root.unmount(); });
 		restoreReact();
-		dom.restore(); globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		dom.restore(); actEnvironment.restore();
 	}
 });

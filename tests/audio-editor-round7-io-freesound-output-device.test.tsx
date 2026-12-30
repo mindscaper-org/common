@@ -7,6 +7,7 @@ import { FreesoundPanelContainer } from '../src/common/editor/ui/workspace/Frees
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { settle } from './helpers/async-test-control.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const SOUND = {
 	id: 42, name: 'Rain.ogg', creator: { username: 'field-recorder', pageUrl: 'https://freesound.org/people/field-recorder/' },
@@ -25,10 +26,9 @@ for (const [initialOutput, delayed, replaceRejectedOutput] of [
 	['', false, false], ['speakers-a', false, false], ['speakers-a', true, false], ['retired-device', true, true],
 ] as const) test(`Freesound preview follows ${initialOutput || 'default'} output, delayed=${delayed}, replaced=${replaceRejectedOutput}`, async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const priorAudio = globalThis.Audio, priorFetch = globalThis.fetch;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	const audios: PreviewAudio[] = [];
 	let releaseOutput: (() => void) | undefined;
 	let rejectOutput: ((error: Error) => void) | undefined;
@@ -92,7 +92,7 @@ for (const [initialOutput, delayed, replaceRejectedOutput] of [
 	} finally {
 		await act(async () => root.unmount());
 		globalThis.Audio = priorAudio; globalThis.fetch = priorFetch;
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct; dom.restore();
+		actEnvironment.restore(); dom.restore();
 	}
 });
 

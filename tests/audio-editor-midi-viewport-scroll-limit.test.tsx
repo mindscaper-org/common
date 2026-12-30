@@ -6,11 +6,11 @@ import React, { act, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { NoteGrid } from '../vendor/audacity-design-system/components/src/PianoRoll/NoteGrid.tsx';
 import { installReactTestDom, ReactTestElement, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('growing a piano-roll viewport reconciles its existing bottom pitch scroll limit', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const descriptor = Object.getOwnPropertyDescriptor(ReactTestElement.prototype, 'getContext');
 	Object.defineProperty(ReactTestElement.prototype, 'getContext', { configurable: true, value: () => null });
 	const root = createRoot(dom.container as unknown as Element);
@@ -34,6 +34,6 @@ test('growing a piano-roll viewport reconciles its existing bottom pitch scroll 
 		await act(async () => root.unmount());
 		if (descriptor) Object.defineProperty(ReactTestElement.prototype, 'getContext', descriptor);
 		else Reflect.deleteProperty(ReactTestElement.prototype, 'getContext');
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct; dom.restore();
+		restoreActEnvironment(); dom.restore();
 	}
 });

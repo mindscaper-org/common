@@ -13,6 +13,7 @@ import { applySoundscaperProjectCommand } from '../src/soundscaper/editor-projec
 import { bindProductVideoVisualPreviewRuntime, createProductVideoVisualPreviewRuntime } from '../src/common/editor/ui/workspace/product-video-visual-preview-runtime.ts';
 import { installReactTestDom, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const kind of ['audio', 'video'] as const) {
 	for (const lockTiming of ['before rename', 'during rename', 'global block'] as const) {
@@ -42,11 +43,10 @@ for (const kind of ['audio', 'video'] as const) {
 				cancelAnimationFrame: { value: globalThis.cancelAnimationFrame },
 				getComputedStyle: { value: () => ({ display: 'block', visibility: 'visible' }) },
 			});
-			const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-			const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
+			const actEnvironment = captureReactActEnvironment();
 			const restoreReact = captureTestProperty(globalThis, 'React');
 			const restoreMutationObserver = captureTestProperty(globalThis, 'MutationObserver');
-			globals.IS_REACT_ACT_ENVIRONMENT = true;
+			actEnvironment.enable();
 			Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 			Object.defineProperty(globalThis, 'MutationObserver', { configurable: true, value: class { observe() {} disconnect() {} } });
 			Object.defineProperty(ReactTestElement.prototype, 'select', { configurable: true, value() {} });
@@ -109,7 +109,7 @@ for (const kind of ['audio', 'video'] as const) {
 				assert.deepEqual(edits, ['Healthy rename', 'Restored rename']);
 			} finally {
 				await act(async () => root.unmount());
-				globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+				actEnvironment.restore();
 				restoreReact();
 				restoreMutationObserver();
 				Reflect.deleteProperty(ReactTestElement.prototype, 'select');

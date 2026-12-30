@@ -9,6 +9,7 @@ import { SOUNDSCAPER_MASTERING_SEQUENCE_COPY } from '../src/common/editor/ui/sou
 import type { DocumentMasteringSequenceDocumentSnapshot, DocumentMasteringSequenceEntrySnapshot, DocumentMasteringSequenceSnapshot } from '../src/common/editor/controller/document/document-mastering-sequence-snapshot.ts';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 function entry(id: string): DocumentMasteringSequenceEntrySnapshot {
 	return { id, annotationId: id, title: id, titleOverride: null, gapBeforeFrames: 0,
@@ -23,9 +24,7 @@ for (const operation of ['sequence', 'entry', 'last-entry'] as const) {
 	test(`mastering ${operation} deletion hands focus to a surviving authoring control`, async () => {
 		const dom = installReactTestDom();
 		const root = createRoot(dom.container as unknown as HTMLElement);
-		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		let finish: () => void = () => { throw new Error('The operation has not begun.'); };
 		const pending = new Promise<void>(resolve => { finish = resolve; });
 		const project = createSoundscaperProject({ id: 'mastering' });
@@ -56,7 +55,7 @@ for (const operation of ['sequence', 'entry', 'last-entry'] as const) {
 		} finally {
 			await act(async () => { root.unmount(); });
 			dom.restore();
-			actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+			restoreActEnvironment();
 		}
 	});
 }

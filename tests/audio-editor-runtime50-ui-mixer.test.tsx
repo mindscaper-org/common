@@ -11,6 +11,7 @@ import { mixerTrackSurfaceRouteV21 } from '../src/common/editor/mixer-graph-surf
 import { projectStripPanAvailable } from '../src/common/editor/terminal-channel-widths.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 interface MeasuredChannel { channelProps: { panDisabled: boolean; effectFooter?: ReactElement<Record<string, unknown>> } }
 function findChannels(value: ReactNode): readonly MeasuredChannel[] | null {
@@ -21,8 +22,7 @@ function findChannels(value: ReactNode): readonly MeasuredChannel[] | null {
 }
 
 async function measureMixer(check: (counts: { sourceReads: number; edgeReads: number; sendReads: number; normalizationReads: number; baselineNormalizationReads: number }, channels: readonly MeasuredChannel[]) => void, compareBaseline = false) {
-	const dom = installReactTestDom(); const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const prior = actGlobal.IS_REACT_ACT_ENVIRONMENT; actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const dom = installReactTestDom(); const restoreActEnvironment = enableReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React'); Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	let sourceReads = 0, edgeReads = 0, sendReads = 0, normalizationReads = 0;
 	const tracks = createFixtureArray(100, (index) => ({ id: `t${index}`, name: `Track ${index}`, type: 'audio', clipIds: [`c${index}`] }));
@@ -57,7 +57,7 @@ async function measureMixer(check: (counts: { sourceReads: number; edgeReads: nu
 		}
 		check(counts, channels);
 	}
-	finally { await act(async () => root.unmount()); actGlobal.IS_REACT_ACT_ENVIRONMENT = prior; restoreReact(); dom.restore(); }
+	finally { await act(async () => root.unmount()); restoreActEnvironment(); restoreReact(); dom.restore(); }
 }
 
 void test('U01 real mixer render resolves terminal strip widths once for every pan control', async t => {

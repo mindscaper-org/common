@@ -7,12 +7,11 @@ import { installReactTestDom, reactProps, type ReactTestElement } from './helper
 import { createFileSizeWarningConfirmation } from '../src/common/editor/controller/shared/file-size-warning-confirmation.ts';
 import FileSizeWarningDialog from '../src/common/editor/ui/dialogs/FileSizeWarningDialog.tsx';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('a file size warning shows the size and requires Continue or Cancel for each operation', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const { createRoot } = await import('react-dom/client');
@@ -35,7 +34,7 @@ test('a file size warning shows the size and requires Continue or Cancel for eac
 		await act(async () => { root.unmount(); });
 		confirmation.dispose();
 		restoreReact();
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

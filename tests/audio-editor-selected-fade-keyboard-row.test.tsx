@@ -14,6 +14,7 @@ import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const edge of ['in', 'out'] as const) test(`mounted row keyboard fade-${edge} preserves each selected clip's opposite fade`, async () => {
 	const source = createAudioSource({ id: 'source', storageKey: 'source', frameCount: 192_000,
@@ -44,11 +45,10 @@ for (const edge of ['in', 'out'] as const) test(`mounted row keyboard fade-${edg
 		cancelAnimationFrame: { value: globalThis.cancelAnimationFrame },
 		getComputedStyle: { value: () => ({ display: 'block', visibility: 'visible' }) },
 	});
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	const restoreMutationObserver = captureTestProperty(globalThis, 'MutationObserver');
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	Object.defineProperty(globalThis, 'MutationObserver', { configurable: true, value: class { observe() {} disconnect() {} } });
 	const root = createRoot(dom.container as unknown as Element);
@@ -91,7 +91,7 @@ for (const edge of ['in', 'out'] as const) test(`mounted row keyboard fade-${edg
 		assert.deepEqual(history.present.clips, initial.clips, 'one Undo restores both tracks');
 	} finally {
 		await act(async () => root.unmount());
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		actEnvironment.restore();
 		restoreReact();
 		restoreMutationObserver();
 		dom.restore();

@@ -6,6 +6,7 @@ import React, { act } from 'react';
 import { useTimelinePointerMove } from '../src/common/editor/ui/timeline/useTimelinePointerMove.js';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const mode of ['mouse', 'touch', 'pinch', 'selection'] as const) {
 	void test(`header resize movement preserves ${mode} pointer ownership`, async () => {
@@ -16,9 +17,7 @@ for (const mode of ['mouse', 'touch', 'pinch', 'selection'] as const) {
 			globals.set(key, Object.getOwnPropertyDescriptor(globalThis, key));
 			Object.defineProperty(globalThis, key, { configurable: true, value: events[key].bind(events) });
 		}
-		const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		const { createRoot } = await import('react-dom/client');
 		const root = createRoot(dom.container as unknown as Element);
 		let preview: { trackId: string; height: number } | null = null;
@@ -63,7 +62,7 @@ for (const mode of ['mouse', 'touch', 'pinch', 'selection'] as const) {
 			for (const [key, descriptor] of globals) {
 				restoreTestProperty(globalThis, key, descriptor);
 			}
-			actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+			restoreActEnvironment();
 			dom.restore();
 		}
 	});

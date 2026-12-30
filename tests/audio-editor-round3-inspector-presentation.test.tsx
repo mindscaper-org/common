@@ -8,10 +8,10 @@ import { useSpectrumViewColumns } from '../src/common/editor/ui/dialogs/spectrum
 import { DEFAULT_SPECTRUM_VIEW, spectrumViewColumns } from '../src/common/editor/spectrum-graph-view.ts';
 import { useMasteringEntryKeys } from '../src/common/editor/ui/dialogs/mastering-entry-form-keys.ts';
 import type { DocumentMasteringSequenceEntrySnapshot } from '../src/common/editor/controller/document/document-mastering-sequence-snapshot.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 void test('inspector membership, image targeting, spectrum geometry and mastering keys skip unrelated publications', async () => {
-	const dom = installReactTestDom(); const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const dom = installReactTestDom(); const restoreActEnvironment = enableReactActEnvironment();
 	let membershipReads = 0, imageReads = 0, binReads = 0, metadataReads = 0;
 	const clips = [{ get id() { membershipReads++; return 'clip'; }, sourceId: 'source', title: 'Clip' }];
 	const sources = [{ id: 'source', name: 'Source' }]; const ids = ['clip'];
@@ -34,5 +34,5 @@ void test('inspector membership, image targeting, spectrum geometry and masterin
 		assert.deepEqual(result[2], spectrumViewColumns(curves[0].count, curves[0].readDb, DEFAULT_SPECTRUM_VIEW));
 		curves = [{ count: 1, readDb: () => -60 }]; entries = [{ ...entry, title: 'Changed' }]; await act(async () => root.render(<Harness revision={31} />));
 		assert.notEqual(result[2], first[2]); assert.notEqual(result[3], first[3]);
-	} finally { await act(async () => root.unmount()); globals.IS_REACT_ACT_ENVIRONMENT = previous; dom.restore(); }
+	} finally { await act(async () => root.unmount()); restoreActEnvironment(); dom.restore(); }
 });

@@ -8,15 +8,14 @@ import { TrackControls } from '../src/common/editor/ui/timeline/TrackControls.js
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const trackHeight of [60, 180]) {
 	for (const readOnly of [false, true]) test(`${trackHeight}px track parameters reflect read-only=${readOnly} independently of other busy state`, async () => {
 		const dom = installReactTestDom();
 		const root = createRoot(dom.container as unknown as HTMLElement);
 		const restoreReact = captureTestProperty(globalThis, 'React');
-		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-		globals.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 		const track = { id: 'voice', name: 'Voice', type: 'audio', gain: 1, pan: 0 };
 		const controller = {
@@ -47,7 +46,7 @@ for (const trackHeight of [60, 180]) {
 		} finally {
 			await act(async () => { root.unmount(); });
 			restoreReact();
-			globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+			restoreActEnvironment();
 			dom.restore();
 		}
 	});

@@ -10,6 +10,7 @@ import AudiocomPanel, { type AudiocomPanelProps } from '../src/common/editor/ui/
 import AudiocomPublishDialog from '../src/common/editor/ui/workspace/AudiocomPublishDialog.tsx';
 import AudiocomLink from '../src/common/editor/ui/workspace/AudiocomLink.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const COPY = {
 	...AUDIOCOM_COPY_BY_LOCALE.en,
@@ -83,9 +84,7 @@ test('project archives are opt-in and visible only when the selected provider ad
 
 test('signed-in project actions use export and save icons and invoke the current-project handlers', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const calls: string[] = [];
@@ -102,15 +101,13 @@ test('signed-in project actions use export and save icons and invoke the current
 		await act(async () => { reactProps(upload).onClick(); reactProps(save).onClick(); });
 		assert.deepEqual(calls, ['audio', 'project']);
 	} finally {
-		await act(async () => root.unmount()); actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct; dom.restore();
+		await act(async () => root.unmount()); restoreActEnvironment(); dom.restore();
 	}
 });
 
 test('audio.com links preserve normal browser navigation and use an injected desktop opener', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const opened: string[] = [];
 	let prevented = 0;
 	const url = 'https://audio.com/recorder/audio/rain';
@@ -127,16 +124,14 @@ test('audio.com links preserve normal browser navigation and use an injected des
 		assert.deepEqual(opened, [url]);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
 
 test('publication requires permission and explicitly sends unlisted non-downloadable defaults', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const submissions: unknown[] = [];
 	let closes = 0;
 	const { createRoot } = await import('react-dom/client');
@@ -160,7 +155,7 @@ test('publication requires permission and explicitly sends unlisted non-download
 		assert.equal(closes, 1);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
@@ -198,9 +193,7 @@ test('audio.com results expose licensed source links, duration, and preview cont
 
 test('search submission trims the query, pagination preserves the executed query, and files reach the queue', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const searches: unknown[] = [];
 	const files: File[][] = [];
 	const { createRoot } = await import('react-dom/client');
@@ -236,7 +229,7 @@ test('search submission trims the query, pagination preserves the executed query
 		assert.deepEqual(files, [[first, second]]);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

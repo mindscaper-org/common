@@ -5,12 +5,11 @@ import test from 'node:test';
 import React, { act } from 'react';
 import GraphicEqEditor from '../src/common/editor/ui/inspector/GraphicEqEditor.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('Graphic EQ capture leaves modified commands available and keeps ordinary band steps', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const commits: Array<readonly number[]> = [];
@@ -39,7 +38,7 @@ test('Graphic EQ capture leaves modified commands available and keeps ordinary b
 		assert.deepEqual(commits, [[1, 0], [-1, 0]]);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

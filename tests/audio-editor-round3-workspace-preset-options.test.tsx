@@ -13,6 +13,7 @@ import { COPY, createAudioEditorController, createMemoryEngine } from './helpers
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 import { mountControllerDataDom } from './helpers/controller-data-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 
@@ -21,9 +22,7 @@ for (const [productId, expected] of [
 	['framescaper', ['Video editor', 'My layout']],
 ] as const) test(`${productId} Preferences uses its product presets and keeps saved custom layouts`, async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const chosen: string[] = [];
@@ -49,7 +48,7 @@ for (const [productId, expected] of [
 	} finally {
 		await act(async () => { root.unmount(); });
 		dom.restore();
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 	}
 });
 

@@ -8,6 +8,7 @@ import { createRoot } from 'react-dom/client';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 // Mirror Vite's raw notice asset import; the message picker never reads its content.
 const assets = registerHooks({ load(url, context, nextLoad) {
@@ -24,9 +25,7 @@ for (const nativeState of [{ isComposing: true, keyCode: 27 }, { isComposing: fa
 		const dom = installReactTestDom();
 		const restoreReact = captureTestProperty(globalThis, 'React');
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-		globals.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		const listeners = new Set<EventListenerOrEventListenerObject>();
 		document.addEventListener = (kind: string, listener: EventListenerOrEventListenerObject | null) => {
 			if (kind === 'keydown' && listener) listeners.add(listener);
@@ -83,7 +82,7 @@ for (const nativeState of [{ isComposing: true, keyCode: 27 }, { isComposing: fa
 			assert.equal(pick.getAttribute('aria-pressed'), 'false');
 		} finally {
 			await act(async () => root.unmount());
-			globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+			restoreActEnvironment();
 			restoreReact();
 			restoreLocalStorage();
 			dom.restore();

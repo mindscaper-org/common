@@ -5,6 +5,7 @@ import test from 'node:test';
 import React, { act, useRef } from 'react';
 import { useTimelinePointerFrame } from '../src/common/editor/ui/timeline/useTimelinePointerFrame.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 void test('pointer frames retain outside drags, flush the final movement and discard cancelled ownership', async context => {
 	const dom = installReactTestDom();
@@ -12,9 +13,7 @@ void test('pointer frames retain outside drags, flush the final movement and dis
 	for (const value of ['addEventListener', 'removeEventListener'] as const) {
 		context.mock.method(window, value, outside[value].bind(outside));
 	}
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const frames = new Map<number, FrameRequestCallback>();
 	let nextFrame = 0;
 	globalThis.requestAnimationFrame = callback => { frames.set(++nextFrame, callback); return nextFrame; };
@@ -52,7 +51,7 @@ void test('pointer frames retain outside drags, flush the final movement and dis
 		assert.equal(frames.size, 0);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

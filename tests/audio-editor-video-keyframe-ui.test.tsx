@@ -14,6 +14,7 @@ import VideoKeyframeDialog from '../src/common/editor/ui/inspector/VideoKeyframe
 import { videoKeyframeTransferShortcut } from '../src/common/editor/ui/video-keyframe-transfer-shortcut.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('the baseline keyframe dialog exposes exact curve editing, transfer, and accessible keyboard-native controls', () => {
 	const markup = renderToStaticMarkup(<VideoKeyframeDialog
@@ -85,9 +86,7 @@ test('new curve values start at the selected existing curve target base value', 
 
 test('keyframe anchor selection survives saved curve edits and unrelated snapshots preserve its draft', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	let document = project();
 	const controller = { actions: { edit: { commit: () => undefined } } };
 	const { createRoot } = await import('react-dom/client');
@@ -123,16 +122,14 @@ test('keyframe anchor selection survives saved curve edits and unrelated snapsho
 		assert.equal(dom.one('[data-video-keyframe-field="anchor-value"]').value, '0.65');
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
 
 test('curve transfer reads the active editing curve without changing the add target', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const value = project();
 	const scaleKey = JSON.stringify(['composition', 'transform.scaleX']);
 	value.clips[0].videoKeyframes.curves.push({
@@ -158,7 +155,7 @@ test('curve transfer reads the active editing curve without changing the add tar
 		assert.equal(reactProps(dom.one('[data-video-keyframe-field="target"]')).value, JSON.stringify(['composition', 'opacity']));
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

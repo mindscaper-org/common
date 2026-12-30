@@ -11,6 +11,7 @@ import { createAudioEditorController, createMockStream, createMockTrack, createP
 	createRecordingEngine, createFfmpegStub } from './helpers/audio-editor-recording-controller-harness.js';
 import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
 
@@ -77,10 +78,9 @@ interface AudioSetup {
 
 async function withAudioSetup(name: string, options: OptionsUnderTest, verify: (setup: AudioSetup) => Promise<void>) {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	let hardwareRequests = 0;
 	const outcomes: Promise<unknown>[] = [];
@@ -170,7 +170,7 @@ async function withAudioSetup(name: string, options: OptionsUnderTest, verify: (
 		await act(async () => root.unmount());
 		await controller.dispose();
 		restoreReact();
-		globals.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		actEnvironment.restore();
 		dom.restore();
 	}
 }

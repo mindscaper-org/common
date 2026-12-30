@@ -6,6 +6,7 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { AudioEditorListeningGainContext, AudioEditorListeningPreview } from '../src/common/editor/ui/audio-editor-listening-preview.tsx';
 import { installReactTestDom, ReactTestElement } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 type MediaListener = EventListenerOrEventListenerObject;
 
@@ -45,9 +46,7 @@ function installMetadataEvents() {
 for (const requestedGain of [1, 0, .25]) test(`mounted speech media restores current requested gain ${requestedGain} after native initialization`, async () => {
 	const dom = installReactTestDom();
 	const metadata = installMetadataEvents();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	const render = async (gain: number) => {
 		await act(async () => root.render(<AudioEditorListeningGainContext.Provider value={gain}>
@@ -68,16 +67,14 @@ for (const requestedGain of [1, 0, .25]) test(`mounted speech media restores cur
 		assert.equal(player.volume, .4, 'a later native control edit is not repeatedly overwritten');
 	} finally {
 		await act(async () => root.unmount());
-		metadata.restore(); dom.restore(); globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		metadata.restore(); dom.restore(); restoreActEnvironment();
 	}
 });
 
 test('replaced and unmounted speech media retire obsolete metadata callbacks', async () => {
 	const dom = installReactTestDom();
 	const metadata = installMetadataEvents();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	const render = async (src: string, gain: number) => {
 		await act(async () => root.render(<AudioEditorListeningGainContext.Provider value={gain}>
@@ -106,6 +103,6 @@ test('replaced and unmounted speech media retire obsolete metadata callbacks', a
 		assert.equal(metadata.current(element).length, retiring.length - 1, 'retirement removes its readiness listener while retaining React native event delegation');
 	} finally {
 		if (!unmounted) await act(async () => root.unmount());
-		metadata.restore(); dom.restore(); globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		metadata.restore(); dom.restore(); restoreActEnvironment();
 	}
 });

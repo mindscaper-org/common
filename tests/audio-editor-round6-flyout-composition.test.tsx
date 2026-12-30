@@ -6,6 +6,7 @@ import React, { act, useRef, useState } from 'react';
 
 import { Flyout } from '../vendor/audacity-design-system/components/src/Flyout/Flyout.tsx';
 import { installReactTestDom, type ReactTestDom } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 interface Fixture {
 	readonly dom: ReactTestDom;
@@ -25,9 +26,7 @@ async function withFlyout(context: TestContext, closeOnEscape: boolean,
 	owner.removeEventListener = (type: string, listener: EventListenerOrEventListenerObject | null) => { if (type === 'keydown' && listener) listeners.delete(listener); };
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	let closes = 0;
 	function Control() {
 		const [open, setOpen] = useState(true);
@@ -58,7 +57,7 @@ async function withFlyout(context: TestContext, closeOnEscape: boolean,
 		await act(async () => { root.unmount(); });
 		assert.equal(listeners.size, 0);
 		context.mock.timers.reset();
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 }

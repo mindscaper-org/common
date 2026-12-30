@@ -5,6 +5,7 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { routeClipHandleKeyboard, clipInteractionOwnsKey } from '../src/common/editor/ui/timeline/clip-handle-keyboard.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 type Ports = Parameters<typeof routeClipHandleKeyboard>[1];
 type Event = Parameters<typeof routeClipHandleKeyboard>[0];
@@ -12,9 +13,7 @@ const clip = { id: 'one', kind: 'audio', timelineStartFrame: 0, durationFrames: 
 
 async function mounted(check: (dom: ReturnType<typeof installReactTestDom>, ports: Ports, calls: unknown[]) => void) {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	const calls: unknown[] = [];
 	const ports: Ports = { clips: [clip, { ...clip, id: 'two', timelineStartFrame: 96_000 }], sampleRate: 48_000,
@@ -36,7 +35,7 @@ async function mounted(check: (dom: ReturnType<typeof installReactTestDom>, port
 		await act(async () => check(dom, ports, calls));
 	} finally {
 		await act(async () => root.unmount());
-		globals.IS_REACT_ACT_ENVIRONMENT = previous;
+		restoreActEnvironment();
 		dom.restore();
 	}
 }

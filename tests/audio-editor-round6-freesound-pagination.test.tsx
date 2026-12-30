@@ -8,13 +8,12 @@ import { createRoot } from 'react-dom/client';
 import FreesoundPanel, { type FreesoundPanelState, type FreesoundSearchRequest } from '../src/common/editor/ui/workspace/FreesoundPanel.tsx';
 import { FREESOUND_ATTRIBUTION_COPY_BY_LOCALE } from '../src/common/i18n/freesound-attribution-copy.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('Freesound preserves a query entered at mount and paginates the displayed results', async () => {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as Element);
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const requests: FreesoundSearchRequest[] = [];
 	const state: FreesoundPanelState = {
 		query: 'rain', license: 'commercial', sort: 'rating', page: 1, pageCount: 3,
@@ -49,6 +48,6 @@ test('Freesound preserves a query entered at mount and paginates the displayed r
 	} finally {
 		await act(async () => { root.unmount(); });
 		dom.restore();
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 	}
 });

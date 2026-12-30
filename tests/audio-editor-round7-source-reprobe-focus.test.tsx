@@ -9,13 +9,12 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { SourcePropertiesPanel } from '../src/common/editor/ui/toolbar/SourcePropertiesPanel.jsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const outcome of ['unchanged', 'refused'] as const) test(`Source properties restores the keyboard Re-read source action after ${outcome}`, async () => {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as Element);
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { promise: pending, resolve: complete, reject: refuse } = createTestDeferred<unknown>();
 	try {
 		await act(async () => root.render(<SourcePropertiesPanel copy={ENGLISH_COPY}
@@ -39,7 +38,7 @@ for (const outcome of ['unchanged', 'refused'] as const) test(`Source properties
 		assert.equal(document.activeElement === control, true, 'the existing source action remains keyboard usable');
 	} finally {
 		await act(async () => root.unmount());
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

@@ -6,6 +6,7 @@ import { inspect } from 'node:util';
 import React, { act } from 'react';
 
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 function Panel() {
 	const [open, setOpen] = React.useState(false);
@@ -21,9 +22,7 @@ function Panel() {
 // graph until the process ran out of memory, so the records must stay hidden.
 test('a failed assertion against a mounted fake node prints in bounded time', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	try {
@@ -52,7 +51,7 @@ test('a failed assertion against a mounted fake node prints in bounded time', as
 		assert.ok(elapsed < 2_000, `the failure message is built without walking the fiber graph (${elapsed.toFixed()} ms)`);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

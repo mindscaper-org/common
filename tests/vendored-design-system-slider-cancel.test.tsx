@@ -7,14 +7,13 @@ import { createRoot } from 'react-dom/client';
 import { Slider } from '../vendor/audacity-design-system/components/src/Slider/Slider.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('native Slider Escape retires the held pointer before fresh pointer and keyboard edits', async () => {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as HTMLElement);
 	const restoreReact = captureTestProperty(globalThis, 'React');
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const calls: string[] = [];
 	const pointer = (pointerId: number, buttons = 1) => ({ pointerId, buttons, button: 0,
@@ -48,7 +47,7 @@ test('native Slider Escape retires the held pointer before fresh pointer and key
 	} finally {
 		await act(async () => { root.unmount(); });
 		restoreReact();
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

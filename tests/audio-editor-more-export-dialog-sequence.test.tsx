@@ -6,6 +6,7 @@ import React, { act, useState } from 'react';
 import { useExportDialogOutput } from '../src/common/editor/ui/use-export-dialog-output.ts';
 import { exportDialogHasChapterLabels, exportDialogHasDeliveredChapterLabels } from '../src/common/editor/ui/export-dialog-embedded-chapters.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const project = { sampleRate: 48_000, primarySequenceId: 'main',
 	sequences: [{ id: 'main', trackIds: ['picture'] }, { id: 'other', trackIds: ['audio', 'labels'] }],
@@ -26,9 +27,7 @@ function Output({ mode = 'clips', sequences }: Readonly<{
 
 test('MI05 extension: export dialog split controls use the primary sequence material', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	try {
@@ -48,15 +47,13 @@ test('MI05 extension: export dialog split controls use the primary sequence mate
 		assert.equal(exportDialogHasDeliveredChapterLabels(project, { format: 'mp3', mode: 'mix', range: 'project' }), false);
 	} finally {
 		await act(async () => { root.unmount(); });
-		dom.restore(); globals.IS_REACT_ACT_ENVIRONMENT = previous;
+		dom.restore(); restoreActEnvironment();
 	}
 });
 
 test('the audio export output menu keeps a valid mastering sequence available when stems are selected', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	try {
@@ -69,6 +66,6 @@ test('the audio export output menu keeps a valid mastering sequence available wh
 		assert.equal(reactProps(slot).disabled, false);
 	} finally {
 		await act(async () => { root.unmount(); });
-		dom.restore(); globals.IS_REACT_ACT_ENVIRONMENT = previous;
+		dom.restore(); restoreActEnvironment();
 	}
 });

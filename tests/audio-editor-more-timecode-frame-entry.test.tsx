@@ -9,6 +9,7 @@ import { generateAudioEditorSignal } from '../src/common/editor/generators.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { COMPONENT_COPY } from '../vendor/audacity-design-system/components/src/component-copy.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 for (const [format, value, expected] of [
 	['film frames (24fps)', '24', 48_000], ['PAL frames (25 fps)', '25', 48_000],
 	['CDDA frames (75 fps)', '75', 48_000], ['NTSC frames (29.97 fps)', '30', 48_048],
@@ -19,8 +20,7 @@ for (const [format, value, expected] of [
 	const restoreMutationObserver = captureTestProperty(globalThis, 'MutationObserver');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	Object.defineProperty(globalThis, 'MutationObserver', { configurable: true, value: class { observe() {} disconnect() {} } });
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT; actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	let frames = 0;
 	const controller = { project: { id: 'tone-project', sampleRate: 48_000, tracks: [], clips: [] }, actions: { generators: {
@@ -46,7 +46,7 @@ for (const [format, value, expected] of [
 		await act(async () => reactProps(generate).onClick());
 		assert.equal(frames, expected);
 	} finally {
-		await act(async () => root.unmount()); actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		await act(async () => root.unmount()); restoreActEnvironment();
 		restoreReact();
 		restoreMutationObserver();
 		dom.restore();

@@ -13,6 +13,7 @@ import type { TrackAutomationRuntime } from '../src/common/editor/track-automati
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 type Tone = 'bassDb' | 'trebleDb';
 interface Options { readonly automation?: Tone | 'volumeDb'; readonly reject?: boolean }
@@ -23,10 +24,9 @@ async function withEditor(options: Options, run: (f: Readonly<{
 	automationCalls: unknown[][]; alerts(): readonly string[];
 }>) => Promise<void>) {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const effect = createEffect('audacity-bass-treble', { id: 'tone' });
 	const project = createSoundscaperProject({ id: 'tone-project', title: 'Tone', now: '2026-10-09T00:00:00.000Z',
@@ -79,7 +79,7 @@ async function withEditor(options: Options, run: (f: Readonly<{
 		});
 	} finally {
 		await act(async () => { root.unmount(); });
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		actEnvironment.restore();
 		restoreReact();
 		dom.restore();
 	}

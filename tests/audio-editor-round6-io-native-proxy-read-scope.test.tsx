@@ -16,15 +16,14 @@ import { bindFramescaperVideoProxyActionRuntime, registerFramescaperVideoProxyAc
 import { createDeterministicAvFixture } from './browser/fixtures/deterministic-av-media.js';
 import { nativeSidecarFixture } from './helpers/framescaper-native-sidecar-fixture.ts';
 import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('native Attach existing hands complete normal camera bytes to the proxy authority before releasing its scope', async () => {
 	const file = createDeterministicAvFixture('camera.webm');
 	const fixture = await nativeSidecarFixture(file.name, file.buffer);
 	const service = createAudioEditorFileService({ bridge: fixture.bridge, fetch: fixture.fetch });
 	const dom = installReactTestDom();
-	const scope = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = scope.IS_REACT_ACT_ENVIRONMENT;
-	scope.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	const running: Promise<unknown>[] = [];
 	let attached = false;
@@ -77,7 +76,7 @@ test('native Attach existing hands complete normal camera bytes to the proxy aut
 		assert.match(dom.container.textContent, /Existing proxy validated and attached/u);
 	} finally {
 		await act(async () => root.unmount());
-		scope.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 		await fixture.close();
 	}

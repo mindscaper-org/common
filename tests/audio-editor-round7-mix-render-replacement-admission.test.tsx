@@ -14,14 +14,13 @@ import { nonemptyAudioTargets } from '../src/common/editor/controller/track-audi
 import type { ControllerProject } from '../src/common/editor/controller/track-audio/track-domain-types.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('actual native Mix and Render rejects a destructive locked request at its modal admission while retaining new-track prints', async () => {
 	const dom = installReactTestDom();
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	const accepted: MixRenderOptions[] = [];
 	let project = nativeProject(false);
@@ -80,7 +79,7 @@ test('actual native Mix and Render rejects a destructive locked request at its m
 		assert.equal(accepted[2]?.replaceOriginals, true);
 	} finally {
 		await act(async () => { root.unmount(); });
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		restoreReact();
 		dom.restore();
 	}

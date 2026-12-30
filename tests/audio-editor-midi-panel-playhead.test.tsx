@@ -8,12 +8,11 @@ import PianoRollWorkspacePanel from '../src/common/editor/ui/workspace/PianoRoll
 import { withMidiClipData, withMidiTrackData } from '../src/common/editor/midi-model.ts';
 import type { EditorAudioClip, EditorProject } from '../src/common/editor/types.ts';
 import { installReactTestDom, ReactTestElement } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('piano-roll cursor follows the audible source through speed, reverse, loop and warp edits', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const descriptors = new Map(['getContext', 'getBoundingClientRect'].map(key => [key, Object.getOwnPropertyDescriptor(ReactTestElement.prototype, key)]));
 	Object.defineProperty(ReactTestElement.prototype, 'getContext', { configurable: true, value: () => null });
 	Object.defineProperty(ReactTestElement.prototype, 'getBoundingClientRect', { configurable: true, value(this: ReactTestElement) {
@@ -57,6 +56,6 @@ test('piano-roll cursor follows the audible source through speed, reverse, loop 
 			if (descriptor) Object.defineProperty(ReactTestElement.prototype, key, descriptor);
 			else Reflect.deleteProperty(ReactTestElement.prototype, key);
 		}
-		globals.IS_REACT_ACT_ENVIRONMENT = previousAct; dom.restore();
+		restoreActEnvironment(); dom.restore();
 	}
 });

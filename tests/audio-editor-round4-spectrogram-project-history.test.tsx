@@ -8,13 +8,13 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { DEFAULT_PLAYBACK_METER_SETTINGS } from '../src/common/editor/ui/meter-settings.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('project replacement discards the spectrogram canvas without resetting its expanded section or lease', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = globals.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	let leases = 0;
 	const telemetry = { meters: { master: { spectrumDb: Object.freeze([]) } } };
@@ -44,7 +44,7 @@ test('project replacement discards the spectrogram canvas without resetting its 
 	} finally {
 		await act(async () => root.unmount());
 		assert.equal(leases, 0);
-		globals.IS_REACT_ACT_ENVIRONMENT = previous;
+		actEnvironment.restore();
 		restoreReact();
 		dom.restore();
 	}

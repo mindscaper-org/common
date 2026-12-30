@@ -10,6 +10,7 @@ import { createFixture, createAudioEditorController, createMemoryEngine, ENGLISH
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('returning to the same saved project retires raw PCM preparation from the outgoing activation', async () => {
 	type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
@@ -33,9 +34,7 @@ test('returning to the same saved project retires raw PCM preparation from the o
 	const dom = installReactTestDom();
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const running: Promise<unknown>[] = [];
@@ -70,7 +69,7 @@ test('returning to the same saved project retires raw PCM preparation from the o
 		gate.resolve(Int16Array.of(8192, -8192).buffer);
 		await act(async () => root.unmount());
 		await controller.dispose();
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		restoreReact();
 		dom.restore();
 	}

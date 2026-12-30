@@ -15,6 +15,7 @@ import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { rawBridgeFixture } from './helpers/local-assistance-fixtures.ts';
 import { localModelManagerStoreFor } from '../src/common/editor/ui/local-model-manager-store.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 function model(modelId: string, version: string, task: string,
 	availability: LocalModelManagerModel['availability']): LocalModelManagerModel {
@@ -35,10 +36,9 @@ async function mounted(workflowId: AssistanceGuidedWorkflowId,
 	loseAfterConfiguration = false) {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as Element);
-	const scope = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = scope.IS_REACT_ACT_ENVIRONMENT;
+	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
-	scope.IS_REACT_ACT_ENVIRONMENT = true;
+	actEnvironment.enable();
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	let models = [...initialModels];
 	const installs: string[] = [];
@@ -95,7 +95,7 @@ async function mounted(workflowId: AssistanceGuidedWorkflowId,
 		await run(dom, installs, removals, bridge);
 	} finally {
 		await act(async () => root.unmount());
-		scope.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		actEnvironment.restore();
 		restoreReact();
 		dom.restore();
 	}

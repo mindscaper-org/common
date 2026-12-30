@@ -10,10 +10,10 @@ import { useEqDraftFrame, useGraphicEqGrid, useFilterEqGrid, useFilterEqPolyline
 import { filterCurvePolyline, filterCurvePointAt } from '../src/common/editor/audacity-effects/filter-curve.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 void test('EQ grids and projected paths retain exact geometry; gain view changes preserve analysis frequencies', async () => {
-	const dom = installReactTestDom(); const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const dom = installReactTestDom(); const restoreActEnvironment = enableReactActEnvironment();
 	let reads = 0; const points = [{ get frequency() { reads++; return 100; }, gain: 4 }, { frequency: 1000, gain: -6 }];
 	let viewport = { sampleRate: 48000, linearFrequencyScale: false, minimumDb: -30, maximumDb: 30 };
 	let result: readonly unknown[] = [];
@@ -31,7 +31,7 @@ void test('EQ grids and projected paths retain exact geometry; gain view changes
 		assert.deepEqual(result[3], createFixtureArray(257, (index) => filterCurvePointAt({ x: index / 256, y: 0 }, viewport).frequency));
 		viewport = { ...viewport, minimumDb: -60 }; await act(async () => root.render(<Harness revision={31} />));
 		assert.notEqual(result[1], first[1]); assert.notEqual(result[2], first[2]); assert.equal(result[3], first[3]);
-	} finally { await act(async () => root.unmount()); globals.IS_REACT_ACT_ENVIRONMENT = previous; dom.restore(); }
+	} finally { await act(async () => root.unmount()); restoreActEnvironment(); dom.restore(); }
 });
 
 void test('graphic EQ keeps every raw sweep sample, owner release and cancellation while drafts await a frame', async () => {

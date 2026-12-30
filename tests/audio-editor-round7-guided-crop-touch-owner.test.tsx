@@ -8,6 +8,7 @@ import type { AssistanceOwnedReframePathV1 } from '../src/common/editor/assistan
 import type { LocalAssistanceGuidedReviewedResult } from '../src/common/editor/assistance/local-assistance-guided-result-review.ts';
 import LocalAssistanceGuidedReview from '../src/common/editor/ui/dialogs/LocalAssistanceGuidedReview.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const draft = {
 	schemaVersion: 1, kind: 'reframe-path', fallbackChain: ['subject', 'saliency', 'center'],
@@ -24,9 +25,7 @@ const review = {
 test('Guided crop retains one contact until release, then admits a fresh gesture', async () => {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as Element);
-	const environment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = environment.IS_REACT_ACT_ENVIRONMENT;
-	environment.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const edits: unknown[] = [];
 	const captures = new Set<number>();
 	try {
@@ -65,7 +64,7 @@ test('Guided crop retains one contact until release, then admits a fresh gesture
 		assert.deepEqual([...captures], [5], 'lost capture also releases the contact');
 	} finally {
 		await act(async () => root.unmount());
-		environment.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

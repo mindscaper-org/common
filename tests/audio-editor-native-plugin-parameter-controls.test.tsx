@@ -9,13 +9,13 @@ import NativePluginParameterControls, {
 } from '../src/common/editor/ui/dialogs/NativePluginParameterControls.tsx'
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts'
 import { captureTestProperty } from './helpers/test-property-override.ts';
+import { captureReactActEnvironment, enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('generated native plug-in controls read and write bounded normalized parameters', async () => {
 	const dom = installReactTestDom()
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT
+	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React')
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true
+	actEnvironment.enable();
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React })
 	const { createRoot } = await import('react-dom/client')
 	const root = createRoot(dom.container as unknown as Element)
@@ -64,7 +64,7 @@ test('generated native plug-in controls read and write bounded normalized parame
 		assert.equal(dom.find('[data-native-plugin-vendor-ui]'), null)
 	} finally {
 		await act(async () => root.unmount())
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct
+		actEnvironment.restore();
 		restoreReact();
 		dom.restore()
 	}
@@ -72,9 +72,7 @@ test('generated native plug-in controls read and write bounded normalized parame
 
 test('native plug-in parameter controls stay absent when the host reports no parameters', async () => {
 	const dom = installReactTestDom()
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean }
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client')
 	const root = createRoot(dom.container as unknown as Element)
 	const runtime: NativePluginParameterRuntime = Object.freeze({
@@ -88,7 +86,7 @@ test('native plug-in parameter controls stay absent when the host reports no par
 		assert.equal(dom.container.textContent, '')
 	} finally {
 		await act(async () => root.unmount())
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct
+		restoreActEnvironment();
 		dom.restore()
 	}
 })

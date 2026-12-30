@@ -6,13 +6,12 @@ import React, { act } from 'react';
 import { useValueContextMenu } from '../vendor/audacity-design-system/components/src/hooks/useValueContextMenu.tsx';
 import { ManualValueDialog } from '../vendor/audacity-design-system/components/src/ManualValueDialog/ManualValueDialog.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('numeric menus escape track stacking contexts and restore their control before opening entry', async context => {
 	context.mock.timers.enable({ apis: ['setTimeout'] });
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	let openerAtEntry: Element | null = null;
@@ -37,7 +36,7 @@ test('numeric menus escape track stacking contexts and restore their control bef
 	} finally {
 		await act(async () => root.unmount());
 		context.mock.timers.reset();
-		globals.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
@@ -45,9 +44,7 @@ test('numeric menus escape track stacking contexts and restore their control bef
 test('manual numeric dialogs escape track stacking contexts and expose their title', async context => {
 	context.mock.timers.enable({ apis: ['setTimeout'] });
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	let open = false;
@@ -76,7 +73,7 @@ test('manual numeric dialogs escape track stacking contexts and expose their tit
 	} finally {
 		await act(async () => root.unmount());
 		context.mock.timers.reset();
-		globals.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

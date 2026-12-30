@@ -5,12 +5,11 @@ import test from 'node:test';
 import React, { act } from 'react';
 import VideoEffectNumberInput from '../src/common/editor/ui/inspector/VideoEffectNumberInput.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('a secondary click keeps a video numeric draft available for ordinary Escape cancellation', async () => {
 	const dom = installReactTestDom();
-	const environment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = environment.IS_REACT_ACT_ENVIRONMENT;
-	environment.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	let current = 0; let original = 0; let commits = 0; let cancels = 0;
@@ -40,15 +39,13 @@ test('a secondary click keeps a video numeric draft available for ordinary Escap
 		assert.equal(cancels, 2);
 	} finally {
 		await act(async () => { root.unmount(); });
-		environment.IS_REACT_ACT_ENVIRONMENT = previous; dom.restore();
+		restoreActEnvironment(); dom.restore();
 	}
 });
 
 test('only the held primary contact can finish a video numeric preview', async () => {
 	const dom = installReactTestDom();
-	const environment = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previous = environment.IS_REACT_ACT_ENVIRONMENT;
-	environment.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	let current = 0; let commits = 0; let cancels = 0;
@@ -75,6 +72,6 @@ test('only the held primary contact can finish a video numeric preview', async (
 		assert.equal(commits, 1);
 	} finally {
 		await act(async () => { root.unmount(); });
-		environment.IS_REACT_ACT_ENVIRONMENT = previous; dom.restore();
+		restoreActEnvironment(); dom.restore();
 	}
 });

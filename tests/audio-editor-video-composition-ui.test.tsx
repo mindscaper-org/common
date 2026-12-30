@@ -23,6 +23,7 @@ import {
 import VideoCompositionDialog from '../src/common/editor/ui/inspector/VideoCompositionDialog.tsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('video composition is capability-gated for writable Framescaper v1 video clips', () => {
 	const opened: string[] = [];
@@ -209,9 +210,7 @@ test('the composition submit path commits successive drafts once', async () => {
 	// attribute. Calling the form handler directly keeps this focused live test
 	// independent of the deliberately minimal test DOM's absent event dispatch.
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const commands: unknown[] = [];
 	const controller = { actions: { edit: { commit: (command: unknown) => { commands.push(command); } } } };
 	const { createRoot } = await import('react-dom/client');
@@ -251,16 +250,14 @@ test('the composition submit path commits successive drafts once', async () => {
 		assert.equal(commands.length, 2, 'changing presentation copy does not commit again');
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
 
 test('Reset restores the default composition draft without recording an unchanged edit', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const commands: unknown[] = [];
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
@@ -282,16 +279,14 @@ test('Reset restores the default composition draft without recording an unchange
 		assert.equal(commands.length, 0);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
 
 test('an unrelated controller snapshot preserves an in-progress composition draft', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const document = project();
 	const controller = { actions: { edit: { commit: () => undefined } } };
 	const { createRoot } = await import('react-dom/client');
@@ -317,7 +312,7 @@ test('an unrelated controller snapshot preserves an in-progress composition draf
 		assert.equal(dom.one('[data-video-composition-field="crop-left"]').value, '25');
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

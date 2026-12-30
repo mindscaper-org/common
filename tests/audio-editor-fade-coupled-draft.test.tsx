@@ -15,6 +15,7 @@ import { mountControllerDataDom } from './helpers/controller-data-dom.ts';
 import { clipboardDocument, clipboardProject } from './helpers/clipboard-source-custody.ts';
 import { assertAudioProjectArchivePcm } from './helpers/audio-project-archive-pcm-custody.ts';
 import { assertPcmChannelsEqual } from './helpers/assert-pcm-samples.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 type Edge = 'in' | 'out';
 type Changes = Parameters<React.ComponentProps<typeof ClipFadesDialog>['onApply']>[0];
@@ -160,9 +161,7 @@ async function withDialog(run: (fixture: {
 	readonly applyDisabled: () => boolean;
 }) => Promise<void>) {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	const applied: Changes[] = [], previews: Changes[] = [];
 	try {
@@ -180,6 +179,6 @@ async function withDialog(run: (fixture: {
 		});
 	} finally {
 		await act(async () => root.unmount());
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct; dom.restore();
+		restoreActEnvironment(); dom.restore();
 	}
 }

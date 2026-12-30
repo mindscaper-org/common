@@ -8,6 +8,7 @@ import { FreesoundResultRow } from '../src/common/editor/ui/workspace/FreesoundR
 import type { FreesoundResultPresentation } from '../src/common/editor/ui/workspace/FreesoundPanel.tsx';
 import { FREESOUND_ATTRIBUTION_ENGLISH_COPY } from '../src/common/i18n/freesound-attribution-copy.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const result: FreesoundResultPresentation = {
 	soundId: 42, name: 'Rain', username: 'field-recorder', soundUrl: 'https://freesound.org/s/42/',
@@ -18,9 +19,7 @@ const result: FreesoundResultPresentation = {
 for (const owner of ['ctrlKey', 'metaKey', 'altKey', 'defaultPrevented', 'plain', 'shiftKey', 'home', 'end', 'space'] as const) {
 	test(`Freesound waveform respects keyboard ownership for ${owner}`, async () => {
 		const dom = installReactTestDom();
-		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const prior = globals.IS_REACT_ACT_ENVIRONMENT;
-		globals.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		const root = createRoot(dom.container as unknown as Element);
 		const seeks: Array<readonly [number, number]> = [];
 		try {
@@ -41,7 +40,7 @@ for (const owner of ['ctrlKey', 'metaKey', 'altKey', 'defaultPrevented', 'plain'
 			assert.deepEqual(seeks, owns || owner === 'space' ? [[42, expected]] : []);
 		} finally {
 			await act(async () => root.unmount());
-			globals.IS_REACT_ACT_ENVIRONMENT = prior;
+			restoreActEnvironment();
 			dom.restore();
 		}
 	});

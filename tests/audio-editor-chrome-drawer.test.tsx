@@ -10,6 +10,7 @@ import AudioEditorMenuBar from '../src/common/editor/ui/AudioEditorMenuBar.jsx';
 import WorkspaceChromeDrawer from '../src/common/editor/ui/workspace/WorkspaceChromeDrawer.jsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 // The .jsx modules compile against the global React the browser build provides.
 (globalThis as { React: unknown }).React = React;
@@ -136,9 +137,7 @@ test('application menu entries render their Musescore icon', () => {
 
 test('the drawer scrim closes it and the closed panel is inert', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	let closed = 0;
@@ -162,7 +161,7 @@ test('the drawer scrim closes it and the closed panel is inert', async () => {
 		assert.equal(closed, 1);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

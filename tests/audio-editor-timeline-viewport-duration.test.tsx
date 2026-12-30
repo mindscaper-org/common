@@ -8,12 +8,11 @@ import { brandRuntimeProjectProjection, resolveRuntimeProjectProjection } from '
 import { useTimelineViewportModel } from '../src/common/editor/ui/timeline/useTimelineViewportModel.js';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('scroll and recording preview updates retain document duration without visiting every clip', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	let durationReads = 0;
@@ -71,7 +70,7 @@ test('scroll and recording preview updates retain document duration without visi
 		assert.ok(durationReads > 0);
 	} finally {
 		await act(async () => root.unmount());
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

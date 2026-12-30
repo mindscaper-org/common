@@ -9,12 +9,11 @@ import { TimelineAnnotationPanel } from '../src/common/editor/ui/timeline/Timeli
 import type { RuntimeTimelineAnnotationProjection } from '../src/common/editor/runtime-timeline-annotation-projection.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('annotation time publication preserves focused start and end control identities', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	let annotation: RuntimeTimelineAnnotationProjection = {
@@ -44,7 +43,7 @@ test('annotation time publication preserves focused start and end control identi
 	} finally {
 		await act(async () => { root.unmount(); });
 		dom.restore();
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 	}
 });
 
@@ -56,9 +55,7 @@ test('editing a selected marker time respects the earliest marker in the selecte
 	const snapshot = controller.getSnapshot();
 	assert.ok(snapshot.project);
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const { createRoot } = await import('react-dom/client');
 	const root = createRoot(dom.container as unknown as Element);
 	const keyListeners = new Set<EventListenerOrEventListenerObject>();
@@ -85,6 +82,6 @@ test('editing a selected marker time respects the earliest marker in the selecte
 	} finally {
 		await act(async () => root.unmount());
 		dom.restore();
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 	}
 });

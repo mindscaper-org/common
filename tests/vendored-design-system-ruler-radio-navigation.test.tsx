@@ -7,12 +7,11 @@ import { createRoot } from 'react-dom/client';
 import { RulerFlyout } from '../vendor/audacity-design-system/components/src/RulerFlyout/RulerFlyout.tsx';
 import { rulerFlyoutGroupItems } from '../vendor/audacity-design-system/components/src/utils/ruler-focus-items.ts';
 import { installReactTestDom, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('ruler groups retain checked radio entry and navigate only visible choices', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const prior = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	// Supply the browser's compound query before the flyout's opening timer.
 	const query = ReactTestElement.prototype.querySelector;
 	ReactTestElement.prototype.querySelector = function (this: ReactTestElement, selector: string) {
@@ -46,16 +45,14 @@ test('ruler groups retain checked radio entry and navigate only visible choices'
 	} finally {
 		await act(async () => root.unmount());
 		ReactTestElement.prototype.querySelector = query;
-		globals.IS_REACT_ACT_ENVIRONMENT = prior;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
 
 test('ruler focus candidates retain native controls and checked choices while skipping unavailable inputs', async () => {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const prior = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	try {
 		await act(async () => root.render(<div data-native-group>
@@ -70,7 +67,7 @@ test('ruler focus candidates retain native controls and checked choices while sk
 		assert.deepEqual(choices.map(choice => choice.getAttribute('data-choice')), ['button', 'text', 'checked', 'unselected']);
 	} finally {
 		await act(async () => root.unmount());
-		globals.IS_REACT_ACT_ENVIRONMENT = prior;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });

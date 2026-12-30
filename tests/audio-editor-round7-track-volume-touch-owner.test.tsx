@@ -6,6 +6,7 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Slider } from '../vendor/audacity-design-system/components/src/Slider/Slider.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 interface Pointer {
 	readonly pointerId: number;
@@ -26,9 +27,7 @@ const pointer = (pointerId: number, isPrimary = true): Pointer => ({ pointerId, 
 
 async function mounted(check: (props: Props, calls: string[]) => void) {
 	const dom = installReactTestDom();
-	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-	globals.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const root = createRoot(dom.container as unknown as Element);
 	const calls: string[] = [];
 	try {
@@ -41,7 +40,7 @@ async function mounted(check: (props: Props, calls: string[]) => void) {
 		await act(async () => { check(props, calls); });
 	} finally {
 		await act(async () => { root.unmount(); });
-		globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 }

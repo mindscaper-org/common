@@ -8,14 +8,13 @@ import { lightTheme } from '@audacity-ui/tokens';
 import { ThemeProvider } from '../vendor/audacity-design-system/components/src/ThemeProvider/ThemeProvider.tsx';
 import { NoteGridCanvas } from '../vendor/audacity-design-system/components/src/PianoRoll/NoteGridCanvas.tsx';
 import { installReactTestDom, ReactTestElement } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const beatsPerMeasure of [1.5, 2.5]) for (const subdivision of [1, 4] as const) {
 	test(`${beatsPerMeasure * 2}/8 grid paints every visible measure with subdivision${subdivision}`, async () => {
 		const dom = installReactTestDom();
 		const root = createRoot(dom.container as unknown as HTMLElement);
-		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-		const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
-		globals.IS_REACT_ACT_ENVIRONMENT = true;
+		const restoreActEnvironment = enableReactActEnvironment();
 		const priorContext = Object.getOwnPropertyDescriptor(ReactTestElement.prototype, 'getContext');
 		const lines: { x: number; color: string }[] = [];
 		let start = { x: 0, y: 0 }, end = { x: 0, y: 0 };
@@ -38,7 +37,7 @@ for (const beatsPerMeasure of [1.5, 2.5]) for (const subdivision of [1, 4] as co
 			await act(async () => { root.unmount(); });
 			if (priorContext) Object.defineProperty(ReactTestElement.prototype, 'getContext', priorContext);
 			else Reflect.deleteProperty(ReactTestElement.prototype, 'getContext');
-			globals.IS_REACT_ACT_ENVIRONMENT = priorAct;
+			restoreActEnvironment();
 			dom.restore();
 		}
 	});

@@ -9,6 +9,7 @@ import AdmMetadataFields from '../src/common/editor/ui/AdmMetadataFields.tsx';
 import { createBextMetadataEditorValue } from '../src/common/editor/ui/bext-metadata-editor-model.ts';
 import { addAdmEditorObject, createDefaultAdmMetadata, listAdmEditorSourceChannels } from '../src/common/editor/ui/adm-metadata-editor-model.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const project = {
 	title: 'Programme', masterChannels: 1, metadata: {}, mixer: { groups: [], sends: [], routes: {} },
@@ -19,9 +20,7 @@ const project = {
 test('only an explicit export Time Reference confirmation commits the displayed default zero', async () => {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as HTMLElement);
-	const globalAct = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = globalAct.IS_REACT_ACT_ENVIRONMENT;
-	globalAct.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const commits: Array<Readonly<{ field: string; clock: string }>> = [];
 	const value = createBextMetadataEditorValue(project);
 	const render = async (explicitDefault: boolean) => {
@@ -45,7 +44,7 @@ test('only an explicit export Time Reference confirmation commits the displayed 
 		assert.deepEqual(commits, [{ field: 'timeReference', clock: '0' }]);
 	} finally {
 		await act(async () => root.unmount());
-		globalAct.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
@@ -53,9 +52,7 @@ test('only an explicit export Time Reference confirmation commits the displayed 
 for (const kind of ['bext', 'adm-text', 'adm-number'] as const) test(`metadata Enter commits once and retains field focus: ${kind}`, async () => {
 	const dom = installReactTestDom();
 	const root = createRoot(dom.container as unknown as HTMLElement);
-	const globalAct = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const previousAct = globalAct.IS_REACT_ACT_ENVIRONMENT;
-	globalAct.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const commits: unknown[] = [];
 	const firstSource = listAdmEditorSourceChannels(project)[0]; assert.ok(firstSource);
 	function Fixture() {
@@ -95,6 +92,6 @@ for (const kind of ['bext', 'adm-text', 'adm-number'] as const) test(`metadata E
 		await act(async () => { reactProps(input).onKeyDown({ key: 'Escape', currentTarget: input, preventDefault() {}, stopPropagation() {} }); });
 		assert.equal(commits.length, 1, 'Escape keeps the saved metadata');
 	} finally {
-		await act(async () => { root.unmount(); }); dom.restore(); globalAct.IS_REACT_ACT_ENVIRONMENT = previousAct;
+		await act(async () => { root.unmount(); }); dom.restore(); restoreActEnvironment();
 	}
 });

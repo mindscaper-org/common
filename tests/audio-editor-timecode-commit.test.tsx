@@ -6,12 +6,11 @@ import React, { act } from 'react';
 
 import AudioEditorTimeCodeInput from '../src/common/editor/ui/AudioEditorTimeCodeInput.tsx';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('Enter confirms the current digit draft once before the field loses focus', async () => {
 	const dom = installReactTestDom();
-	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
-	const priorAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
-	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
+	const restoreActEnvironment = enableReactActEnvironment();
 	const listeners = new Set<EventListenerOrEventListenerObject>();
 	const document = globalThis.document;
 	const add = document.addEventListener;
@@ -50,7 +49,7 @@ test('Enter confirms the current digit draft once before the field loses focus',
 		await act(async () => root.unmount());
 		document.addEventListener = add;
 		document.removeEventListener = remove;
-		actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
+		restoreActEnvironment();
 		dom.restore();
 	}
 });
