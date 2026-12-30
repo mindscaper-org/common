@@ -24,7 +24,7 @@ export function paintPixelFrameCanvasV1(canvas: HTMLCanvasElement, frameValue: P
 		if (typeof ImageData === 'undefined' || typeof CanvasRenderingContext2D === 'undefined') throw new RangeError('Native RGBA canvas presentation is unavailable.');
 		const context = Reflect.apply(HTMLCanvasElement.prototype.getContext, canvas, ['2d', { alpha: true, colorSpace: 'srgb' }]) as CanvasRenderingContext2D | null;
 		if (!context || typeof CanvasRenderingContext2D.prototype.getContextAttributes !== 'function') throw new RangeError('A qualified native RGBA canvas context is unavailable.');
-		const attributes = Reflect.apply(CanvasRenderingContext2D.prototype.getContextAttributes, context, []) as CanvasRenderingContext2DSettings;
+		const attributes = Reflect.apply(CanvasRenderingContext2D.prototype.getContextAttributes, context, []);
 		if ((Object.hasOwn(attributes, 'alpha') && attributes.alpha !== true)
 			|| (Object.hasOwn(attributes, 'colorSpace') && attributes.colorSpace !== 'srgb')) throw new RangeError('Pixel canvas requires straight-alpha encoded sRGB presentation.');
 		if (attributes.colorSpace !== 'srgb') qualifyLegacyColorSpace(canvas, check);
@@ -75,7 +75,7 @@ function qualifyNativeAlpha(context: CanvasRenderingContext2D, target: ReturnTyp
 		// The sole nonzero probe backing and its read buffer are four bytes each.
 		target.resize(1, 1);
 		Reflect.apply(clearRect, context, [0, 0, 1, 1]);
-		pixels = (Reflect.apply(getImageData, context, [0, 0, 1, 1]) as ImageData).data;
+		pixels = (Reflect.apply(getImageData, context, [0, 0, 1, 1])).data;
 		if (!(pixels instanceof Uint8ClampedArray) || pixels.byteLength !== 4 || pixels[3] !== 0) throw new RangeError('Pixel canvas requires qualified transparent alpha.');
 		check();
 	} finally {

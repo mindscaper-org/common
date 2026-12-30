@@ -11,7 +11,6 @@ import {
 } from '../mixer-graph-v21.ts'
 import {
 	normalizeParameterAddress,
-	type ParameterAddress,
 } from '../parameter-address.ts'
 import { effectLatencyFrames } from './effect-rack.ts'
 import { indexPdcDependencies, indexPdcOutputs, orderPdcVertices } from './project-pdc-work-index-v21.ts'
@@ -307,7 +306,7 @@ function createAutomationLatencyResolver(
 ): (address: unknown) => number {
 	const edges = new Map(graph.edges.map((edge) => [edge.id, edge]))
 	return (value: unknown): number => {
-		const address: ParameterAddress = normalizeParameterAddress(value)
+		const address = normalizeParameterAddress(value)
 		if (address.kind === 'strip') return outputFrames.get(mixerEndpointKeyV21(address.strip)) ?? 0
 		if (address.kind === 'edge') {
 			const edge = edges.get(address.edgeId)

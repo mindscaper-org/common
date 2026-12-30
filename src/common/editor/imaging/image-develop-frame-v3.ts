@@ -43,7 +43,7 @@ export function withImageDevelopFrameFixedKernelV1<Result>(value: unknown,
 	let rawSource: unknown, rawMaskSource: unknown;
 	let captured: Readonly<CubeLutSourcePortV1> | undefined;
 	return withImageDevelopFrameCore(value, consume, profile, {
-		...(mode === 'current' && { currentMaskProjection: true as const }),
+		...(mode === 'current' && { currentMaskProjection: true }),
 		normalizeDevelop(value) {
 			const current = normalizeImageDevelopStateCurrentV1(value);
 			if (current.processVersion !== 3) return current;

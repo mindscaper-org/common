@@ -82,7 +82,7 @@ const EXTENSION_PATTERN = /^[a-z0-9][a-z0-9]{0,15}$/u;
 
 const { nonNegativeInteger, pattern } = createNativeValidators({
 	subject: 'A watch rule',
-	raise: (message: string): never => {
+	raise: (message): never => {
 		throw new NativeWatchRuleError(message);
 	},
 });

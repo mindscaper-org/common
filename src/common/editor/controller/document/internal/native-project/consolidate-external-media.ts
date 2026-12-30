@@ -18,7 +18,7 @@ export async function prepareExternalMediaConsolidation(
 	assertCurrent: () => void,
 	signal?: AbortSignal,
 ): Promise<ReturnType<typeof consolidateExternalMediaCommands>> {
-	const sources: unknown[] = Array.isArray(project.sources) ? project.sources as unknown[] : [];
+	const sources = Array.isArray(project.sources) ? project.sources as unknown[] : [];
 	const ready = new Set<string>();
 	for (const source of sources) {
 		const reference = externalMediaForSource(source);

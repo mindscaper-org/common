@@ -22,7 +22,6 @@ import { planNewRecordingTracks } from './internal/new-recording-tracks.ts';
 import type { RecordingFinalizationCommonRuntime, RoutedRecordingFinalizationRuntime } from './internal/recording-finalization-types.ts';
 import {
 	createRecordingInputCoordinationService,
-	type RecordingInputRoute,
 } from './internal/recording-input-coordination-service.ts';
 import {
 	AUDIO_DEVICE_PREFERENCES_SETTING_KEY,
@@ -126,7 +125,7 @@ export function createRecordingComposition(dependencies: RecordingCompositionDep
 		recordingRouteSourceKey,
 		recordingRoutingSettingKey,
 		setRecordingSourceOffset,
-		setRecordingTrackInput: (trackId: string, route: RecordingInputRoute | null) => (
+		setRecordingTrackInput: (trackId, route) => (
 			inputs.setRecordingTrackInput(trackId, route)
 		),
 		state,

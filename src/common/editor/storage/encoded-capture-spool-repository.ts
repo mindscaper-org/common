@@ -394,7 +394,7 @@ export class EncodedCaptureSpoolRepository {
 
 function operationIdentity(record: EncodedCaptureSpoolRecord) {
 	return Object.freeze({
-		storageKind: 'encoded-media' as const, projectId: record.projectId,
+		storageKind: 'encoded-media', projectId: record.projectId,
 		spoolId: record.spoolId, spoolToken: record.spoolToken,
 	});
 }

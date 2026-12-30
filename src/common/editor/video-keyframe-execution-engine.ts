@@ -253,7 +253,7 @@ export async function runVideoKeyframeExecution(
 		}
 		assertReady(signal, assertCurrent);
 		return Object.freeze({
-			exitCode: 0 as const,
+			exitCode: 0,
 			videoByteLength: writtenVideoBytes,
 			videoChunkCount,
 			audioByteLength,

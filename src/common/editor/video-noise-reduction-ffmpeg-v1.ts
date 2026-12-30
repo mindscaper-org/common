@@ -46,7 +46,7 @@ export function serializeNoiseReductionEffectToFfmpegV1(value: unknown): Readonl
 	const t = '(ld(0)-floor(ld(2)/2))', blue = `(${t}-floor(ld(1)/2))`;
 	const expressions = [`${blue}+ld(1)`, `${t}+ld(2)`, blue].map((channel, index) =>
 		`${['r','g','b'][index]}='if(eq(alpha(X,Y),0),${['r','g','b'][index]}(X,Y),${statements.join(';')};clip(${channel},0,255))'`);
-	const operation = Object.freeze({ kind: 'noise-reduction-v1' as const, expression: `format=pix_fmts=gbrap,geq=${expressions.join(':')}:a='alpha(X,Y)':interpolation=nearest,format=pix_fmts=rgba`, preserveAlpha: true as const });
+	const operation = Object.freeze({ kind: 'noise-reduction-v1', expression: `format=pix_fmts=gbrap,geq=${expressions.join(':')}:a='alpha(X,Y)':interpolation=nearest,format=pix_fmts=rgba`, preserveAlpha: true });
 	COMPILED.add(operation); return operation;
 }
 

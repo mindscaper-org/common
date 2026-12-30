@@ -129,7 +129,7 @@ export function projectVampAnalyzerScanForRenderer(
 			Object.freeze({
 				stableId: vampAnalyzerInstallationIdFor(library.librarySha256, descriptor.identifier),
 				name: descriptor.name, vendor: descriptor.maker, version: String(descriptor.pluginVersion),
-				classification: 'analyzer' as const, compatibility: library.compatibility,
+				classification: 'analyzer', compatibility: library.compatibility,
 			})))),
 	});
 }
@@ -184,7 +184,7 @@ export class DesktopVampAnalyzerScanService {
 			if (controller.signal.aborted) return failure('helper-cancelled');
 			this.#record(result);
 			return Object.freeze({
-				status: 'described' as const,
+				status: 'described',
 				scan: projectVampAnalyzerScanForRenderer(result),
 			});
 		} catch (error) {
@@ -273,7 +273,7 @@ function failure(
 ): Extract<VampAnalyzerScanOutcome, { status: 'failed' }> {
 	return Object.freeze({
 		status: 'failed', code, message: FAILURE_MESSAGES[code],
-		fault: reason === null ? null : Object.freeze({ reason, quarantined: true as const }),
+		fault: reason === null ? null : Object.freeze({ reason, quarantined: true }),
 	});
 }
 

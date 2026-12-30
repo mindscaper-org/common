@@ -75,12 +75,12 @@ export function createLabeledAudioApplicationMenuItems(
 	if (input.productId !== 'soundscaper') return Object.freeze([]);
 	const disabled = input.editBlocked || !input.available;
 	return Object.freeze([Object.freeze({
-		id: 'labeled-audio' as const,
+		id: 'labeled-audio',
 		label: input.copy.labeledAudio,
 		items: Object.freeze(ENTRIES.map(([id, key]) => Object.freeze({
 			id,
 			label: input.copy[key],
-			preserveLabel: true as const,
+			preserveLabel: true,
 			disabled,
 			onClick: () => actions.executeEdit(key),
 		}))),

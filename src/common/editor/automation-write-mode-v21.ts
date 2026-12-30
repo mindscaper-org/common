@@ -4,7 +4,6 @@ import {
 	AUTOMATION_LANE_MAXIMUM_POINTS_V21,
 	normalizeAutomationLaneV21,
 	type AutomationLaneNormalizationOptionsV21,
-	type AutomationLanePointV21,
 	type AutomationLanePositionV21,
 	type AutomationLaneV21,
 	type AutomationLaneFrameOptionsV21,
@@ -14,7 +13,6 @@ import {
 	type AutomationLaneThinningOptionsV21,
 } from './automation-lane-thinning-v21.ts';
 import { guardAutomationCaptureBoundariesV21 } from './automation-capture-boundaries-v21.ts';
-import type { InterpolationShape } from './interpolation-curve.ts';
 import { compareRationals } from './timeline-time.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 import { isFiniteNumber } from '../foundation/scalar-admission.ts';
@@ -156,8 +154,8 @@ function mergeCaptureIntoLane(
 		throw new RangeError('Automation capture cannot preserve outside anchors within the persisted point cap.');
 	}
 	const bridge = options.descriptor?.taper === 'discrete'
-		? Object.freeze({ kind: 'hold' as const })
-		: Object.freeze({ kind: 'linear' as const });
+		? Object.freeze({ kind: 'hold' })
+		: Object.freeze({ kind: 'linear' });
 	const thinned = thinAutomationLaneCaptureV21({
 		id: lane.id,
 		address: lane.address,
@@ -168,12 +166,12 @@ function mergeCaptureIntoLane(
 		descriptor: options.descriptor,
 		maximumPoints: capturePointCapacity,
 	});
-	const points: Readonly<AutomationLanePointV21>[] = [
+	const points = [
 		...lane.points.slice(0, normalizedPrefixCount),
 		...thinned.points,
 		...lane.points.slice(normalizedSuffixOffset),
 	];
-	const segments: InterpolationShape[] = [
+	const segments = [
 		...lane.segments.slice(0, Math.max(0, normalizedPrefixCount - 1)),
 		...(normalizedPrefixCount > 0 ? [bridge] : []),
 		...thinned.segments,

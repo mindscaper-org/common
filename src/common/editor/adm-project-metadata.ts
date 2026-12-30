@@ -200,9 +200,9 @@ export function authoredAdmDeliveryChannels(
 ): readonly Readonly<{ kind: 'bed'; bedChannel: AdmBedChannel } | { kind: 'object'; objectId: string }>[] {
 	return Object.freeze([
 		...admBedChannelOrder(metadata.bed.layout).map((bedChannel) => (
-			Object.freeze({ kind: 'bed' as const, bedChannel })
+			Object.freeze({ kind: 'bed', bedChannel })
 		)),
-		...(metadata.objects ?? []).map((object) => Object.freeze({ kind: 'object' as const, objectId: object.id })),
+		...(metadata.objects ?? []).map((object) => Object.freeze({ kind: 'object', objectId: object.id })),
 	]);
 }
 
@@ -401,7 +401,7 @@ function normalizePassthrough(input: Record<string, unknown>): AdmPassthroughMet
 			seenKinds.add(candidate.kind);
 			return candidate.kind === 'axml'
 				? candidate
-				: Object.freeze({ kind: 'bxml' as const, base64: candidate.base64 });
+				: Object.freeze({ kind: 'bxml', base64: candidate.base64 });
 		}));
 	}
 	const chna = objectValue(input.chna, 'project.metadata.adm.chna');

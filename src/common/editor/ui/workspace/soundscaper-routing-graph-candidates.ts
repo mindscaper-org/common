@@ -455,7 +455,7 @@ function allIds(graph: MixerGraphV21): ReadonlySet<string> {
 
 function stripAddresses(strip: StripRef): readonly ParameterAddress[] {
 	return ['gain', 'pan', 'mute'].map((parameterId) => ({
-		kind: 'strip' as const, strip, parameterId: parameterId as 'gain' | 'pan' | 'mute',
+		kind: 'strip', strip, parameterId: parameterId as 'gain' | 'pan' | 'mute',
 	}));
 }
 

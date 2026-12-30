@@ -28,7 +28,7 @@ export function createMotionSustainedFixture(fontBytes: Uint8Array) {
 	const position = motionVector([0, 50, 0]);
 	const animated = { ...solid, transform: { ...solid.transform, position: { ...position, curves: [{
 		anchors: [{ position: { num: 0, den: 1 }, value: 0 }, { position: { num: 1199, den: 1 }, value: 96 }],
-		segments: [{ kind: 'linear' as const }],
+		segments: [{ kind: 'linear' }],
 	}, null, null] as const } } };
 	const project = { ...base, assets: [font, sound], compositions: [{ ...base.compositions[0], layers: [text, animated], audio: [{
 		id: 'audio', assetId: 'sound', startFrame: { num: 0, den: 1 }, inFrame: { num: 0, den: 1 }, outFrame: { num: 1200, den: 1 },

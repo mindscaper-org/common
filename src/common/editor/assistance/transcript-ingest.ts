@@ -106,7 +106,7 @@ export function ingestRecognitionResult(
 	options: TranscriptIngestOptions,
 ): TranscriptIngestReport {
 	const sampleRate = options?.sampleRate;
-	if (!Number.isSafeInteger(sampleRate) || (sampleRate as number) <= 0) {
+	if (!Number.isSafeInteger(sampleRate) || sampleRate <= 0) {
 		throw new RangeError('Ingesting a recognition result needs a positive integer sample rate.');
 	}
 	const segments = result?.segments;
@@ -182,7 +182,7 @@ export function ingestRecognitionResult(
 
 	const transcript = createAssistanceTranscript({
 		sourceId: options.sourceId,
-		sampleRate: sampleRate as number,
+		sampleRate: sampleRate,
 		language: result.language ?? null,
 		modelId: options.modelId,
 		segments: conformedSegments,

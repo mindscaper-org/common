@@ -66,7 +66,7 @@ export async function withPixelFrameWebGl2CurrentV1<Result>(value: unknown,
 		const captured: Readonly<LinearWorkingPixelFrameV1> = Object.freeze({ descriptor: plan.descriptor, pixels });
 		let readback: Float32Array<ArrayBuffer> | undefined;
 		let context: Awaited<ReturnType<typeof import('./pixel-frame-webgl2-context-current-v1.ts')['openPixelFrameWebGl2ContextCurrentV1']>> | undefined;
-		let reason: string | undefined = eligible ? undefined : 'working-set';
+		let reason = eligible ? undefined : 'working-set';
 		const open = async (resources?: Readonly<PixelFrameWebGl2LutResourcesCurrentV1>) => {
 			// The exact host source is already captured. Default CPU composition
 			// need not load any executable WebGL context owner.

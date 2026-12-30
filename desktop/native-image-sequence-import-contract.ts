@@ -208,7 +208,7 @@ export function parseFramescaperNativeImageSequenceManifest(
 		throw new Error('Invalid image-sequence recovery identity.');
 	}
 	const body = Object.freeze({
-		version: 1 as const,
+		version: 1,
 		schemaFamily: FRAMESCAPER_PROJECT_SCHEMA_FAMILY,
 		schemaVersion: PROJECT_SCHEMA_VERSION,
 		transactionId: expectedTransactionId,

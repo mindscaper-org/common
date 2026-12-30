@@ -147,7 +147,7 @@ export function serializeLocalDiagnosticsReport(value: unknown): Readonly<Serial
 	return Object.freeze({
 		text,
 		fileName: `${value.product.id}-diagnostics-${value.generatedAt.slice(0, 10)}.json`,
-		mimeType: 'application/json' as const,
+		mimeType: 'application/json',
 	});
 }
 

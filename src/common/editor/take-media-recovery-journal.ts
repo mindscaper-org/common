@@ -204,7 +204,7 @@ export function planTakeMediaRecovery(
 		'take media recovery project evidence',
 	);
 	const removeJournal = Object.freeze({
-		kind: 'remove-recovery-journal' as const,
+		kind: 'remove-recovery-journal',
 		journalId: journal.journalId,
 		generation: journal.binding.generation,
 	});
@@ -213,7 +213,7 @@ export function planTakeMediaRecovery(
 		if (mediaEvidence || projectEvidence) throw new Error('Ambiguous staged recovery has durable evidence.');
 		return freezePlan('cleanup-staged', journal.journalId, currentGeneration, [
 			Object.freeze({
-				kind: 'cleanup-staged-media' as const,
+				kind: 'cleanup-staged-media',
 				journalId: journal.journalId,
 				binding: journal.binding,
 			}),
@@ -231,7 +231,7 @@ export function planTakeMediaRecovery(
 		if (request.decision === 'recover') {
 			return freezePlan('replay-published', journal.journalId, currentGeneration, [
 				Object.freeze({
-					kind: 'replay-project-commit' as const,
+					kind: 'replay-project-commit',
 					journalId: journal.journalId,
 					binding: journal.binding,
 				}),
@@ -240,7 +240,7 @@ export function planTakeMediaRecovery(
 		}
 		return freezePlan('discard-published', journal.journalId, currentGeneration, [
 			Object.freeze({
-				kind: 'cleanup-published-media' as const,
+				kind: 'cleanup-published-media',
 				journalId: journal.journalId,
 				binding: journal.binding,
 			}),
@@ -375,7 +375,7 @@ function closedRecord(value: unknown, name: string, requiredKeys: readonly strin
 		|| requiredKeys.some((key) => !keys.includes(key))) {
 		throw new TypeError(`${name} has an invalid closed shape.`);
 	}
-	const result: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+	const result = Object.create(null) as Record<string, unknown>;
 	for (const key of keys) {
 		const descriptor = Object.getOwnPropertyDescriptor(record, key);
 		if (typeof key !== 'string' || !isEnumerableDataPropertyDescriptor(descriptor)) {

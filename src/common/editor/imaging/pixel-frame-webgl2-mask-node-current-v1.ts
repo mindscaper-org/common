@@ -16,7 +16,7 @@ export interface PixelFrameWebGl2MaskNodeUniformsCurrentV1 {
 	readonly supported: boolean;
 }
 const tuple = (v: Vec4): Vec4 => Object.freeze([v[0], v[1], v[2], v[3]] as const);
-const ZERO: Vec4 = tuple([0, 0, 0, 0]);
+const ZERO = tuple([0, 0, 0, 0]);
 
 /** Only the private graph owner calls this with its detached, fully normalized
  * computation graph. These scalars alone confer no source or execution authority.

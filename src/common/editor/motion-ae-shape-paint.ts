@@ -61,7 +61,7 @@ export function exportAeShapePaint(color: MotionColorProperty, stroke: MotionSha
 	if (color.expression?.enabled || color.curves.slice(0, 3).some(Boolean)) throw new UnsupportedAeShape('Animated RGB or color expressions require a separate AE mapping.');
 	const label = stroke ? 'Stroke' : 'Fill';
 	const opacity: MotionScalarProperty = { kind: 'scalar', value: color.value[3], curve: color.curves[3], expression: null };
-	const children: MotionAeProperty[] = [shapeNumeric(`ADBE Vector ${label} Color`, [...color.value.slice(0, 3), 1]), exportScalar(opacity, `ADBE Vector ${label} Opacity`, rate, startFrame, 100)];
+	const children = [shapeNumeric(`ADBE Vector ${label} Color`, [...color.value.slice(0, 3), 1]), exportScalar(opacity, `ADBE Vector ${label} Opacity`, rate, startFrame, 100)];
 	if (stroke) children.push(exportScalar(stroke.width, 'ADBE Vector Stroke Width', rate, startFrame), shapeNumeric('ADBE Vector Stroke Miter Limit', [4]));
 	return { ...shapeGroupRecord(`ADBE Vector Graphic - ${label}`, children, true), vectorStyle: { blendMode: 'normal', ...(stroke ? { lineCap: stroke.lineCap, lineJoin: stroke.lineJoin } : { fillRule: 'nonzero' }) } };
 }

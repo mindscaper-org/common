@@ -211,7 +211,7 @@ export function dispatchEditorCommand(
 	project: EditorCommandProject,
 	command: AudioEditorCommand | Readonly<{ type: string }>,
 ): void {
-	const type: string = command.type;
+	const type = command.type;
 	if (!isAudioEditorCommandType(type)) {
 		throw new RangeError(`Unsupported editor command: ${type}.`);
 	}

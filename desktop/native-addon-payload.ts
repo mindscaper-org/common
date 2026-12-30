@@ -136,7 +136,7 @@ export async function describeNativeAddonAvailability(
 			`The native addon payload at ${path} does not match its pinned digest.`);
 	}
 	return Object.freeze({
-		status: 'available' as const,
+		status: 'available',
 		descriptor: Object.freeze({
 			target,
 			path,
@@ -168,7 +168,7 @@ export function createNativeAddonVerifier(
 }
 
 function unavailable(reason: NativeAddonUnavailableReason, detail: string): NativeAddonAvailability {
-	return Object.freeze({ status: 'unavailable' as const, reason, detail });
+	return Object.freeze({ status: 'unavailable', reason, detail });
 }
 
 function validateNativeAddonManifest(value: unknown): NativeAddonManifest {

@@ -146,7 +146,7 @@ function closedRecord(value: unknown, name: string, required: readonly string[],
 		|| required.some((key) => !keys.includes(key))) {
 		throw new TypeError(`${name} must be a closed own-data record.`);
 	}
-	const snapshot: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+	const snapshot = Object.create(null) as Record<string, unknown>;
 	for (const key of keys) snapshot[String(key)] = data(record, String(key), name);
 	return Object.freeze(snapshot);
 }

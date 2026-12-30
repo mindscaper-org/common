@@ -71,9 +71,9 @@ export function lazyLocalAssistanceVideoKeyingBridge(value: unknown): LocalAssis
 			colour: { ...unreported.colour, primaries: characteristics.colorPrimaries, transfer: characteristics.colorTransfer,
 				matrix: characteristics.colorSpace, range: characteristics.colorRange },
 		}, { rate: request.frameRate });
-		return Object.freeze({ contractVersion: 1 as const, jobId: request.jobId, sourceId: request.sourceId,
-			claim: Object.freeze({ claimVersion: 1 as const, jobId: request.jobId, claimId: claim.claimId,
-				role: 'keyed-video' as const, mediaType: 'video/webm', byteLength: Number(claim.byteLength), sha256: claim.sha256 }),
+		return Object.freeze({ contractVersion: 1, jobId: request.jobId, sourceId: request.sourceId,
+			claim: Object.freeze({ claimVersion: 1, jobId: request.jobId, claimId: claim.claimId,
+				role: 'keyed-video', mediaType: 'video/webm', byteLength: Number(claim.byteLength), sha256: claim.sha256 }),
 			inspection: Object.freeze({ width: Number(inspection.width), height: Number(inspection.height),
 				frameRate: request.frameRate, timing, characteristics: normalized, sha256: claim.sha256 }) });
 	} });

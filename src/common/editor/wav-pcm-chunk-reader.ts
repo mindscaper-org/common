@@ -298,7 +298,7 @@ export function validateWavPcmDescriptor(
 	const expectedDataBytes = (descriptor.frameCount as number) * (descriptor.blockAlign as number);
 	const dataEnd = (descriptor.dataOffset as number) + (descriptor.dataByteLength as number);
 	if (descriptor.blockAlign !== expectedBlockAlign
-		|| descriptor.byteRate !== (descriptor.sampleRate as number) * (descriptor.blockAlign as number)
+		|| descriptor.byteRate !== (descriptor.sampleRate as number) * descriptor.blockAlign
 		|| (descriptor.dataOffset as number) < RIFF_HEADER_BYTES || !Number.isSafeInteger(expectedDataBytes)
 		|| !Number.isSafeInteger(dataEnd) || expectedDataBytes !== descriptor.dataByteLength
 		|| dataEnd > (descriptor.riffByteLength as number) || (descriptor.riffByteLength as number) > source.size) {

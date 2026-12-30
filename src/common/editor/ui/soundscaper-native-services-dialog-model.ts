@@ -243,10 +243,10 @@ export async function runSoundscaperNativeServicesAction(
 	action: SoundscaperNativeServicesDialogAction,
 ): Promise<SoundscaperNativeServicesDialogEvent> {
 	try {
-		return Object.freeze({ type: 'settled' as const, action, result: await perform(bridge, action) });
+		return Object.freeze({ type: 'settled', action, result: await perform(bridge, action) });
 	} catch (error) {
 		return Object.freeze({
-			type: 'failed' as const,
+			type: 'failed',
 			action,
 			message: thrownValueMessage(error),
 		});

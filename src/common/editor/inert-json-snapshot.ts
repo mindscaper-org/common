@@ -59,7 +59,7 @@ function snapshot(
 	if (Object.getOwnPropertySymbols(value).length > 0) {
 		throw new TypeError(`${name} must not contain symbol keys`)
 	}
-	const output: Record<string, unknown> = Object.create(null) as Record<string, unknown>
+	const output = Object.create(null) as Record<string, unknown>
 	for (const key of Object.keys(value)) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, key)
 		if (descriptor === undefined || !('value' in descriptor)) {

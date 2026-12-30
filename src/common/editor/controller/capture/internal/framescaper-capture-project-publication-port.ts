@@ -141,13 +141,13 @@ export function createFramescaperCaptureProjectPublicationPort<
 		if (context.phase === 'before-assets') {
 			const durableIsBase = sameProject(durable, base);
 			if (durableIsBase && sameProject(captured.history.present, base)) {
-				return Object.freeze({ status: 'base-current' as const });
+				return Object.freeze({ status: 'base-current' });
 			}
 			const sources = readFramescaperCaptureReconciliationSources(
 				durableIsBase ? captured.history.present : durable, context.sessionId,
 			);
 			return Object.freeze({
-				status: 'reconcile-only' as const,
+				status: 'reconcile-only',
 				...(!!sources.length && { sources }),
 			});
 		}
@@ -157,8 +157,8 @@ export function createFramescaperCaptureProjectPublicationPort<
 		assertBaseOrTarget(durable, base, target, 'durable project');
 		return Object.freeze({
 			status: sameProject(captured.history.present, target) || sameProject(durable, target)
-				? 'reconcile-only' as const
-				: 'base-current' as const,
+				? 'reconcile-only'
+				: 'base-current',
 		});
 	}
 
@@ -220,7 +220,7 @@ export function createFramescaperCaptureProjectPublicationPort<
 				await options.synchronizeProject(installed.present);
 			}
 			return Object.freeze({
-				status: 'committed' as const,
+				status: 'committed',
 				value: Object.freeze({ project: installed.present, history: installed }),
 			});
 		} catch (error) {

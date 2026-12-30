@@ -65,7 +65,7 @@ export function createFramescaperCaptureSessionService<Stream = unknown, Track =
 		return Object.freeze({
 			...state, sources: Object.freeze(richSources), devices, selectedDeviceIds,
 			displaySelectionMode: displaySelection.mode, ...displaySelection.snapshot,
-			monitoring, inputGain, elapsedTimeMs, setupDefaults: options.setupDefaults?.snapshot ?? Object.freeze({ destination: 'both' as const, countdownMs: 3_000 }),
+			monitoring, inputGain, elapsedTimeMs, setupDefaults: options.setupDefaults?.snapshot ?? Object.freeze({ destination: 'both', countdownMs: 3_000 }),
 			metrics: state.phase === 'inactive' ? Object.freeze([]) : metrics?.snapshot ?? Object.freeze([]),
 		});
 	}
@@ -304,7 +304,7 @@ export function createFramescaperCaptureSessionService<Stream = unknown, Track =
 				origin: Object.freeze({ ...captured.origin, destination }),
 				monotonicOriginMicroseconds: Math.round(clock.snapshot(now()).startedAtMs * 1_000),
 				streams: Object.freeze(created.map(({ identity, recorder }) => Object.freeze({
-					...identity, required: true as const, format: recorder.format,
+					...identity, required: true, format: recorder.format,
 				}))),
 			});
 			if (signal.aborted) return;

@@ -113,7 +113,7 @@ async function withContainer<T>(policy: 'legacy1' | 'current1' | 'output1', valu
 		}
 		outcome = { value: result };
 	} catch (error) { outcome = { error }; }
-	const failures: unknown[] = 'error' in outcome ? [outcome.error] : [];
+	const failures = 'error' in outcome ? [outcome.error] : [];
 	try { tiff?.fill(0); } catch (error) { failures.push(error); }
 	try {
 		if (profiled && backing) {

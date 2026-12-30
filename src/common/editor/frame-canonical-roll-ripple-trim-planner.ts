@@ -160,12 +160,12 @@ export function planFrameCanonicalRollRippleTrim(
 		shiftedClipIds: targets.shifted.map(({ clipId }) => clipId),
 	};
 	if (sequenceFrameDelta === 0) {
-		return deepFreeze({ ...diagnostics, kind: 'noop' as const, transforms: [], previews: [] });
+		return deepFreeze({ ...diagnostics, kind: 'noop', transforms: [], previews: [] });
 	}
 	if (!candidate) throw new RangeError('The applied roll/ripple delta has no valid candidate.');
 	return deepFreeze({
 		...diagnostics,
-		kind: 'transform' as const,
+		kind: 'transform',
 		transforms: [...candidate.transforms],
 		previews: [...candidate.previews],
 	});
@@ -232,8 +232,8 @@ function buildCandidate(
 		previews: ordered.map(({ preview }) => ({
 			...preview,
 			changeKind: targets.shifted.some(({ clipId }) => clipId === preview.clipId)
-				? 'placement-only' as const
-				: 'source-trim' as const,
+				? 'placement-only'
+				: 'source-trim',
 		})),
 	};
 }

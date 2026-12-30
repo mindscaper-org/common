@@ -62,7 +62,7 @@ export function readDawprojectNotes(element: XmlElement, scope: MidiScope): Dawp
 	end ??= start + notes.reduce((maximum, note) => Math.max(maximum, note.startFrame + note.durationFrames), 1);
 	if (!Number.isSafeInteger(start) || !Number.isSafeInteger(end)) throw new RangeError('DAWproject MIDI extent exceeds the sample frame range.');
 	if (end <= start) return null;
-	let data: MidiClipData = normalizeMidiClipData({ version: 1, notes });
+	let data = normalizeMidiClipData({ version: 1, notes });
 	const metadata = readDawprojectMidiClipComment(attribute(element, 'comment'), scope.sampleRate);
 	const consistent = metadata && sameNotePerformance(metadata.notes, notes);
 	if (consistent) data = metadata;

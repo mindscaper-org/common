@@ -178,7 +178,7 @@ export function createAraClipEditingRuntime(
 				finish();
 				return Object.freeze({ trackId, clipId: outputClipId, sourceId });
 			} catch (error) {
-				const errors: unknown[] = [error];
+				const errors = [error];
 				try { if (writer && !retained) await writer.abort(error); }
 				catch (abortError) { errors.push(abortError); }
 				try { if (retained && sourceId) await dependencies.releaseSource(sourceId); }

@@ -60,7 +60,7 @@ export interface ExportServiceRuntime {
 }
 type RuntimeValue = ExportServiceRuntime[string];
 
-const PERSISTENT_EXPORT_BUSY = Object.freeze({ busy: true as const });
+const PERSISTENT_EXPORT_BUSY = Object.freeze({ busy: true });
 
 export function createEditorExportService(runtime: ExportServiceRuntime) {
 	let exportOwner: 'direct' | 'persistent' | null = null;

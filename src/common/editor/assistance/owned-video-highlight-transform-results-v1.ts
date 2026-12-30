@@ -88,7 +88,7 @@ function reviewVideoIndex(value: unknown) {
 	if (embeddingRow.schemaVersion !== 1) {
 		throw new TypeError('The owned video-index embedding schema is unsupported.');
 	}
-	const embedding = Object.freeze({ schemaVersion: 1 as const,
+	const embedding = Object.freeze({ schemaVersion: 1,
 		byteLength: ownedInteger(embeddingRow.byteLength, 1, 512 * 1024 * 1024,
 			'video-index embedding byte length'),
 		sha256: ownedSha256(embeddingRow.sha256, 'video-index embedding digest'),

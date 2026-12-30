@@ -17,7 +17,7 @@ interface LegacyDirectoryRequest {
 	readonly reject: (reason: unknown) => void;
 }
 
-const CANCELLED = Object.freeze({ cancelled: true as const });
+const CANCELLED = Object.freeze({ cancelled: true });
 
 /** The directory chooser continues the exact project activation that selected the AUP. */
 export function createLegacyAupDirectorySelection(runtime: LegacyDirectorySelectionRuntime) {

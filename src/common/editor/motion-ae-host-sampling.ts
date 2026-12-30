@@ -28,7 +28,7 @@ export function sampleMotionAeNumericProperty(
 	}
 	checkCancelled();
 	const expression = property.expression === null ? null : { source: property.expression.source, enabled: property.expression.enabled,
-		disposition: property.expression.enabled ? 'sampled' as const : property.expression.disposition };
+		disposition: property.expression.enabled ? 'sampled' : property.expression.disposition };
 	if (expression?.enabled) {
 		for (let index = report.length - 1; index >= 0; index--) {
 			const entry = report[index];

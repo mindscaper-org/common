@@ -194,7 +194,7 @@ function modelBindings(
 		&& slotIds.some((slotId) => slotId !== 'model')) {
 		throw new TypeError('Advanced model selection disagrees with its closed stage slots.');
 	}
-	return Object.freeze(models.map((model, index) => Object.freeze({ bindingVersion: 1 as const,
+	return Object.freeze(models.map((model, index) => Object.freeze({ bindingVersion: 1,
 		stageId, slotId: slotIds[index], modelId: model.modelId, version: model.version,
 		artifactSha256s: Object.freeze([...model.artifactSha256s].sort()) })));
 }

@@ -39,7 +39,7 @@ export const VIDEO_EFFECT_DEFINITIONS_V2: Readonly<Record<string, VideoEffectDef
 	...legacyDefinitions(),
 	[CUBE_LUT_PROFILE_EFFECT_TYPE_V1]: Object.freeze({
 		type: CUBE_LUT_PROFILE_EFFECT_TYPE_V1, label: '.cube LUT profile', labelKey: 'videoEffectCubeLutProfile',
-		shader: null, ffmpegFilter: null, resourceDependent: true as const,
+		shader: null, ffmpegFilter: null, resourceDependent: true,
 		params: Object.freeze({ lut: Object.freeze({ label: '.cube LUT', labelKey: 'videoEffectCubeLutProfile', default: null, control: 'cube-lut' }) }),
 	}),
 });

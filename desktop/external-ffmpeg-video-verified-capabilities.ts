@@ -101,7 +101,7 @@ export function createExternalFfmpegVideoVerifiedCapabilities(
 				return createDesktopExternalFfmpegVideoCapabilities(null);
 			}
 			return Object.freeze({ schemaVersion: capabilities.schemaVersion, formats: capabilities.formats,
-				...(!!capabilities.pictureOnlyMp4 && { pictureOnlyMp4: true as const }) });
+				...(!!capabilities.pictureOnlyMp4 && { pictureOnlyMp4: true }) });
 		},
 		async admission(format: DesktopVideoCodecFormat, pictureOnly = false) {
 			assertOpen(disposal);

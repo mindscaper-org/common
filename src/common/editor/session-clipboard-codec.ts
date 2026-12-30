@@ -112,7 +112,7 @@ export function normalizeAudioEditorSessionClipboard(value: unknown): AudioEdito
 }
 
 function clone<Value>(value: Value): Value {
-	return cloneSessionValue(value) as Value;
+	return cloneSessionValue(value);
 }
 
 /** Keep the captured clipboard private until a caller reads the snapshot's value. */

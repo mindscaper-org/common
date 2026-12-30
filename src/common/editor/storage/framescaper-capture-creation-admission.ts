@@ -191,7 +191,7 @@ function closedRecord(value: unknown, keys: readonly string[], name: string): Re
 		|| Reflect.ownKeys(value).length !== keys.length) {
 		throw new TypeError(`${name} must be a closed data record.`);
 	}
-	const record: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+	const record = Object.create(null) as Record<string, unknown>;
 	for (const key of Reflect.ownKeys(value)) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
 		if (typeof key !== 'string' || !keys.includes(key) || !isEnumerableDataPropertyDescriptor(descriptor)) {

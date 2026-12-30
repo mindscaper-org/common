@@ -152,8 +152,8 @@ export function createProjectBinPreviewService(
 			const preview = Object.freeze({
 				clipId,
 				binItemId: clip.binItemId || clip.id,
-				state: 'playing' as const,
-				kind: 'video' as const,
+				state: 'playing',
+				kind: 'video',
 				videoPlaybackSession: Object.freeze({}),
 				mediaUrl: visual?.mediaUrl || null,
 			});
@@ -181,8 +181,8 @@ export function createProjectBinPreviewService(
 			const preview = Object.freeze({
 				clipId,
 				binItemId: clip.binItemId || clip.id,
-				state: videoClip ? 'paused' as const : 'playing' as const,
-				kind: videoClip ? 'video' as const : 'audio' as const,
+				state: videoClip ? 'paused' : 'playing',
+				kind: videoClip ? 'video' : 'audio',
 				...(!!videoClip && {
 					mediaUrl: dependencies.getVisualData(clipId)?.mediaUrl || null,
 					audioSourceId: source.id, videoPlaybackSession: Object.freeze({}),
@@ -199,7 +199,7 @@ export function createProjectBinPreviewService(
 			await previewEngine.play();
 			assertCurrent(task, projectToken);
 			if (videoClip) {
-				dependencies.setPreview(Object.freeze({ ...preview, state: 'playing' as const }));
+				dependencies.setPreview(Object.freeze({ ...preview, state: 'playing' }));
 				dependencies.publish();
 			}
 			return dependencies.getPreview() ?? preview;
@@ -220,21 +220,21 @@ export function createProjectBinPreviewService(
 			playbackRequested = false;
 			dependencies.lifetime.cancelTask(PROJECT_BIN_PREVIEW_TASK);
 			previewEngine?.pause();
-			const paused = Object.freeze({ ...active, state: 'paused' as const });
+			const paused = Object.freeze({ ...active, state: 'paused' });
 			dependencies.setPreview(paused);
 			dependencies.publish();
 			return paused;
 		}
 		playbackRequested = true;
 		if (video) {
-			const playing = Object.freeze({ ...active, state: 'playing' as const });
+			const playing = Object.freeze({ ...active, state: 'playing' });
 			dependencies.setPreview(playing);
 			dependencies.publish();
 			return playing;
 		}
 		const projectToken = dependencies.captureProject();
 		const task = dependencies.lifetime.startTask(PROJECT_BIN_PREVIEW_TASK, { scope: EDITOR_PROJECT_TASK_SCOPE });
-		const starting = active.kind === 'audio' ? Object.freeze({ ...active, state: 'playing' as const }) : active;
+		const starting = active.kind === 'audio' ? Object.freeze({ ...active, state: 'playing' }) : active;
 		if (starting !== active) { dependencies.setPreview(starting); dependencies.publish(); }
 		try {
 			await dependencies.prepareTimePitchCaches?.({ ...project, clips: [...project.clips, ...projectBinClips(project)] },
@@ -245,7 +245,7 @@ export function createProjectBinPreviewService(
 			if (active.state === 'stopped') previewEngine?.seek?.(previewStartFrame);
 			await previewEngine?.play();
 			assertCurrent(task, projectToken);
-			const playing = Object.freeze({ ...active, state: 'playing' as const });
+			const playing = Object.freeze({ ...active, state: 'playing' });
 			dependencies.setPreview(playing);
 			dependencies.publish();
 			return playing;

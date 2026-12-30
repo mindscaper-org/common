@@ -67,7 +67,7 @@ export async function authenticateFramescaperProjectMediaResourcesV1(port: Stora
 		finally { Reflect.apply(FILL, new Uint8Array(backing), [0]); }
 	}
 	if (canonical(value) !== serialized) throw new Error('Frame project changed during native resource authentication.');
-	const audit = Object.freeze({ kind: 'project-media-resource-audit-v1' as const });
+	const audit = Object.freeze({ kind: 'project-media-resource-audit-v1' });
 	STATES.set(audit, { database, memory: native.memory, project: serialized, pins }); ENROLLED.set(value, audit);
 
 	async function pin(key: string, size: number, digest: string): Promise<Readonly<Record<string, unknown>>> {

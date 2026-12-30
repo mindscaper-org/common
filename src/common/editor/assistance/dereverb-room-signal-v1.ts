@@ -106,8 +106,8 @@ export function createDereverbRoomChunkPlanV1(value: unknown): DereverbRoomChunk
 			paddedStartFrame: start,
 			availableFrameCount,
 			tailPadMode: availableFrameCount === ASSISTANCE_DEREVERB_ROOM_CHUNK_FRAMES
-				? 'none' as const
-				: availableFrameCount > HALF_CHUNK_FRAMES ? 'reflect' as const : 'zero' as const,
+				? 'none'
+				: availableFrameCount > HALF_CHUNK_FRAMES ? 'reflect' : 'zero',
 			fadeIn: start !== 0,
 			fadeOut: start + ASSISTANCE_DEREVERB_ROOM_CHUNK_STEP_FRAMES < paddedFrameCount,
 		}));

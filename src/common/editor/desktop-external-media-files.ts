@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { registerExternalMediaFile, externalMediaFileReference, type ExternalMedia } from './desktop-external-media.ts';
+import { registerExternalMediaFile, externalMediaFileReference } from './desktop-external-media.ts';
 import { desktopReadCapabilityIdFor } from './desktop-read-capability-registry.ts';
 import type { ExternalMediaResolver } from './scape-external-media.ts';
 
@@ -19,7 +19,7 @@ export function createDesktopExternalMediaFiles(bridge: ExternalMediaBridge | nu
 		if (reference !== null) registerExternalMediaFile(file, reference);
 	}
 	function resolve(input: object): ExternalMediaResolver {
-		return async (_reference: ExternalMedia, sourceId: string, signal?: AbortSignal) => {
+		return async (_reference, sourceId, signal?: AbortSignal) => {
 			const projectReadId = desktopReadCapabilityIdFor(input);
 			if (!projectReadId || !bridge?.resolveExternalMedia || !bridge.releaseRead) {
 				throw new Error('External media requires a project opened through the desktop file picker.');

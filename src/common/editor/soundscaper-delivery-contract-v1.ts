@@ -180,14 +180,14 @@ export function validateSoundscaperDeliveryDescriptionV1(
 		throw violation('malformed', 'A Soundscaper encoded delivery can only declare atomic restart.');
 	}
 	return boundedSnapshot(SOUNDSCAPER_DELIVERY_DESCRIPTION_MESSAGE_TYPE, {
-		kind: 'soundscaper-delivery' as const,
+		kind: 'soundscaper-delivery',
 		version: SOUNDSCAPER_DELIVERY_CONTRACT_VERSION,
 		label,
 		projectIdentity,
 		planPayload,
 		planFingerprint,
 		destinationGrantId,
-		recoveryClass: 'atomic-restart' as const,
+		recoveryClass: 'atomic-restart',
 	});
 }
 
@@ -233,9 +233,9 @@ export function sealSoundscaperDeliveryReportV1(value: unknown): DeliveryReport 
 	const items = row.items.map((item, index) => reportItem(item, index));
 	const counts = reportCounts(row.counts, items);
 	return boundedSnapshot(SOUNDSCAPER_DELIVERY_RESULT_MESSAGE_TYPE, {
-		schemaVersion: 1 as const,
-		format: 'delivery' as const,
-		direction: 'export' as const,
+		schemaVersion: 1,
+		format: 'delivery',
+		direction: 'export',
 		subject,
 		items,
 		counts,
@@ -270,7 +270,7 @@ export function validateSoundscaperDeliveryResultV1(
 		}
 	}
 	return boundedSnapshot(SOUNDSCAPER_DELIVERY_RESULT_MESSAGE_TYPE, {
-		kind: 'soundscaper-delivery-result' as const,
+		kind: 'soundscaper-delivery-result',
 		version: SOUNDSCAPER_DELIVERY_CONTRACT_VERSION,
 		projectIdentity,
 		planFingerprint,

@@ -14,7 +14,7 @@ export interface MotionscaperRevision {
 /** Explicit saving publishes this immutable intent snapshot; autosave is not publication. */
 export function createMotionscaperRevision(value: unknown): MotionscaperRevision {
 	const project = normalizeMotionscaperProject(value);
-	return freezeMotionValue({ schemaVersion: 1 as const, projectId: project.id, revision: project.revision,
+	return freezeMotionValue({ schemaVersion: 1, projectId: project.id, revision: project.revision,
 		digest: bytesToHex(sha256(new TextEncoder().encode(JSON.stringify(project)))), project,
 		assetDigests: [...new Set(project.assets.map((asset) => asset.sha256))].sort(),
 	});

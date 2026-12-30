@@ -153,8 +153,8 @@ export function projectFeatureAudioRenderedFallbackPlayback<Project extends obje
 	}
 	const projected = replaceDataProperties(projectRecord, replacements) as unknown as Project;
 	const metadata = Object.freeze({
-		schemaVersion: 1 as const,
-		role: 'project-audio-mix-v1' as const,
+		schemaVersion: 1,
+		role: 'project-audio-mix-v1',
 		featureId: qualified.featureId,
 		requirementId: qualified.requirementId,
 		sourceId: qualified.fallback.sourceId,

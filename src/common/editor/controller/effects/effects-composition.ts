@@ -157,7 +157,7 @@ export function createEffectsComposition(dependencies: EffectsCompositionDepende
 		editingBlocked: dependencies.editingBlocked,
 		setSelection: (...args) => dependencies.setSelection(...args),
 	});
-	const controls: EffectControls = createEffectControlsService({
+	const controls = createEffectControlsService({
 		state,
 		copy,
 		createId: createStableId,

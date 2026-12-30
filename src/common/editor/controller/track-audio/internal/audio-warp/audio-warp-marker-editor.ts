@@ -61,7 +61,7 @@ function normalizeMarker(value: AudioWarpMarkerInput) {
 	return Object.freeze({
 		outer: normalizeAudioWarpRational(readClosedDomainField(record, 'outer', name), `${name} outer`),
 		source: normalizeAudioWarpRational(readClosedDomainField(record, 'source', name), `${name} source`),
-		mode: 'forward' as const,
+		mode: 'forward',
 	});
 }
 

@@ -128,9 +128,9 @@ export function verifyCorridorKeyModelSourceCandidate(value: unknown) {
 	assert.deepEqual(conversion.graphRoles, ['cradio', 'moge', 'rvm', 'stage1', 'stage2']);
 	assert.deepEqual(conversion.outputs, [], 'Unverified graph exports must not become download identities.');
 	assert.ok(Array.isArray(candidate.releaseBlockers) && candidate.releaseBlockers.length > 0);
-	return Object.freeze({ modelId: 'corridorkey-2.0' as const,
-		codeLicense: 'CC-BY-NC-SA-4.0' as const, weightsLicense: 'CC-BY-NC-SA-4.0' as const,
-		licensingStatus: 'pending-grant-reference' as const, publicationReady: false as const,
+	return Object.freeze({ modelId: 'corridorkey-2.0',
+		codeLicense: 'CC-BY-NC-SA-4.0', weightsLicense: 'CC-BY-NC-SA-4.0',
+		licensingStatus: 'pending-grant-reference', publicationReady: false,
 		artifacts: pinned, notices, codeArtifacts,
 		totalBytes: pinned.reduce((sum, artifact) => sum + artifact.byteLength, 0) });
 }

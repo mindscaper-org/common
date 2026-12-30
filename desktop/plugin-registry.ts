@@ -226,7 +226,7 @@ export class DesktopPluginRegistry {
 			}
 		}
 		return Object.freeze({
-			status: 'recorded' as const,
+			status: 'recorded',
 			entryId,
 			installationId,
 			allowanceRequired: entry.installations.get(installationId)?.allowed !== true,
@@ -291,7 +291,7 @@ export class DesktopPluginRegistry {
 		const entry = this.#entries.get(entryId);
 		// Named for what it is: reporting an id the registry never held as a
 		// collision would have the caller offer the user a choice to resolve.
-		if (!entry) return Object.freeze({ eligible: false, reason: 'unknown-entry' as const });
+		if (!entry) return Object.freeze({ eligible: false, reason: 'unknown-entry' });
 		const reason = this.#ineligibleReason(entry);
 		return Object.freeze({ eligible: reason === null, reason });
 	}
@@ -429,7 +429,7 @@ export function entryIdFor(format: PluginFormat, stableId: string): string {
 }
 
 function rejected(reason: PluginAdmissionRejection, detail: string): PluginRegistryAdmission {
-	return Object.freeze({ status: 'rejected' as const, reason, detail });
+	return Object.freeze({ status: 'rejected', reason, detail });
 }
 
 /** What a scan entry cannot know about itself, supplied by main. */

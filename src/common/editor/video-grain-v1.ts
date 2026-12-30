@@ -118,7 +118,7 @@ export function serializeGrainEffectToFfmpegV1(value:unknown):Readonly<GrainFfmp
 		+`st(9,floor((ld(9)*${256-p.roughnessQ8}+ld(8)*${p.roughnessQ8}+128)/256));`
 		+'st(8,floor((54*r(X,Y)+183*g(X,Y)+19*b(X,Y)+128)/256));st(8,2*min(ld(8),255-ld(8)));';
 	const expressions=['r','g','b'].map(c=>`${c}='if(eq(alpha(X,Y),0),${c}(X,Y),${noise}clip(${c}(X,Y)+floor((ld(9)*${p.amountQ8}*ld(8)+131072)/262144),0,255))'`);
-	const operation=Object.freeze({kind:'grain-v1' as const,expression:`format=pix_fmts=gbrap,geq=${expressions.join(':')}:a='alpha(X,Y)':interpolation=nearest,format=pix_fmts=rgba`,preserveAlpha:true as const});
+	const operation=Object.freeze({kind:'grain-v1',expression:`format=pix_fmts=gbrap,geq=${expressions.join(':')}:a='alpha(X,Y)':interpolation=nearest,format=pix_fmts=rgba`,preserveAlpha:true});
 	OPERATIONS.add(operation);return operation;
 }
 export function assertGrainFfmpegOperationV1(value:unknown):asserts value is Readonly<GrainFfmpegOperationV1>{

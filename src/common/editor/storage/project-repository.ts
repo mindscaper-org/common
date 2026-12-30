@@ -43,7 +43,6 @@ import {
 	sortProjects,
 	storedCreationFence,
 	storedProjectId,
-	type MemoryMutation,
 	type ProjectRevisionRecord,
 } from './project-repository-support.ts';
 import { cloneStorageValue as clone } from './storage-clone.ts';
@@ -132,7 +131,7 @@ export class ProjectRepository implements ProjectRepositoryPort {
 			const memory = this.#port.memory;
 			if (memory.projects.has(snapshot.id) || memory.revisions.has(revisionRecord.key)
 				|| memoryHasProjectRevision(memory.revisions, snapshot.id)) return null;
-			const mutations: MemoryMutation[] = [
+			const mutations = [
 				setMemoryMutation(memory.projects, snapshot.id, snapshot),
 				setMemoryMutation(memory.revisions, revisionRecord.key, revisionRecord),
 			];
@@ -290,7 +289,7 @@ export class ProjectRepository implements ProjectRepositoryPort {
 			if (this.#sessionGuard?.hasOtherMemorySession()) {
 				throw new Error('Another editor session still owns local project history.');
 			}
-			const mutations: MemoryMutation[] = [deleteMemoryMutation(memory.projects, snapshot.id)];
+			const mutations = [deleteMemoryMutation(memory.projects, snapshot.id)];
 			for (const [key, value] of memory.revisions) {
 				if (storedProjectId(value) === snapshot.id) {
 					mutations.push(deleteMemoryMutation(memory.revisions, key));

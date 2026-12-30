@@ -143,7 +143,7 @@ function rangeLeaseValue(value: LinkedOriginalRangeLease): Readonly<{
 		byteLength: Number(value.byteLength),
 		mimeType: value.mimeType,
 		boundedReads: value.boundedReads === true,
-		readRange: (request: LinkedOriginalRangeReadRequest) => Reflect.apply(
+		readRange: (request) => Reflect.apply(
 			readRange,
 			value,
 			[request],

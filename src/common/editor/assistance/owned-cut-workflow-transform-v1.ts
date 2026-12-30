@@ -28,7 +28,7 @@ export function normalizeOwnedCutsV1(
 			sourceFrame: boundary.sourceFrame,
 			presentationTick: boundary.presentationTick,
 			score: boundary.score,
-			selected: false as const,
+			selected: false,
 		})]);
 	return Object.freeze({
 		schemaVersion: 1,

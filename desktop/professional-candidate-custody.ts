@@ -45,6 +45,6 @@ export async function exactProfessionalCandidateGrant(
 		|| identity.dev !== captured.dev || identity.ino !== captured.ino
 		|| await realpath(path) !== path) throw new Error(diagnostic);
 	return Object.freeze({
-		path, kind: metadata.isDirectory() ? 'directory' as const : 'file' as const, identity,
+		path, kind: metadata.isDirectory() ? 'directory' : 'file', identity,
 	});
 }

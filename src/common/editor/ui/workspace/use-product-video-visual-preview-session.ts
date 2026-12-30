@@ -108,7 +108,7 @@ export function useProductVideoVisualPreviewSession(options: Readonly<{
 		let factoryFailed = false;
 		void lifetime.replace(authoringPaused || !runtime || !options.project || !create ? null : async (signal) => {
 			try {
-				return await (Reflect.apply(create, runtime, [{ ...request, signal }]) as Promise<ProductVideoVisualPreviewSession | null>);
+				return await (Reflect.apply(create, runtime, [{ ...request, signal }]));
 			} catch (error) {
 				if (signal.aborted) throw error;
 				factoryFailed = true;

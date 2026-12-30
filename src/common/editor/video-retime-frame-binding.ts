@@ -148,11 +148,11 @@ export function snapshotVideoRetimeFrameClip(clipValue: unknown): VideoRetimeFra
 		outerFrameCount,
 		sourceInFrame,
 		sourceOutFrame,
-		mapping: curve === null ? 'uniform-wall-clock' as const : 'curve' as const,
+		mapping: curve === null ? 'uniform-wall-clock' : 'curve',
 		segmentCount: curve?.segments.length ?? 0,
 	});
 	const mapperClip = Object.freeze({
-		kind: 'video' as const,
+		kind: 'video',
 		sequenceStartFrame,
 		sequenceFrameCount: outerFrameCount,
 		sourceInFrame,
@@ -406,7 +406,7 @@ function snapshotClosedRecord(
 		|| requiredKeys.some((key) => !keys.includes(key))) {
 		throw new TypeError(`${name} has an invalid closed record shape.`);
 	}
-	const snapshot: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+	const snapshot = Object.create(null) as Record<string, unknown>;
 	for (const key of keys) {
 		const descriptor = Object.getOwnPropertyDescriptor(record, key);
 		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
@@ -422,7 +422,7 @@ function snapshotRequiredProperties(
 	keys: readonly string[],
 	name: string,
 ): Readonly<Record<string, unknown>> {
-	const snapshot: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+	const snapshot = Object.create(null) as Record<string, unknown>;
 	for (const key of keys) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
 		if (!isEnumerableDataPropertyDescriptor(descriptor)) {

@@ -14,7 +14,7 @@ interface Playback { readonly compositionId: string; readonly start: Rational; r
 export async function createMotionPreviewClient(options: MotionPreviewOptions): Promise<MotionPreviewClient> {
 	const cache = createMotionPreviewCache(options.maximumCacheBytes ?? 32 * 1024 * 1024);
 	const backend = await (options.backendFactory ? options.backendFactory() : import('./motion-preview-backend.ts').then((module) => module.createMotionPreviewBackend(options)));
-	const clock: NonNullable<MotionPreviewOptions['clock']> = options.clock ?? { now: () => performance.now(), schedule: (callback: () => void, delay: number) => setTimeout(callback, delay), cancel: (token: unknown) => clearTimeout(token as ReturnType<typeof setTimeout>) };
+	const clock = options.clock ?? { now: () => performance.now(), schedule: (callback, delay) => setTimeout(callback, delay), cancel: (token: unknown) => clearTimeout(token as ReturnType<typeof setTimeout>) };
 	let project: MotionscaperProject | null = null; let disposed = false; let generation = 0;
 	let flight: Promise<void> | null = null; let pending: PreviewJob | null = null;
 	let renderAbort: AbortController | null = null; let loadingAbort: AbortController | null = null;

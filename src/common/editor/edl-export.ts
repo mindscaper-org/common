@@ -206,7 +206,7 @@ function createEdlExportInput(request: EdlExportRequest): EdlExportResult {
 	return Object.freeze({
 		text: `${lines.join('\n')}\n`,
 		fileName: `${portableFileStem(title, 'sequence')}.edl`,
-		mimeType: 'text/plain' as const,
+		mimeType: 'text/plain',
 		report: sealDeliveryReport(draft),
 	});
 }

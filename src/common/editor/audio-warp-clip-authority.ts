@@ -168,7 +168,7 @@ function audioWarpClipAuthorityContext(
 			: positiveRational(runtime.durationFrames, 'audio warp sample duration'),
 		sourceStartFrame: nonNegativeSafeInteger(runtime.sourceStartFrame, 'audio warp source start'),
 		sourceDurationFrames: positiveSafeInteger(runtime.sourceDurationFrames, 'audio warp source duration'),
-		reversed: false as const,
+		reversed: false,
 		renderCacheRevision: nonNegativeSafeInteger(
 			(clip as DataRecord).renderCacheRevision,
 			'audio warp render cache revision',

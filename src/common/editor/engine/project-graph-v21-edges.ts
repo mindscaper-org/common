@@ -142,10 +142,10 @@ export function admTerminalStrip(
 	graph: MixerGraphV21,
 	source: MixerGraphV21['edges'][number]['source'],
 ): Readonly<{ kind: AdmTerminalStripKind; id: string }> | null {
-	if (source.kind === 'track') return Object.freeze({ kind: 'track' as const, id: source.id });
+	if (source.kind === 'track') return Object.freeze({ kind: 'track', id: source.id });
 	if (source.kind !== 'mixer-node') return null;
 	return Object.freeze({
-		kind: graph.groups.some(({ id }) => id === source.id) ? 'group' as const : 'send' as const,
+		kind: graph.groups.some(({ id }) => id === source.id) ? 'group' : 'send',
 		id: source.id,
 	});
 }

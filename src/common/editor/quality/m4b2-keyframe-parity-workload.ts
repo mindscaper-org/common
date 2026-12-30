@@ -48,9 +48,9 @@ export interface M4B2KeyframeParityCase {
 }
 
 const QUERY_POSITIONS = Object.freeze([
-	Object.freeze({ id: 'start' as const, frameIndex: 2, position: Object.freeze({ num: 2, den: 1 }) }),
-	Object.freeze({ id: 'interior' as const, frameIndex: 6, position: Object.freeze({ num: 6, den: 1 }) }),
-	Object.freeze({ id: 'end' as const, frameIndex: 10, position: Object.freeze({ num: 10, den: 1 }) }),
+	Object.freeze({ id: 'start', frameIndex: 2, position: Object.freeze({ num: 2, den: 1 }) }),
+	Object.freeze({ id: 'interior', frameIndex: 6, position: Object.freeze({ num: 6, den: 1 }) }),
+	Object.freeze({ id: 'end', frameIndex: 10, position: Object.freeze({ num: 10, den: 1 }) }),
 ]);
 const CFR_PRESENTATIONS = Object.freeze([
 	Object.freeze({ drawableSourceFrame: 2, sourceFrame: '2/1', sourceTime: '1/6' }),
@@ -63,7 +63,7 @@ const VFR_PRESENTATIONS = Object.freeze([
 	Object.freeze({ drawableSourceFrame: 9, sourceFrame: '29/3', sourceTime: '5/6' }),
 ]);
 
-const CASES: readonly M4B2KeyframeParityCase[] = Object.freeze([
+const CASES = Object.freeze([
 	parityCase('opacity-hold', 'hold', 0.2, 0.8, [0.2, 0.2, 0.8]),
 	parityCase('opacity-linear', 'linear', 0.1, 0.9, [0.1, 0.5, 0.9]),
 	parityCase('opacity-eased', 'eased', 0.15, 0.85, [0.15, 0.5, 0.85]),
@@ -74,7 +74,7 @@ const CASES: readonly M4B2KeyframeParityCase[] = Object.freeze([
 ]);
 
 export const M4B2_KEYFRAME_PARITY_SPECIFICATION = Object.freeze({
-	generatorRevision: 3 as const,
+	generatorRevision: 3,
 	seed: SOURCE_SEED,
 	width: WIDTH,
 	height: HEIGHT,
@@ -202,7 +202,7 @@ function parityCase(
 	return Object.freeze({
 		id,
 		curveKind: kind,
-		targetId: 'composition.opacity' as const,
+		targetId: 'composition.opacity',
 		evidenceClipId,
 		presentationClass: kind === 'bezier'
 			? 'authenticated-vfr-materialized-occurrence'

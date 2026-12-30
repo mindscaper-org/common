@@ -185,7 +185,7 @@ export function normalizeVideoMaskMatteGraphV1(value: unknown): VideoMaskMatteGr
 	const outputNodeId = stableId(field(record, 'outputNodeId', 'video mask/matte graph'), 'video mask/matte graph.outputNodeId');
 	if (!nodeById.has(outputNodeId)) throw new ReferenceError(`The video mask/matte output references missing node ${outputNodeId}.`);
 	return Object.freeze({
-		schemaVersion: 1 as const,
+		schemaVersion: 1,
 		id: stableId(field(record, 'id', 'video mask/matte graph'), 'video mask/matte graph.id'),
 		kind,
 		inputs,
@@ -252,7 +252,7 @@ function vectorShape(value: unknown, name: string, id: string): VideoVectorShape
 	const record = readClosedDomainRecord(value, name, SHAPE_FIELDS);
 	return Object.freeze({
 		id,
-		kind: 'vector-shape' as const,
+		kind: 'vector-shape',
 		shape: oneOf(field(record, 'shape', name), ['rectangle', 'ellipse'] as const, `${name}.shape`),
 		x: coordinate(field(record, 'x', name), `${name}.x`),
 		y: coordinate(field(record, 'y', name), `${name}.y`),
@@ -288,7 +288,7 @@ function vectorPath(
 	return Object.freeze({
 		node: Object.freeze({
 			id,
-			kind: 'vector-path' as const,
+			kind: 'vector-path',
 			fillRule: oneOf(field(record, 'fillRule', name), ['even-odd', 'nonzero'] as const, `${name}.fillRule`),
 			paths: Object.freeze(paths),
 		}),
@@ -376,7 +376,7 @@ function rasterNode(value: unknown, name: string, id: string): VideoRasterMaskNo
 	const record = readClosedDomainRecord(value, name, RASTER_FIELDS);
 	return Object.freeze({
 		id,
-		kind: 'raster' as const,
+		kind: 'raster',
 		inputName: namedInput(field(record, 'inputName', name), `${name}.inputName`),
 		channel: oneOf(field(record, 'channel', name), ['luma', 'red', 'green', 'blue', 'alpha'] as const, `${name}.channel`),
 	});
@@ -384,14 +384,14 @@ function rasterNode(value: unknown, name: string, id: string): VideoRasterMaskNo
 
 function alphaNode(value: unknown, name: string, id: string): VideoAlphaMaskNodeV1 {
 	const record = readClosedDomainRecord(value, name, ALPHA_FIELDS);
-	return Object.freeze({ id, kind: 'alpha' as const, inputName: namedInput(field(record, 'inputName', name), `${name}.inputName`) });
+	return Object.freeze({ id, kind: 'alpha', inputName: namedInput(field(record, 'inputName', name), `${name}.inputName`) });
 }
 
 function featherNode(value: unknown, name: string, id: string): VideoFeatherMaskNodeV1 {
 	const record = readClosedDomainRecord(value, name, FEATHER_FIELDS);
 	return Object.freeze({
 		id,
-		kind: 'feather' as const,
+		kind: 'feather',
 		inputNodeId: stableId(field(record, 'inputNodeId', name), `${name}.inputNodeId`),
 		radius: boundedFinite(
 			field(record, 'radius', name), 0, VIDEO_MASK_MATTE_LIMITS_V1.maximumFeatherRadius, `${name}.radius`,
@@ -401,7 +401,7 @@ function featherNode(value: unknown, name: string, id: string): VideoFeatherMask
 
 function invertNode(value: unknown, name: string, id: string): VideoInvertMaskNodeV1 {
 	const record = readClosedDomainRecord(value, name, INVERT_FIELDS);
-	return Object.freeze({ id, kind: 'invert' as const, inputNodeId: stableId(field(record, 'inputNodeId', name), `${name}.inputNodeId`) });
+	return Object.freeze({ id, kind: 'invert', inputNodeId: stableId(field(record, 'inputNodeId', name), `${name}.inputNodeId`) });
 }
 
 function booleanNode(value: unknown, name: string, id: string): VideoBooleanMaskNodeV1 {
@@ -416,7 +416,7 @@ function booleanNode(value: unknown, name: string, id: string): VideoBooleanMask
 	});
 	return Object.freeze({
 		id,
-		kind: 'boolean' as const,
+		kind: 'boolean',
 		operation: oneOf(field(record, 'operation', name), ['union', 'intersect', 'subtract', 'xor'] as const, `${name}.operation`),
 		inputNodeIds: Object.freeze(inputNodeIds),
 	});

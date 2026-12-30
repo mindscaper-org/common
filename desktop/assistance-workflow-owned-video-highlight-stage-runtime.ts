@@ -227,10 +227,10 @@ async function runStage(
 			execution.signal.throwIfAborted();
 			unavailable('The exact sampled-frame plan inventory was cancelled.');
 		}
-		return Object.freeze({ outcome: 'completed' as const });
+		return Object.freeze({ outcome: 'completed' });
 	} catch (error) {
 		if (error instanceof OwnedVideoHighlightStageUnavailableError) {
-			return Object.freeze({ outcome: 'unavailable' as const, reason: 'stage-unavailable' as const });
+			return Object.freeze({ outcome: 'unavailable', reason: 'stage-unavailable' });
 		}
 		throw error;
 	} finally { reservation?.release(); }

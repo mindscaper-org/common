@@ -81,7 +81,7 @@ export function inspectKeyedVideoProbe(value: unknown, plan: AssistanceKeyedVide
 	if ((rateDifference < 0n ? -rateDifference : rateDifference) * 1_000_000_000n > BigInt(rateNum) * BigInt(plan.frameRate.num)) {
 		throw new Error('Encoded keyed-video nominal rational rate changed.');
 	}
-	const ticks = probe.packets.map((packet: unknown, ordinal: number) => {
+	const ticks = probe.packets.map((packet: unknown, ordinal) => {
 		const raw = record(packet); const tick = BigInt(unsignedInteger(raw.pts)) * BigInt(timeNum);
 		const source = BigInt(plan.presentationTicks[ordinal]!);
 		if (!withinMillisecond(tick, timescale, source, plan.timescale)

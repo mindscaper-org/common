@@ -177,7 +177,7 @@ export function createFramescaperNativeServicesLifecycleStore<Snapshot>(
 		});
 	};
 	const operations: FramescaperNativeServicesLifecycleStore<Snapshot> = {
-		enqueue: async (value: FramescaperNativeQueueEnqueueRendererRequest) => (
+		enqueue: async (value) => (
 			run('enqueue', queueEnqueueRequest(value), recordResult)
 		),
 		selectRoot: async () => run('selectRoot', undefined, optionalRootResult),
@@ -194,7 +194,7 @@ export function createFramescaperNativeServicesLifecycleStore<Snapshot>(
 		revokeRoot: async (value: Readonly<{ grantId: string }>) => run(
 			'revokeRoot', idRequest(value, 'grantId', OPAQUE_ID), trueResult,
 		),
-		createWatch: async (value: FramescaperNativeWatchCreateRendererRequest) => (
+		createWatch: async (value) => (
 			run('createWatch', watchCreateRequest(value), watchResult)
 		),
 		setWatchEnabled: async (value: Readonly<{ ruleId: string; enabled: boolean }>) => run(

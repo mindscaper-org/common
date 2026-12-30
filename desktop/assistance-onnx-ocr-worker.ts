@@ -56,10 +56,10 @@ const RECOGNITION_WIDTH = 320;
 const ORIENTATION_WIDTH = 192;
 const CHARACTER_CLASSES = 6_625;
 const MAXIMUM_REGIONS = 128;
-const DETECTION_NORMALIZATION = Object.freeze({ channelOrder: 'bgr' as const,
+const DETECTION_NORMALIZATION = Object.freeze({ channelOrder: 'bgr',
 	mean: Object.freeze([0.485, 0.456, 0.406] as const),
 	standardDeviation: Object.freeze([0.229, 0.224, 0.225] as const), scale: 1 / 255 });
-const TEXT_NORMALIZATION = Object.freeze({ channelOrder: 'bgr' as const,
+const TEXT_NORMALIZATION = Object.freeze({ channelOrder: 'bgr',
 	mean: Object.freeze([0.5, 0.5, 0.5] as const),
 	standardDeviation: Object.freeze([0.5, 0.5, 0.5] as const), scale: 1 / 255 });
 

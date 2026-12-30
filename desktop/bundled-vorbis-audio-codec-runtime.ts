@@ -56,7 +56,7 @@ const {
 const ALLOWED_IMPORTS: Readonly<Record<string, (...arguments_: number[]) => number | void>> = Object.freeze({
 	'env.emscripten_notify_memory_growth': () => undefined,
 	'wasi_snapshot_preview1.fd_write': () => 8,
-	'wasi_snapshot_preview1.proc_exit': (code: number) => {
+	'wasi_snapshot_preview1.proc_exit': (code) => {
 		throw new VorbisRuntimeError(`The reviewed Vorbis payload exited with code ${code}.`);
 	},
 });
@@ -178,8 +178,8 @@ function createRuntime(
 				await yieldControl();
 				throwIfAborted(options.signal);
 				const executed = request.operation === 'audio-encode'
-					? Object.freeze({ status: 'executed' as const, output: encode(request, codec) })
-					: Object.freeze({ status: 'executed' as const, ...decode(request, codec) });
+					? Object.freeze({ status: 'executed', output: encode(request, codec) })
+					: Object.freeze({ status: 'executed', ...decode(request, codec) });
 				throwIfAborted(options.signal);
 				return executed;
 			} catch (error) {

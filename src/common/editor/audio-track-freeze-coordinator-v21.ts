@@ -268,7 +268,7 @@ async function freeze<Project extends object, Ticket, Body, Stage extends object
 		await ports.publishStagedSource({ stage, ...signalOption(signal) });
 		guardCurrent(ports.controller, capture.ticket, signal);
 		const command = Object.freeze({
-			type: 'audio-freeze/install' as const,
+			type: 'audio-freeze/install',
 			trackId, expectedFreeze, replacementFreeze, derivedSource,
 			sourceContentIdentities: identities,
 		});
@@ -277,7 +277,7 @@ async function freeze<Project extends object, Ticket, Body, Stage extends object
 		);
 		installed = true;
 		return Object.freeze({
-			mode: expectedFreeze === null ? 'install' as const : 'refresh' as const,
+			mode: expectedFreeze === null ? 'install' : 'refresh',
 			project: next,
 			freeze: replacementFreeze,
 		});
@@ -300,7 +300,7 @@ async function unfreeze<Project extends object, Ticket, Body, Stage extends obje
 	if (!Object.hasOwn(track, 'audioFreeze')) throw new RangeError(`Audio track ${trackId} is not frozen.`);
 	const expectedFreeze = normalizeAudioTrackFreezeV1(track.audioFreeze);
 	removeAudioTrackFreezeCandidateV21(project, { trackId, expectedFreeze });
-	const command = Object.freeze({ type: 'audio-freeze/remove' as const, trackId, expectedFreeze });
+	const command = Object.freeze({ type: 'audio-freeze/remove', trackId, expectedFreeze });
 	throwIfAborted(signal);
 	const next = await ports.controller.executeIfCurrent(capture.ticket, command, signalOption(signal));
 	return Object.freeze({ project: next, removedFreeze: expectedFreeze });
@@ -343,7 +343,7 @@ async function commit<Project extends object, Ticket, Body, Stage extends object
 		derivedClip: dataRecord(request.derivedClip, 'committed freeze clip'),
 	};
 	commitAudioTrackFreezeCandidateV21(project, candidate);
-	const command = Object.freeze({ type: 'audio-freeze/commit' as const, ...candidate });
+	const command = Object.freeze({ type: 'audio-freeze/commit', ...candidate });
 	throwIfAborted(signal);
 	const next = await ports.controller.executeIfCurrent(capture.ticket, command, signalOption(signal));
 	return Object.freeze({ project: next, committedFreeze: expectedFreeze });

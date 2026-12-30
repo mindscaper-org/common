@@ -59,7 +59,7 @@ export async function withImageExportTextFrameV1<Result>(value: unknown,
 				if (maskWidth > LIMITS.maximumSidePixels || maskHeight > LIMITS.maximumSidePixels || maskWidth * maskHeight > LIMITS.maximumPixels
 					|| IMAGE_EXPORT_TEXT_FONT_V1.byteLength + maskWidth * maskHeight * 8 > maximum) throw new RangeError('Export text glyph planes exceed their working capacity.');
 				nativePixels = draw(text.text, family, text.color, { width: maskWidth, height: maskHeight, scale, x: metrics.left * scale, y: metrics.ascent * scale }); check();
-				descriptor = Object.freeze({ schemaVersion: 1 as const, width: maskWidth, height: maskHeight, sampleFormat: 'unorm8' as const, primaries: 'srgb' as const, transfer: 'srgb' as const });
+				descriptor = Object.freeze({ schemaVersion: 1, width: maskWidth, height: maskHeight, sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' });
 				readPixelFrameV1({ descriptor, pixels: nativePixels }, LIMITS);
 				pixels = new Uint8Array(maskWidth * maskHeight * 4);
 				for (let start = 0; start < pixels.length; start += 65_536) {

@@ -88,7 +88,7 @@ export function parseOtioTimeline(text: string): TimelineInterchangeDocument {
 				const name = sourceMetadata.addressing === 'managed-storage-key' && authoredName
 					? authoredName : timelineInterchangeMediaName(path, referenceName || authoredName || savedSourceId || String(node.name ?? ''));
 				entry = { id, path, name, kind,
-					...(!!(kind === 'audio' && (midi || /\.midi?(?:$|[?#])/iu.test(path))) && { midi: true as const }),
+					...(!!(kind === 'audio' && (midi || /\.midi?(?:$|[?#])/iu.test(path))) && { midi: true }),
 					aliases: companionName ? [companionName] : [],
 					...(!(path || companionName) && { noAuthoredLocator: true }),
 					...(!!sourceRate && { rate: sourceRate }), ...(!!startTimecode && { startTimecode }),

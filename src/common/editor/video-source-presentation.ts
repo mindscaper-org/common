@@ -72,7 +72,7 @@ export function resolveVideoSourcePresentation(source: unknown): VideoSourcePres
 	if (scaledWidth > VIDEO_SOURCE_MAXIMUM_CODED_DIMENSION) return null;
 	if (scaledHeight > VIDEO_SOURCE_MAXIMUM_CODED_DIMENSION) return null;
 	return Object.freeze({
-		autorotate: true as const,
+		autorotate: true,
 		decodedWidth,
 		decodedHeight,
 		sampleAspect: Object.freeze({ num: aspect.num, den: aspect.den }),

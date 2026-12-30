@@ -80,8 +80,8 @@ export async function readLocalAudioFolder(folder: LocalAudioFolder, signal: Abo
 	if (folder.kind === 'selection') for (const entry of folder.entries.values()) entries.push(entry);
 	else for await (const entry of folder.handle.values()) {
 		signal.throwIfAborted();
-		if (entry.kind === 'directory') entries.push({ kind: 'folder', name: entry.name, folder: localAudioFolderFromHandle(entry as FileSystemDirectoryHandle, folder.path) });
-		else if (isAudioName(entry.name)) entries.push({ kind: 'audio', name: entry.name, file: () => (entry as FileSystemFileHandle).getFile() });
+		if (entry.kind === 'directory') entries.push({ kind: 'folder', name: entry.name, folder: localAudioFolderFromHandle(entry, folder.path) });
+		else if (isAudioName(entry.name)) entries.push({ kind: 'audio', name: entry.name, file: () => entry.getFile() });
 	}
 	signal.throwIfAborted();
 	const order = new Intl.Collator(undefined, { numeric: true, sensitivity: 'base' });

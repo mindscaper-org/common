@@ -60,19 +60,19 @@ export function masteringSequenceEntryApplyOperation(input: Readonly<{
 		type: 'batch',
 		commands: Object.freeze([
 			Object.freeze({
-				type: 'mastering-sequence/entry-retitle' as const,
+				type: 'mastering-sequence/entry-retitle',
 				...entry,
 				title: input.title,
 			}),
 			Object.freeze({
-				type: 'mastering-sequence/entry-timing' as const,
+				type: 'mastering-sequence/entry-timing',
 				...entry,
 				gapBeforeFrames: input.gapBeforeFrames,
 				fadeInFrames: input.fadeInFrames,
 				fadeOutFrames: input.fadeOutFrames,
 			}),
 			Object.freeze({
-				type: 'mastering-sequence/entry-metadata' as const,
+				type: 'mastering-sequence/entry-metadata',
 				...entry,
 				metadata: Object.freeze({ ...input.metadata }),
 			}),

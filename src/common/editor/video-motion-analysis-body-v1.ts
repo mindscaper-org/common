@@ -137,7 +137,7 @@ export function normalizeVideoMotionAnalysisBodyV1(value: unknown): VideoMotionA
 		value, startFrame + index + 1,
 	));
 	return Object.freeze({
-		schemaVersion: 1 as const,
+		schemaVersion: 1,
 		analysisId: stableId(input.analysisId, 'motion analysis body ID'),
 		sourceId: stableId(input.sourceId, 'motion analysis body source ID'),
 		processorStackId: stableId(input.processorStackId, 'motion analysis body stack ID'),

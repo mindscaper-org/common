@@ -202,7 +202,7 @@ export function createSoundscaperNativePluginProjectBinding(
 			project: controller.project,
 			instances: [...locations.values()].map((location) => ({
 				instanceId: location.instanceId,
-				strip: { kind: 'track' as const, id: location.trackId },
+				strip: { kind: 'track', id: location.trackId },
 				effectId: location.effectId,
 			})),
 			sampleRate: engine?.sampleRate,
@@ -237,7 +237,7 @@ export function createSoundscaperNativePluginProjectBinding(
 		const latencyFrames = ledger.authoritative.contributedFrames.get(instanceId) ?? 0
 		return Object.freeze({
 			atFrame: boundary, contextTime: committed?.contextTime ?? null,
-			latencyFrames, pdcErrorSamples: 0 as const,
+			latencyFrames, pdcErrorSamples: 0,
 			bypassed: ledger.authoritative.instanceStates.get(instanceId) !== 'active',
 		})
 	}

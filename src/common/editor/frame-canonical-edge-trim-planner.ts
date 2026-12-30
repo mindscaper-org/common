@@ -178,12 +178,12 @@ export function planFrameCanonicalEdgeTrim(
 		participantClipIds: [...participantClipIds],
 	};
 	if (sequenceFrameDelta === 0) {
-		return deepFreeze({ ...diagnostics, kind: 'noop' as const, transforms: [], previews: [] });
+		return deepFreeze({ ...diagnostics, kind: 'noop', transforms: [], previews: [] });
 	}
 	if (!candidate) throw new RangeError('The applied trim delta has no valid candidate.');
 	return deepFreeze({
 		...diagnostics,
-		kind: 'transform' as const,
+		kind: 'transform',
 		transforms: [...candidate.transforms],
 		previews: [...candidate.previews],
 	});

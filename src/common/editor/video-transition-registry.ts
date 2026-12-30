@@ -146,7 +146,7 @@ function transitionTypeRequirement(type: string): ProjectFeatureRequirement {
 		id: `framescaper.video-transition.${type}`,
 		featureId: videoTransitionTypeFeatureIdV1(type),
 		displayName: `Video transition type: ${type}`,
-		disposition: 'bypass' as const,
+		disposition: 'bypass',
 		fallback: null,
 	});
 }

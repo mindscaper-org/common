@@ -60,8 +60,8 @@ const NATIVE_FORMATS = Object.freeze({
 }>>>);
 
 const ARCHIVE_FORMATS = Object.freeze({
-	zip: Object.freeze({ extension: '.zip', mimeType: 'application/zip' as const }),
-	'7z': Object.freeze({ extension: '.7z', mimeType: 'application/x-7z-compressed' as const }),
+	zip: Object.freeze({ extension: '.zip', mimeType: 'application/zip' }),
+	'7z': Object.freeze({ extension: '.7z', mimeType: 'application/x-7z-compressed' }),
 } satisfies Readonly<Record<DirectNativeStemArchiveFormat, Readonly<{
 	extension: string;
 	mimeType: DirectNativeStemArchiveContract['archiveMimeType'];

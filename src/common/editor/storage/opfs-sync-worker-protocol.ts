@@ -104,7 +104,7 @@ export function serializeOpfsWorkerError(error: unknown): Readonly<{
 	return Object.freeze({
 		name, message,
 		...(code && { code }),
-		...(hasOpfsOpenRelease(error) && { openReleased: true as const }),
+		...(hasOpfsOpenRelease(error) && { openReleased: true }),
 	});
 }
 

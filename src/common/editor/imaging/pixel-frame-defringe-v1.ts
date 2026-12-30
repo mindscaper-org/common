@@ -72,7 +72,7 @@ export async function withDefringePixelFrameV1<Result>(value: unknown,
 				if (budget.visit()) await budget.yield();
 			}
 		}
-		check(); const descriptor = Object.freeze({ ...prepared.metadata.descriptor, sampleFormat: 'unorm8' as const });
+		check(); const descriptor = Object.freeze({ ...prepared.metadata.descriptor, sampleFormat: 'unorm8' });
 		const result = await consume(Object.freeze({ descriptor, pixels })); check(); return result;
 	});
 }

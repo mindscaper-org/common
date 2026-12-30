@@ -108,7 +108,7 @@ const BINDING_KEYS = Object.freeze([
 const { digest, exactKeys, pattern, plainRecord: record } = createNativeValidators({
 	subject: 'An OFX effect binding',
 	article: 'An',
-	raise: (message: string): never => {
+	raise: (message): never => {
 		throw new OfxBindingError(message);
 	},
 });
@@ -185,7 +185,7 @@ function resolution(
 	return Object.freeze({
 		mode,
 		availability,
-		authoredStatePreserved: true as const,
+		authoredStatePreserved: true,
 		reportsDegradation,
 	});
 }

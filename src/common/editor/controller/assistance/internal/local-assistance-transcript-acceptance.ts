@@ -312,7 +312,7 @@ function createTranscriptLabelCommands(
 	if (existing.type !== 'label' || !ownedTranscriptTrack(existing, assetId)) {
 		throw new Error(`Transcript acceptance track identity ${trackId} is already owned by another edit.`);
 	}
-	return Object.freeze([Object.freeze({ type: 'track/remove' as const, trackId: existing.id as string }), add]);
+	return Object.freeze([Object.freeze({ type: 'track/remove', trackId: existing.id as string }), add]);
 }
 
 function legacyTrackWithinSelection(track: Readonly<Record<string, unknown>>, authority: NormalizedAuthority): boolean {

@@ -107,7 +107,7 @@ export function createControllerResources(options: ControllerResourceOptions, ca
 		onProgress: callbacks.updateExportProgress, fileService, confirmFileSizeWarning: options.confirmFileSizeWarning,
 	});
 	const nyquistClient = options.nyquistEvaluator ? null : deferredEffectRuntime.createNyquistClient(options.nyquistClientOptions);
-	const nyquistEvaluator: DeferredNyquistClient['evaluate'] = options.nyquistEvaluator
+	const nyquistEvaluator = options.nyquistEvaluator
 		?? ((...args) => {
 			if (!nyquistClient) throw new Error('The Nyquist evaluation client is unavailable.');
 			return nyquistClient.evaluate(...args);

@@ -84,10 +84,10 @@ export function registerAssistanceWorkflowIpc(options: AssistanceWorkflowIpcOpti
 		if (!await options.confirmWorkflow(request, stages)) {
 			await service.cancel(request.jobId);
 			return Object.freeze({
-				contractVersion: 1 as const,
+				contractVersion: 1,
 				jobId: request.jobId,
 				workflowId: request.workflowId,
-				outcome: 'consent-declined' as const,
+				outcome: 'consent-declined',
 			});
 		}
 		const owner = ownerReference(event) ?? fallbackOwner;

@@ -116,7 +116,7 @@ function verifySceneValue(target: AeProperty, property: MotionAeImportNumeric): 
 function beginImport(project: AeProject, root: AeFolder, plan: MotionAeImportPlan, shapeProfile: MotionAeShapeProfile | null): MotionAeImportTransaction {
 	app.beginUndoGroup('Import Motionscaper exchange'); let folder: AeItem;
 	try { folder = project.items.addFolder(`Motionscaper ${plan.transferId}`); } catch (error) { app.endUndoGroup(); throw error; }
-	const created: AeItem[] = [folder], items: Record<string, AeItem> = {}, comps: Record<string, AeComposition> = {}, layers: Record<string, AeLayer> = {}; let ended = false;
+	const created = [folder], items: Record<string, AeItem> = {}, comps: Record<string, AeComposition> = {}, layers: Record<string, AeLayer> = {}; let ended = false;
 	return {
 		footage: (item) => {
 			const options = new ImportOptions(mediaFile(root, item)); options.sequence = false; options.importAs = ImportAsType.FOOTAGE;

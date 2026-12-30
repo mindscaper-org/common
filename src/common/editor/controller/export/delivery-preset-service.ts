@@ -46,7 +46,7 @@ export interface DeliveryPresetServiceRuntime {
 export function createDeliveryPresetService(runtime: DeliveryPresetServiceRuntime) {
 	if (!runtime?.state) throw new TypeError('A delivery preset service requires controller state.');
 	const idFactory = () => runtime.createId?.('delivery-preset') ?? `delivery-preset-${Math.random().toString(36).slice(2)}`;
-	let mutationTail: Promise<void> = Promise.resolve();
+	let mutationTail = Promise.resolve();
 
 	function enqueueMutation<Result>(operation: () => Promise<Result>): Promise<Result> {
 		if (runtime.state.projectAdministrationPending) {
@@ -124,7 +124,7 @@ export function createDeliveryPresetService(runtime: DeliveryPresetServiceRuntim
 			const id = presetId;
 			return await enqueueMutation(async () => {
 				assertWritable();
-				return await commit(current => ({ state: deleteDeliveryPreset(current, id), result: true as const }));
+				return await commit(current => ({ state: deleteDeliveryPreset(current, id), result: true }));
 			});
 		},
 		async import(input: unknown): Promise<readonly DeliveryPreset[]> {

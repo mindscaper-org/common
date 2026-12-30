@@ -178,7 +178,7 @@ export function listVideoKeyframeTargetChoices(
 			const [labelKey, fallbackLabel] = COMPOSITION_LABELS[stableId];
 			return Object.freeze({
 				key: videoKeyframeTargetKey({ kind: 'composition', parameterId: stableId }),
-				target: Object.freeze({ kind: 'composition' as const, parameterId: stableId }),
+				target: Object.freeze({ kind: 'composition', parameterId: stableId }),
 				labelKey, fallbackLabel,
 				minimum: descriptor.minimum,
 				maximum: descriptor.maximum,
@@ -195,7 +195,7 @@ export function listVideoKeyframeTargetChoices(
 			if (typeof baseValue !== 'number' || min === undefined || max === undefined || step === undefined) return [];
 			return [Object.freeze({
 				key: videoKeyframeTargetKey({ kind: 'video-effect', effectId: effect.id, parameterId }),
-				target: Object.freeze({ kind: 'video-effect' as const, effectId: effect.id, parameterId }),
+				target: Object.freeze({ kind: 'video-effect', effectId: effect.id, parameterId }),
 				labelKey: descriptor.labelKey,
 				fallbackLabel: `${definition.label} — ${descriptor.label}`,
 				minimum: min,

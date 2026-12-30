@@ -52,7 +52,7 @@ export function createTrackAutomationTargetInventoryV21(
 	const tracks = records(own(project, 'tracks'));
 	const track = tracks.find((candidate) => own(candidate, 'id') === trackId);
 	if (!track || own(track, 'type') !== 'audio') return Object.freeze([]);
-	const strip = Object.freeze({ kind: 'track' as const, id: trackId });
+	const strip = Object.freeze({ kind: 'track', id: trackId });
 	const lanesByAddress = new Map<string, unknown>();
 	for (const laneValue of array(own(project, 'automationLanes'))) {
 		const lane = record(laneValue);
@@ -151,7 +151,7 @@ function unsupportedEffectParameterDescriptor(
 	reason: string,
 ): ParameterDescriptor {
 	const address = Object.freeze({
-		kind: 'effect' as const,
+		kind: 'effect',
 		strip,
 		effectId,
 		parameterId,

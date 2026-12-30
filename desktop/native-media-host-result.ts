@@ -220,9 +220,9 @@ function decode(record: Record<string, unknown>): NativeMediaHostDecodeControl {
 		width: positiveInteger(record.width), height: positiveInteger(record.height),
 		byteLength: nonNegativeInteger(record.byteLength), sha256: digest(record.sha256),
 		...(!!imageSequence && {
-			sourcePackVersion: 1 as const,
+			sourcePackVersion: 1,
 			profile: record.profile as NonNullable<NativeMediaHostDecodeControl['profile']>,
-			exportAuthority: 'image-sequence-source-pack' as const,
+			exportAuthority: 'image-sequence-source-pack',
 		}),
 	});
 }

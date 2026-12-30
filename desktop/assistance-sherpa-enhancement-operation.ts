@@ -18,7 +18,7 @@ export async function executeSherpaEnhancementOperation(request: AssistanceOpera
 	onProgress?: (value: number) => void,
 ) {
 	const unavailable = (reason: 'adapter-unavailable' | 'runtime-unavailable' | 'model-unavailable') =>
-		Object.freeze({ outcome: 'unavailable' as const, reason });
+		Object.freeze({ outcome: 'unavailable', reason });
 	const runtime = options.enhancementRuntime;
 	if (!runtime) return unavailable('adapter-unavailable');
 	const binding = request.models[0], expected = speechEnhancementModel(binding?.modelId);

@@ -171,7 +171,7 @@ export default function ImageRepairSpotsEditorV1(props: ImageRepairSpotsEditorPr
 		if (interactive()) { drag.current = null; attempt(() => owner.cancelMove()); return; }
 		// Keep the gesture fenced until the serial Original demand releases.
 		// Retirement already joins this paint chain and seals its owner first.
-		const cancelled = Object.freeze({ ...held, cancelled: true as const }); drag.current = cancelled;
+		const cancelled = Object.freeze({ ...held, cancelled: true }); drag.current = cancelled;
 		const work = generation.painting.work.then(() => {
 			if (!ownerCurrent() || drag.current !== cancelled) return;
 			owner.cancelMove(); drag.current = null; sync(); setFailure(false);

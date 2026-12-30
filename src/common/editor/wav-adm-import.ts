@@ -70,7 +70,7 @@ export function finalizeWavAdmImport(options: Readonly<{
 	readonly opaqueRiffChunks?: readonly WavOpaqueRiffChunk[];
 	readonly opaqueWarnings?: readonly WavAdmWarning[];
 }>): Readonly<{ metadata: WavAdmImportMetadata | null; warnings: readonly WavAdmWarning[] }> {
-	const warnings: WavAdmWarning[] = [
+	const warnings = [
 		...(options.priorWarnings ?? []),
 		...(options.opaqueWarnings ?? []),
 	];
@@ -109,7 +109,7 @@ export function finalizeWavAdmImport(options: Readonly<{
 				invalid,
 			}));
 		} else if (captured.kind === 'bxml') {
-			const staticPayload = Object.freeze({ kind: 'bxml' as const, base64: bytesToBase64(captured.bytes) });
+			const staticPayload = Object.freeze({ kind: 'bxml', base64: bytesToBase64(captured.bytes) });
 			const decoded = decodeBxml(captured.bytes);
 			let document: AdmAxmlDocument | null = null;
 			let invalid = false;
@@ -132,7 +132,7 @@ export function finalizeWavAdmImport(options: Readonly<{
 		.map(({ payload: staticPayload }) => staticPayload);
 	if (primaryStatic) payload = primaryStatic.payload;
 	if (options.serialPayload) {
-		const captured = Object.freeze({ kind: 'sxml' as const, base64: bytesToBase64(options.serialPayload.bytes) });
+		const captured = Object.freeze({ kind: 'sxml', base64: bytesToBase64(options.serialPayload.bytes) });
 		if (payload) serialPayload = captured;
 		else payload = captured;
 		try {

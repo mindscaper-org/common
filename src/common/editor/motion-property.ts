@@ -121,7 +121,7 @@ function normalizePathProperty(record: Readonly<Record<string, unknown>>, expres
 		motionNumber(shape.control1.value, 'path control progress'); motionNumber(shape.control2.value, 'path control progress');
 		return shape;
 	});
-	return freezeMotionValue({ kind: 'path' as const, value, keyframes, segments, expression });
+	return freezeMotionValue({ kind: 'path', value, keyframes, segments, expression });
 }
 
 function normalizeExpression(value: unknown): MotionExpression | null {

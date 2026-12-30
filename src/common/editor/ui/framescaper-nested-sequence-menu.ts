@@ -160,7 +160,7 @@ function createSharedSequence(options: NestedSequenceOptions, nameTemplate: stri
 	let suffix = 1;
 	while (sequenceIds.has(`shared-sequence-${suffix}`)) suffix += 1;
 	return Object.freeze({
-		type: 'sequence/create' as const,
+		type: 'sequence/create',
 		sequence: Object.freeze({
 			id: `shared-sequence-${suffix}`,
 			name: formatLocalizedTemplate(nameTemplate, { number: suffix }),

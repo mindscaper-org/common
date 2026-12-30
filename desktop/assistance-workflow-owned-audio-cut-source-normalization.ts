@@ -238,14 +238,14 @@ function normalizeVoiceActivityWrappedResult(value: unknown) {
 	const row = exactRecord(value, ['kind', 'sampleRate', 'segments'], 'voice-activity result');
 	if (row.kind !== 'voice-activity') throw new TypeError('Voice-activity result kind is invalid.');
 	const normalized = normalizeVoiceActivityResult({ sampleRate: row.sampleRate, segments: row.segments });
-	return Object.freeze({ kind: 'voice-activity' as const, ...normalized });
+	return Object.freeze({ kind: 'voice-activity', ...normalized });
 }
 
 function normalizeSpeakerWrappedResult(value: unknown) {
 	const row = exactRecord(value, ['kind', 'sampleRate', 'turns'], 'speaker-turns result');
 	if (row.kind !== 'speaker-turns') throw new TypeError('Speaker-turns result kind is invalid.');
 	const normalized = normalizeSpeakerDiarizationResult({ sampleRate: row.sampleRate, turns: row.turns });
-	return Object.freeze({ kind: 'speaker-turns' as const, ...normalized });
+	return Object.freeze({ kind: 'speaker-turns', ...normalized });
 }
 
 function exactRecord(value: unknown, keys: readonly string[], label: string): Record<string, unknown> {

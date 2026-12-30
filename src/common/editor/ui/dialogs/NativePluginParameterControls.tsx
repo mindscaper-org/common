@@ -215,7 +215,7 @@ async function loadParameters(
 		throw new Error('The plug-in returned an invalid parameter value.');
 	}
 	return Object.freeze({
-		phase: 'ready' as const, parameters: Object.freeze([...parameters]),
+		phase: 'ready', parameters: Object.freeze([...parameters]),
 		values: Object.freeze(values), error: '',
 	});
 }

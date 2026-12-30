@@ -145,7 +145,7 @@ export function createLocalAssistanceListenerAuthority(): Readonly<{
 	const listeners = new Set<() => void>();
 	return Object.freeze({
 		emit: () => { listeners.forEach((listener) => { listener(); }); },
-		subscribe: (listener: () => void) => {
+		subscribe: (listener) => {
 			listeners.add(listener);
 			return () => { listeners.delete(listener); };
 		},

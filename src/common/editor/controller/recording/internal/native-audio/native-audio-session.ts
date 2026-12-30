@@ -118,10 +118,10 @@ export function createNativeAudioSession(options: NativeAudioSessionOptions): Na
 	if (!host || typeof host.enumerate !== 'function' || typeof host.openInput !== 'function' || typeof host.openOutput !== 'function') {
 		throw new TypeError('A native audio session requires an audio device host port.');
 	}
-	const outputLossPolicy: NativeAudioOutputLossPolicy = options.outputLossPolicy ?? 'stop';
+	const outputLossPolicy = options.outputLossPolicy ?? 'stop';
 	const controller = new AbortController();
 	const pending = new Set<Promise<void>>();
-	let exclusivePolicy: NativeAudioExclusivePolicy = options.exclusivePolicy ?? 'ask';
+	let exclusivePolicy = options.exclusivePolicy ?? 'ask';
 	let input: NativeAudioInputStreamPort | null = null;
 	let output: NativeAudioOutputStreamPort | null = null;
 	// The admitted grants, never the records the host kept. Everything the
@@ -155,7 +155,7 @@ export function createNativeAudioSession(options: NativeAudioSessionOptions): Na
 		const settlement = await track(abortable([request.signal, controller.signal], (signal) => host.enumerate({ signal }), () => undefined));
 		if (settlement.status !== 'value') return settlementFailure(settlement);
 		try {
-			return Object.freeze({ status: 'described' as const, inventory: adaptNativeAudioInventory(settlement.value?.payload) });
+			return Object.freeze({ status: 'described', inventory: adaptNativeAudioInventory(settlement.value?.payload) });
 		} catch (error) {
 			return failure(codeOf(error, 'contract-violation'), messageOf(error));
 		}
@@ -200,7 +200,7 @@ export function createNativeAudioSession(options: NativeAudioSessionOptions): Na
 
 	async function openStream(parsed: NativeAudioOpenRequest, deviceId: string, direction: NativeAudioDirection):
 	Promise<Readonly<{ status: 'opened'; port: StreamPort; grant: NativeAudioStreamGrant }> | Failure> {
-		const format: AudioTransferFormat = Object.freeze({ sampleRate: parsed.sampleRate, channelCount: parsed.channelCount, sampleFormat: 'f32-planar' as const });
+		const format: AudioTransferFormat = Object.freeze({ sampleRate: parsed.sampleRate, channelCount: parsed.channelCount, sampleFormat: 'f32-planar' });
 		const portRequest = { deviceId, format, maximumChunkFrames: parsed.bufferFrames, backend: parsed.backend, mode: parsed.mode, bufferFrames: parsed.bufferFrames };
 		const settlement = await abortable<StreamPort>([parsed.signal, controller.signal],
 			(signal) => (direction === 'input'
@@ -215,7 +215,7 @@ export function createNativeAudioSession(options: NativeAudioSessionOptions): Na
 			closeQuietly(settlement.value);
 			return failure(codeOf(error, 'contract-violation'), messageOf(error));
 		}
-		return Object.freeze({ status: 'opened' as const, port: settlement.value, grant });
+		return Object.freeze({ status: 'opened', port: settlement.value, grant });
 	}
 
 	/**
@@ -253,14 +253,14 @@ export function createNativeAudioSession(options: NativeAudioSessionOptions): Na
 		live.negotiation = 'awaiting-choice';
 		awaitingChoice = Object.freeze({ backend: live.backend, requestedMode: parsed.mode, grantedMode: live.grantedMode });
 		emit();
-		return Object.freeze({ status: 'choice-required' as const, choice: awaitingChoice, session: status() });
+		return Object.freeze({ status: 'choice-required', choice: awaitingChoice, session: status() });
 	}
 
 	function finishOpen(outcome: NativeAudioNegotiation): NativeAudioOpenOutcome {
 		live.negotiation = outcome;
 		live.state = 'open';
 		emit();
-		return Object.freeze({ status: 'opened' as const, session: status() });
+		return Object.freeze({ status: 'opened', session: status() });
 	}
 
 	function resolveModeChoice(decision: NativeAudioModeDecision): NativeAudioOpenOutcome {
@@ -298,7 +298,7 @@ export function createNativeAudioSession(options: NativeAudioSessionOptions): Na
 		if (next === 'recording') live.capturedFrames = 0;
 		live.activity = next;
 		emit();
-		return Object.freeze({ status: 'started' as const });
+		return Object.freeze({ status: 'started' });
 	}
 
 	function endActivity(): NativeAudioSessionStatus {
@@ -314,11 +314,11 @@ export function createNativeAudioSession(options: NativeAudioSessionOptions): Na
 		if (live.state !== 'open' || !port) return failure('not-open', 'No native audio input is open.');
 		const settlement = await track(abortable([request.signal, controller.signal], (signal) => port.read({ signal }), () => undefined));
 		if (settlement.status !== 'value') return settlementFailure(settlement);
-		if (!settlement.value) return Object.freeze({ status: 'ended' as const });
+		if (!settlement.value) return Object.freeze({ status: 'ended' });
 		// Only frames the caller actually receives count towards the prefix a
 		// device loss would commit.
 		live.capturedFrames += settlement.value.frameCount;
-		return Object.freeze({ status: 'read' as const, chunk: settlement.value });
+		return Object.freeze({ status: 'read', chunk: settlement.value });
 	}
 
 	async function writeOutput(request: Readonly<{ chunk: BoundedAudioChunk; signal?: AbortSignal }>): Promise<NativeAudioWriteOutcome> {
@@ -327,7 +327,7 @@ export function createNativeAudioSession(options: NativeAudioSessionOptions): Na
 		if (live.state !== 'open' || !port) return failure('not-open', 'No native audio output is open.');
 		if (!request?.chunk) return failure('invalid-request', 'A native audio write requires a bounded chunk.');
 		const settlement = await track(abortable([request.signal, controller.signal], (signal) => port.write({ signal, chunk: request.chunk }), () => undefined));
-		return settlement.status === 'value' ? Object.freeze({ status: 'written' as const }) : settlementFailure(settlement);
+		return settlement.status === 'value' ? Object.freeze({ status: 'written' }) : settlementFailure(settlement);
 	}
 
 	function reportDeviceLoss(request: Readonly<{ direction: NativeAudioDirection }>): NativeAudioLossOutcome {
@@ -358,7 +358,7 @@ export function createNativeAudioSession(options: NativeAudioSessionOptions): Na
 			const frames = live.capturedFrames;
 			live.activity = 'idle';
 			options.commitCapturedPrefix?.(Object.freeze({
-				deviceId: live.inputDeviceId, frames, channelCount, sampleRate: live.sampleRate, reason: 'device-lost' as const,
+				deviceId: live.inputDeviceId, frames, channelCount, sampleRate: live.sampleRate, reason: 'device-lost',
 			}));
 			return loss('input', at, 'prefix-committed', frames, null);
 		}
@@ -394,7 +394,7 @@ export function createNativeAudioSession(options: NativeAudioSessionOptions): Na
 	function recordFallback(reason: NativeAudioFallbackReason): NativeAudioFallback {
 		live.transport = 'web-core';
 		live.fallback = Object.freeze({
-			from: 'native' as const, to: 'web-core' as const, reason,
+			from: 'native', to: 'web-core', reason,
 			backend: live.backend, requestedMode: live.requestedMode, grantedMode: live.grantedMode,
 		});
 		return live.fallback;
@@ -470,7 +470,7 @@ export function createNativeAudioSession(options: NativeAudioSessionOptions): Na
 
 	/** Close waits on everything in flight, so no port outlives the session. */
 	function track<Value>(work: Promise<Value>): Promise<Value> {
-		const settled: Promise<void> = work.then(() => { pending.delete(settled); }, () => { pending.delete(settled); });
+		const settled = work.then(() => { pending.delete(settled); }, () => { pending.delete(settled); });
 		pending.add(settled);
 		return work;
 	}
@@ -521,5 +521,5 @@ function settlementFailure(settlement: FailedSettlement): Failure {
 }
 
 function failure(code: NativeAudioFailureCode, message: string): Failure {
-	return Object.freeze({ status: 'failed' as const, code, message });
+	return Object.freeze({ status: 'failed', code, message });
 }

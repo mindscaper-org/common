@@ -40,7 +40,7 @@ export function prepareLinearSpatialEffectV1(value: unknown, descriptor: unknown
 		default: throw new RangeError('Unsupported linear spatial effect family.');
 	}
 	const prepared = Object.freeze({ id, type: effect.type, enabled: effect.enabled,
-		neutral: effect.neutral, descriptor: captureLinearKernelDescriptorV1(descriptor), scratchBytes: 0 as const });
+		neutral: effect.neutral, descriptor: captureLinearKernelDescriptorV1(descriptor), scratchBytes: 0 });
 	PREPARED.set(prepared, effect); return prepared;
 }
 

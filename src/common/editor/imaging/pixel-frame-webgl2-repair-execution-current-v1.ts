@@ -30,7 +30,7 @@ export function preparePixelFrameWebGl2RepairExecutionCurrentV1(value: unknown):
 	if (typeof method !== 'function') throw new TypeError('Repair native attempt needs a captured source currentness method.');
 	if (!checkpoints.metadata.repairs || phase.imageTextureCount !== 3 || !same(prefix.descriptor, checkpoints.sourceDescriptor)) throw new TypeError('Repair native attempt differs from its exact original-space phase.');
 	const check = () => { if (Reflect.apply(method, value, []) !== undefined) throw new TypeError('Repair source currentness must complete synchronously.'); };
-	check(); const token = Object.freeze({ kind: 'native-repair-execution-current-v1' as const });
+	check(); const token = Object.freeze({ kind: 'native-repair-execution-current-v1' });
 	OWNED.set(token, { phaseValue, phase, checkpoints, prefix, check, claimed: false, started: false }); return token;
 }
 export function claimPixelFrameWebGl2RepairExecutionCurrentV1(value: unknown, descriptor: LinearKernelDescriptorV1, passes: readonly Pass[]) {

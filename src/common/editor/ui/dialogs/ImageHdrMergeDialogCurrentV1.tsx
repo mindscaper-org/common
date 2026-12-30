@@ -44,7 +44,7 @@ export default function ImageHdrMergeDialogCurrentV1<Acknowledgement>(props: Ima
 	const attachCanvas = useCallback((node: HTMLCanvasElement | null) => { canvas.current = node; if (node) retainedCanvas.current = node; }, [canvas, retainedCanvas]);
 	const [stored, setStored] = useState<{ owner: typeof owner; view: Readonly<ImageHdrMergeAuthoringSnapshotCurrentV1<Acknowledgement>> }>(() => ({ owner, view: owner.snapshot() }));
 	const view = stored.owner === owner ? stored.view : owner.snapshot(), rendered = useRef(view); rendered.current = view;
-	const drafts: TextDrafts['fields'] = storedDrafts?.owner === owner ? storedDrafts.fields : {};
+	const drafts = storedDrafts?.owner === owner ? storedDrafts.fields : {};
 	const invalid = rejected || Object.values(drafts).some(draft => draft?.invalid);
 	const acknowledged = useRef<Readonly<Acknowledgement> | null>(null);
 	const same = () => live.current && active.current === owner;

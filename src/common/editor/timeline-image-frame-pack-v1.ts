@@ -335,7 +335,7 @@ async function admitFramePack(request: OpenFramescaperImageFramePackRequestV1): 
 		return indexedFrames[index];
 	};
 	const reader = Object.freeze({
-		version: 1 as const,
+		version: 1,
 		source,
 		receipt,
 		timings,

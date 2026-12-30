@@ -234,7 +234,7 @@ function wallClockPicture(
 		mapping: row.mapping,
 		outerCell,
 		segmentIndex: 0,
-		mode: 'constant-forward' as const,
+		mode: 'constant-forward',
 		sourceOrdinal,
 		sourcePosition,
 		sourceTime,

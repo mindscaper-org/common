@@ -34,7 +34,7 @@ export function drawMotionAnimatedParagraph(kit: CanvasKit, canvas: Canvas, line
 	const batches: Batch[] = [];
 	for (let i = 0; i < groups.length; i++) {
 		signal?.throwIfAborted(); const group = groups[i];
-		let color: MotionColor = colors.find((run) => group.offset >= run.start && group.offset < run.end)?.color ?? [0, 0, 0, 0];
+		let color = colors.find((run) => group.offset >= run.start && group.offset < run.end)?.color ?? [0, 0, 0, 0];
 		let matrix: Matrix = [1, 0, 0, 1, 0, 0]; let opacity = 1;
 		for (let a = 0; a < animators.length; a++) {
 			const animator = animators[a]; const unit = units[a][i]; const weight = motionTextSelectorWeight(animator, unit.index, unit.count);
@@ -101,7 +101,7 @@ function wordFor(words: readonly { readonly start: number; readonly end: number 
 }
 
 function utf8Offsets(text: string): readonly number[] {
-	const offsets: number[] = [0]; let bytes = 0; let index = 0;
+	const offsets = [0]; let bytes = 0; let index = 0;
 	for (const character of text) { offsets[index] = bytes; bytes += new TextEncoder().encode(character).length; index += character.length; offsets[index] = bytes; }
 	return offsets;
 }

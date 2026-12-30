@@ -17,5 +17,5 @@ export function finalizeRiffMetadata(cue: Uint8Array | null, adtl: readonly Uint
 }
 
 export function wavMetadataWarning(code: string, message: string) {
-	return Object.freeze({ code, field: 'chunk' as const, message });
+	return Object.freeze({ code, field: 'chunk', message });
 }

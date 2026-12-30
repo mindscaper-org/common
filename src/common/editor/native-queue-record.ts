@@ -165,7 +165,7 @@ const MAXIMUM_RESERVATION_BYTES = 2 ** 53 - 1;
 
 const { digest, exactKeys, nonNegativeInteger, pattern, plainRecord } = createNativeValidators({
 	subject: 'A native queue record',
-	raise: (message: string): never => {
+	raise: (message): never => {
 		throw new NativeQueueRecordError(message);
 	},
 });

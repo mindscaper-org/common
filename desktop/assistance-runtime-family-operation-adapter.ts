@@ -176,7 +176,7 @@ export function createAssistanceRuntimeFamilyOperationAdapter(
 					onProgress: request.onProgress,
 				});
 				const result = validateAssistanceRuntimeFamilyJobResultV1(value, grant);
-				return Object.freeze({ outcome: 'completed' as const, outputs: result.outputs });
+				return Object.freeze({ outcome: 'completed', outputs: result.outputs });
 			} catch (error) {
 				request.signal?.throwIfAborted();
 				if (!(error instanceof AssistanceRuntimeFamilyError)) throw error;
@@ -186,13 +186,13 @@ export function createAssistanceRuntimeFamilyOperationAdapter(
 				if (error.code === 'cancelled' || error.code === 'cancellation-timeout') throw error;
 				if (error.code === 'worker-error' && /adapter.*unavailable|no reviewed model adapter/iu
 					.test(error.message)) {
-					return Object.freeze({ outcome: 'unavailable' as const,
-						reason: 'adapter-unavailable' as const });
+					return Object.freeze({ outcome: 'unavailable',
+						reason: 'adapter-unavailable' });
 				}
 				if (error.code === 'invalid-request' || error.code === 'unsupported-task'
 					|| error.code === 'malformed-message') throw error;
-				return Object.freeze({ outcome: 'unavailable' as const,
-					reason: 'runtime-unavailable' as const });
+				return Object.freeze({ outcome: 'unavailable',
+					reason: 'runtime-unavailable' });
 			}
 		},
 	});

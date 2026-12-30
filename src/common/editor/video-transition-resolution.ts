@@ -93,7 +93,7 @@ export function normalizeCanonicalTransitionClipEdgesV1(
 	if (!sameRate(outgoing.sequenceRate, incoming.sequenceRate)) {
 		throw new RangeError(`${name} participants must use the same exact sequence rate.`);
 	}
-	return Object.freeze({ schemaVersion: 1 as const, sequenceId, trackId, outgoing, incoming });
+	return Object.freeze({ schemaVersion: 1, sequenceId, trackId, outgoing, incoming });
 }
 
 export function validateCanonicalTransitionClipEdgesV1(

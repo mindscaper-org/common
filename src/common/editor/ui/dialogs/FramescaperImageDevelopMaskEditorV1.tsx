@@ -54,7 +54,7 @@ export default function FramescaperImageDevelopMaskEditorV1(props: FramescaperIm
 	useLayoutEffect(() => {
 		const renderer = props.withDraftFrame; if (!renderer) return;
 		const receiver = latest.current, source = props.develop;
-		const owner: ImageDevelopDraftPresentationV1 = new ImageDevelopDraftPresentationV1({ beforePresent: predecessor.current,
+		const owner = new ImageDevelopDraftPresentationV1({ beforePresent: predecessor.current,
 			withDraftFrame<Result>(request: Readonly<ImageDevelopDraftFrameRequestV1>, consume: (view: Readonly<ImageDevelopFrameViewV1>) => Result | Promise<Result>, options?: Readonly<{ signal?: AbortSignal }>) {
 				return Reflect.apply(renderer, receiver, [request, consume, options]);
 			},

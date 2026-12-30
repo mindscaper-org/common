@@ -6,7 +6,7 @@ import { normalizeLabelClipboardDescriptor, type LabelClipboardDescriptor } from
 export { collectAudioEditorClipboardSourceIds, clipboardRequiresTimelineAnnotationCapability } from './clipboard-codec-core.ts';
 export const AUDIO_EDITOR_COMMAND_CLIPBOARD_SCHEMA_VERSION = 6;
 
-const OWNER = Object.freeze({ version: 6 as const, normalizeKeyframes: normalizeVideoKeyframeCurves });
+const OWNER = Object.freeze({ version: 6, normalizeKeyframes: normalizeVideoKeyframeCurves });
 
 /** Label claims enter their complete closed codec; a numeric tag alone selects no owner. */
 export function isAudioEditorLabelClipboardDescriptor(value: unknown): value is LabelClipboardDescriptor {

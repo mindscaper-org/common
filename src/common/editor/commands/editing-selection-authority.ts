@@ -183,7 +183,7 @@ export function resolveEditingSelection(
 	if (authority.range) {
 		const { startFrame, endFrame } = authority.range;
 		return Object.freeze({
-			kind: 'range' as const,
+			kind: 'range',
 			startFrame,
 			endFrame,
 			ranges: Object.freeze([Object.freeze({
@@ -210,7 +210,7 @@ export function resolveEditingSelection(
 		return { startFrame, endFrame: startFrame + Number(clip.durationFrames) };
 	}));
 	return Object.freeze({
-		kind: 'clips' as const,
+		kind: 'clips',
 		startFrame: ranges[0].startFrame,
 		endFrame: ranges.at(-1)!.endFrame,
 		ranges: Object.freeze(ranges.map(range => Object.freeze(range))),

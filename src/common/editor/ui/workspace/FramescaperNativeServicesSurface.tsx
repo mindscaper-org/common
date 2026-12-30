@@ -258,7 +258,7 @@ export function wrapFramescaperNativeServicesMenuRuntime(
 	if (runtime === null) return null;
 	return Object.freeze({
 		...runtime,
-		openExternalDisplay: (displayId: string | null) => run(
+		openExternalDisplay: (displayId) => run(
 			() => runtime.openExternalDisplay(displayId),
 		),
 	});

@@ -12,7 +12,6 @@ import {
 	createControllerEffectsState,
 	createControllerEffectsStateAccess,
 	createControllerEffectsStatePorts,
-	type ControllerEffectsState,
 } from '../effects/effects-state.ts';
 import { createOwnedStateAccess } from '../shared/owned-state.ts';
 import {
@@ -46,7 +45,7 @@ export function createControllerOwnedStateComposition<Preferences, EffectPresets
 		preferredInputDeviceId: options.preferredInputDeviceId,
 	});
 	const transportState = createControllerTransportState();
-	const effectsState: ControllerEffectsState<EffectPresets> = options.effects ?? createControllerEffectsState({
+	const effectsState = options.effects ?? createControllerEffectsState({
 		effectPresets: options.effectPresets,
 		initialEffectType: options.initialEffectType,
 	});

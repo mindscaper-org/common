@@ -39,7 +39,7 @@ export const PROJECT_ATTRIBUTION_CSV_COLUMNS = Object.freeze([
 
 /** Serialize one RFC 4180 row for every current clip or active comp occurrence. */
 export function exportProjectAttributionCsv(report: ProjectAttributionReport): string {
-	const lines: string[] = [PROJECT_ATTRIBUTION_CSV_COLUMNS.map(csvCell).join(',')];
+	const lines = [PROJECT_ATTRIBUTION_CSV_COLUMNS.map(csvCell).join(',')];
 	for (const source of report.sources) {
 		const summaries = summarizeContributions(source);
 		const attributionJson = JSON.stringify(source.contributions);

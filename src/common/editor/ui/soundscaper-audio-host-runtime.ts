@@ -89,7 +89,7 @@ export function createSoundscaperAudioHostRuntime(options: Readonly<{
 	});
 	let availability: NativeAudioAvailability | null = null;
 	let inventory: NativeAudioInventoryReport | null = null;
-	let queue: Promise<void> = Promise.resolve();
+	let queue = Promise.resolve();
 	let connectedKey = '';
 	let requestedKey = '';
 	let suppressChanges = false;

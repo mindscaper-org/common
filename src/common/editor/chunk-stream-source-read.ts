@@ -67,7 +67,7 @@ function normalizeStorageChannels(value: unknown, channelCount: number, frames: 
 	if (!Array.isArray(value) || value.length !== channelCount) {
 		throw new TypeError(`A storage chunk must contain ${channelCount} planar channels.`);
 	}
-	return value.map((channel: unknown, index: number) => {
+	return value.map((channel: unknown, index) => {
 		if (!(channel instanceof Float32Array) || channel.length !== frames) {
 			throw new RangeError(`Storage channel ${index} must contain ${frames} Float32 frames.`);
 		}

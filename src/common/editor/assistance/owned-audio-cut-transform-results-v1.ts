@@ -169,7 +169,7 @@ function reviewCleanup(value: unknown): AssistanceCleanupProposalsV1 {
 		if (proposal.selected !== false) throw new TypeError('Cleanup proposals must start unselected.');
 		return Object.freeze({
 			id, kind: proposal.kind, startFrame, endFrame,
-			text: ownedText(proposal.text, 4_096, `${label} text`, true), selected: false as const,
+			text: ownedText(proposal.text, 4_096, `${label} text`, true), selected: false,
 		});
 	});
 	return Object.freeze({
@@ -208,8 +208,8 @@ function reviewReactions(value: unknown): AssistanceReactionRangesV1 {
 		ids.add(id);
 		if (range.selected !== false) throw new TypeError('Reaction ranges must start unselected.');
 		return Object.freeze({
-			id, kind: 'reaction' as const, label: reactionLabel, startSample, endSample,
-			score: ownedUnit(range.score, `${label} score`), selected: false as const,
+			id, kind: 'reaction', label: reactionLabel, startSample, endSample,
+			score: ownedUnit(range.score, `${label} score`), selected: false,
 		});
 	});
 	return Object.freeze({
@@ -234,7 +234,7 @@ function reviewTranscriptIndex(value: unknown): AssistanceTranscriptIndexV1 {
 	const sha = ownedText(embeddingValue.sha256, 64, 'transcript-index embedding SHA-256');
 	if (!SHA256.test(sha)) throw new TypeError('The transcript-index embedding SHA-256 is invalid.');
 	const embedding = Object.freeze({
-		schemaVersion: 1 as const,
+		schemaVersion: 1,
 		byteLength: ownedInteger(embeddingValue.byteLength, 1, 512 * 1024 * 1024,
 			'transcript-index embedding byte length'),
 		sha256: sha, rowCount, dimensions,
@@ -327,7 +327,7 @@ function reviewBeatLabels(value: unknown): AssistanceBeatLabelsV1 {
 		return Object.freeze({
 			id: point.id, kind: point.kind, label: expectedLabel, sample,
 			confidence: point.confidence === null ? null : ownedUnit(point.confidence,
-				`${label} confidence`), selected: false as const,
+				`${label} confidence`), selected: false,
 		});
 	});
 	return Object.freeze({
@@ -375,7 +375,7 @@ function reviewCuts(value: unknown): AssistanceCutProposalsV1 {
 		if (boundary.sourceFrame === 0) throw new RangeError('The source start is not a cut proposal.');
 		const expectedId = `cut:${boundary.sourceFrame}:${boundary.presentationTick}`;
 		if (boundaries[index]!.id !== expectedId) throw new TypeError('A cut proposal ID is invalid.');
-		return Object.freeze({ ...boundary, id: expectedId, selected: false as const });
+		return Object.freeze({ ...boundary, id: expectedId, selected: false });
 	});
 	return Object.freeze({
 		schemaVersion: 1, kind: 'cut-proposals', mode: row.mode, detector: review.detector,

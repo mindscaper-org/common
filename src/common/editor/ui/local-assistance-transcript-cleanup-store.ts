@@ -128,7 +128,7 @@ export function createLocalAssistanceTranscriptCleanupStore(
 		) });
 		try {
 			if (decision === 'accept') {
-				await (port as NonNullable<LocalAssistanceSelectedMediaPreparationPort['acceptTranscriptCleanup']>)
+				await port
 					.call(options.preparation, cleanup.selectedProposalIds);
 			} else {
 				await (port as NonNullable<LocalAssistanceSelectedMediaPreparationPort['rejectTranscriptCleanup']>)
@@ -137,7 +137,7 @@ export function createLocalAssistanceTranscriptCleanupStore(
 			if (options.disposed() || currentEpoch !== epoch) return;
 			if (decision === 'accept') options.clearAcceptance();
 			options.update({
-				...(decision === 'accept' && { phase: 'accepted' as const }),
+				...(decision === 'accept' && { phase: 'accepted' }),
 				cleanup: createLocalAssistanceTranscriptCleanupState(
 					decision === 'accept' ? 'accepted' : 'rejected', cleanup.proposals,
 					cleanup.selectedProposalIds, cleanup.usesVoiceActivity, null, cleanup.preset,

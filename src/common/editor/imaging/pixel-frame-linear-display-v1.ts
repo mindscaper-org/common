@@ -27,7 +27,7 @@ export async function withLinearPixelFrameDisplayV1<Result>(value: unknown,
 	const plan = admitPixelFrameV1(field(raw, 'descriptor', 'linear display source'), { profiles: PROFILES, limits: PHOTO_DEVELOP_LINEAR_LIMITS_V1.source });
 	const size = resolution === 'proxy' ? fitPixelSizeV1(plan.descriptor.width, plan.descriptor.height, 2048, 2048)
 		: { width: plan.descriptor.width, height: plan.descriptor.height };
-	const descriptor = Object.freeze({ schemaVersion: 1 as const, ...size, sampleFormat: 'unorm8' as const, primaries: 'srgb' as const, transfer: 'srgb' as const });
+	const descriptor = Object.freeze({ schemaVersion: 1, ...size, sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' });
 	const output = admitPixelFrameV1(descriptor, { limits: resolution === 'proxy' ? DISPLAY : FULL });
 	if (plan.byteLength + output.byteLength > 512 * 1024 * 1024) throw new RangeError('Linear display exceeds its 512 MiB byte budget.');
 	const source = readPixelFrameV1({ descriptor: plan.descriptor, pixels: field(raw, 'pixels', 'linear display source') }, PHOTO_DEVELOP_LINEAR_LIMITS_V1.source);

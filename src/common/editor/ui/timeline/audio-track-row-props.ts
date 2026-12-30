@@ -66,13 +66,13 @@ function retainIntersection(previous: ReadonlySet<string>, source: ReadonlySet<s
 export function createAudioTrackRowPropReader() {
 	let committed: AudioTrackRowMemoProps | null = null;
 	let clips: readonly CanonicalRowClip[] | null = null;
-	let clipIds: ReadonlySet<string> = EMPTY_IDS;
+	let clipIds = EMPTY_IDS;
 	let viewportIndex: TimelineViewportClipIndex<CanonicalRowClip> | null = null;
 	// One result belongs to the current immutable track snapshot and frame range.
 	let visibleClips: readonly CanonicalRowClip[] | null = null;
 	let visibleStart = NaN, visibleEnd = NaN;
-	let selectedIds: ReadonlySet<string> = EMPTY_IDS;
-	let draggedIds: ReadonlySet<string> = EMPTY_IDS;
+	let selectedIds = EMPTY_IDS;
+	let draggedIds = EMPTY_IDS;
 	let visualRevision: readonly unknown[] | null = null;
 	let frequencyPreferences: unknown;
 	let revision: unknown;

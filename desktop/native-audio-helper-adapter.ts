@@ -207,7 +207,7 @@ class HelperBackendAdapter implements NativeAudioBackendAdapter {
 			format: answer.format,
 			port: channel.port2,
 		})
-		return Object.freeze({ status: 'opened' as const, session })
+		return Object.freeze({ status: 'opened', session })
 	}
 }
 
@@ -314,14 +314,14 @@ function normalizeConfiguredAnswer(record: Record<string, unknown>): ConfiguredA
 			'streaming-unavailable', 'invalid-request', 'open-failed'].includes(code)) {
 			throw new Error('The audio helper returned an unknown refusal.')
 		}
-		return Object.freeze({ status: 'refused' as const, code, detail: describe(record.detail) })
+		return Object.freeze({ status: 'refused', code, detail: describe(record.detail) })
 	}
 	if (record.status !== 'opened' || !['coreaudio', 'wasapi', 'asio', 'pipewire', 'alsa'].includes(String(record.backend))) {
 		throw new Error('The audio helper returned a malformed open result.')
 	}
 	const format = record.format as NativeAudioExactFormat
 	return Object.freeze({
-		status: 'opened' as const,
+		status: 'opened',
 		backend: record.backend as NativeAudioStreamingBackend,
 		format: Object.freeze({ ...format }),
 	})
@@ -342,7 +342,7 @@ function messageData(value: unknown): unknown {
 }
 
 function refused(code: RefusalCode, detail: string): NativeAudioAdapterOpenOutcome {
-	return Object.freeze({ status: 'refused' as const, code, detail })
+	return Object.freeze({ status: 'refused', code, detail })
 }
 
 function close(port: NativeMainMessagePort): void {

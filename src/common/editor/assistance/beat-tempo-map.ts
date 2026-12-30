@@ -70,7 +70,7 @@ export function planAssistanceBeatTempoMap(
 	try {
 		const desired = desiredTempoMap(proposal, current, sampleRate);
 		if (sameTempoValues(current, desired)) return enabled([]);
-		const commands: DataRecord[] = current.events.slice(1).reverse().map(({ id }) => Object.freeze(
+		const commands = current.events.slice(1).reverse().map(({ id }) => Object.freeze(
 			createRemoveTempoEventCommand(id),
 		) as DataRecord);
 		const root = current.events[0];

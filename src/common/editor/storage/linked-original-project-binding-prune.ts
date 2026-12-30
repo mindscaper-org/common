@@ -116,7 +116,7 @@ export function applyMemoryLinkedOriginalProjectBindingPrune(
 			}
 		}
 	} catch (error) {
-		const failures: unknown[] = [error];
+		const failures = [error];
 		for (let index = before.length - 1; index >= 0; index -= 1) {
 			const prior = before[index];
 			if (!prior) continue;

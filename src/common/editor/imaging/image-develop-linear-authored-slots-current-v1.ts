@@ -40,7 +40,7 @@ export function captureLinearDevelopAuthoredSlotsCurrentV1(maskPlan: Readonly<Im
 			open();
 			if (slots.length !== 0 || effectIndex !== 0) throw new RangeError('Legacy geometry is a single prefix.');
 			emitted(index);
-			slots.push(Object.freeze({ ordinal: 0, identity: Object.freeze({ origin: 'legacy-geometry' as const }),
+			slots.push(Object.freeze({ ordinal: 0, identity: Object.freeze({ origin: 'legacy-geometry' }),
 				incoming, output, stageIndex: index, binding: undefined }));
 		},
 		effect(effect: Effect, index: number, incoming: LinearKernelDescriptorV1,
@@ -57,7 +57,7 @@ export function captureLinearDevelopAuthoredSlotsCurrentV1(maskPlan: Readonly<Im
 			}
 			emitted(metadataIndex); effectIndex++; seen.add(effect.id);
 			slots.push(Object.freeze({ ordinal: slots.length,
-				identity: Object.freeze({ origin: 'effect' as const, effectIndex: index,
+				identity: Object.freeze({ origin: 'effect', effectIndex: index,
 					effectId: effect.id, effectType: effect.type, enabled: effect.enabled }),
 				incoming, output, stageIndex: metadataIndex, binding }));
 		},

@@ -18,7 +18,7 @@ export function prepareLinearChromaticAberrationV1(redValue: unknown, blueValue:
 	limits: PixelFrameLimitsV1): Readonly<PreparedLinearChromaticAberrationV1> {
 	const descriptor = captureLinearKernelDescriptorV1(descriptorValue), output = planPixelFrameV1(descriptor, limits);
 	const mapping = planImageChromaticAberrationV1(redValue, blueValue, descriptor.width, descriptor.height);
-	const plan = Object.freeze({ descriptor, sampleCount: output.sampleCount, byteLength: output.byteLength, scratchBytes: 0 as const, neutral: mapping.neutral });
+	const plan = Object.freeze({ descriptor, sampleCount: output.sampleCount, byteLength: output.byteLength, scratchBytes: 0, neutral: mapping.neutral });
 	PLANS.set(plan, Object.freeze({ descriptor, mapping })); return plan;
 }
 

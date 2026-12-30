@@ -70,7 +70,7 @@ export function normalizeUnifiedExactRenderClipNodeCore<PictureState>(
 		assertUnifiedExactRetimeAuthority(intent, context, retimeAuthority);
 	}
 	return Object.freeze({
-		kind: 'clip' as const,
+		kind: 'clip',
 		nodeId: stableId(field(clip, 'nodeId', name), `${name}.nodeId`),
 		clipId, trackId,
 		sourceNodeId,
@@ -80,7 +80,7 @@ export function normalizeUnifiedExactRenderClipNodeCore<PictureState>(
 		sourceFrameCount,
 		pictureState,
 		sourceTimeMapping: Object.freeze({
-			kind: 'video-retime-export-intent-v6' as const, sourceRate, retimeMap, intent,
+			kind: 'video-retime-export-intent-v6', sourceRate, retimeMap, intent,
 		}),
 	});
 }

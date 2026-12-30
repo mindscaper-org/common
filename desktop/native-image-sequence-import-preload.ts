@@ -78,9 +78,9 @@ export function createFramescaperNativeImageSequenceImportPreloadTransport(
 			).digest('hex').slice(0, 40);
 			const binding = Object.freeze({
 				dataPlaneVersion: HELPER_DATA_PLANE_VERSION,
-				transport: 'message-port' as const,
+				transport: 'message-port',
 				streamId,
-				direction: 'host-to-helper' as const,
+				direction: 'host-to-helper',
 				byteLength: request.bytes.byteLength,
 				sha256: digest,
 				maximumChunkBytes: HELPER_DATA_CHUNK_MAXIMUM_BYTES,

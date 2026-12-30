@@ -76,7 +76,7 @@ export function assertMidiFileProgramOrder(tracks: readonly Readonly<{ events: r
 	const banks = new Map<string, [number | null, number | null]>();
 	const update = ({ event, destination }: RoutedProgramMessage): void => {
 		if ((event.status & 240) === 176) {
-			const bank: [number | null, number | null] = banks.get(destination) ?? [null, null];
+			const bank = banks.get(destination) ?? [null, null];
 			bank[event.data[0] === 0 ? 0 : 1] = event.data[1];
 			banks.set(destination, bank);
 		} else programs.set(destination, JSON.stringify([event.data[0], ...(banks.get(destination) ?? [null, null])]));
@@ -111,7 +111,7 @@ export function assertMidiFileWrittenProgramOrder(document: MidiFileDocument, ti
 			const event: TimedMessage = { tick: note.startFrame, status: 144 | note.channel, data: [note.pitch, note.velocity], midiPort: note.midiPort };
 			events.push(event);
 			if (note.onsetStop) releases.set(event, { tick: note.startFrame, ...(note.onsetStop.kind === 'all-sound-off'
-				? { allSoundOff: true as const } : { allNotesOff: { id: note.onsetStop.releaseId } }) });
+				? { allSoundOff: true } : { allNotesOff: { id: note.onsetStop.releaseId } }) });
 		}
 		return { events };
 	});

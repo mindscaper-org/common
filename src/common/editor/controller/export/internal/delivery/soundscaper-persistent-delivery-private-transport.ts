@@ -143,7 +143,7 @@ function createCapability(
 		jobId: offer.jobId,
 		claimId: offer.claimId,
 		plan: offer.plan,
-		progress: (progress: number) => request('progress', Object.freeze({ progress: fraction(progress) })),
+		progress: (progress) => request('progress', Object.freeze({ progress: fraction(progress) })),
 		beginWrite: (value) => request('write-begin', writeDeclaration(value)),
 		writeChunk: (value) => {
 			const bytes = copiedChunk(value?.bytes, offer.maximumChunkBytes);
@@ -155,14 +155,14 @@ function createCapability(
 			const bytes = copiedChunk(value?.bytes, offer.maximumChunkBytes);
 			return request('write-prefix', Object.freeze({ writeId: opaqueId(value?.writeId, 'write'), bytes }));
 		},
-		finishWrite: (writeId: string) => request('write-finish', Object.freeze({
+		finishWrite: (writeId) => request('write-finish', Object.freeze({
 			writeId: opaqueId(writeId, 'write'),
 		})),
-		abortWrite: (writeId: string) => request('write-abort', Object.freeze({
+		abortWrite: (writeId) => request('write-abort', Object.freeze({
 			writeId: opaqueId(writeId, 'write'),
 		})),
-		complete: (report: DeliveryReport) => settle('complete', Object.freeze({ report: safeClone(report) })),
-		fail: (failureCode: string, report: DeliveryReport | null) => settle('fail', Object.freeze({
+		complete: (report) => settle('complete', Object.freeze({ report: safeClone(report) })),
+		fail: (failureCode, report) => settle('fail', Object.freeze({
 			failureCode: safeFailureCode(failureCode),
 			report: report === null ? null : safeClone(report),
 		})),

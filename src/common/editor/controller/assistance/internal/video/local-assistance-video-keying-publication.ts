@@ -226,7 +226,7 @@ export function createLocalAssistanceVideoKeyingPublication(
 					'Video keying history ownership could not be checked after admission.', { cause: error });
 			}
 			if (state.accepted) throw error;
-			const failures: unknown[] = [error];
+			const failures = [error];
 			for (const publication of publications.reverse()) {
 				try { await publication.discardIfCurrent(); } catch (cleanup) { failures.push(cleanup); }
 			}

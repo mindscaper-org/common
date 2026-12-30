@@ -10,7 +10,6 @@ import { open } from 'node:fs/promises';
 
 import {
 	validateAssistanceOutputClaim,
-	type AssistanceOutputClaim,
 } from './assistance-data-claims.ts';
 import type { SpeakerDiarizationRuntimeAdapter } from './assistance-diarization-runtime.ts';
 import {
@@ -347,7 +346,7 @@ export function createAssistanceOperationService(options: AssistanceOperationSer
 
 	async function openOutput(value: Readonly<{ jobId: string; claim: unknown }>): Promise<AssistanceOperationOutputRead> {
 		assertOwnedJob(value?.jobId);
-		const claim: AssistanceOutputClaim = validateAssistanceOutputClaim(value.claim);
+		const claim = validateAssistanceOutputClaim(value.claim);
 		const path = await options.registry.resolveOutputClaimPathForMain(value.jobId, claim);
 		return Object.freeze({ path, binding: Object.freeze({
 			dataPlaneVersion: HELPER_DATA_PLANE_VERSION,

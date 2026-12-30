@@ -137,7 +137,7 @@ export function normalizeVideoProcessorStackV1(value: unknown): VideoProcessorSt
 		return normalized;
 	});
 	return Object.freeze({
-		schemaVersion: 1 as const,
+		schemaVersion: 1,
 		id: stableId(field(record, 'id', name), 'video processor stack ID'),
 		sourceId: stableId(field(record, 'sourceId', name), 'video processor source ID'),
 		processors: Object.freeze(processors),
@@ -174,7 +174,7 @@ export function normalizeVideoMotionAnalysisReferenceV1(
 	const endFrame = nonNegativeInteger(field(record, 'endFrame', name), 'motion analysis end frame');
 	if (endFrame <= startFrame) throw new RangeError('The motion analysis frame range must be non-empty and ordered.');
 	return Object.freeze({
-		schemaVersion: 1 as const,
+		schemaVersion: 1,
 		id: stableId(field(record, 'id', name), 'motion analysis ID'),
 		sourceId: stableId(field(record, 'sourceId', name), 'motion analysis source ID'),
 		processorStackId: stableId(field(record, 'processorStackId', name), 'motion analysis processor stack ID'),
@@ -265,7 +265,7 @@ function processorBase<const Kind extends VideoProcessorV1['kind']>(
 	const enabled = field(record, 'enabled', name);
 	if (typeof enabled !== 'boolean') throw new TypeError(`${name}.enabled must be boolean.`);
 	return Object.freeze({
-		schemaVersion: 1 as const,
+		schemaVersion: 1,
 		id: stableId(field(record, 'id', name), `${name} ID`),
 		kind,
 		enabled,

@@ -29,7 +29,7 @@ export function assistanceOnnxExecutionProvidersV1(
 		throw new TypeError('The ONNX WebGPU CPU-node exception list is invalid.');
 	}
 	return Object.freeze([Object.freeze({
-		name: 'webgpu' as const,
+		name: 'webgpu',
 		forceCpuNodeNames: Object.freeze([...names]),
 	}), 'cpu']);
 }

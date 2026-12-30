@@ -221,7 +221,7 @@ export async function validateBrowserAacM4aOutput(
 			);
 		}
 		return Object.freeze({
-			codec: 'aac' as const,
+			codec: 'aac',
 			codecProfile: AAC_LC_CODEC_PROFILE,
 			sampleRate,
 			channelCount,

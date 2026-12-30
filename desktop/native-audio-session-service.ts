@@ -283,7 +283,7 @@ export class DesktopNativeAudioSessionService {
 			entry.calibrationFrames = this.#restoredCalibration(entry)
 			this.#sessions.set(sessionId, entry)
 			return Object.freeze({
-				status: 'opened' as const,
+				status: 'opened',
 				sessionId,
 				backend: candidate.backend,
 				deviceHandle: candidate.deviceHandle,
@@ -317,7 +317,7 @@ export class DesktopNativeAudioSessionService {
 				generation: authorization.generation, format: authorization.format })
 			if (session.closed || session.state !== 'open') throw new Error('The native audio session ended while binding.')
 			session.state = 'bound'
-			return Object.freeze({ status: 'bound' as const, generation: authorization.generation })
+			return Object.freeze({ status: 'bound', generation: authorization.generation })
 		} catch (error) {
 			if (session.realtimeOwner === target) this.#revokeRealtime(session)
 			throw error
@@ -424,8 +424,8 @@ export class DesktopNativeAudioSessionService {
 		format: Readonly<NativeAudioExactFormat>): Promise<NativeAudioAdapterOpenOutcome> {
 		if (this.#sessions.size + this.#pendingOpens.size >= HELPER_SUPERVISOR_MAXIMUM_GATE_HOLDERS) {
 			return Object.freeze({
-				status: 'refused' as const,
-				code: 'open-failed' as const,
+				status: 'refused',
+				code: 'open-failed',
 				detail: 'Native audio session capacity is exhausted.',
 			})
 		}
@@ -539,6 +539,6 @@ function lossDisposition(session: SessionEntry): Readonly<{
 	webCoreFallbackEligible: boolean
 }> {
 	return Object.freeze(session.format.direction === 'input'
-		? { continuity: 'commit-captured-prefix' as const, webCoreFallbackEligible: false }
-		: { continuity: 'stop-monitoring' as const, webCoreFallbackEligible: true })
+		? { continuity: 'commit-captured-prefix', webCoreFallbackEligible: false }
+		: { continuity: 'stop-monitoring', webCoreFallbackEligible: true })
 }

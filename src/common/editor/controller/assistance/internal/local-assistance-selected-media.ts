@@ -152,7 +152,7 @@ export function createLocalAssistanceSelectedMediaPreparation(
 				const sourceId = text(selected.source.id, 'source id');
 				sources.set(sourceId, Object.freeze({ sourceId,
 					label: text(selected.clip.title ?? selected.source.name, 'selected-media label'),
-					mediaKind: 'audio' as const, operations: AUDIO_OPERATIONS.filter(operation =>
+					mediaKind: 'audio', operations: AUDIO_OPERATIONS.filter(operation =>
 						operation !== 'music-transcription' || project.schemaFamily === 'soundscaper') }));
 			}
 		}
@@ -223,8 +223,8 @@ export function createLocalAssistanceSelectedMediaPreparation(
 			sourceId: request.sourceId,
 			operation: request.operation as AudioOperation,
 			selectionFence: selected.fence,
-			inputs: Object.freeze([Object.freeze({ role: 'audio' as const,
-				mediaType: 'audio/wav' as const, bytes: input })]),
+			inputs: Object.freeze([Object.freeze({ role: 'audio',
+				mediaType: 'audio/wav', bytes: input })]),
 			outputs,
 		});
 	}

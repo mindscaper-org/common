@@ -485,7 +485,7 @@ export function createTimelineClipViewModel({
 						sourceFrameOffset: waveformPeakSourceFrameOffset,
 					},
 				)) as unknown as PreparedTimelineWaveform;
-		const frequencyWaveform: FrequencyWaveformProjection | undefined = frequencyPlan?.projection;
+		const frequencyWaveform = frequencyPlan?.projection;
 		const waveformData: TimelineWaveformPlanData = {
 			audacityWaveform: {
 				...waveform.rendering,

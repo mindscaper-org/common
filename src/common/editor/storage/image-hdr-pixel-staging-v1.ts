@@ -130,7 +130,7 @@ export async function withImageHdrPixelStagingV1<Result>(
 	closed = true;
 	// Accepted operations retain custody even when their caller forgets to await.
 	await Promise.allSettled([...pending]);
-	const failures: unknown[] = 'error' in outcome ? [outcome.error] : [];
+	const failures = 'error' in outcome ? [outcome.error] : [];
 	for (const error of background) add(failures, error);
 	try { check(); } catch (error) { add(failures, error); }
 	for (const entry of entries) {
@@ -203,7 +203,7 @@ async function ownedBytes<Result>(bytes: Uint8Array<ArrayBuffer>, consume: () =>
 	const buffer = bytes.buffer, length = bytes.byteLength;
 	let outcome: { value: Result } | { error: unknown };
 	try { outcome = { value: await consume() }; } catch (error) { outcome = { error }; }
-	const failures: unknown[] = 'error' in outcome ? [outcome.error] : [];
+	const failures = 'error' in outcome ? [outcome.error] : [];
 	try {
 		if (Number(Reflect.apply(SIZE, buffer, [])) !== length) throw new Error('HDR scoped bytes detached before physical retirement.');
 		Reflect.apply(FILL, new Bytes(buffer), [0]);

@@ -26,7 +26,7 @@ export function createTextToSpeechPort(
 		async load() {
 			const [models, initial] = await Promise.all([bridge.models(), projectPort.loadInitial()]);
 			return Object.freeze({ installed: models.some(({ task }) => task === 'text-to-speech'),
-				voices, initial, placement: initial ? 'regenerate-selected' as const : 'new-track' as const });
+				voices, initial, placement: initial ? 'regenerate-selected' : 'new-track' });
 		},
 		async generate(request: TextToSpeechRequest, signal: AbortSignal): Promise<TextToSpeechReviewed> {
 			if (!isKokoroLanguage(request.language)

@@ -21,7 +21,7 @@ export type VideoEdgeTrimResultReporter = (plan: FrameCanonicalEdgeTrimPlan) => 
 export function createVideoEdgeTrimResultReporter(
 	dependencies: VideoEdgeTrimFeedbackDependencies,
 ): VideoEdgeTrimResultReporter {
-	return (plan: FrameCanonicalEdgeTrimPlan): void => {
+	return (plan): void => {
 		if (plan.kind === 'noop') {
 			setLocalizedStatus(dependencies.setStatus, dependencies.copy, "noTrimAvailable", undefined, 'info');
 			return;

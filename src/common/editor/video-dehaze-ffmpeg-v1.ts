@@ -27,7 +27,7 @@ export function serializeDehazeEffectToFfmpegV1(value: unknown): Readonly<Compil
 			`${statements.join(';')};clip(255+floor((2*(${original}-255)*256+ld(1))/(2*ld(1))),0,255)`;
 		return `${name}='if(eq(alpha(X,Y),0),${original},${output})'`;
 	});
-	const operation = Object.freeze({ kind: 'dehaze-v1' as const,expression: `format=pix_fmts=gbrap,geq=${expressions.join(':')}:a='alpha(X,Y)':interpolation=nearest,format=pix_fmts=rgba`,preserveAlpha: true as const });
+	const operation = Object.freeze({ kind: 'dehaze-v1',expression: `format=pix_fmts=gbrap,geq=${expressions.join(':')}:a='alpha(X,Y)':interpolation=nearest,format=pix_fmts=rgba`,preserveAlpha: true });
 	COMPILED.add(operation); return operation;
 }
 

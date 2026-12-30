@@ -77,7 +77,7 @@ export function serializeTextureEffectToFfmpegV1(value:unknown):Readonly<Texture
 	};
 	const means=mean(TEXTURE_BINOMIAL3_V1,0)+mean(TEXTURE_BINOMIAL5_V1,3),center=luma(0,0);
 	const expressions=['r','g','b'].map(c=>`${c}='if(eq(alpha(X,Y),0),${c}(X,Y),${means}st(6,${center});st(7,max(0,256-4*abs(ld(6)-ld(5))));clip(${c}(X,Y)+floor(((ld(2)-ld(5))*${p.gainQ8}*ld(7)+32768)/65536),0,255))'`);
-	const operation=Object.freeze({kind:'texture-v1'as const,expression:`format=pix_fmts=gbrap,geq=${expressions.join(':')}:a='alpha(X,Y)':interpolation=nearest,format=pix_fmts=rgba`,preserveAlpha:true as const});
+	const operation=Object.freeze({kind:'texture-v1',expression:`format=pix_fmts=gbrap,geq=${expressions.join(':')}:a='alpha(X,Y)':interpolation=nearest,format=pix_fmts=rgba`,preserveAlpha:true});
 	OPERATIONS.add(operation);return operation;
 }
 export function assertTextureFfmpegOperationV1(value:unknown):asserts value is Readonly<TextureFfmpegOperationV1>{

@@ -26,8 +26,8 @@ export function registerCpuProfiler(options: {
 		const pid = contents.getOSProcessId();
 		const profile = new CpuProfileAccumulator(pid);
 		let failure: unknown = null;
-		let wake: () => void = () => {};
-		let finish: () => void = () => {};
+		let wake = () => {};
+		let finish = () => {};
 		let timer: ReturnType<typeof setTimeout> | undefined;
 		let tracing = false;
 		let attached = false;
@@ -42,7 +42,7 @@ export function registerCpuProfiler(options: {
 				finish();
 			}
 		};
-		let release: () => void = () => {};
+		let release = () => {};
 		settled = new Promise(resolve => { release = resolve; });
 		cancel = stop;
 		try {

@@ -238,7 +238,7 @@ function modelBindings(value: unknown): readonly AssistanceWorkflowModelBindingV
 			&& artifact <= artifactSha256s[artifactIndex - 1]!)) {
 			throw new TypeError('Accepted Reframe model artifacts must be sorted and unique.');
 		}
-		return Object.freeze({ bindingVersion: 1 as const, stageId: row.stageId,
+		return Object.freeze({ bindingVersion: 1, stageId: row.stageId,
 			slotId: row.slotId, modelId: row.modelId, version: row.version,
 			artifactSha256s: Object.freeze(artifactSha256s) });
 	});

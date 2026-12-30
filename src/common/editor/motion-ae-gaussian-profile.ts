@@ -59,7 +59,7 @@ export function normalizeMotionAeGaussianControls(input: unknown): MotionAeGauss
 }
 export function motionAeGaussianControl(root: MotionAeGaussianControl, path: readonly string[]): Extract<MotionAeGaussianControl, { kind: 'scalar' }> {
 	if (!path.length || path.length > 4) throw new Error('Gaussian blurriness path budget is invalid.');
-	let current: MotionAeGaussianControl = root;
+	let current = root;
 	for (let index = 0; index < path.length; index++) {
 		if (current.kind !== 'group') throw new Error('Gaussian blurriness path crosses a scalar control.');
 		let found: MotionAeGaussianControl | null = null;

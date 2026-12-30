@@ -214,7 +214,7 @@ export function createNativeRealtimeClient(options: NativeRealtimeClientOptions)
 		message: string,
 	): NativeRealtimeClientOutcome => {
 		discard(port);
-		return Object.freeze({ status: 'refused' as const, refusal, message });
+		return Object.freeze({ status: 'refused', refusal, message });
 	};
 
 	return {
@@ -266,7 +266,7 @@ export function createNativeRealtimeClient(options: NativeRealtimeClientOptions)
 			// that answers with a lower number still cannot re-open a generation.
 			admittedGeneration = handshake.generation;
 			attachedGeneration = generation;
-			return Object.freeze({ status: 'attached' as const, generation });
+			return Object.freeze({ status: 'attached', generation });
 		},
 
 		/**
@@ -300,7 +300,7 @@ export function createNativeRealtimeClient(options: NativeRealtimeClientOptions)
 export type NativeRealtimeClient = ReturnType<typeof createNativeRealtimeClient>;
 
 function refusedByClient(refusal: NativeRealtimeClientRefusal, message: string): NativeRealtimeClientOutcome {
-	return Object.freeze({ status: 'refused' as const, refusal, message });
+	return Object.freeze({ status: 'refused', refusal, message });
 }
 
 /**

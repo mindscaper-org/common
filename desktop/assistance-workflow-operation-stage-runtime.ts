@@ -85,7 +85,7 @@ function operationSettings(
 		|| settings.workflowId !== 'transcribe-captions' || settings.recognizer !== 'whisper') {
 		return null;
 	}
-	return Object.freeze({ settingsVersion: 1 as const, language: settings.language });
+	return Object.freeze({ settingsVersion: 1, language: settings.language });
 }
 
 function operationModelBindings(

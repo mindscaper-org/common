@@ -524,7 +524,7 @@ function locatorReference(value: unknown): Readonly<LinkedVideoOriginalLocatorRe
 	if (keys.length !== fields.length || keys.some((key) => !fields.includes(String(key)))) {
 		throw new TypeError('A linked video locator reference contains an unsupported field.');
 	}
-	const output: Record<string, string> = Object.create(null) as Record<string, string>;
+	const output = Object.create(null) as Record<string, string>;
 	for (const field of fields) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, field);
 		if (!isEnumerableDataPropertyDescriptor(descriptor)
@@ -535,7 +535,7 @@ function locatorReference(value: unknown): Readonly<LinkedVideoOriginalLocatorRe
 		output[field] = descriptor.value;
 	}
 	return Object.freeze({
-		locatorId: output.locatorId as string,
-		locatorRevision: output.locatorRevision as string,
+		locatorId: output.locatorId,
+		locatorRevision: output.locatorRevision,
 	});
 }

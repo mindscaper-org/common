@@ -263,7 +263,7 @@ export function normalizeUnifiedExactRenderTransitionNode(
 		throw new RangeError('Unified transition exceeds the exact frame ceiling.');
 	}
 	return Object.freeze({
-		kind: 'transition' as const,
+		kind: 'transition',
 		nodeId: stableId(field(node, 'nodeId', name), `${name}.nodeId`),
 		transition,
 		edges,
@@ -305,7 +305,7 @@ function normalizeTiming(value: unknown, sourceSha256: string, name: string): Un
 	if (kind === 'cfr') {
 		const timing = readClosedDomainRecord(value, name, CFR_FIELDS);
 		return Object.freeze({
-			kind: 'cfr' as const,
+			kind: 'cfr',
 			frameCount: integer(field(timing, 'frameCount', name), `${name}.frameCount`, 1),
 			rate: rate(field(timing, 'rate', name), `${name}.rate`),
 		});
@@ -316,7 +316,7 @@ function normalizeTiming(value: unknown, sourceSha256: string, name: string): Un
 		if (reference.sourceSha256 !== sourceSha256) {
 			throw new RangeError('Unified VFR timing identity does not bind its source digest.');
 		}
-		return Object.freeze({ kind: 'vfr' as const, reference });
+		return Object.freeze({ kind: 'vfr', reference });
 	}
 	throw new RangeError('Unified source timing kind is unsupported.');
 }

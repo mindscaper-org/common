@@ -57,7 +57,7 @@ export async function withExportResizedPixelFrameV1<Result>(value: unknown,
 	const buffer = pixels.buffer;
 	try {
 		checkSource();
-		const descriptor = Object.freeze({ ...plan.target, sampleFormat: 'unorm8' as const });
+		const descriptor = Object.freeze({ ...plan.target, sampleFormat: 'unorm8' });
 		const result = await consume(Object.freeze({ descriptor, pixels })); checkSource(); return result;
 	} finally { if (Number(Reflect.apply(BUFFER_SIZE, buffer, [])) > 0) new Uint8Array(buffer).fill(0); }
 }

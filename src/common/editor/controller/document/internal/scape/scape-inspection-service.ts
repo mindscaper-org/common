@@ -61,7 +61,7 @@ export function createScapeInspectionService<Result = unknown>(
 			retain: (settlement: PromiseLike<unknown>) => { admission.retain(settlement); },
 		});
 		let task: EditorTaskScope | null = null;
-		let signal: AbortSignal = admission.signal;
+		let signal = admission.signal;
 		let outcome: ScapeInspectionOutcome = Object.freeze({ status: 'fulfilled' });
 		const cancelAdmission = () => { admission.cancel(signal.reason); };
 		try {

@@ -182,7 +182,7 @@ export function createBrowserDedicatedAudioCodecClient(
 	}
 
 	function createPort(): WorkerPort {
-		const port: WorkerPort = createWorker();
+		const port = createWorker();
 		if (!port || typeof port.postMessage !== 'function' || typeof port.terminate !== 'function'
 			|| typeof port.addEventListener !== 'function') {
 			throw new TypeError('The dedicated audio worker factory returned an invalid port.');

@@ -90,7 +90,7 @@ export function formatXmlNumber(value: number): string {
 }
 
 export function serializeXmlDocument(root: XmlElement): string {
-	const lines: string[] = [XML_DECLARATION];
+	const lines = [XML_DECLARATION];
 	serializeInto(root, 0, lines, ['']);
 	return `${lines.join('\n')}\n`;
 }

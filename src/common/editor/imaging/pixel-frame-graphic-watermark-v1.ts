@@ -17,9 +17,9 @@ export interface GraphicWatermarkPlacementV1 {
 	readonly widthFraction: number; readonly marginPixels: number; readonly opacity: number;
 }
 const CHECK = AbortSignal.prototype.throwIfAborted;
-const GRAPHIC_PROFILES = Object.freeze([Object.freeze({ sampleFormat: 'unorm8' as const, primaries: 'srgb' as const, transfer: 'srgb' as const })]);
+const GRAPHIC_PROFILES = Object.freeze([Object.freeze({ sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' })]);
 const SOURCE_PROFILES = Object.freeze([...GRAPHIC_PROFILES,
-	Object.freeze({ sampleFormat: 'unorm8' as const, primaries: 'bt709' as const, transfer: 'bt709' as const })]);
+	Object.freeze({ sampleFormat: 'unorm8', primaries: 'bt709', transfer: 'bt709' })]);
 const BUFFER_SIZE = Object.getOwnPropertyDescriptor(ArrayBuffer.prototype, 'byteLength')!.get!;
 const FIRST_COPY_BYTES = 65_536, COPY_BYTES = 1_048_576, TILE_PIXELS = 1024, MAXIMUM_WORKING_BYTES = 268_435_456;
 const yieldTask = () => new Promise<void>(resolve => { setTimeout(resolve, 0); });
@@ -50,7 +50,7 @@ export async function withGraphicWatermarkPixelFrameV1<Result>(value: unknown,
 	const graphic = captureFrame(field(input, 'graphic', 'graphic watermark request'), limits);
 	const outputSpace = source.descriptor.transfer === 'bt709' ? 'rec709' : 'srgb';
 	const place = capturePlacement(field(input, 'placement', 'graphic watermark request'), source.descriptor.width, source.descriptor.height);
-	const sizing = Object.freeze({ kind: 'fit' as const, width: Math.max(1, Math.round((source.descriptor.width - 2 * place.marginPixels) * place.widthFraction)),
+	const sizing = Object.freeze({ kind: 'fit', width: Math.max(1, Math.round((source.descriptor.width - 2 * place.marginPixels) * place.widthFraction)),
 		height: source.descriptor.height - 2 * place.marginPixels, allowUpscale: true });
 	const plan = planImageExportSizeV1(graphic.descriptor, sizing, limits), tilePixels = Math.min(TILE_PIXELS, plan.pixelCount);
 	const scratchBytes = place.opacity === 0 ? 0 : plan.byteLength + tilePixels * 4 * 8 * 2 + 256 * 8 * (outputSpace === 'srgb' ? 1 : 2);
@@ -101,7 +101,7 @@ export async function withGraphicWatermarkPixelFrameV1<Result>(value: unknown,
 				}
 			} finally { backdrop?.fill(0); foreground?.fill(0); decoded?.fill(0); if (sourceDecoded !== decoded) sourceDecoded?.fill(0); }
 		}, { limits });
-		checkSource(); const descriptor = Object.freeze({ ...source.descriptor, sampleFormat: 'unorm8' as const });
+		checkSource(); const descriptor = Object.freeze({ ...source.descriptor, sampleFormat: 'unorm8' });
 		const result = await consume(Object.freeze({ descriptor, pixels })); checkSource();
 		if (Number(Reflect.apply(BUFFER_SIZE, outputBuffer, [])) === 0) throw new RangeError('Graphic watermark output buffer was detached.');
 		return result;
@@ -113,7 +113,7 @@ function captureFrame(value: unknown, limits: PixelFrameLimitsV1, source = false
 	const plan = admitPixelFrameV1(field(input, 'descriptor', 'graphic watermark frame'), { limits, profiles: source ? SOURCE_PROFILES : GRAPHIC_PROFILES });
 	const frame = readPixelFrameV1({ descriptor: plan.descriptor, pixels: field(input, 'pixels', 'graphic watermark frame') }, limits);
 	if (frame.descriptor.sampleFormat !== 'unorm8') throw new RangeError('Graphic watermark requires UNORM8 encoded SDR.');
-	return Object.freeze({ descriptor: Object.freeze({ ...frame.descriptor, sampleFormat: 'unorm8' as const }),
+	return Object.freeze({ descriptor: Object.freeze({ ...frame.descriptor, sampleFormat: 'unorm8' }),
 		pixels: new Uint8Array(frame.pixels.buffer, frame.pixels.byteOffset, plan.byteLength) });
 }
 

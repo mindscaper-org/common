@@ -520,7 +520,7 @@ function closedRecord(value: unknown, name: string, allowed: readonly string[]):
 	if (keys.some((key) => typeof key !== 'string' || !allowed.includes(key))) {
 		throw new TypeError(`${name} has an unsupported field.`);
 	}
-	const result: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+	const result = Object.create(null) as Record<string, unknown>;
 	for (const key of keys) result[String(key)] = data(source, String(key), name);
 	return Object.freeze(result);
 }

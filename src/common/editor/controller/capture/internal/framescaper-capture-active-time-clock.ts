@@ -38,7 +38,7 @@ export function createFramescaperCaptureActiveTimeClock(
 ): FramescaperCaptureActiveTimeClock {
 	const normalizedStart = finiteNonNegativeTime(startedAtMs, 'Capture clock start time');
 	let lastObservedAtMs = normalizedStart;
-	let currentPauseStartedAtMs: number | null = initiallyPaused ? normalizedStart : null;
+	let currentPauseStartedAtMs = initiallyPaused ? normalizedStart : null;
 	let stoppedAtMs: number | null = null;
 	let pauseSpans: readonly Readonly<CapturePauseSpan>[] = Object.freeze([]);
 	let completedPausedTimeMs = 0;

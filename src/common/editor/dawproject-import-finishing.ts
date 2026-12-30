@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
-import { createDefaultMixerGraphV21, defaultMixerChannelMapV21, normalizeMixerGraphV21, type MixerEdgeV21, type MixerStripV21 } from './mixer-graph-v21.ts';
+import { createDefaultMixerGraphV21, defaultMixerChannelMapV21, normalizeMixerGraphV21, type MixerStripV21 } from './mixer-graph-v21.ts';
 import type { Build } from './dawproject-import-structure.ts';
 
 /** Both products receive the same graph; the legacy V17 staging document owns no automation. */
@@ -21,7 +21,7 @@ export function dawprojectImportedFinishing(build: Build, trackWidths: ReadonlyM
 	for (const folder of build.folders) if (owningFolders.has(String(folder.id)) && !groups.some(bus => bus.id === folder.id)) groups.push(normalizeStrip({ id: String(folder.id), name: String(folder.name), gain: 1, pan: 0, mute: false, solo: false, envelope: [] }));
 	const widths = new Map([...trackWidths, ...[...groups, ...sends].map(bus => [bus.id, bus.channelCount] as const)]);
 	const base = createDefaultMixerGraphV21(build.tracks.map(track => ({ id: track.id, channelCount: widths.get(track.id) ?? 2 })), build.masterChannels);
-	const edges: MixerEdgeV21[] = [...base.edges.filter(edge => edge.source.kind === 'master')];
+	const edges = [...base.edges.filter(edge => edge.source.kind === 'master')];
 	const map = (id: string, target: string | null) => defaultMixerChannelMapV21(widths.get(id) ?? 2, target ? widths.get(target) ?? 2 : build.masterChannels);
 	for (const track of build.tracks) {
 		const route = build.routes.get(track.id), parent = build.parentFolderIds.get(track.id);

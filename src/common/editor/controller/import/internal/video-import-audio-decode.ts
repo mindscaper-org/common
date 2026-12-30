@@ -139,7 +139,7 @@ export async function decodeImportedVideoAudio(
 		const fitSelectedProgramme = (decoded: ImportedVideoDecodedAudio): ImportedVideoDecodedAudio => trimSelectedProgramme(
 			decoded, selectedEndSeconds, hybridAacWorkload !== undefined,
 		);
-		let declaredAudioSampleRate: number | null = selectedAudioTrack?.sampleRate ?? null;
+		let declaredAudioSampleRate = selectedAudioTrack?.sampleRate ?? null;
 		try {
 			// Native decoders select different tracks across engines. Keep their path
 			// only for shared timing; the container sink explicitly selects primary.

@@ -135,7 +135,7 @@ export function createDesktopNativeTierControlsStore(
 	let snapshot: DesktopNativeTierControls | null = null;
 	let probedAt = Number.NEGATIVE_INFINITY;
 	let inFlight: Promise<DesktopNativeTierControls | null> | null = null;
-	let mutationTail: Promise<void> = Promise.resolve();
+	let mutationTail = Promise.resolve();
 	let pendingMutations = 0;
 	let requestedGeneration = 0;
 	let publishedGeneration = 0;

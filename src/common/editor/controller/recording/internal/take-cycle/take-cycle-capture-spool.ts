@@ -235,7 +235,7 @@ export function createTakeCycleCaptureSourceSpool(
 	}>> {
 		const projectId = projectString(projectIdValue, 'take cycle capture projectId');
 		const inventory = await live.inspect(projectId);
-		const drafts: TakeCycleCaptureDraft[] = [...inventory.drafts];
+		const drafts = [...inventory.drafts];
 		for (const draft of inventory.drafts) origins.set(draft.draftId, 'live');
 		for (const record of await sources.list()) {
 			if (record.takeCycleCaptureDraftVersion !== DRAFT_VERSION) continue;

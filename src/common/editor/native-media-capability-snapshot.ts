@@ -165,7 +165,7 @@ const SNAPSHOT_KEYS = Object.freeze([
 
 const { exactKeys, plainRecord: record } = createNativeValidators({
 	subject: 'A native media capability snapshot',
-	raise: (message: string): never => {
+	raise: (message): never => {
 		throw new NativeMediaCapabilityError(message);
 	},
 });

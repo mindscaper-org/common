@@ -153,17 +153,17 @@ export async function resolveVideoWebCodecsSupport(
 			canvas: { width, height, frameRate },
 			bitrate,
 			...(!!hardwareAcceleration && { hardwareAcceleration }),
-			...(videoCodec === 'h264' && { h264Format: 'avc' as const }),
+			...(videoCodec === 'h264' && { h264Format: 'avc' }),
 		}));
 	} catch (error) {
 		return fallback(`This browser refused the ${codec} configuration: ${thrownValueMessage(error)}`);
 	}
 	if (!probed?.supported) return fallback(`This browser does not encode ${codec}.`);
-	return Object.freeze({ tier: 'webcodecs' as const, codec, reason: null });
+	return Object.freeze({ tier: 'webcodecs', codec, reason: null });
 }
 
 function fallback(reason: string): VideoWebCodecsSupport {
-	return Object.freeze({ tier: 'ffmpeg' as const, codec: null, reason });
+	return Object.freeze({ tier: 'ffmpeg', codec: null, reason });
 }
 
 function canvasGeometry(canvas: VideoWebCodecsCanvas) {

@@ -222,7 +222,7 @@ export class DesktopPluginQuarantine {
 		const digest = assertDigest(event.digest);
 		const scope = assertScope(event.scope);
 		if ((PLUGIN_NON_FAULT_KINDS as readonly string[]).includes(event.kind)) {
-			return Object.freeze({ status: 'ignored' as const, reason: 'not-a-fault' as const });
+			return Object.freeze({ status: 'ignored', reason: 'not-a-fault' });
 		}
 		if (!(PLUGIN_FAULT_KINDS as readonly string[]).includes(event.kind)) {
 			throw new PluginQuarantineError('unknown-event', 'That plug-in fault kind is not part of the closed set.');
@@ -231,7 +231,7 @@ export class DesktopPluginQuarantine {
 		const existing = this.#records.get(digest);
 		if (existing) {
 			return Object.freeze({
-				status: 'quarantined' as const,
+				status: 'quarantined',
 				record: existing,
 				alreadyQuarantined: true,
 				evicted: null,
@@ -246,7 +246,7 @@ export class DesktopPluginQuarantine {
 		this.#faults.set(digest, faults);
 		if (faults.length >= PLUGIN_HOST_FAULT_LIMIT) return this.#quarantine(digest, scope, kind);
 		await this.#persist();
-		return Object.freeze({ status: 'accrued' as const, faults: faults.length });
+		return Object.freeze({ status: 'accrued', faults: faults.length });
 	}
 
 	/** The only exit: an explicit rescan or re-enable of that exact digest. */
@@ -332,7 +332,7 @@ export class DesktopPluginQuarantine {
 		this.#records.set(digest, record);
 		this.#faults.delete(digest);
 		await this.#persist();
-		return Object.freeze({ status: 'quarantined' as const, record, alreadyQuarantined: false, evicted });
+		return Object.freeze({ status: 'quarantined', record, alreadyQuarantined: false, evicted });
 	}
 
 	/**

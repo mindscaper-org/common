@@ -81,7 +81,7 @@ interface LaunchFileHandle {
 const subscribers = new Set<LaunchedFilesHandler>();
 let buffered: LaunchedFiles[] = [];
 let installed = false;
-let report: (error: unknown) => void = defaultReport;
+let report = defaultReport;
 
 /**
  * Claims the operating system's launches for this document.
@@ -97,7 +97,7 @@ export function installFileHandlerLaunchConsumer(
 	if (installed) return inertInstallation('already-consuming');
 	const deliver = options.deliver ?? enqueueLaunchedFiles;
 	const reportFailure = options.onError ?? defaultReport;
-	let settlement: Promise<void> = Promise.resolve();
+	let settlement = Promise.resolve();
 	let released = false;
 	const isReleased = (): boolean => released;
 	const onError = (error: unknown): void => {
@@ -107,7 +107,7 @@ export function installFileHandlerLaunchConsumer(
 	installed = true;
 	report = onError;
 	try {
-		queue.setConsumer((params: FileHandlerLaunchParams) => {
+		queue.setConsumer((params) => {
 			if (released) return;
 			settlement = settlement.then(() => routeLaunch(params, deliver, onError, isReleased)).catch(onError);
 		});
@@ -119,7 +119,7 @@ export function installFileHandlerLaunchConsumer(
 		return inertInstallation('unsupported');
 	}
 	return Object.freeze({
-		status: 'consuming' as const,
+		status: 'consuming',
 		settled: () => settlement,
 		release: () => {
 			if (released) return;
@@ -218,7 +218,7 @@ async function routeLaunch(
 function launchHandles(params: FileHandlerLaunchParams): readonly unknown[] {
 	const files = params?.files;
 	if (Array.isArray(files)) return files as readonly unknown[];
-	if (files && typeof files === 'object' && Symbol.iterator in (files as object)) {
+	if (files && typeof files === 'object' && Symbol.iterator in files) {
 		return [...(files as Iterable<unknown>)];
 	}
 	return [];

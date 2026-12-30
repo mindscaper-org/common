@@ -33,7 +33,7 @@ const OUTPUT_MEDIA_TYPES = new Set([
 	'application/json', 'application/vnd.soundscaper.saliency-map+json',
 ]);
 const SIZE = 320;
-const NORMALIZATION = Object.freeze({ channelOrder: 'rgb' as const,
+const NORMALIZATION = Object.freeze({ channelOrder: 'rgb',
 	mean: Object.freeze([0.485, 0.456, 0.406] as const),
 	standardDeviation: Object.freeze([0.229, 0.224, 0.225] as const), scale: 1 / 255 });
 

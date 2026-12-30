@@ -74,21 +74,21 @@ export function createMixerParameterActions(runtime: Runtime) {
 		assertAuthority: () => {
 			if (runtime.state.readOnly) throw createLocalizedError(Error, runtime.copy, 'projectReadOnly');
 		},
-		resolveTarget: (identity: string) => {
+		resolveTarget: (identity) => {
 			const target = locate(identity);
 			if (!target) return null;
 			const parameter = target.address.parameterId;
 			const value = Number(target.channel[parameter] ?? (parameter === 'gain' ? 1 : 0));
 			return { identity, revision: JSON.stringify([target.scope, target.id, parameter, value]), value };
 		},
-		normalize: (target, value: number) => {
+		normalize: (target, value) => {
 			if (!Number.isFinite(value)) throw new TypeError('Mixer parameter must be finite.');
 			const parameter = addresses.get(target.identity)?.parameterId;
 			const normalized = clamp(value, parameter === 'pan' ? -1 : 0, parameter === 'gain' ? 4 : 1);
 			return normalized === 0 ? 0 : normalized;
 		},
-		valuesEqual: (left: number, right: number) => left === right,
-		applyPreview: (target, value: number) => (runtime.engine.configureMixerParameter ?? runtime.engine.previewScheduledParameter).call(runtime.engine, addresses.get(target.identity), value)
+		valuesEqual: (left, right) => left === right,
+		applyPreview: (target, value) => (runtime.engine.configureMixerParameter ?? runtime.engine.previewScheduledParameter).call(runtime.engine, addresses.get(target.identity), value)
 			? ++previewRevision : false,
 		restorePreview: (target, value: number) => {
 			const persisted = runtime.getProject();
@@ -100,7 +100,7 @@ export function createMixerParameterActions(runtime: Runtime) {
 			}
 			return (runtime.engine.configureMixerParameter ?? runtime.engine.previewScheduledParameter).call(runtime.engine, addresses.get(target.identity), value) ? ++previewRevision : false;
 		},
-		commitValue: (target, value: number, { adopted }) => {
+		commitValue: (target, value, { adopted }) => {
 			const location = locate(target.identity);
 			if (!location) throw new Error('Mixer strip not found.');
 			const persisted = runtime.getProject();

@@ -71,7 +71,7 @@ export class ReleaseChecker {
 export function selectUpdate(releases: unknown, currentVersion: string, tagPrefix = 'v', supportsRelease?: SupportsRelease): GitHubRelease | null {
 	const current = parseReleaseVersion(currentVersion);
 	if (!current) return null;
-	return ((arrayOrEmpty(releases) as unknown[]))
+	return arrayOrEmpty(releases)
 		.filter((value): value is GitHubRelease => !!value && typeof value === 'object'
 			&& 'tag_name' in value && typeof value.tag_name === 'string' && !('draft' in value && value.draft))
 		.map(release => ({ release, version: versionFromReleaseTag(release.tag_name, tagPrefix) }))

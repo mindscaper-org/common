@@ -160,7 +160,7 @@ export function buildSesxProject(document: SesxDocument, options: SesxImportOpti
 	return Object.freeze({
 		title, sampleRate, project,
 		media: Object.freeze(retainedMedia),
-		report: Object.freeze({ ...sealed, direction: 'import' as const }),
+		report: Object.freeze({ ...sealed, direction: 'import' }),
 	});
 
 	function offlineSourceId(clip: SesxClip, track: SesxTrack, info: SesxDecodedMediaInfo | null): string {

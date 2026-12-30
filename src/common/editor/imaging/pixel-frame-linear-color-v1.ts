@@ -68,7 +68,7 @@ export function prepareLinearColorEffectsV1(value: unknown): readonly Readonly<P
 				if (effect.type !== 'black-white-mix-v1' && Object.values(effect.params).every(value => value === 0)) continue;
 				state = Object.freeze({ kind: 'chroma', effect });
 		}
-		const prepared = Object.freeze({ id: effect.id, type: effect.type, enabled: true as const, neutral: false as const });
+		const prepared = Object.freeze({ id: effect.id, type: effect.type, enabled: true, neutral: false });
 		PREPARED.set(prepared, state); result.push(prepared);
 	}
 	return Object.freeze(result);

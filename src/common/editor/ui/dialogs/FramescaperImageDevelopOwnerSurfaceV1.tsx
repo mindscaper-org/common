@@ -80,7 +80,7 @@ export default function FramescaperImageDevelopOwnerSurfaceV1(props: Framescaper
 			if (!presented(scope) || scope.sealed) return;
 			Reflect.apply(CHECK, scope.stop.signal, []);
 			if (!port || !open) throw new Error('Selected image authoring is unavailable.');
-			const session = await Reflect.apply(open, port, [{ signal: scope.stop.signal }]) as Session;
+			const session = await Reflect.apply(open, port, [{ signal: scope.stop.signal }]);
 			try {
 				const captured = captureSession(session);
 				if (scope.kind === 'brush' && (!captured.brushMasks || !captured.withBrushDraftFrame)) throw new Error('Selected native Frame brush authoring is unavailable.');
@@ -175,14 +175,14 @@ function captureSession(value: Session): NativeSession {
 	const develop = normalizeImageDevelopStateThroughV4(saved.value);
 	let closing: Promise<void> | null = null;
 	return { value, develop,
-		...(!!native && { nativeCurrent: true as const }),
+		...(!!native && { nativeCurrent: true }),
 		...(!!capturedDraft && { withDraftFrame: capturedDraft }),
 		...(!!brushMasks && { brushMasks }), ...(!!capturedBrushDraft && { withBrushDraftFrame: capturedBrushDraft }),
 		isCurrent: () => Reflect.apply(current, value, []) === true,
 		withOriginalFrame: <Result,>(consume: (frame: Readonly<PixelFrameV1>) => Result | Promise<Result>, options?: Readonly<{ signal?: AbortSignal }>) =>
-			Reflect.apply(withOriginalFrame, value, [consume, options]) as Promise<Result>,
+			Reflect.apply(withOriginalFrame, value, [consume, options]),
 		apply: develop => { Reflect.apply(apply, value, [develop]); },
-		close: () => { closing ??= Promise.resolve().then(() => Reflect.apply(close, value, []) as Promise<void>); return closing; },
+		close: () => { closing ??= Promise.resolve().then(() => Reflect.apply(close, value, [])); return closing; },
 	};
 }
 function retire(scope: Scope): Promise<void> {

@@ -55,7 +55,7 @@ export function normalizeImageHdrOriginalProvenanceV1(value: unknown): Readonly<
 	const right = Math.min(...inputs.map(source => source.offset.x + source.original.width));
 	const bottom = Math.min(...inputs.map(source => source.offset.y + source.original.height));
 	if (output.x !== x || output.y !== y || output.width !== right - x || output.height !== bottom - y) throw new RangeError('HDR output must be the exact common source intersection.');
-	const result = Object.freeze({ schemaVersion: 1 as const, operation: 'hdr-merge-v1' as const, referenceIndex, alignment, deghost, inputs, output });
+	const result = Object.freeze({ schemaVersion: 1, operation: 'hdr-merge-v1', referenceIndex, alignment, deghost, inputs, output });
 	if (new TextEncoder().encode(canonical(result)).byteLength > LIMITS.maximumMetadataBytes) throw new RangeError('HDR provenance exceeds its metadata byte limit.');
 	return result;
 }

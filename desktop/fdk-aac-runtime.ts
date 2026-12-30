@@ -29,7 +29,7 @@ export async function loadFdkAacRuntime(options: Readonly<{ desktopRoot: string;
 	const gate = new DesktopCodecOperationQueue(2);
 
 	const provider = Object.freeze({
-		kind: 'bundled' as const, id: 'bundled-fdk-aac', implementation: 'fdk-aac',
+		kind: 'bundled', id: 'bundled-fdk-aac', implementation: 'fdk-aac',
 		version: FDK_AAC_VERSION, capabilityGeneration: identity.sha256,
 		preflight(operation: DesktopCodecOperation): Promise<DesktopCodecPreflightResult> {
 			const { direction, profile, sampleRate, channelCount } = operation;

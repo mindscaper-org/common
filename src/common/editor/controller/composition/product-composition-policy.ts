@@ -71,7 +71,7 @@ const OPTIONAL_DOMAINS_BY_COMMAND: Readonly<Record<string, readonly OptionalComp
  * Command families every product composes unconditionally. They are listed so
  * that an unrecognised command name is an error rather than a silent no-op.
  */
-const UNCONDITIONAL_COMMANDS: readonly string[] = Object.freeze([
+const UNCONDITIONAL_COMMANDS = Object.freeze([
 	'project',
 	'timeline',
 	'transport',

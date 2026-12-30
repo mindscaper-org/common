@@ -106,7 +106,7 @@ export function projectFeatureAffectedObjects<Project extends object>(
 	}
 	if (requirements.length === 0) return null;
 	return Object.freeze({
-		schemaVersion: 1 as const,
+		schemaVersion: 1,
 		requirements: Object.freeze(requirements),
 		truncated: budget.truncated,
 	});

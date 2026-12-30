@@ -216,7 +216,7 @@ export function createOtioExport(request: OtioExportRequest): OtioExportResult {
 	return Object.freeze({
 		text: `${JSON.stringify(document, null, '\t')}\n`,
 		fileName: `${portableFileStem(title, 'timeline')}.otio`,
-		mimeType: 'application/json' as const,
+		mimeType: 'application/json',
 		document: Object.freeze(document),
 		report: sealDeliveryReport(draft),
 	});

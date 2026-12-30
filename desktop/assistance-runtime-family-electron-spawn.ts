@@ -299,7 +299,7 @@ async function spawnFamily(
 			}, killWaitMs);
 			const waiter: Readonly<{ resolve(): void; reject(error: Error): void }> = Object.freeze({
 				resolve: () => { clearTimeoutImpl(timer); exitWaiters.delete(waiter); resolveTermination(); },
-				reject: (error: Error) => {
+				reject: (error) => {
 					clearTimeoutImpl(timer); exitWaiters.delete(waiter); rejectTermination(error);
 				},
 			});

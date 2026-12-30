@@ -174,7 +174,7 @@ export function createAup3ProjectDocument(
 		effectProjection.project, new Map(channelBlocks), preOrigin,
 	) as Aup3ProjectDocument;
 	applyAup3TrackViewState(aup4Document, project);
-	const omissions: Aup3XmlOmission[] = [
+	const omissions = [
 		...cutLineOmissions(project), ...effectProjection.omissions,
 	];
 	const projectTempo = documentProjectTempo(aup4Document);
@@ -258,10 +258,10 @@ function cutLineOmissions(project: unknown): Aup3XmlOmission[] {
 		const count = Math.max(0, Math.trunc(Number(opaque?.audacityCutLineCount) || 0));
 		if (!count) return [];
 		return [{
-			kind: 'node' as const,
+			kind: 'node',
 			name: 'waveclip',
 			path: `project/clips/${String(clip?.id ?? index)}/cut-lines`,
-			reason: 'unsupported-aup3-cutline' as const,
+			reason: 'unsupported-aup3-cutline',
 			count,
 		}];
 	});

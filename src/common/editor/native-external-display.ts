@@ -125,7 +125,7 @@ export class NativeExternalDisplayError extends Error {
 // menu explains, so it stays a RangeError and never gains a refusal code.
 const { nonNegativeInteger } = createNativeValidators({
 	subject: 'A clean programme output',
-	raise: (message: string): never => {
+	raise: (message): never => {
 		throw new RangeError(message);
 	},
 });

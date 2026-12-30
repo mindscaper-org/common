@@ -153,7 +153,7 @@ export function normalizeUnifiedExactRenderVisualNode(
 		throw new RangeError('A unified visual fallback disposition requires authored fallback state.');
 	}
 	return Object.freeze({
-		kind: 'visual' as const,
+		kind: 'visual',
 		nodeId: stableId(field(node, 'nodeId', name), `${name}.nodeId`),
 		modelId,
 		modelKind,
@@ -202,7 +202,7 @@ function disposition(value: unknown): VideoFreezeFallbackDispositionV1 {
 		status: status as VideoFreezeFallbackDispositionV1['status'],
 		mode: mode as VideoFreezeFallbackDispositionV1['mode'],
 		changedComponents: Object.freeze([...changed]) as VideoFreezeFallbackDispositionV1['changedComponents'],
-		authoredStatePreserved: true as const,
+		authoredStatePreserved: true,
 		reportsDegradation: field(record, 'reportsDegradation', name) as boolean,
 	});
 }

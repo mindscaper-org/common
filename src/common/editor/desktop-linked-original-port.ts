@@ -277,7 +277,7 @@ export function createDesktopLinkedOriginalAccess(
 	}
 
 	async function release(referenceValue: LinkedOriginalReference): Promise<boolean> {
-		const reference = linkedOriginalReferences([referenceValue])[0] as LinkedOriginalReference;
+		const reference = linkedOriginalReferences([referenceValue])[0];
 		if (reference.kind === 'video' && !options.videoPort) return false;
 		return (await bridge?.releaseLinkedOriginal?.(reference)) === true;
 	}
@@ -454,7 +454,7 @@ function closedRecord(
 		|| keys.some((key) => typeof key !== 'string' || !fields.includes(key))) {
 		throw new TypeError(`${label} contains an unsupported field.`);
 	}
-	const output: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+	const output = Object.create(null) as Record<string, unknown>;
 	for (const field of fields) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, field);
 		if (!isEnumerableDataPropertyDescriptor(descriptor)) {

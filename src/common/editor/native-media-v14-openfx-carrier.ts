@@ -30,7 +30,7 @@ export function nativeMediaV14OpenFxCarrierFilter(
 		|| state.inputs[0]?.sourceRef !== plan.sources[0]?.sourceId) return null;
 	const foundation = {
 		...plan,
-		output: { ...plan.output, includeAudio: false as const, audioLayout: null },
+		output: { ...plan.output, includeAudio: false, audioLayout: null },
 		nodes: plan.nodes.filter(({ kind }) => kind !== 'openfx'),
 	} as UnifiedExactRenderPlan;
 	if (nativeMediaV14RenderFamily(foundation) === 'single-full-frame-clip-v1') return node;
@@ -52,7 +52,7 @@ export function nativeMediaV14OpenFxCarrierFilter(
 		nodes: foundation.nodes.map((candidate) => candidate.kind !== 'finishing' ? candidate : ({
 			...candidate,
 			sourceInterpretations: candidate.sourceInterpretations.map((value) => ({
-				...value, provenance: 'legacy-unmanaged-encoded' as const,
+				...value, provenance: 'legacy-unmanaged-encoded',
 			})),
 		})),
 	} as UnifiedExactRenderPlan;

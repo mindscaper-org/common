@@ -72,7 +72,7 @@ export function createDesktopScapeArchiveByteSource(
 		rejectTerminal = reject;
 	});
 	void terminalFailure.catch(() => undefined);
-	let serialized: Promise<void> = Promise.resolve();
+	let serialized = Promise.resolve();
 
 	const markTerminal = (reason: unknown): unknown => {
 		if (terminal) return terminalReason;

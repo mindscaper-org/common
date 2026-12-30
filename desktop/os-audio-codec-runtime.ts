@@ -312,7 +312,7 @@ function requestAdmission(
 		const bitrateKbps = request.format === 'mp3' ? 192 : 160;
 		const stated = request.format === 'mp3'
 			? desktopAudioMp3ConstantBitrateKbps(request.settings)
-			: (request.settings as Readonly<{ readonly bitrateKbps: number }>).bitrateKbps;
+			: request.settings.bitrateKbps;
 		return request.sampleRate === 48_000 && request.channelCount === 2
 			&& stated === bitrateKbps
 			? Object.freeze({ disposition: 'supported', request })

@@ -72,7 +72,7 @@ export function normalizeBinaryDerivativeCacheIdentityV1(value: unknown, profile
 	const parsed: unknown = JSON.parse(metadata);
 	canonicalJson(parsed); // Bound parsed depth and numeric values; the adapter owns object key order.
 	if (JSON.stringify(parsed) !== metadata) throw new TypeError('Binary cache metadata must be canonical JSON.');
-	const result = Object.freeze({ schemaVersion: 1 as const,
+	const result = Object.freeze({ schemaVersion: 1,
 		kind: identifier(field(input, 'kind', 'cache identity'), 128), key: identifier(field(input, 'key', 'cache identity'), 256),
 		sourceId: identifier(field(input, 'sourceId', 'cache identity'), 128), originalSha256: digest(field(input, 'originalSha256', 'cache identity')),
 		originalByteLength: integer(field(input, 'originalByteLength', 'cache identity'), 0, Number.MAX_SAFE_INTEGER),

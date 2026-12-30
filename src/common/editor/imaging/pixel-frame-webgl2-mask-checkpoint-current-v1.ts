@@ -233,7 +233,7 @@ export async function withPixelFrameWebGl2MaskReceiptsCurrentV1<Result>(planValu
 	const signal = captureRepairSignalV1(signalValue); checkRepairSignalV1(signal);
 	const plan = readPixelFrameWebGl2MaskCheckpointPlanCurrentV1(planValue);
 	if (typeof consume !== 'function') throw new TypeError('Mask receipt owner requires a scoped consumer.');
-	const scope = Object.freeze({ kind: 'native-mask-receipts-v1' as const });
+	const scope = Object.freeze({ kind: 'native-mask-receipts-v1' });
 	const s: State = { plan, signal, scratch: new Uint8Array(STRIPE_BYTES), digests: new Map(), pending: new Set(), failures: [],
 		phase: 'gpu', admitting: true, busy: false, gpu: 0, cpu: 0, overlayGpu: false, overlayCpu: false, matched: true };
 	STATES.set(scope, s); let result!: Result;

@@ -27,7 +27,7 @@ export function decodeWebVttLabelText(value: string): string {
 	// Remove source markup before decoding references so exported literal tags
 	// such as &lt;b&gt; remain ordinary label text after a round trip.
 	const plain = value.replace(/<\/?(?:b|i|u|c|v|lang|ruby|rt)(?:\.[^\s<>]+)?(?:[ \t][^<>]*)?>|<(?:\d+:)?[0-5]\d:[0-5]\d\.\d{3}>/gu, '');
-	return plain.replace(CUE_CHARACTER_REFERENCE, (reference: string, name: string) => {
+	return plain.replace(CUE_CHARACTER_REFERENCE, (reference, name: string) => {
 		const decoded = name.startsWith('#') ? numericCueCharacterReference(name.toLowerCase()) : namedCueCharacterReference(name);
 		return decoded === '\0' ? '\ufffd' : decoded ?? reference;
 	});

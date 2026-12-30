@@ -61,10 +61,10 @@ export function planLabeledAudioJoinRuns(
 			while (last > first && requested[run[last]] !== 1) last--;
 			if (first >= 0 && last > first && (first > 0 || last < run.length - 1)) {
 				const exact = padded.slice(first, last + 1);
-				if (useExactRun(padded, exact)) return { type: 'clip/join' as const, clipIds: exact };
+				if (useExactRun(padded, exact)) return { type: 'clip/join', clipIds: exact };
 			}
 		}
-		return { type: 'clip/join' as const, clipIds: padded };
+		return { type: 'clip/join', clipIds: padded };
 	});
 
 	function root(index: number): number {

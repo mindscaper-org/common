@@ -2,7 +2,7 @@
 import { MtcDecoder } from '../../timecode-mtc.ts';
 import { timecodeRate, wrapTimecodeFrame } from '../../timecode-sync-format.ts';
 import type { EngineAudioContext } from '../../engine/public-api.ts';
-import type { TimecodeSyncIo, TimecodeDevices, TimecodeSyncSettings, TimecodeIoSession, TimecodeTransportPosition } from './internal/timecode-sync-ports.ts';
+import type { TimecodeSyncIo, TimecodeDevices, TimecodeIoSession, TimecodeTransportPosition } from './internal/timecode-sync-ports.ts';
 
 export interface TimecodeBrowserResources {
 	readonly navigator: Pick<Navigator, 'requestMIDIAccess' | 'mediaDevices'>;
@@ -58,7 +58,7 @@ export function createBrowserTimecodeSyncIo(resources?: TimecodeBrowserResources
 				if (!lease.claimed && context.state !== 'closed') await context.close();
 			};
 		},
-		devices: async (requestAccess: boolean): Promise<TimecodeDevices> => {
+		devices: async (requestAccess): Promise<TimecodeDevices> => {
 			if (requestAccess) await requestMidi();
 			const audio = await r.navigator.mediaDevices?.enumerateDevices() ?? [];
 			const project = (port: MIDIPort) => ({ id: port.id, name: port.name || port.id });
@@ -66,7 +66,7 @@ export function createBrowserTimecodeSyncIo(resources?: TimecodeBrowserResources
 				audioInputs: audio.filter(device => device.kind === 'audioinput').map(device => ({ id: device.deviceId, name: device.label || device.deviceId })),
 				audioOutputs: audio.filter(device => device.kind === 'audiooutput').map(device => ({ id: device.deviceId, name: device.label || device.deviceId })) };
 		},
-		open: async (settings: TimecodeSyncSettings, receive, fail, signal): Promise<TimecodeIoSession> => {
+		open: async (settings, receive, fail, signal): Promise<TimecodeIoSession> => {
 			let context: EngineAudioContext | null = null, node: AudioWorkletNode | null = null;
 			let stream: MediaStream | null = null, source: MediaStreamAudioSourceNode | null = null;
 			let input: MIDIInput | null = null, output: ScheduledMidiOutput | null = null, access: MIDIAccess | null = null;

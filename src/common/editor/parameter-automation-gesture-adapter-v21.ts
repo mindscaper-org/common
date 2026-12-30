@@ -50,7 +50,7 @@ export function beginParameterAutomationGestureV21(
 		throw new TypeError('The automation runtime returned no gesture token.');
 	}
 	return Object.freeze({
-		type: 'parameter-automation-gesture-session-v21' as const,
+		type: 'parameter-automation-gesture-session-v21',
 		addressKey: canonicalParameterAddressKey(context.address),
 		laneId,
 		token,

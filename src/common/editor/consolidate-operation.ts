@@ -127,7 +127,7 @@ export async function runConsolidate(
 	for (const source of plan.unreachable) {
 		results.push(Object.freeze({
 			sourceId: source.sourceId,
-			outcome: 'unreachable' as const,
+			outcome: 'unreachable',
 			storageKey: null,
 			byteLength: 0,
 			sha256: null,

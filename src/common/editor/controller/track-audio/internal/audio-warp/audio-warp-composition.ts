@@ -348,12 +348,12 @@ export function identityWarpMap(
 			Object.freeze({
 				outer: Object.freeze({ num: 0, den: 1 }),
 				source: Object.freeze({ num: authority.sourceStartFrame, den: 1 }),
-				mode: 'forward' as const,
+				mode: 'forward',
 			}),
 			Object.freeze({
 				outer: authority.outerExtent,
 				source: Object.freeze({ num: sourceEnd, den: 1 }),
-				mode: 'forward' as const,
+				mode: 'forward',
 			}),
 		]),
 	});

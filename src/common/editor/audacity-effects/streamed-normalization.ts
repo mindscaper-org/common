@@ -137,7 +137,7 @@ export async function prepareStreamedNormalization(request: StreamedNormalizatio
 			gains = values.map(value => { const extent = independent ? value : linked; return extent === 0 ? 1 : target / extent; });
 		} else {
 			const powers = meters.map(meter => meter.finish()), target = 10 ** (Number(settings.targetLufs) / 10);
-			const weights: number[] = ebuChannelWeights(channelCount);
+			const weights = ebuChannelWeights(channelCount);
 			const programmeWeight = channelCount === 1 && settings.dualMono ? 2 : weights.reduce((sum, weight) => sum + weight, 0);
 			gains = weights.map((weight, index) => {
 				const power = powers[independent ? index : 0];

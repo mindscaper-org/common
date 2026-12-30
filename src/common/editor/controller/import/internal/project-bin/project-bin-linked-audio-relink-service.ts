@@ -268,7 +268,7 @@ export function createProjectBinLinkedAudioRelinkService(
 				source,
 				candidate.locatorId,
 				Object.freeze({
-					...(!!changedContent && { admission: 'changed-content' as const }),
+					...(!!changedContent && { admission: 'changed-content' }),
 					expectedBindingToken: oldBinding.bindingToken,
 					expectedLocatorRevision: candidate.locatorRevision,
 					expectedSnapshot: file,

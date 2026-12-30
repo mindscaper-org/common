@@ -123,8 +123,8 @@ export async function withImageRepairSpotsDisplayCurrentV1<Result>(value: unknow
 			if (budget.visit()) await budget.yield();
 		}
 		await budget.yield(); check();
-		const result = await consume(Object.freeze({ descriptor: Object.freeze({ schemaVersion: 1 as const, width, height,
-			sampleFormat: 'unorm8' as const, primaries: 'srgb' as const, transfer: 'srgb' as const }), pixels }));
+		const result = await consume(Object.freeze({ descriptor: Object.freeze({ schemaVersion: 1, width, height,
+			sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' }), pixels }));
 		check(); return result;
 	});
 }

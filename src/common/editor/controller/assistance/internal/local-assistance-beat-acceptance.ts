@@ -124,8 +124,8 @@ export function createLocalAssistanceBeatReviewSession(
 	);
 	const tempoMapChoice = request.review.tempoProposal === null ? null : Object.freeze({
 		id: TEMPO_PROPOSAL_ID,
-		kind: 'tempo-map' as const,
-		selected: false as const,
+		kind: 'tempo-map',
+		selected: false,
 		enabled: tempoPlan!.enabled,
 		disabledReason: tempoPlan!.disabledReason,
 		proposal: request.review.tempoProposal,

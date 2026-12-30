@@ -280,7 +280,7 @@ export function operationOptions(
 		...(workload.videoEncoder === 'ffmpeg' && {
 			desktopExternalFfmpeg: Object.freeze({
 				plan: Object.freeze({
-					schemaVersion: 1 as const,
+					schemaVersion: 1,
 					format: workload.format,
 					quality: request.quality,
 					width: workload.width,

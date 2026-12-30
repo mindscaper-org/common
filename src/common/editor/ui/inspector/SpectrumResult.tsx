@@ -28,8 +28,8 @@ export default function SpectrumResult({ report, copy, inspector = false, live =
 			return { id: curve.trackId ?? 'master', name: curve.name ?? copy.master, peak: curve.peak,
 				colorToken: curve.color ? `--clip-${resolveAudioEditorColor(curve.color)}-header` : undefined,
 				...('levels' in curve
-					? { count: curve.levels.length, readDb: (bin: number) => curve.levels[bin], columns: curve.columns }
-					: { count: curve.bins.length, readDb: (bin: number) => curve.bins[bin]?.db ?? -120 }) };
+					? { count: curve.levels.length, readDb: (bin) => curve.levels[bin], columns: curve.columns }
+					: { count: curve.bins.length, readDb: (bin) => curve.bins[bin]?.db ?? -120 }) };
 		});
 	}, [copy.master, inspector, report]);
 	const visible = curves.filter(curve => !hidden.has(curve.id));

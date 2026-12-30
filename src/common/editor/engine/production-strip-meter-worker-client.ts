@@ -53,7 +53,7 @@ export function createProductionStripMeterWorkerClient(
 	let generation = 1;
 	let requestId = 0;
 	let inFlight: Readonly<{ generation: number; requestId: number }> | null = null;
-	let latest: readonly StripMeterSnapshot[] = EMPTY_SNAPSHOT;
+	let latest = EMPTY_SNAPSHOT;
 	let failure: Error | null = null;
 	let disposed = false;
 	let timer: ReturnType<typeof globalThis.setTimeout> | null = null;

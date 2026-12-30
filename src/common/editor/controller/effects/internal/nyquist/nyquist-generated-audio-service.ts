@@ -303,7 +303,7 @@ function createOwnershipAssertion(
 	callerAssertCurrent: (() => void) | null | undefined,
 ): () => void {
 	const assertCaller = typeof callerAssertCurrent === 'function' ? callerAssertCurrent : null;
-	const projectToken: EditorProjectToken = runtime.captureProject();
+	const projectToken = runtime.captureProject();
 	return () => {
 		if (signal?.aborted) {
 			throw signal.reason instanceof Error

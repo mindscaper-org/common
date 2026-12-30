@@ -141,7 +141,7 @@ export async function verifyOperatingSystemCodecCapabilities(
 	for (const candidate of candidates) {
 		throwIfAborted(options.signal);
 		const request = Object.freeze({
-			contractVersion: 1 as const, target, osVersion,
+			contractVersion: 1, target, osVersion,
 			implementation: candidate.implementation, capability: candidate.capability,
 			capabilityDigest: candidate.capabilityDigest, maximumDurationMs,
 		});

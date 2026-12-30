@@ -55,10 +55,10 @@ const QUERIES = 300;
 const CLASSES = 80;
 const FACE_THRESHOLD = 0.75;
 const OBJECT_THRESHOLD = 0.5;
-const YUNET_NORMALIZATION = Object.freeze({ channelOrder: 'bgr' as const,
+const YUNET_NORMALIZATION = Object.freeze({ channelOrder: 'bgr',
 	mean: Object.freeze([0, 0, 0] as const),
 	standardDeviation: Object.freeze([1, 1, 1] as const), scale: 1 });
-const DFINE_NORMALIZATION = Object.freeze({ channelOrder: 'rgb' as const,
+const DFINE_NORMALIZATION = Object.freeze({ channelOrder: 'rgb',
 	mean: Object.freeze([0, 0, 0] as const),
 	standardDeviation: Object.freeze([1, 1, 1] as const), scale: 1 / 255 });
 

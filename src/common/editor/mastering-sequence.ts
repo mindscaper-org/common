@@ -236,8 +236,8 @@ export function validateMasteringSequenceWithRegionIndexV23(
 		if (!current || !previous) throw new Error('The mastering sequence order is incomplete.');
 		if (current.startFrame >= previous.startFrame) continue;
 		issues.push(Object.freeze({
-			code: 'mastering-sequence.order-diverges-from-timeline' as const,
-			severity: 'info' as const,
+			code: 'mastering-sequence.order-diverges-from-timeline',
+			severity: 'info',
 			entryId: current.entryId,
 			annotationId: null,
 			message: 'This entry starts earlier in the timeline than the one before it. The delivery order is unchanged.',

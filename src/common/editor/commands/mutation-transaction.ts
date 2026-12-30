@@ -108,7 +108,7 @@ function createCommandAdmission(
 function createCommandMutator(
 	admission: Readonly<CommandAdmission>, resourceV2: boolean,
 ): (project: DataRecord, command: CurrentAudioEditorMutationCommandV2) => void {
-	const handlers: Readonly<EditorCommandHandlerRegistry> = (resourceV2 ? createEditorCommandRuntimeV2 : createEditorCommandRuntime)((
+	const handlers = (resourceV2 ? createEditorCommandRuntimeV2 : createEditorCommandRuntime)((
 		project: EditorCommandProject,
 		command: AudioEditorCommand,
 	): void => {

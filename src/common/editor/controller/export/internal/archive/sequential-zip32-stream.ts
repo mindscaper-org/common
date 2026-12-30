@@ -50,7 +50,7 @@ export async function createSequentialZip32Archive<Output>(
 	const limitMessage = options.limitMessage ?? DEFAULT_LIMIT_MESSAGE;
 	const concurrentAddMessage = options.concurrentAddMessage ?? DEFAULT_CONCURRENT_ADD_MESSAGE;
 	let state: 'open' | 'finishing' | 'finished' | 'failed' = 'open';
-	let layout: Zip32Layout = EMPTY_ZIP32_LAYOUT;
+	let layout = EMPTY_ZIP32_LAYOUT;
 	let emittedByteLength = 0;
 	let adding = false;
 	let writeQueue = Promise.resolve();

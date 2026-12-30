@@ -12,7 +12,6 @@ import {
 	nonNegativeInteger,
 	revisionKey,
 	setMemoryMutation,
-	type MemoryMutation,
 	type ProjectRevisionRecord,
 } from './project-repository-support.ts';
 import type { StorageRepositoryPort } from './repository-port.ts';
@@ -61,7 +60,7 @@ async function replaceProjectSnapshot(
 		if (port.retentionSessionGuard?.hasOtherMemorySession()) {
 			throw new Error('Another editor session still owns local project history.');
 		}
-		const mutations: MemoryMutation[] = [deleteMemoryMutation(memory.projects, projectId)];
+		const mutations = [deleteMemoryMutation(memory.projects, projectId)];
 		for (const [key, value] of memory.revisions) {
 			if (asRevision(value)?.projectId === projectId) {
 				mutations.push(deleteMemoryMutation(memory.revisions, key));

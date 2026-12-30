@@ -95,13 +95,13 @@ export function snapshotTakeCycleRoutedRoutes(
 		const channelCount = positiveTakeCycleRoutedInteger(route.channelCount, 64, 'route channel count');
 		Object.defineProperty(routes, track.id, { enumerable: true, value: Object.freeze(route.kind === 'display'
 			? {
-				kind: 'display' as const,
+				kind: 'display',
 				channelStart,
 				channelCount,
 				label: typeof route.label === 'string' ? route.label : RECORDING_DISPLAY_ROUTE_LABEL,
 			}
 			: {
-				kind: 'device' as const,
+				kind: 'device',
 				deviceId: typeof route.deviceId === 'string' ? route.deviceId : '',
 				deviceLabel: typeof route.deviceLabel === 'string' ? route.deviceLabel : '',
 				channelStart,

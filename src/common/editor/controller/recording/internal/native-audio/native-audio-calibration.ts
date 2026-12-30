@@ -201,20 +201,20 @@ export function createNativeAudioCalibrationStore(
 		const exact = entries.get(key);
 		if (exact) {
 			return Object.freeze({
-				status: 'applied' as const,
+				status: 'applied',
 				key,
 				entry: exact,
 				offsetMilliseconds: exact.offsetMilliseconds,
 			});
 		}
 		const nearest = nearestEntry(identity);
-		if (!nearest) return Object.freeze({ status: 'absent' as const, key, offsetMilliseconds: 0 as const });
+		if (!nearest) return Object.freeze({ status: 'absent', key, offsetMilliseconds: 0 });
 		return Object.freeze({
-			status: 'stale' as const,
+			status: 'stale',
 			key,
 			entry: nearest,
 			changed: nativeAudioCalibrationDrift(nearest.identity, identity),
-			offsetMilliseconds: 0 as const,
+			offsetMilliseconds: 0,
 		});
 	}
 

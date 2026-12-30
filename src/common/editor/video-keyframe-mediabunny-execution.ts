@@ -205,7 +205,7 @@ export async function executeVideoKeyframeMediabunnyEncoder(
 		return Object.freeze({
 			bytes: muxed.bytes,
 			byteLength: muxed.bytes.byteLength,
-			videoEncoder: 'webcodecs' as const,
+			videoEncoder: 'webcodecs',
 			codec: webCodecs.codec,
 			frameCount: workload.frameCount,
 			frameBytes: workload.frameBytes,

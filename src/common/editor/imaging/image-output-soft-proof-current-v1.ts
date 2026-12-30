@@ -54,8 +54,8 @@ export async function withImageOutputSoftProofCurrentV1<Result>(value: unknown,
 	const sourcePlan = admitPixelFrameV1(field(raw as Readonly<Record<string, unknown>>, 'descriptor', 'soft proof source'), { profiles: PROFILES, limits: FULL });
 	if (sourcePlan.descriptor.sampleFormat === 'float32') admitPixelFrameV1(sourcePlan.descriptor, { profiles: PROFILES, limits: NATIVE });
 	const size = resolution === 'proxy' ? fitPixelSizeV1(sourcePlan.descriptor.width, sourcePlan.descriptor.height, 2048, 2048) : sourcePlan.descriptor;
-	const descriptor = Object.freeze({ schemaVersion: 1 as const, width: size.width, height: size.height,
-		sampleFormat: 'unorm8' as const, primaries: proof.profile, transfer: 'srgb' as const });
+	const descriptor = Object.freeze({ schemaVersion: 1, width: size.width, height: size.height,
+		sampleFormat: 'unorm8', primaries: proof.profile, transfer: 'srgb' });
 	const output = admitPixelFrameV1(descriptor, { profiles: [{ sampleFormat: 'unorm8', primaries: proof.profile, transfer: 'srgb' }], limits: resolution === 'proxy' ? DISPLAY : FULL });
 	if (sourcePlan.byteLength + output.byteLength + RESERVE > MAXIMUM) throw new RangeError('Soft proof exceeds its512MiB working budget.');
 	const sourceRecord = record(raw, 'soft proof source', ['descriptor', 'pixels']);

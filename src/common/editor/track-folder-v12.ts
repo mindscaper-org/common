@@ -194,7 +194,7 @@ function closedDataRecord(
 	name: string,
 ): DataRecord {
 	if (!isPlainRecord(value)) throw new TypeError(`${name} must be a plain data object.`);
-	const snapshot: DataRecord = Object.create(null) as DataRecord;
+	const snapshot = Object.create(null) as DataRecord;
 	const present = new Set<string>();
 	for (const key of Reflect.ownKeys(value)) {
 		if (typeof key !== 'string' || !allowed.has(key)) {

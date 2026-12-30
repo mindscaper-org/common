@@ -64,7 +64,7 @@ export async function openMotionLinkSendBridge(scope: Window, origins: MotionLin
 	} catch (error) { cancellation.abort(); cleanup(); throw error; }
 }
 export async function acceptMotionLinkReceiveBridge(scope: Window, origins: MotionLinkOrigins, intent: MotionLinkReceiveBridgeIntent, signal?: AbortSignal): Promise<MotionLinkBridgeSession> {
-	const peer: Window | null = scope.opener as Window | null; if (!peer) throw new Error('Open this receiving bridge from the sending bridge.');
+	const peer = scope.opener as Window | null; if (!peer) throw new Error('Open this receiving bridge from the sending bridge.');
 	const cancellation = new AbortController(); const combined = signal ? AbortSignal.any([signal, cancellation.signal]) : cancellation.signal; const cleanup = lifecycle(scope, peer, cancellation);
 	let connection: Awaited<ReturnType<typeof connectMotionLinkBroadcast>> | null = null;
 	try {

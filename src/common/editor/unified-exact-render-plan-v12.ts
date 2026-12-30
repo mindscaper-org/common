@@ -56,7 +56,7 @@ export function normalizeUnifiedExactRenderOpenFxNode(
 		}
 	}
 	return Object.freeze({
-		kind: 'openfx' as const,
+		kind: 'openfx',
 		nodeId: stableId(field(node, 'nodeId', name), `${name}.nodeId`),
 		state,
 	});

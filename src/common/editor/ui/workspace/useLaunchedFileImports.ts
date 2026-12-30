@@ -85,7 +85,7 @@ export function useLaunchedFileImports({
 			report(desktop ? error : markWebFileLoadLimitFailure(error));
 		};
 		void Promise.resolve(collect({ desktop, onError: reportCollectionError })).catch(reportCollectionError);
-		const unsubscribe = subscribe((launch: LaunchedFiles) => {
+		const unsubscribe = subscribe((launch) => {
 			const files = [...(launch?.files ?? [])];
 			if (files.length === 0) return;
 			const request = { launch };

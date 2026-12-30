@@ -128,7 +128,7 @@ export function createVideoProxyRelationshipAuthority(
 	const target = Object.freeze({ ...dependencies, candidateObserver });
 	const invoke = <Arguments extends readonly unknown[], Result>(key: string) => {
 		const method = dependencies[key] as (...values: Arguments) => Result;
-		return (...values: Arguments): Result => Reflect.apply(method, target, values) as Result;
+		return (...values: Arguments): Result => Reflect.apply(method, target, values);
 	};
 	const authority: VideoProxyRelationshipAuthority = Object.freeze({
 		kind: 'video-proxy-relationship-authority',

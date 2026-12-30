@@ -131,7 +131,7 @@ export function createFramescaperOpenFxFramePortClient(options: Readonly<{
 			signal.throwIfAborted();
 			completed = true;
 			return Object.freeze({
-				mode: 'render' as const,
+				mode: 'render',
 				rgba: Object.freeze({ width: result.width, height: result.height, pixels }),
 				backend: result.backend, retriedOnCpu: result.retriedOnCpu,
 				reportsDegradation: result.reportsDegradation,
@@ -202,7 +202,7 @@ async function portRequest(request: FramescaperOpenFxFrameExecutionRequestNative
 		maximumChunkBytes: MAXIMUM_CHUNK_BYTES, maximumInFlightChunks: 1,
 	});
 	const control = Object.freeze({
-		protocolVersion: 1, schemaFamily: 'framescaper' as const, schemaVersion: 1 as const,
+		protocolVersion: 1, schemaFamily: 'framescaper', schemaVersion: 1,
 		planPayload: fingerprint.canonical,
 		planFingerprint: fingerprint.sha256, instanceId: request.instanceId,
 		requestNonce,

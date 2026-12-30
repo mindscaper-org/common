@@ -148,7 +148,7 @@ async function readCompactProfile(path: string, byteLength: number): Promise<unk
 export async function createAssistanceOnnxGpuProfileV1() {
 	const directory = await mkdtemp(join(tmpdir(), 'scape-onnx-gpu-proof-'));
 	return {
-		settings: Object.freeze({ enableProfiling: true as const, profileFilePrefix: join(directory, 'model') }),
+		settings: Object.freeze({ enableProfiling: true, profileFilePrefix: join(directory, 'model') }),
 		async review(provider: AssistanceOnnxGpuProviderV1): Promise<AssistanceOnnxGpuKernelCountsV1> {
 			const names = await readdir(directory);
 			if (names.length !== 1 || !/^model_[A-Za-z\d_.-]+\.json$/u.test(names[0]!)) {

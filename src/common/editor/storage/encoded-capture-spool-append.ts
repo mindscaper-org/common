@@ -315,7 +315,7 @@ function prefixMatches(record: EncodedCaptureSpoolRecord, prefix: EncodedCapture
 }
 function identity(record: EncodedCaptureSpoolRecord) {
 	return Object.freeze({
-		storageKind: 'encoded-media' as const,
+		storageKind: 'encoded-media',
 		projectId: record.projectId,
 		spoolId: record.spoolId,
 		spoolToken: record.spoolToken,

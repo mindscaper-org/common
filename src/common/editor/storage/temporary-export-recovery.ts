@@ -73,7 +73,7 @@ export async function recoverAbandonedTemporaryExports(): Promise<number | null>
 			// A browser download can still be reading a staged file after its
 			// editor has released the lease or closed the originating tab.
 			if (name.startsWith(TEMPORARY_DOWNLOAD_EXPORT_PREFIX) || !locks?.request) {
-				const file = await (handle as FileSystemFileHandle).getFile();
+				const file = await handle.getFile();
 				if (!Number.isFinite(file.lastModified)) continue;
 				const eligibleAt = file.lastModified + UNLOCKED_EXPORT_MINIMUM_AGE_MS;
 				if (eligibleAt > scanTime) {

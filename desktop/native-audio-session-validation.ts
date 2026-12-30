@@ -56,7 +56,7 @@ export function attempt(backend: NativeAudioBackend, status: NativeAudioOpenAtte
 
 export function refused(code: NativeAudioOpenRefusalCode, message: string,
 	attempts: readonly NativeAudioOpenAttempt[]): NativeAudioOpenOutcome {
-	return Object.freeze({ status: 'refused' as const, code, message, attempts: Object.freeze([...attempts]) })
+	return Object.freeze({ status: 'refused', code, message, attempts: Object.freeze([...attempts]) })
 }
 
 export function closedRecord<const Field extends string>(value: unknown, fields: readonly Field[],

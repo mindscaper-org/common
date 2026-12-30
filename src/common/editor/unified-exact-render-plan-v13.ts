@@ -123,7 +123,7 @@ export function normalizeUnifiedExactRenderFinishingNode(
 	exact(field(node, 'captionDisposition', name), 'sidecar-only', 'V13 caption disposition');
 	assertMotionClosure(processorStacks, motionAnalyses, sourceById);
 	return Object.freeze({
-		kind: 'finishing' as const,
+		kind: 'finishing',
 		nodeId: stableId(field(node, 'nodeId', name), `${name}.nodeId`),
 		sequenceId,
 		colorContext,
@@ -132,7 +132,7 @@ export function normalizeUnifiedExactRenderFinishingNode(
 		processorStacks: Object.freeze(processorStacks),
 		motionAnalyses: Object.freeze(motionAnalyses),
 		captionTracks: Object.freeze(captionTracks),
-		captionDisposition: 'sidecar-only' as const,
+		captionDisposition: 'sidecar-only',
 		audioContext: normalizeAudioContext(field(node, 'audioContext', name)),
 	});
 }

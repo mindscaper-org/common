@@ -151,10 +151,10 @@ async function runStage(
 		execution.progress(2, 3);
 		await publishOutputs(result, spec, execution, options.custody);
 		execution.progress(3, 3);
-		return Object.freeze({ outcome: 'completed' as const });
+		return Object.freeze({ outcome: 'completed' });
 	} catch (error) {
 		if (error instanceof AssistanceWorkflowOwnedStageUnavailableError) {
-			return Object.freeze({ outcome: 'unavailable' as const, reason: 'stage-unavailable' as const });
+			return Object.freeze({ outcome: 'unavailable', reason: 'stage-unavailable' });
 		}
 		throw error;
 	}

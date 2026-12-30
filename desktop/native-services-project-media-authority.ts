@@ -524,7 +524,7 @@ function proxyReceipt(value: unknown, fingerprint: string) {
 	}
 	return Object.freeze({
 		planFingerprint: fingerprint, byteLength: Number(row.byteLength),
-		sha256: row.sha256, publication: 'verified-temporary' as const,
+		sha256: row.sha256, publication: 'verified-temporary',
 	});
 }
 

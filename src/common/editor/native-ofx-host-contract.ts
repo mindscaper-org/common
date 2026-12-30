@@ -80,7 +80,7 @@ export const OFX_INTERACT_MODIFIERS_V1 = Object.freeze([
 ] as const);
 
 export const OFX_HOST_EXECUTION_CONTRACT_V1 = Object.freeze({
-	openfxVersion: '1.5.1' as const,
+	openfxVersion: '1.5.1',
 	contexts: OFX_CONTEXTS,
 	suites: OFX_HOST_SUITES,
 	parameterTypes: OFX_PARAMETER_TYPES,
@@ -89,10 +89,10 @@ export const OFX_HOST_EXECUTION_CONTRACT_V1 = Object.freeze({
 	interacts: Object.freeze([
 		'interact-v1', 'overlay-interact-v2', 'custom-parameter-interact', 'draw-suite-v1',
 	] as const),
-	cpuRenderingRequired: true as const,
+	cpuRenderingRequired: true,
 	optionalGpuBackends: Object.freeze(['opengl', 'opencl', 'cuda', 'metal'] as const),
-	abortPollingRequired: true as const,
-	offscreenUiOnly: true as const,
+	abortPollingRequired: true,
+	offscreenUiOnly: true,
 	deniedAuthorities: Object.freeze([
 		'network', 'arbitrary-filesystem', 'vendor-top-level-window',
 	] as const),
@@ -190,7 +190,7 @@ const { digest, exactKeys, nonNegativeInteger, pattern, plainRecord: record } =
 		subject: 'An OFX host invocation',
 		article: 'An',
 		requirePlainPrototype: true,
-		raise: (message: string): never => { throw new OfxHostContractError(message); },
+		raise: (message): never => { throw new OfxHostContractError(message); },
 	});
 
 export function createOfxHostInvocationV1(value: Readonly<Record<string, unknown>>): OfxHostInvocationV1 {
@@ -302,7 +302,7 @@ export function resolveOfxRenderBackendV1(value: unknown): OfxRenderBackendResol
 	}
 	if (failed.has('cpu')) throw new OfxHostContractError('The mandatory OFX CPU fallback is unavailable.');
 	return Object.freeze({
-		backend: 'cpu' as const,
+		backend: 'cpu',
 		retriedOnCpu: requested !== 'cpu',
 		reportsDegradation: requested !== 'cpu',
 	});

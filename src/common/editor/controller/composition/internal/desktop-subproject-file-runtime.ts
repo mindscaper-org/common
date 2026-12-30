@@ -34,7 +34,7 @@ export function createDesktopSubprojectFileRuntime(
 			const file = await files.open(fileId);
 			if (!file) return null;
 			return await fileService.withScapeReadDescriptor(file.descriptor, { signal }, async (source: ScapeArchiveByteSource) => {
-				const result: ReadResult = await readScape(source, documentOnly, signal);
+				const result = await readScape(source, documentOnly, signal);
 				try {
 					if (file.version !== await files.version(fileId)) {
 						throw new DOMException('The Scape project changed while it was being read.', 'AbortError');

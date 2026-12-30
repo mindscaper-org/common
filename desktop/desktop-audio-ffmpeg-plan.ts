@@ -276,9 +276,9 @@ function assertNever(value: never): never {
  * constant 320 kbps, and Extreme, Standard and Medium are V0, V2 and V4.
  */
 /** FFmpeg's libopus spelling of Audacity's VBR Mode, in its own option order. */
-const OPUS_VBR_MODE_ARGUMENTS: readonly string[] = Object.freeze(['off', 'on', 'constrained']);
+const OPUS_VBR_MODE_ARGUMENTS = Object.freeze(['off', 'on', 'constrained']);
 
-const MP3_PRESET_ARGUMENTS: readonly (readonly string[])[] = Object.freeze([
+const MP3_PRESET_ARGUMENTS = Object.freeze([
 	Object.freeze(['-b:a', '320k']), Object.freeze(['-q:a', '0']),
 	Object.freeze(['-q:a', '2']), Object.freeze(['-q:a', '4']),
 ]);

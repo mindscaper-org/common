@@ -146,7 +146,7 @@ function normalizeSegment(draft: TranscriptDraftSegment, index: number): Transcr
  */
 export function createAssistanceTranscript(draft: TranscriptDraft): AssistanceTranscript {
 	const sampleRate = draft?.sampleRate;
-	if (!Number.isSafeInteger(sampleRate) || (sampleRate as number) <= 0) {
+	if (!Number.isSafeInteger(sampleRate) || sampleRate <= 0) {
 		throw new RangeError('A transcript sample rate must be a positive integer.');
 	}
 	const segmentDrafts = draft?.segments ?? [];
@@ -167,7 +167,7 @@ export function createAssistanceTranscript(draft: TranscriptDraft): AssistanceTr
 	return Object.freeze({
 		schemaVersion: ASSISTANCE_TRANSCRIPT_SCHEMA_VERSION,
 		sourceId: assertNonEmptyString(draft?.sourceId, 'A transcript source id'),
-		sampleRate: sampleRate as number,
+		sampleRate: sampleRate,
 		language: draft.language === undefined || draft.language === null
 			? null
 			: assertNonEmptyString(draft.language, 'A transcript language'),

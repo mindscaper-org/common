@@ -83,7 +83,7 @@ export function parseArdourDocument(text: string): TimelineInterchangeDocument {
 		if (!selectedPlaylist && modernPlaylistId) issues.push(timelineImportIssue('ardour', 'audio-playlist-unavailable',
 			'An Ardour audio track retains its mixer settings with an empty playlist because its selected playlist is missing.', 'omitted', { trackId: id, playlistId: modernPlaylistId }));
 		// Ardour 2 does not serialize empty playlists; the diskstream retains their name.
-		const playlist: XmlElement = selectedPlaylist ?? { name: 'Playlist', attributes: { name: playlistId ?? '' }, children: [], text: '' };
+		const playlist = selectedPlaylist ?? { name: 'Playlist', attributes: { name: playlistId ?? '' }, children: [], text: '' };
 		if (playlist.attributes.type === 'midi') { omit('midi-omitted', 'MIDI playlists are not imported.'); continue; }
 		const clips: TimelineInterchangeClip[] = [];
 		const splitTracks = new Map<number, TimelineInterchangeClip[]>();

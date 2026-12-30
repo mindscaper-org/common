@@ -395,8 +395,8 @@ function descriptorFromFields(
 	aifcContainer = false,
 ): AiffPcmDescriptor {
 	return Object.freeze({
-		container: aifcContainer ? 'aifc' as const : 'aiff' as const,
-		encoding: fields.sampleFormat.startsWith('float') ? 'ieee-float' as const : 'pcm-integer' as const,
+		container: aifcContainer ? 'aifc' : 'aiff',
+		encoding: fields.sampleFormat.startsWith('float') ? 'ieee-float' : 'pcm-integer',
 		...fields,
 	});
 }

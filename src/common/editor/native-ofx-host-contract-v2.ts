@@ -13,21 +13,21 @@ import { assertAuthenticatedOfxRetimerSourceTimeV1 } from './native-ofx-retimer-
 import { createNativeValidators } from './native-validation.ts';
 
 export const OFX_HOST_EXECUTION_CONTRACT_V2 = Object.freeze({
-	openfxVersion: '1.5.1' as const,
+	openfxVersion: '1.5.1',
 	contexts: OFX_CONTEXTS,
 	suites: OFX_HOST_SUITES,
 	parameterTypes: OFX_PARAMETER_TYPES,
 	threadingDeclarations: OFX_THREADING_DECLARATIONS,
 	actions: OFX_HOST_ACTIONS_V1,
-	interactSuite: 'interact-suite-v1' as const,
-	overlayProperty: 'kOfxImageEffectPluginPropOverlayInteractV2' as const,
-	customParameterInteract: true as const,
-	drawSuite: 'draw-suite-v1' as const,
-	cpuRenderingRequired: true as const,
+	interactSuite: 'interact-suite-v1',
+	overlayProperty: 'kOfxImageEffectPluginPropOverlayInteractV2',
+	customParameterInteract: true,
+	drawSuite: 'draw-suite-v1',
+	cpuRenderingRequired: true,
 	supportedGpuBackends: Object.freeze(['opengl', 'opencl', 'cuda', 'metal'] as const),
 	gatedBackends: Object.freeze([] as const),
-	abortPollingRequired: true as const,
-	offscreenUiOnly: true as const,
+	abortPollingRequired: true,
+	offscreenUiOnly: true,
 	deniedAuthorities: Object.freeze(['network', 'arbitrary-filesystem', 'vendor-top-level-window'] as const),
 });
 
@@ -62,7 +62,7 @@ const ID = /^[A-Za-z0-9][A-Za-z0-9 ._:-]{0,127}$/u;
 const GRAPH_ID = /^[A-Za-z0-9][A-Za-z0-9 ._:/-]{0,4095}$/u;
 const { digest, exactKeys, nonNegativeInteger, pattern, plainRecord } = createNativeValidators({
 	subject: 'An OFX V14 host invocation', article: 'An', requirePlainPrototype: true,
-	raise: (message: string): never => { throw new TypeError(message); },
+	raise: (message): never => { throw new TypeError(message); },
 });
 
 export function createOfxHostInvocationV2(value: Readonly<Record<string, unknown>>): OfxHostInvocationV2 {

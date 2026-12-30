@@ -173,7 +173,7 @@ function sampleLockedGrid(clock: DawprojectTempoClock, sampleRate: number, adapt
 
 export function buildSignatureMap(document: DawprojectDocument, draft: Draft, beatAtSecond: (seconds: number) => number): DataRecord {
 	const root = document.transport.timeSignature ?? { numerator: 4, denominator: 4 };
-	const events: { id: string; bar: number; numerator: number; denominator: number }[] = [
+	const events = [
 		{ id: 'signature-1', bar: 0, numerator: root.numerator, denominator: root.denominator },
 	];
 	const automation = document.arrangement?.timeSignatureAutomation;

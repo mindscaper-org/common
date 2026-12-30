@@ -97,7 +97,7 @@ export async function withCubeLutPixelFrameV1<T>(
 				}
 			}
 			checkSource();
-			const descriptor = Object.freeze({ ...plan.descriptor, sampleFormat: 'unorm8' as const });
+			const descriptor = Object.freeze({ ...plan.descriptor, sampleFormat: 'unorm8' });
 			const result = await consume(Object.freeze({ descriptor, pixels }));
 			checkSource();
 			return result;

@@ -99,7 +99,7 @@ export function createFramescaperCaptureOriginGuard(): FramescaperCaptureOriginG
 			throw new RangeError('Framescaper capture origin generation is exhausted.');
 		}
 		const authority = Object.freeze({
-			kind: 'framescaper-capture-origin-authority' as const,
+			kind: 'framescaper-capture-origin-authority',
 			generation,
 		});
 		active = Object.freeze({ binding, authority });
@@ -219,7 +219,7 @@ function closedDataRecord(
 		|| keys.some((key) => !Object.hasOwn(source, key))) {
 		throw new TypeError(`${name} has an invalid closed shape.`);
 	}
-	const result: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+	const result = Object.create(null) as Record<string, unknown>;
 	for (const key of keys) {
 		const descriptor = Object.getOwnPropertyDescriptor(source, key);
 		if (!isEnumerableDataPropertyDescriptor(descriptor)) {

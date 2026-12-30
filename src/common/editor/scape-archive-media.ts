@@ -103,7 +103,7 @@ export function scapeAudioSourceStream(
 						return;
 					}
 					const value = next.value;
-					const channels: readonly Float32Array[] | undefined = Array.isArray(value)
+					const channels = Array.isArray(value)
 						? value as readonly Float32Array[]
 						: (value as ScapeSourceChunk).channels;
 					if (!channels?.length || channels.length !== source.channelCount) {

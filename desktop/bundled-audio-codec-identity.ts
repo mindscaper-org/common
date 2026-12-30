@@ -71,8 +71,8 @@ export function createBundledAudioCodecProvider(
 		async preflight(operation: DesktopCodecOperation, options: Readonly<{ readonly signal?: AbortSignal }>) {
 			policy.throwIfAborted(options?.signal);
 			return policy.matches(operation)
-				? Object.freeze({ disposition: 'supported' as const, reason: null })
-				: Object.freeze({ disposition: 'unsupported' as const, reason: policy.unsupportedReason });
+				? Object.freeze({ disposition: 'supported', reason: null })
+				: Object.freeze({ disposition: 'unsupported', reason: policy.unsupportedReason });
 		},
 	});
 }

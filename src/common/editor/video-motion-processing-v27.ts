@@ -178,7 +178,7 @@ function trackPyramidalLucasKanade(
 		return Object.freeze({
 			source: Object.freeze({ x: feature.x, y: feature.y }),
 			target,
-			status: tracked && inside(next, targetX, targetY, 1) ? 'tracked' as const : 'lost' as const,
+			status: tracked && inside(next, targetX, targetY, 1) ? 'tracked' : 'lost',
 			error: finalError,
 		});
 	}));

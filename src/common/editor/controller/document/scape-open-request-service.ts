@@ -54,7 +54,7 @@ export interface ScapeOpenRequestRuntime<Inspection extends ScapeOpenInspection,
 	) => PromiseLike<Result> | Result;
 }
 
-const CANCELLED = Object.freeze({ cancelled: true as const });
+const CANCELLED = Object.freeze({ cancelled: true });
 
 export function createScapeOpenRequestService<
 	Inspection extends ScapeOpenInspection,
@@ -73,7 +73,7 @@ export function createScapeOpenRequestService<
 			const signal = snapshot.signal
 				? AbortSignal.any([task.signal, snapshot.signal])
 				: task.signal;
-			const ownedOptions = Object.freeze({ ...snapshot, canonicalProjectDigest: 'reopen' as const, recover: false, signal });
+			const ownedOptions = Object.freeze({ ...snapshot, canonicalProjectDigest: 'reopen', recover: false, signal });
 			throwIfAborted(signal);
 			let recoveryAttempted = false;
 			const openInspected = async (inspected: Inspection, allowReuse = true): Promise<Result | typeof CANCELLED> => {

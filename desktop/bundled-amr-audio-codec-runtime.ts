@@ -55,7 +55,7 @@ export async function loadBundledAmrAudioCodecRuntime(options: AuthenticatedBund
 						if (request.operation === 'audio-decode') return decodeAmr(codec, format, input, maximumOutputBytes);
 						if (!('bitrateKbps' in request.settings)) throw new TypeError('AMR requires a speech bitrate.');
 						const output = encodeAmr(codec, format, input, request.settings.bitrateKbps, maximumOutputBytes);
-						return Object.freeze({ status: 'executed' as const, output });
+						return Object.freeze({ status: 'executed', output });
 					} catch {
 						return support.failure('result-failed', 'The AMR data failed codec validation or exceeded the output limit.');
 					}
@@ -113,6 +113,6 @@ function decodeAmr(codec: Codec, format: AmrFormat, input: Uint8Array, maximum: 
 			offset += size;
 		}
 	} finally { codec.close(); }
-	return Object.freeze({ status: 'executed' as const, output: new Uint8Array(pcm.buffer),
+	return Object.freeze({ status: 'executed', output: new Uint8Array(pcm.buffer),
 		decodedGeometry: { sampleRate, channelCount: 1, frameCount } });
 }

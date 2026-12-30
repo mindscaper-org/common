@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import type { FrameCanonicalSlipSlidePlan } from '../../../../frame-canonical-slip-slide-domain.ts'; import { setLocalizedStatus } from '../../../../../i18n/presentation-message.ts';
+import { setLocalizedStatus } from '../../../../../i18n/presentation-message.ts';
 import type { VideoSlipSlideResultReporter } from './video-slip-slide-service.ts';
 
 export interface VideoSlipSlideFeedbackCopy {
@@ -21,7 +21,7 @@ export interface VideoSlipSlideFeedbackDependencies {
 export function createVideoSlipSlideResultReporter(
 	dependencies: VideoSlipSlideFeedbackDependencies,
 ): VideoSlipSlideResultReporter {
-	return (plan: FrameCanonicalSlipSlidePlan): void => {
+	return (plan): void => {
 		if (plan.kind === 'noop') {
 			setLocalizedStatus(dependencies.setStatus, dependencies.copy, "noTrimAvailable", undefined, 'info');
 			return;

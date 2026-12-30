@@ -97,7 +97,7 @@ export async function withImageDevelopLinearFrameV1<Result>(value: unknown,
 		}
 		check(); const result = await consume(Object.freeze({ descriptor: prepared.outputDescriptor, pixels })); check(); outcome = { value: result };
 	} catch (error) { outcome = { error }; }
-	const failures: unknown[] = 'error' in outcome ? [outcome.error] : [];
+	const failures = 'error' in outcome ? [outcome.error] : [];
 	try {
 		if (Number(Reflect.apply(SIZE, backing, [])) !== allocationLength) throw new TypeError('Linear Develop output was detached or changed before physical retirement.');
 		Reflect.apply(FILL, new NativeBytes(backing), [0]);

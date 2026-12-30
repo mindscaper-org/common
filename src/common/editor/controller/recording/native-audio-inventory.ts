@@ -98,14 +98,14 @@ export function adaptNativeAudioInventory(value: unknown): NativeAudioInventory 
 		const handle = device?.handle;
 		const direction = device?.direction;
 		if (!device || !validLabel || !isNonEmptyString(handle)) {
-			rejected.push(Object.freeze({ label, reason: 'malformed' as const }));
+			rejected.push(Object.freeze({ label, reason: 'malformed' }));
 		}
 		else if (direction !== 'input' && direction !== 'output' && direction !== 'duplex') {
-			rejected.push(Object.freeze({ label, reason: 'unknown-direction' as const }));
+			rejected.push(Object.freeze({ label, reason: 'unknown-direction' }));
 		} else if (!isOpaqueNativeAudioHandle(handle)) {
 			// A handle that reads as a filesystem path would carry a raw path
 			// into renderer state through the device id. Refuse it, and say so.
-			rejected.push(Object.freeze({ label, reason: 'opaque-handle-required' as const }));
+			rejected.push(Object.freeze({ label, reason: 'opaque-handle-required' }));
 		} else {
 			const kinds: readonly AudioDeviceKind[] = direction === 'duplex'
 				? ['audio-input', 'audio-output']
@@ -125,7 +125,7 @@ export function adaptNativeAudioInventory(value: unknown): NativeAudioInventory 
 	const seen = new Set<string>();
 	for (const entry of admitted) {
 		if (seen.has(entry.id)) {
-			rejected.push(Object.freeze({ label: entry.label, reason: 'duplicate-identity' as const }));
+			rejected.push(Object.freeze({ label: entry.label, reason: 'duplicate-identity' }));
 			continue;
 		}
 		seen.add(entry.id);
@@ -138,7 +138,7 @@ export function adaptNativeAudioInventory(value: unknown): NativeAudioInventory 
 		if (entry.kind === 'audio-output') outputs.push(Object.freeze(row));
 		else {
 			inputs.push(Object.freeze({
-				...row, channelCount: entry.channels.length, status: 'available' as const, channels: entry.channels,
+				...row, channelCount: entry.channels.length, status: 'available', channels: entry.channels,
 			}));
 		}
 	}

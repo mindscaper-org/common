@@ -210,8 +210,8 @@ export class DesktopPluginScanService {
 			enabled: !this.#disposed && this.#isEnabled(),
 			quarantined: this.#supervisor.snapshot().quarantined,
 			payload: payload.status === 'available'
-				? Object.freeze({ status: 'available' as const, reason: null })
-				: Object.freeze({ status: 'unavailable' as const, reason: payload.reason }),
+				? Object.freeze({ status: 'available', reason: null })
+				: Object.freeze({ status: 'unavailable', reason: payload.reason }),
 			formats: Object.freeze(HELPER_PLUGIN_FORMATS.map((format) => Object.freeze({
 				format,
 				consented: this.#consent.isGranted(format),
@@ -323,7 +323,7 @@ export class DesktopPluginScanService {
 			// cannot publish or classify the answer it raced with cancellation.
 			this.#quarantineUnusableEntries(result);
 			return Object.freeze({
-				status: 'described' as const,
+				status: 'described',
 				scan: projectPluginScanForRenderer(result),
 			});
 		} catch (error) {
@@ -444,7 +444,7 @@ function failure(
 	message: string,
 	fault: PluginScanRootFault | null = null,
 ): PluginScanOutcome {
-	return Object.freeze({ status: 'failed' as const, code, message, fault });
+	return Object.freeze({ status: 'failed', code, message, fault });
 }
 
 function failureCode(error: unknown): PluginScanFailureCode {

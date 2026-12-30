@@ -92,7 +92,7 @@ export function createAssistanceNativeKeyedVideoEncoder(options: Options) {
 				if (claim.sha256 !== control.sha256 || claim.byteLength !== control.byteLength) {
 					throw new Error('The native keyed video changed after verification.');
 				}
-				return Object.freeze({ contractVersion: 1 as const, jobId: request.jobId, sourceId: request.sourceId,
+				return Object.freeze({ contractVersion: 1, jobId: request.jobId, sourceId: request.sourceId,
 					claim, inspection: Object.freeze({ ...inspection, sha256: claim.sha256 }) });
 			} catch (error) { if (child) await child.cancel(); throw error; }
 			finally {

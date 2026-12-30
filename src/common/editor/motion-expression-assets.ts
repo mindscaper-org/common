@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
-import { motionExpressionChildren, type MotionExpressionNode } from './motion-expression-ast.ts';
+import { motionExpressionChildren } from './motion-expression-ast.ts';
 import { parseMotionExpression } from './motion-expression-parser.ts';
 import type { MotionExpression } from './motion-property.ts';
 import { motionId } from './motion-values.ts';
@@ -11,7 +11,7 @@ export function motionExpressionAssetIds(expression: MotionExpression | null): r
 /** Rewrite only actual audioAmplitude literal arguments, preserving other source bytes and authored enablement. */
 export function remapMotionExpressionAssets(expression: MotionExpression | null, assets: ReadonlyMap<string, string>): MotionExpression | null {
 	if (!expression?.source.includes('audioAmplitude')) return expression;
-	const program = parseMotionExpression(expression.source); const pending: MotionExpressionNode[] = [program.ast];
+	const program = parseMotionExpression(expression.source); const pending = [program.ast];
 	const replacements: { start: number; end: number; text: string }[] = [];
 	while (pending.length) {
 		const node = pending.pop()!;

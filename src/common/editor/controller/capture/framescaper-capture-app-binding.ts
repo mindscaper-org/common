@@ -287,7 +287,7 @@ function captureOrigin(options: FramescaperCaptureAppBindingOptions) {
 		origin: Object.freeze({
 			sequenceId: primary.id,
 			playheadMicroseconds: framesToMicroseconds(playheadFrame, historyProject.sampleRate),
-			destination: 'both' as const,
+			destination: 'both',
 		}),
 	});
 }

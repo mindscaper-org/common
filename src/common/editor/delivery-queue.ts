@@ -103,7 +103,7 @@ export function enqueueDeliveryJob(queue: DeliveryQueue, request: {
 			label: typeof request.label === 'string' ? request.label : request.jobId,
 			taskKind: request.taskKind,
 			recoveryClass: request.recoveryClass,
-			state: 'queued' as const,
+			state: 'queued',
 			attempt: 0,
 			lastFailureCode: null,
 		}],
@@ -221,7 +221,7 @@ export function recoverDeliveryQueueAfterRestart(queue: DeliveryQueue): Delivery
 	return freezeQueue({
 		paused: queue.paused,
 		entries: queue.entries.map((entry) => (entry.state === 'running'
-			? { ...entry, state: 'queued' as const, lastFailureCode: null }
+			? { ...entry, state: 'queued', lastFailureCode: null }
 			: entry)),
 	});
 }

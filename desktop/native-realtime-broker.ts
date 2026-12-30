@@ -171,7 +171,7 @@ export class DesktopNativeRealtimeBroker {
 		this.#issued += 1;
 		this.#pending = { generation: this.#issued, owner: request.owner, format, port: null,
 			...(!!request.sessionId && { sessionId: request.sessionId }) };
-		return Object.freeze({ status: 'authorized' as const, generation: this.#issued, format });
+		return Object.freeze({ status: 'authorized', generation: this.#issued, format });
 	}
 
 	/**
@@ -228,7 +228,7 @@ export class DesktopNativeRealtimeBroker {
 		admitted.port = port;
 		this.#live = admitted;
 		this.#pending = null;
-		return Object.freeze({ status: 'delivered' as const, generation: admitted.generation });
+		return Object.freeze({ status: 'delivered', generation: admitted.generation });
 	}
 
 	/**
@@ -365,11 +365,11 @@ export class DesktopNativeRealtimeBroker {
 }
 
 function refusedAuthorization(refusal: NativeRealtimeBrokerRefusal, message: string): NativeRealtimeAuthorization {
-	return Object.freeze({ status: 'refused' as const, refusal, message });
+	return Object.freeze({ status: 'refused', refusal, message });
 }
 
 function refusedOutcome(refusal: NativeRealtimeBrokerRefusal, message: string): RefusedOutcome {
-	return Object.freeze({ status: 'refused' as const, refusal, message });
+	return Object.freeze({ status: 'refused', refusal, message });
 }
 
 function refusedAdmission(refusal: NativeRealtimeBrokerRefusal, message: string): Admission {

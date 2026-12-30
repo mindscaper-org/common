@@ -15,13 +15,13 @@ export function createCheckAllPlan(root: string, npmCli: string, scripts: Record
 	// schema validation. Verify their pinned packages before test shards start.
 	const interchangePreparation = 'prepare/interchange';
 	const electronPreparation = 'prepare/electron';
-	const tasks: CheckTask[] = [npm(interchangePreparation, 'provision:interchange-conformance'), {
+	const tasks = [npm(interchangePreparation, 'provision:interchange-conformance'), {
 		id: electronPreparation, dependsOn: [],
 		args: ['--import', resolve(root, 'scripts/ci-github-release-fetch.mjs'), resolve(root, 'node_modules/electron/install.js')],
 	}];
 	for (const script of npmSteps(scripts['check:static'], 'check:static')) {
 		if (script === 'lint') {
-			tasks.push(...PRODUCT_LINT_SHARD_IDS.map((shard: string) => ({
+			tasks.push(...PRODUCT_LINT_SHARD_IDS.map((shard) => ({
 				id: `lint/${shard}`, args: [resolve(root, 'scripts/run-lint.mjs'), `--shard=${shard}`], dependsOn: [],
 			})));
 		} else if (script === 'typecheck') tasks.push(...npmSteps(scripts.typecheck, 'typecheck').map(id => npm(id)));
@@ -42,7 +42,7 @@ export function createCheckAllPlan(root: string, npmCli: string, scripts: Record
 		});
 	}
 	tasks.push({
-		id: 'coverage', dependsOn: NODE_TEST_SHARD_IDS.map((shard: string) => `compact/${shard}`),
+		id: 'coverage', dependsOn: NODE_TEST_SHARD_IDS.map((shard) => `compact/${shard}`),
 		args: [resolve(root, 'scripts/report-local-node-coverage.mjs'), `${CHECK_ALL_NODE_DIRECTORY}/shards`],
 	});
 	for (let shard = 1; shard <= 4; shard++) {

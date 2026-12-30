@@ -133,13 +133,13 @@ export async function runFramescaperNativeServicesAction(
 	try {
 		if (action.type === 'queue-reauthorize-root') {
 			const result = await store.reauthorizeQueueRoot({ jobId: action.jobId });
-			return Object.freeze({ type: 'settled' as const, action, ...result });
+			return Object.freeze({ type: 'settled', action, ...result });
 		}
 		const snapshot = await perform(store, action, projectActions);
-		return Object.freeze({ type: 'settled' as const, action, snapshot });
+		return Object.freeze({ type: 'settled', action, snapshot });
 	} catch (error) {
 		return Object.freeze({
-			type: 'failed' as const,
+			type: 'failed',
 			action,
 			message: thrownValueMessage(error),
 		});

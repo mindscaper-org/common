@@ -44,7 +44,7 @@ export function prepareOrdinaryRecordingRecoveryTarget<Project extends Recording
 		let clipId = punch.clipId;
 		while (clips.some((clip) => clip.id === clipId)) clipId += '-recovered';
 		const replace = preparePunchCommand(consumer, { ...punch, clipId }) as AudioEditorCommand;
-		const next: AudioEditorCommand[] = [...(existing ? [] : [createAddSourceCommand(source)]), replace];
+		const next = [...(existing ? [] : [createAddSourceCommand(source)]), replace];
 		commands.push(...next);
 		draft = apply(draft, { type: 'batch', commands: next }, { now });
 	}

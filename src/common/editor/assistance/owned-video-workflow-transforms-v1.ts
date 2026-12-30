@@ -174,12 +174,12 @@ export function publishOwnedVideoIndexV1(
 	}, authority);
 	const bytes = binaryBytes(matrixValue);
 	const result = Object.freeze({
-		schemaVersion: 1 as const,
-		kind: 'video-index' as const,
+		schemaVersion: 1,
+		kind: 'video-index',
 		sourceId: framePack.sourceId,
 		timescale: framePack.timescale,
 		sampleAuthority: authority,
-		embedding: Object.freeze({ schemaVersion: 1 as const, byteLength: bytes.byteLength,
+		embedding: Object.freeze({ schemaVersion: 1, byteLength: bytes.byteLength,
 			sha256: bytesToHex(sha256(bytes)), rowCount: matrix.rowCount,
 			dimensions: matrix.dimensions }),
 		records,

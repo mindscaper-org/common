@@ -21,7 +21,7 @@ function ardourAutomationPoints(list: XmlElement, time: ArdourSessionTime, sampl
 		const frame = position?.startsWith('b')
 			? secondsToSampleFrame(origin ? time.duration(position, origin) : time.position(position), sampleRate, 'point')
 			: Math.round(finite(position?.replace(/^a/u, '')) * (position?.startsWith('a') ? sampleRate / ARDOUR_SUPERCLOCK_RATE : 1));
-		return { frame, value: finite(value), interpolation: interpolation === 'Discrete' ? 'hold' as const : 'linear' as const };
+		return { frame, value: finite(value), interpolation: interpolation === 'Discrete' ? 'hold' : 'linear' };
 	});
 }
 

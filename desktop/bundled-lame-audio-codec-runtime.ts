@@ -60,7 +60,7 @@ const ALLOWED_IMPORTS: Readonly<Record<string, (...arguments_: number[]) => numb
 	'wasi_snapshot_preview1.fd_close': () => 8,
 	'wasi_snapshot_preview1.fd_seek': () => 8,
 	'wasi_snapshot_preview1.fd_write': () => 8,
-	'wasi_snapshot_preview1.proc_exit': (code: number) => {
+	'wasi_snapshot_preview1.proc_exit': (code) => {
 		throw new LameRuntimeError(`The reviewed LAME payload exited with code ${code}.`);
 	},
 });

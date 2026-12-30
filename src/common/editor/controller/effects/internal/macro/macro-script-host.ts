@@ -281,8 +281,8 @@ const MUTATORS: Readonly<Record<string, Handler>> = Object.freeze({
 	},
 	'effect.chain': async (runtime, args) => {
 		const steps = asArray(args[0]).map((step) => ({
-			type: String((step as Record<string, unknown>).type ?? ''),
-			params: optionsOf((step as Record<string, unknown>).params),
+			type: String(step.type ?? ''),
+			params: optionsOf(step.params),
 		}));
 		if (!steps.length) throw new RangeError('A macro chain needs at least one effect.');
 		await runtime.runEffectMacro({ name: steps[0].type, effects: steps, focusedTrack: true });

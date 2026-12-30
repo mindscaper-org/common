@@ -79,7 +79,7 @@ function bindResultDataFields(value: unknown): Readonly<{
 		throw new TypeError('A successful linked original bind result is required.');
 	}
 	const record = value as Record<string, unknown>;
-	const output: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+	const output = Object.create(null) as Record<string, unknown>;
 	for (const field of BIND_RESULT_FIELDS) {
 		const descriptor = Object.getOwnPropertyDescriptor(record, field);
 		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
@@ -103,7 +103,7 @@ function closedReferenceRecord(value: unknown): Record<string, unknown> {
 		|| keys.some((key) => typeof key !== 'string' || !REFERENCE_FIELD_SET.has(key))) {
 		throw new TypeError('A linked original transient binding reference contains an unsupported field.');
 	}
-	const output: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+	const output = Object.create(null) as Record<string, unknown>;
 	for (const field of REFERENCE_FIELDS) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, field);
 		if (!isEnumerableDataPropertyDescriptor(descriptor)) {

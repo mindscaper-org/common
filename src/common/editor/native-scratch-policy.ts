@@ -75,7 +75,7 @@ export class NativeScratchPolicyError extends Error {
 
 const { nonNegativeInteger } = createNativeValidators({
 	subject: 'A scratch policy',
-	raise: (message: string): never => {
+	raise: (message): never => {
 		throw new NativeScratchPolicyError(message);
 	},
 });

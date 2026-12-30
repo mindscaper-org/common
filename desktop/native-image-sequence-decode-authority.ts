@@ -295,14 +295,14 @@ export class FramescaperNativeImageSequenceDecodeAuthority {
 		const claimId = opaqueId(this.#options.mintOpaqueId());
 		const outputPath = join(this.#options.root, 'decoded-claims', `${claimId}.rgba-pack`);
 		const planBinding = Object.freeze({
-			dataPlaneVersion: 1 as const, transport: 'message-port' as const,
-			streamId: opaqueId(this.#options.mintOpaqueId()), direction: 'host-to-helper' as const,
+			dataPlaneVersion: 1, transport: 'message-port',
+			streamId: opaqueId(this.#options.mintOpaqueId()), direction: 'host-to-helper',
 			byteLength: planBytes.byteLength, sha256: fingerprint.sha256,
 			maximumChunkBytes: HELPER_DATA_CHUNK_MAXIMUM_BYTES, maximumInFlightChunks: 1,
 		});
 		const outputReservation = Object.freeze({
-			dataPlaneVersion: 1 as const, transport: 'message-port' as const,
-			streamId: opaqueId(this.#options.mintOpaqueId()), direction: 'helper-to-host' as const,
+			dataPlaneVersion: 1, transport: 'message-port',
+			streamId: opaqueId(this.#options.mintOpaqueId()), direction: 'helper-to-host',
 			exactByteLength: outputBytes, maximumByteLength: outputBytes,
 			maximumChunkBytes: HELPER_DATA_CHUNK_MAXIMUM_BYTES, maximumInFlightChunks: 1,
 		});
@@ -312,15 +312,15 @@ export class FramescaperNativeImageSequenceDecodeAuthority {
 		const profile = profileId(admitted.source.extension);
 		const grant = Object.freeze({
 			executable: Object.freeze({
-				role: 'ffmpeg' as const, path: executable.path, bytes: executable.byteLength,
+				role: 'ffmpeg', path: executable.path, bytes: executable.byteLength,
 				sha256: executable.sha256, identity: executable.identity,
 			}),
 			plan: planBinding,
 			sources: Object.freeze([
-				Object.freeze({ type: 'file' as const, role: 'image-sequence-pack' as const,
+				Object.freeze({ type: 'file', role: 'image-sequence-pack',
 					path: admitted.packPath, bytes: admitted.source.sourcePack.byteLength,
 					sha256: admitted.source.sourcePack.sha256, identity: packStat }),
-				Object.freeze({ type: 'file' as const, role: 'image-sequence-inventory' as const,
+				Object.freeze({ type: 'file', role: 'image-sequence-inventory',
 					path: admitted.inventoryPath, bytes: admitted.source.inventory.byteLength,
 					sha256: admitted.source.inventory.sha256, identity: inventoryStat }),
 			]),
@@ -330,7 +330,7 @@ export class FramescaperNativeImageSequenceDecodeAuthority {
 				reservationId: request.requestId, maximumBytes: safeAdd(planBytes.byteLength, outputBytes),
 			}),
 			imageSequence: Object.freeze({
-				kind: 'native-image-sequence-decode-v1' as const, profileId: profile,
+				kind: 'native-image-sequence-decode-v1', profileId: profile,
 				frameRate: admitted.source.frameRate,
 			}),
 		});

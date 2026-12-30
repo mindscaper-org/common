@@ -24,7 +24,7 @@ export interface VideoKeyframedClipState {
 }
 
 const OWNER = createVideoKeyframeStateOwner({
- normalizeEffects: (value: unknown, name: string) => freezeVideoEffects(normalizeVideoEffects(value, name)),
+ normalizeEffects: (value: unknown, name) => freezeVideoEffects(normalizeVideoEffects(value, name)),
  normalizeCurves: normalizeVideoKeyframeCurves, evaluateCurves: evaluateVideoKeyframeCurves,
 });
 export const compileVideoKeyframedClipState = OWNER.compile;

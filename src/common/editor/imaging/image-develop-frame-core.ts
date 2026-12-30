@@ -109,14 +109,14 @@ export async function withImageDevelopFrameCore<Result>(value: unknown,
 	if (serialized.length > maximum || new TextEncoder().encode(serialized).byteLength > maximum) throw new RangeError('Photo proxy settings exceed their byte budget.');
 	const prepared = metadata(() => develop.effects.map(candidate => {
 		const render = policy.prepareResourceStage?.(candidate);
-		if (render !== undefined) return Object.freeze({ kind: 'resource' as const, id: candidate.id, enabled: candidate.enabled, render });
+		if (render !== undefined) return Object.freeze({ kind: 'resource', id: candidate.id, enabled: candidate.enabled, render });
 		const effect = normalizeImageDevelopEffectsV1([candidate])[0];
 		if (effect.enabled && effect.type !== DEHAZE_EFFECT_TYPE_V1 && effect.type !== TEXTURE_EFFECT_TYPE_V1 && effect.type !== GRAIN_EFFECT_TYPE_V1 && effect.type !== NOISE_REDUCTION_EFFECT_TYPE_V1 && effect.type !== POST_CROP_VIGNETTE_EFFECT_TYPE_V1 && effect.type !== CLARITY_EFFECT_TYPE_V1 && effect.type !== DETAIL_SHARPEN_EFFECT_TYPE_V1 && effect.type !== IMAGE_GEOMETRY_VIDEO_EFFECT_TYPE_V1 && effect.type !== CHROMA_DEVELOP_EFFECT_TYPE_V1
 			&& effect.type !== BLACK_WHITE_MIX_EFFECT_TYPE_V1 && effect.type !== HSL_MIXER_EFFECT_TYPE_V1 && effect.type !== COLOR_WHEELS_EFFECT_TYPE_V1
 			&& !isGlobalDevelopEffectTypeV1(effect.type) && !isCurvesEffectTypeV1(effect.type)) {
 			throw new RangeError(`Unsupported photo proxy effect: ${effect.type}.`);
 		}
-		return Object.freeze({ kind: 'legacy' as const, effect });
+		return Object.freeze({ kind: 'legacy', effect });
 	}));
 	const rawValue = metadata(() => field(input, 'frame', 'photo develop proxy'));
 	let raw = usesOriginalStage ? undefined : record(rawValue, 'photo proxy source', ['descriptor', 'pixels']);
@@ -150,7 +150,7 @@ export async function withImageDevelopFrameCore<Result>(value: unknown,
 		// The callback copies exactly one F while the repair owner is live (4F+S).
 		// Its awaited retirement precedes adoption; there is no ordinary recopy or
 		// selected brush scope overlapping the original/scratch/kernel output.
-		let current: ImageDevelopFramePixels = originalStage && owner && originalSource
+		let current = originalStage && owner && originalSource
 			? await owner.stage(accept => originalStage(originalSource, signal, accept))
 			: Object.freeze({ descriptor: source.descriptor, pixels: owner ? owner.copy(new Uint8Array(source.pixels.buffer, source.pixels.byteOffset, source.pixels.byteLength)) : new Uint8Array(source.pixels) });
 		let owned = owner ? owner.buffer(current.pixels) : current.pixels.buffer;

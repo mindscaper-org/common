@@ -248,7 +248,7 @@ function resolveAudioSource(
 	sourceId: string,
 ): ControllerSource {
 	const added = additions.get(sourceId);
-	const inventory: readonly ControllerSourceInventory[] = added
+	const inventory = added
 		? [added as ControllerSourceInventory]
 		: project.sources;
 	const source = findControllerSource({ sources: inventory }, sourceId);

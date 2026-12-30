@@ -144,7 +144,7 @@ const FORMAT_MIME_TYPES = Object.freeze({
 const { nonNegativeInteger, plainRecord: record } = createNativeValidators({
 	subject: 'Video export graph plan',
 	requirePlainPrototype: true,
-	raise: (message: string): never => nativeMediaPlanViolation('malformed', message),
+	raise: (message): never => nativeMediaPlanViolation('malformed', message),
 });
 
 /** Admit an independently parsed static composition plan. */

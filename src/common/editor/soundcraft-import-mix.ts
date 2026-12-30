@@ -7,7 +7,7 @@ import { timelineImportIssue, type TimelineInterchangeAutomation, type TimelineI
 export function soundcraftClipEnvelope(clip: Readonly<Record<string, unknown>>, issues: TimelineInterchangeDocument['issues'][number][]) {
 	let clamped = false;
 	const result = interchangeClipEnvelope(dawArray(clip.gain_env ?? []).map(value => {
-		const pair = dawArray(value); return { frame: dawInteger(pair[0], 'clip envelope frame'), value: dawNumber(pair[1], 0), interpolation: 'linear' as const };
+		const pair = dawArray(value); return { frame: dawInteger(pair[0], 'clip envelope frame'), value: dawNumber(pair[1], 0), interpolation: 'linear' };
 	}), dawInteger(clip.length, 'clip length', 1), value => 10 ** (value / 20), {
 		onClamped: () => { clamped = true; },
 		onCapacity: () => { issues.push(timelineImportIssue('soundcraft', 'envelope-capacity-omitted', 'A clip envelope exceeded the project point limit. Its audio cut and static gain are retained.')); },
@@ -56,7 +56,7 @@ export function soundcraftMixStrip(track: Readonly<Record<string, unknown>>, iss
 		}
 		if (!parameter) { issues.push(timelineImportIssue('soundcraft', 'automation-target-unavailable', 'Per-channel pan, send-pan/mute and foreign effect automation are retained with the source strip state but cannot run in this mix model.')); continue; }
 		automation.push({ parameter, unit, points: dawArray(lane.points).map(value => {
-			const point = dawRecord(value); return { frame: dawInteger(point.at, 'automation position'), value: dawNumber(point.value, 0), interpolation: parameter === 'mute' ? 'hold' as const : 'linear' as const };
+			const point = dawRecord(value); return { frame: dawInteger(point.at, 'automation position'), value: dawNumber(point.value, 0), interpolation: parameter === 'mute' ? 'hold' : 'linear' };
 		}) });
 	}
 	if (trimDb !== 0) {

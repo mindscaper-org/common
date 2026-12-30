@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import type { FrameCanonicalRateStretchPlan } from '../../../../frame-canonical-rate-stretch-domain.ts'; import { setLocalizedStatus } from '../../../../../i18n/presentation-message.ts';
+import { setLocalizedStatus } from '../../../../../i18n/presentation-message.ts';
 import { formatPlaybackRate } from '../../../shared/app-helpers.ts';
 import type { VideoRateStretchResultReporter } from './video-rate-stretch-service.ts';
 
@@ -21,7 +21,7 @@ export interface VideoRateStretchFeedbackDependencies {
 export function createVideoRateStretchResultReporter(
 	dependencies: VideoRateStretchFeedbackDependencies,
 ): VideoRateStretchResultReporter {
-	return (plan: FrameCanonicalRateStretchPlan): void => {
+	return (plan): void => {
 		if (plan.kind === 'noop') {
 			setLocalizedStatus(dependencies.setStatus, dependencies.copy, "noRateStretchAvailable", undefined, 'info');
 			return;

@@ -182,8 +182,8 @@ function adaptPreview(
 	return Object.freeze({
 		...preview,
 		slipSlideMode: mode,
-		...(preview.changeKind === 'source-slip' && { sourceSlipPreview: true as const }),
-		...(!!(kind === 'audio' && sourceChanging) && { waveformPreviewKind: 'trim' as const }),
+		...(preview.changeKind === 'source-slip' && { sourceSlipPreview: true }),
+		...(!!(kind === 'audio' && sourceChanging) && { waveformPreviewKind: 'trim' }),
 	});
 }
 

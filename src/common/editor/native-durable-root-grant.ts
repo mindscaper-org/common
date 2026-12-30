@@ -73,7 +73,7 @@ const MAXIMUM_PATH_LENGTH = 4_096;
 
 const { nonNegativeInteger, pattern } = createNativeValidators({
 	subject: 'A durable root grant',
-	raise: (message: string): never => {
+	raise: (message): never => {
 		throw new DurableRootGrantError(message);
 	},
 });

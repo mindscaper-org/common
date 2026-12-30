@@ -151,7 +151,7 @@ export async function withDecodedImageHdrOriginalV1<Result>(value: unknown,
 			const result = await consume(Object.freeze({ frame, provenance: parsed.provenance, pixelsSha256: parsed.pixelsSha256, metadataSha256: parsed.metadataSha256 }));
 			check(); outcome = { value: result };
 		} catch (error) { outcome = { error }; }
-		const failures: unknown[] = 'error' in outcome ? [outcome.error] : [];
+		const failures = 'error' in outcome ? [outcome.error] : [];
 		try { await verifyDecoded(backing, prepared.decodedBytes, parsed.pixelsSha256, signal); }
 		catch (error) { if (!failures.some(reason => Object.is(reason, error))) failures.push(error); }
 		if (failures.length === 1) throw failures[0];

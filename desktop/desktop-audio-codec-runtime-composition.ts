@@ -423,8 +423,8 @@ function fixedFfmpegContract(
 	const contract: ExternalFfmpegAudioOperationContract<DesktopAudioCodecRequest> = {
 		admitOperation(value: unknown) {
 			return value === request
-				? Object.freeze({ status: 'admitted' as const, operation: request })
-				: Object.freeze({ status: 'rejected' as const });
+				? Object.freeze({ status: 'admitted', operation: request })
+				: Object.freeze({ status: 'rejected' });
 		},
 		maximumOutputBytes(operation: DesktopAudioCodecRequest) {
 			if (operation !== request) throw new TypeError('The fixed FFmpeg request changed.');

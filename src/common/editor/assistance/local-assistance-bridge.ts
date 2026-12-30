@@ -189,7 +189,7 @@ export function resolveLocalAssistanceBridge(value: unknown): LocalAssistanceBri
 		async createJob() {
 			const record = exactRecord(await invoke('createJob'), ['contractVersion', 'jobId'], 'job');
 			contract(record);
-			return Object.freeze({ contractVersion: 1 as const, jobId: jobId(record.jobId) });
+			return Object.freeze({ contractVersion: 1, jobId: jobId(record.jobId) });
 		},
 		async stageInput(value: Parameters<LocalAssistanceBridge['stageInput']>[0]) {
 			try {
@@ -234,7 +234,7 @@ export function resolveLocalAssistanceBridge(value: unknown): LocalAssistanceBri
 				|| (record.outcome !== 'cancelled' && record.outcome !== 'not-active')) {
 				throw new TypeError('The assistance cancellation is not correlated.');
 			}
-			return Object.freeze({ contractVersion: 1 as const, jobId: expectedJobId,
+			return Object.freeze({ contractVersion: 1, jobId: expectedJobId,
 				outcome: record.outcome });
 		},
 		async readOutput(value: Parameters<LocalAssistanceBridge['readOutput']>[0]) {

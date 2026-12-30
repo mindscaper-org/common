@@ -75,7 +75,7 @@ const { digest, exactKeys, pattern, plainRecord: record } = createNativeValidato
 	subject: 'An OFX V26 effect state',
 	article: 'An',
 	requirePlainPrototype: true,
-	raise: (message: string): never => { throw new OfxEffectStateV26Error(message); },
+	raise: (message): never => { throw new OfxEffectStateV26Error(message); },
 });
 
 export function assertOfxEffectStateV26(value: unknown): asserts value is OfxEffectStateV26 {

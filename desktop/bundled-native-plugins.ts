@@ -39,14 +39,14 @@ export function bundledNativePlugins(target: string): readonly BundledNativePlug
 	if (!architecture) throw new TypeError('Unsupported bundled plug-in target.');
 	const extension = target.startsWith('linux-') ? '.so' : target.startsWith('win-') ? '.vst3' : '';
 	return Object.freeze([
-		Object.freeze({ id: 'juce-effects', name: 'Soundscaper JUCE effects', format: 'clap' as const, classification: 'effect' as const,
+		Object.freeze({ id: 'juce-effects', name: 'Soundscaper JUCE effects', format: 'clap', classification: 'effect',
 			bundlePath: 'effects/soundscaper_juce_effects.clap', binaryPath: 'effects/soundscaper_juce_effects.clap' }),
-		Object.freeze({ id: 'orbit-amp', name: 'OrbitAmp', format: 'vst3' as const, classification: 'effect' as const,
+		Object.freeze({ id: 'orbit-amp', name: 'OrbitAmp', format: 'vst3', classification: 'effect',
 			bundlePath: BUNDLED_ORBITAMP_PATH, binaryPath: `${BUNDLED_ORBITAMP_PATH}/Contents/${architecture}/OrbitAmp${extension}` }),
 		...['Surge XT', 'Dexed'].map(name => {
 			const bundlePath = `instruments/${name}.vst3`;
-			return Object.freeze({ id: name === 'Dexed' ? 'dexed' : 'surge-xt', name, format: 'vst3' as const,
-				classification: 'instrument' as const, bundlePath, binaryPath: `${bundlePath}/Contents/${architecture}/${name}${extension}` });
+			return Object.freeze({ id: name === 'Dexed' ? 'dexed' : 'surge-xt', name, format: 'vst3',
+				classification: 'instrument', bundlePath, binaryPath: `${bundlePath}/Contents/${architecture}/${name}${extension}` });
 		}),
 	]);
 }

@@ -21,7 +21,7 @@ export function prepareLinearLensDistortionV1(amountValue: unknown, descriptorVa
 	limits: PixelFrameLimitsV1): Readonly<PreparedLinearLensDistortionV1> {
 	const descriptor = captureLinearKernelDescriptorV1(descriptorValue), output = planPixelFrameV1(descriptor, limits);
 	const mapping = planImageLensDistortionV1(amountValue, descriptor.width, descriptor.height);
-	const plan = Object.freeze({ descriptor, sampleCount: output.sampleCount, byteLength: output.byteLength, scratchBytes: 0 as const, neutral: mapping.neutral });
+	const plan = Object.freeze({ descriptor, sampleCount: output.sampleCount, byteLength: output.byteLength, scratchBytes: 0, neutral: mapping.neutral });
 	PLANS.set(plan, Object.freeze({ descriptor, mapping })); return plan;
 }
 

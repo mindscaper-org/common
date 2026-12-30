@@ -34,7 +34,7 @@ export function applyAutomation(events: readonly DawprojectAutomationEvent[], bu
 				data: { parameterId: event.parameterId }, message: 'Automation targets an unavailable parameter; its original points are retained with the imported effect where present.' });
 			continue;
 		}
-		const address: ParameterAddress = target.address ?? { kind: 'strip', strip: target.kind === 'master' ? { kind: 'master' }
+		const address = target.address ?? { kind: 'strip', strip: target.kind === 'master' ? { kind: 'master' }
 			: { kind: target.kind === 'track' ? 'track' : 'mixer-node', id: target.id! },
 			parameterId: target.parameter === 'volume' ? 'gain' : target.parameter as 'pan' | 'mute' };
 		const unit = event.unit ?? target.unit;

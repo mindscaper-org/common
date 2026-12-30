@@ -25,7 +25,7 @@ export class LinearDevelopOwnerV1 {
 	async run<Result>(work: () => Result | Promise<Result>): Promise<Result> {
 		let outcome: { value: Result } | { error: unknown };
 		try { outcome = { value: await work() }; } catch (error) { outcome = { error }; }
-		const failures: unknown[] = 'error' in outcome ? [outcome.error] : [];
+		const failures = 'error' in outcome ? [outcome.error] : [];
 		for (const buffer of this.#backings.keys()) try { this.retire(buffer); } catch (error) { if (!failures.some(reason => Object.is(reason, error))) failures.push(error); }
 		if (failures.length === 1) throw failures[0];
 		if (failures.length > 1) throw new AggregateError(failures, 'Current linear operation and physical retirement failed.', { cause: failures[0] });

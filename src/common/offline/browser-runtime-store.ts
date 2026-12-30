@@ -72,7 +72,7 @@ export function createBrowserFfmpegRuntimeStore(
 		|| typeof candidateCacheStorage.delete !== 'function' || typeof candidateCacheStorage.keys !== 'function') {
 		throw new Error('Browser CacheStorage is unavailable.');
 	}
-	const cacheStorage: RuntimeCacheStorage = candidateCacheStorage;
+	const cacheStorage = candidateCacheStorage;
 	const candidateLockManager = options.lockManager ?? globalThis.navigator?.locks;
 	if (!candidateLockManager || typeof candidateLockManager.request !== 'function') {
 		throw new Error('Browser Web Locks are unavailable.');
@@ -201,7 +201,7 @@ export function createBrowserFfmpegRuntimeStore(
 							const retainedPrevious = reusableActive ? previous : active;
 							if (!reusableActive) {
 								await writeState(cacheStorage, stateKey, Object.freeze({
-									schemaVersion: 1 as const,
+									schemaVersion: 1,
 									active: release,
 									previous: retainedPrevious,
 								}));
@@ -227,7 +227,7 @@ export function createBrowserFfmpegRuntimeStore(
 							}
 							if (!(await isComplete(release, finalCache))) throw new Error('Runtime cache verification failed before commit.');
 							await writeState(cacheStorage, stateKey, Object.freeze({
-								schemaVersion: 1 as const,
+								schemaVersion: 1,
 								active: release,
 								previous: prior,
 							}));

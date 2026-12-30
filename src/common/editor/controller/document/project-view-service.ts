@@ -101,7 +101,7 @@ export function createProjectViewService<
 
 	function setAllTracksView(view: unknown): Project | ProjectTimelineView | null | unknown {
 		dependencies.lifetime.assertActive();
-		const displayMode: ProjectTimelineView = isTrackDisplayMode(view) ? view : 'waveform';
+		const displayMode = isTrackDisplayMode(view) ? view : 'waveform';
 		const project = dependencies.getProject();
 		if (!project) return setTimelineView(displayMode);
 		if (dependencies.editingBlocked()) return null;

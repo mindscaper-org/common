@@ -62,7 +62,7 @@ export function deliveryBatchTargetOptions(
 	input: DeliveryBatchTargetInput,
 	copy: DeliveryBatchTargetCopy,
 ): readonly DeliveryBatchTargetOption[] {
-	const options: DeliveryBatchTargetOption[] = [
+	const options = [
 		option('project', copy.entireProject, { kind: 'project' }, true, null),
 		option('selection', copy.currentSelection, { kind: 'selection' },
 			input.hasSelection, input.hasSelection ? null : copy.noSelection),

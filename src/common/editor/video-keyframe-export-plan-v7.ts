@@ -212,7 +212,7 @@ export function createVideoKeyframeExportPlanV7(
 	const inputs: VideoKeyframeExportPlanInputV7[] = activeSourceIds.map((sourceId, inputIndex) => {
 		const source = sourceById.get(sourceId);
 		if (!source) throw new ReferenceError(`Active video source ${sourceId} is not canonical.`);
-		return Object.freeze({ kind: 'video-source' as const, inputIndex, ...source });
+		return Object.freeze({ kind: 'video-source', inputIndex, ...source });
 	});
 	if (includeAudio) {
 		const fileName = audioFileName(

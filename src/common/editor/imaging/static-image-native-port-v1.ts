@@ -34,7 +34,7 @@ export function createStaticImageNativePortV1(admission: StaticImageSourceAdmiss
 			if (field('width') !== width || field('height') !== height) throw new RangeError('Oriented photo dimensions disagree with its source header.');
 			const runtimeVersion = field('runtimeVersion');
 			if (!isNonEmptyString(runtimeVersion) || runtimeVersion.length > 128) throw new TypeError('Photo decoder requires a bounded runtime version.');
-			return Object.freeze({ metadata: Object.freeze({ width, height, frameCount: 1, topology: 'single' as const, runtimeVersion }),
+			return Object.freeze({ metadata: Object.freeze({ width, height, frameCount: 1, topology: 'single', runtimeVersion }),
 				async decodeFrame(frameIndex: number, frameSignal?: AbortSignal) {
 					if (closed) throw new Error('Photo decoder session is closed.');
 					if (frameIndex !== 0) throw new RangeError('A static photo has one frame.');

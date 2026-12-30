@@ -108,7 +108,7 @@ export class DawprojectMediaRegistry {
 			path: external ? `offline-${path}` : path,
 			sourceId,
 			kind,
-			...(!!external && { external: true as const }),
+			...(!!external && { external: true }),
 		});
 		this.#entries.set(sourceId, entry);
 		return entry;

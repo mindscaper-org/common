@@ -16,7 +16,6 @@
 import { describeModelAvailability, validateLocalModelCatalog } from './local-model-catalog.ts';
 import type {
 	LocalModelAvailability,
-	LocalModelCatalog,
 	LocalModelCatalogEntry,
 } from './local-model-catalog.ts';
 import { LocalModelCapacity } from './local-model-capacity.ts';
@@ -166,7 +165,7 @@ function currentInstallation(
  * startup rather than when a user first tries to install something.
  */
 export function createAssistanceService(options: AssistanceServiceOptions) {
-	const catalog: LocalModelCatalog = validateLocalModelCatalog(options.catalog, {
+	const catalog = validateLocalModelCatalog(options.catalog, {
 		licensingEvidence: options.licensingEvidence,
 		refusedIds: options.refusedIds,
 	});

@@ -427,7 +427,7 @@ export function createRecordingRoutingService<
 		}
 		for (const source of state.recordingPoolSources) {
 			if (source.kind !== 'device' || !source.deviceId) continue;
-			const existing: RecordingRoutingDeviceRow = rows.get(source.deviceId) || { deviceId: source.deviceId, label: '' };
+			const existing = rows.get(source.deviceId) || { deviceId: source.deviceId, label: '' };
 			const channelCount = source.deviceId.startsWith('native:') && existing.channels?.length ? existing.channels.length : source.channelCount;
 				rows.set(source.deviceId, { ...existing, channelCount });
 		}

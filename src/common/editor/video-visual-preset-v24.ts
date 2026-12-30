@@ -35,8 +35,8 @@ export function normalizeVideoVisualPresetV1(value: unknown): VideoVisualPresetV
 		throw new RangeError('A video visual preset modelKind is unsupported.');
 	}
 	return Object.freeze({
-		schemaVersion: 1 as const,
-		kind: 'video-preset' as const,
+		schemaVersion: 1,
+		kind: 'video-preset',
 		id: stableId(field(record, 'id'), 'video visual preset.id'),
 		name: safeName(field(record, 'name')),
 		modelKind,

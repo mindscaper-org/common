@@ -415,7 +415,7 @@ export function createTakeCycleRoutedCaptureService(
 		assertCaptureCurrent(capture);
 		const finalized = new Map(finalization?.lanes.map((lane) => [lane.laneId, lane]) ?? []);
 		const result = Object.freeze({
-			kind: 'take-cycle-routed-capture-result' as const,
+			kind: 'take-cycle-routed-capture-result',
 			projectId: capture.projectId,
 			publicationGeneration: capture.publicationGeneration,
 			lanes: Object.freeze(capture.lanes.map((lane): TakeCycleRoutedLaneResult => {

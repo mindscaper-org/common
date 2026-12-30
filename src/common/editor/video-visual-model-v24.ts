@@ -188,8 +188,8 @@ const COLOR = /^#[a-f0-9]{8}$/u;
 export function normalizeVideoStillSourceV1(value: unknown): VideoStillSourceV1 {
 	const record = exact(value, 'video still source', STILL_SOURCE_FIELDS, 1, 'still');
 	return Object.freeze({
-		schemaVersion: 1 as const,
-		kind: 'still' as const,
+		schemaVersion: 1,
+		kind: 'still',
 		id: stableId(field(record, 'id', 'video still source'), 'video still source.id'),
 		name: safeText(field(record, 'name', 'video still source'), 'video still source.name', 512, false),
 		mimeType: imageMime(field(record, 'mimeType', 'video still source'), 'video still source'),
@@ -205,8 +205,8 @@ export function normalizeVideoStillClipV1(value: unknown): VideoStillClipV1 {
 	const record = exact(value, 'video still clip', STILL_CLIP_FIELDS, 1, 'still');
 	const range = timelineRange(record, 'video still clip');
 	return Object.freeze({
-		schemaVersion: 1 as const,
-		kind: 'still' as const,
+		schemaVersion: 1,
+		kind: 'still',
 		id: stableId(field(record, 'id', 'video still clip'), 'video still clip.id'),
 		sourceId: stableId(field(record, 'sourceId', 'video still clip'), 'video still clip.sourceId'),
 		sequenceId: stableId(field(record, 'sequenceId', 'video still clip'), 'video still clip.sequenceId'),
@@ -217,8 +217,8 @@ export function normalizeVideoStillClipV1(value: unknown): VideoStillClipV1 {
 export function normalizeVideoGeneratorSourceV1(value: unknown): VideoGeneratorSourceV1 {
 	const record = exact(value, 'video generator source', GENERATOR_SOURCE_FIELDS, 1, 'generator');
 	return Object.freeze({
-		schemaVersion: 1 as const,
-		kind: 'generator' as const,
+		schemaVersion: 1,
+		kind: 'generator',
 		id: stableId(field(record, 'id', 'video generator source'), 'video generator source.id'),
 		name: safeText(field(record, 'name', 'video generator source'), 'video generator source.name', 512, false),
 		width: dimension(field(record, 'width', 'video generator source'), 'video generator source.width'),
@@ -236,8 +236,8 @@ export function normalizeVideoGeneratorClipV1(value: unknown): VideoGeneratorCli
 	const sourceFrameCount = boundedPositiveInteger(field(record, 'sourceFrameCount', 'video generator clip'), VIDEO_VISUAL_MODEL_LIMITS_V1.maximumFrameCount, 'video generator clip.sourceFrameCount');
 	if (!Number.isSafeInteger(sourceInFrame + sourceFrameCount)) throw new RangeError('The video generator clip source range must end at a safe integer.');
 	return Object.freeze({
-		schemaVersion: 1 as const,
-		kind: 'generator' as const,
+		schemaVersion: 1,
+		kind: 'generator',
 		id: stableId(field(record, 'id', 'video generator clip'), 'video generator clip.id'),
 		sourceId: stableId(field(record, 'sourceId', 'video generator clip'), 'video generator clip.sourceId'),
 		sequenceId: stableId(field(record, 'sequenceId', 'video generator clip'), 'video generator clip.sequenceId'),
@@ -250,8 +250,8 @@ export function normalizeVideoGeneratorClipV1(value: unknown): VideoGeneratorCli
 export function normalizeVideoAdjustmentLayerV1(value: unknown): VideoAdjustmentLayerV1 {
 	const record = exact(value, 'video adjustment layer', ADJUSTMENT_FIELDS, 1, 'adjustment-layer');
 	return Object.freeze({
-		schemaVersion: 1 as const,
-		kind: 'adjustment-layer' as const,
+		schemaVersion: 1,
+		kind: 'adjustment-layer',
 		id: stableId(field(record, 'id', 'video adjustment layer'), 'video adjustment layer.id'),
 		sequenceId: stableId(field(record, 'sequenceId', 'video adjustment layer'), 'video adjustment layer.sequenceId'),
 		...timelineRange(record, 'video adjustment layer'),
@@ -295,7 +295,7 @@ function shapeDocument(value: unknown): VideoGeneratorShapeDocumentV1 {
 	const strokeColor = optionalColor(field(record, 'strokeColor', 'video shape generator'), 'video shape generator.strokeColor');
 	if (fillColor === null && strokeColor === null) throw new RangeError('A video shape requires a fill or stroke color.');
 	return Object.freeze({
-		kind: 'shape' as const,
+		kind: 'shape',
 		shape: oneOf(field(record, 'shape', 'video shape generator'), ['rectangle', 'ellipse', 'line'] as const, 'video shape generator.shape'),
 		fillColor,
 		strokeColor,
@@ -305,14 +305,14 @@ function shapeDocument(value: unknown): VideoGeneratorShapeDocumentV1 {
 
 function solidDocument(value: unknown): VideoGeneratorSolidDocumentV1 {
 	const record = readClosedDomainRecord(value, 'video solid generator', SOLID_FIELDS);
-	return Object.freeze({ kind: 'solid' as const, color: color(field(record, 'color', 'video solid generator'), 'video solid generator.color') });
+	return Object.freeze({ kind: 'solid', color: color(field(record, 'color', 'video solid generator'), 'video solid generator.color') });
 }
 
 function testImageDocument(value: unknown): VideoGeneratorTestImageDocumentV1 {
 	const name = 'video test image generator';
 	const record = readClosedDomainRecord(value, name, TEST_IMAGE_FIELDS);
 	return Object.freeze({
-		kind: 'test-image' as const,
+		kind: 'test-image',
 		pattern: oneOf(field(record, 'pattern', name),
 			['color-bars', 'grayscale-ramp', 'alignment-grid'] as const, `${name}.pattern`),
 	});
@@ -327,7 +327,7 @@ function noiseDocument(value: unknown): VideoGeneratorNoiseDocumentV1 {
 		throw new RangeError(`${name}.seed must be an unsigned 32-bit integer.`);
 	}
 	return Object.freeze({
-		kind: 'noise' as const,
+		kind: 'noise',
 		mode: oneOf(field(record, 'mode', name), ['monochrome', 'color'] as const, `${name}.mode`),
 		grainSize: boundedPositiveInteger(field(record, 'grainSize', name), 64, `${name}.grainSize`),
 		seed: seed as number,
@@ -338,7 +338,7 @@ function soundVisualizerDocument(value: unknown): VideoGeneratorSoundVisualizerD
 	const name = 'video sound visualizer generator';
 	const record = readClosedDomainRecord(value, name, SOUND_VISUALIZER_FIELDS);
 	return Object.freeze({
-		kind: 'sound-visualizer' as const,
+		kind: 'sound-visualizer',
 		mode: oneOf(field(record, 'mode', name), ['waveform', 'spectrum'] as const, `${name}.mode`),
 		sourceIds: idCollection(field(record, 'sourceIds', name), `${name}.sourceIds`, 0, 64),
 		windowSeconds: boundedFinite(field(record, 'windowSeconds', name), 0.01, 10, `${name}.windowSeconds`),
@@ -361,7 +361,7 @@ function externalDocument(value: unknown): VideoExternalGeneratorDocumentV1 {
 	});
 	inputs.sort((left, right) => compareText(left.name, right.name));
 	return Object.freeze({
-		kind: 'external-generator' as const,
+		kind: 'external-generator',
 		bindingId: stableId(field(record, 'bindingId', 'external video generator'), 'external video generator.bindingId'),
 		inputs: Object.freeze(inputs),
 	});

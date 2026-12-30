@@ -192,7 +192,7 @@ export function buildDawprojectProject(document: DawprojectDocument, options: Da
 		}),
 		media: Object.freeze(media),
 		midiSources,
-		report: Object.freeze({ ...sealed, direction: 'import' as const }),
+		report: Object.freeze({ ...sealed, direction: 'import' }),
 	});
 }
 

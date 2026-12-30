@@ -128,9 +128,9 @@ export function addDeliveryReportItem(
 export function sealDeliveryReport(report: Draft): DeliveryReport {
 	if (!report?.draft) throw new TypeError('A delivery report draft is required.');
 	return Object.freeze({
-		schemaVersion: 1 as const,
-		format: 'delivery' as const,
-		direction: 'export' as const,
+		schemaVersion: 1,
+		format: 'delivery',
+		direction: 'export',
 		subject: report.subject,
 		items: Object.freeze([...report.items]),
 		counts: Object.freeze({ ...report.counts }),

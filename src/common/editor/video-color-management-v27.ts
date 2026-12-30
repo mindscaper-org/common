@@ -90,23 +90,23 @@ export function defaultVideoSourceColorInterpretationV1(
 ): VideoSourceColorInterpretationV1 {
 	const id = stableId(sourceId, 'color source ID');
 	return kind === 'still' ? Object.freeze({
-		schemaVersion: 1 as const,
+		schemaVersion: 1,
 		sourceId: id,
-		sourceKind: 'still' as const,
-		primaries: 'srgb' as const,
-		transfer: 'srgb' as const,
-		matrix: 'rgb' as const,
-		range: 'full' as const,
-		provenance: 'default-still-srgb-full' as const,
+		sourceKind: 'still',
+		primaries: 'srgb',
+		transfer: 'srgb',
+		matrix: 'rgb',
+		range: 'full',
+		provenance: 'default-still-srgb-full',
 	}) : Object.freeze({
-		schemaVersion: 1 as const,
+		schemaVersion: 1,
 		sourceId: id,
-		sourceKind: 'video' as const,
-		primaries: 'bt709' as const,
-		transfer: 'bt709' as const,
-		matrix: 'bt709' as const,
-		range: 'limited' as const,
-		provenance: 'default-video-bt709-limited' as const,
+		sourceKind: 'video',
+		primaries: 'bt709',
+		transfer: 'bt709',
+		matrix: 'bt709',
+		range: 'limited',
+		provenance: 'default-video-bt709-limited',
 	});
 }
 
@@ -114,7 +114,7 @@ export function normalizeVideoColorContextV1(value: unknown): VideoColorContextV
 	const record = readClosedDomainRecord(value, 'video color context', CONTEXT_FIELDS);
 	exact(field(record, 'schemaVersion', 'video color context'), 1, 'video color context schema');
 	return Object.freeze({
-		schemaVersion: 1 as const,
+		schemaVersion: 1,
 		sequenceId: stableId(field(record, 'sequenceId', 'video color context'), 'color sequence ID'),
 		workingSpace: exact(field(record, 'workingSpace', 'video color context'), 'linear-rec709-d65', 'working space'),
 		outputSpace: oneOf(field(record, 'outputSpace', 'video color context'), ['srgb', 'rec709'] as const, 'color output space'),
@@ -131,7 +131,7 @@ export function normalizeVideoSourceColorInterpretationV1(
 	exact(field(record, 'schemaVersion', name), 1, `${name} schema`);
 	const sourceKind = oneOf(field(record, 'sourceKind', name), ['still', 'video'] as const, 'color source kind');
 	const result = Object.freeze({
-		schemaVersion: 1 as const,
+		schemaVersion: 1,
 		sourceId: stableId(field(record, 'sourceId', name), 'color source ID'),
 		sourceKind,
 		primaries: oneOf(field(record, 'primaries', name), ['srgb', 'bt709', 'display-p3', 'bt2020', 'unknown'] as const, 'color primaries'),
@@ -152,7 +152,7 @@ export function normalizeVideoColorGradeV1(value: unknown = defaultGrade()): Vid
 	const record = readClosedDomainRecord(value, name, GRADE_FIELDS);
 	exact(field(record, 'schemaVersion', name), 1, `${name} schema`);
 	return Object.freeze({
-		schemaVersion: 1 as const,
+		schemaVersion: 1,
 		exposureStops: bounded(field(record, 'exposureStops', name), -12, 12, 'grade exposure'),
 		contrast: bounded(field(record, 'contrast', name), 0, 4, 'grade contrast'),
 		pivot: bounded(field(record, 'pivot', name), 0, 1, 'grade pivot'),

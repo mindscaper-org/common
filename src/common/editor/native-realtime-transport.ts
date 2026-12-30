@@ -222,7 +222,7 @@ function createCloseLifecycle(generation: number, onClose: ((event: NativeRealti
 }
 
 function closeMessage(generation: number, reason: NativeRealtimeCloseReason): NativeRealtimeCloseMessage {
-	return Object.freeze({ protocolVersion: NATIVE_REALTIME_PROTOCOL_VERSION, kind: 'close' as const, generation, reason });
+	return Object.freeze({ protocolVersion: NATIVE_REALTIME_PROTOCOL_VERSION, kind: 'close', generation, reason });
 }
 
 export interface NativeRealtimeSenderOptions {
@@ -272,7 +272,7 @@ export function createNativeRealtimeSender(options: NativeRealtimeSenderOptions)
 		get lastError(): NativeRealtimeProtocolError | null { return lastError; },
 		openMessage(): NativeRealtimeOpenMessage {
 			return Object.freeze({
-				protocolVersion: NATIVE_REALTIME_PROTOCOL_VERSION, kind: 'open' as const, generation, startFrame,
+				protocolVersion: NATIVE_REALTIME_PROTOCOL_VERSION, kind: 'open', generation, startFrame,
 				channelCount: pool.channelCount, frameCount: pool.frameCount, queueCapacity,
 			});
 		},
@@ -391,7 +391,7 @@ export function createNativeRealtimeReceiver(options: NativeRealtimeReceiverOpti
 		returned.add(packet);
 		return Object.freeze({
 			message: Object.freeze({
-				protocolVersion: NATIVE_REALTIME_PROTOCOL_VERSION, kind: 'return' as const, generation: packet.generation,
+				protocolVersion: NATIVE_REALTIME_PROTOCOL_VERSION, kind: 'return', generation: packet.generation,
 				packetId: packet.packetId, sequence: packet.sequence, channels: packet.channels,
 			}),
 			transfer: transferListForNativeRealtimeChannels(packet.channels),

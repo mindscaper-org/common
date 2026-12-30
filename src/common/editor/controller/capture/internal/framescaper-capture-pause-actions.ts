@@ -38,7 +38,7 @@ export function createFramescaperCapturePauseActions(dependencies: PauseDependen
 			const clock = dependencies.clock();
 			if (!clock) throw new Error('Capture clock is unavailable.');
 			let excludedPauseUs: number | undefined;
-			let journalWrite: Promise<void> = Promise.resolve();
+			let journalWrite = Promise.resolve();
 			if (action === 'pause') clock.pause(dependencies.now());
 			else {
 				const session = dependencies.session();

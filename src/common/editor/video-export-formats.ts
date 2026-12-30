@@ -5,10 +5,10 @@ import { LEGACY_VIDEO_DELIVERIES } from './wmv/legacy-video-delivery.ts';
 
 function wmvFormat<Id extends WmvExportFormat, Codec extends 'wmv1' | 'wmv2'>(id: Id, videoCodec: Codec, label: string) {
 	return Object.freeze({
-		id, label, extension: 'wmv' as const, mimeType: WMV_MIME_TYPE, container: 'asf' as const,
+		id, label, extension: 'wmv', mimeType: WMV_MIME_TYPE, container: 'asf',
 		productIds: Object.freeze(['framescaper']), bundled: true,
-		videoCodec, videoEncoder: videoCodec, audioCodec: 'wmav2' as const, audioEncoder: 'wmav2' as const,
-		subtitleCodec: null, pixelFormat: 'yuv420p' as const,
+		videoCodec, videoEncoder: videoCodec, audioCodec: 'wmav2', audioEncoder: 'wmav2',
+		subtitleCodec: null, pixelFormat: 'yuv420p',
 		requiredEncoders: Object.freeze([videoCodec, 'wmav2']), requiredMuxers: Object.freeze(['asf']),
 	});
 }

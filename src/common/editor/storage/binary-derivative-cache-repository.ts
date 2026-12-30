@@ -218,7 +218,7 @@ export class BinaryDerivativeCacheRepositoryV1 implements BinaryDerivativeCacheP
 
 async function readInventory(store: IDBObjectStore, profile: BinaryDerivativeCacheProfileV1, admission: MediaAssetWriteAdmission): Promise<BinaryDerivativeCacheRecordV1[]> {
 	const records: BinaryDerivativeCacheRecordV1[] = [];
-	let after: string = profile.keyPrefix;
+	let after = profile.keyPrefix;
 	while (records.length <= 1_024) {
 		admission.throwIfCancelled();
 		const page = await readCursorPage(store, { afterPrimaryKey: after, maximumPrimaryKey: `${profile.keyPrefix}\uffff`, limit: Math.min(64, 1_025 - records.length),

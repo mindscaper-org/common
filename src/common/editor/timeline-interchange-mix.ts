@@ -30,7 +30,7 @@ export function timelineInterchangeMix(document: TimelineInterchangeDocument, tr
 	const audioTracks = tracks.filter(track => track.type === 'audio')
 		.map(track => ({ id: String(track.id), channelCount: trackWidths.get(String(track.id)) ?? 2 }));
 	const base = createDefaultMixerGraphV21(audioTracks, masterChannels);
-	const edges: MixerEdgeV21[] = [...base.edges.filter(edge => edge.source.kind === 'master')];
+	const edges = [...base.edges.filter(edge => edge.source.kind === 'master')];
 	const widths = new Map([...trackWidths, ...groups.map(bus => [bus.id, bus.channelCount] as const)]);
 	const lanes = new Map<string, AutomationLaneV21>();
 	const outputReplacements = new Map<number, OutputReplacement>();

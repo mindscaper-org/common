@@ -95,7 +95,7 @@ export function createRackEffectService(runtime: RackEffectServiceRuntime) {
 	function addEffect(request: AddRackEffectRequest = {}): string | null | undefined {
 		if (editingBlocked()) return undefined;
 		if (!request.type) throw createLocalizedError(TypeError, copy, 'effectTypeRequired');
-		const scope: RackEffectScope = ['clip', 'master', 'group', 'send'].includes(request.scope || '')
+		const scope = ['clip', 'master', 'group', 'send'].includes(request.scope || '')
 			? request.scope as RackEffectScope
 			: 'track';
 		const trackId = request.trackId ?? request.busId ?? state.selectedTrackId;
@@ -393,7 +393,7 @@ export function createRackEffectService(runtime: RackEffectServiceRuntime) {
 		if (state.effectClipboard === null) throw createLocalizedError(Error, copy, 'pasteEffectsClipboardRequired', undefined, { fallback: 'Copy an effect stack before pasting.' });
 		const current = effectStack(scope, trackId);
 		const effects = state.effectClipboard.map((effect) => materializeRackEffect(effect, scope, trackId, { requireProjectNoiseProfile: true }));
-		const commands: AudioEditorCommand[] = [
+		const commands = [
 			...current.map((effect) => rackCommand('effect/remove', rackScope(scope), trackId, {
 				effectId: effect.id,
 			})),

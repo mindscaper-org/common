@@ -53,7 +53,7 @@ export function voiceActivitySilenceProposals(
 	return Object.freeze(gaps.filter(({ startFrame, endFrame }) => endFrame - startFrame >= minimum)
 		.map(({ startFrame, endFrame }) => Object.freeze({
 			id: `vad-silence-${startFrame}-${endFrame}`,
-			kind: 'silence' as const,
+			kind: 'silence',
 			startFrame,
 			endFrame,
 			text: '',

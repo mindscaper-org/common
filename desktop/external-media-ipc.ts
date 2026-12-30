@@ -68,7 +68,7 @@ export function registerExternalMediaIpc(options: ExternalMediaIpcOptions): void
 					throw new Error('The selected project manifest failed verification.');
 				}
 				const project = JSON.parse(projectText) as unknown;
-				const sources: unknown[] = record(project) && Array.isArray(project.sources) ? project.sources as unknown[] : [];
+				const sources = record(project) && Array.isArray(project.sources) ? project.sources as unknown[] : [];
 				const source = sources.find((source) => record(source) && source.id === value.sourceId);
 				if (!record(source) || !record(source.opaqueExtensions)) throw new Error('The external source is not in the selected project.');
 				const reference = normalizeExternalMedia(source.opaqueExtensions.desktopExternalMedia);

@@ -108,7 +108,7 @@ export function createSourceMonitorService(
 	let projectToken: EditorProjectToken | null = null;
 	let positionFrame = 0;
 	let openRevision = 0;
-	let marks: SourceMonitorMarks = SOURCE_MONITOR_NO_MARKS;
+	let marks = SOURCE_MONITOR_NO_MARKS;
 	let binding: Readonly<{ sources: readonly unknown[]; id: string; source: DataRecord | null }> | null = null;
 	let binBinding: Readonly<{ clips: readonly unknown[]; itemId: string; sourceId: string; present: boolean }> | null = null;
 	let clockBinding: Readonly<{

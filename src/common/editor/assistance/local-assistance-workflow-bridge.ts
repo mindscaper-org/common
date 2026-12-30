@@ -141,7 +141,7 @@ export function resolveLocalAssistanceWorkflowBridge(value: unknown): LocalAssis
 		async createJob() {
 			const record = exactRecord(await invoke('createJob'), ['contractVersion', 'jobId'], 'job');
 			if (record.contractVersion !== 1) throw new TypeError('The workflow contract version is unsupported.');
-			return Object.freeze({ contractVersion: 1 as const, jobId: jobId(record.jobId) });
+			return Object.freeze({ contractVersion: 1, jobId: jobId(record.jobId) });
 		},
 		async run(requestValue: AssistanceWorkflowV1) {
 			const request = validateAssistanceWorkflow(requestValue);
@@ -158,7 +158,7 @@ export function resolveLocalAssistanceWorkflowBridge(value: unknown): LocalAssis
 				|| (record.outcome !== 'cancelled' && record.outcome !== 'not-active')) {
 				throw new TypeError('The assistance workflow cancellation is not correlated.');
 			}
-			return Object.freeze({ contractVersion: 1 as const, jobId: expectedJobId,
+			return Object.freeze({ contractVersion: 1, jobId: expectedJobId,
 				outcome: record.outcome });
 		},
 		onProgress(listener: (progress: AssistanceWorkflowProgressV1) => void) {

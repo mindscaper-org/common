@@ -141,7 +141,7 @@ export function proposeOwnedCleanupV1(
 	return Object.freeze({
 		schemaVersion: 1, kind: 'cleanup-proposals', preset: settings.preset,
 		proposals: Object.freeze(proposals.map((proposal) => Object.freeze({
-			...proposal, selected: false as const,
+			...proposal, selected: false,
 		}))),
 	});
 }
@@ -247,7 +247,7 @@ export function publishOwnedTranscriptIndexV1(
 	}
 	const bytes = binaryBytes(matrixValue);
 	const embedding = Object.freeze({
-		schemaVersion: 1 as const, byteLength: bytes.byteLength,
+		schemaVersion: 1, byteLength: bytes.byteLength,
 		sha256: bytesToHex(sha256(bytes)), rowCount: matrix.rowCount, dimensions: matrix.dimensions,
 	});
 	const rows = chunks.chunks.map((chunk, embeddingRow) => Object.freeze({
@@ -323,7 +323,7 @@ export function reviewOwnedTextChunksV1(value: unknown): AssistanceTextChunksV1 
 			(token, tokenIndex) => ownedInteger(token, 0, Number.MAX_SAFE_INTEGER,
 				`${label} token ${tokenIndex}`));
 		return Object.freeze({
-			schemaVersion: 1 as const, chunkId, sourceStartFrame, sourceEndFrame,
+			schemaVersion: 1, chunkId, sourceStartFrame, sourceEndFrame,
 			segmentStartIndex, segmentEndIndexExclusive, inputIds: Object.freeze(inputIds),
 			label: ownedText(chunk.label, MAXIMUM_LABEL_UNITS, `${label} label`),
 		});

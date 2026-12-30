@@ -28,8 +28,8 @@ export async function prepareCheckAllSession(options: SessionOptions): Promise<N
 	const uid = process.getuid?.() ?? -1;
 	const host = options.host ?? {
 		platform: process.platform, uid,
-		read: (path: string) => readFile(path, 'utf8'),
-		run: (args: readonly string[], env: NodeJS.ProcessEnv, privileged: boolean) => runSessionSystemctl(args, {
+		read: (path) => readFile(path, 'utf8'),
+		run: (args, env, privileged) => runSessionSystemctl(args, {
 			env, privileged, uid, log: options.log, signal: options.signal,
 		}),
 	};

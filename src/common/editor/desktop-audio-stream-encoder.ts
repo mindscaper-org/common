@@ -121,7 +121,7 @@ export async function encodeDesktopAudioStreamFile(requestValue: DesktopAudioStr
 		assertFfmpegOutputReady(request.settings);
 		return Object.freeze({ blob: output, bytes: null, extension: request.extension, mimeType: request.mimeType, cleanup });
 	} catch (error) {
-		const failures: unknown[] = [error];
+		const failures = [error];
 		try { await cleanup(); } catch (cleanupError) { failures.push(cleanupError); }
 		if (failures.length > 1) throw new AggregateError(failures, 'Desktop streaming audio and cleanup failed.', { cause: error });
 		throw error;

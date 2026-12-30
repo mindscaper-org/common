@@ -34,7 +34,7 @@ export async function withCapturedImageHdrMergeCurrentV1<Result>(captured: Reado
 		check(); if (!encoded || !backing) throw new TypeError('HDR staging did not complete its captured work.');
 		const result = await consume(encoded); check(); outcome = { value: result };
 	} catch (error) { outcome = { error }; }
-	const failures: unknown[] = 'error' in outcome ? [outcome.error] : [];
+	const failures = 'error' in outcome ? [outcome.error] : [];
 	if (encoded && backing) {
 		try {
 			if (Number(Reflect.apply(SIZE, backing, [])) !== length) throw new TypeError('HDR encoded result detached before physical retirement.');

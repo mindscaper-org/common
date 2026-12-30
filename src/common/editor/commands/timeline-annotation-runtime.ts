@@ -528,7 +528,7 @@ function commandRecord(value: unknown, name: string): DataRecord {
 
 function assertOnlyKeys(value: DataRecord, keys: readonly string[], name: string): DataRecord {
 	const allowed = new Set(keys);
-	const snapshot: DataRecord = Object.create(null) as DataRecord;
+	const snapshot = Object.create(null) as DataRecord;
 	for (const key of Reflect.ownKeys(value)) {
 		if (typeof key !== 'string' || !allowed.has(key)) {
 			throw new TypeError(`${name} contains an unsupported field: ${String(key)}.`);

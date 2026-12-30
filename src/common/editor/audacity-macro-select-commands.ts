@@ -92,20 +92,20 @@ const bounded = (
 
 // Audacity allows a selection to reach a hundred seconds before zero, so a macro
 // can contract or expand one by a small amount without clamping at the start.
-const TIME_PARAMS: readonly MacroCommandParameterDescriptor[] = Object.freeze([
+const TIME_PARAMS = Object.freeze([
 	bounded('start', 'Start', -100, FLOAT_MAX),
 	bounded('end', 'End', -100, FLOAT_MAX),
 	enumeration('relativeTo', 'RelativeTo', AUDACITY_SELECT_RELATIVE_TO, NATIVE_RELATIVE_TO),
 ]);
 
-const FREQUENCY_PARAMS: readonly MacroCommandParameterDescriptor[] = Object.freeze([
+const FREQUENCY_PARAMS = Object.freeze([
 	bounded('high', 'High', 0, FLOAT_MAX),
 	bounded('low', 'Low', 0, FLOAT_MAX),
 ]);
 
 // Track and TrackCount are doubles upstream because a channel once counted as a
 // fraction of a track; the values are still ordinary indices and counts here.
-const TRACK_PARAMS: readonly MacroCommandParameterDescriptor[] = Object.freeze([
+const TRACK_PARAMS = Object.freeze([
 	bounded('track', 'Track', 0, 100),
 	bounded('trackCount', 'TrackCount', 0, 100),
 	enumeration('mode', 'Mode', AUDACITY_SELECT_TRACK_MODES, NATIVE_TRACK_MODES),

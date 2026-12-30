@@ -87,7 +87,7 @@ export function desktopVideoExportCapabilities(value: unknown): DesktopVideoExpo
 		cineform: normalizeFormatCapability('cineform', formatsValue?.cineform),
 	});
 	return Object.freeze({ schemaVersion: 1, formats,
-		...(!!(isRecord(value) && value.pictureOnlyMp4 === true) && { pictureOnlyMp4: true as const }), notice: desktopVideoExportCapabilityNotice(formats) });
+		...(!!(isRecord(value) && value.pictureOnlyMp4 === true) && { pictureOnlyMp4: true }), notice: desktopVideoExportCapabilityNotice(formats) });
 }
 
 function normalizeFormat(value: unknown): DesktopVideoExportFormat | null {

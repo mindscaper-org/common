@@ -234,7 +234,7 @@ function snapshotSequence(value: unknown, name: string): Readonly<DataRecord> {
 		|| ![Object.prototype, null].includes(Object.getPrototypeOf(value) as object | null)) {
 		throw new TypeError(`${name} must be a plain data object.`);
 	}
-	const snapshot: DataRecord = Object.create(null) as DataRecord;
+	const snapshot = Object.create(null) as DataRecord;
 	for (const key of Reflect.ownKeys(value)) {
 		if (typeof key !== 'string') {
 			throw new TypeError(`${name} contains an unsupported field: ${String(key)}.`);

@@ -24,7 +24,7 @@ export default function MasterGainControl({ actions, projectId, gain, label, dis
 		<SteppedSlider value={db} defaultValue={0} min={-60} max={12} step={0.1}
 			ariaLabel={label} valueText={text} disabled={disabled}
 			onGestureStart={() => gesture.begin(ADDRESS)}
-			onChange={(value: number) => gesture.preview(ADDRESS, fromDb(value))}
+			onChange={(value) => gesture.preview(ADDRESS, fromDb(value))}
 			onGestureEnd={(value: number) => gesture.release(ADDRESS, fromDb(value))}
 			onGestureCancel={() => gesture.cancel(ADDRESS)} />
 		<output data-master-gain-value>{text}</output>

@@ -130,7 +130,7 @@ export function createFramescaperWebVcrCaptureAdapter(
 		id: 'web-vcr',
 		sourcePort,
 		displaySelection: Object.freeze({
-			mode: 'owned-source' as const,
+			mode: 'owned-source',
 			async authorize(request: Parameters<FramescaperCaptureDisplaySelectionPort['authorize']>[0]) {
 				const roles = new Set(request.roles);
 				if (request.sourceToken !== null || roles.size !== 2

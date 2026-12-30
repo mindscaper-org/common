@@ -80,7 +80,7 @@ const FAMILIES = Object.freeze({
 	'white-balance-v1':{params:(value:unknown)=>normalizeGlobalDevelopParamsV1('white-balance-v1',value),effect:normalizeGlobalDevelopEffectV1,serialize:serializeGlobalDevelopEffectToFfmpegV1},
 	'tone-ladder-v1':{params:(value:unknown)=>normalizeGlobalDevelopParamsV1('tone-ladder-v1',value),effect:normalizeGlobalDevelopEffectV1,serialize:serializeGlobalDevelopEffectToFfmpegV1},
 	[IMAGE_GEOMETRY_VIDEO_EFFECT_TYPE_V1]:{params:normalizeImageGeometryVideoParamsV1,effect:normalizeImageGeometryVideoEffectV1,
-		serialize:(value:unknown)=>({kind:'image-geometry-v1' as const,effect:normalizeImageGeometryVideoEffectV1(value)})},
+		serialize:(value:unknown)=>({kind:'image-geometry-v1',effect:normalizeImageGeometryVideoEffectV1(value)})},
 	[CHROMA_DEVELOP_EFFECT_TYPE_V1]:{params:normalizeChromaDevelopParamsV1,effect:normalizeChromaDevelopEffectV1,serialize:serializeChromaDevelopEffectToFfmpegV1},
 	[BLACK_WHITE_MIX_EFFECT_TYPE_V1]:{params:normalizeBlackWhiteMixParamsV1,effect:normalizeBlackWhiteMixEffectV1,serialize:serializeBlackWhiteMixEffectToFfmpegV1},
 	[HSL_MIXER_EFFECT_TYPE_V1]:{params:normalizeHslMixerParamsV1,effect:normalizeHslMixerEffectV1,serialize:serializeHslMixerEffectToFfmpegV1},

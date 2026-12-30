@@ -10,7 +10,7 @@ export function decodePassiveCaptionText(value: string): string {
 	// source. Once decoding has run, an ampersand it produced is indistinguishable
 	// from one that opens an entity: escaping `AT&T` gives `AT&amp;T`, so scanning
 	// the decoded text refused this exporter's own output.
-	const decoded = value.replace(CUE_CHARACTER_REFERENCE, (entity: string, body: string) => {
+	const decoded = value.replace(CUE_CHARACTER_REFERENCE, (entity, body: string) => {
 		const reference = body.toLowerCase();
 		if (reference.startsWith('#')) {
 			const codePoint = numericCueCharacterReference(reference);

@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import type { FrameCanonicalRollRippleTrimPlan } from '../../../../frame-canonical-roll-ripple-trim-domain.ts'; import { setLocalizedStatus } from '../../../../../i18n/presentation-message.ts';
+import { setLocalizedStatus } from '../../../../../i18n/presentation-message.ts';
 import type { VideoRollRippleTrimResultReporter } from './video-roll-ripple-trim-service.ts';
 
 export interface VideoRollRippleTrimFeedbackCopy {
@@ -22,7 +22,7 @@ export interface VideoRollRippleTrimFeedbackDependencies {
 export function createVideoRollRippleTrimResultReporter(
 	dependencies: VideoRollRippleTrimFeedbackDependencies,
 ): VideoRollRippleTrimResultReporter {
-	return (plan: FrameCanonicalRollRippleTrimPlan): void => {
+	return (plan): void => {
 		if (plan.kind === 'noop') {
 			setLocalizedStatus(dependencies.setStatus, dependencies.copy, "noTrimAvailable", undefined, 'info');
 			return;

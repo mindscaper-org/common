@@ -181,7 +181,7 @@ export async function markCaptureCreationCleanupPending(
 	creation: FramescaperCaptureSessionCreationV1,
 ): Promise<FramescaperCaptureSessionCreationV1> {
 	if (creation.state === 'cleanup-pending') return creation;
-	const pending = Object.freeze({ ...creation, state: 'cleanup-pending' as const });
+	const pending = Object.freeze({ ...creation, state: 'cleanup-pending' });
 	try {
 		return await manifests.replaceCreation(creation, pending);
 	} catch (error) {

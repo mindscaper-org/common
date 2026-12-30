@@ -15,7 +15,7 @@ export default function NativePreferencesPanel({ menus, section, copy, onNavigat
 	readonly onNavigate: () => void;
 	readonly copy: Readonly<Record<string, string>>;
 }) {
-	const entries: AssistanceMenuEntry[] = menus.flatMap((menu) => menu.nativePreferences ?? [])
+	const entries = menus.flatMap((menu) => menu.nativePreferences ?? [])
 		.filter((entry) => entry.section === section)
 		.flatMap((entry) => entry.id === 'parallel-stack-processing' ? [entry] : entry.items ?? [entry]);
 	if (section === 'effects') {

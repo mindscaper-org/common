@@ -121,7 +121,7 @@ export function parseEdlTimeline(text: string, requestedRate?: Rational): Timeli
 				...(!!channels && { channelIndices: channels }) });
 			clips.push({ id: event.id, name: event.name, mediaId, start: seconds(event.recordIn - startFrameCount),
 				duration: seconds(event.recordOut - event.recordIn), sourceStart: event.sourceOffset ?? seconds(event.sourceIn),
-				...(!!event.sourceOffset && { sourceStartClock: 'media' as const }) });
+				...(!!event.sourceOffset && { sourceStartClock: 'media' }) });
 		}
 		if (clips.length) tracks.push({ id: kind, name: kind === 'video' ? 'Video' : 'Audio', kind, clips });
 	}

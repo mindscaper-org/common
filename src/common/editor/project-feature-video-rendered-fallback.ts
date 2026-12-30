@@ -119,8 +119,8 @@ export function projectFeatureVideoRenderedFallbackPlayback<Project extends obje
 	);
 	const projected = replaceDataProperties(projectRecord, { clips, tracks }) as unknown as Project;
 	const metadata = Object.freeze({
-		schemaVersion: 1 as const,
-		role: 'project-video-render-v1' as const,
+		schemaVersion: 1,
+		role: 'project-video-render-v1',
 		featureId: qualified.featureId,
 		requirementId: qualified.requirementId,
 		sourceId: qualified.fallback.sourceId,

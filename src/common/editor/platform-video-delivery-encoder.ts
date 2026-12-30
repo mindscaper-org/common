@@ -62,7 +62,7 @@ export async function resolveDesktopRendererVideoExportCapabilities(
 	}
 	return Object.freeze({
 		schemaVersion: 1, formats: Object.freeze(formats),
-		...(!!(host.pictureOnlyMp4 || formats.mp4.available) && { pictureOnlyMp4: true as const }),
+		...(!!(host.pictureOnlyMp4 || formats.mp4.available) && { pictureOnlyMp4: true }),
 		notice: desktopVideoExportCapabilityNotice(formats),
 	});
 }

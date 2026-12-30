@@ -317,7 +317,7 @@ export function createTakeCycleLiveCaptureSpool(
 			...identities[index], ...evidence[index],
 		}));
 		const persistent = Object.freeze({
-			version: 1 as const,
+			version: 1,
 			draftId: intent.envelopeId,
 			projectId: intent.projectId,
 			publicationGeneration: intent.publicationGeneration,

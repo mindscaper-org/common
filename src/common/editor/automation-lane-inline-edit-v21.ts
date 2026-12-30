@@ -298,7 +298,7 @@ function reparameterizedBezier(
 		exactFraction(newStart), exactFraction(newEnd), amount(value),
 	));
 	return Object.freeze({
-		kind: 'bezier' as const,
+		kind: 'bezier',
 		control1: Object.freeze({ ...segment.control1, position: position(segment.control1.position) }),
 		control2: Object.freeze({ ...segment.control2, position: position(segment.control2.position) }),
 	});

@@ -80,7 +80,7 @@ export function createVideoFadeKeyframes(clip: VideoFadeClip, edge: 'in' | 'out'
 		const anchors = [...points.values()].sort((left, right) => compareRationals(left.position, right.position));
 		curves.push({ target: { kind: 'composition', parameterId: 'opacity' }, curve: {
 			anchors,
-			segments: anchors.slice(1).map(() => ({ kind: 'linear' as const })),
+			segments: anchors.slice(1).map(() => ({ kind: 'linear' })),
 		} });
 	}
 	return normalizeVideoKeyframeCurves({ schemaVersion: 1, timeDomain, curves }, {

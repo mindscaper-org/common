@@ -106,7 +106,7 @@ export function rankAssistanceHighlightsV1(
 			endFrame: candidate.endFrame,
 			score,
 			evidenceMode: candidate.transcriptEvidence ? 'transcript' : 'speechless',
-			selected: false as const,
+			selected: false,
 		}));
 		if (accepted.length === options.maximumResults) break;
 	}

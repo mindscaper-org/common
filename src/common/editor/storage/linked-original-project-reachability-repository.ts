@@ -365,7 +365,7 @@ function closedRevisionRecord(value: unknown): Record<string, unknown> {
 		|| keys.some((key) => typeof key !== 'string' || !REVISION_RECORD_FIELDS.has(key))) {
 		throw new TypeError('A stored project revision contains an unsupported field.');
 	}
-	const record: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+	const record = Object.create(null) as Record<string, unknown>;
 	for (const key of keys) {
 		if (typeof key !== 'string') throw new TypeError('A stored project revision has a non-string field.');
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);

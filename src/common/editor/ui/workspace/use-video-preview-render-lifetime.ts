@@ -104,7 +104,7 @@ export function useVideoPreviewRenderLifetime<Value extends Compositor>(options:
 				record.compositor = Reflect.apply(create, captured, [canvas, {
 					onContextLost() { if (current(record)) { invalidate(); callbacks.current.onContextLost(); } },
 					onContextRestored() { if (current(record)) { invalidate(); callbacks.current.onReady(false); } },
-				}]) as Value;
+				}]);
 				if (current(record)) options.compositorRef.current = record.compositor;
 				if (current(record)) callbacks.current.onReady(false);
 			} catch { if (current(record)) callbacks.current.onReady(true); }

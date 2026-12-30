@@ -184,7 +184,7 @@ export function createProjectImportServiceRuntime(runtime: ProjectImportRuntime)
 			progressTask?.update(1);
 		}
 		try {
-			if (!ownsProject()) return Object.freeze({ cancelled: true as const });
+			if (!ownsProject()) return Object.freeze({ cancelled: true });
 			if (!importing.isCurrent()) return;
 			if (cancellation.signal.aborted && !failures) setStatus('');
 			else if (!failures) publishImportCompletionStatus(setStatus, copy, notices);
@@ -194,7 +194,7 @@ export function createProjectImportServiceRuntime(runtime: ProjectImportRuntime)
 			progressTask?.finish?.();
 		}
 		webFileLimitFailures.throwIfAny();
-		if (cancellation.signal.aborted) return Object.freeze({ cancelled: true as const });
+		if (cancellation.signal.aborted) return Object.freeze({ cancelled: true });
 		if (importOptions.fileIndexOffset !== undefined) return Object.freeze({ importedFileCount: successes });
 	}
 
@@ -429,7 +429,7 @@ export function createProjectImportServiceRuntime(runtime: ProjectImportRuntime)
 			getAudioContext: () => engine.getAudioContext({ resume: false }),
 			// Pinning native decoding keeps the file's own rate, like PCM streaming,
 			// instead of inheriting the output device's rate.
-			decodeWithWebAudio: async (encoded: ArrayBuffer, decodedSampleRate: number | null) => (
+			decodeWithWebAudio: async (encoded, decodedSampleRate) => (
 				normalizeNativeContainerAudio(await engine.decodeAudioData(encoded.slice(0), { sampleRate: decodedSampleRate, signal: attributedImportOptions.signal }), nativeContainer, encoded)
 			),
 			decodeWithCodec: async (input, settings) => ffmpeg.decode(input, settings),

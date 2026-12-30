@@ -175,7 +175,7 @@ function constantTempo(points: readonly AssistanceBeatPointV1[]) {
 	if (!Number.isFinite(bpm) || bpm < MINIMUM_TEMPO_BPM || bpm > MAXIMUM_TEMPO_BPM) {
 		return null;
 	}
-	return Object.freeze({ kind: 'constant' as const, bpm });
+	return Object.freeze({ kind: 'constant', bpm });
 }
 
 function exactRecord<const Field extends string>(

@@ -61,7 +61,7 @@ export function prepareOwnedHighlightCropKeyframesV1(
 		if (exact?.sourceFrame === sourceFrame) return exact;
 		const left = path[Math.max(0, index - 1)]!, right = path[Math.min(index, path.length - 1)]!;
 		const adjacent = left === right ? [left] : [left, right];
-		return Object.freeze({ sourceFrame, authority: 'center' as const, trackIds: Object.freeze([]),
+		return Object.freeze({ sourceFrame, authority: 'center', trackIds: Object.freeze([]),
 			crop: interpolateAssistanceReframeCropV1(adjacent.map((key) => ({ schemaVersion: 1, ...key })), sourceFrame) });
 	};
 	return (sourceStartFrame, sourceEndFrame) => {

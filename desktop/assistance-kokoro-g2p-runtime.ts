@@ -251,7 +251,7 @@ function reviewManifest(bytes: Uint8Array, targetId: string): Manifest {
 			throw new RangeError('The offline Kokoro G2P file closure exceeds its byte bound.');
 		}
 		return Object.freeze({ path, byteLength: Number(file.byteLength), sha256: file.sha256,
-			...(file.executable === true && { executable: true as const }) });
+			...(file.executable === true && { executable: true }) });
 	});
 	if (!files.some((file) => file.path === executable)) {
 		throw new TypeError('The offline Kokoro G2P executable is absent from its closure.');

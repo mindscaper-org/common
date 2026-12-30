@@ -264,14 +264,14 @@ export function createScapeInspectionQuiescence(
 		for (const inspection of inspections) inspection.armDeadline();
 		const results = await Promise.all(inspections.map<Promise<InspectionWaitResult>>((inspection) => {
 			if (inspection.deadlineExpired()) {
-				return Promise.resolve(Object.freeze({ status: 'timed-out' as const }));
+				return Promise.resolve(Object.freeze({ status: 'timed-out' }));
 			}
 			return Promise.race([
 				inspection.outcome.then((inspectionOutcome) => Object.freeze({
-					status: 'settled' as const,
+					status: 'settled',
 					outcome: inspectionOutcome,
 				})),
-				inspection.deadline.then(() => Object.freeze({ status: 'timed-out' as const })),
+				inspection.deadline.then(() => Object.freeze({ status: 'timed-out' })),
 			]);
 		}));
 		const failures: unknown[] = [];

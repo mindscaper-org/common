@@ -91,7 +91,7 @@ export async function createLocalAssistanceSelectedVideoModelFramePack(
 	}
 	const role = outputRole(request.operation);
 	return Object.freeze({
-		inputs: Object.freeze(packs.map((bytes) => Object.freeze({ role: 'frame-pack' as const,
+		inputs: Object.freeze(packs.map((bytes) => Object.freeze({ role: 'frame-pack',
 			mediaType: LOCAL_ASSISTANCE_FRAME_PACK_MEDIA_TYPE, bytes }))),
 		outputs: Object.freeze([Object.freeze({ role,
 			mediaType: role === 'embeddings'

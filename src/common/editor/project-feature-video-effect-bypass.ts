@@ -129,7 +129,7 @@ export function projectFeatureVideoEffectPlaybackBypass<Project extends object>(
 	if (projectBinChanged) replacements.projectBin = projectedProjectBin;
 	const projectedProject = replaceDataProperties(projectRecord, replacements) as unknown as Project;
 	const metadata = Object.freeze({
-		schemaVersion: 1 as const,
+		schemaVersion: 1,
 		featureId: PROJECT_FEATURE_CAPABILITY_IDS.videoEffects,
 		requirementIds: Object.freeze(requirementIds),
 		placeholders: Object.freeze(placeholders),

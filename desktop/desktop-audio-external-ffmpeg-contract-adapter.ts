@@ -33,7 +33,7 @@ export function createDesktopAudioExternalFfmpegOperationContract(
 		admitOperation(value: unknown) {
 			try {
 				return Object.freeze({
-					status: 'admitted' as const,
+					status: 'admitted',
 					operation: normalizeDesktopAudioCodecRequest(value),
 				});
 			} catch { return REJECTED; }

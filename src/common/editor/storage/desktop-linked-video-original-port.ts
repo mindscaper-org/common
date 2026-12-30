@@ -372,7 +372,7 @@ function linkedPlaybackUrl(value: unknown, descriptor: Readonly<{ id: string; na
 
 function possibleLocatorReference(value: unknown): LinkedVideoOriginalLocatorReference | null {
 	if (!isNonArrayObject(value)) return null;
-	const output: Record<string, string> = Object.create(null) as Record<string, string>;
+	const output = Object.create(null) as Record<string, string>;
 	for (const field of ['locatorId', 'locatorRevision']) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, field);
 		if (!isEnumerableDataPropertyDescriptor(descriptor)
@@ -380,8 +380,8 @@ function possibleLocatorReference(value: unknown): LinkedVideoOriginalLocatorRef
 		output[field] = descriptor.value;
 	}
 	return Object.freeze({
-		locatorId: output.locatorId as string,
-		locatorRevision: output.locatorRevision as string,
+		locatorId: output.locatorId,
+		locatorRevision: output.locatorRevision,
 	});
 }
 
@@ -427,7 +427,7 @@ function closedRecord(
 		|| keys.some((key) => typeof key !== 'string' || !fields.includes(key))) {
 		throw new TypeError(`${label} contains an unsupported field.`);
 	}
-	const output: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+	const output = Object.create(null) as Record<string, unknown>;
 	for (const field of fields) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, field);
 		if (!isEnumerableDataPropertyDescriptor(descriptor)) {

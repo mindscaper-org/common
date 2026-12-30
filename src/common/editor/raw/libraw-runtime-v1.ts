@@ -70,7 +70,7 @@ async function withJob<Value, Result>(value: unknown, kind: 'decode' | 'preview'
 		});
 		check(); outcome = { value: await consume(parse(message)) }; check();
 	} catch (error) { outcome = { error }; }
-	const failures: unknown[] = 'error' in outcome ? [outcome.error] : [];
+	const failures = 'error' in outcome ? [outcome.error] : [];
 	try { if (plane) wipe(plane); } catch (error) { failures.push(error); }
 	try { if (input && Number(Reflect.apply(SIZE, input.buffer, [])) > 0) new NativeBytes(input.buffer).fill(0); } catch (error) { failures.push(error); }
 	if (failures.length === 1) throw failures[0];

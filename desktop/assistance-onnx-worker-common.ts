@@ -270,7 +270,7 @@ export async function publishAssistanceOnnxOutputV1(
 ): Promise<AssistanceRuntimeFamilyJobResultV1> {
 	context.signal?.throwIfAborted();
 	const body = typeof bodyValue === 'function' ? bodyValue() : bodyValue;
-	const chunks: readonly Uint8Array[] = body instanceof Uint8Array ? [body] : body;
+	const chunks = body instanceof Uint8Array ? [body] : body;
 	const byteLength = chunks.reduce((total, chunk) => total + chunk.byteLength, 0);
 	const output = context.grant.outputs[0]!;
 	if (options.exactOutputCount !== undefined

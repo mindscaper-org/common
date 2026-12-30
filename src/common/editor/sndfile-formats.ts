@@ -24,7 +24,7 @@ function descriptor<Id extends string>(
 	fixedSampleRate?: number,
 ) {
 	return {
-		id, containerCode, backend: 'sndfile' as const, label, extension, mimeType,
+		id, containerCode, backend: 'sndfile', label, extension, mimeType,
 		container: label, codec: 'libsndfile', lossless: null, maximumChannels,
 		sampleFormats, defaults: { sampleFormat: defaultSampleFormat }, fixedSampleRate,
 	} as const;

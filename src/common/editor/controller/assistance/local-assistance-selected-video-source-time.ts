@@ -123,9 +123,9 @@ export function createLocalAssistanceSelectedVideoSourceTimeDescriptorV1(
 	if (first.sourceFrame !== sourceStartFrame || last.sourceFrame !== sourceEndFrame) {
 		throw new RangeError('Selected-video source-time authority cannot bind both endpoints.');
 	}
-	const descriptor = Object.freeze({ descriptorVersion: 1 as const,
-		kind: 'selected-video-source-time-authority' as const,
-		schemaFamily: 'framescaper' as const, schemaVersion: PROJECT_SCHEMA_VERSION,
+	const descriptor = Object.freeze({ descriptorVersion: 1,
+		kind: 'selected-video-source-time-authority',
+		schemaFamily: 'framescaper', schemaVersion: PROJECT_SCHEMA_VERSION,
 		projectId: identifier(authority.project.id, 'project ID'),
 		projectRevision: integer(authority.project.revision, 0, 'project revision'),
 		sequenceId: identifier(authority.sequence.id, 'sequence ID'),
@@ -222,9 +222,9 @@ export function reviewLocalAssistanceSelectedVideoSourceTimeDescriptorV1(
 		|| frames.last.timelineFrame !== selectionEndFrame) {
 		throw new RangeError('The selected-video source-time rows do not bind exact endpoints.');
 	}
-	const descriptor = Object.freeze({ descriptorVersion: 1 as const,
-		kind: 'selected-video-source-time-authority' as const,
-		schemaFamily: 'framescaper' as const, schemaVersion: PROJECT_SCHEMA_VERSION,
+	const descriptor = Object.freeze({ descriptorVersion: 1,
+		kind: 'selected-video-source-time-authority',
+		schemaFamily: 'framescaper', schemaVersion: PROJECT_SCHEMA_VERSION,
 		projectId: identifier(row.projectId, 'project ID'),
 		projectRevision: integer(row.projectRevision, 0, 'project revision'),
 		sequenceId: identifier(row.sequenceId, 'sequence ID'),
@@ -251,7 +251,7 @@ function snapshotRows(
 		=== 'source-time-rows') {
 		return Object.freeze(candidates.map((candidate) => {
 			const chunk = candidate as Readonly<Record<string, unknown>>;
-			return Object.freeze({ schemaVersion: 1 as const, kind: 'source-time-rows' as const,
+			return Object.freeze({ schemaVersion: 1, kind: 'source-time-rows',
 				rowCount: Number(chunk.rowCount), firstSourceFrame: Number(chunk.firstSourceFrame),
 				lastSourceFrame: Number(chunk.lastSourceFrame), bodyBase64: String(chunk.bodyBase64) });
 		}));

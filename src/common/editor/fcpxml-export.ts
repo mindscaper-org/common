@@ -279,7 +279,7 @@ export function createFcpxmlExport(request: FcpxmlExportRequest): FcpxmlExportRe
 	return Object.freeze({
 		text: `${lines.join('\n')}\n`,
 		fileName: `${portableFileStem(title, 'timeline')}.fcpxml`,
-		mimeType: 'application/xml' as const,
+		mimeType: 'application/xml',
 		report: sealDeliveryReport(draft),
 	});
 }

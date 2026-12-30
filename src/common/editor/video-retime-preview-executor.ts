@@ -519,7 +519,7 @@ function closedDataSnapshot(value: unknown, name: string, keys: readonly string[
 		|| actualKeys.some((key) => typeof key !== 'string' || !keys.includes(key))) {
 		throw new TypeError(`${name} has an invalid closed field shape.`);
 	}
-	const snapshot: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+	const snapshot = Object.create(null) as Record<string, unknown>;
 	for (const key of keys) {
 		const descriptor = Object.getOwnPropertyDescriptor(record, key);
 		if (!descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {

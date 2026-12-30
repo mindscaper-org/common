@@ -114,7 +114,7 @@ export class NativeWatchReconciliationError extends Error {
 
 const { nonNegativeInteger } = createNativeValidators({
 	subject: 'A watch observation',
-	raise: (message: string): never => {
+	raise: (message): never => {
 		throw new NativeWatchReconciliationError(message);
 	},
 });
@@ -162,14 +162,14 @@ export function trackWatchCandidate(
 	const previous = tracked.get(identity(fileIdentity)) ?? null;
 	if (previous === null && tracked.size >= NATIVE_WATCH_MAXIMUM_TRACKED_CANDIDATES) {
 		return Object.freeze({
-			outcome: 'refused-tracking-ceiling' as const,
+			outcome: 'refused-tracking-ceiling',
 			candidate: null,
 			trackedCount: tracked.size,
 		});
 	}
 	const candidate = observeWatchCandidate(previous, fileIdentity, observation);
 	tracked.set(fileIdentity, candidate);
-	return Object.freeze({ outcome: 'tracked' as const, candidate, trackedCount: tracked.size });
+	return Object.freeze({ outcome: 'tracked', candidate, trackedCount: tracked.size });
 }
 
 /**

@@ -27,6 +27,6 @@ export function buildSesProject(session: SesImportResult, options: SesxImportOpt
 	}
 	return Object.freeze({
 		...plan,
-		report: Object.freeze({ ...sealDeliveryReport(draft), direction: 'import' as const }),
+		report: Object.freeze({ ...sealDeliveryReport(draft), direction: 'import' }),
 	});
 }

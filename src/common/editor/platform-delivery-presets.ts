@@ -70,19 +70,19 @@ export interface PlatformDeliveryPresetAvailability {
 const H264 = Object.freeze({ format: 'mp4', quality: 'balanced' });
 const NATIVE_FFMPEG = 'codec-native-ffmpeg-current-set';
 const MOV_TEXT_CAPTIONS = Object.freeze({
-	muxCodec: 'mov_text' as const, burnIn: 'supported-opaque' as const,
+	muxCodec: 'mov_text', burnIn: 'supported-opaque',
 });
 const ALPHA_CAPTIONS = Object.freeze({
-	muxCodec: 'mov_text' as const, burnIn: 'refused-preserve-alpha' as const,
+	muxCodec: 'mov_text', burnIn: 'refused-preserve-alpha',
 });
 const IMAGE_SEQUENCE_AUDIO = Object.freeze({
-	required: true as const,
+	required: true,
 	allowedFormatIds: PLATFORM_IMAGE_SEQUENCE_COMPANION_AUDIO_FORMATS_V1,
 	defaultChoice: DEFAULT_PLATFORM_IMAGE_SEQUENCE_COMPANION_AUDIO_V1,
 });
 
 function webExecution(planOptions: Readonly<Record<string, unknown>>): PlatformWebVideoPlanExecution {
-	return Object.freeze({ kind: 'web-video-plan' as const, planOptions });
+	return Object.freeze({ kind: 'web-video-plan', planOptions });
 }
 
 function nativeExecution(
@@ -233,9 +233,9 @@ export function resolvePlatformDeliveryAvailability(
 	return Object.freeze({
 		presetId: preset.id,
 		available: true,
-		status: 'implemented' as const,
+		status: 'implemented',
 		licensingStatus: preset.licensingRowIds.length === 0
-			? 'not-required' as const : pending.length === 0 ? 'cleared' as const : 'pending' as const,
+			? 'not-required' : pending.length === 0 ? 'cleared' : 'pending',
 		licensingRowIds: preset.licensingRowIds,
 		pendingLicensingRowIds: Object.freeze(pending),
 	});

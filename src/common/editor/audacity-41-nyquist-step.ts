@@ -16,7 +16,7 @@ export function audacity41NyquistStep(step: Audacity41NativeStep) {
 	if (!id.startsWith('Effect_Nyquist_')) return null;
 	const plugin = findPlugin(id);
 	if (!plugin || plugin.metadata.isTool || !['process', 'generate', 'analyze'].includes(plugin.metadata.role)) return null;
-	const controls: Record<string, string | number> = Object.create(null) as Record<string, string | number>;
+	const controls = Object.create(null) as Record<string, string | number>;
 	const entries = new Map(Object.entries(step.params).map(([name, value]) => [name.toLowerCase(), value]));
 	for (const control of plugin.metadata.controls) {
 		if (!control.variable) continue;

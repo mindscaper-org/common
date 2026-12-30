@@ -13,7 +13,7 @@ export function inverseMotionAffineMatrix(matrix: MotionMatrix4): MotionMatrix4 
 		(c * h - b * i) / determinant, (a * i - c * g) / determinant, (b * g - a * h) / determinant, 0,
 		(b * f - c * e) / determinant, (c * d - a * f) / determinant, (a * e - b * d) / determinant, 0, 0, 0, 0, 1];
 	const [x, y, z] = transformMotionDirection(inverse, [matrix[12], matrix[13], matrix[14]]);
-	const result: MotionMatrix4 = [...inverse.slice(0, 12), -x, -y, -z, 1] as unknown as MotionMatrix4;
+	const result = [...inverse.slice(0, 12), -x, -y, -z, 1] as unknown as MotionMatrix4;
 	if (result.some((value) => !Number.isFinite(value))) throw new RangeError('Motion 3D inverse exceeds its finite range.');
 	return Object.freeze(result);
 }

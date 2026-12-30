@@ -128,7 +128,7 @@ function normalizeCaptionDelivery(
 		throw new RangeError('ProRes 4444 alpha delivery refuses caption burn-in because it changes authored alpha.');
 	}
 	return Object.freeze({
-		stage: 'post-finishing-delivery' as const,
+		stage: 'post-finishing-delivery',
 		trackId: stableId(field(row, 'trackId', name), `${name}.trackId`),
 		cueSetSha256: sha256(field(row, 'cueSetSha256', name), `${name}.cueSetSha256`),
 		mux, burnIn, sidecar,

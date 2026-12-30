@@ -152,7 +152,7 @@ export function normalizeVideoCaptionTrackV1(value: unknown): VideoCaptionTrackV
 	).sort((left, right) => left.startFrame - right.startFrame || left.endFrame - right.endFrame);
 	assertReferences(cues, styles, regions, speakers);
 	return Object.freeze({
-		schemaVersion: 1 as const,
+		schemaVersion: 1,
 		id: stableId(field(record, 'id', name), 'caption track ID'),
 		sequenceId: stableId(field(record, 'sequenceId', name), 'caption track sequence ID'),
 		name: safeText(field(record, 'name', name), 'caption track name', 512, false),
@@ -184,7 +184,7 @@ function normalizeStyle(value: unknown): VideoCaptionStyleV1 {
 	const record = readClosedDomainRecord(value, name, STYLE_FIELDS);
 	exact(field(record, 'schemaVersion', name), 1, `${name} schema`);
 	return Object.freeze({
-		schemaVersion: 1 as const,
+		schemaVersion: 1,
 		id: stableId(field(record, 'id', name), 'caption style ID'),
 		fontFamily: oneOf(field(record, 'fontFamily', name), [
 			'soundscaper-sans', 'soundscaper-serif', 'soundscaper-mono',
@@ -211,7 +211,7 @@ function normalizeRegion(value: unknown): VideoCaptionRegionV1 {
 		throw new RangeError('The caption region must fit within the safe-area-relative canvas.');
 	}
 	return Object.freeze({
-		schemaVersion: 1 as const,
+		schemaVersion: 1,
 		id: stableId(field(record, 'id', name), 'caption region ID'),
 		xPercent,
 		yPercent,
@@ -226,7 +226,7 @@ function normalizeSpeaker(value: unknown): VideoCaptionSpeakerV1 {
 	const record = readClosedDomainRecord(value, name, SPEAKER_FIELDS);
 	exact(field(record, 'schemaVersion', name), 1, `${name} schema`);
 	return Object.freeze({
-		schemaVersion: 1 as const,
+		schemaVersion: 1,
 		id: stableId(field(record, 'id', name), 'caption speaker ID'),
 		name: safeText(field(record, 'name', name), 'caption speaker name', 512, false),
 	});
@@ -252,7 +252,7 @@ function normalizeCue(value: unknown): VideoCaptionCueV1 {
 		previousEnd = word.endFrame;
 	}
 	return Object.freeze({
-		schemaVersion: 1 as const,
+		schemaVersion: 1,
 		id: stableId(field(record, 'id', name), 'caption cue ID'),
 		startFrame,
 		endFrame,

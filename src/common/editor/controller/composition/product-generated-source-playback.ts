@@ -22,7 +22,7 @@ export function createGeneratedSourcePlayback<T>(options: Options<T>): Generated
 	const { frameRate } = options;
 	if (!Number.isSafeInteger(frameRate.num) || frameRate.num <= 0 || !Number.isSafeInteger(frameRate.den) || frameRate.den <= 0) throw new RangeError('Generated playback frame rate must be a positive rational.');
 	if (!Number.isSafeInteger(options.frameCount) || options.frameCount <= 0) throw new RangeError('Generated playback frame count must be a positive integer.');
-	const clock = options.clock ?? { now: () => performance.now(), schedule: (callback: () => void, delay: number) => setTimeout(callback, delay), cancel: token => clearTimeout(token as ReturnType<typeof setTimeout>) };
+	const clock = options.clock ?? { now: () => performance.now(), schedule: (callback, delay) => setTimeout(callback, delay), cancel: token => clearTimeout(token as ReturnType<typeof setTimeout>) };
 	let playing = false, disposed = false, generation = 0, originTime = 0, originFrame = 0;
 	let sourceFrame: number | null = null, pending: number | null = null, active: AbortController | null = null;
 	let timer: unknown = null, driving = false, tail = Promise.resolve();

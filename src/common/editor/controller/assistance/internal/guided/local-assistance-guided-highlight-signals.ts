@@ -282,7 +282,7 @@ function reviewVideoSignals(value: unknown): LocalAssistanceGuidedHighlightVideo
 			const endFrame = integer(window.endFrame, startFrame + 1, 'highlight window end');
 			if (endFrame > selectionEndFrame) throw new RangeError('Highlight window exceeds selection.');
 			return Object.freeze({ id: stableId(window.id, 'highlight candidate'), startFrame, endFrame,
-				shotStructure: 0 as const, visualInterest: 0 as const });
+				shotStructure: 0, visualInterest: 0 });
 		});
 	const reframeEvidence = row.reframeEvidence === null ? null
 		: reviewAssistanceAcceptedReframeDerivativeV1(row.reframeEvidence);

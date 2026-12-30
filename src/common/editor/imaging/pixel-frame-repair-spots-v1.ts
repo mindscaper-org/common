@@ -68,7 +68,7 @@ export async function withRepairSpotsPixelFrameV1<Result>(
 			}
 		}
 		check();
-		const descriptor = Object.freeze({ ...admitted.source.descriptor, sampleFormat: 'unorm8' as const });
+		const descriptor = Object.freeze({ ...admitted.source.descriptor, sampleFormat: 'unorm8' });
 		const result = await consume(Object.freeze({ descriptor, pixels: output })); check(); return result;
 	});
 }
@@ -76,7 +76,7 @@ export async function withRepairSpotsPixelFrameV1<Result>(
 function captureLimits(value: unknown): Readonly<PixelFrameLimitsV1> {
 	const names = ['maximumSidePixels', 'maximumPixels', 'maximumBytes'] as const;
 	const raw = record(value, 'repair frame limits', names);
-	const limits: { -readonly [Key in keyof PixelFrameLimitsV1]: number } = { ...PIXEL_FRAME_HARD_LIMITS_V1 };
+	const limits = { ...PIXEL_FRAME_HARD_LIMITS_V1 };
 	for (const name of names) {
 		const maximum = field(raw, name, 'repair frame limits');
 		if (typeof maximum !== 'number' || !isSafeIntegerInRange(maximum, 1) || maximum > limits[name]) {

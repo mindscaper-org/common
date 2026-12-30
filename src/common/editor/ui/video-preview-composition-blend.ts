@@ -154,14 +154,14 @@ export function videoPreviewBlendPixel(
 	const backdrop = unassociate(backdropSample, backdropAlpha);
 	const source = unassociate(sourceSample, sourceAlpha);
 	const rgb = backdrop.map((channel, index) => (
-		(1 - sourceAlpha) * (backdropSample[index] as number)
-		+ sourceAlpha * ((1 - backdropAlpha) * (source[index] as number)
-			+ backdropAlpha * blendChannel(mode, channel, source[index] as number))
+		(1 - sourceAlpha) * (backdropSample[index])
+		+ sourceAlpha * ((1 - backdropAlpha) * (source[index])
+			+ backdropAlpha * blendChannel(mode, channel, source[index]))
 	));
 	return Object.freeze([
-		rgb[0] as number,
-		rgb[1] as number,
-		rgb[2] as number,
+		rgb[0],
+		rgb[1],
+		rgb[2],
 		sourceAlpha + backdropAlpha * (1 - sourceAlpha),
 	]);
 }

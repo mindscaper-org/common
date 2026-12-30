@@ -62,7 +62,7 @@ for (const kind of Object.keys(PRESET_SETTING_KEYS) as DeliveryPresetKind[]) {
 	}
 }
 
-const NUMERIC_KEYS: readonly string[] = Object.freeze([
+const NUMERIC_KEYS = Object.freeze([
 	'sampleRate', 'bitRate', 'quality', 'compressionLevel',
 	'bitRatePreset', 'vbrQuality', 'averageBitRate',
 ]);

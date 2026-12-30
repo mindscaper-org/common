@@ -87,9 +87,9 @@ export function createImportVideoFile(runtime: ImportVideoRuntime): ImportVideoF
 			let timingProbe = canonicalVideoFile instanceof Blob
 				? await probeImportedVideoTiming(canonicalVideoFile, decoderProbes, importOptions.signal)
 				: Object.freeze({
-					decision: 'conform-cfr-at-ingest' as const,
+					decision: 'conform-cfr-at-ingest',
 					rate: Object.freeze({ num: 30, den: 1 }),
-					reason: 'timing-probe-unavailable' as const,
+					reason: 'timing-probe-unavailable',
 					failures: Object.freeze([]),
 					characteristics: createUnreportedVideoSourceCharacteristics(),
 				});

@@ -11,8 +11,8 @@ import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 export type FramescaperRawOriginalDescriptorV1 = Readonly<PixelFrameDescriptorV1 & {
 	readonly sampleFormat: 'unorm16'; readonly primaries: 'srgb'; readonly transfer: 'linear';
 }>;
-export const FRAMESCAPER_RAW_DECODER_IDENTITY_V1 = Object.freeze({ id: 'libraw' as const, version: '0.22.2' as const,
-	abiVersion: 1 as const, sha256: manifest.runtime.sha256 });
+export const FRAMESCAPER_RAW_DECODER_IDENTITY_V1 = Object.freeze({ id: 'libraw', version: '0.22.2',
+	abiVersion: 1, sha256: manifest.runtime.sha256 });
 export interface FramescaperRawOriginalReceiptV1 {
 	readonly schemaVersion: 1;
 	readonly decoder: typeof FRAMESCAPER_RAW_DECODER_IDENTITY_V1;

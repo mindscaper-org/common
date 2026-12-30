@@ -67,7 +67,7 @@ function freezeProjectSnapshot(value: unknown, role: VideoExportSnapshotRole): u
 	if (isBinary(value, role)) {
 		throw new TypeError(`${LABELS[role]} projects cannot embed binary data.`);
 	}
-	const stack: object[] = [value];
+	const stack = [value];
 	const seen = new WeakSet<object>();
 	const order: object[] = [];
 	while (stack.length > 0) {

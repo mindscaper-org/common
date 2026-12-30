@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { useCallback, useEffect, useRef, useState, type PointerEvent as ReactPointerEvent } from 'react';
-import { registerClipFadeGesturePresentation, type CapturedClipFadeGesture } from './clip-fade-gesture-presentation.ts';
+import { registerClipFadeGesturePresentation } from './clip-fade-gesture-presentation.ts';
 
 interface Drag {
 	readonly pointerId: number;
@@ -21,7 +21,7 @@ export function useClipFadeDragAppearance(blocked: boolean) {
 	}, []);
 	const bind = useCallback((owner: HTMLDivElement | null) => {
 		if (!owner) return;
-		const unregister = registerClipFadeGesturePresentation(owner, (next: CapturedClipFadeGesture) => {
+		const unregister = registerClipFadeGesturePresentation(owner, (next) => {
 			if (blocked || current.current) return;
 			current.current = next;
 			setDrag(next);

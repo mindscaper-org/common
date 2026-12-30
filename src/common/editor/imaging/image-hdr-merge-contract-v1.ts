@@ -73,8 +73,8 @@ export function finalizeImageHdrMergeV1(value: Readonly<ImageHdrMergePlanV1>, of
 	const right = Math.min(...offsets.map(offset => offset.x + value.width)), bottom = Math.min(...offsets.map(offset => offset.y + value.height));
 	if (right <= x || bottom <= y) throw new RangeError('HDR placements have no common intersection.');
 	const output = Object.freeze({ x, y, width: right - x, height: bottom - y });
-	const descriptor = Object.freeze({ schemaVersion: 1 as const, width: output.width, height: output.height,
-		sampleFormat: 'float32' as const, primaries: 'srgb' as const, transfer: 'linear' as const });
+	const descriptor = Object.freeze({ schemaVersion: 1, width: output.width, height: output.height,
+		sampleFormat: 'float32', primaries: 'srgb', transfer: 'linear' });
 	const result: Readonly<ImageHdrAlignedMergePlanV1> = Object.freeze({ ...value, offsets: Object.freeze(offsets), output, descriptor });
 	ALIGNED.add(result); return result;
 }

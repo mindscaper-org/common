@@ -83,7 +83,7 @@ export function createVideoFreezeFallbackV1(value: unknown): VideoFreezeFallback
 	const record = readClosedDomainRecord(value, 'video freeze fallback input', CREATE_FIELDS);
 	const freshness = computeVideoFreezeFreshnessV1(freshnessFields(record, 'video freeze fallback input'));
 	return Object.freeze({
-		schemaVersion: 1 as const,
+		schemaVersion: 1,
 		renderedSourceId: stableId(field(record, 'renderedSourceId', 'video freeze fallback input'), 'video freeze fallback rendered source'),
 		renderedAssetSha256: digest(field(record, 'renderedAssetSha256', 'video freeze fallback input'), 'video freeze fallback asset'),
 		...freshness,
@@ -102,7 +102,7 @@ export function normalizeVideoFreezeFallbackV1(value: unknown): VideoFreezeFallb
 		throw new RangeError('The video freeze fallback freshness digest does not match its bound components.');
 	}
 	return Object.freeze({
-		schemaVersion: 1 as const,
+		schemaVersion: 1,
 		renderedSourceId: stableId(field(record, 'renderedSourceId', 'video freeze fallback'), 'video freeze fallback rendered source'),
 		renderedAssetSha256: digest(field(record, 'renderedAssetSha256', 'video freeze fallback'), 'video freeze fallback asset'),
 		...freshness,
@@ -164,7 +164,7 @@ function disposition(
 		status,
 		mode,
 		changedComponents: Object.freeze([...changedComponents]),
-		authoredStatePreserved: true as const,
+		authoredStatePreserved: true,
 		reportsDegradation,
 	});
 }

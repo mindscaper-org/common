@@ -33,7 +33,7 @@ export class FramescaperNativePublicationFenceServiceV3 {
 		root: FramescaperNativeRootGrant,
 	): FramescaperNativePublicationFence {
 		const assert = () => this.#assert(record, root);
-		return Object.freeze({ schemaFamily: 'framescaper' as const, schemaVersion: 1 as const,
+		return Object.freeze({ schemaFamily: 'framescaper', schemaVersion: 1,
 			projectId: record.projectId, projectRevision: record.projectRevision,
 			beforePublication: assert, afterPublication: assert });
 	}

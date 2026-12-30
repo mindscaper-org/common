@@ -142,7 +142,7 @@ export function prepareDuplicateSelectionCommand(
 	const trackIds = [...sourceTracks.map((track) => track.id), ...sourceTracks.map((track) => trackMap[track.id])];
 	commands.push(paste, ...duplicateTrackAdmCommands(project, sourceTracks.filter(track => track.type === 'audio')
 		.map(track => ({ sourceTrackId: track.id, targetTrackId: trackMap[track.id] })), runtime.createStableId));
-	const prepared = runtime.prepareDuplicateCommand?.(clipboard, { type: 'batch', commands }) ?? { type: 'batch' as const, commands };
+	const prepared = runtime.prepareDuplicateCommand?.(clipboard, { type: 'batch', commands }) ?? { type: 'batch', commands };
 	const batch = prepared.type === 'batch' ? prepared : { type: 'batch' as const, commands: [prepared] };
 	const routed = runtime.preserveTrackRouting?.(batch, sourceTracks.filter(track => track.type === 'audio')
 		.map(track => ({ sourceTrackId: track.id, targetTrackId: trackMap[track.id] }))) ?? batch;

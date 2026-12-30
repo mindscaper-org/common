@@ -63,7 +63,7 @@ export function createAssistanceSourceTimeRowChunksV1(
 		const view = new DataView(bytes.buffer);
 		for (const [index, row] of rows.entries()) writeRow(view, index * ROW_BYTES, row);
 		chunks.push(Object.freeze({ schemaVersion: ASSISTANCE_SOURCE_TIME_ROWS_CHUNK_VERSION,
-			kind: 'source-time-rows' as const, rowCount: rows.length,
+			kind: 'source-time-rows', rowCount: rows.length,
 			firstSourceFrame: rows[0]!.sourceFrame,
 			lastSourceFrame: rows.at(-1)!.sourceFrame,
 			bodyBase64: encodeBase64(bytes) }));

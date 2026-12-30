@@ -365,7 +365,7 @@ export function bindControllerEditClipboardRuntime(
 		...(runtime.stageEditClipboardPasteCommand !== undefined && { stageEditClipboardPasteCommand: runtime.stageEditClipboardPasteCommand }),
 		...(createClipboard !== undefined && {
 			createEditSessionClipboard: (_project: unknown, descriptor: CurrentAudioEditorClipboardDescriptor) => (
-				Reflect.apply(createClipboard, runtime, [getProject(), descriptor]) as ControllerEditSessionClipboardCarrier
+				Reflect.apply(createClipboard, runtime, [getProject(), descriptor])
 			),
 		}),
 		...(preparePaste !== undefined && {

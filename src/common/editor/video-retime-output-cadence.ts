@@ -176,7 +176,7 @@ function closedDataRecord(
 		|| requiredKeys.some((key) => !keys.includes(key))) {
 		throw new TypeError(`${name} has an invalid closed record shape.`);
 	}
-	const snapshot: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+	const snapshot = Object.create(null) as Record<string, unknown>;
 	for (const key of keys) {
 		const descriptor = Object.getOwnPropertyDescriptor(record, key);
 		if (!isEnumerableDataPropertyDescriptor(descriptor)) {

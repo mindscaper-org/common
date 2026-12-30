@@ -183,7 +183,7 @@ function genericReferenceFromLegacy(value: unknown): Readonly<{
 	if (keys.length !== fields.length || keys.some((key) => !fields.includes(String(key)))) {
 		throw new TypeError('A linked video original locator reference contains an unsupported field.');
 	}
-	const output: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+	const output = Object.create(null) as Record<string, unknown>;
 	for (const field of fields) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, field);
 		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
@@ -201,7 +201,7 @@ function genericReferenceFromLegacy(value: unknown): Readonly<{
 function bindingAdapter(repository: LinkedVideoOriginalRepository): LinkedOriginalLifecycleBindingPort {
 	return {
 		listLocatorReferences: async () => Object.freeze((await repository.listLocatorReferences()).map(
-			(reference) => Object.freeze({ kind: 'video' as const, ...reference }),
+			(reference) => Object.freeze({ kind: 'video', ...reference }),
 		)),
 	};
 }
@@ -256,10 +256,10 @@ function originalPruneResult(
 	if (!result) return null;
 	return Object.freeze({
 		durableSourceReferences: Object.freeze(result.durableVideoSourceIds.map((sourceId) => (
-			Object.freeze({ kind: 'video' as const, sourceId })
+			Object.freeze({ kind: 'video', sourceId })
 		))),
 		removedLocatorReferences: Object.freeze(result.removedLocatorReferences.map((reference) => (
-			Object.freeze({ kind: 'video' as const, ...reference })
+			Object.freeze({ kind: 'video', ...reference })
 		))),
 		settledTransientBindings: result.settledTransientBindings,
 	});

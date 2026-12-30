@@ -177,7 +177,7 @@ export function createLocalAssistanceSelectedVideoPreparation(
 		return Object.freeze({ sources: Object.freeze([Object.freeze({
 			sourceId: identifier(selected.source.id, 'source ID'),
 			label: identifier(selected.clip.title ?? selected.source.name, 'selected-video label'),
-			mediaKind: 'video' as const,
+			mediaKind: 'video',
 			operations: SELECTED_VIDEO_OPERATIONS,
 		})]) });
 	}
@@ -256,18 +256,18 @@ export function createLocalAssistanceSelectedVideoPreparation(
 			? await accurateFramePackInputs(dependencies, selected, bytes, signal, maximumInputBytes,
 				() => dependencies.assertProject(token))
 			: Object.freeze([Object.freeze({
-				role: 'video' as const, mediaType: sourceMediaType, bytes,
+				role: 'video', mediaType: sourceMediaType, bytes,
 			})]);
 		signal.throwIfAborted();
 		dependencies.assertProject(token);
 		return Object.freeze({
 			sourceId: request.sourceId,
-			operation: 'shot-detection' as const,
+			operation: 'shot-detection',
 			shotDetectionMode: request.shotDetectionMode,
 			selectionFence: selected.fence,
 			inputs,
 			outputs: Object.freeze([Object.freeze({
-				role: 'shot-boundaries' as const,
+				role: 'shot-boundaries',
 				mediaType: SHOT_BOUNDARIES_MEDIA_TYPE,
 				maximumByteLength: MAXIMUM_OUTPUT_BYTES,
 			})]),
@@ -315,7 +315,7 @@ async function accurateFramePackInputs(
 		if (!Number.isSafeInteger(aggregateBytes) || aggregateBytes > maximumInputBytes) {
 			throw new RangeError('Accurate Mark Cuts frame packs exceed their authenticated input bound.');
 		}
-		return Object.freeze({ role: 'frame-pack' as const,
+		return Object.freeze({ role: 'frame-pack',
 			mediaType: LOCAL_ASSISTANCE_FRAME_PACK_MEDIA_TYPE, bytes });
 	}));
 }
@@ -382,7 +382,7 @@ export function resolveLocalAssistanceSelectedVideoAuthority(
 	const authority = Object.freeze({ project, source, clip, track, sequence,
 		sourceStartFrame: sourceStart, sourceEndFrame: sourceEnd,
 		timingAuthority: Object.freeze({
-			schemaVersion: 1 as const,
+			schemaVersion: 1,
 			sourceTiming: timing.sourceTimingKind,
 			mapping: timing.mappingKind,
 		}),

@@ -39,10 +39,10 @@ export function createFramescaperWebVcrUiSnapshot(
 	const intrinsic = dimensions?.inputSize ?? selected?.intrinsicSize ?? null;
 	return Object.freeze({
 		capability: capability.status === 'unavailable'
-			? Object.freeze({ status: 'unavailable' as const, reason: capability.reason })
+			? Object.freeze({ status: 'unavailable', reason: capability.reason })
 			: capability.status === 'available'
-				? Object.freeze({ status: 'available' as const, reason: null })
-				: Object.freeze({ status: 'checking' as const, reason: null }),
+				? Object.freeze({ status: 'available', reason: null })
+				: Object.freeze({ status: 'checking', reason: null }),
 		phase: options.phase,
 		modeActive: options.modeActive,
 		navigation: host ? Object.freeze({

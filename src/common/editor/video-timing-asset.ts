@@ -302,7 +302,7 @@ export class VideoTimingAssetStore {
 export function videoTimingAssetArchiveDescriptor(reference: VideoTimingAssetReference) {
 	const normalized = normalizeVideoTimingAssetReference(reference);
 	return Object.freeze({
-		kind: 'video-timing' as const,
+		kind: 'video-timing',
 		entry: `timing/${normalized.sha256}.scti`,
 		encoding: normalized.encoding,
 		storageKey: normalized.storageKey,

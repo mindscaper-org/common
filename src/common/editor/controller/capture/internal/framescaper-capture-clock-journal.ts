@@ -8,7 +8,7 @@ export function createFramescaperCaptureClockJournal(
 	durable: Pick<FramescaperCaptureDurablePort, 'recordPauseSpan'>,
 	setSession: (session: FramescaperCaptureDurableSession) => void,
 ) {
-	let pending: Promise<void> = Promise.resolve();
+	let pending = Promise.resolve();
 	function resume(clock: FramescaperCaptureActiveTimeClock, session: FramescaperCaptureDurableSession, atMs: number) {
 		const snapshot = clock.resume(atMs);
 		const span = snapshot.pauseSpans.at(-1)!;

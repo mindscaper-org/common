@@ -344,7 +344,7 @@ export function createTrackAudioComposition(dependencies: TrackAudioCompositionD
 		mixAndRenderTracks: (...args: Parameters<MixRender['mixAndRenderTracks']>) => (
 			taskProgress.run('render', copy.rendering, () => mixRender.mixAndRenderTracks(...args), undefined, { key: "rendering" })
 		),
-		resampleTrack: (trackId: string | null = state.selectedTrackId, requestedSampleRate: unknown = dependencies.projectSampleRate()) => (
+		resampleTrack: (trackId = state.selectedTrackId, requestedSampleRate: unknown = dependencies.projectSampleRate()) => (
 			taskProgress.run('transform', transform(copy.resamplingTrack), () => derivedAudio.resampleTrack(trackId, requestedSampleRate), undefined, { key: copy.resamplingTrack ? 'resamplingTrack' : 'audacityProcessing' })
 		),
 		resampleClip: (clipId: string | null = state.selectedClipId, request: Parameters<DerivedAudio['resampleClip']>[1] = {}) => (
@@ -353,10 +353,10 @@ export function createTrackAudioComposition(dependencies: TrackAudioCompositionD
 		reinterpretClip: (clipId: string | null = state.selectedClipId, request: Parameters<DerivedAudio['reinterpretClip']>[1] = {}) => (
 			taskProgress.run('transform', copy.audacityProcessing, () => derivedAudio.reinterpretClip(clipId, request), undefined, { key: 'audacityProcessing' })
 		),
-		swapTrackChannels: (trackId: string | null = state.selectedTrackId) => (
+		swapTrackChannels: (trackId = state.selectedTrackId) => (
 			taskProgress.run('transform', transform(copy.rewritingChannels), () => derivedAudio.swapTrackChannels(trackId), undefined, { key: copy.rewritingChannels ? 'rewritingChannels' : 'audacityProcessing' })
 		),
-		splitStereoTrack: (trackId: string | null = state.selectedTrackId, panChannels = true) => (
+		splitStereoTrack: (trackId = state.selectedTrackId, panChannels = true) => (
 			taskProgress.run('transform', transform(copy.rewritingChannels), () => derivedAudio.splitStereoTrack(trackId, panChannels), undefined, { key: copy.rewritingChannels ? 'rewritingChannels' : 'audacityProcessing' })
 		),
 		makeStereoTrack: (trackId: string | null = state.selectedTrackId, partnerTrackId: string | null = null) => (

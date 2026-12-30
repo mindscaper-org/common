@@ -409,7 +409,7 @@ export function waveformPeaksHaveRms(
 	if (!Number.isSafeInteger(scale) || scale < 1 || !Number.isInteger(Math.log2(scale))) return false;
 	const blockSizes = sourceFrameCount === null ? WAVEFORM_PEAK_BLOCK_SIZES.map((size) => size * scale)
 		: waveformPeakBlockSizes(sourceFrameCount, channelCount);
-	return peaks.levels.every((level: unknown, index: number, levels: unknown[]) => {
+	return peaks.levels.every((level: unknown, index, levels: unknown[]) => {
 		if (!level || typeof level !== 'object'
 			|| !('blockSize' in level) || typeof level.blockSize !== 'number'
 			|| !Number.isSafeInteger(level.blockSize)

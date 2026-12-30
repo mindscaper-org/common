@@ -19,7 +19,7 @@ export async function renderZeroCrossingEdges<Project extends SelectionViewProje
 ): Promise<Range | null> {
 	const edges = [selection.startFrame, selection.endFrame];
 	const captures = trackIds.map(trackId => zeroCrossingRenderProject(runtime.cloneProject(project), trackId));
-	let windows: Range[] = [range];
+	let windows = [range];
 	if (captures.every(capture => dryCapture(capture.project, capture.trackId))) {
 		windows = edges.map(frame => {
 			const target = clamp(frame, range.startFrame, range.endFrame - 1);

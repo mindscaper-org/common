@@ -81,9 +81,9 @@ export async function withManagedSdrPixelFrameV1<T>(
 		pixels: field(rawFrame, 'pixels', 'managed SDR source frame') }, limits);
 	if (source.descriptor.sampleFormat !== 'unorm8') throw new RangeError('Managed SDR frame samples must be UNORM8.');
 	const borrowed = new Uint8Array(source.pixels.buffer, source.pixels.byteOffset, source.pixels.byteLength);
-	const descriptor = Object.freeze({ ...source.descriptor, sampleFormat: 'unorm8' as const,
-		primaries: output === 'srgb' ? 'srgb' as const : 'bt709' as const,
-		transfer: output === 'srgb' ? 'srgb' as const : output === 'rec709' ? 'bt709' as const : 'linear' as const });
+	const descriptor = Object.freeze({ ...source.descriptor, sampleFormat: 'unorm8',
+		primaries: output === 'srgb' ? 'srgb' : 'bt709',
+		transfer: output === 'srgb' ? 'srgb' : output === 'rec709' ? 'bt709' : 'linear' });
 	const pixels = new Uint8Array(plan.byteLength);
 	const buffer = pixels.buffer;
 	try {

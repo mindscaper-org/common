@@ -305,7 +305,7 @@ function storedBinding(value: unknown, expectedKey: string): LinkedOriginalBindi
 		throw new TypeError('A provisionally rooted linked original stored binding contains an unsupported field.');
 	}
 	const record = value as Record<string, unknown>;
-	const output: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+	const output = Object.create(null) as Record<string, unknown>;
 	for (const field of fields) {
 		const descriptor = Object.getOwnPropertyDescriptor(record, field);
 		if (!isEnumerableDataPropertyDescriptor(descriptor)) {
@@ -349,7 +349,7 @@ function closedRootRecord(value: unknown): Record<string, unknown> {
 		|| keys.some((key) => typeof key !== 'string' || !ROOT_FIELD_SET.has(key))) {
 		throw new TypeError('A linked original provisional root contains an unsupported field.');
 	}
-	const output: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+	const output = Object.create(null) as Record<string, unknown>;
 	for (const field of ROOT_FIELDS) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, field);
 		if (!isEnumerableDataPropertyDescriptor(descriptor)) {

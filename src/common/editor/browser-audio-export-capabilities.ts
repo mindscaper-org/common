@@ -59,7 +59,7 @@ export function browserAudioCapabilities(webCodecsAac: boolean): BrowserAudioCap
 	}
 	return Object.freeze({
 		profileId: 'browser-dedicated-codecs-v1',
-		ffmpegAvailable: false as const,
+		ffmpegAvailable: false,
 		encoders: Object.freeze(['flac', 'lame', 'libopus', 'libvorbis', 'twolame', 'wavpack', 'wmav2', 'musepack']),
 		muxers: Object.freeze(['flac', 'mp2', 'mp3', 'ogg', 'opus', 'wv', 'asf', 'mpc', ...(webCodecsAac ? ['mp4'] : [])]),
 		formats: Object.freeze(formats),

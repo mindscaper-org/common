@@ -296,7 +296,7 @@ export function createTrackTransformService(
 						? [[clip.avLinkId, clip.id] as const]
 						: []
 				)));
-				const commands: AudioEditorCommand[] = [
+				const commands = [
 					...derived.map(({ source }) => createAddSourceCommand(source)),
 					...laneTracks.map((candidate): AudioEditorCommand => ({
 						type: 'track/update', trackId: candidate.id, changes: { laneGroupId: null },

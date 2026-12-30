@@ -228,7 +228,7 @@ export class DesktopPluginConsent {
 		const beforeDialog = this.#admissibleState(format);
 		if (beforeDialog.status !== 'ready') return beforeDialog.refusal;
 		const picked = await this.#pickDirectory(format);
-		if (picked === null || picked === '') return Object.freeze({ status: 'declined' as const });
+		if (picked === null || picked === '') return Object.freeze({ status: 'declined' });
 		// Everything checked before the dialog opened is stale now: the user may
 		// have revoked the format, and a second dialog may have taken the last
 		// slot, while this one was up. The state captured before the await is not
@@ -246,7 +246,7 @@ export class DesktopPluginConsent {
 			return refused(new PluginConsentError('duplicate-root', 'That folder is already an admitted plug-in root.'));
 		}
 		state.admitted.set(root.rootId, root);
-		return Object.freeze({ status: 'admitted' as const, root: projectRoot(root, true) });
+		return Object.freeze({ status: 'admitted', root: projectRoot(root, true) });
 	}
 
 	removeRoot(format: PluginFormat, rootId: string): boolean {
@@ -328,7 +328,7 @@ export class DesktopPluginConsent {
 		if (format === 'clap' && this.#bundledEffectsDirectory !== null) {
 			const path = this.#bundledEffectsDirectory;
 			roots.push(Object.freeze({ rootId: rootIdFor(format, path), format,
-				origin: 'standard' as const, name: 'Soundscaper JUCE effects', path }));
+				origin: 'standard', name: 'Soundscaper JUCE effects', path }));
 		}
 		for (const template of templates) {
 			if (template.base === 'home' && home === null) continue;
@@ -338,7 +338,7 @@ export class DesktopPluginConsent {
 			roots.push(Object.freeze({
 				rootId: rootIdFor(format, path),
 				format,
-				origin: 'standard' as const,
+				origin: 'standard',
 				name: template.name,
 				path,
 			}));
@@ -431,7 +431,7 @@ function customRoot(format: PluginFormat, picked: string): PluginRoot {
 	return Object.freeze({
 		rootId: rootIdFor(format, path),
 		format,
-		origin: 'custom' as const,
+		origin: 'custom',
 		name: displayName(null, path),
 		path,
 	});
@@ -439,7 +439,7 @@ function customRoot(format: PluginFormat, picked: string): PluginRoot {
 
 function refused(error: unknown): PluginCustomRootOutcome {
 	if (!(error instanceof PluginConsentError)) throw error;
-	return Object.freeze({ status: 'refused' as const, code: error.code, message: error.message });
+	return Object.freeze({ status: 'refused', code: error.code, message: error.message });
 }
 
 function assertFormat(value: unknown): PluginFormat {

@@ -58,7 +58,7 @@ const ALLOWED_IMPORTS: Readonly<Record<string, (...arguments_: number[]) => numb
 	'wasi_snapshot_preview1.fd_read': () => 8,
 	'wasi_snapshot_preview1.fd_seek': () => 8,
 	'wasi_snapshot_preview1.fd_write': () => 8,
-	'wasi_snapshot_preview1.proc_exit': (code: number) => {
+	'wasi_snapshot_preview1.proc_exit': (code) => {
 		throw new FlacRuntimeError(`The reviewed FLAC payload exited with code ${code}.`);
 	},
 });
@@ -166,10 +166,7 @@ function createRuntime(
 				return failed('unavailable', 'The bundled FLAC provider does not support this exact operation.');
 			}
 			if (request.operation === 'audio-encode' && request.format === 'flac') {
-				const settings = request.settings as Readonly<{
-					readonly compressionLevel: number;
-					readonly bitDepth: 16 | 24;
-				}>;
+				const settings = request.settings;
 				if (settings.bitDepth !== BUNDLED_FLAC_PCM_BIT_DEPTH) {
 					return failed('unavailable', 'The bundled FLAC provider supports only signed 24-bit PCM.');
 				}
@@ -181,8 +178,8 @@ function createRuntime(
 				await yieldControl();
 				throwIfAborted(options.signal);
 				const executed = request.operation === 'audio-encode'
-					? Object.freeze({ status: 'executed' as const, output: encode(request, codec) })
-					: Object.freeze({ status: 'executed' as const, ...decode(request, codec) });
+					? Object.freeze({ status: 'executed', output: encode(request, codec) })
+					: Object.freeze({ status: 'executed', ...decode(request, codec) });
 				throwIfAborted(options.signal);
 				return executed;
 			} catch (error) {

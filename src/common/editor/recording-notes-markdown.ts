@@ -210,7 +210,7 @@ function appendText(content: RecordingNotesInline[], text: string): void {
 
 function appendUnmatchedFrame(stack: InlineFrame[]): void {
 	const frame = stack.pop() as InlineFrame;
-	const parent = stack[stack.length - 1] as InlineFrame;
+	const parent = stack[stack.length - 1];
 	appendText(parent.content, frame.marker);
 	for (const token of frame.content) {
 		if (token.kind === 'text') appendText(parent.content, token.text);
@@ -220,11 +220,11 @@ function appendUnmatchedFrame(stack: InlineFrame[]): void {
 
 function parseInline(text: string): InlineFrame {
 	const root: InlineFrame = { marker: '', content: [] };
-	const stack: InlineFrame[] = [root];
+	const stack = [root];
 	const readCode = recordingNotesCodeReader(text);
 	let position = 0;
 	while (position < text.length) {
-		const frame = stack[stack.length - 1] as InlineFrame;
+		const frame = stack[stack.length - 1];
 		if (text[position] === '\\' && /[\\`*_{}[\]()#+\-.!>]/u.test(text[position + 1] || '')) {
 			appendText(frame.content, text[position + 1] || '');
 			position += 2;
@@ -255,19 +255,19 @@ function parseInline(text: string): InlineFrame {
 				const remaining = runEnd - position;
 				const closes = (candidate: InlineFrame) => candidate.marker.startsWith(character)
 					&& remaining >= candidate.marker.length && !(candidate.marker.length === 1 && remaining === 2);
-				if (canClose && !closes(stack[stack.length - 1] as InlineFrame)) {
+				if (canClose && !closes(stack[stack.length - 1])) {
 					// A literal wildcard or unfinished inner emphasis must not block
 					// the completed outer span added by the formatting action.
 					for (let index = stack.length - 2; index > 0; index -= 1) {
-						if (!closes(stack[index] as InlineFrame)) continue;
+						if (!closes(stack[index])) continue;
 						while (stack.length - 1 > index) appendUnmatchedFrame(stack);
 						break;
 					}
 				}
-				const current = stack[stack.length - 1] as InlineFrame;
+				const current = stack[stack.length - 1];
 				if (canClose && closes(current)) {
 					stack.pop();
-					const parent = stack[stack.length - 1] as InlineFrame;
+					const parent = stack[stack.length - 1];
 					parent.content.push({ kind: current.marker.length === 2 ? 'strong' : 'emphasis', content: current.content });
 					position += current.marker.length;
 				} else if (canOpen && stack.length < 13) {

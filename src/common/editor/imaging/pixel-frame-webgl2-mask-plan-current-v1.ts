@@ -83,7 +83,7 @@ interface State {
 	readonly checkpoints: Readonly<PixelFrameWebGl2MaskCheckpointPlanCurrentV1>;
 }
 const PREPARED = new WeakMap<object, State>();
-const GENERIC = Object.freeze({ kind: 'generic' as const }), UNCHANGED = Object.freeze({ kind: 'unchanged-components' as const });
+const GENERIC = Object.freeze({ kind: 'generic' }), UNCHANGED = Object.freeze({ kind: 'unchanged-components' });
 
 function descriptorEqual(a: LinearKernelDescriptorV1, b: LinearKernelDescriptorV1): boolean {
 	return a.schemaVersion === b.schemaVersion && a.width === b.width && a.height === b.height

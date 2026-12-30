@@ -30,7 +30,7 @@ export function prepareFrozenTrackEditCommand(project: unknown, command: AudioEd
 	const removals: AudioEditorCommand[] = frozen.flatMap(track => {
 		const after = retained.get(String(track.id));
 		return after && Array.isArray(after.clipIds) && after.clipIds.length === 0
-			? [{ type: 'audio-freeze/remove' as const, trackId: String(track.id),
+			? [{ type: 'audio-freeze/remove', trackId: String(track.id),
 				expectedFreeze: normalizeAudioTrackFreezeV1(track.audioFreeze) }]
 			: [];
 	});

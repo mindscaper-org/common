@@ -80,8 +80,8 @@ export function normalizeVideoFinishingPresetV1(value: unknown): VideoFinishingP
 	exact(field(record, 'schemaVersion', name), 1, `${name} schema`);
 	exact(field(record, 'kind', name), 'video-finishing-preset', `${name} kind`);
 	return Object.freeze({
-		schemaVersion: 1 as const,
-		kind: 'video-finishing-preset' as const,
+		schemaVersion: 1,
+		kind: 'video-finishing-preset',
 		id: stableId(field(record, 'id', name), 'video finishing preset ID'),
 		name: safeName(field(record, 'name', name)),
 		template: normalizeTemplate(field(record, 'template', name)),

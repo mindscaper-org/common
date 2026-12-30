@@ -21,7 +21,7 @@ export function createMotionCamera(frame: MotionCompositionFrame): MotionCamera 
 	const layer = frame.layers.find((layer) => layer.state.kind === 'camera'); const state = layer?.state;
 	const explicit = state?.kind === 'camera' ? state : null;
 	const zoom = motionNumber(explicit?.zoom ?? Math.max(frame.width, frame.height), 'camera zoom', 1e-6, 1e9);
-	const world: MotionMatrix4 = layer?.worldMatrix ?? Object.freeze([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, frame.width / 2, frame.height / 2, -zoom, 1]);
+	const world = layer?.worldMatrix ?? Object.freeze([1, 0, 0, 0, 0, 1, 0, 0, 0, 0, 1, 0, frame.width / 2, frame.height / 2, -zoom, 1]);
 	const near = motionNumber(explicit?.near ?? 0.001, 'camera near', 0.001, 1e9);
 	const far = motionNumber(explicit?.far ?? 1e9, 'camera far', near, 1e9);
 	if (far <= near) throw new RangeError('Motion camera far distance must exceed its near distance.');

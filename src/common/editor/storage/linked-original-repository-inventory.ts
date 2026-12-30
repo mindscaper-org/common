@@ -199,7 +199,7 @@ export async function reconcileStoredLinkedVideoLocatorReferences(
 		.filter(([, reference]) => reference.reachable)
 		.sort(([left], [right]) => compareCodeUnits(left, right))
 		.map(([locatorId, reference]) => Object.freeze({
-			kind: 'video' as const,
+			kind: 'video',
 			locatorId,
 			locatorRevision: reference.locatorRevision,
 		})));
@@ -284,7 +284,7 @@ function closedRecord(value: unknown): Record<string, unknown> {
 		|| keys.some((key) => typeof key !== 'string' || !fields.has(key))) {
 		throw new TypeError('A linked original stored binding record contains an unsupported field.');
 	}
-	const output: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+	const output = Object.create(null) as Record<string, unknown>;
 	for (const field of fields) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, field);
 		if (!isEnumerableDataPropertyDescriptor(descriptor)) {

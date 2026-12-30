@@ -18,7 +18,7 @@ export function createAutomationLaneBoundaryIdMinterV21(
 	pointIds: readonly string[],
 ): (tag: string) => string {
 	const taken = new Set(pointIds);
-	return (tag: string): string => {
+	return (tag): string => {
 		const base = boundaryId(laneId, edit, tag);
 		let candidate = base;
 		for (let index = 1; taken.has(candidate); index += 1) {

@@ -48,7 +48,7 @@ function timingView(
 	);
 	if (decision.mode === 'conform-cfr-at-ingest') {
 		return Object.freeze({
-			kind: 'cfr' as const,
+			kind: 'cfr',
 			rate: frameTrimRationalRate(decision.rate, `video source ${sourceId}.timingDecision.rate`),
 			frameCount: positiveSafeInteger(
 				source.sourceFrameCount,
@@ -63,7 +63,7 @@ function timingView(
 	const index = registeredVideoTimingIndex(source);
 	if (!index || !isVideoTimingIndexVerifiedForReference(index, reference)) return null;
 	return Object.freeze({
-		kind: 'vfr' as const,
+		kind: 'vfr',
 		reference: reference as Readonly<VideoTimingAssetReference>,
 		index,
 	});

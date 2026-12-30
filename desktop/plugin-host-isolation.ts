@@ -254,7 +254,7 @@ export class PluginHostIsolationRegistry {
 			this.#stopHost(host, null);
 			return refused(stale, 'The plug-in host was withdrawn while it was starting.');
 		}
-		return Object.freeze({ status: 'hosted' as const, instance: this.#attach(host, requestedId) });
+		return Object.freeze({ status: 'hosted', instance: this.#attach(host, requestedId) });
 	}
 
 	describeInstance(instanceId: string): PluginInstanceRecord | null {
@@ -368,7 +368,7 @@ export class PluginHostIsolationRegistry {
 		// One instance owns one window. Asking twice hands back the handle that
 		// is already open, or a renderer could mint native windows without end.
 		const already = this.#windowFor(entry.instanceId);
-		if (already) return Object.freeze({ status: 'opened' as const, window: already });
+		if (already) return Object.freeze({ status: 'opened', window: already });
 		let opened: PluginVendorUiWindow;
 		try {
 			// Two opaque ids and nothing else: the helper owns the window, and
@@ -383,7 +383,7 @@ export class PluginHostIsolationRegistry {
 			return refused('vendor-ui-unavailable', 'The plug-in host could not open its vendor window.');
 		}
 		this.#vendorWindows.set(opened.windowHandleId, opened);
-		return Object.freeze({ status: 'opened' as const, window: opened });
+		return Object.freeze({ status: 'opened', window: opened });
 	}
 
 	vendorUiWindows(): readonly PluginVendorUiWindow[] {
@@ -502,7 +502,7 @@ export class PluginHostIsolationRegistry {
 
 	#attach(host: HostEntry, requestedId: string | null): PluginInstanceRecord {
 		const instanceId = requestedId ?? this.#mintId();
-		const entry: InstanceEntry = this.#instances.get(instanceId) ?? {
+		const entry = this.#instances.get(instanceId) ?? {
 			instanceId, ownerId: host.ownerId, binarySha256: host.binarySha256, format: host.format,
 			ownerGeneration: host.ownerGeneration, hostId: host.hostId, state: 'hosted',
 		};

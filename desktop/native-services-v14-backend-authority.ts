@@ -61,7 +61,7 @@ export function framescaperNativeV14BackendPlanForRecord(
 	// user's current opt-in: a preference turned off after enqueue must not
 	// replay a hardware grant at dispatch or recovery.
 	const hardwareBackend = hardwareEncodeEnabled ? reserved : null;
-	const attempts: NativeMediaBackendPlanV1['attempts'] = Object.freeze(
+	const attempts = Object.freeze(
 		hardwareBackend === null
 			? [NATIVE_MEDIA_CPU_BACKEND]
 			: [hardwareBackend, NATIVE_MEDIA_CPU_BACKEND],

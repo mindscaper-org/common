@@ -138,7 +138,7 @@ export function createAssistanceSemanticSearchMenuSourceV1(options: Readonly<{
 			assertSessionAuthority(session, authority);
 			const provider = createAssistanceSemanticIndexSearchProviderV1({
 				index: custody.index,
-				embedQuery: (request: AssistanceSemanticQueryEmbeddingRequestV1) => (
+				embedQuery: (request) => (
 					options.sessions.embedInstalledQuery(Object.freeze({
 						session: session!, ...authority, ...request,
 					}))

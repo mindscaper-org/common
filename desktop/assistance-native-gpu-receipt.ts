@@ -21,7 +21,7 @@ export function reviewAssistanceNativeGpuReceipt(stderr: string, provider: strin
 		|| deviceName.length === 0 || /\p{Cc}/u.test(deviceName)) {
 		throw new Error('The native GPU compute receipt exceeds its bound.');
 	}
-	return Object.freeze({ provider: match[1] as 'vulkan' | 'metal', proof: 'ggml-compute' as const,
+	return Object.freeze({ provider: match[1] as 'vulkan' | 'metal', proof: 'ggml-compute',
 		gpuWorkCount, cpuWorkCount, deviceName });
 }
 

@@ -38,7 +38,7 @@ export function createWinePluginLauncher(options: Readonly<{
 		throw new Error('The bundled Wine launcher or detected Wine installation is unavailable.');
 	}
 	return Object.freeze({
-		pluginFilesystemAccess: 'user' as const,
+		pluginFilesystemAccess: 'user',
 		launch: async (request: NativeChildIsolationLaunchRequest): Promise<WinePluginProcessLaunch> => {
 			if (process.platform !== 'linux' || process.arch !== 'x64'
 				|| request.executable.path !== options.entryExecutable.path

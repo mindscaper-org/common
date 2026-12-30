@@ -106,7 +106,7 @@ export function createSoundscaperPersistentDeliveryControllerComposition(
 	});
 	let projectToken = openProjectToken(runtime);
 	let cancellations = 0;
-	let authorityTransition: Promise<void> = Promise.resolve();
+	let authorityTransition = Promise.resolve();
 	const background = (operation: PromiseLike<unknown>): void => {
 		void Promise.resolve(operation).catch((error: unknown) => runtime.onBackgroundError?.(error));
 	};

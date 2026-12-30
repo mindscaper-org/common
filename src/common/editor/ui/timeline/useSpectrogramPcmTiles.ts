@@ -96,7 +96,7 @@ export function useSpectrogramPcmTiles({
 	const active = useRef(new Map<string, ActiveTileRequest>());
 	const completed = useRef(new Map<string, CompletedTileRequest>());
 	const automaticRetries = useRef(new Map<string, string>());
-	const [resultRevision, publishResult] = useReducer((value: number) => value + 1, 0);
+	const [resultRevision, publishResult] = useReducer((value) => value + 1, 0);
 	const requests = useMemo((): readonly TileRequest[] => {
 		void visualRevision;
 		if (displayMode !== 'spectrogram' && displayMode !== 'multiview') return [];

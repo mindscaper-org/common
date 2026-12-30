@@ -6,7 +6,7 @@ import { imageExportGraphicCopy } from '../../i18n/image-export-graphic-copy.ts'
 import { takeSelectedFile } from './file-input-selection.ts';
 
 interface Selection { readonly enabled: boolean; readonly body: File | null; readonly anchor: ImageExportGraphicRequest['anchor']; readonly width: string; readonly margin: string; readonly opacity: string; }
-const DEFAULT = Object.freeze({ enabled: false, body: null, anchor: 'bottom-right' as const, width: '25', margin: '2', opacity: '100' });
+const DEFAULT = Object.freeze({ enabled: false, body: null, anchor: 'bottom-right', width: '25', margin: '2', opacity: '100' });
 const ANCHORS = Object.freeze(['top-left', 'top-center', 'top-right', 'middle-left', 'middle-center', 'middle-right', 'bottom-left', 'bottom-center', 'bottom-right'] as const);
 
 /** File custody is local to one open export surface, never a project or preset. */

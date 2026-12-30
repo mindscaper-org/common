@@ -39,7 +39,7 @@ type DataRecord = Record<string, unknown>;
 const ANNOTATION_CONTEXT = Object.freeze({
 	sampleRate: 48_000,
 	tempoMap: Object.freeze({
-		mode: 'musical' as const,
+		mode: 'musical',
 		events: Object.freeze([{ beat: { num: 0, den: 1 }, bpm: { num: 120, den: 1 } }]),
 	}),
 });
@@ -331,7 +331,7 @@ function normalizeAnnotations(values: unknown[]): readonly AudioEditorClipboardA
 			return Object.freeze({ ...base, kind, anchor, positionOffsetFrame: safeInteger(candidate.positionOffsetFrame, `${name}.positionOffsetFrame`) });
 		}
 		if (kind === 'marker') {
-			return Object.freeze({ ...base, kind, anchor: 'musical' as const, positionOffsetBeat: signedRational(candidate.positionOffsetBeat, `${name}.positionOffsetBeat`) });
+			return Object.freeze({ ...base, kind, anchor: 'musical', positionOffsetBeat: signedRational(candidate.positionOffsetBeat, `${name}.positionOffsetBeat`) });
 		}
 		if (anchor === 'sample') {
 			const startOffsetFrame = safeInteger(candidate.startOffsetFrame, `${name}.startOffsetFrame`);
@@ -342,7 +342,7 @@ function normalizeAnnotations(values: unknown[]): readonly AudioEditorClipboardA
 		const startOffsetBeat = signedRational(candidate.startOffsetBeat, `${name}.startOffsetBeat`);
 		const endOffsetBeat = signedRational(candidate.endOffsetBeat, `${name}.endOffsetBeat`);
 		if (compareRational(startOffsetBeat, endOffsetBeat) >= 0) throw new RangeError(`${name} must have a positive musical span.`);
-		return Object.freeze({ ...base, kind, anchor: 'musical' as const, startOffsetBeat, endOffsetBeat });
+		return Object.freeze({ ...base, kind, anchor: 'musical', startOffsetBeat, endOffsetBeat });
 	}));
 }
 
@@ -451,7 +451,7 @@ function nonNegativeInteger(value: unknown, name: string): number {
 
 function clone<Value>(value: Value): Value {
 	try {
-		return structuredClone(value) as Value;
+		return structuredClone(value);
 	} catch {
 		throw new TypeError('The clipboard descriptor must be cloneable.');
 	}

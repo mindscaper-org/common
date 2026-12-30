@@ -258,7 +258,7 @@ function reviewChoices(
 	semantics: ReadonlyMap<string, unknown>,
 ): readonly LocalAssistanceGuidedReviewChoice[] {
 	const choice = (id: string, kind: string, label: string, enabled = true, count?: number) => Object.freeze({
-		id, kind, label, presentation: Object.freeze({ kind: id, ...(count !== undefined && { count }) }), selected: false as const, enabled,
+		id, kind, label, presentation: Object.freeze({ kind: id, ...(count !== undefined && { count }) }), selected: false, enabled,
 	});
 	const value = (slotId: string) => record(semantics.get(slotId), `${slotId} semantic result`);
 	switch (workflowId) {
@@ -319,7 +319,7 @@ function itemChoices(
 		if (typeof id !== 'string') throw new TypeError(`A reviewed ${kind} choice has no identity.`);
 		return Object.freeze({ id, kind, label: `${label} ${index + 1}`,
 			presentation: Object.freeze({ kind, index: index + 1 }),
-			selected: false as const, enabled: true });
+			selected: false, enabled: true });
 	}));
 }
 

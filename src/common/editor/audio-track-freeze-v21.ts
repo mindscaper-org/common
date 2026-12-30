@@ -385,7 +385,7 @@ function snapshotJson(value: unknown, name: string, budget: { remaining: number 
 	if (seen.has(value)) throw new TypeError(`${name} must not be cyclic.`);
 	seen.add(value);
 	const input = inspectDataRecord(value, name);
-	const output: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+	const output = Object.create(null) as Record<string, unknown>;
 	for (const key of Object.keys(input).sort()) {
 		output[key] = snapshotJson(input[key], `${name}.${key}`, budget, seen);
 	}
@@ -397,7 +397,7 @@ function inspectDataRecord(value: unknown, name: string): Readonly<Record<string
 	if (!isNonArrayObject(value)) throw new TypeError(`${name} must be a plain record.`);
 	const prototype = Object.getPrototypeOf(value) as unknown;
 	if (prototype !== Object.prototype && prototype !== null) throw new TypeError(`${name} must be a plain record.`);
-	const output: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+	const output = Object.create(null) as Record<string, unknown>;
 	for (const key of Reflect.ownKeys(value)) {
 		if (typeof key !== 'string') throw new TypeError(`${name} must contain only named own data properties.`);
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);

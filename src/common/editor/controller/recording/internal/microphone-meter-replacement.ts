@@ -20,7 +20,7 @@ export function createMicrophoneMeterReplacement(ports: Readonly<{
 		begin(): MicrophoneMeterInputReplacement {
 			const owner = {}; current = owner; attached = null;
 			if (!pending) {
-				let resolve: () => void = () => {};
+				let resolve = () => {};
 				const promise = new Promise<void>(completed => { resolve = completed; });
 				pending = { promise, release: resolve };
 			}

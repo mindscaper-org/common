@@ -82,13 +82,13 @@ export function normalizeUnifiedExactRenderProfessionalNode(
 		throw new RangeError('Unified professional media export authority must remain the original.');
 	}
 	return Object.freeze({
-		kind: 'professional-media' as const,
+		kind: 'professional-media',
 		nodeId: stableId(field(node, 'nodeId', name), `${name}.nodeId`),
 		sourceNodeId,
 		characteristics,
 		imageSequence,
 		proxyAttachment,
-		exportAuthority: 'original' as const,
+		exportAuthority: 'original',
 	});
 }
 

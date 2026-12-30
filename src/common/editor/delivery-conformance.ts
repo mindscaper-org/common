@@ -92,7 +92,7 @@ export async function conformDeliveredAudio(
 		}]);
 	}
 
-	const findings: DeliveryConformanceFinding[] = [
+	const findings = [
 		compare('delivery.conformance-duration', 'outputFrames', plan.outputFrames, descriptor.frameCount, {
 			errorSamples: errorMagnitude(plan.outputFrames, descriptor.frameCount),
 		}),

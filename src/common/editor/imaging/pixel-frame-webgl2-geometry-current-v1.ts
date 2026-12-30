@@ -54,7 +54,7 @@ export function preparePixelFrameWebGl2GeometryCurrentV1(geometryValue: unknown,
 	const supported = integerTransform !== null || [...mapping.outputToAperture, ...mapping.apertureToSource].every(value => {
 		const rounded = Math.fround(value); return Number.isFinite(rounded) && (value === 0 || rounded !== 0);
 	});
-	const pass = Object.freeze({ type: 'develop-geometry-v1' as const, kind: 9 as const, sourceDescriptor,
+	const pass = Object.freeze({ type: 'develop-geometry-v1', kind: 9, sourceDescriptor,
 		descriptor: cpu.descriptor, mapping, bounds, supported, integerPermutation: integerTransform !== null, integerTransform });
 	PREPARED.set(pass, Object.freeze({ pass, cpu })); return pass;
 }

@@ -26,7 +26,7 @@ export async function executePixelFrameWebGl2RepairPrefixCurrentV1(gl: WebGL2Ren
 		const input = record(raw, 'repair image bank', ['texture', 'width', 'height']);
 		if (field(input, 'width', 'repair image bank') !== plan.descriptor.width || field(input, 'height', 'repair image bank') !== plan.descriptor.height) throw new RangeError('Repair image bank differs from its source aperture.');
 		const texture = field(input, 'texture', 'repair image bank') as WebGLTexture;
-		return Object.freeze({ texture, width: plan.descriptor.width, height: plan.descriptor.height, format: 'float' as const, allocated: true });
+		return Object.freeze({ texture, width: plan.descriptor.width, height: plan.descriptor.height, format: 'float', allocated: true });
 	});
 	if (new Set(captured.map(image => image.texture)).size !== 3) throw new TypeError('Repair O/A/B must be distinct native image banks.');
 	if (plan.frameBytes * 3 + plan.gpuHaloBytes + 4096 > 768 * 1024 * 1024) throw new RangeError('Standalone repair image/halo component exceeds its fixed native bound.');

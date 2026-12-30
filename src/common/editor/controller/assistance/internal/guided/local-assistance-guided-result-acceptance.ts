@@ -223,7 +223,7 @@ export function createLocalAssistanceGuidedResultAcceptance(
 		assertCurrentFence((sourceId) => dependencies.currentSelectionFence(sourceId), fence);
 		const review = normalizeReview(workflow, workflowIdValue, value.reviewedResult,
 			value.highlightDraft, value.reframeDraft, value.highlightSourceTimeAuthority);
-		return Object.freeze({ outcome: 'ready' as const,
+		return Object.freeze({ outcome: 'ready',
 			session: createSession(dependencies, workflow, workflowIdValue, fence, review) });
 	}
 }
@@ -258,8 +258,8 @@ function createSession(
 		const ids = normalizeDecision(idsValue, review.choices);
 		if (workflowId === 'separate-dialogue-music-effects'
 			&& ids.length > 0 && ids.length !== review.choices.length) {
-			return Object.freeze({ outcome: 'unsupported' as const, workflowId,
-				reason: 'partial-separation-selection' as const });
+			return Object.freeze({ outcome: 'unsupported', workflowId,
+				reason: 'partial-separation-selection' });
 		}
 		phase = 'accepting';
 		try {
@@ -272,7 +272,7 @@ function createSession(
 			);
 			selectedIds = Object.freeze([...ids]);
 			phase = 'accepted';
-			return Object.freeze({ outcome: 'accepted' as const, selectedIds });
+			return Object.freeze({ outcome: 'accepted', selectedIds });
 		} catch (error) {
 			phase = 'failed';
 			throw error;
@@ -487,7 +487,7 @@ function normalizeChoices(
 			throw new TypeError('A Guided acceptance choice changed reviewed proposal authority.');
 		}
 		return Object.freeze({ id: row.id, kind: row.kind, label: row.label,
-			selected: false as const, enabled: row.enabled });
+			selected: false, enabled: row.enabled });
 	}));
 }
 

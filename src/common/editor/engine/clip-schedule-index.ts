@@ -28,7 +28,7 @@ function projectIndex(project: EngineProject): ProjectIndex | null {
 	const clips = descriptor && 'value' in descriptor ? descriptor.value as unknown : null;
 	if (!Object.isFrozen(project) || !Array.isArray(clips) || !Object.isFrozen(clips)
 		|| clips.length > MAXIMUM_RETAINED_CLIPS || !clips.every(immutableGeometry)) { uncachedProjects.add(project); return null; }
-	const index: ProjectIndex = { clipsById: new Map((clips as EngineClip[]).map((clip) => [String(clip.id), clip])), tracks: new Map(), retainedClips: 0 };
+	const index: ProjectIndex = { clipsById: new Map(clips.map((clip) => [String(clip.id), clip])), tracks: new Map(), retainedClips: 0 };
 	projects.set(project, index); return index;
 }
 function immutableGeometry(value: unknown): value is EngineClip {

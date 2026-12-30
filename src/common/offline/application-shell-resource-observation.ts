@@ -22,7 +22,7 @@ export function observeApplicationResources(performance: Performance, Observer: 
 			entries.set(key, item.name);
 		}
 	};
-	const observer = new Observer((list: PerformanceObserverEntryList, _observer: PerformanceObserver, options?: { droppedEntriesCount?: number }) => {
+	const observer = new Observer((list, _observer, options?: { droppedEntriesCount?: number }) => {
 		// Absent droppedEntriesCount is unknown, never evidence of complete history.
 		const dropped = options?.droppedEntriesCount;
 		if (dropped !== undefined && (!Number.isSafeInteger(dropped) || dropped < 0)) {

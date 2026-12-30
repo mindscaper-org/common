@@ -68,7 +68,7 @@ export function acknowledgeLocalAssistanceGuidedEditorialSelection(
 		throw new TypeError('The Guided editorial choice order changed reviewed candidate authority.');
 	}
 	const selectedIds = selectedChoices(request.selectedChoiceIds, choices);
-	return Object.freeze({ outcome: 'accepted' as const, selectedIds });
+	return Object.freeze({ outcome: 'accepted', selectedIds });
 }
 
 function reviewedTerminal(
@@ -106,7 +106,7 @@ function reviewedChoices(value: unknown): readonly ReviewedChoice[] {
 			|| row.label.length > 256) {
 			throw new TypeError('A Guided editorial choice changed reviewed candidate authority.');
 		}
-		return Object.freeze({ id: row.id, enabled: true as const });
+		return Object.freeze({ id: row.id, enabled: true });
 	});
 	if (new Set(choices.map(({ id }) => id)).size !== choices.length) {
 		throw new TypeError('Guided editorial candidate authority repeats an identity.');

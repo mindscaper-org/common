@@ -486,7 +486,7 @@ function dataRecord(value: unknown, name: string, allowedKeys?: readonly string[
 		|| (Object.getPrototypeOf(value) !== Object.prototype && Object.getPrototypeOf(value) !== null)) {
 		throw new TypeError(`${name} must be a closed data record.`);
 	}
-	const result: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+	const result = Object.create(null) as Record<string, unknown>;
 	for (const key of Reflect.ownKeys(value)) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
 		if (typeof key !== 'string' || !isEnumerableDataPropertyDescriptor(descriptor)) {

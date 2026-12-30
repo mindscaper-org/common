@@ -72,7 +72,7 @@ export function normalizeAudioWarpMap(value: unknown): Readonly<AudioWarpMap> {
 		MAXIMUM_AUDIO_WARP_POINTS,
 	);
 	const points = Object.freeze(values.map((point, index) => normalizePoint(point, index)));
-	const map = Object.freeze({ feature: 'audio-warp' as const, points });
+	const map = Object.freeze({ feature: 'audio-warp', points });
 	validateBreakpointMap(map);
 	return map;
 }
@@ -197,7 +197,7 @@ export function quantizeAudioWarpTransients(
 			return stablePoint(point);
 		}
 		previousOuter = candidate;
-		return Object.freeze({ outer: candidate, source: point.source, mode: 'forward' as const });
+		return Object.freeze({ outer: candidate, source: point.source, mode: 'forward' });
 	});
 	return normalizeAudioWarpMap({ feature: 'audio-warp', points });
 }
@@ -271,9 +271,9 @@ function mergeTransientPoints(map: Readonly<AudioWarpMap>, transients: readonly 
 
 function evaluateNormalizedAtSource(map: Readonly<AudioWarpMap>, source: Rational): Rational {
 	const inverse = Object.freeze({
-		feature: 'audio-warp' as const,
+		feature: 'audio-warp',
 		points: Object.freeze(map.points.map((point) => Object.freeze({
-			outer: point.source, source: point.outer, mode: 'forward' as const,
+			outer: point.source, source: point.outer, mode: 'forward',
 		}))),
 	});
 	return evaluateBreakpointMap(inverse, source);

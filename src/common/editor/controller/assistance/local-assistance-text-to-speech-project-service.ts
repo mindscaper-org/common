@@ -167,7 +167,7 @@ export function createTextToSpeechProjectPort(
 				reference: pcmReference, commands: [createAddSourceCommand(source), ...placement] });
 			target = null;
 		} catch (error) {
-			const failures: unknown[] = [error];
+			const failures = [error];
 			if (ownedBody) {
 				try { await ownedBody.discardIfCurrent(); } catch (cleanup) { failures.push(cleanup); }
 			}

@@ -239,8 +239,8 @@ function allocate(exports: Mpg123Exports, byteLength: number): number {
 
 function verifyCanary(codec: Mpg123Codec): void {
 	for (const candidate of [
-		{ format: 'mp3' as const, layer: 3 as const, sampleRate: 44_100, channelCount: 2, bitrate: 128 },
-		{ format: 'mp2' as const, layer: 2 as const, sampleRate: 48_000, channelCount: 1, bitrate: 192 },
+		{ format: 'mp3', layer: 3, sampleRate: 44_100, channelCount: 2, bitrate: 128 },
+		{ format: 'mp2', layer: 2, sampleRate: 48_000, channelCount: 1, bitrate: 192 },
 	] as const) {
 		const input = canaryStream(candidate.layer, candidate.sampleRate, candidate.channelCount, candidate.bitrate);
 		const geometry = parseBundledMpegAudioStream(input, candidate.format);

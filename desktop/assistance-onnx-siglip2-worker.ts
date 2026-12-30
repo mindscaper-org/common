@@ -51,7 +51,7 @@ const PATCH_COUNT = 196;
 const TEXT_SEQUENCE = 64;
 const IMAGE_BATCH = 4;
 const MAXIMUM_TEXT_BYTES = 64 * 1024;
-const SIGLIP_NORMALIZATION = Object.freeze({ channelOrder: 'rgb' as const,
+const SIGLIP_NORMALIZATION = Object.freeze({ channelOrder: 'rgb',
 	mean: Object.freeze([0.5, 0.5, 0.5] as const),
 	standardDeviation: Object.freeze([0.5, 0.5, 0.5] as const), scale: 1 / 255 });
 

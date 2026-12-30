@@ -186,7 +186,7 @@ async function validatedIntent(
 
 function identity(record: RawPcmSpoolRecord) {
 	return Object.freeze({
-		storageKind: 'raw-pcm' as const,
+		storageKind: 'raw-pcm',
 		projectId: record.projectId,
 		spoolId: record.spoolId,
 		spoolToken: record.spoolToken,

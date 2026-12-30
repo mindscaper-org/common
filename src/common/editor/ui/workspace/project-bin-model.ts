@@ -247,7 +247,7 @@ export function projectBinPeakRanges(
 	if (!buffer?.numberOfChannels || !buffer.length || typeof buffer.getChannelData !== 'function') return [];
 	const end = Math.min(buffer.length, sourceStartFrame + sourceDurationFrames);
 	if (end <= sourceStartFrame) return [];
-	const channels = Array.from({ length: buffer.numberOfChannels }, (_, channel: number) => buffer.getChannelData(channel));
+	const channels = Array.from({ length: buffer.numberOfChannels }, (_, channel) => buffer.getChannelData(channel));
 	const columns = clampNumber(end - sourceStartFrame, 1, maximumColumns);
 	const ranges: ProjectBinRange[] = [];
 	for (let column = 0; column < columns; column += 1) {

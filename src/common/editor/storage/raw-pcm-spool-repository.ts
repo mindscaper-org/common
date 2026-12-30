@@ -124,7 +124,7 @@ export class RawPcmSpoolRepository {
 			frameCount: 0,
 			chunkCount: 0,
 			data: snapshotData(request.data),
-			...(!!framescaper && { appendProtocol: 'framescaper-manifest-v1' as const }),
+			...(!!framescaper && { appendProtocol: 'framescaper-manifest-v1' }),
 		});
 		await this.#reserveGlobal(record, request.creationFence);
 		try {
@@ -513,7 +513,7 @@ export class RawPcmSpoolRepository {
 
 function operationIdentity(record: RawPcmSpoolRecord) {
 	return Object.freeze({
-		storageKind: 'raw-pcm' as const, projectId: record.projectId,
+		storageKind: 'raw-pcm', projectId: record.projectId,
 		spoolId: record.spoolId, spoolToken: record.spoolToken,
 	});
 }
@@ -534,7 +534,7 @@ function normalizeGeneration(value: unknown, projectId: string): Readonly<{
 }
 
 function freezeGeneration(projectId: string, generation: number) {
-	return Object.freeze({ version: 1 as const, projectId, generation });
+	return Object.freeze({ version: 1, projectId, generation });
 }
 
 function chunkKey(token: string, index: number): string { return `${token}:${String(index).padStart(10, '0')}`; }

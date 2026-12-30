@@ -455,7 +455,7 @@ function scaledTakeBoundaries(
 
 function closedIdMap(value: unknown, name: string, expectedKeys: readonly string[]): Readonly<Record<string, string>> {
 	const map = closedRecord(value, name, new Set(expectedKeys));
-	const result: Record<string, string> = Object.create(null) as Record<string, string>;
+	const result = Object.create(null) as Record<string, string>;
 	for (const key of expectedKeys) result[key] = stableId(map[key], `${name}.${key}`);
 	return Object.freeze(result);
 }

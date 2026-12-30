@@ -69,7 +69,7 @@ export async function withDecodedRawRecoveryFrameV2<Result>(value: unknown,
 		// captured scalars and plane even if the transport replaced its packet.
 		outcome = { value: await withRawRecoveryFrameAuthorityV1(readResponse({ schemaVersion: 2, kind: 'recovery', ...decoded }, profile), consume) }; check();
 	} catch (error) { outcome = { error }; }
-	const failures: unknown[] = 'error' in outcome ? [outcome.error] : [];
+	const failures = 'error' in outcome ? [outcome.error] : [];
 	try { if (plane) wipe(plane); } catch (error) { failures.push(error); }
 	try { if (input && Number(Reflect.apply(SIZE, input.buffer, [])) > 0) new NativeBytes(input.buffer).fill(0); } catch (error) { failures.push(error); }
 	if (failures.length === 1) throw failures[0];

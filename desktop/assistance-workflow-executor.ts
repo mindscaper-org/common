@@ -210,7 +210,7 @@ export function createAssistanceWorkflowExecutor(
 			executionContext.progress(stage.stageId, 'staging-output');
 			executionContext.progress(stage.stageId, 'finalizing');
 		}
-		return Object.freeze({ outcome: 'completed' as const });
+		return Object.freeze({ outcome: 'completed' });
 	};
 }
 

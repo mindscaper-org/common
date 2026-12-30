@@ -42,8 +42,8 @@ function h264Descriptor(format: 'mp4' | 'mov'): VideoEncodingDescriptor {
 	return Object.freeze({
 		extension: format === 'mp4' ? '.mp4' : '.mov',
 		mimeType: format === 'mp4' ? 'video/mp4' : 'video/quicktime',
-		audioFrameSamples: 1_024 as const,
-		elementaryFormat: 'h264' as const,
+		audioFrameSamples: 1_024,
+		elementaryFormat: 'h264',
 		arguments: (
 			frameRate: string, audioPadSamples: number | null, tier: VideoDeliveryQuality,
 			videoEncoder: VideoKeyframeVideoEncoderTier,
@@ -83,10 +83,10 @@ export const VIDEO_ENCODING_DESCRIPTORS: Readonly<Record<VideoKeyframeEncoderFor
 			]),
 		}),
 		webm: Object.freeze({
-			extension: '.webm' as const,
-			mimeType: 'video/webm' as const,
-			audioFrameSamples: 960 as const,
-			elementaryFormat: 'ivf' as const,
+			extension: '.webm',
+			mimeType: 'video/webm',
+			audioFrameSamples: 960,
+			elementaryFormat: 'ivf',
 			arguments: (
 				frameRate: string, audioPadSamples: number | null, tier: VideoDeliveryQuality,
 				videoEncoder: VideoKeyframeVideoEncoderTier,

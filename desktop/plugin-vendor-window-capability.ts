@@ -29,7 +29,7 @@ export function openHelperOwnedVendorWindow(options: Readonly<{
 		instanceId: options.instanceId,
 		hostId: options.hostId,
 		ownerGeneration: options.ownerGeneration,
-		surface: 'helper-owned-top-level' as const,
+		surface: 'helper-owned-top-level',
 	});
 }
 

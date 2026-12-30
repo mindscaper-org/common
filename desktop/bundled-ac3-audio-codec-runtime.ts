@@ -46,7 +46,7 @@ export async function loadBundledAc3AudioCodecRuntime(options: AuthenticatedBund
 					try {
 						if (request.operation === 'audio-decode') return decodeAc3(codec, request.input, request.maximumOutputBytes);
 						const output = encodeAc3(codec, request.input, ac3EncodeGeometry(request), request.maximumOutputBytes);
-						return Object.freeze({ status: 'executed' as const, output });
+						return Object.freeze({ status: 'executed', output });
 					} catch {
 						return support.failure('result-failed', 'The AC-3 data failed codec validation or exceeded the output limit.');
 					}
@@ -108,5 +108,5 @@ function decodeAc3(codec: Ac3Codec, input: Uint8Array, maximum: number) {
 			offset += byteLength;
 		}
 	} finally { codec.close(); }
-	return Object.freeze({ status: 'executed' as const, output, decodedGeometry: { sampleRate, channelCount, frameCount } });
+	return Object.freeze({ status: 'executed', output, decodedGeometry: { sampleRate, channelCount, frameCount } });
 }

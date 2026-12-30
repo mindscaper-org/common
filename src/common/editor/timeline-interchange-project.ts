@@ -272,7 +272,7 @@ export function buildTimelineInterchangeProject(document: TimelineInterchangeDoc
 	addDeliveryReportItem(draft, { code: `${document.format}.timeline-imported`, disposition: 'preserved', severity: 'info', data: { tracks: tracks.length, clips: clips.length, sources: sources.length }, message: 'Timeline tracks, cut placement, source trims and sequence timing were imported.' });
 	if (midi.midiSources.length) addDeliveryReportItem(draft, { code: `${document.format}.midi-preserved`, disposition: 'preserved', severity: 'info',
 		data: { clips: midi.midiSources.length }, message: 'MIDI notes and channel events were imported as editable MIDI with synthesized audio sources.' });
-	return Object.freeze({ title, sampleRate, project, production, media: Object.freeze(bindings), midiSources: Object.freeze(midi.midiSources), report: Object.freeze({ ...sealDeliveryReport(draft), direction: 'import' as const }) });
+	return Object.freeze({ title, sampleRate, project, production, media: Object.freeze(bindings), midiSources: Object.freeze(midi.midiSources), report: Object.freeze({ ...sealDeliveryReport(draft), direction: 'import' }) });
 }
 
 function offlineRemainderSource(decoded: Readonly<Record<string, unknown>>, media: TimelineInterchangeMedia,

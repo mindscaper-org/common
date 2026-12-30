@@ -102,7 +102,7 @@ export function consolidateExternalMediaCommands(
 	return sources.flatMap((source) => {
 		if (!record(source) || typeof source.id !== 'string' || !managedSourceIds.has(source.id)
 			|| !externalMediaForSource(source)) return [];
-		return [{ type: 'source/update' as const, sourceId: source.id,
+		return [{ type: 'source/update', sourceId: source.id,
 			changes: { opaqueExtensions: withoutExternalMedia(source).opaqueExtensions } }];
 	});
 }

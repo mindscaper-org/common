@@ -11,7 +11,6 @@ import type { VideoRetimeExactOutputOrdinal } from './video-retime-exact-ordinal
 import type { VideoRetimeFrameDescriptor } from './video-retime-frame-dispatch.ts';
 import {
 	createVideoRetimePreviewExecutor,
-	type VideoRetimePreviewExecutor,
 	type VideoRetimePreviewMediaPort,
 	type VideoRetimePreviewResult,
 } from './video-retime-preview-executor.ts';
@@ -45,7 +44,7 @@ export function createVideoRetimeExactPreviewConsumer(
 	options: Readonly<{ readonly onPresented: (descriptor: VideoRetimeFrameDescriptor) => void }>,
 ): VideoRetimeExactPreviewConsumer {
 	assertVideoRetimeExactOrdinalAuthority(authority);
-	const executor: VideoRetimePreviewExecutor = createVideoRetimePreviewExecutor(port, options);
+	const executor = createVideoRetimePreviewExecutor(port, options);
 	let disposed = false;
 	const requestFrame = (
 		request: VideoRetimeExactPictureRequest,

@@ -37,15 +37,15 @@ const ROTATION_SET: ReadonlySet<number> = new Set(VIDEO_SOURCE_ROTATIONS);
 const FIELD_ORDER_SET: ReadonlySet<string> = new Set(VIDEO_SOURCE_FIELD_ORDERS);
 const COLOUR_RANGE_SET: ReadonlySet<string> = new Set(VIDEO_SOURCE_COLOUR_RANGES);
 
-const CHARACTERISTIC_KEYS: readonly string[] = Object.freeze([
+const CHARACTERISTIC_KEYS = Object.freeze([
 	'backend', 'codedWidth', 'codedHeight', 'rotationDegrees', 'pixelAspectRatio', 'fieldOrder',
 	'hasAlpha', 'videoCodec', 'colour', 'audioStreams', 'extractedAudioStreamIndex', 'startTimecode',
 ]);
-const COLOUR_KEYS: readonly string[] = Object.freeze(['primaries', 'transfer', 'matrix', 'range']);
-const AUDIO_STREAM_KEYS: readonly string[] = Object.freeze([
+const COLOUR_KEYS = Object.freeze(['primaries', 'transfer', 'matrix', 'range']);
+const AUDIO_STREAM_KEYS = Object.freeze([
 	'index', 'codec', 'channelCount', 'sampleRate', 'language',
 ]);
-const START_TIMECODE_KEYS: readonly string[] = Object.freeze([
+const START_TIMECODE_KEYS = Object.freeze([
 	'negative', 'hours', 'minutes', 'seconds', 'frames', 'dropFrame',
 ]);
 

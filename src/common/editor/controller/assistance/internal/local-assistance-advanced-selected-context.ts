@@ -143,7 +143,7 @@ export function createLocalAssistanceAdvancedSelectedContextPreparation<
 				throw new TypeError('Advanced alignment requires one uncomposed selected-audio preparation.');
 			}
 			return Object.freeze({ ...base, inputs: Object.freeze([...base.inputs, Object.freeze({
-				role: 'transcript' as const, mediaType: context.alignment.mediaType,
+				role: 'transcript', mediaType: context.alignment.mediaType,
 				bytes: context.alignment.bytes,
 			})]) });
 		}
@@ -152,13 +152,13 @@ export function createLocalAssistanceAdvancedSelectedContextPreparation<
 		return Object.freeze({ sourceId: request.sourceId, operation: request.operation,
 			selectionFence: context.fence,
 			inputs: Object.freeze([Object.freeze({ role: request.operation === 'text-embedding'
-				? 'transcript' as const : 'editorial-context' as const,
+				? 'transcript' : 'editorial-context',
 			mediaType: input.mediaType, bytes: input.bytes })]),
 			outputs: Object.freeze([Object.freeze(request.operation === 'text-embedding'
-				? { role: 'embeddings' as const,
+				? { role: 'embeddings',
 					mediaType: 'application/vnd.soundscaper.embedding-matrix-v1',
 					maximumByteLength: MAXIMUM_OUTPUT_BYTES }
-				: { role: 'editorial-proposal' as const,
+				: { role: 'editorial-proposal',
 					mediaType: 'application/vnd.soundscaper.editorial-proposal+json',
 					maximumByteLength: ASSISTANCE_EDITORIAL_GENERATION_MAXIMUM_OUTPUT_BYTES })]),
 		});

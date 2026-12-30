@@ -78,8 +78,8 @@ export function createDeliveryBatchReport(
 	for (const member of batch.members) {
 		// A member with no recorded outcome never ran. Treating that as delivered
 		// is the exact failure this report exists to prevent.
-		const outcome = byId.get(member.memberId) ?? { memberId: member.memberId, state: 'not-started' as const };
-		const state: DeliveryBatchMemberState = outcome.state in STATE_DISPOSITION ? outcome.state : 'not-started';
+		const outcome = byId.get(member.memberId) ?? { memberId: member.memberId, state: 'not-started' };
+		const state = outcome.state in STATE_DISPOSITION ? outcome.state : 'not-started';
 		addDeliveryReportItem(draft, {
 			code: 'delivery.batch-member',
 			disposition: STATE_DISPOSITION[state],

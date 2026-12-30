@@ -456,7 +456,7 @@ function replaceAt(values: readonly unknown[], index: number, replacement: unkno
 
 function updateRecord(value: DataRecord, fields: DataRecord, omitted: readonly string[] = []): DataRecord {
 	const omittedSet = new Set(omitted);
-	const output: Record<string, unknown> = Object.create(Object.getPrototypeOf(value) as object | null) as Record<string, unknown>;
+	const output = Object.create(Object.getPrototypeOf(value) as object | null) as Record<string, unknown>;
 	for (const [key, entry] of Object.entries(value)) if (!omittedSet.has(key)) output[key] = entry;
 	for (const [key, entry] of Object.entries(fields)) output[key] = entry;
 	return Object.freeze(output);
@@ -488,7 +488,7 @@ function snapshotJson(value: unknown, name: string, budget: { remaining: number 
 	if (seen.has(value)) throw new TypeError(`${name} must not be cyclic.`);
 	seen.add(value);
 	const input = inspectDataRecord(value, name);
-	const output: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+	const output = Object.create(null) as Record<string, unknown>;
 	for (const key of Object.keys(input)) output[key] = snapshotJson(input[key], `${name}.${key}`, budget, seen);
 	seen.delete(value);
 	return Object.freeze(output);

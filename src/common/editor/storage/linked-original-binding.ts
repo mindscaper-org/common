@@ -396,7 +396,7 @@ function closedDataRecordForFields(
 		|| keys.some((key) => typeof key !== 'string' || !fieldSet.has(key))) {
 		throw new TypeError(`${label} contains an unsupported field.`);
 	}
-	const output: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+	const output = Object.create(null) as Record<string, unknown>;
 	for (const field of fields) output[field] = dataField(record, field);
 	return output;
 }

@@ -165,11 +165,11 @@ function createRuntime(
 			try {
 				const executed = request.operation === 'audio-encode'
 					? Object.freeze({
-						status: 'executed' as const,
+						status: 'executed',
 						output: await encode(request, codec, yieldControl, options.signal),
 					})
 					: Object.freeze({
-						status: 'executed' as const,
+						status: 'executed',
 						...await decode(request, codec, yieldControl, options.signal),
 					});
 				throwIfAborted(options.signal);

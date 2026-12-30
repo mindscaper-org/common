@@ -85,12 +85,12 @@ export function createAssistanceWorkflowPrimitiveStageRunner(
 		}
 		if (outcome.outcome === 'unavailable') {
 			if (outcome.reason === 'model-unavailable') {
-				return Object.freeze({ outcome: 'unavailable' as const,
-					reason: 'model-unavailable' as const });
+				return Object.freeze({ outcome: 'unavailable',
+					reason: 'model-unavailable' });
 			}
 			if (outcome.reason === 'adapter-unavailable' || outcome.reason === 'runtime-unavailable') {
-				return Object.freeze({ outcome: 'unavailable' as const,
-					reason: 'stage-unavailable' as const });
+				return Object.freeze({ outcome: 'unavailable',
+					reason: 'stage-unavailable' });
 			}
 			throw new TypeError('Staged operation returned an unsupported unavailable reason.');
 		}
@@ -101,7 +101,7 @@ export function createAssistanceWorkflowPrimitiveStageRunner(
 		await options.custody.bindPrimitiveOutputs(stage, result.outputs);
 		stage.signal.throwIfAborted();
 		stage.progress(1, 1);
-		return Object.freeze({ outcome: 'completed' as const });
+		return Object.freeze({ outcome: 'completed' });
 	};
 }
 

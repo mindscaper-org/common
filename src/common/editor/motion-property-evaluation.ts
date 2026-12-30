@@ -40,7 +40,7 @@ export function compileMotionState<T>(value: T): (position: Rational, resolver?:
 function compileValue(value: unknown, path: string): (position: Rational, resolver?: MotionStatePropertyResolver) => unknown {
 	if (!value || typeof value !== 'object') return () => value;
 	if (Array.isArray(value)) {
-		const children = value.map((item: unknown, index: number) => compileValue(item, path ? `${path}.${index}` : String(index)));
+		const children = value.map((item: unknown, index) => compileValue(item, path ? `${path}.${index}` : String(index)));
 		return (position, resolver) => children.map((child) => child(position, resolver));
 	}
 	const record = value as Readonly<Record<string, unknown>>;

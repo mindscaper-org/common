@@ -53,7 +53,7 @@ const PREPARED = new WeakMap<object, Readonly<PreparedPixelFrameWebGl2LutCurrent
 export function preparePixelFrameWebGl2LutCurrentV1(value: unknown): Readonly<PreparedPixelFrameWebGl2LutCurrentV1> {
 	const input = record(value, 'native GPU LUT pass', ['id', 'reference']), id = field(input, 'id', 'native GPU LUT pass');
 	if (!isNonEmptyString(id) || id.length > 128) throw new TypeError('Native GPU LUT requires a bounded effect ID.');
-	const pass = Object.freeze({ id, type: 'cube-lut-profile-v1' as const, kind: 8 as const,
+	const pass = Object.freeze({ id, type: 'cube-lut-profile-v1', kind: 8,
 		reference: normalizeVideoCubeLutReferenceV1(field(input, 'reference', 'native GPU LUT pass')) });
 	PREPARED.set(pass, pass); return pass;
 }
@@ -164,7 +164,7 @@ export async function withPixelFrameWebGl2LutsCurrentV1<Result>(value: unknown, 
 		check(); const result = await consume(resources); check(); outcome = { value: result };
 	} catch (error) { outcome = { error }; }
 	live = false;
-	const failures: unknown[] = 'error' in outcome ? [outcome.error] : [];
+	const failures = 'error' in outcome ? [outcome.error] : [];
 	for (const [buffer, length] of owned) try {
 		if (Reflect.apply(SIZE, buffer, []) !== length) throw new TypeError('Native GPU LUT oracle backing changed before physical retirement.');
 		Reflect.apply(FILL, new NativeBytes(buffer), [0]);

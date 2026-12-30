@@ -141,7 +141,7 @@ export async function demuxIsobmffVideoTiming(
 	});
 	for (const trak of tracks) {
 		const track = await readTrack(bytes, trak, movieTimescale, extensions, reader, movie.end, options);
-		if (track !== null) return hasTimecodeTrack ? Object.freeze({ ...track, hasTimecodeTrack: true as const }) : track;
+		if (track !== null) return hasTimecodeTrack ? Object.freeze({ ...track, hasTimecodeTrack: true }) : track;
 	}
 	return null;
 }

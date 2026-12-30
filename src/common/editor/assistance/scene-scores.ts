@@ -66,8 +66,8 @@ function median(values: number[]): number {
 	const sorted = values.sort(compareNumbersAscending);
 	const middle = sorted.length >> 1;
 	return sorted.length % 2 === 0
-		? ((sorted[middle - 1] as number) + (sorted[middle] as number)) / 2
-		: sorted[middle] as number;
+		? ((sorted[middle - 1]) + (sorted[middle])) / 2
+		: sorted[middle];
 }
 
 /**
@@ -113,7 +113,7 @@ export function sceneScoresToBoundaries(
 		const to = Math.min(scores.length, position + windowFrames + 1);
 		const neighbourhood: number[] = [];
 		for (let index = from; index < to; index += 1) {
-			if (index !== position) neighbourhood.push((scores[index] as SceneScore).score);
+			if (index !== position) neighbourhood.push((scores[index]).score);
 		}
 		// With no neighbours there is nothing to stand out from, so the floor is
 		// the only test a score has to pass.

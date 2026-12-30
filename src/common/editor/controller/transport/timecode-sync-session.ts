@@ -59,7 +59,7 @@ export function createTimecodeSyncSession(d: Dependencies) {
 	let lastReceive = -Infinity;
 	let chasing = false;
 	let pending: (ReceivedTimecode & { lost?: boolean }) | null = null;
-	let processing: Promise<void> = Promise.resolve();
+	let processing = Promise.resolve();
 	let pumping = false;
 	let lastSend: { seconds: number; time: number; playing: boolean; speed: number } | null = null;
 	let quarterAt = 0, quarterPiece = 0, quarterBytes: number[] = [];

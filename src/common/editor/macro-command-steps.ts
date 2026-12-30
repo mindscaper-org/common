@@ -74,7 +74,7 @@ export function createMacroCommandStep(
 		throw new RangeError(`A ${String(command)} macro step carries no context.`);
 	}
 	return Object.freeze({
-		kind: 'command' as const,
+		kind: 'command',
 		id,
 		enabled: options.enabled !== false,
 		command: command as string,

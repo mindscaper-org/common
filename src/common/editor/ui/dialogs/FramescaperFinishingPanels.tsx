@@ -26,9 +26,9 @@ import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
  */
 
 const CAPTION_FORMATS = Object.freeze([
-	Object.freeze({ value: 'srt' as const, label: 'SRT' }),
-	Object.freeze({ value: 'webvtt' as const, label: 'WebVTT' }),
-	Object.freeze({ value: 'imsc1.1' as const, label: 'IMSC 1.1' }),
+	Object.freeze({ value: 'srt', label: 'SRT' }),
+	Object.freeze({ value: 'webvtt', label: 'WebVTT' }),
+	Object.freeze({ value: 'imsc1.1', label: 'IMSC 1.1' }),
 ]);
 
 export function CubeLutControls(props: Readonly<{

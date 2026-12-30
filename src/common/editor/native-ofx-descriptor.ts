@@ -150,7 +150,7 @@ const DESCRIPTOR_KEYS = Object.freeze([
 const { digest, exactKeys, pattern, plainRecord: record } = createNativeValidators({
 	subject: 'An OFX descriptor',
 	article: 'An',
-	raise: (message: string): never => {
+	raise: (message): never => {
 		throw new OfxDescriptorError(message);
 	},
 });

@@ -295,7 +295,7 @@ export function createExternalFfmpegVideoOperationService<Owner extends object =
 			});
 			session.execution = execution;
 			await execution;
-			return Object.freeze({ exitCode: 0 as const });
+			return Object.freeze({ exitCode: 0 });
 		},
 		async statOutput(ownerValue: Owner, idValue: string) {
 			const session = executedSession(sessions, ownerValue, idValue);

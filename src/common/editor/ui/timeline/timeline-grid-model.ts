@@ -81,11 +81,11 @@ const MINIMUM_MINOR_MEASURE_PIXELS = 6;
 /** Pick the ruler for a project the same way the timeline picks its ruler canvas. */
 export function resolveTimelineRulerScale(project: TimelineRulerProject): TimelineRulerScale {
 	if (usesSequenceTimecodeDisplay(project)) {
-		return Object.freeze({ kind: 'timecode' as const, view: resolveSequenceTimingView(project) });
+		return Object.freeze({ kind: 'timecode', view: resolveSequenceTimingView(project) });
 	}
 	if (usesMusicalMapRuler(project) && project.tempoMap?.events?.length && project.signatureMap?.events?.length) {
 		return Object.freeze({
-			kind: 'musical-map' as const,
+			kind: 'musical-map',
 			tempoMap: project.tempoMap as unknown as HoldTempoMap,
 			signatureMap: project.signatureMap as SignatureMap,
 		});
@@ -96,12 +96,12 @@ export function resolveTimelineRulerScale(project: TimelineRulerProject): Timeli
 		const fallbackBpm = Number(project.tempo?.bpm) || 120;
 		const signature = signatureEvent ?? project.tempo?.timeSignature;
 		return Object.freeze({
-			kind: 'beats-measures' as const,
+			kind: 'beats-measures',
 			bpm: rationalValue(tempoEvent?.bpm, fallbackBpm),
 			beatsPerMeasure: Number(signature?.numerator) || 4,
 		});
 	}
-	return Object.freeze({ kind: 'minutes-seconds' as const });
+	return Object.freeze({ kind: 'minutes-seconds' });
 }
 
 /** Seconds between labelled ruler ticks at a zoom level, as the vendored ruler chooses them. */

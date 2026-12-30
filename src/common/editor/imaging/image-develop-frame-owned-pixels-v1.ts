@@ -75,7 +75,7 @@ export class ImageDevelopFrameOwnedPixelsV1 {
 	async run<Result>(work: () => Result | Promise<Result>, order: () => readonly (ArrayBuffer | undefined)[]): Promise<Result> {
 		let outcome: { value: Result } | { error: unknown };
 		try { outcome = { value: await work() }; } catch (error) { outcome = { error }; }
-		const failures: unknown[] = 'error' in outcome ? [outcome.error] : [];
+		const failures = 'error' in outcome ? [outcome.error] : [];
 		const buffers = new Set([...order(), ...this.#backings.keys()]);
 		for (const buffer of buffers) {
 			if (!buffer || !this.#backings.has(buffer)) continue;

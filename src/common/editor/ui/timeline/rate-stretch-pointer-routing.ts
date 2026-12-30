@@ -122,8 +122,8 @@ function adaptPreview(
 	const kind = clipKind?.(preview.clipId) ?? mediaKind(session.originals?.[preview.clipId]);
 	return Object.freeze({
 		...preview,
-		rateStretchPreview: true as const,
-		...(kind === 'audio' && { waveformPreviewKind: 'rate-stretch' as const }),
+		rateStretchPreview: true,
+		...(kind === 'audio' && { waveformPreviewKind: 'rate-stretch' }),
 	});
 }
 

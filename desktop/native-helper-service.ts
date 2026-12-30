@@ -88,9 +88,9 @@ export class DesktopNativeAudioService {
 			enabled: !this.#disposed && this.#isEnabled(),
 			quarantined: this.#supervisor.snapshot().quarantined,
 			payload: payload.status === 'available'
-				? Object.freeze({ status: 'available' as const, reason: null, detail: '' })
+				? Object.freeze({ status: 'available', reason: null, detail: '' })
 				: Object.freeze({
-					status: 'unavailable' as const,
+					status: 'unavailable',
 					reason: payload.reason,
 					// The payload describes itself with the file it resolved, and
 					// that names an absolute path main owns. The renderer gets the
@@ -144,7 +144,7 @@ export class DesktopNativeAudioService {
 				return answer;
 			});
 			return Object.freeze({
-				status: 'described' as const,
+				status: 'described',
 				inventory: result as HelperAudioDeviceInventoryResult,
 			});
 		} catch (error) {
@@ -220,7 +220,7 @@ const PAYLOAD_UNAVAILABLE_MESSAGES: Readonly<Record<NativeAddonUnavailableReason
 });
 
 function failure(code: NativeAudioFailureCode): NativeAudioInventoryOutcome {
-	return Object.freeze({ status: 'failed' as const, code, message: FAILURE_MESSAGES[code] });
+	return Object.freeze({ status: 'failed', code, message: FAILURE_MESSAGES[code] });
 }
 
 function failureCode(error: unknown): NativeAudioFailureCode {

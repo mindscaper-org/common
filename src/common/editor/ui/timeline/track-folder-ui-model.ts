@@ -60,7 +60,7 @@ export function planTrackListRows(
 			hasFolders: false,
 			entries: tracks.length === 0 ? EMPTY_PLAN_ENTRIES : Object.freeze(
 				tracks.map(({ id }) => Object.freeze({
-					kind: 'track' as const, trackId: id, rowHidden: false, sequenceId: '', parentFolderId: null,
+					kind: 'track', trackId: id, rowHidden: false, sequenceId: '', parentFolderId: null,
 				})),
 			),
 			folderRows: Object.freeze([]),
@@ -76,7 +76,7 @@ export function planTrackListRows(
 		for (const row of sequence.rows) {
 			if (row.kind !== 'folder') {
 				entries.push(Object.freeze({
-					kind: 'track' as const,
+					kind: 'track',
 					trackId: row.id,
 					rowHidden: row.rowHidden,
 					sequenceId: sequence.sequenceId,
@@ -104,7 +104,7 @@ export function planTrackListRows(
 				domId: trackFolderRowDomId(row.id),
 			});
 			folderRows.push(model);
-			entries.push(Object.freeze({ kind: 'folder' as const, row: model }));
+			entries.push(Object.freeze({ kind: 'folder', row: model }));
 		}
 	}
 	return Object.freeze({

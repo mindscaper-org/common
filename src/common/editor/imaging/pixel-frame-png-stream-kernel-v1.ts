@@ -134,7 +134,7 @@ export async function encodePixelFramePngStreamV1(policy: Policy, value: unknown
 		let primary = error; try { check(); } catch (reason) { primary = reason; }
 		outcome = { error: primary };
 	}
-	const failures: unknown[] = 'error' in outcome ? [outcome.error] : [];
+	const failures = 'error' in outcome ? [outcome.error] : [];
 	if (codec) try { codec.ondata = () => {}; } catch (error) { append(failures, error); }
 	for (const error of cleanup) append(failures, error);
 	for (const error of owner.retireAll('value' in outcome ? outcome.value.buffer : undefined)) append(failures, error);

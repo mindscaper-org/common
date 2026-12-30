@@ -40,8 +40,8 @@ export function normalizeVideoRetimeCurveV16(
 	const input = value as VideoRetimeCurveV16;
 	if (SNAPSHOT_CURVES.get(input) === compiled) return input;
 	const snapshot = Object.freeze({
-		feature: 'video-retime' as const,
-		version: 2 as const,
+		feature: 'video-retime',
+		version: 2,
 		points: compiled.points,
 		segments: compiled.segments,
 	});

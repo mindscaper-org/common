@@ -236,7 +236,7 @@ function closedRecord(value: unknown, name: string, requiredKeys: readonly strin
 		|| requiredKeys.some((key) => !keys.includes(key))) {
 		throw new TypeError(`${name} has an invalid closed shape.`);
 	}
-	const result: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+	const result = Object.create(null) as Record<string, unknown>;
 	for (const key of keys) {
 		const descriptor = Object.getOwnPropertyDescriptor(record, key);
 		if (typeof key !== 'string' || !isEnumerableDataPropertyDescriptor(descriptor)) {

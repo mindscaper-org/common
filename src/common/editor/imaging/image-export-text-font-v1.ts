@@ -75,10 +75,10 @@ function nativeFontPort(): ImageExportTextFontPortV1 {
 	if (typeof fetch !== 'function' || typeof Face !== 'function' || !fonts) throw new Error('Native export text fonts are unavailable.');
 	const add = capture(fonts, 'add'), remove = capture(fonts, 'delete'), load = Face.prototype.load;
 	return {
-		fetch: (url, signal) => Reflect.apply(fetch, globalThis, [url, signal === undefined ? {} : { signal }]) as Promise<Response>,
+		fetch: (url, signal) => Reflect.apply(fetch, globalThis, [url, signal === undefined ? {} : { signal }]),
 		async open(family, bytes) {
 			const face = new Face(family, bytes, { style: 'normal', weight: '600' });
-			await (Reflect.apply(load, face, []) as Promise<FontFace>);
+			await (Reflect.apply(load, face, []));
 			try { add(face); }
 			catch (error) {
 				const failures: unknown[] = [];

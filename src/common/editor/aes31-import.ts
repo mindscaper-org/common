@@ -55,7 +55,7 @@ export function parseAdlDocument(text: string): TimelineInterchangeDocument {
 			...(!!(source.alias && source.alias !== source.name) && { aliases: [source.alias] }),
 			channelIndices: channels, ...(!!source.duration && { duration: source.duration }) });
 		const trackId = `channels-${values[3]}`;
-		const track = tracks.get(trackId) ?? { id: trackId, name: `Channels ${values[3]}`, kind: 'audio' as const, clips: [] };
+		const track = tracks.get(trackId) ?? { id: trackId, name: `Channels ${values[3]}`, kind: 'audio', clips: [] };
 		tracks.set(trackId, track);
 		const rem = fields.find(field => field.key === 'REM' && field.values[0] === 'NAME');
 		track.clips.push({ id: `event-${id}`, name: rem?.values[1] ?? source.name, mediaId, sourceStart,

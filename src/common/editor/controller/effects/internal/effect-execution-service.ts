@@ -324,7 +324,7 @@ export function createSelectionEffectExecutionService(runtime: SelectionEffectEx
 		try {
 			const evaluations = [];
 			let aggregateAudioBytes = 0;
-			const hostTargets: readonly (EffectTarget | null)[] = availableTargets.length ? availableTargets : targets;
+			const hostTargets = availableTargets.length ? availableTargets : targets;
 			const hostProperties = runtime.prepareNyquistHostProperties?.(hostTargets) ?? nyquistHostProperties;
 			for (let index = 0; index < targets.length; index += 1) {
 				const target = targets[index];

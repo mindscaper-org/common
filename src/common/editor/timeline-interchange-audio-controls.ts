@@ -33,7 +33,7 @@ export function interchangeTrackControls(track: TimelineInterchangeTrack, format
 export function interchangeClipControls(clip: TimelineInterchangeClip, sampleRate: number, duration: number,
 	format: TimelineInterchangeFormat, draft: Draft, sourceSampleRate = sampleRate, offset = 0) {
 	const end = offset + duration;
-	let envelope = clip.envelope?.length ? interchangeClipEnvelope(clip.envelope.map(point => ({ frame: scaleSampleFrame(point.frame, sourceSampleRate, sampleRate, 'point'), value: point.value, interpolation: 'linear' as const })), end, undefined, {
+	let envelope = clip.envelope?.length ? interchangeClipEnvelope(clip.envelope.map(point => ({ frame: scaleSampleFrame(point.frame, sourceSampleRate, sampleRate, 'point'), value: point.value, interpolation: 'linear' })), end, undefined, {
 		onCapacity: () => { addDeliveryReportItem(draft, { code: `${format}.envelope-capacity-omitted`, disposition: 'omitted', severity: 'warning',
 			data: { clipId: clip.id }, message: 'A clip envelope exceeded the project point limit. Its audio cut and static gain are retained.' }); },
 	}) : undefined;

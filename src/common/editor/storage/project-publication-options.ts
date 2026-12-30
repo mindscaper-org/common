@@ -112,7 +112,7 @@ export function projectProtectedLinkedOriginalSourceReferences(
 		references.set(projectLinkedOriginalSourceReferenceKey(reference), reference);
 	}
 	for (const sourceId of protectedLinkedVideoSourceIds(legacyValue) ?? []) {
-		const reference = Object.freeze({ kind: 'video' as const, sourceId });
+		const reference = Object.freeze({ kind: 'video', sourceId });
 		references.set(projectLinkedOriginalSourceReferenceKey(reference), reference);
 	}
 	if (references.size > MAXIMUM_PROTECTED_LINKED_ORIGINAL_SOURCE_REFERENCES) {

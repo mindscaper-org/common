@@ -111,7 +111,7 @@ export function createDesktopAudioStreamService<Owner extends object>(options: R
 					published = true;
 					return Object.freeze({ operationId });
 				} catch (error) {
-					const failures: unknown[] = [error];
+					const failures = [error];
 					if (input) { try { await input.close(); } catch (cleanupError) { failures.push(cleanupError); } }
 					if (directory) { try { await rm(directory, { recursive: true, force: true }); } catch (cleanupError) { failures.push(cleanupError); } }
 					if (failures.length > 1) throw new AggregateError(failures, 'Desktop audio admission and cleanup failed.', { cause: error });
@@ -190,8 +190,8 @@ export function createDesktopAudioStreamService<Owner extends object>(options: R
 }
 
 const WMA_DECODE_CAPABILITY = Object.freeze({
-	operation: 'audio-decode' as const, format: 'wma' as const, sampleRate: 48_000, channelCount: 2,
-	settings: Object.freeze({ sampleFormat: 'f32le' as const }),
+	operation: 'audio-decode', format: 'wma', sampleRate: 48_000, channelCount: 2,
+	settings: Object.freeze({ sampleFormat: 'f32le' }),
 });
 
 function streamScratchBytes(plan: DesktopAudioTransferPlan): number {

@@ -217,7 +217,7 @@ export function createClipTransformService(
 			name: `${publishedCopyFor(dependencies.copy).track} ${project.tracks.length + index + 1}`,
 			armed: false,
 		}, project.sampleRate), ...clipNewTrackSequencePlacement(project, audioTracks[firstSourceTrackIndex + index].id) }));
-		const virtualTracks: ClipTransformTrack[] = [
+		const virtualTracks = [
 			...audioTracks,
 			...newTrackCommands.map((command) => command.track as ClipTransformTrack),
 		];

@@ -172,7 +172,7 @@ export function exportImscCaptionTrackV1(
 			observed: elements,
 		});
 	}
-	const losses: VideoCaptionInterchangeLossV1[] = [captionLoss(
+	const losses = [captionLoss(
 		'sequence-binding-omitted',
 		'track.sequenceId',
 		'IMSC does not carry the Soundscaper project sequence binding.',

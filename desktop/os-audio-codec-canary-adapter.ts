@@ -153,7 +153,7 @@ export function createOperatingSystemAudioCodecCanaryAdapter(
 			if (canary === null) return unavailable('canary-refused');
 			const operation = canary.operation === 'audio-encode'
 				? Object.freeze({
-					operation: 'audio-encode' as const,
+					operation: 'audio-encode',
 					format: canary.format,
 					input: new Uint8Array(canary.bytes),
 					sampleRate: canary.sampleRate,
@@ -162,12 +162,12 @@ export function createOperatingSystemAudioCodecCanaryAdapter(
 					maximumOutputBytes: 1024 * 1024,
 				})
 				: Object.freeze({
-					operation: 'audio-decode' as const,
+					operation: 'audio-decode',
 					format: canary.format,
 					input: new Uint8Array(canary.bytes),
 					sampleRate: null,
 					channelCount: null,
-					settings: Object.freeze({ sampleFormat: 'f32le' as const }),
+					settings: Object.freeze({ sampleFormat: 'f32le' }),
 					maximumOutputBytes: 1024 * 1024,
 				});
 			const result = await runner.execute(operation, { signal });

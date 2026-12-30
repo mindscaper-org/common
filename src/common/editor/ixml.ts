@@ -1,6 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
-import { SaxesParser, type SaxesTagPlain } from 'saxes';
+import { SaxesParser } from 'saxes';
 
 const MAX_IXML_BYTES = 4 * 1024 * 1024;
 const MAX_IXML_ELEMENTS = 100_000;
@@ -133,7 +133,7 @@ function parseIxmlDocument(xml: string): {
 	parser.on('processinginstruction', () => {
 		throw new IxmlValidationError('Active XML processing instructions are not allowed in iXML.');
 	});
-	parser.on('opentag', (tag: SaxesTagPlain) => {
+	parser.on('opentag', (tag) => {
 		if (capture !== null) throw new IxmlValidationError('iXML metadata fields must contain text only.');
 		elementCount += 1;
 		if (elementCount > MAX_IXML_ELEMENTS) throw new RangeError('iXML exceeds the element-count safety limit.');

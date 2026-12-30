@@ -177,7 +177,7 @@ export function compileVideoRetimeCurve(value: unknown): CompiledVideoRetimeCurv
 	}
 
 	const curve = Object.freeze({
-		version: 2 as const,
+		version: 2,
 		outerFrameCount,
 		sourceStartFrame,
 		sourceFrameCount,

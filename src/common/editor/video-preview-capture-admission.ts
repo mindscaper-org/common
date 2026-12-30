@@ -150,8 +150,8 @@ function planVideoCapture(
 	}
 	const sourceRgbaUsefulBinary = Object.freeze({
 		bytes: sourceRgbaBytes,
-		certainty: 'exact' as const,
-		scope: 'video-preview-source-rgba-useful-binary' as const,
+		certainty: 'exact',
+		scope: 'video-preview-source-rgba-useful-binary',
 	});
 	const maximumWidth = normalizeDimensionMaximum(
 		options.maximumWidth,
@@ -181,9 +181,9 @@ function planVideoCapture(
 	}
 	const rgbaUsefulBinary = Object.freeze({
 		bytes: rgbaBytes,
-		certainty: 'exact' as const,
-		scope: kind === 'preview' ? 'video-preview-capture-rgba-useful-binary' as const
-			: 'video-render-capture-rgba-useful-binary' as const,
+		certainty: 'exact',
+		scope: kind === 'preview' ? 'video-preview-capture-rgba-useful-binary'
+			: 'video-render-capture-rgba-useful-binary',
 	});
 
 	return Object.freeze({

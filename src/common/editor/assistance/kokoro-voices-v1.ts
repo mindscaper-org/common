@@ -37,5 +37,5 @@ export function isKokoroVoiceForLanguage(
 	value: unknown,
 ): value is KokoroVoice {
 	return typeof value === 'string'
-		&& (KOKORO_VOICES_BY_LANGUAGE[language] as readonly string[]).includes(value);
+		&& KOKORO_VOICES_BY_LANGUAGE[language].includes(value);
 }

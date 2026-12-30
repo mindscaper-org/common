@@ -84,7 +84,7 @@ export function normalizeCatalogOriginalRoot(input: unknown): Readonly<CatalogOr
 		throw new TypeError('Unsupported or malformed catalog original root identity.');
 	}
 	const normalized = Object.freeze({
-		...reference, schemaVersion: 1 as const, key: String(fields.key), catalogId, importId,
+		...reference, schemaVersion: 1, key: String(fields.key), catalogId, importId,
 		scope: String(fields.scope), mediaContentToken: fields.mediaContentToken,
 	});
 	if (new TextEncoder().encode(JSON.stringify(normalized)).byteLength > CATALOG_ORIGINAL_ROOT_MAX_BYTES) {

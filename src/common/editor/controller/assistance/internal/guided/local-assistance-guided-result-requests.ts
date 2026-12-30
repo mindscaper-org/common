@@ -56,7 +56,7 @@ export function createGuidedTranscriptAcceptanceRequest(
 		return value === 0 ? 0 : value;
 	};
 	const semantic = Object.freeze({
-		kind: 'transcript' as const,
+		kind: 'transcript',
 		language: workflow.settings.workflowId === 'transcribe-captions'
 			&& workflow.settings.language === 'en' ? 'en' : null,
 		segments: Object.freeze(captions.cues.map((cue) => Object.freeze({
@@ -98,7 +98,7 @@ export function createGuidedAttributedTranscriptAcceptanceRequest(
 		const result = (frame - fence.sourceStartFrame) / transcript.sampleRate;
 		return result === 0 ? 0 : result;
 	};
-	const semantic = Object.freeze({ kind: 'transcript' as const, language: transcript.language,
+	const semantic = Object.freeze({ kind: 'transcript', language: transcript.language,
 		segments: Object.freeze(transcript.segments.map((segment) => Object.freeze({
 			startSeconds: seconds(segment.startFrame), endSeconds: seconds(segment.endFrame),
 			text: segment.text, speaker: segment.speaker,
@@ -138,7 +138,7 @@ export function createGuidedReactionAcceptanceRequest(
 			windows.set(startSample, scores);
 		}
 	}
-	const semantic = Object.freeze({ kind: 'audio-tags' as const,
+	const semantic = Object.freeze({ kind: 'audio-tags',
 		schemaVersion: 1, sampleRate: 32_000,
 		windowSamples: 32_000,
 		windows: Object.freeze([...windows].sort(([left], [right]) => left - right)
@@ -195,7 +195,7 @@ export function createGuidedBeatAcceptanceRequest(
 ): DataRecord {
 	const labels = outputs.get('beat-labels')!.semantic as AssistanceBeatLabelsV1;
 	const diff = outputs.get('tempo-map-diff')!.semantic as AssistanceTempoMapDiffV1;
-	const semantic = Object.freeze({ kind: 'beat-grid' as const, schemaVersion: 1,
+	const semantic = Object.freeze({ kind: 'beat-grid', schemaVersion: 1,
 		sampleRate: 22_050,
 		points: Object.freeze((labels.publicationRequested ? labels.points : [])
 			.map(({ sample, kind, confidence }) => Object.freeze({ sample, kind, confidence }))),
@@ -218,7 +218,7 @@ export function createGuidedCutAcceptanceRequest(
 ): DataRecord {
 	const cuts = outputs.get('cut-proposals')!.semantic as AssistanceCutProposalsV1;
 	const selected = new Set(selectedIds);
-	const semantic = Object.freeze({ kind: 'shot-boundaries' as const, schemaVersion: 1,
+	const semantic = Object.freeze({ kind: 'shot-boundaries', schemaVersion: 1,
 		detector: cuts.detector, timescale: cuts.timescale, sourceFrameCount: cuts.sourceFrameCount,
 		boundaries: Object.freeze(cuts.proposals.filter(({ id }) => selected.has(id))
 			.map(({ sourceFrame, presentationTick, score }) => Object.freeze({

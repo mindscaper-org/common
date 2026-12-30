@@ -58,7 +58,7 @@ export function createPresentationLocalization<Copy extends Readonly<Record<stri
 	publishedCopies.set(copy, publishedCopy);
 
 	function newCatalogFacade(): Readonly<Copy> {
-		const facade: Record<string, string> = Object.create(null) as Record<string, string>;
+		const facade = Object.create(null) as Record<string, string>;
 		for (const key of new Set([...Object.keys(options.englishCopy), ...Object.keys(publishedCopy)])) {
 			Object.defineProperty(facade, key, { enumerable: true, get: () => snapshot.copy[key] });
 		}

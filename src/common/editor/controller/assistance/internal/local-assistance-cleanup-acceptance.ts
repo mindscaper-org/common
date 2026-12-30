@@ -212,7 +212,7 @@ export function createLocalAssistanceTranscriptCleanupSession(
 		snapshot: () => {
 			const inner = session.snapshot();
 			return Object.freeze({
-				operation: 'speech-recognition' as const,
+				operation: 'speech-recognition',
 				phase: inner.phase,
 				fence: inner.fence,
 				proposals,

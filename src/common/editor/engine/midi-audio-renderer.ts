@@ -47,7 +47,7 @@ export async function openMidiAudioRenderer(data: MidiClipData, instrument: Midi
 		const channelCount = publishedChannelCount ?? midiBuiltinChannelCount(data);
 		if (channelCount !== 1 && channelCount !== 2) throw new RangeError('Invalid built-in MIDI channel count.');
 		const render = createMidiPlaneRenderer(data.notes, instrument, sampleRate, data.interchange?.events, channelCount);
-		return { channelCount, render: async (start: number, frames: number) => render(start, frames), close: async () => undefined };
+		return { channelCount, render: async (start, frames) => render(start, frames), close: async () => undefined };
 	}
 	const events = prepared ?? compileMidiAudioTimeline(data, initialFrame);
 	const session = await openMidiInstrumentSession(instrument, sampleRate);

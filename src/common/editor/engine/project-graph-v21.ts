@@ -277,7 +277,7 @@ export function buildProjectGraphV21(
 		edgeGainParams.set(edge.id, { param: level.gain, latencyFrames: edgeLatency });
 		if (!edge.enabled || excludedTrackEdge(edge, onlyTrackId)) continue;
 		const preFader = edge.position === 'pre-fader';
-		let output: AudioNode = preFader ? source.pre : source.post;
+		let output = preFader ? source.pre : source.post;
 		const sourceWidth = preFader ? source.width : source.postWidth;
 		const destinationWidth = edgeGeometry.destinationWidth(edge);
 		// The ADM router maps source channels onto bed channels itself, so a

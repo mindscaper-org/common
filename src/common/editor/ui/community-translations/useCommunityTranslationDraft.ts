@@ -29,11 +29,11 @@ function draftStoreForSession(port: CommunityTranslationPresentationPort) {
 	let store = sessionStores.get(port);
 	if (store) return store;
 	store = createTranslationDraftStore({
-		loadSetting: async (key: string, fallback: unknown): Promise<unknown> => {
+		loadSetting: async (key, fallback: unknown): Promise<unknown> => {
 			const raw = globalThis.localStorage.getItem(key);
 			return raw === null ? fallback : JSON.parse(raw) as unknown;
 		},
-		persistSetting: async (key: string, value: unknown): Promise<unknown> => {
+		persistSetting: async (key, value: unknown): Promise<unknown> => {
 			globalThis.localStorage.setItem(key, JSON.stringify(value));
 			return value;
 		},

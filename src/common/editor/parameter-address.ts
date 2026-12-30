@@ -156,7 +156,7 @@ function record(value: unknown, name: string): UnknownRecord {
 		throw new TypeError(`${name} must contain only named own data properties.`);
 	}
 	const descriptors = Object.getOwnPropertyDescriptors(value);
-	const snapshot: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+	const snapshot = Object.create(null) as Record<string, unknown>;
 	for (const [key, descriptor] of Object.entries(descriptors)) {
 		if (!Object.hasOwn(descriptor, 'value')) {
 			throw new TypeError(`${name} must contain only own data properties.`);

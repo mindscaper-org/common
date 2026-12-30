@@ -192,7 +192,7 @@ export function evaluateBreakpointInterpolationAdapter(
  */
 export function compileVideoRetimeInterpolationCurve(value: unknown): CompiledInterpolationCurve {
 	const curve = compileVideoRetimeCurve(value);
-	const anchors: InterpolationAnchor[] = [anchor(
+	const anchors = [anchor(
 		nonNullable(curve.points[0]).outerFrame,
 		rationalNumber(nonNullable(curve.points[0]).sourceFrame),
 	)];
@@ -211,7 +211,7 @@ export function compileVideoRetimeInterpolationCurve(value: unknown): CompiledIn
 				throw new RangeError('A retime ramp requires endpoint velocities.');
 			}
 			const shape = equalRationals(segment.startVelocity, segment.endVelocity)
-				? Object.freeze({ kind: 'linear' as const })
+				? Object.freeze({ kind: 'linear' })
 				: rampShape(
 					start.outerFrame, end.outerFrame,
 					retimeValue(curve, start.outerFrame), retimeValue(curve, end.outerFrame),

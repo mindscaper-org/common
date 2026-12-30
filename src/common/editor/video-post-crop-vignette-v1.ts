@@ -121,7 +121,7 @@ export function serializePostCropVignetteEffectToFfmpegV1(value:unknown):Readonl
 		+'st(6,floor((ld(5)*ld(5)*(768-2*ld(5))+32768)/65536));st(7,max(r(X,Y),max(g(X,Y),b(X,Y))));'
 		+`st(8,${p.amountQ8<0?`floor((ld(7)*${p.highlightsQ8}+127)/255)`:'0'});st(9,floor((ld(6)*(256-ld(8))+128)/256));`;
 	const expressions=['r','g','b'].map(name=>`${name}='if(eq(alpha(X,Y),0),${name}(X,Y),${rect}${other}${shape}clip(${name}(X,Y)+floor((${target}-${name}(X,Y))*${strength}*ld(9)/65536+0.5),0,255))'`);
-	const operation=Object.freeze({kind:'post-crop-vignette-v1' as const,expression:`format=pix_fmts=gbrap,geq=${expressions.join(':')}:a='alpha(X,Y)':interpolation=nearest,format=pix_fmts=rgba`,preserveAlpha:true as const});
+	const operation=Object.freeze({kind:'post-crop-vignette-v1',expression:`format=pix_fmts=gbrap,geq=${expressions.join(':')}:a='alpha(X,Y)':interpolation=nearest,format=pix_fmts=rgba`,preserveAlpha:true});
 	OPERATIONS.add(operation);return operation;
 }
 export function assertPostCropVignetteFfmpegOperationV1(value:unknown):asserts value is Readonly<PostCropVignetteFfmpegOperationV1> {

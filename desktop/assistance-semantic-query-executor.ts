@@ -122,7 +122,7 @@ export function createAssistanceSemanticQueryExecutorV1(options: Readonly<{
 			}
 			return Object.freeze({
 				queryResultVersion: ASSISTANCE_SEMANTIC_QUERY_RESULT_VERSION,
-				outcome: 'completed' as const, provider: request.provider,
+				outcome: 'completed', provider: request.provider,
 				embedding: Object.freeze([...matrix.vector(0)]),
 			});
 		} finally {
@@ -157,7 +157,7 @@ function unavailable(
 ): AssistanceSemanticQueryExecutorResultV1 {
 	return Object.freeze({
 		queryResultVersion: ASSISTANCE_SEMANTIC_QUERY_RESULT_VERSION,
-		outcome: 'unavailable' as const, reason,
+		outcome: 'unavailable', reason,
 	});
 }
 

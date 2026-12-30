@@ -61,7 +61,7 @@ export class AssistanceJobError extends Error {
 
 export function createAssistanceJobHost(options: AssistanceJobHostOptions) {
 	let nextJobId: string | null = null;
-	let queue: Promise<void> = Promise.resolve();
+	let queue = Promise.resolve();
 	const jobs = new Map<string, Readonly<{ controller: AbortController }>>();
 	const supervisor = new HelperSupervisor({
 		spawn: options.spawn,
@@ -83,7 +83,7 @@ export function createAssistanceJobHost(options: AssistanceJobHostOptions) {
 		request: unknown,
 		optionsValue?: AssistanceJobStartOptions | ((progress: AssistanceJobProgress) => void),
 	): AssistanceJobRun {
-		const validated: AssistanceJobRequest = validateAssistanceJobRequest(request);
+		const validated = validateAssistanceJobRequest(request);
 		if (jobs.has(validated.jobId)) throw new Error('The assistance job is already running.');
 		const options: AssistanceJobStartOptions = typeof optionsValue === 'function'
 			? Object.freeze({ onProgress: optionsValue })

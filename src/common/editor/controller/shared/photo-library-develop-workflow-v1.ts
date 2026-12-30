@@ -98,7 +98,7 @@ export class PhotoLibraryDevelopWorkflowV1 {
 			if ('versionId' in command && command.type !== 'activate-version' && command.versionId !== document.versionId) throw new Error('Develop command belongs to another version.');
 			if (command.type === 'activate-version' && !document.versions.some(version => version.id === command.versionId)) throw new Error('The requested version is missing.');
 			if (command.type === 'create-virtual-copy' && command.sourceVersionId !== document.versionId) throw new Error('Virtual copy belongs to another version.');
-			return Object.freeze({ schemaVersion: 1 as const, photoId: document.photoId, expectedRevision: document.revision, command });
+			return Object.freeze({ schemaVersion: 1, photoId: document.photoId, expectedRevision: document.revision, command });
 		}, async (context, request) => {
 			const port = await context.acquire(); check(context.signal); if (!this.#current(context)) return null;
 			const receipt = await port.apply(request, { signal: context.signal });

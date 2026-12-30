@@ -40,9 +40,9 @@ type MutableRange = {
 };
 
 const CLASSES = Object.freeze([
-	Object.freeze({ label: 'Laughter' as const, score: 'laughter' as const }),
-	Object.freeze({ label: 'Applause' as const, score: 'applause' as const }),
-	Object.freeze({ label: 'Cheering' as const, score: 'cheering' as const }),
+	Object.freeze({ label: 'Laughter', score: 'laughter' }),
+	Object.freeze({ label: 'Applause', score: 'applause' }),
+	Object.freeze({ label: 'Cheering', score: 'cheering' }),
 ]);
 const LABEL_ORDER = new Map(ASSISTANCE_REACTION_LABELS.map((label, index) => [label, index]));
 

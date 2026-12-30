@@ -370,7 +370,7 @@ function normalizeAuthority(value: LocalAssistanceSelectedVideoAuthority): Norma
 	});
 	return Object.freeze({ fence, sampleRate, sequenceRate,
 		sequenceStartFrame, sequenceEndFrame, sourceStartFrame, sourceEndFrame, sourceFrameCount,
-		mapSourceBoundary: (sourceFrame: number): number | null => (
+		mapSourceBoundary: (sourceFrame): number | null => (
 			mapLocalAssistanceSelectedVideoSourceBoundary(value, sourceFrame)
 		),
 		timelineAnnotations: Object.freeze(project.timelineAnnotations as TimelineAnnotationV11[]),

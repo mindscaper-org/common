@@ -66,7 +66,7 @@ export async function withRepairPixelFrameLifetimeV1<Result>(
 	const owner = new RepairPixelFrameLifetimeV1();
 	let outcome: { readonly value: Result } | { readonly error: unknown };
 	try { outcome = { value: await work(owner) }; } catch (error) { outcome = { error }; }
-	const failures: unknown[] = 'error' in outcome ? [outcome.error] : [];
+	const failures = 'error' in outcome ? [outcome.error] : [];
 	for (const error of owner.retire()) if (!failures.some(reason => Object.is(reason, error))) failures.push(error);
 	if (failures.length === 1) throw failures[0];
 	if (failures.length > 1) throw new AggregateError(failures, 'Repair operation and native backing cleanup failed.', { cause: failures[0] });

@@ -42,7 +42,7 @@ export async function withMergedImageHdrPreviewCurrentV1<Result>(request: unknow
 			if (!(display.pixels instanceof Uint8Array) || display.descriptor.sampleFormat !== 'unorm8'
 				|| display.descriptor.primaries !== 'srgb' || display.descriptor.transfer !== 'srgb') throw new TypeError('HDR preview requires final encoded sRGB8.');
 			const frame = Object.freeze({ pixels: display.pixels, descriptor: Object.freeze({ ...display.descriptor,
-				sampleFormat: 'unorm8' as const, primaries: 'srgb' as const, transfer: 'srgb' as const }) });
+				sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' }) });
 			return consume(Object.freeze({ frame, descriptor: native.frame.descriptor, diagnostics: encoded.diagnostics }));
 		});
 	}));

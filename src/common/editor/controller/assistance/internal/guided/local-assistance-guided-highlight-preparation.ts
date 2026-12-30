@@ -233,7 +233,7 @@ function linkedAudio(
 		|| video[0].sourceId !== authority.sourceId
 		|| video[0].sequenceId !== authority.sequenceId) return null;
 	if (video[0].avLinkId === null || video[0].avLinkId === undefined) {
-		return Object.freeze({ kind: 'video-only' as const });
+		return Object.freeze({ kind: 'video-only' });
 	}
 	if (typeof video[0].avLinkId !== 'string' || video[0].avLinkId === '') return null;
 	const audio = clips.filter(({ kind, avLinkId, sequenceId }) => kind === 'audio'
@@ -244,7 +244,7 @@ function linkedAudio(
 		id === audio[0].sourceId && kind === 'audio'
 	));
 	if (sources.length !== 1) return null;
-	return Object.freeze({ kind: 'audio' as const,
+	return Object.freeze({ kind: 'audio',
 		occurrenceId: audio[0].id, sourceId: audio[0].sourceId,
 		sampleRate: integer(sources[0].sampleRate, 1, 'linked audio sample rate') });
 }

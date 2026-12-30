@@ -321,7 +321,7 @@ function uniformDescriptor(
 	return Object.freeze({
 		outerCell: position.outerCell,
 		segmentIndex: 0,
-		mode: 'constant-forward' as const,
+		mode: 'constant-forward',
 		sourceFrame,
 		sourceTime,
 		drawableSourceFrame: lower,
@@ -493,7 +493,7 @@ function closedRecord(value: unknown, name: string, fields: readonly string[]): 
 		|| fields.some((key) => !keys.includes(key))) {
 		throw new TypeError(`${name} must be a closed own-data record.`);
 	}
-	const result: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+	const result = Object.create(null) as Record<string, unknown>;
 	for (const key of fields) result[key] = data(source, key, name);
 	return Object.freeze(result);
 }

@@ -123,7 +123,7 @@ async function openImageDecoder(
 		return Object.freeze({
 			metadata: Object.freeze({
 				width, height, frameCount,
-				topology: frameCount === 1 ? 'single' as const : 'animated' as const,
+				topology: frameCount === 1 ? 'single' : 'animated',
 				runtimeVersion: 'webcodecs-image-decoder-v1',
 			}),
 			async decodeFrame(index: number, frameSignal?: AbortSignal) {
@@ -190,7 +190,7 @@ async function openStaticBitmap(
 	let closed = false;
 	return Object.freeze({
 		metadata: Object.freeze({
-			width, height, frameCount: 1, topology: 'single' as const,
+			width, height, frameCount: 1, topology: 'single',
 			runtimeVersion: 'create-image-bitmap-v1',
 		}),
 		async decodeFrame(index: number, frameSignal?: AbortSignal) {

@@ -15,7 +15,7 @@ const PARAMETRIC_EQ_ALIASES: ReadonlySet<string> = new Set([
 	'parametric-eq',
 	'parametric_eq',
 ]);
-const PARAMETRIC_EQ_BAND_TYPES: readonly string[] = Object.freeze([
+const PARAMETRIC_EQ_BAND_TYPES = Object.freeze([
 	'peaking',
 	'lowshelf',
 	'highshelf',
@@ -24,7 +24,7 @@ const PARAMETRIC_EQ_BAND_TYPES: readonly string[] = Object.freeze([
 	'notch',
 ]);
 const PARAMETRIC_EQ_BAND_TYPE_SET: ReadonlySet<string> = new Set(PARAMETRIC_EQ_BAND_TYPES);
-const PARAMETRIC_EQ_SLOPES: readonly number[] = Object.freeze([12, 24, 36, 48]);
+const PARAMETRIC_EQ_SLOPES = Object.freeze([12, 24, 36, 48]);
 const PARAMETRIC_EQ_SLOPE_SET: ReadonlySet<number> = new Set(PARAMETRIC_EQ_SLOPES);
 const PARAMETRIC_EQ_MAXIMUM_BANDS = 12;
 

@@ -136,7 +136,7 @@ export interface EffectControlsServiceRuntime {
 }
 
 export function createEffectControlsService(runtime: EffectControlsServiceRuntime) {
-	let presetMutationTail: Promise<void> = Promise.resolve();
+	let presetMutationTail = Promise.resolve();
 
 	function enqueuePresetMutation<Result>(operation: () => Promise<Result>): Promise<Result> {
 		const result = presetMutationTail.then(operation);
@@ -251,7 +251,7 @@ export function createEffectControlsService(runtime: EffectControlsServiceRuntim
 	}
 
 	async function saveEffectPreset(options: string | EffectPresetSaveOptions = {}): Promise<EffectPreset> {
-		const request: EffectPresetSaveOptions = typeof options === 'string' ? { name: options } : options;
+		const request = typeof options === 'string' ? { name: options } : options;
 		const effectType = request.effectType || runtime.state.audacityEffectType;
 		const snapshot = Object.freeze({
 			id: request.id,

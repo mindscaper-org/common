@@ -104,7 +104,7 @@ export function createAssistanceHelperRuntimeAdapter(
 				}
 			}
 			const grant = Object.freeze({
-				operation: 'status' as const,
+				operation: 'status',
 				moduleId: SPEECH_RUNTIME_MODULE_ID,
 			});
 			try {

@@ -97,7 +97,7 @@ export function normalizeVideoTransitionV1(
 	);
 	const curve = normalizeTransitionCurve(field(input, 'curve', name), durationFrames, `${name}.curve`);
 	return Object.freeze({
-		schemaVersion: 1 as const,
+		schemaVersion: 1,
 		id,
 		type,
 		outgoingClipId,

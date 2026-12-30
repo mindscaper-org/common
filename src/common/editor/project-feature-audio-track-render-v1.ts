@@ -118,8 +118,8 @@ export function projectFeatureAudioTrackRenderV1Playback<Project extends object>
 	}
 	const projected = replaceDataProperties(projectRecord, replacements) as unknown as Project;
 	const metadata = Object.freeze({
-		schemaVersion: 1 as const,
-		role: 'audio-track-render-v1' as const,
+		schemaVersion: 1,
+		role: 'audio-track-render-v1',
 		featureId: descriptor.featureId,
 		requirementId: descriptor.requirementId,
 		sourceId: descriptor.fallback.sourceId,

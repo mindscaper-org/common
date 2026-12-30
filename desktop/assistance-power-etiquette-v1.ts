@@ -65,19 +65,19 @@ export function admitAssistancePower(value: unknown): AssistancePowerAdmission {
 	const observation = validateAssistancePowerObservation(value);
 	if (observation.thermalState === 'serious' || observation.thermalState === 'critical') {
 		return Object.freeze({
-			admitted: false as const,
-			reason: 'thermal-pressure' as const,
+			admitted: false,
+			reason: 'thermal-pressure',
 			detail: `The system reports ${observation.thermalState} thermal pressure.`,
 		});
 	}
 	if (observation.onBatteryPower) {
 		return Object.freeze({
-			admitted: false as const,
-			reason: 'on-battery' as const,
+			admitted: false,
+			reason: 'on-battery',
 			detail: 'The system is running on battery power.',
 		});
 	}
-	return Object.freeze({ admitted: true as const });
+	return Object.freeze({ admitted: true });
 }
 
 /**
@@ -125,9 +125,9 @@ export async function awaitAssistancePowerAdmission(
 	// A power reading the host cannot supply must never stall the user's work.
 	let admission: AssistancePowerAdmission;
 	try { admission = admitAssistancePower(port.observe()); }
-	catch { return Object.freeze({ outcome: 'admitted' as const }); }
-	if (admission.admitted) return Object.freeze({ outcome: 'admitted' as const });
-	if (options.signal?.aborted) return Object.freeze({ outcome: 'cancelled' as const });
+	catch { return Object.freeze({ outcome: 'admitted' }); }
+	if (admission.admitted) return Object.freeze({ outcome: 'admitted' });
+	if (options.signal?.aborted) return Object.freeze({ outcome: 'cancelled' });
 	options.onHold?.(admission.reason);
 	return await new Promise<AssistancePowerHoldOutcome>((resolve) => {
 		let settled = false;
@@ -139,18 +139,18 @@ export async function awaitAssistancePowerAdmission(
 			options.signal?.removeEventListener('abort', onAbort);
 			resolve(outcome);
 		};
-		const onAbort = (): void => settle(Object.freeze({ outcome: 'cancelled' as const }));
+		const onAbort = (): void => settle(Object.freeze({ outcome: 'cancelled' }));
 		const timer = setTimeoutImpl(() => {
 			const held = admission as Extract<AssistancePowerAdmission, { admitted: false }>;
 			settle(Object.freeze({
-				outcome: 'deferred' as const, reason: held.reason, detail: held.detail,
+				outcome: 'deferred', reason: held.reason, detail: held.detail,
 			}));
 		}, holdBudgetMs);
 		const refreshAdmission = (): void => {
 			let next: AssistancePowerAdmission;
 			try { next = admitAssistancePower(port.observe()); }
 			catch { return; }
-			if (next.admitted) { settle(Object.freeze({ outcome: 'admitted' as const })); return; }
+			if (next.admitted) { settle(Object.freeze({ outcome: 'admitted' })); return; }
 			admission = next;
 		};
 		let subscribing = true;

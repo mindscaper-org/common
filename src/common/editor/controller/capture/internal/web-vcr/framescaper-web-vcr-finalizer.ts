@@ -64,7 +64,7 @@ export async function finalizeFramescaperWebVcrCapture(
 export async function recoverFramescaperWebVcrStartFailure(
 	options: Readonly<FramescaperWebVcrStartFailureOptions>,
 ): Promise<never> {
-	const failures: unknown[] = [options.failure];
+	const failures = [options.failure];
 	if (ACTIVE_CAPTURE_PHASES.has(options.capturePhase())) {
 		try { await options.sealCapture(); }
 		catch (error) { failures.push(error); }

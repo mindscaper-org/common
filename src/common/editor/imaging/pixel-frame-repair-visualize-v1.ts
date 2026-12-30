@@ -50,6 +50,6 @@ export async function withRepairSpotsVisualizePixelFrameV1<Result>(value: unknow
 		// The terminal yield also gives a exactly-one-chunk frame native cancel a
 		// chance before consumer delivery, without weakening the scalar budget.
 		await budget.yield(); check();
-		const result = await consume(Object.freeze({ descriptor: Object.freeze({ ...plan.descriptor, sampleFormat: 'unorm8' as const }), pixels })); check(); return result;
+		const result = await consume(Object.freeze({ descriptor: Object.freeze({ ...plan.descriptor, sampleFormat: 'unorm8' }), pixels })); check(); return result;
 	});
 }

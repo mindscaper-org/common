@@ -105,7 +105,7 @@ export function exportCaptionInterchangeV1(
 	const format = resolveCaptionInterchangeFormat(options?.format);
 	const sampleRate = resolveCaptionSampleRate(options?.sampleRate);
 	if (format === 'imsc1.1') return exportImscCaptionTrackV1(track, sampleRate);
-	const losses: VideoCaptionInterchangeLossV1[] = [captionLoss(
+	const losses = [captionLoss(
 		'track-metadata-omitted',
 		'track.metadata',
 		`${format === 'srt' ? 'SRT' : 'WebVTT'} does not carry the caption track identity, sequence binding, name, or language.`,
@@ -238,7 +238,7 @@ function materializeTextCue(
 		: null;
 	const speakerId = markup.speaker === null ? null : textSpeakerId(markup.speaker, state);
 	return Object.freeze({
-		schemaVersion: 1 as const,
+		schemaVersion: 1,
 		id,
 		startFrame: start.frame,
 		endFrame: end.frame,

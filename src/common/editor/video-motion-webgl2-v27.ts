@@ -146,7 +146,7 @@ export function createVideoMotionWebGl2AcceleratorV1(
 	let disposed = false;
 	let active = false;
 	return Object.freeze({
-		kind: 'webgl2' as const,
+		kind: 'webgl2',
 		async temporalDenoise(
 			request: Parameters<VideoMotionWebGl2AcceleratorV1['temporalDenoise']>[0],
 		) {

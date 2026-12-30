@@ -62,7 +62,7 @@ export function createAssistanceTtsScriptScapeProjectAssetExtensionV1():
 		validateImportAssets,
 		stageImportAssets,
 		validateReboundProject: (project: unknown) => { projectAssets(project); },
-		sourceStorageRole: () => 'none' as const,
+		sourceStorageRole: () => 'none',
 	});
 }
 

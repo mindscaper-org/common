@@ -220,7 +220,7 @@ function projectNodeState(
 	if (node.kind === 'folder') {
 		const folder = requiredMapValue(folderById, node.id, 'folder');
 		return Object.freeze({
-			kind: 'folder' as const,
+			kind: 'folder',
 			...common,
 			collapsed: folder.collapsed,
 			hidden: folder.hidden,
@@ -236,8 +236,8 @@ function projectNodeState(
 		const effectiveSoloed = track.solo
 			|| node.ancestorFolderIds.some((id) => folderById.get(id)?.solo === true);
 		return Object.freeze({
-			kind: 'track' as const,
-			type: 'audio' as const,
+			kind: 'track',
+			type: 'audio',
 			...leaf,
 			mute: track.mute,
 			solo: track.solo,
@@ -248,14 +248,14 @@ function projectNodeState(
 	if (track.type === 'video') {
 		const ancestorHidden = node.ancestorFolderIds.some((id) => folderById.get(id)?.hidden === true);
 		return Object.freeze({
-			kind: 'track' as const,
-			type: 'video' as const,
+			kind: 'track',
+			type: 'video',
 			...leaf,
 			hidden: track.hidden,
 			effectiveHidden: track.hidden || ancestorHidden,
 		});
 	}
-	return Object.freeze({ kind: 'track' as const, type: 'label' as const, ...leaf });
+	return Object.freeze({ kind: 'track', type: 'label', ...leaf });
 }
 
 function canonicalTrackStates(value: unknown): readonly CanonicalTrackState[] {
@@ -311,7 +311,7 @@ function requiredDataProperty(value: DataRecord, key: string, name: string): unk
 
 function closedDataRecord(value: unknown, allowed: ReadonlySet<string>, name: string): DataRecord {
 	if (!isPlainRecord(value)) throw new TypeError(`${name} must be a plain data object.`);
-	const snapshot: DataRecord = Object.create(null) as DataRecord;
+	const snapshot = Object.create(null) as DataRecord;
 	const present = new Set<string>();
 	for (const key of Reflect.ownKeys(value)) {
 		if (typeof key !== 'string' || !allowed.has(key)) {

@@ -42,7 +42,7 @@ export async function prepareRawPcmSpoolTail(
 		const records = [...registry.records];
 		records[index] = acknowledged;
 		const replacement = Object.freeze({
-			version: 1 as const,
+			version: 1,
 			projectId: current.projectId,
 			records: Object.freeze(records.sort((left, right) => compareCodeUnits(left.spoolId, right.spoolId))),
 		});
@@ -66,7 +66,7 @@ export function recoverRawPcmSpoolTail(
 
 function identity(record: RawPcmSpoolRecord) {
 	return Object.freeze({
-		storageKind: 'raw-pcm' as const,
+		storageKind: 'raw-pcm',
 		projectId: record.projectId,
 		spoolId: record.spoolId,
 		spoolToken: record.spoolToken,

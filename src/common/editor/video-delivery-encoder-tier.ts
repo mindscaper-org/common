@@ -65,7 +65,7 @@ interface AudioEncoderProbe {
 }
 
 const FFMPEG_ONLY: VideoDeliveryEncoderDecision = Object.freeze({
-	tier: 'ffmpeg' as const,
+	tier: 'ffmpeg',
 	codec: null,
 	bitrate: null,
 	reason: null,
@@ -128,7 +128,7 @@ export async function resolveVideoDeliveryEncoderTier(
 			);
 		}
 		return Object.freeze({
-			tier: 'webcodecs' as const,
+			tier: 'webcodecs',
 			codec: support.codec,
 			bitrate,
 			...(!!request.hardwareAcceleration && { hardwareAcceleration: request.hardwareAcceleration }),

@@ -38,7 +38,7 @@ interface Active {
 // One <=16 KiB target/borrowed Blob may be active; no body is read or copied here.
 // Each explicit inspection admits 64 rows/candidates and a <=2 KiB opaque cursor.
 const PAGE_BYTES = 2 * 1024 ** 2, RECEIPT_BYTES = 4096, TARGET_BYTES = 16 * 1024, CURSOR_BYTES = 2048;
-const cancelled: PhotoLibraryOriginalRecoveryCancelledV1 = Object.freeze({ status: 'cancelled' });
+const cancelled = Object.freeze({ status: 'cancelled' });
 const blobSize = Object.getOwnPropertyDescriptor(Blob.prototype, 'size')!.get!;
 const abortReason = Object.getOwnPropertyDescriptor(AbortSignal.prototype, 'reason')!.get!;
 const signalAborted = Object.getOwnPropertyDescriptor(AbortSignal.prototype, 'aborted')!.get!;
@@ -146,7 +146,7 @@ function readTarget(value: unknown): Readonly<PhotoLibraryOriginalRestoreTargetV
 	if (field(input, 'schemaVersion', name) !== 1) throw new RangeError('Unsupported original restoration target.');
 	const activeImportId = nullableId(field(input, 'activeImportId', name)), binding = normalizeCatalogOriginalRepairBindingV1(field(input, 'binding', name));
 	if (binding.importId !== null && binding.importId !== activeImportId) throw new TypeError('Original restoration target disagrees with its active import.');
-	const target = Object.freeze({ schemaVersion: 1 as const, catalogRevision: integer(field(input, 'catalogRevision', name)),
+	const target = Object.freeze({ schemaVersion: 1, catalogRevision: integer(field(input, 'catalogRevision', name)),
 		activeImportId, photoRevision: integer(field(input, 'photoRevision', name)), binding });
 	byteBound(target, TARGET_BYTES, 'Original restoration target'); return target;
 }
@@ -185,7 +185,7 @@ function readPage(value: unknown): Readonly<PhotoLibraryOriginalInspectionPageV1
 	const startupFailure = failure === null ? null : Object.freeze({ message: text(field(record(failure, 'startup failure', ['message']), 'message', name), 2048) });
 	const cursor = field(input, 'cursor', name);
 	if (cursor === undefined) throw new TypeError('Original inspection page requires a null or bounded continuation.');
-	const page = Object.freeze({ schemaVersion: 1 as const, catalogId, catalogName: text(field(input, 'catalogName', name), 256),
+	const page = Object.freeze({ schemaVersion: 1, catalogId, catalogName: text(field(input, 'catalogName', name), 256),
 		revision: integer(field(input, 'revision', name)), activeImportId, startupFailure, rows: Object.freeze(rows), scanned,
 		cursor: readCursor(cursor) ?? null });
 	byteBound(page, PAGE_BYTES, 'Original inspection page'); return page;

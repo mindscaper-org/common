@@ -79,7 +79,7 @@ function mediaLauncher(descriptor: FramescaperMediaHostDescriptor) {
 	return createNativeChildIsolationLauncher({
 		target: descriptor.target,
 		machineWorkload: Object.freeze({
-			kind: 'media' as const,
+			kind: 'media',
 			payloads: Object.freeze([descriptorArtifact(descriptor)]),
 			runtimeLibraries: descriptor.isolation.runtimeLibraries,
 		}),

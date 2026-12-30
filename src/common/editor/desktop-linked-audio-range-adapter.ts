@@ -185,7 +185,7 @@ function closedRecord(
 		|| keys.some((key) => typeof key !== 'string' || !fields.includes(key))) {
 		throw new TypeError(`${label} contains an unsupported field.`);
 	}
-	const output: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+	const output = Object.create(null) as Record<string, unknown>;
 	for (const field of fields) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, field);
 		if (!isEnumerableDataPropertyDescriptor(descriptor)) {

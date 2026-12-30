@@ -73,7 +73,7 @@ export interface EditorPreferencesServiceDependencies<Preferences extends Editor
 export function createEditorPreferencesService<Preferences extends EditorPreferencesShape>(
 	dependencies: EditorPreferencesServiceDependencies<Preferences>,
 ) {
-	let persistenceTail: Promise<void> = Promise.resolve();
+	let persistenceTail = Promise.resolve();
 	let durablePreferences: Preferences | null = null;
 
 	return Object.freeze({
@@ -368,7 +368,7 @@ export function createEditorPreferenceActionDelegates<Result>(
 		movePanelPreference,
 		activatePanelTabPreference: (panelId: string) => preferences.activatePanelTab(panelId),
 		setShortcutPreference: (actionId: string, bindings: string | string[]) => preferences.setShortcut(actionId, bindings),
-		createWorkspacePreference: (name: unknown, workspaceId: string = createId('workspace')) => preferences.createWorkspace(name, workspaceId),
+		createWorkspacePreference: (name: unknown, workspaceId = createId('workspace')) => preferences.createWorkspace(name, workspaceId),
 		updateWorkspacePreference: (workspaceId: string, changes: unknown = {}) => preferences.updateWorkspace(workspaceId, changes),
 		deleteWorkspacePreference: (workspaceId: string) => preferences.deleteWorkspace(workspaceId),
 	});

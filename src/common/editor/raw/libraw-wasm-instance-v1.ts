@@ -112,7 +112,7 @@ function withNative<Result extends RawDecodedFrameV1 | RawDecodedOriginalV1 | Ra
 		span(native, pointer, bytes.byteLength, 1).set(bytes);
 		status(native, 'raw_open'); outcome = { value: consume(native) };
 	} catch (error) { outcome = { error }; }
-	const failures: unknown[] = 'error' in outcome ? [outcome.error] : [];
+	const failures = 'error' in outcome ? [outcome.error] : [];
 	try { native?.calls.raw_destroy(); } catch (error) { failures.push(error); }
 	try { if (memory) { boundedMemory(memory); new NativeBytes(memory.buffer).fill(0); } } catch (error) { failures.push(error); }
 	if (failures.length) {

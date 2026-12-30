@@ -11,7 +11,6 @@ import {
 } from '../../../shared/lifecycle.ts';
 import type {
 	TakeCompService,
-	TakeLaneAuditionPlan,
 } from './take-comp-service.ts';
 
 const TAKE_COMP_PREVIEW_TASK = 'take-comp-preview';
@@ -83,7 +82,7 @@ export function createTakeCompPreviewService(
 	}
 
 	async function auditionLane(groupId: string, laneId: string): Promise<Readonly<TakeCompPreviewState>> {
-		const plan: TakeLaneAuditionPlan = dependencies.service.auditionLane(groupId, laneId);
+		const plan = dependencies.service.auditionLane(groupId, laneId);
 		return startPreview(
 			plan.groupId,
 			plan.laneId,
@@ -112,7 +111,7 @@ export function createTakeCompPreviewService(
 			if (activeTask !== task) return;
 			previewGeneration += 1;
 			engine?.stop?.();
-			active = active ? Object.freeze({ ...active, state: 'stopped' as const }) : null;
+			active = active ? Object.freeze({ ...active, state: 'stopped' }) : null;
 			releaseTask?.();
 		};
 		task.signal.addEventListener('abort', retire, { once: true });
@@ -143,7 +142,7 @@ export function createTakeCompPreviewService(
 			const playing = Object.freeze({
 				key, groupId, laneId,
 				takeIds: Object.freeze([...takeIds]),
-				state: 'playing' as const,
+				state: 'playing',
 			});
 			await engine.play();
 			assertCurrent();
@@ -165,7 +164,7 @@ export function createTakeCompPreviewService(
 		const current = active!;
 		if (current.state === 'playing') {
 			engine?.pause();
-			active = Object.freeze({ ...current, state: 'paused' as const });
+			active = Object.freeze({ ...current, state: 'paused' });
 			return active;
 		}
 		const token = dependencies.captureProject();
@@ -177,12 +176,12 @@ export function createTakeCompPreviewService(
 			await engine?.play();
 			task.assertCurrent();
 			dependencies.assertProject(token);
-			active = Object.freeze({ ...current, state: 'playing' as const });
+			active = Object.freeze({ ...current, state: 'playing' });
 			return active;
 		} catch (error) {
 			if (previewGeneration === generation) {
 				engine?.stop?.();
-				active = Object.freeze({ ...current, state: 'stopped' as const });
+				active = Object.freeze({ ...current, state: 'stopped' });
 				releaseTask?.();
 			}
 			throw error;
@@ -203,7 +202,7 @@ export function createTakeCompPreviewService(
 		releaseTask?.();
 		task?.abort();
 		const changed = active !== null;
-		active = active ? Object.freeze({ ...active, state: 'stopped' as const }) : null;
+		active = active ? Object.freeze({ ...active, state: 'stopped' }) : null;
 		engine?.stop?.();
 		return changed;
 	}

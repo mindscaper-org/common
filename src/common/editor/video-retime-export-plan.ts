@@ -407,7 +407,7 @@ function createNullRow(options: {
 	);
 	return Object.freeze({
 		...baseRow(options, options.interval.startSample, options.interval.endSample, startOutputFrame, endOutputFrame),
-		mapping: 'uniform-wall-clock' as const,
+		mapping: 'uniform-wall-clock',
 		clipStartSample: options.clip.clipStartSample,
 		clipEndSample: options.clip.clipEndSample,
 		sourceStartTime: videoRetimeExportDecimal(sourceStartTime),
@@ -446,7 +446,7 @@ function createCurveRow(options: {
 	const upper = first.drawableSourceFrame <= last.drawableSourceFrame ? last : first;
 	return Object.freeze({
 		...baseRow(options, options.startSample, options.endSample, startOutputFrame, endOutputFrame),
-		mapping: 'curve' as const,
+		mapping: 'curve',
 		segmentIndex: options.segment.segment.segmentIndex,
 		mode: options.segment.segment.mode,
 		segmentStartOuterCell: options.segment.segment.startOuterCell,

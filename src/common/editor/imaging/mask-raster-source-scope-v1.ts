@@ -37,7 +37,7 @@ export function captureMaskRasterSourceV1(value: unknown): Readonly<MaskRasterSo
 	const method = descriptor.value as MaskRasterSourcePortV1['withBytes'];
 	return Object.freeze({ withBytes<Result>(reference: Readonly<BrushMaskResourceReferenceV1>,
 		consume: (bytes: Uint8Array<ArrayBuffer>) => Result | Promise<Result>, options?: Readonly<{ signal?: AbortSignal }>): Promise<Result> {
-		return Reflect.apply(method, value, [reference, consume, options]) as Promise<Result>;
+		return Reflect.apply(method, value, [reference, consume, options]);
 	} });
 }
 
@@ -55,7 +55,7 @@ export async function withMaskRasterSourceScopeV1<Result>(references: readonly R
 	const capturedReferences = captureReferences(references), keys = captureKeys(retainedStorageKeys, capturedReferences);
 	const capturedSource = captureMaskRasterSourceV1(source);
 	const retained = new Map<string, Retained>(), failures: unknown[] = [];
-	const scope = Object.freeze({ kind: 'mask-raster-source-scope-v1' as const });
+	const scope = Object.freeze({ kind: 'mask-raster-source-scope-v1' });
 	function fail(reason: unknown): void { if (!failures.some(previous => Object.is(previous, reason))) failures.push(reason); }
 	function refused(): void {
 		if (failures.length === 1) throw failures[0];
@@ -143,7 +143,7 @@ export function withMaskRasterSourceScopeWorkV1<Result>(scope: unknown, work: ()
 	state.children.add(joined);
 	try {
 		if (typeof work !== 'function') throw new TypeError('Brush scope work requires a callable.');
-		resolve(Reflect.apply(work, undefined, []) as Result | Promise<Result>);
+		resolve(Reflect.apply(work, undefined, []));
 	} catch (error) { reject(error); }
 	return pending;
 }
@@ -194,11 +194,11 @@ function captureKeys(value: unknown, references: ReadonlyMap<string, Readonly<Br
 	if (size > MAX_REFERENCES) throw new RangeError('Brush retained selection exceeds its capacity.');
 	const iterator = Reflect.apply(SET_VALUES, value, []) as SetIterator<unknown>, keys = new Set<string>();
 	for (let index = 0; index < size; index++) {
-		const item = Reflect.apply(SET_NEXT, iterator, []) as IteratorResult<unknown>;
+		const item = Reflect.apply(SET_NEXT, iterator, []);
 		if (item.done || typeof item.value !== 'string' || !references.has(item.value)) throw new TypeError('Brush retained selection requires captured declared keys.');
 		keys.add(item.value);
 	}
-	if (!(Reflect.apply(SET_NEXT, iterator, []) as IteratorResult<unknown>).done) throw new TypeError('Brush retained selection changed during capture.');
+	if (!(Reflect.apply(SET_NEXT, iterator, [])).done) throw new TypeError('Brush retained selection changed during capture.');
 	return keys;
 }
 function captureSignal(value: unknown): AbortSignal | undefined {

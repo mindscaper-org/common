@@ -481,7 +481,7 @@ function dataRecord(value: unknown, name: string): DataRecord {
 		throw new TypeError(`${name} must be a closed data record.`);
 	}
 	const record = value as Record<PropertyKey, unknown>;
-	const result: Record<string, unknown> = Object.create(null) as Record<string, unknown>;
+	const result = Object.create(null) as Record<string, unknown>;
 	for (const key of Reflect.ownKeys(record)) {
 		const descriptor = Object.getOwnPropertyDescriptor(record, key);
 		if (typeof key !== 'string' || !descriptor?.enumerable || !Object.hasOwn(descriptor, 'value')) {

@@ -48,7 +48,7 @@ export function createNativePluginStateCaptureProvider(
 		|| typeof dependencies.isActive !== 'function' || typeof dependencies.persist !== 'function') {
 		throw new TypeError('Native plug-in capture dependencies are incomplete.');
 	}
-	let tail: Promise<void> = Promise.resolve();
+	let tail = Promise.resolve();
 	const capture = (): Promise<void> => {
 		tail = tail.then(run, run);
 		return tail;

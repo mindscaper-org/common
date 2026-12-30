@@ -104,9 +104,9 @@ export function createLocalAssistanceSelectedVideoTimingBinding(
 	}
 	const mapper = forwardMapper(clip, geometry);
 	const mappingMaterial = mapper === null
-		? Object.freeze({ kind: 'uniform-wall-clock' as const })
+		? Object.freeze({ kind: 'uniform-wall-clock' })
 		: Object.freeze({
-			kind: 'forward-retime-v2' as const,
+			kind: 'forward-retime-v2',
 			partitions: Object.freeze(mapper.partitions.map((partition) => Object.freeze({
 				segmentIndex: partition.segmentIndex,
 				mode: partition.mode,
@@ -119,7 +119,7 @@ export function createLocalAssistanceSelectedVideoTimingBinding(
 	const binding = Object.freeze({
 		sourceTimingKind: view.kind,
 		mappingKind: mapper === null
-			? 'uniform-wall-clock' as const : 'forward-retime-v2' as const,
+			? 'uniform-wall-clock' : 'forward-retime-v2',
 		fenceMaterial: Object.freeze({
 			schemaVersion: 1,
 			sourceId: source.id,

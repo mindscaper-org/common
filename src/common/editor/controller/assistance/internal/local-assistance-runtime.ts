@@ -282,8 +282,8 @@ export function createLocalAssistancePreparationRuntime(
 			};
 			if (workflow.workflowId === 'index-transcript' || workflow.workflowId === 'index-video') {
 				if (!dependencies.assistanceDerivativeRepository) return Object.freeze({
-					outcome: 'unsupported' as const, workflowId: workflow.workflowId,
-					reason: 'workflow-publication-unavailable' as const,
+					outcome: 'unsupported', workflowId: workflow.workflowId,
+					reason: 'workflow-publication-unavailable',
 				});
 				const outcome = await publishLocalAssistanceGuidedIndex({ workflow, project: dependencies.getProject(),
 					review: request.reviewedResult, selectedChoiceIds: request.selectedChoiceIds,
@@ -291,16 +291,16 @@ export function createLocalAssistancePreparationRuntime(
 					resolveCurrentFence: publicationFenceResolver.resolveCurrentFence,
 				});
 				return outcome.outcome === 'published'
-					? Object.freeze({ outcome: 'accepted' as const,
+					? Object.freeze({ outcome: 'accepted',
 						selectedIds: Object.freeze([...request.selectedChoiceIds]) })
-					: Object.freeze({ outcome: 'accepted' as const, selectedIds: Object.freeze([]) });
+					: Object.freeze({ outcome: 'accepted', selectedIds: Object.freeze([]) });
 			}
-			if (!guidedAcceptance) return Object.freeze({ outcome: 'unsupported' as const,
-				workflowId: workflow.workflowId, reason: 'workflow-publication-unavailable' as const });
+			if (!guidedAcceptance) return Object.freeze({ outcome: 'unsupported',
+				workflowId: workflow.workflowId, reason: 'workflow-publication-unavailable' });
 			if (workflow.workflowId === 'mark-reactions'
 				&& !dependencies.assistanceDerivativeRepository) return Object.freeze({
-				outcome: 'unsupported' as const, workflowId: workflow.workflowId,
-				reason: 'workflow-publication-unavailable' as const,
+				outcome: 'unsupported', workflowId: workflow.workflowId,
+				reason: 'workflow-publication-unavailable',
 			});
 			const availability = guidedAcceptance.createAcceptanceSession({ workflow,
 				reviewedResult: request.reviewedResult,

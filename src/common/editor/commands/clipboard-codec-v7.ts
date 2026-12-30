@@ -4,7 +4,7 @@ import { normalizeVideoEffectsV2 } from '../video-effects-v2.ts';
 import { normalizeVideoKeyframeCurvesV2 } from '../video-keyframe-curves-v2.ts';
 import { collectAdmittedClipboardMediaSourceIdsCore, normalizeAudioEditorClipboardDescriptorCore, type AudioEditorClipboardV7 } from './clipboard-codec-core.ts';
 export type { AudioEditorClipboardV7 } from './clipboard-codec-core.ts';
-const OWNER = Object.freeze({ version: 7 as const, normalizeKeyframes: normalizeVideoKeyframeCurvesV2,
+const OWNER = Object.freeze({ version: 7, normalizeKeyframes: normalizeVideoKeyframeCurvesV2,
 	normalizeEffects: normalizeVideoEffectsV2 });
 
 /** Explicit current descriptor. Full resource envelopes are independently

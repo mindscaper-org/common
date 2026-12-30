@@ -70,7 +70,7 @@ export function serializeDeliveryReport(
 	return Object.freeze({
 		text: `${JSON.stringify(document, null, '\t')}\n`,
 		fileName: deliveryReportFileName(context),
-		mimeType: 'application/json' as const,
+		mimeType: 'application/json',
 	});
 }
 

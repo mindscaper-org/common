@@ -55,7 +55,7 @@ export function preparePixelFrameWebGl2MaskedExecutionCurrentV1(value: unknown):
 	if (typeof currentMethod !== 'function') throw new TypeError('Masked attempt requires its captured source currentness check.');
 	const checkSource = () => { if (Reflect.apply(currentMethod, value, []) !== undefined) throw new TypeError('Masked source currentness must complete synchronously.'); };
 	const state: State = { phaseValue, phase, checkpoints, receipts: field(input, 'receipts', 'masked native attempt') as Readonly<PixelFrameWebGl2MaskReceiptsCurrentV1>, scope, overlay, checkSource, claimed: false, started: false };
-	authorities(state); const token = Object.freeze({ kind: 'native-masked-execution-current-v1' as const }); PREPARED.set(token, state); return token;
+	authorities(state); const token = Object.freeze({ kind: 'native-masked-execution-current-v1' }); PREPARED.set(token, state); return token;
 }
 /** One context open per attempt. Called before canvas/native allocation and
  * before source samples; private metadata and each pass identity must match. */

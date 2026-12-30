@@ -65,7 +65,7 @@ export function preservedDerivedFolderAutomation(
 		const retained = address.kind === 'edge'
 			? edges.has(address.edgeId) && touchesFolder(edges.get(address.edgeId)!, folders)
 			: address.strip.kind === 'mixer-node' && folders.has(address.strip.id);
-		return retained ? [{ type: 'automation-lane/set' as const, laneId: lane.id, expected: null, lane: { ...lane } }] : [];
+		return retained ? [{ type: 'automation-lane/set', laneId: lane.id, expected: null, lane: { ...lane } }] : [];
 	});
 }
 

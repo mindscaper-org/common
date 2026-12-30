@@ -11,7 +11,7 @@ export function withIdleParallelEffect(processor: ParallelStackEffectProcessor, 
 	sampleRate: number, control?: SharedArrayBuffer): ParallelStackEffectProcessor {
 	let params = effect.params;
 	const gate = new IdleEffectGate(sampleRate, idleEffectHoldFrames(effect.type, params, sampleRate), () => processor.reset(), control);
-	const inputs: (readonly Float32Array[])[] = [EMPTY, EMPTY];
+	const inputs = [EMPTY, EMPTY];
 	return {
 		reset() { processor.reset(); gate.wake(); },
 		updateParams(next, options) {

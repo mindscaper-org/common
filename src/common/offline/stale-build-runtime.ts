@@ -35,10 +35,10 @@ export interface InstallStaleBuildDetectionOptions
 	readonly target?: EventTarget;
 }
 
-const IDLE: StaleBuildSnapshot = Object.freeze({ status: 'idle' as const, prompting: false });
+const IDLE: StaleBuildSnapshot = Object.freeze({ status: 'idle', prompting: false });
 const listeners = new Set<() => void>();
 let controller: StaleBuildController | null = null;
-let current: StaleBuildSnapshot = IDLE;
+let current = IDLE;
 let activeDetectionTeardown: (() => void) | null = null;
 
 /** The snapshot every stale-build view renders from, idle until something fails. */

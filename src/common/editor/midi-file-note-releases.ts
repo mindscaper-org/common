@@ -76,7 +76,7 @@ export function midiFileNoteReleases(tracks: readonly Readonly<{ events: readonl
 				if (event.data[0] !== 120) releaseAtFrame(note.event, destination);
 				const allNotesOff = { id: midiFileNoteReleaseId(track, order), soundEndTick: pedals.get(destination) ? null : event.tick };
 				releases.set(note.event, { tick: event.tick, velocity: 0,
-					...(event.data[0] === 120 ? { allSoundOff: true as const } : { allNotesOff }) });
+					...(event.data[0] === 120 ? { allSoundOff: true } : { allNotesOff }) });
 				if (event.data[0] !== 120 && allNotesOff.soundEndTick === null) {
 					const pending = held.get(destination) ?? []; pending.push(allNotesOff); held.set(destination, pending);
 				}

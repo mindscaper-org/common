@@ -145,7 +145,7 @@ function assembleArchiveManifest(
 	entries.sort((left, right) => (left.id < right.id ? -1 : left.id > right.id ? 1 : 0));
 	return Object.freeze({
 		manifestVersion: ARCHIVE_MANIFEST_VERSION,
-		kind: 'archive-manifest' as const,
+		kind: 'archive-manifest',
 		generatedAt: nonEmptyOrNull(context.generatedAt),
 		projectTitle: nonEmptyOrNull(context.projectTitle),
 		members: Object.freeze(entries),
@@ -300,7 +300,7 @@ export function serializeArchiveManifest(manifest: ArchiveManifest): SerializedA
 	return Object.freeze({
 		text: `${JSON.stringify(document, null, '\t')}\n`,
 		fileName: manifestFileName(manifest),
-		mimeType: 'application/json' as const,
+		mimeType: 'application/json',
 	});
 }
 
@@ -322,7 +322,7 @@ export function parseArchiveManifest(text: string): ArchiveManifest {
 	});
 	return Object.freeze({
 		manifestVersion: ARCHIVE_MANIFEST_VERSION,
-		kind: 'archive-manifest' as const,
+		kind: 'archive-manifest',
 		generatedAt: nonEmptyOrNull(parsed.generatedAt),
 		projectTitle: nonEmptyOrNull(parsed.projectTitle),
 		members: Object.freeze(members),

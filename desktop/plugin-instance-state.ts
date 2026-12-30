@@ -337,7 +337,7 @@ export class PluginInstanceStateStore {
 		});
 		persistBodyBeforeRetaining?.(Object.freeze({ ...record, bytes: new Uint8Array(record.bytes) }));
 		this.#retained.set(instanceId, record);
-		return Object.freeze({ status: 'persisted' as const, retained: summaryOf(record) });
+		return Object.freeze({ status: 'persisted', retained: summaryOf(record) });
 	}
 
 	/**
@@ -432,7 +432,7 @@ export class PluginInstanceStateStore {
 		const released = code === 'oversize' && instanceId ? this.#recordIneligibility(instanceId) : null;
 		const retained = instanceId ? this.#retained.get(instanceId) : undefined;
 		return Object.freeze({
-			status: 'rejected' as const,
+			status: 'rejected',
 			code,
 			message,
 			eligible: instanceId ? !this.#ineligible.has(instanceId) : false,
@@ -496,7 +496,7 @@ export function choosePluginInstanceContinuity(request: PluginContinuityRequest)
 	}
 	const freeze = normalizeAudioTrackFreezeV1(authored);
 	return continuity(request, 'frozen-playback', opaqueState, Object.freeze({
-		provenance: 'project-authored' as const,
+		provenance: 'project-authored',
 		derivedSourceId: freeze.derivedSourceId,
 		freshnessDigestSha256: freeze.freshnessDigestSha256,
 	}), 'A fresh authored V21 freeze already exists, so its render plays.');
@@ -525,7 +525,7 @@ function continuity(
 ): PluginContinuityDecision {
 	return Object.freeze({
 		instanceId: request.instanceId, mode, cause: request.state,
-		parametersIntact: true as const, opaqueState, freeze, detail,
+		parametersIntact: true, opaqueState, freeze, detail,
 	});
 }
 

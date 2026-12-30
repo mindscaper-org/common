@@ -359,7 +359,7 @@ async function readStoredAudacityChannels(
 	let offset = 0;
 	for await (const chunk of runtime.store.readSourceChunks(source.storageKey || source.id, { signal })) {
 		signal.throwIfAborted();
-		const packet: readonly Float32Array[] = 'channels' in chunk ? chunk.channels : chunk;
+		const packet = 'channels' in chunk ? chunk.channels : chunk;
 		const frames = packet[0]?.length ?? 0;
 		if (packet.length !== source.channelCount || frames < 1 || offset + frames > source.frameCount
 			|| packet.some(channel => !(channel instanceof Float32Array) || channel.length !== frames)) {

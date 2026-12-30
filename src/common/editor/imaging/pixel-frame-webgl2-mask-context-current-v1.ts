@@ -78,7 +78,7 @@ export async function withPixelFrameWebGl2MaskContextCurrentV1<Result>(value: Re
 			if (field(data, 'width', 'mask image') !== width || field(data, 'height', 'mask image') !== height) throw new RangeError('Mask image extent differs from its incoming checkpoint.');
 			const texture = field(data, 'texture', 'mask image') as WebGLTexture;
 			if (!gl.isTexture(texture)) throw new TypeError('Mask input requires a live native texture.');
-			return Object.freeze({ texture, width, height, format: 'float' as const, allocated: true });
+			return Object.freeze({ texture, width, height, format: 'float', allocated: true });
 		};
 		const executor: Readonly<PixelFrameWebGl2MaskExecutorCurrentV1> = Object.freeze({
 			withCoverage<Output>(checkpointValue: unknown, incomingValue: Readonly<PixelFrameWebGl2MaskImageCurrentV1>, callback: (coverage: Readonly<PixelFrameWebGl2MaskCoverageCurrentV1>) => Output | Promise<Output>): Promise<Output> {

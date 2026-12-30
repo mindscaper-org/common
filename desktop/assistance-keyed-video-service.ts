@@ -92,7 +92,7 @@ export function createAssistanceKeyedVideoService(options: Readonly<{
 			assertKeyedVideoAlphaHashes(alpha, frames.alphaSha256, frames.width, frames.height);
 			await assertIdentity();
 			const claim = await options.registry.authenticateOutput(request.jobId, reservation, signal);
-			return Object.freeze({ contractVersion: 1 as const, jobId: request.jobId, sourceId: request.sourceId, claim,
+			return Object.freeze({ contractVersion: 1, jobId: request.jobId, sourceId: request.sourceId, claim,
 				inspection: Object.freeze({ ...inspection, sha256: claim.sha256 }) });
 		} finally { await frames.close(); }
 	};

@@ -129,7 +129,7 @@ export async function verifyExternalFfmpegVideoAdmission(
 		}
 	}
 	throwIfAborted(options.signal);
-	return Object.freeze({ schemaVersion: 1, ...(!!pictureOnlyH264Encoder && { pictureOnlyMp4: true as const, pictureOnlyH264Encoder }), formats: Object.freeze(formats), ...(!!h264Encoder && { h264Encoder }) });
+	return Object.freeze({ schemaVersion: 1, ...(!!pictureOnlyH264Encoder && { pictureOnlyMp4: true, pictureOnlyH264Encoder }), formats: Object.freeze(formats), ...(!!h264Encoder && { h264Encoder }) });
 }
 
 async function verifyFormat(
@@ -190,7 +190,7 @@ async function verifyFormat(
 		throwIfAborted(options.signal);
 		await inspectOutput(Object.freeze({
 			format,
-			...(!hasAudio && { pictureOnly: true as const }),
+			...(!hasAudio && { pictureOnly: true }),
 			ffprobePath: pair.ffprobePath,
 			outputPath,
 			workingDirectory: scratchDirectory,

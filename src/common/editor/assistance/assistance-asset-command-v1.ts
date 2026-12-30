@@ -135,7 +135,7 @@ function snapshotOrdinaryCommands(
 }
 
 function assertOrdinaryCommandTree(command: AudioEditorCommand): void {
-	const stack: AudioEditorCommand[] = [command];
+	const stack = [command];
 	while (stack.length > 0) {
 		const candidate = stack.pop()!;
 		if (!isAudioEditorCommandType(candidate.type)) {

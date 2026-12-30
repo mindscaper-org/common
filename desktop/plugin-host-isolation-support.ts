@@ -27,7 +27,7 @@ export function stopOutcome(
 }
 
 export function refused(code: PluginHostRefusalCode, message: string): PluginHostRefusal {
-	return Object.freeze({ status: 'refused' as const, code, message });
+	return Object.freeze({ status: 'refused', code, message });
 }
 
 export function assertBinaryDigest(value: unknown): string {

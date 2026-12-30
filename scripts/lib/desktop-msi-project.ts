@@ -82,7 +82,7 @@ export async function stageLongMsiSources(source: string, projectPath: string, a
 		await link(path, alias);
 		aliases.set(relative, alias.replace(/[&<>"']/gu, character => `&${XML_ENTITIES[character]};`));
 	}
-	return source.replaceAll(declaration, (whole: string, prefix: string, relative: string) => {
+	return source.replaceAll(declaration, (whole, prefix: string, relative: string) => {
 		const alias = aliases.get(relative);
 		return alias === undefined ? whole : `${prefix}${alias}"`;
 	});
@@ -93,7 +93,7 @@ const XML_ENTITIES: Readonly<Record<string, string>> = {
 };
 const XML_CHARACTERS = Object.fromEntries(Object.entries(XML_ENTITIES).map(([character, name]) => [name, character]));
 function unescapeXml(value: string): string {
-	return value.replace(/&(amp|lt|gt|quot|apos);/gu, (_entity: string, name: string) => XML_CHARACTERS[name]);
+	return value.replace(/&(amp|lt|gt|quot|apos);/gu, (_entity, name: string) => XML_CHARACTERS[name]);
 }
 
 // Match electron-builder's existing NSIS product identity, without changing its namespace.

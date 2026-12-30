@@ -49,7 +49,7 @@ export const DELIVERY_PRESET_SETTINGS: Readonly<Record<DeliveryPresetKind, reado
 	]),
 });
 
-const ALLOWED_PRESET_FIELDS: readonly string[] = Object.freeze([
+const ALLOWED_PRESET_FIELDS = Object.freeze([
 	'schemaVersion', 'id', 'label', 'kind', 'format', 'settings',
 	'licensingRowId', 'fallbackPresetId', 'createdAt', 'updatedAt',
 ]);
@@ -132,7 +132,7 @@ export function validateDeliveryPreset(value: unknown): DeliveryPreset {
 	const textWatermark = Object.hasOwn(rawSettings, 'textWatermark')
 		? captureImageExportTextV1(readClosedDomainField(rawSettings, 'textWatermark', 'Delivery preset settings')) : undefined;
 	return Object.freeze({
-		schemaVersion: 1 as const,
+		schemaVersion: 1,
 		id,
 		label,
 		kind,
@@ -155,7 +155,7 @@ export function validateDeliveryPreset(value: unknown): DeliveryPreset {
  * resolve, and then be silently ignored — which is exactly the hidden
  * behaviour this milestone exists to prevent.
  */
-const VIDEO_CANVAS_SETTINGS: readonly string[] = Object.freeze([
+const VIDEO_CANVAS_SETTINGS = Object.freeze([
 	'size', 'fit', 'frameRate', 'backgroundColor',
 	'maximumWidth', 'maximumHeight', 'maximumFrameRate',
 ]);

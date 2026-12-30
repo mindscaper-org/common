@@ -11,7 +11,7 @@ export type { WaveformRulerFormat } from '../../waveform-display-preferences.ts'
 export { normalizeSpectrogramScale, type SpectrogramScale } from './spectrogram-scale.ts';
 
 export const DEFAULT_WAVEFORM_RULER_STATE = Object.freeze({
-	format: 'linear-db' as const,
+	format: 'linear-db',
 	zoom: 0,
 });
 export { CLIP_HEADER_HEIGHT };

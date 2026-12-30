@@ -94,7 +94,7 @@ export const SHELL_INVENTORY_PATH = '/offline-shell.json';
  * ordinary `fetch` rejection in the application and would turn unrelated
  * network noise into a reload prompt.
  */
-const MODULE_LOAD_FAILURE_PATTERNS: readonly RegExp[] = Object.freeze([
+const MODULE_LOAD_FAILURE_PATTERNS = Object.freeze([
 	// Chromium
 	/failed to fetch dynamically imported module/iu,
 	// Firefox

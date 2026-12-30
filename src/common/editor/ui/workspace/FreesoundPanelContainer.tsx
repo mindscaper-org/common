@@ -339,7 +339,7 @@ export function FreesoundPanelContainer({
 		const request: FreesoundImportRequest = {
 			soundId,
 			destination,
-			variant: accountSnapshot.auth.status === 'connected' ? 'original' as const : 'preview-hq-ogg' as const,
+			variant: accountSnapshot.auth.status === 'connected' ? 'original' : 'preview-hq-ogg',
 			...(destination === 'timeline' && {
 				timelineStartFrame: currentPlayheadFrame(controller),
 				...selectedAudioTrack(snapshot),

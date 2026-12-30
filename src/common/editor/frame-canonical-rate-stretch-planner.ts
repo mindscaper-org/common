@@ -167,13 +167,13 @@ export function planFrameCanonicalRateStretch(
 		participantClipIds: targets.participants.map(({ clipId }) => clipId),
 	};
 	if (appliedCount === authorityCount) {
-		return deepFreeze({ ...diagnostics, kind: 'noop' as const, transforms: [], previews: [] });
+		return deepFreeze({ ...diagnostics, kind: 'noop', transforms: [], previews: [] });
 	}
 	const candidate = closest.candidate ?? build(appliedCount);
 	if (!candidate) throw new RangeError('The applied rate stretch has no valid candidate.');
 	return deepFreeze({
 		...diagnostics,
-		kind: 'transform' as const,
+		kind: 'transform',
 		transforms: [...candidate.transforms],
 		previews: [...candidate.previews],
 	});

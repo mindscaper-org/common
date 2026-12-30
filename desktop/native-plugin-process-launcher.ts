@@ -78,11 +78,11 @@ export function createNativePluginProcessLauncher(options: Readonly<{
 		} finally { await closeFiles(handles); }
 	};
 	return Object.freeze({
-		pluginFilesystemAccess: 'user' as const,
-		...(target === 'win-x64' && !options.peerArchitecture && { vst2LowAddressHeap: true as const }),
+		pluginFilesystemAccess: 'user',
+		...(target === 'win-x64' && !options.peerArchitecture && { vst2LowAddressHeap: true }),
 		machineReady: async () => {
-			try { await verify(); return Object.freeze({ status: 'ready' as const, target }); }
-			catch (error) { return Object.freeze({ status: 'unavailable' as const, target,
+			try { await verify(); return Object.freeze({ status: 'ready', target }); }
+			catch (error) { return Object.freeze({ status: 'unavailable', target,
 				detail: thrownValueMessage(error) }); }
 		},
 		launch: async (request: NativeChildIsolationLaunchRequest): Promise<NativePluginProcessLaunch> => {
@@ -128,11 +128,11 @@ export function createNativePluginProcessLauncher(options: Readonly<{
 					throw nativeChildEnforcementFailure(error, await completion.catch(() => null));
 				}
 				if (!child.pid) throw new Error('The supervised plug-in process has no process identity.');
-				const enforcement = Object.freeze({ kind: 'native-plugin-process-supervised' as const,
+				const enforcement = Object.freeze({ kind: 'native-plugin-process-supervised',
 					target: target as 'win-x64' | 'win-arm64', pid: child.pid,
-					pluginArchitecture: options.peerArchitecture ?? (target === 'win-arm64' ? 'arm64' as const : 'x64' as const),
-					allocationRandomization: legacyHeap ? 'low-entropy-for-legacy-vst2' as const : 'system' as const,
-					filesystem: 'user' as const, network: 'user' as const, childProcesses: 'denied' as const });
+					pluginArchitecture: options.peerArchitecture ?? (target === 'win-arm64' ? 'arm64' : 'x64'),
+					allocationRandomization: legacyHeap ? 'low-entropy-for-legacy-vst2' : 'system',
+					filesystem: 'user', network: 'user', childProcesses: 'denied' });
 				supervised.add(enforcement);
 				const launchedChild = child;
 				return Object.freeze({ enforcement, stdin: child.stdin, extraInput: null,

@@ -84,7 +84,7 @@ export async function openAraHelperSession(options: Readonly<{
 		editorCapability = null
 	}
 	return Object.freeze({
-		configure: async (source: AraSource) => {
+		configure: async (source) => {
 			if ((await request('ara-capabilities')).supported !== true) return false
 			await request('ara-configure', { source })
 			return true

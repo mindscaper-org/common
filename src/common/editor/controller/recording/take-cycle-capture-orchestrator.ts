@@ -386,7 +386,7 @@ export function createTakeCycleCaptureOrchestrator(
 	}
 
 	async function discardPreparedDrafts(prepared: readonly TakeCycleCaptureDraft[], primary: unknown): Promise<never> {
-		const failures: unknown[] = [primary];
+		const failures = [primary];
 		for (const draft of prepared) {
 			try { await removeDraft(draft); } catch (error) { failures.push(error); }
 		}

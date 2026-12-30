@@ -10,7 +10,7 @@ export async function probeMaskContextCurrentV1(parent: Readonly<MaskNativeCurre
 		const rgba = owner.floats(4), result = owner.floats(4), words = owner.uints(12); rgba.set([-0, 2, -1, -0]);
 		const image = owner.texture('float', 1, 1, rgba), candidate = owner.texture('float', 1, 1, rgba), destination = owner.texture('float', 1, 1);
 		const dummy = owner.texture('byte', 1, 1); owner.clear(dummy);
-		const copy = Object.freeze({ kind: 13 as const, params0: [0, 0, 0, 0] as const, params1: [0, 0, 0, 0] as const,
+		const copy = Object.freeze({ kind: 13, params0: [0, 0, 0, 0] as const, params1: [0, 0, 0, 0] as const,
 			radius: 0, pathEdges: 0, evenOdd: false, inputName: undefined, supported: true });
 		try {
 			for (const format of ['byte', 'uint'] as const) {

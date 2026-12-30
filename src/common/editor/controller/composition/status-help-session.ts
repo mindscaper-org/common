@@ -26,7 +26,7 @@ export function createStatusHelpSession() {
 			if (!view || !snapshot.enabled) return () => undefined;
 			let disposed = false;
 			let frame: number | null = null;
-			let target: Element | null = document.activeElement;
+			let target = document.activeElement;
 			const update = () => {
 				frame = null;
 				if (!disposed && snapshot.enabled) publish({ ...snapshot, text: resolve(target) });

@@ -179,24 +179,24 @@ export function bindVideoSourceTimingView(
 		const info = Object.freeze({
 			sourceId,
 			frameCount: positiveSafeInteger(view.frameCount, `timing view ${sourceId}.frameCount`),
-			kind: 'cfr' as const,
+			kind: 'cfr',
 		});
 		state = Object.freeze({
 			info,
-			authority: Object.freeze({ kind: 'cfr' as const, frameCount: info.frameCount, rate }),
-			kind: 'cfr' as const,
+			authority: Object.freeze({ kind: 'cfr', frameCount: info.frameCount, rate }),
+			kind: 'cfr',
 			frameDuration: normalizeExact(BigInt(rate.den), BigInt(rate.num)),
 		});
 	} else {
 		const info = Object.freeze({
 			sourceId,
 			frameCount: positiveSafeInteger(view.index.frameCount, `timing view ${sourceId}.frameCount`),
-			kind: 'vfr' as const,
+			kind: 'vfr',
 		});
 		state = Object.freeze({
 			info,
-			authority: Object.freeze({ kind: 'vfr' as const, reference: view.reference }),
-			kind: 'vfr' as const,
+			authority: Object.freeze({ kind: 'vfr', reference: view.reference }),
+			kind: 'vfr',
 			timescale: BigInt(view.index.timescale),
 			presentationTicks: view.index.presentationTicks,
 			endTicks: view.index.endTicks,

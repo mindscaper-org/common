@@ -76,7 +76,7 @@ export function resolveTimelineTrimPointerPreview(
 	if (!plan || plan.kind === 'noop') return null;
 	const previews = Object.freeze(plan.previews.map((preview) => Object.freeze({
 		...preview,
-		waveformPreviewKind: 'trim' as const,
+		waveformPreviewKind: 'trim',
 	})));
 	const active = previews.find(({ clipId }) => clipId === input.session.clipId);
 	return active ? Object.freeze({ ...active, previews }) : null;

@@ -198,7 +198,7 @@ export function createSoundscaperPersistentDeliveryUiService(
 	}
 
 	return Object.freeze({
-		persistent: true as const,
+		persistent: true,
 		list: () => view,
 		hasDestination: () => destinationGrantId !== null,
 		refresh,
@@ -279,7 +279,7 @@ export function createSoundscaperPersistentDeliveryUiService(
 			const admission = Object.freeze({
 				projectIdentity,
 				planFingerprints: Object.freeze(items.map(({ description }) => description.planFingerprint)),
-				saved: true as const, clean: true as const, named: true as const,
+				saved: true, clean: true, named: true,
 			});
 			const queued = await runtime.bridge.enqueueBatch({ items: Object.freeze(items), admission });
 			const admitted = queued.map(summary);

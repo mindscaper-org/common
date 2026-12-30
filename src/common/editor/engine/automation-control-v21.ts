@@ -33,7 +33,7 @@ export function scheduleAutomationControlPreviewV21(
 	if (!target) return false;
 	const frame = nonNegativeSafeInteger(input.projectFrame, 'automation preview frame');
 	target.schedule(Object.freeze([Object.freeze({
-		kind: 'set' as const,
+		kind: 'set',
 		frame,
 		value: finiteNumber(input.value, 'automation preview value'),
 	})]), Object.freeze({

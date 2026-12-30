@@ -519,7 +519,7 @@ function createNativeEffectRendererBridge(options: Readonly<{
 				project?.restore(projected, persistedState, projectOperation);
 				activeStateKeys.set(instance.instanceId, stateKey(persistedState, projectOperation.projectId));
 				generations.set(instance.instanceId, 1);
-				outcomes.push(Object.freeze({ instanceId: state.instanceId, status: 'restored' as const }));
+				outcomes.push(Object.freeze({ instanceId: state.instanceId, status: 'restored' }));
 			} catch (error) {
 				if (acquiredInstanceId !== null) {
 					await closeOwnedPluginInstance(acquiredInstanceId).catch(() => false);
@@ -533,7 +533,7 @@ function createNativeEffectRendererBridge(options: Readonly<{
 				}
 				if (!projectOperation.isCurrent()) throw error;
 				outcomes.push(Object.freeze({
-					instanceId: state.instanceId, status: 'bypassed' as const,
+					instanceId: state.instanceId, status: 'bypassed',
 					detail: error instanceof Error ? error.message : String(error),
 				}));
 			} finally { restoringIds.delete(state.instanceId); }

@@ -62,8 +62,8 @@ export const NATIVE_MEDIA_IMAGE_SEQUENCE_DECODE_POLICY_ROW_IDS: readonly string[
 export const NATIVE_MEDIA_IMAGE_SEQUENCE_MAXIMUM_PRESERVED_BIT_DEPTH = 8;
 
 const ALL_CHROMA = VIDEO_SOURCE_V25_CHROMA_FORMATS;
-const UPTO_422: readonly string[] = Object.freeze(['4:0:0', '4:2:0', '4:2:2']);
-const UPTO_420: readonly string[] = Object.freeze(['4:0:0', '4:2:0']);
+const UPTO_422 = Object.freeze(['4:0:0', '4:2:0', '4:2:2']);
+const UPTO_420 = Object.freeze(['4:0:0', '4:2:0']);
 
 /**
  * The required baseline. A row's presence reports applicable distribution
