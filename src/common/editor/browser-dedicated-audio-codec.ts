@@ -209,11 +209,11 @@ function normalizeDecodeRequest(request: DedicatedAudioDecodeRequest): Dedicated
 	});
 }
 
-function decodeGeometry(request: DedicatedAudioDecodeRequest): Readonly<{
+function decodeGeometry(request: DedicatedAudioDecodeRequest): {
 	readonly frameCount: number;
 	readonly channelCount: number;
 	readonly sampleRate: number;
-}> {
+} {
 	switch (request.format) {
 		case 'flac': return parseBundledFlacStream(request.input);
 		case 'opus': return parseBundledOpusStream(request.input);

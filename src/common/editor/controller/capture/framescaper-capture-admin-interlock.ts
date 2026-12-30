@@ -45,7 +45,7 @@ interface ActiveAdminOperation {
 /** Serializes capture admission with destructive administration of its exact origin. */
 export function createFramescaperCaptureAdminInterlock(): FramescaperCaptureAdminInterlock {
 	const adminOperations = new Map<number, Readonly<ActiveAdminOperation>>();
-	let captureAdmission: Readonly<{ readonly generation: number; readonly projectId: string }> | null = null;
+	let captureAdmission: { readonly generation: number; readonly projectId: string } | null = null;
 	let generation = 0;
 
 	function beginAdminOperation(

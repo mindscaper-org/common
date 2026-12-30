@@ -34,23 +34,23 @@ export interface FramescaperOwnedCaptureAssetPublication {
 
 export type FramescaperCaptureAssetPublicationMode = 'publish' | 'reconcile-only';
 
-type CaptureFenceEvidence = Readonly<{ readonly status: 'base-current' }> | Readonly<{
+type CaptureFenceEvidence = { readonly status: 'base-current' } | {
 	readonly status: 'reconcile-only';
 	readonly sources?: readonly FramescaperCaptureReconciliationSource[];
-}>;
+};
 export type FramescaperCaptureFenceAssertion = void | CaptureFenceEvidence;
 
 export type FramescaperCaptureFenceAssertionContext =
-	| Readonly<{
+	| {
 		readonly phase: 'before-assets';
 		readonly sessionId: string;
-	}>
-	| Readonly<{
+	}
+	| {
 		readonly phase: 'before-commit';
 		readonly sessionId: string;
 		readonly command: FramescaperCapturePublicationBatchCommand;
 		readonly publicationMode: FramescaperCaptureAssetPublicationMode;
-	}>;
+	};
 
 export interface FramescaperCaptureAtomicCommitSuccess {
 	readonly status: 'committed';
@@ -80,21 +80,21 @@ export interface FramescaperCapturePublicationServiceDependencies {
 	): PromiseLike<FramescaperCaptureFenceAssertion> | FramescaperCaptureFenceAssertion;
 	publishAsset(
 		stream: FramescaperCaptureAssetStream,
-		context: Readonly<{
+		context: {
 			readonly sessionId: string;
 			readonly projectFence: FramescaperCaptureProjectFenceV1;
 			readonly signal: AbortSignal | null;
 			readonly publicationMode: FramescaperCaptureAssetPublicationMode;
-		}>,
+		},
 	): PromiseLike<FramescaperOwnedCaptureAssetPublication> | FramescaperOwnedCaptureAssetPublication;
 	prepareCommit?(
 		plan: FramescaperCapturePublicationPlan,
-		context: Readonly<{
+		context: {
 			readonly sessionId: string;
 			readonly projectFence: FramescaperCaptureProjectFenceV1;
 			readonly signal: AbortSignal | null;
 			readonly publicationMode: FramescaperCaptureAssetPublicationMode;
-		}>,
+		},
 	): PromiseLike<void> | void;
 	commitAtomic(
 		command: FramescaperCapturePublicationBatchCommand,

@@ -22,11 +22,11 @@ export function applyCanonicalVideoKeyframeTransform(
 	trimRangeValue: unknown,
 	changes: unknown,
 	name: string,
-): Readonly<{
+): {
 	readonly sequencePlacement: Readonly<{ sequenceStartFrame: number; sequenceFrameCount: number }>;
 	readonly sequenceTrimRange: SequenceTrimRange | null;
 	readonly updated: DataRecord;
-}> | null {
+} | null {
 	if (placementValue === undefined) {
 		if (trimRangeValue !== undefined) throw new TypeError(`${name} sequence trim range requires canonical placement.`);
 		return null;

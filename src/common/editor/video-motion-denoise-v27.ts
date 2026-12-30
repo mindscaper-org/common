@@ -28,14 +28,14 @@ export interface VideoMotionWebGl2AcceleratorV1 {
 	}>): Promise<GrayVideoFrameV1>;
 }
 
-export async function processTemporalDenoiseV1(request: Readonly<{
+export async function processTemporalDenoiseV1(request: {
 	readonly current: GrayVideoFrameV1;
 	readonly neighbors: readonly VideoTemporalNeighborV1[];
 	readonly strength: number;
 	readonly accelerator?: VideoMotionWebGl2AcceleratorV1;
 	readonly signal?: AbortSignal;
 	readonly onAcceleratorFallback?: (reason: string) => void;
-}>): Promise<GrayVideoFrameV1> {
+}): Promise<GrayVideoFrameV1> {
 	throwIfAborted(request?.signal);
 	const current = frameValue(request?.current, 'temporal denoise current frame');
 	if (!Array.isArray(request?.neighbors) || request.neighbors.length > 16) {

@@ -18,8 +18,8 @@ export type ResolvedFreesoundImportVariant = Exclude<FreesoundImportVariant, 'au
 export interface FreesoundImportDownloadSound {
 	readonly id: number;
 	readonly name: string;
-	readonly preview: Readonly<{ readonly available: boolean }>;
-	readonly originalFile: Readonly<{ readonly byteLength: number; readonly format: string }>;
+	readonly preview: { readonly available: boolean };
+	readonly originalFile: { readonly byteLength: number; readonly format: string };
 }
 
 export interface FreesoundImportDownload {

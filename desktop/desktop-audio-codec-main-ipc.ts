@@ -26,7 +26,7 @@ export interface DesktopAudioCodecMainIpcService {
 	capabilities(query: DesktopAudioCodecCapabilityQuery): Promise<unknown>;
 	execute(
 		request: DesktopAudioCodecRequest,
-		options: Readonly<{ readonly signal: AbortSignal }>,
+		options: { readonly signal: AbortSignal },
 	): Promise<unknown>;
 }
 
@@ -141,7 +141,7 @@ function validateOptions<Owner extends object>(options: DesktopAudioCodecMainIpc
 
 function ipcLimits<Owner extends object>(
 	options: DesktopAudioCodecMainIpcOptions<Owner>,
-): Readonly<{ readonly perOwner: number; readonly total: number; readonly inputBytes: number }> {
+): { readonly perOwner: number; readonly total: number; readonly inputBytes: number } {
 	const total = options.maximumActiveOperations ?? DESKTOP_AUDIO_CODEC_IPC_MAXIMUM_ACTIVE_OPERATIONS;
 	const perOwner = options.maximumActiveOperationsPerOwner
 		?? DESKTOP_AUDIO_CODEC_IPC_MAXIMUM_ACTIVE_OPERATIONS_PER_OWNER;

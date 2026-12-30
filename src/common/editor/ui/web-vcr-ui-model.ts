@@ -34,19 +34,19 @@ export type WebVcrKeyInput = Omit<
 >;
 
 export interface WebVcrUiSnapshot {
-	readonly capability: Readonly<{
+	readonly capability: {
 		readonly status: 'checking' | 'available' | 'unavailable';
 		readonly reason: string | null;
-	}>;
+	};
 	readonly phase: WebVcrPhase;
 	readonly modeActive: boolean;
-	readonly navigation: Readonly<{
+	readonly navigation: {
 		readonly url: string;
 		readonly canGoBack: boolean;
 		readonly canGoForward: boolean;
 		readonly loading: boolean;
 		readonly generation: number;
-	}>;
+	};
 	readonly resolution: WebVcrResolution;
 	readonly availableResolutions: readonly WebVcrResolution[];
 	readonly autoCrop: boolean;
@@ -57,7 +57,7 @@ export interface WebVcrUiSnapshot {
 	readonly surface: WebVcrDimensions | null;
 	readonly output: WebVcrDimensions | null;
 	readonly intrinsic: WebVcrDimensions | null;
-	readonly target: Readonly<{ readonly id: string; readonly generation: number }> | null;
+	readonly target: { readonly id: string; readonly generation: number } | null;
 	readonly lowerResolutionWarning: boolean;
 	readonly previewStream?: unknown;
 	readonly error: string | null;

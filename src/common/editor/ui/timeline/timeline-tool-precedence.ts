@@ -42,7 +42,7 @@ interface SplitToolTimelineAnnotation {
 interface SplitToolProject {
 	readonly clips: readonly SplitToolClip[];
 	readonly sampleRate?: number;
-	readonly snap?: Readonly<{ readonly enabled?: boolean }>;
+	readonly snap?: { readonly enabled?: boolean };
 	readonly timelineAnnotations?: readonly SplitToolTimelineAnnotation[];
 	readonly tracks: readonly SplitToolTrack[];
 	readonly [extension: string]: unknown;

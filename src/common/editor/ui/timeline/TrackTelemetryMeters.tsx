@@ -7,13 +7,13 @@ import { meterChannelReadings, productionStripMeter, sameMeterChannelDisplay, ty
 import type { StripMeterSnapshot } from '../../production-audio/strip-meter-session.ts';
 
 interface MeterTelemetrySnapshot {
-	readonly meters?: Readonly<{
+	readonly meters?: {
 		readonly master?: ScalarMeterSnapshot;
 		readonly groups?: Readonly<Record<string, ScalarMeterSnapshot>>;
 		readonly sends?: Readonly<Record<string, ScalarMeterSnapshot>>;
 		readonly tracks?: Readonly<Record<string, ScalarMeterSnapshot>>;
 		readonly productionMeters?: readonly StripMeterSnapshot[];
-	}>;
+	};
 }
 
 interface MeterTelemetryController {

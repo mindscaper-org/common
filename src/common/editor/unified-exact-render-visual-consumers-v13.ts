@@ -12,7 +12,7 @@ export type UnifiedExactRenderVisualConsumerV13 = ExactVisualConsumerCore<Unifie
 
 export function createUnifiedExactRenderVisualPreviewConsumerV13(plan: UnifiedExactRenderPlanV13,
 	timingSidecars?: UnifiedExactRenderTimingSidecars,
-	options?: Readonly<{ readonly allowExternalGenerators?: boolean }>): UnifiedExactRenderVisualConsumerV13 {
+	options?: { readonly allowExternalGenerators?: boolean }): UnifiedExactRenderVisualConsumerV13 {
 	if (timingSidecars === undefined) assertUnifiedExactRenderPlanV13(plan);
 	else {
 		assertUnifiedExactRenderPlanWithTimingSidecars(plan, timingSidecars);

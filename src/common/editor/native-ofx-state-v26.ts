@@ -32,7 +32,7 @@ export interface OfxEffectStateV26 {
 	readonly pluginId: string;
 	readonly binarySha256: string;
 	readonly context: OfxContext;
-	readonly attachment: Readonly<{ readonly kind: OfxContext; readonly targetId: string }>;
+	readonly attachment: { readonly kind: OfxContext; readonly targetId: string };
 	readonly inputs: readonly OfxInputBindingV1[];
 	readonly parameters: readonly OfxParameterStateV1[];
 	readonly customEncodings: Readonly<Record<string, string>>;

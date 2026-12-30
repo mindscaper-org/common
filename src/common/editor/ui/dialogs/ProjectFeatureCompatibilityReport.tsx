@@ -77,11 +77,11 @@ interface AudioEffectOwnerProject {
 	readonly id?: string;
 	readonly tracks?: readonly NamedEffectOwner[];
 	readonly clips?: readonly NamedEffectOwner[];
-	readonly projectBin?: Readonly<{ readonly clips?: readonly NamedEffectOwner[] }> | null;
-	readonly mixer?: Readonly<{
+	readonly projectBin?: { readonly clips?: readonly NamedEffectOwner[] } | null;
+	readonly mixer?: {
 		readonly groups?: readonly NamedEffectOwner[];
 		readonly sends?: readonly NamedEffectOwner[];
-	}> | null;
+	} | null;
 }
 
 export interface ProjectFeatureCompatibilityReportProps {

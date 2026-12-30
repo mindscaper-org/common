@@ -31,11 +31,11 @@ interface RuntimeFileService {
 }
 
 interface RuntimeEnvironment<Projector> {
-	readonly runtime: Readonly<{ readonly projectForRuntimeConsumers: Projector }>;
-	readonly store: Readonly<{
+	readonly runtime: { readonly projectForRuntimeConsumers: Projector };
+	readonly store: {
 		readonly assistanceDerivativeRepository:
 			LocalAssistanceLazySemanticSearchSourceOptionsV1['repository'];
-	}>;
+	};
 	close(): PromiseLike<void> | void;
 }
 
@@ -300,9 +300,9 @@ export interface AudioEditorWebBootstrapRenderValue<Runtime> {
 	readonly runtime: Runtime;
 }
 
-export interface AudioEditorWebBootstrapConfiguration<Runtime extends Readonly<{
+export interface AudioEditorWebBootstrapConfiguration<Runtime extends {
 	readonly dispose: () => Promise<void>;
-}>> {
+}> {
 	readonly snapshotFallbackCopy: (value: unknown) => Readonly<Record<string, unknown>>;
 	readonly bundledEnglishCopy: () => Readonly<Record<string, unknown>>;
 	readonly loadLocalizedCopy: (
@@ -310,26 +310,26 @@ export interface AudioEditorWebBootstrapConfiguration<Runtime extends Readonly<{
 		signal: AbortSignal,
 	) => PromiseLike<unknown> | unknown;
 	readonly snapshotLocalizedCopy: (value: unknown) => Readonly<Record<string, unknown>>;
-	readonly createRuntimeWhenReady: (presentation: PromiseLike<Readonly<{
+	readonly createRuntimeWhenReady: (presentation: PromiseLike<{
 		readonly locale: string;
 		readonly copy: Readonly<Record<string, unknown>>;
-	}>>) => Promise<Runtime>;
+	}>) => Promise<Runtime>;
 	readonly renderEditor: (value: Readonly<AudioEditorWebBootstrapRenderValue<Runtime>>) => ReactNode;
 	readonly reportRuntimeDisposalFailure: (error: unknown) => void;
 	readonly failureFallback: string;
 	readonly loadingFallback: string;
 }
 
-export function AudioEditorWebBootstrap<Runtime extends Readonly<{
+export function AudioEditorWebBootstrap<Runtime extends {
 	readonly dispose: () => Promise<void>;
-}>>({
+}>({
 	configuration,
 	locale,
 	fallbackCopy: fallbackCopyValue,
 	initialSurface,
-}: AudioEditorWebBootstrapProps & Readonly<{
+}: AudioEditorWebBootstrapProps & {
 	readonly configuration: AudioEditorWebBootstrapConfiguration<Runtime>;
-}>): ReactNode {
+}): ReactNode {
 	const fallbackCopy = useMemo(
 		() => configuration.snapshotFallbackCopy(fallbackCopyValue),
 		[configuration, fallbackCopyValue],

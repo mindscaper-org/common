@@ -34,7 +34,7 @@ interface MockTrack {
 	readonly kind: string;
 	readyState: string;
 	stopCount: number;
-	getSettings(): Readonly<{ readonly channelCount: number }>;
+	getSettings(): { readonly channelCount: number };
 	addEventListener(type: 'ended', listener: () => void, options?: AddEventListenerOptions): void;
 	removeEventListener(type: 'ended', listener: () => void): void;
 	stop(): void;
@@ -49,7 +49,7 @@ interface MockStream {
 interface CreatedRecorder extends Pick<RecordingControllerFactoryOptions, 'onChunk'> {
 	startCalls: number;
 	stopCalls: number;
-	startOptions: Readonly<{ readonly startFrame?: number; readonly stopFrame?: number }> | null;
+	startOptions: { readonly startFrame?: number; readonly stopFrame?: number } | null;
 }
 
 test('switching project cancels a prepared timer without leaking capture into either project', async () => {
@@ -268,7 +268,7 @@ function createRecordingControllerFactory(created: CreatedRecorder[]) {
 		let state = 'ready';
 		return {
 			get state() { return state; },
-			start(startOptions: Readonly<{ readonly startFrame?: number; readonly stopFrame?: number }> = {}) {
+			start(startOptions: { readonly startFrame?: number; readonly stopFrame?: number } = {}) {
 				value.startCalls += 1;
 				value.startOptions = Object.freeze({ ...startOptions });
 				state = 'recording';

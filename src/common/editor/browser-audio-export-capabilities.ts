@@ -29,12 +29,12 @@ export interface BrowserAudioCapabilities {
 	readonly ffmpegAvailable: false;
 	readonly encoders: readonly string[];
 	readonly muxers: readonly string[];
-	readonly formats: Readonly<Record<string, Readonly<{
+	readonly formats: Readonly<Record<string, {
 		readonly available: boolean;
 		readonly reason: string | null;
 		readonly missingEncoders: readonly string[];
 		readonly missingMuxers: readonly string[];
-	}>>>;
+	}>>;
 }
 
 export function browserAudioCapabilities(webCodecsAac: boolean): BrowserAudioCapabilities {

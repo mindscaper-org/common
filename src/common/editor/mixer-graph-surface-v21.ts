@@ -229,12 +229,12 @@ function removeBus(
 		throw new ReferenceError(`Unknown ${kind} mixer node: ${command.busId}.`);
 	}
 	const widths = resolveTerminalChannelWidths(project, project.masterChannels).tracks;
-	const reroutedSources = new Map<string, Readonly<{
+	const reroutedSources = new Map<string, {
 		readonly source:
-			| Readonly<{ readonly kind: 'track'; readonly id: string }>
-			| Readonly<{ readonly kind: 'mixer-node'; readonly id: string }>;
+			| { readonly kind: 'track'; readonly id: string }
+			| { readonly kind: 'mixer-node'; readonly id: string };
 		readonly enabled: boolean;
-	}>>();
+	}>();
 	for (const edge of graph.edges) {
 		if (edge.kind !== 'assignment' || edge.destination.kind !== 'mixer-node'
 			|| edge.destination.id !== command.busId
@@ -460,7 +460,7 @@ function dataRecord(value: unknown, name: string) {
 }
 
 /** Admit exactly the existing compact mixer commands to the canonical graph. */
-export function isMixerSurfaceCommandV21(command: Readonly<{ readonly type: string }>): command is LegacyMixerCommandV21 {
+export function isMixerSurfaceCommandV21(command: { readonly type: string }): command is LegacyMixerCommandV21 {
 	return command.type === 'mixer/bus-add' || command.type === 'mixer/bus-update'
 		|| command.type === 'mixer/bus-remove' || command.type === 'mixer/route-update';
 }

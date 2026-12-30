@@ -12,11 +12,11 @@ interface FreesoundWorkspaceSnapshot {
 	readonly productId: string;
 	readonly readOnly?: boolean;
 	readonly importing?: boolean;
-	readonly project?: Readonly<{ readonly id: string }> | null;
+	readonly project?: { readonly id: string } | null;
 }
 
 export interface FreesoundWorkspaceController {
-	readonly actions: Readonly<{
+	readonly actions: {
 		readonly project: Readonly<{
 			importFiles(files: File[], options?: Readonly<Record<string, unknown>>): Promise<unknown> | unknown;
 		}>;
@@ -27,7 +27,7 @@ export interface FreesoundWorkspaceController {
 				signal?: AbortSignal;
 			}>) => Promise<import('./freesound-upload-queue.ts').FreesoundMaterializedClip>;
 		}>;
-	}>;
+	};
 	readonly getSnapshot: () => FreesoundWorkspaceSnapshot;
 	readonly captureProjectGeneration: (projectId?: string | null) => EditorProjectToken;
 	readonly assertProjectGeneration: (token: EditorProjectToken) => void;

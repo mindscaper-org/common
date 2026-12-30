@@ -43,10 +43,10 @@ export interface LocalAssistanceGuidedFramescaperAcceptancePorts {
 	readonly acceptHighlightResult?: (
 		request: LocalAssistanceGuidedHighlightAcceptanceRequest,
 	) => Awaitable<void>;
-	readonly retainReframeResult?: (request: Readonly<{
+	readonly retainReframeResult?: (request: {
 		readonly workflow: AssistanceWorkflowV1;
 		readonly result: AssistanceOwnedReframePathV1;
-	}>) => Awaitable<void>;
+	}) => Awaitable<void>;
 }
 
 export function reviewLocalAssistanceGuidedFramescaperSemantics(

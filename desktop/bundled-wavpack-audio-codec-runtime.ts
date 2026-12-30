@@ -104,7 +104,7 @@ function createRuntime(
 		provider,
 		async preflightRequest(
 			requestValue: DesktopAudioCodecRequest,
-			options: Readonly<{ readonly operation: DesktopCodecOperation; readonly signal?: AbortSignal }>,
+			options: { readonly operation: DesktopCodecOperation; readonly signal?: AbortSignal },
 		): Promise<DesktopCodecPreflightResult> {
 			throwIfAborted(options?.signal);
 			let request: DesktopAudioCodecRequest;
@@ -142,7 +142,7 @@ function createRuntime(
 		},
 		async execute(
 			requestValue: DesktopAudioCodecRequest,
-			options: Readonly<{ readonly operation: DesktopCodecOperation; readonly signal?: AbortSignal }>,
+			options: { readonly operation: DesktopCodecOperation; readonly signal?: AbortSignal },
 		): Promise<DesktopAudioCodecProviderExecutionResult> {
 			let request: DesktopAudioCodecRequest;
 			try { request = normalizeDesktopAudioCodecRequest(requestValue); }
@@ -230,14 +230,14 @@ async function decode(
 	codec: WavPackCodec,
 	yieldControl: () => Promise<void>,
 	signal?: AbortSignal,
-): Promise<Readonly<{
+): Promise<{
 	readonly output: Uint8Array;
-	readonly decodedGeometry: Readonly<{
+	readonly decodedGeometry: {
 		readonly sampleRate: number;
 		readonly channelCount: number;
 		readonly frameCount: number;
-	}>;
-}>> {
+	};
+}> {
 	const geometry = parseBundledWavPackStream(request.input);
 	const outputBytes = geometry.frameCount * geometry.channelCount * Float32Array.BYTES_PER_ELEMENT;
 	if (!Number.isSafeInteger(outputBytes) || outputBytes > request.maximumOutputBytes) {
@@ -273,17 +273,17 @@ async function decode(
 }
 
 interface WavPackCodec {
-	encode(input: Uint8Array, geometry: Readonly<{
+	encode(input: Uint8Array, geometry: {
 		readonly frames: number;
 		readonly channelCount: number;
 		readonly sampleRate: number;
 		readonly maximumOutputBytes: number;
-	}>): Uint8Array;
-	decode(input: Uint8Array, geometry: Readonly<{
+	}): Uint8Array;
+	decode(input: Uint8Array, geometry: {
 		readonly frames: number;
 		readonly channelCount: number;
 		readonly sampleRate: number;
-	}>): Uint8Array;
+	}): Uint8Array;
 }
 
 function wasmCodec(runtime: ReviewedWavPackRuntime): WavPackCodec {

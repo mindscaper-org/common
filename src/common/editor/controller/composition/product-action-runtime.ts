@@ -3,7 +3,7 @@
 import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 /** Close the generic composition-root seam without importing a product owner. */
-export function productActionRuntime(options: unknown): Readonly<{ readonly productSequenceActions?: unknown }> {
+export function productActionRuntime(options: unknown): { readonly productSequenceActions?: unknown } {
 	if (!isNonArrayObject(options)) return Object.freeze({});
 	const descriptor = Object.getOwnPropertyDescriptor(options, 'productSequenceActions');
 	if (!descriptor) return Object.freeze({});

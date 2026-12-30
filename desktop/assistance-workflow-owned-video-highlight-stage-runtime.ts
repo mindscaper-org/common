@@ -103,10 +103,10 @@ export interface AssistanceWorkflowOwnedVisualTagsMaterializationRequestV1 {
 
 export interface AssistanceWorkflowOwnedVisualTagsMaterializationV1 {
 	readonly matrix: Uint8Array;
-	readonly tags: readonly Readonly<{
+	readonly tags: readonly {
 		readonly resultId: string;
 		readonly tags: readonly AssistanceVisualSearchTagV1[];
-	}>[];
+	}[];
 }
 /** Closed main-only seam for data that cannot truthfully be represented by current slotted bodies. */
 export interface AssistanceWorkflowOwnedVideoHighlightMaterializerV1 {

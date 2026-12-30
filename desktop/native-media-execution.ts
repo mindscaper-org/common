@@ -34,16 +34,16 @@ export interface NativeMediaExecutionFailure {
 }
 
 export type NativeMediaExecutionResult =
-	| Readonly<{
+	| {
 		readonly outcome: 'native';
 		readonly backend: string;
 		readonly result: unknown;
 		readonly failures: readonly NativeMediaExecutionFailure[];
-	}>
-	| Readonly<{
+	}
+	| {
 		readonly outcome: 'web-core-fallback';
 		readonly failures: readonly NativeMediaExecutionFailure[];
-	}>;
+	};
 
 export type NativeMediaExecutionFailureCause =
 	| 'backend-plan-invalid'

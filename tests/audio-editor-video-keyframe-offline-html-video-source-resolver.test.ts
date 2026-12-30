@@ -403,7 +403,7 @@ function runtimeHarness(options: Readonly<{
 		present: (request: Parameters<VideoRetimePreviewMediaPort['present']>[0]) => {
 			portOptions.assertCurrent();
 			seekRequests.push({ ...request });
-			if (options.seek === 'pending') return new Promise<Readonly<{ readonly mediaTime: number }>>((_resolve, reject) => {
+			if (options.seek === 'pending') return new Promise<{ readonly mediaTime: number }>((_resolve, reject) => {
 				const fail = () => reject(new DOMException('cancelled', 'AbortError'));
 				request.signal.addEventListener('abort', fail, { once: true });
 				if (request.signal.aborted) fail();

@@ -31,7 +31,7 @@ const CAPTION_FORMATS = Object.freeze([
 	Object.freeze({ value: 'imsc1.1', label: 'IMSC 1.1' }),
 ]);
 
-export function CubeLutControls(props: Readonly<{
+export function CubeLutControls(props: {
 	readonly blocked: boolean;
 	readonly targets: readonly FramescaperCubeLutTarget[];
 	readonly target: FramescaperCubeLutTarget | null;
@@ -39,7 +39,7 @@ export function CubeLutControls(props: Readonly<{
 	readonly onTarget: (value: string) => void;
 	readonly onChooseFile: (file?: Blob) => void;
 	readonly fileRef: React.RefObject<HTMLInputElement | null>;
-}>) {
+}) {
 	return <fieldset disabled={props.blocked}>
 		<legend>{text(props.copy, 'cubeLutImport', FRAMESCAPER_FINISHING_ADDITIONAL_COPY.cubeLutImport)}</legend>
 		<label><EditorControlLabel>{text(props.copy, 'cubeLutTarget', FRAMESCAPER_FINISHING_ADDITIONAL_COPY.cubeLutTarget)}</EditorControlLabel><select
@@ -66,7 +66,7 @@ export function CubeLutControls(props: Readonly<{
 	</fieldset>;
 }
 
-export function CaptionSidecarEditor(props: Readonly<{
+export function CaptionSidecarEditor(props: {
 	readonly blocked: boolean;
 	readonly exportBlocked: boolean;
 	readonly importBlocked: boolean;
@@ -90,7 +90,7 @@ export function CaptionSidecarEditor(props: Readonly<{
 	readonly onExport: () => void;
 	readonly onChooseFile: (file?: Blob) => void;
 	readonly fileRef: React.RefObject<HTMLInputElement | null>;
-	}>) {
+	}) {
 	const hasExportTrack = records(record(props.project).videoCaptionTracks).some(({ id }) => id === props.trackId);
 	return <fieldset disabled={props.exportBlocked}>
 		<legend>{text(props.copy, 'captionSidecarInterchange', FRAMESCAPER_FINISHING_ADDITIONAL_COPY.captionSidecarInterchange)}</legend>
@@ -158,7 +158,7 @@ export function CaptionInterchangeLosses({ copy, losses }: Readonly<{
 	</details>;
 }
 
-export function MotionAnalysisControls(props: Readonly<{
+export function MotionAnalysisControls(props: {
 	readonly blocked: boolean;
 	readonly analyzeBlocked: boolean;
 	readonly sampleRate?: number;
@@ -178,7 +178,7 @@ export function MotionAnalysisControls(props: Readonly<{
 	readonly onEndFrame: (value: number) => void;
 	readonly onAnalyze: () => void;
 	readonly onCancel: () => void;
-}>) {
+}) {
 	const reference = props.target?.freshness === 'current' ? props.target.reference : undefined;
 	const { checkBody, pending, copy } = props;
 	const [checkedBody, setCheckedBody] = useState<{
@@ -255,7 +255,7 @@ function motionAnalysisStatus(
 	});
 }
 
-export function targetToken(target: Readonly<{ readonly kind: string; readonly id: string }>) {
+export function targetToken(target: { readonly kind: string; readonly id: string }) {
 	return `${target.kind}:${target.id}`;
 }
 

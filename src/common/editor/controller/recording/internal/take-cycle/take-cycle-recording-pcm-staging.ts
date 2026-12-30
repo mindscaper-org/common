@@ -5,15 +5,15 @@ import type { OwnedAudioSourceWriter } from '../../../../storage/source-write-re
 import { packPlanarFloat32 } from '../../../../wavpack/pcm.js';
 
 interface TakeCyclePcmSource {
-	readonly publication: Readonly<{
+	readonly publication: {
 		readonly byteLength: number;
 		readonly sha256: string;
-	}>;
-	readonly description: Readonly<{
+	};
+	readonly description: {
 		readonly channelCount: number;
 		readonly chunkFrames: number;
 		readonly frameCount: number;
-	}>;
+	};
 }
 
 export async function writeExactTakeCyclePcm(

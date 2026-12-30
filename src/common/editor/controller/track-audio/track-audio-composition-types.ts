@@ -54,13 +54,13 @@ export type TrackAudioCompositionCopy =
 	& SelectionViewCopy
 	& Parameters<typeof bufferFromChannels>[3]
 	& Parameters<typeof generateWaveformPeaks>[1]
-	& Readonly<{
+	& {
 		readonly audacityProcessing: string;
 		readonly rendering: string;
 		readonly resamplingTrack?: string;
 		readonly resamplingClip?: string;
 		readonly rewritingChannels?: string;
-	}>;
+	};
 
 export type TrackAudioCompositionStore =
 	& DerivedAudioCompositionDependencies['store']
@@ -72,7 +72,7 @@ export type TrackAudioCompositionEngine = Pick<EnginePublicApi,
 >;
 
 /** What the deferred export service takes beyond the pure helpers the composition imports itself. */
-export type TrackAudioExportPorts = Readonly<{
+export type TrackAudioExportPorts = {
 	readonly state: EditorExportState;
 	readonly ffmpeg: unknown;
 	readonly fileService: unknown;
@@ -85,7 +85,7 @@ export type TrackAudioExportPorts = Readonly<{
 	readonly toggleExport: (active: boolean) => void;
 	readonly updateExportProgress: ExportSnapshotRendererRuntime['updateExportProgress'];
 	readonly setPersistentExportProgressObserver: (observer: ((value: number) => void) | null) => void;
-}>;
+};
 
 export interface TrackAudioCompositionDependencies {
 	readonly state: OwnedStateWriteScope<
@@ -97,10 +97,10 @@ export interface TrackAudioCompositionDependencies {
 	readonly lifetime: EditorControllerLifetime;
 	readonly projectGeneration: Pick<EditorProjectGeneration, 'capture' | 'assertCurrent'>;
 	/** The product runtime's document operations; both keep the document's shape. */
-	readonly projectRuntime: Readonly<{
+	readonly projectRuntime: {
 		readonly cloneProject: (project: TrackAudioCompositionProject) => TrackAudioCompositionProject;
 		readonly applyCommand: (project: TrackAudioCompositionProject, command: AudioEditorCommand) => ReturnType<NonNullable<MixRenderServiceDependencies['previewCommand']>>;
-	}>;
+	};
 	/** The controller's raw options, which the export service still reads product hooks from. */
 	readonly controllerOptions: ExportSnapshotRendererRuntime['options'];
 	readonly store: TrackAudioCompositionStore;

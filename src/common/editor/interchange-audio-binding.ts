@@ -30,8 +30,8 @@ interface BindingSource {
 export interface InterchangeAudioBindingProject extends RuntimeClipProject {
 	readonly sources: readonly BindingSource[];
 	readonly clips: readonly InterchangeAudioBindingClip[];
-	readonly tracks?: readonly Readonly<{ readonly id: string; readonly clipIds?: readonly string[] }>[];
-	readonly projectBin?: Readonly<{ readonly clips: readonly InterchangeAudioBindingClip[] }>;
+	readonly tracks?: readonly { readonly id: string; readonly clipIds?: readonly string[] }[];
+	readonly projectBin?: { readonly clips: readonly InterchangeAudioBindingClip[] };
 }
 
 interface ReconnectionProject extends InterchangeAudioBindingProject {

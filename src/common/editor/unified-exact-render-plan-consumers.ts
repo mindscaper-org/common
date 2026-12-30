@@ -67,7 +67,7 @@ export function createUnifiedExactRenderClipPreviewConsumer(
 	clipId: string,
 	timingBySourceId: ReadonlyMap<string, BoundVideoSourceTimingView>,
 	port: VideoRetimePreviewMediaPort,
-	options: Readonly<{ readonly onPresented: (descriptor: VideoRetimeFrameDescriptor) => void }>,
+	options: { readonly onPresented: (descriptor: VideoRetimeFrameDescriptor) => void },
 ): VideoRetimeExactPreviewConsumer {
 	return createVideoRetimeExactPreviewConsumer(
 		createUnifiedExactRenderClipOrdinalAuthority(plan, clipId, timingBySourceId),

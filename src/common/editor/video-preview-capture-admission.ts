@@ -226,7 +226,7 @@ function scaledDimensions(
 	sourceHeight: number,
 	maximumWidth: number,
 	maximumHeight: number,
-): Readonly<{ readonly outputWidth: number; readonly outputHeight: number }> {
+): { readonly outputWidth: number; readonly outputHeight: number } {
 	let outputWidth: number;
 	let outputHeight: number;
 	if (sourceWidth <= maximumWidth && sourceHeight <= maximumHeight) {

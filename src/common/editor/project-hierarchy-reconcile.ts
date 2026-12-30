@@ -27,11 +27,11 @@ export function reconcileFolderAwareTrackHierarchy(
 		trackIds: sequence.trackIds,
 	})));
 	draft.trackFolders = orderByHierarchyPreorderV12(
-		draft.trackFolders as readonly Readonly<{ readonly id?: unknown }>[],
+		draft.trackFolders as readonly { readonly id?: unknown }[],
 		order.folderIds,
 	);
 	draft.tracks = orderByHierarchyPreorderV12(
-		draft.tracks as readonly Readonly<{ readonly id?: unknown }>[],
+		draft.tracks as readonly { readonly id?: unknown }[],
 		order.trackIds,
 	);
 	// V21 replaces the single-layer legacy bus with its nested graph reconciler.

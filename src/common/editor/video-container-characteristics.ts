@@ -133,10 +133,10 @@ async function readAudioStreams(
 	return Object.freeze(streams.sort((left, right) => left.index - right.index));
 }
 
-function boundedAspect(value: Readonly<{ num: number; den: number }>): Readonly<{
+function boundedAspect(value: Readonly<{ num: number; den: number }>): {
 	readonly num: number;
 	readonly den: number;
-}> | null {
+} | null {
 	const num = boundedPositiveInteger(value.num, VIDEO_SOURCE_MAXIMUM_ASPECT_TERM);
 	const den = boundedPositiveInteger(value.den, VIDEO_SOURCE_MAXIMUM_ASPECT_TERM);
 	return num === null || den === null ? null : Object.freeze({ num, den });

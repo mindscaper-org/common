@@ -37,10 +37,10 @@ export interface FramescaperFinishingDialogModel {
 }
 
 export type FramescaperFinishingDialogCommand = FramescaperOwnedFinishingCommand
-	| Readonly<{
+	| {
 		readonly type: 'batch';
 		readonly commands: readonly FramescaperOwnedFinishingCommand[];
-	}>;
+	};
 
 interface CollectionSpec {
 	readonly field: string;
@@ -74,11 +74,11 @@ const COLLECTIONS = Object.freeze({
 });
 
 
-export function createFramescaperFinishingDialogModel(input: Readonly<{
+export function createFramescaperFinishingDialogModel(input: {
 	readonly copy?: Readonly<Record<string, string | undefined>>;
 	readonly surface: FramescaperFinishingSurface;
 	readonly project: unknown;
-}>): FramescaperFinishingDialogModel {
+}): FramescaperFinishingDialogModel {
 	const project = projectRecord(input.project);
 	const copy = resolveEditorCopyScope(`framescaperFinishing.surfaces.${input.surface}`,
 		FRAMESCAPER_FINISHING_SURFACE_COPY[input.surface], input.copy);
@@ -112,7 +112,7 @@ export function createFramescaperFinishingCommand(
 	return commands.length === 1 ? commands[0] : Object.freeze({ type: 'batch', commands: Object.freeze(commands) });
 }
 
-export function importFramescaperCaptionSidecar(input: Readonly<{
+export function importFramescaperCaptionSidecar(input: {
 	readonly project: unknown;
 	readonly format: VideoCaptionInterchangeFormatV1;
 	readonly text: string;
@@ -120,10 +120,10 @@ export function importFramescaperCaptionSidecar(input: Readonly<{
 	readonly sequenceId: string;
 	readonly trackName: string;
 	readonly language: string;
-}>): Readonly<{
+}): {
 	readonly result: VideoCaptionImportResultV1;
 	readonly command: FramescaperOwnedFinishingCommand | null;
-}> {
+} {
 	const project = projectRecord(input.project);
 	let result: VideoCaptionImportResultV1;
 	try { result = importVideoCaptionTrackV1(input.text, {
@@ -146,11 +146,11 @@ export function importFramescaperCaptionSidecar(input: Readonly<{
 	return Object.freeze({ result, command });
 }
 
-export function exportFramescaperCaptionSidecar(input: Readonly<{
+export function exportFramescaperCaptionSidecar(input: {
 	readonly project: unknown;
 	readonly trackId: string;
 	readonly format: VideoCaptionInterchangeFormatV1;
-}>): VideoCaptionExportResultV1 {
+}): VideoCaptionExportResultV1 {
 	const project = projectRecord(input.project);
 	const track = records(project.videoCaptionTracks, 'videoCaptionTracks')
 		.find(({ id }) => id === input.trackId);

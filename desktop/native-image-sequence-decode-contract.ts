@@ -14,7 +14,7 @@ const OPAQUE_ID = /^[a-f0-9]{40}$/u;
 const PROJECT_ID = /^[A-Za-z0-9][A-Za-z0-9._:-]{0,127}$/u;
 
 export type FramescaperNativeImageSequenceDecodeRequest =
-	| Readonly<{
+	| {
 		readonly operation: 'decode';
 		readonly schemaFamily: 'framescaper';
 		readonly schemaVersion: 1;
@@ -22,15 +22,15 @@ export type FramescaperNativeImageSequenceDecodeRequest =
 		readonly projectId: string;
 		readonly projectRevision: number;
 		readonly sourceId: string;
-	}>
-	| Readonly<{ readonly operation: 'cancel'; readonly requestId: string }>
-	| Readonly<{
+	}
+	| { readonly operation: 'cancel'; readonly requestId: string }
+	| {
 		readonly operation: 'read';
 		readonly claimId: string;
 		readonly offset: number;
 		readonly length: number;
-	}>
-	| Readonly<{ readonly operation: 'release'; readonly claimId: string }>;
+	}
+	| { readonly operation: 'release'; readonly claimId: string };
 
 const FIELDS = Object.freeze({
 	decode: ['operation', 'schemaFamily', 'schemaVersion', 'requestId', 'projectId', 'projectRevision', 'sourceId'],

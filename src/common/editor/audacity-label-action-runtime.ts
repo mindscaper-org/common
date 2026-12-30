@@ -6,11 +6,11 @@ interface LabelTarget {
 }
 
 interface LabelActionProject {
-	readonly tracks: readonly Readonly<{
+	readonly tracks: readonly {
 		readonly id: string;
 		readonly type: string;
-		readonly labels?: readonly Readonly<{ readonly id: string }>[];
-	}>[];
+		readonly labels?: readonly { readonly id: string }[];
+	}[];
 }
 
 interface LabelActionPorts {

@@ -91,10 +91,10 @@ export function normalizeVideoFinishingPresetV1(value: unknown): VideoFinishingP
 /** Presets never donate identities or project-specific processor/mask references. */
 export function instantiateVideoFinishingPresetV1(
 	presetValue: unknown,
-	request: Readonly<{
+	request: {
 		readonly presentationId: string;
 		readonly owner: VideoVisualPresentationOwnerV1;
-	}>,
+	},
 ): VideoVisualPresentationV1 {
 	const preset = normalizeVideoFinishingPresetV1(presetValue);
 	const presentationId = stableId(request?.presentationId, 'instantiated visual presentation ID');

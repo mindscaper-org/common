@@ -11,9 +11,9 @@ import { isObjectValue } from '../../foundation/object-value.ts';
 
 type Extent = Readonly<{ width: number; height: number }>;
 type Transform = ImageDevelopMaskTransformCurrentV1;
-export type PixelFrameWebGl2MaskOverlayStepCurrentV1 = Readonly<{
+export type PixelFrameWebGl2MaskOverlayStepCurrentV1 = {
 	readonly ordinal: number; readonly source: Extent; readonly output: Extent; readonly transform: Transform;
-}> & (Readonly<{ kind: 'geometry'; geometry: Readonly<PreparedPixelFrameWebGl2GeometryCurrentV1> }>
+} & (Readonly<{ kind: 'geometry'; geometry: Readonly<PreparedPixelFrameWebGl2GeometryCurrentV1> }>
 	| Readonly<{ kind: 'lens-distortion'; lens: Readonly<ImageLensDistortionPlanV1> }>);
 export interface PreparedPixelFrameWebGl2MaskOverlayCurrentV1 {
 	readonly checkpointPlan: unknown;

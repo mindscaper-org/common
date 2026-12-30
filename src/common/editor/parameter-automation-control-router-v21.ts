@@ -13,7 +13,7 @@ import type { TrackAutomationRuntime } from './track-automation-runtime.ts';
 
 export interface ParameterAutomationControlRouterContextV21 {
 	readonly runtime?: Readonly<TrackAutomationRuntime> | null;
-	readonly project?: Readonly<{ readonly automationLanes?: readonly unknown[] }> | null;
+	readonly project?: { readonly automationLanes?: readonly unknown[] } | null;
 	readonly onError?: ((error: unknown) => void) | null;
 }
 

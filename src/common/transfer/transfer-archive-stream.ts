@@ -86,13 +86,13 @@ export interface TransferRuntime {
 			maximumBlobBytes: number;
 			confirmFileSizeWarning?: FileSizeWarningConfirmation;
 		}>,
-	) => PromiseLike<Readonly<{
+	) => PromiseLike<{
 		readonly blob: unknown;
 		readonly conversionReport: CrossProductHandoffConversionReportV1;
 		readonly projectId: string;
 		readonly title: string;
 		readonly fileExtension: '.sscape' | '.fscape';
-	}>>;
+	}>;
 	readonly inspectProject: Bundle.ProjectTransferArchiveInspect;
 	readonly importProject: Bundle.ProjectTransferArchiveImport;
 	readonly exportBundle: typeof Bundle.exportProjectTransferBundle;

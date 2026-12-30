@@ -43,15 +43,15 @@ export interface AssistanceSemanticSearchProjectAuthorityV1 {
 
 export interface AssistanceSemanticSearchSessionPortV1 {
 	open(authority: AssistanceSemanticSearchProjectAuthorityV1): Promise<unknown>;
-	authorize(value: Readonly<{
+	authorize(value: {
 		readonly session: AssistanceSemanticSearchSession;
 		readonly schemaFamily: ProjectSchemaFamily;
 		readonly schemaVersion: typeof PROJECT_SCHEMA_VERSION;
 		readonly projectId: string;
 		readonly projectRevision: number;
-	}>): Promise<unknown>;
+	}): Promise<unknown>;
 	revoke(sessionId: string): Promise<boolean>;
-	embedInstalledQuery(request: Readonly<{
+	embedInstalledQuery(request: {
 		readonly session: AssistanceSemanticSearchSession;
 		readonly schemaFamily: ProjectSchemaFamily;
 		readonly schemaVersion: typeof PROJECT_SCHEMA_VERSION;
@@ -60,7 +60,7 @@ export interface AssistanceSemanticSearchSessionPortV1 {
 		readonly provider: AssistanceSemanticQueryEmbeddingRequestV1['provider'];
 		readonly query: string;
 		readonly signal: AbortSignal;
-	}>): Promise<ArrayLike<number>>;
+	}): Promise<ArrayLike<number>>;
 }
 
 export interface AssistanceAuthenticatedSemanticIndexCustodyPortV1 {
@@ -98,12 +98,12 @@ export class AssistanceSemanticSearchUnavailableError extends Error {
 	}
 }
 
-export function createAssistanceSemanticSearchMenuSourceV1(options: Readonly<{
+export function createAssistanceSemanticSearchMenuSourceV1(options: {
 	readonly sessions: AssistanceSemanticSearchSessionPortV1;
 	readonly custody: AssistanceAuthenticatedSemanticIndexCustodyPortV1;
 	readonly projectSha256?: (project: unknown) => string;
 	readonly now?: () => number;
-}>): AssistanceSemanticSearchMenuSourceV1 {
+}): AssistanceSemanticSearchMenuSourceV1 {
 	if (!options || typeof options !== 'object' || !options.sessions
 		|| typeof options.sessions.open !== 'function'
 		|| typeof options.sessions.authorize !== 'function'
@@ -178,7 +178,7 @@ export function createAssistanceSemanticSearchMenuSourceV1(options: Readonly<{
 function reviewCustody(
 	value: unknown,
 	authority: AssistanceSemanticSearchProjectAuthorityV1,
-): Readonly<{ readonly index: AssistanceSemanticIndexV1 }> {
+): { readonly index: AssistanceSemanticIndexV1 } {
 	const row = exactRecord(value, CUSTODY_FIELDS, 'authenticated semantic-index custody');
 	if (row.custodyVersion !== 1 || row.disposition !== 'authenticated-disposable') {
 		throw new TypeError('Semantic-index custody is not an authenticated disposable grant.');

@@ -25,14 +25,14 @@ export interface VideoRetimeHtmlVideoSeekPortOptions {
 }
 
 interface ActiveSeek {
-	readonly request: Readonly<{
+	readonly request: {
 		readonly drawableSourceFrame: number;
 		readonly intervalStartSeconds: number;
 		readonly intervalEndSeconds: number;
 		readonly targetSeconds: number;
 		readonly signal: AbortSignal;
-	}>;
-	readonly resolve: (result: Readonly<{ readonly mediaTime: number }>) => void;
+	};
+	readonly resolve: (result: { readonly mediaTime: number }) => void;
 	readonly reject: (error: Error) => void;
 	seekIssued: boolean;
 	seekComplete: boolean;
@@ -111,10 +111,10 @@ export function createVideoRetimeHtmlVideoSeekPort(
 	const pauseVideo = video.pause.bind(video);
 	let active: ActiveSeek | null = null;
 	let terminalError: Error | null = null;
-	let cachedPresentation: Readonly<{
+	let cachedPresentation: {
 		readonly request: ActiveSeek['request'];
 		readonly mediaTime: number;
-	}> | null = null;
+	} | null = null;
 
 	const assertCurrent = () => {
 		if (terminalError !== null) throw terminalError;
@@ -137,7 +137,7 @@ export function createVideoRetimeHtmlVideoSeekPort(
 
 	const present = (
 		requestValue: VideoRetimePreviewPresentationRequest,
-	): PromiseLike<Readonly<{ readonly mediaTime: number }>> => {
+	): PromiseLike<{ readonly mediaTime: number }> => {
 		assertCurrent();
 		if (active !== null) {
 			throw new Error('The retime preview seek port cannot overlap two media seeks.');
@@ -171,7 +171,7 @@ export function createVideoRetimeHtmlVideoSeekPort(
 		}
 		cachedPresentation = null;
 
-		return new Promise<Readonly<{ readonly mediaTime: number }>>((resolve, reject) => {
+		return new Promise<{ readonly mediaTime: number }>((resolve, reject) => {
 			const seek = createActiveSeek(request, resolve, reject);
 			active = seek;
 			let retriedEarlier = false;

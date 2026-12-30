@@ -185,12 +185,12 @@ export function prepareExactAudioWarpPlayback(
 export async function renderExactAudioWarpToSink(
 	engine: EngineRuntimeHost,
 	options: Readonly<Record<string, unknown>>,
-): Promise<Readonly<{
+): Promise<{
 	readonly sampleRate: number;
 	readonly channelCount: number;
 	readonly frameCount: number;
 	readonly chunkCount: number;
-}>> {
+}> {
 	const signal = abortSignalOption(options.signal);
 	throwIfAborted(signal);
 	if (!engine.project || !projectHasAuthoredAudioWarp(engine.project)) {

@@ -351,7 +351,7 @@ function scanRequest(pluginSha: string): HelperJobRequest<'ofx-scan'> {
 
 function hostRequest(
 	invocation: ReturnType<typeof invocationFor>,
-	options: Readonly<{ readonly pluginSha?: string; readonly signal?: AbortSignal }> = {},
+	options: { readonly pluginSha?: string; readonly signal?: AbortSignal } = {},
 ): OfxCpuAttempt['request'] {
 	return {
 		kind: 'ofx-host',

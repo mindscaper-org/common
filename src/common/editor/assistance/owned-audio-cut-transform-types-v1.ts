@@ -183,31 +183,31 @@ interface TransformResult<Id extends AssistanceOwnedAudioCutTransformIdV1, Outpu
 }
 
 export type AssistanceOwnedAudioCutTransformResultByIdV1 = Readonly<{
-	'assemble-captions': TransformResult<'assemble-captions', Readonly<{
+	'assemble-captions': TransformResult<'assemble-captions', {
 		readonly captions: AssistanceCaptionsV1;
-	}>>;
-	'propose-cleanup': TransformResult<'propose-cleanup', Readonly<{
+	}>;
+	'propose-cleanup': TransformResult<'propose-cleanup', {
 		readonly 'cleanup-proposals': AssistanceCleanupProposalsV1;
-	}>>;
-	'attribute-speakers': TransformResult<'attribute-speakers', Readonly<{
+	}>;
+	'attribute-speakers': TransformResult<'attribute-speakers', {
 		readonly 'attributed-transcript': AssistanceTranscript;
-	}>>;
-	'merge-reaction-ranges': TransformResult<'merge-reaction-ranges', Readonly<{
+	}>;
+	'merge-reaction-ranges': TransformResult<'merge-reaction-ranges', {
 		readonly 'reaction-ranges': AssistanceReactionRangesV1;
-	}>>;
-	'chunk-transcript': TransformResult<'chunk-transcript', Readonly<{
+	}>;
+	'chunk-transcript': TransformResult<'chunk-transcript', {
 		readonly 'text-chunks': AssistanceTextChunksV1;
-	}>>;
-	'publish-transcript-index': TransformResult<'publish-transcript-index', Readonly<{
+	}>;
+	'publish-transcript-index': TransformResult<'publish-transcript-index', {
 		readonly 'transcript-index': AssistanceTranscriptIndexV1;
-	}>>;
-	'propose-tempo-map': TransformResult<'propose-tempo-map', Readonly<{
+	}>;
+	'propose-tempo-map': TransformResult<'propose-tempo-map', {
 		readonly 'beat-labels': AssistanceBeatLabelsV1;
 		readonly 'tempo-map-diff': AssistanceTempoMapDiffV1;
-	}>>;
-	'normalize-cuts': TransformResult<'normalize-cuts', Readonly<{
+	}>;
+	'normalize-cuts': TransformResult<'normalize-cuts', {
 		readonly 'cut-proposals': AssistanceCutProposalsV1;
-	}>>;
+	}>;
 }>;
 
 export type AssistanceOwnedAudioCutTransformResultV1 =

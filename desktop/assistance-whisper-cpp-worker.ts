@@ -68,11 +68,11 @@ const SEGMENT_COPY_BYTES = 1024 * 1024;
 
 interface NormalizedWhisperResult {
 	readonly language: string;
-	readonly segments: readonly Readonly<{
+	readonly segments: readonly {
 		readonly startSeconds: number;
 		readonly endSeconds: number;
 		readonly text: string;
-	}>[];
+	}[];
 }
 
 type WhisperLanguage = 'auto' | 'en';
@@ -81,7 +81,7 @@ export function createAssistanceWhisperCppWorkerSpawnerV1(
 	options: AssistanceWhisperCppWorkerSpawnerOptions = {},
 ): (
 	job: AssistanceRuntimeFamilyAdmittedJob,
-	options: Readonly<{ readonly onProgress: (value: number) => void }>,
+	options: { readonly onProgress: (value: number) => void },
 ) => AssistanceRuntimeFamilyInnerWorker {
 	if (options.spawn !== undefined && typeof options.spawn !== 'function') {
 		throw new TypeError('The whisper.cpp process factory is invalid.');

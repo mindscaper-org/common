@@ -56,11 +56,11 @@ export interface LinkedPcmImportRuntime {
 	readonly commit: LegacyPort;
 	readonly copy: Readonly<{ track: string }>;
 	readonly createStableId: (prefix: string) => string;
-	readonly getProject: () => Readonly<{
+	readonly getProject: () => {
 		readonly id: string;
 		readonly tracks: readonly unknown[];
-		readonly sources?: readonly Readonly<{ readonly id?: unknown }>[];
-	}>;
+		readonly sources?: readonly { readonly id?: unknown }[];
+	};
 	readonly importResultWithWarnings: LegacyPort;
 	readonly peakCacheKey: (sourceId: string) => string;
 	readonly prepareImportedMediaCommand: LegacyPort;

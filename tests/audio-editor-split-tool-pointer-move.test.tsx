@@ -271,10 +271,10 @@ function capturedPointerEvent(clientX: number, clientY: number) {
 	};
 }
 
-function timelineLane(trackId: string, row: Readonly<{ getBoundingClientRect(): Readonly<{
+function timelineLane(trackId: string, row: Readonly<{ getBoundingClientRect(): {
 	readonly top: number;
 	readonly height: number;
-}> }>) {
+} }>) {
 	return {
 		dataset: { trackId },
 		closest: (selector: string) => selector === '[data-track-row]' ? row : null,

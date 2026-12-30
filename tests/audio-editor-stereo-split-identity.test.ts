@@ -13,10 +13,10 @@ import type { TrackTransformServiceDependencies } from '../src/common/editor/con
 import { findControllerSource, type ControllerProject } from '../src/common/editor/controller/track-audio/track-domain-types.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
-function fixture(playlists = false, panAutomation = false, channelCount = 2, rack?: Readonly<{
+function fixture(playlists = false, panAutomation = false, channelCount = 2, rack?: {
 	readonly scope: 'clip' | 'track'; readonly enabled?: boolean; readonly type?: 'reverb' | 'noise-gate';
 	readonly params?: Readonly<Record<string, unknown>>;
-}>) {
+}) {
 	const effects = rack ? [createEffect(rack.type ?? 'reverb', { id: 'processor', enabled: rack.enabled ?? true,
 		params: rack.params ?? {} })] : [];
 	let project = createSoundscaperProject({ sources: [{ id: 'source', storageKey: 'source', frameCount: 100, sampleRate: 48000, channelCount }],

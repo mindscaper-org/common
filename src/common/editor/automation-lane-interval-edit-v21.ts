@@ -495,7 +495,7 @@ function cubicNumber(start: number, first: number, second: number, end: number, 
 
 function bezierShapeValue(
 	value: InterpolationShape,
-): Extract<InterpolationShape, Readonly<{ readonly kind: 'bezier' }>> {
+): Extract<InterpolationShape, { readonly kind: 'bezier' }> {
 	if (value.kind !== 'bezier') throw new RangeError('A Bézier automation segment is required.');
 	return value;
 }

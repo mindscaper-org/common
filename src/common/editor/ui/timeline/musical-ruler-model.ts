@@ -48,9 +48,9 @@ interface PreparedRulerSignature {
 }
 
 interface MusicalRulerProject {
-	readonly timeDisplay?: Readonly<{ readonly format?: unknown }>;
-	readonly tempoMap?: Readonly<{ readonly events?: readonly unknown[] }>;
-	readonly signatureMap?: Readonly<{ readonly events?: readonly unknown[] }>;
+	readonly timeDisplay?: { readonly format?: unknown };
+	readonly tempoMap?: { readonly events?: readonly unknown[] };
+	readonly signatureMap?: { readonly events?: readonly unknown[] };
 }
 
 /** Select the map-aware renderer only for a changing musical-format ruler. */

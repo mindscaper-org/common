@@ -26,13 +26,13 @@ export interface VideoKeyframeOfflineSourcePresentation {
 	dispose(): PromiseLike<void> | void;
 	present(
 		entry: Readonly<Record<string, unknown>>,
-		options: Readonly<{ readonly signal: AbortSignal }>,
+		options: { readonly signal: AbortSignal },
 	): PromiseLike<void> | void;
 }
 
 export type VideoKeyframeOfflineSourceResolver = (
 	entry: Readonly<Record<string, unknown>>,
-	options: Readonly<{ readonly signal: AbortSignal }>,
+	options: { readonly signal: AbortSignal },
 ) => PromiseLike<VideoKeyframeOfflineSourcePresentation> | VideoKeyframeOfflineSourcePresentation;
 
 export interface VideoKeyframeOfflineSourceSession {
@@ -66,8 +66,8 @@ interface PresentationSnapshot extends SourceAuthority {
 	readonly dispose: VideoKeyframeOfflineSourcePresentation['dispose'];
 }
 
-type CleanupResult = Readonly<{ readonly ok: true }>
-	| Readonly<{ readonly ok: false; readonly error: unknown }>;
+type CleanupResult = { readonly ok: true }
+	| { readonly ok: false; readonly error: unknown };
 
 export const VIDEO_KEYFRAME_OFFLINE_MAXIMUM_PINNED_OCCURRENCES = 32;
 export const VIDEO_KEYFRAME_OFFLINE_MAXIMUM_RETAINED_RGBA_BYTES = 256 * 1024 * 1024;

@@ -20,7 +20,7 @@ import { PRODUCT_PROFILES } from '../src/common/products.js';
 const NOW = '2026-08-10T13:00:00.000Z';
 
 interface MixerShape {
-	readonly groups: readonly Readonly<{ readonly id: string }>[];
+	readonly groups: readonly { readonly id: string }[];
 	readonly routes: Readonly<Record<string, { readonly groupId: string | null }>>;
 }
 

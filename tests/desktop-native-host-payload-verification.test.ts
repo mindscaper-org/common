@@ -105,12 +105,12 @@ test('isolation inventory order and missing-file classification are shared and e
 	assert.equal(isMissingNativeHostPayloadError(fixtureError('denied', { code: 'EACCES' })), false);
 });
 
-function fileStat(options: Readonly<{
+function fileStat(options: {
 	readonly size?: number;
 	readonly dev?: number;
 	readonly ino?: number;
 	readonly symbolicLink?: boolean;
-}> = {}) {
+} = {}) {
 	return Object.freeze({
 		isFile: () => true,
 		isSymbolicLink: () => options.symbolicLink ?? false,

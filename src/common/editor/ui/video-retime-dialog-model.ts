@@ -19,15 +19,15 @@ export interface VideoRetimeDialogModel {
 	readonly clipId: string | null;
 	readonly clipName: string;
 	readonly hasRetimeMap: boolean;
-	readonly commandAuthority: Readonly<{
+	readonly commandAuthority: {
 		readonly clipId: string;
 		readonly expectedRetimeMap: unknown;
-	}> | null;
-	readonly bounds: Readonly<{
+	} | null;
+	readonly bounds: {
 		readonly outerFrameCount: number;
 		readonly sourceFirstFrame: number;
 		readonly sourceLastFrame: number;
-	}> | null;
+	} | null;
 }
 
 type DataRecord = Readonly<Record<string, unknown>>;

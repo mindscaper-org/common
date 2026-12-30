@@ -22,31 +22,31 @@ export type FramescaperNativeQueueUiAction =
 	| 'remove';
 
 export type FramescaperNativeServicesDialogAction =
-	| Readonly<{ readonly type: 'refresh' }>
-	| Readonly<{
+	| { readonly type: 'refresh' }
+	| {
 		readonly type: 'queue-control';
 		readonly jobId: string;
 		readonly action: FramescaperNativeQueueRendererAction;
-	}>
-	| Readonly<{ readonly type: 'queue-regenerate-carrier'; readonly jobId: string }>
-	| Readonly<{ readonly type: 'queue-reauthorize-root'; readonly jobId: string }>
-	| Readonly<{ readonly type: 'queue-remove'; readonly jobId: string }>
-	| Readonly<{ readonly type: 'queue-reorder'; readonly jobId: string; readonly index: number }>
-	| (Readonly<{ readonly type: 'queue-enqueue' }> & FramescaperNativeQueueEnqueueRendererRequest)
-	| Readonly<{ readonly type: 'root-select' }>
-	| Readonly<{ readonly type: 'root-revalidate'; readonly grantId: string }>
-	| Readonly<{ readonly type: 'root-revoke'; readonly grantId: string }>
-	| (Readonly<{ readonly type: 'watch-create' }> & FramescaperNativeWatchCreateRendererRequest)
-	| Readonly<{ readonly type: 'watch-set-enabled'; readonly ruleId: string; readonly enabled: boolean }>
-	| Readonly<{ readonly type: 'watch-remove'; readonly ruleId: string }>
-	| Readonly<{ readonly type: 'watch-reconcile' }>
-	| Readonly<{ readonly type: 'scratch-cleanup' }>
-	| Readonly<{ readonly type: 'scratch-settle'; readonly jobId: string }>
-	| Readonly<{
+	}
+	| { readonly type: 'queue-regenerate-carrier'; readonly jobId: string }
+	| { readonly type: 'queue-reauthorize-root'; readonly jobId: string }
+	| { readonly type: 'queue-remove'; readonly jobId: string }
+	| { readonly type: 'queue-reorder'; readonly jobId: string; readonly index: number }
+	| ({ readonly type: 'queue-enqueue' } & FramescaperNativeQueueEnqueueRendererRequest)
+	| { readonly type: 'root-select' }
+	| { readonly type: 'root-revalidate'; readonly grantId: string }
+	| { readonly type: 'root-revoke'; readonly grantId: string }
+	| ({ readonly type: 'watch-create' } & FramescaperNativeWatchCreateRendererRequest)
+	| { readonly type: 'watch-set-enabled'; readonly ruleId: string; readonly enabled: boolean }
+	| { readonly type: 'watch-remove'; readonly ruleId: string }
+	| { readonly type: 'watch-reconcile' }
+	| { readonly type: 'scratch-cleanup' }
+	| { readonly type: 'scratch-settle'; readonly jobId: string }
+	| {
 		readonly type: 'set-preference';
 		readonly preference: FramescaperNativeServicePreference;
 		readonly enabled: boolean;
-	}>;
+	};
 
 export interface FramescaperNativeServicesDialogState {
 	readonly snapshot: FramescaperNativeServicesRendererSnapshot | null;
@@ -57,18 +57,18 @@ export interface FramescaperNativeServicesDialogState {
 }
 
 export type FramescaperNativeServicesDialogEvent =
-	| Readonly<{ readonly type: 'begin'; readonly action: FramescaperNativeServicesDialogAction }>
-	| Readonly<{
+	| { readonly type: 'begin'; readonly action: FramescaperNativeServicesDialogAction }
+	| {
 		readonly type: 'settled';
 		readonly action: FramescaperNativeServicesDialogAction;
 		readonly snapshot: FramescaperNativeServicesRendererSnapshot;
 		readonly cancelled?: boolean;
-	}>
-	| Readonly<{
+	}
+	| {
 		readonly type: 'failed';
 		readonly action: FramescaperNativeServicesDialogAction;
 		readonly message: string;
-	}>;
+	};
 
 export const EMPTY_FRAMESCAPER_NATIVE_SERVICES_DIALOG_STATE:
 	FramescaperNativeServicesDialogState = Object.freeze({

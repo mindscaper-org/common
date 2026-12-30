@@ -9,7 +9,7 @@ type Result = Awaited<ReturnType<ExactRender>>;
 
 /** The continuous coordinator's private cancellation accompanies the actual
  * current Session render; the captured method keeps its original receiver. */
-export async function dispatchExactProductVideoPreview(options: Readonly<{
+export async function dispatchExactProductVideoPreview(options: {
 	readonly coordinator: ReturnType<typeof createExactPreviewRenderCoordinator>;
 	readonly session: ProductVideoVisualPreviewSession;
 	readonly timelineSample: Request['timelineSample'];
@@ -17,7 +17,7 @@ export async function dispatchExactProductVideoPreview(options: Readonly<{
 	readonly isCurrent: () => boolean;
 	readonly publish: (result: Result) => void;
 	readonly onError: (error: unknown) => void;
-}>) {
+}) {
 	const session = options.session, render = session.renderExact;
 	if (typeof render !== 'function') throw new TypeError('The current product has no exact picture renderer.');
 	const request = { timelineSample: options.timelineSample, mediaLayers: options.mediaLayers };

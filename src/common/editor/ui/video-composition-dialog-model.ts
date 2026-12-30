@@ -15,9 +15,9 @@ export interface VideoCompositionDialogModelInput {
 	readonly productId: string;
 	readonly capability: boolean;
 	readonly project: unknown;
-	readonly snapshot: AudioEditorEditBlockingSnapshot & Readonly<{
+	readonly snapshot: AudioEditorEditBlockingSnapshot & {
 		readonly selectedClipId?: unknown;
-	}>;
+	};
 }
 
 export interface VideoCompositionDialogModel {

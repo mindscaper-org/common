@@ -23,7 +23,7 @@ export interface OwnedDialogOperationState {
 		name: string,
 		operation: () => Result,
 		handlers?: OwnedDialogOperationHandlers<Result>,
-		admission?: Readonly<{ readonly allowWhenBlocked?: boolean }>,
+		admission?: { readonly allowWhenBlocked?: boolean },
 	) => void;
 }
 
@@ -59,7 +59,7 @@ export function useOwnedDialogOperation(options: Readonly<{
 		name: string,
 		operation: () => Result,
 		handlers: OwnedDialogOperationHandlers<Result> = {},
-		admission?: Readonly<{ readonly allowWhenBlocked?: boolean }>,
+		admission?: { readonly allowWhenBlocked?: boolean },
 	): void => {
 		if ((options.blocked && admission?.allowWhenBlocked !== true)
 			|| pending !== null

@@ -241,9 +241,9 @@ export function webVcrPreviewKeyDisposition(
 }
 
 export function normalizeWebVcrPreviewPoint(
-	bounds: Readonly<{ readonly left: number; readonly top: number; readonly width: number; readonly height: number }>,
-	point: Readonly<{ readonly x: number; readonly y: number }>,
-): Readonly<{ readonly x: number; readonly y: number }> {
+	bounds: { readonly left: number; readonly top: number; readonly width: number; readonly height: number },
+	point: { readonly x: number; readonly y: number },
+): { readonly x: number; readonly y: number } {
 	const width = Math.max(1, Number.isFinite(bounds.width) ? bounds.width : 1);
 	const height = Math.max(1, Number.isFinite(bounds.height) ? bounds.height : 1);
 	return Object.freeze({
@@ -260,12 +260,12 @@ function pointerButton(
 	return button === 1 ? 'middle' : button === 2 ? 'right' : 'left';
 }
 
-function inputModifiers(value: Readonly<{
+function inputModifiers(value: {
 	readonly altKey: boolean;
 	readonly ctrlKey: boolean;
 	readonly metaKey: boolean;
 	readonly shiftKey: boolean;
-}>): readonly WebVcrInputModifier[] {
+}): readonly WebVcrInputModifier[] {
 	return Object.freeze([
 		...(value.altKey ? ['alt' as const] : []),
 		...(value.ctrlKey ? ['control' as const] : []),

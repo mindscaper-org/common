@@ -32,7 +32,7 @@ export interface M3LongformEditorialSpecification {
 	readonly seed: number;
 	readonly durationSeconds: number;
 	readonly sampleRate: number;
-	readonly videoFrameRate: Readonly<{ readonly num: number; readonly den: number }>;
+	readonly videoFrameRate: { readonly num: number; readonly den: number };
 	readonly audioTrackCount: number;
 	readonly proxyVideoTrackCount: number;
 	readonly editCount: number;
@@ -297,12 +297,12 @@ export function resolveM3LongformEditorialPositionChecks(
 	}));
 }
 
-export function createM3LongformEditorialWorkload(): Readonly<{
+export function createM3LongformEditorialWorkload(): {
 	readonly specification: M3LongformEditorialSpecification;
 	readonly editPlan: M3LongformEditorialEditPlan;
 	readonly project: SoundscaperProject;
 	readonly positionChecks: readonly M3LongformEditorialPositionCheck[];
-}> {
+} {
 	const editPlan = createM3LongformEditorialEditPlan();
 	const project = applyM3LongformEditorialEditPlan(createM3LongformEditorialBaseProject(), editPlan);
 	return Object.freeze({

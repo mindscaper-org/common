@@ -71,10 +71,10 @@ interface RawBoundary {
 }
 
 /** Create one-use parsers whose byte and line budgets are enforced while data arrives. */
-export function createExternalFfmpegShotOutputParser(limits: Readonly<{
+export function createExternalFfmpegShotOutputParser(limits: {
 	readonly stderrBytes: number;
 	readonly metadataBytes: number;
-}>): ExternalFfmpegShotOutputParser {
+}): ExternalFfmpegShotOutputParser {
 	const stderrBytes = boundedLimit(limits?.stderrBytes, MAXIMUM_STDERR_BYTES, 'stderr');
 	const metadataBytes = boundedLimit(limits?.metadataBytes, MAXIMUM_METADATA_BYTES, 'metadata');
 	let timeBaseNumerator = 0;

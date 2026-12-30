@@ -91,11 +91,11 @@ export interface FreesoundUploadMetadataInput {
 	readonly rightsConfirmed?: boolean;
 }
 
-export function createFreesoundUploadMetadataDefaults(input: Readonly<{
+export function createFreesoundUploadMetadataDefaults(input: {
 	readonly fileName: string;
 	readonly clip?: FreesoundUploadClipMetadata;
 	readonly source?: FreesoundUploadSourceMetadata;
-}>): FreesoundUploadMetadataDefaults {
+}): FreesoundUploadMetadataDefaults {
 	const source = input.source;
 	const provenance = source?.provenance ? normalizeSourceProvenance(source.provenance) : undefined;
 	const licenseAnalysis = analyzeFreesoundUploadLicenses(
@@ -128,7 +128,7 @@ export function createFreesoundUploadMetadataDefaults(input: Readonly<{
 
 export function analyzeFreesoundUploadLicenses(
 	values: readonly SourceProvenanceV1[],
-	options: Readonly<{ readonly hasUnknownRights?: boolean }> = {},
+	options: { readonly hasUnknownRights?: boolean } = {},
 ): FreesoundUploadLicenseAnalysis {
 	let carriesBy = false;
 	let carriesNonCommercial = false;
@@ -186,10 +186,10 @@ export function composeFreesoundUploadDescription(
 
 export function validateFreesoundUploadMetadata(
 	value: FreesoundUploadMetadataInput,
-	options: Readonly<{
+	options: {
 		readonly licenseAnalysis?: FreesoundUploadLicenseAnalysis;
 		readonly requiresRightsConfirmation?: boolean;
-	}> = {},
+	} = {},
 ): Readonly<FreesoundUploadMetadataInput> {
 	const record = closedMetadataRecord(value);
 	const title = requiredString(record.title, 'title', 512).trim();
@@ -345,13 +345,13 @@ function clipEditLines(clip: FreesoundUploadClipMetadata | undefined) {
 	return edits.length ? ['', 'Applied clip edits:', ...edits.map((edit) => `- ${edit}`)] : [];
 }
 
-function freesoundAttribution(origin: Readonly<{
+function freesoundAttribution(origin: {
 	readonly title?: string;
 	readonly creator: string;
 	readonly soundId: number;
 	readonly soundUrl: string;
-	readonly license: Readonly<{ readonly family: FreesoundLicenseFamily; readonly name: string; readonly url: string }>;
-}>): string {
+	readonly license: { readonly family: FreesoundLicenseFamily; readonly name: string; readonly url: string };
+}): string {
 	const title = origin.title ? `“${singleLine(origin.title)}”` : `Freesound sound ${origin.soundId}`;
 	return `- ${title} by ${singleLine(origin.creator)} (${origin.soundUrl}), licensed ${licenseLabel(origin.license.family, origin.license.name)} (${origin.license.url}).`;
 }

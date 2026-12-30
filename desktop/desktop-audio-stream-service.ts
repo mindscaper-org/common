@@ -27,7 +27,7 @@ export interface DesktopAudioStreamService<Owner extends object> {
 }
 
 /** Main owns all scratch paths, file handles, session identities and cancellation. */
-export function createDesktopAudioStreamService<Owner extends object>(options: Readonly<{
+export function createDesktopAudioStreamService<Owner extends object>(options: {
 	readonly scratchRoot: string;
 	readonly authorizeSndfile?: () => Promise<boolean>;
 	readonly authorizeAac?: (tuple: DesktopAudioStreamPlan['tuple']) => Promise<boolean>;
@@ -35,7 +35,7 @@ export function createDesktopAudioStreamService<Owner extends object>(options: R
 	readonly execute: (job: DesktopAudioStreamJob, signal: AbortSignal, onProgress?: (frames: number) => void) => Promise<number>;
 	readonly availableScratchBytes?: () => Promise<bigint>;
 	readonly removeScratch?: (directory: string) => Promise<void>;
-}>): DesktopAudioStreamService<Owner> {
+}): DesktopAudioStreamService<Owner> {
 	if (!isAbsolute(options.scratchRoot) || options.scratchRoot.includes('\0')) {
 		throw new TypeError('Desktop streaming audio requires an absolute private scratch root.');
 	}

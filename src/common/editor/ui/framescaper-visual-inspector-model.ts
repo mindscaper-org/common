@@ -50,7 +50,7 @@ export interface FramescaperVisualInspectorModel {
 	readonly blendMode: VideoVisualPresentationV1['blendMode'];
 	readonly maskId: string | null;
 	readonly maskWidth: number;
-	readonly masks: readonly Readonly<{ readonly id: string; readonly name: string; readonly width: number }>[];
+	readonly masks: readonly { readonly id: string; readonly name: string; readonly width: number }[];
 	readonly presets: readonly FramescaperVisualInspectorPreset[];
 }
 
@@ -63,10 +63,10 @@ export interface FramescaperVisualInspectorDraft {
 	readonly presetId: string | null;
 }
 
-export function createFramescaperVisualInspectorModel(input: Readonly<{
+export function createFramescaperVisualInspectorModel(input: {
 	readonly project: unknown;
 	readonly selectedClipId?: unknown;
-}>): FramescaperVisualInspectorModel {
+}): FramescaperVisualInspectorModel {
 	const project = projectRecord(input?.project);
 	const selectedClipId = selectedId(input.selectedClipId, project);
 	const clipValue = records(project.clips, 'project clips').find(({ id }) => id === selectedClipId);

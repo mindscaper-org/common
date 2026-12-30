@@ -14,10 +14,10 @@ import type { AssistanceDerivativeRepositoryPort } from
 import { resolveLocalAssistanceBridge } from '../assistance/local-assistance-bridge.ts';
 import { semanticIndexProjectSha256 } from '../assistance/semantic-index-project-sha256.ts';
 
-export function createLocalAssistanceSemanticSearchSourceV1(options: Readonly<{
+export function createLocalAssistanceSemanticSearchSourceV1(options: {
 	readonly bridgeScope: unknown;
 	readonly repository: Pick<AssistanceDerivativeRepositoryPort, 'listProject'> | null;
-}>): AssistanceSemanticSearchMenuSourceV1 {
+}): AssistanceSemanticSearchMenuSourceV1 {
 	const bridge = resolveLocalAssistanceBridge(options?.bridgeScope);
 	if (!bridge?.semanticSearch) return unavailable('desktop-unavailable',
 		'Indexed search is available only through an authenticated desktop bridge.');

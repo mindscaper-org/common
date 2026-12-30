@@ -44,13 +44,13 @@ export interface BundledAudioCodecOperationRunner {
 		codec: BundledAudioCodecId,
 		request: DesktopAudioCodecRequest,
 		operation: DesktopCodecOperation,
-		options?: Readonly<{ readonly signal?: AbortSignal }>,
+		options?: { readonly signal?: AbortSignal },
 	): Promise<DesktopCodecPreflightResult>;
 	execute(
 		codec: BundledAudioCodecId,
 		request: DesktopAudioCodecRequest,
 		operation: DesktopCodecOperation,
-		options?: Readonly<{ readonly signal?: AbortSignal }>,
+		options?: { readonly signal?: AbortSignal },
 	): Promise<DesktopAudioCodecProviderExecutionResult>;
 }
 
@@ -61,22 +61,22 @@ interface StagedFiles {
 
 type JobPhase = 'preflight' | 'execute';
 type HelperPhase = 'canary' | JobPhase;
-type HelperResult = Readonly<{
+type HelperResult = {
 	readonly status: 'canary';
-}> | Readonly<{
+} | {
 	readonly status: 'preflight';
 	readonly disposition: DesktopCodecPreflightResult['disposition'];
 	readonly reason: string | null;
-}> | Readonly<{
+} | {
 	readonly status: 'executed';
 	readonly outputBytes: number;
 	readonly outputSha256: string;
-	readonly decodedGeometry?: Readonly<{
+	readonly decodedGeometry?: {
 		readonly sampleRate: number;
 		readonly channelCount: number;
 		readonly frameCount: number;
-	}>;
-}> | Extract<DesktopAudioCodecProviderExecutionResult, { readonly status: 'failed' }>;
+	};
+} | Extract<DesktopAudioCodecProviderExecutionResult, { readonly status: 'failed' }>;
 
 type SupervisionFailure =
 	| 'cancelled' | 'helper-crashed' | 'helper-failed' | 'helper-protocol' | 'helper-timeout';
@@ -111,7 +111,7 @@ const DETAILS = Object.freeze({
 	spawn: 'The isolated bundled codec helper could not be started.',
 });
 
-export function createBundledAudioCodecOperationRunner(options: Readonly<{
+export function createBundledAudioCodecOperationRunner(options: {
 	readonly target: DesktopCodecTarget;
 	readonly scratchRoot: string;
 	readonly verifyPayload: (codec: BundledAudioCodecId) => Promise<BundledAudioCodecHelperConfiguration>;
@@ -120,7 +120,7 @@ export function createBundledAudioCodecOperationRunner(options: Readonly<{
 	readonly canaryDurationMs?: number;
 	readonly killWaitMs?: number;
 	readonly maximumActiveJobs?: number;
-}>): BundledAudioCodecOperationRunner {
+}): BundledAudioCodecOperationRunner {
 	validateOptions(options);
 	const maximumDurationMs = integer(
 		options.maximumDurationMs ?? DEFAULT_DURATION_MS, 1, MAXIMUM_DURATION_MS, 'maximum duration',
@@ -139,7 +139,7 @@ export function createBundledAudioCodecOperationRunner(options: Readonly<{
 		codecValue: BundledAudioCodecId,
 		requestValue: DesktopAudioCodecRequest,
 		operation: DesktopCodecOperation,
-		executionOptions: Readonly<{ readonly signal?: AbortSignal }> = {},
+		executionOptions: { readonly signal?: AbortSignal } = {},
 	): Promise<DesktopCodecPreflightResult | DesktopAudioCodecProviderExecutionResult> {
 		const codec = codecId(codecValue);
 		let request: DesktopAudioCodecRequest;
@@ -169,7 +169,7 @@ export function createBundledAudioCodecOperationRunner(options: Readonly<{
 			codec: BundledAudioCodecId,
 			request: DesktopAudioCodecRequest,
 			operation: DesktopCodecOperation,
-			executionOptions: Readonly<{ readonly signal?: AbortSignal }> = {},
+			executionOptions: { readonly signal?: AbortSignal } = {},
 		) {
 			return await run('preflight', codec, request, operation, executionOptions) as DesktopCodecPreflightResult;
 		},
@@ -177,7 +177,7 @@ export function createBundledAudioCodecOperationRunner(options: Readonly<{
 			codec: BundledAudioCodecId,
 			request: DesktopAudioCodecRequest,
 			operation: DesktopCodecOperation,
-			executionOptions: Readonly<{ readonly signal?: AbortSignal }> = {},
+			executionOptions: { readonly signal?: AbortSignal } = {},
 		) {
 			return (await run(
 				'execute', codec, request, operation, executionOptions,

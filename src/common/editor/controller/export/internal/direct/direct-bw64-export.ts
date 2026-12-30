@@ -88,7 +88,7 @@ interface DirectBw64Plan {
 	readonly outputs?: unknown;
 	readonly preDataChunks?: unknown;
 	readonly range?: unknown;
-	readonly render?: Readonly<{ readonly strategy?: unknown }>;
+	readonly render?: { readonly strategy?: unknown };
 	readonly sampleRate?: number;
 	readonly tailFrames?: unknown;
 	readonly trailingChunks?: unknown;
@@ -152,7 +152,7 @@ export async function prepareDirectBw64Destination(
 
 function directBw64Plan(value: Readonly<Record<string, unknown>>): value is Readonly<Record<string, unknown>> & DirectBw64Plan & {
 	readonly outputFileBytesPerRender: number;
-	readonly outputs: readonly [Readonly<{ readonly fileName: string }>];
+	readonly outputs: readonly [{ readonly fileName: string }];
 } {
 	const plan = value as DirectBw64Plan;
 	const encoding = plan?.encoding;

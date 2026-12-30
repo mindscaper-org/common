@@ -37,11 +37,11 @@ export interface ImportedMediaMetadataAttachment {
 }
 
 export interface ImportedMediaMetadataInspection {
-	readonly metadata: Readonly<{
+	readonly metadata: {
 		readonly normalized?: Readonly<Record<string, ImportedMediaMetadataValue>>;
 		readonly raw?: Readonly<Record<string, ImportedMediaMetadataValue>>;
 		readonly namespaces?: Readonly<Record<string, ImportedMediaMetadataValue>>;
-	}>;
+	};
 	readonly attachments: readonly ImportedMediaMetadataAttachment[];
 	readonly warnings: readonly string[];
 }

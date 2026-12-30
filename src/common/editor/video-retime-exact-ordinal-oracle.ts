@@ -68,8 +68,8 @@ export function normalizeVideoRetimeExportIntentV6Wire(
 	return captureIntent(value).intent;
 }
 
-type Exact = Readonly<{ readonly numerator: bigint; readonly denominator: bigint }>;
-type CapturedCurveRow = Readonly<{
+type Exact = { readonly numerator: bigint; readonly denominator: bigint };
+type CapturedCurveRow = {
 	readonly mapping: 'curve';
 	readonly raw: VideoRetimeExportIntersectionV6;
 	readonly index: number; readonly clipId: string; readonly sourceId: string;
@@ -82,8 +82,8 @@ type CapturedCurveRow = Readonly<{
 	readonly segmentStartOuterCell: number; readonly segmentEndOuterCell: number;
 	readonly sourceStart: Exact; readonly sourceEnd: Exact;
 	readonly startVelocity: Exact | null; readonly endVelocity: Exact | null;
-}>;
-type CapturedWallClockRow = Readonly<{
+};
+type CapturedWallClockRow = {
 	readonly mapping: 'uniform-wall-clock';
 	readonly raw: VideoRetimeExportIntersectionV6;
 	readonly index: number; readonly clipId: string; readonly sourceId: string;
@@ -93,7 +93,7 @@ type CapturedWallClockRow = Readonly<{
 	readonly startOutputFrame: number; readonly endOutputFrame: number;
 	readonly sourceStartTime: Exact; readonly sourceEndTime: Exact;
 	readonly clippedSourceStartTime: Exact; readonly clippedSourceEndTime: Exact;
-}>;
+};
 type CapturedRow = CapturedCurveRow | CapturedWallClockRow;
 
 const INTENT_KEYS = [
@@ -286,11 +286,11 @@ function interpolateTime(start: Exact, end: Exact, position: number, duration: n
 	return add(start, multiply(subtract(end, start), exact(BigInt(position), BigInt(duration))));
 }
 
-function captureIntent(value: unknown): Readonly<{
+function captureIntent(value: unknown): {
 	readonly intent: VideoRetimeExportIntentV6;
 	readonly cadence: VideoRetimeOutputCadence;
 	readonly rows: readonly CapturedRow[];
-}> {
+} {
 	const keys = Object.hasOwn(plainRecord(value, 'video retime export intent'), 'pictureCadence')
 		? [...INTENT_KEYS, 'pictureCadence'] : INTENT_KEYS;
 	const intent = closedRecord(value, keys, 'video retime export intent');

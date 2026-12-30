@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 export interface VideoPreviewVisual {
-	readonly source?: Readonly<{ readonly id?: string }> | null;
+	readonly source?: { readonly id?: string } | null;
 	readonly mediaUrl?: string | null;
 	readonly url?: string | null;
 	readonly available?: boolean;
@@ -9,7 +9,7 @@ export interface VideoPreviewVisual {
 }
 
 interface VideoPreviewVisualActions {
-	readonly actions: Readonly<{
+	readonly actions: {
 		readonly video?: Readonly<{
 			getClipVisualData?(clipId: string): VideoPreviewVisual | null;
 			getSourceVisualData?(sourceId: string): VideoPreviewVisual | null;
@@ -17,7 +17,7 @@ interface VideoPreviewVisualActions {
 		readonly timeline: Readonly<{
 			getClipVisualData?(clipId: string): VideoPreviewVisual | null;
 		}>;
-	}>;
+	};
 }
 
 /** Reuse a clip visual only while it still represents the projected source. */

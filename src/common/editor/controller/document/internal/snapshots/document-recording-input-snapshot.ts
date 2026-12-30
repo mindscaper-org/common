@@ -4,15 +4,15 @@ import type { SoundActivationPolicySnapshot } from '../../../recording/sound-act
 
 export interface DocumentRecordingInputState {
 	readonly recordingDevices: readonly unknown[];
-	readonly recordingRouting: Readonly<{
+	readonly recordingRouting: {
 		readonly routes: unknown;
 		readonly offsets: unknown;
-	}>;
+	};
 	readonly recordingRouteHealth: Readonly<Record<string, unknown>>;
 	readonly recordingPoolSources: readonly unknown[];
-	readonly preferences: Readonly<{
-		readonly recording: Readonly<{ readonly retainInputs: boolean }>;
-	}>;
+	readonly preferences: {
+		readonly recording: { readonly retainInputs: boolean };
+	};
 }
 
 /** Build one immutable recording-input projection including per-source gate state. */

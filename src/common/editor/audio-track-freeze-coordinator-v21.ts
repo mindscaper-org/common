@@ -35,15 +35,15 @@ export interface AudioTrackFreezeControllerCaptureV21<Project, Ticket> {
  * exact-state CAS. A rejected executeIfCurrent must mean no command installed.
  */
 export interface AudioTrackFreezeControllerPortV21<Project, Ticket> {
-	readonly capture: (request: Readonly<{
+	readonly capture: (request: {
 		readonly trackId: string;
 		readonly signal?: AbortSignal;
-	}>) => Awaitable<AudioTrackFreezeControllerCaptureV21<Project, Ticket>>;
+	}) => Awaitable<AudioTrackFreezeControllerCaptureV21<Project, Ticket>>;
 	readonly assertCurrent: (ticket: Ticket) => void;
 	readonly executeIfCurrent: (
 		ticket: Ticket,
 		command: AudioTrackFreezeCoordinatorCommandV21,
-		options: Readonly<{ readonly signal?: AbortSignal }>,
+		options: { readonly signal?: AbortSignal },
 	) => Awaitable<Project>;
 }
 
@@ -56,24 +56,24 @@ export interface AudioTrackFreezeRenderResultV21<Body> {
 
 export interface AudioTrackFreezeCoordinatorPortsV21<Project, Ticket, Body, Stage extends object> {
 	readonly controller: AudioTrackFreezeControllerPortV21<Project, Ticket>;
-	readonly planRenderRange?: (request: Readonly<{
+	readonly planRenderRange?: (request: {
 		readonly project: Project;
 		readonly trackId: string;
-	}>) => Readonly<{ readonly renderStartFrame: number; readonly renderFrameCount: number }>;
-	readonly allocateDerivedSourceId: (request: Readonly<{
+	}) => { readonly renderStartFrame: number; readonly renderFrameCount: number };
+	readonly allocateDerivedSourceId: (request: {
 		readonly project: Project;
 		readonly trackId: string;
 		readonly expectedFreeze: AudioTrackFreezeV1 | null;
-	}>) => string;
+	}) => string;
 	/** Hashes one exact persisted source generation; it must honor the task signal. */
-	readonly hashSourceContent: (request: Readonly<{
+	readonly hashSourceContent: (request: {
 		readonly project: Project;
 		readonly trackId: string;
 		readonly source: DataRecord;
 		readonly sourceRole: 'input' | 'derived';
 		readonly signal?: AbortSignal;
-	}>) => Promise<string>;
-	readonly render: (request: Readonly<{
+	}) => Promise<string>;
+	readonly render: (request: {
 		readonly project: Project;
 		readonly trackId: string;
 		readonly renderStartFrame: number;
@@ -81,12 +81,12 @@ export interface AudioTrackFreezeCoordinatorPortsV21<Project, Ticket, Body, Stag
 		readonly sampleRate: number;
 		readonly digests: AudioTrackFreezeDigestsV1;
 		readonly signal?: AbortSignal;
-	}>) => Promise<AudioTrackFreezeRenderResultV21<Body>>;
-	readonly hashRenderedBody: (request: Readonly<{
+	}) => Promise<AudioTrackFreezeRenderResultV21<Body>>;
+	readonly hashRenderedBody: (request: {
 		readonly body: Body;
 		readonly signal?: AbortSignal;
-	}>) => Promise<string>;
-	readonly stageDerivedSource: (request: Readonly<{
+	}) => Promise<string>;
+	readonly stageDerivedSource: (request: {
 		readonly sourceId: string;
 		readonly contentSha256: string;
 		readonly frameCount: number;
@@ -94,31 +94,31 @@ export interface AudioTrackFreezeCoordinatorPortsV21<Project, Ticket, Body, Stag
 		readonly channelCount: number;
 		readonly body: Body;
 		readonly signal?: AbortSignal;
-	}>) => Promise<Stage>;
-	readonly verifyStagedSource: (request: Readonly<{
+	}) => Promise<Stage>;
+	readonly verifyStagedSource: (request: {
 		readonly stage: Stage;
 		readonly sourceId: string;
 		readonly contentSha256: string;
 		readonly signal?: AbortSignal;
-	}>) => Promise<unknown>;
+	}) => Promise<unknown>;
 	/** Register verified transient playback authority before publication and return its exact revoker. */
-	readonly admitVerifiedFreeze?: (request: Readonly<{
+	readonly admitVerifiedFreeze?: (request: {
 		readonly project: Project;
 		readonly trackId: string;
 		readonly freeze: AudioTrackFreezeV1;
 		readonly derivedSource: DataRecord;
-		readonly sourceContentIdentities: readonly Readonly<{
+		readonly sourceContentIdentities: readonly {
 			readonly sourceId: string;
 			readonly contentSha256: string;
-		}>[];
-	}>) => () => void;
+		}[];
+	}) => () => void;
 	/** Publish is reversible until executeIfCurrent succeeds. */
-	readonly publishStagedSource: (request: Readonly<{
+	readonly publishStagedSource: (request: {
 		readonly stage: Stage;
 		readonly signal?: AbortSignal;
-	}>) => Promise<void>;
+	}) => Promise<void>;
 	/** Cleanup is deliberately uncancelled and must affect only this operation. */
-	readonly rollbackStagedSource: (request: Readonly<{ readonly stage: Stage }>) => Promise<void>;
+	readonly rollbackStagedSource: (request: { readonly stage: Stage }) => Promise<void>;
 }
 
 export interface FreezeAudioTrackRequestV21 {
@@ -140,19 +140,19 @@ export interface CommitAudioTrackFreezeRequestV21 {
 }
 
 export interface AudioTrackFreezeCoordinatorV21<Project> {
-	readonly freeze: (request: FreezeAudioTrackRequestV21) => Promise<Readonly<{
+	readonly freeze: (request: FreezeAudioTrackRequestV21) => Promise<{
 		readonly mode: 'install' | 'refresh';
 		readonly project: Project;
 		readonly freeze: AudioTrackFreezeV1;
-	}>>;
-	readonly unfreeze: (request: UnfreezeAudioTrackRequestV21) => Promise<Readonly<{
+	}>;
+	readonly unfreeze: (request: UnfreezeAudioTrackRequestV21) => Promise<{
 		readonly project: Project;
 		readonly removedFreeze: AudioTrackFreezeV1;
-	}>>;
-	readonly commit: (request: CommitAudioTrackFreezeRequestV21) => Promise<Readonly<{
+	}>;
+	readonly commit: (request: CommitAudioTrackFreezeRequestV21) => Promise<{
 		readonly project: Project;
 		readonly committedFreeze: AudioTrackFreezeV1;
-	}>>;
+	}>;
 }
 
 /**
@@ -178,11 +178,11 @@ export function createAudioTrackFreezeCoordinatorV21<
 async function freeze<Project extends object, Ticket, Body, Stage extends object>(
 	ports: AudioTrackFreezeCoordinatorPortsV21<Project, Ticket, Body, Stage>,
 	request: FreezeAudioTrackRequestV21,
-): Promise<Readonly<{
+): Promise<{
 	readonly mode: 'install' | 'refresh';
 	readonly project: Project;
 	readonly freeze: AudioTrackFreezeV1;
-}>> {
+}> {
 	const trackId = stableId(request.trackId, 'audio freeze track');
 	const signal = optionalSignal(request.signal);
 	const capture = await ports.controller.capture({ trackId, ...signalOption(signal) });
@@ -290,7 +290,7 @@ async function freeze<Project extends object, Ticket, Body, Stage extends object
 async function unfreeze<Project extends object, Ticket, Body, Stage extends object>(
 	ports: AudioTrackFreezeCoordinatorPortsV21<Project, Ticket, Body, Stage>,
 	request: UnfreezeAudioTrackRequestV21,
-): Promise<Readonly<{ readonly project: Project; readonly removedFreeze: AudioTrackFreezeV1 }>> {
+): Promise<{ readonly project: Project; readonly removedFreeze: AudioTrackFreezeV1 }> {
 	const trackId = stableId(request.trackId, 'audio unfreeze track');
 	const signal = optionalSignal(request.signal);
 	const capture = await ports.controller.capture({ trackId, ...signalOption(signal) });
@@ -309,7 +309,7 @@ async function unfreeze<Project extends object, Ticket, Body, Stage extends obje
 async function commit<Project extends object, Ticket, Body, Stage extends object>(
 	ports: AudioTrackFreezeCoordinatorPortsV21<Project, Ticket, Body, Stage>,
 	request: CommitAudioTrackFreezeRequestV21,
-): Promise<Readonly<{ readonly project: Project; readonly committedFreeze: AudioTrackFreezeV1 }>> {
+): Promise<{ readonly project: Project; readonly committedFreeze: AudioTrackFreezeV1 }> {
 	const trackId = stableId(request.trackId, 'audio freeze commit track');
 	const signal = optionalSignal(request.signal);
 	const capture = await ports.controller.capture({ trackId, ...signalOption(signal) });

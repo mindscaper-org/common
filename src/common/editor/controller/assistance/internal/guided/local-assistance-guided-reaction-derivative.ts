@@ -23,11 +23,11 @@ const UTF8 = new TextEncoder();
 
 export interface LocalAssistanceGuidedReactionDerivativeRequest {
 	readonly workflow: unknown;
-	readonly readOutput: (request: Readonly<{
+	readonly readOutput: (request: {
 		readonly jobId: string;
 		readonly workflowId: 'mark-reactions';
 		readonly claim: AssistanceWorkflowOutputClaimV1;
-	}>) => Promise<Blob>;
+	}) => Promise<Blob>;
 	readonly repository: Pick<AssistanceDerivativeRepositoryPort, 'save'>;
 	readonly currentProject: () => PromiseLike<unknown> | unknown;
 	readonly signal?: AbortSignal;

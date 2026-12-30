@@ -444,9 +444,9 @@ function structuredInterleaved(frameCount: number, channelCount: number): Uint8A
 	return new Uint8Array(samples.buffer);
 }
 
-function metadata(input: Uint8Array, expectedId: number): Readonly<{
+function metadata(input: Uint8Array, expectedId: number): {
 	readonly headerOffset: number; readonly dataOffset: number; readonly dataLength: number;
-}> {
+} {
 	const blockEnd = dataViewOf(input).getUint32(4, true) + 8;
 	let offset = 32;
 	while (offset < blockEnd) {

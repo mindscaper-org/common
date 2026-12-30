@@ -23,18 +23,18 @@ export interface DesktopNativeTierControlsSnapshot {
 }
 
 export type DesktopNativeTierControlRequest =
-	| Readonly<{
+	| {
 		readonly action:
 			| 'set-probe-helper-enabled'
 			| 'set-audio-helper-enabled'
 			| 'set-native-effect-discovery-enabled';
 		readonly enabled: boolean;
-	}>
-	| Readonly<{
+	}
+	| {
 		readonly action:
 			| 'clear-probe-helper-quarantine'
 			| 'clear-audio-helper-quarantine';
-	}>;
+	};
 
 interface DesktopNativeTierControlSettings {
 	snapshot(): Readonly<{

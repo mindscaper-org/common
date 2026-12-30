@@ -65,8 +65,8 @@ export interface RegularIntervalAnnotationPlan {
 }
 
 type StableIdFactory = (prefix: string) => string;
-type SampleInterval = Readonly<{ readonly startFrame: number; readonly endFrame?: number }>;
-type MusicalInterval = Readonly<{ readonly startBeat: Rational; readonly endBeat?: Rational }>;
+type SampleInterval = { readonly startFrame: number; readonly endFrame?: number };
+type MusicalInterval = { readonly startBeat: Rational; readonly endBeat?: Rational };
 
 const COMMON_OPTION_KEYS = ['kind', 'anchor', 'sequenceId', 'namePrefix', 'color'] as const;
 const SAMPLE_OPTION_KEYS = new Set([...COMMON_OPTION_KEYS, 'startFrame', 'endFrame', 'intervalFrames', 'includeEnd']);

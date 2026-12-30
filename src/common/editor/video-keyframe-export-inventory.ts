@@ -24,10 +24,10 @@ export interface VideoKeyframeExportInventoryRequest {
 export interface VideoKeyframeExportInventory {
 	readonly activeClipIds: readonly string[];
 	readonly activeSourceIds: readonly string[];
-	readonly project: Readonly<{
+	readonly project: {
 		readonly clips: readonly Readonly<Record<string, unknown>>[];
 		readonly sources: readonly Readonly<Record<string, unknown>>[];
-	}>;
+	};
 }
 
 interface IndexedProject {

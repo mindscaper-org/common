@@ -488,7 +488,7 @@ export function createRecordingRoutingService<
 		return released;
 	}
 
-	function releaseUnretainedRecordingInputs({ force = false }: Readonly<{ readonly force?: boolean }> = {}) {
+	function releaseUnretainedRecordingInputs({ force = false }: { readonly force?: boolean } = {}) {
 		if (!force && state.preferences.recording.retainInputs) return false;
 		if (!state.microphoneMetering) return recordingCapturePool.releaseAll();
 		const meterDeviceId = getMicrophoneMeterSession()?.deviceId || microphoneMeterDeviceId();

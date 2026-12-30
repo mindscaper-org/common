@@ -19,11 +19,11 @@ import {
 export async function prepareNativeMediaHelperOutput(
 	filesystem: NativeMediaHelperFilesystem,
 	output: HelperOutputGrant,
-): Promise<Readonly<{
+): Promise<{
 	readonly maximumOutputBytes: number;
 	readonly destinationRoot: string;
 	readonly temporaryOutputPath: string;
-}>> {
+}> {
 	await filesystem.authenticateDirectory({ path: output.rootPath, identity: output.rootIdentity });
 	if (isHelperOutputDirectoryGrant(output)) {
 		await filesystem.expectOutputTree({

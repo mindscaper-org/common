@@ -24,8 +24,8 @@ interface OfflinePlan extends Readonly<Record<string, unknown>> {
 	readonly mimeType: string;
 	readonly outputFileBytesPerRender: number;
 	readonly outputFrames: number;
-	readonly range: Readonly<{ readonly durationFrames: number; readonly endFrame: number; readonly startFrame: number }>;
-	readonly render: Readonly<{ readonly strategy: 'offline' | 'realtime-stream' }>;
+	readonly range: { readonly durationFrames: number; readonly endFrame: number; readonly startFrame: number };
+	readonly render: { readonly strategy: 'offline' | 'realtime-stream' };
 	readonly sampleRate: number;
 }
 

@@ -242,28 +242,28 @@ export function nativeMediaV14EncodeDispatch(
 	return row;
 }
 
-export function nativeMediaV14HardwareEncodeDispatch(input: Readonly<{
+export function nativeMediaV14HardwareEncodeDispatch(input: {
 	readonly platform: NativeMediaPlatform;
 	readonly backend: NativeMediaHardwareBackend;
 	readonly profileId: NativeMediaV14EncodeProfileId;
-}>) {
+}) {
 	return HARDWARE_ENCODERS.find((row) => row.platform === input.platform
 		&& row.backend === input.backend && row.profileId === input.profileId) ?? null;
 }
 
-export function createNativeMediaV14CpuRetry<SemanticPlan>(input: Readonly<{
+export function createNativeMediaV14CpuRetry<SemanticPlan>(input: {
 	readonly profileId: NativeMediaV14EncodeProfileId;
 	readonly backend: string;
 	readonly planFingerprint: string;
 	readonly semanticPlan: SemanticPlan;
-}>): Readonly<{
+}): {
 	readonly profileId: NativeMediaV14EncodeProfileId;
 	readonly backend: 'native-cpu';
 	readonly planFingerprint: string;
 	readonly semanticPlan: SemanticPlan;
 	readonly degradedBackend: string;
 	readonly attempt: 2;
-}> {
+} {
 	if (input.backend === 'native-cpu' || input.backend === 'web-core') {
 		throw new RangeError('Selected V14 CPU retry requires one failed hardware attempt.');
 	}

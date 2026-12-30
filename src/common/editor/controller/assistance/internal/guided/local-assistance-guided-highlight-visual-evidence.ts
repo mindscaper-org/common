@@ -28,12 +28,12 @@ export interface LocalAssistanceGuidedHighlightVisualEvidenceV1 {
 	readonly embeddings: Uint8Array<ArrayBuffer>;
 }
 
-export function prepareLocalAssistanceGuidedHighlightVisualEvidenceV1(request: Readonly<{
+export function prepareLocalAssistanceGuidedHighlightVisualEvidenceV1(request: {
 	readonly video: LocalAssistanceGuidedHighlightVideoSignalsV1;
 	readonly fence: LocalAssistanceGuidedPrimitiveFence;
 	readonly records: readonly unknown[];
 	readonly signal: AbortSignal;
-}>): LocalAssistanceGuidedHighlightVisualEvidenceV1 | null {
+}): LocalAssistanceGuidedHighlightVisualEvidenceV1 | null {
 	if (!(request?.signal instanceof AbortSignal)) {
 		throw new TypeError('Highlight visual evidence requires one cancellation signal.');
 	}

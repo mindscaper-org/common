@@ -10,7 +10,7 @@ interface StoredProject {
 }
 
 interface StoredProjectTab<Project extends StoredProject> {
-	readonly history: Readonly<{ readonly present: Project }>;
+	readonly history: { readonly present: Project };
 }
 
 interface StoredProjectOpenOptions {
@@ -18,10 +18,10 @@ interface StoredProjectOpenOptions {
 }
 
 export interface StoredProjectOpenRuntime<Project extends StoredProject> extends ProjectOpenRecoveryRuntime {
-	readonly copy: Readonly<{ readonly projectNotFound: string }>;
+	readonly copy: { readonly projectNotFound: string };
 	readonly state: Readonly<{
 		readonly recentProjectIds: readonly string[];
-		readonly projects: readonly Readonly<{ readonly id: string }>[];
+		readonly projects: readonly { readonly id: string }[];
 		readonly projectQueue?: Promise<void>;
 		projectRecovery?: ProjectOpenRecoveryRuntime['state']['projectRecovery'];
 	}>;

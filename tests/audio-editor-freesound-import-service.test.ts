@@ -284,9 +284,9 @@ test('authenticated Freesound imports use the original file and preserve its saf
 	assert.equal(requests[1]?.credentials, 'include');
 	assert.equal(imports[0]?.file.name, 'Field recording.wav');
 	assert.equal(imports[0]?.file.type, 'audio/wav');
-	const provenance = imports[0]?.options.sourceProvenance as Readonly<{
-		readonly contributions: readonly Readonly<{ readonly origin: Readonly<Record<string, unknown>> }>[];
-	}>;
+	const provenance = imports[0]?.options.sourceProvenance as {
+		readonly contributions: readonly { readonly origin: Readonly<Record<string, unknown>> }[];
+	};
 	assert.equal(provenance.contributions[0]?.origin.importedVariant, 'original');
 	assert.equal(provenance.contributions[0]?.origin.originalFileName, 'Field recording.wav');
 	assert.equal(provenance.contributions[0]?.origin.mimeType, 'audio/wav');

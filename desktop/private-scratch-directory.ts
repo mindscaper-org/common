@@ -38,18 +38,18 @@ const PRIVATE_SCRATCH_OPERATIONS: PrivateScratchOperations = Object.freeze({
  * Cleanup is attempted after every outcome and its failure deliberately replaces
  * the callback result, matching the desktop codec publication boundary.
  */
-export async function withOwnedPrivateScratchInput<Result>(options: Readonly<{
+export async function withOwnedPrivateScratchInput<Result>(options: {
 	readonly root: string;
 	readonly prefix: string;
 	readonly inputFileName: string;
 	readonly input: Uint8Array;
-	readonly run: (custody: Readonly<{
+	readonly run: (custody: {
 		readonly directory: string;
 		readonly inputPath: string;
-	}>) => Promise<Result>;
+	}) => Promise<Result>;
 	readonly failed: (error: unknown) => Result;
 	readonly cleanupFailed: (error: unknown) => Result;
-}>, operations: PrivateScratchOperations = PRIVATE_SCRATCH_OPERATIONS): Promise<Result> {
+}, operations: PrivateScratchOperations = PRIVATE_SCRATCH_OPERATIONS): Promise<Result> {
 	let directory: string | null = null;
 	let result!: Result;
 	try {

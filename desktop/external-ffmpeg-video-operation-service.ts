@@ -70,25 +70,25 @@ export interface ExternalFfmpegVideoOperationServiceOptions {
 
 export interface ExternalFfmpegVideoOperationService<Owner extends object = object> {
 	capabilities(): Promise<DesktopExternalFfmpegVideoCapabilities>;
-	begin(owner: Owner, plan: unknown): Promise<Readonly<{ readonly operationId: string }>>;
-	writeInput(owner: Owner, request: Readonly<{
+	begin(owner: Owner, plan: unknown): Promise<{ readonly operationId: string }>;
+	writeInput(owner: Owner, request: {
 		readonly operationId: string;
 		readonly role: DesktopVideoInputRole;
 		readonly offset: number;
 		readonly bytes: Uint8Array;
-	}>): Promise<Readonly<{ readonly offset: number }>>;
-	closeInput(owner: Owner, request: Readonly<{
+	}): Promise<{ readonly offset: number }>;
+	closeInput(owner: Owner, request: {
 		readonly operationId: string;
 		readonly role: DesktopVideoInputRole;
 		readonly offset: number;
-	}>): Promise<Readonly<{ readonly offset: number }>>;
-	execute(owner: Owner, operationId: string): Promise<Readonly<{ readonly exitCode: 0 }>>;
-	statOutput(owner: Owner, operationId: string): Promise<Readonly<{ readonly byteLength: number }>>;
-	readOutput(owner: Owner, request: Readonly<{
+	}): Promise<{ readonly offset: number }>;
+	execute(owner: Owner, operationId: string): Promise<{ readonly exitCode: 0 }>;
+	statOutput(owner: Owner, operationId: string): Promise<{ readonly byteLength: number }>;
+	readOutput(owner: Owner, request: {
 		readonly operationId: string;
 		readonly offset: number;
 		readonly maximumBytes: number;
-	}>): Promise<Uint8Array<ArrayBuffer>>;
+	}): Promise<Uint8Array<ArrayBuffer>>;
 	delete(owner: Owner, operationId: string): Promise<boolean>;
 	cancel(owner: Owner, operationId: string): Promise<boolean>;
 	revokeOwner(owner: Owner): Promise<boolean>;

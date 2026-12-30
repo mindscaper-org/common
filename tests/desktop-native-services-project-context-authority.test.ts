@@ -71,15 +71,15 @@ test('project context authenticates V12 and V14 OpenFX timing assets', async () 
 	}
 });
 
-function contextAuthority(options: Readonly<{
-	readonly body?: Readonly<{
+function contextAuthority(options: {
+	readonly body?: {
 		readonly kind: 'video-timing'; readonly encoding: string;
 		readonly sourceId: string; readonly storageKey: string;
 		readonly mimeType: string; readonly byteLength: number; readonly sha256: string;
-	}>;
+	};
 	readonly bytes?: Uint8Array;
 	readonly projectRevision?: number;
-}> = {}) {
+} = {}) {
 	const bodies = options.body === undefined ? [] : [options.body];
 	const projectRevision = options.projectRevision ?? 1;
 	return new FramescaperNativeProjectContextAuthority({

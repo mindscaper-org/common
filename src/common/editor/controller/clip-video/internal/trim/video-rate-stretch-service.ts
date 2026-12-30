@@ -52,10 +52,10 @@ export interface VideoRateStretchService {
 export function createVideoRateStretchService(
 	dependencies: VideoRateStretchServiceDependencies,
 ): Readonly<VideoRateStretchService> {
-	function plan(request: FrameCanonicalRateStretchRequest): Readonly<{
+	function plan(request: FrameCanonicalRateStretchRequest): {
 		readonly project: unknown;
 		readonly result: FrameCanonicalRateStretchPlan;
-	}> {
+	} {
 		const project = dependencies.getProject();
 		return { project, result: planProject(project, request) };
 	}

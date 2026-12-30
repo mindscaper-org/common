@@ -79,17 +79,17 @@ interface ExpectedOfxTimingGrant {
 	readonly binding: HelperDataPlaneBinding;
 }
 
-type ExpectedHostGrant = HelperOfxHostJobGrant & Readonly<{
+type ExpectedHostGrant = HelperOfxHostJobGrant & {
 	readonly videoTimingAssets: readonly ExpectedOfxTimingGrant[];
-}>;
+};
 
 interface BoundTimingResource extends ExpectedOfxTimingGrant {
 	readonly transfer: HelperDataPlaneTransfer;
 }
 
-type ExpectedAttemptResources = OfxUnifiedHostAttemptResourcesV1 & Readonly<{
+type ExpectedAttemptResources = OfxUnifiedHostAttemptResourcesV1 & {
 	readonly videoTimingAssets: readonly BoundTimingResource[];
-}>;
+};
 
 interface AttemptTimingBody {
 	readonly input: NativeMediaPlanVideoTimingAssetInput;
@@ -97,12 +97,12 @@ interface AttemptTimingBody {
 }
 
 type PrepareWithTiming = (
-	options: PrepareOpenFxMainAttemptOptionsV1 & Readonly<{
+	options: PrepareOpenFxMainAttemptOptionsV1 & {
 		readonly videoTimingAssets?: readonly AttemptTimingBody[];
-	}>,
-) => Promise<Omit<PreparedOpenFxMainAttemptV1, 'resources'> & Readonly<{
+	},
+) => Promise<Omit<PreparedOpenFxMainAttemptV1, 'resources'> & {
 	readonly resources: ExpectedAttemptResources;
-}>>;
+}>;
 
 const prepareWithTiming = prepareOpenFxMainAttemptV1 as PrepareWithTiming;
 

@@ -36,7 +36,7 @@ export function createVideoKeyframeApplicationMenuItems(input: VideoKeyframeAppl
 function lightweightSelection(
 	value: unknown,
 	focusedId: string | null,
-): Readonly<{ readonly locked: boolean }> | 'unsupported' | null {
+): { readonly locked: boolean } | 'unsupported' | null {
 	const project = dataRecord(value);
 	if (!project || !isFramescaperVideoKeyframeProjectSchema(project)) {
 		return 'unsupported';

@@ -3,10 +3,10 @@
 import { DEFAULT_VIDEO_DELIVERY_AUDIO_LAYOUT } from '../../../../video-delivery-audio-layout.ts';
 
 interface StagedAudioPlan {
-	readonly inputs: readonly Readonly<{
+	readonly inputs: readonly {
 		readonly kind?: unknown;
 		readonly channelLayout?: unknown;
-	}>[];
+	}[];
 }
 
 interface StagedAudioProject {

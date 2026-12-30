@@ -34,7 +34,7 @@ export interface FramescaperNativeImageSequenceSourceAsset {
 	readonly extension: 'png' | 'tif' | 'tiff' | 'exr';
 	readonly clipIds: readonly string[];
 	readonly frameCount: number;
-	readonly frameRate: Readonly<{ readonly num: number; readonly den: number }>;
+	readonly frameRate: { readonly num: number; readonly den: number };
 	readonly decodedWidth: number;
 	readonly decodedHeight: number;
 	readonly displayWidth: number;
@@ -219,7 +219,7 @@ export function createFramescaperNativeImageSequenceSourceResolver(
 			displayHeight: occurrence.asset.displayHeight,
 			async present(
 				entryValue: Readonly<Record<string, unknown>>,
-				requestValue: Readonly<{ readonly signal: AbortSignal }>,
+				requestValue: { readonly signal: AbortSignal },
 			) {
 				assertOccurrenceCurrent(occurrence);
 				if (occurrence.presenting) throw new Error('A native image-sequence occurrence cannot overlap presentations.');

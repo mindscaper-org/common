@@ -41,10 +41,10 @@ export interface ExternalFfmpegVideoVerifiedCapabilitiesOptions {
 
 export interface ExternalFfmpegVideoVerifiedCapabilities {
 	capabilities(): Promise<DesktopExternalFfmpegVideoCapabilities>;
-	admission(format: DesktopVideoCodecFormat, pictureOnly?: boolean): Promise<Readonly<{
+	admission(format: DesktopVideoCodecFormat, pictureOnly?: boolean): Promise<{
 		readonly admission: ExternalFfmpegRuntimeAdmission;
 		readonly h264Encoder: DesktopVideoH264Encoder;
-	}>>;
+	}>;
 	dispose(): Promise<void>;
 }
 
@@ -132,12 +132,12 @@ export function createExternalFfmpegVideoVerifiedCapabilities(
 }
 
 /** Reserve global and renderer capacity across asynchronous verification and scratch setup. */
-export function createExternalFfmpegVideoBeginGate<Owner extends object>(options: Readonly<{
+export function createExternalFfmpegVideoBeginGate<Owner extends object>(options: {
 	readonly activeCount: () => number;
 	readonly hasActiveOwner: (owner: Owner) => boolean;
 	readonly maximum: number;
 	readonly error: (reason: string, message: string) => Error;
-}>): ExternalFfmpegVideoBeginGate<Owner> {
+}): ExternalFfmpegVideoBeginGate<Owner> {
 	const owners = new Map<Owner, object>();
 	const states = new WeakMap<object, {
 		owner: Owner; active: boolean; completion: Promise<void>; settle(): void;

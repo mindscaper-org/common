@@ -251,7 +251,7 @@ test('routed display capture supports ranges, channel fallback, meters, and time
 });
 
 test('routed capture preserves a delayed full-scale loudness reading', async () => {
-	type LoudnessPublisher = (reading: Readonly<{ readonly dbfs?: number }>) => void;
+	type LoudnessPublisher = (reading: { readonly dbfs?: number }) => void;
 	let publishLoudness: LoudnessPublisher | null = null;
 	const fixture = createRecordingCaptureFixture({
 		createLoudnessMeter: () => ({

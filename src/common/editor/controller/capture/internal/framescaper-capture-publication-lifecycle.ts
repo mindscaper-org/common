@@ -20,7 +20,7 @@ export interface FramescaperCapturePublicationLifecycle {
 	begin(
 		manifest: FramescaperCaptureSessionManifestV1,
 		provenance: FramescaperCaptureRecoveryProvenance,
-		options?: Readonly<{ readonly deferRecoveryDecision?: boolean }>,
+		options?: { readonly deferRecoveryDecision?: boolean },
 	): Promise<FramescaperCaptureSessionManifestV1>;
 	beginValidatedImport(
 		manifest: FramescaperCaptureSessionManifestV1,
@@ -31,7 +31,7 @@ export interface FramescaperCapturePublicationLifecycle {
 /** Persist recovery intent and every terminal publication state through manifest CAS. */
 export function createFramescaperCapturePublicationLifecycle(
 	manifests: ManifestLifecyclePort,
-	options: Readonly<{ readonly now?: () => number }> = {},
+	options: { readonly now?: () => number } = {},
 ): FramescaperCapturePublicationLifecycle {
 	if (!manifests || typeof manifests.load !== 'function' || typeof manifests.replace !== 'function') {
 		throw new TypeError('Capture publication lifecycle requires a manifest repository.');
@@ -42,7 +42,7 @@ export function createFramescaperCapturePublicationLifecycle(
 	async function begin(
 		manifestValue: FramescaperCaptureSessionManifestV1,
 		provenance: FramescaperCaptureRecoveryProvenance,
-		admission?: Readonly<{ readonly deferRecoveryDecision?: boolean }>,
+		admission?: { readonly deferRecoveryDecision?: boolean },
 	): Promise<FramescaperCaptureSessionManifestV1> {
 		const requested = normalizeFramescaperCaptureSessionManifest(manifestValue);
 		const current = await currentManifest(manifests, requested);

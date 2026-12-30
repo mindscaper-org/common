@@ -23,13 +23,13 @@ import {
 } from '../src/common/editor/assistance/workflow.ts';
 
 export interface AssistanceWorkflowPrimitiveStageCustody {
-	preparePrimitiveStage(stage: AssistanceWorkflowStageExecutionV1): PromiseLike<Readonly<{
+	preparePrimitiveStage(stage: AssistanceWorkflowStageExecutionV1): PromiseLike<{
 		readonly inputs: readonly AssistanceStagedInputClaim[];
 		readonly outputs: readonly AssistanceOutputReservation[];
-	}>> | Readonly<{
+	}> | {
 		readonly inputs: readonly AssistanceStagedInputClaim[];
 		readonly outputs: readonly AssistanceOutputReservation[];
-	}>;
+	};
 	bindPrimitiveOutputs(
 		stage: AssistanceWorkflowStageExecutionV1,
 		outputs: readonly AssistanceOutputClaim[],

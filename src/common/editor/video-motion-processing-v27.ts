@@ -49,11 +49,11 @@ export const VIDEO_MOTION_MAXIMUM_RANSAC_MATCHES_V1 = 512;
 const MAXIMUM_RANSAC_HYPOTHESES = 1_024;
 const ownedGrayFrames = new WeakSet<GrayVideoFrameV1>();
 
-export function createGrayVideoFrameV1(value: Readonly<{
+export function createGrayVideoFrameV1(value: {
 	readonly width: unknown;
 	readonly height: unknown;
 	readonly samples: unknown;
-}>): GrayVideoFrameV1 {
+}): GrayVideoFrameV1 {
 	const owned = value as GrayVideoFrameV1;
 	if (ownedGrayFrames.has(owned)) return owned;
 	const width = positiveInteger(value?.width, 'gray frame width');
@@ -78,11 +78,11 @@ export function createGrayVideoFrameV1(value: Readonly<{
 
 export function detectShiTomasiFeaturesV1(
 	frameValue: GrayVideoFrameV1,
-	options: Readonly<{
+	options: {
 		readonly maximumFeatures: number;
 		readonly quality: number;
 		readonly minimumDistance: number;
-	}>,
+	},
 ): readonly ShiTomasiFeatureV1[] {
 	const frame = frameValueChecked(frameValue, 'Shi-Tomasi frame');
 	const maximumFeatures = boundedInteger(options?.maximumFeatures, 1, MAXIMUM_FEATURES, 'Shi-Tomasi maximum features');
@@ -186,7 +186,7 @@ function trackPyramidalLucasKanade(
 
 export function estimateSimilarityRansacV1(
 	matchesValue: readonly VideoPointMatchV1[],
-	options: Readonly<{ readonly inlierThreshold: number; readonly minimumInliers: number }>,
+	options: { readonly inlierThreshold: number; readonly minimumInliers: number },
 ): VideoSimilarityTransformV1 {
 	if (!Array.isArray(matchesValue) || matchesValue.length < 2
 		|| matchesValue.length > VIDEO_MOTION_MAXIMUM_RANSAC_MATCHES_V1) {

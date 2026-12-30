@@ -223,10 +223,10 @@ export class MediaAssetWriteRepository {
 		let chunkIndex = 0;
 		let state: 'open' | 'committing' | 'committed' | 'aborted' | 'indeterminate' = 'open';
 		let activeWrite: Promise<void> | null = null;
-		let commitPromise: Promise<Readonly<{
+		let commitPromise: Promise<{
 			readonly record: StorageRecord;
 			readonly publication: Readonly<MediaAssetWritePublicationResult>;
-		}>> | null = null;
+		}> | null = null;
 		let metadataCommitPromise: Promise<Readonly<Record<string, unknown>>> | null = null;
 		let ownedCommitPromise: Promise<OwnedMediaAssetPublication> | null = null;
 		let claimedCommitPromise: Promise<Readonly<VideoProxyClaimedMediaAssetPublication>> | null = null;
@@ -266,10 +266,10 @@ export class MediaAssetWriteRepository {
 		const performCommit = async (
 			options: Readonly<{ signal?: AbortSignal }>,
 			videoProxyClaim?: VideoProxyClaimStagingInput,
-		): Promise<Readonly<{
+		): Promise<{
 			readonly record: StorageRecord;
 			readonly publication: Readonly<MediaAssetWritePublicationResult>;
-		}>> => {
+		}> => {
 			const signal = options.signal ?? defaultSignal;
 			try {
 				if (activeWrite) await activeWrite;
@@ -331,10 +331,10 @@ export class MediaAssetWriteRepository {
 			mode: 'ordinary' | 'video-proxy-claim',
 			options: Readonly<{ signal?: AbortSignal }>,
 			videoProxyClaim?: VideoProxyClaimStagingInput,
-		): Promise<Readonly<{
+		): Promise<{
 			readonly record: StorageRecord;
 			readonly publication: Readonly<MediaAssetWritePublicationResult>;
-		}>> | null => {
+		}> | null => {
 			const identity = videoProxyClaim ? JSON.stringify(videoProxyClaim) : null;
 			if (state === 'open') {
 				state = 'committing';

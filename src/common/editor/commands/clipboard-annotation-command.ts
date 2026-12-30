@@ -126,7 +126,7 @@ export function createAnnotationPasteGeometry(
 	atFrame: number,
 	durationFrames: number,
 	conformsToVideoGrid: boolean,
-	conformedAnchorBySequenceId: ReadonlyMap<string, Readonly<{ readonly sampleFrame?: number }>>,
+	conformedAnchorBySequenceId: ReadonlyMap<string, { readonly sampleFrame?: number }>,
 ): TimelineAnnotationClipboardPasteGeometry {
 	const placementFrameBySequenceId = new Map<string, number>();
 	const insertionSpanBySequenceId = new Map<string, Readonly<{ startFrame: number; endFrame: number }>>();

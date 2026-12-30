@@ -37,14 +37,14 @@ type SupportedOperation = 'voice-activity-detection' | 'speaker-diarization';
 type DataRecord = Readonly<Record<string, unknown>>;
 
 export interface LocalAssistanceRangeLabelAuthority {
-	readonly project: Readonly<{
+	readonly project: {
 		readonly id: string;
 		readonly schemaFamily: AssistanceSelectionFence['schemaFamily'];
 		readonly schemaVersion: number;
 		readonly revision: number;
 		readonly sampleRate: number;
 		readonly tracks: readonly DataRecord[];
-	}>;
+	};
 	readonly startFrame: number;
 	readonly endFrame: number;
 	readonly sourceStartFrame: number;

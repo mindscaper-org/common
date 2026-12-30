@@ -39,43 +39,43 @@ interface HelperPorts {
 	readonly writeFile?: typeof writeFile;
 	readonly importRuntime?: (
 		modulePath: string,
-		options: Readonly<{
+		options: {
 		readonly target: BundledAudioCodecHelperConfiguration['target'];
 			readonly readPayload: () => Promise<Uint8Array>;
-		}>,
+		},
 	) => Promise<DesktopAudioCodecProviderRuntime | null>;
 }
 
-type HelperPreflightResult = Readonly<{
+type HelperPreflightResult = {
 	readonly contractVersion: 1;
 	readonly status: 'preflight';
 	readonly disposition: DesktopCodecPreflightResult['disposition'];
 	readonly reason: string | null;
-}>;
+};
 
-type HelperCanaryResult = Readonly<{
+type HelperCanaryResult = {
 	readonly contractVersion: 1;
 	readonly status: 'canary';
-}>;
+};
 
-type HelperExecutionResult = Readonly<{
+type HelperExecutionResult = {
 	readonly contractVersion: 1;
 	readonly status: 'executed';
 	readonly outputBytes: number;
 	readonly outputSha256: string;
-	readonly decodedGeometry?: Readonly<{
+	readonly decodedGeometry?: {
 		readonly sampleRate: number;
 		readonly channelCount: number;
 		readonly frameCount: number;
-	}>;
-}> | Readonly<{
+	};
+} | {
 	readonly contractVersion: 1;
 	readonly status: 'failed';
 	readonly reason: DesktopAudioCodecProviderExecutionResult extends infer _Result
 		? 'unavailable' | 'cancelled' | 'execution-failed' | 'security-failed' | 'process-failed' | 'result-failed'
 		: never;
 	readonly detail: string;
-}>;
+};
 
 type HelperJobResult = HelperCanaryResult | HelperPreflightResult | HelperExecutionResult
 	| Readonly<{ contractVersion: 1; status: 'audio-stream-executed'; outputBytes: number }>;
@@ -100,13 +100,13 @@ const OPERATION_FIELDS = Object.freeze([
 	'direction', 'mediaKind', 'container', 'codec', 'profile', 'sampleFormat', 'pixelFormat',
 	'sampleRate', 'channelCount', 'width', 'height',
 ]);
-export async function createBundledAudioCodecHelperWorker(options: Readonly<{
+export async function createBundledAudioCodecHelperWorker(options: {
 	readonly configuration: unknown;
 	readonly post: (message: unknown) => void;
 	readonly exit: (code: number) => void;
 	readonly schedule?: (callback: () => void) => void;
 	readonly ports?: HelperPorts;
-}>): Promise<BundledAudioCodecHelperWorker> {
+}): Promise<BundledAudioCodecHelperWorker> {
 	if (!options || typeof options !== 'object' || typeof options.post !== 'function'
 		|| typeof options.exit !== 'function'
 		|| options.schedule !== undefined && typeof options.schedule !== 'function') {
@@ -145,13 +145,13 @@ export async function createBundledAudioCodecHelperWorker(options: Readonly<{
 	});
 }
 
-export async function runBundledAudioCodecHelperJob(options: Readonly<{
+export async function runBundledAudioCodecHelperJob(options: {
 	readonly configuration: unknown;
 	readonly runtime: DesktopAudioCodecProviderRuntime;
 	readonly value: unknown;
 	readonly onProgress?: (frames: number, frameCount: number) => void;
 	readonly ports?: HelperPorts;
-}>): Promise<HelperJobResult> {
+}): Promise<HelperJobResult> {
 	const configuration = normalizeBundledAudioCodecHelperConfiguration(options.configuration);
 	const runtime = inspectedRuntime(options.runtime, configuration);
 	if (dataProperty(options.value, 'type', 'bundled audio codec helper job') === 'canary') {
@@ -494,7 +494,7 @@ function digest(value: Uint8Array) {
 }
 
 interface UtilityParentPort {
-	on(event: 'message', listener: (event: Readonly<{ readonly data: unknown }>) => void): void;
+	on(event: 'message', listener: (event: { readonly data: unknown }) => void): void;
 	postMessage(message: unknown): void;
 }
 

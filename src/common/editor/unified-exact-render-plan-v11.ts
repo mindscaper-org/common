@@ -97,8 +97,8 @@ function timingFrameCount(source: UnifiedExactRenderPlanSource) {
 }
 
 function sameRate(
-	left: Readonly<{ readonly num: number; readonly den: number }>,
-	right: Readonly<{ readonly num: number; readonly den: number }>,
+	left: { readonly num: number; readonly den: number },
+	right: { readonly num: number; readonly den: number },
 ) {
 	return left.num === right.num && left.den === right.den;
 }

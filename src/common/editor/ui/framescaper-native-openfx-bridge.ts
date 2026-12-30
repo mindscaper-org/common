@@ -20,11 +20,11 @@ export interface FramescaperNativeOpenFxBridge {
 	runOpenFxInteract?(
 		request: FramescaperOpenFxInteractRequestV1,
 	): Promise<FramescaperOpenFxInteractResultV1>;
-	openOpenFxFrameSession?(request: unknown): Promise<Readonly<{
+	openOpenFxFrameSession?(request: unknown): Promise<{
 		readonly protocolVersion: 1;
 		readonly sessionId: string;
 		readonly requestNonce: string;
-	}>>;
+	}>;
 }
 
 export type { FramescaperOpenFxPluginProjectionV1 } from '../native-ofx-service-contract.ts';

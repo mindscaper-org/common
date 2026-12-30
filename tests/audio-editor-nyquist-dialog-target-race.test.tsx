@@ -129,10 +129,10 @@ function buttonWithText(root: ReactTestElement, text: string) {
 	return button;
 }
 
-function deferred<Value>(): Readonly<{
+function deferred<Value>(): {
 	readonly promise: Promise<Value>;
 	readonly resolve: (value: Value) => void;
-}> {
+} {
 	const { promise, resolve } = createTestDeferred<Value>();
 	return Object.freeze({ promise, resolve });
 }

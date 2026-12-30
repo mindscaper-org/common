@@ -26,7 +26,7 @@ export interface ProductVideoVisualPreviewState {
 	readonly availablePresetIds: readonly string[];
 }
 
-export function useProductVideoVisualPreviewSession(options: Readonly<{
+export function useProductVideoVisualPreviewSession(options: {
 	readonly owner: object;
 	readonly project: unknown;
 	readonly width: number;
@@ -37,13 +37,13 @@ export function useProductVideoVisualPreviewSession(options: Readonly<{
 	readonly beforeReplace?: () => Promise<void>;
 	readonly afterReplace?: () => void;
 	readonly failureMessage?: string;
-}>): Readonly<{
+}): {
 	readonly sessionRef: RefObject<ProductVideoVisualPreviewSession | null>;
 	readonly state: ProductVideoVisualPreviewState;
 	readonly updateFrame: (frame: ProductVideoVisualPreviewFrame | null, error?: string | null) => void;
 	readonly resolveTransitionWeight: (clipId: string, timelineSample: number) => number | null;
 	readonly retireAndJoin: () => Promise<void>;
-}> {
+} {
 	const runtime = useMemo(() => productVideoVisualPreviewRuntimeFor(options.owner), [options.owner]);
 	const sessionRef = useRef<ProductVideoVisualPreviewSession | null>(null);
 	const requestFrameRef = useRef(options.requestFrame);

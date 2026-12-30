@@ -40,7 +40,7 @@ export type EditCompositionState<History extends ControllerRuntimeHistory = Cont
 	& AudioGeneratorServiceDependencies['state']
 	& {
 		history: History | null;
-		preferences?: Readonly<{ readonly editing?: Partial<AudioEditorEditingPreferences> }>;
+		preferences?: { readonly editing?: Partial<AudioEditorEditingPreferences> };
 		videoEffectGestures: Map<string, unknown>;
 	};
 
@@ -50,13 +50,13 @@ export type EditCompositionCopy =
 	& AudioGeneratorServiceDependencies['copy']
 	& Parameters<typeof bufferFromChannels>[3]
 	& Parameters<typeof generateWaveformPeaks>[1]
-	& Readonly<{
+	& {
 		readonly generatingAudio: string;
 		readonly monoConversionPrompt: string;
 		readonly monoConversionTitle: string;
 		readonly timeSelectionRequired: string;
 		readonly labeledAudioRequired: string;
-	}>;
+	};
 
 export interface EditMonoConversionConfirmationRequest {
 	readonly title: string;
@@ -84,7 +84,7 @@ export interface EditCompositionDependencies<History extends ControllerRuntimeHi
 	readonly projectGeneration: EditorProjectGeneration;
 	readonly projectRuntime: Readonly<EditCompositionRuntime<History>>;
 	/** Whether this product composes generators; without them the domain gets a refusing stand-in. */
-	readonly composition: Readonly<{ readonly generators: boolean }>;
+	readonly composition: { readonly generators: boolean };
 	readonly absentSubsystem: AbsentSubsystemContext;
 	readonly session: ClipboardEditServiceDependencies['session'];
 	readonly store: AudioGeneratorServiceDependencies['store'] & PasteLinkedSourceAliasStore;
@@ -125,7 +125,7 @@ export interface EditCompositionDependencies<History extends ControllerRuntimeHi
 	readonly preflightStorage: AudioGeneratorServiceDependencies['preflightStorage'];
 	readonly normalizeTimelineFrame: (frame: unknown) => number;
 	readonly snapTimelineFrame: (frame: unknown) => number;
-	readonly activeSelection: () => Readonly<{ readonly startFrame: number; readonly endFrame: number }> | null;
+	readonly activeSelection: () => { readonly startFrame: number; readonly endFrame: number } | null;
 	readonly cacheSourceBuffer: AudioGeneratorServiceDependencies['cacheSourceBuffer'];
 	readonly projectChanged: (options?: ProjectChangedOptions) => void;
 	readonly garbageCollectSources: () => Promise<unknown>;

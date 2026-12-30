@@ -13,10 +13,10 @@ import { raceAbortablePromise } from '../../../../../foundation/abort-race.ts';
 
 export interface WebVcrRecorderCropLease {
 	readonly track: BrowserCaptureTrack;
-	readonly firstFrame: Promise<Readonly<{
+	readonly firstFrame: Promise<{
 		readonly inputSize: Readonly<WebVcrDimensions>;
 		readonly outputSize: Readonly<WebVcrDimensions>;
-	}>>;
+	}>;
 	dispose(reason?: unknown): Promise<void>;
 }
 
@@ -31,10 +31,10 @@ export interface WebVcrRecorderFactoryOptions {
 		onError(error: unknown): void;
 	}>) => Readonly<WebVcrRecorderCropLease>;
 	readonly createStream: (tracks: readonly BrowserCaptureTrack[]) => BrowserCaptureStream;
-	onDimensions?(value: Readonly<{
+	onDimensions?(value: {
 		readonly inputSize: Readonly<WebVcrDimensions>;
 		readonly outputSize: Readonly<WebVcrDimensions>;
-	}>): void;
+	}): void;
 }
 
 /** Gives the existing recorder only a cropped generator track; raw pixels never reach its encoder. */

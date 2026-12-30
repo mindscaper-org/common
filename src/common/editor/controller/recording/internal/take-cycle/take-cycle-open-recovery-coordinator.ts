@@ -29,7 +29,7 @@ export interface TakeCycleOpenRecoveryDependencies {
 
 export interface TakeCycleOpenRecoveryCoordinator {
 	readonly blocked: boolean;
-	inspectOpenedProject(projectId: string): Promise<Readonly<{ readonly pending: boolean }>>;
+	inspectOpenedProject(projectId: string): Promise<{ readonly pending: boolean }>;
 	deferRecordOpened(operation: DeferredOperation): Promise<boolean>;
 	deferInitialSave(operation: DeferredOperation): Promise<boolean>;
 	deferGarbageCollection(operation: DeferredOperation): Promise<boolean>;
@@ -62,7 +62,7 @@ export function createTakeCycleOpenRecoveryCoordinator(
 		dispose: () => clearAuthority(false),
 	});
 
-	async function inspectOpenedProject(projectId: string): Promise<Readonly<{ readonly pending: boolean }>> {
+	async function inspectOpenedProject(projectId: string): Promise<{ readonly pending: boolean }> {
 		assertCurrentProject(projectId);
 		const generation = ++inspectionGeneration;
 		inspectingProjectId = projectId;

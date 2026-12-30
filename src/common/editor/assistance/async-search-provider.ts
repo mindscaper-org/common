@@ -70,7 +70,7 @@ export interface AssistanceAsyncSearchEntry {
 	readonly reason: null;
 	readonly handler: null;
 	readonly sourceOrder: number;
-	readonly target: Readonly<{ readonly resultId: string; readonly timelineFrame: number }>;
+	readonly target: { readonly resultId: string; readonly timelineFrame: number };
 	readonly providers: readonly AssistanceAsyncSearchProviderKind[];
 }
 
@@ -113,11 +113,11 @@ export function validateAssistanceSemanticSearchSession(
 		schemaVersion: PROJECT_SCHEMA_VERSION, projectId, projectRevision, expiresAtEpochMs });
 }
 
-export function createAssistanceAsyncSearchCoordinator(options: Readonly<{
+export function createAssistanceAsyncSearchCoordinator(options: {
 	readonly session: AssistanceSemanticSearchSession;
 	readonly provider: AssistanceAsyncSearchProvider;
 	readonly now?: () => number;
-}>): AssistanceAsyncSearchCoordinator {
+}): AssistanceAsyncSearchCoordinator {
 	if (!options || typeof options !== 'object' || !options.provider
 		|| typeof options.provider.search !== 'function'
 		|| (options.now !== undefined && typeof options.now !== 'function')) {

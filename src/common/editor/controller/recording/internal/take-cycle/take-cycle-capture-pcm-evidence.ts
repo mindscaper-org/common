@@ -13,10 +13,10 @@ export function resetTakeCyclePcmEvidenceAllocationProbe() {
 	peakAccumulatorBytes = 0;
 }
 
-export function inspectTakeCyclePcmEvidenceAllocationProbe(): Readonly<{
+export function inspectTakeCyclePcmEvidenceAllocationProbe(): {
 	readonly activeBytes: number;
 	readonly peakBytes: number;
-}> {
+} {
 	return Object.freeze({ activeBytes: activeAccumulatorBytes, peakBytes: peakAccumulatorBytes });
 }
 

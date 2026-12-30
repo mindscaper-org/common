@@ -388,7 +388,7 @@ function inspectBox(
 	input: Uint8Array,
 	offset: number,
 	end: number,
-): Readonly<{ readonly box: IsoBox; readonly next: number }> | null {
+): { readonly box: IsoBox; readonly next: number } | null {
 	if (!safeOffset(offset, end, input.byteLength) || end - offset < 8) return null;
 	let bytes = unsigned32(input, offset);
 	let headerBytes = 8;

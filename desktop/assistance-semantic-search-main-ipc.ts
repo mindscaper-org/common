@@ -222,22 +222,22 @@ export function registerAssistanceSemanticSearchMainIpc(
 	} });
 }
 
-function queryRequest(value: unknown): Readonly<{
+function queryRequest(value: unknown): {
 	readonly queryId: string;
 	readonly session: AssistanceSemanticSearchSession;
-	readonly authority: Readonly<{
+	readonly authority: {
 		readonly schemaFamily: ProjectSchemaFamily;
 		readonly schemaVersion: typeof PROJECT_SCHEMA_VERSION;
 		readonly projectId: string;
 		readonly projectRevision: number;
-	}>;
+	};
 	readonly schemaFamily: ProjectSchemaFamily;
 	readonly schemaVersion: typeof PROJECT_SCHEMA_VERSION;
 	readonly projectId: string;
 	readonly projectRevision: number;
 	readonly provider: 'transcript' | 'visual';
 	readonly query: string;
-}> {
+} {
 	if (!isNonArrayObject(value)
 		|| Reflect.ownKeys(value).length !== QUERY_FIELDS.length
 		|| Reflect.ownKeys(value).some((key) => typeof key !== 'string'
@@ -287,19 +287,19 @@ function queryResult(
 	});
 }
 
-function authorizationRequest(value: unknown): Readonly<{
+function authorizationRequest(value: unknown): {
 	readonly session: AssistanceSemanticSearchSession;
-	readonly authority: Readonly<{
+	readonly authority: {
 		readonly schemaFamily: ProjectSchemaFamily;
 		readonly schemaVersion: typeof PROJECT_SCHEMA_VERSION;
 		readonly projectId: string;
 		readonly projectRevision: number;
-	}>;
+	};
 	readonly schemaFamily: ProjectSchemaFamily;
 	readonly schemaVersion: typeof PROJECT_SCHEMA_VERSION;
 	readonly projectId: string;
 	readonly projectRevision: number;
-}> {
+} {
 	if (!isNonArrayObject(value)
 		|| Reflect.ownKeys(value).length !== 5
 		|| !Object.hasOwn(value, 'session') || !Object.hasOwn(value, 'projectId')

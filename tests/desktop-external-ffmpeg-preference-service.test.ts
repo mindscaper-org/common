@@ -328,12 +328,12 @@ function ports(settings: SettingsFixture, overrides: Partial<Parameters<typeof c
 	};
 }
 
-function available(overrides: Readonly<{
+function available(overrides: {
 	readonly executablePath?: string;
 	readonly version?: string;
 	readonly ffmpegSha256?: string;
 	readonly capabilityDigest?: string;
-}> = {}): ExternalFfmpegPreferenceProbeResult {
+} = {}): ExternalFfmpegPreferenceProbeResult {
 	const ffmpegSha256 = overrides.ffmpegSha256 ?? IDENTITY.ffmpegSha256;
 	const executablePath = overrides.executablePath ?? PATH;
 	const ffprobePath = posix.join(posix.dirname(executablePath), 'ffprobe');

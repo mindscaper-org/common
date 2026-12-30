@@ -66,7 +66,7 @@ export interface ProjectVisualProject extends Readonly<Record<string, unknown>> 
 	readonly sources: readonly ProjectVisualSource[];
 	readonly clips: readonly ProjectVisualClip[];
 	readonly tracks: readonly ProjectVisualTrack[];
-	readonly projectBin?: Readonly<{ readonly clips?: readonly ProjectVisualClip[] }>;
+	readonly projectBin?: { readonly clips?: readonly ProjectVisualClip[] };
 }
 
 export interface VideoDerivative extends Readonly<Record<string, unknown>> {
@@ -90,7 +90,7 @@ export interface ProjectVisualStore {
 		projectId: string,
 		source: ProjectVisualSource,
 		options?: Readonly<{ signal?: AbortSignal }>,
-	): Promise<Readonly<{ readonly blob: unknown; readonly binding: unknown }> | null>;
+	): Promise<{ readonly blob: unknown; readonly binding: unknown } | null>;
 	listVideoDerivatives(sourceId: string): Promise<readonly unknown[]>;
 	loadVideoDerivative(sourceId: string, derivative: VideoDerivative): Promise<unknown>;
 	listLinkedVideoDerivatives?(

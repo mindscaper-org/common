@@ -71,12 +71,12 @@ export async function retainLocalAssistanceGuidedAcceptedReframePathV1(
 	return record;
 }
 
-export function prepareLocalAssistanceGuidedHighlightReframeEvidenceV1(request: Readonly<{
+export function prepareLocalAssistanceGuidedHighlightReframeEvidenceV1(request: {
 	readonly video: LocalAssistanceGuidedHighlightVideoSignalsV1;
 	readonly fence: LocalAssistanceGuidedPrimitiveFence;
 	readonly records: readonly unknown[];
 	readonly signal: AbortSignal;
-}>): AssistanceAcceptedReframeDerivativeV1 | null {
+}): AssistanceAcceptedReframeDerivativeV1 | null {
 	if (!(request?.signal instanceof AbortSignal)) {
 		throw new TypeError('Highlight Reframe evidence requires one cancellation signal.');
 	}

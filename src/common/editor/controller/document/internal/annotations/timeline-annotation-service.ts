@@ -47,10 +47,10 @@ export interface TimelineAnnotationSelection {
 	readonly trackIds?: readonly string[];
 	readonly clipIds?: readonly string[];
 	readonly annotationIds?: readonly string[];
-	readonly frequencyRange?: Readonly<{
+	readonly frequencyRange?: {
 		readonly minimumFrequency: number;
 		readonly maximumFrequency: number;
-	}> | null;
+	} | null;
 }
 
 export interface TimelineAnnotationControllerProject extends RuntimeTimelineAnnotationProject {
@@ -74,7 +74,7 @@ export interface TimelineAnnotationMarkerCreateOptions extends TimelineAnnotatio
 }
 
 export interface TimelineAnnotationRegionCreateOptions extends TimelineAnnotationCreateOptions {
-	readonly range?: Readonly<{ readonly startFrame: number; readonly endFrame: number }>;
+	readonly range?: { readonly startFrame: number; readonly endFrame: number };
 }
 
 export interface TimelineAnnotationServiceDependencies {
@@ -455,7 +455,7 @@ function annotationCommon(
 function selectionCommand(
 	project: TimelineAnnotationControllerProject,
 	annotationIds: readonly string[],
-	range?: Readonly<{ readonly startFrame: number; readonly endFrame: number }>,
+	range?: { readonly startFrame: number; readonly endFrame: number },
 ): Extract<AudioEditorCommand, { readonly type: 'selection/set' }> {
 	return {
 		type: 'selection/set',

@@ -104,40 +104,40 @@ export interface FramescaperNativeRenderInputStageRendererRequestV1 {
 export interface FramescaperNativeServicesLifecycleBridge {
 	enqueue?(request: FramescaperNativeQueueEnqueueRendererRequest): Promise<unknown>;
 	stageRenderInputs?(request: FramescaperNativeRenderInputStageRendererRequestV1):
-		Promise<Readonly<{ readonly stageId: string }>>;
-	abandonRenderInputs?(request: Readonly<{ readonly stageId: string }>): Promise<boolean>;
+		Promise<{ readonly stageId: string }>;
+	abandonRenderInputs?(request: { readonly stageId: string }): Promise<boolean>;
 	selectRoot?(): Promise<FramescaperNativeRootProjection | null>;
-	reauthorizeQueueRoot?(request: Readonly<{ readonly jobId: string }>): Promise<unknown>;
-	revalidateRoot?(request: Readonly<{ readonly grantId: string }>): Promise<boolean>;
-	revokeRoot?(request: Readonly<{ readonly grantId: string }>): Promise<boolean>;
+	reauthorizeQueueRoot?(request: { readonly jobId: string }): Promise<unknown>;
+	revalidateRoot?(request: { readonly grantId: string }): Promise<boolean>;
+	revokeRoot?(request: { readonly grantId: string }): Promise<boolean>;
 	createWatch?(request: FramescaperNativeWatchCreateRendererRequest):
 		Promise<FramescaperNativeWatchProjection>;
-	setWatchEnabled?(request: Readonly<{ readonly ruleId: string; readonly enabled: boolean }>):
+	setWatchEnabled?(request: { readonly ruleId: string; readonly enabled: boolean }):
 		Promise<FramescaperNativeWatchProjection>;
-	removeWatch?(request: Readonly<{ readonly ruleId: string }>): Promise<boolean>;
+	removeWatch?(request: { readonly ruleId: string }): Promise<boolean>;
 	reconcileWatch?(): Promise<unknown>;
 	cleanupScratch?(): Promise<readonly string[]>;
-	settleScratch?(request: Readonly<{ readonly jobId: string }>):
+	settleScratch?(request: { readonly jobId: string }):
 		Promise<'released' | 'retained'>;
 }
 
 export interface FramescaperNativeServicesLifecycleStore<Snapshot> {
 	enqueue(request: FramescaperNativeQueueEnqueueRendererRequest): Promise<Snapshot>;
 	selectRoot(): Promise<Snapshot>;
-	reauthorizeQueueRoot(request: Readonly<{ readonly jobId: string }>): Promise<Readonly<{
+	reauthorizeQueueRoot(request: { readonly jobId: string }): Promise<{
 		readonly snapshot: Snapshot;
 		readonly cancelled: boolean;
-	}>>;
-	revalidateRoot(request: Readonly<{ readonly grantId: string }>): Promise<Snapshot>;
-	revokeRoot(request: Readonly<{ readonly grantId: string }>): Promise<Snapshot>;
+	}>;
+	revalidateRoot(request: { readonly grantId: string }): Promise<Snapshot>;
+	revokeRoot(request: { readonly grantId: string }): Promise<Snapshot>;
 	createWatch(request: FramescaperNativeWatchCreateRendererRequest): Promise<Snapshot>;
-	setWatchEnabled(request: Readonly<{
+	setWatchEnabled(request: {
 		readonly ruleId: string; readonly enabled: boolean;
-	}>): Promise<Snapshot>;
-	removeWatch(request: Readonly<{ readonly ruleId: string }>): Promise<Snapshot>;
+	}): Promise<Snapshot>;
+	removeWatch(request: { readonly ruleId: string }): Promise<Snapshot>;
 	reconcileWatch(): Promise<Snapshot>;
 	cleanupScratch(): Promise<Snapshot>;
-	settleScratch(request: Readonly<{ readonly jobId: string }>): Promise<Snapshot>;
+	settleScratch(request: { readonly jobId: string }): Promise<Snapshot>;
 }
 
 export const FRAMESCAPER_NATIVE_SERVICES_LIFECYCLE_METHODS = Object.freeze([
@@ -322,7 +322,7 @@ function idRequest<Field extends 'grantId' | 'ruleId' | 'jobId'>(
 
 export function framescaperNativeRenderInputAbandonRequest(
 	value: unknown,
-): Readonly<{ readonly stageId: string }> {
+): { readonly stageId: string } {
 	const row = closedRecord(value, ['stageId'], 'render-input abandonment request');
 	return Object.freeze({ stageId: pattern(row.stageId, JOB_ID, 'render-input stage id') });
 }

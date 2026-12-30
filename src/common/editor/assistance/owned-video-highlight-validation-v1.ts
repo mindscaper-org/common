@@ -88,9 +88,9 @@ const ANCHORS = new Set<unknown>([
 
 export function reviewOwnedVideoSourceTimeAuthorityV1(
 	value: unknown,
-): Omit<AssistanceVideoSourceTimeAuthorityV1, 'frames'> & Readonly<{
+): Omit<AssistanceVideoSourceTimeAuthorityV1, 'frames'> & {
 	readonly frames: ReviewedAssistanceSourceTimeRowsV1;
-}> {
+} {
 	const row = ownedExactRecord(value, SOURCE_FIELDS, 'video source-time authority');
 	exactIdentity(row, 'video-source-time-authority', 'video source-time authority');
 	const sourceId = stableId(row.sourceId, 'video source ID');

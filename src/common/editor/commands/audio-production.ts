@@ -48,10 +48,10 @@ export interface AudioProductionCommandPayloads {
 		readonly expectedFreeze: AudioTrackFreezeV1 | null;
 		readonly replacementFreeze: AudioTrackFreezeV1;
 		readonly derivedSource: Readonly<Record<string, unknown>>;
-		readonly sourceContentIdentities: readonly Readonly<{
+		readonly sourceContentIdentities: readonly {
 			readonly sourceId: string;
 			readonly contentSha256: string;
-		}>[];
+		}[];
 	};
 	readonly 'audio-freeze/remove': {
 		readonly trackId: string;

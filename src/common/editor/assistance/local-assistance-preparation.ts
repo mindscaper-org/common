@@ -137,11 +137,11 @@ export interface LocalAssistanceGuidedWorkflowAcceptanceRequest {
 	readonly reframeDraft?: unknown;
 	readonly highlightDraft?: unknown;
 	readonly highlightSourceTimeAuthority?: unknown;
-	readonly readOutput: (request: Readonly<{
+	readonly readOutput: (request: {
 		readonly jobId: string;
 		readonly workflowId: AssistanceGuidedWorkflowId;
 		readonly claim: AssistanceWorkflowOutputClaimV1;
-	}>) => Promise<Blob>;
+	}) => Promise<Blob>;
 }
 
 export interface LocalAssistanceGuidedWorkflowPreparationRequest {
@@ -170,12 +170,12 @@ export interface LocalAssistanceValidatedResultAcceptanceRequest {
 	readonly operation: AssistanceOperation;
 	readonly selectionFence: AssistanceSelectionFence;
 	readonly models: readonly LocalAssistanceModel[];
-	readonly outputs: readonly Readonly<{
+	readonly outputs: readonly {
 		readonly slotId?: 'enhanced-audio' | 'dereverberated-audio' | 'dialogue' | 'music' | 'effects';
 		readonly claim: LocalAssistanceOutputClaim;
 		readonly review: LocalAssistanceOutputReview;
 		readonly bytes?: Blob;
-	}>[];
+	}[];
 }
 
 export type LocalAssistanceModelTaskSlot = readonly string[];

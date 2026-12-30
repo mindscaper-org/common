@@ -19,10 +19,10 @@ export interface FramescaperWebVcrUiSnapshotOptions {
 	readonly phase: WebVcrLifecyclePhase;
 	readonly modeActive: boolean;
 	readonly host: Readonly<WebVcrSnapshot> | null;
-	readonly dimensions: Readonly<{
+	readonly dimensions: {
 		readonly inputSize: Readonly<WebVcrDimensions>;
 		readonly outputSize: Readonly<WebVcrDimensions>;
-	}> | null;
+	} | null;
 	readonly previewStream?: unknown;
 	readonly failure: string | null;
 }

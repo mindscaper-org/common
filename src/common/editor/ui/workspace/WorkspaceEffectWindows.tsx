@@ -11,7 +11,7 @@ const AudioEditorEffectsOverlay = lazyEditorModule(
 export interface WorkspaceEffectWindow {
 	readonly trackId: string | null;
 	readonly scope: string;
-	readonly selectedEffect: Readonly<{ readonly scope: string; readonly id: string }>;
+	readonly selectedEffect: { readonly scope: string; readonly id: string };
 }
 
 interface EffectWindowSession {

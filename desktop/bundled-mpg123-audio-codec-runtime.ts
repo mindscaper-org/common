@@ -107,7 +107,7 @@ function createRuntime(
 		provider,
 		async preflightRequest(
 			requestValue: DesktopAudioCodecRequest,
-			options: Readonly<{ readonly operation: DesktopCodecOperation; readonly signal?: AbortSignal }>,
+			options: { readonly operation: DesktopCodecOperation; readonly signal?: AbortSignal },
 		): Promise<DesktopCodecPreflightResult> {
 			throwIfAborted(options?.signal);
 			let request: DesktopAudioCodecRequest;
@@ -129,7 +129,7 @@ function createRuntime(
 		},
 		async execute(
 			requestValue: DesktopAudioCodecRequest,
-			options: Readonly<{ readonly operation: DesktopCodecOperation; readonly signal?: AbortSignal }>,
+			options: { readonly operation: DesktopCodecOperation; readonly signal?: AbortSignal },
 		): Promise<DesktopAudioCodecProviderExecutionResult> {
 			let request: DesktopAudioCodecRequest;
 			try { request = normalizeDesktopAudioCodecRequest(requestValue); }

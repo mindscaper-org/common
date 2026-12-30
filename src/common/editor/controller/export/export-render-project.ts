@@ -39,10 +39,10 @@ export function createExportRenderProject<Project extends object>(project: Proje
 }
 
 /** Validated delivery projections may replace native tracks with these private render owners. */
-export function exportReplacementTrackIds(delivery: Readonly<{
+export function exportReplacementTrackIds(delivery: {
 	readonly audioRenderedFallback?: ProjectFeatureAudioRenderedFallbackMetadata | null;
 	readonly videoRenderedFallback?: ProjectFeatureVideoRenderedFallbackMetadata | null;
-}>): readonly string[] {
+}): readonly string[] {
 	const audio = delivery.audioRenderedFallback;
 	const video = delivery.videoRenderedFallback;
 	return Object.freeze([

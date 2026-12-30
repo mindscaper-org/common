@@ -39,10 +39,10 @@ export class NativeMediaV15FoundationProjectionRefusal extends Error {
 
 export interface NativeMediaV15FoundationProjection {
 	readonly sourcePlanFingerprint: string;
-	readonly executionFoundation: NativeMediaPlanEnvelopeV2 & Readonly<{
+	readonly executionFoundation: NativeMediaPlanEnvelopeV2 & {
 		readonly planVersion: 14;
 		readonly plan: UnifiedExactRenderPlanV14;
-	}>;
+	};
 }
 
 /**

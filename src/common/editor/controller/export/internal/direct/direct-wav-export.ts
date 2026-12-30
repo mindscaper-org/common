@@ -50,7 +50,7 @@ interface DirectWavPlan {
 	readonly outputFrames?: number;
 	readonly outputs?: unknown;
 	readonly preDataChunks?: unknown;
-	readonly render?: Readonly<{ readonly strategy?: unknown }>;
+	readonly render?: { readonly strategy?: unknown };
 	readonly sampleRate?: number;
 	readonly trailingChunks?: unknown;
 }
@@ -86,7 +86,7 @@ export async function prepareDirectWavDestination(
 
 function directWavPlan(plan: DirectWavPlan): plan is DirectWavPlan & {
 	readonly outputFileBytesPerRender: number;
-	readonly outputs: readonly [Readonly<{ readonly fileName?: unknown }>];
+	readonly outputs: readonly [{ readonly fileName?: unknown }];
 } {
 	const encoding = canonicalWavEncoding(plan?.encoding);
 	if (plan?.format !== 'wav'

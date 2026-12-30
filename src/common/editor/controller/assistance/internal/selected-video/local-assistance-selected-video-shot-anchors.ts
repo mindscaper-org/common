@@ -17,10 +17,10 @@ export interface LocalAssistanceSelectedVideoShotAnchorRequest {
 	readonly sourceStartFrame: number;
 	readonly sourceEndFrame: number;
 	readonly mapSourceBoundary: (sourceFrame: number) => number | null;
-	readonly readSourceFrameTick: (sourceFrame: number) => Readonly<{
+	readonly readSourceFrameTick: (sourceFrame: number) => {
 		readonly timescale: number;
 		readonly presentationTick: string;
-	}> | null;
+	} | null;
 }
 
 const EXTENSION_KEY = 'org.soundscaper.assistance-shot-boundaries-v1';

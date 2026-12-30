@@ -76,13 +76,13 @@ interface TwolameExports {
 }
 
 interface TwolameCodec {
-	encode(input: Uint8Array, options: Readonly<{
+	encode(input: Uint8Array, options: {
 		readonly frameCount: number;
 		readonly channelCount: number;
 		readonly sampleRate: number;
 		readonly bitrateKbps: number;
 		readonly maximumOutputBytes: number;
-	}>): Uint8Array;
+	}): Uint8Array;
 }
 
 export type BundledTwolameRuntimeLoadOptions =
@@ -110,7 +110,7 @@ function createRuntime(
 		provider,
 		async preflightRequest(
 			requestValue: DesktopAudioCodecRequest,
-			options: Readonly<{ readonly operation: DesktopCodecOperation; readonly signal?: AbortSignal }>,
+			options: { readonly operation: DesktopCodecOperation; readonly signal?: AbortSignal },
 		): Promise<DesktopCodecPreflightResult> {
 			throwIfAborted(options?.signal);
 			let request: DesktopAudioCodecRequest;
@@ -131,7 +131,7 @@ function createRuntime(
 		},
 		async execute(
 			requestValue: DesktopAudioCodecRequest,
-			options: Readonly<{ readonly operation: DesktopCodecOperation; readonly signal?: AbortSignal }>,
+			options: { readonly operation: DesktopCodecOperation; readonly signal?: AbortSignal },
 		): Promise<DesktopAudioCodecProviderExecutionResult> {
 			let request: DesktopAudioCodecRequest;
 			try { request = normalizeDesktopAudioCodecRequest(requestValue); }

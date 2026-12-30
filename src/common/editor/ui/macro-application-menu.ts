@@ -7,12 +7,12 @@ export const EFFECT_MACRO_APPLICATION_MENU_ID = 'macro-library';
 export interface EffectMacroApplicationMenuEntry {
 	readonly id: string;
 	readonly name: string;
-	readonly effects: readonly Readonly<{
+	readonly effects: readonly {
 		readonly type?: unknown;
 		readonly enabled?: unknown;
 		readonly params?: unknown;
 		readonly context?: Readonly<Record<string, unknown>>;
-	}>[];
+	}[];
 }
 
 export interface EffectMacroApplicationMenuItem {

@@ -39,16 +39,16 @@ export interface LocalAssistanceSelectedVideoModelFramePackRequest {
 }
 
 export interface LocalAssistanceSelectedVideoModelFramePackPrepared {
-	readonly inputs: readonly Readonly<{
+	readonly inputs: readonly {
 		readonly role: 'frame-pack';
 		readonly mediaType: typeof LOCAL_ASSISTANCE_FRAME_PACK_MEDIA_TYPE;
 		readonly bytes: Blob;
-	}>[];
-	readonly outputs: readonly Readonly<{
+	}[];
+	readonly outputs: readonly {
 		readonly role: LocalAssistanceSelectedVideoModelOutputRole;
 		readonly mediaType: string;
 		readonly maximumByteLength: number;
-	}>[];
+	}[];
 }
 
 const MAXIMUM_OUTPUT_BYTES = 64 * 1024 * 1024;

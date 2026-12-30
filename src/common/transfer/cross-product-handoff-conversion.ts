@@ -442,7 +442,7 @@ function replaceDecision(
 
 function applyAuthorityRefusals(
 	decisions: readonly Readonly<CrossProductHandoffRootPolicy>[],
-	refusals: readonly Readonly<{ readonly root: string; readonly reason: string }>[],
+	refusals: readonly { readonly root: string; readonly reason: string }[],
 ): readonly Readonly<CrossProductHandoffRootPolicy>[] {
 	return refusals.reduce(
 		(result, item) => replaceDecision(result, item.root, 'refuse', item.reason),

@@ -76,16 +76,16 @@ export interface NativeMediaProxyPlanRequestV1 {
 }
 
 export type NativeMediaProxyPlanV1 =
-	| Readonly<{
+	| {
 		readonly blocked: false;
 		readonly recipe: NativeMediaProxyRecipeV1;
 		readonly unresolvedLicensingRowIds: readonly string[];
-	}>
-	| Readonly<{
+	}
+	| {
 		readonly blocked: true;
 		readonly refusals: readonly NativeMediaProxyRefusal[];
 		readonly unresolvedLicensingRowIds: readonly string[];
-	}>;
+	};
 
 export class NativeMediaProxyError extends Error {
 	constructor(message: string) {

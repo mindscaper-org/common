@@ -103,13 +103,13 @@ export interface VideoRetimeExportIntentV6 {
 	readonly pictureCadence?: SequencePictureCadenceVersion;
 	readonly outputFrameCount: number;
 	readonly intersections: readonly VideoRetimeExportIntersectionV6[];
-	readonly limits: Readonly<{
+	readonly limits: {
 		readonly topologyRecordCount: number;
 		readonly compiledSegmentCount: number;
 		readonly geometricCandidateCount: number;
 		readonly serializedIntersectionCount: number;
 		readonly decimalByteCount: number;
-	}>;
+	};
 }
 
 interface ClipContext {
@@ -157,11 +157,11 @@ export function createVideoRetimeExportIntentV6(
 	let geometricCandidateCount = 0;
 	let decimalByteCount = 0;
 	let retainedRowJsonBytes = 0;
-	const chargedBytes = (counts: Readonly<{
+	const chargedBytes = (counts: {
 		readonly geometricCandidateCount: number;
 		readonly serializedIntersectionCount: number;
 		readonly decimalByteCount: number;
-	}>) => fixedEnvelopeBytes + dynamicCountByteDelta(counts) + retainedRowJsonBytes;
+	}) => fixedEnvelopeBytes + dynamicCountByteDelta(counts) + retainedRowJsonBytes;
 
 	const retain = (row: VideoRetimeExportIntersectionV6): void => {
 		const rowDecimalBytes = videoRetimeExportDecimalTokenBytes(row);
@@ -511,11 +511,11 @@ function intentEnvelopeBytes(
 	});
 }
 
-function dynamicCountByteDelta(counts: Readonly<{
+function dynamicCountByteDelta(counts: {
 	readonly geometricCandidateCount: number;
 	readonly serializedIntersectionCount: number;
 	readonly decimalByteCount: number;
-}>) {
+}) {
 	return numericTokenByteDelta(counts.geometricCandidateCount)
 		+ numericTokenByteDelta(counts.serializedIntersectionCount)
 		+ numericTokenByteDelta(counts.decimalByteCount);

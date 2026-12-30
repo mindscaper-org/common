@@ -10,10 +10,10 @@ export interface OneShotMessageChild {
 }
 
 export type OneShotMessageChildResult<Result, Failure> =
-	| Readonly<{ readonly status: 'complete'; readonly result: Result }>
-	| Readonly<{ readonly status: 'failed'; readonly reason: Failure }>;
+	| { readonly status: 'complete'; readonly result: Result }
+	| { readonly status: 'failed'; readonly reason: Failure };
 
-export function superviseOneShotMessageChild<Result, Failure>(options: Readonly<{
+export function superviseOneShotMessageChild<Result, Failure>(options: {
 	readonly child: OneShotMessageChild;
 	readonly signal?: AbortSignal;
 	readonly maximumDurationMs: number;
@@ -25,7 +25,7 @@ export function superviseOneShotMessageChild<Result, Failure>(options: Readonly<
 	readonly cancelledFailure: Failure;
 	readonly crashedFailure: Failure;
 	readonly timeoutFailure: Failure;
-}>): Promise<OneShotMessageChildResult<Result, Failure>> {
+}): Promise<OneShotMessageChildResult<Result, Failure>> {
 	return new Promise((resolve) => {
 		let phase: 'ready' | 'running' | 'terminal' = 'ready';
 		let terminal: Result | undefined;

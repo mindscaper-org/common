@@ -23,9 +23,9 @@ import { completeVisualInspectorNumberDraft, type VisualInspectorNumberDrafts,
 import EditorControlLabel from '../EditorControlLabel.tsx';
 
 interface Props {
-	readonly controller: Readonly<{ readonly actions: Readonly<{
+	readonly controller: { readonly actions: {
 		readonly edit: Readonly<{ commit(command: unknown): unknown }>;
-	}> }>;
+	} };
 	readonly project: unknown;
 	readonly selectedClipId?: unknown;
 	readonly editingBlocked: boolean;
@@ -187,7 +187,7 @@ export default function FramescaperVisualInspectorDialog({
 	</AudioEditorDialogShell>;
 }
 
-function GeneratorFields(props: Readonly<{
+function GeneratorFields(props: {
 		readonly generator: VideoGeneratorDocumentV1 | null;
 		readonly audioSources: readonly FramescaperVisualInspectorAudioSource[];
 		readonly disabled: boolean;
@@ -195,7 +195,7 @@ function GeneratorFields(props: Readonly<{
 		readonly numberDrafts: VisualInspectorNumberDrafts;
 		readonly onNumber: (field: VisualInspectorNumberField, value: string) => void;
 		readonly onChange: (changes: Readonly<Record<string, unknown>>) => void;
-	}>) {
+	}) {
 		const generator = props.generator;
 		if (generator === null) return null;
 		if (generator.kind === 'test-image') return <fieldset disabled={props.disabled}>

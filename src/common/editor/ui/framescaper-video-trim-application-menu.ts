@@ -52,11 +52,11 @@ export interface FramescaperVideoTrimApplicationMenuActions {
 	): Readonly<FrameCanonicalSlipSlideRequest>;
 	planVideoSlipSlide(
 		request: FrameCanonicalSlipSlideRequest,
-	): Readonly<{ readonly kind: 'noop' | 'transform' }>;
+	): { readonly kind: 'noop' | 'transform' };
 	commitVideoSlipSlide(request: FrameCanonicalSlipSlideRequest): unknown;
 	planVideoRateStretch(
 		request: FrameCanonicalRateStretchRequest,
-	): Readonly<{ readonly kind: 'noop' | 'transform' }>;
+	): { readonly kind: 'noop' | 'transform' };
 	commitVideoRateStretch(request: FrameCanonicalRateStretchRequest): unknown;
 }
 

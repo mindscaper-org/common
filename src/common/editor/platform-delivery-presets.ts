@@ -30,15 +30,15 @@ export interface PlatformNativeMediaV15Execution {
 	readonly kind: 'native-media-v15';
 	readonly profileId: NativeMediaV14EncodeProfileId;
 	readonly hardwarePolicy: 'native-cpu' | 'hardware-first-identical-cpu-retry';
-	readonly captionPolicy: Readonly<{
+	readonly captionPolicy: {
 		readonly muxCodec: 'mov_text' | null;
 		readonly burnIn: 'supported-opaque' | 'supported-alpha-composite' | 'refused-preserve-alpha';
-	}>;
-	readonly companionAudio: Readonly<{
+	};
+	readonly companionAudio: {
 		readonly required: true;
 		readonly allowedFormatIds: typeof PLATFORM_IMAGE_SEQUENCE_COMPANION_AUDIO_FORMATS_V1;
 		readonly defaultChoice: typeof DEFAULT_PLATFORM_IMAGE_SEQUENCE_COMPANION_AUDIO_V1;
-	}> | null;
+	} | null;
 }
 
 export type PlatformDeliveryExecution =
@@ -87,11 +87,11 @@ function webExecution(planOptions: Readonly<Record<string, unknown>>): PlatformW
 
 function nativeExecution(
 	profileId: NativeMediaV14EncodeProfileId,
-	options: Readonly<{
+	options: {
 		readonly hardware?: true;
 		readonly alpha?: true;
 		readonly imageSequence?: true;
-	}> = {},
+	} = {},
 ): PlatformNativeMediaV15Execution {
 	return Object.freeze({
 		kind: 'native-media-v15',

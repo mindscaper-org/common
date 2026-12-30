@@ -19,7 +19,7 @@ interface TestProject {
 	readonly tracks: ReadonlyArray<{ readonly id: string }>;
 }
 
-export type OutputDeviceResult = Readonly<{ readonly activeDeviceId?: string }> | null | undefined;
+export type OutputDeviceResult = { readonly activeDeviceId?: string } | null | undefined;
 type Mutable<Value> = { -readonly [Key in keyof Value]: Value[Key] };
 type FixtureState = Mutable<Omit<RecordingRoutingState, 'preferences'>> & Readonly<{
 	preferences: Readonly<{ recording: { retainInputs: boolean } }>;

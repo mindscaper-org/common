@@ -20,12 +20,12 @@ export interface LocalAssistanceGuidedHighlightTranscriptSignalsV1 {
 	readonly kind: 'highlight-transcript-signals';
 	readonly sourceTimelineStartFrame: number;
 	readonly transcript: AssistanceTranscript;
-	readonly signals: readonly Readonly<{
+	readonly signals: readonly {
 		readonly candidateId: string;
 		readonly hook: number;
 		readonly conversationalStructure: number;
 		readonly semanticSelfContainedness: number;
-	}>[];
+	}[];
 }
 
 const TRANSCRIPT_MEDIA_TYPE = 'application/vnd.soundscaper.transcript+json';
@@ -33,14 +33,14 @@ const MAXIMUM_TRANSCRIPT_BYTES = 32 * 1024 * 1024;
 const ID = /^[A-Za-z\d][A-Za-z\d._:-]{0,255}$/u;
 
 export async function createLocalAssistanceGuidedHighlightTranscriptSignalsV1(
-	request: Readonly<{
+	request: {
 		readonly body: Blob;
 		readonly video: LocalAssistanceGuidedHighlightVideoSignalsV1;
 		readonly audioSourceId: string;
 		readonly audioSourceStartFrame: number;
 		readonly audioSourceEndFrame: number;
 		readonly signal: AbortSignal;
-	}>,
+	},
 ): Promise<LocalAssistanceGuidedHighlightTranscriptSignalsV1> {
 	if (!(request?.signal instanceof AbortSignal)) {
 		throw new TypeError('Highlight transcript signals require one cancellation signal.');

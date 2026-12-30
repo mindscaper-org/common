@@ -33,7 +33,7 @@ export interface RangeSequenceGeometry {
 export function resolveRangeSequenceGeometry(
 	projectValue: unknown,
 	targetTrackIdsValue: readonly string[],
-	rangeValue: Readonly<{ readonly startFrame: number; readonly endFrame: number }>,
+	rangeValue: { readonly startFrame: number; readonly endFrame: number },
 ): RangeSequenceGeometry {
 	const project = dataRecord(projectValue, 'project');
 	const targetTrackIds = canonicalStringArray(targetTrackIdsValue, 'targetTrackIds');

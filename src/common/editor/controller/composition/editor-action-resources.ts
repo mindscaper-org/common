@@ -41,12 +41,12 @@ interface EditorActionState extends ExportActionState, SelectedLabelState {
 	readonly pixelsPerSecond?: number;
 	readonly autoFitTrackHeight?: boolean;
 	readonly allowBelowProjectFitZoom?: boolean;
-	readonly preferences?: Readonly<{
-		readonly waveformVisualization?: Readonly<{
+	readonly preferences?: {
+		readonly waveformVisualization?: {
 			readonly lowMidCrossoverHz?: number;
 			readonly midHighCrossoverHz?: number;
-		}>;
-	}>;
+		};
+	};
 	audacityPreviewSource: EffectControlPreviewSource | Partial<Pick<EngineParametricEqPreview, 'readSpectrum' | 'audition'>> | null;
 	readonly recentProjectIds: readonly string[];
 	readonly projects: readonly Readonly<{ id: string }>[];

@@ -22,10 +22,10 @@ export class DesktopCodecOperationQueue {
 		this.#maximumActive = maximumActive;
 	}
 
-	async run<Result>(operation: (queued: boolean) => Promise<Result>, options: Readonly<{
+	async run<Result>(operation: (queued: boolean) => Promise<Result>, options: {
 		readonly signal?: AbortSignal;
 		readonly refused: (reason: 'busy' | 'cancelled') => Result;
-	}>): Promise<Result> {
+	}): Promise<Result> {
 		const queued = this.#active >= this.#maximumActive;
 		let release: () => void;
 		try { release = await this.#acquire(options.signal); }

@@ -93,10 +93,10 @@ export function createRecordingComposition(dependencies: RecordingCompositionDep
 		if (!project) throw new Error('Recording requires an open project.');
 		return project;
 	};
-	const projectSampleRateOf = ({ sampleRate }: Readonly<{ readonly sampleRate?: number }>) => (
+	const projectSampleRateOf = ({ sampleRate }: { readonly sampleRate?: number }) => (
 		sampleRate !== undefined && Number.isSafeInteger(sampleRate) && sampleRate > 0 ? sampleRate : AUDIO_EDITOR_SAMPLE_RATE
 	);
-	const activeSelectionOf = ({ selection }: Readonly<{ readonly selection?: unknown }>) => (
+	const activeSelectionOf = ({ selection }: { readonly selection?: unknown }) => (
 		isRecordingSelection(selection) && selection.endFrame > selection.startFrame ? selection : null
 	);
 	const routing: RecordingRouting = createRecordingRoutingService({
@@ -133,7 +133,7 @@ export function createRecordingComposition(dependencies: RecordingCompositionDep
 		store,
 		updatePreferences: dependencies.updatePreferences,
 	});
-	const releaseUnretainedRecordingInputs = (options: Readonly<{ readonly force?: boolean }> = {}) => {
+	const releaseUnretainedRecordingInputs = (options: { readonly force?: boolean } = {}) => {
 		routing.releaseUnretainedRecordingInputs({ force: options.force === true });
 	};
 	const syncRecordingPoolSnapshot = () => { routing.syncRecordingPoolSnapshot(); };

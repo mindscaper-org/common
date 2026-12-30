@@ -16,15 +16,15 @@ import {
 	type VideoTimingIndex,
 } from './video-timing-asset.ts';
 
-export type VideoSourceTimingView = Readonly<{
+export type VideoSourceTimingView = {
 	readonly kind: 'cfr';
 	readonly rate: RationalRate;
 	readonly frameCount: number;
-}> | Readonly<{
+} | {
 	readonly kind: 'vfr';
 	readonly reference: Readonly<VideoTimingAssetReference>;
 	readonly index: VideoTimingIndex;
-}>;
+};
 
 export interface ExactSourceTime {
 	readonly numerator: bigint;
@@ -439,11 +439,11 @@ function dataProperty(value: Record<string, unknown>, key: string, name: string)
 function sourceFramePosition(
 	value: unknown,
 	frameCount: number,
-): Readonly<{
+): {
 	readonly value: InternalExact;
 	readonly frameIndex: number;
 	readonly remainder: bigint;
-}> {
+} {
 	if (!value || typeof value !== 'object' || Array.isArray(value)) {
 		throw new TypeError('An exact source-frame position record is required.');
 	}

@@ -63,7 +63,7 @@ function mutatedProject(): AudioEditorProjectCurrent {
 }
 
 interface MixerShape {
-	readonly groups: readonly Readonly<{ readonly id: string; readonly name: string }>[];
+	readonly groups: readonly { readonly id: string; readonly name: string }[];
 	readonly routes: Readonly<Record<string, { readonly groupId: string | null }>>;
 }
 

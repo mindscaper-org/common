@@ -42,10 +42,10 @@ export interface AssistanceOnnxVisualFrameAuthorityV1 {
 	readonly rasterHeight: number;
 	readonly timescale: number;
 	readonly frameCount: number;
-	readonly frames: readonly Readonly<{
+	readonly frames: readonly {
 		readonly sourceFrame: number;
 		readonly presentationTick: string;
-	}>[];
+	}[];
 	readFrame(ordinal: number): Promise<AssistanceVisualFramePackFrame>;
 	release(): void;
 }

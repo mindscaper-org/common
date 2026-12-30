@@ -26,17 +26,17 @@ interface IdentifiedSourceProvenanceCarrier extends SourceProvenanceCarrier {
 
 interface EffectProvenanceProject {
 	readonly sources?: readonly IdentifiedSourceProvenanceCarrier[];
-	readonly clips?: readonly Readonly<{
+	readonly clips?: readonly {
 		readonly id?: unknown;
 		readonly sourceId?: unknown;
 		readonly timelineStartFrame?: unknown;
 		readonly durationFrames?: unknown;
-	}>[];
-	readonly tracks?: readonly Readonly<{ readonly id?: unknown; readonly clipIds?: readonly string[] }>[];
+	}[];
+	readonly tracks?: readonly { readonly id?: unknown; readonly clipIds?: readonly string[] }[];
 }
 
 interface EffectProvenanceTarget {
-	readonly track: Readonly<{ readonly id: string }>;
+	readonly track: { readonly id: string };
 	readonly clipId?: string;
 	readonly clipIds?: readonly string[];
 	readonly startFrame: number;

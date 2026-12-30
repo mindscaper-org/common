@@ -61,9 +61,9 @@ export function assertAuthenticatedOfxRetimerSourceTimeV1(
 	}
 }
 
-function closedRequest(value: unknown): Readonly<{
+function closedRequest(value: unknown): {
 	readonly outputOrdinal: number; readonly clipId: string; readonly sourceId: string;
-}> {
+} {
 	if (!isNonArrayObject(value)) {
 		throw new TypeError('OFX Retimer SourceTime request must be a closed data record.');
 	}

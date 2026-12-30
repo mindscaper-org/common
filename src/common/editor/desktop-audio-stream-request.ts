@@ -38,7 +38,7 @@ export async function buildDesktopAudioStreamRequest(file: Blob, format: Desktop
 
 export async function stagedDesktopWavPcm(file: Blob, format: DesktopAudioCodecFormat,
 	settings: DesktopAudioCodecRuntimeSettings, unsupported: (message: string) => Error,
-): Promise<Readonly<{ readonly input: Uint8Array; readonly media: NormalizedMediaSettings }>> {
+): Promise<{ readonly input: Uint8Array; readonly media: NormalizedMediaSettings }> {
 	if (!(file instanceof Blob)) throw new TypeError('Expected a staged WAV Blob.');
 	const signal = settings.signal;
 	const descriptor = await inspectWavBlobPcm(file, signal ? { signal } : {}) as WavPcmDescriptor;

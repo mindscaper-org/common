@@ -40,14 +40,14 @@ export interface FramescaperCaptureUiSource {
 	readonly previewUrl?: string | null;
 	readonly previewStream?: unknown;
 	readonly level?: number | null;
-	readonly settings?: Readonly<{
+	readonly settings?: {
 		readonly deviceId?: string;
 		readonly width?: number;
 		readonly height?: number;
 		readonly frameRate?: number;
 		readonly sampleRate?: number;
 		readonly channelCount?: number;
-	}>;
+	};
 	readonly capabilities?: Readonly<Record<string, unknown>>;
 }
 
@@ -71,10 +71,10 @@ export interface FramescaperCaptureUiSnapshot {
 	readonly sourcesFrozen?: boolean;
 	readonly destination: CaptureDestination | null;
 	readonly countdownMs: number | null;
-	readonly setupDefaults?: Readonly<{
+	readonly setupDefaults?: {
 		readonly destination: CaptureDestination;
 		readonly countdownMs: number;
-	}>;
+	};
 	readonly permissionRequestGeneration?: number | null;
 	readonly failure?: Readonly<CaptureFailure> | null;
 	readonly elapsedTimeMs?: number;
@@ -153,7 +153,7 @@ export function captureMetricText(
 	observation: CaptureMetricObservation | undefined,
 	format: (value: number) => string,
 	unavailable: string,
-): Readonly<{ readonly value: string; readonly confidence: CaptureMetricConfidence }> {
+): { readonly value: string; readonly confidence: CaptureMetricConfidence } {
 	if (!observation || observation.confidence === 'unavailable' || observation.value === null) {
 		return Object.freeze({ value: unavailable, confidence: 'unavailable' });
 	}

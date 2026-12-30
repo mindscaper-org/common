@@ -27,11 +27,11 @@ const DESCRIPTOR_FIELDS = Object.freeze([
 ] as const);
 const ID = /^[A-Za-z\d][A-Za-z\d._:-]{0,255}$/u;
 
-export function materializeAssistanceSelectedVideoAuthorityV1(options: Readonly<{
+export function materializeAssistanceSelectedVideoAuthorityV1(options: {
 	readonly value: unknown;
 	readonly request: AssistanceWorkflowV1;
-	readonly videoClaim: Readonly<{ readonly role: string; readonly sha256: string }>;
-}>): AssistanceVideoSourceTimeAuthorityV1 {
+	readonly videoClaim: { readonly role: string; readonly sha256: string };
+}): AssistanceVideoSourceTimeAuthorityV1 {
 	const row = exactRecord(options.value, DESCRIPTOR_FIELDS, 'selected-video timing sidecar');
 	if (row.descriptorVersion !== 1 || row.kind !== 'selected-video-source-time-authority') {
 		throw new TypeError('The selected-video timing sidecar identity is unsupported.');

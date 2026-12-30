@@ -98,7 +98,7 @@ export interface FramescaperCaptureDurablePort {
 	): Promise<FramescaperCaptureDurableSession>;
 	recordPauseSpan(
 		session: FramescaperCaptureDurableSession,
-		span: Readonly<{ readonly startMicroseconds: number; readonly endMicroseconds: number }>,
+		span: { readonly startMicroseconds: number; readonly endMicroseconds: number },
 	): Promise<FramescaperCaptureDurableSession>;
 	seal(session: FramescaperCaptureDurableSession): Promise<FramescaperCaptureDurableSession>;
 	discard(session: FramescaperCaptureDurableSession): Promise<void>;
@@ -144,11 +144,11 @@ export interface FramescaperCaptureDisplaySelectionPort {
 	readonly mode: 'source-list' | 'system-picker' | 'owned-source';
 	listSources?(signal?: AbortSignal): PromiseLike<readonly Readonly<FramescaperCaptureDisplaySource>[]>
 		| readonly Readonly<FramescaperCaptureDisplaySource>[];
-	authorize(request: Readonly<{
+	authorize(request: {
 		readonly generation: number;
 		readonly roles: readonly CaptureSourceRole[];
 		readonly sourceToken: string | null;
-	}>): PromiseLike<void> | void;
+	}): PromiseLike<void> | void;
 }
 
 export type FramescaperCaptureInputObserver = (options: Readonly<{
@@ -182,10 +182,10 @@ export interface FramescaperCaptureSessionServiceOptions<Stream = unknown, Track
 	readonly prepareRecoveryOrigin?: (projectId: string, signal: AbortSignal) => PromiseLike<void> | void;
 	readonly authorizeUserAction?: (generation: number) => void;
 	readonly releaseUserAction?: (generation: number) => void;
-	captureOrigin(): Readonly<{
+	captureOrigin(): {
 		readonly projectFence: FramescaperCaptureProjectFence;
 		readonly origin: FramescaperCaptureSessionOrigin;
-	}>;
+	};
 	createRecorder(
 		request: FramescaperCaptureRecorderRequest<Stream, Track>,
 	): PromiseLike<FramescaperCaptureRecorder> | FramescaperCaptureRecorder;

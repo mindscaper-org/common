@@ -19,7 +19,7 @@ export interface MutationTrack {
 export interface MutationProject<Track extends MutationTrack = MutationTrack> {
 	readonly id: string;
 	readonly tracks: readonly Track[];
-	readonly clips: readonly Readonly<{ readonly id: string }>[];
+	readonly clips: readonly { readonly id: string }[];
 }
 
 export interface MutationHistoryEntry<Project> {
@@ -104,7 +104,7 @@ export interface ProjectMutationServiceDependencies<
 	Project extends MutationProject<Track>,
 	History extends MutationHistory<Project>,
 	ProjectToken,
-	LifetimeToken = Readonly<{ readonly generation: number }>,
+	LifetimeToken = { readonly generation: number },
 	Track extends MutationTrack = MutationTrack,
 > {
 	readonly lifetime: MutationLifetime<LifetimeToken>;
@@ -203,7 +203,7 @@ export function createProjectMutationService<
 	Project extends MutationProject<Track>,
 	History extends MutationHistory<Project>,
 	ProjectToken,
-	LifetimeToken = Readonly<{ readonly generation: number }>,
+	LifetimeToken = { readonly generation: number },
 	Track extends MutationTrack = MutationTrack,
 >(
 	dependencies: ProjectMutationServiceDependencies<

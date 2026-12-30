@@ -22,13 +22,13 @@ export interface DesktopCodecOperation {
 	readonly height: number | null;
 }
 
-export type DesktopCodecPreflightResult = Readonly<{
+export type DesktopCodecPreflightResult = {
 	readonly disposition: 'supported';
 	readonly reason: null;
-}> | Readonly<{
+} | {
 	readonly disposition: 'unsupported' | 'unavailable' | 'rejected';
 	readonly reason: string;
-}>;
+};
 
 export interface DesktopCodecProvider {
 	readonly kind: DesktopCodecProviderKind;
@@ -38,7 +38,7 @@ export interface DesktopCodecProvider {
 	readonly capabilityGeneration: string;
 	preflight(
 		operation: DesktopCodecOperation,
-		options: Readonly<{ readonly signal?: AbortSignal }>,
+		options: { readonly signal?: AbortSignal },
 	): Promise<DesktopCodecPreflightResult>;
 }
 
@@ -60,12 +60,12 @@ export interface DesktopCodecExecutionResult<Value> {
 export interface DesktopCodecOperationReceipt {
 	readonly operation: DesktopCodecOperation;
 	readonly settings: Readonly<Record<string, number | string>>;
-	readonly provider: Readonly<{
+	readonly provider: {
 		readonly kind: DesktopCodecProviderKind;
 		readonly id: string;
 		readonly implementation: string;
 		readonly version: string;
-	}>;
+	};
 	readonly capabilityGeneration: string;
 	readonly inputDigests: readonly string[];
 	readonly outputDigest: string;
@@ -75,17 +75,17 @@ export interface DesktopCodecOperationReceipt {
 export interface DesktopCodecCoordinator {
 	execute<Value>(
 		operation: DesktopCodecOperation,
-		options: Readonly<{
+		options: {
 			readonly inputDigests: readonly string[];
 			readonly settings?: Readonly<Record<string, number | string>>;
 			readonly signal?: AbortSignal;
-			readonly run: (selection: Readonly<{
+			readonly run: (selection: {
 				readonly provider: DesktopCodecProvider;
 				readonly operation: DesktopCodecOperation;
 				readonly signal?: AbortSignal;
-			}>) => Promise<DesktopCodecExecutionResult<Value>>;
-		}>,
-	): Promise<Readonly<{ readonly value: Value; readonly receipt: DesktopCodecOperationReceipt }>>;
+			}) => Promise<DesktopCodecExecutionResult<Value>>;
+		},
+	): Promise<{ readonly value: Value; readonly receipt: DesktopCodecOperationReceipt }>;
 }
 
 export interface DesktopCodecAttempt {
@@ -100,12 +100,12 @@ export class DesktopCodecOperationError extends Error {
 	readonly providerId: string | null;
 	readonly attempts: readonly DesktopCodecAttempt[];
 
-	constructor(options: Readonly<{
+	constructor(options: {
 		readonly code: 'DESKTOP_CODEC_UNAVAILABLE' | 'DESKTOP_CODEC_PREFLIGHT_REJECTED';
 		readonly message: string;
 		readonly providerId?: string;
 		readonly attempts: readonly DesktopCodecAttempt[];
-	}>) {
+	}) {
 		super(options.message);
 		this.name = 'DesktopCodecOperationError';
 		this.code = options.code;
@@ -124,25 +124,25 @@ const MEDIA_KINDS = new Set<DesktopCodecMediaKind>(['audio', 'video', 'audio-vid
 const SHA256 = /^[0-9a-f]{64}$/u;
 const TOKEN = /^[A-Za-z0-9][A-Za-z0-9+._:/-]{0,127}$/u;
 
-export function createDesktopCodecCoordinator(options: Readonly<{
+export function createDesktopCodecCoordinator(options: {
 	readonly providers: readonly DesktopCodecProvider[];
 	readonly preferOperatingSystem?: boolean;
-}>): DesktopCodecCoordinator {
+}): DesktopCodecCoordinator {
 	const ordered = validateProviders(options?.providers);
 	const providers = options.preferOperatingSystem
 		? [...ordered.filter(provider => provider.kind === 'operating-system'),
 			...ordered.filter(provider => provider.kind !== 'operating-system')] : ordered;
 	return Object.freeze({
-		async execute<Value>(operationValue: DesktopCodecOperation, executionOptions: Readonly<{
+		async execute<Value>(operationValue: DesktopCodecOperation, executionOptions: {
 			readonly inputDigests: readonly string[];
 			readonly settings?: Readonly<Record<string, number | string>>;
 			readonly signal?: AbortSignal;
-			readonly run: (selection: Readonly<{
+			readonly run: (selection: {
 				readonly provider: DesktopCodecProvider;
 				readonly operation: DesktopCodecOperation;
 				readonly signal?: AbortSignal;
-			}>) => Promise<DesktopCodecExecutionResult<Value>>;
-		}>): Promise<Readonly<{ readonly value: Value; readonly receipt: DesktopCodecOperationReceipt }>> {
+			}) => Promise<DesktopCodecExecutionResult<Value>>;
+		}): Promise<{ readonly value: Value; readonly receipt: DesktopCodecOperationReceipt }> {
 			const operation = validateOperation(operationValue);
 			const inputDigests = validateDigests(executionOptions?.inputDigests, 'input');
 			const settings = validateSettings(executionOptions?.settings ?? {});

@@ -59,7 +59,7 @@ export interface WavAdmImportMetadata {
 	readonly warnings: readonly string[];
 }
 
-export function finalizeWavAdmImport(options: Readonly<{
+export function finalizeWavAdmImport(options: {
 	readonly container: WavAdmImportMetadata['container'];
 	readonly staticPayloads: readonly WavAdmCapturedPayload[];
 	readonly serialPayload: WavAdmCapturedPayload | null;
@@ -69,7 +69,7 @@ export function finalizeWavAdmImport(options: Readonly<{
 	readonly riffChunkSequence?: readonly WavRiffChunkSequenceEntry[];
 	readonly opaqueRiffChunks?: readonly WavOpaqueRiffChunk[];
 	readonly opaqueWarnings?: readonly WavAdmWarning[];
-}>): Readonly<{ metadata: WavAdmImportMetadata | null; warnings: readonly WavAdmWarning[] }> {
+}): Readonly<{ metadata: WavAdmImportMetadata | null; warnings: readonly WavAdmWarning[] }> {
 	const warnings = [
 		...(options.priorWarnings ?? []),
 		...(options.opaqueWarnings ?? []),

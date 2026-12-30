@@ -26,12 +26,12 @@ export interface FramescaperNativeProjectMediaRecord {
 }
 
 export interface FramescaperNativeProjectMediaBundle {
-	readonly project: Readonly<{
+	readonly project: {
 		readonly schemaFamily: 'framescaper';
 		readonly schemaVersion: 1;
 		readonly projectRevision: number;
 		readonly sha256: string;
-	}>;
+	};
 	readonly bodies: readonly Readonly<FramescaperNativeProjectMediaBody>[];
 }
 

@@ -82,11 +82,11 @@ export interface FramescaperCaptureCanonicalAssetOptions {
 	readonly probeVideo: (
 		/** The already-retained ordinary media Blob/File; never an adapter-assembled take. */
 		input: Blob,
-		context: Readonly<{
+		context: {
 			readonly manifest: FramescaperCaptureSessionManifestV1;
 			readonly stream: FramescaperCaptureStreamManifestV1;
 			readonly signal: AbortSignal | null;
-		}>,
+		},
 	) => PromiseLike<FramescaperCaptureVideoProbeResult> | FramescaperCaptureVideoProbeResult;
 }
 
@@ -250,7 +250,7 @@ async function publishEncodedVideo(
 
 async function publishVideoBody(
 	store: FramescaperCaptureCanonicalStore,
-	input: Readonly<{
+	input: {
 		readonly sourceId: string;
 		readonly name: string;
 		readonly mimeType: string;
@@ -259,11 +259,11 @@ async function publishVideoBody(
 		readonly fingerprint: Readonly<Record<string, unknown>>;
 		readonly signal: AbortSignal | null;
 		readonly publicationMode: FramescaperCaptureAssetPublicationMode;
-	}>,
-): Promise<Readonly<{
+	},
+): Promise<{
 	readonly metadata: Readonly<Record<string, unknown>>;
 	readonly publication: OwnedMediaAssetPublication | null;
-}>> {
+}> {
 	const existing = await store.getMediaAssetMetadata(input.sourceId);
 	if (existing) {
 		assertExistingVideo(existing, input);
@@ -423,12 +423,12 @@ function assertExistingAudio(
 
 function assertExistingVideo(
 	metadata: Readonly<Record<string, unknown>>,
-	input: Readonly<{
+	input: {
 		readonly sourceId: string;
 		readonly mimeType: string;
 		readonly material: FramescaperCaptureEncodedMaterial;
 		readonly fingerprint: Readonly<Record<string, unknown>>;
-	}>,
+	},
 ) {
 	if (metadata.sourceId !== input.sourceId || metadata.mimeType !== input.mimeType
 		|| metadata.size !== input.material.byteLength || metadata.sha256 !== input.material.sha256

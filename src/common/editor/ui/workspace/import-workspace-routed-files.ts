@@ -16,13 +16,13 @@ import { thrownValueMessage } from '../../../foundation/thrown-value-message.ts'
 interface RoutedImportController {
 	readonly project?: Readonly<{ id?: unknown; sampleRate?: unknown }> | null;
 	captureProjectGeneration?(projectId: string | null): EditorProjectToken;
-	readonly actions: Readonly<{
+	readonly actions: {
 		readonly project: Readonly<{
 			importFiles(files: readonly File[], options: Readonly<Record<string, unknown>>): PromiseLike<unknown> | unknown;
 			openInterchange?(file: File, options: Readonly<{ mediaFiles: readonly File[] }>): RoutedInterchangeResult | PromiseLike<RoutedInterchangeResult>;
 		}>;
 		readonly labels: Readonly<{ importFile(file: File): PromiseLike<unknown> | unknown }>;
-	}>;
+	};
 }
 
 type RoutedInterchangeResult = Readonly<{ companionFiles?: readonly File[]; cancelled?: boolean }> | null | undefined;

@@ -28,20 +28,20 @@ export interface ViewStateServiceState extends Pick<ControllerTransportState,
 	visibleTrackHeights: Record<string, number>;
 	sampleEditMode: unknown;
 	readonly recorder: unknown;
-	readonly recordingPreviews: readonly Readonly<{
+	readonly recordingPreviews: readonly {
 		readonly startFrame: number;
 		readonly frames: number;
 		readonly timelineMode?: 'continuous' | 'compacted';
-	}>[];
+	}[];
 }
 
 export interface ViewStateServiceRuntime<Project extends ViewStateProject = ViewStateProject> {
 	readonly MAX_PIXELS_PER_SECOND: number;
 	readonly commit: (
-		command: Readonly<{ readonly type: 'batch'; readonly commands: readonly unknown[] }>,
-		selection?: Readonly<{ readonly selectTrackId?: string | null }>,
+		command: { readonly type: 'batch'; readonly commands: readonly unknown[] },
+		selection?: { readonly selectTrackId?: string | null },
 	) => unknown;
-	readonly copy: Readonly<{ readonly trackNotFound: string }>;
+	readonly copy: { readonly trackNotFound: string };
 	readonly editingBlocked: () => boolean;
 	readonly editorTimelineDurationFrames: (project: Project | null, sampleRate: number) => number;
 	readonly findTrack: (project: Project | null, trackId: unknown) => ViewStateTrack | null | undefined;

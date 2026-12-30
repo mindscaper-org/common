@@ -224,14 +224,14 @@ export function planFramescaperCapturePublication(
 
 function normalizeStreams(
 	value: readonly FramescaperCaptureDurableStream[],
-	context: Readonly<{
+	context: {
 		readonly sessionId: string;
 		readonly manifestSha256: string;
 		readonly recoveryProvenance: FramescaperCaptureRecoveryProvenance;
 		readonly recordStartFrame: number;
 		readonly projectSampleRate: number;
 		readonly sequence: FramescaperCapturePublicationSequence;
-	}>,
+	},
 ): readonly NormalizedStream[] {
 	if (!Array.isArray(value) || value.length < 1 || value.length > ROLE_ORDER.length) {
 		throw new RangeError('Capture publication requires one through four streams.');
@@ -383,7 +383,7 @@ function planExactLinks(
 
 function createClip(
 	stream: NormalizedStream,
-	options: Readonly<{
+	options: {
 		readonly id: string;
 		readonly sequence: FramescaperCapturePublicationSequence;
 		readonly timelineStartFrame: number;
@@ -391,7 +391,7 @@ function createClip(
 		readonly avLinkId: string | null;
 		readonly binItemId: string | null;
 		readonly forProjectBin: boolean;
-	}>,
+	},
 ): CommandObject {
 	const common = {
 		kind: sourceKind(stream.source),

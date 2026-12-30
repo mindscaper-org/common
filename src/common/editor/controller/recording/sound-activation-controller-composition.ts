@@ -7,9 +7,9 @@ import {
 } from './sound-activation-policy-service.ts';
 
 interface SoundActivationControllerState extends SoundActivationPolicyRecordingState {
-	readonly preferences: Readonly<{
-		readonly recording: Readonly<{ readonly soundActivation: unknown }>;
-	}>;
+	readonly preferences: {
+		readonly recording: { readonly soundActivation: unknown };
+	};
 }
 
 type PreferenceUpdate = (

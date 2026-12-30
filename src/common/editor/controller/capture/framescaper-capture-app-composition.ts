@@ -164,11 +164,11 @@ export interface FramescaperCaptureAppComposition {
 
 type CaptureVideoProbe = (
 	body: Blob,
-	context: Readonly<{
+	context: {
 		readonly manifest: FramescaperCaptureSessionManifestV1;
 		readonly stream: FramescaperCaptureSessionManifestV1['streams'][number];
 		readonly signal: AbortSignal | null;
-	}>,
+	},
 ) => PromiseLike<FramescaperCaptureVideoProbeResult> | FramescaperCaptureVideoProbeResult;
 
 const UNAVAILABLE_START_ADMISSION = Object.freeze({
@@ -348,10 +348,10 @@ export function createFramescaperCaptureAppComposition(
 }
 
 /** Bind exact timing probes to the canonical capture video-asset contract. */
-export function createFramescaperCaptureVideoProbe(options: Readonly<{
+export function createFramescaperCaptureVideoProbe(options: {
 	readonly helperTimingProbe?: VideoTimingProbePort | null;
 	readonly ffmpeg?: Readonly<{ probeVideoTiming?: VideoTimingProbePort['probe'] }> | null;
-}>): CaptureVideoProbe | null {
+}): CaptureVideoProbe | null {
 	const probes = [
 		options.helperTimingProbe ?? null,
 		createFfmpegVideoTimingProbe(options.ffmpeg ?? {}),

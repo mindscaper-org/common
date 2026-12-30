@@ -42,11 +42,11 @@ interface SoundActivationSettingsProps {
 	readonly readOnly: boolean;
 	readonly soundActivation: SoundActivationPolicySnapshot;
 	readonly copy: SoundActivationPreferencesCopy;
-	readonly controller: Readonly<{
-		readonly actions: Readonly<{
-			readonly recording: Readonly<{ readonly soundActivation: SoundActivationActions }>;
-		}>;
-	}>;
+	readonly controller: {
+		readonly actions: {
+			readonly recording: { readonly soundActivation: SoundActivationActions };
+		};
+	};
 	run(operation: () => unknown): unknown;
 }
 

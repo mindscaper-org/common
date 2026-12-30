@@ -15,13 +15,13 @@ import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts'
 
 export default function FramescaperNativeProjectActionPanel({
 	copy, surface, projectActions, title, sequenceRate,
-}: Readonly<{
+}: {
 	readonly copy: FramescaperNativeServicesCopy;
 	readonly surface: FramescaperNativeProjectActionSurface;
 	readonly projectActions: FramescaperNativeProjectActionRuntime;
 	readonly title: string;
 	readonly sequenceRate?: NativeMediaImageSequenceRateV1;
-}>) {
+}) {
 	const [status, setStatus] = useState<'ready' | 'working' | 'complete'>('ready');
 	const [error, setError] = usePresentationFeedback(copy);
 	const run = (request?: unknown) => {
@@ -150,14 +150,14 @@ const LEGACY_VIDEO_LABELS = {
 
 function RationalRateFields({
 	copy, prefix, num, den, setNum, setDen,
-}: Readonly<{
+}: {
 	readonly copy: FramescaperNativeServicesCopy;
 	readonly prefix: 'image-sequence' | 'render';
 	readonly num: string;
 	readonly den: string;
 	readonly setNum: (value: string) => void;
 	readonly setDen: (value: string) => void;
-}>) {
+}) {
 	return <div className="kw-audio-editor-dialog__grid">
 		<label><EditorControlLabel>{copy.frameRateNumerator}</EditorControlLabel><br />
 			<input type="number" min="1" max="1000000" step="1" required value={num}

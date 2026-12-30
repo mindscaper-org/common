@@ -156,7 +156,7 @@ export interface ProjectSwitchServiceRuntime<
 		name: string;
 		armed: true;
 		height: 300;
-	}>, sampleRate: number) => Readonly<{ readonly track: Project['tracks'][number] }>;
+	}>, sampleRate: number) => { readonly track: Project['tracks'][number] };
 	readonly createHistory: (project: Project | Input) => History;
 	readonly executeCommand: (history: History, command: unknown) => History;
 	readonly loadProject: (value: unknown) => Readonly<{
@@ -197,17 +197,17 @@ export interface ProjectSwitchServiceRuntime<
 	readonly revokeOutputUrl: (url: string) => void;
 	readonly revokeVideoVisuals: () => PromiseLike<void> | void;
 	readonly clearWaveformPcmWindows: () => void;
-	readonly loadProjectSources: (project: Project, options?: Readonly<{
+	readonly loadProjectSources: (project: Project, options?: {
 		readonly excludedAudioSourceIds?: readonly string[];
 		readonly onlyRequiredAudioSources?: boolean;
 		readonly requiredAudioSourceIds?: readonly string[];
 		readonly requiredVideoSourceIds?: readonly string[];
 		readonly signal?: AbortSignal;
-	}>) => PromiseLike<ReadonlyMap<string, Buffer>> | ReadonlyMap<string, Buffer>;
-	readonly prepareRequiredProjectSources: (project: Project, options: Readonly<{
+	}) => PromiseLike<ReadonlyMap<string, Buffer>> | ReadonlyMap<string, Buffer>;
+	readonly prepareRequiredProjectSources: (project: Project, options: {
 		readonly requiredAudioSourceIds: readonly string[];
 		readonly signal?: AbortSignal;
-	}>) => PromiseLike<PreparedRequiredProjectSources<Buffer>> | PreparedRequiredProjectSources<Buffer>;
+	}) => PromiseLike<PreparedRequiredProjectSources<Buffer>> | PreparedRequiredProjectSources<Buffer>;
 	readonly retainLiveClipIds: () => void;
 	readonly evictUnreferencedSourceCaches: () => void;
 	readonly loadEngineProject: (

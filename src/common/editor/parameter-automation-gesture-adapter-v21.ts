@@ -12,7 +12,7 @@ import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 export interface ParameterAutomationGestureContextV21 {
 	readonly runtime?: Readonly<TrackAutomationRuntime> | null;
 	readonly target?: TrackAutomationTargetV21 | null;
-	readonly project?: Readonly<{ readonly automationLanes?: readonly unknown[] }> | null;
+	readonly project?: { readonly automationLanes?: readonly unknown[] } | null;
 	readonly address: ParameterAddress;
 }
 

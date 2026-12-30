@@ -113,11 +113,11 @@ export interface LocalAssistanceSelectedVideoAuthority {
 	readonly sequence: DataRecord;
 	readonly sourceStartFrame: number;
 	readonly sourceEndFrame: number;
-	readonly timingAuthority: Readonly<{
+	readonly timingAuthority: {
 		readonly schemaVersion: 1;
 		readonly sourceTiming: 'cfr' | 'vfr';
 		readonly mapping: 'uniform-wall-clock' | 'forward-retime-v2';
-	}>;
+	};
 	readonly fence: AssistanceSelectionFence;
 }
 
@@ -133,33 +133,33 @@ interface LocalAssistanceSelectedVideoShotPrepared {
 	readonly operation: 'shot-detection';
 	readonly shotDetectionMode: LocalAssistanceShotDetectionMode;
 	readonly selectionFence: AssistanceSelectionFence;
-	readonly inputs: readonly Readonly<{
+	readonly inputs: readonly {
 		readonly role: 'video' | 'frame-pack';
 		readonly mediaType: string;
 		readonly bytes: Blob;
-	}>[];
-	readonly outputs: readonly Readonly<{
+	}[];
+	readonly outputs: readonly {
 		readonly role: 'shot-boundaries';
 		readonly mediaType: typeof SHOT_BOUNDARIES_MEDIA_TYPE;
 		readonly maximumByteLength: number;
-	}>[];
+	}[];
 }
 
 export type LocalAssistanceSelectedVideoPrepared = LocalAssistanceSelectedVideoShotPrepared
-	| (Readonly<{
+	| ({
 		readonly sourceId: string;
 		readonly operation: LocalAssistanceSelectedVideoModelOperation;
 		readonly shotDetectionMode?: never;
 		readonly selectionFence: AssistanceSelectionFence;
-	}> & LocalAssistanceSelectedVideoModelFramePackPrepared);
+	} & LocalAssistanceSelectedVideoModelFramePackPrepared);
 
 export interface LocalAssistanceSelectedVideoPreparation {
-	listSelectedMedia(): Promise<Readonly<{ readonly sources: readonly Readonly<{
+	listSelectedMedia(): Promise<{ readonly sources: readonly {
 		readonly sourceId: string;
 		readonly label: string;
 		readonly mediaKind: 'video';
 		readonly operations: typeof SELECTED_VIDEO_OPERATIONS;
-	}>[] }>>;
+	}[] }>;
 	prepareSelectedMedia(request: LocalAssistanceSelectedVideoPreparationRequest):
 		Promise<LocalAssistanceSelectedVideoPrepared>;
 }
@@ -284,11 +284,11 @@ async function accurateFramePackInputs(
 	signal: AbortSignal,
 	maximumInputBytes: number,
 	assertCurrent: () => void,
-): Promise<readonly Readonly<{
+): Promise<readonly {
 	readonly role: 'frame-pack';
 	readonly mediaType: typeof LOCAL_ASSISTANCE_FRAME_PACK_MEDIA_TYPE;
 	readonly bytes: Blob;
-}>[]> {
+}[]> {
 	const state = SELECTED_VIDEO_AUTHORITY_STATES.get(selected);
 	if (!state) throw new TypeError('Accurate Mark Cuts lost its authenticated timing binding.');
 	const create = dependencies.createAccurateFramePacks

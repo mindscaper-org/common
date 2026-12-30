@@ -129,13 +129,13 @@ export function fingerprintSoundscaperDeliveryPlanV1(value: unknown): NativeMedi
 	}
 }
 
-export function createSoundscaperDeliveryDescriptionV1(input: Readonly<{
+export function createSoundscaperDeliveryDescriptionV1(input: {
 	readonly label: string;
 	readonly projectIdentity: SoundscaperDeliveryProjectIdentityV1;
 	readonly plan: unknown;
 	readonly destinationGrantId: string;
 	readonly recoveryClass?: 'atomic-restart';
-}>): SoundscaperDeliveryDescriptionV1 {
+}): SoundscaperDeliveryDescriptionV1 {
 	if (input?.recoveryClass !== undefined && input.recoveryClass !== 'atomic-restart') {
 		throw violation('malformed', 'A Soundscaper encoded delivery can only declare atomic restart.');
 	}

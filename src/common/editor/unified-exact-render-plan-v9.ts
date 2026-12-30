@@ -65,12 +65,12 @@ export interface UnifiedExactRenderClipNode {
 	readonly sourceInFrame: number;
 	readonly sourceFrameCount: number;
 	readonly pictureState: UnifiedExactRenderClipPictureStateV1;
-	readonly sourceTimeMapping: Readonly<{
+	readonly sourceTimeMapping: {
 		readonly kind: 'video-retime-export-intent-v6';
 		readonly sourceRate: RationalRate;
 		readonly retimeMap: VideoRetimeCurveV16 | null;
 		readonly intent: VideoRetimeExportIntentV6;
-	}>;
+	};
 }
 
 export interface UnifiedExactRenderTrackAuthorityV1 {
@@ -87,12 +87,12 @@ export interface UnifiedExactRenderTrackIndexV1 {
 
 export interface UnifiedExactRenderClipPictureStateV1 {
 	readonly composition: VideoClipComposition;
-	readonly videoEffects: readonly Readonly<{
+	readonly videoEffects: readonly {
 		readonly id: string;
 		readonly type: string;
 		readonly enabled: boolean;
 		readonly params: Readonly<Record<string, number>>;
-	}>[];
+	}[];
 	readonly videoKeyframes: VideoKeyframeCurves;
 }
 
@@ -135,10 +135,10 @@ const MAXIMUM_TRACKS = 4_096;
 
 export function normalizeUnifiedExactRenderTracks(
 	value: unknown,
-): Readonly<{
+): {
 	readonly tracks: readonly UnifiedExactRenderTrackAuthorityV1[];
 	readonly index: UnifiedExactRenderTrackIndexV1;
-}> {
+} {
 	const candidates = readClosedDomainArray(value, 'unified render tracks', 0, MAXIMUM_TRACKS);
 	const byId = new Map<string, UnifiedExactRenderTrackAuthorityV1>();
 	const orders = new Set<number>();
@@ -166,7 +166,7 @@ export function normalizeUnifiedExactRenderTracks(
 
 export function normalizeUnifiedExactRenderSources(
 	value: unknown,
-): Readonly<{ readonly sources: readonly UnifiedExactRenderPlanSource[]; readonly index: UnifiedExactRenderSourceIndex }> {
+): { readonly sources: readonly UnifiedExactRenderPlanSource[]; readonly index: UnifiedExactRenderSourceIndex } {
 	const candidates = readClosedDomainArray(value, 'unified render sources', 0, MAXIMUM_SOURCES);
 	const byNodeId = new Map<string, UnifiedExactRenderPlanSource>();
 	const bySourceId = new Map<string, UnifiedExactRenderPlanSource>();

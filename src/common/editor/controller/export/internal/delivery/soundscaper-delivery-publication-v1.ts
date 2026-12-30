@@ -35,12 +35,12 @@ export interface SoundscaperDeliveryPublicationFenceV1 {
 	readonly authority: SoundscaperDeliveryCurrentAuthorityV1;
 	readonly destinationGrantId: string;
 	readonly fileName: string;
-	commit(request: Readonly<{
+	commit(request: {
 		readonly description: SoundscaperDeliveryDescriptionV1;
 		readonly result: SoundscaperDeliveryResultV1;
 		readonly destination: SoundscaperDeliveryDestinationV1;
 		readonly signal: AbortSignal;
-	}>): PromiseLike<void> | void;
+	}): PromiseLike<void> | void;
 }
 
 export function validateSoundscaperDeliveryDestinationV1(

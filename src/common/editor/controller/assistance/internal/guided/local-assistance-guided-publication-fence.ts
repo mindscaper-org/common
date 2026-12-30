@@ -24,12 +24,12 @@ import { sameJsonRepresentation } from '../../../../../foundation/json-represent
 
 interface SelectedPublicationAuthorityPort {
 	listSelectedMedia(): Promise<unknown>;
-	prepareSelectedMedia(request: Readonly<{
+	prepareSelectedMedia(request: {
 		readonly sourceId: string;
 		readonly operation: 'voice-activity-detection' | 'shot-detection';
 		readonly shotDetectionMode?: 'fast' | 'accurate';
 		readonly signal: AbortSignal;
-	}>): Promise<unknown>;
+	}): Promise<unknown>;
 }
 
 export interface LocalAssistanceGuidedPublicationFenceDependencies {
@@ -199,10 +199,10 @@ function transcriptSourceIds(project: Record<string, unknown>, digest: string) {
 	return result;
 }
 
-function inventorySources(value: unknown): readonly Readonly<{
+function inventorySources(value: unknown): readonly {
 	readonly sourceId: string;
 	readonly mediaKind: string;
-}>[] {
+}[] {
 	const row = dataRecord(value, 'current selected-media inventory');
 	if (!Array.isArray(row.sources) || row.sources.length > 64) {
 		throw new RangeError('The current selected-media inventory exceeds its bound.');

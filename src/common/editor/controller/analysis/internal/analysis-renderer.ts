@@ -25,7 +25,7 @@ export interface AnalysisRenderProject extends Readonly<Record<string, unknown>>
 	readonly sources?: AnalysisSourceInventory['sources'];
 	readonly sampleRate?: number;
 	readonly master: unknown;
-	readonly automationLanes?: readonly Readonly<{ readonly address: ParameterAddress }>[];
+	readonly automationLanes?: readonly { readonly address: ParameterAddress }[];
 	readonly mixer?: AnalysisRenderMixer;
 }
 

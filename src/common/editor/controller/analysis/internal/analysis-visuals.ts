@@ -1,16 +1,16 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 export interface EditorAnalysisVisuals {
-	readonly spectrum: Readonly<{
+	readonly spectrum: {
 		readonly samples: Float32Array;
 		readonly sampleRate: number;
 		readonly startFrame: number;
-	}>;
-	readonly overview: Readonly<{
+	};
+	readonly overview: {
 		readonly samples: Float32Array;
 		readonly sampleRate: number;
 		readonly step: number;
-	}>;
+	};
 }
 
 export function createEditorAnalysisVisuals(

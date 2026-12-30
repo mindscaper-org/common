@@ -28,10 +28,10 @@ import { nativeQueueRecordRequiresRendererCarrier } from './native-services-carr
 
 export interface PreparedNativeMediaQueueJobV3 {
 	readonly request?: NativeMediaHelperPoolJobRequest;
-	readonly execute?: (context: Readonly<{
+	readonly execute?: (context: {
 		readonly signal: AbortSignal;
 		readonly onProgress: (value: number | null) => void;
-	}>) => Promise<unknown>;
+	}) => Promise<unknown>;
 	publish(result: unknown): Promise<void>;
 	cleanup?(outcome: 'succeeded' | 'paused' | 'cancelled' | 'failed'): Promise<void>;
 }
@@ -314,7 +314,7 @@ export class FramescaperNativeMediaQueueDispatcherV3 {
 
 function executionFailureCode(error: unknown): string {
 	const code = error && typeof error === 'object'
-		? (error as Readonly<{ readonly code?: unknown }>).code : undefined;
+		? (error as { readonly code?: unknown }).code : undefined;
 	return code === 'web-core-required' ? code : 'native-helper-failed';
 }
 

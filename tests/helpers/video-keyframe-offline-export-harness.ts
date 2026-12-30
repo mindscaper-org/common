@@ -119,11 +119,11 @@ export function floatWav(frameCount: number, sampleRate = 48_000): Blob {
 	return new Blob([bytes.buffer], { type: 'audio/wav' });
 }
 
-export async function exportFixture(options_: Readonly<{
+export async function exportFixture(options_: {
 	readonly inactiveSources?: boolean;
 	readonly rotationDegrees?: 0 | 90;
 	readonly trackFolders?: boolean;
-}> = {}) {
+} = {}) {
 	const blob = new Blob([Uint8Array.of(1, 2, 3, 4)], { type: 'video/mp4' });
 	const digest = await digestMediaContent(blob);
 	const options = framescaperV20Options();

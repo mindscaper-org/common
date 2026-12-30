@@ -7,10 +7,10 @@ import { readTimelineContentScrollX, timelineDomScrollForElement } from './timel
 type WaveformRulers = Readonly<Record<string, Readonly<{ format?: WaveformRulerFormat; zoom?: number }>>>;
 const EMPTY_WAVEFORM_RULERS: WaveformRulers = Object.freeze({});
 
-export type ProjectTimelineViews = Map<string, Readonly<{
+export type ProjectTimelineViews = Map<string, {
 	readonly scroll?: Readonly<{ x: number; y: number }>;
 	readonly waveformRulers?: WaveformRulers;
-}>>;
+}>;
 
 /** Carry the visible timeline position across remounts of an open project tab. */
 export function useProjectTimelineScroll(

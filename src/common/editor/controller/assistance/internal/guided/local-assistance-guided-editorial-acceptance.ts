@@ -23,10 +23,10 @@ export interface LocalAssistanceGuidedEditorialAcceptanceRequest {
 	readonly selectedChoiceIds: readonly string[];
 }
 
-export type LocalAssistanceGuidedEditorialAcceptanceOutcome = Readonly<{
+export type LocalAssistanceGuidedEditorialAcceptanceOutcome = {
 	readonly outcome: 'accepted';
 	readonly selectedIds: readonly string[];
-}>;
+};
 
 interface ReviewedChoice {
 	readonly id: string;

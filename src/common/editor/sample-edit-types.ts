@@ -91,10 +91,10 @@ export interface SampleEditStore {
 	writeDerivedSource?(
 		sourceId: string,
 		baseSourceId: string,
-		replacementChunks: readonly Readonly<{
+		replacementChunks: readonly {
 			readonly index: number;
 			readonly channels: readonly Float32Array[];
-		}>[],
+		}[],
 		metadata: Readonly<Record<string, unknown>>,
 	): PromiseLike<Readonly<Record<string, unknown>>> | Readonly<Record<string, unknown>>;
 	writeDerivedSourceChunks?(

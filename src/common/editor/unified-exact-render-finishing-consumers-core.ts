@@ -61,18 +61,18 @@ export interface UnifiedExactRenderFinishingFrameRequestV13 {
 	readonly sourceFrame: number;
 	readonly sequenceFrame: number;
 	readonly frame: UnifiedExactRenderRgbaFrameV13;
-	readonly temporalNeighbors?: readonly Readonly<{
+	readonly temporalNeighbors?: readonly {
 		readonly sourceFrame: number;
 		readonly frame: UnifiedExactRenderRgbaFrameV13;
-	}>[];
+	}[];
 	/** Random-access source-domain provider; traversal order and caches are never frame authority. */
-	readonly resolveTemporalFrame?: (request: Readonly<{
+	readonly resolveTemporalFrame?: (request: {
 		readonly clipId: string;
 		readonly sourceFrame: number;
 		readonly width: number;
 		readonly height: number;
 		readonly signal?: AbortSignal;
-	}>) => PromiseLike<UnifiedExactRenderRgbaFrameV13 | null> | UnifiedExactRenderRgbaFrameV13 | null;
+	}) => PromiseLike<UnifiedExactRenderRgbaFrameV13 | null> | UnifiedExactRenderRgbaFrameV13 | null;
 	readonly analysisBodies?: ReadonlyMap<string, Uint8Array<ArrayBuffer> | VideoMotionAnalysisBodyV1>;
 	readonly lutBodies?: ReadonlyMap<string, ParsedCubeLutV1>;
 	readonly accelerator?: VideoMotionWebGl2AcceleratorV1;
@@ -246,10 +246,10 @@ async function spatialDenoise(
 async function temporalDenoise(
 	frame: UnifiedExactRenderRgbaFrameV13,
 	sourceFrame: number,
-	neighborsValue: readonly Readonly<{
+	neighborsValue: readonly {
 		readonly sourceFrame: number;
 		readonly frame: UnifiedExactRenderRgbaFrameV13;
-	}>[],
+	}[],
 	body: VideoMotionAnalysisBodyV1,
 	radius: number,
 	strength: number,
@@ -296,10 +296,10 @@ async function exactTemporalNeighbors(
 	sourceFrame: number,
 	radius: number,
 	body: VideoMotionAnalysisBodyV1,
-): Promise<readonly Readonly<{
+): Promise<readonly {
 	readonly sourceFrame: number;
 	readonly frame: UnifiedExactRenderRgbaFrameV13;
-}>[]> {
+}[]> {
 	const ordinals: number[] = [];
 	for (let ordinal = Math.max(body.startFrame, sourceFrame - radius);
 		ordinal <= Math.min(body.endFrame - 1, sourceFrame + radius); ordinal += 1) {
@@ -311,10 +311,10 @@ async function exactTemporalNeighbors(
 		if (supplied.has(ordinal)) throw new RangeError(`V13 temporal neighbor ${ordinal} is duplicated.`);
 		supplied.set(ordinal, rgbaFrame(neighbor.frame, 'V13 temporal neighbor frame'));
 	}
-	const resolved: Array<Readonly<{
+	const resolved: Array<{
 		readonly sourceFrame: number;
 		readonly frame: UnifiedExactRenderRgbaFrameV13;
-	}>> = [];
+	}> = [];
 	for (const ordinal of ordinals) {
 		throwIfAborted(request.signal);
 		const candidate = request.resolveTemporalFrame

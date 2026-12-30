@@ -46,7 +46,7 @@ const UTF8 = new TextEncoder();
 type DataRecord = Readonly<Record<string, unknown>>;
 
 export interface LocalAssistanceBeatAuthority {
-	readonly project: Readonly<{
+	readonly project: {
 		readonly id: string;
 		readonly schemaFamily: AssistanceSelectionFence['schemaFamily'];
 		readonly schemaVersion: number;
@@ -54,7 +54,7 @@ export interface LocalAssistanceBeatAuthority {
 		readonly sampleRate: number;
 		readonly tracks: readonly DataRecord[];
 		readonly tempoMap: unknown;
-	}>;
+	};
 	readonly startFrame: number;
 	readonly endFrame: number;
 	readonly sourceStartFrame: number;

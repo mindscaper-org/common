@@ -78,11 +78,11 @@ export interface FramescaperNativeProjectMediaAuthorityOptions {
 		materializeBody(body: unknown, destination: string, signal?: AbortSignal): Promise<unknown>;
 	}>;
 	readonly watch: Readonly<{
-		projectState(projectId: string): Readonly<{
+		projectState(projectId: string): {
 			readonly schemaFamily: 'framescaper'; readonly schemaVersion: 1;
 			readonly open: boolean; readonly writable: boolean;
 			readonly binId: typeof FRAMESCAPER_PROJECT_WATCH_BIN_ID;
-		}>;
+		};
 	}>;
 	readonly runtime: FramescaperNativeMediaV14RuntimePort;
 	readonly renderInputs: Pick<
@@ -101,7 +101,7 @@ export interface FramescaperNativeProjectMediaAuthorityOptions {
 	readonly recordProxyOutput?: (
 		record: NativeQueueRecordV3,
 		root: FramescaperNativeRootGrant,
-		receipt: Readonly<{ readonly planFingerprint: string; readonly byteLength: number; readonly sha256: string }>,
+		receipt: { readonly planFingerprint: string; readonly byteLength: number; readonly sha256: string },
 		identity: FramescaperNativePublishedFileIdentity | undefined,
 	) => void;
 }
@@ -290,10 +290,10 @@ export class FramescaperNativeProjectMediaAuthority {
 			throw error;
 		}
 		return Object.freeze({
-			execute: async ({ signal, onProgress }: Readonly<{
+			execute: async ({ signal, onProgress }: {
 				readonly signal: AbortSignal;
 				readonly onProgress: (value: number | null) => void;
-			}>) => proxy ? this.#executeProxy(
+			}) => proxy ? this.#executeProxy(
 				envelope, loaded, proxyRecipeValue!, destination, signal, onProgress,
 			) : executeNativeMediaPlanV14({
 				jobId: record.jobId, envelope, backendPlan,

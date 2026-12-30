@@ -107,11 +107,11 @@ export function createAssistanceOnnxEnhancementSeparationWorkerAdapterV1(
 
 function exactWorkerOptions(
 	value: AssistanceOnnxEnhancementSeparationWorkerOptionsV1,
-): Readonly<{
+): {
 	readonly waveStorage: AssistanceFloat32WaveStorageV1;
 	readonly deepFilterChunkFrames: number;
 	readonly deepFilterContextFrames: number;
-}> {
+} {
 	if (!isNonArrayObject(value)
 		|| Object.keys(value).some((key) => ![
 			'waveStorage', 'deepFilterChunkFrames', 'deepFilterContextFrames',
@@ -143,11 +143,11 @@ function exactWorkerOptions(
 async function executeDeepFilterNet3(
 	context: AssistanceRuntimeFamilyWorkerExecutionContext,
 	loadRuntime: RuntimeLoader,
-	options: Readonly<{
+	options: {
 		readonly waveStorage: AssistanceFloat32WaveStorageV1;
 		readonly deepFilterChunkFrames: number;
 		readonly deepFilterContextFrames: number;
-	}>,
+	},
 ): Promise<AssistanceRuntimeFamilyJobResultV1> {
 	assertRuntimeJob(context, 'speech-enhancement');
 	assertSettings(context, 'speech-enhancement', ['enhanced-audio']);

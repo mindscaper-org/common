@@ -85,7 +85,7 @@ export interface RecordingFinalizationCommonRuntime {
 	readonly commitBatch: (
 		project: RecordingProject,
 		commands: readonly unknown[],
-		selection: Readonly<{ readonly selectTrackId?: string; readonly selectClipId?: string }>,
+		selection: { readonly selectTrackId?: string; readonly selectClipId?: string },
 	) => void;
 	readonly setStatusDone: () => void;
 	readonly deactivateSource: (sourceId: string) => PromiseLike<void> | void;

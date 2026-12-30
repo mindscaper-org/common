@@ -22,10 +22,10 @@ import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 const TARGETS = new Set<string>(DESKTOP_CODEC_TARGETS);
 
-export function createBundledDesktopAudioCodecRuntime(options: Readonly<{
+export function createBundledDesktopAudioCodecRuntime(options: {
 	readonly target: DesktopCodecTarget;
 	readonly runtimes: readonly DesktopAudioCodecProviderRuntime[];
-}>): DesktopAudioCodecProviderRuntime {
+}): DesktopAudioCodecProviderRuntime {
 	const target = desktopTarget(options?.target);
 	const runtimes = runtimeList(options?.runtimes, target);
 	const provider = createBundledAudioCodecCompositeProvider({
@@ -37,10 +37,10 @@ export function createBundledDesktopAudioCodecRuntime(options: Readonly<{
 		provider,
 		async selectRequestRuntime(
 			request: DesktopAudioCodecRequest,
-			executionOptions: Readonly<{
+			executionOptions: {
 				readonly operation: DesktopCodecOperation;
 				readonly signal?: AbortSignal;
-			}>,
+			},
 		): Promise<DesktopAudioCodecProviderRuntime | null> {
 			for (const runtime of runtimes) {
 				const tuple = await runtime.provider.preflight(
@@ -57,10 +57,10 @@ export function createBundledDesktopAudioCodecRuntime(options: Readonly<{
 		},
 		async preflightRequest(
 			request: DesktopAudioCodecRequest,
-			executionOptions: Readonly<{
+			executionOptions: {
 				readonly operation: DesktopCodecOperation;
 				readonly signal?: AbortSignal;
-			}>,
+			},
 		): Promise<DesktopCodecPreflightResult> {
 			let exactFallback: DesktopCodecPreflightResult | null = null;
 			for (const runtime of runtimes) {
@@ -81,10 +81,10 @@ export function createBundledDesktopAudioCodecRuntime(options: Readonly<{
 		},
 		async execute(
 			request: DesktopAudioCodecRequest,
-			executionOptions: Readonly<{
+			executionOptions: {
 				readonly operation: DesktopCodecOperation;
 				readonly signal?: AbortSignal;
-			}>,
+			},
 		): Promise<unknown> {
 			for (const runtime of runtimes) {
 				const preflight = await runtime.provider.preflight(

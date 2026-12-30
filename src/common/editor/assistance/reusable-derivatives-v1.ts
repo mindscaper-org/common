@@ -58,7 +58,7 @@ export function createAssistanceReframeStateDerivativesV1(
 	terminalValue: AssistanceOwnedReframePathV1,
 	trackedValue: unknown,
 	saliencyValue: unknown,
-): Readonly<{ readonly tracker: Uint8Array; readonly saliency: Uint8Array }> {
+): { readonly tracker: Uint8Array; readonly saliency: Uint8Array } {
 	const workflow = validateAssistanceWorkflow(workflowValue);
 	if (workflow.workflowId !== 'reframe') {
 		throw new RangeError('Only Guided Reframe produces reusable tracker and saliency state.');

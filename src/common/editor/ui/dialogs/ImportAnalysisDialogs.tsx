@@ -24,12 +24,12 @@ import EditorControlLabel from '../EditorControlLabel.tsx';
 
 interface DialogController {
 	readonly project: RegularIntervalDialogProject | null;
-	readonly actions: Readonly<{
+	readonly actions: {
 		readonly project: Readonly<{ importFiles(files: readonly File[], options?: Readonly<{
 			signal: AbortSignal; sourceProvenance?: SourceProvenanceV1; fileIndexOffset?: number;
 		}>): unknown }>;
 		readonly timelineAnnotations: Readonly<{ regularInterval(options: RegularIntervalAnnotationOptions): unknown }>;
-	}>;
+	};
 }
 
 interface CommonProps {

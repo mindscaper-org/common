@@ -96,13 +96,13 @@ function offlineStemPlan(
 	return createExportPlan(projectFixture(), {
 		mode: 'stems', format, includeTail: false, livePcmBytes: 0,
 		channelMapping: 'mono', date: '2026-08-02', ...options,
-	}) as ReturnType<typeof createExportPlan> & Readonly<{
+	}) as ReturnType<typeof createExportPlan> & {
 		readonly encoding: Readonly<Record<string, unknown>> & {
 			readonly channelMapping: unknown;
 			readonly inputChannelCount: number;
 		};
 		readonly mimeType: string;
-	}>;
+	};
 }
 
 function projectFixture() {

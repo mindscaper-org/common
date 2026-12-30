@@ -220,14 +220,14 @@ test('external execution uses one immutable admission snapshot and the fixed pat
 	let current: ExternalFfmpegRuntimeAdmission | null = first;
 	let admissionReads = 0;
 	const executablePaths: string[] = [];
-	const observations: Array<Readonly<{ readonly receipt: {
+	const observations: Array<{ readonly receipt: {
 		readonly provider: {
 			readonly id: string;
 			readonly implementation: string;
 			readonly version: string;
 		};
 		readonly capabilityGeneration: string;
-	} }>> = [];
+	} }> = [];
 	let capturedRunnerOptions: ExternalFfmpegAudioOperationRunnerOptions<DesktopAudioCodecRequest> | null = null;
 	const service = createDesktopAudioCodecRuntimeComposition({
 		target: 'mac-arm64', scratchRoot: SCRATCH,
@@ -307,9 +307,9 @@ test('external receipt generation changes with the admitted executable identity'
 test('external decode preserves float-WAV source geometry without resampling or remixing', async () => {
 	const pcm = new Uint8Array(Float32Array.of(0.25, -0.5, 0.75).buffer);
 	const wave = floatWave(44_100, 1, pcm);
-	const observations: Array<Readonly<{ readonly receipt: {
+	const observations: Array<{ readonly receipt: {
 		readonly operation: { readonly sampleRate: number | null; readonly channelCount: number | null };
-	} }>> = [];
+	} }> = [];
 	const service = createDesktopAudioCodecRuntimeComposition({
 		target: 'linux-x64', scratchRoot: SCRATCH,
 		externalFfmpegPreferences: preferences(() => opusAdmission('/tools/ffmpeg')),
@@ -400,10 +400,10 @@ for (const [runnerReason, brokerReason] of [
 	test(`runner ${runnerReason} maps to terminal broker ${brokerReason}`, async () => {
 		let observations = 0;
 		const admission = opusAdmission('/tools/ffmpeg');
-		const invalidations: Array<Readonly<{
+		const invalidations: Array<{
 			readonly admission: ExternalFfmpegRuntimeAdmission;
 			readonly reason: 'identity-changed' | 'executable-unavailable';
-		}>> = [];
+		}> = [];
 		const service = createDesktopAudioCodecRuntimeComposition({
 			target: 'linux-x64', scratchRoot: SCRATCH,
 			externalFfmpegPreferences: preferences(() => admission, async (failed, reason) => {
@@ -499,7 +499,7 @@ function decodeRequest(format: 'opus'): DesktopAudioCodecRequest {
 	};
 }
 
-function executionOptions(): Readonly<{ readonly signal: AbortSignal }> {
+function executionOptions(): { readonly signal: AbortSignal } {
 	return { signal: new AbortController().signal };
 }
 

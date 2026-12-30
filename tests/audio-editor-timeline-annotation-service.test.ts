@@ -346,18 +346,18 @@ type TestProject = ReturnType<typeof createCurrentAudioEditorProject>;
 
 interface ServiceFixtureOptions {
 	readonly annotations?: readonly TimelineAnnotationV11[];
-	readonly selection?: Readonly<{
+	readonly selection?: {
 		readonly startFrame: number;
 		readonly endFrame: number;
 		readonly trackIds?: readonly string[];
 		readonly clipIds?: readonly string[];
 		readonly annotationIds?: readonly string[];
-		readonly frequencyRange?: Readonly<{
+		readonly frequencyRange?: {
 			readonly minimumFrequency: number;
 			readonly maximumFrequency: number;
-		}> | null;
-	}>;
-	readonly sequences?: readonly Readonly<{ readonly id: string }>[];
+		} | null;
+	};
+	readonly sequences?: readonly { readonly id: string }[];
 	readonly positionFrame?: number;
 	readonly ids?: readonly string[];
 	readonly editingBlocked?: boolean;

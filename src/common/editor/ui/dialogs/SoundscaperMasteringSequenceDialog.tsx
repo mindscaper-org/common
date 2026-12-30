@@ -25,18 +25,18 @@ import { masteringRemovalFocusFallback } from './mastering-removal-focus.ts';
 
 export interface SoundscaperMasteringSequenceDialogProps {
 	readonly isOpen?: boolean;
-	readonly controller: Readonly<{
+	readonly controller: {
 		readonly presentationLocalization?: Readonly<{ publishedCopy: Readonly<Record<string, string>> }>;
-		readonly actions: Readonly<{
+		readonly actions: {
 			readonly edit: Readonly<{
 				commit(operation: MasteringSequenceDialogOperation): unknown;
 			}>;
-		}>;
-	}>;
-	readonly snapshot: AudioEditorEditBlockingSnapshot & Readonly<{
+		};
+	};
+	readonly snapshot: AudioEditorEditBlockingSnapshot & {
 		readonly project?: unknown;
 		readonly masteringSequences?: DocumentMasteringSequenceDocumentSnapshot;
-	}>;
+	};
 	readonly copy: SoundscaperMasteringSequenceCopy;
 	readonly locale?: string;
 	readonly run: (operation: () => unknown) => unknown;

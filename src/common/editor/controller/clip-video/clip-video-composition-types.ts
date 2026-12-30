@@ -54,7 +54,7 @@ export type ClipVideoCompositionCopy =
 	& VideoEffectServiceRuntime['copy']
 	& SampleEditServiceCopy
 	& Parameters<typeof generateWaveformPeaks>[1]
-	& Readonly<{ readonly rendering: string }>;
+	& { readonly rendering: string };
 
 export type ClipVideoCompositionStore =
 	& VideoSourceReprobeDependencies['store']
@@ -93,7 +93,7 @@ export interface ClipVideoCompositionDependencies {
 	readonly prepareCommittedOutput: (
 		clip: Parameters<ClipTimePitchRenderServiceDependencies['prepareCommittedOutput']>[0],
 		source: Parameters<ClipTimePitchRenderServiceDependencies['prepareCommittedOutput']>[1],
-		options: Readonly<{ readonly signal: AbortSignal; readonly onProgress: (value: number) => void }>,
+		options: { readonly signal: AbortSignal; readonly onProgress: (value: number) => void },
 	) => ReturnType<ClipTimePitchRenderServiceDependencies['prepareCommittedOutput']>;
 	readonly materializeTimePitchCacheEntry: ClipTimePitchRenderServiceDependencies['materializeEntry'];
 	readonly retireSourceChunkProvider: SampleEditServiceRuntime['retireSourceChunkProvider'];

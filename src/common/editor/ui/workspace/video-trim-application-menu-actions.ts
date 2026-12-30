@@ -8,9 +8,9 @@ import type { FrameCanonicalSlipSlideStep } from '../../frame-canonical-slip-sli
 import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 interface VideoTrimActionController {
-	getTelemetrySnapshot(): Readonly<{ readonly positionFrame?: unknown }>;
-	readonly actions: Readonly<{
-		readonly video: Readonly<{
+	getTelemetrySnapshot(): { readonly positionFrame?: unknown };
+	readonly actions: {
+		readonly video: {
 			readonly trim: Readonly<{
 				preview(request: FrameCanonicalEdgeTrimRequest): unknown;
 				commit(request: FrameCanonicalEdgeTrimRequest): unknown;
@@ -28,8 +28,8 @@ interface VideoTrimActionController {
 					commit(request: FrameCanonicalRateStretchRequest): unknown;
 				}>;
 			}>;
-		}>;
-	}>;
+		};
+	};
 }
 
 export interface VideoTrimApplicationMenuActions {

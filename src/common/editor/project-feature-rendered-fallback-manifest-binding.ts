@@ -15,26 +15,26 @@ import {
 } from './project-feature-projection-record.ts';
 
 export type ProjectFeatureRenderedFallbackManifestBinding =
-	| Readonly<{
+	| {
 		readonly featureId: string;
 		readonly requirementId: string;
 		readonly fallback: ProjectFeatureAudioMixFallback;
-	}>
-	| Readonly<{
+	}
+	| {
 		readonly featureId: string;
 		readonly requirementId: string;
 		readonly fallback: ProjectFeatureAudioTrackRenderFallback;
-	}>
-	| Readonly<{
+	}
+	| {
 		readonly featureId: string;
 		readonly requirementId: string;
 		readonly fallback: ProjectFeatureVideoRenderFallback;
-	}>
-	| Readonly<{
+	}
+	| {
 		readonly featureId: string;
 		readonly requirementId: string;
 		readonly fallback: ProjectFeatureVideoClipRenderFallback;
-	}>;
+	};
 
 /** Prove that a reported rendered fallback is still bound to its manifest entry. */
 export function assertProjectFeatureRenderedFallbackManifestBinding(

@@ -5,12 +5,12 @@ import { resolveSelectionRange } from '../../selection-range.ts';
 
 interface Project {
 	readonly tracks: readonly { readonly id: string }[];
-	readonly clips: readonly Readonly<{ readonly id: string; readonly timelineStartFrame?: number; readonly durationFrames?: number }>[];
-	readonly selection?: Readonly<{
+	readonly clips: readonly { readonly id: string; readonly timelineStartFrame?: number; readonly durationFrames?: number }[];
+	readonly selection?: {
 		readonly startFrame: number;
 		readonly endFrame: number;
 		readonly trackIds?: readonly string[];
-	}> | null;
+	} | null;
 }
 
 interface Controller {

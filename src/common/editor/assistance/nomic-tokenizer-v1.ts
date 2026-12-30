@@ -17,13 +17,13 @@ export interface AssistanceNomicTokenizerArtifactsV1 {
 }
 
 export interface AssistanceNomicTokenizerV1 extends AssistanceTokenizerV1 {
-	readonly specialTokenIds: Readonly<{
+	readonly specialTokenIds: {
 		readonly pad: 0;
 		readonly unknown: 100;
 		readonly classification: 101;
 		readonly separator: 102;
 		readonly mask: 103;
-	}>;
+	};
 	readonly embeddingDimensions: typeof ASSISTANCE_NOMIC_EMBEDDING_DIMENSIONS;
 }
 
@@ -235,10 +235,10 @@ function validateModelConfig(value: JsonObject) {
 	}
 }
 
-function splitSpecialTokens(value: string): readonly Readonly<{
+function splitSpecialTokens(value: string): readonly {
 	readonly text: string;
 	readonly special: number | null;
-}>[] {
+}[] {
 	const result: Array<{ text: string; special: number | null }> = [];
 	let start = 0;
 	while (start < value.length) {

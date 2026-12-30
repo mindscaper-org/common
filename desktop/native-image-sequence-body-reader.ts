@@ -18,7 +18,7 @@ interface FileIdentity {
 
 type Authenticate = (
 	path: string,
-) => Promise<Readonly<{ readonly digest: string; readonly length: number }>>;
+) => Promise<{ readonly digest: string; readonly length: number }>;
 
 interface BodyVerification {
 	readonly identity: FileIdentity;

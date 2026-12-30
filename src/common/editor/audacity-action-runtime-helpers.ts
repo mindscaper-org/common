@@ -10,18 +10,18 @@ interface AudacityCursorController {
 	readonly actions: {
 		readonly transport: { readonly seek: (frame: number) => unknown };
 	};
-	getTelemetrySnapshot?(): Readonly<{
+	getTelemetrySnapshot?(): {
 		readonly positionFrame?: unknown;
 		readonly transportState?: unknown;
-	}> | null;
+	} | null;
 }
 
-type AudacityProjectReader = () => Readonly<{ readonly sampleRate?: unknown }> | null | undefined;
+type AudacityProjectReader = () => { readonly sampleRate?: unknown } | null | undefined;
 type AudacitySelectionSetter = (startFrame: number, endFrame: number) => unknown;
 type AudacityNudgeTarget = (frame: number, direction: number) => number;
 
 export function audacitySelectionForAdjustment(
-	selection: Readonly<{ readonly startFrame?: unknown; readonly endFrame?: unknown }> | null | undefined,
+	selection: { readonly startFrame?: unknown; readonly endFrame?: unknown } | null | undefined,
 	positionFrame: unknown,
 ): Readonly<{ startFrame: number; endFrame: number }> {
 	const startFrame = Number(selection?.startFrame) || 0;

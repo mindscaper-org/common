@@ -6,7 +6,7 @@ import type { AudioGeneratorStore, AudioGeneratorWriter } from '../generator-ser
 import type { GeneratedSignalStream } from '../../../signal-generator-stream-client.ts';
 import { isUnsupportedNativeAudioBuffer, SHORT_SOURCE_AUDIO_BUFFER_MAX_BYTES } from '../../../source-pcm-contract.ts';
 
-export type GeneratedAudioSource = Readonly<Record<string, unknown>> & Readonly<{
+export type GeneratedAudioSource = Readonly<Record<string, unknown>> & {
 	readonly sampleRate: number;
 	readonly sampleFormat: 'float32';
 	readonly chunkFrames: number;
@@ -18,7 +18,7 @@ export type GeneratedAudioSource = Readonly<Record<string, unknown>> & Readonly<
 	readonly channelCount: number;
 	readonly originalSampleRate: number;
 	readonly provenance: ReturnType<typeof createNonImportedSourceProvenance>;
-}>;
+};
 
 interface GeneratedAudioSourcePublisherDependencies<Context> {
 	readonly store: AudioGeneratorStore;

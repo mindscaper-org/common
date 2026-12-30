@@ -18,21 +18,21 @@ import type {
 	WebVcrSnapshot,
 } from '../../web-vcr-domain.ts';
 
-export type WebVcrSessionReference = Readonly<{
+export type WebVcrSessionReference = {
 	readonly version: 1;
 	readonly sessionId: string;
 	readonly generation: number;
-}>;
+};
 export type WebVcrCaptureState = 'preparing' | 'recording' | 'finalizing' | 'recovery' | 'ready';
 export type WebVcrCaptureStateRequest = WebVcrSessionReference & Readonly<
 	| { readonly state: 'preparing'; readonly recordingToken: string }
 	| { readonly state: Exclude<WebVcrCaptureState, 'preparing'> }
 >;
-export type WebVcrHandshake = Readonly<{
+export type WebVcrHandshake = {
 	readonly version: 1;
 	readonly capability: WebVcrCapability;
 	readonly captureGrantTtlMs: number;
-}>;
+};
 export type WebVcrDispatchResult = Readonly<
 	| { readonly version: 1; readonly kind: 'snapshot'; readonly snapshot: Readonly<WebVcrSnapshot> }
 	| { readonly version: 1; readonly kind: 'data-clear-superseded'; readonly snapshot: Readonly<WebVcrSnapshot>;
@@ -43,7 +43,7 @@ export type WebVcrDispatchResult = Readonly<
 
 export interface FramescaperWebVcrBridgeV1 {
 	handshake(): PromiseLike<Readonly<WebVcrHandshake>>;
-	open(value: Readonly<{ readonly resolution: WebVcrResolution }>): PromiseLike<Readonly<WebVcrSnapshot>>;
+	open(value: { readonly resolution: WebVcrResolution }): PromiseLike<Readonly<WebVcrSnapshot>>;
 	dispatch(value: Readonly<WebVcrCommandV1>): PromiseLike<Readonly<WebVcrDispatchResult>>;
 	prepareCapture(value: WebVcrSessionReference): PromiseLike<unknown>;
 	setCaptureState(value: Readonly<WebVcrCaptureStateRequest>): PromiseLike<boolean>;
@@ -64,11 +64,11 @@ export interface FramescaperWebVcrCaptureAdapterControl {
 }
 
 export interface FramescaperWebVcrUiSnapshot {
-	readonly capability: Readonly<{ readonly status: 'checking' | 'available' | 'unavailable'; readonly reason: string | null }>;
+	readonly capability: { readonly status: 'checking' | 'available' | 'unavailable'; readonly reason: string | null };
 	readonly phase: WebVcrLifecyclePhase;
 	readonly modeActive: boolean;
-	readonly navigation: Readonly<{ readonly url: string; readonly canGoBack: boolean;
-		readonly canGoForward: boolean; readonly loading: boolean; readonly generation: number }>;
+	readonly navigation: { readonly url: string; readonly canGoBack: boolean;
+		readonly canGoForward: boolean; readonly loading: boolean; readonly generation: number };
 	readonly resolution: WebVcrResolution;
 	readonly availableResolutions: readonly WebVcrResolution[];
 	readonly autoCrop: boolean;
@@ -79,7 +79,7 @@ export interface FramescaperWebVcrUiSnapshot {
 	readonly surface: Readonly<WebVcrDimensions> | null;
 	readonly output: Readonly<WebVcrDimensions> | null;
 	readonly intrinsic: Readonly<WebVcrDimensions> | null;
-	readonly target: Readonly<{ readonly id: string; readonly generation: number }> | null;
+	readonly target: { readonly id: string; readonly generation: number } | null;
 	readonly lowerResolutionWarning: boolean;
 	readonly previewStream?: unknown;
 	readonly error: string | null;
@@ -114,8 +114,8 @@ export interface FramescaperWebVcrCaptureAuthority {
 	prepareCapture(): Promise<void>;
 	captureSurface(): Readonly<WebVcrDimensions>;
 	attachMonitor(value: Readonly<WebVcrAudioMonitor>): () => void;
-	reportDimensions(value: Readonly<{ readonly inputSize: Readonly<WebVcrDimensions>;
-		readonly outputSize: Readonly<WebVcrDimensions> }>): void;
+	reportDimensions(value: { readonly inputSize: Readonly<WebVcrDimensions>;
+		readonly outputSize: Readonly<WebVcrDimensions> }): void;
 	reportFailure(error: unknown): void;
 }
 

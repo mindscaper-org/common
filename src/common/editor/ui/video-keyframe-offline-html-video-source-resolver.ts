@@ -286,7 +286,7 @@ export function createVideoKeyframeOfflineHtmlVideoSourceResolver(
 			displayHeight: asset.displayHeight,
 			async present(
 				entryValue: Readonly<Record<string, unknown>>,
-				requestValue: Readonly<{ readonly signal: AbortSignal }>,
+				requestValue: { readonly signal: AbortSignal },
 			) {
 				assertLifecycleCurrent(lifecycle);
 				const request = sourceRequest(requestValue);

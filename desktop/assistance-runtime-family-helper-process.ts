@@ -35,11 +35,11 @@ export interface AssistanceRuntimeFamilyHelperProcessOptions {
 	) => Promise<AssistanceRuntimeFamilyDescriptor>;
 	readonly spawnWhisperWorker?: (
 		job: Parameters<ReturnType<typeof createAssistanceRuntimeFamilyThreadWorkerSpawner>>[0],
-		options: Readonly<{ readonly onProgress: (value: number) => void }>,
+		options: { readonly onProgress: (value: number) => void },
 	) => AssistanceRuntimeFamilyInnerWorker;
 	readonly spawnLlamaWorker?: (
 		job: Parameters<ReturnType<typeof createAssistanceRuntimeFamilyThreadWorkerSpawner>>[0],
-		options: Readonly<{ readonly onProgress: (value: number) => void }>,
+		options: { readonly onProgress: (value: number) => void },
 	) => AssistanceRuntimeFamilyInnerWorker;
 }
 

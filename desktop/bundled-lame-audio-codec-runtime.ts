@@ -86,14 +86,14 @@ interface LameExports {
 }
 
 interface LameCodec {
-	encode(input: Uint8Array, options: Readonly<{
+	encode(input: Uint8Array, options: {
 		readonly frameCount: number;
 		readonly channelCount: number;
 		readonly sampleRate: number;
 		readonly rateMode: number;
 		readonly rateValue: number;
 		readonly maximumOutputBytes: number;
-	}>): Uint8Array;
+	}): Uint8Array;
 }
 
 export type BundledLameRuntimeLoadOptions =
@@ -121,7 +121,7 @@ function createRuntime(
 		provider,
 		async preflightRequest(
 			requestValue: DesktopAudioCodecRequest,
-			options: Readonly<{ readonly operation: DesktopCodecOperation; readonly signal?: AbortSignal }>,
+			options: { readonly operation: DesktopCodecOperation; readonly signal?: AbortSignal },
 		): Promise<DesktopCodecPreflightResult> {
 			throwIfAborted(options?.signal);
 			let request: DesktopAudioCodecRequest;
@@ -141,7 +141,7 @@ function createRuntime(
 		},
 		async execute(
 			requestValue: DesktopAudioCodecRequest,
-			options: Readonly<{ readonly operation: DesktopCodecOperation; readonly signal?: AbortSignal }>,
+			options: { readonly operation: DesktopCodecOperation; readonly signal?: AbortSignal },
 		): Promise<DesktopAudioCodecProviderExecutionResult> {
 			let request: DesktopAudioCodecRequest;
 			try { request = normalizeDesktopAudioCodecRequest(requestValue); }
@@ -257,14 +257,14 @@ function normalizeExports(exports: WebAssembly.Exports) {
 
 function wasmCodec(exports: LameExports): LameCodec {
 	return Object.freeze({
-		encode(input: Uint8Array, options: Readonly<{
+		encode(input: Uint8Array, options: {
 			readonly frameCount: number;
 			readonly channelCount: number;
 			readonly sampleRate: number;
 			readonly rateMode: number;
 			readonly rateValue: number;
 			readonly maximumOutputBytes: number;
-		}>): Uint8Array {
+		}): Uint8Array {
 			const capacity = Math.max(options.maximumOutputBytes, MINIMUM_ENCODER_BUFFER_BYTES);
 			const inputPointer = allocate(exports, input.byteLength);
 			let outputPointer = 0;

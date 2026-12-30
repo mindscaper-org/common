@@ -37,7 +37,7 @@ export function createFramescaperNativeOpenFxFrameRuntimeNativeMedia(
 	});
 }
 
-function exactEnvelope(value: unknown): Readonly<{ readonly offer: unknown }> | null {
+function exactEnvelope(value: unknown): { readonly offer: unknown } | null {
 	if (!isNonArrayObject(value)) return null;
 	const type = Object.getOwnPropertyDescriptor(value, 'type');
 	if (!type) return null;

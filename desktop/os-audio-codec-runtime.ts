@@ -140,15 +140,15 @@ const AAC_ENCODE_TUPLE_REASON =
 const MP3_ENCODE_TUPLE_REASON =
 	'The Windows OS MP3 encoder admits only 48 kHz stereo float PCM at 192 kbps.';
 
-type RequestAdmission = Readonly<{
+type RequestAdmission = {
 	readonly disposition: 'supported';
 	readonly request: DesktopAudioCodecRequest;
-}> | Readonly<{
+} | {
 	readonly disposition: 'rejected';
-}> | Readonly<{
+} | {
 	readonly disposition: 'unsupported';
 	readonly reason: string;
-}>;
+};
 
 const FAILURE_REASON: Readonly<Record<
 	OperatingSystemAudioCodecUnavailableReason,
@@ -213,10 +213,10 @@ export async function loadOperatingSystemAudioCodecRuntime(
 		provider,
 		async preflightRequest(
 			requestValue: DesktopAudioCodecRequest,
-			executionOptions: Readonly<{
+			executionOptions: {
 				readonly operation: DesktopCodecOperation;
 				readonly signal?: AbortSignal;
-			}>,
+			},
 		): Promise<DesktopCodecPreflightResult> {
 			throwIfAborted(executionOptions?.signal);
 			const admission = requestAdmission(requestValue, executionOptions?.operation, target);
@@ -228,10 +228,10 @@ export async function loadOperatingSystemAudioCodecRuntime(
 		},
 		async execute(
 			requestValue: DesktopAudioCodecRequest,
-			executionOptions: Readonly<{
+			executionOptions: {
 				readonly operation: DesktopCodecOperation;
 				readonly signal?: AbortSignal;
-			}>,
+			},
 		): Promise<DesktopAudioCodecProviderExecutionResult> {
 			throwIfAborted(executionOptions?.signal);
 			const admission = requestAdmission(requestValue, executionOptions?.operation, target);
@@ -345,11 +345,11 @@ function sameOperation(
 	return OPERATION_FIELDS.every((field) => value[field] === expected[field]);
 }
 
-function decodedGeometry(value: unknown): Readonly<{
+function decodedGeometry(value: unknown): {
 	readonly sampleRate: number;
 	readonly channelCount: number;
 	readonly frameCount: number;
-}> | null {
+} | null {
 	if (!plainRecord(value)) return null;
 	const fields = Reflect.ownKeys(value);
 	if (fields.length !== 3 || !fields.includes('sampleRate')

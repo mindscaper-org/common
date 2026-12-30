@@ -46,10 +46,10 @@ const MAXIMUM_ASSETS = 4_094;
  */
 export function planScapeVideoProxyArchiveAssets(
 	value: unknown,
-): Readonly<{
+): {
 	readonly formatVersion: 1;
 	readonly assets: readonly Readonly<ScapeVideoProxyArchiveAssetDescriptor>[];
-}> {
+} {
 	const references = snapshotDenseArray(value);
 	const assets: Readonly<ScapeVideoProxyArchiveAssetDescriptor>[] = [];
 	const assetBySourceId = new Map<string, Readonly<ScapeVideoProxyArchiveAssetDescriptor>>();

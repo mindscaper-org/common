@@ -21,7 +21,7 @@ interface ProjectBinLinkedVideoRelinkClip {
 export interface ProjectBinLinkedVideoRelinkProject {
 	readonly id: string;
 	readonly sources: readonly ProjectBinLinkedVideoRelinkSource[];
-	readonly projectBin?: Readonly<{ readonly clips?: readonly ProjectBinLinkedVideoRelinkClip[] }>;
+	readonly projectBin?: { readonly clips?: readonly ProjectBinLinkedVideoRelinkClip[] };
 }
 
 export type VideoSource = ProjectBinLinkedVideoRelinkSource & Readonly<{ kind: 'video' }>;

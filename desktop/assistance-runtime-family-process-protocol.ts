@@ -26,25 +26,25 @@ import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 
 export type AssistanceRuntimeFamilyHostMessageV1 =
-	| Readonly<{
+	| {
 		readonly protocolVersion: typeof ASSISTANCE_RUNTIME_FAMILY_PROTOCOL_VERSION;
 		readonly type: 'initialize';
 		readonly descriptor: AssistanceRuntimeFamilyDescriptor;
-	}>
-	| Readonly<{
+	}
+	| {
 		readonly protocolVersion: typeof ASSISTANCE_RUNTIME_FAMILY_PROTOCOL_VERSION;
 		readonly type: 'job';
 		readonly request: AssistanceRuntimeFamilyJobRequestV1;
-	}>
-	| Readonly<{
+	}
+	| {
 		readonly protocolVersion: typeof ASSISTANCE_RUNTIME_FAMILY_PROTOCOL_VERSION;
 		readonly type: 'terminate-worker';
 		readonly jobId: string;
-	}>
-	| Readonly<{
+	}
+	| {
 		readonly protocolVersion: typeof ASSISTANCE_RUNTIME_FAMILY_PROTOCOL_VERSION;
 		readonly type: 'shutdown';
-	}>;
+	};
 
 export interface AssistanceRuntimeFamilyWireErrorV1 {
 	readonly name: string;
@@ -53,13 +53,13 @@ export interface AssistanceRuntimeFamilyWireErrorV1 {
 }
 
 export type AssistanceRuntimeFamilyProcessMessageV1 =
-	| Readonly<{
+	| {
 		readonly protocolVersion: typeof ASSISTANCE_RUNTIME_FAMILY_PROTOCOL_VERSION;
 		readonly type: 'ready';
 		readonly familyId: AssistanceRuntimeFamilyId;
 		readonly runtimeVersion: string;
-	}>
-	| Readonly<{
+	}
+	| {
 		readonly protocolVersion: typeof ASSISTANCE_RUNTIME_FAMILY_PROTOCOL_VERSION;
 		readonly type: 'progress';
 		readonly jobId: string;
@@ -67,30 +67,30 @@ export type AssistanceRuntimeFamilyProcessMessageV1 =
 		readonly task: AssistanceRuntimeFamilyTask;
 		readonly sequence: number;
 		readonly value: number;
-	}>
-	| Readonly<{
+	}
+	| {
 		readonly protocolVersion: typeof ASSISTANCE_RUNTIME_FAMILY_PROTOCOL_VERSION;
 		readonly type: 'result';
 		readonly jobId: string;
 		readonly familyId: AssistanceRuntimeFamilyId;
 		readonly task: AssistanceRuntimeFamilyTask;
 		readonly result: AssistanceRuntimeFamilyJobResultV1;
-	}>
-	| Readonly<{
+	}
+	| {
 		readonly protocolVersion: typeof ASSISTANCE_RUNTIME_FAMILY_PROTOCOL_VERSION;
 		readonly type: 'error';
 		readonly jobId: string;
 		readonly familyId: AssistanceRuntimeFamilyId;
 		readonly task: AssistanceRuntimeFamilyTask;
 		readonly error: AssistanceRuntimeFamilyWireErrorV1;
-	}>
-	| Readonly<{
+	}
+	| {
 		readonly protocolVersion: typeof ASSISTANCE_RUNTIME_FAMILY_PROTOCOL_VERSION;
 		readonly type: 'worker-terminated';
 		readonly jobId: string;
 		readonly familyId: AssistanceRuntimeFamilyId;
 		readonly task: AssistanceRuntimeFamilyTask;
-	}>;
+	};
 
 const SHA256 = /^[a-f\d]{64}$/u;
 const OPAQUE_ID = /^[a-f\d]{40}$/u;

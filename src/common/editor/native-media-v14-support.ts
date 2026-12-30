@@ -104,11 +104,11 @@ export function createNativeMediaV14SupportInventory(): NativeMediaV14SupportInv
  * Resolve the selected fallback chain. The wider historical backend registry
  * remains custody-only; V14 asks for exactly its OS baseline candidate.
  */
-export function resolveNativeMediaV14BackendPlan(input: Readonly<{
+export function resolveNativeMediaV14BackendPlan(input: {
 	readonly platform: NativeMediaPlatform;
 	readonly operation: NativeMediaOperation;
 	readonly snapshot: NativeMediaCapabilitySnapshotV1;
-}>): NativeMediaBackendPlanV1 {
+}): NativeMediaBackendPlanV1 {
 	const backend = NATIVE_MEDIA_V14_PLATFORM_ACCELERATION[input.platform][input.operation];
 	const plan = resolveNativeMediaBackendPlan({
 		platform: input.platform,

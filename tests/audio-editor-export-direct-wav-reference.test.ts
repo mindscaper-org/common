@@ -57,7 +57,7 @@ interface ReferencePlan extends Record<string, unknown> {
 	readonly outputBytesPerRender: number;
 	readonly outputFileBytesPerRender: number;
 	readonly outputFrames: number;
-	readonly render: Readonly<{ readonly reason: string; readonly strategy: string }>;
+	readonly render: { readonly reason: string; readonly strategy: string };
 }
 
 interface ExportState {

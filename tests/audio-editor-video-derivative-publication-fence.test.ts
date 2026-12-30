@@ -30,10 +30,10 @@ interface DerivativeStore {
 	beginMediaAssetWrite(sourceId: string, metadata: Record<string, unknown>, options: MediaAssetWriteOptions): Promise<MediaAssetWriter>;
 	loadMediaAsset(sourceId: string): Promise<BlobLike | null>;
 	close(): Promise<void>;
-	saveVideoDerivative(sourceId: string, input: Readonly<{
+	saveVideoDerivative(sourceId: string, input: {
 		readonly type: string;
 		readonly blob: Blob;
-	}>): Promise<Record<string, unknown>>;
+	}): Promise<Record<string, unknown>>;
 	loadVideoDerivative(
 		sourceId: string,
 		selector: Readonly<{ type: string }>,

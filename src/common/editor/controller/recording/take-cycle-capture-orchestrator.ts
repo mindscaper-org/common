@@ -456,12 +456,12 @@ function normalizeLane(value: TakeCycleCapturedLane): TakeCycleCapturedLane {
 	});
 }
 
-function normalizeRecoveryRequest(value: RecoverTakeCycleOnOpenRequest): Readonly<{
+function normalizeRecoveryRequest(value: RecoverTakeCycleOnOpenRequest): {
 	readonly projectId: string;
 	readonly publicationGeneration: number;
 	readonly recoveryToken: string;
 	readonly decision: TakeMediaRecoveryDecision;
-}> {
+} {
 	if (value.decision !== 'recover' && value.decision !== 'discard') {
 		throw new RangeError('Take cycle recovery decision must be recover or discard.');
 	}

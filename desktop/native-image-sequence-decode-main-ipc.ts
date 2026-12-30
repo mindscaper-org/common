@@ -6,12 +6,12 @@ import { assertFramescaperNativeImageSequenceDecodeRequest } from './native-imag
 export const FRAMESCAPER_NATIVE_IMAGE_SEQUENCE_DECODE_CHANNEL =
 	'framescaper:v1:native-services:image-sequence:decode';
 
-export function registerFramescaperNativeImageSequenceDecodeMainIpc(options: Readonly<{
+export function registerFramescaperNativeImageSequenceDecodeMainIpc(options: {
 	readonly handle: (channel: string, handler: (event: unknown, request?: unknown) => unknown) => void;
 	readonly removeHandler: (channel: string) => void;
 	readonly authorizeOwner: (event: unknown) => object | null;
 	readonly authority: Pick<FramescaperNativeImageSequenceDecodeAuthority, 'request' | 'revokeOwner'>;
-}>): Readonly<{ dispose: () => Promise<void> }> {
+}): Readonly<{ dispose: () => Promise<void> }> {
 	const owners = new Set<object>();
 	let disposed = false;
 	options.handle(FRAMESCAPER_NATIVE_IMAGE_SEQUENCE_DECODE_CHANNEL, (event, request) => {

@@ -164,7 +164,7 @@ interface EngineAudioGlobal {
 	readonly webkitAudioContext?: EngineRealtimeContextFactory;
 	readonly OfflineAudioContext?: EngineOfflineContextFactory;
 	readonly webkitOfflineAudioContext?: EngineOfflineContextFactory;
-	readonly AudioBufferSourceNode?: Readonly<{ readonly prototype?: object }>;
+	readonly AudioBufferSourceNode?: { readonly prototype?: object };
 	readonly window?: EngineAudioGlobal;
 }
 

@@ -24,7 +24,7 @@ export function testLocalModelEvidence(
 
 export function testLocalModelEvidencePin(
 	record: Readonly<Record<string, unknown>>,
-): Readonly<{ readonly id: string; readonly sha256: string }> {
+): { readonly id: string; readonly sha256: string } {
 	if (typeof record.id !== 'string') throw new TypeError('Test model evidence needs an id.');
 	return Object.freeze({ id: record.id, sha256: localModelEvidenceSha256(record) });
 }

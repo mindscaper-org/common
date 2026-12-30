@@ -59,11 +59,11 @@ interface EbuMeter {
 	snapshot(): EbuMeterSnapshot;
 }
 
-const EBU_FACTORY = createEbuR128Meter as (options: Readonly<{
+const EBU_FACTORY = createEbuR128Meter as (options: {
 	readonly sampleRate: number;
 	readonly channelCount: number;
 	readonly running: boolean;
-}>) => EbuMeter;
+}) => EbuMeter;
 const MAXIMUM_HISTORY_CAPACITY = 36_000;
 const DEFAULT_HISTORY_CAPACITY = 6_000;
 const MAXIMUM_PUSH_FRAMES = 65_536;

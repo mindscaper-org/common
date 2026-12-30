@@ -170,10 +170,10 @@ function isolatedInvocation(
 }
 
 async function prepareLaunchAuthority(invocation: NativeMediaHostInvocation, verificationDirectory: string | null,
-	outputWriteRoot: string | null): Promise<Readonly<{
+	outputWriteRoot: string | null): Promise<{
 	readonly readOnly: readonly NativeChildIsolationPathGrant[];
 	readonly writeOnly: readonly NativeChildIsolationPathGrant[];
-}>> {
+}> {
 	const readPaths = [
 		invocation.plan?.path,
 		...invocation.sources.flatMap(({ path, liveInput }) => liveInput === undefined ? [path] : []),

@@ -214,19 +214,19 @@ type LegacyNonBatchAudioEditorCommandPayloads = {
 	readonly 'source/reprobe': {
 		readonly sourceId: string;
 		readonly changes: CommandObject;
-		readonly clips?: readonly Readonly<{
+		readonly clips?: readonly {
 			readonly clipId: string;
 			readonly sourceInFrame: number;
 			readonly sourceFrameCount: number;
-		}>[];
+		}[];
 	};
 	readonly 'source/rewrite-media': {
 		readonly sourceId: string;
 		readonly changes: CommandObject;
-		readonly clips: readonly Readonly<{
+		readonly clips: readonly {
 			readonly clipId: string;
 			readonly sourceStartFrame: number;
-		}>[];
+		}[];
 	};
 	readonly 'source/process-audio': {
 		readonly sourceId: string;
@@ -329,7 +329,7 @@ type LegacyNonBatchAudioEditorCommandPayloads = {
 			trackId?: string;
 			changes: CommandObject;
 			sequencePlacement?: CanonicalVideoPlacementCommandValue;
-			sequenceTrimRange?: Readonly<{ readonly startFrame: number; readonly endFrame: number }>;
+			sequenceTrimRange?: { readonly startFrame: number; readonly endFrame: number };
 		}>[];
 		readonly overwrite?: boolean;
 		readonly splitClipIds?: StableIdListMap;

@@ -8,10 +8,10 @@ export async function instantiateDirectBundledAudioCodecWasm(
 	source: Uint8Array,
 	allowedImports: Readonly<Record<string, AllowedImport>>,
 	forbiddenImport: (key: string) => Error,
-	options: Readonly<{
+	options: {
 		readonly expectedImportCount?: number;
 		readonly changedImportInventory?: () => Error;
-	}> = {},
+	} = {},
 ): Promise<WebAssembly.Exports> {
 	const ownedSource = new Uint8Array(source.byteLength);
 	ownedSource.set(source);

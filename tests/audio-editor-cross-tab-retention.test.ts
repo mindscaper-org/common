@@ -297,7 +297,7 @@ class FakeBrowserLocks {
 
 	async request<Result>(
 		name: string,
-		options: Readonly<{ readonly ifAvailable?: boolean }>,
+		options: { readonly ifAvailable?: boolean },
 		callback: (lock: Lock | null) => Result | PromiseLike<Result>,
 	) {
 		if (options.ifAvailable && this.#held.has(name)) return callback(null);

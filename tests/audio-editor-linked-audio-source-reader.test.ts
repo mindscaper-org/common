@@ -267,7 +267,7 @@ function linkedFixture(port: LinkedOriginalPort) {
 		resolver,
 		bindingSha256() {
 			const records = [...memory.linkedVideoOriginalBindings.values()] as ReadonlyArray<{
-				readonly binding: Readonly<{ readonly sha256: string }>;
+				readonly binding: { readonly sha256: string };
 			}>;
 			return records[0]?.binding.sha256 ?? '';
 		},

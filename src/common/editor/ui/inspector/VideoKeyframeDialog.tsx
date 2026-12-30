@@ -33,8 +33,8 @@ interface VideoKeyframeDialogProps {
 	readonly productId: string;
 	readonly capability: boolean;
 	readonly controller: Readonly<{
-		getTelemetrySnapshot?(): Readonly<{ readonly positionFrame?: unknown }>;
-		readonly actions: Readonly<{ readonly edit: Readonly<{ commit(command: unknown): unknown }> }>;
+		getTelemetrySnapshot?(): { readonly positionFrame?: unknown };
+		readonly actions: { readonly edit: Readonly<{ commit(command: unknown): unknown }> };
 	}>;
 	readonly snapshot: Readonly<Record<string, unknown>> & {
 		readonly project?: unknown; readonly selectedClipId?: unknown;

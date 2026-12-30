@@ -59,7 +59,7 @@ export const NATIVE_MEDIA_PROXY_RECIPE_ID = 'framescaper-native-prores-proxy-mov
 /** Project a private spool inspection onto the closed reserved-stream completion wire. */
 export function nativeMediaReservedOutputCompletion(
 	output: Pick<HelperDataPlaneOutputReservation, 'streamId'>,
-	inspection: Readonly<{ readonly byteLength: number; readonly sha256: string }>,
+	inspection: { readonly byteLength: number; readonly sha256: string },
 ) {
 	return Object.freeze({
 		streamId: output.streamId,
@@ -95,11 +95,11 @@ export interface NativeMediaHostInvocation {
 	readonly decodeOutputPath: string | null;
 	readonly destinationRoot: string | null;
 	readonly temporaryOutputPath: string | null;
-	readonly proxyRecipe: Readonly<{
+	readonly proxyRecipe: {
 		readonly id: typeof NATIVE_MEDIA_PROXY_RECIPE_ID;
 		readonly width: number;
 		readonly height: number;
-	}> | null;
+	} | null;
 	readonly imageSequence: HelperMediaImageSequenceDecodeGrant | null;
 }
 
@@ -111,10 +111,10 @@ export interface NativeMediaHostProcessResult {
 
 export interface NativeMediaHostProcessHandle {
 	readonly completion: Promise<NativeMediaHostProcessResult>;
-	readonly inputs?: readonly Readonly<{
+	readonly inputs?: readonly {
 		readonly role: NativeMediaHostSourceInvocation['role'];
 		readonly sink: HelperDataPlaneByteSink;
-	}>[];
+	}[];
 	cancel(): Promise<void>;
 }
 
@@ -405,16 +405,16 @@ export class NativeMediaHelperJobRunner {
 }
 
 function exactLiveHostInputs(
-	sources: readonly (NativeMediaHostSourceInvocation & Readonly<{
+	sources: readonly (NativeMediaHostSourceInvocation & {
 		readonly liveInput: HelperDataPlaneInputReservation;
-	}>)[],
+	})[],
 	ports: readonly HelperDataPlaneIoPort[],
 	inputs: NativeMediaHostProcessHandle['inputs'],
-): readonly Readonly<{
+): readonly {
 	readonly source: typeof sources[number];
 	readonly port: HelperDataPlaneIoPort;
 	readonly sink: HelperDataPlaneByteSink;
-}>[] {
+}[] {
 	if (!inputs || inputs.length !== sources.length || ports.length !== sources.length) {
 		throw new Error('The native media host did not mount every granted live input sink.');
 	}
@@ -577,7 +577,7 @@ async function successfulResult(
 
 function hostFailureCode(stdout: string, exitCode: number) {
 	try {
-		const value = JSON.parse(stdout) as Readonly<{ readonly error?: unknown }>;
+		const value = JSON.parse(stdout) as { readonly error?: unknown };
 		if (typeof value?.error === 'string' && /^[a-z][a-z0-9-]{0,63}$/u.test(value.error)) {
 			return value.error;
 		}

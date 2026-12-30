@@ -64,7 +64,7 @@ interface AnalysisProjectIdentity {
 	readonly tracks?: readonly unknown[];
 	readonly selection?: unknown;
 	readonly masterChannels?: number;
-	readonly metadata?: Readonly<{ readonly adm?: unknown }>;
+	readonly metadata?: { readonly adm?: unknown };
 }
 
 interface ContrastSelection {

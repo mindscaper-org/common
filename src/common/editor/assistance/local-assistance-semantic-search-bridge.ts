@@ -97,7 +97,7 @@ export function resolveLocalAssistanceSemanticSearchBridge(
 	});
 }
 
-function embeddingRequest(value: unknown): Readonly<{
+function embeddingRequest(value: unknown): {
 	readonly session: AssistanceSemanticSearchSession;
 	readonly schemaFamily: AssistanceSemanticSearchProjectAuthorityV1['schemaFamily'];
 	readonly schemaVersion: 1;
@@ -106,7 +106,7 @@ function embeddingRequest(value: unknown): Readonly<{
 	readonly provider: 'transcript' | 'visual';
 	readonly query: string;
 	readonly signal: AbortSignal;
-}> {
+} {
 	const row = exactRecord(value, [
 		'session', 'schemaFamily', 'schemaVersion', 'projectId', 'projectRevision',
 		'provider', 'query', 'signal',
@@ -164,13 +164,13 @@ function randomQueryId() {
 	return Array.from(bytes, (value) => value.toString(16).padStart(2, '0')).join('');
 }
 
-function authorizationRequest(value: unknown): Readonly<{
+function authorizationRequest(value: unknown): {
 	readonly session: AssistanceSemanticSearchSession;
 	readonly schemaFamily: AssistanceSemanticSearchProjectAuthorityV1['schemaFamily'];
 	readonly schemaVersion: 1;
 	readonly projectId: string;
 	readonly projectRevision: number;
-}> {
+} {
 	const row = exactRecord(value, ['session', 'schemaFamily', 'schemaVersion', 'projectId', 'projectRevision'],
 		'semantic-search authorization');
 	const authority = projectAuthority({

@@ -18,7 +18,7 @@ interface OpenFxProjectRecord {
 }
 
 interface OpenFxProjectBundle {
-	readonly project: Readonly<{ readonly projectRevision: number; readonly sha256: string }>;
+	readonly project: { readonly projectRevision: number; readonly sha256: string };
 	readonly bodies: readonly Readonly<NativeProjectMediaBody>[];
 }
 
@@ -28,11 +28,11 @@ interface OpenFxProjectTimingPort {
 	readBody(body: unknown): Promise<Uint8Array>;
 }
 
-export async function authenticateOpenFxProjectTimingAssets(input: Readonly<{
+export async function authenticateOpenFxProjectTimingAssets(input: {
 	readonly plan: unknown;
 	readonly project: OpenFxProjectTimingPort;
 	readonly parseBundle: (value: unknown) => OpenFxProjectBundle;
-}>): Promise<readonly NativePlanVideoTimingAssetBytes[]> {
+}): Promise<readonly NativePlanVideoTimingAssetBytes[]> {
 	const identity = planProject(input.plan);
 	const record = currentRecord(input.project, identity);
 	const bundle = input.parseBundle(await input.project.readProjectBundle(identity.id));

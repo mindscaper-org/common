@@ -10,15 +10,15 @@ import PreferenceCheckbox from '../EditorPreferenceCheckbox.tsx';
 import PreferenceDropdownField from './PreferenceDropdownField.jsx';
 
 interface WaveformDisplayPreferencesPanelProps {
-	readonly controller: Readonly<{
-		readonly actions: Readonly<{
+	readonly controller: {
+		readonly actions: {
 			readonly preferences: Readonly<{
 				update(patch: Readonly<Record<string, unknown>>): unknown;
 				setDefaultView(view: string): unknown;
 			}>;
 			readonly timeline: Readonly<{ toggleRms(): unknown }>;
-		}>;
-	}>;
+		};
+	};
 	readonly preferences: Readonly<{
 		waveformDisplay?: WaveformDisplayPreferences;
 		appearance?: Readonly<{ defaultView?: string }>;

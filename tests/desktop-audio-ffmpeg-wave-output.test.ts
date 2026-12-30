@@ -46,12 +46,12 @@ test('malformed, integer, incomplete, and oversized WAV output is terminal', () 
 	assert.throws(() => parseDesktopAudioFfmpegWaveOutput(valid, pcm.byteLength - 1), /bound/iu);
 });
 
-function floatWave(options: Readonly<{
+function floatWave(options: {
 	readonly sampleRate: number;
 	readonly channelCount: number;
 	readonly pcm: Uint8Array;
 	readonly extensible?: boolean;
-}>): Uint8Array {
+}): Uint8Array {
 	const formatBytes = options.extensible ? 40 : 16;
 	const dataPadding = options.pcm.byteLength % 2;
 	const output = new Uint8Array(12 + 8 + formatBytes + 8 + options.pcm.byteLength + dataPadding);

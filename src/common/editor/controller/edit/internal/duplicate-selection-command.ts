@@ -39,11 +39,11 @@ interface DuplicateProject extends Readonly<Record<string, unknown>> {
 	readonly tracks: readonly DuplicateTrack[];
 	readonly trackFolders?: readonly object[];
 	readonly primarySequenceId?: string;
-	readonly sequences?: readonly Readonly<{
+	readonly sequences?: readonly {
 		readonly id: string;
 		readonly trackIds?: readonly string[];
-		readonly trackNodes?: readonly Readonly<{ readonly id: string; readonly parentFolderId?: string | null }>[];
-	}>[];
+		readonly trackNodes?: readonly { readonly id: string; readonly parentFolderId?: string | null }[];
+	}[];
 }
 
 export interface DuplicateSelectionRange {

@@ -18,8 +18,8 @@ import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 interface NativePluginController {
 	readonly project?: unknown
-	getSnapshot(): Readonly<{ readonly selectedTrackId?: string | null }>
-	readonly actions: Readonly<{
+	getSnapshot(): { readonly selectedTrackId?: string | null }
+	readonly actions: {
 		readonly effects: Readonly<{
 			update(
 				scope: string, trackId: string, effectId: string, changes: unknown,
@@ -32,11 +32,11 @@ interface NativePluginController {
 				trackId: string
 				effect: Readonly<Record<string, unknown>>
 				state: unknown
-			}>): Readonly<{ readonly effectId: string }>
+			}>): { readonly effectId: string }
 			upsert(state: unknown): unknown
 			setBypassed(instanceId: string, bypassed: boolean): unknown
 		}>
-	}>
+	}
 }
 
 interface EffectLocation {

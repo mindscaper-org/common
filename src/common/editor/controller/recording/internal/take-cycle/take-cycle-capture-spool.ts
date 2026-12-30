@@ -90,11 +90,11 @@ export interface TakeCycleCaptureSpool {
 	beginLive(seed: TakeCycleLiveCaptureSeed): Promise<TakeCycleLiveCaptureWriter>;
 	persist(seed: TakeCycleCaptureDraftSeed, options?: { readonly signal?: AbortSignal }): Promise<TakeCycleCaptureDraft>;
 	list(projectId: string): Promise<readonly TakeCycleCaptureDraft[]>;
-	inspect(projectId: string): Promise<Readonly<{
+	inspect(projectId: string): Promise<{
 		readonly drafts: readonly TakeCycleCaptureDraft[];
 		readonly capturing: readonly TakeCycleCapturingSpoolEvidence[];
 		readonly capturingCount: number;
-	}>>;
+	}>;
 	resolveOpenCaptures(
 		projectId: string,
 		decision: 'recover' | 'discard',
@@ -228,11 +228,11 @@ export function createTakeCycleCaptureSourceSpool(
 		return (await inspect(projectIdValue)).drafts;
 	}
 
-	async function inspect(projectIdValue: string): Promise<Readonly<{
+	async function inspect(projectIdValue: string): Promise<{
 		readonly drafts: readonly TakeCycleCaptureDraft[];
 		readonly capturing: readonly TakeCycleCapturingSpoolEvidence[];
 		readonly capturingCount: number;
-	}>> {
+	}> {
 		const projectId = projectString(projectIdValue, 'take cycle capture projectId');
 		const inventory = await live.inspect(projectId);
 		const drafts = [...inventory.drafts];

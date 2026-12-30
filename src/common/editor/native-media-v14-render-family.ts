@@ -105,8 +105,8 @@ function identityFinishing(
 }
 
 function sameRate(
-	left: Readonly<{ readonly num: number; readonly den: number }>,
-	right: Readonly<{ readonly num: number; readonly den: number }>,
+	left: { readonly num: number; readonly den: number },
+	right: { readonly num: number; readonly den: number },
 ) {
 	return BigInt(left.num) * BigInt(right.den) === BigInt(right.num) * BigInt(left.den);
 }

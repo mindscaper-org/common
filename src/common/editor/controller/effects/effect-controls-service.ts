@@ -80,8 +80,8 @@ interface EffectControlTrack extends EffectControlRackOwner {
 interface EffectControlProject {
 	readonly id: string;
 	readonly tracks: readonly EffectControlTrack[];
-	readonly master: Readonly<{ readonly effects?: readonly EffectControlRackEffect[] }>;
-	readonly mixer?: Readonly<{ readonly groups?: readonly EffectControlRackOwner[]; readonly sends?: readonly EffectControlRackOwner[] }>;
+	readonly master: { readonly effects?: readonly EffectControlRackEffect[] };
+	readonly mixer?: { readonly groups?: readonly EffectControlRackOwner[]; readonly sends?: readonly EffectControlRackOwner[] };
 }
 
 interface EffectControlsCopy {

@@ -86,11 +86,11 @@ interface VideoFrameConstructor {
 
 interface FrameSourceLike {
 	readonly frameCount: number;
-	readonly canvas: Readonly<{
+	readonly canvas: {
 		readonly width: number;
 		readonly height: number;
-		readonly frameRate: Readonly<{ readonly num: number; readonly den: number }>;
-	}>;
+		readonly frameRate: { readonly num: number; readonly den: number };
+	};
 	frame(index: number): unknown;
 }
 
@@ -144,11 +144,11 @@ export interface VideoWebCodecsEncoderConfigurationRequest {
 	readonly videoCodec: string;
 	/** Preserve the full codec string accepted during admission. */
 	readonly codec: string;
-	readonly canvas: Readonly<{
+	readonly canvas: {
 		readonly width: number;
 		readonly height: number;
-		readonly frameRate: Readonly<{ readonly num: number; readonly den: number }>;
-	}>;
+		readonly frameRate: { readonly num: number; readonly den: number };
+	};
 	/** Preserve the exact delivery bitrate selected before admission. */
 	readonly bitrate: number;
 	readonly h264Format?: 'annexb' | 'avc';

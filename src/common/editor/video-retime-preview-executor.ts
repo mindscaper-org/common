@@ -21,7 +21,7 @@ export interface VideoRetimePreviewMediaPort {
 	readonly assertCurrent: () => void;
 	readonly present: (
 		request: VideoRetimePreviewPresentationRequest,
-	) => PromiseLike<Readonly<{ readonly mediaTime: number }>>;
+	) => PromiseLike<{ readonly mediaTime: number }>;
 }
 
 /** Validate one exact descriptor and derive the interior HTML-media seek request. */
@@ -43,9 +43,9 @@ export function createVideoRetimePreviewPresentationRequest(
 }
 
 export type VideoRetimePreviewResult =
-	| Readonly<{ readonly kind: 'presented' }>
-	| Readonly<{ readonly kind: 'superseded' }>
-	| Readonly<{ readonly kind: 'cancelled' }>;
+	| { readonly kind: 'presented' }
+	| { readonly kind: 'superseded' }
+	| { readonly kind: 'cancelled' };
 
 export interface VideoRetimePreviewExecutor {
 	readonly requestFrame: (
@@ -89,7 +89,7 @@ const CACHED_PRESENTED_PROMISE = Promise.resolve(PRESENTED_RESULT);
 /** Queue exact retime frame presentations through one exclusive paused media port. */
 export function createVideoRetimePreviewExecutor(
 	portValue: VideoRetimePreviewMediaPort,
-	optionsValue: Readonly<{ readonly onPresented: (descriptor: VideoRetimeFrameDescriptor) => void }>,
+	optionsValue: { readonly onPresented: (descriptor: VideoRetimeFrameDescriptor) => void },
 ): VideoRetimePreviewExecutor {
 	const port = closedDataSnapshot(portValue, 'video retime preview media port', [
 		'pause', 'assertCurrent', 'present',
@@ -159,7 +159,7 @@ export function createVideoRetimePreviewExecutor(
 		presentedKey = null;
 		const controller = new AbortController();
 		work.controller = controller;
-		let presentation: PromiseLike<Readonly<{ readonly mediaTime: number }>>;
+		let presentation: PromiseLike<{ readonly mediaTime: number }>;
 		try {
 			assertCurrent();
 			presentation = present(Object.freeze({

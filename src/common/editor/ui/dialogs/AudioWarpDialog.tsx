@@ -23,9 +23,9 @@ import { stringOr } from '../../../foundation/scalar-admission.ts';
 import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 
 interface AudioWarpDialogActions {
-	view(): Readonly<{
-		readonly renderStatus: Readonly<{ readonly path: 'realtime' | 'exact-offline' }>;
-	}>;
+	view(): {
+		readonly renderStatus: { readonly path: 'realtime' | 'exact-offline' };
+	};
 	analyze(): unknown;
 	createIdentityMap(): unknown;
 	addMarker(marker: Readonly<{ outer: RationalInput; source: RationalInput }>): unknown;
@@ -38,9 +38,9 @@ interface AudioWarpDialogActions {
 
 interface AudioWarpDialogProps {
 	readonly productId: string;
-	readonly controller: Readonly<{
-		readonly actions: Readonly<{ readonly audioWarp: AudioWarpDialogActions }>;
-	}>;
+	readonly controller: {
+		readonly actions: { readonly audioWarp: AudioWarpDialogActions };
+	};
 	readonly snapshot: AudioEditorEditBlockingSnapshot & Readonly<Record<string, unknown>> & {
 		readonly project?: unknown;
 		readonly selectedClipId?: unknown;

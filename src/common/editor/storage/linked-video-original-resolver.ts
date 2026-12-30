@@ -80,7 +80,7 @@ export interface LinkedVideoOriginalPort {
 export interface ResolvedLinkedVideoOriginal {
 	readonly binding: LinkedVideoOriginalBinding;
 	readonly blob: Blob;
-	readonly metadata: Readonly<{
+	readonly metadata: {
 		readonly sourceId: string;
 		readonly storage: typeof LINKED_VIDEO_ORIGINAL_STORAGE_TYPE;
 		readonly path: null;
@@ -88,7 +88,7 @@ export interface ResolvedLinkedVideoOriginal {
 		readonly mimeType: string;
 		readonly size: number;
 		readonly sha256: string;
-	}>;
+	};
 }
 
 export interface ResolvedLinkedVideoOriginalPlayback {

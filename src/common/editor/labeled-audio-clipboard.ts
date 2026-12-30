@@ -23,11 +23,11 @@ type DataRecord = Record<string, unknown>;
 
 export type LabeledAudioClipboardFactory = (
 	project: unknown,
-	options: Readonly<{
+	options: {
 		readonly startFrame: number;
 		readonly endFrame: number;
 		readonly trackIds: readonly string[];
-	}>,
+	},
 ) => unknown;
 
 /** Build the Cut/Copy Labeled Audio clipboard, or null when no region spans audio. */

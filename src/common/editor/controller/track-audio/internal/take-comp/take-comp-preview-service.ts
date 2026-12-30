@@ -19,7 +19,7 @@ export interface TakeCompPreviewEngine {
 	loadProject(
 		project: EngineProject,
 		sourceBuffers?: EngineSourceBufferInput,
-		options?: Readonly<{ readonly chunkSources?: EngineChunkSourceInput }>,
+		options?: { readonly chunkSources?: EngineChunkSourceInput },
 	): unknown;
 	setSourceResolver?(resolver?: EngineSourceResolver | null): unknown;
 	setPlayRange?(range: Readonly<{ startFrame: number; endFrame: number }> | null): unknown;

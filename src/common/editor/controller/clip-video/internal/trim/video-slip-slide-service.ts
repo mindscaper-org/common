@@ -59,10 +59,10 @@ export interface VideoSlipSlideService {
 export function createVideoSlipSlideService(
 	dependencies: VideoSlipSlideServiceDependencies,
 ): Readonly<VideoSlipSlideService> {
-	function plan(request: FrameCanonicalSlipSlideRequest): Readonly<{
+	function plan(request: FrameCanonicalSlipSlideRequest): {
 		readonly project: unknown;
 		readonly result: FrameCanonicalSlipSlidePlan;
-	}> {
+	} {
 		const project = dependencies.getProject();
 		const timingViews = dependencies.getTimingViews(project);
 		return {

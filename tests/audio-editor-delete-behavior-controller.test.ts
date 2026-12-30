@@ -15,11 +15,11 @@ import type { AudioEditorEditingPreferences } from '../src/common/editor/editing
 interface DeleteControllerSnapshot {
 	readonly project: {
 		readonly revision: number;
-		readonly tracks: readonly Readonly<{ readonly id: string }>[];
-		readonly clips: readonly Readonly<{
+		readonly tracks: readonly { readonly id: string }[];
+		readonly clips: readonly {
 			readonly timelineStartFrame: number;
 			readonly durationFrames: number;
-		}>[];
+		}[];
 	};
 	readonly preferences: { readonly editing: AudioEditorEditingPreferences };
 }

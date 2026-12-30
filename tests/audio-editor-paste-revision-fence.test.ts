@@ -16,19 +16,19 @@ import {
 } from './helpers/audio-editor-controller-harness.js';
 
 interface PasteRevisionSnapshot {
-	readonly history: Readonly<{ readonly hasClipboard: boolean }>;
-	readonly project: Readonly<{
+	readonly history: { readonly hasClipboard: boolean };
+	readonly project: {
 		readonly title: string;
-		readonly clips: readonly Readonly<{ readonly id: string }>[];
+		readonly clips: readonly { readonly id: string }[];
 		readonly sources: readonly unknown[];
-	}>;
+	};
 	readonly selectedTrackId: string | null;
 	readonly status: unknown;
 }
 
 interface MonoDecisionDeferred {
-	readonly promise: Promise<Readonly<{ readonly accepted: boolean; readonly dontShowAgain: boolean }>>;
-	resolve(value: Readonly<{ readonly accepted: boolean; readonly dontShowAgain: boolean }>): void;
+	readonly promise: Promise<{ readonly accepted: boolean; readonly dontShowAgain: boolean }>;
+	resolve(value: { readonly accepted: boolean; readonly dontShowAgain: boolean }): void;
 }
 
 test('a converted paste refuses to overwrite an intervening edit on the same project', async () => {

@@ -28,19 +28,19 @@ export interface UnifiedExactRenderCaptionDeliveryV15 {
 	readonly stage: 'post-finishing-delivery';
 	readonly trackId: string;
 	readonly cueSetSha256: string;
-	readonly mux: null | Readonly<{
+	readonly mux: null | {
 		readonly codec: 'mov_text' | 'webvtt';
 		readonly documentSha256: string;
-	}>;
-	readonly burnIn: null | Readonly<{
+	};
+	readonly burnIn: null | {
 		readonly planSha256: string;
 		readonly fontSubsetIds: readonly string[];
 		readonly alphaDisposition: 'opaque-output' | 'caption-composited';
-	}>;
-	readonly sidecar: null | Readonly<{
+	};
+	readonly sidecar: null | {
 		readonly format: 'srt' | 'vtt' | 'imsc1';
 		readonly documentSha256: string;
-	}>;
+	};
 }
 
 export interface UnifiedExactRenderCompanionAudioV15 {
@@ -101,7 +101,7 @@ export function assertUnifiedExactRenderDeliveryReferencesV15(
 /** Image sequences cannot hide programme audio merely because their picture container cannot embed it. */
 export function assertUnifiedExactRenderCompanionAudioRequiredV15(
 	delivery: UnifiedExactRenderDeliveryV15,
-	context: Readonly<{ readonly container: DeliveryContext['container']; readonly hasProgrammeAudio: boolean }>,
+	context: { readonly container: DeliveryContext['container']; readonly hasProgrammeAudio: boolean },
 ) {
 	if (context.container === 'image2' && context.hasProgrammeAudio && delivery.companionAudio === null) {
 		throw new RangeError('Unified V15 image-sequence delivery requires companion audio for its programme audio.');

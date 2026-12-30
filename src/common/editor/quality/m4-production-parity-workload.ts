@@ -51,11 +51,11 @@ export interface M4ProductionParityAudioMetrics {
 
 export interface M4ProductionParityAudioPlan {
 	readonly pdcLatencyFrames: number;
-	readonly gainEvents: readonly Readonly<{
+	readonly gainEvents: readonly {
 		readonly kind: 'set' | 'linear';
 		readonly value: number;
 		readonly time: number;
-	}>[];
+	}[];
 }
 
 export const M4_PRODUCTION_PARITY_SPECIFICATION: M4ProductionParitySpecification = Object.freeze({
@@ -154,7 +154,7 @@ export function compileM4ProductionParityAudioPlan(
 	const lane = project.automationLanes?.[0];
 	if (!lane) throw new Error('The M4 production parity automation lane is unavailable.');
 	const pdcPlan = compileProjectPathPdcPlanV21(project, { sampleRate: SAMPLE_RATE });
-	const address = (lane as Readonly<{ readonly address: unknown }>).address;
+	const address = (lane as { readonly address: unknown }).address;
 	const laneLatencyFrames = pdcPlan.automationLatencyFrames(address);
 	const gainEvents = compileAutomationLaneEventsV21(lane, {
 		fromFrame: 0,

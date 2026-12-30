@@ -137,11 +137,11 @@ function editableCopyExporter(
 	};
 }
 
-function adaptNativeArchiveRuntime(runtime: Readonly<{
+function adaptNativeArchiveRuntime(runtime: {
 	readonly exportScapeProject: unknown;
 	readonly inspectScapeProject: unknown;
 	readonly importScapeProject: unknown;
-}>): TransferFamilyArchiveRuntime {
+}): TransferFamilyArchiveRuntime {
 	const inspect = runtime.inspectScapeProject as TransferRuntime['inspectProject'];
 	const inspectProject: TransferRuntime['inspectProject'] = (input, store, options) => (
 		inspect(input, store, options)

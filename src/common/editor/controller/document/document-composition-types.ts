@@ -71,24 +71,24 @@ export type DocumentSessionTab = ProjectSessionTab & {
 
 /** What the session controller does for the document: tabs, metadata, saved marks and source reference counts. */
 export interface DocumentSessionPort {
-	getSnapshot(): Readonly<{ readonly tabs: readonly DocumentSessionTab[] }>;
+	getSnapshot(): { readonly tabs: readonly DocumentSessionTab[] };
 	updateProjectMetadata(projectId: string, metadata: Record<string, unknown>): unknown;
-	updateProjectHistory(projectId: string, history: DocumentHistory, options: Readonly<{
+	updateProjectHistory(projectId: string, history: DocumentHistory, options: {
 		readonly dirty: boolean;
 		readonly returnHistory?: false;
 		readonly adoptImmutableHistory?: true;
-	}>): unknown;
+	}): unknown;
 	markProjectSaved(projectId: string): unknown;
-	setProjectReadOnly?(projectId: string, update: Readonly<{
+	setProjectReadOnly?(projectId: string, update: {
 		readonly readOnly: boolean;
 		readonly reason: string | null;
 		readonly lockMethod: string;
-	}>): unknown;
+	}): unknown;
 	getSourceReferenceCounts(): Readonly<Record<string, number>>;
-	getHistoryRetentionRoots(): Readonly<{
+	getHistoryRetentionRoots(): {
 		readonly clipIds: ReadonlySet<string>;
 		readonly assistanceSourceIds: ReadonlySet<string>;
-	}>;
+	};
 	getHistoryLinkedOriginalSourceReferences(): readonly ProjectLinkedOriginalSourceReference[];
 	getHistoryStorageKeys(): ReadonlySet<string>;
 }
@@ -102,14 +102,14 @@ export type DocumentCompositionState =
 	& {
 		recentProjectIds: string[];
 		saveState: ProjectSaveStatus;
-		projectLock?: Readonly<{ readonly projectId: string; readonly method: string; readonly readOnly: boolean; readonly writeFence?: string }> | null;
+		projectLock?: { readonly projectId: string; readonly method: string; readonly readOnly: boolean; readonly writeFence?: string } | null;
 	};
 
-export type DocumentCompositionCopy = Readonly<{
+export type DocumentCompositionCopy = {
 	readonly projectReadOnly: string;
 	readonly projectCopySuffix: string;
 	readonly defaultTrackFolderName?: string;
-}>;
+};
 
 export type DocumentCompositionStore = Readonly<{
 	loadProject?(projectId: string): Promise<unknown>;
@@ -130,7 +130,7 @@ export interface DocumentCompositionDependencies {
 	readonly document: ControllerDocumentScope<DocumentProject>;
 	readonly onSelectionChanged?: (before: DocumentProject, after: DocumentProject) => void;
 	/** Product operations act on the admitted document and its history. */
-	readonly projectRuntime: Readonly<{
+	readonly projectRuntime: {
 		readonly cloneProject: (project: DocumentProject) => DocumentProject;
 		readonly compactProjectSourceMetadata?: (project: DocumentProject,
 			options: Readonly<{ preserveSourceIds: Iterable<string> }>) => DocumentProject;
@@ -139,8 +139,8 @@ export interface DocumentCompositionDependencies {
 		readonly collapseHistory?: (history: DocumentHistory, depth: number, command: HistoryOperationMetadata) => DocumentHistory;
 		readonly rollbackHistory?: (history: DocumentHistory, depth: number) => DocumentHistory;
 		readonly prepareTrackDuplicateCarrier: ControllerProjectRuntime['prepareTrackDuplicateCarrier'];
-	}>;
-	readonly product: Readonly<{ readonly id: string; readonly name: string }>;
+	};
+	readonly product: { readonly id: string; readonly name: string };
 	readonly capabilities: EditorCommandCapabilities;
 	readonly session: DocumentSessionPort;
 	readonly store: DocumentCompositionStore;
@@ -151,7 +151,7 @@ export interface DocumentCompositionDependencies {
 	readonly timePitchCache: ProjectRetentionServiceDependencies<DocumentProject, DocumentHistory>['clipCache'];
 	readonly protectedSourceIds: Iterable<string>;
 	readonly maximumPixelsPerSecond: number;
-	readonly settingKeys: Readonly<{ readonly recentProjects: string; readonly lastProject: string }>;
+	readonly settingKeys: { readonly recentProjects: string; readonly lastProject: string };
 	readonly scheduleTimer: (callback: () => void, delayMs: number) => number;
 	readonly clearTimer: (handle: number) => void;
 	/** The product's own snapshot preparation, run before a save leaves the editor. */

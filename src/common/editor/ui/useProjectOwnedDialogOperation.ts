@@ -17,7 +17,7 @@ export interface ProjectOwnedDialogOperationState<Operation> {
 		operation: () => Operation,
 		onSuccess?: () => void,
 		onSettled?: () => void,
-		admission?: Readonly<{ readonly allowWhenBlocked?: boolean }>,
+		admission?: { readonly allowWhenBlocked?: boolean },
 	) => void;
 }
 
@@ -52,7 +52,7 @@ export function useProjectOwnedDialogOperation<Operation>(options: Readonly<{
 		operation: () => Operation,
 		onSuccess?: () => void,
 		onSettled?: () => void,
-		admission?: Readonly<{ readonly allowWhenBlocked?: boolean }>,
+		admission?: { readonly allowWhenBlocked?: boolean },
 	) => {
 		operationState.perform(name, () => options.execute(operation()), {
 			onStart: () => { setError(''); },

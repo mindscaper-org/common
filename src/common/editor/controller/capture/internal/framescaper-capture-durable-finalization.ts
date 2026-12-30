@@ -4,9 +4,9 @@ import type { FramescaperCaptureSessionManifestV1 } from '../../../framescaper-c
 
 interface FramescaperCaptureDurableFinalizationOptions {
 	readonly state: FramescaperCaptureSessionManifestV1['state'];
-	readonly publish: () => Promise<Readonly<{
+	readonly publish: () => Promise<{
 		readonly manifest: Pick<FramescaperCaptureSessionManifestV1, 'state'>;
-	}>>;
+	}>;
 	readonly retireCommitted: () => Promise<void>;
 	readonly refreshRecovery: () => Promise<void>;
 	readonly onCleanupWarning?: (error: unknown) => void;

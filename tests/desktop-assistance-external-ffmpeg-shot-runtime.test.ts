@@ -271,14 +271,14 @@ function runtimeFixture(preference: PreferenceFixture, detector: ExternalFfmpegS
 
 interface DetectorFixtureOverrides {
 	readonly verify?: (
-		request?: Readonly<{ readonly signal?: AbortSignal }>,
+		request?: { readonly signal?: AbortSignal },
 	) => Promise<unknown>;
 	readonly detect?: ExternalFfmpegShotDetector['detect'];
 }
 
 function detectorFixture(overrides: DetectorFixtureOverrides = {}): ExternalFfmpegShotDetector {
 	return Object.freeze({
-		async verify(request?: Readonly<{ readonly signal?: AbortSignal }>) {
+		async verify(request?: { readonly signal?: AbortSignal }) {
 			await overrides.verify?.(request);
 			return Object.freeze({
 				schemaVersion: 1,
@@ -326,7 +326,7 @@ function preferenceFixture(
 	return fixture;
 }
 
-function admission(overrides: Readonly<{
+function admission(overrides: {
 	readonly executablePath?: string;
 	readonly ffprobePath?: string;
 	readonly ffmpegSha256?: string;
@@ -334,7 +334,7 @@ function admission(overrides: Readonly<{
 	readonly filters?: readonly string[];
 	readonly demuxers?: readonly string[];
 	readonly muxers?: readonly string[];
-}> = {}): ExternalFfmpegRuntimeAdmission {
+} = {}): ExternalFfmpegRuntimeAdmission {
 	const executablePath = overrides.executablePath ?? FFMPEG;
 	const ffprobePath = overrides.ffprobePath ?? FFPROBE;
 	const ffmpegSha256 = overrides.ffmpegSha256 ?? FFMPEG_SHA256;

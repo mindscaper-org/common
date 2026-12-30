@@ -493,7 +493,7 @@ test('Guided acceptance publishes only checked choices and retries failed native
 	assert.equal(fixture.releases, 2, 'accepted output custody retries exactly once during disposal');
 });
 
-function deferred<Value>(): Readonly<{ readonly promise: Promise<Value>; readonly resolve: (value: Value) => void }> {
+function deferred<Value>(): { readonly promise: Promise<Value>; readonly resolve: (value: Value) => void } {
 	const { promise, resolve } = createTestDeferred<Value>();
 	return Object.freeze({ promise, resolve });
 }

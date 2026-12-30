@@ -24,7 +24,7 @@ export interface TransportProject {
 	readonly sampleRate?: number;
 	readonly loop?: TransportLoop | null;
 	readonly selection?: TransportSelection | null;
-	readonly tempo?: Readonly<{ readonly bpm?: unknown; readonly timeSignature?: unknown }>;
+	readonly tempo?: { readonly bpm?: unknown; readonly timeSignature?: unknown };
 	readonly tempoMap?: unknown;
 	readonly signatureMap?: unknown;
 }
@@ -41,7 +41,7 @@ export interface TransportServiceState extends Pick<ControllerTransportState,
 	| 'selectionFollowsLoop' | 'transportState'
 > {
 	readonly disposed: boolean;
-	readonly preferences: Readonly<{ readonly playback?: Readonly<{ readonly playAtSpeedMode?: unknown }> }>;
+	readonly preferences: { readonly playback?: { readonly playAtSpeedMode?: unknown } };
 	readonly projectBinPreview: unknown;
 	readonly recorder: unknown;
 	readonly recordingTransportRate?: number;
@@ -63,16 +63,16 @@ export interface TransportCopy {
 	readonly timelineFramesFinite: string;
 }
 
-export type TransportLoopCommand = Readonly<{
+export type TransportLoopCommand = {
 	readonly type: 'loop/set';
 	readonly enabled?: boolean;
 	readonly startFrame: number;
 	readonly endFrame: number;
-}>;
-export type TransportCommand = TransportLoopCommand | Readonly<{
+};
+export type TransportCommand = TransportLoopCommand | {
 	readonly type: 'batch';
 	readonly commands: readonly unknown[];
-}>;
+};
 
 export interface TransportServiceRuntime<Project extends TransportProject = TransportProject> {
 	readonly AUDIO_EDITOR_SAMPLE_RATE: number;
@@ -85,7 +85,7 @@ export interface TransportServiceRuntime<Project extends TransportProject = Tran
 	) => unknown;
 	readonly beginPlaybackCachePreparation: (
 		project: Project,
-		options?: Readonly<{ readonly abortController?: AbortController }>,
+		options?: { readonly abortController?: AbortController },
 	) => Promise<unknown>;
 	readonly calculateAudioEditorMetronomeSchedule: typeof calculateAudioEditorMetronomeSchedule;
 	readonly cancelPlaybackCachePreparation: () => unknown;
@@ -94,9 +94,9 @@ export interface TransportServiceRuntime<Project extends TransportProject = Tran
 	/** Commit loop metadata; engine.setLoop owns its playback synchronization. */
 	readonly commit: (
 		command: TransportCommand,
-		selection?: Readonly<{ readonly selectTrackId?: string | null; readonly selectClipId?: string | null }>,
-		options?: Readonly<{ readonly skipPlaybackEngine?: boolean }>,
-	) => Project & Readonly<{ readonly loop: TransportLoop }>;
+		selection?: { readonly selectTrackId?: string | null; readonly selectClipId?: string | null },
+		options?: { readonly skipPlaybackEngine?: boolean },
+	) => Project & { readonly loop: TransportLoop };
 	readonly copy: TransportCopy;
 	readonly editorTimelineDurationFrames: (project: Project | null, sampleRate: number) => number;
 	readonly engine: TransportEngine;

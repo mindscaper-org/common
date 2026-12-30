@@ -45,7 +45,7 @@ export function testMpegAudioFrame(options: TestMpegAudioFrameOptions): Uint8Arr
 }
 
 export function testMpegAudioStream(
-	options: TestMpegAudioFrameOptions & Readonly<{ readonly frameCount?: number }>,
+	options: TestMpegAudioFrameOptions & { readonly frameCount?: number },
 ): Uint8Array {
 	const frameCount = options.frameCount ?? 4;
 	const frames = Array.from({ length: frameCount }, (_, index) => testMpegAudioFrame({

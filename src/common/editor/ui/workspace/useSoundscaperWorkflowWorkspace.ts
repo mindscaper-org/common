@@ -15,11 +15,11 @@ type FreezeOperation = 'freeze' | 'refresh' | 'unfreeze' | 'commit';
 type FreezeAction = (trackId: string) => unknown;
 
 interface AutomationControllerPort {
-	getSnapshot(): Readonly<{
+	getSnapshot(): {
 		readonly mode?: unknown;
 		readonly laneId?: unknown;
 		readonly gestureActive?: unknown;
-	}>;
+	};
 	setMode(mode: TrackAutomationMode, laneId?: string | null): unknown;
 	beginGesture?(laneId?: string | null, controlValue?: number): unknown;
 	previewGesture?(token: unknown, controlValue: number): unknown;
@@ -36,10 +36,10 @@ interface FreezeControllerPort {
 }
 
 export interface SoundscaperWorkflowControllerPort {
-	readonly actions: Readonly<{
+	readonly actions: {
 		readonly audioAutomation?: AutomationControllerPort;
 		readonly audioFreeze?: FreezeControllerPort;
-	}>;
+	};
 }
 
 export interface SoundscaperWorkflowWorkspaceRuntime {

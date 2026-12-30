@@ -35,16 +35,16 @@ export type DesktopAudioCodecProviderFailureReason =
 	| 'result-failed';
 
 export type DesktopAudioCodecProviderExecutionResult =
-	| Readonly<{
+	| {
 		readonly status: 'executed';
 		readonly output: Uint8Array;
 		readonly decodedGeometry?: DesktopDecodedAudioGeometry;
-	}>
-	| Readonly<{
+	}
+	| {
 		readonly status: 'failed';
 		readonly reason: DesktopAudioCodecProviderFailureReason;
 		readonly detail: string;
-	}>;
+	};
 
 export interface DesktopAudioCodecProviderRuntime {
 	readonly provider: DesktopCodecProvider;
@@ -53,25 +53,25 @@ export interface DesktopAudioCodecProviderRuntime {
 	/** Resolve an aggregate bundled tier to the exact runtime bound to this request. */
 	selectRequestRuntime?(
 		request: DesktopAudioCodecRequest,
-		options: Readonly<{
+		options: {
 			readonly operation: DesktopCodecOperation;
 			readonly signal?: AbortSignal;
-		}>,
+		},
 	): Promise<DesktopAudioCodecProviderRuntime | null>;
 	/** Optional exact-request gate evaluated after the provider's tuple preflight. */
 	preflightRequest?(
 		request: DesktopAudioCodecRequest,
-		options: Readonly<{
+		options: {
 			readonly operation: DesktopCodecOperation;
 			readonly signal?: AbortSignal;
-		}>,
+		},
 	): Promise<DesktopCodecPreflightResult>;
 	execute(
 		request: DesktopAudioCodecRequest,
-		options: Readonly<{
+		options: {
 			readonly operation: DesktopCodecOperation;
 			readonly signal?: AbortSignal;
-		}>,
+		},
 	): Promise<unknown>;
 }
 
@@ -84,11 +84,11 @@ export type DesktopAudioCodecProviderRuntimeTuple = readonly [
 export interface DesktopAudioCodecBroker {
 	execute(
 		request: unknown,
-		options?: Readonly<{ readonly signal?: AbortSignal }>,
-	): Promise<Readonly<{
+		options?: { readonly signal?: AbortSignal },
+	): Promise<{
 		readonly result: DesktopAudioCodecResult;
 		readonly receipt: DesktopCodecOperationReceipt;
-	}>>;
+	}>;
 }
 
 export class DesktopAudioCodecProviderError extends Error {
@@ -97,11 +97,11 @@ export class DesktopAudioCodecProviderError extends Error {
 	readonly providerKind: DesktopCodecProviderKind;
 	readonly reason: DesktopAudioCodecProviderFailureReason;
 
-	constructor(options: Readonly<{
+	constructor(options: {
 		readonly provider: DesktopCodecProvider;
 		readonly reason: DesktopAudioCodecProviderFailureReason;
 		readonly detail: string;
-	}>) {
+	}) {
 		super(`Desktop audio codec provider ${options.provider.id} failed: ${options.detail}`);
 		this.name = 'DesktopAudioCodecProviderError';
 		this.providerId = options.provider.id;
@@ -180,19 +180,19 @@ export function deriveDesktopAudioCodecOperation(requestValue: unknown) {
 	return operationFromRequest(normalizeDesktopAudioCodecRequest(requestValue));
 }
 
-export function createDesktopAudioCodecBroker(options: Readonly<{
+export function createDesktopAudioCodecBroker(options: {
 	readonly runtimes: DesktopAudioCodecProviderRuntimeTuple;
-}>): DesktopAudioCodecBroker {
+}): DesktopAudioCodecBroker {
 	const runtimes = validateRuntimes(options?.runtimes);
 
 	return Object.freeze({
 		async execute(
 			requestValue: unknown,
-			executionOptions: Readonly<{ readonly signal?: AbortSignal }> = {},
-		): Promise<Readonly<{
+			executionOptions: { readonly signal?: AbortSignal } = {},
+		): Promise<{
 			readonly result: DesktopAudioCodecResult;
 			readonly receipt: DesktopCodecOperationReceipt;
-		}>> {
+		}> {
 			validateExecutionOptions(executionOptions);
 			const request = normalizeDesktopAudioCodecRequest(requestValue);
 			const operation = operationFromRequest(request);
@@ -230,10 +230,10 @@ async function bindRuntimesToRequest(
 	request: DesktopAudioCodecRequest,
 	operation: DesktopCodecOperation,
 	signal: AbortSignal | undefined,
-): Promise<readonly Readonly<{
+): Promise<readonly {
 	readonly provider: DesktopCodecProvider;
 	readonly runtime: DesktopAudioCodecProviderRuntime;
-}>[]> {
+}[]> {
 	const bindings = [];
 	for (const runtime of runtimes) {
 		bindings.push(await bindDesktopAudioCodecRuntimeToRequest(runtime, request, operation, signal));
@@ -246,10 +246,10 @@ export async function bindDesktopAudioCodecRuntimeToRequest(
 	request: DesktopAudioCodecRequest,
 	operation: DesktopCodecOperation,
 	signal: AbortSignal | undefined,
-): Promise<Readonly<{
+): Promise<{
 	readonly provider: DesktopCodecProvider;
 	readonly runtime: DesktopAudioCodecProviderRuntime;
-}>> {
+}> {
 	if (runtime.provider.kind !== 'external-ffmpeg') {
 		if (request.input.byteLength > DESKTOP_AUDIO_CODEC_INPUT_LIMIT_BYTES
 			|| (request.maximumOutputBytes > DESKTOP_AUDIO_CODEC_OUTPUT_LIMIT_BYTES && request.maximumOutputBytes !== Number.MAX_SAFE_INTEGER
@@ -274,7 +274,7 @@ export async function bindDesktopAudioCodecRuntimeToRequest(
 		version: source.version, capabilityGeneration: source.capabilityGeneration,
 		async preflight(
 			operation: DesktopCodecOperation,
-			options: Readonly<{ readonly signal?: AbortSignal }>,
+			options: { readonly signal?: AbortSignal },
 		) {
 			const tuple = await source.preflight(operation, options);
 			if (tuple.disposition !== 'supported') return tuple;

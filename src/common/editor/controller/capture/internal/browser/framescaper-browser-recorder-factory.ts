@@ -35,15 +35,15 @@ export interface FramescaperBrowserRecorderFactoryOptions<
 	readonly recordingControllerFactory?: FramescaperWorkletRecordingControllerFactory;
 	readonly observeInput?: FramescaperBrowserAudioRecorderOptions['observeInput'];
 	readonly onWarning?: (error: unknown) => void;
-	getAudioContext(): PromiseLike<Readonly<{
+	getAudioContext(): PromiseLike<{
 		readonly sampleRate: number;
-		readonly audioWorklet?: Readonly<{ readonly addModule?: unknown }>;
+		readonly audioWorklet?: { readonly addModule?: unknown };
 		readonly createMediaStreamSource?: unknown;
-	}>> | Readonly<{
+	}> | {
 		readonly sampleRate: number;
-		readonly audioWorklet?: Readonly<{ readonly addModule?: unknown }>;
+		readonly audioWorklet?: { readonly addModule?: unknown };
 		readonly createMediaStreamSource?: unknown;
-	}>;
+	};
 	readonly receiptTime?: () => number;
 }
 

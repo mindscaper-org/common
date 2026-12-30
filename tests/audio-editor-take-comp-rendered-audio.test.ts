@@ -95,7 +95,7 @@ test('flatten renders the selected take samples and the published clip re-render
 		stopPlayback: () => undefined,
 		renderSnapshot: (snapshot, range, buffers, signal) => render(
 			snapshot,
-			range as Readonly<{ readonly startFrame: number; readonly endFrame: number }>,
+			range as { readonly startFrame: number; readonly endFrame: number },
 			buffers as Map<string, AudioBuffer>,
 			signal,
 		),
@@ -132,7 +132,7 @@ test('flatten renders the selected take samples and the published clip re-render
 
 async function render(
 	projectValue: EngineProject,
-	range: Readonly<{ readonly startFrame: number; readonly endFrame: number }>,
+	range: { readonly startFrame: number; readonly endFrame: number },
 	sourceBuffers: Map<string, AudioBuffer>,
 	signal: AbortSignal,
 ): Promise<AudioBuffer> {

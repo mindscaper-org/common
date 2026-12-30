@@ -10,11 +10,11 @@ const LITTLE_ENDIAN = new Uint8Array(Uint32Array.of(1).buffer)[0] === 1;
 export function writeInterleavedFloat32Pcm(
 	destination: Uint8Array,
 	channels: readonly Float32Array[],
-	options: Readonly<{
+	options: {
 		readonly destinationFrameOffset?: number;
 		readonly frameCount?: number;
 		readonly nonFinite: 'zero' | 'preserve';
-	}>,
+	},
 ): void {
 	const frameCount = options.frameCount ?? channels[0]?.length ?? 0;
 	const destinationFrameOffset = options.destinationFrameOffset ?? 0;

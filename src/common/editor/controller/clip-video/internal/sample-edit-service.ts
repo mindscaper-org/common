@@ -103,22 +103,22 @@ export interface SampleEditServiceRuntime<Project extends ControllerRuntimeProje
 	readonly commit: (command: AudioEditorCommand) => unknown;
 	readonly copy: SampleEditServiceCopy;
 	readonly createAddSourceCommand: (source: SampleEditSource) => AudioEditorCommand;
-	readonly createPencilSampleEdits: (request: Readonly<{
+	readonly createPencilSampleEdits: (request: {
 		readonly clip: SampleEditClip;
 		readonly source: SampleEditSource;
 		readonly project?: AudioWarpRuntimeProject;
 		readonly channel: number;
 		readonly points: readonly SamplePencilPoint[] | undefined;
-	}>) => readonly SamplePencilEdit[];
+	}) => readonly SamplePencilEdit[];
 	readonly createReplaceClipSourceCommand: (clipId: string, sourceId: string) => AudioEditorCommand;
-	readonly createSmoothSampleRange: (request: Readonly<{
+	readonly createSmoothSampleRange: (request: {
 		readonly clip: SampleEditClip;
 		readonly source: SampleEditSource;
 		readonly project?: AudioWarpRuntimeProject;
 		readonly startFrame: number;
 		readonly endFrame: number;
 		readonly channel: number | null;
-	}>) => SmoothSampleRange;
+	}) => SmoothSampleRange;
 	readonly createStableId: (prefix: string) => string;
 	readonly editingBlocked: () => boolean;
 	readonly findClip: (project: Project | null, clipId: string) => SampleEditClip | null | undefined;

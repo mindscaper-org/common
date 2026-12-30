@@ -10,26 +10,26 @@ export interface TakeCyclePublicationHistory {
 	readonly limit: number;
 	readonly dropped?: number;
 	readonly present: TakeCycleProjectDocument;
-	readonly undoStack: readonly Readonly<{
+	readonly undoStack: readonly {
 		readonly project: TakeCycleProjectDocument;
 		readonly command?: unknown;
-	}>[];
-	readonly redoStack: readonly Readonly<{
+	}[];
+	readonly redoStack: readonly {
 		readonly project: TakeCycleProjectDocument;
 		readonly command?: unknown;
-	}>[];
+	}[];
 }
 
 export interface TakeCyclePublicationSession {
-	captureProjectHistory(projectId: string): Readonly<{
+	captureProjectHistory(projectId: string): {
 		readonly history: TakeCyclePublicationHistory;
 		readonly token: unknown;
-	}>;
+	};
 	assertProjectHistoryToken(projectId: string, token: unknown): unknown;
 	updateProjectHistory(
 		projectId: string,
 		history: TakeCyclePublicationHistory,
-		options: Readonly<{ readonly dirty: false }>,
+		options: { readonly dirty: false },
 	): unknown;
 	getProjectHistory(projectId: string): TakeCyclePublicationHistory;
 	markProjectSaved(projectId: string): unknown;
@@ -40,7 +40,7 @@ export interface TakeCycleCurrentProjectPublicationDependencies {
 	readonly applyProjectCommand?: (
 		project: TakeCycleProjectDocument,
 		command: AudioEditorCommand,
-		options?: Readonly<{ readonly now?: Date | string }>,
+		options?: { readonly now?: Date | string },
 	) => TakeCycleProjectDocument;
 	getActiveProject(): TakeCycleProjectDocument | null;
 	getActiveHistory(): TakeCyclePublicationHistory | null;

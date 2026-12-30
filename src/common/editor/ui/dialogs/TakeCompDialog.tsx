@@ -52,9 +52,9 @@ interface TakeCompDialogActions {
 
 interface TakeCompDialogProps {
 	readonly productId: string;
-	readonly controller: Readonly<{
-		readonly actions: Readonly<{ readonly takeComp: TakeCompDialogActions }>;
-	}>;
+	readonly controller: {
+		readonly actions: { readonly takeComp: TakeCompDialogActions };
+	};
 	readonly snapshot: AudioEditorEditBlockingSnapshot & Readonly<Record<string, unknown>> & {
 		readonly project?: unknown;
 	};

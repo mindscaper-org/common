@@ -81,7 +81,7 @@ export interface TakeCycleRecordingRepositoryDependencies {
 	readPassChunks(operation: TakeCyclePassOperation): MaybePromise<AsyncIterable<readonly Float32Array[]>>;
 	createCompRegionId(operation: TakeCycleProjectPreparationOperation): string;
 	applyProjectCommand?(project: TakeCycleProjectDocument, command: AudioEditorCommand,
-		options?: Readonly<{ readonly now?: Date | string }>): TakeCycleProjectDocument;
+		options?: { readonly now?: Date | string }): TakeCycleProjectDocument;
 	validateProject?(project: unknown): void;
 	now?(): Date | string;
 	onStageReceipt?(receipt: AudioSourceStageReceipt): void;
@@ -380,7 +380,7 @@ export function createTakeCycleRecordingRepositoryComposition(
 	}
 
 	function applyProjectCommand(base: TakeCycleProjectDocument, command: AudioEditorCommand,
-		options: Readonly<{ readonly now?: Date | string }>) {
+		options: { readonly now?: Date | string }) {
 		return dependencies.applyProjectCommand?.(base, command, options)
 			?? applyDefaultTakeCycleProjectCommand(base, command, options);
 	}

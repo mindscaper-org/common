@@ -32,9 +32,9 @@ export type SoundActivationPolicyRecordingState = Pick<
 >;
 
 export interface SoundActivationPreferencePatch {
-	readonly recording: Readonly<{
+	readonly recording: {
 		readonly soundActivation: SoundActivationPreferences;
-	}>;
+	};
 }
 
 export interface SoundActivationPolicyServiceDependencies {

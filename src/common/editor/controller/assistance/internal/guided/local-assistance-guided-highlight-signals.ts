@@ -40,7 +40,7 @@ export interface LocalAssistanceGuidedHighlightVideoSignalsV1 {
 	readonly sourceId: string;
 	readonly sampleRate: number;
 	readonly timescale: number;
-	readonly sourceSize: Readonly<{ readonly width: number; readonly height: number }>;
+	readonly sourceSize: { readonly width: number; readonly height: number };
 	readonly videoOccurrenceId: string;
 	readonly audioOccurrenceId: string | null;
 	readonly selectionStartFrame: number;
@@ -53,10 +53,10 @@ export interface LocalAssistanceGuidedHighlightVideoSignalsV1 {
 export interface LocalAssistanceGuidedHighlightAudioSignalsV1 {
 	readonly schemaVersion: 1;
 	readonly kind: 'highlight-audio-signals';
-	readonly signals: readonly Readonly<{
+	readonly signals: readonly {
 		readonly candidateId: string;
 		readonly energyDynamics: number;
-	}>[];
+	}[];
 }
 
 const VIDEO_FIELDS = Object.freeze([
@@ -74,11 +74,11 @@ const ENERGY_BLOCK_FRAMES = 8_000;
 const CANCELLATION_FRAMES = 262_144;
 const STABLE_ID = /^[A-Za-z\d][A-Za-z\d._:-]{0,255}$/u;
 
-export function createLocalAssistanceGuidedHighlightVideoSignalsV1(request: Readonly<{
+export function createLocalAssistanceGuidedHighlightVideoSignalsV1(request: {
 	readonly authority: LocalAssistanceSelectedVideoSourceTimeDescriptorV1;
 	readonly audioOccurrenceId: string | null;
 	readonly settings: AssistanceWorkflowSettingsV1;
-}>): LocalAssistanceGuidedHighlightVideoSignalsV1 {
+}): LocalAssistanceGuidedHighlightVideoSignalsV1 {
 	const authority = reviewSourceTimeAuthority(request?.authority);
 	const settings = validateAssistanceWorkflowSettingsV1(
 		request?.settings, 'make-highlights',
@@ -98,11 +98,11 @@ export function createLocalAssistanceGuidedHighlightVideoSignalsV1(request: Read
 		windows });
 }
 
-export async function createLocalAssistanceGuidedHighlightAudioSignalsV1(request: Readonly<{
+export async function createLocalAssistanceGuidedHighlightAudioSignalsV1(request: {
 	readonly body: Blob;
 	readonly video: LocalAssistanceGuidedHighlightVideoSignalsV1;
 	readonly signal: AbortSignal;
-}>): Promise<LocalAssistanceGuidedHighlightAudioSignalsV1> {
+}): Promise<LocalAssistanceGuidedHighlightAudioSignalsV1> {
 	if (!(request?.signal instanceof AbortSignal)) {
 		throw new TypeError('Highlight audio signals require one cancellation signal.');
 	}

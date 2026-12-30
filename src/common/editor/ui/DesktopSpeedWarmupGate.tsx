@@ -19,9 +19,9 @@ interface GateAttributes {
 
 interface ControllerSnapshot {
 	readonly ready: boolean;
-	readonly preferences?: Readonly<{
-		readonly performance?: Readonly<{ readonly optimizeFor?: string }>;
-	}>;
+	readonly preferences?: {
+		readonly performance?: { readonly optimizeFor?: string };
+	};
 }
 
 interface Controller {

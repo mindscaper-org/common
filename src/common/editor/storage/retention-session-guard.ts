@@ -267,10 +267,10 @@ function isOwnRecord(value: unknown, key: string) {
 	return record.key === key && record.value?.owner === key;
 }
 
-function isWebLockRecord(value: unknown): value is Readonly<{
+function isWebLockRecord(value: unknown): value is {
 	readonly key: string;
-	readonly value: Readonly<{ readonly owner: string; readonly webLock: true }>;
-}> {
+	readonly value: { readonly owner: string; readonly webLock: true };
+} {
 	if (!value || typeof value !== 'object') return false;
 	const record = value as Readonly<{ key?: unknown; value?: Readonly<{
 		owner?: unknown; webLock?: unknown;

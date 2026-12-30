@@ -10,20 +10,20 @@ export interface ProductVideoVisualPreviewLedger {
 
 export interface ProductVideoVisualPreviewFrame {
 	readonly requiresLayeredPreview?: boolean;
-	readonly layers: readonly Readonly<{
+	readonly layers: readonly {
 		readonly trackId: string;
 		readonly trackIndex: number;
 		readonly entries: readonly Readonly<Record<string, unknown>>[];
 		readonly blendMode?: string;
-	}>[];
-	readonly adjustments: readonly Readonly<{
+	}[];
+	readonly adjustments: readonly {
 		readonly nodeId: string;
 		readonly targetTrackIds: readonly string[];
 		readonly effects: readonly unknown[];
 		readonly opacity: number;
 		readonly blendMode: string;
 		readonly maskIds: readonly string[];
-	}>[];
+	}[];
 	readonly activeFreezeNodeIds: readonly string[];
 	readonly availablePresetIds: readonly string[];
 	readonly ledger: ProductVideoVisualPreviewLedger;
@@ -36,11 +36,11 @@ export interface ProductVideoVisualPreviewSession {
 	readonly requiresAsyncFrames?: boolean;
 	resolve(timelineSample: number): ProductVideoVisualPreviewFrame;
 	resolveTransitionWeight(clipId: string, timelineSample: number): number | null;
-	renderExact?(request: Readonly<{
+	renderExact?(request: {
 		readonly timelineSample: number;
 		readonly mediaLayers: readonly unknown[];
 		readonly signal?: AbortSignal;
-	}>): Promise<Readonly<{
+	}): Promise<{
 		readonly frame: ProductVideoVisualPreviewFrame;
 		/** A complete, already composited picture from the owned finishing executor. */
 		readonly cpuFrame?: Readonly<{ width: number; height: number; pixels: Uint8Array<ArrayBuffer>; encoding: 'srgb'; alphaMode: 'straight' }>;
@@ -48,14 +48,14 @@ export interface ProductVideoVisualPreviewSession {
 		readonly includesOutputBackground?: true;
 		readonly layers: readonly Readonly<Record<string, unknown>>[];
 		readonly renderedEffectIds: readonly string[];
-		readonly openFxDispositions?: readonly Readonly<{
+		readonly openFxDispositions?: readonly {
 			readonly instanceId: string;
 			readonly outputOrdinal: number;
 			readonly mode: 'render' | 'frozen' | 'bypass';
 			readonly reportsDegradation: boolean;
-		}>[];
+		}[];
 		readonly reportsOpenFxDegradation?: boolean;
-	}>>;
+	}>;
 	dispose(): void;
 	/** Joined current-session retirement; legacy borrowed sessions use dispose. */
 	close?(): Promise<void>;
@@ -93,12 +93,12 @@ export interface ProductVideoVisualProjectBinThumbnail {
 	readonly maskIds: readonly string[];
 }
 
-export type ProductVideoTimelineFilmstripFrameRequest = Readonly<{
+export type ProductVideoTimelineFilmstripFrameRequest = {
 	readonly key: string;
 	readonly clipId: string;
 	readonly sourceId: string;
 	readonly timelineSample: number;
-}> & (Readonly<{ sourceUrl: string; sourceAuthority?: never }> | Readonly<{ sourceAuthority: 'product-generated'; sourceUrl?: never }>);
+} & (Readonly<{ sourceUrl: string; sourceAuthority?: never }> | Readonly<{ sourceAuthority: 'product-generated'; sourceUrl?: never }>);
 
 export interface ProductVideoGeneratedSourceRuntime {
 	ownsSource(project: unknown, sourceId: string): boolean;

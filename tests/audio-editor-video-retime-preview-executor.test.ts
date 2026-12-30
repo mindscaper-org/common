@@ -11,11 +11,11 @@ import { isDataPropertyDescriptor } from '../src/common/foundation/data-property
 interface VideoRetimePreviewMediaPort {
 	pause(): void;
 	assertCurrent(): void;
-	present(request: Readonly<{
+	present(request: {
 		readonly drawableSourceFrame: number; readonly intervalStartSeconds: number;
 		readonly intervalEndSeconds: number; readonly targetSeconds: number;
 		readonly signal: AbortSignal;
-	}>): PromiseLike<Readonly<{ mediaTime: number }>>;
+	}): PromiseLike<Readonly<{ mediaTime: number }>>;
 }
 type VideoRetimePreviewResult = Readonly<{ kind: 'presented' | 'superseded' | 'cancelled' }>;
 interface VideoRetimePreviewExecutor {
@@ -421,14 +421,14 @@ function mediaHarness() {
 		failCurrentAt(call: number, error: Error) { currentFailure = Object.freeze({ call, error }); },
 	};
 }
-function frameDescriptor(options: Readonly<{
+function frameDescriptor(options: {
 	readonly outerCell?: number;
 	readonly segmentIndex?: number;
 	readonly mode?: RetimeMode;
 	readonly drawableSourceFrame?: number;
 	readonly start?: MutableExact;
 	readonly end?: MutableExact;
-}> = {}) {
+} = {}) {
 	return asDescriptor(frameDescriptorRecord(options));
 }
 interface MutableExact { numerator: bigint; denominator: bigint }
@@ -442,14 +442,14 @@ interface MutableDescriptorRecord {
 	drawableSourceStartTime: MutableExact;
 	drawableSourceEndTime: MutableExact;
 }
-function frameDescriptorRecord(options: Readonly<{
+function frameDescriptorRecord(options: {
 	readonly outerCell?: number;
 	readonly segmentIndex?: number;
 	readonly mode?: RetimeMode;
 	readonly drawableSourceFrame?: number;
 	readonly start?: MutableExact;
 	readonly end?: MutableExact;
-}> = {}): MutableDescriptorRecord {
+} = {}): MutableDescriptorRecord {
 	const frame = options.drawableSourceFrame ?? 0;
 	const start = options.start ?? exact(BigInt(frame));
 	const end = options.end ?? exact(BigInt(frame + 1));

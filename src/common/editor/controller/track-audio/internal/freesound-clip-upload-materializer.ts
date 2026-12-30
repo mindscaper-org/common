@@ -52,16 +52,16 @@ export interface FreesoundClipMaterializerProject extends Readonly<Record<string
 	readonly sampleRate: number;
 	readonly masterChannels?: number;
 	readonly clips: readonly MaterializerClip[];
-	readonly projectBin?: Readonly<{ readonly clips?: readonly MaterializerClip[] }>;
+	readonly projectBin?: { readonly clips?: readonly MaterializerClip[] };
 	readonly tracks: readonly MaterializerTrack[];
 	readonly sources: readonly MaterializerSource[];
 	readonly master?: Readonly<Record<string, unknown>>;
-	readonly mixer?: Readonly<{
+	readonly mixer?: {
 		readonly groups?: readonly object[];
 		readonly sends?: readonly object[];
 		readonly routes?: Readonly<Record<string, object>>;
-		readonly outputs?: readonly Readonly<{ readonly role?: unknown; readonly channelCount?: unknown }>[];
-	}>;
+		readonly outputs?: readonly { readonly role?: unknown; readonly channelCount?: unknown }[];
+	};
 }
 
 export interface FreesoundRenderedClipAudio {
@@ -84,17 +84,17 @@ export interface FreesoundClipUploadMaterializerRuntime<
 	readonly getProject: () => Project | null;
 	readonly renderClip: (
 		project: Project,
-		range: Readonly<{ readonly startFrame: number; readonly endFrame: number }>,
+		range: { readonly startFrame: number; readonly endFrame: number },
 		signal?: AbortSignal,
 	) => Promise<FreesoundRenderedClipAudio>;
 	readonly encodeWav?: (
 		channels: readonly Float32Array[],
-		options: Readonly<{
+		options: {
 			readonly sampleRate: number;
 			readonly bitDepth: 24;
 			readonly float: false;
 			readonly dither: 'triangular';
-		}>,
+		},
 	) => Uint8Array;
 	readonly maximumBytes?: number;
 }
@@ -106,11 +106,11 @@ export function createFreesoundClipUploadMaterializer<Project extends object>(
 	const maximumBytes = positiveInteger(runtime.maximumBytes ?? MAXIMUM_UPLOAD_BYTES, 'maximum upload bytes');
 	const encodeWav = runtime.encodeWav ?? encodeProjectWav;
 
-	async function materialize(request: Readonly<{
+	async function materialize(request: {
 		readonly projectId: string;
 		readonly clipId: string;
 		readonly signal?: AbortSignal;
-	}>): Promise<FreesoundMaterializedClipUpload> {
+	}): Promise<FreesoundMaterializedClipUpload> {
 		request.signal?.throwIfAborted();
 		const current = runtime.getProject();
 		if (!current) throw staleProjectError();

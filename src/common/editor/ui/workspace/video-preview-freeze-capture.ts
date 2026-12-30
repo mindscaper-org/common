@@ -18,14 +18,14 @@ interface CaptureFrame {
 	readonly rgba: Uint8Array;
 }
 
-export async function bindFramescaperPreviewFreezeCapture(input: Readonly<{
+export async function bindFramescaperPreviewFreezeCapture(input: {
 	readonly owner: object;
-	readonly projectRef: Readonly<{ readonly current: unknown }>;
-	readonly evaluatedRef: Readonly<{ readonly current: EvaluatedFrame | null }>;
-	readonly compositorRef: Readonly<{ readonly current: VideoPreviewFreezeCompositor | null }>;
-	readonly layersRef: Readonly<{ readonly current: readonly unknown[] }>;
-	readonly renderOptionsRef: Readonly<{ readonly current: Readonly<Record<string, unknown>> }>;
-}>): Promise<() => void> {
+	readonly projectRef: { readonly current: unknown };
+	readonly evaluatedRef: { readonly current: EvaluatedFrame | null };
+	readonly compositorRef: { readonly current: VideoPreviewFreezeCompositor | null };
+	readonly layersRef: { readonly current: readonly unknown[] };
+	readonly renderOptionsRef: { readonly current: Readonly<Record<string, unknown>> };
+}): Promise<() => void> {
 	const [binding, { resolveFramescaperSelectedFreezeSourceIdFinishing: resolveSource }] = await Promise.all([
 		import('../../../../framescaper/editor-selected-finishing-freeze-capture.ts'),
 		import('../../../../framescaper/editor-selected-finishing-freeze-source.ts'),
@@ -48,8 +48,8 @@ export async function bindFramescaperPreviewFreezeCapture(input: Readonly<{
 }
 
 function assertCurrent(
-	input: Readonly<{ readonly projectRef: Readonly<{ readonly current: unknown }>;
-		readonly evaluatedRef: Readonly<{ readonly current: EvaluatedFrame | null }> }>,
+	input: { readonly projectRef: { readonly current: unknown };
+		readonly evaluatedRef: { readonly current: EvaluatedFrame | null } },
 	request: FramescaperSelectedFreezeCaptureRequest,
 	resolveSource: (project: Readonly<Record<string, unknown>>, clipId: string) => unknown,
 ) {

@@ -74,20 +74,20 @@ export type EffectsCompositionCopy =
 	& SelectionEffectWorkerServiceRuntime['copy']
 	& RackEffectCopy
 	& Parameters<typeof generateWaveformPeaks>[1]
-	& Readonly<{
+	& {
 		readonly effectMemoryTooLarge: string;
 		readonly audacityProcessing: string;
 		readonly macroProcessing?: string;
 		readonly spectralProcessing?: string;
 		readonly nyquistProcessing?: string;
-	}>;
+	};
 
 export type EffectsCompositionStore =
 	& SelectionEffectResultRuntime['store']
 	& import('./internal/source-editor-audio-window.ts').SourceEditorAudioWindowStore
 	& Readonly<{ loadSourceAudioBuffer(sourceId: string, context: import('../source/source-audio.ts').AudioBufferContext<AudioBuffer>): Promise<AudioBuffer | null> }>
 	& NyquistGeneratedAudioServiceRuntime['store']
-	& Readonly<{ readonly assistanceDerivativeRepository?: AssistanceDerivativeRepositoryPort }>;
+	& { readonly assistanceDerivativeRepository?: AssistanceDerivativeRepositoryPort };
 
 export type EffectsCompositionEngine = Pick<EnginePublicApi,
 	| 'configureParametricEq' | 'configureRackEffect' | 'getAudioContext' | 'getPlaybackDestination' | 'getPositionFrames' | 'pause'
@@ -102,19 +102,19 @@ export interface EffectsCompositionDependencies {
 	readonly copy: EffectsCompositionCopy;
 	readonly locale: string;
 	/** Which optional audio domains this product composes; the rest get refusing stand-ins. */
-	readonly composition: Readonly<{
+	readonly composition: {
 		readonly effects: boolean;
 		readonly macros: boolean;
 		readonly selectionEffectWorkers: boolean;
-	}>;
+	};
 	readonly absentSubsystem: AbsentSubsystemContext;
 	readonly lifetime: Pick<EditorControllerLifetime, 'startTask' | 'cancelTask'>;
 	readonly projectGeneration: Pick<EditorProjectGeneration, 'capture' | 'assertCurrent'>;
-	readonly projectRuntime: Readonly<{
+	readonly projectRuntime: {
 		readonly assistanceAssetCommands: boolean;
 		/** Validate and normalise a document; the result keeps the document's shape. */
 		readonly cloneProject: EffectAudioServiceRuntime['cloneProject'] & EffectMacroServiceRuntime['cloneProject'];
-	}>;
+	};
 	readonly store: EffectsCompositionStore;
 	readonly engine: EffectsCompositionEngine;
 	readonly sourceBuffers: EngineSourceBufferInput & NyquistGeneratedAudioServiceRuntime['sourceBuffers'];
@@ -145,7 +145,7 @@ export interface EffectsCompositionDependencies {
 	readonly createRenderEngine: EffectAudioServiceRuntime<RenderedAudio>['createRenderEngine'];
 	readonly commit: (
 		command: AudioEditorCommand | Readonly<Record<string, unknown>>,
-		selection?: Readonly<{ readonly selectTrackId?: string | null; readonly selectClipId?: string | null }>,
+		selection?: { readonly selectTrackId?: string | null; readonly selectClipId?: string | null },
 		options?: RackEffectCommitOptions,
 	) => EffectsCompositionProject;
 	readonly cacheSourceBuffer: (sourceId: string, buffer: AudioBuffer) => unknown;

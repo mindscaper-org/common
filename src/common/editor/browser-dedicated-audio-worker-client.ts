@@ -9,18 +9,18 @@ import { createNumericWorkerRequestBrokerBoundary } from './numeric-worker-reque
 import { WorkerRequestBroker } from './worker-request-broker.ts';
 import { createAbortError } from '../foundation/abort-error.ts';
 
-type WorkerRequest = Readonly<{
+type WorkerRequest = {
 	readonly id: number; readonly operation: 'encode'; readonly request: DedicatedAudioEncodeRequest;
-}> | Readonly<{
+} | {
 	readonly id: number; readonly operation: 'decode'; readonly request: DedicatedAudioDecodeRequest;
-}>;
+};
 
-type WorkerResponse = Readonly<{
+type WorkerResponse = {
 	readonly id: number;
 	readonly status: 'ok';
 	readonly operation: 'encode';
 	readonly bytes: ArrayBuffer;
-}> | Readonly<{
+} | {
 	readonly id: number;
 	readonly status: 'ok';
 	readonly operation: 'decode';
@@ -28,13 +28,13 @@ type WorkerResponse = Readonly<{
 	readonly frameCount: number;
 	readonly channelCount: number;
 	readonly sampleRate: number;
-}> | Readonly<{
+} | {
 	readonly id: number;
 	readonly status: 'error';
 	readonly name: string;
 	readonly message: string;
 	readonly code?: string;
-}>;
+};
 
 interface WorkerPort {
 	postMessage(message: WorkerRequest, transfer: Transferable[]): void;
@@ -53,11 +53,11 @@ export interface BrowserDedicatedAudioWorkerClientOptions {
 	readonly createWorker?: () => WorkerPort;
 }
 
-type Operation = Readonly<{
+type Operation = {
 	readonly operation: 'encode'; readonly request: DedicatedAudioEncodeRequest;
-}> | Readonly<{
+} | {
 	readonly operation: 'decode'; readonly request: DedicatedAudioDecodeRequest;
-}>;
+};
 
 // A single bounded file encode or decode can take longer than a streamed packet.
 const CODEC_REQUEST_TIMEOUT_MS = 10 * 60 * 1_000;

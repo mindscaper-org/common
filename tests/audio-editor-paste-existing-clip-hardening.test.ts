@@ -37,11 +37,11 @@ function clip(id: string, timelineStartFrame: number, durationFrames: number): C
 	};
 }
 
-function controllerProject(options: Readonly<{
+function controllerProject(options: {
 	readonly existing?: Partial<ControllerClip>;
 	readonly neighbors?: readonly ControllerClip[];
 	readonly pasteSampleRate?: number;
-}> = {}): ControllerProject {
+} = {}): ControllerProject {
 	const existing = {
 		...clip('existing', 10, 4), sourceStartFrame: 2,
 		...options.existing,

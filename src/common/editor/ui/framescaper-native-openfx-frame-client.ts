@@ -45,14 +45,14 @@ export interface FramescaperOpenFxFramePortClient {
 	dispose(): void;
 }
 
-export function createFramescaperOpenFxFramePortClient(options: Readonly<{
+export function createFramescaperOpenFxFramePortClient(options: {
 	readonly openSession: (request: unknown) => Promise<FramescaperOpenFxFramePortOfferV1>;
 	readonly subscribeOffers: (listener: (
 		offer: FramescaperOpenFxFramePortOfferV1,
 		port: FramescaperOpenFxRendererMessagePort,
 	) => void) => () => void;
 	readonly mintRequestNonce?: () => string;
-}>): FramescaperOpenFxFramePortClient {
+}): FramescaperOpenFxFramePortClient {
 	if (!options || typeof options.openSession !== 'function' || typeof options.subscribeOffers !== 'function') {
 		throw new TypeError('OpenFX frame client requires exact session and port offer seams.');
 	}

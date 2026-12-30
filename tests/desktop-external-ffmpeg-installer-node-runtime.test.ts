@@ -25,11 +25,11 @@ interface FakeChild extends ExternalFfmpegInstallerChildProcess {
 
 test('the Node adapter launches the exact executable and argv with no shell or stdin', async () => {
 	const child = fakeChild();
-	let launched: Readonly<{
+	let launched: {
 		readonly executable: string;
 		readonly argv: readonly string[];
 		readonly options: ExternalFfmpegInstallerSpawnOptions;
-	}> | undefined;
+	} | undefined;
 	const runner = createExternalFfmpegInstallerNodeRunner({
 		spawn(executable, argv, options) {
 			launched = { executable, argv, options };
@@ -173,11 +173,11 @@ test('termination has a bounded fallback when a hostile child never closes', asy
 });
 
 
-function invocation(overrides: Readonly<{
+function invocation(overrides: {
 	readonly signal?: AbortSignal;
 	readonly timeoutMs?: number;
 	readonly maximumOutputBytes?: number;
-}> = {}): ExternalFfmpegInstallRunnerRequest {
+} = {}): ExternalFfmpegInstallRunnerRequest {
 	return {
 		executable: WINGET_PATH,
 		argv: [
@@ -194,7 +194,7 @@ function invocation(overrides: Readonly<{
 	};
 }
 
-function fakeChild(options: Readonly<{ readonly closeOnKill?: boolean }> = {}): FakeChild {
+function fakeChild(options: { readonly closeOnKill?: boolean } = {}): FakeChild {
 	const child = new EventEmitter() as unknown as FakeChild;
 	child.stdout = new EventEmitter();
 	child.stderr = new EventEmitter();

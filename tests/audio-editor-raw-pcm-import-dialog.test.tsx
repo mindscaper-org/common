@@ -148,12 +148,12 @@ test('raw PCM import cannot cross a project switch while conversion is pending',
 	const projectB = Object.freeze({
 		id: 'project-b', primarySequenceId: 'sequence-b', sampleRate: 48_000, clips: Object.freeze([]),
 	});
-	let currentProject: Readonly<{
+	let currentProject: {
 		readonly id: string;
 		readonly primarySequenceId: string;
 		readonly sampleRate: number;
 		readonly clips: readonly never[];
-	}> = projectA;
+	} = projectA;
 	let imports = 0;
 	let closes = 0;
 	const controller = {
@@ -274,10 +274,10 @@ test('Cancel aborts the in-progress import and completion does not close a later
 	}
 });
 
-function deferred<Value>(): Readonly<{
+function deferred<Value>(): {
 	readonly promise: Promise<Value>;
 	readonly resolve: (value: Value) => void;
-}> {
+} {
 	const { promise, resolve } = createTestDeferred<Value>();
 	return Object.freeze({ promise, resolve });
 }

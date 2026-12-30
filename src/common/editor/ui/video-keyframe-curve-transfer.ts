@@ -32,7 +32,7 @@ interface EditableModel extends VideoKeyframeDialogModel {
 /** Copy one exact authored curve into a separate UI-only transfer wire. */
 export function createVideoKeyframeCurveTransfer(
 	modelValue: VideoKeyframeDialogModel,
-	input: Readonly<{ readonly role: VideoKeyframeCurveTransferRole; readonly target: VideoKeyframeTarget }>,
+	input: { readonly role: VideoKeyframeCurveTransferRole; readonly target: VideoKeyframeTarget },
 ): VideoKeyframeCurveTransfer {
 	const model = editableModel(modelValue);
 	const key = targetKey(input.target);

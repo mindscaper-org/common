@@ -20,11 +20,11 @@ import type { CommandObject, EditorCommandProject } from './protocol.ts';
 interface MutableTrackFolderProject extends Record<PropertyKey, unknown> {
 	schemaVersion: number;
 	trackFolders: TrackFolderV12[];
-	tracks: readonly Readonly<{ readonly id?: unknown; readonly laneGroupId?: unknown }>[];
+	tracks: readonly { readonly id?: unknown; readonly laneGroupId?: unknown }[];
 	sequences: MutableHierarchySequenceV12[];
 	mixer?: {
-		groups?: Readonly<{ readonly id?: unknown }>[];
-		sends?: readonly Readonly<{ readonly id?: unknown }>[];
+		groups?: { readonly id?: unknown }[];
+		sends?: readonly { readonly id?: unknown }[];
 		routes?: Record<string, { groupId?: unknown }>;
 	};
 }

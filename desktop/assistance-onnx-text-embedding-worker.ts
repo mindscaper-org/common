@@ -206,13 +206,13 @@ function queryRows(
 function createInputBatch(
 	rows: readonly (readonly number[])[],
 	specials: Readonly<{ pad: number; classification: number; separator: number }>,
-): Readonly<{
+): {
 	readonly inputIds: BigInt64Array;
 	readonly tokenTypeIds: BigInt64Array;
 	readonly attentionMask: BigInt64Array;
 	readonly dims: readonly [number, number];
 	readonly lengths: readonly number[];
-}> {
+} {
 	if (rows.length < 1 || rows.length > MAXIMUM_BATCH_ROWS) {
 		throw new RangeError('The nomic ONNX batch row count is invalid.');
 	}

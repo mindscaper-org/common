@@ -116,8 +116,8 @@ export function createFramescaperNativeImageSequenceDecodePlan(
  * legacy output/sample fields or become decoded-source authority.
  */
 function framescaperNativeImageSequenceDecodeCompatibilityPlanningRate(
-	rate: Readonly<{ readonly num: number; readonly den: number }>,
-): Readonly<{ readonly num: number; readonly den: number }> {
+	rate: { readonly num: number; readonly den: number },
+): { readonly num: number; readonly den: number } {
 	if (BigInt(rate.num) < BigInt(rate.den)) return Object.freeze({ num: 1, den: 1 });
 	if (BigInt(rate.num) > 30n * BigInt(rate.den)) return Object.freeze({ num: 30, den: 1 });
 	return Object.freeze({ num: rate.num, den: rate.den });

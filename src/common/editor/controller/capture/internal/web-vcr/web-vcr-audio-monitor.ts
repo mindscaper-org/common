@@ -33,13 +33,13 @@ export interface WebVcrAudioMonitor {
 }
 
 /** Monitors an owned clone; the recorder's page-audio track is never gain-mutated. */
-export function createWebVcrAudioMonitor(options: Readonly<{
+export function createWebVcrAudioMonitor(options: {
 	readonly track: CloneableAudioTrack;
 	readonly context: WebVcrMonitorAudioContext;
 	readonly monitorDestination?: unknown;
 	readonly createStream: (tracks: readonly BrowserCaptureTrack[]) => BrowserCaptureStream;
 	readonly muted?: boolean;
-}>): Readonly<WebVcrAudioMonitor> {
+}): Readonly<WebVcrAudioMonitor> {
 	if (!options.track || typeof options.track.clone !== 'function') {
 		throw new TypeError('Web VCR monitoring requires a cloneable page-audio track.');
 	}

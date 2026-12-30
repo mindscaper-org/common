@@ -20,7 +20,7 @@ export interface TakeCycleRoutedAcquiredSource {
 
 /** Attach the live controller slots to the same acquired source objects used by capture. */
 export async function acquireTakeCycleRoutedLiveSources(
-	groups: readonly Readonly<{ readonly sourceKey: string; readonly routes: readonly TakeCycleRoutedAcquisitionLane[] }>[],
+	groups: readonly { readonly sourceKey: string; readonly routes: readonly TakeCycleRoutedAcquisitionLane[] }[],
 	lanes: TakeCycleRoutedLiveLane[],
 	projectSampleRate: number,
 	runtime: TakeCycleRoutedCaptureRuntime,
@@ -37,7 +37,7 @@ export async function acquireTakeCycleRoutedLiveSources(
 }
 
 export async function acquireTakeCycleRoutedSources(
-	groups: readonly Readonly<{ readonly sourceKey: string; readonly routes: readonly TakeCycleRoutedAcquisitionLane[] }>[],
+	groups: readonly { readonly sourceKey: string; readonly routes: readonly TakeCycleRoutedAcquisitionLane[] }[],
 	projectSampleRate: number,
 	runtime: Pick<TakeCycleRoutedCaptureRuntime,
 		'capturePool' | 'recordingStreamIsLive' | 'streamAudioChannelCount'

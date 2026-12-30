@@ -22,11 +22,11 @@ export interface ProductVideoExportPlan extends Readonly<Record<string, unknown>
 	readonly format: VideoExportFormatId;
 	readonly extension: VideoExportExtension;
 	readonly mimeType: VideoExportMimeType;
-	readonly range: Readonly<{
+	readonly range: {
 		readonly startFrame: number;
 		readonly endFrame: number;
 		readonly durationFrames: number;
-	}>;
+	};
 	readonly canvas?: unknown;
 	readonly inputs: readonly Readonly<Record<string, unknown>>[];
 	readonly activeSourceIds: readonly string[];

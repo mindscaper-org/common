@@ -14,11 +14,11 @@ interface FlacGeometry {
 	readonly maximumFrames: number;
 }
 
-type PendingPacket = Readonly<{
+type PendingPacket = {
 	readonly frameCount: number;
 	readonly metadataBytes: number;
 	readonly lastMetadata: boolean;
-}>;
+};
 
 /** RFC 9639 sections 9 and 10.1. Bound native allocation by the frames in
  * the physical audio packets and qualify the container's final sample count. */

@@ -240,10 +240,10 @@ function windowsPlan() {
 
 function broker(
 	runner: ExternalFfmpegInstallRunner,
-	overrides: Readonly<{
+	overrides: {
 		readonly environment?: Readonly<Record<string, string | undefined>>;
 		readonly timeoutMs?: number;
-	}> = {},
+	} = {},
 ) {
 	return createExternalFfmpegInstallerBroker({
 		runner,
@@ -254,12 +254,12 @@ function broker(
 	});
 }
 
-function exited(overrides: Readonly<{
+function exited(overrides: {
 	readonly exitCode?: number | null;
 	readonly signal?: string | null;
 	readonly stdout?: string;
 	readonly stderr?: string;
-}> = {}): ExternalFfmpegInstallRunnerResult {
+} = {}): ExternalFfmpegInstallRunnerResult {
 	return {
 		status: 'exited',
 		exitCode: overrides.exitCode === undefined ? 0 : overrides.exitCode,

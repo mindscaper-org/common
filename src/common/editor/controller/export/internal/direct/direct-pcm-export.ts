@@ -192,7 +192,7 @@ export async function createDirectPcmEncoder(
 				throw new Error(`The direct ${containerLabel} encoder cannot be finalized.`);
 			}
 			finalized = true;
-			const result = encoder.finalize() as Readonly<{ readonly byteLength?: unknown }> | null;
+			const result = encoder.finalize() as { readonly byteLength?: unknown } | null;
 			if (!Number.isSafeInteger(result?.byteLength) || Number(result?.byteLength) <= 0) {
 				throw new Error(`The ${containerLabel} encoder did not report a valid final byte length.`);
 			}

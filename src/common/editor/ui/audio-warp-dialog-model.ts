@@ -10,7 +10,7 @@ type DataRecord = Readonly<Record<string, unknown>>;
 export interface AudioWarpDialogModelInput {
 	readonly productId: string;
 	readonly project: unknown;
-	readonly snapshot: AudioEditorEditBlockingSnapshot & Readonly<{ readonly selectedClipId?: unknown }>;
+	readonly snapshot: AudioEditorEditBlockingSnapshot & { readonly selectedClipId?: unknown };
 }
 
 export interface AudioWarpDialogModel {

@@ -10,13 +10,13 @@ type DataRecord = Readonly<Record<string, unknown>>;
 export interface VideoExportOriginalStore {
 	loadMediaAsset(
 		storageKey: string,
-		options: Readonly<{ readonly signal: AbortSignal }>,
+		options: { readonly signal: AbortSignal },
 	): Awaitable<Blob | null>;
 	resolveLinkedVideoOriginal?(
 		projectId: string,
 		source: DataRecord,
-		options: Readonly<{ readonly signal: AbortSignal }>,
-	): Awaitable<Readonly<{ readonly blob: Blob; readonly binding: unknown }> | null>;
+		options: { readonly signal: AbortSignal },
+	): Awaitable<{ readonly blob: Blob; readonly binding: unknown } | null>;
 }
 
 export interface VideoExportOriginalRequest {

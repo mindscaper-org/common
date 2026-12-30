@@ -35,8 +35,8 @@ interface UnifiedRetimePlanContext {
 	readonly sampleDuration: number;
 	readonly sampleRate: number;
 	readonly sequenceId: string;
-	readonly sequenceRate: Readonly<{ readonly num: number; readonly den: number }>;
-	readonly outputRate: Readonly<{ readonly num: number; readonly den: number }>;
+	readonly sequenceRate: { readonly num: number; readonly den: number };
+	readonly outputRate: { readonly num: number; readonly den: number };
 	readonly outputFrameCount: number;
 }
 
@@ -47,11 +47,11 @@ interface UnifiedRetimeClipAuthority {
 	readonly sequenceFrameCount: number;
 	readonly sourceInFrame: number;
 	readonly sourceFrameCount: number;
-	readonly sourceRate: Readonly<{ readonly num: number; readonly den: number }>;
+	readonly sourceRate: { readonly num: number; readonly den: number };
 	readonly retimeMap: VideoRetimeCurveV16 | null;
-	readonly sourceTiming: Readonly<{
+	readonly sourceTiming: {
 		readonly kind: 'cfr' | 'vfr';
-	}>;
+	};
 	readonly sourceTimingView: BoundVideoSourceTimingView | null;
 }
 
@@ -187,7 +187,7 @@ function uniformRows(
 	clipStartSample: number,
 	clipEndSample: number,
 	deferredRows?: readonly VideoRetimeExportIntersectionV6[],
-): Readonly<{ readonly rows: readonly VideoRetimeExportIntersectionV6[]; readonly geometricCandidateCount: 1 }> {
+): { readonly rows: readonly VideoRetimeExportIntersectionV6[]; readonly geometricCandidateCount: 1 } {
 	if (base.startOutputFrame === base.endOutputFrame) return { rows: [], geometricCandidateCount: 1 };
 	const deferred = deferredRows?.[0];
 	const sourceStartTime = deferred?.mapping === 'uniform-wall-clock'
@@ -224,7 +224,7 @@ function curveRows(
 	topologyIntervalIndex: number,
 	context: UnifiedRetimePlanContext,
 	deferredRows?: readonly VideoRetimeExportIntersectionV6[],
-): Readonly<{ readonly rows: readonly VideoRetimeExportIntersectionV6[]; readonly geometricCandidateCount: number }> {
+): { readonly rows: readonly VideoRetimeExportIntersectionV6[]; readonly geometricCandidateCount: number } {
 	const map = clip.retimeMap!;
 	const compiled = compileVideoRetimeCurveV16(map, {
 		sequenceFrameCount: clip.sequenceFrameCount,
@@ -317,7 +317,7 @@ function drawableFrame(
 	return Number(owned < lower ? lower : owned > upper ? upper : owned);
 }
 
-function sourceTime(frame: number, rate: Readonly<{ readonly num: number; readonly den: number }>) {
+function sourceTime(frame: number, rate: { readonly num: number; readonly den: number }) {
 	return normalize(BigInt(frame) * BigInt(rate.den), BigInt(rate.num));
 }
 
@@ -331,12 +331,12 @@ function sourceBoundaryTime(frame: number, clip: UnifiedRetimeClipAuthority) {
 	});
 }
 
-function decimal(value: Readonly<{ readonly numerator: bigint; readonly denominator: bigint }>): DecimalExactRationalV6 {
+function decimal(value: { readonly numerator: bigint; readonly denominator: bigint }): DecimalExactRationalV6 {
 	return { numerator: value.numerator.toString(), denominator: value.denominator.toString() };
 }
 
 function exactDecimal(value: ExactVideoRetimeRational): DecimalExactRationalV6 { return decimal(value); }
-function rationalDecimal(value: Readonly<{ readonly num: number; readonly den: number }>): DecimalExactRationalV6 {
+function rationalDecimal(value: { readonly num: number; readonly den: number }): DecimalExactRationalV6 {
 	return decimal(normalize(BigInt(value.num), BigInt(value.den)));
 }
 
@@ -356,8 +356,8 @@ function ceiling(value: ExactVideoRetimeRational) {
 }
 
 function sameRate(
-	left: Readonly<{ readonly num: number; readonly den: number }>,
-	right: Readonly<{ readonly num: number; readonly den: number }>,
+	left: { readonly num: number; readonly den: number },
+	right: { readonly num: number; readonly den: number },
 ) { return left.num === right.num && left.den === right.den; }
 
 function safeAdd(left: number, right: number) {

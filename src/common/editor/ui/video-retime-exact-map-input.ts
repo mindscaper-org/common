@@ -52,11 +52,11 @@ export function formatVideoRetimeExactMapInput(
 	return JSON.stringify(normalized, null, '\t');
 }
 
-function binding(bounds: VideoRetimeExactMapBounds): Readonly<{
+function binding(bounds: VideoRetimeExactMapBounds): {
 	readonly sequenceFrameCount: number;
 	readonly sourceInFrame: number;
 	readonly sourceFrameCount: number;
-}> {
+} {
 	return Object.freeze({
 		sequenceFrameCount: bounds.outerFrameCount,
 		sourceInFrame: bounds.sourceFirstFrame,

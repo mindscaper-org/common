@@ -3,14 +3,14 @@
 import { normalizeVideoMaskMatteGraphV1, type VideoMaskMatteGraphV1 } from './video-mask-matte-v24.ts';
 
 /** A shape editor changes its output shape without reconstructing the owning graph. */
-export function authorSelectedMaskShape(request: Readonly<{
+export function authorSelectedMaskShape(request: {
 	readonly maskId: string;
 	readonly current: unknown;
 	readonly nodeId: () => string;
 	readonly shape: string;
 	readonly width: number;
 	readonly height: number;
-}>): VideoMaskMatteGraphV1 {
+}): VideoMaskMatteGraphV1 {
 	const current = request.current === null ? null : normalizeVideoMaskMatteGraphV1(request.current);
 	const output = current?.nodes.find(node => node.id === current.outputNodeId);
 	if (current && output?.kind !== 'vector-shape') {

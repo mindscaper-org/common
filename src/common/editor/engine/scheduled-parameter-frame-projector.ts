@@ -43,10 +43,10 @@ export function roundScheduledParameterContextFrameOffset(
 	return offset;
 }
 
-function canonicalPositiveNumberRatio(value: number): Readonly<{
+function canonicalPositiveNumberRatio(value: number): {
 	readonly numerator: bigint;
 	readonly denominator: bigint;
-}> {
+} {
 	if (Number.isSafeInteger(value)) {
 		return { numerator: BigInt(value), denominator: 1n };
 	}

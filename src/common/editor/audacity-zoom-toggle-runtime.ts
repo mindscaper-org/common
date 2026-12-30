@@ -21,30 +21,30 @@ interface ZoomToggleProject extends Readonly<Record<string, unknown>> {
 
 interface ZoomToggleSnapshot {
 	readonly project?: ZoomToggleProject | null;
-	readonly preferences?: Readonly<{
+	readonly preferences?: {
 		readonly editing?: Partial<AudioEditorEditingPreferences>;
-	}>;
-	readonly timeline?: Readonly<{
+	};
+	readonly timeline?: {
 		readonly pixelsPerSecond?: number;
 		readonly viewportWidth?: number;
-	}>;
+	};
 }
 
 interface ZoomToggleResolution {
 	readonly pixelsPerSecond: number;
 	readonly preset: AudioEditorZoomTogglePreset;
 	readonly sampleRate: number;
-	readonly selection: Readonly<{ readonly startFrame: number; readonly endFrame: number }> | null;
+	readonly selection: { readonly startFrame: number; readonly endFrame: number } | null;
 }
 
 interface ZoomToggleController {
-	readonly actions: Readonly<{
+	readonly actions: {
 		readonly timeline: Readonly<{
 			setZoom(value: number, options: Readonly<{ allowBelowProjectFit: true }>): unknown;
 		}>;
-	}>;
+	};
 	getSnapshot(): ZoomToggleSnapshot;
-	getTelemetrySnapshot?(): Readonly<{ readonly positionFrame?: number }>;
+	getTelemetrySnapshot?(): { readonly positionFrame?: number };
 }
 
 interface ZoomToggleUi {

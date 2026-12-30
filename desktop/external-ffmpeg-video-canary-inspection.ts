@@ -44,10 +44,10 @@ export type ExternalFfmpegVideoCanaryInspector = (
 
 const INSPECTION_TIMEOUT_MS = 5_000;
 const INSPECTION_OUTPUT_LIMIT_BYTES = 64 * 1024;
-const EXPECTED_CODECS: Readonly<Record<DesktopVideoCodecFormat, Readonly<{
+const EXPECTED_CODECS: Readonly<Record<DesktopVideoCodecFormat, {
 	readonly video: string;
 	readonly audio: string;
-}>>> = Object.freeze({
+}>> = Object.freeze({
 	mov: Object.freeze({ video: 'h264', audio: 'aac' }),
 	cineform: Object.freeze({ video: 'cfhd', audio: 'pcm_s24le' }),
 	mp4: Object.freeze({ video: 'h264', audio: 'aac' }),
@@ -102,7 +102,7 @@ function createCanaryProbeRunner(
 	});
 }
 
-async function runProbe(options: Readonly<{
+async function runProbe(options: {
 	readonly request: ExternalFfmpegProcessRequest;
 	readonly workingDirectory: string;
 	readonly environment: Readonly<Record<string, string>>;
@@ -110,7 +110,7 @@ async function runProbe(options: Readonly<{
 	readonly launch: ExternalFfmpegVideoSpawn;
 	readonly terminationGraceMs: number;
 	readonly killWaitMs: number;
-}>): Promise<ExternalFfmpegProcessResult> {
+}): Promise<ExternalFfmpegProcessResult> {
 	if (options.signal.aborted) return unavailable('launch-failed');
 	let child: ExternalFfmpegVideoChildProcess;
 	try {

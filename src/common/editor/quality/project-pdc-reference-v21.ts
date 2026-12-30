@@ -24,13 +24,13 @@ interface ReferenceEdge {
 	readonly enabled: boolean;
 	readonly source: string;
 	readonly destination:
-		| Readonly<{
+		| {
 			readonly kind: 'vertex';
 			readonly key: string;
 			readonly effectPrefixFrames: number;
 			readonly effectSidechain: boolean;
-		}>
-		| Readonly<{ readonly kind: 'output'; readonly id: string }>;
+		}
+		| { readonly kind: 'output'; readonly id: string };
 	readonly targetsMasterEffect: boolean;
 }
 

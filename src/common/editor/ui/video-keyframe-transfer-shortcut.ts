@@ -4,13 +4,13 @@ export type VideoKeyframeTransferShortcut = 'copy' | 'paste' | null;
 
 /** Shared keyboard routing for the advertised curve-transfer shortcuts. */
 export function videoKeyframeTransferShortcut(
-	value: Readonly<{
+	value: {
 		readonly key?: unknown;
 		readonly ctrlKey?: unknown;
 		readonly shiftKey?: unknown;
 		readonly altKey?: unknown;
 		readonly metaKey?: unknown;
-	}>,
+	},
 	disabled = false,
 ): VideoKeyframeTransferShortcut {
 	if (disabled || value.ctrlKey !== true || value.shiftKey !== true

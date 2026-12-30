@@ -392,10 +392,10 @@ function insertChannels(
 function rewritePasteWithRenderedReplacements(
 	command: AudioEditorCommand,
 	paste: PasteCommand,
-	replacements: readonly Readonly<{
+	replacements: readonly {
 		readonly target: ExistingClipPasteTarget;
 		readonly source: ControllerSource;
-	}>[],
+	}[],
 	project: ExistingClipPasteProject,
 	lookup: PasteProjectLookup,
 ): AudioEditorCommand {

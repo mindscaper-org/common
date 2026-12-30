@@ -18,7 +18,7 @@ interface WebVcrInputVideoFrame {
 type WebVcrOutputVideoFrame = WebVcrInputVideoFrame;
 
 interface WebVcrFrameReader {
-	read(): Promise<Readonly<{ readonly done: boolean; readonly value?: WebVcrInputVideoFrame }>>;
+	read(): Promise<{ readonly done: boolean; readonly value?: WebVcrInputVideoFrame }>;
 	cancel(reason?: unknown): PromiseLike<void> | void;
 	releaseLock(): void;
 }
@@ -40,29 +40,29 @@ interface WebVcrTrackGenerator extends BrowserCaptureTrack {
 
 export interface WebVcrVideoFrameCropRuntime {
 	readonly MediaStreamTrackProcessor: new (
-		options: Readonly<{ readonly track: BrowserCaptureTrack }>,
+		options: { readonly track: BrowserCaptureTrack },
 	) => WebVcrTrackProcessor;
 	readonly MediaStreamTrackGenerator: new (
-		options: Readonly<{ readonly kind: 'video' }>,
+		options: { readonly kind: 'video' },
 	) => WebVcrTrackGenerator;
 	readonly VideoFrame: new (
 		source: WebVcrInputVideoFrame,
-		options: Readonly<{
+		options: {
 			readonly visibleRect: Readonly<WebVcrFrameRectangle>;
 			readonly displayWidth: number;
 			readonly displayHeight: number;
 			readonly timestamp: number;
 			readonly duration?: number;
-		}>,
+		},
 	) => WebVcrOutputVideoFrame;
 }
 
 export interface WebVcrCroppedVideoTrack {
 	readonly track: BrowserCaptureTrack;
-	readonly firstFrame: Promise<Readonly<{
+	readonly firstFrame: Promise<{
 		readonly inputSize: Readonly<WebVcrDimensions>;
 		readonly outputSize: Readonly<WebVcrDimensions>;
-	}>>;
+	}>;
 	dispose(reason?: unknown): Promise<void>;
 }
 
@@ -76,15 +76,15 @@ export function createWebVcrCroppedVideoTrack(options: Readonly<{
 	const { reader, generator, writer } = openCropPipeline(options.runtime, options.source);
 	const controller = new AbortController();
 	let disposePromise: Promise<void> | null = null;
-	let resolveFirst!: (value: Readonly<{
+	let resolveFirst!: (value: {
 		readonly inputSize: Readonly<WebVcrDimensions>;
 		readonly outputSize: Readonly<WebVcrDimensions>;
-	}>) => void;
+	}) => void;
 	let rejectFirst!: (reason: unknown) => void;
-	const firstFrame = new Promise<Readonly<{
+	const firstFrame = new Promise<{
 		readonly inputSize: Readonly<WebVcrDimensions>;
 		readonly outputSize: Readonly<WebVcrDimensions>;
-	}>>((resolve, reject) => { resolveFirst = resolve; rejectFirst = reject; });
+	}>((resolve, reject) => { resolveFirst = resolve; rejectFirst = reject; });
 	let firstSize: Readonly<WebVcrDimensions> | null = null;
 	let pixelCrop: ReturnType<typeof mapWebVcrCropToEvenFramePixels>['pixelCrop'] | null = null;
 	let firstSettled = false;

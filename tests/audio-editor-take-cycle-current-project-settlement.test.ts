@@ -36,23 +36,23 @@ import { createProjectStore } from '../src/common/editor/storage.js';
 import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 type SettlementProject = AudioEditorProjectV17 & TakeCycleRoutedCaptureProject & {
-	readonly clips: readonly Readonly<{ readonly id: string }>[];
-	readonly sources: readonly Readonly<{ readonly id: string; readonly kind?: 'audio' | 'video' }>[];
-	readonly tracks: readonly Readonly<{ readonly id: string; readonly type: string }>[];
+	readonly clips: readonly { readonly id: string }[];
+	readonly sources: readonly { readonly id: string; readonly kind?: 'audio' | 'video' }[];
+	readonly tracks: readonly { readonly id: string; readonly type: string }[];
 	readonly takeGroups: readonly (AudioEditorProjectV17['takeGroups'][number] & {
-		readonly takes: readonly Readonly<{ readonly sourceId: string }>[];
+		readonly takes: readonly { readonly sourceId: string }[];
 	})[];
 };
 type SettlementHistory = TakeCyclePublicationHistory & {
 	readonly present: SettlementProject;
-	readonly undoStack: readonly Readonly<{
+	readonly undoStack: readonly {
 		readonly project: SettlementProject;
 		readonly command: AudioEditorCommand;
-	}>[];
-	readonly redoStack: readonly Readonly<{
+	}[];
+	readonly redoStack: readonly {
 		readonly project: SettlementProject;
 		readonly command: AudioEditorCommand;
-	}>[];
+	}[];
 };
 
 const NOW = '2026-08-12T12:00:00.000Z';
@@ -121,7 +121,7 @@ test('selection clear settles through the production current-project cycle path 
 			getSessionTabs: () => session.getSnapshot().tabs,
 			editorHistoryProjects: (value) => [value.present],
 			allProjectClips: (value) => (value as unknown as {
-				readonly clips: readonly Readonly<{ readonly id: string }>[];
+				readonly clips: readonly { readonly id: string }[];
 			}).clips,
 			clipCache: {}, sourceBuffers: new Map(), sourcePeaks: new Map(),
 			evictSourceCaches: () => undefined,
@@ -281,7 +281,7 @@ function captureRecorder(options: RecordingControllerFactoryOptions, captures: C
 	const capture: Capture = { options, startFrame: null };
 	captures.push(capture);
 	return {
-		start(value: Readonly<{ readonly startFrame?: number }>) { capture.startFrame = value.startFrame ?? null; },
+		start(value: { readonly startFrame?: number }) { capture.startFrame = value.startFrame ?? null; },
 		pause: () => false, resume: () => false, stop: async () => undefined,
 		dispose: async () => undefined, setMonitoring() {}, setInputGain() {},
 	};

@@ -9,15 +9,15 @@ import { isNonBlankString } from '../../foundation/scalar-admission.ts';
 
 export interface FramescaperCaptionFileService extends FramescaperSidecarFileReader {
 	readonly isDesktop?: boolean;
-	chooseFiles?(request: Readonly<{ readonly purpose: 'labels' | 'lut'; readonly multiple: false }> ):
+	chooseFiles?(request: { readonly purpose: 'labels' | 'lut'; readonly multiple: false } ):
 		PromiseLike<readonly unknown[]> | readonly unknown[];
-	saveFile?(request: Readonly<{
+	saveFile?(request: {
 		readonly purpose: 'labels';
 		readonly suggestedName: string;
 		readonly mimeType: string;
 		readonly text: string;
 		readonly signal?: AbortSignal;
-	}>): PromiseLike<unknown> | unknown;
+	}): PromiseLike<unknown> | unknown;
 }
 
 export interface FramescaperCaptionSidecarFile {
@@ -45,11 +45,11 @@ export function captionSidecarFormatForFileName(
 }
 
 /** Resolve a browser File or one desktop read capability without accepting ambient paths. */
-export async function openFramescaperCaptionSidecarFile(input: Readonly<{
+export async function openFramescaperCaptionSidecarFile(input: {
 	readonly file?: Blob | null;
 	readonly fileService?: FramescaperCaptionFileService;
 	readonly signal?: AbortSignal;
-}>): Promise<FramescaperCaptionSidecarFile | null> {
+}): Promise<FramescaperCaptionSidecarFile | null> {
 	throwIfAborted(input.signal);
 	const body: unknown = input.file;
 	if (body === undefined || body === null) {
@@ -95,13 +95,13 @@ async function readCaptionSidecar(
 	return Object.freeze({ format, fileName, text });
 }
 
-export async function saveFramescaperCaptionSidecarFile(input: Readonly<{
+export async function saveFramescaperCaptionSidecarFile(input: {
 	readonly fileService: FramescaperCaptionFileService;
 	readonly format: VideoCaptionInterchangeFormatV1;
 	readonly trackId: string;
 	readonly text: string;
 	readonly signal?: AbortSignal;
-}>): Promise<unknown> {
+}): Promise<unknown> {
 	throwIfAborted(input.signal);
 	if (typeof input.fileService?.saveFile !== 'function') {
 		throw new Error('Caption sidecar saving is unavailable.');

@@ -6,7 +6,7 @@ import { createRecordingDeviceProvenanceExtension } from './source-provenance-ex
 /** Mark a source that was created locally and therefore has no imported attribution. */
 export function createNonImportedSourceProvenance(
 	classification: 'recorded' | 'generated',
-	options: Readonly<{ readonly recordingDeviceLabel?: string | null }> = {},
+	options: { readonly recordingDeviceLabel?: string | null } = {},
 ): SourceProvenanceV1 {
 	if (classification !== 'recorded' && classification !== 'generated') {
 		throw new RangeError('Non-imported provenance must be recorded or generated.');

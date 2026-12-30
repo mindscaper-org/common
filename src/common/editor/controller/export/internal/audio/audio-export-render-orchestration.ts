@@ -25,12 +25,12 @@ interface ExportRenderPlan extends RenderedAudioEncodingPlan {
 	readonly mode?: string;
 	/** Present when this delivery is a mastering sequence rather than one range. */
 	readonly masteringSequence?: MasteringSequenceDeliveryPlan;
-	readonly range: Readonly<{
+	readonly range: {
 		readonly durationFrames: number;
 		readonly endFrame: number;
 		readonly startFrame: number;
-	}>;
-	readonly render: Readonly<{ readonly strategy: string }>;
+	};
+	readonly render: { readonly strategy: string };
 	readonly tailFrames: number;
 	readonly renderAsLoop?: boolean;
 }
@@ -106,11 +106,11 @@ export interface AudioExportRenderOrchestrationRuntime {
 		timePitchClipIds?: readonly string[],
 	): Awaitable<ExportRenderSnapshot>;
 	readonly taskProgress?: Readonly<{
-		setActivePhase?(label: unknown, progress: Readonly<{
+		setActivePhase?(label: unknown, progress: {
 			readonly end: number;
 			readonly start: number;
 			readonly value: number;
-		}>, localization?: import('../../../../../i18n/presentation-message.ts').LocalizedPresentationMessage): unknown;
+		}, localization?: import('../../../../../i18n/presentation-message.ts').LocalizedPresentationMessage): unknown;
 		updateActive?(value: number): unknown;
 	}>;
 }

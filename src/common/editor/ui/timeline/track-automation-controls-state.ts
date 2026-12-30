@@ -3,7 +3,7 @@
 export interface TrackAutomationControlTargetIdentity {
 	readonly key: string;
 	readonly disabledReason: string | null;
-	readonly lane?: Readonly<{ readonly id: string }> | null;
+	readonly lane?: { readonly id: string } | null;
 }
 
 export type TrackAutomationControlsState = Readonly<Record<string, string>>;

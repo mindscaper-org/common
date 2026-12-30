@@ -42,7 +42,7 @@ type DataRecord = Record<string, unknown>;
 export interface MutableTimelineAnnotationProject extends Record<string, unknown> {
 	sampleRate: number;
 	tempoMap: HoldTempoMap;
-	sequences: readonly Readonly<{ readonly id: unknown }>[];
+	sequences: readonly { readonly id: unknown }[];
 	timelineAnnotations: TimelineAnnotationV11[];
 }
 
@@ -50,7 +50,7 @@ interface MutableProjectedTimelineAnnotationProject extends Record<string, unkno
 	schemaVersion: number;
 	sampleRate: number;
 	tempoMap: HoldTempoMap;
-	sequences: readonly Readonly<{ readonly id: unknown }>[];
+	sequences: readonly { readonly id: unknown }[];
 	timelineAnnotations: RuntimeTimelineAnnotationProjection[];
 }
 

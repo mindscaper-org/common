@@ -204,7 +204,7 @@ export function mixRenderTailFrames(
 	snapshot: ControllerProject,
 	sampleRate: number,
 	rackTailFrames: (effects: readonly ControllerEffect[], sampleRate: number, maximumSeconds: number, automationLanes?: readonly unknown[]) => number,
-	options: Readonly<{ readonly includeBuses?: boolean; readonly renderEffects?: boolean }> = {},
+	options: { readonly includeBuses?: boolean; readonly renderEffects?: boolean } = {},
 ) {
 	if (options.renderEffects === false) return 0;
 	const lanes: readonly unknown[] = Array.isArray(snapshot.automationLanes) ? snapshot.automationLanes : [];

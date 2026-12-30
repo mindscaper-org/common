@@ -64,16 +64,16 @@ export type CaptureFailureCode = typeof CAPTURE_FAILURE_CODES[number];
 export type CaptureMetricConfidence = 'exact' | 'estimated' | 'unavailable';
 
 export type CaptureRuntimeAvailability =
-	| Readonly<{ readonly status: 'checking' }>
-	| Readonly<{
+	| { readonly status: 'checking' }
+	| {
 		readonly status: 'available';
 		readonly sourceRoles: readonly CaptureSourceRole[];
-	}>
-	| Readonly<{
+	}
+	| {
 		readonly status: 'unavailable';
 		readonly reason: CaptureRuntimeUnavailableReason;
 		readonly detail: string | null;
-	}>;
+	};
 
 /** A controller-issued one-shot authority for a direct user action. */
 export interface CaptureDirectUserAction {
@@ -93,8 +93,8 @@ export interface CaptureFailure {
 }
 
 export type CaptureMetricObservation =
-	| Readonly<{ readonly value: number; readonly confidence: 'exact' | 'estimated' }>
-	| Readonly<{ readonly value: null; readonly confidence: 'unavailable' }>;
+	| { readonly value: number; readonly confidence: 'exact' | 'estimated' }
+	| { readonly value: null; readonly confidence: 'unavailable' };
 
 interface CapturePacketBase {
 	readonly sessionId: string;

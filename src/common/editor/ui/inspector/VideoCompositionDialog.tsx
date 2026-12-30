@@ -33,13 +33,13 @@ import EditorControlLabel from '../EditorControlLabel.tsx';
 interface VideoCompositionDialogProps {
 	readonly productId: string;
 	readonly capability: boolean;
-	readonly controller: Readonly<{
-		readonly actions: Readonly<{
+	readonly controller: {
+		readonly actions: {
 			readonly edit: Readonly<{
 				commit(command: VideoCompositionSetCommand | VideoCompositionBatchCommand): unknown;
 			}>;
-		}>;
-	}>;
+		};
+	};
 	readonly snapshot: Readonly<Record<string, unknown>> & {
 		readonly project?: unknown;
 		readonly selectedClipId?: unknown;

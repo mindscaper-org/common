@@ -41,7 +41,7 @@ interface DirectAiffPlan {
 	readonly outputFileBytesPerRender?: unknown;
 	readonly outputFrames?: number;
 	readonly outputs?: unknown;
-	readonly render?: Readonly<{ readonly strategy?: unknown }>;
+	readonly render?: { readonly strategy?: unknown };
 	readonly sampleRate?: number;
 }
 
@@ -86,7 +86,7 @@ export function createDirectAiffEncoder(
 
 function directAiffPlan(plan: DirectAiffPlan): plan is DirectAiffPlan & {
 	readonly outputFileBytesPerRender: number;
-	readonly outputs: readonly [Readonly<{ readonly fileName?: unknown }>];
+	readonly outputs: readonly [{ readonly fileName?: unknown }];
 } {
 	const sampleFormat = canonicalAiffSampleFormat(plan?.encoding);
 	if (plan?.format !== 'aiff'

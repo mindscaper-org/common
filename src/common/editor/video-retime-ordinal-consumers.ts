@@ -41,7 +41,7 @@ const EXPORT_FRAME_OWNERS = new WeakMap<object, VideoRetimeExactExportFrameSourc
 export function createVideoRetimeExactPreviewConsumer(
 	authority: VideoRetimeExactOrdinalAuthority,
 	port: VideoRetimePreviewMediaPort,
-	options: Readonly<{ readonly onPresented: (descriptor: VideoRetimeFrameDescriptor) => void }>,
+	options: { readonly onPresented: (descriptor: VideoRetimeFrameDescriptor) => void },
 ): VideoRetimeExactPreviewConsumer {
 	assertVideoRetimeExactOrdinalAuthority(authority);
 	const executor = createVideoRetimePreviewExecutor(port, options);

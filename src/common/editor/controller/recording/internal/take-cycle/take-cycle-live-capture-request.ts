@@ -11,7 +11,7 @@ export interface TakeCycleLiveLaneRequest {
 	readonly publicationGeneration: number;
 	readonly loopStartSample: number;
 	readonly loopEndSample: number;
-	readonly lane: Readonly<{
+	readonly lane: {
 		readonly groupId: string;
 		readonly trackId: string;
 		readonly sequenceId: string;
@@ -19,7 +19,7 @@ export interface TakeCycleLiveLaneRequest {
 		readonly sampleRate: number;
 		readonly channelCount: number;
 		readonly chunkFrames: number;
-	}>;
+	};
 }
 
 export function normalizeTakeCycleLiveLaneRequest(

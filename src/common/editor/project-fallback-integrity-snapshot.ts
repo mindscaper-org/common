@@ -270,7 +270,7 @@ function snapshotRequirement(value: unknown, index: number): Readonly<Record<str
 	return Object.freeze(output);
 }
 
-function snapshotNormalizedFallbackContract(context: Readonly<{
+function snapshotNormalizedFallbackContract(context: {
 	readonly schemaVersion: unknown;
 	readonly sampleRate: unknown;
 	readonly primarySequenceId: unknown;
@@ -279,10 +279,10 @@ function snapshotNormalizedFallbackContract(context: Readonly<{
 	readonly clips: readonly Readonly<Record<PropertyKey, unknown>>[];
 	readonly tracks: readonly Readonly<Record<PropertyKey, unknown>>[];
 	readonly featureRequirements: Readonly<Record<string, unknown>>;
-}>): Readonly<{
-	readonly featureRequirements: Readonly<{ readonly requirements: readonly ProjectFeatureRequirement[] }>;
+}): {
+	readonly featureRequirements: { readonly requirements: readonly ProjectFeatureRequirement[] };
 	readonly claims: readonly ScapeProjectFallbackClaim[];
-}> {
+} {
 	const featureRequirements = normalizeProjectFeatureRequirements(context.featureRequirements, {
 		sources: context.sources,
 		clips: context.clips,

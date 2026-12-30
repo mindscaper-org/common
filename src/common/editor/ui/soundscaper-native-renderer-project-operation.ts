@@ -11,7 +11,7 @@ import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 
 interface NativeProjectController {
 	readonly project?: unknown;
-	getSnapshot(): Readonly<{ readonly selectedTrackId?: string | null }>;
+	getSnapshot(): { readonly selectedTrackId?: string | null };
 	captureProjectGeneration(projectId: string): EditorProjectToken;
 	assertProjectGeneration(token: EditorProjectToken): void;
 }

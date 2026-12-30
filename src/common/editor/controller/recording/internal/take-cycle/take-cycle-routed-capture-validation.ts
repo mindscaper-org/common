@@ -24,8 +24,8 @@ export interface TakeCycleRoutedCaptureProject extends Readonly<Record<string, u
 	readonly sampleRate: number;
 	readonly tracks: readonly RecordingTrack[];
 	readonly loop: EngineLoop;
-	readonly sequences: readonly Readonly<{ readonly id: string; readonly trackIds: readonly string[] }>[];
-	readonly takeGroups?: readonly Readonly<{
+	readonly sequences: readonly { readonly id: string; readonly trackIds: readonly string[] }[];
+	readonly takeGroups?: readonly {
 		readonly id: string;
 		readonly sequenceId: string;
 		readonly trackId: string;
@@ -34,11 +34,11 @@ export interface TakeCycleRoutedCaptureProject extends Readonly<Record<string, u
 		readonly lanes?: readonly unknown[];
 		readonly takes?: readonly unknown[];
 		readonly compRegions?: readonly unknown[];
-	}>[];
+	}[];
 }
 
 export type NormalizedTakeCycleRoutedProject = TakeCycleRoutedCaptureProject & {
-	readonly loop: Readonly<{ readonly enabled: true; readonly startFrame: number; readonly endFrame: number }>;
+	readonly loop: { readonly enabled: true; readonly startFrame: number; readonly endFrame: number };
 };
 
 export function assertTakeCycleRoutedStartRequest(value: unknown) {
@@ -158,7 +158,7 @@ export function takeCycleRoutedGroupId(
 /** Admit the minimum one-pass identity cost for every armed routed target. */
 export function takeCycleRoutedPassCapacity(
 	project: TakeCycleRoutedCaptureProject,
-	targets: readonly Readonly<{ readonly sequenceId: string; readonly trackId: string }>[],
+	targets: readonly { readonly sequenceId: string; readonly trackId: string }[],
 	loopStartSample: number,
 	loopEndSample: number,
 ) {

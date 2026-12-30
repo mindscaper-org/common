@@ -28,14 +28,14 @@ export interface VideoMediabunnyMuxRequest {
 	readonly videoCodec: VideoMediabunnyVideoCodec;
 	readonly width: number;
 	readonly height: number;
-	readonly frameRate: Readonly<{ readonly num: number; readonly den: number }>;
+	readonly frameRate: { readonly num: number; readonly den: number };
 	readonly frameCount: number;
-	readonly audio?: Readonly<{
+	readonly audio?: {
 		readonly codec: VideoMediabunnyAudioCodec;
 		readonly sampleRate: number;
 		readonly channelCount: number;
 		readonly bitrate: number;
-	}>;
+	};
 }
 
 export interface VideoMediabunnyPcmChunk {

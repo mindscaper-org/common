@@ -229,10 +229,10 @@ export async function listTransferProjects(
 	return Object.freeze(offers);
 }
 
-function transferProjectIdentity(project: unknown): Readonly<{
+function transferProjectIdentity(project: unknown): {
 	readonly schemaFamily: ProjectSchemaFamily;
 	readonly schemaVersion: number;
-}> | null {
+} | null {
 	try {
 		return readProjectSchemaIdentity(project);
 	} catch {

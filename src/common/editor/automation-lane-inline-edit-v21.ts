@@ -284,7 +284,7 @@ function publicPosition(position: Rational, timebase: AutomationLaneV21['timebas
 }
 
 function reparameterizedBezier(
-	segment: Extract<InterpolationShape, Readonly<{ readonly kind: 'bezier' }>>,
+	segment: Extract<InterpolationShape, { readonly kind: 'bezier' }>,
 	oldStart: Rational,
 	oldEnd: Rational,
 	newStart: Rational,

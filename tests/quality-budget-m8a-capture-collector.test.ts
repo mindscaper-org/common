@@ -22,10 +22,10 @@ import { workloadThresholds } from '../scripts/lib/quality-budget-config.mjs';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 type CaptureRole = 'camera' | 'microphone' | 'display' | 'system-audio';
-type CombinationDefinition = Readonly<{
+type CombinationDefinition = {
 	readonly id: string;
 	readonly requestedRoles: readonly CaptureRole[];
-}>;
+};
 type Descriptor = {
 	readonly id: string;
 	readonly behavior?: string;

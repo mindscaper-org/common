@@ -38,14 +38,14 @@ export function resolveRegisteredVideoRetimePreview(
 export function synchronizeVideoPreviewMedia(
 	video: VideoPreviewMediaSeekSource & Pick<HTMLVideoElement, 'playbackRate' | 'pause' | 'play'>
 		& Partial<Pick<HTMLVideoElement, 'paused' | 'ended'>>,
-	entry: Readonly<{
+	entry: {
 		readonly source?: unknown;
 		readonly clip?: unknown;
 		readonly timelineSample?: number;
 		readonly sourceTimeSeconds?: unknown;
 		readonly playbackRate?: unknown;
 		readonly exactPresentation?: unknown;
-	}>,
+	},
 	transportPlaybackRate: number,
 	transportState: string,
 ): void {

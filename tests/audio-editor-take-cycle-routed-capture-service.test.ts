@@ -377,7 +377,7 @@ interface FixtureOptions {
 	readonly playbackStartTime?: number;
 	readonly acquireGate?: Promise<void>;
 	readonly lockedTracks?: readonly string[];
-	readonly takeGroups?: readonly Readonly<{
+	readonly takeGroups?: readonly {
 		readonly id: string;
 		readonly sequenceId: string;
 		readonly trackId: string;
@@ -386,7 +386,7 @@ interface FixtureOptions {
 		readonly lanes?: readonly unknown[];
 		readonly takes?: readonly unknown[];
 		readonly compRegions?: readonly unknown[];
-	}>[];
+	}[];
 }
 
 function captureFixture(options: FixtureOptions = {}) {
@@ -398,10 +398,10 @@ function captureFixture(options: FixtureOptions = {}) {
 	const loopCalls: Array<Readonly<{ enabled: boolean; startFrame: number; endFrame: number }>> = [];
 	const seekCalls: number[] = [];
 	const finalizedTrackIds: string[] = [];
-	const storageRequests: Array<Readonly<{
+	const storageRequests: Array<{
 		readonly requiredBytes: number;
 		readonly operation: 'take-cycle-recording';
-	}>> = [];
+	}> = [];
 	const preflightBytes: number[] = [];
 	let requests = 0;
 	let pauses = 0;

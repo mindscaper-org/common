@@ -56,9 +56,9 @@ export interface EditorTelemetryState {
 	readonly durationFrames: number;
 	readonly transportState: string;
 	readonly recorder: unknown;
-	readonly recordingPreviews: readonly Readonly<{
+	readonly recordingPreviews: readonly {
 		readonly timelineMode?: 'continuous' | 'compacted';
-	}>[];
+	}[];
 	readonly timedRecording: unknown;
 	readonly timedRecordingCancelling: boolean;
 	readonly meters: unknown;

@@ -5,9 +5,9 @@ import {
 	type WorkerRequestOptions,
 } from './worker-request-broker.ts';
 
-type NumericWorkerRequestOptions<Context> = Omit<WorkerRequestOptions<Context>, 'id'> & Readonly<{
+type NumericWorkerRequestOptions<Context> = Omit<WorkerRequestOptions<Context>, 'id'> & {
 	readonly id: number;
-}>;
+};
 
 /** Keep numeric protocol identity outside the broker's established string-key API. */
 export function createNumericWorkerRequestBrokerBoundary(broker: WorkerRequestBroker) {

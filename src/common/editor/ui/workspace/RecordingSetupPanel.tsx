@@ -48,13 +48,13 @@ interface RecordingSetupPanelProps {
 	readonly idPrefix?: string;
 	readonly showPanelOnOpen?: boolean;
 	readonly controller: Readonly<{ actions: Readonly<{ capture?: CaptureActions }> }>;
-	readonly snapshot: Readonly<{
+	readonly snapshot: {
 		readonly productId?: string;
 		readonly project?: unknown;
 		readonly readOnly?: boolean;
 		readonly capture?: FramescaperCaptureUiSnapshot;
 		readonly webVcr?: Pick<WebVcrUiSnapshot, 'capability' | 'modeActive'> | null;
-	}>;
+	};
 	readonly blocked?: boolean;
 	readonly copy: Readonly<Record<string, string | undefined>>;
 	readonly locale: string;

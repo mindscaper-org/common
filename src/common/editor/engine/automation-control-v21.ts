@@ -12,8 +12,8 @@ import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
 import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 export interface AutomationControlPreviewInputV21 {
-	readonly graph: Readonly<{ readonly parameterRegistry: ScheduledParameterRegistry }> | null;
-	readonly context: Readonly<{ readonly currentTime: number; readonly sampleRate: number }> | null;
+	readonly graph: { readonly parameterRegistry: ScheduledParameterRegistry } | null;
+	readonly context: { readonly currentTime: number; readonly sampleRate: number } | null;
 	readonly address: unknown;
 	readonly value: number;
 	readonly projectFrame: number;

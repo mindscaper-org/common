@@ -15,12 +15,12 @@ export interface VideoKeyframedClipStateRequest {
 
 export interface VideoKeyframedClipState {
 	readonly composition: VideoClipComposition;
-	readonly videoEffects: readonly Readonly<{
+	readonly videoEffects: readonly {
 		readonly id: string;
 		readonly type: string;
 		readonly enabled: boolean;
 		readonly params: Readonly<Record<string, number>>;
-	}>[];
+	}[];
 }
 
 const OWNER = createVideoKeyframeStateOwner({

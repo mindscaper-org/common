@@ -20,7 +20,7 @@ export interface AssistanceRuntimeDistributionBundle {
 	readonly runtimeVersion: string;
 	readonly runtimePrefix: string;
 	readonly installPath: string;
-	readonly archive: Readonly<{ readonly url: string; readonly byteLength: number; readonly sha256: string }>;
+	readonly archive: { readonly url: string; readonly byteLength: number; readonly sha256: string };
 	readonly files: readonly AssistanceRuntimeArchiveFile[];
 }
 

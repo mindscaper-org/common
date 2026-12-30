@@ -74,10 +74,10 @@ export interface LocalAssistanceReviewedResultAuthority {
 	readonly operation: string;
 	readonly selectionFence: AssistanceSelectionFence;
 	readonly models: readonly LocalAssistanceModel[];
-	readonly outputs: readonly Readonly<{
-		readonly claim: Readonly<{ readonly role: string }>;
+	readonly outputs: readonly {
+		readonly claim: { readonly role: string };
 		readonly review: LocalAssistanceOutputReview;
-	}>[];
+	}[];
 }
 
 export function localAssistanceTranscriptCleanupPortAvailable(

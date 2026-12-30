@@ -270,10 +270,10 @@ export function createTakeCycleRecordingService(
 	async function inspectRecovery(
 		envelope: TakeCycleRecoveryEnvelope,
 		ownership: TakeCycleOperationOwnership,
-	): Promise<Readonly<{
+	): Promise<{
 		readonly mediaEvidence: readonly (TakeMediaPublicationBinding | null)[];
 		readonly projectEvidence: TakeCycleProjectPublicationEvidence | null;
-	}>> {
+	}> {
 		const mediaEvidence: (TakeMediaPublicationBinding | null)[] = [];
 		for (let entryIndex = 0; entryIndex < envelope.entries.length; entryIndex += 1) {
 			mediaEvidence.push(await callOwned(ownership, () => dependencies.inspectMedia(Object.freeze({
@@ -327,10 +327,10 @@ export function createTakeCycleRecordingService(
 		}
 	}
 
-	function beginOperation(externalSignal?: AbortSignal): Readonly<{
+	function beginOperation(externalSignal?: AbortSignal): {
 		readonly task: EditorTaskScope;
 		readonly ownership: TakeCycleOperationOwnership;
-	}> {
+	} {
 		const projectToken = dependencies.captureProject();
 		const task = dependencies.lifetime.startTask(TAKE_CYCLE_RECORDING_TASK);
 		const signal = externalSignal ? AbortSignal.any([task.signal, externalSignal]) : task.signal;
@@ -379,10 +379,10 @@ function passOperation(
 	});
 }
 
-function prepareFinalization(request: TakeCycleFinalizationRequest): Readonly<{
+function prepareFinalization(request: TakeCycleFinalizationRequest): {
 	readonly generation: number;
 	readonly lanes: readonly PreparedLane[];
-}> {
+} {
 	const generation = positiveSafeInteger(request.publicationGeneration, 'take cycle publicationGeneration');
 	const laneRequests = denseSnapshot(request.lanes, 'take cycle finalization lanes');
 	if (laneRequests.length === 0) throw new RangeError('Take cycle finalization requires at least one lane.');

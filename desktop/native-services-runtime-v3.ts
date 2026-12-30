@@ -119,9 +119,9 @@ export interface FramescaperNativeServicesRuntimeV3Options {
 	readonly checkpointStore?: FramescaperNativeCheckpointStore;
 	readonly externalDisplay?: FramescaperNativeExternalDisplayPort;
 	readonly nativeQueueExecution?: Pick<FramescaperNativeMediaQueueDispatcherV3Options,
-		'pool' | 'prepare' | 'onError'> & Readonly<{
+		'pool' | 'prepare' | 'onError'> & {
 		readonly capacity: FramescaperNativeQueueCapacityProviderV3;
-	}>;
+	};
 }
 
 export type FramescaperNativeQueueRevalidator = (
@@ -393,7 +393,7 @@ function queueOperationUsable(
 }
 
 function failClosedRevalidation(
-	context: Readonly<{ readonly record: NativeQueueRecordV3; readonly rootAuthorized: boolean }>,
+	context: { readonly record: NativeQueueRecordV3; readonly rootAuthorized: boolean },
 ): NativeQueueRevalidationV1 {
 	return Object.freeze({
 		projectRevisionMatches: false,

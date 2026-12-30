@@ -59,10 +59,10 @@ function createRuntime(options: Readonly<{
 const projectBId = 'project-b';
 const projectCId = 'project-c';
 
-function deferred<Value>(): Readonly<{
+function deferred<Value>(): {
 	readonly promise: Promise<Value>;
 	readonly resolve: (value: Value) => void;
-}> {
+} {
 	const { promise, resolve } = createTestDeferred<Value>();
 	return Object.freeze({ promise, resolve });
 }

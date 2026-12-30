@@ -2,10 +2,10 @@
 
 export interface FramescaperSidecarFileReader {
 	openReadDescriptor?(
-		descriptor: unknown, options?: Readonly<{ readonly signal?: AbortSignal }>,
+		descriptor: unknown, options?: { readonly signal?: AbortSignal },
 	): PromiseLike<unknown> | unknown;
 	withReadDescriptors?<Value>(
-		descriptors: readonly unknown[], options: Readonly<{ readonly signal?: AbortSignal }>,
+		descriptors: readonly unknown[], options: { readonly signal?: AbortSignal },
 		consume: (files: readonly unknown[]) => Promise<Value>,
 	): PromiseLike<Value> | Value;
 }

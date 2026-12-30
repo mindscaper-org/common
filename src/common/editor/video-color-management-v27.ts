@@ -64,12 +64,12 @@ export interface VideoColorGradeV1 {
 	readonly lut: VideoCubeLutReferenceV1 | null;
 }
 
-type ManagedSdrInterpretationV1 = VideoSourceColorInterpretationV1 & Readonly<{
+type ManagedSdrInterpretationV1 = VideoSourceColorInterpretationV1 & {
 	readonly primaries: 'srgb' | 'bt709';
 	readonly transfer: 'srgb' | 'bt709';
 	readonly matrix: 'rgb' | 'bt709';
 	readonly range: 'full' | 'limited';
-}>;
+};
 
 const CONTEXT_FIELDS = Object.freeze([
 	'schemaVersion', 'sequenceId', 'workingSpace', 'outputSpace', 'alphaMode', 'toneMapping',
@@ -165,13 +165,13 @@ export function normalizeVideoColorGradeV1(value: unknown = defaultGrade()): Vid
 	});
 }
 
-export function applyManagedSdrGradePixelV1(request: Readonly<{
+export function applyManagedSdrGradePixelV1(request: {
 	readonly rgba: readonly number[];
 	readonly interpretation: unknown;
 	readonly grade?: unknown;
 	readonly lut?: ParsedCubeLutV1;
 	readonly outputSpace: VideoColorOutputSpaceV1;
-}>): LinearRgbaV1 {
+}): LinearRgbaV1 {
 	return applyManagedSdrGradeStackPixelV1({
 		rgba: request?.rgba,
 		interpretation: request?.interpretation,
@@ -182,13 +182,13 @@ export function applyManagedSdrGradePixelV1(request: Readonly<{
 }
 
 /** Decode once, apply an ordered grade stack in the named working space, then encode once. */
-export function applyManagedSdrGradeStackPixelV1(request: Readonly<{
+export function applyManagedSdrGradeStackPixelV1(request: {
 	readonly rgba: readonly number[];
 	readonly interpretation: unknown;
 	readonly grades: readonly unknown[];
 	readonly luts?: readonly (ParsedCubeLutV1 | undefined)[];
 	readonly outputSpace: VideoColorOutputSpaceV1;
-}>): LinearRgbaV1 {
+}): LinearRgbaV1 {
 	const linear = applyManagedSdrGradeStackLinearPixelV1(request);
 	return encodeManagedSdrLinearPixelV1(linear, request.outputSpace);
 }
@@ -207,19 +207,19 @@ export interface PreparedManagedSdrGradeStackV1 {
 	readonly decoding: 'file' | 'canvas-readback' | 'linear';
 	readonly transfer: 'srgb' | 'bt709';
 	readonly limitedRange: boolean;
-	readonly grades: readonly Readonly<{
+	readonly grades: readonly {
 		readonly grade: VideoColorGradeV1;
 		readonly lut: ParsedCubeLutV1 | null;
-	}>[];
+	}[];
 }
 
 /** Admit a source interpretation and normalize a grade stack for one frame. */
-export function prepareManagedSdrGradeStackV1(request: Readonly<{
+export function prepareManagedSdrGradeStackV1(request: {
 	readonly decoding?: 'file' | 'canvas-readback' | 'linear';
 	readonly interpretation?: unknown;
 	readonly grades: readonly unknown[];
 	readonly luts?: readonly (ParsedCubeLutV1 | undefined)[];
-}>): PreparedManagedSdrGradeStackV1 {
+}): PreparedManagedSdrGradeStackV1 {
 	const decoding = request?.decoding ?? 'file';
 	let transfer: 'srgb' | 'bt709' = 'srgb';
 	let limitedRange = false;
@@ -293,12 +293,12 @@ export function applyPreparedManagedSdrGradeStackLinearChannelsV1(
 }
 
 /** Decode and grade into straight-alpha linear Rec.709/D65 without encoding. */
-export function applyManagedSdrGradeStackLinearPixelV1(request: Readonly<{
+export function applyManagedSdrGradeStackLinearPixelV1(request: {
 	readonly rgba: readonly number[];
 	readonly interpretation: unknown;
 	readonly grades: readonly unknown[];
 	readonly luts?: readonly (ParsedCubeLutV1 | undefined)[];
-}>): LinearRgbaV1 {
+}): LinearRgbaV1 {
 	return applyPreparedManagedSdrGradeStackLinearPixelV1(prepareManagedSdrGradeStackV1({
 		interpretation: request?.interpretation,
 		grades: request?.grades,
@@ -320,12 +320,12 @@ export function applyManagedSdrGradeStackLinearPixelV1(request: Readonly<{
  * wide-gamut identity still refuse rather than silently tone-map — while the
  * pixels decode as what the readback actually produced.
  */
-export function applyManagedSdrCanvasReadbackGradeStackLinearPixelV1(request: Readonly<{
+export function applyManagedSdrCanvasReadbackGradeStackLinearPixelV1(request: {
 	readonly rgba: readonly number[];
 	readonly interpretation: unknown;
 	readonly grades: readonly unknown[];
 	readonly luts?: readonly (ParsedCubeLutV1 | undefined)[];
-}>): LinearRgbaV1 {
+}): LinearRgbaV1 {
 	return applyPreparedManagedSdrGradeStackLinearPixelV1(prepareManagedSdrGradeStackV1({
 		decoding: 'canvas-readback',
 		interpretation: request?.interpretation,
@@ -335,11 +335,11 @@ export function applyManagedSdrCanvasReadbackGradeStackLinearPixelV1(request: Re
 }
 
 /** Apply grades to an already-decoded straight-alpha linear working pixel. */
-export function applyManagedSdrLinearGradeStackPixelV1(request: Readonly<{
+export function applyManagedSdrLinearGradeStackPixelV1(request: {
 	readonly rgba: readonly number[];
 	readonly grades: readonly unknown[];
 	readonly luts?: readonly (ParsedCubeLutV1 | undefined)[];
-}>): LinearRgbaV1 {
+}): LinearRgbaV1 {
 	return applyPreparedManagedSdrGradeStackLinearPixelV1(prepareManagedSdrGradeStackV1({
 		decoding: 'linear',
 		grades: request?.grades,

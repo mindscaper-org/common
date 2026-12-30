@@ -20,14 +20,14 @@ interface VideoGeometry {
 	readonly authority: ReviewedAssistanceSourceTimeRowsV1;
 }
 
-export function createOwnedHighlightCropKeyframesV1(request: Readonly<{
-	readonly video: VideoGeometry & Readonly<{
+export function createOwnedHighlightCropKeyframesV1(request: {
+	readonly video: VideoGeometry & {
 		readonly reframeEvidence: AssistanceAcceptedReframeDerivativeV1 | null;
-	}>;
+	};
 	readonly sourceStartFrame: number;
 	readonly sourceEndFrame: number;
 	readonly targetAspect: Readonly<{ width: number; height: number }>;
-}>) {
+}) {
 	return prepareOwnedHighlightCropKeyframesV1(request.video, request.targetAspect)(
 		request.sourceStartFrame, request.sourceEndFrame);
 }

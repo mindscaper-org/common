@@ -215,7 +215,7 @@ function createPreparedDirectSave(options: Readonly<{
 	open(
 		byteLength: number,
 		sizeMode: DirectSaveSizeMode,
-		options: Readonly<{ readonly finalPrefixByteLength: number }>,
+		options: { readonly finalPrefixByteLength: number },
 	): Promise<DirectSaveBackend>;
 	signal?: AbortSignal;
 }>): PreparedDirectSave {
@@ -440,7 +440,7 @@ function normalizeWritableOptions(
 	value: DirectSaveWritableOptions | undefined,
 	sizeMode: DirectSaveSizeMode,
 	maximumBytes: number,
-): Readonly<{ readonly finalPrefixByteLength: number }> {
+): { readonly finalPrefixByteLength: number } {
 	const finalPrefixByteLength = value?.finalPrefixByteLength ?? 0;
 	if (finalPrefixByteLength !== 0
 		&& finalPrefixByteLength !== DIRECT_SAVE_FINAL_PREFIX_BYTE_LENGTH) {

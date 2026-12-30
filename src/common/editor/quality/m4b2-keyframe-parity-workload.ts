@@ -26,13 +26,13 @@ export type M4B2KeyframeParityQueryId = 'start' | 'interior' | 'end';
 export interface M4B2KeyframeParityQuery {
 	readonly id: M4B2KeyframeParityQueryId;
 	readonly frameIndex: number;
-	readonly position: Readonly<{ readonly num: number; readonly den: number }>;
+	readonly position: { readonly num: number; readonly den: number };
 	readonly expectedValue: number;
-	readonly expectedPresentation: Readonly<{
+	readonly expectedPresentation: {
 		readonly drawableSourceFrame: number;
 		readonly sourceFrame: string;
 		readonly sourceTime: string;
-	}>;
+	};
 }
 
 export interface M4B2KeyframeParityCase {

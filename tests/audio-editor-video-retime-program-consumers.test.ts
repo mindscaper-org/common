@@ -326,10 +326,10 @@ function assertSelectedConsumers(
 	assert.equal(reading?.sourceFrame, expected, `${name} source-timecode ordinal`);
 }
 
-function selectedState(project: unknown): Readonly<{
+function selectedState(project: unknown): {
 	readonly project: Readonly<Record<string, unknown>>;
 	readonly bridge: VideoRetimeProgramOrdinalBridge;
-}> {
+} {
 	const commandProject = framescaperProjectForCommandConsumersRetime(PROFILE, project);
 	const runtimeProject = framescaperProjectForRuntimeConsumersRetime(PROFILE, project);
 	return Object.freeze({
@@ -349,10 +349,10 @@ function reverseProject(now: string): unknown {
 	);
 }
 
-function vfrReverseProject(): Readonly<{
+function vfrReverseProject(): {
 	readonly project: unknown;
 	readonly publication: ReturnType<typeof createVideoTimingAssetPublication>;
-}> {
+} {
 	const canonical = createFramescaperProjectRetime(PROFILE, framescaperV20Options());
 	const reversed = applyFramescaperProjectCommandRetime(
 		PROFILE,
@@ -387,6 +387,6 @@ function records(value: unknown) {
 	return arrayOrEmpty(value) as readonly Record<string, unknown>[];
 }
 
-function rational(num: number, den = 1): Readonly<{ readonly num: number; readonly den: number }> {
+function rational(num: number, den = 1): { readonly num: number; readonly den: number } {
 	return Object.freeze({ num, den });
 }

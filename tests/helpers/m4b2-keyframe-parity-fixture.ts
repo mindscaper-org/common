@@ -15,7 +15,7 @@ import { createM4B2KeyframeParityExpectedRgba } from '../../scripts/lib/m4b2-key
 type Outcome = 'rendered' | 'substituted' | 'fallback' | 'omitted';
 
 export function makeM4B2KeyframeParityDiagnostic(
-	overrides: Readonly<{ readonly outcome?: Outcome; readonly operationId?: string }> = {},
+	overrides: { readonly outcome?: Outcome; readonly operationId?: string } = {},
 ): Record<string, unknown> {
 	const bytes = createM4B2KeyframeParitySourceRgba();
 	const encoded = Buffer.from(bytes).toString('base64');

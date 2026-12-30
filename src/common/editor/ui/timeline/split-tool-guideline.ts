@@ -16,25 +16,25 @@ export interface SplitToolGuideline {
 }
 
 interface SplitToolGuidelineProject {
-	readonly clips: readonly Readonly<{
+	readonly clips: readonly {
 		readonly id: unknown;
 		readonly timelineStartFrame: number;
 		readonly durationFrames: number;
-	}>[];
-	readonly tracks: readonly Readonly<{
+	}[];
+	readonly tracks: readonly {
 		readonly id: string;
 		readonly type?: string;
 		readonly clipIds?: readonly unknown[];
-	}>[];
+	}[];
 	readonly sampleRate?: number;
-	readonly snap?: Readonly<{ readonly enabled?: boolean }>;
+	readonly snap?: { readonly enabled?: boolean };
 	readonly [extension: string]: unknown;
 }
 
 interface GuidelineElement {
 	readonly dataset?: Readonly<Record<string, string | undefined>>;
 	closest?(selector: string): GuidelineElement | null;
-	getBoundingClientRect(): Readonly<{ readonly top: number; readonly height: number }>;
+	getBoundingClientRect(): { readonly top: number; readonly height: number };
 }
 
 interface GuidelineRoot {
@@ -113,10 +113,10 @@ export function resolveSplitToolPointerLane(
 	}) ?? null;
 }
 
-function relativeBounds(element: GuidelineElement, surfaceTop: number): Readonly<{
+function relativeBounds(element: GuidelineElement, surfaceTop: number): {
 	readonly top: number;
 	readonly height: number;
-}> {
+} {
 	const rect = element.getBoundingClientRect();
 	return Object.freeze({
 		top: Math.max(0, finiteLayoutValue(rect.top, surfaceTop) - surfaceTop),

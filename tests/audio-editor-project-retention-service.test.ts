@@ -10,15 +10,15 @@ import {
 } from '../src/common/editor/controller/document/internal/project/project-retention-service.ts';
 
 interface TestProject extends RetentionProject {
-	readonly clips: readonly Readonly<{
+	readonly clips: readonly {
 		readonly id: string;
 		readonly sourceId?: string;
 		readonly kind?: unknown;
-	}>[];
-	readonly sources?: readonly Readonly<{
+	}[];
+	readonly sources?: readonly {
 		readonly id: string;
 		readonly kind: unknown;
-	}>[];
+	}[];
 }
 
 interface TestHistory extends RetentionHistory<TestProject> {

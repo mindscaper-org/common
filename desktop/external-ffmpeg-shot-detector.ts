@@ -74,10 +74,10 @@ export interface ExternalFfmpegShotDetectorVerification {
 	readonly schemaVersion: 1;
 	readonly detector: 'ffmpeg-scdet';
 	readonly executablePairClosureSha256: string;
-	readonly canary: Readonly<{
+	readonly canary: {
 		readonly sourceFrameCount: 4;
 		readonly boundarySourceFrame: 2;
-	}>;
+	};
 }
 
 export interface ExternalFfmpegShotDetectionRequest {
@@ -88,7 +88,7 @@ export interface ExternalFfmpegShotDetectionRequest {
 
 export interface ExternalFfmpegShotDetector {
 	/** Run the fixed four-frame black-to-white scene-filter canary. */
-	verify(options?: Readonly<{ readonly signal?: AbortSignal }>): Promise<ExternalFfmpegShotDetectorVerification>;
+	verify(options?: { readonly signal?: AbortSignal }): Promise<ExternalFfmpegShotDetectorVerification>;
 	/** Detect only after this exact factory instance has verified successfully. */
 	detect(request: ExternalFfmpegShotDetectionRequest): Promise<ExternalFfmpegShotDetectionResult>;
 }
@@ -223,7 +223,7 @@ export function createExternalFfmpegShotDetector(
 	});
 }
 
-async function runShotProcess(options: Readonly<{
+async function runShotProcess(options: {
 	readonly executablePath: string;
 	readonly arguments_: readonly string[];
 	readonly workingDirectory: string;
@@ -231,7 +231,7 @@ async function runShotProcess(options: Readonly<{
 	readonly limits: ExternalFfmpegShotDetectorLimits;
 	readonly launch: ExternalFfmpegShotSpawn;
 	readonly signal: AbortSignal | undefined;
-}>): Promise<ExternalFfmpegShotDetectionResult> {
+}): Promise<ExternalFfmpegShotDetectionResult> {
 	throwIfAborted(options.signal);
 	const parser = createExternalFfmpegShotOutputParser({
 		stderrBytes: options.limits.stderrBytes,
@@ -323,7 +323,7 @@ function normalizeRequest(
 	return Object.freeze({ sourcePath, ...(!!value.signal && { signal: value.signal }) });
 }
 
-function verificationSignal(value: Readonly<{ readonly signal?: AbortSignal }>) {
+function verificationSignal(value: { readonly signal?: AbortSignal }) {
 	if (!isNonArrayObject(value)
 		|| !exactKeys(value, value.signal === undefined ? [] : ['signal'])
 		|| value.signal !== undefined && !(value.signal instanceof AbortSignal)) {

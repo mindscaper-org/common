@@ -179,14 +179,14 @@ async function execute(runtime: DesktopAudioCodecProviderRuntime, request: Deskt
 	}) as DesktopAudioCodecProviderExecutionResult;
 }
 
-function encodeRequest(options: Readonly<{
+function encodeRequest(options: {
 	readonly sampleRate: number;
 	readonly channelCount: number;
 	readonly bitrateKbps: number;
 	readonly frameCount: number;
 	readonly input?: Uint8Array;
 	readonly maximumOutputBytes?: number;
-}>): Extract<DesktopAudioCodecRequest, {
+}): Extract<DesktopAudioCodecRequest, {
 	readonly operation: 'audio-encode'; readonly format: 'mp3';
 }> {
 	return Object.freeze({

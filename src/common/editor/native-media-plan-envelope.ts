@@ -98,12 +98,12 @@ export type NativeMediaPlanStrategy =
  * of a decimal is exactly the inference the canonical-plan discipline forbids.
  */
 export type NativeMediaPlanRateV1 =
-	| Readonly<{ readonly kind: 'rational'; readonly num: number; readonly den: number }>
-	| Readonly<{ readonly kind: 'decimal'; readonly value: number }>;
+	| { readonly kind: 'rational'; readonly num: number; readonly den: number }
+	| { readonly kind: 'decimal'; readonly value: number };
 
 export type NativeMediaPlanDurationV1 =
-	| Readonly<{ readonly kind: 'rational-seconds'; readonly num: number; readonly den: number }>
-	| Readonly<{ readonly kind: 'decimal-seconds'; readonly seconds: number }>;
+	| { readonly kind: 'rational-seconds'; readonly num: number; readonly den: number }
+	| { readonly kind: 'decimal-seconds'; readonly seconds: number };
 
 export interface NativeMediaPlanSourceInputV1 {
 	readonly inputIndex: number;

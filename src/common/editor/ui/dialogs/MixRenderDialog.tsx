@@ -42,18 +42,18 @@ interface MixRenderDialogCopy {
 }
 
 interface MixRenderDialogProps {
-	readonly controller: Readonly<{
-		readonly actions: Readonly<{
+	readonly controller: {
+		readonly actions: {
 			readonly track: Readonly<{
 				mixAndRender(options: MixRenderOptions): unknown;
 			}>;
-		}>;
-	}>;
-	readonly snapshot: AudioEditorEditBlockingSnapshot & Readonly<{
+		};
+	};
+	readonly snapshot: AudioEditorEditBlockingSnapshot & {
 		readonly project?: ControllerProject | null;
 		readonly selectedTrackId?: string | null;
 		readonly selectedClipId?: string | null;
-	}>;
+	};
 	readonly copy: MixRenderDialogCopy;
 	readonly run: AudioEditorWorkspaceRunner;
 	readonly onClose: () => void;

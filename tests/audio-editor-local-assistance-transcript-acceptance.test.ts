@@ -18,7 +18,7 @@ interface TestTranscriptReference {
 	readonly sourceId: string;
 	readonly sourceStartFrame: number;
 	readonly sourceEndFrame: number;
-	readonly body: Readonly<{ readonly storageKey: string; readonly sha256: string }>;
+	readonly body: { readonly storageKey: string; readonly sha256: string };
 }
 
 interface TestLabelTrack extends Readonly<Record<string, unknown>> {

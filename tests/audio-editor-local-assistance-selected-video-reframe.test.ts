@@ -374,9 +374,9 @@ interface VisualRequest {
 	readonly sourceHeight: number;
 	readonly rasterWidth: number;
 	readonly rasterHeight: number;
-	readonly timing: Readonly<{ readonly timescale: number; readonly frames: readonly Readonly<{
+	readonly timing: { readonly timescale: number; readonly frames: readonly {
 		readonly sourceFrame: number; readonly presentationTick: string;
-	}>[] }>;
+	}[] };
 }
 
 function fixture(

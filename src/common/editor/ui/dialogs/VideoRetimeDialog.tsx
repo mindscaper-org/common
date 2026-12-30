@@ -29,9 +29,9 @@ interface VideoRetimeDialogProps {
 	readonly productId: string;
 	readonly capability: boolean;
 	readonly editingBlocked: boolean;
-	readonly controller: Readonly<{
-		readonly actions: Readonly<{ readonly sequences: VideoRetimeActions }>;
-	}>;
+	readonly controller: {
+		readonly actions: { readonly sequences: VideoRetimeActions };
+	};
 	readonly snapshot: Readonly<Record<string, unknown>> & {
 		readonly project?: unknown;
 		readonly selectedClipId?: unknown;
@@ -189,11 +189,11 @@ export default function VideoRetimeDialog({
 	</AudioEditorDialogShell>;
 }
 
-function RationalField({ label: fieldLabel, value, onChange }: Readonly<{
+function RationalField({ label: fieldLabel, value, onChange }: {
 	readonly label: string;
 	readonly value: string;
 	readonly onChange: (value: string) => void;
-}>) {
+}) {
 	return <label><EditorControlLabel>{fieldLabel}</EditorControlLabel><input type="text" inputMode="numeric" value={value}
 		onChange={(event) => onChange(event.currentTarget.value)} /></label>;
 }

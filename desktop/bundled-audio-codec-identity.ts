@@ -60,15 +60,15 @@ export function bundledAudioCodecProviderIdentity(
 export function createBundledAudioCodecProvider(
 	codec: BundledAudioCodecId,
 	target: DesktopCodecTarget,
-	policy: Readonly<{
+	policy: {
 		readonly matches: (operation: DesktopCodecOperation) => boolean;
 		readonly unsupportedReason: string;
 		readonly throwIfAborted: (signal?: AbortSignal) => void;
-	}>,
+	},
 ): DesktopCodecProvider {
 	return Object.freeze({
 		...bundledAudioCodecProviderIdentity(codec, target),
-		async preflight(operation: DesktopCodecOperation, options: Readonly<{ readonly signal?: AbortSignal }>) {
+		async preflight(operation: DesktopCodecOperation, options: { readonly signal?: AbortSignal }) {
 			policy.throwIfAborted(options?.signal);
 			return policy.matches(operation)
 				? Object.freeze({ disposition: 'supported', reason: null })

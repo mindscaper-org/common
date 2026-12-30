@@ -39,16 +39,16 @@ export { freesoundPreviewUrl, freesoundWaveformUrl } from './freesound-media-url
 interface FreesoundSound {
 	readonly id: number;
 	readonly name: string;
-	readonly creator: Readonly<{ readonly username: string; readonly pageUrl: string }>;
+	readonly creator: { readonly username: string; readonly pageUrl: string };
 	readonly pageUrl: string;
-	readonly license: Readonly<{
+	readonly license: {
 		readonly code: FreesoundResultPresentation['licenseCode'];
 		readonly name: string;
 		readonly url: string;
-	}>;
+	};
 	readonly durationSeconds: number;
-	readonly preview: Readonly<{ readonly available: boolean }>;
-	readonly waveform: Readonly<{ readonly available: boolean; readonly url: string | null }>;
+	readonly preview: { readonly available: boolean };
+	readonly waveform: { readonly available: boolean; readonly url: string | null };
 }
 
 interface FreesoundPanelController extends FreesoundWorkspaceController {

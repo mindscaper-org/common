@@ -21,7 +21,7 @@ export function createVideoKeyframeCarrierOwner(curves: CurveOwners) {
 	function cloneVideoKeyframeCarrierFields(
 		value: unknown,
 		name = 'video clip',
-	): Readonly<{ readonly videoKeyframes?: VideoKeyframeCurves }> {
+	): { readonly videoKeyframes?: VideoKeyframeCurves } {
 		const clip = optionalKeyframedVideoClip(value, name);
 		if (!clip) return NO_KEYFRAMES;
 		return Object.freeze({
@@ -94,10 +94,10 @@ export function createVideoKeyframeCarrierOwner(curves: CurveOwners) {
 		source: unknown,
 		position: number,
 		name = 'video clip',
-	): Readonly<{
-		readonly left: Readonly<{ readonly videoKeyframes?: VideoKeyframeCurves }>;
-		readonly right: Readonly<{ readonly videoKeyframes?: VideoKeyframeCurves }>;
-	}> {
+	): {
+		readonly left: { readonly videoKeyframes?: VideoKeyframeCurves };
+		readonly right: { readonly videoKeyframes?: VideoKeyframeCurves };
+	} {
 		const clip = optionalKeyframedVideoClip(source, name);
 		if (!clip) return Object.freeze({ left: NO_KEYFRAMES, right: NO_KEYFRAMES });
 		const split = splitVideoKeyframeCurvesAt(
@@ -235,7 +235,7 @@ export function createVideoKeyframeCarrierOwner(curves: CurveOwners) {
 		right: unknown,
 		destination: unknown,
 		name = 'joined video clip',
-	): Readonly<{ readonly videoKeyframes?: VideoKeyframeCurves }> {
+	): { readonly videoKeyframes?: VideoKeyframeCurves } {
 		const leftClip = optionalKeyframedVideoClip(left, `left ${name}`);
 		const rightClip = optionalKeyframedVideoClip(right, `right ${name}`);
 		if (!leftClip || !rightClip) {
@@ -266,7 +266,7 @@ export function createVideoKeyframeCarrierOwner(curves: CurveOwners) {
 		values: readonly unknown[],
 		destination: unknown,
 		name = 'joined video clip',
-	): Readonly<{ readonly videoKeyframes?: VideoKeyframeCurves }> {
+	): { readonly videoKeyframes?: VideoKeyframeCurves } {
 		if (!values.length) throw new RangeError(`${name} requires at least one clip.`);
 		const carrierCount = values.reduce<number>((count, value) => count + (hasOwnVideoKeyframes(value) ? 1 : 0), 0);
 		if (carrierCount === 0) return NO_KEYFRAMES;

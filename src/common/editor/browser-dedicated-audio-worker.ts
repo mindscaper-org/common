@@ -7,11 +7,11 @@ import {
 	type DedicatedAudioEncodeRequest,
 } from './browser-dedicated-audio-codec.ts';
 
-type WorkerRequest = Readonly<{
+type WorkerRequest = {
 	readonly id: number; readonly operation: 'encode'; readonly request: DedicatedAudioEncodeRequest;
-}> | Readonly<{
+} | {
 	readonly id: number; readonly operation: 'decode'; readonly request: DedicatedAudioDecodeRequest;
-}>;
+};
 
 interface WorkerScope {
 	addEventListener(type: 'message', listener: (event: MessageEvent<WorkerRequest>) => void): void;

@@ -7,7 +7,7 @@ import {
 	type EditorProjectToken,
 } from '../shared/lifecycle.ts';
 
-export interface ControllerDocumentScope<Project extends Readonly<{ readonly id: string }>> {
+export interface ControllerDocumentScope<Project extends { readonly id: string }> {
 	get(): Project | null;
 	set(project: Project | null): void;
 	requireCurrent(): Project;
@@ -17,8 +17,8 @@ export interface ControllerDocumentScope<Project extends Readonly<{ readonly id:
 
 /** Own writable access and stale-generation checks for the active controller document. */
 export function createControllerDocumentScope<
-	Project extends Readonly<{ readonly id: string }>,
-	History extends Readonly<{ readonly present: Project }>,
+	Project extends { readonly id: string },
+	History extends { readonly present: Project },
 >(
 	state: ControllerDocumentState<Project, History>,
 	projectGeneration: Pick<EditorProjectGeneration, 'capture' | 'assertCurrent'>,

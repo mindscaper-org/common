@@ -53,12 +53,12 @@ test('project custody rejects tampered SCTI and a forged bundle fingerprint', as
 	);
 });
 
-function authorityFixture(options: Readonly<{
+function authorityFixture(options: {
 	readonly recordBodies?: readonly NativeProjectMediaBody[];
 	readonly tamperBody?: boolean;
 	readonly changeAfterRead?: boolean;
 	readonly bundleSha256?: string;
-}> = {}) {
+} = {}) {
 	const timing = unifiedExactVfrPlanFixture(12, 'c3'.repeat(32));
 	const plan = createUnifiedExactRenderPlanWithTimingSidecars(
 		timing.plan, timing.timingSidecars,

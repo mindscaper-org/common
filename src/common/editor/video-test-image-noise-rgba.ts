@@ -16,12 +16,12 @@ const COLOR_BARS = Object.freeze([
 ] as const);
 
 /** Opaque calibration images whose pixel geometry is independent of the display backend. */
-export function renderVideoTestImageRgba(options: Readonly<{
+export function renderVideoTestImageRgba(options: {
 	readonly pattern: VideoTestImagePattern;
 	readonly width: number;
 	readonly height: number;
 	readonly signal?: AbortSignal;
-}>): GeneratedVideoRgbaFrame {
+}): GeneratedVideoRgbaFrame {
 	const { width, height } = dimensions(options.width, options.height);
 	if (!['color-bars', 'grayscale-ramp', 'alignment-grid'].includes(options.pattern)) {
 		throw new RangeError('Unsupported test image pattern.');
@@ -58,7 +58,7 @@ export function renderVideoTestImageRgba(options: Readonly<{
 }
 
 /** Seeded video noise; the output ordinal is absolute so seeking and export reproduce frames. */
-export function renderVideoNoiseRgba(options: Readonly<{
+export function renderVideoNoiseRgba(options: {
 	readonly mode: VideoNoiseMode;
 	readonly grainSize: number;
 	readonly seed: number;
@@ -66,7 +66,7 @@ export function renderVideoNoiseRgba(options: Readonly<{
 	readonly width: number;
 	readonly height: number;
 	readonly signal?: AbortSignal;
-}>): GeneratedVideoRgbaFrame {
+}): GeneratedVideoRgbaFrame {
 	const { width, height } = dimensions(options.width, options.height);
 	if (options.mode !== 'monochrome' && options.mode !== 'color') {
 		throw new RangeError('Unsupported video noise mode.');

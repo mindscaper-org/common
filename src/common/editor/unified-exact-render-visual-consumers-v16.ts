@@ -7,7 +7,7 @@ export type UnifiedExactRenderVisualConsumerV16 = ExactVisualConsumerCore<Unifie
 
 export function createUnifiedExactRenderVisualPreviewConsumerV16(plan: UnifiedExactRenderPlanV16,
 	timingSidecars?: UnifiedExactRenderTimingSidecars,
-	options?: Readonly<{ readonly allowExternalGenerators?: boolean }>): UnifiedExactRenderVisualConsumerV16 {
+	options?: { readonly allowExternalGenerators?: boolean }): UnifiedExactRenderVisualConsumerV16 {
 	assertUnifiedExactRenderPlanV16(plan, timingSidecars);
 	return createExactVisualConsumerCore(plan, options);
 }

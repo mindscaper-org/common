@@ -40,11 +40,11 @@ export interface EffectSelectionTrack extends Readonly<Record<string, unknown>> 
 	readonly name: string;
 	readonly type: 'audio' | 'video' | 'label';
 	readonly clipIds?: readonly string[];
-	readonly spectrogram?: Readonly<{
+	readonly spectrogram?: {
 		readonly minimumFrequency?: number;
 		readonly maximumFrequency?: number;
 		readonly windowSize?: number;
-	}>;
+	};
 }
 
 export interface EffectSelectionProject extends Readonly<Record<string, unknown>> {

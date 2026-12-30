@@ -15,7 +15,7 @@ export interface AuthenticatedBundledAudioCodecRuntimeLoadOptions<Target> {
 
 export async function loadAuthenticatedBundledAudioCodecRuntime<Target, Loaded, Codec, Runtime>(
 	options: AuthenticatedBundledAudioCodecRuntimeLoadOptions<Target>,
-	authority: Readonly<{
+	authority: {
 		readonly codecLabel: string;
 		readonly admitTarget: (value: unknown) => Target;
 		readonly expectedByteLength: number;
@@ -27,7 +27,7 @@ export async function loadAuthenticatedBundledAudioCodecRuntime<Target, Loaded, 
 		readonly createRuntime: (
 			target: Target, codec: Codec, yieldControl: () => Promise<void>,
 		) => Runtime;
-	}>,
+	},
 ): Promise<Runtime | null> {
 	const target = authority.admitTarget(options?.target);
 	if (options?.readPayload !== undefined && typeof options.readPayload !== 'function') {

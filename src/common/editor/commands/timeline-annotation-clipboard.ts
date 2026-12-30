@@ -37,14 +37,14 @@ type DataRecord = Record<string, unknown>;
 
 interface ClipboardAnnotationProject extends RuntimeTimelineAnnotationProject, DataRecord {
 	readonly schemaVersion: number;
-	readonly selection?: Readonly<{ readonly annotationIds?: readonly string[] }>;
+	readonly selection?: { readonly annotationIds?: readonly string[] };
 }
 
 interface MutableClipboardAnnotationProject extends DataRecord {
 	schemaVersion: number;
 	sampleRate: number;
 	tempoMap: HoldTempoMap;
-	sequences: readonly Readonly<{ readonly id: unknown }>[];
+	sequences: readonly { readonly id: unknown }[];
 	timelineAnnotations: RuntimeTimelineAnnotationProjection[];
 }
 
@@ -57,10 +57,10 @@ export interface TimelineAnnotationClipboardCopyOptions {
 
 export interface TimelineAnnotationClipboardPasteGeometry {
 	readonly placementFrameBySequenceId: ReadonlyMap<string, number>;
-	readonly insertionSpanBySequenceId: ReadonlyMap<string, Readonly<{
+	readonly insertionSpanBySequenceId: ReadonlyMap<string, {
 		readonly startFrame: number;
 		readonly endFrame: number;
-	}>>;
+	}>;
 }
 
 interface ValidatedAnnotationPasteMaps {

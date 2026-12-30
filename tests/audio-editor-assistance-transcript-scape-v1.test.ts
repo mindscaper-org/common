@@ -368,10 +368,10 @@ function soundscaperStore(
 	});
 }
 
-function assetAuthority(manifest: Readonly<{ readonly assets: readonly Readonly<{
+function assetAuthority(manifest: { readonly assets: readonly {
 	readonly sourceId: string; readonly kind: string; readonly entry: string;
 	readonly encoding: string; readonly mimeType?: string; readonly size: number; readonly sha256: string;
-}>[] }>) {
+}[] }) {
 	return manifest.assets.map(({ sourceId, kind, entry, encoding, mimeType, size, sha256 }) => ({
 		sourceId, kind, entry, encoding, mimeType, size, sha256,
 	}));

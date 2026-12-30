@@ -22,7 +22,7 @@ export interface LinkedOriginalReference {
 }
 
 export interface LinkedOriginalSnapshot {
-	readonly blob: Blob & Readonly<{ readonly name?: string }>;
+	readonly blob: Blob & { readonly name?: string };
 	readonly locatorRevision: string;
 }
 
@@ -31,11 +31,11 @@ export interface LinkedOriginalRangeLease {
 	readonly byteLength: number;
 	readonly mimeType: string;
 	readonly boundedReads?: boolean;
-	readRange(request: Readonly<{
+	readRange(request: {
 		readonly offset: number;
 		readonly length: number;
 		readonly signal?: AbortSignal;
-	}>): Promise<Uint8Array>;
+	}): Promise<Uint8Array>;
 	release(): Promise<void>;
 }
 
@@ -61,7 +61,7 @@ export interface DesktopLinkedAudioOriginalChoice {
 	readonly size: number;
 	readonly mimeType: LinkedPcmMimeType;
 	readonly lastModified: number;
-	readonly file: Blob & Readonly<{ readonly name?: string }>;
+	readonly file: Blob & { readonly name?: string };
 }
 
 interface MaterializedVideoPort {
@@ -94,7 +94,7 @@ interface DesktopLinkedOriginalAccessOptions {
 	readonly openReadDescriptor: (
 		descriptor: unknown,
 		request?: Readonly<{ signal?: AbortSignal }>,
-	) => Promise<Blob & Readonly<{ readonly name?: string }>>;
+	) => Promise<Blob & { readonly name?: string }>;
 }
 
 export interface DesktopLinkedOriginalAccess {

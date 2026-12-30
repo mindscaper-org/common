@@ -26,10 +26,10 @@ export interface CompiledVideoRetimeCurve {
 	readonly outerFrameCount: number;
 	readonly sourceStartFrame: number;
 	readonly sourceFrameCount: number;
-	readonly points: readonly Readonly<{
+	readonly points: readonly {
 		readonly outerFrame: number;
 		readonly sourceFrame: VideoRetimeCurveRational;
-	}>[];
+	}[];
 	readonly segments: readonly VideoRetimeCurveSegment[];
 }
 

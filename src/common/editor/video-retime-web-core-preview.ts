@@ -26,11 +26,11 @@ export interface VideoRetimeWebCorePreviewRequest {
 
 export interface VideoRetimeWebCorePreviewResolver {
 	readonly authority: VideoRetimeExactOrdinalAuthority;
-	readonly resolveClipPresentation: (request: Readonly<{
+	readonly resolveClipPresentation: (request: {
 		readonly clip: Readonly<Record<string, unknown>>;
 		readonly source: Readonly<Record<string, unknown>>;
 		readonly timelineSample: number;
-	}>) => VideoRetimeFrameDescriptor | null;
+	}) => VideoRetimeFrameDescriptor | null;
 }
 
 /** Resolve integer project-sample seeks through the exact export ordinal oracle. */

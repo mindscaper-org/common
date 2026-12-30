@@ -2,10 +2,10 @@
 
 import { finiteNumberOr } from '../foundation/scalar-admission.ts';
 
-type DrawableInterval = Readonly<{
+type DrawableInterval = {
 	readonly drawableSourceStartTime?: unknown;
 	readonly drawableSourceEndTime?: unknown;
-}>;
+};
 
 /** A browser seek near the start stays clear of nearest-picture rounding. */
 export function browserVideoFrameSeekSeconds(start: number, end: number) {

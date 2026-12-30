@@ -128,7 +128,7 @@ export interface EffectMacroServiceRuntime<Buffer = MacroRenderBuffer> {
 	readonly effectSelectionDetails?: (targets: readonly EffectTarget[]) => PersistEffectResultOptions['selectionDetails'];
 	readonly editingBlocked: () => boolean;
 	readonly materializeRackEffect: (
-		effect: EffectMacroRequestEffect & Readonly<{ readonly type: string }>,
+		effect: EffectMacroRequestEffect & { readonly type: string },
 		scope: 'track',
 		trackId: string,
 		options: Readonly<{ forceEnabled: true; requireNoiseProfile: true }>,

@@ -10,7 +10,7 @@ export interface ProductVisualThumbnailPoint {
 }
 
 /** Select bounded timeline sample points for a product-owned image clip. */
-export function selectProductVisualThumbnailPoints(options: Readonly<{
+export function selectProductVisualThumbnailPoints(options: {
 	readonly clip: unknown;
 	readonly visibleStartFrame: unknown;
 	readonly visibleEndFrame: unknown;
@@ -18,7 +18,7 @@ export function selectProductVisualThumbnailPoints(options: Readonly<{
 	readonly pixelsPerSecond: unknown;
 	readonly baseIntervalSeconds?: unknown;
 	readonly minimumSpacingPixels?: unknown;
-}>): readonly Readonly<ProductVisualThumbnailPoint>[] {
+}): readonly Readonly<ProductVisualThumbnailPoint>[] {
 	const clip = record(options?.clip, 'product visual clip');
 	if (clip.kind !== 'image') throw new TypeError('Product visual thumbnail points require an image clip.');
 	const clipStart = nonNegativeInteger(clip.timelineStartFrame, 'image clip timeline start');

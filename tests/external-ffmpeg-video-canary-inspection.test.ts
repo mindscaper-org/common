@@ -57,11 +57,11 @@ test('inspects MP4, MOV, and WebM with one exact bounded shell-free ffprobe comm
 });
 
 test('refuses wrong, missing, duplicate, or extra streams for the exact format', async () => {
-	const cases: readonly Readonly<{
+	const cases: readonly {
 		readonly name: string;
 		readonly format: 'mp4' | 'webm';
 		readonly streams: readonly unknown[];
-	}>[] = [
+	}[] = [
 		{ name: 'wrong MP4 video', format: 'mp4', streams: [stream(0, 'video', 'hevc'), stream(1, 'audio', 'aac')] },
 		{ name: 'wrong MP4 audio', format: 'mp4', streams: [stream(0, 'video', 'h264'), stream(1, 'audio', 'mp3')] },
 		{ name: 'wrong MP4 geometry', format: 'mp4', streams: [

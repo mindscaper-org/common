@@ -25,11 +25,11 @@ export interface EffectAboutMetadata {
 
 export interface EffectAboutSubject {
 	readonly type?: string;
-	readonly context?: Readonly<{
+	readonly context?: {
 		readonly format?: string;
 		readonly stablePluginId?: string;
-	}> | null;
-	readonly missing?: Readonly<{ readonly name?: unknown; readonly nativeId?: unknown }>;
+	} | null;
+	readonly missing?: { readonly name?: unknown; readonly nativeId?: unknown };
 }
 
 /** Extra native fields must come from an admitted descriptor, not project state. */
@@ -43,10 +43,10 @@ export interface NativePluginAboutDescriptor {
 	readonly compatibility?: string;
 	readonly latencyFrames?: number | null;
 	readonly installPath?: string;
-	readonly installations?: readonly Readonly<{
+	readonly installations?: readonly {
 		readonly version: string;
 		readonly selected: boolean;
-	}>[];
+	}[];
 }
 
 export interface EffectAboutOptions {

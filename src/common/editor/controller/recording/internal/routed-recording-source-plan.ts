@@ -6,10 +6,10 @@ import type { RecordingProject, RecordingRoute, RecordingTrack, RoutedTrackRoute
 export interface RoutedRecordingSourcePlan {
 	readonly assigned: readonly RoutedTrackRoute[];
 	readonly skippedTrackIds: readonly string[];
-	readonly groups: readonly Readonly<{
+	readonly groups: readonly {
 		readonly sourceKey: string;
 		readonly routes: readonly RoutedTrackRoute[];
-	}>[];
+	}[];
 }
 
 /** Create a deterministic, display-first permission plan without touching UI state. */

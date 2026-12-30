@@ -23,11 +23,11 @@ const IMPLEMENTATION_LABELS = Object.freeze([
 	Object.freeze({ fragment: 'wma-wasm', label: 'wma' }),
 ]);
 
-export function createBundledAudioCodecCompositeProvider(options: Readonly<{
+export function createBundledAudioCodecCompositeProvider(options: {
 	readonly target: DesktopCodecTarget;
 	readonly providers: readonly DesktopCodecProvider[];
 	readonly unsupportedReason: string;
-}>): DesktopCodecProvider {
+}): DesktopCodecProvider {
 	const { target, unsupportedReason } = options;
 	const providers = Object.freeze([...options.providers]);
 	const implementations = providers.map(({ implementation }) => implementation).sort();
@@ -44,7 +44,7 @@ export function createBundledAudioCodecCompositeProvider(options: Readonly<{
 		capabilityGeneration: `${labels.join('-')}-${digest(generations.join('\n'))}`,
 		async preflight(
 			operation: DesktopCodecOperation,
-			preflightOptions: Readonly<{ readonly signal?: AbortSignal }>,
+			preflightOptions: { readonly signal?: AbortSignal },
 		): Promise<DesktopCodecPreflightResult> {
 			for (const provider of providers) {
 				const result = await provider.preflight(operation, preflightOptions);

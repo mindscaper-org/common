@@ -187,7 +187,7 @@ export function createExternalFfmpegDesktopCodecProvider(
 	});
 }
 
-function provider(options: Readonly<{
+function provider(options: {
 	readonly kind: DesktopCodecProviderKind;
 	readonly target: DesktopCodecTarget;
 	readonly id: string;
@@ -197,7 +197,7 @@ function provider(options: Readonly<{
 	readonly bindings: readonly CapabilityBinding[];
 	readonly unavailableReason: string | null;
 	readonly unsupportedReason: string;
-}>): DesktopCodecCatalogProvider {
+}): DesktopCodecCatalogProvider {
 	const bindings = Object.freeze([...options.bindings]);
 	const capabilities = Object.freeze(bindings.map(({ capability }) => capability));
 	function resolve(operation: DesktopCodecOperation): DesktopCodecCapabilityResolution | null {
@@ -213,7 +213,7 @@ function provider(options: Readonly<{
 		capabilityGeneration: options.capabilityGeneration, capabilities, resolve,
 		async preflight(
 			operation: DesktopCodecOperation,
-			preflightOptions: Readonly<{ readonly signal?: AbortSignal }>,
+			preflightOptions: { readonly signal?: AbortSignal },
 		): Promise<DesktopCodecPreflightResult> {
 			throwIfAborted(preflightOptions.signal);
 			if (options.unavailableReason !== null) return unavailable(options.unavailableReason);
@@ -393,7 +393,7 @@ function validateExternalRequirements(
 	const requiredKinds: readonly ExternalSetKind[] = direction === 'encode' ? ['encoders', 'muxers']
 		: direction === 'decode' ? ['decoders', 'demuxers']
 			: direction === 'probe' ? ['demuxers'] : ['filters'];
-	const requirements: Array<Readonly<{ readonly kind: ExternalSetKind; readonly name: string }>> = [];
+	const requirements: Array<{ readonly kind: ExternalSetKind; readonly name: string }> = [];
 	for (const kind of ['encoders', 'decoders', 'muxers', 'demuxers', 'filters'] as const) {
 		const entries = input[kind] ?? [];
 		if (!Array.isArray(entries)) throw new TypeError(`External FFmpeg ${kind} requirements are invalid.`);

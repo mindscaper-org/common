@@ -42,10 +42,10 @@ function source(id: string, frameCount: number, channelCount = 1): ControllerSou
 	};
 }
 
-function project(options: Readonly<{
+function project(options: {
 	readonly secondTrack?: boolean;
 	readonly laterClip?: boolean;
-}> = {}): ControllerProject {
+} = {}): ControllerProject {
 	const sources = [source('existing-source', 8), source('paste-source', 2)];
 	const clips = [
 		{
@@ -78,10 +78,10 @@ function project(options: Readonly<{
 	};
 }
 
-function clipboard(tracks: readonly Readonly<{
+function clipboard(tracks: readonly {
 	readonly sourceTrackId: string;
 	readonly sourceId?: string;
-}>[] = [{ sourceTrackId: 'copied' }]): AudioEditorClipboard {
+}[] = [{ sourceTrackId: 'copied' }]): AudioEditorClipboard {
 	return {
 		schemaVersion: 2,
 		sampleRate: 48_000,
@@ -496,10 +496,10 @@ function commandsOfType<Type extends CommandType>(
 	}
 }
 
-function currentProject(options: Readonly<{
+function currentProject(options: {
 	readonly laterStartFrame?: number;
 	readonly laterDurationFrames?: number;
-}> = {}) {
+} = {}) {
 	const existingSource = createAudioSource({
 		id: 'existing-source', frameCount: 8, channelCount: 1,
 		sampleRate: 48_000, originalSampleRate: 48_000,

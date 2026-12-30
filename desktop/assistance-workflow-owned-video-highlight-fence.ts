@@ -50,12 +50,12 @@ export function assertAssistanceOwnedVideoHighlightResultFenceV1(
 function assertHighlightCandidates(
 	request: AssistanceWorkflowV1,
 	sourceId: string,
-	candidates: readonly Readonly<{
+	candidates: readonly {
 		readonly sourceStartFrame: number;
 		readonly sourceEndFrame: number;
 		readonly videoOccurrenceId: string;
 		readonly audioOccurrenceId: string | null;
-	}>[],
+	}[],
 ) {
 	const source = videoSource(request, sourceId);
 	for (const candidate of candidates) {
@@ -68,12 +68,12 @@ function assertHighlightCandidates(
 
 function assertHighlightRange(
 	request: AssistanceWorkflowV1,
-	candidate: Readonly<{
+	candidate: {
 		readonly sourceStartFrame: number;
 		readonly sourceEndFrame: number;
 		readonly videoOccurrenceId: string;
 		readonly audioOccurrenceId: string | null;
-	}>,
+	},
 ) {
 	const video = occurrenceSource(request, 'video', candidate.videoOccurrenceId);
 	const audio = candidate.audioOccurrenceId === null ? null
@@ -88,7 +88,7 @@ function assertHighlightRange(
 
 function assertFrames(
 	source: AssistanceWorkflowSourceRangeV1,
-	frames: readonly Readonly<{ readonly sourceFrame: number }>[],
+	frames: readonly { readonly sourceFrame: number }[],
 ) {
 	if (frames.some(({ sourceFrame }) => sourceFrame < source.sourceStartFrame
 		|| sourceFrame >= source.sourceEndFrame)) {

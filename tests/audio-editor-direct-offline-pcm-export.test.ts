@@ -177,7 +177,7 @@ function offlineWavPlan(frameCount: number) {
 		date: '2026-08-02',
 	});
 	if (plan.outputFileBytesPerRender === null) throw new Error('Expected an exact WAV file layout.');
-	return plan as typeof plan & Readonly<{ readonly outputFileBytesPerRender: number }>;
+	return plan as typeof plan & { readonly outputFileBytesPerRender: number };
 }
 
 function projectFixture(frameCount: number) {

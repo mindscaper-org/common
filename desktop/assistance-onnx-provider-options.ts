@@ -10,10 +10,10 @@ export interface AssistanceOnnxWebGpuPolicyV1 {
 	readonly forceCpuNodeNames?: readonly string[];
 }
 
-export type AssistanceOnnxExecutionProviderV1 = 'cpu' | AssistanceOnnxGpuProviderV1 | Readonly<{
+export type AssistanceOnnxExecutionProviderV1 = 'cpu' | AssistanceOnnxGpuProviderV1 | {
 	readonly name: 'webgpu';
 	readonly forceCpuNodeNames: readonly string[];
-}>;
+};
 
 export function assistanceOnnxExecutionProvidersV1(
 	provider: AssistanceOnnxGpuProviderV1,

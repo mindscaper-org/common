@@ -26,10 +26,10 @@ export interface InstallAudioTrackFreezeCandidateV21 {
 	readonly expectedFreeze: AudioTrackFreezeV1 | null;
 	readonly replacementFreeze: AudioTrackFreezeV1;
 	readonly derivedSource: unknown;
-	readonly sourceContentIdentities: readonly Readonly<{
+	readonly sourceContentIdentities: readonly {
 		readonly sourceId: string;
 		readonly contentSha256: string;
-	}>[];
+	}[];
 }
 
 export interface RemoveAudioTrackFreezeCandidateV21 {

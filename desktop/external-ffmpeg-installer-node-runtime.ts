@@ -51,10 +51,10 @@ export interface ExternalFfmpegInstallerNodeRunnerOptions {
 	readonly terminationWaitMs?: number;
 }
 
-type Termination = Readonly<{
+type Termination = {
 	readonly status: 'cancelled' | 'failed';
 	readonly detail: string;
-}>;
+};
 
 const DEFAULT_TERMINATION_WAIT_MS = 1_000;
 
@@ -274,7 +274,7 @@ function boundedTextOutput(
 	stdoutChunks: readonly Buffer[],
 	stderrChunks: readonly Buffer[],
 	maximumBytes: number,
-): Readonly<{ readonly stdout: string; readonly stderr: string }> {
+): { readonly stdout: string; readonly stderr: string } {
 	const stdout = Buffer.concat(stdoutChunks).toString('utf8');
 	const stderr = Buffer.concat(stderrChunks).toString('utf8');
 	const admittedStdout = truncateUtf8(stdout, maximumBytes);

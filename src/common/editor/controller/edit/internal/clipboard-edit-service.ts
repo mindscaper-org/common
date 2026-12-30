@@ -68,23 +68,23 @@ export interface ClipboardEditProject extends RuntimeClipProject {
 	readonly sources: readonly ClipboardEditSource[];
 	readonly tracks: readonly ClipboardEditTrack[];
 	readonly clips: readonly ClipboardEditClip[];
-	readonly trackFolders?: readonly Readonly<{ readonly id: string }>[];
+	readonly trackFolders?: readonly { readonly id: string }[];
 	readonly primarySequenceId?: string;
-	readonly sequences?: readonly Readonly<{
+	readonly sequences?: readonly {
 		readonly id: string;
 		readonly trackIds?: readonly string[];
-		readonly trackNodes: readonly Readonly<{
+		readonly trackNodes: readonly {
 			readonly kind: 'folder' | 'track';
 			readonly id: string;
 			readonly parentFolderId: string | null;
-		}>[];
-	}>[];
-	readonly selection?: Readonly<{
+		}[];
+	}[];
+	readonly selection?: {
 		readonly startFrame: number;
 		readonly endFrame: number;
 		readonly trackIds?: readonly string[];
 		readonly clipIds?: readonly string[];
-	}> | null;
+	} | null;
 }
 
 export interface ClipboardEditAudioBuffer {

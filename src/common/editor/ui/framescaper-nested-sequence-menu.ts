@@ -38,15 +38,15 @@ export interface NestedSequenceOccurrence {
 export type NestedSequenceOperation = 'add' | 'update' | 'remove' | 'delete';
 
 export type FramescaperNestedSequenceMenuCommand =
-	| Readonly<{ readonly type: 'sequence/create'; readonly sequence: DataRecord }>
-	| Readonly<{ readonly type: 'sequence/delete'; readonly sequenceId: string }>
-	| Readonly<{ readonly type: 'subsequence/add'; readonly subsequence: NestedSequenceValue }>
-	| Readonly<{
+	| { readonly type: 'sequence/create'; readonly sequence: DataRecord }
+	| { readonly type: 'sequence/delete'; readonly sequenceId: string }
+	| { readonly type: 'subsequence/add'; readonly subsequence: NestedSequenceValue }
+	| {
 		readonly type: 'subsequence/update';
 		readonly subsequenceId: string;
-		readonly changes: Readonly<{ readonly sequenceStartFrame: number }>;
-	}>
-	| Readonly<{ readonly type: 'subsequence/remove'; readonly subsequenceId: string }>;
+		readonly changes: { readonly sequenceStartFrame: number };
+	}
+	| { readonly type: 'subsequence/remove'; readonly subsequenceId: string };
 
 export interface FramescaperNestedSequenceMenuCopy {
 	readonly nestedSequences: string;
@@ -254,20 +254,20 @@ function parseFrame(value: string, minimum: number) {
 	return /^\d{1,16}$/u.test(value.trim()) ? safeInteger(Number(value), minimum) : null;
 }
 
-function rate(value: unknown): Readonly<{ readonly num: number; readonly den: number }> | null {
+function rate(value: unknown): { readonly num: number; readonly den: number } | null {
 	const candidate = record(value);
 	const num = safeInteger(candidate?.num, 1);
 	const den = safeInteger(candidate?.den, 1);
 	return num === null || den === null ? null : { num, den };
 }
 
-function timecode(value: unknown): Readonly<{
+function timecode(value: unknown): {
 	readonly negative: boolean;
 	readonly hours: number;
 	readonly minutes: number;
 	readonly seconds: number;
 	readonly frames: number;
-}> | null {
+} | null {
 	const candidate = record(value);
 	if (!candidate || typeof candidate.negative !== 'boolean') return null;
 	const hours = safeInteger(candidate.hours, 0);

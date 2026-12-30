@@ -20,11 +20,11 @@ interface TimelineUploadProject {
 }
 
 /** Turn the existing clip-menu button into a native export handle without changing pointer editing. */
-export function useTimelineClipUploadDrag(input: Readonly<{
+export function useTimelineClipUploadDrag(input: {
 	readonly project: TimelineUploadProject;
 	readonly rootRef: RefObject<HTMLElement | null>;
 	readonly viewportRevision: string;
-}>) {
+}) {
 	const { project, rootRef, viewportRevision } = input;
 	const clipById = useMemo(() => new Map(project.clips.map(clip => [String(clip.id), clip])), [project.clips]);
 	useEffect(() => {

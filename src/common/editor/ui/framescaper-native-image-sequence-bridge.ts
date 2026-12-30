@@ -9,49 +9,49 @@ export interface FramescaperNativeImageSequenceDecodeClaim {
 	readonly frameCount: number;
 	readonly width: number;
 	readonly height: number;
-	readonly frameRate: Readonly<{ readonly num: number; readonly den: number }>;
+	readonly frameRate: { readonly num: number; readonly den: number };
 }
 
 export interface FramescaperNativeImageSequenceBridge {
-	selectImageSequence?(): Promise<Readonly<{
+	selectImageSequence?(): Promise<{
 		readonly selectionId: string;
-		readonly files: readonly Readonly<{
+		readonly files: readonly {
 			readonly fileId: string;
 			readonly name: string;
 			readonly byteLength: number;
-		}>[];
-	}> | null>;
-	readImageSequenceFile?(request: Readonly<{
+		}[];
+	} | null>;
+	readImageSequenceFile?(request: {
 		readonly selectionId: string;
 		readonly fileId: string;
 		readonly offset: number;
 		readonly length: number;
-	}>): Promise<Uint8Array>;
-	releaseImageSequence?(request: Readonly<{ readonly selectionId: string }>): Promise<boolean>;
+	}): Promise<Uint8Array>;
+	releaseImageSequence?(request: { readonly selectionId: string }): Promise<boolean>;
 	imageSequenceImport?(request: unknown): Promise<unknown>;
-	writeImageSequenceImportChunk?(request: Readonly<{
+	writeImageSequenceImportChunk?(request: {
 		readonly transactionId: string;
 		readonly asset: 'pack' | 'inventory';
 		readonly offset: number;
 		readonly bytes: Uint8Array;
-	}>): Promise<unknown>;
-	readImageSequenceImportBody?(request: Readonly<{
+	}): Promise<unknown>;
+	readImageSequenceImportBody?(request: {
 		readonly transactionId: string;
 		readonly asset: 'pack' | 'inventory';
 		readonly offset: number;
 		readonly length: number;
-	}>): Promise<Uint8Array>;
-	decodeImageSequenceSource?(request: Readonly<{
+	}): Promise<Uint8Array>;
+	decodeImageSequenceSource?(request: {
 		readonly requestId: string;
 		readonly projectId: string;
 		readonly projectRevision: number;
 		readonly sourceId: string;
-	}>): Promise<Readonly<FramescaperNativeImageSequenceDecodeClaim>>;
-	cancelImageSequenceDecode?(request: Readonly<{ readonly requestId: string }>): Promise<boolean>;
-	readImageSequenceDecode?(request: Readonly<{
+	}): Promise<Readonly<FramescaperNativeImageSequenceDecodeClaim>>;
+	cancelImageSequenceDecode?(request: { readonly requestId: string }): Promise<boolean>;
+	readImageSequenceDecode?(request: {
 		readonly claimId: string;
 		readonly offset: number;
 		readonly length: number;
-	}>): Promise<Uint8Array>;
-	releaseImageSequenceDecode?(request: Readonly<{ readonly claimId: string }>): Promise<boolean>;
+	}): Promise<Uint8Array>;
+	releaseImageSequenceDecode?(request: { readonly claimId: string }): Promise<boolean>;
 }

@@ -4,12 +4,12 @@
 
 interface ConsentRequest {
 	readonly operation: string;
-	readonly selectionFence: Readonly<{
+	readonly selectionFence: {
 		readonly sourceStartFrame: number;
 		readonly sourceEndFrame: number;
 		readonly occurrenceIds: readonly string[];
-	}> | null;
-	readonly models: readonly Readonly<{ readonly modelId: string; readonly version: string }>[];
+	} | null;
+	readonly models: readonly { readonly modelId: string; readonly version: string }[];
 }
 
 export function assistanceOperationConsentOptions(request: ConsentRequest) {

@@ -62,7 +62,7 @@ interface DecodeClaim {
 	readonly frameCount: number;
 	readonly width: number;
 	readonly height: number;
-	readonly frameRate: Readonly<{ readonly num: number; readonly den: number }>;
+	readonly frameRate: { readonly num: number; readonly den: number };
 }
 
 interface ActiveDecode {
@@ -77,12 +77,12 @@ export interface FramescaperNativeImageSequenceDecodeAuthorityOptions {
 	readonly root: string;
 	readonly scratchRoot: string;
 	readonly project: ProjectAuthority;
-	readonly executable: () => Readonly<{
+	readonly executable: () => {
 		readonly path: string;
 		readonly byteLength: number;
 		readonly sha256: string;
 		readonly identity: Readonly<HelperNativeFileIdentity>;
-	}> | null;
+	} | null;
 	readonly createMessageChannel: () => MessageChannel;
 	readonly mediaRuntime: Pick<FramescaperNativeMediaRuntime, 'available' | 'runJob'>;
 	readonly mintOpaqueId: () => string;

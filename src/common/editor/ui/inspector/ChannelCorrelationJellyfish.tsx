@@ -7,7 +7,7 @@ import type { StereoScopePoint } from '../../engine/engine-meter-reading.ts';
 import { isFiniteNumber } from '../../../foundation/scalar-admission.ts';
 
 interface CorrelationTelemetry {
-	readonly meters?: Readonly<{ readonly master?: EngineMeterReading | null }>;
+	readonly meters?: { readonly master?: EngineMeterReading | null };
 }
 
 interface JellyfishController {
@@ -17,7 +17,7 @@ interface JellyfishController {
 
 interface ChannelCorrelationJellyfishProps {
 	readonly controller: JellyfishController;
-	readonly copy: Readonly<{ readonly correlation?: string }>;
+	readonly copy: { readonly correlation?: string };
 }
 
 const SIZE = 200;

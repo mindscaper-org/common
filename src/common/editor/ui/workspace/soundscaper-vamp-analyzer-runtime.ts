@@ -42,17 +42,17 @@ interface VampWorkspaceProject {
 	readonly id: string;
 	readonly revision: number;
 	readonly sampleRate: number;
-	readonly selection?: Readonly<{ readonly startFrame?: unknown; readonly endFrame?: unknown }> | null;
-	readonly tracks: readonly Readonly<{ readonly id?: unknown; readonly type?: unknown }>[];
+	readonly selection?: { readonly startFrame?: unknown; readonly endFrame?: unknown } | null;
+	readonly tracks: readonly { readonly id?: unknown; readonly type?: unknown }[];
 }
 
 export interface SoundscaperVampAnalyzerController {
 	readonly project: unknown;
-	readonly actions: Readonly<{
+	readonly actions: {
 		readonly edit: Readonly<{ commit(command: unknown): unknown }>;
-		readonly analysis?: Readonly<{ readonly vamp?: SoundscaperVampAnalyzerPort }>;
+		readonly analysis?: { readonly vamp?: SoundscaperVampAnalyzerPort };
 		readonly midi?: Readonly<Pick<MidiService, 'importDocument'>>;
-	}>;
+	};
 }
 
 export interface SoundscaperVampAnalyzerSession {

@@ -12,7 +12,7 @@ interface TakeCycleExistingGroup {
 
 export interface TakeCycleGroupProject {
 	readonly takeGroups?: readonly TakeCycleExistingGroup[];
-	readonly loop: Readonly<{ readonly startFrame?: unknown; readonly endFrame?: unknown }>;
+	readonly loop: { readonly startFrame?: unknown; readonly endFrame?: unknown };
 }
 
 /** Reuse the one exact track/sequence/loop group; refuse ambiguous persisted ownership. */

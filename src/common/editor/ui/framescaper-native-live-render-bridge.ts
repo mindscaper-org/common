@@ -29,24 +29,24 @@ export interface FramescaperNativeLiveRenderInputStageRequestV1 {
 
 export interface FramescaperNativeLiveRenderBridge {
 	stageLiveRenderInputs?(request: FramescaperNativeLiveRenderInputStageRequestV1):
-		Promise<Readonly<{
+		Promise<{
 			readonly stageId: string;
 			readonly carrierByteLength: number;
 			readonly scratchByteLength: number;
-		}>>;
-	writeLiveRenderInput?(request: Readonly<{
+		}>;
+	writeLiveRenderInput?(request: {
 		readonly stageId: string;
 		readonly role: FramescaperNativeLiveRenderInputRoleV1;
 		readonly sequence: number;
 		readonly offset: number;
 		readonly bytes: Uint8Array;
-	}>): Promise<Readonly<{ readonly sequence: number; readonly receivedBytes: number }>>;
-	completeLiveRenderInput?(request: Readonly<{
+	}): Promise<{ readonly sequence: number; readonly receivedBytes: number }>;
+	completeLiveRenderInput?(request: {
 		readonly stageId: string;
 		readonly role: FramescaperNativeLiveRenderInputRoleV1;
 		readonly byteLength: number;
 		readonly sha256: string;
-	}>): Promise<Readonly<{ readonly byteLength: number; readonly sha256: string }>>;
+	}): Promise<{ readonly byteLength: number; readonly sha256: string }>;
 }
 
 export const FRAMESCAPER_NATIVE_LIVE_RENDER_METHODS = Object.freeze([

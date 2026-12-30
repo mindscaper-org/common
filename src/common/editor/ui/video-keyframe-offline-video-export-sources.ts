@@ -59,13 +59,13 @@ const MAXIMUM_CLIP_COUNT = 100_000;
 const SHA256 = /^[a-f0-9]{64}$/u;
 
 /** Retain only visible clips intersecting the requested timeline range and their exact sources. */
-export function planVideoKeyframeOfflineVideoSources(requestValue: Readonly<{
+export function planVideoKeyframeOfflineVideoSources(requestValue: {
 	readonly project: Readonly<Record<string, unknown>>;
 	readonly timingBySourceId: ReadonlyMap<string, BoundVideoSourceTimingView>;
 	readonly startFrame?: number;
 	readonly endFrame?: number;
 	readonly generatedSources?: VideoExportGeneratedSources;
-}>): VideoKeyframeOfflineVideoSourcePlan {
+}): VideoKeyframeOfflineVideoSourcePlan {
 	const inventoryRequest = Object.freeze({
 		project: requestValue.project,
 		startFrame: requestValue.startFrame ?? 0,

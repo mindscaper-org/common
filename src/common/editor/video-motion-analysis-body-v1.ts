@@ -70,7 +70,7 @@ const authenticatedReferences = new WeakMap<VideoMotionAnalysisBodyV1, VideoMoti
 export function requireVideoMotionAnalysisBodyV1(
 	referenceValue: unknown,
 	analysis: Uint8Array | VideoMotionAnalysisBodyV1,
-	expected: Readonly<{ readonly inputSha256: string; readonly processorStack: unknown }>,
+	expected: { readonly inputSha256: string; readonly processorStack: unknown },
 ): VideoMotionAnalysisBodyV1 {
 	const stack = normalizeVideoProcessorStackV1(expected?.processorStack);
 	const reference = normalizeVideoMotionAnalysisReferenceV1(referenceValue);

@@ -34,7 +34,7 @@ export interface OperatingSystemCodecCanaryRequest {
 	readonly maximumDurationMs: number;
 }
 
-export type OperatingSystemCodecCanaryResult = Readonly<{
+export type OperatingSystemCodecCanaryResult = {
 	readonly contractVersion: 1;
 	readonly status: 'passed';
 	readonly target: DesktopCodecTarget;
@@ -45,11 +45,11 @@ export type OperatingSystemCodecCanaryResult = Readonly<{
 	readonly nativeApiReached: true;
 	readonly exactTuplePassed: true;
 	readonly resultDigest: string;
-}> | Readonly<{
+} | {
 	readonly contractVersion: 1;
 	readonly status: 'unavailable';
 	readonly reason: 'api-unavailable' | 'tuple-unsupported' | 'canary-refused';
-}>;
+};
 
 export interface OperatingSystemCodecCanaryRunner {
 	/** The adapter has no built-in native binary. Main must inject the supervised native canary. */
@@ -93,12 +93,12 @@ interface CanonicalCandidate {
 	readonly capabilityDigest: string;
 }
 
-type CanaryInvocation = Readonly<{
+type CanaryInvocation = {
 	readonly status: 'returned';
 	readonly value: unknown;
-}> | Readonly<{
+} | {
 	readonly status: 'failed' | 'timeout';
-}>;
+};
 
 const TARGETS = new Set<string>(DESKTOP_CODEC_TARGETS);
 const TOKEN = /^[A-Za-z0-9][A-Za-z0-9+._:/-]{0,127}$/u;
@@ -244,11 +244,11 @@ function cloneCapability(value: unknown): DesktopCodecCapability {
 function inspectCanaryResult(
 	value: unknown,
 	request: OperatingSystemCodecCanaryRequest,
-): Readonly<{
+): {
 	readonly observation: OperatingSystemCodecCanaryObservation;
 	readonly binding: DesktopCodecVerifiedCapability | null;
 	readonly resultDigest: string;
-}> {
+} {
 	if (!isNonArrayObject(value)) return malformedInspection(request.capability.id);
 	const statusDescriptor = Object.getOwnPropertyDescriptor(value, 'status');
 	if (!isDataPropertyDescriptor(statusDescriptor)) return malformedInspection(request.capability.id);

@@ -95,25 +95,25 @@ export interface LocalAssistanceSpeakerTurnsReview {
 	readonly turns: readonly LocalAssistanceSpeakerTurnReview[];
 }
 
-export type LocalAssistanceWordAlignmentReview = Readonly<{
+export type LocalAssistanceWordAlignmentReview = {
 	readonly kind: 'word-alignment';
-}> & AssistanceWordAlignmentV1;
+} & AssistanceWordAlignmentV1;
 
-export type LocalAssistanceAudioTagsReview = Readonly<{
+export type LocalAssistanceAudioTagsReview = {
 	readonly kind: 'audio-tags';
-}> & AssistanceAudioTagsV1;
+} & AssistanceAudioTagsV1;
 
-export type LocalAssistanceBeatGridReview = Readonly<{
+export type LocalAssistanceBeatGridReview = {
 	readonly kind: 'beat-grid';
-}> & AssistanceBeatGridV1;
+} & AssistanceBeatGridV1;
 
-export type LocalAssistanceEmbeddingsReview = Readonly<{
+export type LocalAssistanceEmbeddingsReview = {
 	readonly kind: 'embeddings';
-}> & ReviewedAssistanceEmbeddingMatrixV1;
+} & ReviewedAssistanceEmbeddingMatrixV1;
 
-export type LocalAssistanceEditorialProposalReview = Readonly<{
+export type LocalAssistanceEditorialProposalReview = {
 	readonly kind: 'editorial-proposal';
-}> & AssistanceEditorialProposalV1;
+} & AssistanceEditorialProposalV1;
 
 export interface LocalAssistanceAudioWaveGeometry {
 	readonly sampleRate: number;
@@ -127,11 +127,11 @@ export interface LocalAssistanceAudioWaveReview extends LocalAssistanceAudioWave
 	readonly sampleFormat: 'float32';
 }
 
-export type LocalAssistanceOcrReview = Readonly<{ readonly kind: 'recognized-text' }>
+export type LocalAssistanceOcrReview = { readonly kind: 'recognized-text' }
 	& AssistanceOcrResultV1;
-export type LocalAssistanceSubjectReview = Readonly<{ readonly kind: 'subject-tracks' }>
+export type LocalAssistanceSubjectReview = { readonly kind: 'subject-tracks' }
 	& AssistanceSubjectResultV1;
-export type LocalAssistanceSaliencyReview = Readonly<{ readonly kind: 'saliency-map' }>
+export type LocalAssistanceSaliencyReview = { readonly kind: 'saliency-map' }
 	& AssistanceSaliencyResultV1;
 
 export interface LocalAssistanceReviewAuthority {
@@ -304,7 +304,7 @@ function exactAudioWaveGeometry(
 function withReviewKind<Kind extends string, Result extends Readonly<object>>(
 	kind: Kind,
 	result: Result,
-): Readonly<{ readonly kind: Kind }> & Result {
+): { readonly kind: Kind } & Result {
 	return Object.freeze({ kind, ...result });
 }
 

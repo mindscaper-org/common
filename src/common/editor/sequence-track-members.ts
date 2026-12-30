@@ -1,10 +1,10 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 interface SequenceTrackProject {
-	readonly sequences?: readonly Readonly<{
+	readonly sequences?: readonly {
 		readonly trackIds?: readonly string[];
-		readonly trackNodes?: readonly Readonly<{ readonly kind: string; readonly id: string }>[];
-	}>[];
+		readonly trackNodes?: readonly { readonly kind: string; readonly id: string }[];
+	}[];
 }
 
 /** An implicit peer operation must stay in the source track's sequence. */

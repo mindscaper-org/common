@@ -28,7 +28,7 @@ interface CanonicalPlan extends DirectCompressedPlan {
 	readonly channelCount: number;
 	readonly encoding: Readonly<Record<string, unknown>> & {
 		readonly backend: string;
-		readonly channelMapping: Readonly<{ readonly mode: string }>;
+		readonly channelMapping: { readonly mode: string };
 		readonly extension: string;
 	};
 	readonly format: string;
@@ -36,7 +36,7 @@ interface CanonicalPlan extends DirectCompressedPlan {
 	readonly mimeType: string;
 	readonly outputFrames: number;
 	readonly outputs: Array<{ fileName: string }>;
-	readonly render: Readonly<{ readonly reason: string; readonly strategy: string }>;
+	readonly render: { readonly reason: string; readonly strategy: string };
 }
 
 const FORMAT_CASES: readonly FormatCase[] = Object.freeze([

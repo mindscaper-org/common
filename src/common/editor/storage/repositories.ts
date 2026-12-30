@@ -104,11 +104,11 @@ export interface FramescaperCaptureRepositories {
 	readonly framescaperCaptureManifests: FramescaperCaptureSessionManifestRepository;
 }
 
-export type FramescaperCaptureRepositoryFactory = (dependencies: Readonly<{
+export type FramescaperCaptureRepositoryFactory = (dependencies: {
 	readonly analysis: KeyValueRepository;
 	readonly opfs: OpfsRepository;
 	readonly port: StorageRepositoryPort;
-}>) => Readonly<FramescaperCaptureRepositories>;
+}) => Readonly<FramescaperCaptureRepositories>;
 
 export type StorageRepositoryFactory = (
 	port: StorageRepositoryPort,

@@ -85,13 +85,13 @@ test('selected timeline-video authority requires a present video and exactly one
 	}), null);
 });
 
-function resolve(options: Readonly<{
+function resolve(options: {
 	readonly selectedClipIds: readonly string[];
 	readonly focusedClipId: unknown;
 	readonly tracks?: readonly Track[];
 	readonly ownersUnavailable?: boolean;
 	readonly admitTargetClip?: (clip: Clip) => boolean;
-}>) {
+}) {
 	const tracks = options.tracks ?? TRACKS;
 	return resolveSelectedTimelineVideoAuthority({
 		selectedClipIds: options.selectedClipIds,

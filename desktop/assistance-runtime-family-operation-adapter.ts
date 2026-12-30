@@ -46,13 +46,13 @@ export interface AssistanceRuntimeFamilyOperationRequest {
 	readonly onProgress?: (value: number) => void;
 }
 
-export type AssistanceRuntimeFamilyOperationOutcome = Readonly<{
+export type AssistanceRuntimeFamilyOperationOutcome = {
 	readonly outcome: 'completed';
 	readonly outputs: readonly AssistanceRuntimeFamilyResultOutputV1[];
-}> | Readonly<{
+} | {
 	readonly outcome: 'unavailable';
 	readonly reason: 'adapter-unavailable' | 'runtime-unavailable';
-}>;
+};
 
 export interface AssistanceRuntimeFamilyOperationAdapter {
 	run(request: AssistanceRuntimeFamilyOperationRequest): Promise<AssistanceRuntimeFamilyOperationOutcome>;

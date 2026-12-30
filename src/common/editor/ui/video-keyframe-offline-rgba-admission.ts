@@ -26,7 +26,7 @@ export interface VideoKeyframeOfflineRgbaPlan {
 
 /** Bound one physical RGBA canvas before WebGL, decoder, or output allocation. */
 export function planVideoKeyframeOfflineRgba(
-	canvas: Readonly<{ readonly width: unknown; readonly height: unknown }>,
+	canvas: { readonly width: unknown; readonly height: unknown },
 ): VideoKeyframeOfflineRgbaPlan {
 	const width = dimension(canvas?.width, 'width');
 	const height = dimension(canvas?.height, 'height');

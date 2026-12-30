@@ -28,7 +28,7 @@ export interface DesktopLinkedVideoOriginalChoice {
 	readonly size: number;
 	readonly mimeType: string;
 	readonly lastModified: number;
-	readonly file: Blob & Readonly<{ readonly name?: string }>;
+	readonly file: Blob & { readonly name?: string };
 }
 
 interface DesktopLinkedVideoOriginalBridge {
@@ -49,7 +49,7 @@ interface DesktopLinkedVideoOriginalAccessOptions {
 	readonly openReadDescriptor: (
 		descriptor: unknown,
 		request?: Readonly<{ signal?: AbortSignal }>,
-	) => Promise<Blob & Readonly<{ readonly name?: string }>>;
+	) => Promise<Blob & { readonly name?: string }>;
 }
 
 export interface DesktopLinkedVideoOriginalAccess {
@@ -171,10 +171,10 @@ export function createDesktopLinkedVideoOriginalAccess(
 		locatorIdValue: unknown,
 		expectedRevisionValue: unknown,
 		signal?: AbortSignal,
-	): Promise<Readonly<{
-		readonly file: Blob & Readonly<{ readonly name?: string }>;
+	): Promise<{
+		readonly file: Blob & { readonly name?: string };
 		readonly locatorRevision: string;
-	}> | null> {
+	} | null> {
 		if (!available) return null;
 		const locatorId = locatorToken(locatorIdValue, 'locator identifier');
 		const expectedRevision = expectedRevisionValue === null

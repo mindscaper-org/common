@@ -29,21 +29,21 @@ import { selectAudioEditorEditBlock, type AudioEditorEditBlockingSnapshot } from
 interface ProxyFileService extends FramescaperSidecarFileReader {
 	readonly isDesktop?: boolean;
 	readonly linkedVideoOriginalsAvailable?: boolean;
-	chooseFiles?(request: Readonly<{ readonly purpose: 'video'; readonly multiple: false }>):
+	chooseFiles?(request: { readonly purpose: 'video'; readonly multiple: false }):
 		PromiseLike<readonly unknown[]> | readonly unknown[];
-	chooseLinkedVideoOriginal?(request?: Readonly<{ readonly signal?: AbortSignal }>): PromiseLike<unknown> | unknown;
+	chooseLinkedVideoOriginal?(request?: { readonly signal?: AbortSignal }): PromiseLike<unknown> | unknown;
 	releaseLinkedVideoOriginal?(locator: FramescaperVideoProxyOriginalRelinkCandidate['locator']): PromiseLike<boolean> | boolean;
 }
 
 interface FramescaperVideoProxyDialogProps {
 	readonly controller: object;
-	readonly snapshot: Readonly<{
+	readonly snapshot: {
 		readonly project?: unknown;
 		readonly selectedClipId?: unknown;
 		readonly missingSourceIds?: unknown;
 		readonly readOnly?: unknown;
 		readonly blocked?: unknown;
-	}>;
+	};
 	readonly editingBlocked: boolean;
 	readonly copy: Readonly<Record<string, string>>;
 	readonly fileService: ProxyFileService;
@@ -410,7 +410,7 @@ function previewMode(value: string): FramescaperVideoProxyModeRetime {
 
 function isProxyCancellation(failure: unknown, depth = 0): boolean {
 	if (!failure || typeof failure !== 'object' || depth > 4) return false;
-	const { name, cause } = failure as Readonly<{ readonly name?: unknown; readonly cause?: unknown }>;
+	const { name, cause } = failure as { readonly name?: unknown; readonly cause?: unknown };
 	return name === 'AbortError'
 		|| (name === 'CapturedVideoProxyBodyStagingError' && isProxyCancellation(cause, depth + 1));
 }
@@ -461,12 +461,12 @@ async function applyOriginalRelink(
 	fileService: ProxyFileService,
 	sourceId: string,
 	choice: FramescaperVideoProxyOriginalRelinkCandidate,
-	{ signal, assertCurrent, allowChangedContent, retain }: Readonly<{
+	{ signal, assertCurrent, allowChangedContent, retain }: {
 		readonly signal: AbortSignal;
 		readonly assertCurrent: () => void;
 		readonly allowChangedContent?: true;
 		readonly retain?: () => void;
-	}>,
+	},
 ) {
 	let transferred = false;
 	try {

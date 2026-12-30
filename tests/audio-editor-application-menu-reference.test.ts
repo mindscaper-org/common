@@ -285,10 +285,10 @@ function richApplicationMenuMatrix(product: ProductId): readonly (readonly MenuI
 
 function applicationMenusForState(product: ProductId, state: ApplicationMenuState): readonly MenuItem[] {
 	const profile = PRODUCT_PROFILES[product];
-	const project = state.project as Readonly<{
-		readonly clips: readonly Readonly<{ readonly id: string }>[];
+	const project = state.project as {
+		readonly clips: readonly { readonly id: string }[];
 		readonly selection: unknown;
-	}>;
+	};
 	const selectedClip = project.clips.find(({ id }) => id === state.selectedClipId) ?? null;
 	const preferences = createAudioEditorPreferencesV1({
 		workspace: {

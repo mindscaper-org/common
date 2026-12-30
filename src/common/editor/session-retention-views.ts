@@ -13,13 +13,13 @@ interface ClipRoot { readonly sourceId?: unknown; readonly kind?: unknown }
 interface ProjectRoots {
 	readonly sources?: readonly SourceRoot[];
 	readonly clips?: readonly ClipRoot[];
-	readonly projectBin?: Readonly<{ readonly clips?: readonly ClipRoot[] }>;
-	readonly featureRequirements?: Readonly<{
-		readonly requirements?: readonly Readonly<{
-			readonly fallback?: Readonly<{ readonly kind?: unknown; readonly sourceId?: unknown }> | null;
-		}>[];
-	}>;
-	readonly assistanceAssets?: readonly Readonly<{ readonly sourceId?: unknown }>[];
+	readonly projectBin?: { readonly clips?: readonly ClipRoot[] };
+	readonly featureRequirements?: {
+		readonly requirements?: readonly {
+			readonly fallback?: { readonly kind?: unknown; readonly sourceId?: unknown } | null;
+		}[];
+	};
+	readonly assistanceAssets?: readonly { readonly sourceId?: unknown }[];
 }
 
 /** Only detached scalar identities cross the private session-history boundary. */

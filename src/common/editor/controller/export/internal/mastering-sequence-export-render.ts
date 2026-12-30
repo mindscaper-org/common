@@ -17,13 +17,13 @@ export interface MasteringSequenceExportRenderRuntime {
 	readonly copy: Readonly<Record<string, unknown>>;
 	renderSnapshot(
 		snapshot: RenderedBuffer,
-		range: Readonly<{
+		range: {
 			readonly endFrame: number;
 			readonly includeTail: number | false;
 			readonly outputFrames: number;
 			readonly preRollFrames: number;
 			readonly startFrame: number;
-		}>,
+		},
 		sourceMap: unknown,
 		signal: AbortSignal,
 		chunkSources: unknown | null,
@@ -38,11 +38,11 @@ export interface MasteringSequenceExportRenderRuntime {
 	): Awaitable<RenderedBuffer>;
 	throwIfAborted(signal: AbortSignal): void;
 	readonly taskProgress?: Readonly<{
-		setActivePhase?(label: unknown, progress: Readonly<{
+		setActivePhase?(label: unknown, progress: {
 			readonly end: number;
 			readonly start: number;
 			readonly value: number;
-		}>, localization?: import('../../../../i18n/presentation-message.ts').LocalizedPresentationMessage): unknown;
+		}, localization?: import('../../../../i18n/presentation-message.ts').LocalizedPresentationMessage): unknown;
 	}>;
 }
 
@@ -52,7 +52,7 @@ export interface MasteringSequenceExportRenderOptions {
 	readonly deliveryPlan: MasteringSequenceDeliveryPlan;
 	readonly outputSampleRate: number;
 	readonly prepareTimePitchCaches: boolean;
-	readonly progressRange: Readonly<{ readonly end: number; readonly start: number }>;
+	readonly progressRange: { readonly end: number; readonly start: number };
 	readonly renderSampleRate: number;
 	readonly signal: AbortSignal;
 	readonly snapshot: RenderedBuffer;

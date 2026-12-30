@@ -69,31 +69,31 @@ export class ProjectCompareAndSwapRepository implements ProjectRepositoryPort {
 		return token;
 	}
 
-	restore(projectId: string, snapshot: Readonly<{
+	restore(projectId: string, snapshot: {
 		readonly current: ProjectDocument | null;
-		readonly revisions: readonly Readonly<{
+		readonly revisions: readonly {
 			readonly revision: number;
 			readonly project: ProjectDocument;
-		}>[];
-	}>): Promise<void> {
+		}[];
+	}): Promise<void> {
 		const restore = this.#delegate.restore;
 		if (!restore) throw new Error('Project snapshot restore is unavailable.');
 		return restore.call(this.#delegate, projectId, snapshot);
 	}
 
-	restoreIfCurrent(projectId: string, expected: ProjectDocument, snapshot: Readonly<{
+	restoreIfCurrent(projectId: string, expected: ProjectDocument, snapshot: {
 		readonly current: ProjectDocument | null;
 		readonly revisions: readonly ProjectRevision[];
-	}>): Promise<boolean> {
+	}): Promise<boolean> {
 		const restore = this.#delegate.restoreIfCurrent;
 		if (!restore) throw new Error('Exact-current project snapshot restore is unavailable.');
 		return restore.call(this.#delegate, projectId, expected, snapshot);
 	}
 
-	restoreIfCurrentAndFenced(projectId: string, expected: ProjectDocument, snapshot: Readonly<{
+	restoreIfCurrentAndFenced(projectId: string, expected: ProjectDocument, snapshot: {
 		readonly current: ProjectDocument | null;
 		readonly revisions: readonly ProjectRevision[];
-	}>, writeFence: string): Promise<boolean> {
+	}, writeFence: string): Promise<boolean> {
 		if (!isNonEmptyString(writeFence)) throw new TypeError('A project write fence token is required.');
 		return restoreProjectSnapshotIfCurrent(this.#port, projectId, expected, snapshot, writeFence);
 	}

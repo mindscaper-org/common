@@ -13,7 +13,7 @@ export interface ProjectFeatureRenderedFallbackReservedIdAccessors {
 
 export function assertProjectFeatureRenderedFallbackReservedIdsAvailable(
 	project: RecordValue,
-	ids: Readonly<{ readonly track: string; readonly clip: string }>,
+	ids: { readonly track: string; readonly clip: string },
 	accessors: ProjectFeatureRenderedFallbackReservedIdAccessors,
 ) {
 	for (const [collection, id, kind] of [

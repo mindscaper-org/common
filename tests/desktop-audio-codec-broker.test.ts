@@ -28,13 +28,13 @@ import {
 type RoundTripFormat = Exclude<DesktopAudioCodecFormat, 'he-aac-m4a'>;
 
 test('all closed audio formats derive exact encode and decode operation tuples', () => {
-	const expected: Readonly<Record<RoundTripFormat, Readonly<{
+	const expected: Readonly<Record<RoundTripFormat, {
 		readonly container: string;
 		readonly codec: string;
 		readonly profile: string | null;
 		readonly decodeSampleFormat: string;
 		readonly encodeSampleFormat: string;
-	}>>> = {
+	}>> = {
 		'amr-nb': { container: 'amr', codec: 'amr-nb', profile: null, decodeSampleFormat: 'f32', encodeSampleFormat: 'f32' },
 		'amr-wb': { container: 'amr', codec: 'amr-wb', profile: null, decodeSampleFormat: 'f32', encodeSampleFormat: 'f32' },
 		ac3: { container: 'ac3', codec: 'ac3', profile: null, decodeSampleFormat: 'f32', encodeSampleFormat: 'f32' },
@@ -384,11 +384,11 @@ function runtime(
 
 function executed(
 	bytes: readonly number[],
-	decodedGeometry?: Readonly<{ readonly sampleRate: number; readonly channelCount: number; readonly frameCount: number }>,
-): Promise<Readonly<{
+	decodedGeometry?: { readonly sampleRate: number; readonly channelCount: number; readonly frameCount: number },
+): Promise<{
 	readonly status: 'executed'; readonly output: Uint8Array;
-	readonly decodedGeometry?: Readonly<{ readonly sampleRate: number; readonly channelCount: number; readonly frameCount: number }>;
-}>> {
+	readonly decodedGeometry?: { readonly sampleRate: number; readonly channelCount: number; readonly frameCount: number };
+}> {
 	return Promise.resolve({
 		status: 'executed', output: Uint8Array.from(bytes),
 		...(decodedGeometry !== undefined && { decodedGeometry }),

@@ -14,7 +14,7 @@ export function useTimelineAnnotationDragCancellation(
 	layerRef: RefObject<HTMLElement | null>,
 	dragRef: RefObject<CapturedAnnotationDrag | null>,
 	clearPreview: () => void,
-	annotations: readonly Readonly<{ readonly id: string; readonly timelineStartFrame: number; readonly timelineEndFrame: number }>[],
+	annotations: readonly { readonly id: string; readonly timelineStartFrame: number; readonly timelineEndFrame: number }[],
 ) {
 	const cancelDrag = useCallback(() => {
 		const drag = dragRef.current;

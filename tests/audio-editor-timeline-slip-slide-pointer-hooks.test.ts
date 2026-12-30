@@ -27,7 +27,7 @@ test('slide renders two transient conformed guides without changing the roll/rip
 	}
 });
 
-function renderGuides(samples: Readonly<{ readonly start: number; readonly end: number }> | null) {
+function renderGuides(samples: { readonly start: number; readonly end: number } | null) {
 	const runtime = globalThis as typeof globalThis & { React?: typeof React };
 	const previous = runtime.React;
 	runtime.React = React;

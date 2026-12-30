@@ -21,12 +21,12 @@ export interface AssistancePowerObservation {
 }
 
 export type AssistancePowerAdmission =
-	| Readonly<{ readonly admitted: true }>
-	| Readonly<{
+	| { readonly admitted: true }
+	| {
 		readonly admitted: false;
 		readonly reason: AssistancePowerHoldReason;
 		readonly detail: string;
-	}>;
+	};
 
 export interface AssistancePowerEtiquettePort {
 	observe(): AssistancePowerObservation;
@@ -44,13 +44,13 @@ export interface AssistancePowerHoldOptions {
 }
 
 export type AssistancePowerHoldOutcome =
-	| Readonly<{ readonly outcome: 'admitted' }>
-	| Readonly<{ readonly outcome: 'cancelled' }>
-	| Readonly<{
+	| { readonly outcome: 'admitted' }
+	| { readonly outcome: 'cancelled' }
+	| {
 		readonly outcome: 'deferred';
 		readonly reason: AssistancePowerHoldReason;
 		readonly detail: string;
-	}>;
+	};
 
 export const ASSISTANCE_POWER_HOLD_BUDGET_MS = 120_000;
 const MAXIMUM_HOLD_BUDGET_MS = 600_000;

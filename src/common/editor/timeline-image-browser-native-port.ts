@@ -30,10 +30,10 @@ interface BrowserImageDecoderLike {
 	readonly tracks: BrowserImageTracksLike;
 	readonly complete?: boolean;
 	readonly completed?: PromiseLike<undefined>;
-	decode(options: Readonly<{ frameIndex: number; completeFramesOnly: boolean }>): PromiseLike<Readonly<{
+	decode(options: Readonly<{ frameIndex: number; completeFramesOnly: boolean }>): PromiseLike<{
 		readonly image: BrowserDecodedImageLike;
 		readonly complete: boolean;
-	}>>;
+	}>;
 	close(): void;
 }
 

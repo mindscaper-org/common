@@ -26,10 +26,10 @@ export function editorCloseHasActiveWork(current: Readonly<Record<string, unknow
 			&& UNSEALED_WEB_VCR_PHASES.has(webVcr.phase)));
 }
 
-export async function sealEditorCaptureForClose(controller: Readonly<{
-	readonly actions: Readonly<{
+export async function sealEditorCaptureForClose(controller: {
+	readonly actions: {
 		readonly capture?: Readonly<{ sealForShutdown?: () => PromiseLike<unknown> | unknown }>;
-	}>;
-}>) {
+	};
+}) {
 	await controller.actions.capture?.sealForShutdown?.();
 }

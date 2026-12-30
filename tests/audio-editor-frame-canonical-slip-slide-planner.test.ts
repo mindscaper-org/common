@@ -68,10 +68,10 @@ interface ObservedTransform {
 	readonly clipId: string;
 	readonly trackId: string;
 	readonly changes: Readonly<Record<string, unknown>>;
-	readonly sequencePlacement?: Readonly<{
+	readonly sequencePlacement?: {
 		readonly sequenceStartFrame: number;
 		readonly sequenceFrameCount: number;
-	}>;
+	};
 }
 
 interface ObservedPreview {

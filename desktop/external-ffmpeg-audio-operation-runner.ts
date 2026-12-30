@@ -32,8 +32,8 @@ export interface ExternalFfmpegAudioOperationFiles {
 }
 
 export type ExternalFfmpegAudioOperationAdmission<Operation> =
-	| Readonly<{ readonly status: 'admitted'; readonly operation: Operation }>
-	| Readonly<{ readonly status: 'rejected' }>;
+	| { readonly status: 'admitted'; readonly operation: Operation }
+	| { readonly status: 'rejected' };
 
 /**
  * A trusted main-process contract owns operation parsing and the complete FFmpeg argv template.
@@ -78,18 +78,18 @@ export type ExternalFfmpegAudioUnavailableReason =
 	| 'timeout';
 
 export type ExternalFfmpegAudioOperationResult =
-	| Readonly<{
+	| {
 		readonly status: 'executed';
 		readonly output: Uint8Array;
 		readonly log: string;
-	}>
-	| Readonly<{
+	}
+	| {
 		readonly status: 'unavailable';
 		readonly reason: ExternalFfmpegAudioUnavailableReason;
 		readonly detail: string;
 		readonly log: string;
 		readonly exitCode?: number;
-	}>;
+	};
 
 interface ChildReadable {
 	on(event: 'data', listener: (chunk: unknown) => void): unknown;
@@ -155,7 +155,7 @@ interface Limits {
 }
 
 type ProcessResult =
-	| Readonly<{ readonly status: 'succeeded'; readonly log: string }>
+	| { readonly status: 'succeeded'; readonly log: string }
 	| Extract<ExternalFfmpegAudioOperationResult, { status: 'unavailable' }>;
 
 const ARGUMENT_LIMIT = 128;

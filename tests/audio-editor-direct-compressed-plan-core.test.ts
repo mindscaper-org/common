@@ -17,7 +17,7 @@ interface FormatCase {
 }
 
 interface StemPlan extends DirectCompressedPlan {
-	readonly archive: Readonly<{ readonly format: string }>;
+	readonly archive: { readonly format: string };
 	readonly encoding: Readonly<Record<string, unknown>>;
 	readonly render: Readonly<Record<string, unknown>>;
 }

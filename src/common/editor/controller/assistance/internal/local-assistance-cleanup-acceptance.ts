@@ -65,14 +65,14 @@ const VAD_SAMPLE_RATE = 16_000;
 type DataRecord = Readonly<Record<string, unknown>>;
 
 export interface LocalAssistanceTranscriptCleanupAuthority {
-	readonly project: DataRecord & Readonly<{
+	readonly project: DataRecord & {
 		readonly id: string;
 		readonly schemaFamily: AssistanceSelectionFence['schemaFamily'];
 		readonly schemaVersion: number;
 		readonly revision: number;
 		readonly sampleRate: number;
 		readonly tracks: readonly DataRecord[];
-	}>;
+	};
 	readonly track: DataRecord;
 	readonly startFrame: number;
 	readonly endFrame: number;
@@ -91,12 +91,12 @@ export interface LocalAssistanceTranscriptCleanupDependencies {
 export interface LocalAssistanceTranscriptCleanupRequest {
 	readonly selectionFence: AssistanceSelectionFence;
 	readonly review: AssistanceSpeechRecognitionReviewV1;
-	readonly models: readonly Readonly<{
+	readonly models: readonly {
 		readonly modelId: string;
 		readonly version: string;
 		readonly task: string;
 		readonly artifactSha256s: readonly string[];
-	}>[];
+	}[];
 	readonly options: DisfluencyOptions;
 	readonly preset: AssistanceTranscriptCleanupPreset;
 	readonly voiceActivity: LocalAssistanceTranscriptCleanupVoiceActivity | null;
@@ -104,20 +104,20 @@ export interface LocalAssistanceTranscriptCleanupRequest {
 
 export interface LocalAssistanceTranscriptCleanupVoiceActivity {
 	readonly selectionFence: AssistanceSelectionFence;
-	readonly models: readonly Readonly<{
+	readonly models: readonly {
 		readonly modelId: string;
 		readonly version: string;
 		readonly task: string;
 		readonly artifactSha256s: readonly string[];
-	}>[];
-	readonly review: Readonly<{
+	}[];
+	readonly review: {
 		readonly kind: 'voice-activity';
 		readonly sampleRate: 16_000;
-		readonly segments: readonly Readonly<{
+		readonly segments: readonly {
 			readonly startSample: number;
 			readonly sampleCount: number;
-		}>[];
-	}>;
+		}[];
+	};
 }
 
 export interface LocalAssistanceTranscriptCleanupSnapshot {
@@ -404,9 +404,9 @@ function normalizeOptions(value: unknown): DisfluencyOptions {
 }
 
 function voiceActivityProposals(
-	voiceActivity: Readonly<{ readonly segments: readonly Readonly<{
+	voiceActivity: { readonly segments: readonly {
 		readonly startFrame: number; readonly endFrame: number;
-	}>[] }> | null,
+	}[] } | null,
 	authority: NormalizedAuthority,
 	preset: AssistanceTranscriptCleanupPreset,
 ): readonly DisfluencyProposal[] {

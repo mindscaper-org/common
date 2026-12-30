@@ -106,9 +106,9 @@ export interface AssistanceTranscriptBodyPublicationV1 {
 	readonly bytes: Uint8Array<ArrayBuffer>;
 	/** Retained so acceptance can revalidate and project source frames through the occurrence. */
 	readonly selectionFence: AssistanceSelectionFence;
-	readonly normalization: Readonly<{
+	readonly normalization: {
 		readonly conformedBoundaries: number;
-	}>;
+	};
 }
 
 /**

@@ -37,7 +37,7 @@ export interface AssistanceRuntimeFamilyUtilityWorkerOptions {
 	) => Promise<AssistanceRuntimeFamilyDescriptor>;
 	readonly spawnWorker: (
 		job: AssistanceRuntimeFamilyAdmittedJob,
-		options: Readonly<{ readonly onProgress: (value: number) => void }>,
+		options: { readonly onProgress: (value: number) => void },
 	) => AssistanceRuntimeFamilyInnerWorker;
 }
 

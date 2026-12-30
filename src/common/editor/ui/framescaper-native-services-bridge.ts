@@ -112,28 +112,28 @@ export interface FramescaperNativeServicesBridge
 		FramescaperNativeOpenFxBridge, FramescaperNativeProjectAssetsBridge,
 		FramescaperNativeLiveRenderBridge {
 	snapshot(): Promise<FramescaperNativeServicesProjection>;
-	control(request: Readonly<{
+	control(request: {
 		readonly jobId: string;
 		readonly action: FramescaperNativeQueueRendererAction;
-	}>): Promise<FramescaperNativeQueueProjection>;
-	reorder(request: Readonly<{
+	}): Promise<FramescaperNativeQueueProjection>;
+	reorder(request: {
 		readonly jobId: string;
 		readonly index: number;
-	}>): Promise<readonly FramescaperNativeQueueProjection[]>;
-	remove(request: Readonly<{ readonly jobId: string }>): Promise<boolean>;
+	}): Promise<readonly FramescaperNativeQueueProjection[]>;
+	remove(request: { readonly jobId: string }): Promise<boolean>;
 	/** Optional authenticated extensions. Absence means unavailable, never on. */
 	carrierRecoveryDelivery?(request: Readonly<{ jobId: string }>): Promise<unknown>;
 	capabilities?(): Promise<NativeMediaCapabilitySnapshotV1>;
 	preferences?(): Promise<FramescaperNativeServicePreferences>;
-	setPreference?(request: Readonly<{
+	setPreference?(request: {
 		readonly preference: FramescaperNativeServicePreference;
 		readonly enabled: boolean;
-	}>): Promise<boolean>;
+	}): Promise<boolean>;
 	externalDisplays?(): Promise<FramescaperNativeServicesExternalDisplayProjection>;
-	setExternalDisplay?(request: Readonly<{
+	setExternalDisplay?(request: {
 		readonly displayId: string | null;
-	}>): Promise<FramescaperNativeServicesExternalDisplayProjection>;
-	presentExternalDisplay?(request: Readonly<{
+	}): Promise<FramescaperNativeServicesExternalDisplayProjection>;
+	presentExternalDisplay?(request: {
 		readonly sequence: number;
 		readonly evaluationFingerprint: string;
 		readonly width: number;
@@ -141,7 +141,7 @@ export interface FramescaperNativeServicesBridge
 		readonly dynamicRange: 'sdr' | 'hdr';
 		readonly rgbaSha256: string;
 		readonly rgba: Uint8Array;
-	}>): Promise<FramescaperNativeServicesExternalDisplayProjection>;
+	}): Promise<FramescaperNativeServicesExternalDisplayProjection>;
 }
 
 export interface FramescaperNativeServicesRendererSnapshot {
@@ -161,19 +161,19 @@ export interface FramescaperNativeServicesStore
 	subscribe(listener: () => void): () => void;
 	refresh(): Promise<FramescaperNativeServicesRendererSnapshot>;
 	refreshIfStale(now?: number): void;
-	control(request: Readonly<{
+	control(request: {
 		readonly jobId: string;
 		readonly action: FramescaperNativeQueueRendererAction;
-	}>): Promise<FramescaperNativeServicesRendererSnapshot>;
-	reorder(request: Readonly<{
+	}): Promise<FramescaperNativeServicesRendererSnapshot>;
+	reorder(request: {
 		readonly jobId: string;
 		readonly index: number;
-	}>): Promise<FramescaperNativeServicesRendererSnapshot>;
-	remove(request: Readonly<{ readonly jobId: string }>): Promise<FramescaperNativeServicesRendererSnapshot>;
-	setPreference(request: Readonly<{
+	}): Promise<FramescaperNativeServicesRendererSnapshot>;
+	remove(request: { readonly jobId: string }): Promise<FramescaperNativeServicesRendererSnapshot>;
+	setPreference(request: {
 		readonly preference: FramescaperNativeServicePreference;
 		readonly enabled: boolean;
-	}>): Promise<FramescaperNativeServicesRendererSnapshot>;
+	}): Promise<FramescaperNativeServicesRendererSnapshot>;
 	setExternalDisplay(displayId: string | null): Promise<FramescaperNativeServicesRendererSnapshot>;
 }
 

@@ -43,11 +43,11 @@ const MAXIMUM_JSON_BYTES = 64 * 1024 * 1024;
 export interface LocalAssistanceGuidedReusableDerivativeRequest {
 	readonly workflow: unknown;
 	readonly review: LocalAssistanceGuidedReviewedResult;
-	readonly readOutput: (request: Readonly<{
+	readonly readOutput: (request: {
 		readonly jobId: string;
 		readonly workflowId: AssistanceGuidedWorkflowId;
 		readonly claim: AssistanceWorkflowOutputClaimV1;
-	}>) => Promise<Blob>;
+	}) => Promise<Blob>;
 	readonly repository: Pick<AssistanceDerivativeRepositoryPort, 'saveBatch'>;
 	readonly resolveCurrentFence: (
 		workflow: AssistanceWorkflowV1,
@@ -83,11 +83,11 @@ export async function retainLocalAssistanceGuidedReusableDerivatives(
 	})), () => assertCurrentFence(request.resolveCurrentFence, workflow, signal));
 }
 
-type Payload = Readonly<{
+type Payload = {
 	readonly kind: 'shot-table' | 'saliency-map' | 'tracker-state' | 'ranking-checkpoint';
 	readonly mediaType: string;
 	readonly bytes: Uint8Array;
-}>;
+};
 
 function markCutPayload(
 	workflow: AssistanceWorkflowV1,

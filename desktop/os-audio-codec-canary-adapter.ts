@@ -257,11 +257,11 @@ function inspectDecodedCanary(
 	result: Extract<Awaited<ReturnType<OperatingSystemAudioCodecOperationRunner['execute']>>, {
 		readonly status: 'executed';
 	}>,
-): Readonly<{ readonly decodedGeometry: Readonly<{
+): { readonly decodedGeometry: {
 	readonly sampleRate: number;
 	readonly channelCount: number;
 	readonly frameCount: number;
-}> }> | null {
+} } | null {
 	if (!('decodedGeometry' in result)
 		|| result.decodedGeometry.sampleRate !== canary.sampleRate
 		|| result.decodedGeometry.channelCount !== canary.channelCount
@@ -277,12 +277,12 @@ function inspectEncodedCanary(
 	result: Extract<Awaited<ReturnType<OperatingSystemAudioCodecOperationRunner['execute']>>, {
 		readonly status: 'executed';
 	}>,
-): Readonly<{ readonly encodedTuple: Readonly<{
+): { readonly encodedTuple: {
 	readonly sampleRate: number;
 	readonly channelCount: number;
 	readonly frameCount: number;
 	readonly bitrateKbps: number;
-}> }> | null {
+} } | null {
 	if ('decodedGeometry' in result || result.output.byteLength < 1) return null;
 	const mp3Profile = canary.format === 'mp3'
 		? inspectOperatingSystemMp3SourceProfile(result.output) : null;

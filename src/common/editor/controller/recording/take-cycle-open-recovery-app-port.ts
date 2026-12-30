@@ -12,7 +12,7 @@ export type TakeCycleDeferredOpenOperation = () => PromiseLike<unknown> | unknow
 
 export interface TakeCycleOpenRecoveryAppPort {
 	readonly blocked: boolean;
-	inspectOpenedProject(projectId: string): Promise<Readonly<{ readonly pending: boolean }>>;
+	inspectOpenedProject(projectId: string): Promise<{ readonly pending: boolean }>;
 	deferRecordOpened(operation: TakeCycleDeferredOpenOperation): Promise<boolean>;
 	deferInitialSave(operation: TakeCycleDeferredOpenOperation): Promise<boolean>;
 	deferGarbageCollection(operation: TakeCycleDeferredOpenOperation): Promise<boolean>;

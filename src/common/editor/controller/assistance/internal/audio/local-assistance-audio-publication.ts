@@ -40,9 +40,9 @@ type DataRecord = Readonly<Record<string, unknown>>;
 
 export type LocalAssistanceEnhancementPlacement = 'project-bin' | 'replace-selection';
 export type LocalAssistanceSeparationPlacement = 'project-bin' | 'project-bin-and-muted-tracks' | 'replace-selection';
-export type LocalAssistanceAudioPublicationChoice = Readonly<{
+export type LocalAssistanceAudioPublicationChoice = {
 	readonly placement?: LocalAssistanceEnhancementPlacement | LocalAssistanceSeparationPlacement;
-}>;
+};
 
 export interface LocalAssistanceAudioPublicationAuthority {
 	readonly project: DataRecord;
@@ -61,7 +61,7 @@ export interface LocalAssistanceAudioSourceWriter {
 	write(channels: readonly Float32Array[]): Awaitable<unknown>;
 	commit(
 		metadata?: DataRecord,
-		options?: Readonly<{ readonly ifAbsent?: boolean }>,
+		options?: { readonly ifAbsent?: boolean },
 	): Awaitable<unknown>;
 	abort(reason?: unknown): Awaitable<unknown>;
 }

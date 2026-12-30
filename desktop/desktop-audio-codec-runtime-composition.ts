@@ -95,7 +95,7 @@ export interface DesktopAudioCodecRuntimeComposition extends DesktopAudioCodecMa
 	capabilities(query: DesktopAudioCodecCapabilityQuery): Promise<DesktopAudioCodecCapabilityResult>;
 	execute(
 		request: DesktopAudioCodecRequest,
-		options: Readonly<{ readonly signal: AbortSignal }>,
+		options: { readonly signal: AbortSignal },
 	): Promise<DesktopAudioCodecResult>;
 }
 
@@ -180,7 +180,7 @@ export function createDesktopAudioCodecRuntimeComposition(
 		},
 		async execute(
 			requestValue: DesktopAudioCodecRequest,
-			executionOptions: Readonly<{ readonly signal: AbortSignal }>,
+			executionOptions: { readonly signal: AbortSignal },
 		): Promise<DesktopAudioCodecResult> {
 			if (!executionOptions || !(executionOptions.signal instanceof AbortSignal)
 				|| Reflect.ownKeys(executionOptions).some((key) => key !== 'signal')) {
@@ -265,10 +265,10 @@ function externalRuntime(options: Readonly<{
 		provider,
 		async execute(
 			request: DesktopAudioCodecRequest,
-			executionOptions: Readonly<{
+			executionOptions: {
 				readonly operation: DesktopCodecOperation;
 				readonly signal?: AbortSignal;
-			}>,
+			},
 		): Promise<DesktopAudioCodecProviderExecutionResult> {
 			const snapshot = options.admission;
 			if (snapshot === null) return failed('unavailable',
@@ -496,7 +496,7 @@ function unavailableProvider(
 		version: '0.0.0', capabilityGeneration: `unavailable-${target}`,
 		async preflight(
 			_operation: DesktopCodecOperation,
-			preflightOptions: Readonly<{ readonly signal?: AbortSignal }>,
+			preflightOptions: { readonly signal?: AbortSignal },
 		): Promise<DesktopCodecPreflightResult> {
 			throwIfAborted(preflightOptions.signal);
 			return Object.freeze({

@@ -38,11 +38,11 @@ interface OfflineVideoPreviewCompositor {
 	render(
 		layers: Readonly<Record<string, unknown>>[],
 		options: Readonly<Record<string, unknown>>,
-	): Readonly<{
+	): {
 		readonly status: 'rendered' | 'fallback';
 		readonly rendererStatus: 'available' | 'failed';
 		readonly renderedEntryCount: number;
-	}>;
+	};
 	dispose(): void;
 }
 
@@ -77,7 +77,7 @@ export interface VideoKeyframeOfflineRgbaRenderer {
 	produce(
 		frame: VideoKeyframeExportFrame,
 		reusable: Uint8Array,
-		options: Readonly<{ readonly signal: AbortSignal }>,
+		options: { readonly signal: AbortSignal },
 	): Promise<void>;
 	dispose(): Promise<void>;
 }
@@ -108,7 +108,7 @@ export function createVideoKeyframeOfflineRgbaRenderer(
 	async function produce(
 		frame: VideoKeyframeExportFrame,
 		reusable: Uint8Array,
-		produceOptions: Readonly<{ readonly signal: AbortSignal }>,
+		produceOptions: { readonly signal: AbortSignal },
 	) {
 		if (disposed) throw new Error('The offline video RGBA renderer is closed.');
 		if (active) throw new Error('The offline video RGBA renderer cannot overlap frames.');

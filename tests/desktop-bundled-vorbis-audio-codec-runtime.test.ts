@@ -127,12 +127,12 @@ async function execute(runtime: DesktopAudioCodecProviderRuntime, request: Deskt
 	}) as DesktopAudioCodecProviderExecutionResult;
 }
 
-function encodeRequest(input: Uint8Array, options: Readonly<{
+function encodeRequest(input: Uint8Array, options: {
 	readonly frameCount: number;
 	readonly channelCount: number;
 	readonly sampleRate: number;
 	readonly quality: number;
-}>): DesktopAudioCodecRequest {
+}): DesktopAudioCodecRequest {
 	return Object.freeze({
 		operation: 'audio-encode', format: 'ogg-vorbis', input,
 		sampleRate: options.sampleRate, channelCount: options.channelCount,
@@ -193,7 +193,7 @@ function oggPacketByteLocation(
 	stream: Uint8Array,
 	targetPacket: number,
 	targetByte: number,
-): Readonly<{ readonly byteOffset: number; readonly pageOffset: number; readonly pageLength: number }> {
+): { readonly byteOffset: number; readonly pageOffset: number; readonly pageLength: number } {
 	let pageOffset = 0;
 	let packet = 0;
 	let packetBytes = 0;

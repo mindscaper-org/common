@@ -88,7 +88,7 @@ export default function ClipSourceMonitorPanel({ controller, snapshot, copy, foc
 	}, [persistedProject, runtimeProject]);
 	const sourceClip = sourceProject?.clips.find(clip => clip.id === activeClipId);
 	const ownerLocked = sourceProject?.tracks?.some(value => {
-		const track = value as Readonly<{ readonly locked?: boolean; readonly clipIds?: readonly string[] }>;
+		const track = value as { readonly locked?: boolean; readonly clipIds?: readonly string[] };
 		return track.locked === true && activeClipId !== null && track.clipIds?.includes(activeClipId);
 	}) === true;
 	const previewBlocked = selectAudioEditorBusyBlock(snapshot as Parameters<typeof selectAudioEditorBusyBlock>[0]).blocked;

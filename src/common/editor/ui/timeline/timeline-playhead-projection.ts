@@ -23,7 +23,7 @@ export function projectTimelinePlaybackFrame(
 	root: HTMLElement | null,
 	scroll: HTMLElement | null,
 	options: TimelinePlayheadFrameOptions,
-): Readonly<{ readonly suspended: boolean; readonly targetDomScrollX: number | null }> {
+): { readonly suspended: boolean; readonly targetDomScrollX: number | null } {
 	let suspended = options.suspended;
 	let targetDomScrollX: number | null = null;
 	if (options.follow && scroll) {

@@ -7,10 +7,10 @@ export interface TimelineAnnotationRenameKeyInput {
 	preventDefault(): void;
 }
 
-export type TimelineAnnotationRenameCompletionIntent = Readonly<{
+export type TimelineAnnotationRenameCompletionIntent = {
 	readonly save: boolean;
 	readonly restoreFocus: true;
-}>;
+};
 
 export function consumeTimelineAnnotationRenameKey(
 	event: TimelineAnnotationRenameKeyInput,

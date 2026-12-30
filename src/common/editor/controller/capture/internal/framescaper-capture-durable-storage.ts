@@ -63,12 +63,12 @@ interface RawPcmOwnerV1 {
 }
 
 export type OwnedCaptureSpool =
-	| Readonly<{ readonly kind: 'encoded-media'; readonly record: EncodedCaptureSpoolRecord }>
-	| Readonly<{
+	| { readonly kind: 'encoded-media'; readonly record: EncodedCaptureSpoolRecord }
+	| {
 		readonly kind: 'raw-pcm';
 		readonly record: RawPcmSpoolRecord;
 		readonly owner: RawPcmOwnerV1;
-	}>;
+	};
 
 export interface CaptureStorageInspection {
 	readonly storageStatus: 'exact' | 'missing' | 'changed';
@@ -115,7 +115,7 @@ export function assertCaptureStreamRegistrations(
 
 export async function createCaptureSpool(
 	repositories: DurableCaptureStoragePorts,
-	identity: Readonly<{ readonly sessionId: string; readonly projectId: string }>,
+	identity: { readonly sessionId: string; readonly projectId: string },
 	registration: FramescaperCaptureStreamRegistration,
 	spoolToken?: string,
 	creationFence?: CaptureSpoolCreationFence,

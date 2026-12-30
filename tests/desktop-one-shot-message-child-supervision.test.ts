@@ -16,10 +16,10 @@ interface ControlledChild extends OneShotMessageChild {
 	exit(code: number | null): void;
 }
 
-function child(options: Readonly<{
+function child(options: {
 	readonly postError?: Error;
 	readonly killError?: Error;
-}> = {}): ControlledChild {
+} = {}): ControlledChild {
 	let messageListener: ((value: unknown) => void) | undefined;
 	let exitListener: ((code: number | null) => void) | undefined;
 	const messages: unknown[] = [];
@@ -49,13 +49,13 @@ function child(options: Readonly<{
 
 function supervise(
 	controlled: ControlledChild,
-	options: Readonly<{
+	options: {
 		readonly signal?: AbortSignal;
 		readonly inspectReady?: (value: unknown) => void;
 		readonly inspectTerminal?: (value: unknown) => string;
 		readonly maximumDurationMs?: number;
 		readonly killWaitMs?: number;
-	}> = {},
+	} = {},
 ) {
 	return superviseOneShotMessageChild({
 		child: controlled,

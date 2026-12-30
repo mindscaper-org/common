@@ -42,7 +42,7 @@ export type EditingTargetSource = 'explicit' | 'persisted' | 'focus' | 'none';
 export interface EditingSelectionAuthority {
 	readonly project: EditingAuthorityProject | null;
 	readonly selection: EditingAuthoritySelection | null;
-	readonly range: Readonly<{ readonly startFrame: number; readonly endFrame: number }> | null;
+	readonly range: { readonly startFrame: number; readonly endFrame: number } | null;
 	readonly seedClipIds: readonly string[];
 	readonly clipIds: readonly string[];
 	readonly clips: readonly EditingAuthorityClip[];
@@ -264,10 +264,10 @@ function emptyAuthority(selection: EditingAuthoritySelection | null): EditingSel
 	});
 }
 
-function positiveRange(selection: EditingAuthoritySelection | null): Readonly<{
+function positiveRange(selection: EditingAuthoritySelection | null): {
 	readonly startFrame: number;
 	readonly endFrame: number;
-}> | null {
+} | null {
 	if (
 		!Number.isSafeInteger(selection?.startFrame)
 		|| !Number.isSafeInteger(selection?.endFrame)

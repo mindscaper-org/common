@@ -8,7 +8,7 @@ import { hasPendingVideoPreviewMediaSeek } from '../../controller/clip-video/vid
  * omitted to keep playback on a shader-only route.
  */
 export function shouldRenderExactProductVideoPreview(
-	session: Readonly<{ readonly renderExact?: unknown; readonly exactPlaying?: true; readonly requiresAsyncFrames?: boolean }> | null | undefined,
+	session: { readonly renderExact?: unknown; readonly exactPlaying?: true; readonly requiresAsyncFrames?: boolean } | null | undefined,
 	transportState: unknown,
 	frame?: Readonly<{ requiresLayeredPreview?: boolean }> | null,
 ) {
@@ -17,12 +17,12 @@ export function shouldRenderExactProductVideoPreview(
 
 /** Read back decoded media after its seek drains; readiness alone can still name the old picture. */
 export function areVideoPreviewMediaLayersReadyForExactRender(
-	layers: readonly Readonly<{
-		readonly entries: readonly Readonly<{ readonly video?: Readonly<{
+	layers: readonly {
+		readonly entries: readonly { readonly video?: {
 			readonly readyState?: number;
 			readonly seeking?: boolean;
-		}> | null }>[];
-	}>[],
+		} | null }[];
+	}[],
 ) {
 	return layers.every((layer) => layer.entries.every(({ video }) => (
 		video != null && Number(video.readyState) >= 2 && video.seeking !== true

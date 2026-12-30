@@ -7,21 +7,21 @@ import { createFramescaperVideoProxyApplicationMenuItems } from './framescaper-v
 
 export interface FramescaperVideoFinishingMenuInput {
 	readonly productId: string;
-	readonly capabilities: Readonly<{
+	readonly capabilities: {
 		readonly videoGeometry?: unknown;
 		readonly videoKeyframes?: unknown;
 		readonly videoRetime?: unknown;
-	}>;
+	};
 	readonly project: unknown;
 	readonly selectedClipId: string | null;
 	readonly editingBlocked: boolean;
 	readonly copy: Readonly<Record<string, string>>;
-	readonly actions: Readonly<{
+	readonly actions: {
 		readonly openVideoComposition: () => unknown;
 		readonly openVideoKeyframes: () => unknown;
 		readonly openVideoRetime: () => unknown;
 		readonly openVideoProxy: () => unknown;
-	}>;
+	};
 }
 
 /** Compose the two menu-reached finishing inspectors without growing the menu owner. */

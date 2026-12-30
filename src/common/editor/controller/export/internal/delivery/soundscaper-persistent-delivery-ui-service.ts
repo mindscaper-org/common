@@ -68,20 +68,20 @@ export interface SoundscaperPersistentDeliveryRendererBridge {
 }
 
 export interface SoundscaperPersistentDeliveryEnqueueRequest {
-	readonly items: readonly Readonly<{
+	readonly items: readonly {
 		readonly description: SoundscaperDeliveryDescriptionV1;
-		readonly batch: Readonly<{
+		readonly batch: {
 			readonly batchId: string;
 			readonly member: DeliveryBatchMember;
-		}>;
-	}>[];
-	readonly admission: Readonly<{
+		};
+	}[];
+	readonly admission: {
 		readonly projectIdentity: SoundscaperDeliveryProjectIdentityV1;
 		readonly planFingerprints: readonly string[];
 		readonly saved: true;
 		readonly clean: true;
 		readonly named: true;
-	}>;
+	};
 }
 
 export interface SoundscaperPersistentDeliveryUiRuntime {

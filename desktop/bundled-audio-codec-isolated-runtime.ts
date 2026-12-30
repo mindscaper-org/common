@@ -37,13 +37,13 @@ import { createBundledAudioCodecCompositeProvider } from
 const TARGETS = new Set<string>(DESKTOP_CODEC_TARGETS);
 const STARTUP_CANARY_BATCH_SIZE = 4;
 
-export async function loadIsolatedBundledAudioCodecRuntime(options: Readonly<{
+export async function loadIsolatedBundledAudioCodecRuntime(options: {
 	readonly target: DesktopCodecTarget;
 	readonly scratchRoot: string;
 	readonly verifyPayload: (codec: BundledAudioCodecId) => Promise<BundledAudioCodecHelperConfiguration>;
 	readonly spawn: (configuration: BundledAudioCodecHelperConfiguration) => BundledAudioCodecChild;
 	readonly createRunner?: typeof createBundledAudioCodecOperationRunner;
-}>): Promise<DesktopAudioCodecProviderRuntime | null> {
+}): Promise<DesktopAudioCodecProviderRuntime | null> {
 	validateOptions(options);
 	const target = options.target;
 	const runner = (options.createRunner ?? createBundledAudioCodecOperationRunner)({
@@ -77,13 +77,13 @@ function proxyRuntime(
 		provider: createIsolatedBundledAudioCodecProvider(codec, target),
 		async preflightRequest(
 			request: DesktopAudioCodecRequest,
-			options: Readonly<{ readonly operation: DesktopCodecOperation; readonly signal?: AbortSignal }>,
+			options: { readonly operation: DesktopCodecOperation; readonly signal?: AbortSignal },
 		) {
 			return await runner.preflight(codec, request, options.operation, signalOptions(options.signal));
 		},
 		async execute(
 			request: DesktopAudioCodecRequest,
-			options: Readonly<{ readonly operation: DesktopCodecOperation; readonly signal?: AbortSignal }>,
+			options: { readonly operation: DesktopCodecOperation; readonly signal?: AbortSignal },
 		) {
 			return await runner.execute(codec, request, options.operation, signalOptions(options.signal));
 		},
@@ -103,7 +103,7 @@ function compositeRuntime(
 		provider,
 		async selectRequestRuntime(
 			_request: DesktopAudioCodecRequest,
-			options: Readonly<{ readonly operation: DesktopCodecOperation; readonly signal?: AbortSignal }>,
+			options: { readonly operation: DesktopCodecOperation; readonly signal?: AbortSignal },
 		): Promise<DesktopAudioCodecProviderRuntime | null> {
 			if (options.signal?.aborted) throw abortReason(options.signal);
 			const codec = bundledAudioCodecIdForOperation(options.operation);
@@ -140,7 +140,7 @@ function validateOptions(options: Readonly<{
 	}
 }
 
-function signalOptions(signal?: AbortSignal): Readonly<{ readonly signal?: AbortSignal }> {
+function signalOptions(signal?: AbortSignal): { readonly signal?: AbortSignal } {
 	return Object.freeze({ ...(signal !== undefined && { signal }) });
 }
 

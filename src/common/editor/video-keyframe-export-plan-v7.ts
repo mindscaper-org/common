@@ -63,28 +63,28 @@ export interface VideoKeyframeExportPlanV7 extends Readonly<Record<string, unkno
 	readonly extension: VideoExportExtension;
 	readonly mimeType: VideoExportMimeType;
 	readonly sampleRate: number;
-	readonly duration: Readonly<{ readonly num: number; readonly den: number }>;
-	readonly range: Readonly<{
+	readonly duration: { readonly num: number; readonly den: number };
+	readonly range: {
 		readonly startFrame: number; readonly endFrame: number; readonly durationFrames: number;
-	}>;
+	};
 	readonly outputFrameCount: number;
-	readonly canvas: Readonly<{
+	readonly canvas: {
 		readonly width: number;
 		readonly height: number;
-		readonly frameRate: Readonly<{ readonly num: number; readonly den: number }>;
+		readonly frameRate: { readonly num: number; readonly den: number };
 		readonly fit: VideoCanvasFit;
 		readonly pixelFormat: FormatDescriptor['pixelFormat'];
 		readonly backgroundColor: string;
 		readonly referenceClipId: string | null;
 		readonly referenceSourceId: string | null;
-	}>;
-	readonly codecs: Readonly<{
+	};
+	readonly codecs: {
 		readonly video: FormatDescriptor['videoCodec'];
 		readonly videoEncoder: FormatDescriptor['videoEncoder'];
 		readonly audio: FormatDescriptor['audioCodec'] | 'ac3' | null;
 		readonly audioEncoder: FormatDescriptor['audioEncoder'] | 'bundled-fdk-aac' | 'bundled-ac3' | null;
 		readonly pixelFormat: FormatDescriptor['pixelFormat'];
-	}>;
+	};
 	readonly quality: VideoDeliveryQuality;
 	readonly activeClipIds: readonly string[];
 	readonly activeSourceIds: readonly string[];
@@ -92,33 +92,33 @@ export interface VideoKeyframeExportPlanV7 extends Readonly<Record<string, unkno
 }
 
 export type VideoKeyframeExportPlanInputV7 =
-	| Readonly<{
+	| {
 		readonly kind: 'video-source'; readonly inputIndex: number; readonly sourceId: string;
 		readonly storageKey: string; readonly mimeType: string; readonly contentSha256: string;
-	}>
-	| Readonly<{
+	}
+	| {
 		readonly kind: 'staged-audio-mix'; readonly inputIndex: number; readonly fileName: string;
 		readonly sampleRate: number; readonly startFrame: number; readonly durationFrames: number;
 		readonly channelLayout: VideoDeliveryAudioLayout;
-	}>;
+	};
 
 export interface VideoKeyframeExportPlanV7Request {
 	readonly pictureCadence?: SequencePictureCadenceVersion;
 	readonly format: VideoKeyframeExportPlanFormatV7;
 	readonly sampleRate: number;
-	readonly range: Readonly<{
+	readonly range: {
 		readonly startFrame: number; readonly endFrame: number; readonly durationFrames: number;
-	}>;
-	readonly canvas: Readonly<{
+	};
+	readonly canvas: {
 		readonly width: number;
 		readonly height: number;
-		readonly frameRate: Readonly<{ readonly num: number; readonly den: number }>;
+		readonly frameRate: { readonly num: number; readonly den: number };
 		readonly fit: VideoCanvasFit;
 		readonly pixelFormat: FormatDescriptor['pixelFormat'];
 		readonly backgroundColor: string;
 		readonly referenceClipId: string | null;
 		readonly referenceSourceId: string | null;
-	}>;
+	};
 	readonly activeClipIds: readonly string[];
 	readonly activeSourceIds: readonly string[];
 	readonly sources: readonly Readonly<Record<string, unknown>>[];

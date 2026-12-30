@@ -88,7 +88,7 @@ function publishSuccess(
 	if (typeof scope.setStatus !== 'function') return;
 	const roots = result.report && typeof result.report === 'object'
 		&& Array.isArray((result.report as { readonly roots?: unknown }).roots)
-		? (result.report as { readonly roots: readonly Readonly<{ readonly disposition?: unknown }>[] }).roots
+		? (result.report as { readonly roots: readonly { readonly disposition?: unknown }[] }).roots
 		: [];
 	const omitted = roots.filter(({ disposition }) => disposition === 'omit-with-report').length;
 	const accepted = roots.length - omitted;

@@ -50,10 +50,10 @@ export interface VampAnalyzerOutputDescriptor {
 	/** `null` means the plug-in declares a variable number of values. */
 	readonly binCount: number | null;
 	readonly binNames: readonly string[];
-	readonly extents: Readonly<{
+	readonly extents: {
 		readonly minimumValue: number;
 		readonly maximumValue: number;
-	}> | null;
+	} | null;
 	readonly quantizeStep: number | null;
 	readonly sampleType: VampAnalyzerSampleType;
 	readonly sampleRate: number | null;

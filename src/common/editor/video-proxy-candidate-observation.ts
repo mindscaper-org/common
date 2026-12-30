@@ -101,11 +101,11 @@ export interface VideoProxyCandidateObservationMaterial {
 }
 
 interface CandidateObserverState {
-	readonly generator: Readonly<{
+	readonly generator: {
 		readonly id: string;
 		readonly version: number;
 		readonly generate: VideoProxyCandidateGeneratorPort['generate'];
-	}>;
+	};
 	readonly recipe: Readonly<VideoProxyCandidateRecipe>;
 	readonly probes: readonly VideoTimingProbePort[];
 	readonly maximumBytes: number;

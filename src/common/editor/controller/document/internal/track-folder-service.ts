@@ -15,17 +15,17 @@ type RuntimeValue = string | number | boolean | null | undefined;
 
 interface FolderedProjectShape {
 	readonly id?: unknown;
-	readonly tracks?: readonly Readonly<{ readonly id?: unknown; readonly laneGroupId?: unknown }>[];
-	readonly trackFolders?: readonly Readonly<{ readonly id: string; readonly name: string }>[];
+	readonly tracks?: readonly { readonly id?: unknown; readonly laneGroupId?: unknown }[];
+	readonly trackFolders?: readonly { readonly id: string; readonly name: string }[];
 	readonly primarySequenceId?: string;
-	readonly sequences?: readonly Readonly<{
+	readonly sequences?: readonly {
 		readonly id: string;
-		readonly trackNodes: readonly Readonly<{
+		readonly trackNodes: readonly {
 			readonly kind: 'folder' | 'track';
 			readonly id: string;
 			readonly parentFolderId: string | null;
-		}>[];
-	}>[];
+		}[];
+	}[];
 }
 
 export interface TrackFolderPlacement {

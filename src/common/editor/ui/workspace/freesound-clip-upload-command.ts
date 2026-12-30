@@ -12,8 +12,8 @@ interface UploadClip {
 interface UploadProject {
 	readonly id: string;
 	readonly clips: readonly UploadClip[];
-	readonly projectBin?: Readonly<{ readonly clips?: readonly UploadClip[] }>;
-	readonly sources?: readonly Readonly<{ readonly id: string }>[];
+	readonly projectBin?: { readonly clips?: readonly UploadClip[] };
+	readonly sources?: readonly { readonly id: string }[];
 }
 
 interface FreesoundClipUploadCommandInput {

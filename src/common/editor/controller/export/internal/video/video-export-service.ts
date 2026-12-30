@@ -476,12 +476,12 @@ export function videoExportMissingOriginalError(
 	fallbackMessage: string,
 ): Error {
 	const sources = project && typeof project === 'object'
-		? (project as Readonly<{ readonly sources?: readonly unknown[] }>).sources
+		? (project as { readonly sources?: readonly unknown[] }).sources
 		: null;
 	const source = Array.isArray(sources) ? sources.find((candidate) => (
 		candidate && typeof candidate === 'object'
-		&& (candidate as Readonly<{ readonly id?: unknown }>).id === sourceId
-	)) as Readonly<{ readonly proxyAttachment?: unknown }> | undefined : undefined;
+		&& (candidate as { readonly id?: unknown }).id === sourceId
+	)) as { readonly proxyAttachment?: unknown } | undefined : undefined;
 	return new Error(source?.proxyAttachment
 		? 'The original video is unavailable. Relink the original; proxies are preview-only and cannot be delivered.'
 		: fallbackMessage);

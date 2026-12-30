@@ -25,20 +25,20 @@ interface UnifiedOutputAdmission {
 	readonly version: 9 | 10 | 11 | 12 | 13 | 14 | 15 | 16;
 	readonly deliveryProfile?: NativeMediaV14EncodeProfileId;
 	readonly format: Pick<UnifiedExactRenderFormat, 'container'>;
-	readonly codecs: Readonly<{
+	readonly codecs: {
 		readonly video: string;
 		readonly videoEncoder: string;
 		readonly audio: string | null;
 		readonly audioEncoder: string | null;
 		readonly pixelFormat: string;
-	}>;
-	readonly output: Readonly<{
-		readonly frameRate: Readonly<{ readonly num: number; readonly den: number }>;
+	};
+	readonly output: {
+		readonly frameRate: { readonly num: number; readonly den: number };
 		readonly frameCount: number;
-		readonly canvas: Readonly<{ readonly width: number; readonly height: number; readonly pixelFormat: string }>;
+		readonly canvas: { readonly width: number; readonly height: number; readonly pixelFormat: string };
 		readonly includeAudio: boolean;
 		readonly audioLayout?: string | null;
-	}>;
+	};
 }
 
 const LEGACY_TUPLES = Object.freeze({

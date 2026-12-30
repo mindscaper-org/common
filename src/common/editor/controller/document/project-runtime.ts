@@ -95,7 +95,7 @@ export interface ControllerTrackDuplicateCarrier {
 
 export interface ControllerEditSessionClipboardCarrier {
 	readonly descriptor: CurrentAudioEditorClipboardDescriptor;
-	readonly sources?: readonly Readonly<{ readonly id: string }>[];
+	readonly sources?: readonly { readonly id: string }[];
 	readonly originProjectId?: string;
 }
 
@@ -116,12 +116,12 @@ export interface ControllerProjectRuntime<
 		project: Project,
 		options: Readonly<{ preserveSourceIds: Iterable<string> }>,
 	) => Project;
-	readonly loadProject: (project: unknown) => Readonly<{
+	readonly loadProject: (project: unknown) => {
 		readonly project: LoadedProject;
 		readonly readOnly: boolean;
 		readonly intrinsicReadOnly?: boolean;
 		readonly reason?: string | null;
-	}>;
+	};
 	readonly projectForCommandConsumers: (project: unknown) => ConsumerProject;
 	readonly projectForRuntimeConsumers: (project: unknown) => ConsumerProject;
 	readonly projectForEditClipboardConsumers?: (project: unknown) => Readonly<Record<string, unknown>>;

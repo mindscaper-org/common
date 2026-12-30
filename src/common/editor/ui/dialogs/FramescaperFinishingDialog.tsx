@@ -52,9 +52,9 @@ import EditorControlLabel from '../EditorControlLabel.tsx';
 import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
 
 interface FramescaperFinishingControllerPort {
-	readonly actions: Readonly<{
+	readonly actions: {
 		readonly edit: Readonly<{ commit(command: unknown): unknown }>;
-	}>;
+	};
 }
 
 interface FramescaperFinishingDialogProps {

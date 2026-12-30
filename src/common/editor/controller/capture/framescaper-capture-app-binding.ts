@@ -58,7 +58,7 @@ export interface FramescaperCaptureAppHistory {
 export interface FramescaperCaptureAppProjectRepository {
 	load(
 		projectId: string,
-		options?: Readonly<{ readonly revision?: number }>,
+		options?: { readonly revision?: number },
 	): PromiseLike<FramescaperCaptureAppProject | null> | FramescaperCaptureAppProject | null;
 	saveIfCurrent(
 		expected: FramescaperCaptureAppProject,
@@ -77,7 +77,7 @@ export interface FramescaperCaptureAppBindingStore extends FramescaperCaptureApp
 	readonly projectRepository?: FramescaperCaptureStoredProjectRepository | null;
 	loadProject?(
 		projectId: string,
-		options?: Readonly<{ readonly revision?: number }>,
+		options?: { readonly revision?: number },
 	): unknown;
 	saveProject?(
 		project: FramescaperCaptureAppProject,
@@ -85,8 +85,8 @@ export interface FramescaperCaptureAppBindingStore extends FramescaperCaptureApp
 	saveProjectIfCurrentWithWriteFence?(
 		expected: FramescaperCaptureAppProject, project: FramescaperCaptureAppProject, writeFence: string,
 	): unknown;
-	listProjects(): PromiseLike<readonly Readonly<{ readonly id: string }>[]> |
-		readonly Readonly<{ readonly id: string }>[];
+	listProjects(): PromiseLike<readonly { readonly id: string }[]> |
+		readonly { readonly id: string }[];
 }
 
 export interface FramescaperCaptureAppBindingOptions extends PassThroughOptions {
@@ -101,7 +101,7 @@ export interface FramescaperCaptureAppBindingOptions extends PassThroughOptions 
 		FramescaperCaptureAppProject,
 		FramescaperCaptureAppHistory
 	>['session'] & Readonly<{
-		getSnapshot(): Readonly<{ readonly tabs: readonly Readonly<{ readonly projectId: string }>[] }>;
+		getSnapshot(): { readonly tabs: readonly { readonly projectId: string }[] };
 		openProject(project: FramescaperCaptureAppProject, options: Readonly<Record<string, unknown>>): unknown;
 	}>;
 	readonly projectRuntime: FramescaperCaptureProjectPublicationOptions<
@@ -240,12 +240,12 @@ export async function deriveFramescaperCaptureAppPublicationContext(
 	>,
 	projects: FramescaperCaptureAppProjectRepository,
 	manifestValue: FramescaperCaptureSessionManifestV1,
-): Promise<Readonly<{
+): Promise<{
 	readonly recordStartFrame: number;
 	readonly projectSampleRate: number;
-	readonly sequence: Readonly<{ readonly id: string; readonly rate: Readonly<{ readonly num: number; readonly den: number }> }>;
+	readonly sequence: { readonly id: string; readonly rate: { readonly num: number; readonly den: number } };
 	readonly trackInsertionIndex: number;
-}>> {
+}> {
 	const manifest = normalizeFramescaperCaptureSessionManifest(manifestValue);
 	const captured = options.sessionController.captureProjectHistory(manifest.projectFence.projectId);
 	let project = routeProject(captured.history.present);
@@ -433,7 +433,7 @@ const PASS_THROUGH_KEYS = Object.freeze([
 	'recordRetryableRecovery', 'scheduleDerivatives', 'onWarning', 'onChange',
 ] as const satisfies readonly (keyof FramescaperCaptureAppBindingOptions)[]);
 
-function projectIds(projects: readonly Readonly<{ readonly id: string }>[]) {
+function projectIds(projects: readonly { readonly id: string }[]) {
 	if (!Array.isArray(projects)) throw new TypeError('Framescaper capture project inventory is invalid.');
 	return Object.freeze(projects.map(({ id }) => stableId(id, 'Framescaper capture project ID')));
 }
@@ -448,10 +448,10 @@ function microsecondsToFrames(microseconds: number, sampleRate: number) {
 }
 
 function sameFence(
-	left: Readonly<{ readonly schemaFamily: 'framescaper'; readonly schemaVersion: 1;
-		readonly projectId: string; readonly baseRevision: number; readonly baseSha256: string }>,
-	right: Readonly<{ readonly schemaFamily: 'framescaper'; readonly schemaVersion: 1;
-		readonly projectId: string; readonly baseRevision: number; readonly baseSha256: string }>,
+	left: { readonly schemaFamily: 'framescaper'; readonly schemaVersion: 1;
+		readonly projectId: string; readonly baseRevision: number; readonly baseSha256: string },
+	right: { readonly schemaFamily: 'framescaper'; readonly schemaVersion: 1;
+		readonly projectId: string; readonly baseRevision: number; readonly baseSha256: string },
 ) {
 	return left.schemaFamily === right.schemaFamily && left.schemaVersion === right.schemaVersion
 		&& left.projectId === right.projectId && left.baseRevision === right.baseRevision

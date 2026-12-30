@@ -51,8 +51,8 @@ export function createLocalAssistanceSelectedPreparation(
 ): Readonly<LocalAssistanceSelectedMediaPreparationRouter<
 	LocalAssistanceSelectedMediaPrepared,
 	LocalAssistanceSelectedVideoPrepared,
-	Readonly<{ readonly descriptor: LocalAssistanceSelectedVideoSourceTimeDescriptorV1;
-		readonly selectionFence: AssistanceSelectionFence }>
+	{ readonly descriptor: LocalAssistanceSelectedVideoSourceTimeDescriptorV1;
+		readonly selectionFence: AssistanceSelectionFence }
 >> {
 	const audio = createLocalAssistanceSelectedMediaPreparation({
 		...dependencies,

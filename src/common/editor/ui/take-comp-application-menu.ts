@@ -5,10 +5,10 @@ import { isTakeCompProjectSchema } from '../project-schema-version.ts';
 export interface TakeCompApplicationMenuInput {
 	readonly productId: string;
 	readonly capability: boolean;
-	readonly project: Readonly<{
+	readonly project: {
 		readonly schemaFamily?: unknown;
 		readonly schemaVersion?: unknown;
-	}> | null;
+	} | null;
 	readonly copy: Readonly<Record<string, string>>;
 	open(): unknown;
 }

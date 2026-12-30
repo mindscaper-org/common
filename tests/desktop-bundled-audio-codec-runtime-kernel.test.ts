@@ -16,14 +16,14 @@ import {
 
 const PAYLOAD = Uint8Array.of(1, 2, 3);
 
-function loader(options: Readonly<{
+function loader(options: {
 	readonly target: 'linux-x64';
 	readonly readPayload?: () => Promise<Uint8Array>;
 	readonly yieldControl?: () => Promise<void>;
-}>, events: string[], overrides: Readonly<{
+}, events: string[], overrides: {
 	readonly instantiate?: () => Promise<string>;
 	readonly canary?: () => void;
-}> = {}) {
+} = {}) {
 	return loadAuthenticatedBundledAudioCodecRuntime(options, {
 		codecLabel: 'test',
 		admitTarget(value) {

@@ -46,7 +46,7 @@ interface DirectBwfPlan {
 	readonly outputFrames?: number;
 	readonly outputs?: unknown;
 	readonly preDataChunks?: unknown;
-	readonly render?: Readonly<{ readonly strategy?: unknown }>;
+	readonly render?: { readonly strategy?: unknown };
 	readonly sampleRate?: number;
 	readonly trailingChunks?: unknown;
 }
@@ -91,7 +91,7 @@ export async function prepareDirectBwfDestination(
 
 function directBwfPlan(plan: DirectBwfPlan): plan is DirectBwfPlan & {
 	readonly outputFileBytesPerRender: number;
-	readonly outputs: readonly [Readonly<{ readonly fileName?: unknown }>];
+	readonly outputs: readonly [{ readonly fileName?: unknown }];
 } {
 	const encoding = plan?.encoding;
 	const bitDepth = encoding?.bitDepth;

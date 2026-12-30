@@ -113,11 +113,11 @@ export interface LocalAssistanceGuidedResultAcceptanceDependencies extends Local
 	readonly acceptAudioResult?: (request: unknown,
 		choice: LocalAssistanceAudioPublicationChoice) => Awaitable<void>;
 	/** Existing disjoint ripple-delete publisher over reviewed cleanup proposals. */
-	readonly acceptCleanupResult?: (request: Readonly<{
+	readonly acceptCleanupResult?: (request: {
 		readonly selectionFence: AssistanceSelectionFence;
 		readonly result: AssistanceCleanupProposalsV1;
 		readonly selectedProposalIds: readonly string[];
-	}>) => Awaitable<void>;
+	}) => Awaitable<void>;
 	/** Existing Beat This proposal-session factory. */
 	readonly createBeatReviewSession?: (request: unknown) => BeatReviewSessionPort;
 	/** Existing owned Reactions label-track proposal-session factory. */
@@ -125,12 +125,12 @@ export interface LocalAssistanceGuidedResultAcceptanceDependencies extends Local
 }
 
 export interface LocalAssistanceGuidedResultAcceptance {
-	createAcceptanceSession(request: Readonly<{
+	createAcceptanceSession(request: {
 		readonly workflow: unknown;
 		readonly reviewedResult: unknown;
 		readonly reframeDraft?: unknown;
 		readonly highlightDraft?: unknown; readonly highlightSourceTimeAuthority?: unknown;
-	}>): LocalAssistanceGuidedAcceptanceAvailability;
+	}): LocalAssistanceGuidedAcceptanceAvailability;
 }
 
 type ReviewedOutput = LocalAssistanceGuidedAdaptedOutput;
@@ -200,10 +200,10 @@ export function createLocalAssistanceGuidedResultAcceptance(
 
 	return Object.freeze({ createAcceptanceSession });
 
-	function createAcceptanceSession(value: Readonly<{
+	function createAcceptanceSession(value: {
 		readonly workflow: unknown; readonly reviewedResult: unknown;
 		readonly reframeDraft?: unknown; readonly highlightDraft?: unknown; readonly highlightSourceTimeAuthority?: unknown;
-	}>): LocalAssistanceGuidedAcceptanceAvailability {
+	}): LocalAssistanceGuidedAcceptanceAvailability {
 		const requestedId = workflowId(value?.workflow);
 		if (!SUPPORTED.has(requestedId)) return unsupported(requestedId,
 			'workflow-publication-unavailable');

@@ -51,12 +51,12 @@ test('an admitted operation launches only main-built argv in a private scratch d
 	const root = await temporaryRoot(context);
 	const child = fakeChild();
 	const events: string[] = [];
-	let files: Readonly<{ readonly inputPath: string; readonly outputPath: string }> | undefined;
-	let launch: Readonly<{
+	let files: { readonly inputPath: string; readonly outputPath: string } | undefined;
+	let launch: {
 		readonly executable: string;
 		readonly argv: readonly string[];
 		readonly options: ExternalFfmpegAudioLaunchOptions;
-	}> | undefined;
+	} | undefined;
 	const runner = createExternalFfmpegAudioOperationRunner({
 		scratchRoot: root,
 		contract: contract({
@@ -318,13 +318,13 @@ function contract(options: Readonly<{
 	};
 }
 
-function admittedExecutable(): Promise<Readonly<{
+function admittedExecutable(): Promise<{
 	readonly executablePath: string;
 	readonly ffmpegSha256: string;
 	readonly ffprobePath: string;
 	readonly ffprobeSha256: string;
 	readonly executablePairClosureSha256: string;
-}>> {
+}> {
 	return Promise.resolve(admittedExecutableIdentity('/tools/ffmpeg'));
 }
 
@@ -344,13 +344,13 @@ function admittedExecutableIdentity(executablePath: string) {
 	});
 }
 
-function operationRequest(): Readonly<{ readonly operation: Operation; readonly input: Uint8Array }> {
+function operationRequest(): { readonly operation: Operation; readonly input: Uint8Array } {
 	return { operation: { codec: 'opus' }, input: Uint8Array.of(1) };
 }
 
-function unavailable(reason: string, log = ''): Readonly<{
+function unavailable(reason: string, log = ''): {
 	readonly status: 'unavailable'; readonly reason: string; readonly detail: string; readonly log: string;
-}> {
+} {
 	const details: Readonly<Record<string, string>> = {
 		cancelled: 'The external FFmpeg audio operation was cancelled.',
 		'executable-unavailable': 'No admitted external FFmpeg executable is available.',
@@ -363,7 +363,7 @@ function unavailable(reason: string, log = ''): Readonly<{
 	return { status: 'unavailable', reason, detail: details[reason] ?? reason, log };
 }
 
-function fakeChild(options: Readonly<{ readonly closeOnKill?: boolean }> = {}): FakeChild {
+function fakeChild(options: { readonly closeOnKill?: boolean } = {}): FakeChild {
 	const child = new EventEmitter() as unknown as FakeChild;
 	child.stdout = new EventEmitter();
 	child.stderr = new EventEmitter();

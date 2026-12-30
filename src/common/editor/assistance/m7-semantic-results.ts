@@ -66,11 +66,11 @@ export interface AssistanceTempoChangeV1 {
 }
 
 export type AssistanceTempoProposalV1 =
-	| Readonly<{ readonly kind: 'constant'; readonly bpm: number }>
-	| Readonly<{
+	| { readonly kind: 'constant'; readonly bpm: number }
+	| {
 		readonly kind: 'piecewise-held';
 		readonly changes: readonly AssistanceTempoChangeV1[];
-	}>;
+	};
 
 export interface AssistanceBeatGridV1 {
 	readonly schemaVersion: typeof ASSISTANCE_BEAT_GRID_SCHEMA_VERSION;

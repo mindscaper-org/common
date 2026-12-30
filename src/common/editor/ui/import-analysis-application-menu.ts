@@ -5,18 +5,18 @@ interface MenuContext {
 	readonly copy: Record<string, string>;
 	readonly snapshot: (Readonly<Record<string, unknown>> & {
 		readonly analysisRepeatable?: boolean;
-		readonly generators?: Readonly<{ readonly canRepeatLast?: boolean }>;
+		readonly generators?: { readonly canRepeatLast?: boolean };
 	}) | null;
 	readonly editBlocked: boolean;
 	readonly blocked: boolean;
 	readonly analyzerBlocked: boolean;
 	readonly openRepeatAnalyzer?: () => unknown;
-	readonly actionRuntime: Readonly<{
+	readonly actionRuntime: {
 		readonly generators?: Readonly<{ repeatLast?(): unknown }>;
 		readonly analysis?: Readonly<{ repeatLast?(): unknown }>;
 		readonly io?: Readonly<{ importRawData?(): unknown }>;
 		readonly timelineAnnotations?: Readonly<{ openRegularInterval?(): unknown }>;
-	}> | null;
+	} | null;
 }
 
 const NO_ACTION = () => undefined;

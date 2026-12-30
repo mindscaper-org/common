@@ -33,10 +33,10 @@ export interface RecordingProject extends Readonly<Record<string, unknown>> {
 	readonly tracks: readonly RecordingTrack[];
 	readonly sampleRate?: number;
 	readonly selection?: RecordingSelection | null;
-	readonly tempo?: Readonly<{
+	readonly tempo?: {
 		readonly bpm?: number;
-		readonly timeSignature?: Readonly<{ readonly numerator?: number; readonly denominator?: number }>;
-	}>;
+		readonly timeSignature?: { readonly numerator?: number; readonly denominator?: number };
+	};
 	readonly tempoMap?: unknown;
 	readonly signatureMap?: unknown;
 }
@@ -47,7 +47,7 @@ export type { RecordingRoute };
 export interface RecordingMediaTrack {
 	readonly readyState?: string;
 	readonly muted?: boolean;
-	getSettings?(): Readonly<{ readonly channelCount?: number; readonly latency?: number }>;
+	getSettings?(): { readonly channelCount?: number; readonly latency?: number };
 	addEventListener?(type: 'ended' | 'mute' | 'unmute', listener: () => void, options?: AddEventListenerOptions): void;
 	removeEventListener?(type: 'ended' | 'mute' | 'unmute', listener: () => void): void;
 }
@@ -153,7 +153,7 @@ export interface RecordingCapturePool {
 	getDisplay?(): RecordingMediaStream | null;
 	acquireHardware(
 		deviceId: string,
-		options: Readonly<{ readonly channelCount: number; readonly sampleRate: number }>,
+		options: { readonly channelCount: number; readonly sampleRate: number },
 	): Promise<RecordingMediaStream>;
 	acquireDisplay(): Promise<RecordingMediaStream>;
 }
@@ -201,10 +201,10 @@ export interface RecordingCaptureMutableState {
 	inputMeters: Record<string, number>;
 	inputMeter: unknown;
 	readonly selectedTrackId: string | null;
-	recordingRouting: Readonly<{
+	recordingRouting: {
 		readonly routes: Readonly<Record<string, RecordingRoute>>;
 		readonly offsets: Readonly<Record<string, number>>;
-	}>;
+	};
 	recordingRouteHealth: Record<string, string>;
 	recordingEntries: readonly RoutedRecordingEntry[] | null;
 }
@@ -257,7 +257,7 @@ export interface RoutedTrackRoute {
  * resets and reads: one object serves both, so one contract describes it.
  */
 export interface RoutedInputLoudnessMeter {
-	push(channels: readonly Float32Array[], publish: (reading: Readonly<{ readonly dbfs?: number }>) => void): void;
+	push(channels: readonly Float32Array[], publish: (reading: { readonly dbfs?: number }) => void): void;
 	snapshot(): unknown;
 	setRunning(running: boolean): void;
 	reset(): void;
@@ -296,13 +296,13 @@ export interface RecordingCaptureCommonRuntime {
 		metadata: Readonly<Record<string, unknown>>,
 		destination?: RecordingRecoveryDestination,
 	) => Promise<RecordingSourceWriter>;
-	readonly createPreview: (options: Readonly<{
+	readonly createPreview: (options: {
 		readonly trackId: string;
 		readonly startFrame: number;
 		readonly channelCount: number;
 		readonly framesToSkip: number;
 		readonly timelineMode?: 'continuous' | 'compacted';
-	}>) => RecordingPreview;
+	}) => RecordingPreview;
 	readonly createPreviewResampler: (
 		inputSampleRate: number,
 		outputSampleRate: number,
@@ -332,10 +332,10 @@ export interface RoutedRecordingCaptureRuntime extends RecordingCaptureCommonRun
 	readonly createRoutedController: (
 		sessions: readonly (RoutedRecordingSourceSession & { readonly controller: RecordingCaptureControllerLike })[],
 	) => RoutedRecordingController;
-	readonly createLoudnessMeter: (options: Readonly<{
+	readonly createLoudnessMeter: (options: {
 		readonly sampleRate: number;
 		readonly channelCount: number;
-	}>) => RoutedInputLoudnessMeter;
+	}) => RoutedInputLoudnessMeter;
 	readonly getLoudnessMeter: () => Readonly<{ meter: RoutedInputLoudnessMeter | null; key: string | null }>;
 	readonly setLoudnessMeter: (meter: RoutedInputLoudnessMeter, key: string) => void;
 }

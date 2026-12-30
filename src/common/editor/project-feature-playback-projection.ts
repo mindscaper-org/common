@@ -35,21 +35,21 @@ export interface ComposedProjectFeatureAudioPlaybackProjection<Project extends o
 export interface ProjectFeaturePlaybackProjectionOptions<Project extends object> {
 	readonly productProjection?: (
 		project: Project,
-		context: Readonly<{
+		context: {
 			readonly report: ProjectFeatureRequirementsReport | null | undefined;
 			readonly audioRenderedFallback: ProjectFeatureAudioRenderedFallbackMetadata | null;
 			readonly videoRenderedFallback: ProjectFeatureVideoRenderedFallbackMetadata | null;
-		}>,
+		},
 	) => Project;
 }
 
 export interface ProjectFeatureAudioPlaybackProjectionOptions<Project extends object> {
 	readonly productProjection?: (
 		project: Project,
-		context: Readonly<{
+		context: {
 			readonly report: ProjectFeatureRequirementsReport | null | undefined;
 			readonly audioRenderedFallback: ProjectFeatureAudioRenderedFallbackMetadata | null;
-		}>,
+		},
 	) => Project;
 }
 

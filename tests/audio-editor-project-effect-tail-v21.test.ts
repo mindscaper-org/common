@@ -34,11 +34,11 @@ function productionProject({
 	trackEffects = [],
 	busEffects = [],
 	masterEffects = [],
-}: Readonly<{
+}: {
 	readonly trackEffects?: readonly ReturnType<typeof delay>[];
 	readonly busEffects?: readonly ReturnType<typeof delay>[];
 	readonly masterEffects?: readonly ReturnType<typeof delay>[];
-}>) {
+}) {
 	return {
 		schemaFamily: 'soundscaper',
 		schemaVersion: 1,

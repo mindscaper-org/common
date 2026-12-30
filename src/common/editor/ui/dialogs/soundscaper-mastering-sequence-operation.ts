@@ -14,7 +14,7 @@ export type MasteringSequenceCommandOperation = {
 
 export type MasteringSequenceDialogOperation =
 	| MasteringSequenceCommandOperation
-	| Readonly<{
+	| {
 		readonly type: 'batch';
 		readonly commands: readonly MasteringSequenceCommandOperation[];
-	}>;
+	};

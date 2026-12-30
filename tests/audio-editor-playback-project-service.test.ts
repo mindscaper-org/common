@@ -37,10 +37,10 @@ function preparedSources(
 	onDiscard: () => PromiseLike<void> | void = () => undefined,
 ) {
 	return Object.freeze({
-		async commit<Result>(apply: (inputs: Readonly<{
+		async commit<Result>(apply: (inputs: {
 			readonly sourceBuffers: ReadonlyMap<string, unknown>;
 			readonly chunkSources: ReadonlyMap<string, unknown>;
-		}>) => PromiseLike<Result> | Result, options: Readonly<{
+		}) => PromiseLike<Result> | Result, options: Readonly<{
 			assertCurrent?: () => void;
 			retireApplied?: () => PromiseLike<void> | void;
 		}> = {}): Promise<Result> {

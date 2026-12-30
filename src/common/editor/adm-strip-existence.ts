@@ -13,7 +13,7 @@ export function createAdmStripExistenceReader(project: RoutingProject): (kind: A
 		if (Array.isArray(collection)) {
 			let entry = prepared.get(bucket);
 			if (entry?.array !== collection) {
-				const ids = stripIds(collection as Readonly<{ readonly id: string }>[], kind === 'track');
+				const ids = stripIds(collection as { readonly id: string }[], kind === 'track');
 				if (ids) { entry = { array: collection, ids }; prepared.set(bucket, entry); }
 				else entry = undefined;
 			}

@@ -19,19 +19,19 @@ export type FramescaperVideoProxyPressureCounters = Map<string, {
 }>;
 
 export function reportFramescaperVideoProxyPreviewPressure(
-	reporter: ((sourceId: string, pressure: Readonly<{
+	reporter: ((sourceId: string, pressure: {
 		readonly droppedFrameRatio: number;
 		readonly decodeQueueDepth: number;
 		readonly viewportScale: number;
-	}>) => PromiseLike<unknown> | unknown) | null,
+	}) => PromiseLike<unknown> | unknown) | null,
 	entries: readonly Readonly<FramescaperVideoProxyPressureEntry>[],
 	elements: ReadonlyMap<string, HTMLVideoElement>,
-	viewport: Readonly<{
+	viewport: {
 		readonly width: number;
 		readonly height: number;
 		readonly referenceWidth: number;
 		readonly referenceHeight: number;
-	}>,
+	},
 	counters?: FramescaperVideoProxyPressureCounters,
 ): Promise<void> {
 	if (!reporter || viewport.width <= 0 || viewport.height <= 0
@@ -78,12 +78,12 @@ export function reportFramescaperVideoProxyPreviewPressure(
 	))).then(() => undefined);
 }
 
-export function useFramescaperVideoProxyPreviewPressure(options: Readonly<{
-	readonly reporter: ((sourceId: string, pressure: Readonly<{
+export function useFramescaperVideoProxyPreviewPressure(options: {
+	readonly reporter: ((sourceId: string, pressure: {
 		readonly droppedFrameRatio: number;
 		readonly decodeQueueDepth: number;
 		readonly viewportScale: number;
-	}>) => PromiseLike<unknown> | unknown) | null;
+	}) => PromiseLike<unknown> | unknown) | null;
 	readonly entries: readonly Readonly<FramescaperVideoProxyPressureEntry>[];
 	readonly elements: RefObject<ReadonlyMap<string, HTMLVideoElement>>;
 	readonly canvas: RefObject<HTMLCanvasElement | null>;
@@ -92,7 +92,7 @@ export function useFramescaperVideoProxyPreviewPressure(options: Readonly<{
 	readonly playing: boolean;
 	readonly previewResolution?: VideoPreviewResolution;
 	readonly run: (operation: () => Promise<void>, options?: Readonly<{ clearError?: boolean }>) => unknown;
-}>): void {
+}): void {
 	const entriesRef = useRef(options.entries);
 	entriesRef.current = options.entries;
 	const countersRef = useRef<FramescaperVideoProxyPressureCounters>(new Map());

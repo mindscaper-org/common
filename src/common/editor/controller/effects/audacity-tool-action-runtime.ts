@@ -29,21 +29,21 @@ interface SpectralSelectionState {
 interface AudacityToolActionDependencies {
 	readonly getSnapshot: () => ToolActionSnapshot;
 	readonly setSampleEditMode: (mode: 'pencil' | null) => unknown;
-	readonly getProject: () => Readonly<{
+	readonly getProject: () => {
 		readonly id?: string;
 		readonly selection?: SpectralSelectionState | null;
-	}> | null | undefined;
+	} | null | undefined;
 	readonly setSelection: (
 		startFrame: number,
 		endFrame: number,
 		details: Readonly<Record<string, unknown>>,
 	) => unknown;
-	readonly spectralActions: Readonly<{
+	readonly spectralActions: {
 		readonly boxSelect: (options?: Readonly<{
 			minimumFrequency: number;
 			maximumFrequency: number;
 		}>) => unknown;
-	}>;
+	};
 	readonly openSurface: (surface: string) => unknown;
 	readonly getUiFlags: () => Readonly<Partial<Record<ExclusiveUiToolFlag, boolean>>>;
 	readonly setUiFlag: (name: ExclusiveUiToolFlag, value: boolean) => boolean;

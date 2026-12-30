@@ -157,10 +157,10 @@ export function createTimedRecordingService<TimerHandle>(
 		'The timed recording was superseded.',
 		'AbortError',
 	));
-	let activating: Readonly<{
+	let activating: {
 		readonly recorder: RecordingControllerLike;
 		readonly scheduled: TimedRecordingDescriptor;
-	}> | null = null;
+	} | null = null;
 	let clearActiveDeadline: (() => void) | null = null;
 
 	function isAbortError(error: unknown) {

@@ -19,22 +19,22 @@ type PasteCommand = Extract<AudioEditorCommand, { readonly type: 'clipboard/past
 
 export interface EffectResultProject {
 	readonly id: string;
-	readonly sources?: readonly Readonly<{
+	readonly sources?: readonly {
 		readonly id?: unknown;
 		readonly provenance?: SourceProvenanceV1;
-	}>[];
-	readonly clips?: readonly Readonly<{
+	}[];
+	readonly clips?: readonly {
 		readonly id?: unknown;
 		readonly sourceId?: unknown;
 		readonly timelineStartFrame?: unknown;
 		readonly durationFrames?: unknown;
 		readonly groupId?: string | null;
 		readonly avLinkId?: string | null;
-	}>[];
-	readonly tracks?: readonly Readonly<{
+	}[];
+	readonly tracks?: readonly {
 		readonly id?: unknown;
 		readonly clipIds?: readonly string[];
-	}>[];
+	}[];
 }
 
 export interface SelectionEffectResult {

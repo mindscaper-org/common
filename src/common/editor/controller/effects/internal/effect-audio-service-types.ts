@@ -40,7 +40,7 @@ export interface EffectAudioTrack extends Readonly<Record<string, unknown>> {
 	readonly mute?: boolean;
 	readonly solo?: boolean;
 	readonly envelope?: readonly EngineEnvelopePoint[];
-	readonly spectrogram?: Readonly<{ readonly windowSize?: number }>;
+	readonly spectrogram?: { readonly windowSize?: number };
 }
 
 export interface EffectAudioClip extends EngineClip {
@@ -58,7 +58,7 @@ export interface EffectAudioProject extends Readonly<Record<string, unknown>> {
 	readonly clips: readonly EffectAudioClip[];
 	readonly sources: readonly ProjectVisualSource[];
 	readonly selection?: EffectSelection | null;
-	readonly master: Readonly<{ readonly gain?: number; readonly mute?: boolean; readonly effects: readonly EffectAudioEffect[] }>;
+	readonly master: { readonly gain?: number; readonly mute?: boolean; readonly effects: readonly EffectAudioEffect[] };
 	readonly mixer: NonNullable<EngineProject['mixer']>;
 }
 

@@ -41,12 +41,12 @@ export interface FramescaperBrowserNativeImageDecodeSessionV1 {
 	close(): void;
 }
 
-export type OpenFramescaperBrowserNativeImageV1 = (request: Readonly<{
+export type OpenFramescaperBrowserNativeImageV1 = (request: {
 	readonly bytes: Uint8Array;
 	readonly format: ReviewedImageFormat;
 	readonly mimeType: string;
 	readonly signal?: AbortSignal;
-}>) => Promise<FramescaperBrowserNativeImageDecodeSessionV1>;
+}) => Promise<FramescaperBrowserNativeImageDecodeSessionV1>;
 
 export interface FramescaperBrowserNativeImageDecodeRequestV1 extends FileSizeWarningOptions {
 	readonly bytes: Uint8Array;

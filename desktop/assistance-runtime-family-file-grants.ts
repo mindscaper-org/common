@@ -183,14 +183,14 @@ export async function authenticateAssistanceRuntimeFamilyDescriptorFilesV1(
 
 export async function inspectFile(
 	path: string,
-	options: Readonly<{
+	options: {
 		readonly minimumBytes: number;
 		readonly maximumBytes: number;
 		readonly expectedSha256: string;
 		readonly expectedIdentity?: CanonicalNativeChildFileIdentity;
 		readonly label: string;
 		readonly signal?: AbortSignal;
-	}>,
+	},
 ): Promise<InspectedFile> {
 	options.signal?.throwIfAborted();
 	if (typeof path !== 'string' || !isAbsolute(path) || resolve(path) !== path

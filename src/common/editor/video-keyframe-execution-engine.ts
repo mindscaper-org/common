@@ -265,9 +265,9 @@ export async function runVideoKeyframeExecution(
 }
 
 type OperationOutcome =
-	| Readonly<{ readonly kind: 'production' }>
-	| Readonly<{ readonly kind: 'execution'; readonly code: 0 }>
-	| Readonly<{ readonly kind: 'failure' }>;
+	| { readonly kind: 'production' }
+	| { readonly kind: 'execution'; readonly code: 0 }
+	| { readonly kind: 'failure' };
 
 function operationFailure(primary: unknown, cleanupFailures: readonly unknown[]): unknown {
 	if (cleanupFailures.length === 0) return primary;

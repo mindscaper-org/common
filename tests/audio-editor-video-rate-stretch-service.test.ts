@@ -210,7 +210,7 @@ function createHarness(options: Readonly<{ blocked?: boolean; oneFrame?: boolean
 			events.push(`commit:${command.type}`);
 			return command;
 		},
-		reportResult: (plan: Readonly<{ readonly kind: string }>) => (
+		reportResult: (plan: { readonly kind: string }) => (
 			events.push(`report:${plan.kind}`)
 		),
 	});

@@ -40,7 +40,7 @@ export interface AssistanceTtsScriptBodyV1 {
 	readonly modelId: string;
 	readonly modelVersion: string;
 	readonly artifactSha256s: readonly string[];
-	readonly recipe: Readonly<{ readonly id: string; readonly version: number }>;
+	readonly recipe: { readonly id: string; readonly version: number };
 }
 
 export interface AssistanceTtsScriptBodyPublicationRequestV1 {
@@ -49,18 +49,18 @@ export interface AssistanceTtsScriptBodyPublicationRequestV1 {
 	readonly language: string;
 	readonly voiceId: string;
 	readonly speed: number;
-	readonly source: Readonly<{
+	readonly source: {
 		readonly sourceId: string;
 		readonly sourceSha256: string;
 		readonly sourceStartFrame: number;
 		readonly sourceEndFrame: number;
-	}>;
-	readonly model: Readonly<{
+	};
+	readonly model: {
 		readonly modelId: string;
 		readonly modelVersion: string;
 		readonly artifactSha256s: readonly string[];
-	}>;
-	readonly recipe: Readonly<{ readonly id: string; readonly version: number }>;
+	};
+	readonly recipe: { readonly id: string; readonly version: number };
 }
 
 export interface AssistanceTtsScriptBodyPublicationV1 {

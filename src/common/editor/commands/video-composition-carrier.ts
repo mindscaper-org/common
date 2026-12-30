@@ -16,7 +16,7 @@ const NO_COMPOSITION = Object.freeze({});
 export function cloneVideoCompositionCarrierFields(
 	value: unknown,
 	name = 'video clip',
-): Readonly<{ readonly videoComposition?: VideoClipComposition }> {
+): { readonly videoComposition?: VideoClipComposition } {
 	const composition = optionalComposition(value, name);
 	return composition === undefined
 		? NO_COMPOSITION

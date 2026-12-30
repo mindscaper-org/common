@@ -33,10 +33,10 @@ export interface LocalAssistanceDecodedVideoFrame {
 }
 
 export interface LocalAssistanceSelectedVideoFrameDecoder {
-	capture(request: Readonly<{
+	capture(request: {
 		readonly timestampSeconds: number;
 		readonly signal: AbortSignal;
-	}>): PromiseLike<LocalAssistanceDecodedVideoFrame> | LocalAssistanceDecodedVideoFrame;
+	}): PromiseLike<LocalAssistanceDecodedVideoFrame> | LocalAssistanceDecodedVideoFrame;
 	dispose(): PromiseLike<void> | void;
 }
 
@@ -58,11 +58,11 @@ export interface LocalAssistanceSelectedVideoVisualFramePackRequest
 export interface LocalAssistanceSelectedVideoFramePackOptions {
 	readonly createDecoder?: (
 		body: Blob,
-		options: Readonly<{
+		options: {
 			readonly signal: AbortSignal;
 			readonly width: number;
 			readonly height: number;
-		}>,
+		},
 	) => PromiseLike<LocalAssistanceSelectedVideoFrameDecoder>
 		| LocalAssistanceSelectedVideoFrameDecoder;
 	readonly framesPerPack?: number;
@@ -239,11 +239,11 @@ async function openDecoder(
 
 async function defaultDecoder(
 	body: Blob,
-	options: Readonly<{
+	options: {
 		readonly signal: AbortSignal;
 		readonly width: number;
 		readonly height: number;
-	}>,
+	},
 	sourceIndex: VideoTimingIndex | undefined,
 ): Promise<LocalAssistanceSelectedVideoFrameDecoder> {
 	const media = await import('../../../../video-media.js');
@@ -251,11 +251,11 @@ async function defaultDecoder(
 	const view = sourceIndex && await qualifiedPictureView(body, sourceIndex, options.signal);
 	const extractor = await media.createAudioEditorVideoFrameExtractor(view?.blob ?? body,
 		view ? { ...options, timing: sourceIndex, compositorTimeOffset: linuxWebKitCompositorOffset(view.compositionShiftSeconds) } : options) as Readonly<{
-		capturePixels(timestamp: number, options: Readonly<Record<string, unknown>>): Promise<Readonly<{
+		capturePixels(timestamp: number, options: Readonly<Record<string, unknown>>): Promise<{
 			readonly width: number;
 			readonly height: number;
 			readonly pixels: Uint8Array;
-		}>>;
+		}>;
 		dispose(): void;
 	}>;
 	return Object.freeze({

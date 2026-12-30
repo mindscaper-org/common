@@ -101,9 +101,9 @@ test('restart recovery accepts an already exact target but refuses stale base au
 	assert.equal(stale.synchronized.length, 0);
 });
 
-function publicationFixture(options: Readonly<{
+function publicationFixture(options: {
 	readonly applyProjectCommand?: typeof applyDefaultTakeCycleProjectCommand;
-}> = {}) {
+} = {}) {
 	const base = createAudioEditorProjectV17({
 		id: 'project-cycle', title: 'Cycle', now: NOW,
 		tracks: [createAudioTrack({ id: 'track-a', name: 'Vocal', clipIds: [] })],

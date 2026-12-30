@@ -25,7 +25,7 @@ import { resolveTakeCycleGroupId } from './take-cycle-group-id.ts';
 interface TakeCycleAppState {
 	history: TakeCyclePublicationHistory | null;
 	saveState: string;
-	readonly recordingRouting: Readonly<{ readonly routes: Readonly<Record<string, RecordingRoute>> }>;
+	readonly recordingRouting: { readonly routes: Readonly<Record<string, RecordingRoute>> };
 	readonly monitoring: boolean;
 	readonly recordingInputGain: number;
 }
@@ -35,7 +35,7 @@ interface TakeCycleAppStore {
 	readonly sourceRepository?: SourceRepository;
 	readonly rawPcmSpoolRepository?: RawPcmSpoolRepository;
 	readonly takeCycleRecoveryEnvelopeRepository?: TakeCycleRecoveryEnvelopeRepository;
-	loadProject?(projectId: string, options?: Readonly<{ readonly signal?: AbortSignal }>): Promise<ProjectDocument | null>;
+	loadProject?(projectId: string, options?: { readonly signal?: AbortSignal }): Promise<ProjectDocument | null>;
 	saveProjectIfCurrentWithWriteFence?(
 		expected: ProjectDocument, project: ProjectDocument, writeFence: string,
 	): Promise<ProjectDocument | null>;

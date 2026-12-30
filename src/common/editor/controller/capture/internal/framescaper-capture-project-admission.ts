@@ -16,7 +16,7 @@ export interface FramescaperCaptureAppProject extends Record<string, unknown> {
 	readonly primarySequenceId: string;
 	readonly sequences: readonly (Readonly<Record<string, unknown>> & {
 		readonly id: string;
-		readonly rate: Readonly<{ readonly num: number; readonly den: number }>;
+		readonly rate: { readonly num: number; readonly den: number };
 		readonly trackIds: readonly string[];
 	})[];
 }

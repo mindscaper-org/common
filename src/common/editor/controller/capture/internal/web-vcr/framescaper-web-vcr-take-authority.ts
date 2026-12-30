@@ -53,7 +53,7 @@ export function createFramescaperWebVcrRecordingToken(
 
 export function freezeFramescaperWebVcrTake(
 	host: Readonly<WebVcrSnapshot>,
-	reference: Readonly<{ readonly sessionId: string; readonly generation: number }>,
+	reference: { readonly sessionId: string; readonly generation: number },
 ): Readonly<FramescaperWebVcrFrozenTake> {
 	const mapped = mapWebVcrCropToEvenFramePixels(host.crop, host.captureSurface);
 	return Object.freeze({

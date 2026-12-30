@@ -155,10 +155,10 @@ export function reviewAssistanceSemanticDerivativeBundleV1(
 	return reviewed;
 }
 
-function reviewParts(value: Readonly<Record<string, unknown>> & Readonly<{
+function reviewParts(value: Readonly<Record<string, unknown>> & {
 	readonly matrixBytes: Uint8Array;
 	readonly matrix: ReviewedAssistanceEmbeddingMatrixV1;
-}>): ReviewedAssistanceSemanticDerivativeBundleV1 {
+}): ReviewedAssistanceSemanticDerivativeBundleV1 {
 	if (value.matrixBytes.byteLength > MAXIMUM_MATRIX_BYTES) {
 		throw new RangeError('The semantic derivative embedding matrix exceeds its byte bound.');
 	}

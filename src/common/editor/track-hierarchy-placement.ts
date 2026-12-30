@@ -7,13 +7,13 @@ interface TrackHierarchyNode {
 }
 
 interface TrackHierarchyProject {
-	readonly tracks?: readonly Readonly<{ readonly id: string }>[];
+	readonly tracks?: readonly { readonly id: string }[];
 	readonly trackFolders?: readonly unknown[];
 	readonly primarySequenceId?: string;
-	readonly sequences?: readonly Readonly<{
+	readonly sequences?: readonly {
 		readonly id: string;
 		readonly trackNodes: readonly TrackHierarchyNode[];
-	}>[];
+	}[];
 }
 
 /** Capture a track's sequence and child-relative position for derived tracks. */

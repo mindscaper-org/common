@@ -10,11 +10,11 @@ import type { OpenLabelProject } from '../../controller/edit/edit-composition.ts
 import AudioEditorDialogShell from '../AudioEditorDialogShell.tsx';
 
 interface CueImportController {
-	readonly actions: Readonly<{ readonly project?: Readonly<{
+	readonly actions: { readonly project?: Readonly<{
 		importCueProgram?(program: SelectedCueProgram, destination: CueImportDestination): unknown;
 	}>; readonly labels: Readonly<{
 		importCueFile(file: File, destination: CueImportDestination, openProject?: OpenLabelProject): unknown;
-	}> }>;
+	}> };
 }
 
 interface PendingCueImport {

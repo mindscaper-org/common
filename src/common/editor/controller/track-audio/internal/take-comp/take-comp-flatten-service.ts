@@ -43,7 +43,7 @@ export interface TakeCompFlattenServiceDependencies {
 	): Promise<AudioBufferLike>;
 	renderPublication?(
 		preparation: PreparedTakeCompFlatten,
-		context: Readonly<{ readonly project: TakeCompProject; readonly signal: AbortSignal }>,
+		context: { readonly project: TakeCompProject; readonly signal: AbortSignal },
 	): Promise<TakeCompFlattenPublication>;
 	setStatus?(message: string, state?: string, localization?: import('../../../../../i18n/presentation-message.ts').LocalizedPresentationMessage): void;
 }

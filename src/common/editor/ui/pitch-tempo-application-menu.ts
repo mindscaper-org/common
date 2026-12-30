@@ -4,7 +4,7 @@ import { createAudioWarpApplicationMenuItems } from './audio-warp-application-me
 
 export interface PitchTempoApplicationMenuInput {
 	readonly productId: string;
-	readonly capabilities: Readonly<{ readonly audioWarp?: unknown }>;
+	readonly capabilities: { readonly audioWarp?: unknown };
 	readonly project: unknown;
 	readonly selectedClipId: string | null;
 	readonly selectedAudioTrack: unknown;

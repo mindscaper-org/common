@@ -23,13 +23,13 @@ export async function restoreStoreProjectSnapshot(
 	store: SnapshotStore,
 	repository: ProjectRepositoryPort,
 	projectId: string,
-	snapshot: Readonly<{
+	snapshot: {
 		readonly current: Readonly<{ readonly id: string;[field: string]: unknown }> | null;
-		readonly revisions: readonly Readonly<{
+		readonly revisions: readonly {
 			readonly revision: number;
 			readonly project: Readonly<{ readonly id: string;[field: string]: unknown }>;
-		}>[];
-	}>,
+		}[];
+	},
 ) {
 	if (typeof repository.restore !== 'function') {
 		await store.deleteProject(projectId);
@@ -45,13 +45,13 @@ export function restoreStoreProjectSnapshotIfCurrent(
 	repository: ProjectRepositoryPort,
 	projectId: string,
 	expected: Readonly<{ readonly id: string;[field: string]: unknown }>,
-	snapshot: Readonly<{
+	snapshot: {
 		readonly current: Readonly<{ readonly id: string;[field: string]: unknown }> | null;
-		readonly revisions: readonly Readonly<{
+		readonly revisions: readonly {
 			readonly revision: number;
 			readonly project: Readonly<{ readonly id: string;[field: string]: unknown }>;
-		}>[];
-	}>,
+		}[];
+	},
 ): Promise<boolean> {
 	if (typeof repository.restoreIfCurrent !== 'function') {
 		throw new Error('Exact-current project snapshot restore is unavailable.');

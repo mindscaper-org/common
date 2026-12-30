@@ -358,7 +358,7 @@ function preparedTarget(
 function offlinePlan(format: DirectCompressedFormat, options: Readonly<Record<string, unknown>>) {
 	return createExportPlan(projectFixture(), {
 		format, includeTail: false, livePcmBytes: 0, date: '2026-08-02', ...options,
-	}) as ReturnType<typeof createExportPlan> & Readonly<{
+	}) as ReturnType<typeof createExportPlan> & {
 		readonly encoding: Readonly<Record<string, unknown>> & {
 			readonly channelMapping: unknown;
 			readonly extension: string;
@@ -367,7 +367,7 @@ function offlinePlan(format: DirectCompressedFormat, options: Readonly<Record<st
 		readonly format: DirectCompressedFormat;
 		readonly mimeType: string;
 		readonly outputs: readonly [{ readonly fileName: string }];
-	}>;
+	};
 }
 
 function renderedChannels(channelCount: number, frameCount: number): readonly Float32Array[] {

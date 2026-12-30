@@ -5,11 +5,11 @@ import { isNonArrayObject } from '../foundation/non-array-object.ts';
 
 export interface EditorProjectFeatureCapabilityProfileDefinition {
 	readonly owner: string;
-	readonly registrations: readonly Readonly<{
+	readonly registrations: readonly {
 		readonly key: string;
 		readonly featureId: string;
 		readonly available: boolean;
-	}>[];
+	}[];
 }
 
 declare const editorProjectFeatureCapabilityProfileIdentity: unique symbol;

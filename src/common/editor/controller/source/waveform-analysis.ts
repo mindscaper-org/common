@@ -387,7 +387,7 @@ export function generateWaveformPeaksFallback(channels: Float32Array[]): Wavefor
 
 export function waveformPeaksHaveRms(
 	peaks: unknown,
-	source: Readonly<{ readonly frameCount?: unknown; readonly channelCount?: unknown }> | null = null,
+	source: { readonly frameCount?: unknown; readonly channelCount?: unknown } | null = null,
 ) {
 	if (!peaks || typeof peaks !== 'object'
 		|| !('version' in peaks) || peaks.version !== WAVEFORM_PEAKS_VERSION
@@ -438,7 +438,7 @@ function previousPeakBlockSize(value: unknown) {
 		: 0;
 }
 
-function hasArrayLikeLength(value: unknown): value is Readonly<{ readonly length: number }> {
+function hasArrayLikeLength(value: unknown): value is { readonly length: number } {
 	return isObjectValue(value)
 		&& 'length' in value && typeof value.length === 'number'
 		&& Number.isSafeInteger(value.length) && value.length >= 0;

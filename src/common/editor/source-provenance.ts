@@ -72,11 +72,11 @@ export interface FreesoundSourceOriginV1 {
 	readonly soundUrl: string;
 	readonly creator: string;
 	readonly creatorUrl: string;
-	readonly license: Readonly<{
+	readonly license: {
 		readonly family: FreesoundLicenseFamily;
 		readonly name: string;
 		readonly url: string;
-	}>;
+	};
 	readonly importedVariant: 'preview-hq-ogg' | 'original';
 	readonly originalFileName?: string;
 	readonly mimeType?: string;

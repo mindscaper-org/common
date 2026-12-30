@@ -34,27 +34,27 @@ export interface AssistanceSemanticQueryExecutorRequestV1 {
 	readonly signal: AbortSignal;
 }
 
-export type AssistanceSemanticQueryExecutorResultV1 = Readonly<{
+export type AssistanceSemanticQueryExecutorResultV1 = {
 	readonly queryResultVersion: typeof ASSISTANCE_SEMANTIC_QUERY_RESULT_VERSION;
 	readonly outcome: 'completed';
 	readonly provider: AssistanceSemanticQueryProviderV1;
 	readonly embedding: readonly number[];
-}> | Readonly<{
+} | {
 	readonly queryResultVersion: typeof ASSISTANCE_SEMANTIC_QUERY_RESULT_VERSION;
 	readonly outcome: 'unavailable';
 	readonly reason: 'model-unavailable' | 'runtime-unavailable';
-}>;
+};
 
 export interface AssistanceSemanticQueryExecutorV1 {
 	embed(request: AssistanceSemanticQueryExecutorRequestV1):
 		Promise<AssistanceSemanticQueryExecutorResultV1>;
 }
 
-export function createAssistanceSemanticQueryExecutorV1(options: Readonly<{
+export function createAssistanceSemanticQueryExecutorV1(options: {
 	readonly registry: AssistanceStagingRegistry;
 	readonly models: AssistanceRuntimeFamilyModelService;
 	readonly runtime: AssistanceRuntimeFamilyOperationAdapter;
-}>): AssistanceSemanticQueryExecutorV1 {
+}): AssistanceSemanticQueryExecutorV1 {
 	if (!options || !options.registry || typeof options.registry.createJob !== 'function'
 		|| !options.models || typeof options.models.status !== 'function'
 		|| typeof options.models.listInstalled !== 'function'

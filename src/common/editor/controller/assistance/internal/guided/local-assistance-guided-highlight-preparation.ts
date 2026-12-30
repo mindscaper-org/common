@@ -51,12 +51,12 @@ interface InventorySource {
 }
 
 interface PreparedSelectedMediaPort {
-	(request: Readonly<{
+	(request: {
 		readonly sourceId: string;
 		readonly operation: 'audio-tagging' | 'shot-detection';
 		readonly shotDetectionMode?: 'fast';
 		readonly signal?: AbortSignal;
-	}>): Promise<unknown>;
+	}): Promise<unknown>;
 }
 
 export interface LocalAssistanceGuidedHighlightPreparationRequestV1 {

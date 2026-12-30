@@ -47,7 +47,7 @@ interface MockStream {
 }
 
 interface CreatedRecorder extends Pick<RecordingControllerFactoryOptions, 'stream' | 'channelCount' | 'onChunk'> {
-	startOptions?: Readonly<{ readonly startFrame?: number; readonly stopFrame?: number }>;
+	startOptions?: { readonly startFrame?: number; readonly stopFrame?: number };
 	confirmedStarts?: number;
 }
 
@@ -89,11 +89,11 @@ test('controller exposes disabled canonical policy and rolls back rejected durab
 		const rolledBack = controller.getSnapshot().recordingInputs.soundActivation;
 		assert.equal(rolledBack.preferences.thresholdDb, -40);
 		assert.equal(rolledBack.preferenceMutationBlocked, false);
-		const mirrored = await store.loadSetting('audio-editor-preferences-v1', null) as Readonly<{
-			readonly recording: Readonly<{
-				readonly soundActivation: Readonly<{ readonly thresholdDb: number }>;
-			}>;
-		}> | null;
+		const mirrored = await store.loadSetting('audio-editor-preferences-v1', null) as {
+			readonly recording: {
+				readonly soundActivation: { readonly thresholdDb: number };
+			};
+		} | null;
 		assert.equal(mirrored?.recording.soundActivation.thresholdDb, -40);
 	} finally {
 		await controller.dispose();
@@ -352,7 +352,7 @@ function createRecordingControllerFactory(created: CreatedRecorder[]) {
 		};
 		return {
 			get state() { return state; },
-			start(options: Readonly<{ readonly startFrame?: number; readonly stopFrame?: number }> = {}) {
+			start(options: { readonly startFrame?: number; readonly stopFrame?: number } = {}) {
 				recordStart(options);
 			},
 			async startConfirmed(options: Readonly<{ startFrame: number; stopFrame?: number }>) {

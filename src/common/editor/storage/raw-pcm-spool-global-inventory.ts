@@ -12,11 +12,11 @@ export const RAW_PCM_SPOOL_GLOBAL_INVENTORY_KEY = 'raw-pcm-spool-global-inventor
 
 export interface RawPcmSpoolGlobalInventory {
 	readonly version: 1;
-	readonly entries: readonly Readonly<{
+	readonly entries: readonly {
 		readonly projectId: string;
 		readonly spoolId: string;
 		readonly spoolToken: string;
-	}>[];
+	}[];
 }
 
 export function normalizeRawPcmSpoolGlobalInventory(value: unknown): RawPcmSpoolGlobalInventory {

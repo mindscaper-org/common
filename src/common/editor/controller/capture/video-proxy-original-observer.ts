@@ -57,7 +57,7 @@ export interface VideoProxyOriginalStore {
 		projectId: string,
 		source: VideoProxyOriginalSource,
 		options?: Readonly<{ signal?: AbortSignal }>,
-	): Promise<Readonly<{ readonly blob: Blob; readonly binding: unknown }> | null>;
+	): Promise<{ readonly blob: Blob; readonly binding: unknown } | null>;
 }
 
 export interface VideoProxyOriginalObserverDependencies {

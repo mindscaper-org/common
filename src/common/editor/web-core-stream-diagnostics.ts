@@ -17,7 +17,7 @@ export function recordWebCoreStreamPlayback(streamedClipCount: number) {
 }
 
 /** Add only worklet-reported missing frames; ordinary silence never enters this count. */
-export function recordWebCoreStreamUnderrun(details: Readonly<{ readonly frames: number }>) {
+export function recordWebCoreStreamUnderrun(details: { readonly frames: number }) {
 	const frames = details?.frames;
 	if (!Number.isSafeInteger(frames) || frames < 0
 		|| frames > Number.MAX_SAFE_INTEGER - streamUnderrunFrames) {

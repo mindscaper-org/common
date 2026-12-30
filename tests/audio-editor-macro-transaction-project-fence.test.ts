@@ -20,7 +20,7 @@ interface FenceTrack {
 }
 
 interface FenceProject extends MutationProject<FenceTrack> {
-	readonly clips: readonly Readonly<{ readonly id: string }>[];
+	readonly clips: readonly { readonly id: string }[];
 }
 
 interface FenceHistory extends MutationHistory<FenceProject> {

@@ -22,7 +22,7 @@ import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts'
 import { isSafeIntegerInRange } from '../../../../../foundation/safe-integer-range.ts';
 
 type Data = Readonly<Record<string, unknown>>;
-type Rate = Readonly<{ readonly num: number; readonly den: number }>;
+type Rate = { readonly num: number; readonly den: number };
 type Awaitable<Value> = Value | PromiseLike<Value>;
 
 export interface LocalAssistanceKeyedVideoInspection {

@@ -120,11 +120,11 @@ test('preserved bounded reads propagate open, inspection, and close failures', a
 	}), (error) => error === closeFailure);
 });
 
-function fakeHandle(options: Readonly<{
+function fakeHandle(options: {
 	readonly declaredSize: number;
 	readonly restatedSize?: number;
 	readonly chunks: readonly Uint8Array[];
-}>): BoundedRegularFileHandle & { closed: boolean } {
+}): BoundedRegularFileHandle & { closed: boolean } {
 	let index = 0;
 	let statCount = 0;
 	return {

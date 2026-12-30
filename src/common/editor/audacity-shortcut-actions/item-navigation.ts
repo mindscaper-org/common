@@ -37,16 +37,16 @@ interface ItemNavigationSnapshot {
 	readonly project?: ControllerProject | null;
 	readonly selectedClipId?: string | null;
 	readonly selectedTrackId?: string | null;
-	readonly timeline?: Readonly<{ readonly pixelsPerSecond?: unknown }>;
+	readonly timeline?: { readonly pixelsPerSecond?: unknown };
 	readonly trackFolders?: Parameters<typeof visibleNavigationTracks>[1];
 }
 
 interface ItemNavigationController {
 	getSnapshot(): ItemNavigationSnapshot;
-	getTelemetrySnapshot?(): Readonly<{
+	getTelemetrySnapshot?(): {
 		readonly positionFrame?: unknown;
 		readonly transportState?: unknown;
-	}> | null;
+	} | null;
 	readonly actions: {
 		readonly clip: {
 			move(clipId: string, trackId: string, timelineStartFrame: number, options?: Readonly<{ preserveTime: true }>): unknown;

@@ -51,7 +51,7 @@ const JOB_ID = /^[a-f0-9]{40}$/u;
 const MODEL_ID = /^[a-z\d](?:[a-z\d.-]{0,62}[a-z\d])?$/u;
 
 export interface LocalAssistanceTranscriptAcceptanceAuthority {
-	readonly project: Readonly<{
+	readonly project: {
 		readonly id: string;
 		readonly schemaFamily: AssistanceSelectionFence['schemaFamily'];
 		readonly schemaVersion: number;
@@ -59,7 +59,7 @@ export interface LocalAssistanceTranscriptAcceptanceAuthority {
 		readonly sampleRate: number;
 		readonly assistanceAssets?: readonly unknown[];
 		readonly tracks: readonly Readonly<Record<string, unknown>>[];
-	}>;
+	};
 	readonly startFrame: number;
 	readonly endFrame: number;
 	readonly sourceStartFrame: number;
@@ -84,10 +84,10 @@ export interface LocalAssistanceTranscriptAcceptance {
 interface NormalizedAcceptanceRequest {
 	readonly sourceId: string;
 	readonly fence: AssistanceSelectionFence;
-	readonly model: Readonly<{
+	readonly model: {
 		readonly modelId: string;
 		readonly artifactSha256s: readonly string[];
-	}>;
+	};
 	readonly review: AssistanceSpeechRecognitionReviewV1;
 }
 

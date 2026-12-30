@@ -3,7 +3,7 @@
 import type { MacroTransactionMetadata } from '../../effects/macro-transaction-metadata.ts';
 
 /** Completed operations describe history; they are never replayed as commands. */
-export type HistoryOperationMetadata = MacroTransactionMetadata | Readonly<{
+export type HistoryOperationMetadata = MacroTransactionMetadata | {
 	readonly type: 'nyquist/run';
 	readonly name: string;
-}>;
+};

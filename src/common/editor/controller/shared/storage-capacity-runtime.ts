@@ -13,10 +13,10 @@ interface StorageCapacityStore {
 	requestPersistentStorage?(): Promise<boolean>;
 	supportsPersistentStorage?(): boolean;
 	cleanupTemporaryAssets?(): Promise<unknown>;
-	trimVideoDerivativeCache?(limits: Readonly<{
+	trimVideoDerivativeCache?(limits: {
 		readonly maximumBytes: number;
 		readonly maximumEntries: number;
-	}>): Promise<Readonly<StorageDerivativeCleanupReport>>;
+	}): Promise<Readonly<StorageDerivativeCleanupReport>>;
 	getStatus?(): Readonly<{ backend?: string }>;
 }
 

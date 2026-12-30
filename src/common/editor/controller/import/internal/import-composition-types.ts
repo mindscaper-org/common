@@ -25,9 +25,9 @@ import type { VideoSourceReprobeDependencies } from '../../clip-video/video-sour
 import type { generateStoredWaveformPeaks, generateWaveformPeaks } from '../../source/waveform-analysis.ts';
 
 export type ImportCompositionProject = ReturnType<ProjectBinServiceDependencies['getProject']>
-	& RiffAnnotationImportProject & Readonly<{
+	& RiffAnnotationImportProject & {
 	readonly sequences: readonly ProjectHierarchySequence[];
-}>;
+};
 
 export type ImportCompositionState = {
 	readOnly?: boolean;
@@ -47,7 +47,7 @@ export type ImportCompositionCopy =
 	& Parameters<typeof bufferFromChannels>[3]
 	& Parameters<typeof generateWaveformPeaks>[1]
 	& Parameters<typeof createLinkedPcmImporter>[0]['copy']
-	& Readonly<{
+	& {
 		readonly audioTrackNotFound: string;
 		readonly aupImported: string;
 		readonly aupImporting: string;
@@ -63,7 +63,7 @@ export type ImportCompositionCopy =
 		readonly timelineFramesFinite: string;
 		readonly track: string;
 		readonly videoAudioDecodeFailed: string;
-	}>;
+	};
 
 /** Everything the bin and the import paths write to or read from the store. */
 export type ImportCompositionStore =

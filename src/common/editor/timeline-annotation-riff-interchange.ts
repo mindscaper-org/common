@@ -33,7 +33,7 @@ type CueClock = ReturnType<typeof createRiffCueDeliveryClock>;
 export type RiffMarkerExportSource = TimelineAnnotationInterchangeReport['source'];
 
 export interface RiffAnnotationExportOptions {
-	readonly range: Readonly<{ readonly startFrame: number; readonly endFrame: number }>;
+	readonly range: { readonly startFrame: number; readonly endFrame: number };
 	readonly outputSampleRate: number;
 	readonly markerSource?: RiffMarkerExportSource;
 	readonly markerTrackId?: string;

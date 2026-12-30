@@ -76,7 +76,7 @@ export function normalizeTimedRecordingStart(value: unknown) {
 
 export function timedRecordingStopFrame(
 	startFrame: number,
-	options: Readonly<{ readonly timedStartTimeMs?: number; readonly timedEndTimeMs?: number }>,
+	options: { readonly timedStartTimeMs?: number; readonly timedEndTimeMs?: number },
 	sampleRate: number,
 ): number | undefined {
 	const startTimeMs = Number(options.timedStartTimeMs);

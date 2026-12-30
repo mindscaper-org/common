@@ -21,8 +21,8 @@ import { isNonEmptyArray } from '../../foundation/array-admission.ts';
  */
 
 interface FolderedTrackProject extends Record<PropertyKey, unknown> {
-	trackFolders?: readonly Readonly<{ readonly id?: unknown }>[];
-	tracks: readonly Readonly<{ readonly id?: unknown; readonly laneGroupId?: unknown }>[];
+	trackFolders?: readonly { readonly id?: unknown }[];
+	tracks: readonly { readonly id?: unknown; readonly laneGroupId?: unknown }[];
 	sequences: MutableHierarchySequenceV12[];
 	primarySequenceId?: unknown;
 }
@@ -163,7 +163,7 @@ function directChildrenBefore(
 	nodes: readonly MutableTrackNodeV12[],
 	parentFolderId: string | null,
 	boundary: number,
-	excluded?: Readonly<{ readonly start: number; readonly end: number }>,
+	excluded?: { readonly start: number; readonly end: number },
 ) {
 	let count = 0;
 	for (let index = 0; index < boundary && index < nodes.length; index += 1) {

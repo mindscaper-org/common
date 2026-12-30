@@ -209,14 +209,14 @@ interface Setters {
 	readonly setFreezeDuration: (value: number) => void;
 }
 
-function AuthoringFields(props: Readonly<{
+function AuthoringFields(props: {
 	readonly text: Readonly<{ [Key in keyof typeof SELECTED_VISUAL_AUTHORING_COPY]: string }>;
 	readonly surface: FramescaperSelectedVisualAuthoringSurface;
 	readonly model: Model; readonly blocked: boolean; readonly values: Values;
 	readonly frameRate: number;
 	readonly sampleRate: number;
 	readonly setters: Setters; readonly onPerform: (operation: string) => void;
-}>) {
+}) {
 	if (props.surface === 'video-transition' || props.surface === 'video-transition-dissolve') {
 		return <DissolveFields {...props} />;
 	}

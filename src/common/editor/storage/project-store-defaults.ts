@@ -16,12 +16,12 @@ interface ProjectDuplicationStore<Result> {
 			loadProject(projectId: string): Promise<unknown>;
 			listProjects(): Promise<unknown>;
 			createProjectIfAbsent(project: unknown): Promise<unknown>;
-		}>, request: Readonly<{
+		}>, request: {
 			readonly sourceProjectId: string;
 			readonly copyProjectId: string;
 			readonly title: unknown;
 			readonly timestamp: string;
-		}>): Promise<Result>;
+		}): Promise<Result>;
 	}>;
 	readonly projectRepository: Readonly<Record<string, unknown>>;
 	loadProject(projectId: string): Promise<unknown>;

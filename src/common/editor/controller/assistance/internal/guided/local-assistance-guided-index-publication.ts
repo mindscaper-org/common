@@ -51,11 +51,11 @@ export interface LocalAssistanceGuidedIndexPublicationRequest {
 	readonly project?: unknown;
 	readonly review: LocalAssistanceGuidedReviewedResult;
 	readonly selectedChoiceIds: readonly string[];
-	readonly readOutput: (request: Readonly<{
+	readonly readOutput: (request: {
 		readonly jobId: string;
 		readonly workflowId: 'index-transcript' | 'index-video';
 		readonly claim: AssistanceWorkflowOutputClaimV1;
-	}>) => Promise<Blob>;
+	}) => Promise<Blob>;
 	readonly repository: Pick<AssistanceDerivativeRepositoryPort, 'saveBatch'>;
 	readonly resolveCurrentFence: (
 		workflow: AssistanceWorkflowV1,
@@ -64,12 +64,12 @@ export interface LocalAssistanceGuidedIndexPublicationRequest {
 	readonly signal?: AbortSignal;
 }
 
-export type LocalAssistanceGuidedIndexPublicationOutcome = Readonly<{
+export type LocalAssistanceGuidedIndexPublicationOutcome = {
 	readonly outcome: 'not-selected';
-}> | Readonly<{
+} | {
 	readonly outcome: 'published';
 	readonly record: AssistanceDerivativeRecordV1;
-}>;
+};
 
 export async function publishLocalAssistanceGuidedIndex(
 	request: LocalAssistanceGuidedIndexPublicationRequest,

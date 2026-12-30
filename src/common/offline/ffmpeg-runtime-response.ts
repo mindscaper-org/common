@@ -5,13 +5,13 @@ import { bytesToHex } from '@noble/hashes/utils.js';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 
 /** Read a bounded response while keeping the verified bytes independent of its stream. */
-export async function readBoundedResponse(response: Response, options: Readonly<{
+export async function readBoundedResponse(response: Response, options: {
 	readonly expectedBytes?: number;
 	readonly expectedSha256?: string;
 	readonly label: string;
 	readonly maximumBytes: number;
 	readonly signal?: AbortSignal;
-}>): Promise<Uint8Array> {
+}): Promise<Uint8Array> {
 	try {
 		const declaredLength = response.headers.get('content-length');
 		if (declaredLength !== null && !hasEncodedWireRepresentation(response)) {

@@ -14,11 +14,11 @@ export interface VideoPreviewFreezeCompositor {
 }
 
 /** A permanent programme still must not inherit the panel's viewing resolution. */
-export function captureVideoPreviewProgramFreezeFrame(input: Readonly<{
+export function captureVideoPreviewProgramFreezeFrame(input: {
 	readonly compositor: VideoPreviewFreezeCompositor;
 	readonly layers: readonly unknown[];
 	readonly options: Readonly<Record<string, unknown>>;
-}>): VideoPreviewFreezeFrame {
+}): VideoPreviewFreezeFrame {
 	const width: number = exactVideoPreviewRenderDimension(input.options.referenceWidth, 'width');
 	const height: number = exactVideoPreviewRenderDimension(input.options.referenceHeight, 'height');
 	// Reuse the exact textures that produced the admitted preview. Uploading an

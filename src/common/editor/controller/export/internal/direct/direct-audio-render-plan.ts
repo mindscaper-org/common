@@ -240,10 +240,10 @@ function canonicalMixOutput(value: unknown): boolean {
 		&& !fileName.includes('\\'));
 }
 
-function canonicalThresholds(value: unknown): value is Readonly<{
+function canonicalThresholds(value: unknown): value is {
 	readonly outputBytes: number;
 	readonly totalBytes: number;
-}> {
+} {
 	const thresholds = recordValue(value);
 	return Boolean(thresholds
 		&& sameKeys(thresholds, ['outputBytes', 'totalBytes'])

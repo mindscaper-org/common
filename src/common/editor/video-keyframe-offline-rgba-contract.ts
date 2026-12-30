@@ -17,19 +17,19 @@
 
 import type { VideoKeyframeExportFrame } from './video-keyframe-export-frame-source.ts';
 
-export type VideoKeyframeOfflineRgbaCompositor = (request: Readonly<{
+export type VideoKeyframeOfflineRgbaCompositor = (request: {
 	readonly frame: VideoKeyframeExportFrame;
 	readonly layers: readonly Readonly<Record<string, unknown>>[];
 	readonly width: number;
 	readonly height: number;
 	readonly rgba: Uint8Array<ArrayBuffer>;
 	readonly signal: AbortSignal;
-}>) => PromiseLike<void> | void;
+}) => PromiseLike<void> | void;
 
-export type VideoKeyframeOfflineRgbaPostprocessor = (request: Readonly<{
+export type VideoKeyframeOfflineRgbaPostprocessor = (request: {
 	readonly frame: VideoKeyframeExportFrame;
 	readonly width: number;
 	readonly height: number;
 	readonly rgba: Uint8Array<ArrayBuffer>;
 	readonly signal: AbortSignal;
-}>) => PromiseLike<void> | void;
+}) => PromiseLike<void> | void;

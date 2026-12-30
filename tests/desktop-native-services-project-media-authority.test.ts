@@ -164,7 +164,7 @@ test('the baseline routes its exact evaluated carrier only through native encode
 	const webRequired = await authority.prepare(record, ROOT);
 	await assert.rejects(
 		webRequired.execute!({ signal: new AbortController().signal, onProgress: () => undefined }),
-		(error: unknown) => (error as Readonly<{ readonly code?: unknown }>).code === 'web-core-required',
+		(error: unknown) => (error as { readonly code?: unknown }).code === 'web-core-required',
 	);
 	assert.deepEqual(requests.map(({ attempt }) => attempt.backend), [
 		NATIVE_MEDIA_CPU_BACKEND, NATIVE_MEDIA_CPU_BACKEND,

@@ -268,7 +268,7 @@ interface Claim {
 	readonly claimId: string;
 	readonly byteLength: number;
 	readonly sha256: string;
-	readonly frameRate: Readonly<{ readonly num: number; readonly den: number }>;
+	readonly frameRate: { readonly num: number; readonly den: number };
 }
 
 interface Fixture {
@@ -282,11 +282,11 @@ interface Fixture {
 }
 
 async function authorityFixture(t: TestContext,
-	options: Readonly<{
+	options: {
 		readonly createMessageChannel?: FramescaperNativeImageSequenceDecodeAuthorityOptions['createMessageChannel'];
 		readonly readProjectBundle?: () => Promise<unknown>;
 		readonly runJob?: (request: NativeMediaHelperPoolJobRequest, ordinal: number) => Promise<unknown>;
-	}> = {},
+	} = {},
 ): Promise<Fixture> {
 	const directory = await createTestTempDirectory(t, 'framescaper-sequence-decode-');
 	const root = join(directory, 'authority');

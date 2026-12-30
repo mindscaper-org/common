@@ -55,7 +55,7 @@ export function createUnifiedExactLinearPremultipliedFrameV13(
 }
 
 /** Place one straight-alpha linear source with deterministic affine bilinear sampling. */
-export function placeUnifiedExactLinearRgbaFrameV13(request: Readonly<{
+export function placeUnifiedExactLinearRgbaFrameV13(request: {
 	readonly frame: UnifiedExactRenderRgbaFrameV13 | UnifiedExactLinearSourceFrame;
 	readonly displayWidth: number;
 	readonly displayHeight: number;
@@ -65,7 +65,7 @@ export function placeUnifiedExactLinearRgbaFrameV13(request: Readonly<{
 	readonly intervalProgress?: number;
 	readonly opacity?: number;
 	readonly mask?: Uint8Array<ArrayBuffer>;
-}>): UnifiedExactLinearPremultipliedFrameV13 {
+}): UnifiedExactLinearPremultipliedFrameV13 {
 	const source = rgbaFrame(request?.frame, 'linear placed source');
 	const displayWidth = dimension(request?.displayWidth, 'linear source display width');
 	const displayHeight = dimension(request?.displayHeight, 'linear source display height');

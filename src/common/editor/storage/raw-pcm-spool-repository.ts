@@ -476,11 +476,11 @@ export class RawPcmSpoolRepository {
 		return freezeGlobalInventory(entries);
 	}
 
-	async #loadRegistry(projectId: string, recoverAppends = true): Promise<Readonly<{
+	async #loadRegistry(projectId: string, recoverAppends = true): Promise<{
 		readonly exists: boolean;
 		readonly value: unknown;
 		readonly records: readonly RawPcmSpoolRecord[];
-	}>> {
+	}> {
 		const key = registryKey(projectId);
 		for (let attempt = 0; attempt < MAXIMUM_CAS_ATTEMPTS; attempt += 1) {
 			const value = await this.#values.get(key);
@@ -516,11 +516,11 @@ function operationIdentity(record: RawPcmSpoolRecord) {
 	});
 }
 
-function normalizeGeneration(value: unknown, projectId: string): Readonly<{
+function normalizeGeneration(value: unknown, projectId: string): {
 	readonly version: 1;
 	readonly projectId: string;
 	readonly generation: number;
-}> {
+} {
 	const record = dataRecord(value, 'take cycle publication generation');
 	if (record.version !== 1 || record.projectId !== projectId) {
 		throw new Error('Take cycle publication generation ownership changed.');

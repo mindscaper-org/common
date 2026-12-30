@@ -201,12 +201,12 @@ function lane(
 	};
 }
 
-function freezeRecord(digests: Readonly<{
+function freezeRecord(digests: {
 	readonly inputDigestSha256: string;
 	readonly rackDigestSha256: string;
 	readonly automationDigestSha256: string;
 	readonly freshnessDigestSha256: string;
-}>): AudioTrackFreezeV1 {
+}): AudioTrackFreezeV1 {
 	return {
 		schemaVersion: 1,
 		derivedSourceId: 'derived-a',

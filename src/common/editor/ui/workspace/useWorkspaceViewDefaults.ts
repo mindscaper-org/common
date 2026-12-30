@@ -6,12 +6,12 @@ import { workspaceViewDefaults, type WorkspaceViewDefaults } from '../../workspa
 import type { MeterSettings } from '../meter-settings.ts';
 
 export interface WorkspaceViewControllerPort {
-	getSnapshot(): Readonly<{
-		readonly timeline?: Readonly<{ readonly showVerticalRulers?: unknown }> | null;
-	}>;
-	readonly actions: Readonly<{
+	getSnapshot(): {
+		readonly timeline?: { readonly showVerticalRulers?: unknown } | null;
+	};
+	readonly actions: {
 		readonly timeline: Readonly<{ toggleVerticalRulers(): unknown }>;
-	}>;
+	};
 }
 
 type MeterSettingsUpdate = (update: (settings: MeterSettings) => MeterSettings) => void;

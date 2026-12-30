@@ -26,10 +26,10 @@ interface NativeV14QueueRecordBackend {
 	readonly reservations: NativeQueueReservationsV1;
 }
 
-export function createFramescaperNativeV14QueueReservationAuthority(options: Readonly<{
+export function createFramescaperNativeV14QueueReservationAuthority(options: {
 	readonly platform: NativeMediaPlatform;
 	readonly hardwareEncodeEnabled: () => boolean;
-}>): (request: NativeV14QueueReservationRequest) => NativeQueueReservationsV1 {
+}): (request: NativeV14QueueReservationRequest) => NativeQueueReservationsV1 {
 	if (!isNonArrayObject(options)
 		|| !Object.hasOwn(NATIVE_MEDIA_V14_PLATFORM_ACCELERATION, options.platform)
 		|| typeof options.hardwareEncodeEnabled !== 'function') {

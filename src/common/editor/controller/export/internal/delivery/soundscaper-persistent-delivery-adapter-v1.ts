@@ -59,25 +59,25 @@ export interface SoundscaperPersistentDeliveryQueueAdapterOptionsV1<Summary, Eve
 }
 
 export interface SoundscaperPersistentDeliveryQueueAdapterV1<Summary, Event> {
-	enqueue(request: Readonly<{
+	enqueue(request: {
 		readonly description: SoundscaperDeliveryDescriptionV1 | unknown;
 		readonly signal: AbortSignal;
-	}>): Promise<Summary>;
-	list(request: Readonly<{
+	}): Promise<Summary>;
+	list(request: {
 		readonly limit: number;
 		readonly cursor?: string;
 		readonly signal: AbortSignal;
-	}>): Promise<readonly Summary[]>;
-	events(request: Readonly<{ readonly signal: AbortSignal }>): Promise<Event | null>;
-	reorder(request: Readonly<{
+	}): Promise<readonly Summary[]>;
+	events(request: { readonly signal: AbortSignal }): Promise<Event | null>;
+	reorder(request: {
 		readonly jobId: string;
 		readonly position: number;
 		readonly signal: AbortSignal;
-	}>): Promise<void>;
-	pause(request: Readonly<{ readonly jobId: string; readonly signal: AbortSignal }>): Promise<void>;
-	resume(request: Readonly<{ readonly jobId: string; readonly signal: AbortSignal }>): Promise<void>;
-	cancel(request: Readonly<{ readonly jobId: string; readonly signal: AbortSignal }>): Promise<void>;
-	retry(request: Readonly<{ readonly jobId: string; readonly signal: AbortSignal }>): Promise<void>;
+	}): Promise<void>;
+	pause(request: { readonly jobId: string; readonly signal: AbortSignal }): Promise<void>;
+	resume(request: { readonly jobId: string; readonly signal: AbortSignal }): Promise<void>;
+	cancel(request: { readonly jobId: string; readonly signal: AbortSignal }): Promise<void>;
+	retry(request: { readonly jobId: string; readonly signal: AbortSignal }): Promise<void>;
 }
 
 export interface SoundscaperDeliveryRenderExecutionV1 {
@@ -90,24 +90,24 @@ export interface SoundscaperDeliveryRenderJobOptionsV1<Progress> {
 	readonly destination: SoundscaperDeliveryDestinationV1 | unknown;
 	readonly description: SoundscaperDeliveryDescriptionV1 | unknown;
 	readonly signal: AbortSignal;
-	readonly currentAuthority: (request: Readonly<{
+	readonly currentAuthority: (request: {
 		readonly description: SoundscaperDeliveryDescriptionV1;
 		readonly signal: AbortSignal;
-	}>) => PromiseLike<SoundscaperDeliveryCurrentAuthorityV1 | unknown>
+	}) => PromiseLike<SoundscaperDeliveryCurrentAuthorityV1 | unknown>
 		| SoundscaperDeliveryCurrentAuthorityV1 | unknown;
-	readonly acquirePublicationFence: (request: Readonly<{
+	readonly acquirePublicationFence: (request: {
 		readonly description: SoundscaperDeliveryDescriptionV1;
 		readonly result: SoundscaperDeliveryResultV1;
 		readonly destination: SoundscaperDeliveryDestinationV1;
 		readonly signal: AbortSignal;
-	}>) => PromiseLike<SoundscaperDeliveryPublicationFenceV1 | unknown>
+	}) => PromiseLike<SoundscaperDeliveryPublicationFenceV1 | unknown>
 		| SoundscaperDeliveryPublicationFenceV1 | unknown;
-	readonly validateExactResult: (request: Readonly<{
+	readonly validateExactResult: (request: {
 		readonly description: SoundscaperDeliveryDescriptionV1;
 		readonly plan: unknown;
 		readonly result: SoundscaperDeliveryResultV1;
 		readonly signal: AbortSignal;
-	}>) => PromiseLike<void> | void;
+	}) => PromiseLike<void> | void;
 	readonly validateProgress?: (value: unknown) => Progress;
 	readonly onProgress?: (progress: Progress) => PromiseLike<void> | void;
 }

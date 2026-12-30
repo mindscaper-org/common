@@ -77,21 +77,21 @@ export interface ProjectRepositoryPort {
 	deleteSnapshot?(project: ProjectDocument): Promise<boolean>;
 	delete(projectId: string): Promise<void>;
 	/** Replace only document/revision rows with a captured snapshot; see ProjectRepository.restore. */
-	restore?(projectId: string, snapshot: Readonly<{
+	restore?(projectId: string, snapshot: {
 		readonly current: ProjectDocument | null;
-		readonly revisions: readonly Readonly<{
+		readonly revisions: readonly {
 			readonly revision: number;
 			readonly project: ProjectDocument;
-		}>[];
-	}>): Promise<void>;
-	restoreIfCurrent?(projectId: string, expected: ProjectDocument, snapshot: Readonly<{
+		}[];
+	}): Promise<void>;
+	restoreIfCurrent?(projectId: string, expected: ProjectDocument, snapshot: {
 		readonly current: ProjectDocument | null;
 		readonly revisions: readonly ProjectRevision[];
-	}>): Promise<boolean>;
-	restoreIfCurrentAndFenced?(projectId: string, expected: ProjectDocument, snapshot: Readonly<{
+	}): Promise<boolean>;
+	restoreIfCurrentAndFenced?(projectId: string, expected: ProjectDocument, snapshot: {
 		readonly current: ProjectDocument | null;
 		readonly revisions: readonly ProjectRevision[];
-	}>, writeFence: string): Promise<boolean>;
+	}, writeFence: string): Promise<boolean>;
 }
 /** Durable project snapshots and their bounded revision history. */
 export class ProjectRepository implements ProjectRepositoryPort {
@@ -343,17 +343,17 @@ export class ProjectRepository implements ProjectRepositoryPort {
 	 * writes run without publication admission so a quota shortage cannot
 	 * leave the pre-existing project deleted after its delete committed.
 	 */
-	async restore(projectId: string, snapshot: Readonly<{
+	async restore(projectId: string, snapshot: {
 		readonly current: ProjectDocument | null;
 		readonly revisions: readonly ProjectRevision[];
-	}>) {
+	}) {
 		return restoreProjectSnapshot(this.#port, projectId, snapshot);
 	}
 
-	restoreIfCurrent(projectId: string, expected: ProjectDocument, snapshot: Readonly<{
+	restoreIfCurrent(projectId: string, expected: ProjectDocument, snapshot: {
 		readonly current: ProjectDocument | null;
 		readonly revisions: readonly ProjectRevision[];
-	}>) {
+	}) {
 		return restoreProjectSnapshotIfCurrent(this.#port, projectId, expected, snapshot);
 	}
 

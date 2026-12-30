@@ -21,9 +21,9 @@ export interface ProjectBinLinkedAudioRelinkProject {
 	readonly id: string;
 	readonly revision: number;
 	readonly sources: readonly ProjectBinLinkedAudioRelinkSource[];
-	readonly projectBin?: Readonly<{
+	readonly projectBin?: {
 		readonly clips?: readonly ProjectBinLinkedAudioRelinkClip[];
-	}>;
+	};
 }
 
 export type AudioSource = ProjectBinLinkedAudioRelinkSource & Readonly<{

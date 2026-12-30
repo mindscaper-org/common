@@ -83,19 +83,19 @@ interface FlacExports {
 }
 
 interface FlacCodec {
-	encode(input: Uint8Array, options: Readonly<{
+	encode(input: Uint8Array, options: {
 		readonly frameCount: number;
 		readonly channelCount: number;
 		readonly sampleRate: number;
 		readonly compressionLevel: number;
 		readonly maximumOutputBytes: number;
-	}>): Uint8Array;
-	decode(input: Uint8Array, options: Readonly<{
+	}): Uint8Array;
+	decode(input: Uint8Array, options: {
 		readonly frameCount: number;
 		readonly channelCount: number;
 		readonly sampleRate: number;
 		readonly outputBytes: number;
-	}>): Uint8Array;
+	}): Uint8Array;
 }
 
 export type BundledFlacRuntimeLoadOptions =
@@ -123,7 +123,7 @@ function createRuntime(
 		provider,
 		async preflightRequest(
 			requestValue: DesktopAudioCodecRequest,
-			options: Readonly<{ readonly operation: DesktopCodecOperation; readonly signal?: AbortSignal }>,
+			options: { readonly operation: DesktopCodecOperation; readonly signal?: AbortSignal },
 		): Promise<DesktopCodecPreflightResult> {
 			throwIfAborted(options?.signal);
 			let request: DesktopAudioCodecRequest;
@@ -152,7 +152,7 @@ function createRuntime(
 		},
 		async execute(
 			requestValue: DesktopAudioCodecRequest,
-			options: Readonly<{ readonly operation: DesktopCodecOperation; readonly signal?: AbortSignal }>,
+			options: { readonly operation: DesktopCodecOperation; readonly signal?: AbortSignal },
 		): Promise<DesktopAudioCodecProviderExecutionResult> {
 			let request: DesktopAudioCodecRequest;
 			try { request = normalizeDesktopAudioCodecRequest(requestValue); }
@@ -199,7 +199,7 @@ function encode(
 	codec: FlacCodec,
 ): Uint8Array {
 	const frameCount = request.input.byteLength / (request.channelCount * Float32Array.BYTES_PER_ELEMENT);
-	const settings = request.settings as Readonly<{ readonly compressionLevel: number }>;
+	const settings = request.settings as { readonly compressionLevel: number };
 	assertFiniteFloat32Pcm(request.input, () => new FlacPcmInputError());
 	try {
 		return codec.encode(request.input, {
@@ -218,14 +218,14 @@ function encode(
 function decode(
 	request: Extract<DesktopAudioCodecRequest, { readonly operation: 'audio-decode' }>,
 	codec: FlacCodec,
-): Readonly<{
+): {
 	readonly output: Uint8Array;
-	readonly decodedGeometry: Readonly<{
+	readonly decodedGeometry: {
 		readonly sampleRate: number;
 		readonly channelCount: number;
 		readonly frameCount: number;
-	}>;
-}> {
+	};
+} {
 	const geometry = parseBundledFlacStream(request.input);
 	const outputBytes = geometry.frameCount * geometry.channelCount * Float32Array.BYTES_PER_ELEMENT;
 	if (!Number.isSafeInteger(outputBytes) || outputBytes > request.maximumOutputBytes) {

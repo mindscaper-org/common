@@ -46,9 +46,9 @@ test('route-neutral offline admission accepts planner-owned stems without broade
 
 test('direct audio render admission rejects bare and non-single-mix offline plans', () => {
 	const valid = offlinePlan('wav');
-	const range = (valid as Readonly<{
-		readonly range: Readonly<{ readonly durationFrames: number }>;
-	}>).range;
+	const range = (valid as {
+		readonly range: { readonly durationFrames: number };
+	}).range;
 	const candidates: readonly [string, unknown][] = [
 		['bare strategy', { ...valid, render: { strategy: 'offline' } }],
 		['stems mode', { ...valid, mode: 'stems' }],

@@ -25,13 +25,13 @@ interface ScapeProjectRevision {
 }
 
 export interface ScapeImportStore {
-	estimateStorage?(): PromiseLike<Readonly<{
+	estimateStorage?(): PromiseLike<{
 		readonly usage: number | null;
 		readonly quota: number | null;
-	}>> | Readonly<{
+	}> | {
 		readonly usage: number | null;
 		readonly quota: number | null;
-	}>;
+	};
 	loadProject(projectId: string): Promise<ScapeProjectDocument | null>;
 	listProjectRevisions(projectId: string): Promise<ScapeProjectRevision[]>;
 	getSourceMetadata(sourceId: string): PromiseLike<unknown>;
@@ -70,18 +70,18 @@ export interface ScapeImportStore {
 	 * snapshot, preserving linked-original bindings and skipping publication
 	 * admission. Preferred over delete-then-resave for replace rollback.
 	 */
-	restoreProjectSnapshot?(projectId: string, snapshot: Readonly<{
+	restoreProjectSnapshot?(projectId: string, snapshot: {
 		readonly current: ScapeProjectDocument | null;
 		readonly revisions: readonly ScapeProjectRevision[];
-	}>): PromiseLike<unknown>;
-	restoreProjectSnapshotIfCurrent?(projectId: string, expected: ScapeProjectDocument, snapshot: Readonly<{
+	}): PromiseLike<unknown>;
+	restoreProjectSnapshotIfCurrent?(projectId: string, expected: ScapeProjectDocument, snapshot: {
 		readonly current: ScapeProjectDocument | null;
 		readonly revisions: readonly ScapeProjectRevision[];
-	}>): PromiseLike<boolean>;
-	restoreProjectSnapshotIfCurrentWithWriteFence?(projectId: string, expected: ScapeProjectDocument, snapshot: Readonly<{
+	}): PromiseLike<boolean>;
+	restoreProjectSnapshotIfCurrentWithWriteFence?(projectId: string, expected: ScapeProjectDocument, snapshot: {
 		readonly current: ScapeProjectDocument | null;
 		readonly revisions: readonly ScapeProjectRevision[];
-	}>, writeFence: string): PromiseLike<boolean>;
+	}, writeFence: string): PromiseLike<boolean>;
 }
 
 interface ProjectSnapshot {

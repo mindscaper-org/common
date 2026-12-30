@@ -35,24 +35,24 @@ interface CaptureActions {
 }
 
 interface CaptureController {
-	readonly actions: Readonly<{
+	readonly actions: {
 		readonly capture?: CaptureActions;
 		readonly webVcr?: WebVcrUiActions;
 		readonly preferences: Readonly<{
 			setPanelVisibility(panelId: string, visible: boolean): unknown;
 		}>;
-	}>;
+	};
 }
 
 interface CaptureRecordSnapshot {
 	readonly productId?: string;
 	readonly capture?: FramescaperCaptureUiSnapshot;
 	readonly webVcr?: WebVcrUiSnapshot;
-	readonly preferences?: Readonly<{
-		readonly workspace?: Readonly<{
-			readonly panels?: Readonly<Record<string, Readonly<{ readonly visible?: boolean }> | undefined>>;
-		}>;
-	}>;
+	readonly preferences?: {
+		readonly workspace?: {
+			readonly panels?: Readonly<Record<string, { readonly visible?: boolean } | undefined>>;
+		};
+	};
 	readonly readOnly?: boolean;
 }
 
@@ -65,9 +65,9 @@ interface FramescaperCaptureRecordControlProps {
 }
 
 export function framescaperCaptureRecordControlVisible(
-	snapshot: Pick<CaptureRecordSnapshot, 'productId' | 'webVcr'> & Readonly<{
+	snapshot: Pick<CaptureRecordSnapshot, 'productId' | 'webVcr'> & {
 		readonly capture?: Pick<FramescaperCaptureUiSnapshot, 'phase'>;
-	}>,
+	},
 	locallyOptedIn: boolean,
 ) {
 	const productId = snapshot.productId ?? 'soundscaper';

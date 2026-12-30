@@ -56,10 +56,10 @@ export interface FramescaperNativeMediaRuntimeOptions {
 	) => HelperChannel | Promise<HelperChannel>;
 	readonly mintJobId?: () => string;
 	readonly sampleRss?: (index: number) => number | null;
-	readonly v14?: Readonly<{
+	readonly v14?: {
 		readonly scratchRoot: string;
 		readonly createMessageChannel: () => NativeMediaV14HelperAdapterMessageChannel;
-	}>;
+	};
 	readonly runHostSelfTest?: (
 		descriptor: FramescaperMediaHostDescriptor,
 	) => Promise<FramescaperMediaHostSelfTestResult>;

@@ -61,16 +61,16 @@ export type UnifiedExactVisualModelKind =
 	| 'video-freeze';
 
 export type UnifiedExactVisualAuthoredState =
-	| Readonly<{ readonly source: VideoStillSourceV1; readonly clip: VideoStillClipV1 }>
-	| Readonly<{ readonly source: VideoGeneratorSourceV1; readonly clip: VideoGeneratorClipV1 }>
+	| { readonly source: VideoStillSourceV1; readonly clip: VideoStillClipV1 }
+	| { readonly source: VideoGeneratorSourceV1; readonly clip: VideoGeneratorClipV1 }
 	| VideoAdjustmentLayerV1
 	| VideoVisualPresetV1
 	| VideoMaskMatteGraphV1
-	| Readonly<{
+	| {
 		readonly schemaVersion: 1;
 		readonly kind: 'video-freeze';
 		readonly renderedSourceId: string;
-	}>;
+	};
 
 export interface UnifiedExactRenderVisualNode {
 	readonly kind: 'visual';

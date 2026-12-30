@@ -59,22 +59,22 @@ export type OperatingSystemAudioCodecUnavailableReason =
 	| 'spawn-failed'
 	| 'tuple-unsupported';
 
-export type OperatingSystemAudioCodecOperationResult = Readonly<{
+export type OperatingSystemAudioCodecOperationResult = {
 	readonly status: 'executed';
 	readonly output: Uint8Array;
-	readonly decodedGeometry: Readonly<{
+	readonly decodedGeometry: {
 		readonly sampleRate: number;
 		readonly channelCount: number;
 		readonly frameCount: number;
-	}>;
-}> | Readonly<{
+	};
+} | {
 	readonly status: 'executed';
 	readonly output: Uint8Array;
-}> | Readonly<{
+} | {
 	readonly status: 'unavailable';
 	readonly reason: OperatingSystemAudioCodecUnavailableReason;
 	readonly detail: string;
-}>;
+};
 
 export interface OperatingSystemAudioCodecOperationRunnerOptions {
 	/** Fixed main-owned parent; operation callers never choose filesystem paths. */
@@ -91,7 +91,7 @@ export interface OperatingSystemAudioCodecOperationRunnerOptions {
 export interface OperatingSystemAudioCodecOperationRunner {
 	execute(
 		request: DesktopAudioCodecRequest,
-		options?: Readonly<{ readonly signal?: AbortSignal }>,
+		options?: { readonly signal?: AbortSignal },
 	): Promise<OperatingSystemAudioCodecOperationResult>;
 }
 
@@ -100,36 +100,36 @@ interface StagedFiles {
 	readonly outputPath: string;
 }
 
-type HelperResult = Readonly<{
+type HelperResult = {
 	readonly status: 'decoded';
 	readonly outputBytes: number;
 	readonly outputSha256: string;
-	readonly decodedGeometry: Readonly<{
+	readonly decodedGeometry: {
 		readonly sampleRate: number;
 		readonly channelCount: number;
 		readonly frameCount: number;
-	}>;
-}> | Readonly<{
+	};
+} | {
 	readonly status: 'encoded';
 	readonly outputBytes: number;
 	readonly outputSha256: string;
-	readonly encodedTuple: Readonly<{
+	readonly encodedTuple: {
 		readonly sampleRate: number;
 		readonly channelCount: number;
 		readonly frameCount: number;
 		readonly bitrateKbps: number;
-	}>;
-}> | Extract<OperatingSystemAudioCodecOperationResult, { readonly status: 'unavailable' }>;
+	};
+} | Extract<OperatingSystemAudioCodecOperationResult, { readonly status: 'unavailable' }>;
 
 type ReviewedAudioDecodeRequest = Extract<
 	DesktopAudioCodecRequest,
 	{ readonly operation: 'audio-decode' }
-> & Readonly<{ readonly format: 'mp3' | 'aac-m4a' }>;
+> & { readonly format: 'mp3' | 'aac-m4a' };
 
 type ReviewedAudioEncodeRequest = Extract<
 	DesktopAudioCodecRequest,
 	{ readonly operation: 'audio-encode' }
-> & Readonly<{ readonly format: 'aac-m4a' | 'mp3' }>;
+> & { readonly format: 'aac-m4a' | 'mp3' };
 
 type ReviewedAudioCodecRequest = ReviewedAudioDecodeRequest | ReviewedAudioEncodeRequest;
 
@@ -186,7 +186,7 @@ export function createOperatingSystemAudioCodecOperationRunner(
 	return Object.freeze({
 		async execute(
 			requestValue: DesktopAudioCodecRequest,
-			executionOptions: Readonly<{ readonly signal?: AbortSignal }> = {},
+			executionOptions: { readonly signal?: AbortSignal } = {},
 		): Promise<OperatingSystemAudioCodecOperationResult> {
 			let request: DesktopAudioCodecRequest;
 			try { request = normalizeDesktopAudioCodecRequest(requestValue); }

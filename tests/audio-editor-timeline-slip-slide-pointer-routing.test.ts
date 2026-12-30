@@ -114,7 +114,7 @@ test('slide preview renders the complete participant plan and both conformed cen
 	});
 	const observed = result as {
 		readonly slipSlideMode: string;
-		readonly guideSamples: Readonly<{ readonly start: number; readonly end: number }>;
+		readonly guideSamples: { readonly start: number; readonly end: number };
 		readonly previews: readonly Readonly<Record<string, unknown>>[];
 	};
 
@@ -214,7 +214,7 @@ test('captured zero-delta release still sends the immutable no-op target to a fr
 
 function pointerSession(options: Readonly<{ kind?: string; audioOnly?: boolean }> = {}) {
 	const activeAudio = Object.freeze({ id: 'active-audio', kind: 'audio' });
-	const originals: Record<string, Readonly<{ readonly id: string; readonly kind: string }>> = {
+	const originals: Record<string, { readonly id: string; readonly kind: string }> = {
 		[activeAudio.id]: activeAudio,
 	};
 	const clipIds: string[] = [activeAudio.id];

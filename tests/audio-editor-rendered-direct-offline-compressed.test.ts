@@ -124,14 +124,14 @@ async function fixture(plan: ReturnType<typeof offlinePlan>) {
 function offlinePlan(format: DirectCompressedFormat, sampleRate: number, channelMapping: unknown) {
 	return createExportPlan(projectFixture(), {
 		format, sampleRate, channelMapping, includeTail: false, livePcmBytes: 0, date: '2026-08-02',
-	}) as ReturnType<typeof createExportPlan> & Readonly<{
+	}) as ReturnType<typeof createExportPlan> & {
 		readonly encoding: Readonly<Record<string, unknown>> & { readonly extension: string };
 		readonly channelMapping: unknown;
 		readonly ditherMode: string;
 		readonly format: DirectCompressedFormat;
 		readonly mimeType: string;
 		readonly outputs: readonly [{ readonly fileName: string }];
-	}>;
+	};
 }
 
 function projectFixture() {

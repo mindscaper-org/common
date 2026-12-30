@@ -19,11 +19,11 @@ interface TakeCycleRecoveryActions {
 interface TakeCycleRecoveryDialogProps {
 	readonly productId: string;
 	readonly pending: TakeCyclePendingOpenRecovery;
-	readonly controller: Readonly<{
-		readonly actions: Readonly<{
-			readonly recording: Readonly<{ readonly cycle: TakeCycleRecoveryActions }>;
-		}>;
-	}>;
+	readonly controller: {
+		readonly actions: {
+			readonly recording: { readonly cycle: TakeCycleRecoveryActions };
+		};
+	};
 	readonly copy: Readonly<Record<string, string>>;
 	readonly run: (operation: () => unknown) => unknown;
 	readonly onClose: () => void;

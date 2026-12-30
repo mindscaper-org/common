@@ -5,8 +5,8 @@ import { createAudioWarpActionFacade } from '../../track-audio/audio-warp-action
 import { createTakeCompActionFacade } from '../../track-audio/take-comp-action-facade.ts';
 
 export interface ProjectOwnedFeatureActionFacadeDependencies {
-	readonly capabilities: Readonly<{ readonly audioWarp?: unknown; readonly takeComp?: unknown }>;
-	readonly product: Readonly<{ readonly name: string }>;
+	readonly capabilities: { readonly audioWarp?: unknown; readonly takeComp?: unknown };
+	readonly product: { readonly name: string };
 	readonly dialogueAlignmentService: ReturnType<typeof createDialogueAlignmentComposition>;
 	readonly audioWarpService: Readonly<Record<string, unknown>>;
 	readonly takeCompService: Readonly<Record<string, unknown>>;

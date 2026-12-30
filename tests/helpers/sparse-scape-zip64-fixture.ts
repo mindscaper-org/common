@@ -134,10 +134,10 @@ export async function probeSparseFileSupport(directory: string): Promise<SparseF
 
 export async function createSparseEightGiBScapeFixture(
 	path: string,
-	options: Readonly<{
+	options: {
 		/** Stamp an older schema for refusal witnesses; omitted keeps the current schema. */
 		readonly projectSchemaVersion?: number;
-	}> = {},
+	} = {},
 ): Promise<SparseEightGiBScapeFixture> {
 	// The asset identity is pinned, not derived: the title (two document
 	// occurrences, so a two-byte step) and the source name (one occurrence,

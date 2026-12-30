@@ -13,7 +13,7 @@ import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 type Recorder = RecordingControllerFactoryOptions & {
-	readonly startOptions?: Readonly<{ readonly startFrame?: number; readonly stopFrame?: number }>;
+	readonly startOptions?: { readonly startFrame?: number; readonly stopFrame?: number };
 };
 
 for (const { name, routed, capture, failSave } of [

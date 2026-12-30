@@ -40,21 +40,21 @@ export interface FramescaperNativeWatchImportCompletion {
 }
 
 export interface FramescaperNativeProjectAssetsBridge {
-	claimWatchImport?(request: Readonly<{
+	claimWatchImport?(request: {
 		readonly schemaFamily: 'framescaper';
 		readonly schemaVersion: 1;
 		readonly projectId: string;
 		readonly projectRevision: number;
-	}>): Promise<FramescaperNativeWatchImportClaim | null>;
+	}): Promise<FramescaperNativeWatchImportClaim | null>;
 	completeWatchImport?(request: FramescaperNativeWatchImportCompletion): Promise<boolean>;
-	claimProxyOutput?(request: Readonly<{ readonly jobId: string }>): Promise<Readonly<{
+	claimProxyOutput?(request: { readonly jobId: string }): Promise<{
 		readonly claimId: string;
 		readonly byteLength: number;
 		readonly sha256: string;
 		readonly mimeType: 'video/quicktime';
-	}>>;
-	readProxyOutput?(request: Readonly<{
+	}>;
+	readProxyOutput?(request: {
 		readonly claimId: string; readonly offset: number; readonly length: number;
-	}>): Promise<Uint8Array>;
-	releaseProxyOutput?(request: Readonly<{ readonly claimId: string }>): Promise<boolean>;
+	}): Promise<Uint8Array>;
+	releaseProxyOutput?(request: { readonly claimId: string }): Promise<boolean>;
 }

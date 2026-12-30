@@ -18,15 +18,15 @@ interface LinkedVideoChoice extends LinkedVideoLocator {
 }
 
 interface LinkedVideoRelinkController {
-	readonly actions: Readonly<{ readonly projectBin: Readonly<{
+	readonly actions: { readonly projectBin: Readonly<{
 		classifyLinkedVideoRelink(clipId: string, file: Blob): MaybePromise<'exact-content' | 'changed-content'>;
 		relinkLinkedVideo(
 			clipId: string,
 			file: Blob,
 			locator: LinkedVideoLocator,
-			options?: Readonly<{ readonly allowChangedContent?: boolean }>,
+			options?: { readonly allowChangedContent?: boolean },
 		): MaybePromise<string>;
-	}> }>;
+	}> };
 }
 
 interface LinkedVideoRelinkFileService {

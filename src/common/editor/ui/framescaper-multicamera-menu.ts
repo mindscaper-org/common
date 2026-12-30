@@ -37,35 +37,35 @@ interface MulticameraPlayableSource {
 }
 
 export type FramescaperMulticameraMenuCommand =
-	| Readonly<{
+	| {
 		readonly type: 'multicamera/create';
 		readonly projectId: string;
 		readonly expectedProjectRevision: number;
 		readonly group: MulticameraGroup;
-	}>
-	| Readonly<{
+	}
+	| {
 		readonly type: 'multicamera/update';
 		readonly projectId: string;
 		readonly expectedProjectRevision: number;
 		readonly groupId: string;
 		readonly expectedActiveMemberId: string;
 		readonly group: MulticameraGroup;
-	}>
-	| Readonly<{
+	}
+	| {
 		readonly type: 'multicamera/remove';
 		readonly projectId: string;
 		readonly expectedProjectRevision: number;
 		readonly groupId: string;
 		readonly expectedActiveMemberId: string;
-	}>
-	| Readonly<{
+	}
+	| {
 		readonly type: 'multicamera/switch';
 		readonly projectId: string;
 		readonly expectedProjectRevision: number;
 		readonly groupId: string;
 		readonly expectedActiveMemberId: string;
 		readonly memberId: string;
-	}>;
+	};
 
 export interface FramescaperMulticameraMenuCopy {
 	readonly multicamera: string;

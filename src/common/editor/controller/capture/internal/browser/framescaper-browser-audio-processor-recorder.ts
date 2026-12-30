@@ -20,11 +20,11 @@ interface ActualAudioFormat {
 interface PcmSink {
 	readonly pendingChunks: number;
 	readonly acceptedInputFrameEnd: number | null;
-	push(chunk: Readonly<{
+	push(chunk: {
 		readonly frameStart: number;
 		readonly frames: number;
 		readonly channels: readonly Float32Array[];
-	}>): Promise<void>;
+	}): Promise<void>;
 	settle(): Promise<void>;
 }
 

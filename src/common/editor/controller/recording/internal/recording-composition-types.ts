@@ -55,8 +55,8 @@ export type RecordingCompositionState = ControllerRecordingState & {
 	takeCycleRecoveryInspecting: boolean;
 	history: TakeCyclePublicationHistory | null;
 	saveState: string;
-	readonly preferences: Readonly<{ readonly recording: Readonly<{ readonly retainInputs: boolean; readonly alwaysRecordToNewTrack?: boolean }> }>;
-	readonly projectLock: Readonly<{ readonly readOnly?: boolean }> | null;
+	readonly preferences: { readonly recording: { readonly retainInputs: boolean; readonly alwaysRecordToNewTrack?: boolean } };
+	readonly projectLock: { readonly readOnly?: boolean } | null;
 };
 
 type RecordingCompositionWritableState = ControllerRecordingState & Pick<
@@ -78,11 +78,11 @@ export type RecordingCompositionStore = TakeCycleAppCompositionDependencies['sto
 export type RecordingCompositionEngine = RecordingEnginePort & TakeCycleRoutedCaptureEngine & Readonly<{
 	play(options?: import('../../../engine/public-api.ts').EnginePlayOptions): PromiseLike<unknown> | unknown;
 	stop(): unknown;
-	getState(): Readonly<{ readonly state: string }>;
+	getState(): { readonly state: string };
 	setChunkSources(providers: SourceChunkProviderRegistry<string, unknown>): unknown;
-	setOutputDevice?(deviceId: string): PromiseLike<Readonly<{
+	setOutputDevice?(deviceId: string): PromiseLike<{
 		readonly activeDeviceId?: string;
-	}> | null | undefined> | Readonly<{ readonly activeDeviceId?: string }> | null | undefined;
+	} | null | undefined> | { readonly activeDeviceId?: string } | null | undefined;
 }>;
 
 export interface RecordingCompositionCopy {
@@ -149,13 +149,13 @@ export interface RecordingCompositionDependencies {
 	readonly assignPreferredInputToTrack: (trackId: string) => boolean;
 	readonly addTrack: (options: Readonly<{ armed: true }>) => string | null | undefined;
 	readonly commit: (
-		command: Readonly<{ readonly type: 'batch'; readonly commands: readonly unknown[] }>,
-		selection: Readonly<{ readonly selectTrackId?: string; readonly selectClipId?: string }>,
+		command: { readonly type: 'batch'; readonly commands: readonly unknown[] },
+		selection: { readonly selectTrackId?: string; readonly selectClipId?: string },
 	) => unknown;
 	readonly activateStoredSource: (
 		source: RecordedAudioSource | TakeCycleSource,
 		metadata: unknown,
-		options?: Readonly<{ readonly requireChunkStream?: boolean }>,
+		options?: { readonly requireChunkStream?: boolean },
 	) => Promise<unknown>;
 	readonly beginPlaybackCachePreparation: (
 		project: RecordingProject | TakeCycleRoutedCaptureProject,
@@ -166,7 +166,7 @@ export interface RecordingCompositionDependencies {
 	readonly persistSetting: (
 		key: string,
 		value: unknown,
-		options?: Readonly<{ readonly policy?: 'best-effort' | 'required' }>,
+		options?: { readonly policy?: 'best-effort' | 'required' },
 	) => Promise<unknown>;
 	readonly updatePreferences: (patch: RecordingPreferencePatch) => Promise<unknown>;
 	readonly preflightStorage: (requiredBytes: number, operation: 'recording', signal?: AbortSignal) => Promise<void>;

@@ -77,7 +77,7 @@ export function createEditorTransportService<Project extends TransportProject = 
 		return rate;
 	}
 
-	function cancelPlayAtSpeedPreparation({ status = false }: Readonly<{ readonly status?: boolean }> = {}) {
+	function cancelPlayAtSpeedPreparation({ status = false }: { readonly status?: boolean } = {}) {
 		const active = state.playAtSpeedAbort;
 		state.playAtSpeedGeneration += 1;
 		state.playAtSpeedAbort = null;
@@ -316,7 +316,7 @@ export function createEditorTransportService<Project extends TransportProject = 
 		return state.selectionFollowsLoop;
 	}
 
-	function commitLoopRange(range: Readonly<{ readonly enabled: boolean; readonly startFrame: number; readonly endFrame: number }>) {
+	function commitLoopRange(range: { readonly enabled: boolean; readonly startFrame: number; readonly endFrame: number }) {
 		const loopCommand: TransportLoopCommand = { type: 'loop/set', ...range };
 		if (!range.enabled || !state.selectionFollowsLoop) return commit(loopCommand, {}, { skipPlaybackEngine: true });
 		const project = requireProject();

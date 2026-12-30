@@ -122,12 +122,12 @@ export interface WebVcrTargetSelectionRequest {
 }
 
 export type WebVcrTargetSelection =
-	| Readonly<{
+	| {
 		readonly kind: 'target';
 		readonly target: Readonly<WebVcrTargetSummary>;
 		readonly visibleArea: number;
-	}>
-	| Readonly<{ readonly kind: 'manual'; readonly reason: WebVcrManualFallbackReason }>;
+	}
+	| { readonly kind: 'manual'; readonly reason: WebVcrManualFallbackReason };
 
 export interface WebVcrEvenPixelCrop {
 	readonly x: number;

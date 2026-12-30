@@ -377,9 +377,9 @@ test('result correlation rejects malformed or cross-request bridge evidence', as
 
 function successBridge(
 	output: (request: DesktopAudioCodecRequest) => Uint8Array = () => Uint8Array.of(1),
-	geometry: (request: DesktopAudioCodecRequest, output: Uint8Array) => Readonly<{
+	geometry: (request: DesktopAudioCodecRequest, output: Uint8Array) => {
 		readonly sampleRate: number; readonly channelCount: number; readonly frameCount: number;
-	}> = (_request, bytes) => ({
+	} = (_request, bytes) => ({
 		sampleRate: 48_000, channelCount: 2,
 		frameCount: bytes.byteLength / (2 * Float32Array.BYTES_PER_ELEMENT),
 	}),

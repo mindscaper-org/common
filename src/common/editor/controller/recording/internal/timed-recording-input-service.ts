@@ -20,17 +20,17 @@ export interface TimedRecordingInputProject {
 	readonly sampleRate?: number;
 }
 
-export type TimedRecordingInputRoute = Readonly<{
+export type TimedRecordingInputRoute = {
 	readonly kind: 'device';
 	readonly deviceId: string;
 	readonly channelStart: number;
 	readonly channelCount: number;
-}> | Readonly<{
+} | {
 	readonly kind: 'display';
 	readonly deviceId?: string;
 	readonly channelStart: number;
 	readonly channelCount: number;
-}>;
+};
 
 export interface PrepareTimedRecordingInputsOptions extends TimedRecordingOptions {
 	readonly reusePreparedInputsOnly?: boolean;

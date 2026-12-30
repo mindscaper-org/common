@@ -99,7 +99,7 @@ export async function prepareLocalAssistanceGuidedEditorialContext(
 
 async function loadSelectedTranscript(
 	options: LocalAssistanceGuidedTranscriptContextOptions,
-): Promise<Readonly<{ readonly bytes: Uint8Array<ArrayBuffer> }> | null> {
+): Promise<{ readonly bytes: Uint8Array<ArrayBuffer> } | null> {
 	if (!options.loadTranscriptBody) return null;
 	options.signal.throwIfAborted();
 	const selectedSources = options.inventory.filter(({ sourceId }) => sourceId === options.fence.sourceId);

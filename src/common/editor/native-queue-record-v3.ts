@@ -52,7 +52,7 @@ const OPAQUE_ID = /^[a-f0-9]{16,64}$/u;
 const PROJECT_ID = /^[A-Za-z0-9][A-Za-z0-9._-]{0,127}$/u;
 const FAILURE = /^[a-z][a-z0-9-]{0,63}$/u;
 
-export function createNativeQueueRecordV3(input: Readonly<{
+export function createNativeQueueRecordV3(input: {
 	readonly jobId: string;
 	readonly schemaFamily: typeof FRAMESCAPER_PROJECT_SCHEMA_FAMILY;
 	readonly schemaVersion: typeof PROJECT_SCHEMA_VERSION;
@@ -68,7 +68,7 @@ export function createNativeQueueRecordV3(input: Readonly<{
 	readonly recoveryClass?: NativeQueueRecoveryClass;
 	readonly position: number;
 	readonly createdAtMs: number;
-}>): NativeQueueRecordV3 {
+}): NativeQueueRecordV3 {
 	return createRecord(input, createNativeMediaPlanEnvelopeV2(input.plan, input.timingSidecars));
 }
 

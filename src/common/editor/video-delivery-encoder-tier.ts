@@ -46,10 +46,10 @@ export interface VideoDeliveryEncoderTierRequest {
 	readonly canvas: unknown;
 	readonly quality: unknown;
 	/** Exact staged-audio geometry when the delivery carries an audio track. */
-	readonly audio?: Readonly<{
+	readonly audio?: {
 		readonly sampleRate: number;
 		readonly channelCount: number;
-	}>;
+	};
 	/**
 	 * Whether this delivery's path can consume an encoded stream at all. Only
 	 * the keyed path renders RGBA frames a `VideoEncoder` could be handed; the

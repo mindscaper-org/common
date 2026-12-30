@@ -282,11 +282,11 @@ async function stagedPcm(
 	format: BrowserDedicatedAudioFormat | 'aac-m4a',
 	settings: BrowserAudioCodecRuntimeSettings,
 	capabilities: BrowserAudioCapabilities,
-): Promise<Readonly<{
+): Promise<{
 	readonly input: Uint8Array<ArrayBuffer>;
 	readonly frameCount: number;
 	readonly media: NormalizedMediaSettings;
-}>> {
+}> {
 	const descriptor = await inspectWavBlobPcm(file, settings.signal ? { signal: settings.signal } : {}) as WavPcmDescriptor;
 	if (settings.inputChannelCount !== undefined && settings.inputChannelCount !== descriptor.channelCount) {
 		throw new RangeError('The staged WAV channel count does not match the browser codec settings.');

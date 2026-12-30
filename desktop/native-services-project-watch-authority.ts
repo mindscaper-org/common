@@ -42,11 +42,11 @@ export interface FramescaperNativeWatchImportWitness {
 
 export function framescaperNativeWatchProject(
 	project: FramescaperWatchProjectPort,
-	state: Readonly<{
+	state: {
 		readonly schemaFamily: 'framescaper'; readonly schemaVersion: 1;
 		readonly open: boolean; readonly writable: boolean;
 		readonly binId: typeof FRAMESCAPER_PROJECT_WATCH_BIN_ID;
-	}>,
+	},
 	projectId: string,
 	): FramescaperNativeWatchProjectWitness | null {
 	assertProjectPortIdentity(project);
@@ -136,9 +136,9 @@ function assertProjectPortIdentity(project: FramescaperWatchProjectPort) {
 	}
 }
 
-function projectIdentity(value: unknown): Readonly<{
+function projectIdentity(value: unknown): {
 	readonly projectId: string; readonly projectRevision: number; readonly projectSha256: string;
-}> | null {
+} | null {
 	if (value === null || !isNonArrayObject(value)) return null;
 	const row = value as Readonly<Record<string, unknown>>;
 	if (typeof row.projectId !== 'string' || !Number.isSafeInteger(row.projectRevision)

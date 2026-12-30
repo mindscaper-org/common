@@ -19,10 +19,10 @@ const SUPERFRAME_BYTES = 1024 * Float32Array.BYTES_PER_ELEMENT;
 const UNSUPPORTED = Object.freeze({ disposition: 'unsupported', reason: 'The local Rust decoder only admits raw AMR-WB+ core audio.' });
 const SUPPORTED = Object.freeze({ disposition: 'supported', reason: null });
 
-export async function loadWbPlusCoreRuntime(options: Readonly<{
+export async function loadWbPlusCoreRuntime(options: {
 	readonly executable: string;
 	readonly scratchRoot: string;
-}>): Promise<DesktopAudioCodecProviderRuntime | null> {
+}): Promise<DesktopAudioCodecProviderRuntime | null> {
 	const { executable, scratchRoot } = options;
 	if (!isAbsolute(executable) || executable.includes('\0')) return null;
 	const digest = await executableDigest(executable).catch(() => null);

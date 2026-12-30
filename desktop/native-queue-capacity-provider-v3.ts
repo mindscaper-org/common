@@ -36,10 +36,10 @@ export interface FramescaperNativeQueueCapacityProviderV3Options {
 	readonly availableParallelism?: () => number;
 	readonly freeMemory?: () => number;
 	readonly configuredConcurrency?: () => number | undefined;
-	readonly inspectScratchVolume?: (scratchRoot: string) => Promise<Readonly<{
+	readonly inspectScratchVolume?: (scratchRoot: string) => Promise<{
 		readonly totalBytes: number;
 		readonly freeBytes: number;
-	}>>;
+	}>;
 }
 
 /**
@@ -149,10 +149,10 @@ function committedScratchBytes(
 	return committed;
 }
 
-async function inspectScratchVolume(scratchRoot: string): Promise<Readonly<{
+async function inspectScratchVolume(scratchRoot: string): Promise<{
 	readonly totalBytes: number;
 	readonly freeBytes: number;
-}>> {
+}> {
 	await mkdir(scratchRoot, { recursive: true, mode: 0o700 });
 	const volume = await statfs(scratchRoot, { bigint: true });
 	return Object.freeze({

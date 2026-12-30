@@ -4,9 +4,9 @@ import type { UnifiedExactRenderClipNode, UnifiedExactRenderNode, UnifiedExactRe
 
 /** Public generation wrappers authenticate the complete picture effect stack.
  * The visual kernel reads its member IDs to resolve adjustment ownership. */
-export type ExactConsumerClipCore = Omit<UnifiedExactRenderClipNode, 'pictureState'> & Readonly<{
-	readonly pictureState: Readonly<{ readonly videoEffects: readonly Readonly<{ readonly id: string }>[] }>;
-}>;
+export type ExactConsumerClipCore = Omit<UnifiedExactRenderClipNode, 'pictureState'> & {
+	readonly pictureState: { readonly videoEffects: readonly { readonly id: string }[] };
+};
 export type ExactConsumerNodeCore = Exclude<UnifiedExactRenderNode, { kind: 'clip' }> | ExactConsumerClipCore;
 export interface ExactConsumerPlanCore extends Pick<UnifiedExactRenderPlan,
 	'strategy' | 'project' | 'format' | 'codecs' | 'timebase' | 'output' | 'tracks' | 'sources'> {

@@ -20,10 +20,10 @@ export interface FramescaperCaptureProjectWriteLease {
 }
 
 export interface FramescaperCaptureProjectWriteAuthorityOptions {
-	getProjectAdmission(projectId: string): Readonly<{
+	getProjectAdmission(projectId: string): {
 		readonly readOnly: boolean;
 		readonly intrinsicReadOnly: boolean;
-	}> | null;
+	} | null;
 	getActiveProjectId(): string | null;
 	getActiveReadOnly(): boolean;
 	getActiveLock(): FramescaperCaptureProjectLock | null;

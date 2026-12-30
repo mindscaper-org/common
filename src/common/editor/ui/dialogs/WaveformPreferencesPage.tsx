@@ -12,16 +12,16 @@ import {
 import EditorControlLabel from '../EditorControlLabel.tsx';
 
 interface WaveformPreferencesPageProps {
-	readonly controller: Readonly<{
-		readonly actions: Readonly<{
+	readonly controller: {
+		readonly actions: {
 			readonly preferences: Readonly<{
 				update(patch: Readonly<Record<string, unknown>>): unknown;
 			}>;
-		}>;
-	}>;
-	readonly preferences: Readonly<{
+		};
+	};
+	readonly preferences: {
 		readonly waveformVisualization: WaveformVisualizationPreferences;
-	}>;
+	};
 	readonly copy: Readonly<Record<string, string>>;
 	readonly run: (operation: () => unknown) => unknown;
 	readonly disabled?: boolean;

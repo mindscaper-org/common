@@ -150,14 +150,14 @@ export interface CommandRangePayload {
 
 export interface TimelineAnnotationRippleOperation {
 	readonly sequenceId: string;
-	readonly sampleRange: Readonly<{
+	readonly sampleRange: {
 		readonly startFrame: number;
 		readonly endFrame: number;
-	}>;
-	readonly musicalRange: Readonly<{
+	};
+	readonly musicalRange: {
 		readonly startBeat: Rational;
 		readonly endBeat: Rational;
-	}>;
+	};
 }
 
 export interface ThreePointEditPlacement {

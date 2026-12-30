@@ -129,7 +129,7 @@ test('strict parser rejects discontinuous Ogg streams', () => {
 	assert.throws(() => parseBundledOpusStream(continued), BundledOpusStreamError);
 });
 
-function opusStream(options: Readonly<{
+function opusStream(options: {
 	readonly audioPacketsPerPage?: number;
 	readonly channels: number;
 	readonly frameCount: number;
@@ -144,7 +144,7 @@ function opusStream(options: Readonly<{
 	readonly tagTrailingBytes?: Uint8Array;
 	readonly tags?: Uint8Array;
 	readonly toc?: number;
-}>): Uint8Array {
+}): Uint8Array {
 	const preSkip = 312;
 	const mappingFamily = options.mappingFamily ?? 0;
 	const head = new Uint8Array(mappingFamily === 0 ? 19 : 21 + options.channels);
@@ -194,13 +194,13 @@ function opusStream(options: Readonly<{
 	);
 }
 
-function oggPage(options: Readonly<{
+function oggPage(options: {
 	readonly packets: readonly Uint8Array[];
 	readonly serial: number;
 	readonly sequence: number;
 	readonly flags: number;
 	readonly granule: bigint;
-}>): Uint8Array {
+}): Uint8Array {
 	const lacing = options.packets.flatMap((packet) => {
 		const values = createFixtureArray(Math.floor(packet.byteLength / 255), () => 255);
 		values.push(packet.byteLength % 255);

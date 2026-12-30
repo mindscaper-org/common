@@ -96,16 +96,16 @@ interface ConsumerIndex {
 	readonly orderByTrackId: ReadonlyMap<string, number>;
 	readonly sourceIdByNodeId: ReadonlyMap<string, string>;
 	readonly allowExternalGenerators: boolean;
-	readonly staticFrame: Readonly<{
+	readonly staticFrame: {
 		readonly presetIds: readonly string[];
 		readonly renderingTracks: ReadonlyMap<string, boolean>;
 		readonly maskNodeIds: ReadonlyMap<string, string>;
 		readonly presentationStates: Map<UnifiedExactRenderVisualNode, UnifiedExactRenderVisualPresentationStateV13> | null;
-	}> | null;
+	} | null;
 }
 
 export function createExactVisualConsumerCore<Plan extends ExactConsumerPlanCore>(plan: Plan,
-	options?: Readonly<{ readonly allowExternalGenerators?: boolean }>): ExactVisualConsumerCore<Plan> {
+	options?: { readonly allowExternalGenerators?: boolean }): ExactVisualConsumerCore<Plan> {
 	const finishingNodes = plan.nodes.filter(
 		(node): node is UnifiedExactRenderFinishingNode => node.kind === 'finishing',
 	);

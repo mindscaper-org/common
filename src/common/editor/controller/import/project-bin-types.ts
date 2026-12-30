@@ -61,7 +61,7 @@ export interface ProjectBinProject extends RuntimeClipProject {
 	readonly sources: readonly ProjectBinSource[];
 	readonly clips: readonly ProjectBinClip[];
 	readonly tracks: readonly ProjectBinTrack[];
-	readonly projectBin?: Readonly<{ readonly clips: readonly ProjectBinClip[] }>;
+	readonly projectBin?: { readonly clips: readonly ProjectBinClip[] };
 	readonly selection?: ProjectBinSelection | null;
 }
 

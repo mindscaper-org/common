@@ -19,32 +19,32 @@ import type {
 import type { FramescaperCaptureSourceAdapter } from './framescaper-capture-source-adapter-router.ts';
 
 export interface FramescaperCaptureDesktopBridgeV1 {
-	status(): PromiseLike<Readonly<{
+	status(): PromiseLike<{
 		readonly version: 1;
 		readonly available: boolean;
 		readonly unavailableReason: string | null;
 		readonly selectionMode: 'source-list' | 'system-picker' | 'unavailable';
 		readonly systemAudio: 'windows-loopback' | 'unavailable';
-	}>>;
-	listSources(generation: number): PromiseLike<Readonly<{
+	}>;
+	listSources(generation: number): PromiseLike<{
 		readonly generation: number;
-		readonly sources: readonly Readonly<{
+		readonly sources: readonly {
 			readonly token: string;
 			readonly name: string;
 			readonly kind: 'screen' | 'window';
-		}>[];
-	}>>;
-	grant(request: Readonly<{
+		}[];
+	}>;
+	grant(request: {
 		readonly generation: number;
 		readonly roles: readonly ('camera' | 'microphone' | 'display' | 'system-audio')[];
 		readonly sourceToken: string | null;
-	}>): PromiseLike<unknown>;
+	}): PromiseLike<unknown>;
 	teardown(generation: number): PromiseLike<boolean>;
 }
 
 export interface FramescaperCaptureDesktopSelection {
 	readonly port: FramescaperCaptureDisplaySelectionPort;
-	status(): Promise<Readonly<{ readonly available: boolean; readonly systemAudio: boolean }>>;
+	status(): Promise<{ readonly available: boolean; readonly systemAudio: boolean }>;
 	grantedGeneration(): number | null;
 	teardown(generation: number): Promise<void>;
 	dispose(): Promise<void>;

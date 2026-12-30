@@ -111,8 +111,8 @@ export interface TimelineAnnotationPointerGesturePlan {
 }
 
 export type TimelineAnnotationPointerCompletion =
-	| Readonly<{ readonly type: 'move'; readonly ids: readonly string[]; readonly deltaFrames: number }>
-	| Readonly<{ readonly type: 'select'; readonly ids: readonly string[] }>
+	| { readonly type: 'move'; readonly ids: readonly string[]; readonly deltaFrames: number }
+	| { readonly type: 'select'; readonly ids: readonly string[] }
 	| null;
 
 export type TimelineAnnotationPointerEdge = 'start' | 'end' | null;
@@ -123,12 +123,12 @@ export interface TimelineAnnotationFrameBlurResult {
 }
 
 export type TimelineAnnotationKeyboardIntent =
-	| Readonly<{ readonly type: 'move'; readonly deltaFrames: number }>
-	| Readonly<{ readonly type: 'resize'; readonly edge: 'start' | 'end'; readonly frame: number }>
-	| Readonly<{ readonly type: 'rename' }>
-	| Readonly<{ readonly type: 'remove' }>
-	| Readonly<{ readonly type: 'toggle' }>
-	| Readonly<{ readonly type: 'focus'; readonly offset: -1 | 1 }>;
+	| { readonly type: 'move'; readonly deltaFrames: number }
+	| { readonly type: 'resize'; readonly edge: 'start' | 'end'; readonly frame: number }
+	| { readonly type: 'rename' }
+	| { readonly type: 'remove' }
+	| { readonly type: 'toggle' }
+	| { readonly type: 'focus'; readonly offset: -1 | 1 };
 
 export interface TimelineAnnotationConversionUiChanges {
 	readonly kind: TimelineAnnotationV11['kind'];
@@ -315,7 +315,7 @@ export function timelineAnnotationEditBounds(
 export function timelineAnnotationPointerSelectionIds(
 	annotationId: string,
 	selectedAnnotationIds: readonly string[],
-	options: Readonly<{ readonly additive?: boolean; readonly toggle?: boolean }>,
+	options: { readonly additive?: boolean; readonly toggle?: boolean },
 ): readonly string[] {
 	const id = stableId(annotationId, 'Annotation ID');
 	if (!Array.isArray(selectedAnnotationIds)) throw new TypeError('Selected annotation IDs must be an array.');
@@ -331,7 +331,7 @@ export function timelineAnnotationPointerSelectionIds(
 export function planTimelineAnnotationPointerGesture(
 	annotationId: string,
 	selectedAnnotationIds: readonly string[],
-	options: Readonly<{ readonly additive?: boolean; readonly toggle?: boolean }>,
+	options: { readonly additive?: boolean; readonly toggle?: boolean },
 ): Readonly<TimelineAnnotationPointerGesturePlan> {
 	const id = stableId(annotationId, 'Annotation ID');
 	if (!Array.isArray(selectedAnnotationIds)) throw new TypeError('Selected annotation IDs must be an array.');

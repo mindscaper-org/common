@@ -11,10 +11,10 @@ import { deferred as createTestDeferred } from './helpers/async-test-control.ts'
 
 interface RequiredSourcePreparation {
 	commit<Result>(
-		apply: (inputs: Readonly<{
+		apply: (inputs: {
 			readonly sourceBuffers: ReadonlyMap<string, unknown>;
 			readonly chunkSources: ReadonlyMap<string, unknown>;
-		}>) => PromiseLike<Result> | Result,
+		}) => PromiseLike<Result> | Result,
 		options?: Readonly<{
 			assertCurrent?: () => void;
 			transientBuffers?: ReadonlyMap<string, unknown>;
@@ -26,10 +26,10 @@ interface RequiredSourcePreparation {
 interface TransactionalSourceLifecycleService {
 	prepareRequiredProjectSources(
 		project: Readonly<Record<string, unknown>>,
-		options: Readonly<{
+		options: {
 			readonly requiredAudioSourceIds: readonly string[];
 			readonly signal?: AbortSignal;
-		}>,
+		},
 	): Promise<RequiredSourcePreparation>;
 }
 

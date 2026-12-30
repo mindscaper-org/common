@@ -59,10 +59,10 @@ function project(sources: readonly ControllerSource[]): ControllerProject {
 }
 
 function clipboard(
-	tracks: readonly Readonly<{
+	tracks: readonly {
 		readonly id: string;
 		readonly sourceIds: readonly string[];
-	}>[] = [{ id: 'copied', sourceIds: ['stereo'] }],
+	}[] = [{ id: 'copied', sourceIds: ['stereo'] }],
 ): AudioEditorClipboard {
 	return {
 		schemaVersion: 2,

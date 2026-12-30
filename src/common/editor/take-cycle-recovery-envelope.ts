@@ -369,10 +369,10 @@ export function planTakeCycleEnvelopeRecovery(
 	);
 }
 
-function normalizeCaptureRequest(value: unknown): Readonly<{
+function normalizeCaptureRequest(value: unknown): {
 	readonly captureRequest: TakeCycleRecoveryCaptureRequest;
 	readonly plan: ExactTakeCycleCapturePlan;
-}> {
+} {
 	const request = closedRecord(value, 'take cycle envelope capture request', [
 		'groupId', 'laneId', 'laneIds', 'loopStartSample', 'loopEndSample',
 		'captureSpans', 'takeIds', 'interrupted',

@@ -13,10 +13,10 @@
  */
 
 export interface NativeAudioSessionOpenRequestV1 {
-	readonly candidates: readonly Readonly<{
+	readonly candidates: readonly {
 		readonly backend: 'coreaudio' | 'wasapi' | 'asio' | 'pipewire' | 'alsa' | 'jack';
 		readonly deviceHandle: string;
-	}>[];
+	}[];
 	readonly direction: 'input' | 'output' | 'duplex';
 	readonly mode: 'shared' | 'exclusive';
 	readonly sampleRate: number;

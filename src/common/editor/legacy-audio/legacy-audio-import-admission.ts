@@ -37,10 +37,10 @@ interface FrameHeader {
 }
 
 /** Identify closed decoder profiles without reading compressed packets or opening the codec. */
-export async function inspectLegacyAudioImportFormat(file: Blob, options: Readonly<{
+export async function inspectLegacyAudioImportFormat(file: Blob, options: {
 	readonly desktop?: boolean;
 	readonly signal?: AbortSignal;
-}> = {}): Promise<BuiltInAudioImportFormat | null> {
+} = {}): Promise<BuiltInAudioImportFormat | null> {
 	const { desktop, signal } = options;
 	signal?.throwIfAborted();
 	if (!(file instanceof Blob) || file.size < 1) return null;

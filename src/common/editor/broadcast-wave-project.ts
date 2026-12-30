@@ -14,11 +14,11 @@ interface BextProjectLike {
 	readonly title?: unknown;
 	readonly createdAt?: unknown;
 	readonly sampleRate?: unknown;
-	readonly metadata?: Readonly<{
+	readonly metadata?: {
 		readonly title?: unknown;
 		readonly artist?: unknown;
 		readonly bext?: BextMetadataInput | null;
-	}>;
+	};
 }
 
 export interface BwfExportMetadataOptions {

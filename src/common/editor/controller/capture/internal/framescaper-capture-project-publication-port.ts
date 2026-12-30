@@ -34,7 +34,7 @@ interface CapturePublicationHistory<Project extends CapturePublicationProject> {
 interface CapturePublicationProjectRepository<Project extends CapturePublicationProject> {
 	load(
 		projectId: string,
-		options?: Readonly<{ readonly revision?: number }>,
+		options?: { readonly revision?: number },
 	): PromiseLike<Project | null> | Project | null;
 	saveIfCurrent(
 		expected: Project,
@@ -52,20 +52,20 @@ interface CapturePublicationSession<
 	Project extends CapturePublicationProject,
 	History extends CapturePublicationHistory<Project>,
 > {
-	captureProjectHistory(projectId: string): Readonly<{ readonly history: History; readonly token: unknown }>;
+	captureProjectHistory(projectId: string): { readonly history: History; readonly token: unknown };
 	beginProjectActivation(
 		projectId: string,
-		options: Readonly<{ readonly expectedHistoryToken: unknown }>,
+		options: { readonly expectedHistoryToken: unknown },
 	): CapturePublicationReservation;
 	installCommittedProjectHistory(
 		projectId: string,
 		history: History,
-		options: Readonly<{
+		options: {
 			readonly expectedHistoryToken: unknown;
 			readonly activationToken: unknown;
 			readonly readOnly: false;
 			readonly dirty: false;
-		}>,
+		},
 	): unknown;
 	getProjectHistory(projectId: string): History;
 	markProjectSaved(projectId: string): unknown;
@@ -79,7 +79,7 @@ interface CapturePublicationProjectRuntime<
 	executeCommand(
 		history: History,
 		command: AudioEditorCommand,
-		options?: Readonly<{ readonly now?: Date | string }>,
+		options?: { readonly now?: Date | string },
 	): History;
 }
 
@@ -334,7 +334,7 @@ function sameProject(left: CapturePublicationProject | null, right: CapturePubli
 
 function deterministicCommandTime(
 	base: CapturePublicationProject,
-): Readonly<{ readonly now?: Date | string }> {
+): { readonly now?: Date | string } {
 	return typeof base.updatedAt === 'string' && base.updatedAt
 		? Object.freeze({ now: base.updatedAt })
 		: Object.freeze({});

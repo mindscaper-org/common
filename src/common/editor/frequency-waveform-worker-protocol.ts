@@ -10,33 +10,33 @@ import {
 import type { FrequencyWaveformAnalysis, FrequencyWaveformWindow } from './frequency-waveform-contract.ts';
 import { fft, initializePffft } from './pffft.js';
 
-export type FrequencyWaveformWorkerRequest = Readonly<{
+export type FrequencyWaveformWorkerRequest = {
 	readonly type: 'start';
 	readonly options: FrequencyWaveformAnalyzerOptions;
-}> | Readonly<{
+} | {
 	readonly type: 'chunk';
 	readonly channels: readonly ArrayBuffer[];
-}> | Readonly<{
+} | {
 	readonly type: 'finish';
-}> | Readonly<{
+} | {
 	readonly type: 'window';
 	readonly channels: readonly ArrayBuffer[];
 	readonly sampleRate: number;
 	readonly options: GenerateFrequencyWaveformWindowOptions;
-}>;
+};
 
-export type FrequencyWaveformWorkerResponse = Readonly<{
+export type FrequencyWaveformWorkerResponse = {
 	readonly type: 'ready' | 'ack';
-}> | Readonly<{
+} | {
 	readonly type: 'result';
 	readonly result: FrequencyWaveformAnalysis;
-}> | Readonly<{
+} | {
 	readonly type: 'window-result';
 	readonly result: FrequencyWaveformWindow;
-}> | Readonly<{
+} | {
 	readonly type: 'error';
 	readonly message: string;
-}>;
+};
 
 export interface FrequencyWaveformWorkerHost {
 	postMessage(message: FrequencyWaveformWorkerResponse, transfer?: Transferable[]): void;

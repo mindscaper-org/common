@@ -13,7 +13,7 @@ export type PrepareTakeCompSources = (sourceIds: readonly string[], options: Rea
 export interface TakeCompProject extends Readonly<Record<string, unknown>> {
 	readonly sampleRate: number;
 	readonly sources: readonly ControllerSourceInventory[];
-	readonly tracks: readonly Readonly<{ readonly id: string; readonly locked?: boolean }>[];
+	readonly tracks: readonly { readonly id: string; readonly locked?: boolean }[];
 }
 
 /** Admit the take graph against its owning sources, tracks, and sequences. */

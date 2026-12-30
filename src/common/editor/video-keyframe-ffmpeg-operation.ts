@@ -22,13 +22,13 @@ export interface VideoKeyframeEncoderOperationOptions {
 	readonly signal?: AbortSignal;
 	readonly assertCurrent?: () => void;
 	/** Renderer-local correlation only; its paths and argv never cross desktop IPC. */
-	readonly desktopExternalFfmpeg?: Readonly<{
+	readonly desktopExternalFfmpeg?: {
 		readonly plan: DesktopVideoCodecOperationPlan;
 		readonly videoInputPath: string;
 		readonly audioInputPath?: string;
 		readonly outputPath: string;
 		readonly ffmpegArguments: readonly string[];
-	}>;
+	};
 }
 
 export interface VideoKeyframeVideoEditorFfmpeg {

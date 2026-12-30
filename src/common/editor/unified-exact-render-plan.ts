@@ -77,7 +77,7 @@ export type UnifiedExactRenderNode =
 export interface UnifiedExactRenderPlan extends Readonly<Record<string, unknown>> {
 	readonly version: UnifiedExactRenderPlanVersion;
 	readonly strategy: 'framescaper-unified-exact-v1';
-	readonly project: Readonly<{ readonly id: string; readonly revision: number }>;
+	readonly project: { readonly id: string; readonly revision: number };
 	readonly format: UnifiedExactRenderFormat;
 	/** Present only in V14/V15; closes the exact professional encoder/profile tuple. */
 	readonly deliveryProfile?: NativeMediaV14EncodeProfileId;
@@ -85,51 +85,51 @@ export interface UnifiedExactRenderPlan extends Readonly<Record<string, unknown>
 	readonly captionDelivery?: UnifiedExactRenderCaptionDeliveryV15 | null;
 	/** Present only in V15; references the separately sealed ordinary audio plan. */
 	readonly companionAudio?: UnifiedExactRenderCompanionAudioV15 | null;
-	readonly codecs: Readonly<{
+	readonly codecs: {
 		readonly video: string;
 		readonly videoEncoder: string;
 		readonly audio: string | null;
 		readonly audioEncoder: string | null;
 		readonly pixelFormat: string;
-	}>;
-	readonly timebase: Readonly<{
+	};
+	readonly timebase: {
 		readonly pictureCadence?: SequencePictureCadenceVersion;
 		readonly sampleStart: number;
 		readonly sampleDuration: number;
 		readonly sampleRate: number;
 		readonly sequenceId: string;
-		readonly sequenceRate: Readonly<{ readonly num: number; readonly den: number }>;
-	}>;
-	readonly output: Readonly<{
-		readonly frameRate: Readonly<{ readonly num: number; readonly den: number }>;
+		readonly sequenceRate: { readonly num: number; readonly den: number };
+	};
+	readonly output: {
+		readonly frameRate: { readonly num: number; readonly den: number };
 		readonly frameCount: number;
 		readonly quality: VideoDeliveryQuality;
-		readonly canvas: Readonly<{
+		readonly canvas: {
 			readonly width: number;
 			readonly height: number;
 			readonly fit: VideoCanvasFit;
 			readonly pixelFormat: string;
 			readonly backgroundColor: string;
-		}>;
+		};
 		readonly includeAudio: boolean;
 		readonly audioLayout: VideoDeliveryAudioLayout | null;
-	}>;
+	};
 	readonly tracks: readonly UnifiedExactRenderTrackAuthorityV1[];
 	readonly sources: readonly UnifiedExactRenderPlanSource[];
 	readonly nodes: readonly UnifiedExactRenderNode[];
 }
 
-export type UnifiedExactRenderPlanV9 = UnifiedExactRenderPlan & Readonly<{ readonly version: 9 }>;
-export type UnifiedExactRenderPlanV10 = UnifiedExactRenderPlan & Readonly<{ readonly version: 10 }>;
-export type UnifiedExactRenderPlanV11 = UnifiedExactRenderPlan & Readonly<{ readonly version: 11 }>;
-export type UnifiedExactRenderPlanV12 = UnifiedExactRenderPlan & Readonly<{ readonly version: 12 }>;
-export type UnifiedExactRenderPlanV13 = UnifiedExactRenderPlan & Readonly<{ readonly version: 13 }>;
-export type UnifiedExactRenderPlanV14 = UnifiedExactRenderPlan & Readonly<{ readonly version: 14 }>;
-export type UnifiedExactRenderPlanV15 = UnifiedExactRenderPlan & Readonly<{
+export type UnifiedExactRenderPlanV9 = UnifiedExactRenderPlan & { readonly version: 9 };
+export type UnifiedExactRenderPlanV10 = UnifiedExactRenderPlan & { readonly version: 10 };
+export type UnifiedExactRenderPlanV11 = UnifiedExactRenderPlan & { readonly version: 11 };
+export type UnifiedExactRenderPlanV12 = UnifiedExactRenderPlan & { readonly version: 12 };
+export type UnifiedExactRenderPlanV13 = UnifiedExactRenderPlan & { readonly version: 13 };
+export type UnifiedExactRenderPlanV14 = UnifiedExactRenderPlan & { readonly version: 14 };
+export type UnifiedExactRenderPlanV15 = UnifiedExactRenderPlan & {
 	readonly version: 15; readonly deliveryProfile: NativeMediaV14EncodeProfileId;
 	readonly captionDelivery: UnifiedExactRenderCaptionDeliveryV15 | null;
 	readonly companionAudio: UnifiedExactRenderCompanionAudioV15 | null;
-}>;
+};
 
 /** Normalize, detach, and deeply freeze one exact generation. */
 export function createUnifiedExactRenderPlan(value: unknown) {

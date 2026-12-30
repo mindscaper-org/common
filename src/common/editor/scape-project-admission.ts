@@ -17,11 +17,11 @@ type DataRecord = Record<string, unknown>;
 export interface ScapeProjectAdmissionOptions {
 	readonly currentProjectSchemaFamily?: ProjectSchemaFamily;
 	readonly currentProjectSchemaVersion?: number;
-	readonly loadProject?: (project: unknown) => Readonly<{
+	readonly loadProject?: (project: unknown) => {
 		readonly project: DataRecord;
 		readonly readOnly: boolean;
 		readonly reason?: string | null;
-	}>;
+	};
 }
 
 export interface ScapeProjectAdmission extends Readonly<Record<string, unknown>> {

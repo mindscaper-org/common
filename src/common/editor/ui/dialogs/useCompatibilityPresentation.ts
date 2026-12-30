@@ -6,8 +6,8 @@ interface NamedOwner { readonly id: string; readonly name?: string | null; reado
 interface OwnerProject {
 	readonly tracks?: readonly NamedOwner[];
 	readonly clips?: readonly NamedOwner[];
-	readonly projectBin?: Readonly<{ readonly clips?: readonly NamedOwner[] }> | null;
-	readonly mixer?: Readonly<{ readonly groups?: readonly NamedOwner[]; readonly sends?: readonly NamedOwner[] }> | null;
+	readonly projectBin?: { readonly clips?: readonly NamedOwner[] } | null;
+	readonly mixer?: { readonly groups?: readonly NamedOwner[]; readonly sends?: readonly NamedOwner[] } | null;
 }
 type OwnerScope = 'track' | 'group' | 'send' | 'timeline' | 'project-bin';
 export type CompatibilityOwnerLookup = (scope: OwnerScope, id: string | null) => NamedOwner | undefined;

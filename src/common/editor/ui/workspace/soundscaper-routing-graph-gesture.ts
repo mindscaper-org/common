@@ -8,11 +8,11 @@ export interface SoundscaperRoutingGraphGestureIntercept {
 	readonly graph: MixerGraphV21;
 	readonly selection: unknown;
 	readonly addresses: readonly ParameterAddress[];
-	readonly command: Readonly<{
+	readonly command: {
 		readonly type: 'mixer-graph/set';
 		readonly expected: unknown;
 		readonly mixer: MixerGraphV21;
-	}>;
+	};
 	readonly commit: () => unknown;
 }
 

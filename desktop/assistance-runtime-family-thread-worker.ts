@@ -36,14 +36,14 @@ export interface AssistanceRuntimeFamilyThreadWorkerSpawnerOptions {
 }
 
 type Terminal =
-	| Readonly<{ readonly kind: 'result'; readonly value: unknown }>
-	| Readonly<{ readonly kind: 'error'; readonly error: Error }>;
+	| { readonly kind: 'result'; readonly value: unknown }
+	| { readonly kind: 'error'; readonly error: Error };
 
 export function createAssistanceRuntimeFamilyThreadWorkerSpawner(
 	options: AssistanceRuntimeFamilyThreadWorkerSpawnerOptions,
 ): (
 	job: AssistanceRuntimeFamilyAdmittedJob,
-	options: Readonly<{ readonly onProgress: (value: number) => void }>,
+	options: { readonly onProgress: (value: number) => void },
 ) => AssistanceRuntimeFamilyInnerWorker {
 	const workerEntry = validateWorkerEntry(options?.workerEntry);
 	if (options?.createWorker !== undefined && typeof options.createWorker !== 'function') {

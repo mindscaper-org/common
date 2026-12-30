@@ -26,7 +26,7 @@ export interface NyquistHostProject extends Readonly<Record<string, unknown>>, P
 > {
 	readonly title: string;
 	readonly clips: readonly (RuntimePersistedClip & Readonly<{ id: string }>)[];
-	readonly tempo?: number | Readonly<{ readonly bpm?: number }>;
+	readonly tempo?: number | { readonly bpm?: number };
 	readonly tempoMap?: NyquistTempoMap;
 }
 

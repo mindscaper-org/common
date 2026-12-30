@@ -143,10 +143,10 @@ async function stageImportAssets(request: Readonly<ScapeProjectAssetExtensionImp
 		current.allAssets.map((asset) => nextById.get(asset.id) ?? asset));
 }
 
-function projectAssets(project: unknown): Readonly<{
+function projectAssets(project: unknown): {
 	readonly assets: readonly Readonly<AssistanceTtsScriptAssetReferenceV1>[];
 	readonly allAssets: readonly Readonly<AssistanceAssetReferenceV1>[];
-}> {
+} {
 	const row = record(project, 'TTS script project');
 	const allAssets = sessionSnapshotAssistanceInventory(row);
 	return Object.freeze({ allAssets, assets: Object.freeze(allAssets.filter(

@@ -49,16 +49,16 @@ export interface ExternalFfmpegAssistanceShotRuntimeOptions {
 }
 
 type InspectedAdmission =
-	| Readonly<{ readonly status: 'absent' }>
-	| Readonly<{
+	| { readonly status: 'absent' }
+	| {
 		readonly status: 'invalid-identity' | 'missing-capabilities';
 		readonly admission: ExternalFfmpegRuntimeAdmission;
-	}>
-	| Readonly<{
+	}
+	| {
 		readonly status: 'available';
 		readonly admission: ExternalFfmpegRuntimeAdmission;
 		readonly pair: ExternalFfmpegExecutablePairAdmission;
-	}>;
+	};
 
 const OPTION_KEYS = new Set(['preferences', 'createDetector']);
 const REQUEST_KEYS = new Set(['videoPath', 'signal']);
@@ -202,7 +202,7 @@ function normalizeRequest(request: AssistanceShotDetectionRequest): AssistanceSh
 	return Object.freeze({ videoPath, ...(!!request.signal && { signal: request.signal }) });
 }
 
-function signalOptions(signal: AbortSignal | undefined): Readonly<{ readonly signal?: AbortSignal }> {
+function signalOptions(signal: AbortSignal | undefined): { readonly signal?: AbortSignal } {
 	return Object.freeze(signal ? { signal } : {});
 }
 
@@ -214,7 +214,7 @@ function throwIfCancelled(signal: AbortSignal | undefined) {
 function isDetectorReason<T extends ExternalFfmpegShotDetectorErrorReason>(
 	error: unknown,
 	reasons: ReadonlySet<T>,
-): error is ExternalFfmpegShotDetectorError & Readonly<{ readonly reason: T }> {
+): error is ExternalFfmpegShotDetectorError & { readonly reason: T } {
 	return error instanceof ExternalFfmpegShotDetectorError
 		&& reasons.has(error.reason as T);
 }

@@ -299,7 +299,7 @@ function effectValueForDescriptor(effect: DataRecord, descriptor: ParameterDescr
 function scalarArrayElementValue(
 	effect: DataRecord,
 	params: DataRecord | null,
-	address: Extract<ParameterAddress, Readonly<{ readonly kind: 'effect' }>>,
+	address: Extract<ParameterAddress, { readonly kind: 'effect' }>,
 ): unknown | null {
 	const frequency = /^frequency:(.+)$/u.exec(address.elementId ?? '')?.[1];
 	const type = text(own(effect, 'type'));

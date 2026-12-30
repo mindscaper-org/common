@@ -22,10 +22,10 @@ interface CaptureRecoveryActions {
 }
 
 interface WebVcrPanelController {
-	readonly actions: Readonly<{
+	readonly actions: {
 		readonly webVcr?: WebVcrUiActions;
 		readonly capture?: CaptureRecoveryActions;
-	}>;
+	};
 }
 
 interface WebVcrPanelSnapshot {
@@ -33,7 +33,7 @@ interface WebVcrPanelSnapshot {
 	readonly project?: unknown;
 	readonly readOnly?: boolean;
 	readonly webVcr?: WebVcrUiSnapshot;
-	readonly capture?: Readonly<{ readonly phase?: string }>;
+	readonly capture?: { readonly phase?: string };
 }
 
 interface WebVcrPanelProps {

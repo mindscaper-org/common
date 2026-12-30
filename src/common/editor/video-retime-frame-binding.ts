@@ -74,7 +74,7 @@ export interface VideoRetimeFrameBinding {
 	readonly ownedFrameAt: (outerCell: number) => VideoRetimeFrameDescriptor;
 }
 
-type SnapshotRational = Readonly<{ readonly num: number; readonly den: number }>;
+type SnapshotRational = { readonly num: number; readonly den: number };
 type SnapshotSegment = Readonly<
 	| { readonly mode: 'constant-forward' | 'constant-reverse' | 'freeze' }
 	| {
@@ -83,12 +83,12 @@ type SnapshotSegment = Readonly<
 		readonly endVelocity: SnapshotRational;
 	}
 >;
-type SnapshotCurve = Readonly<{
+type SnapshotCurve = {
 	readonly feature: unknown;
 	readonly version: unknown;
 	readonly points: readonly unknown[];
 	readonly segments: readonly SnapshotSegment[];
-}>;
+};
 interface VideoRetimeFrameClipSnapshotState {
 	readonly info: VideoRetimeFrameClipSnapshot;
 	readonly mapperClip: Readonly<Record<string, unknown>>;

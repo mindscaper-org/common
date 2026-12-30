@@ -189,11 +189,11 @@ export function observeTransferAcknowledgements(
 		}
 		offered.set(entry.entryId, entry);
 	}
-	const posted = new Map<string, Readonly<{
+	const posted = new Map<string, {
 		readonly sessionId: string;
 		readonly sequence: number;
 		readonly protocolVersion: number;
-	}>>();
+	}>();
 	const outcomes: Handshake.ProjectTransferOutcome[] = [];
 	let sessionId = '';
 	const record = (message: Handshake.ProjectTransferInboundMessage): void => {

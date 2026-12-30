@@ -107,12 +107,12 @@ function adapter(
 	return { runCanary: (request, signal) => Promise.resolve(invoke(request, signal)) };
 }
 
-function canaryRequest(options: Readonly<{
+function canaryRequest(options: {
 	readonly target: DesktopCodecTarget;
 	readonly implementation: OperatingSystemCodecCanaryRequest['implementation'];
 	readonly capability: DesktopCodecCapability;
 	readonly maximumDurationMs?: number;
-}>): OperatingSystemCodecCanaryRequest {
+}): OperatingSystemCodecCanaryRequest {
 	return {
 		contractVersion: 1,
 		target: options.target,

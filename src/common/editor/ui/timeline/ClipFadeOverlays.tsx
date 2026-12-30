@@ -15,12 +15,12 @@ import { routeClipHandleKeyboard } from './clip-handle-keyboard.ts';
 import { ClipFadeCornerZone } from './ClipFadeCornerZone.tsx';
 import { useClipFadeDragAppearance } from './useClipFadeDragAppearance.ts';
 
-export type ClipFadeChanges = Readonly<{
+export type ClipFadeChanges = {
 	readonly fadeInFrames?: number;
 	readonly fadeOutFrames?: number;
 	readonly fadeInShape?: ClipFadeShape | undefined;
 	readonly fadeOutShape?: ClipFadeShape | undefined;
-}>;
+};
 
 interface OverlayClip extends FadeClip {
 	readonly id: string;

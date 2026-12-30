@@ -20,11 +20,11 @@ export interface PasteTargetTrack {
 
 export interface ClipboardPasteSequenceProject {
 	readonly primarySequenceId?: string;
-	readonly sequences?: readonly Readonly<{
+	readonly sequences?: readonly {
 		readonly id: string;
 		readonly trackIds?: readonly string[];
-		readonly trackNodes?: readonly Readonly<{ readonly id: string; readonly kind: string }>[];
-	}>[];
+		readonly trackNodes?: readonly { readonly id: string; readonly kind: string }[];
+	}[];
 }
 
 export interface ClipboardPasteSequencePlan {

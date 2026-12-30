@@ -27,7 +27,7 @@ export type SourceRuntimeCompositionCopy =
 	& Parameters<typeof bufferFromChannels>[3]
 	& Parameters<typeof generateWaveformPeaks>[1]
 	& Parameters<typeof generateStoredWaveformPeaks>[2]
-	& Readonly<{ readonly ready: string }>;
+	& { readonly ready: string };
 
 /**
  * What the visual service, the stored-source readers and the source lifecycle

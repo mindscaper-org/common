@@ -29,7 +29,7 @@ export interface FramescaperVideoProxyOperationOptions {
 
 export interface FramescaperVideoProxyOriginalRelinkCandidate {
 	readonly file: File;
-	readonly locator: Readonly<{ readonly locatorId: string; readonly locatorRevision: string }>;
+	readonly locator: { readonly locatorId: string; readonly locatorRevision: string };
 }
 
 export interface FramescaperVideoProxyOriginalRelinkOptions {

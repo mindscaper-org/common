@@ -53,10 +53,10 @@ export interface VideoSourceLeaf {
 	readonly thumbnailStorageKey: string | null;
 	readonly opaqueExtensions: Record<string, unknown>;
 	readonly timingAsset: Readonly<VideoTimingAssetReference> | null;
-	readonly timingDecision: Readonly<{
+	readonly timingDecision: {
 		readonly mode: 'exact' | 'conform-cfr-at-ingest';
 		readonly rate: RationalRate;
-	}>;
+	};
 	readonly provenance?: SourceProvenanceV1;
 }
 
@@ -80,7 +80,7 @@ export interface AudioClipLeaf {
 	readonly fadeOutShape?: ClipFadeShape;
 	readonly reversed: boolean;
 	readonly inverted: boolean;
-	readonly envelope: readonly Readonly<{ readonly frame: number; readonly value: number }>[];
+	readonly envelope: readonly { readonly frame: number; readonly value: number }[];
 	readonly groupId: string | null;
 	readonly color: string;
 	readonly pitchCents: number;
@@ -155,7 +155,7 @@ export interface AudioTrackLeaf {
 	readonly showRms?: boolean;
 	readonly color: string;
 	readonly spectrogram: Readonly<Record<string, unknown>>;
-	readonly envelope: readonly Readonly<{ readonly frame: number; readonly value: number }>[];
+	readonly envelope: readonly { readonly frame: number; readonly value: number }[];
 	readonly effectsActive: boolean;
 	readonly effects: readonly PersistedAudioEffect[];
 	readonly clipIds: readonly string[];

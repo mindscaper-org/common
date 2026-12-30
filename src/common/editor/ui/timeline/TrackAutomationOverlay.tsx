@@ -49,9 +49,9 @@ import { sameJsonRepresentation } from '../../../foundation/json-representation.
 type SegmentKind = TrackAutomationSegmentKind;
 
 interface AutomationEditController {
-	readonly actions: Readonly<{
+	readonly actions: {
 		readonly edit: Readonly<{ commit(command: unknown): unknown }>;
-	}>;
+	};
 }
 
 interface PointDragState {

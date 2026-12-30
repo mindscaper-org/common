@@ -24,13 +24,13 @@ interface CurrentLikeTakeProject extends RetentionProject {
 		kind: 'audio' | 'video';
 		storageKey?: string;
 	}>[];
-	readonly takeGroups: readonly Readonly<{
+	readonly takeGroups: readonly {
 		readonly id: string;
-		readonly takes: readonly Readonly<{
+		readonly takes: readonly {
 			readonly id: string;
 			readonly sourceId: string;
-		}>[];
-	}>[];
+		}[];
+	}[];
 }
 
 interface CurrentLikeTakeHistory extends RetentionHistory<CurrentLikeTakeProject> {

@@ -22,8 +22,8 @@ export interface StoragePreflightSnapshot {
 }
 
 export interface StorageDerivativeCleanupReport {
-	readonly before: Readonly<{ readonly bytes: number; readonly entries: number }>;
-	readonly after: Readonly<{ readonly bytes: number; readonly entries: number }>;
+	readonly before: { readonly bytes: number; readonly entries: number };
+	readonly after: { readonly bytes: number; readonly entries: number };
 	readonly removedBytes: number;
 	readonly removedEntries: number;
 	readonly skippedEntries: number;

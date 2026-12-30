@@ -66,9 +66,9 @@ export function createLocalAssistanceGuidedCleanupAcceptance(
 		const reviewed = (reviewAssistanceOwnedAudioCutTransformResultV1({
 			schemaVersion: 1, transformId: 'propose-cleanup',
 			outputs: { 'cleanup-proposals': request?.result },
-		}) as Readonly<{ readonly outputs: Readonly<{
+		}) as { readonly outputs: {
 			readonly 'cleanup-proposals': AssistanceCleanupProposalsV1;
-		}> }>).outputs['cleanup-proposals'];
+		} }).outputs['cleanup-proposals'];
 		const selected = selectedIds(request?.selectedProposalIds, reviewed.proposals);
 		const initial = normalizeAuthority(dependencies.currentAuthority());
 		assertSameFence(fence, initial.fence);
@@ -97,7 +97,7 @@ export function createLocalAssistanceGuidedCleanupAcceptance(
 
 function selectedIds(
 	value: unknown,
-	proposals: readonly Readonly<{ readonly id: string }>[],
+	proposals: readonly { readonly id: string }[],
 ) {
 	if (!Array.isArray(value) || value.length > proposals.length) {
 		throw new RangeError('The selected Guided cleanup subset is out of range.');

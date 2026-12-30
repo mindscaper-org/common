@@ -52,8 +52,8 @@ export function trackFolderRowDomId(folderId: string) {
 /** Plan the interleaved row list for the track list from the document snapshot. */
 export function planTrackListRows(
 	snapshot: DocumentTrackFolderSnapshot | null | undefined,
-	tracks: readonly Readonly<{ readonly id: string }>[],
-	folders: readonly Readonly<{ readonly id: string; readonly name: string }>[] = [],
+	tracks: readonly { readonly id: string }[],
+	folders: readonly { readonly id: string; readonly name: string }[] = [],
 ): TrackListRowPlan {
 	if (!snapshot || snapshot.sequences.length === 0) {
 		return Object.freeze({

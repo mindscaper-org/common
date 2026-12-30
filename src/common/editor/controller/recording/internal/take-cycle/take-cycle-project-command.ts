@@ -15,14 +15,14 @@ interface TakeCycleLaneTarget {
 
 interface PreparedSource {
 	readonly publication: TakeCyclePublicationDescriptor;
-	readonly description: Readonly<{
+	readonly description: {
 		readonly name: string;
 		readonly recordingDeviceLabel?: string;
 		readonly sampleRate: number;
 		readonly channelCount: number;
 		readonly chunkFrames: number;
 		readonly frameCount: number;
-	}>;
+	};
 }
 
 export function projectCommand(

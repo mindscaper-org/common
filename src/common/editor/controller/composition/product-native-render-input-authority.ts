@@ -14,14 +14,14 @@ export interface ProductNativeRenderInputOperation {
 		range: Readonly<Record<string, unknown>>,
 		sink: (
 			channels: readonly Float32Array[],
-			metadata: Readonly<{ readonly frameOffset?: number; readonly sampleRate: number; readonly frames?: number }>,
+			metadata: { readonly frameOffset?: number; readonly sampleRate: number; readonly frames?: number },
 		) => PromiseLike<void> | void,
-	): Promise<Readonly<{
+	): Promise<{
 		readonly sampleRate: number;
 		readonly channelCount: number;
 		readonly frameCount: number;
 		readonly chunkCount: number;
-	}>>;
+	}>;
 	finish(): void;
 }
 

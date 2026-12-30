@@ -46,12 +46,12 @@ export interface RackEffectProject extends TerminalWidthProject {
 	readonly masterChannels?: number;
 	readonly automationLanes?: readonly unknown[];
 	readonly tracks: readonly RackEffectTrack[];
-	readonly master?: Readonly<{ readonly effects?: readonly ControllerRackEffect[] }>;
-	readonly mixer?: Readonly<{
+	readonly master?: { readonly effects?: readonly ControllerRackEffect[] };
+	readonly mixer?: {
 		readonly groups?: readonly RackEffectOwner[];
 		readonly sends?: readonly RackEffectOwner[];
 		readonly routes?: NonNullable<TerminalWidthProject['mixer']>['routes'];
-	}>;
+	};
 }
 
 export interface AudacityNoiseProfile extends Record<string, unknown> {
@@ -132,13 +132,13 @@ export interface AddRackEffectRequest {
 	readonly scope?: string;
 	readonly trackId?: string | null;
 	readonly busId?: string | null;
-	readonly options?: Readonly<{
+	readonly options?: {
 		readonly id?: string;
 		readonly enabled?: boolean;
 		readonly params?: EffectParameters;
 		readonly context?: Readonly<Record<string, unknown>> | null;
 		readonly state?: Readonly<Record<string, unknown>> | null;
-	}>;
+	};
 }
 
 export interface MaterializeRackEffectOptions {

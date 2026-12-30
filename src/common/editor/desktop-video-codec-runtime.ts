@@ -73,12 +73,12 @@ export function createDesktopVideoCodecOperationRunner(
 function createOperationHost(
 	bridge: DesktopVideoCodecRendererBridge,
 	plan: ReturnType<typeof normalizeDesktopVideoCodecOperationPlan>,
-	local: Readonly<{
+	local: {
 		readonly videoInputPath: string;
 		readonly audioInputPath?: string;
 		readonly outputPath: string;
 		readonly ffmpegArguments: readonly string[];
-	}>,
+	},
 	signal: AbortSignal | undefined,
 ): VideoKeyframeFfmpegOperationHost {
 	let session: SessionContext | null = null;

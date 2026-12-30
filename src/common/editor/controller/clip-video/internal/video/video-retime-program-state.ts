@@ -12,10 +12,10 @@ type BridgeFactory = (
 
 export interface VideoRetimeProgramStateResolverDependencies {
 	readonly getProject: () => unknown;
-	readonly projectRuntime: Readonly<{
+	readonly projectRuntime: {
 		readonly projectForCommandConsumers: (project: DataRecord) => unknown;
 		readonly projectForRuntimeConsumers: (project: DataRecord) => unknown;
-	}>;
+	};
 	readonly createBridge?: BridgeFactory;
 }
 

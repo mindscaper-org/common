@@ -2,11 +2,11 @@
 
 import { trimmedStringOr } from '../foundation/scalar-admission.ts';
 
-type ErrorLike = Readonly<{
+type ErrorLike = {
 	readonly message?: unknown;
 	readonly cause?: unknown;
 	readonly errors?: unknown;
-}>;
+};
 
 /** Preserve bounded nested failure causes when a status surface cannot expose Error objects. */
 export function errorDiagnosticMessage(error: unknown, fallback: string) {

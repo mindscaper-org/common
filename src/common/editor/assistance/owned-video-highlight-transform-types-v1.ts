@@ -88,12 +88,12 @@ export interface AssistanceOwnedVideoIndexV1 {
 	readonly timescale: number;
 	readonly sampleAuthority: readonly AssistanceVisualSearchSampleAuthorityV1[];
 	readonly embedding: AssistanceOwnedIndexEmbeddingV1;
-	readonly records: Readonly<{
+	readonly records: {
 		readonly schemaVersion: 1;
 		readonly tagTaxonomyVersion: 1;
 		readonly visual: readonly AssistanceVisualSearchRecordV1[];
 		readonly ocr: readonly AssistanceOcrSearchRecordV1[];
-	}>;
+	};
 	readonly rows: AssistanceVisualSearchRowsV1;
 }
 
@@ -133,7 +133,7 @@ export interface AssistanceOwnedHighlightSignalsV1 {
 	readonly kind: 'highlight-signals';
 	readonly sourceId: string;
 	readonly sampleRate: number;
-	readonly sourceSize: Readonly<{ readonly width: number; readonly height: number }>;
+	readonly sourceSize: { readonly width: number; readonly height: number };
 	readonly candidates: readonly AssistanceOwnedHighlightSignalCandidateV1[];
 }
 
@@ -158,8 +158,8 @@ export interface AssistanceOwnedHighlightCandidatesV1 {
 	readonly kind: 'highlight-candidates';
 	readonly sourceId: string;
 	readonly sampleRate: number;
-	readonly sourceSize: Readonly<{ readonly width: number; readonly height: number }>;
-	readonly targetAspect: Readonly<{ readonly width: number; readonly height: number }>;
+	readonly sourceSize: { readonly width: number; readonly height: number };
+	readonly targetAspect: { readonly width: number; readonly height: number };
 	readonly candidates: readonly AssistanceOwnedRankedHighlightCandidateV1[];
 }
 
@@ -167,12 +167,12 @@ export interface AssistanceOwnedHighlightCropKeyframeV1 {
 	readonly sourceFrame: number;
 	readonly authority: 'subject' | 'saliency' | 'center';
 	readonly trackIds: readonly string[];
-	readonly crop: Readonly<{
+	readonly crop: {
 		readonly left: number;
 		readonly top: number;
 		readonly right: number;
 		readonly bottom: number;
-	}>;
+	};
 }
 
 export interface AssistanceOwnedHighlightProposalV1
@@ -188,7 +188,7 @@ export interface AssistanceOwnedHighlightProposalsV1 {
 	readonly schemaVersion: 1;
 	readonly kind: 'highlight-proposals';
 	readonly workflowId: 'make-highlights';
-	readonly targetAspect: Readonly<{ readonly width: 9; readonly height: 16 }>;
+	readonly targetAspect: { readonly width: 9; readonly height: 16 };
 	readonly proposals: readonly AssistanceOwnedHighlightProposalV1[];
 }
 
@@ -199,27 +199,27 @@ interface TransformResult<Id extends AssistanceOwnedVideoHighlightTransformIdV1,
 }
 
 export type AssistanceOwnedVideoHighlightTransformResultByIdV1 = Readonly<{
-	'sample-shot-frames': TransformResult<'sample-shot-frames', Readonly<{
+	'sample-shot-frames': TransformResult<'sample-shot-frames', {
 		readonly 'frame-pack': AssistanceOwnedFramePackPlanV1;
-	}>>;
-	'publish-video-index': TransformResult<'publish-video-index', Readonly<{
+	}>;
+	'publish-video-index': TransformResult<'publish-video-index', {
 		readonly 'video-index': AssistanceOwnedVideoIndexV1;
-	}>>;
-	'track-subjects': TransformResult<'track-subjects', Readonly<{
+	}>;
+	'track-subjects': TransformResult<'track-subjects', {
 		readonly 'tracked-subjects': AssistanceTrackedSubjectResultV1;
-	}>>;
-	'plan-crops': TransformResult<'plan-crops', Readonly<{
+	}>;
+	'plan-crops': TransformResult<'plan-crops', {
 		readonly 'reframe-path': AssistanceOwnedReframePathV1;
-	}>>;
-	'gather-signals': TransformResult<'gather-signals', Readonly<{
+	}>;
+	'gather-signals': TransformResult<'gather-signals', {
 		readonly 'highlight-signals': AssistanceOwnedHighlightSignalsV1;
-	}>>;
-	'rank-highlights': TransformResult<'rank-highlights', Readonly<{
+	}>;
+	'rank-highlights': TransformResult<'rank-highlights', {
 		readonly 'highlight-candidates': AssistanceOwnedHighlightCandidatesV1;
-	}>>;
-	'assemble-highlights': TransformResult<'assemble-highlights', Readonly<{
+	}>;
+	'assemble-highlights': TransformResult<'assemble-highlights', {
 		readonly 'highlight-proposals': AssistanceOwnedHighlightProposalsV1;
-	}>>;
+	}>;
 }>;
 
 export type AssistanceOwnedVideoHighlightTransformResultV1 =

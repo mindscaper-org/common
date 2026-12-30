@@ -15,21 +15,21 @@ export interface RetentionClip extends Readonly<Record<string, unknown>> {
 
 export interface RetentionProject extends Readonly<Record<string, unknown>>, TakeGroupSourceReferenceProject {
 	readonly id: string;
-	readonly sources?: readonly Readonly<{
+	readonly sources?: readonly {
 		readonly id: string;
 		readonly kind?: unknown;
-	}>[];
-	readonly featureRequirements?: Readonly<{
-		readonly requirements?: readonly Readonly<{
-			readonly fallback?: Readonly<{
+	}[];
+	readonly featureRequirements?: {
+		readonly requirements?: readonly {
+			readonly fallback?: {
 				readonly kind?: unknown;
 				readonly sourceId?: string | null;
-			}> | null;
-		}>[];
-	}>;
-	readonly assistanceAssets?: readonly Readonly<{
+			} | null;
+		}[];
+	};
+	readonly assistanceAssets?: readonly {
 		readonly sourceId?: string | null;
-	}>[];
+	}[];
 }
 
 export interface RetentionHistory<Project extends RetentionProject> {
@@ -37,13 +37,13 @@ export interface RetentionHistory<Project extends RetentionProject> {
 }
 
 interface RetentionClipboard {
-	readonly tracks?: readonly Readonly<{
+	readonly tracks?: readonly {
 		readonly sourceTrackType?: 'audio' | 'video';
-		readonly clips?: readonly Readonly<{
+		readonly clips?: readonly {
 			readonly sourceId?: string | null;
 			readonly kind?: unknown;
-		}>[];
-	}>[];
+		}[];
+	}[];
 }
 
 export interface ProjectRetentionState<History> {
@@ -86,10 +86,10 @@ export interface ProjectRetentionServiceDependencies<
 	) => void;
 	readonly getSourceReferenceCounts: () => Readonly<Record<string, number>>;
 	readonly getSessionTabs: () => readonly RetentionSessionHistoryTab<History>[];
-	readonly getSessionRetentionRoots?: () => Readonly<{
+	readonly getSessionRetentionRoots?: () => {
 		readonly clipIds: ReadonlySet<string>;
 		readonly assistanceSourceIds: ReadonlySet<string>;
-	}>;
+	};
 	readonly getSessionLinkedOriginalSourceReferences?: () => readonly ProjectLinkedOriginalSourceReference[];
 	readonly editorHistoryProjects: (history: History) => readonly Project[];
 	readonly allProjectClips: (project: Project) => readonly RetentionClip[];

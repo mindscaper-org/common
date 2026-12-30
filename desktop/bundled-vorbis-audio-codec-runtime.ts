@@ -89,19 +89,19 @@ interface VorbisExports {
 interface VorbisCodec {
 	validate(input: Uint8Array): boolean;
 	probe(input: Uint8Array, geometry: BundledVorbisStreamGeometry): boolean;
-	encode(input: Uint8Array, options: Readonly<{
+	encode(input: Uint8Array, options: {
 		readonly frameCount: number;
 		readonly channelCount: number;
 		readonly sampleRate: number;
 		readonly quality: number;
 		readonly maximumOutputBytes: number;
-	}>): Uint8Array;
-	decode(input: Uint8Array, options: Readonly<{
+	}): Uint8Array;
+	decode(input: Uint8Array, options: {
 		readonly frameCount: number;
 		readonly channelCount: number;
 		readonly sampleRate: number;
 		readonly outputBytes: number;
-	}>): Uint8Array;
+	}): Uint8Array;
 }
 
 export type BundledVorbisRuntimeLoadOptions =
@@ -129,7 +129,7 @@ function createRuntime(
 		provider,
 		async preflightRequest(
 			requestValue: DesktopAudioCodecRequest,
-			options: Readonly<{ readonly operation: DesktopCodecOperation; readonly signal?: AbortSignal }>,
+			options: { readonly operation: DesktopCodecOperation; readonly signal?: AbortSignal },
 		): Promise<DesktopCodecPreflightResult> {
 			throwIfAborted(options?.signal);
 			let request: DesktopAudioCodecRequest;
@@ -158,7 +158,7 @@ function createRuntime(
 		},
 		async execute(
 			requestValue: DesktopAudioCodecRequest,
-			options: Readonly<{ readonly operation: DesktopCodecOperation; readonly signal?: AbortSignal }>,
+			options: { readonly operation: DesktopCodecOperation; readonly signal?: AbortSignal },
 		): Promise<DesktopAudioCodecProviderExecutionResult> {
 			let request: DesktopAudioCodecRequest;
 			try { request = normalizeDesktopAudioCodecRequest(requestValue); }
@@ -206,7 +206,7 @@ function encode(
 	try {
 		return codec.encode(request.input, {
 			frameCount, channelCount: request.channelCount, sampleRate: request.sampleRate,
-			quality: (request.settings as Readonly<{ readonly quality: number }>).quality,
+			quality: (request.settings as { readonly quality: number }).quality,
 			maximumOutputBytes: request.maximumOutputBytes,
 		});
 	} catch (error) {
@@ -220,14 +220,14 @@ function encode(
 function decode(
 	request: Extract<DesktopAudioCodecRequest, { readonly operation: 'audio-decode' }>,
 	codec: VorbisCodec,
-): Readonly<{
+): {
 	readonly output: Uint8Array;
-	readonly decodedGeometry: Readonly<{
+	readonly decodedGeometry: {
 		readonly sampleRate: number;
 		readonly channelCount: number;
 		readonly frameCount: number;
-	}>;
-}> {
+	};
+} {
 	const geometry = parseBundledVorbisStream(request.input);
 	if (!codec.probe(request.input, geometry)) throw new VorbisDecodeIntegrityError();
 	const outputBytes = geometry.frameCount * geometry.channelCount * Float32Array.BYTES_PER_ELEMENT;

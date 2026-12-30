@@ -136,14 +136,14 @@ function maximallyLacedSetupStream(setupBytes: number): Uint8Array {
 	return concatBytes(...pages);
 }
 
-function oggPage(options: Readonly<{
+function oggPage(options: {
 	readonly lacing: readonly number[];
 	readonly body: Uint8Array;
 	readonly serial: number;
 	readonly sequence: number;
 	readonly flags: number;
 	readonly granule: bigint;
-}>): Uint8Array {
+}): Uint8Array {
 	const page = new Uint8Array(27 + options.lacing.length + options.body.byteLength);
 	page.set(new TextEncoder().encode('OggS'));
 	page[5] = options.flags;

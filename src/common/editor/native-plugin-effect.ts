@@ -9,12 +9,12 @@ export interface NativePluginRackEffect {
 	readonly type: 'native-plugin'
 	readonly enabled: boolean
 	readonly bypassed: boolean
-	readonly params: Readonly<{ readonly instanceId: string; readonly latencyFrames: number }>
-	readonly context: Readonly<{
+	readonly params: { readonly instanceId: string; readonly latencyFrames: number }
+	readonly context: {
 		readonly format: 'vst3' | 'vst2' | 'clap' | 'au' | 'lv2' | 'ladspa'
 		readonly stablePluginId: string
 		readonly binarySha256: string
-	}>
+	}
 }
 
 export function normalizeNativePluginEffect(value: unknown): NativePluginRackEffect {

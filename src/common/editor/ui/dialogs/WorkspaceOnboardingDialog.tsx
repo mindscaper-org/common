@@ -17,12 +17,12 @@ type WorkspaceOnboardingOption = typeof OPTIONS[number];
 
 interface WorkspaceOnboardingDialogProps {
 	readonly productId: string;
-	readonly controller: Readonly<{
-		readonly actions: Readonly<{
+	readonly controller: {
+		readonly actions: {
 			readonly preferences: Readonly<{ setWorkspace(workspaceId: string): unknown }>;
-		}>;
-	}>;
-	readonly preferences: Readonly<{ readonly workspace: Readonly<{ readonly activeId: string }> }>;
+		};
+	};
+	readonly preferences: { readonly workspace: { readonly activeId: string } };
 	readonly copy: Readonly<Record<string, string>>;
 	readonly run: AudioEditorWorkspaceRunner;
 	readonly onClose: () => void;

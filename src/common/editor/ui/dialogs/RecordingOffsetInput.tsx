@@ -4,11 +4,11 @@ import { useEffect, useRef, useState } from 'react';
 import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 /** Keep an omitted or canceled recording-alignment draft out of saved settings. */
-export default function RecordingOffsetInput({ value, label, onCommit }: Readonly<{
+export default function RecordingOffsetInput({ value, label, onCommit }: {
 	readonly value: number;
 	readonly label: string;
 	readonly onCommit: (value: number) => unknown;
-}>) {
+}) {
 	const [draft, setDraft] = useState(String(value));
 	const canceled = useRef(false);
 	useEffect(() => { setDraft(String(value)); }, [value]);

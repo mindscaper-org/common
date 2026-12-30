@@ -51,9 +51,9 @@ type BlockReason = 'unsupported' | 'no-video-clip' | 'read-only' | 'busy' | 'loc
 
 export interface VideoKeyframeDialogModelInput {
 	readonly productId: string; readonly capability: boolean; readonly project: unknown;
-	readonly snapshot: AudioEditorEditBlockingSnapshot & Readonly<{
+	readonly snapshot: AudioEditorEditBlockingSnapshot & {
 		readonly selectedClipId?: unknown;
-	}>;
+	};
 }
 
 export interface VideoKeyframeDialogModel {

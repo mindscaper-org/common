@@ -26,17 +26,17 @@ export interface VirtualWaveSinkState {
 	rolledBack: boolean;
 }
 
-export function virtualWaveStorage(options: Readonly<{
+export function virtualWaveStorage(options: {
 	readonly sampleRate: number;
 	readonly channelCount: number;
 	readonly frameCount: number;
 	readonly sparse?: boolean;
 	readonly expectedFactor?: number;
-}>): AssistanceFloat32WaveStorageV1 & Readonly<{
+}): AssistanceFloat32WaveStorageV1 & {
 	readonly geometry: AssistanceFloat32WaveGeometryV1;
 	readonly reads: VirtualWaveRead[];
 	readonly sinks: VirtualWaveSinkState[];
-}> {
+} {
 	const geometry = Object.freeze({ sampleRate: options.sampleRate,
 		channelCount: options.channelCount, frameCount: options.frameCount,
 		byteLength: 44 + options.frameCount * options.channelCount * 4 });
@@ -103,7 +103,7 @@ export function virtualWaveStorage(options: Readonly<{
 }
 
 function sourceSample(
-	options: Readonly<{ readonly sparse?: boolean }>,
+	options: { readonly sparse?: boolean },
 	frame: number,
 	channel: number,
 ) {

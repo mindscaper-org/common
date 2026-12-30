@@ -38,7 +38,7 @@ export interface AssistanceOperationFamilyExecutionOptions {
 
 export type AssistanceOperationFamilyExecutionOutcome =
 	| AssistanceRuntimeFamilyOperationOutcome
-	| Readonly<{ readonly outcome: 'unavailable'; readonly reason: 'model-unavailable' }>;
+	| { readonly outcome: 'unavailable'; readonly reason: 'model-unavailable' };
 
 export interface AssistanceResolvedRuntimeFamilyModel {
 	readonly task: AssistanceRuntimeFamilyTask;

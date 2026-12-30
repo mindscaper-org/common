@@ -8,13 +8,13 @@ import type { StripMeterSnapshot } from '../../production-audio/strip-meter-sess
 import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 
 interface MixerMeterTelemetrySnapshot {
-	readonly meters?: Readonly<{
+	readonly meters?: {
 		readonly master?: ScalarMeterSnapshot;
 		readonly groups?: Readonly<Record<string, ScalarMeterSnapshot>>;
 		readonly sends?: Readonly<Record<string, ScalarMeterSnapshot>>;
 		readonly tracks?: Readonly<Record<string, ScalarMeterSnapshot>>;
 		readonly productionMeters?: readonly StripMeterSnapshot[];
-	}>;
+	};
 }
 
 interface MixerMeterTelemetryController {

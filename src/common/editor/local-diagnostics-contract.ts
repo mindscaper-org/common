@@ -48,32 +48,32 @@ export interface LocalDiagnosticsRuntimeIdentity {
 	readonly platform: Platform;
 	readonly architecture: Architecture;
 	readonly locale: string;
-	readonly browser: Readonly<{ readonly name: BrowserName; readonly version: string | null }> | null;
-	readonly desktop: Readonly<{
+	readonly browser: { readonly name: BrowserName; readonly version: string | null } | null;
+	readonly desktop: {
 		readonly electron: string | null;
 		readonly chromium: string | null;
 		readonly node: string | null;
-	}> | null;
+	} | null;
 }
 
 export interface LocalDiagnosticsReport {
 	readonly kind: 'soundscaper-local-diagnostics';
 	readonly schemaVersion: 1;
 	readonly generatedAt: string;
-	readonly product: Readonly<{ readonly id: ProductId }>;
-	readonly versions: Readonly<{
+	readonly product: { readonly id: ProductId };
+	readonly versions: {
 		readonly application: string;
 		readonly diagnostics: 1;
-		readonly project: Readonly<{ readonly family: ProductId; readonly version: number }> | null;
+		readonly project: { readonly family: ProductId; readonly version: number } | null;
 		readonly scapeFormat: number;
-	}>;
+	};
 	readonly environment: Readonly<LocalDiagnosticsRuntimeIdentity>;
-	readonly capabilities: readonly Readonly<{ readonly id: string; readonly available: boolean }>[];
-	readonly errors: Readonly<{
+	readonly capabilities: readonly { readonly id: string; readonly available: boolean }[];
+	readonly errors: {
 		readonly retainedLimit: 32;
 		readonly recent: readonly Readonly<LocalDiagnosticsErrorEntry>[];
-	}>;
-	readonly storage: Readonly<{
+	};
+	readonly storage: {
 		readonly state: string;
 		readonly backend: string;
 		readonly persistent: boolean;
@@ -84,27 +84,27 @@ export interface LocalDiagnosticsReport {
 		readonly quotaBytes: number | null;
 		readonly freeBytes: number | null;
 		readonly lastPreflightStatus: string;
-	}>;
-	readonly library: Readonly<{
+	};
+	readonly library: {
 		readonly projectCount: number;
 		readonly openProjectCount: number;
-		readonly current: Readonly<{
+		readonly current: {
 			readonly family: ProductId;
 			readonly version: number;
 			readonly revision: number;
 			readonly readOnly: boolean;
-		}> | null;
-	}>;
-	readonly recovery: Readonly<{
+		} | null;
+	};
+	readonly recovery: {
 		readonly takeCycle: RecoveryState;
 		readonly capture: RecoveryState;
 		readonly webVcr: RecoveryState;
 		readonly renderQueue: 'not-observed';
-	}>;
-	readonly streaming: Readonly<{
+	};
+	readonly streaming: {
 		readonly streamUnderrunFrames: number;
 		readonly streamedPlaybackObserved: boolean;
-	}>;
+	};
 }
 
 export interface SerializedLocalDiagnosticsReport {

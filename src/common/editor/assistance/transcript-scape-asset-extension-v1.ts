@@ -410,11 +410,11 @@ function authenticateTranscriptBody(
 	return transcript;
 }
 
-function projectAssets(project: unknown): Readonly<{
+function projectAssets(project: unknown): {
 	readonly assets: readonly Readonly<AssistanceTranscriptAssetReferenceV1>[];
 	readonly allAssets: readonly Readonly<AssistanceAssetReferenceV1>[];
 	readonly sampleRate: number;
-}> {
+} {
 	const record = dataRecord(project, 'assistance transcript project');
 	const allAssets = sessionSnapshotAssistanceInventory(record);
 	const assets = Object.freeze(allAssets.filter((asset): asset is AssistanceTranscriptAssetReferenceV1 =>
@@ -447,10 +447,10 @@ function bodyGroups(
 	})));
 }
 
-function plannedAuthority(asset: PlannedScapeExportAsset): Readonly<{
+function plannedAuthority(asset: PlannedScapeExportAsset): {
 	readonly references: readonly Readonly<AssistanceTranscriptAssetReferenceV1>[];
 	readonly sampleRate: number;
-}> {
+} {
 	const source = asset.source as Readonly<Record<string, unknown>>;
 	const references = normalizeAssistanceAssetReferencesV1(source.assistanceReferences).filter(
 		(reference): reference is AssistanceTranscriptAssetReferenceV1 => reference.kind === 'transcript-v1');

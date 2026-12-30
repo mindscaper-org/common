@@ -6,10 +6,10 @@ import { isNonEmptyString } from '../../../../../foundation/scalar-admission.ts'
 type DataRecord = Readonly<Record<string, unknown>>;
 
 export function assertLocalAssistanceSelectedVideoOccurrenceSelection(
-	project: Readonly<{
+	project: {
 		readonly selection?: DataRecord | null;
 		readonly clips: readonly DataRecord[];
-	}>,
+	},
 	clip: DataRecord,
 ) {
 	const selection = project.selection;

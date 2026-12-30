@@ -58,12 +58,12 @@ export interface PlaybackProjectService {
 	/** Hold verified media evidence until project activation settles. */
 	prepareProjectForActivation?<Project extends object>(
 		project: Project,
-		options?: Readonly<{ readonly signal?: AbortSignal }>,
+		options?: { readonly signal?: AbortSignal },
 	): PromiseLike<PreparedPlaybackActivation | void> | PreparedPlaybackActivation | void;
 	/** Verify media introduced by an edit and report a changed playback admission. */
 	prepareProjectForPlayback?<Project extends object>(
 		project: Project,
-		options?: Readonly<{ readonly signal?: AbortSignal }>,
+		options?: { readonly signal?: AbortSignal },
 	): PromiseLike<boolean> | boolean;
 	/**
 	 * Describe compatibility and sources that must be active before the final
@@ -107,20 +107,20 @@ export interface ApplyCanonicalProjectRuntime<Project extends object, Buffer = u
 	readonly getCurrentProject: () => Project | null;
 	readonly ensureProjectSourcesAvailable: (
 		project: Project,
-		options: Readonly<{
+		options: {
 			readonly assertCurrent?: () => void;
 			readonly excludedAudioSourceIds?: readonly string[];
 			readonly requiredAudioSourceIds: readonly string[];
 			readonly requiredVideoSourceIds: readonly string[];
 			readonly signal?: AbortSignal;
-		}>,
+		},
 	) => PromiseLike<ReadonlyMap<string, Buffer>> | ReadonlyMap<string, Buffer>;
 	readonly prepareRequiredProjectSources: (
 		project: Project,
-		options: Readonly<{
+		options: {
 			readonly requiredAudioSourceIds: readonly string[];
 			readonly signal?: AbortSignal;
-		}>,
+		},
 	) => PromiseLike<PreparedRequiredProjectSources> | PreparedRequiredProjectSources;
 	readonly sourceBuffers: ReadonlyMap<string, Buffer>;
 	readonly sourceChunkProviders: ReadonlyMap<string, unknown>;

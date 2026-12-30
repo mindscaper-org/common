@@ -38,11 +38,11 @@ export interface FramescaperCaptureVideoDerivativeInput {
 	readonly timestamp: number;
 	readonly type: 'poster' | 'thumbnail';
 	readonly blob: Blob;
-	readonly metadata: Readonly<{
+	readonly metadata: {
 		readonly width: number;
 		readonly height: number;
 		readonly mimeType: string;
-	}>;
+	};
 }
 
 export interface FramescaperCaptureVideoFrameCaptureOptions {
@@ -60,11 +60,11 @@ export interface FramescaperCaptureVideoFrame {
 }
 
 export interface FramescaperCaptureVideoFrameExtractor {
-	readonly metadata: Readonly<{
+	readonly metadata: {
 		readonly durationSeconds: number;
 		readonly width: number;
 		readonly height: number;
-	}>;
+	};
 	capture(
 		timestampSeconds: number,
 		options?: FramescaperCaptureVideoFrameCaptureOptions,
@@ -90,7 +90,7 @@ export interface FramescaperCaptureDerivativeSchedulerOptions {
 	readonly activateStoredSource: (
 		source: FramescaperCaptureDerivativeSource,
 		metadata: unknown,
-		options: Readonly<{ readonly requireChunkStream: true }>,
+		options: { readonly requireChunkStream: true },
 	) => MaybePromise<unknown>;
 	readonly activateVideoSource?: (
 		source: FramescaperCaptureDerivativeSource,
@@ -100,7 +100,7 @@ export interface FramescaperCaptureDerivativeSchedulerOptions {
 	) => MaybePromise<FramescaperCaptureVideoFrameExtractor>;
 	readonly videoThumbnailTimes: (
 		durationSeconds: number,
-		options: Readonly<{ readonly maximum: number }>,
+		options: { readonly maximum: number },
 	) => readonly number[];
 	readonly scheduleProxy?: (
 		request: FramescaperCapturedVideoProxyRequest,

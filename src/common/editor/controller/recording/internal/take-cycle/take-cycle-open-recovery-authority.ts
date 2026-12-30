@@ -19,12 +19,12 @@ export function deriveTakeCycleOpenRecoveryAuthority({
 	envelope,
 	drafts,
 	capturing,
-}: Readonly<{
+}: {
 	readonly projectId: string;
 	readonly envelope: TakeCycleRecoveryEnvelope | null;
 	readonly drafts: readonly TakeCycleCaptureDraft[];
 	readonly capturing: readonly TakeCycleCapturingSpoolEvidence[];
-}>): TakeCycleOpenRecoveryAuthority | null {
+}): TakeCycleOpenRecoveryAuthority | null {
 	if (envelope && envelope.projectFence.projectId !== projectId) {
 		throw new Error('Take cycle recovery envelope belongs to another project.');
 	}

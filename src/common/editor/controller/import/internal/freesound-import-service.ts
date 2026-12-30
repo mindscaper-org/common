@@ -33,38 +33,38 @@ export interface FreesoundSound {
 	readonly category: string | null;
 	readonly subcategory: string | null;
 	readonly createdAt: string;
-	readonly license: Readonly<{
+	readonly license: {
 		readonly code: FreesoundLicenseCode;
 		readonly name: string;
 		readonly url: string;
 		readonly requiresAttribution: boolean;
 		readonly commercialUseAllowed: boolean;
-	}>;
+	};
 	readonly generativeAiPreference: string | null;
 	readonly explicit: boolean;
 	readonly durationSeconds: number;
-	readonly originalFile: Readonly<{
+	readonly originalFile: {
 		readonly format: string;
 		readonly channels: number;
 		readonly byteLength: number;
 		readonly sampleRate: number;
 		readonly md5: string;
-	}>;
-	readonly statistics: Readonly<{
+	};
+	readonly statistics: {
 		readonly downloads: number;
 		readonly averageRating: number;
 		readonly ratingCount: number;
-	}>;
-	readonly preview: Readonly<{
+	};
+	readonly preview: {
 		readonly available: boolean;
 		readonly format: 'ogg';
 		readonly quality: 'high';
 		readonly approximateBitrateKbps: number;
-	}>;
-	readonly waveform: Readonly<{
+	};
+	readonly waveform: {
 		readonly available: boolean;
 		readonly url: string | null;
-	}>;
+	};
 }
 
 export interface FreesoundSearchPage {

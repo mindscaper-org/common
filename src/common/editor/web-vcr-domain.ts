@@ -49,16 +49,16 @@ export interface WebVcrNormalizedCrop {
 }
 
 export type WebVcrCapability =
-	| Readonly<{ readonly status: 'checking' }>
-	| Readonly<{
+	| { readonly status: 'checking' }
+	| {
 		readonly status: 'available';
 		readonly resolutions: readonly WebVcrResolution[];
-	}>
-	| Readonly<{
+	}
+	| {
 		readonly status: 'unavailable';
 		readonly reason: WebVcrCapabilityReason;
 		readonly detail: string | null;
-	}>;
+	};
 
 export interface WebVcrTargetSummary {
 	readonly targetId: string;

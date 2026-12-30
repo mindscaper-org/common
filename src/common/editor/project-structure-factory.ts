@@ -192,7 +192,7 @@ function createHierarchyInput(
 function createAnnotationSelection(
 	foundationValue: unknown,
 	inputValue: unknown,
-	annotations: readonly Readonly<{ readonly id: string }>[],
+	annotations: readonly { readonly id: string }[],
 ): ProjectStructureSelection {
 	const foundation = dataRecord(foundationValue, 'project selection');
 	const input = inputValue === undefined ? {} : dataRecord(inputValue, 'project selection');

@@ -42,7 +42,7 @@ export interface AssistanceRuntimeFamilyElectronSpawnOptions {
 	readonly fork: (
 		modulePath: string,
 		args: readonly string[],
-		options: Readonly<{ readonly serviceName: string; readonly env?: NodeJS.ProcessEnv }>,
+		options: { readonly serviceName: string; readonly env?: NodeJS.ProcessEnv },
 	) => AssistanceRuntimeFamilyElectronChild;
 	readonly sampleRss?: (pid: number) => number | null;
 	/** Drops the spawned inference process to background scheduling priority. */
@@ -202,7 +202,7 @@ async function spawnFamily(
 
 	function startWorker(
 		jobValue: AssistanceRuntimeFamilyAdmittedJob,
-		runOptions: Readonly<{ readonly onProgress?: (value: number) => void }>,
+		runOptions: { readonly onProgress?: (value: number) => void },
 	): AssistanceRuntimeFamilyProcessWorker {
 		if (exited || !ready) throw new Error(`The ${familyId} utility process is unavailable.`);
 		if (active) throw new Error(`The ${familyId} utility process already owns one worker.`);

@@ -134,10 +134,10 @@ export interface EditorDocumentSnapshotState extends Readonly<SelectedLabelState
 	readonly recordingPreview: unknown;
 	readonly recordingPreviews: readonly unknown[];
 	readonly recordingDevices: readonly unknown[];
-	readonly recordingRouting: Readonly<{
+	readonly recordingRouting: {
 		readonly routes: unknown;
 		readonly offsets: unknown;
-	}>;
+	};
 	readonly recordingRouteHealth: Readonly<Record<string, unknown>>;
 	readonly recordingPoolSources: readonly unknown[];
 	readonly audacityEffectProcessing: boolean;

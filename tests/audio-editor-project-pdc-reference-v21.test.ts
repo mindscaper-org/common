@@ -284,18 +284,18 @@ interface ReferenceStrip extends ReferenceEffectHost {
 }
 
 type ReferenceEndpoint =
-	| Readonly<{ readonly kind: 'track'; readonly id: string }>
-	| Readonly<{ readonly kind: 'mixer-node'; readonly id: string }>
-	| Readonly<{ readonly kind: 'master' }>;
+	| { readonly kind: 'track'; readonly id: string }
+	| { readonly kind: 'mixer-node'; readonly id: string }
+	| { readonly kind: 'master' };
 
-type ReferenceDestination = ReferenceEndpoint | Readonly<{
+type ReferenceDestination = ReferenceEndpoint | {
 	readonly kind: 'output';
 	readonly id: string;
-}> | Readonly<{
+} | {
 	readonly kind: 'effect-sidechain';
 	readonly strip: ReferenceEndpoint;
 	readonly effectId: string;
-}>;
+};
 
 interface ReferenceEdge {
 	readonly id: string;
@@ -316,7 +316,7 @@ interface ReferenceProject extends Readonly<Record<string, unknown>> {
 	readonly tracks: readonly ReferenceTrack[];
 	readonly automationLanes: readonly unknown[];
 	readonly master: ReferenceEffectHost;
-	readonly mixer: Readonly<{
+	readonly mixer: {
 		readonly schemaVersion: 1;
 		readonly groups: readonly ReferenceStrip[];
 		readonly sends: readonly ReferenceStrip[];
@@ -324,5 +324,5 @@ interface ReferenceProject extends Readonly<Record<string, unknown>> {
 		readonly vcas: readonly unknown[];
 		readonly outputs: readonly Readonly<Record<string, unknown>>[];
 		readonly edges: readonly ReferenceEdge[];
-	}>;
+	};
 }

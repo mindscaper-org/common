@@ -17,7 +17,7 @@ import {
 export interface RuntimeTimelineAnnotationProject extends Readonly<Record<string, unknown>> {
 	readonly sampleRate: number;
 	readonly tempoMap: HoldTempoMap;
-	readonly sequences: readonly Readonly<{ readonly id: unknown }>[];
+	readonly sequences: readonly { readonly id: unknown }[];
 	readonly timelineAnnotations: readonly TimelineAnnotationV11[];
 }
 

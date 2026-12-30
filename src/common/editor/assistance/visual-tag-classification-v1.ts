@@ -90,10 +90,10 @@ function readImageVectors(source: ReviewedAssistanceEmbeddingMatrixV1, frameCoun
 	return Array.from({ length: frameCount }, (_, index) => source.vector(index));
 }
 
-function prompt<Tag extends AssistanceNonBiometricVisualTagV1>(tag: Tag, text: string): Readonly<{
+function prompt<Tag extends AssistanceNonBiometricVisualTagV1>(tag: Tag, text: string): {
 	readonly tag: Tag;
 	readonly text: string;
-}> {
+} {
 	return Object.freeze({ tag, text });
 }
 

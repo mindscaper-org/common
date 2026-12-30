@@ -121,8 +121,8 @@ export interface EncodedCaptureSpoolKeyValuePort {
 		replacement: unknown,
 	): PromiseLike<boolean> | boolean;
 	deleteIfCurrent(key: string, expected: unknown): PromiseLike<boolean> | boolean;
-	listByPrefix(prefix: string): PromiseLike<readonly Readonly<{ readonly value: unknown }>[]> |
-		readonly Readonly<{ readonly value: unknown }>[];
+	listByPrefix(prefix: string): PromiseLike<readonly { readonly value: unknown }[]> |
+		readonly { readonly value: unknown }[];
 }
 
 export interface EncodedCaptureSpoolChunkPort {
