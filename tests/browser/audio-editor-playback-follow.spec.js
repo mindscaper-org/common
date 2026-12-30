@@ -37,6 +37,43 @@ function isHitTestVisible(locator) {
 test.describe('timeline playback following', () => {
 	registerAudioEditorHooks();
 
+	test('moves the visible playhead between audio clock steps', async ({ page }) => {
+		await page.addInitScript(() => {
+			const readCurrentTime = Object.getOwnPropertyDescriptor(BaseAudioContext.prototype, 'currentTime').get;
+			Object.defineProperty(AudioContext.prototype, 'currentTime', {
+				get() {
+					const time = Math.floor(readCurrentTime.call(this) * 20) / 20;
+					if (this.state === 'running') window.__playbackFollowAudioTime = time;
+					return time;
+				},
+			});
+		});
+		const editor = await bootEditor(page, '/embed/en/');
+		await importFiles(editor, [longTone]);
+		await editor.getByRole('button', { name: 'Play', exact: true }).click();
+		const playhead = editor.getByRole('slider', { name: 'Playhead', exact: true });
+		await expect.poll(async () => Number(await playhead.getAttribute('aria-valuenow'))).toBeGreaterThan(0);
+		const advancesBetweenSteps = await playhead.locator('.playhead-cursor').evaluate((cursor) => new Promise((resolve) => {
+			const start = performance.now();
+			const visiblePosition = () => Number.parseFloat(cursor.style.getPropertyValue('--timeline-playhead-x'));
+			let previousPosition = visiblePosition();
+			let previousAudioTime = window.__playbackFollowAudioTime;
+			let advances = 0;
+			const sample = () => {
+				const position = visiblePosition();
+				const audioTime = window.__playbackFollowAudioTime;
+				if (Number.isFinite(audioTime) && audioTime === previousAudioTime && position > previousPosition) advances += 1;
+				previousPosition = position;
+				previousAudioTime = audioTime;
+				if (advances >= 3 || performance.now() - start > 1200) resolve(advances);
+				else requestAnimationFrame(sample);
+			};
+			requestAnimationFrame(sample);
+		}));
+		await editor.getByRole('button', { name: 'Stop', exact: true }).click();
+		expect(advancesBetweenSteps).toBeGreaterThanOrEqual(3);
+	});
+
 	test('mounting the master lane while stopped keeps its playhead aligned with the ruler', async ({ page }) => {
 		const errors = collectClientErrors(page);
 		const editor = await bootEditor(page, '/embed/en/');

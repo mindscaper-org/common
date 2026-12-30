@@ -3,6 +3,8 @@
 import { useCallback, useEffect, useLayoutEffect, useRef, type RefObject } from 'react';
 import { CLIP_CONTENT_OFFSET } from '@soundscaper/design-system/constants';
 
+import { subscribeEnginePlayheadDiscontinuity } from '../../engine/playhead-discontinuity.ts';
+import type { EnginePublicApi } from '../../engine/public-api.ts';
 import { useAudioEditorTelemetrySelector } from '../DesignSystemRuntime.jsx';
 import {
 	createTimelinePlaybackFrameLoop,
@@ -21,7 +23,7 @@ interface PlaybackTelemetrySnapshot {
 }
 
 interface PlaybackProjectionController {
-	readonly engine?: Readonly<{ getPositionFrames?: () => number }>;
+	readonly engine?: Partial<Pick<EnginePublicApi, 'getPositionFrames' | 'getState'>>;
 	readonly getTelemetrySnapshot: () => PlaybackTelemetrySnapshot;
 	readonly subscribeTelemetry: (listener: () => void) => () => void;
 }
@@ -52,11 +54,13 @@ export function TimelinePlaybackProjection({
 		(telemetry: PlaybackTelemetrySnapshot) => telemetry.transportState || 'stopped',
 	);
 	const latestPositionRef = useRef(positionFrame);
+	const displayedPositionRef = useRef(positionFrame);
 	const suspendedRef = useRef(false);
 	const automaticScrollRef = useRef<number | null>(null);
 	latestPositionRef.current = positionFrame;
 	const projectPosition = useCallback((rawFrame: number, follow: boolean) => {
 		const frame = Math.max(0, Number(rawFrame) || 0);
+		displayedPositionRef.current = frame;
 		const playheadX = CLIP_CONTENT_OFFSET
 			+ frame / Math.max(1, sampleRate) * pixelsPerSecond;
 		const scroll = scrollRef.current;
@@ -88,12 +92,8 @@ export function TimelinePlaybackProjection({
 				return;
 			}
 			automaticScrollRef.current = null;
-			const frame = liveTimelinePositionFrame(
-				controller.getTelemetrySnapshot(),
-				() => controller.engine?.getPositionFrames?.() ?? latestPositionRef.current,
-			);
 			const playheadX = CLIP_CONTENT_OFFSET
-				+ Math.max(0, Number(frame) || 0) / Math.max(1, sampleRate) * pixelsPerSecond;
+				+ displayedPositionRef.current / Math.max(1, sampleRate) * pixelsPerSecond;
 			suspendedRef.current = resolveTimelinePlaybackScroll({
 				mode: followMode,
 				playheadX,
@@ -105,7 +105,7 @@ export function TimelinePlaybackProjection({
 		};
 		scroll.addEventListener('scroll', handleScroll);
 		return () => scroll.removeEventListener('scroll', handleScroll);
-	}, [controller, followMode, pixelsPerSecond, sampleRate, scrollRef, viewportWidth]);
+	}, [followMode, pixelsPerSecond, sampleRate, scrollRef, viewportWidth]);
 
 	useLayoutEffect(() => {
 		if (transportState === 'playing' || transportState === 'recording') return;
@@ -115,18 +115,29 @@ export function TimelinePlaybackProjection({
 
 	useEffect(() => {
 		if (transportState !== 'playing' && transportState !== 'recording') return undefined;
+		const engine = controller.engine;
+		const readEnginePosition = () => engine?.getPositionFrames?.() ?? latestPositionRef.current;
 		const loop = createTimelinePlaybackFrameLoop({
 			requestFrame: (callback) => globalThis.requestAnimationFrame(callback),
 			cancelFrame: (frame) => globalThis.cancelAnimationFrame(frame),
-			readPosition: () => liveTimelinePositionFrame(
-				controller.getTelemetrySnapshot(),
-				() => controller.engine?.getPositionFrames?.() ?? latestPositionRef.current,
-			),
+			readPosition: () => {
+				const telemetry = controller.getTelemetrySnapshot();
+				if (telemetry.transportState !== 'playing') return liveTimelinePositionFrame(telemetry, readEnginePosition);
+				const clock = engine?.getState?.();
+				if (clock?.state !== 'playing' || clock.cutPreview) return clock?.positionFrame ?? readEnginePosition();
+				return {
+					positionFrame: clock.positionFrame,
+					framesPerSecond: sampleRate * clock.playbackRate,
+					startFrame: clock.playbackStartFrame ?? null,
+					endFrame: clock.loop.enabled ? clock.loop.endFrame - 1 : clock.playbackEndFrame ?? clock.durationFrames,
+				};
+			},
 			renderPosition: (frame) => projectPosition(frame, true),
 		});
+		const unsubscribe = engine ? subscribeEnginePlayheadDiscontinuity(engine, loop.resetPosition) : undefined;
 		loop.start();
-		return () => loop.dispose();
-	}, [controller, projectPosition, transportState]);
+		return () => { unsubscribe?.(); loop.dispose(); };
+	}, [controller, projectPosition, sampleRate, transportState]);
 
 	return null;
 }

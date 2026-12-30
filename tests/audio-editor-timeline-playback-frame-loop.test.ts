@@ -54,6 +54,78 @@ test('timeline playback frame loop owns one cancellable request chain', () => {
 	assert.equal(nextId, 5, 'disposed loops cannot restart');
 });
 
+function playbackFrames(playbackRate = 1, endFrame = 100_000) {
+	let pending: FrameRequestCallback | undefined;
+	let position: number | { positionFrame: number; framesPerSecond: number; startFrame: number; endFrame: number } = 0;
+	let rendered = Number.NaN;
+	const loop = createTimelinePlaybackFrameLoop({
+		requestFrame(callback) { pending = callback; return 1; },
+		cancelFrame() { pending = undefined; },
+		readPosition: () => position,
+		renderPosition(frame) { rendered = frame; },
+	});
+	loop.start();
+	return {
+		loop,
+		paint(time: number, positionFrame: number, { raw = false, rate = playbackRate, start = 0, end = endFrame } = {}) {
+			position = raw ? positionFrame : { positionFrame, framesPerSecond: 48_000 * rate, startFrame: start, endFrame: end };
+			assert.ok(pending);
+			pending(time);
+			return rendered;
+		},
+	};
+}
+
+test('playback projects the stepped audio clock on each display frame after sound starts', () => {
+	for (const displayHz of [60, 120, 144]) {
+		const { paint } = playbackFrames();
+		assert.equal(paint(0, 0), 0);
+		assert.equal(paint(1000 / displayHz, 0), 0, 'scheduled playback may still be waiting for audio');
+		let previous = paint(40, 1_152);
+		for (let time = 40 + 1000 / displayHz; time < 1050; time += 1000 / displayHz) {
+			const audioFrame = Math.floor(time / 24) * 1_152;
+			const visible = paint(time, audioFrame);
+			assert.ok(visible > previous, `visible playhead advanced at ${displayHz} Hz`);
+			assert.ok(Math.abs(visible - audioFrame) <= 2_400, 'visual position stays within 50 ms of audio');
+			previous = visible;
+		}
+	}
+});
+
+test('projection respects playback speed, the range end and a stalled clock', () => {
+	const { paint } = playbackFrames(2, 20_000);
+	assert.equal(paint(0, 0), 0);
+	assert.equal(paint(25, 2_400), 2_400);
+	assert.ok(paint(35, 2_400) > 3_120, 'advances close to double speed');
+	for (let time = 45; time < 250; time += 10) assert.ok(paint(time, 2_400) <= 7_200);
+	assert.equal(paint(250, 2_400), paint(260, 2_400), 'a stalled cursor holds at its prediction limit');
+	assert.equal(paint(265, 19_800), 19_800, 'a distant forward jump reanchors');
+	paint(275, 19_900);
+	assert.equal(paint(285, 19_900), 20_000);
+	assert.equal(paint(295, 20_000), 20_000);
+});
+
+test('loop wraps, seeks, rate changes and raw presentation discard the prediction', () => {
+	const { loop, paint } = playbackFrames();
+	assert.equal(paint(0, 9_000, { end: 9_999 }), 9_000);
+	paint(20, 9_900, { end: 9_999 });
+	assert.equal(paint(30, 9_900, { end: 9_999 }), 9_999);
+	assert.equal(paint(40, 1_200, { end: 9_999 }), 1_200, 'a loop wrap lands on the reported frame');
+	paint(60, 2_000, { end: 9_999 });
+	assert.ok(paint(70, 2_000, { end: 9_999 }) > 2_000);
+	loop.resetPosition();
+	assert.equal(paint(80, 2_200, { end: 9_999 }), 2_200, 'an explicit nearby seek also reanchors');
+	paint(90, 2_600, { end: 9_999 });
+	assert.ok(paint(100, 2_600, { end: 9_999 }) > 2_600);
+	assert.equal(paint(110, 2_600, { rate: 2, end: 9_999 }), 2_600, 'a speed change reanchors');
+	paint(120, 3_200, { rate: 2, end: 9_999 });
+	assert.ok(paint(130, 3_200, { rate: 2, end: 9_999 }) > 3_200);
+	assert.equal(paint(140, 3_200, { rate: 2, start: 3_200, end: 9_999 }), 3_200, 'a new start reanchors');
+	assert.equal(paint(150, 3_400, { raw: true }), 3_400);
+	assert.equal(paint(160, 3_400), 3_400, 'resuming waits for the next observed audio advance');
+	assert.equal(paint(500, 8_000), 8_000, 'resuming animation after a long gap reanchors');
+});
+
 test('interactive playhead position is exact when settled and bounded to four updates per second in motion', () => {
 	const sampleRate = 48_000;
 	for (const [input, input2, expected] of [

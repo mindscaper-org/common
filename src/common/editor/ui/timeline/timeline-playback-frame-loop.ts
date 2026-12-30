@@ -3,8 +3,15 @@
 interface TimelinePlaybackFrameLoopOptions {
 	readonly requestFrame: (callback: FrameRequestCallback) => number;
 	readonly cancelFrame: (frame: number) => void;
-	readonly readPosition: () => number;
+	readonly readPosition: () => number | TimelinePlaybackClock;
 	readonly renderPosition: (positionFrame: number) => void;
+}
+
+interface TimelinePlaybackClock {
+	readonly positionFrame: number;
+	readonly framesPerSecond: number;
+	readonly startFrame: number | null;
+	readonly endFrame: number;
 }
 
 interface TimelinePositionTelemetry {
@@ -83,8 +90,51 @@ export function resolveTimelinePlaybackScroll({
 
 export interface TimelinePlaybackFrameLoop {
 	dispose(): void;
+	resetPosition(): void;
 	start(): void;
 	stop(): void;
+}
+
+const MAX_PLAYHEAD_OFFSET_MS = 50;
+const PLAYHEAD_RESYNC_MS = 100;
+
+/** Advance the visible cursor between stepped audio-clock readings. */
+function createTimelinePlaybackPosition() {
+	let previous: TimelinePlaybackClock | null = null;
+	let lastPaintMs = 0;
+	let visibleFrame = 0;
+	let hasAdvanced = false;
+	return {
+		reset() { previous = null; },
+		project(clock: number | TimelinePlaybackClock, timestamp: number) {
+			if (typeof clock === 'number') {
+				previous = null;
+				return clock;
+			}
+			const elapsedMs = timestamp - lastPaintMs;
+			const framesPerMs = clock.framesPerSecond / 1000;
+			const maxOffset = framesPerMs * MAX_PLAYHEAD_OFFSET_MS;
+			const advanced = previous ? clock.positionFrame - previous.positionFrame : 0;
+			const uninterrupted = previous !== null && clock.startFrame === previous.startFrame
+				&& clock.endFrame === previous.endFrame && clock.framesPerSecond === previous.framesPerSecond
+				&& elapsedMs < PLAYHEAD_RESYNC_MS && advanced >= 0
+				&& advanced <= elapsedMs * framesPerMs + maxOffset;
+			if (uninterrupted && hasAdvanced) {
+				const predicted = visibleFrame + elapsedMs * framesPerMs;
+				// Reconcile gradually so a new audio quantum cannot pull the cursor backward.
+				const corrected = predicted + (clock.positionFrame - predicted) * elapsedMs / PLAYHEAD_RESYNC_MS;
+				visibleFrame = Math.min(clock.endFrame, clock.positionFrame + maxOffset,
+					Math.max(visibleFrame, corrected, clock.positionFrame - maxOffset));
+			} else {
+				visibleFrame = clock.positionFrame;
+			}
+			// Confirm audio has started moving before predicting from a scheduled start.
+			hasAdvanced = uninterrupted && (hasAdvanced || advanced > 0);
+			previous = clock;
+			lastPaintMs = timestamp;
+			return visibleFrame;
+		},
+	};
 }
 
 export function createTimelinePlaybackFrameLoop({
@@ -96,14 +146,16 @@ export function createTimelinePlaybackFrameLoop({
 	let frame: number | null = null;
 	let running = false;
 	let disposed = false;
-	const draw: FrameRequestCallback = () => {
+	const position = createTimelinePlaybackPosition();
+	const draw: FrameRequestCallback = (timestamp) => {
 		frame = null;
 		if (!running || disposed) return;
-		renderPosition(readPosition());
+		renderPosition(position.project(readPosition(), timestamp));
 		frame = requestFrame(draw);
 	};
 	const stop = () => {
 		running = false;
+		position.reset();
 		if (frame === null) return;
 		cancelFrame(frame);
 		frame = null;
@@ -113,6 +165,7 @@ export function createTimelinePlaybackFrameLoop({
 			disposed = true;
 			stop();
 		},
+		resetPosition: position.reset,
 		start() {
 			if (disposed || running) return;
 			running = true;
