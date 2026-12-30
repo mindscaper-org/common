@@ -17,7 +17,7 @@ test('float WAV output returns owned PCM with actual mono source geometry', () =
 	});
 	assert.deepEqual(parsed.output, pcm);
 	assert.notEqual(parsed.output.buffer, wave.buffer);
-	assert.equal(Object.isFrozen(parsed), true);
+	assert.ok(Object.isFrozen(parsed));
 });
 
 test('WAVE_FORMAT_EXTENSIBLE float output preserves bounded multichannel geometry', () => {

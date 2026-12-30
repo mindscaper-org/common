@@ -28,7 +28,7 @@ test('the dormant M4B2 keyed RGBA fixture is deterministic and digest-pinned', (
 			.update(first.subarray(frame * frameBytes, (frame + 1) * frameBytes))
 			.digest('hex')
 	))).size, 12, 'every exact source frame has distinct pixels');
-	assert.equal(Object.isFrozen(M4B2_KEYFRAME_PARITY_SPECIFICATION), true);
+	assert.ok(Object.isFrozen(M4B2_KEYFRAME_PARITY_SPECIFICATION));
 });
 
 test('the workload fixes every curve shape at exact segment start, interior, and end', () => {

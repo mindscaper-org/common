@@ -46,7 +46,7 @@ test('resolves uniform wall-clock positions through exact unequal VFR intervals'
 		drawableSourceStartTime: exact(2n, 5n),
 		drawableSourceEndTime: exact(1n),
 	});
-	assert.equal(Object.isFrozen(descriptor), true);
+	assert.ok(Object.isFrozen(descriptor));
 
 	const entry = frameEntry(source, clip, descriptor);
 	assert.strictEqual(authority.presentationForEntry(entry), descriptor);

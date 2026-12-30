@@ -29,7 +29,7 @@ test('the plan hard limits are one immutable admission contract', () => {
 		maximumDurationMicrosecondsPerFile: 24 * 60 * 60 * 1_000_000,
 		maximumDecodeMillisecondsPerFile: 60_000,
 	});
-	assert.equal(Object.isFrozen(IMAGE_IMPORT_LIMITS), true);
+	assert.ok(Object.isFrozen(IMAGE_IMPORT_LIMITS));
 });
 
 test('gesture admission enforces count, individual, and aggregate input boundaries', () => {
@@ -38,7 +38,7 @@ test('gesture admission enforces count, individual, and aggregate input boundari
 		fileCount: 64,
 		totalInputBytes: 512 * MIB,
 	});
-	assert.equal(Object.isFrozen(admitted), true);
+	assert.ok(Object.isFrozen(admitted));
 
 	assertAdmissionCode(
 		() => admitImageImportGesture({ fileByteLengths: [] }),
@@ -87,7 +87,7 @@ test('SDR and high-precision metadata admission derives exact RGBA work', () => 
 		totalDecodedRgbaBytes: 512 * MIB,
 		decodeDeadlineMilliseconds: 60_000,
 	});
-	assert.equal(Object.isFrozen(sdr), true);
+	assert.ok(Object.isFrozen(sdr));
 
 	const highPrecision = admitImageDecodeWorkload({
 		sourceByteLength: 1,

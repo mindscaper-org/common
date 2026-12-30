@@ -44,7 +44,7 @@ test('compact RF64 PCM inspects and decodes without changing the WAV descriptor 
 	assert.equal(descriptor.dataOffset, 80);
 	assert.equal(descriptor.dataByteLength, pcm.byteLength);
 	assert.equal(descriptor.riffByteLength, blob.size);
-	assert.equal(Object.hasOwn(descriptor, 'rf64'), false);
+	assert.ok(!Object.hasOwn(descriptor, 'rf64'));
 
 	const packets: Float32Array[][] = [];
 	const result = await streamWavBlobPcm(blob, {

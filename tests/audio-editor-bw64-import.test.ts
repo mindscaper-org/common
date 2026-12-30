@@ -22,7 +22,7 @@ test('compact BW64 PCM uses ds64 sizes and ignores its dummy uint64', async () =
 	assert.equal(descriptor.frameCount, 3);
 	assert.equal(descriptor.dataByteLength, pcm.byteLength);
 	assert.equal(descriptor.riffByteLength, blob.size);
-	assert.equal(Object.hasOwn(descriptor, 'bw64'), false);
+	assert.ok(!Object.hasOwn(descriptor, 'bw64'));
 
 	const decoded: number[] = [];
 	await streamWavBlobPcm(blob, {

@@ -30,8 +30,8 @@ test('V21 mix snapshots retain exact graph authority and never create legacy rou
 	const snapshot = createMixRenderSnapshot(project as unknown as ControllerProject, tracks);
 	const mixer = snapshot.mixer as unknown as typeof project.mixer;
 	assert.equal(snapshot.schemaVersion, 1);
-	assert.equal(Object.hasOwn(mixer, 'routes'), false);
-	assert.equal(Object.hasOwn(snapshot.tracks[0], 'envelope'), false);
+	assert.ok(!Object.hasOwn(mixer, 'routes'));
+	assert.ok(!Object.hasOwn(snapshot.tracks[0], 'envelope'));
 	assert.equal(validateMixerGraphV21(mixer, {
 		audioTracks: snapshot.tracks.map(({ id, effects }) => ({ id, effects })),
 		masterEffects: (project.master as { readonly effects: readonly { readonly id?: unknown }[] }).effects,
@@ -43,7 +43,7 @@ test('V21 mix snapshots retain exact graph authority and never create legacy rou
 	);
 	assert.equal((snapshot.master as { readonly effects: readonly unknown[] }).effects.length, 2);
 	assert.equal(mixer.edges.some(({ id }) => id === 'voice-master-sidechain'), false);
-	assert.equal(Object.hasOwn(project.mixer, 'routes'), false);
+	assert.ok(!Object.hasOwn(project.mixer, 'routes'));
 });
 
 test('single-track V21 mix uses a closed direct graph and removes baked strip automation on commit', () => {
@@ -68,7 +68,7 @@ test('single-track V21 mix uses a closed direct graph and removes baked strip au
 	const trackUpdate = prepared.command.commands.find(({ type }) => type === 'track/update');
 	assert.equal(trackUpdate?.type, 'track/update');
 	if (trackUpdate.type !== 'track/update') assert.fail('Expected the mixed track reset command.');
-	assert.equal(Object.hasOwn(trackUpdate.changes, 'envelope'), false);
+	assert.ok(!Object.hasOwn(trackUpdate.changes, 'envelope'));
 });
 
 test('V21 mix retains an unselected Auto Duck control track and sidechain', async () => {

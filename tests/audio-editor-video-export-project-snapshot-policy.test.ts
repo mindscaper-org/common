@@ -11,9 +11,9 @@ test('both video export callers own independent immutable snapshots through the 
 		const snapshot = cloneFrozenVideoExportProject(project, role);
 		assert.notEqual(snapshot, project);
 		assert.notEqual(snapshot.rows, project.rows);
-		assert.equal(Object.isFrozen(snapshot), true);
-		assert.equal(Object.isFrozen(snapshot.rows), true);
-		assert.equal(Object.isFrozen(snapshot.rows[0]), true);
+		assert.ok(Object.isFrozen(snapshot));
+		assert.ok(Object.isFrozen(snapshot.rows));
+		assert.ok(Object.isFrozen(snapshot.rows[0]));
 		project.rows[0].name = 'changed';
 		assert.equal(snapshot.rows[0]?.name, 'first');
 		project.rows[0].name = 'first';

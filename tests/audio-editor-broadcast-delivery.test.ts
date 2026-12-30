@@ -37,8 +37,8 @@ test('broadcast loudness measurement produces BEXT v2 field values from rendered
 	const sampleRate = 16_000;
 	const tone = createFixtureSamples(sampleRate * 4, (frame) => 0.1 * Math.sin(2 * Math.PI * 1_000 * frame / sampleRate));
 	const result = measureBextLoudness([tone, tone], sampleRate);
-	assert.equal(Number.isFinite(result.loudnessValue), true);
-	assert.equal(Number.isFinite(result.maxTruePeakLevel), true);
+	assert.ok(Number.isFinite(result.loudnessValue));
+	assert.ok(Number.isFinite(result.maxTruePeakLevel));
 });
 
 function find(bytes: Uint8Array, value: string) {

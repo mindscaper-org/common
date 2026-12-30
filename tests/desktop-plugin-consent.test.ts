@@ -330,7 +330,7 @@ test('only custom folder display paths reach preferences; scan authority stays w
 		for (const value of projectedStrings(labels)) {
 			assert.equal(value.includes('/'), false, `${value} leaks a POSIX path separator`);
 			assert.equal(value.includes('\\'), false, `${value} leaks a Windows path separator`);
-			assert.equal(/^[A-Za-z]:/u.test(value), false, `${value} leaks a drive designator`);
+			assert.ok(!/^[A-Za-z]:/u.test(value), `${value} leaks a drive designator`);
 		}
 		for (const format of view.formats) for (const root of format.roots) {
 			assert.equal(root.displayPath, root.origin === 'custom'

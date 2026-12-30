@@ -96,8 +96,8 @@ test('captured mode routes one absolute request and adapts every preview by chan
 		['suffix-audio', 'placement-only', undefined],
 		['suffix-video', 'placement-only', undefined],
 	]);
-	assert.equal(Object.hasOwn(session.originals ?? {}, 'grouped-audio'), false);
-	assert.equal(Object.hasOwn(plan.previews[0] ?? {}, 'waveformPreviewKind'), false);
+	assert.ok(!Object.hasOwn(session.originals ?? {}, 'grouped-audio'));
+	assert.ok(!Object.hasOwn(plan.previews[0] ?? {}, 'waveformPreviewKind'));
 	assert.ok(Object.isFrozen(result));
 	assert.ok(Object.isFrozen(adapted));
 	assert.ok(adapted.every(Object.isFrozen));
@@ -153,8 +153,8 @@ test('release uses captured mode and final absolute sample, never stale preview 
 		requestedBoundarySample: 37_777,
 	}]);
 	assert.ok(Object.isFrozen(calls[0]));
-	assert.equal(Object.hasOwn(calls[0] ?? {}, 'preview'), false);
-	assert.equal(Object.hasOwn(calls[0] ?? {}, 'transforms'), false);
+	assert.ok(!Object.hasOwn(calls[0] ?? {}, 'preview'));
+	assert.ok(!Object.hasOwn(calls[0] ?? {}, 'transforms'));
 });
 
 test('ordinary, Soundscaper, touch, and audio-only sessions retain their existing route', () => {

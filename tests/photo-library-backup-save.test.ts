@@ -53,7 +53,7 @@ test('start invokes the picker in the click stack and reports saved only after e
 	assert.deepEqual(f.events, ['picker', 'backup', 'open', 'commit']); assert.deepEqual(f.writes, [BYTES]);
 	assert.deepEqual(receipt, { status: 'saved', catalogId: 'catalog-1', catalogName: 'Summer', photoCount: 3,
 		byteLength: 4, fileName: 'Summer.liscape', method: 'file-system-access', notices: [] });
-	assert.ok(!('blob' in receipt)); assert.equal(Object.isFrozen(receipt), true); assert.equal(f.controller.isPending(), false);
+	assert.ok(!('blob' in receipt)); assert.ok(Object.isFrozen(receipt)); assert.equal(f.controller.isPending(), false);
 });
 
 test('a held picker blocks close/reopen and another generation until late prepared-target cleanup settles', async () => {
@@ -235,7 +235,7 @@ test('the owning archive bound stages an authentic photo archive before native c
 		id: 'catalog-1', name: 'Summer', revision: 0, photoCount: 1, folders: [], keywords: [], collections: [] });
 	let staged = false, committed = false;
 	const maximum = maximumPhotoCatalogStreamingOutputBytesV1();
-	assert.equal(Number.isSafeInteger(maximum), true); assert.ok(maximum > 64 * 1024 * 1024 * 1024);
+	assert.ok(Number.isSafeInteger(maximum)); assert.ok(maximum > 64 * 1024 * 1024 * 1024);
 	const receipt = await f.controller.start({ ...f.input, maximumStreamingBytes: maximum,
 		prepareSave: async request => createFileSystemPreparedSave({ fileName: 'Summer.liscape', signal: request.signal,
 			target: { createWritable: async () => ({ write: value => { assert.ok(value instanceof Uint8Array); parts.push(new Uint8Array(value)); },

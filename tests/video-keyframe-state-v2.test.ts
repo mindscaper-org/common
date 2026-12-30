@@ -23,7 +23,7 @@ function request() { return { videoKeyframes: keyframes(), sequenceFrameCount: r
 test('named V2 context retains exact detached discrete LUT references while old context and compiler remain strict', () => {
 	const ref = reference(), raw = [{ id: 'cube', type: 'cube-lut-profile-v1', enabled: false, params: { lut: ref } }];
 	const admitted = normalizeContextVideoEffectsV2(raw, 'context'); ref.domainMin[0] = -1;
-	assert.deepEqual(admitted[0]?.params.lut, reference()); assert.equal(Object.isFrozen(admitted[0]?.params.lut), true);
+	assert.deepEqual(admitted[0]?.params.lut, reference()); assert.ok(Object.isFrozen(admitted[0]?.params.lut));
 	assert.throws(() => normalizeContextVideoEffects(raw, 'old context'));
 	assert.throws(() => compileVideoKeyframedClipState(request()));
 	assert.deepEqual(normalizeContextVideoEffectsV2([{ ...raw[0], params: { lut: null } }], 'null')[0]?.params, { lut: null });
@@ -34,7 +34,7 @@ test('V2 empty and numeric contexts preserve cube refs at authored position with
 	const compiled = compileVideoKeyframedClipStateV2({ ...base, videoKeyframes: keyframes({ kind: 'video-effect', effectId: 'tone', parameterId: 'exposure' }) });
 	const evaluated = evaluateVideoKeyframedClipStateV2(compiled, rational(5));
 	assert.equal(evaluated.videoEffects[0]?.params.exposure, 0.5); assert.deepEqual(evaluated.videoEffects[1]?.params.lut, reference());
-	assert.equal(Object.isFrozen(evaluated.videoEffects), true);
+	assert.ok(Object.isFrozen(evaluated.videoEffects));
 	for (const lut of [reference(), null]) {
 		const options = { duration: rational(10), composition: base.composition,
 			videoEffects: [{ id: 'cube', type: 'cube-lut-profile-v1', enabled: true, params: { lut } }] };

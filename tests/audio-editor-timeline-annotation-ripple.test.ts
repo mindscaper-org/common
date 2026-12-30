@@ -259,7 +259,7 @@ test('malformed or forged annotation operations reject the complete edit without
 	}, {
 		startFrame: 10, endFrame: 20, rippleMode: 'track',
 	});
-	assert.equal(Object.hasOwn(legacyCommand, 'annotationRippleOperations'), false);
+	assert.ok(!Object.hasOwn(legacyCommand, 'annotationRippleOperations'));
 });
 
 test('history undo and redo restore the exact pre- and post-ripple annotation state', () => {

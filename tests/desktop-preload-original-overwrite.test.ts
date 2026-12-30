@@ -42,7 +42,7 @@ test('preload preserves frozen original metadata and scopes overwrite IPC to opa
 	const entry = await fixture([[descriptor], originalFile, true]);
 	const received = (await entry.bridge.chooseFiles({ purpose: 'audio' }))[0].originalFile!;
 	assert.deepEqual({ ...received }, originalFile);
-	assert.equal(Object.isFrozen(received), true);
+	assert.ok(Object.isFrozen(received));
 	assert.deepEqual({ ...await entry.bridge.prepareOriginalOverwrite(ID) }, originalFile);
 	assert.equal(await entry.bridge.releaseOriginalFile(ID), true);
 	assert.deepEqual(entry.calls.slice(1), [['soundscaper:v1:original-file:prepare-overwrite', ID], ['soundscaper:v1:original-file:release', ID]]);

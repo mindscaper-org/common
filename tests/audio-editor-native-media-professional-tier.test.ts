@@ -27,7 +27,7 @@ test('unreported professional characteristics report nothing at all', () => {
 	const unreported = createUnreportedNativeMediaProfessionalCharacteristics();
 
 	assert.deepEqual(unreported, normalizeNativeMediaProfessionalCharacteristics(null));
-	assert.equal(Object.hasOwn(unreported, 'professionalCharacteristics'), false);
+	assert.ok(!Object.hasOwn(unreported, 'professionalCharacteristics'));
 	assert.deepEqual(resolveNativeMediaHdrClaim(unreported), {
 		transfer: 'unreported', hdr10Metadata: false, wideGamut: false,
 	});

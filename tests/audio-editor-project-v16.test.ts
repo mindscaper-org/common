@@ -80,7 +80,7 @@ test('current construction binds exact timeline and Project Bin curves in two ph
 	assert.deepEqual(project.projectBin.clips[0]?.retimeMap, inputCurve);
 	assert.notStrictEqual(project.clips[0]?.retimeMap, inputCurve);
 	assert.notStrictEqual(project.projectBin.clips[0]?.retimeMap, inputCurve);
-	assert.equal(Object.isFrozen(project.clips[0]?.retimeMap), true);
+	assert.ok(Object.isFrozen(project.clips[0]?.retimeMap));
 	assert.equal(validateCurrentAudioEditorProject(project), true);
 
 	const requirement = project.featureRequirements.requirements.find(

@@ -39,7 +39,7 @@ test('external, reserved, and producer custody bind exact slotted data authority
 		producer: { stageId: output.stageId, slotId: output.slotId, claimId: output.claimId },
 	});
 	assert.equal(intermediate.claimId, output.claimId);
-	assert.equal(Object.isFrozen(intermediate.producer), true);
+	assert.ok(Object.isFrozen(intermediate.producer));
 
 	const videoAuthority = createAssistanceWorkflowCustodyClaimV1({
 		custodyVersion: 1, workflowId: 'index-video', direction: 'input',

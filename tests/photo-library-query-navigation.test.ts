@@ -78,7 +78,7 @@ test('plain all-photo navigation delegates directly while collapsed all-photo na
 	} });
 	assert.equal(await readVisiblePage(owner, { query: null, stackCollapsed: false }, 'all-next', signal), plain);
 	const collapsed = await readVisiblePage(owner, { query: null, stackCollapsed: true }, null, signal);
-	assert.deepEqual(collapsed, plain); assert.equal(Object.hasOwn(collapsed, 'scanned'), false);
+	assert.deepEqual(collapsed, plain); assert.ok(!Object.hasOwn(collapsed, 'scanned'));
 	assert.equal(all, 1); assert.equal(grouped, 1);
 });
 
@@ -180,7 +180,7 @@ test('saved sparse pages yield, stop at first result and retain no recipe or sav
 		}) };
 		const result = await readVisiblePage(owner, { query: null, stackCollapsed: false, savedCollectionId: 'saved' }, null, new AbortController().signal);
 		assert.deepEqual(cursors, [null, 'saved-64', 'saved-128']); assert.deepEqual(result, page([row], 'saved-192'));
-		assert.equal(Object.hasOwn(result, 'definitionRevision'), false); assert.equal(Object.hasOwn(result, 'context'), false);
+		assert.ok(!Object.hasOwn(result, 'definitionRevision')); assert.ok(!Object.hasOwn(result, 'context'));
 	} finally { clearTimeout(timer); }
 });
 

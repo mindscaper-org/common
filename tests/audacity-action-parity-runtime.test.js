@@ -230,7 +230,7 @@ test('menu decoration uses pinned Audacity labels instead of divergent English c
 		onClick,
 	}], { locale: 'en' });
 	assert.equal(stateful.label, 'Stop recording');
-	assert.equal(Object.hasOwn(stateful, 'preserveLabel'), false);
+	assert.ok(!Object.hasOwn(stateful, 'preserveLabel'));
 });
 
 test('one menu update shares selection and channel inventory across all commands', () => {
@@ -250,7 +250,7 @@ test('one menu update shares selection and channel inventory across all commands
 	// A new selection update must see changes since the previous menu pass.
 	sources[1].channelCount = 1;
 	const second = applyAudacityParityToMenus(menu, { actionContext: context })[0];
-	assert.equal(Boolean(second.items.find(({ id }) => id === 'track-make-stereo').disabled), false);
+	assert.ok(!second.items.find(({ id }) => id === 'track-make-stereo').disabled);
 	assert.equal(inventoryReads, 4);
 });
 

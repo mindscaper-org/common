@@ -374,7 +374,7 @@ test('described scan entries reach the inventory the renderer lists', async () =
 	const view = registry.describe();
 	assert.equal(view.entries.length, 1, 'an inventory nothing is ever recorded into is permanently empty');
 	assert.equal(view.entries[0].name, 'Fixture Reverb');
-	assert.equal(Object.hasOwn(view.entries[0].installations[0], 'signature'), false);
+	assert.ok(!Object.hasOwn(view.entries[0].installations[0], 'signature'));
 	assert.equal(view.entries[0].installations[0].compatibility, 'compatible');
 	assert.equal(view.entries[0].installations[0].allowed, false);
 	assert.equal(view.entries[0].eligible, false);

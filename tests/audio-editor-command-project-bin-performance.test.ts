@@ -36,7 +36,7 @@ test('command projection visits each Project Bin clip once and retains indexed m
 	] as const) {
 		assert.equal(projected.projectBin.clips[input].timelineStartFrame, expected);
 	}
-	assert.equal(Object.hasOwn(clips[0], 'timelineStartFrame'), false);
+	assert.ok(!Object.hasOwn(clips[0], 'timelineStartFrame'));
 });
 
 test('command projection keeps video source aliases without changing the inventory', () => {
@@ -44,5 +44,5 @@ test('command projection keeps video source aliases without changing the invento
 		sources: [{ id: 'video', kind: 'video' as const, sampleFrameCount: 48_000 }] };
 	const projected = projectForCommand(project);
 	assert.equal(projected.sources[0].frameCount, 48_000);
-	assert.equal(Object.hasOwn(project.sources[0], 'frameCount'), false);
+	assert.ok(!Object.hasOwn(project.sources[0], 'frameCount'));
 });

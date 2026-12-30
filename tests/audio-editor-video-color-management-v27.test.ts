@@ -50,7 +50,7 @@ test('unknown stills and videos receive disclosed, overrideable assumptions', ()
 		provenance: 'user-override',
 	});
 	assert.equal(override.range, 'full');
-	assert.equal(Object.isFrozen(override), true);
+	assert.ok(Object.isFrozen(override));
 });
 
 test('canvas-readback pixels decode as sRGB full-range under any admitted file interpretation', () => {
@@ -133,7 +133,7 @@ test('managed SDR grading keeps straight alpha until its linear compositor', () 
 	const expected = 0.21404114048223255;
 	for (const channel of result.slice(0, 3)) close(channel, expected, 1e-12);
 	close(result[3], 0.25);
-	assert.equal(Object.isFrozen(result), true);
+	assert.ok(Object.isFrozen(result));
 });
 
 test('linear working pixels are encoded once without multiplying straight alpha', () => {
@@ -218,7 +218,7 @@ test('bounded cube LUT parsing is deterministic and digest-bound', () => {
 	assert.equal(parsed.size, 2);
 	assert.equal(parsed.values.length, 24);
 	assert.match(parsed.sha256, /^[a-f0-9]{64}$/u);
-	assert.equal(Object.isFrozen(parsed), true);
+	assert.ok(Object.isFrozen(parsed));
 	assert.throws(() => parseCubeLutV1(body.replace('LUT_3D_SIZE 2', 'LUT_3D_SIZE 129')), /size|bound/iu);
 	assert.throws(() => parseCubeLutV1(`${body}\n0 0 0`), /entry|count/iu);
 });

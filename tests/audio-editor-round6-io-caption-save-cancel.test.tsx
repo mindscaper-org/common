@@ -38,7 +38,7 @@ for (const cancelled of [false, true]) test(`caption export reports a ${cancelle
 			cancelled ? 'Caption export cancelled.' : '2 interchange losses recorded.');
 		assert.equal(saved.length, 1);
 		assert.match(saved[0] ?? '', /A normal caption/u);
-		assert.equal(Boolean(reactProps(button).disabled), false);
+		assert.ok(!reactProps(button).disabled);
 		assert.equal(commits, 0);
 		assert.equal(JSON.stringify(project), prior);
 	} finally {

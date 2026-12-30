@@ -131,7 +131,7 @@ test('renderMixToSink adapts a storage-writer-shaped sink without closing it', a
 	assert.equal(receivedOptions.startFrame, 12);
 	assert.equal(receivedOptions.endFrame, 14);
 	assert.equal(receivedOptions.includeTrackPan, false);
-	assert.equal(Object.hasOwn(receivedOptions, 'sink'), false);
+	assert.ok(!Object.hasOwn(receivedOptions, 'sink'));
 	assert.equal(calls.length, 1);
 	assert.equal(calls[0].receiver, sink);
 	assert.equal(calls[0].metadata.frameOffset, 12);

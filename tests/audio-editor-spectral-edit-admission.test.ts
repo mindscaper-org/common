@@ -75,11 +75,11 @@ test('spectral edit admission accounts the exact sequential target ownership pha
 		processResidentSetBytes: null,
 		garbageCollectionHeadroomBytes: null,
 	});
-	assert.equal(Object.isFrozen(plan), true);
-	assert.equal(Object.isFrozen(plan.phases), true);
-	assert.equal(Object.isFrozen(plan.phases[0]), true);
-	assert.equal(Object.isFrozen(plan.phases[0]?.usefulBinaryWorkingSet), true);
-	assert.equal(Object.isFrozen(plan.usefulBinaryWorkingSet), true);
+	assert.ok(Object.isFrozen(plan));
+	assert.ok(Object.isFrozen(plan.phases));
+	assert.ok(Object.isFrozen(plan.phases[0]));
+	assert.ok(Object.isFrozen(plan.phases[0]?.usefulBinaryWorkingSet));
+	assert.ok(Object.isFrozen(plan.usefulBinaryWorkingSet));
 });
 
 test('spectral edit admission retains all earlier outputs while selecting the peak phase', () => {
@@ -226,8 +226,8 @@ test('spectral channel inspection requires exact tight planar Float32 geometry',
 		frameCount: 4,
 		byteLength: 32,
 	});
-	assert.equal(Object.isFrozen(inspection), true);
-	assert.equal(Object.isFrozen(inspection.channels), true);
+	assert.ok(Object.isFrozen(inspection));
+	assert.ok(Object.isFrozen(inspection.channels));
 
 	for (const [input, options, pattern] of [
 		[[], {}, /1 to 32 channels/iu],

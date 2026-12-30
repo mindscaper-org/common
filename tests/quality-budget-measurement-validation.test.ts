@@ -84,10 +84,10 @@ test('a deep freeze reaches nested records and arrays, not just the root', () =>
 	const frozen = deepFreeze({ runs: [{ samples: [1, 2] }] }) as {
 		runs: Array<{ samples: number[] }>;
 	};
-	assert.equal(Object.isFrozen(frozen), true);
-	assert.equal(Object.isFrozen(frozen.runs), true);
-	assert.equal(Object.isFrozen(frozen.runs[0]), true);
-	assert.equal(Object.isFrozen(frozen.runs[0].samples), true);
+	assert.ok(Object.isFrozen(frozen));
+	assert.ok(Object.isFrozen(frozen.runs));
+	assert.ok(Object.isFrozen(frozen.runs[0]));
+	assert.ok(Object.isFrozen(frozen.runs[0].samples));
 	assert.equal(deepFreeze(7), 7);
 	assert.equal(deepFreeze(null), null);
 });

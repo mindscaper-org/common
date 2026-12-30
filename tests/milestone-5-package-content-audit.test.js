@@ -57,10 +57,10 @@ test('a genuine package audit binds one exact target manifest and every packaged
 	assert.equal(isAuditedMilestone5PackageContent(audit), true);
 	assert.equal(isAuditedMilestone5PackageContent(structuredClone(audit)), false);
 	assert.equal(isAuditedMilestone5PackageContent({ ...audit }), false);
-	assert.equal(Object.isFrozen(audit), true);
+	assert.ok(Object.isFrozen(audit));
 	assert.equal(audit.status, 'installed-application-closure-audited');
-	assert.equal(Object.hasOwn(audit, 'automatedStatus'), false);
-	assert.equal(Object.hasOwn(audit, 'automatedEvidenceSha256'), false);
+	assert.ok(!Object.hasOwn(audit, 'automatedStatus'));
+	assert.ok(!Object.hasOwn(audit, 'automatedEvidenceSha256'));
 	assert.equal(extractionCalls, 2);
 	assert.ok(!('releaseAuthentication' in audit));
 	assert.deepEqual({

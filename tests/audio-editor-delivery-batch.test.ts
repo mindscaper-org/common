@@ -73,7 +73,7 @@ test('stems batches omit a saved mix-only loudness target without changing the p
 	const stems = createDeliveryBatch(project, {
 		batchId: 'stems', presets: [streaming], targets: [{ kind: 'project' }], mode: 'stems',
 	});
-	assert.equal(Object.hasOwn(stems.members[0].settings, 'loudnessNormalization'), false);
+	assert.ok(!Object.hasOwn(stems.members[0].settings, 'loudnessNormalization'));
 	assert.equal(streaming.settings.loudnessNormalization, 'streaming');
 	assert.doesNotThrow(() => createExportPlan(project, normalizeEditorExportSettings(stems.members[0].settings, project.sampleRate)));
 });

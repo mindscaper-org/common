@@ -82,7 +82,7 @@ test('the V3 sampler counts running and retained scratch once and reports backen
 		reservedFreeBytes: 20 * GIB,
 		busyHardwareBackends: ['vaapi'],
 	});
-	assert.equal(Object.isFrozen(snapshot), true);
+	assert.ok(Object.isFrozen(snapshot));
 	assert.deepEqual(admitNativeQueueJobs([queued], 1, snapshot), {
 		concurrencyCeiling: 4,
 		admitted: [],

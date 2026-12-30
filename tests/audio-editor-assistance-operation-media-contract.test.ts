@@ -88,14 +88,14 @@ test('the operation media contract covers every operation with one frozen role m
 		entry.operation,
 		{ inputs: entry.inputs, required: entry.required, outputs: entry.outputs },
 	])));
-	assert.equal(Object.isFrozen(LOCAL_ASSISTANCE_OPERATION_MEDIA_CONTRACT), true);
+	assert.ok(Object.isFrozen(LOCAL_ASSISTANCE_OPERATION_MEDIA_CONTRACT));
 	for (const operation of ASSISTANCE_OPERATIONS) {
 		const contract = LOCAL_ASSISTANCE_OPERATION_MEDIA_CONTRACT[operation];
-		assert.equal(Object.isFrozen(contract), true, operation);
-		assert.equal(Object.isFrozen(contract.inputs), true, operation);
-		assert.equal(Object.isFrozen(contract.required), true, operation);
+		assert.ok(Object.isFrozen(contract), operation);
+		assert.ok(Object.isFrozen(contract.inputs), operation);
+		assert.ok(Object.isFrozen(contract.required), operation);
 		assert.ok(contract.required.every(Object.isFrozen), operation);
-		assert.equal(Object.isFrozen(contract.outputs), true, operation);
+		assert.ok(Object.isFrozen(contract.outputs), operation);
 	}
 });
 

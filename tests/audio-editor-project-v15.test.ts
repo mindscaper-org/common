@@ -46,7 +46,7 @@ test('current construction defaults an enumerable lock for every track kind', ()
 	for (const track of project.tracks) {
 		const descriptor = Object.getOwnPropertyDescriptor(track, 'locked');
 		assert.equal(descriptor?.enumerable, true);
-		assert.equal(Object.hasOwn(descriptor ?? {}, 'value'), true);
+		assert.ok(Object.hasOwn(descriptor ?? {}, 'value'));
 		assert.equal(typeof descriptor.value, 'boolean');
 	}
 	validateProjectTrackLocks(project);

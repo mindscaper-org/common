@@ -99,11 +99,11 @@ test('V12 hierarchy factories canonicalize flat DFS nodes and derive mandatory l
 		['picture', 'picture-audio', 'boom', 'notes'],
 		['alternate-track'],
 	]);
-	assert.equal(Object.isFrozen(hierarchy), true);
-	assert.equal(Object.isFrozen(hierarchy[0]), true);
-	assert.equal(Object.isFrozen(hierarchy[0]?.trackNodes), true);
-	assert.equal(Object.isFrozen(hierarchy[0]?.trackNodes[0]), true);
-	assert.equal(Object.isFrozen(hierarchy[0]?.trackIds), true);
+	assert.ok(Object.isFrozen(hierarchy));
+	assert.ok(Object.isFrozen(hierarchy[0]));
+	assert.ok(Object.isFrozen(hierarchy[0]?.trackNodes));
+	assert.ok(Object.isFrozen(hierarchy[0]?.trackNodes[0]));
+	assert.ok(Object.isFrozen(hierarchy[0]?.trackIds));
 	assert.equal(validateTrackHierarchyV12(hierarchy, context()), true);
 
 	assert.deepEqual(deriveTrackIdsV12(hierarchy[0]?.trackNodes), [
@@ -129,9 +129,9 @@ test('V12 hierarchy factories canonicalize flat DFS nodes and derive mandatory l
 			},
 		],
 	});
-	assert.equal(Object.isFrozen(order), true);
-	assert.equal(Object.isFrozen(order.folderIds), true);
-	assert.equal(Object.isFrozen(order.sequences[0]), true);
+	assert.ok(Object.isFrozen(order));
+	assert.ok(Object.isFrozen(order.folderIds));
+	assert.ok(Object.isFrozen(order.sequences[0]));
 });
 
 test('V12 nodes and sequence projections are closed canonical plain data', () => {

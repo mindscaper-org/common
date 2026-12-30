@@ -156,8 +156,8 @@ test('neutral video leaves retain exact source and sequence authority in current
 
 	assert.equal(source.sampleFrameCount, 44_100);
 	assert.deepEqual(source.frameRate, { num: 24, den: 1 });
-	assert.equal(Object.hasOwn(source, 'frameCount'), false);
-	assert.equal(Object.hasOwn(clip, 'timelineStartFrame'), false);
+	assert.ok(!Object.hasOwn(source, 'frameCount'));
+	assert.ok(!Object.hasOwn(clip, 'timelineStartFrame'));
 	assert.equal(clip.sequenceStartFrame, 1);
 	assert.equal(clip.sourceInFrame, 0);
 	const resolved = resolveRuntimeClipProjection(project, project.clips[0]);

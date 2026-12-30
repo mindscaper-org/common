@@ -117,8 +117,8 @@ test('V6 render-description validation is exact and fail closed', () => {
 	);
 	const canonical = normalize(description);
 	assert.deepEqual(canonical, description);
-	assert.equal(Object.isFrozen(canonical), true);
-	assert.equal(Object.isFrozen(canonical.crop), true);
+	assert.ok(Object.isFrozen(canonical));
+	assert.ok(Object.isFrozen(canonical.crop));
 	assert.throws(() => normalize({ ...description, injected: true }), /unsupported field/);
 	assert.throws(() => normalize({ ...description, opacityStart: -0 }), /negative zero/);
 	assert.throws(() => normalize({ ...description, blendMode: 'unsafe' }), /unsupported/);

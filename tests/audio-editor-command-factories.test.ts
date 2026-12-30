@@ -64,6 +64,6 @@ test('track/add descriptors do not duplicate production-owned freeze authority',
 			derivedSourceId: 'frozen-source',
 		},
 	});
-	assert.equal(Object.hasOwn(command.track, 'audioFreeze'), false);
+	assert.ok(!Object.hasOwn(command.track, 'audioFreeze'));
 	assert.equal(command.track.laneGroupId, 'lane-group');
 });

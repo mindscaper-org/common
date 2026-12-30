@@ -32,8 +32,8 @@ test('Web VCR viewport profiles describe exact CSS, scale, and capture dimension
 		cssWidth: 1_920, cssHeight: 1_080, deviceScaleFactor: 2,
 		captureWidth: 3_840, captureHeight: 2_160,
 	});
-	assert.equal(Object.isFrozen(WEB_VCR_VIEWPORT_PROFILES), true);
-	assert.equal(Object.isFrozen(WEB_VCR_VIEWPORT_PROFILES['4k']), true);
+	assert.ok(Object.isFrozen(WEB_VCR_VIEWPORT_PROFILES));
+	assert.ok(Object.isFrozen(WEB_VCR_VIEWPORT_PROFILES['4k']));
 });
 
 test('visible aperture removes contain letterboxing and honors object position', () => {
@@ -128,8 +128,8 @@ test('target selection chooses the largest visible playing measurable video', ()
 		intrinsicSize: { width: 1_920, height: 1_080 },
 	});
 	assert.equal(result.visibleArea, 640 * 360);
-	assert.equal(Object.isFrozen(result), true);
-	assert.equal(Object.isFrozen(result.target), true);
+	assert.ok(Object.isFrozen(result));
+	assert.ok(Object.isFrozen(result.target));
 });
 
 test('target selection fails to manual crop for ambiguous and unsupported observations', () => {

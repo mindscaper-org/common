@@ -30,7 +30,7 @@ test('offline renderer consumes an owned frame, flips RGBA in place, and cleans 
 	assert.deepEqual({ width: renderer.width, height: renderer.height, bytes: renderer.byteLength }, {
 		width: 2, height: 2, bytes: 16,
 	});
-	assert.equal(Object.isFrozen(renderer), true);
+	assert.ok(Object.isFrozen(renderer));
 	for (const key of ['produce', 'dispose']) {
 		assert.equal(Object.getOwnPropertyDescriptor(renderer, key)?.enumerable, true);
 	}

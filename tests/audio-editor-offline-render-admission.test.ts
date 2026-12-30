@@ -49,9 +49,9 @@ test('offline render admission reports exact immutable no-crop output PCM', () =
 		processResidentSetBytes: null,
 		garbageCollectionHeadroomBytes: null,
 	});
-	assert.equal(Object.isFrozen(plan), true);
+	assert.ok(Object.isFrozen(plan));
 	for (const property of ['contextOutput', 'cropOutput', 'peakUsefulBinaryWorkingSet'] as const) {
-		assert.equal(Object.isFrozen(plan[property]), true);
+		assert.ok(Object.isFrozen(plan[property]));
 	}
 });
 

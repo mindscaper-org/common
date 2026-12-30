@@ -72,13 +72,13 @@ test('the shared export request admits the exact active Blob and preserves calle
 		fit: 'contain', backgroundColor: '#000000',
 	});
 	assert.equal(ffmpeg.maximumOutputBytes, 128);
-	assert.equal(Object.hasOwn(ffmpeg, 'webCodecs'), false);
+	assert.ok(!Object.hasOwn(ffmpeg, 'webCodecs'));
 	const webCodecs = Object.freeze({ codec: 'avc1.42E01E', bitrate: 1_000_000 });
 	const browserRequest = createVideoExportOfflineRequest(
 		input, plan(), { webCodecs }, ERRORS,
 	);
 	assert.equal(browserRequest.webCodecs, webCodecs);
-	assert.equal(Object.hasOwn(browserRequest, 'editorFfmpeg'), false);
+	assert.ok(!Object.hasOwn(browserRequest, 'editorFfmpeg'));
 });
 
 test('the shared export request rejects Blob and audio mix drift using caller wording', () => {

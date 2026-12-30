@@ -411,7 +411,7 @@ test('prototype-named metadata remains a custom ID3 field', () => {
 
 test('prototype-setter metadata keys remain literal own fields', () => {
 	const metadata = normalizeMediaMetadata(JSON.parse('{"__proto__":"literal custom metadata"}'));
-	assert.equal(Object.hasOwn(metadata, '__proto__'), true);
+	assert.ok(Object.hasOwn(metadata, '__proto__'));
 	assert.equal(Object.getOwnPropertyDescriptor(metadata, '__proto__')?.value, 'literal custom metadata');
 	assert.equal(Object.getPrototypeOf(metadata), Object.prototype);
 });

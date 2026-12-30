@@ -16,8 +16,8 @@ test('preload sanitizes and freezes exact materialized chooser descriptors', asy
 	const fixture = await loadPreload([[{ ...raw, untrusted: true }]]);
 	const descriptors = await fixture.bridge.chooseFiles({ purpose: 'media', multiple: true });
 
-	assert.equal(Object.isFrozen(descriptors), true);
-	assert.equal(Object.isFrozen(descriptors[0]), true);
+	assert.ok(Object.isFrozen(descriptors));
+	assert.ok(Object.isFrozen(descriptors[0]));
 	assert.deepEqual({ ...descriptors[0] }, raw);
 	assert.deepEqual(fixture.invocations.map(([channel, value]) => [channel, { ...value }]), [[
 		'soundscaper:v1:files:choose',
@@ -39,7 +39,7 @@ test('preload admits a canonical safe-integer Scape range descriptor from OS ass
 	fixture.listeners.get('soundscaper:v1:event:project-open')({}, raw);
 
 	assert.deepEqual({ ...received }, raw);
-	assert.equal(Object.isFrozen(received), true);
+	assert.ok(Object.isFrozen(received));
 	assert.equal(fixture.invocations.length, 0);
 	assert.equal(await claim(), true);
 	assert.deepEqual(fixture.invocations, [['soundscaper:v1:files:claim-project-open', ID]]);

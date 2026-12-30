@@ -72,8 +72,8 @@ test('the current feature requirements retain their compatibility semantics thro
 	assert.equal(imported.reason, null);
 	assert.equal(imported.project.schemaVersion, PROJECT_SCHEMA_VERSION);
 	assert.deepEqual(imported.project.featureRequirements, project.featureRequirements);
-	assert.equal(Object.isFrozen(imported.project.featureRequirements), true);
-	assert.equal(Object.isFrozen(imported.project.featureRequirements.requirements), true);
+	assert.ok(Object.isFrozen(imported.project.featureRequirements));
+	assert.ok(Object.isFrozen(imported.project.featureRequirements.requirements));
 	assert.deepEqual(imported.project, await targetStore.loadProject(imported.project.id));
 	assert.deepEqual(
 		evaluateProjectFeatureRequirements(imported.project.featureRequirements, availability),
@@ -113,8 +113,8 @@ test('pre-open Scape inspection reports selected-product feature compatibility',
 	assert.deepEqual(report.items.map(({ availability }) => availability), ['unavailable', 'available']);
 	assert.deepEqual(report.counts, { available: 1, unavailable: 1, unknown: 0 });
 	assert.equal(report.compatible, false);
-	assert.equal(Object.isFrozen(report), true);
-	assert.equal(Object.isFrozen(report.items), true);
+	assert.ok(Object.isFrozen(report));
+	assert.ok(Object.isFrozen(report.items));
 });
 
 test('Scape inspection rejects a fallback digest mismatch before evaluation or collision lookup', async () => {
@@ -249,7 +249,7 @@ test('Scape copy import admits collisions against destination IDs and remaps ren
 	assert.equal(copiedFallback?.sourceId, copiedSourceId);
 	assert.equal(copiedFallback?.sha256, FALLBACK_DIGEST);
 	assert.equal(copiedFallback?.role, 'project-audio-mix-v1');
-	assert.equal(Object.isFrozen(copied.project.featureRequirements), true);
+	assert.ok(Object.isFrozen(copied.project.featureRequirements));
 	assert.deepEqual(copied.project, await targetStore.loadProject(copied.project.id));
 	assert.ok(await targetStore.getSourceMetadata(FALLBACK_SOURCE_ID));
 	assert.ok(await targetStore.getSourceMetadata(copiedSourceId));

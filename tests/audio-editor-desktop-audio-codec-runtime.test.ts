@@ -165,7 +165,7 @@ test('ordinary titled-project metadata is intentionally dropped by the closed br
 		metadata: { title: 'Named Project' },
 	});
 	assert.deepEqual(requests[0]?.settings, { compressionLevel: 5, bitDepth: 24 });
-	assert.equal(Object.hasOwn(requests[0] ?? {}, 'metadata'), false);
+	assert.ok(!Object.hasOwn(requests[0] ?? {}, 'metadata'));
 });
 
 test('integer staged WAVs reuse the WAV reader and multichannel open formats retain channel order', async () => {

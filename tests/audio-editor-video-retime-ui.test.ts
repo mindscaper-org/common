@@ -82,7 +82,7 @@ test('video-retime dialog model snapshots exact selected clip command authority'
 	assert.equal(model.hasRetimeMap, false);
 	assert.deepEqual(model.commandAuthority, { clipId: 'video-1', expectedRetimeMap: null });
 	assert.deepEqual(model.bounds, { outerFrameCount: 10, sourceFirstFrame: 3, sourceLastFrame: 13 });
-	assert.equal(Object.isFrozen(model.commandAuthority), true);
+	assert.ok(Object.isFrozen(model.commandAuthority));
 
 	value.clips[0].retimeMap = {
 		feature: 'video-retime', version: 2,
@@ -122,10 +122,10 @@ test('video-retime exact-map input accepts only a clip-bound canonical V2 map', 
 	};
 	const parsed = parseVideoRetimeExactMapInput(JSON.stringify(value), bounds);
 	assert.deepEqual(parsed, value);
-	assert.equal(Object.isFrozen(parsed), true);
-	assert.equal(Object.isFrozen(parsed.points), true);
-	assert.equal(Object.isFrozen(parsed.points[0]), true);
-	assert.equal(Object.isFrozen(parsed.segments), true);
+	assert.ok(Object.isFrozen(parsed));
+	assert.ok(Object.isFrozen(parsed.points));
+	assert.ok(Object.isFrozen(parsed.points[0]));
+	assert.ok(Object.isFrozen(parsed.segments));
 
 	assert.throws(() => parseVideoRetimeExactMapInput(JSON.stringify({ ...value, version: 1 }), bounds),
 		/version must be 2/iu);

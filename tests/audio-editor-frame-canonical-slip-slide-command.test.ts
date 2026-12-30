@@ -209,7 +209,7 @@ function assertNoPersistedAliases(project: PersistedProject) {
 	for (const clip of project.clips) if (clip.kind === 'video') {
 		for (const alias of [
 			'timelineStartFrame', 'durationFrames', 'sourceStartFrame', 'sourceDurationFrames',
-		]) assert.equal(Object.hasOwn(clip, alias), false, `${clip.id}.${alias}`);
+		]) assert.ok(!Object.hasOwn(clip, alias), `${clip.id}.${alias}`);
 	}
 }
 

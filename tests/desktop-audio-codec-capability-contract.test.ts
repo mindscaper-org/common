@@ -40,10 +40,10 @@ test('capability query is a closed bounded set of exact audio tuples', () => {
 	const normalized = normalizeDesktopAudioCodecCapabilityQuery(QUERY);
 	assert.notEqual(normalized, QUERY);
 	assert.deepEqual(normalized, QUERY);
-	assert.equal(Object.isFrozen(normalized), true);
-	assert.equal(Object.isFrozen(normalized.operations), true);
-	assert.equal(Object.isFrozen(normalized.operations[0]), true);
-	assert.equal(Object.isFrozen(normalized.operations[0]?.settings), true);
+	assert.ok(Object.isFrozen(normalized));
+	assert.ok(Object.isFrozen(normalized.operations));
+	assert.ok(Object.isFrozen(normalized.operations[0]));
+	assert.ok(Object.isFrozen(normalized.operations[0]?.settings));
 	assert.doesNotThrow(() => normalizeDesktopAudioCodecCapabilityQuery({
 		...QUERY,
 		operations: [
@@ -70,7 +70,7 @@ test('capability result is pathless, correlated, and has closed provider and rea
 			{ ...QUERY.operations[1], available: false, provider: null, reason: 'configure-external-ffmpeg' },
 		],
 	}, QUERY);
-	assert.equal(Object.isFrozen(result.capabilities[0]), true);
+	assert.ok(Object.isFrozen(result.capabilities[0]));
 	assert.deepEqual(Reflect.ownKeys(result.capabilities[0] ?? {}), [
 		'operation', 'format', 'sampleRate', 'channelCount', 'settings', 'available', 'provider', 'reason',
 	]);

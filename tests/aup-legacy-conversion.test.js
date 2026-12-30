@@ -38,7 +38,7 @@ test('legacy AUP conversion materializes audio and first-class annotations witho
 	assert.equal(converted.project.sources[0].channelCount, 2);
 	assert.equal(converted.project.sources[0].sampleFormat, 'float32');
 	for (const field of ['channelCount', 'channelLayout', 'sampleRate', 'sampleFormat']) {
-		assert.equal(Object.hasOwn(converted.project.tracks[0], field), false);
+		assert.ok(!Object.hasOwn(converted.project.tracks[0], field));
 	}
 	assert.equal(converted.project.clips[0].sourceDurationFrames, 3);
 	assert.equal(converted.project.clips[0].speedRatio, 0.5);

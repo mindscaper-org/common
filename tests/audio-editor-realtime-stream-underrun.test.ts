@@ -332,7 +332,7 @@ test('realtime setup freezes the clock, arms capture from the scheduled start, a
 			channelCountMode: context.capture.options.channelCountMode,
 			channelInterpretation: context.capture.options.channelInterpretation,
 		}, { channelCount: 1, channelCountMode: 'explicit', channelInterpretation: 'speakers' });
-		assert.equal(Object.hasOwn(context.capture?.options.processorOptions ?? {}, 'startFrame'), false);
+		assert.ok(!Object.hasOwn(context.capture?.options.processorOptions ?? {}, 'startFrame'));
 		assert.deepEqual(context.capture?.posted.find(({ type }) => type === 'start-capture'), {
 			type: 'start-capture', startFrame: 3_840,
 		});

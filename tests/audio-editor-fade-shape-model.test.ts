@@ -51,8 +51,8 @@ test('an absent shape keeps the gain of a saved linear fade', () => {
 
 test('clip shapes round-trip through project creation and updates, and reject invalid values', () => {
 	const unshaped = createAudioClip({ id: 'plain', sourceId: 'source', durationFrames: 100 });
-	assert.equal(Object.hasOwn(unshaped, 'fadeInShape'), false);
-	assert.equal(Object.hasOwn(unshaped, 'fadeOutShape'), false);
+	assert.ok(!Object.hasOwn(unshaped, 'fadeInShape'));
+	assert.ok(!Object.hasOwn(unshaped, 'fadeOutShape'));
 	const original = createAudioClip({ id: 'clip', sourceId: 'source', durationFrames: 100,
 		fadeInFrames: 50, fadeOutFrames: 50, fadeInShape: 0.5, fadeOutShape: 2 });
 	assert.equal(original.fadeInShape, 0.5);
@@ -89,8 +89,8 @@ test('nullish fade shapes stay absent through factory normalization and trimming
 		id: 'clip', sourceId: 'source', durationFrames: 100,
 		fadeInShape: undefined, fadeOutShape: null,
 	});
-	assert.equal(Object.hasOwn(clip, 'fadeInShape'), false);
-	assert.equal(Object.hasOwn(clip, 'fadeOutShape'), false);
+	assert.ok(!Object.hasOwn(clip, 'fadeInShape'));
+	assert.ok(!Object.hasOwn(clip, 'fadeOutShape'));
 	const project = createCurrentAudioEditorProject({
 		id: 'fade-shape-trim', now: '2026-09-24T00:00:00.000Z',
 		sources: [createAudioSource({ id: 'source', storageKey: 'source',
@@ -99,8 +99,8 @@ test('nullish fade shapes stay absent through factory normalization and trimming
 		tracks: [createAudioTrack({ id: 'track', clipIds: ['clip'] })],
 	});
 	const trimmed = applyEditorCommand(project, { type: 'clip/trim', clipId: 'clip', durationFrames: 80 });
-	assert.equal(Object.hasOwn(trimmed.clips[0], 'fadeInShape'), false);
-	assert.equal(Object.hasOwn(trimmed.clips[0], 'fadeOutShape'), false);
+	assert.ok(!Object.hasOwn(trimmed.clips[0], 'fadeInShape'));
+	assert.ok(!Object.hasOwn(trimmed.clips[0], 'fadeOutShape'));
 	assert.doesNotThrow(() => serializeScapeProjectDocument(trimmed));
 });
 
@@ -113,13 +113,13 @@ test('editing a legacy fade keeps it linear, while creating a new fade records t
 		tracks: [createAudioTrack({ id: 'track', clipIds: ['clip'] })],
 	});
 	const edited = applyEditorCommand(project, { type: 'clip/update', clipId: 'clip', changes: { title: 'Renamed' } });
-	assert.equal(Object.hasOwn(edited.clips[0], 'fadeInShape'), false);
+	assert.ok(!Object.hasOwn(edited.clips[0], 'fadeInShape'));
 	const changed = applyEditorCommand(edited, { type: 'clip/update', clipId: 'clip', changes: { fadeInFrames: 60 } });
-	assert.equal(Object.hasOwn(changed.clips[0], 'fadeInShape'), false);
+	assert.ok(!Object.hasOwn(changed.clips[0], 'fadeInShape'));
 	const fresh = applyEditorCommand(changed, { type: 'clip/update', clipId: 'clip', changes: { fadeOutFrames: 50 } });
 	assert.equal(fresh.clips[0]?.fadeOutShape, 2);
 	const restored = parseScapeProjectDocument(serializeScapeProjectDocument(fresh)) as typeof fresh;
-	assert.equal(Object.hasOwn(restored.clips[0], 'fadeInShape'), false);
+	assert.ok(!Object.hasOwn(restored.clips[0], 'fadeInShape'));
 	assert.equal(restored.clips[0]?.fadeOutShape, 2);
 });
 
@@ -138,8 +138,8 @@ test('rendered replacement clears baked fade shapes along with fade durations', 
 	}] });
 	assert.equal(rendered.clips[0]?.fadeInFrames, 0);
 	assert.equal(rendered.clips[0]?.fadeOutFrames, 0);
-	assert.equal(Object.hasOwn(rendered.clips[0], 'fadeInShape'), false);
-	assert.equal(Object.hasOwn(rendered.clips[0], 'fadeOutShape'), false);
+	assert.ok(!Object.hasOwn(rendered.clips[0], 'fadeInShape'));
+	assert.ok(!Object.hasOwn(rendered.clips[0], 'fadeOutShape'));
 });
 
 test('joining clips takes the outgoing shape from the last clip even when it uses the default', () => {
@@ -159,7 +159,7 @@ test('joining clips takes the outgoing shape from the last clip even when it use
 	});
 	const joined = applyEditorCommand(project, { type: 'clip/join', clipIds: ['left', 'right'] });
 	assert.equal(joined.clips[0]?.fadeInShape, 2);
-	assert.equal(Object.hasOwn(joined.clips[0], 'fadeOutShape'), false);
+	assert.ok(!Object.hasOwn(joined.clips[0], 'fadeOutShape'));
 });
 
 test('waveform samples and native Audacity export follow the authored shape', () => {

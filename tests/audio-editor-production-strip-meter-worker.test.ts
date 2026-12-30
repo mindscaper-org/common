@@ -72,8 +72,8 @@ test('client transfers owned PCM and admits only one unfinished batch', () => {
 	assert.equal(client.busy(), false);
 	assert.equal(client.snapshot()[0]?.strip.kind, 'track');
 	assert.equal(client.snapshot()[0]?.correlation, 1);
-	assert.equal(Object.isFrozen(client.snapshot()), true);
-	assert.equal(Object.isFrozen(client.snapshot()[0]?.channels), true);
+	assert.ok(Object.isFrozen(client.snapshot()));
+	assert.ok(Object.isFrozen(client.snapshot()[0]?.channels));
 	assert.equal(client.submit([{ strip: track('b'), channelLabels: ['M'], channels: [Float32Array.of(0.25)] }]), true);
 	assert.equal(worker.posts.length, 2);
 	client.dispose();

@@ -281,8 +281,8 @@ test('maintained TXT/SRT/VTT label parsing remains an explicitly distinct intern
 	assert.deepEqual(parsed.labels.map(({ title, startFrame, endFrame }: { title: string; startFrame: number; endFrame: number }) => ({
 		title, startFrame, endFrame,
 	})), [{ title: 'Internal label', startFrame: 0, endFrame: 48_000 }]);
-	assert.equal(Object.hasOwn(parsed.labels[0], 'anchor'), false);
-	assert.equal(Object.hasOwn(parsed, 'timelineAnnotations'), false);
+	assert.ok(!Object.hasOwn(parsed.labels[0], 'anchor'));
+	assert.ok(!Object.hasOwn(parsed, 'timelineAnnotations'));
 });
 
 function annotation(overrides: Record<string, unknown>) {

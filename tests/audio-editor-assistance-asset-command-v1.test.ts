@@ -37,10 +37,10 @@ test('transcript reference command snapshots a closed strict upsert and preserve
 	const applied = applyAssistanceAssetUpsertCommandV1([retained], command);
 	assert.deepEqual(applied, [retained, inserted]);
 	assert.deepEqual(applied[0], retained);
-	assert.equal(Object.isFrozen(command), true);
-	assert.equal(Object.isFrozen(command.reference.body), true);
+	assert.ok(Object.isFrozen(command));
+	assert.ok(Object.isFrozen(command.reference.body));
 	assert.deepEqual(command.commands, []);
-	assert.equal(Object.isFrozen(command.commands), true);
+	assert.ok(Object.isFrozen(command.commands));
 	assert.throws(() => snapshotAssistanceAssetUpsertCommandV1({
 		...command, unownedPath: '/tmp/transcript.json',
 	}), /unsupported field/iu);

@@ -18,7 +18,7 @@ test('product profiles are immutable and resolve distinct routes and capability 
 	assert.equal(otherProductId('soundscaper'), 'framescaper');
 	assert.equal(otherProductId('framescaper'), 'soundscaper');
 	assert.equal(PRODUCT_PROFILES.soundscaper.capabilities.audioRecording, true);
-	assert.equal(Object.hasOwn(PRODUCT_PROFILES.soundscaper.applicationFeatures, 'framescaperCapture'), false);
+	assert.ok(!Object.hasOwn(PRODUCT_PROFILES.soundscaper.applicationFeatures, 'framescaperCapture'));
 	for (const [property, property2, property3, expected] of [
 		['soundscaper', 'capabilities', 'videoEffects', false],
 		['soundscaper', 'capabilities', 'timelineAnnotations', true],
@@ -54,8 +54,8 @@ test('product profiles are immutable and resolve distinct routes and capability 
 	]) {
 		assert.deepEqual(PRODUCT_PROFILES[property][property2].includes(input), expected);
 	}
-	assert.equal(Object.isFrozen(productProfile('framescaper').capabilities), true);
-	assert.equal(Object.isFrozen(productProfile('framescaper').shortcuts.disabledCommandIds), true);
+	assert.ok(Object.isFrozen(productProfile('framescaper').capabilities));
+	assert.ok(Object.isFrozen(productProfile('framescaper').shortcuts.disabledCommandIds));
 });
 
 test('controllers enforce product authoring boundaries while retaining the shared project model', async (context) => {

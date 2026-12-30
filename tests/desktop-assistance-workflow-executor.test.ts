@@ -183,9 +183,9 @@ test('executor forwards cancellation to the active custody and stage ports', asy
 });
 
 function stageCall(kind: string, stage: AssistanceWorkflowStageExecutionV1) {
-	assert.equal(Object.isFrozen(stage), true);
+	assert.ok(Object.isFrozen(stage));
 	for (const property of ['inputs', 'outputs', 'models'] as const) {
-		assert.equal(Object.isFrozen(stage[property]), true);
+		assert.ok(Object.isFrozen(stage[property]));
 	}
 	return Object.freeze({
 		kind,

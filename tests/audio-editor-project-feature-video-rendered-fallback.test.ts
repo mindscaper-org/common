@@ -93,7 +93,7 @@ function project(featureId: string = VIDEO_EFFECTS) {
 }
 
 test('every registered first-party video capability can bind one full-render fallback', () => {
-	assert.equal(Object.isFrozen(PROJECT_FEATURE_VIDEO_CAPABILITY_IDS), true);
+	assert.ok(Object.isFrozen(PROJECT_FEATURE_VIDEO_CAPABILITY_IDS));
 	assert.deepEqual(PROJECT_FEATURE_VIDEO_CAPABILITY_IDS, [
 		PROJECT_FEATURE_CAPABILITY_IDS.videoImport,
 		PROJECT_FEATURE_CAPABILITY_IDS.videoPlayback,
@@ -188,8 +188,8 @@ test('an admitted first-party video-effects render becomes one neutral full-leng
 		laneGroupId: null,
 		opaqueExtensions: {},
 	}, input.tracks[2]]);
-	assert.equal(Object.isFrozen(projected), true);
-	assert.equal(Object.isFrozen(projected.metadata), true);
+	assert.ok(Object.isFrozen(projected));
+	assert.ok(Object.isFrozen(projected.metadata));
 });
 
 test('an unknown feature can bind the closed whole-project video role', () => {

@@ -64,7 +64,7 @@ test('Audacity defaults replace the former approximations and preserve alternate
 	}
 	assert.equal(profile.get('split-tool')?.behavior, 'tap-hold');
 	assert.deepEqual(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION.insert, ['Shift+V']);
-	assert.equal(Object.hasOwn(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION, 'action://trackedit/paste-insert'), false);
+	assert.ok(!Object.hasOwn(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION, 'action://trackedit/paste-insert'));
 	assert.deepEqual(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION['delete-per-track-ripple'], ['Shift+Del', 'Shift+Backspace']);
 	assert.deepEqual(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION['delete-all-tracks-ripple'], ['Ctrl+Del', 'Ctrl+Backspace']);
 	for (const [property, expected] of [
@@ -104,7 +104,7 @@ test('Audacity defaults replace the former approximations and preserve alternate
 		assert.deepEqual(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION[property], [expected]);
 	}
 	for (const input of ['pitch-up', 'pitch-down'] as const) {
-		assert.equal(Object.hasOwn(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION, input), false);
+		assert.ok(!Object.hasOwn(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION, input));
 	}
 });
 

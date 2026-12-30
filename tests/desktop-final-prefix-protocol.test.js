@@ -63,7 +63,7 @@ test('sandbox bridge clones exact prefix bytes, strips offsets, and returns ackn
 	const acknowledgement = await bridge.patchFinalPrefix({ writeId: WRITE_ID, bytes: source, offset: 99 });
 	source.fill(0);
 	assert.deepEqual({ ...acknowledgement }, { byteLength: 64 });
-	assert.equal(Object.isFrozen(acknowledgement), true);
+	assert.ok(Object.isFrozen(acknowledgement));
 	assert.equal(calls[0].channel, IPC.patchFinalPrefix);
 	assert.deepEqual(Object.keys(calls[0].value).sort(), ['bytes', 'writeId']);
 	assert.equal(calls[0].value.writeId, WRITE_ID);

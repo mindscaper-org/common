@@ -118,8 +118,8 @@ test('authored-BW64 completed geometry and metadata form one exact packaged fixt
 			axmlPayload: '57bbe061083b62444af1bdb99481e746bc07eeb8d4a73c3fbfbd22fa7b18d243',
 		},
 	});
-	assert.equal(Object.isFrozen(DESKTOP_DIRECT_BW64_SMOKE_FIXTURE), true);
-	assert.equal(Object.isFrozen(DESKTOP_DIRECT_BW64_SMOKE_FIXTURE.output), true);
+	assert.ok(Object.isFrozen(DESKTOP_DIRECT_BW64_SMOKE_FIXTURE));
+	assert.ok(Object.isFrozen(DESKTOP_DIRECT_BW64_SMOKE_FIXTURE.output));
 	assert.ok(DESKTOP_DIRECT_BW64_SMOKE_FIXTURE.input.floatPcmBytes > 32 * 1024 ** 2);
 	assert.ok(
 		DESKTOP_DIRECT_BW64_SMOKE_FIXTURE.plan.floatPcmBytes

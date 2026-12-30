@@ -29,9 +29,9 @@ for (const headphones of [false, true]) test(`actual Export preset save/file/rei
 	assert.equal(fresh.binaural, headphones);
 	assert.equal(fresh.channelMapping, 'mono');
 	assert.equal(restored.settings.binaural === true, headphones);
-	assert.equal(Object.hasOwn(restored.settings, 'adm'), false);
+	assert.ok(!Object.hasOwn(restored.settings, 'adm'));
 	assert.equal(file.includes('project-local-'), false);
-	if (!headphones) assert.equal(Object.hasOwn(restored.settings, 'binaural'), false, 'ordinary files stay compatible with older readers');
+	if (!headphones) assert.ok(!Object.hasOwn(restored.settings, 'binaural'), 'ordinary files stay compatible with older readers');
 });
 
 test('changing only headphones marks a saved audio preset as edited', () => {

@@ -69,7 +69,7 @@ test('an exact digest-bound no-retry diagnostic evaluates the owning workload', 
 	const evaluation = evaluate(diagnosticResult());
 	assert.equal(evaluation.passed, true);
 	assert.deepEqual(evaluation.failures, []);
-	assert.equal(Object.isFrozen(evaluation), true);
+	assert.ok(Object.isFrozen(evaluation));
 	assert.ok(evaluation.verdicts.every((verdict) => Object.isFrozen(verdict)));
 });
 

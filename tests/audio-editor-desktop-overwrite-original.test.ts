@@ -259,7 +259,7 @@ test('silent video overwrite omits audio delivery settings', async () => {
 		frameRate: { num: 25, den: 1 }, videoCodec: 'h264', audioCodec: null, hasAudio: false };
 	const settings = await resolveDesktopOriginalExportSettings(file, [video]);
 	assert.ok(settings);
-	assert.equal(Object.hasOwn(settings, 'audioLayout'), false);
+	assert.ok(!Object.hasOwn(settings, 'audioLayout'));
 });
 
 test('video overwrite refuses missing imported audio and ingest conformance', async () => {

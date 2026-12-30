@@ -49,7 +49,7 @@ test('audio selector target selection rejects duplicate and conflicting claims w
 	const selected = selectProjectAudioFallbackTarget([requirement], [source], AUDIO_SELECTOR);
 	assert.equal(selected.claim, requirement.fallback);
 	assert.equal(selected.source, source);
-	assert.equal(Object.isFrozen(selected), true);
+	assert.ok(Object.isFrozen(selected));
 
 	assertSelectionError(
 		() => selectProjectAudioFallbackTarget([requirement, requirement], [source], AUDIO_SELECTOR),
@@ -78,7 +78,7 @@ test('video selector target selection rejects duplicate and conflicting claims w
 	const selected = selectProjectVideoFallbackTarget([requirement], [source], VIDEO_SELECTOR);
 	assert.equal(selected.claim, requirement.fallback);
 	assert.equal(selected.source, source);
-	assert.equal(Object.isFrozen(selected), true);
+	assert.ok(Object.isFrozen(selected));
 
 	assertSelectionError(
 		() => selectProjectVideoFallbackTarget([requirement, requirement], [source], VIDEO_SELECTOR),

@@ -284,10 +284,10 @@ test('an admitted first-party audio-effects render becomes one neutral whole-mix
 		gain: 1, pan: 0, mute: false, solo: false, envelope: [], collapsed: true,
 		effectsActive: false, effects: [],
 	});
-	assert.equal(Object.isFrozen(projected), true);
-	assert.equal(Object.isFrozen(projected.metadata), true);
-	assert.equal(Object.isFrozen(playback.clips), true);
-	assert.equal(Object.isFrozen(playback.tracks), true);
+	assert.ok(Object.isFrozen(projected));
+	assert.ok(Object.isFrozen(projected.metadata));
+	assert.ok(Object.isFrozen(playback.clips));
+	assert.ok(Object.isFrozen(playback.tracks));
 });
 
 test('the fallback retains video and label playback timing while removing every canonical audio path', () => {

@@ -36,7 +36,7 @@ test('computes every V16 mode picture ordinal lazily with exact rational arithme
 		Array.from({ length: 10 }, (_, ordinal) => oracle.frameAt(ordinal).pictures[0]?.sourceOrdinal),
 		[10, 11, 12, 12, 14, 14, 13, 13, 11, 10],
 	);
-	assert.equal(Object.hasOwn(oracle, 'frames'), false);
+	assert.ok(!Object.hasOwn(oracle, 'frames'));
 	assert.strictEqual(oracle.frameAt(9), oracle.frameAt(9), 'only the last requested ordinal may be cached');
 });
 

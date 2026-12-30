@@ -55,9 +55,9 @@ test('the neutral V1 composition is an exact recursively frozen wire value', () 
 		compositingOrder: 0,
 	});
 	assert.strictEqual(VIDEO_CLIP_COMPOSITION_DEFAULT, DEFAULT_VIDEO_CLIP_COMPOSITION);
-	assert.equal(Object.isFrozen(DEFAULT_VIDEO_CLIP_COMPOSITION), true);
-	assert.equal(Object.isFrozen(DEFAULT_VIDEO_CLIP_COMPOSITION.crop), true);
-	assert.equal(Object.isFrozen(DEFAULT_VIDEO_CLIP_COMPOSITION.transform), true);
+	assert.ok(Object.isFrozen(DEFAULT_VIDEO_CLIP_COMPOSITION));
+	assert.ok(Object.isFrozen(DEFAULT_VIDEO_CLIP_COMPOSITION.crop));
+	assert.ok(Object.isFrozen(DEFAULT_VIDEO_CLIP_COMPOSITION.transform));
 });
 
 test('normalization preserves legal boundary values in a detached frozen record', () => {
@@ -70,9 +70,9 @@ test('normalization preserves legal boundary values in a detached frozen record'
 	assert.notStrictEqual(composition, input);
 	assert.notStrictEqual(composition.crop, input.crop);
 	assert.notStrictEqual(composition.transform, input.transform);
-	assert.equal(Object.isFrozen(composition), true);
-	assert.equal(Object.isFrozen(composition.crop), true);
-	assert.equal(Object.isFrozen(composition.transform), true);
+	assert.ok(Object.isFrozen(composition));
+	assert.ok(Object.isFrozen(composition.crop));
+	assert.ok(Object.isFrozen(composition.transform));
 
 	input.crop.left = 0;
 	input.transform.anchorX = 1;
@@ -157,7 +157,7 @@ test('schema, flags, blend mode, and compositing order are exact closed values',
 	assert.deepEqual(VIDEO_CLIP_COMPOSITION_BLEND_MODES, [
 		'normal', 'multiply', 'screen', 'overlay', 'darken', 'lighten', 'difference', 'exclusion',
 	]);
-	assert.equal(Object.isFrozen(VIDEO_CLIP_COMPOSITION_BLEND_MODES), true);
+	assert.ok(Object.isFrozen(VIDEO_CLIP_COMPOSITION_BLEND_MODES));
 	for (const value of VIDEO_CLIP_COMPOSITION_BLEND_MODES) {
 		assert.equal(normalizeVideoClipComposition(withValue('blendMode', value)).blendMode, value);
 	}
@@ -215,7 +215,7 @@ test('the stable property vocabulary includes numeric and hold-only composition 
 		'blendMode',
 		'compositingOrder',
 	]);
-	assert.equal(Object.isFrozen(VIDEO_CLIP_COMPOSITION_PARAMETER_IDS), true);
+	assert.ok(Object.isFrozen(VIDEO_CLIP_COMPOSITION_PARAMETER_IDS));
 	assert.equal(new Set(VIDEO_CLIP_COMPOSITION_PARAMETER_IDS).size, VIDEO_CLIP_COMPOSITION_PARAMETER_IDS.length);
 });
 

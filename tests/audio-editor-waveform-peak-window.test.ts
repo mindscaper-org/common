@@ -11,11 +11,10 @@ import {
 } from '../src/common/editor/controller/source/waveform-analysis.ts';
 import { createSourceLifecycleFixture } from './helpers/audio-editor-source-lifecycle-fixture.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 function deferred<T>() {
-	const { promise, resolve: resolvePromise } = createTestDeferred<T>();
-	return { promise, resolve: resolvePromise };
+	return deferredResolution<T>();
 }
 
 function peakWindow(blockSize: number) {

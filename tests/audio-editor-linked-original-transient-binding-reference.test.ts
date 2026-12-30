@@ -24,7 +24,7 @@ test('transient linked-original references are closed exact binding generations'
 		sourceId: SOURCE_ID,
 		bindingToken: BINDING_TOKEN,
 	});
-	assert.equal(Object.isFrozen(reference), true);
+	assert.ok(Object.isFrozen(reference));
 	assert.throws(
 		() => normalizeLinkedOriginalTransientBindingReference({ ...reference, projectId: PROJECT_ID }),
 		/unsupported field/iu,

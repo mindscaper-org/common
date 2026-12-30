@@ -39,7 +39,7 @@ test('packaged diagnostic window is visible without activation, loopback-only, s
 	assert.equal(observations.options.show, false);
 	assert.equal(observations.options.icon, '/opt/app/resources/renderer/offline-icons/soundscaper-512.png');
 	assert.deepEqual(observations.events, ['loaded', 'shown-inactive']);
-	assert.equal(Object.hasOwn(observations.options.webPreferences, 'preload'), false);
+	assert.ok(!Object.hasOwn(observations.options.webPreferences, 'preload'));
 	assert.deepEqual(observations.openHandler(), { action: 'deny' });
 });
 

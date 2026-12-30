@@ -100,7 +100,7 @@ for (const recovery of ['timer', 'handoff'] as const) test(`a read-only ${recove
 	preflight.resolve(true);
 	assert.equal(await claim, true);
 	assert.equal(released, true);
-	assert.equal(Boolean(previous.available), false);
+	assert.ok(!previous.available);
 	assert.equal(forcedClaims, 1);
 	assert.equal(state.readOnly, false);
 });

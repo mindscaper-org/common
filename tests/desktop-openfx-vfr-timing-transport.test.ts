@@ -111,7 +111,7 @@ test('CFR OpenFX grants keep the existing no-timing port order and accounting', 
 	if (!('invocation' in grant)) throw new Error('The CFR render grant admitted as Interact.');
 	if (grant.invocation.schemaVersion !== 1) throw new Error('The V1 fixture admitted as V2.');
 	const legacyGrant = grant as HelperOfxHostJobGrant;
-	assert.equal(Object.hasOwn(legacyGrant, 'videoTimingAssets'), false);
+	assert.ok(!Object.hasOwn(legacyGrant, 'videoTimingAssets'));
 	const transfers = transfersFor(legacyGrant);
 	const admitted = admitHelperDataPlaneTransfers('ofx-host', legacyGrant, [...transfers].reverse());
 	assert.deepEqual(admitted, transfers.map(({ port }) => port));
@@ -175,7 +175,7 @@ test('the main request admits canonical V12 VFR references without treating them
 	const fixture = vfrCandidate(1);
 	const request = framescaperOpenFxExecutionRequestV1(executionRequest(fixture));
 	assert.equal(request.plan.sources[0].timing.kind, 'vfr');
-	assert.equal(Object.hasOwn(request, 'videoTimingAssets'), false);
+	assert.ok(!Object.hasOwn(request, 'videoTimingAssets'));
 	assert.throws(() => framescaperOpenFxExecutionRequestV1({
 		...executionRequest(fixture), videoTimingAssets: fixture.assets,
 	}), /unsupported|fields/iu);

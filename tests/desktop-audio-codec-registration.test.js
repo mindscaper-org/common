@@ -200,7 +200,7 @@ test('registration composes main-owned runtime and bounded IPC from one private 
 	assert.deepEqual(sndfileLoads, [{
 		target: 'mac-arm64', scratchRoot: '/user-data/desktop-audio-codecs', desktopRoot: '/app/desktop', runtimeRoot: '/runtime',
 	}]);
-	assert.equal(Object.isFrozen(registration), true);
+	assert.ok(Object.isFrozen(registration));
 	assert.deepEqual(registration.receiptSnapshot(), [observation]);
 	const owner = { id: 'owner' };
 	assert.equal(await registration.revokeOwner(owner), true);

@@ -184,8 +184,8 @@ test('the playback service composes capability evaluation with a required render
 		PROJECT_FEATURE_AUDIO_RENDERED_FALLBACK_IDS.track,
 	]);
 	assert.strictEqual((canonical.tracks[0] as ControllerTrack | undefined)?.effects?.[0]?.type, 'compressor');
-	assert.equal(Object.isFrozen(result), true);
-	assert.equal(Object.isFrozen(result.requiredAudioSourceIds), true);
+	assert.ok(Object.isFrozen(result));
+	assert.ok(Object.isFrozen(result.requiredAudioSourceIds));
 });
 
 test('an unknown whole-mix role is projected and staged without a registered feature capability', async () => {
@@ -293,7 +293,7 @@ test('the playback service composes a required rendered-video preview without mu
 	]);
 	assert.equal(result.project.clips[0]?.sourceId, 'fallback-video');
 	assert.equal(canonical.clips[0]?.sourceId, 'original-video');
-	assert.equal(Object.isFrozen(result.requiredVideoSourceIds), true);
+	assert.ok(Object.isFrozen(result.requiredVideoSourceIds));
 });
 
 test('playback reapply stages an unknown whole-project video fallback before preview', async () => {

@@ -22,7 +22,7 @@ test('artifact smoke observes full-bleed custom chrome and platform menu access 
 			controlOrder: ['fullscreen', 'minimize', 'maximize', 'quit'],
 			fileAccessKey,
 		});
-		assert.equal(Object.isFrozen(witness), true);
+		assert.ok(Object.isFrozen(witness));
 	}
 });
 

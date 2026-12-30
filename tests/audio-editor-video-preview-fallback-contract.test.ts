@@ -58,8 +58,8 @@ test('render issues expose composition omissions independently from effect omiss
 		requestedCompositionCount: 2,
 		omittedCompositionClipIds: ['clip-a', 'clip-b'],
 	});
-	assert.equal(Object.isFrozen(issue), true);
-	assert.equal(Object.isFrozen(issue.omittedCompositionClipIds), true);
+	assert.ok(Object.isFrozen(issue));
+	assert.ok(Object.isFrozen(issue.omittedCompositionClipIds));
 });
 
 test('render issues retain effects already executed by an exact product preview', () => {

@@ -64,7 +64,7 @@ test('text provenance is strict, preserves explicit global scope and leaves lega
 	const value = (textChannel: unknown) => ({ version: 1, notes: [], interchange: { events: [{ frame: 0, status: 255, metaType: 5, data: [104], textChannel }], tempos: [], signatures: [] } });
 	for (const textChannel of [null, 0, 15]) assert.equal(normalizeMidiClipData(value(textChannel)).interchange?.events[0]?.textChannel, textChannel);
 	for (const textChannel of [-1, 16, 0.5, false, '2']) assert.throws(() => normalizeMidiClipData(value(textChannel)), /text.*channel|channel.*text/iu);
-	assert.equal(Object.hasOwn(normalizeMidiClipData(value(undefined)).interchange?.events[0] ?? {}, 'textChannel'), false);
+	assert.ok(!Object.hasOwn(normalizeMidiClipData(value(undefined)).interchange?.events[0] ?? {}, 'textChannel'));
 	assert.throws(() => normalizeMidiClipData({ version: 1, notes: [], interchange: { events: [{ frame: 0, status: 176, data: [7, 90], textChannel: 2 }], tempos: [], signatures: [] } }), /text.*channel|channel.*text/iu);
 });
 

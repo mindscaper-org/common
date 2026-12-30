@@ -17,7 +17,7 @@ test('desktop MCP retains an authored __proto__ custom metadata credit as inert 
 	assert.ok(project);
 	const metadata = project.metadata as Readonly<Record<string, unknown>>;
 	const tags = metadata.tags as Readonly<Record<string, unknown>>;
-	assert.equal(Object.hasOwn(tags, '__proto__'), true, 'the same tag name admitted by the ID3 custom-field UI is stored');
+	assert.ok(Object.hasOwn(tags, '__proto__'), 'the same tag name admitted by the ID3 custom-field UI is stored');
 	assert.equal(tags.__proto__, credit);
 	type Request = { requestId: string; operation: string; args: unknown };
 	let listener: ((request: Request) => void) | undefined;
@@ -35,10 +35,10 @@ test('desktop MCP retains an authored __proto__ custom metadata credit as inert 
 		const page = response.result as { content: string; nextCursor: string | null };
 		assert.equal(page.nextCursor, null);
 		const delivered = JSON.parse(page.content) as { metadata: { tags: Record<string, unknown> } };
-		assert.equal(Object.hasOwn(delivered.metadata.tags, '__proto__'), true);
+		assert.ok(Object.hasOwn(delivered.metadata.tags, '__proto__'));
 		assert.equal(delivered.metadata.tags.__proto__, credit);
 		assert.equal(delivered.metadata.tags.recorder, 'Field recorder');
 		assert.equal(Object.getPrototypeOf(delivered.metadata.tags), Object.prototype);
-		assert.equal(Object.hasOwn(Object.prototype, 'recorder'), false);
+		assert.ok(!Object.hasOwn(Object.prototype, 'recorder'));
 	} finally { port.dispose(); await controller.dispose(); }
 });

@@ -34,8 +34,8 @@ test('curve transfer is a detached bounded UI wire with explicit clipboard and p
 			segments: [{ kind: 'linear' }],
 		},
 	});
-	assert.equal(Object.isFrozen(clipboard), true);
-	assert.equal(Object.isFrozen(clipboard.curve.anchors), true);
+	assert.ok(Object.isFrozen(clipboard));
+	assert.ok(Object.isFrozen(clipboard.curve.anchors));
 
 	const encoded = serializeVideoKeyframeCurveTransfer(clipboard);
 	const parsed = parseVideoKeyframeCurveTransfer(encoded, 'clipboard');

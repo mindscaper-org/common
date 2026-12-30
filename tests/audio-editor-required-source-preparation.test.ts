@@ -7,7 +7,7 @@ import {
 	createSourceLifecycleService,
 	type SourceLifecycleServiceRuntime,
 } from '../src/common/editor/controller/source/source-lifecycle-service.ts';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 interface RequiredSourcePreparation {
 	commit<Result>(
@@ -157,8 +157,7 @@ function createFixture(options: Readonly<{ long?: boolean; cacheFits?: boolean; 
 }
 
 function deferred<Value>() {
-	const { promise, resolve } = createTestDeferred<Value>();
-	return Object.freeze({ promise, resolve });
+	return Object.freeze(deferredResolution<Value>());
 }
 
 function prepare(

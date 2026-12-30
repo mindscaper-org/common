@@ -32,7 +32,7 @@ test('Guided highlight edits stay bounded to the authenticated proposal', () => 
 	assert.deepEqual(proposal.cropKeyframes.map(({ sourceFrame }) => sourceFrame), [12, 47]);
 	assert.deepEqual(proposal.cropKeyframes[0]?.crop,
 		{ left: 0.2, top: 0, right: 0.48359375, bottom: 0 });
-	assert.equal(Object.isFrozen(proposal.cropKeyframes), true);
+	assert.ok(Object.isFrozen(proposal.cropKeyframes));
 	assert.deepEqual(validateLocalAssistanceGuidedHighlightDraftV1(
 		original, edited, sourceTimeAuthority(),
 	), edited);

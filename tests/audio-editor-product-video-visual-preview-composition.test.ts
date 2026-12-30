@@ -30,8 +30,8 @@ test('product visual layers join media painter order and adjustments execute as 
 	}]);
 	assert.deepEqual(layers[0].entries[0]?.effects, [],
 		'adjustment-owned effects execute once at layer scope, not again on their inventory clip');
-	assert.equal(Object.isFrozen(layers), true);
-	assert.equal(Object.isFrozen(layers[0].effects), true);
+	assert.ok(Object.isFrozen(layers));
+	assert.ok(Object.isFrozen(layers[0].effects));
 });
 
 test('product visual composition rejects every unexplained or ambiguous active state', () => {

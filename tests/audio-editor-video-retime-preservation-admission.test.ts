@@ -378,7 +378,7 @@ test('current clipboard copy and codec preserve the exact V2 wire without legacy
 
 	assert.deepEqual(descriptor.retimeMap, RETIME);
 	for (const input of ['outer', 'source'] as const) {
-		assert.equal(Object.hasOwn(((descriptor.retimeMap as DataRecord).points as DataRecord[])[0], input), false);
+		assert.ok(!Object.hasOwn(((descriptor.retimeMap as DataRecord).points as DataRecord[])[0], input));
 	}
 	assert.deepEqual(
 		(normalizeAudioEditorClipboardDescriptor(clipboard).tracks[0]?.clips[0] as DataRecord).retimeMap,

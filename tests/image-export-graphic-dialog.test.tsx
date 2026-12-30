@@ -51,7 +51,7 @@ test('real Frame File-export dialog offers graphic controls only for the opted-i
 		await mounted.chooseFormat(ENGLISH_COPY.videoExportMp4);
 		assert.equal(reactProps(mounted.dom.one('[data-image-export-graphic-enabled]')).checked, false);
 		await mounted.startExport();
-		assert.equal(Object.hasOwn(mounted.requests[0], 'graphicWatermark'), false);
+		assert.ok(!Object.hasOwn(mounted.requests[0], 'graphicWatermark'));
 	} finally { await mounted.unmount(); }
 });
 
@@ -107,7 +107,7 @@ test('Frame Save captures the ephemeral graphic separately from delivery preset 
 		assert.equal(picker.value, ''); await mounted.startExport();
 		const graphic = mounted.requests[0].graphicWatermark as { body: Blob; widthFraction: number };
 		assert.equal(graphic.body, body); assert.equal(graphic.widthFraction, 0.25); assert.ok(Object.isFrozen(graphic));
-		assert.equal(Object.hasOwn(mounted.requests[0], 'body'), false);
+		assert.ok(!Object.hasOwn(mounted.requests[0], 'body'));
 		await mounted.publish({ fileName: 'done.mp4', url: 'blob:done' });
 		assert.equal(reactProps(mounted.dom.one('[data-image-export-graphic-enabled]')).checked, false);
 	} finally { await mounted.unmount(); }

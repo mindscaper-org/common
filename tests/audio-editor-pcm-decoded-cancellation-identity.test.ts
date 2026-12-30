@@ -52,7 +52,7 @@ for (const kind of ['error', 'opaque', 'null', 'nan'] as const) test(`actual Wav
 	const stop = new AbortController(), cancel = cancellation(kind), f = await fixture(stop, cancel.reason);
 	const result = await outcome(f.pcm.decodeRecord(f.record(), f.source, stop.signal));
 	assert.equal(result.rejected, true);
-	if (result.rejected) assert.equal(Object.is(result.error, cancel.reason), true);
+	if (result.rejected) assert.ok(Object.is(result.error, cancel.reason));
 	cancel.assertUnreflected(); assert.equal(f.actualDecodes(), 1);
 	const next = await f.pcm.decodeRecord(f.record(), f.source);
 	assert.deepEqual(new Uint8Array(next.channels[0].buffer), new Uint8Array(f.raw));

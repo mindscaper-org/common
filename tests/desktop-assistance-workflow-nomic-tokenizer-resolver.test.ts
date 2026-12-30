@@ -31,7 +31,7 @@ test('resolves the exact installed nomic tokenizer through authenticated model p
 		const tokenizer = await harness.resolve();
 		assert.ok(tokenizer);
 		assert.deepEqual(tokenizer.encode('Hello world'), [7592, 2088]);
-		assert.equal(Object.isFrozen(tokenizer), true);
+		assert.ok(Object.isFrozen(tokenizer));
 		assert.deepEqual(harness.resolvedModelIds, [MODEL_ID]);
 	})
 );

@@ -96,8 +96,8 @@ test('slip preview uses immutable authority, tags source waveforms, and has no p
 			{ ...plan.previews[1], slipSlideMode: 'slip', sourceSlipPreview: true },
 		],
 	});
-	assert.equal(Object.hasOwn(result as object, 'guideSamples'), false);
-	assert.equal(Object.hasOwn(plan.previews[0] ?? {}, 'waveformPreviewKind'), false);
+	assert.ok(!Object.hasOwn(result as object, 'guideSamples'));
+	assert.ok(!Object.hasOwn(plan.previews[0] ?? {}, 'waveformPreviewKind'));
 	assert.ok(Object.isFrozen(result));
 	assert.ok((result as { readonly previews: readonly object[] }).previews.every(Object.isFrozen));
 });
@@ -194,8 +194,8 @@ test('release rebuilds from the final absolute pointer and never commits stale p
 	assert.deepEqual(calls, [{
 		mode: 'slide', activeClipId: 'active-audio', requestedStartSample: 24_000,
 	}]);
-	assert.equal(Object.hasOwn(calls[0] ?? {}, 'preview'), false);
-	assert.equal(Object.hasOwn(calls[0] ?? {}, 'transforms'), false);
+	assert.ok(!Object.hasOwn(calls[0] ?? {}, 'preview'));
+	assert.ok(!Object.hasOwn(calls[0] ?? {}, 'transforms'));
 });
 
 test('captured zero-delta release still sends the immutable no-op target to a fresh commit', () => {

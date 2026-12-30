@@ -18,7 +18,7 @@ test('offline analyzers retire their saved workspace panels while the live Analy
 	assert.equal(DEFAULT_PANELS.analysis.visible, false);
 	for (const id of retired) {
 		assert.equal(WORKSPACE_PANEL_IDS.includes(id), false);
-		assert.equal(Object.hasOwn(DEFAULT_PANELS, id), false);
-		assert.equal(Object.hasOwn(normalized, id), false);
+		assert.ok(!Object.hasOwn(DEFAULT_PANELS, id));
+		assert.ok(!Object.hasOwn(normalized, id));
 	}
 });

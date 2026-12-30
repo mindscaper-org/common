@@ -22,7 +22,7 @@ test('Blender preload exposes the frozen validated pathless publication API', as
 		};
 		return Promise.resolve(responses[channel]);
 	} });
-	assert.equal(Object.isFrozen(bridge), true);
+	assert.ok(Object.isFrozen(bridge));
 	assert.deepEqual(await bridge.select({ live: true }), { sessionId: SESSION });
 	assert.deepEqual(await bridge.begin(PROJECT), { publicationId: PUBLICATION });
 	await bridge.write({ sessionId: SESSION, publicationId: PUBLICATION, trackId: 'voice', offset: 0, bytes: Uint8Array.of(1, 2) });

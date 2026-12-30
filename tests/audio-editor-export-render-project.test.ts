@@ -96,7 +96,7 @@ test('a frozen native delivery stem consumes its already-realized freeze require
 	const stem = stemProject(exportProject as never, 'voice') as typeof project;
 	const track = stem.tracks.find(({ id }) => id === 'voice');
 	assert.ok(track);
-	assert.equal(Object.hasOwn(track, 'audioFreeze'), false);
+	assert.ok(!Object.hasOwn(track, 'audioFreeze'));
 	assert.ok(stem.clips.some(({ sourceId }) => sourceId === derivedSource.id));
 	assert.equal(stem.featureRequirements.requirements.some(({ featureId }) => (
 		featureId === PROJECT_FEATURE_CAPABILITY_IDS.audioTrackFreeze

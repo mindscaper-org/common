@@ -108,7 +108,7 @@ test('shared result output supports one validated raw artifact and exclusive wri
 		resultPath: join(directory, 'm9.passed.json'),
 		result,
 	});
-	assert.equal(Object.isFrozen(written), true);
+	assert.ok(Object.isFrozen(written));
 	assert.deepEqual(JSON.parse(await readFile(written.rawPath, 'utf8')), raw);
 	assert.deepEqual(JSON.parse(await readFile(written.resultPath, 'utf8')), result);
 	await assert.rejects(

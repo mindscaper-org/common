@@ -96,8 +96,7 @@ test('the export dialog carries the chosen sequence into the request, and nothin
 		createExportDialogRequest({ ...dialogSettings, masteringSequenceId: 'album-order' }, {}).masteringSequenceId,
 		'album-order',
 	);
-	assert.equal(
-		Object.hasOwn(createExportDialogRequest({ ...dialogSettings, masteringSequenceId: '' }, {}), 'masteringSequenceId'),
-		false,
+	assert.ok(
+		!Object.hasOwn(createExportDialogRequest({ ...dialogSettings, masteringSequenceId: '' }, {}), 'masteringSequenceId'),
 	);
 });

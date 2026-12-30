@@ -12,7 +12,7 @@ const ready = (photoId: string): PhotoLibraryPreviewOutcomeV1 => ({ outcome: 're
 const canvas = () => ({ width: 0, height: 0 }) as HTMLCanvasElement;
 async function rejectsIdentically(promise: Promise<void>, failure: unknown) {
 	let rejected = false;
-	try { await promise; } catch (error) { rejected = true; assert.equal(Object.is(error, failure), true); }
+	try { await promise; } catch (error) { rejected = true; assert.ok(Object.is(error, failure)); }
 	assert.equal(rejected, true);
 }
 

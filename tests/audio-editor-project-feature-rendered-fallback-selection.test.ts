@@ -58,7 +58,7 @@ test('single rendered-fallback selection owns report shape, role, and feature id
 			kind: 'audio', role: 'project-audio-mix-v1', sourceId: 'audio-source', sha256: 'a'.repeat(64),
 		},
 	});
-	assert.equal(Object.isFrozen(selected), true);
+	assert.ok(Object.isFrozen(selected));
 	assert.equal(selectSingleProjectFeatureRenderedFallback(
 		Object.freeze({ ...report(item('audio', 'audio', 'project-audio-mix-v1')), compatible: true }),
 		OPTIONS,

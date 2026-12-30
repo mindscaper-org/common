@@ -28,7 +28,7 @@ test('incremental WAV import parses padded RIFF chunks and emits ordered planar 
 	assert.equal(descriptor.frameCount, 5);
 	assert.equal(descriptor.blockAlign, 4);
 	assert.equal(descriptor.dataByteLength, 20);
-	assert.equal(Object.isFrozen(descriptor), true);
+	assert.ok(Object.isFrozen(descriptor));
 	assert.ok(tracked.reads.every(({ byteLength }) => byteLength <= 16));
 
 	let consumers = 0;
@@ -60,7 +60,7 @@ test('incremental WAV import parses padded RIFF chunks and emits ordered planar 
 	assert.equal(details.every((info) => info.descriptor === descriptor), true);
 	assert.equal(result.chunkFrames, 2);
 	assert.equal(result.chunkCount, 3);
-	assert.equal(Object.isFrozen(result), true);
+	assert.ok(Object.isFrozen(result));
 	const dataReads = tracked.reads.filter(({ start }) => start >= descriptor.dataOffset);
 	assert.deepEqual(dataReads.map(({ byteLength }) => byteLength), [8, 8, 4]);
 	assert.ok(tracked.reads.every(({ byteLength }) => byteLength < blob.size));

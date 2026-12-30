@@ -93,7 +93,7 @@ test('the global runtime applies all seven current annotation commands without l
 			'durationFrames',
 			'coordinateDomain',
 		] as const) {
-			assert.equal(Object.hasOwn(value, input), false);
+			assert.ok(!Object.hasOwn(value, input));
 		}
 	}
 });
@@ -154,7 +154,7 @@ test('tempo commands preserve authoritative annotation order while changing only
 	assert.equal(before.timelineAnnotations?.find(({ id }) => id === 'musical-marker')?.timelineStartFrame, 24_000);
 	assert.equal(after.timelineAnnotations?.find(({ id }) => id === 'musical-marker')?.timelineStartFrame, 48_000);
 	for (const value of edited.timelineAnnotations) {
-		assert.equal(Object.hasOwn(value, 'coordinateDomain'), false);
+		assert.ok(!Object.hasOwn(value, 'coordinateDomain'));
 	}
 });
 

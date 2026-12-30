@@ -98,7 +98,7 @@ async function actualCaptionLifetime(context: test.TestContext): Promise<void> {
 		await act(async () => { await controller.actions.project.create({}); });
 		assert.notEqual(controller.project?.id, outgoing.id);
 		await render('replacement');
-		assert.equal(Boolean(reactProps(lifetimeButton(fixture.dom.container, 'Choose sidecar file')).disabled), false);
+		assert.ok(!reactProps(lifetimeButton(fixture.dom.container, 'Choose sidecar file')).disabled);
 		const before = await persisted(), history = structuredClone(controller.getSnapshot().history);
 		await act(async () => {
 			reading.resolve();

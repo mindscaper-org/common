@@ -42,12 +42,12 @@ test('a well-formed scan is admitted, frozen and unchanged field by field', () =
 	assert.equal(scan.format, 'vst3');
 	assert.equal(scan.status, 'scanned');
 	assert.equal(scan.detail, 'Scanned 1 bundle.');
-	assert.equal(Object.isFrozen(scan), true);
-	assert.equal(Object.isFrozen(scan.entries), true);
+	assert.ok(Object.isFrozen(scan));
+	assert.ok(Object.isFrozen(scan.entries));
 	assert.equal(scan.entries.length, 1);
 	assert.deepEqual({ ...scan.entries[0] }, { ...ENTRY, channelSupport: [{ inputs: 2, outputs: 2 }] });
-	assert.equal(Object.isFrozen(scan.entries[0]), true);
-	assert.equal(Object.isFrozen(scan.entries[0].channelSupport), true);
+	assert.ok(Object.isFrozen(scan.entries[0]));
+	assert.ok(Object.isFrozen(scan.entries[0].channelSupport));
 });
 
 test('an empty scan of an unreadable or unsupported root is admitted with no entries', () => {
@@ -261,7 +261,7 @@ test('the renderer projection strips the binary path and keeps everything else',
 	assert.equal(projected.status, 'scanned');
 	assert.equal(projected.detail, 'Scanned 2 bundles.');
 	for (const entry of projected.entries) {
-		assert.equal(Object.hasOwn(entry, 'binaryPath'), false, 'no projected entry may carry a raw path');
+		assert.ok(!Object.hasOwn(entry, 'binaryPath'), 'no projected entry may carry a raw path');
 	}
 	assert.equal(JSON.stringify(projected).includes('/opt/plug-ins'), false,
 		'no raw path may survive anywhere in the projection');
@@ -274,8 +274,8 @@ test('the renderer projection strips the binary path and keeps everything else',
 	// offer it is a registry decision, not a reason to hide that it exists.
 	assert.equal(projected.entries[1].classification, 'instrument');
 	assert.equal(projected.entries[1].binarySha256, 'd'.repeat(64));
-	assert.equal(Object.isFrozen(projected), true);
-	assert.equal(Object.isFrozen(projected.entries[0]), true);
+	assert.ok(Object.isFrozen(projected));
+	assert.ok(Object.isFrozen(projected.entries[0]));
 });
 
 test('projecting a scan does not mutate or share the admitted result', () => {

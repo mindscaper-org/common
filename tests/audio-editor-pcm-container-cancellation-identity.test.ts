@@ -20,7 +20,7 @@ async function outcome(promise: Promise<unknown>) {
 async function exactRejection(promise: Promise<unknown>, expected: unknown) {
 	const result = await outcome(promise);
 	assert.equal(result.rejected, true);
-	if (result.rejected) assert.equal(Object.is(result.error, expected), true);
+	if (result.rejected) assert.ok(Object.is(result.error, expected));
 }
 
 function cancellation(kind: 'error' | 'object' | 'opaque' | 'null' | 'nan' | 'native') {

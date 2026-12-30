@@ -24,7 +24,7 @@ test('a bin video uses its source frame clock and its independently stretched se
 	assert.deepEqual(projectBinVideoPreviewModel(project, clip, source), {
 		durationFrames: 96_000, startSeconds: 0.5, endSeconds: 1.5, playbackRate: 0.5,
 	});
-	assert.equal(Object.hasOwn(clip, 'durationFrames'), false, 'the authored bin clip stays canonical');
+	assert.ok(!Object.hasOwn(clip, 'durationFrames'), 'the authored bin clip stays canonical');
 });
 
 test('exact video timing retains source in and out times in a bin preview', () => {

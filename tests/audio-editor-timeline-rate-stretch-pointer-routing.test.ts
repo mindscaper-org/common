@@ -98,7 +98,7 @@ test('preview sends one absolute request, projects every participant, and tags a
 			{ ...plan.previews[1], rateStretchPreview: true },
 		],
 	});
-	assert.equal(Object.hasOwn(plan.previews[0] ?? {}, 'waveformPreviewKind'), false);
+	assert.ok(!Object.hasOwn(plan.previews[0] ?? {}, 'waveformPreviewKind'));
 	const adapted = (result as { readonly previews: readonly object[] }).previews;
 	assert.ok(Object.isFrozen(result));
 	assert.ok(Object.isFrozen(adapted));
@@ -138,8 +138,8 @@ test('release replans from the final absolute point and never commits preview tr
 	assert.deepEqual(calls, [{
 		activeClipId: 'video', edge: 'left', requestedBoundarySample: 9_999,
 	}]);
-	assert.equal(Object.hasOwn(calls[0] ?? {}, 'preview'), false);
-	assert.equal(Object.hasOwn(calls[0] ?? {}, 'transforms'), false);
+	assert.ok(!Object.hasOwn(calls[0] ?? {}, 'preview'));
+	assert.ok(!Object.hasOwn(calls[0] ?? {}, 'transforms'));
 	assert.ok(Object.isFrozen(calls[0]));
 });
 

@@ -28,7 +28,7 @@ test('current preview provider requires the private product capability and prese
 	for (const [enabled, lut] of [[true, REF], [false, REF], [true, null]] as const) {
 		const state = resolveVideoKeyframePreviewStateCurrent(provider, request(enabled, lut)); assert.ok(state);
 		assert.equal(state.composition.opacity, 0.25); assert.deepEqual(state.videoEffects[0]?.params.lut, lut);
-		assert.equal(state.videoEffects[0]?.enabled, enabled); assert.equal(Object.isFrozen(state.videoEffects), true);
+		assert.equal(state.videoEffects[0]?.enabled, enabled); assert.ok(Object.isFrozen(state.videoEffects));
 	}
 });
 

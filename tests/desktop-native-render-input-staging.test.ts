@@ -532,7 +532,7 @@ function framePack(envelope: ReturnType<typeof createNativeMediaPlanEnvelopeV1>)
 	const rate = frameRate.kind === 'rational'
 		? frameRate
 		: { kind: 'rational' as const, num: frameRate.value, den: 1 };
-	assert.equal(Number.isSafeInteger(rate.num), true);
+	assert.ok(Number.isSafeInteger(rate.num));
 	const frameBytes = width * height * 4;
 	const output = Buffer.alloc(59 + outputFrameCount * (32 + frameBytes));
 	output.write('framescaper-rgba-frame-pack-v1\n', 0, 'ascii');

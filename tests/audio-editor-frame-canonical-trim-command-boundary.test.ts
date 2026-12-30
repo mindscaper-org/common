@@ -122,7 +122,7 @@ test('generic and overwrite transform preparation retain the legacy transform sh
 		assert.equal(command.type, 'clip/transform-many');
 		if (command.type !== 'clip/transform-many') assert.fail('Expected one transform-many command.');
 		assert.deepEqual(command.transforms, input);
-		assert.equal(Object.hasOwn(command.transforms[0], 'sequencePlacement'), false);
+		assert.ok(!Object.hasOwn(command.transforms[0], 'sequencePlacement'));
 	}
 });
 
@@ -195,7 +195,7 @@ function assertCanonicalPlacement(
 		sequenceStartFrame,
 		sequenceFrameCount,
 	]);
-	assert.equal(Object.hasOwn(clip, 'sequencePlacement'), false);
+	assert.ok(!Object.hasOwn(clip, 'sequencePlacement'));
 }
 
 function assertResolvedPreviews(

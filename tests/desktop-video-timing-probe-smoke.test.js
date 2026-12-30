@@ -85,8 +85,8 @@ test('packaged timing-probe storage profiles preserve product-local isolation', 
 test('packaged timing-probe plan is canonical, closed, and pins the browser fixtures', () => {
 	const plan = timingPlan();
 	assert.deepEqual(decodeDesktopVideoTimingProbePlan(encodeDesktopVideoTimingProbePlan(plan)), plan);
-	assert.equal(Object.isFrozen(plan), true);
-	assert.equal(Object.isFrozen(plan.fixtures[0]), true);
+	assert.ok(Object.isFrozen(plan));
+	assert.ok(Object.isFrozen(plan.fixtures[0]));
 	assert.deepEqual(plan.fixtures.map(({ id, sourceSha256, timingSha256 }) => ({ id, sourceSha256, timingSha256 })),
 		videoTimingProbeMedia.map(({ id, sourceSha256, timingSha256 }) => ({ id, sourceSha256, timingSha256 })));
 	assert.throws(

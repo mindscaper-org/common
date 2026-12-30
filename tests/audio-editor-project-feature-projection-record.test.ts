@@ -63,7 +63,7 @@ test('project feature projection replacement preserves prototype and untouched d
 
 	assert.notStrictEqual(projected, original);
 	assert.strictEqual(Object.getPrototypeOf(projected), prototype);
-	assert.equal(Object.isFrozen(projected), true);
+	assert.ok(Object.isFrozen(projected));
 	assert.equal(projected.retained, 'original');
 	assert.equal(projected.replaced, 'after');
 	assert.equal(projected.added, 3);

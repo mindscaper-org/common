@@ -191,7 +191,7 @@ test('an incompatible non-colliding request requires an explicit decision before
 	}), 'opened');
 	assert.deepEqual(opens, [[file, { collision: 'copy' }]]);
 	assert.equal(requests.length, 2);
-	assert.equal(Object.isFrozen(requests[1]), true);
+	assert.ok(Object.isFrozen(requests[1]));
 	assert.equal(opens.length, 1);
 });
 
@@ -285,7 +285,7 @@ test('a collision choice uses its owned file once and explicit cancel opens noth
 		return 'replace';
 	}), 'opened');
 	assert.deepEqual(opens, [[file, { collision: 'replace' }]]);
-	assert.equal(Object.isFrozen(requests[0]), true);
+	assert.ok(Object.isFrozen(requests[0]));
 
 	assert.deepEqual(
 		await service.openScapeFile(file, () => 'cancel'),

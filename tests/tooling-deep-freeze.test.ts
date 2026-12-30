@@ -21,5 +21,5 @@ void test('tooling deep freeze leaves primitives and already-frozen parents alon
 	const child = { count: 1 };
 	const parent = Object.freeze({ child });
 	assert.equal(deepFreeze(parent), parent);
-	assert.equal(Object.isFrozen(child), false);
+	assert.ok(!Object.isFrozen(child));
 });

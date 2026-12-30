@@ -122,7 +122,7 @@ test('current audio-foundation defaults are explicit and accept arbitrary projec
 	assert.equal(project.sources[0].chunkFrames, AUDIO_EDITOR_SOURCE_CHUNK_FRAMES);
 	assert.deepEqual(project.tracks.map((track) => track.type), ['audio', 'label']);
 	for (const field of ['channelCount', 'channelLayout', 'sampleRate', 'sampleFormat']) {
-		assert.equal(Object.hasOwn(project.tracks[0], field), false);
+		assert.ok(!Object.hasOwn(project.tracks[0], field));
 	}
 	assert.equal(project.clips[0].pitchCents, 300);
 	assert.equal(project.selection.frequencyRange.maximumFrequency, 40_000);
@@ -157,7 +157,7 @@ test('master and mixer buses normalize persistent envelope and collapsed row sta
 	assert.equal(project.mixer.groups[0].collapsed, false);
 	assert.deepEqual(project.mixer.sends[0].envelope, []);
 	assert.equal(project.mixer.sends[0].collapsed, true);
-	assert.equal(Object.hasOwn(project.mixer.groups[0], 'clipIds'), false);
+	assert.ok(!Object.hasOwn(project.mixer.groups[0], 'clipIds'));
 	assert.equal(projectDurationFrames(project), 0);
 
 	assert.throws(() => createAudioEditorProjectV17({
@@ -217,7 +217,7 @@ test('one audio track accepts sequential clips backed by mixed-rate mono and ste
 		[96_000, 2],
 	]);
 	for (const field of ['channelCount', 'channelLayout', 'sampleRate', 'sampleFormat']) {
-		assert.equal(Object.hasOwn(project.tracks[0], field), false);
+		assert.ok(!Object.hasOwn(project.tracks[0], field));
 	}
 });
 

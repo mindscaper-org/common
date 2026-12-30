@@ -16,7 +16,7 @@ void test('freeze install shares exact clip/source proofs instead of inspecting 
 	context.diagnostic(`120 inputs / 120 sources: ${work.reads()} original record ID descriptor reads`);
 	assert.ok(work.reads() <= 600, String(work.reads()));
 	assert.equal((after.sources as unknown[]).length, 121);
-	assert.equal(Object.hasOwn(project.tracks[0], 'audioFreeze'), false);
+	assert.ok(!Object.hasOwn(project.tracks[0], 'audioFreeze'));
 	assert.ok(Object.isFrozen(after));
 });
 

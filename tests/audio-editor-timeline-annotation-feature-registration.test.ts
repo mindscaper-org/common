@@ -78,8 +78,8 @@ test('non-empty timeline annotation state reconciles one bypass-only owned requi
 		disposition: 'bypass',
 		fallback: null,
 	}]);
-	assert.equal(Object.isFrozen(manifest), true);
-	assert.equal(Object.isFrozen(manifest.requirements), true);
+	assert.ok(Object.isFrozen(manifest));
+	assert.ok(Object.isFrozen(manifest.requirements));
 
 	assert.strictEqual(
 		reconcileProjectOwnedFeatureRequirements({ timelineAnnotations: [] }, EMPTY_MANIFEST),

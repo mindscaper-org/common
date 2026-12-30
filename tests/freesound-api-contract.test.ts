@@ -231,7 +231,7 @@ test('Pages Wrangler configuration omits the Worker-only secrets declaration', (
 		readFileSync(new URL('../wrangler.jsonc', import.meta.url), 'utf8'),
 	) as Readonly<Record<string, unknown>>;
 
-	assert.equal(Object.hasOwn(configuration, 'secrets'), false);
+	assert.ok(!Object.hasOwn(configuration, 'secrets'));
 });
 
 test('search, sound detail and audio preview survive invalid optional waveform metadata', async () => {

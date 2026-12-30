@@ -42,12 +42,12 @@ test('selects ordered active media after one exact folder and timing projection'
 	assert.deepEqual((inventory.project.sources as readonly Record<string, unknown>[]).map(({ id }) => id), [
 		'visible-source',
 	]);
-	assert.equal(Object.isFrozen(inventory), true);
+	assert.ok(Object.isFrozen(inventory));
 	for (const property of ['activeClipIds', 'activeSourceIds', 'project'] as const) {
-		assert.equal(Object.isFrozen(inventory[property]), true);
+		assert.ok(Object.isFrozen(inventory[property]));
 	}
-	assert.equal(Object.isFrozen(inventory.project.clips), true);
-	assert.equal(Object.isFrozen((inventory.project.clips as readonly object[])[0]), true);
+	assert.ok(Object.isFrozen(inventory.project.clips));
+	assert.ok(Object.isFrozen((inventory.project.clips as readonly object[])[0]));
 	assert.notStrictEqual((inventory.project.clips as readonly object[])[0], project.clips[0]);
 	assert.deepEqual(project, before);
 });

@@ -255,7 +255,7 @@ test('the dialog resolves a blocked target to what will actually be delivered', 
 
 	const vertical = request('web-vertical-1080');
 	assert.equal(vertical.deliveryTarget, 'web-vertical-1080');
-	assert.equal(Object.hasOwn(vertical, 'degradedFrom'), false);
+	assert.ok(!Object.hasOwn(vertical, 'degradedFrom'));
 	assert.deepEqual(vertical.canvas, { size: { width: 1_080, height: 1_920 }, fit: 'cover' });
 
 	// This common browser dialog has no native executor, so the request says what
@@ -266,7 +266,7 @@ test('the dialog resolves a blocked target to what will actually be delivered', 
 	assert.deepEqual(hdr.canvas, { size: { width: 1_920, height: 1_080 } });
 
 	// An untouched dialog names no target at all.
-	assert.equal(Object.hasOwn(request(''), 'deliveryTarget'), false);
+	assert.ok(!Object.hasOwn(request(''), 'deliveryTarget'));
 });
 
 test('a stated dialog field still wins over the target that suggested one', () => {

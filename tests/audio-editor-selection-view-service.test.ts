@@ -188,7 +188,7 @@ function createFixture(options: { readonly timelineDurationFrames?: number;
 test('selection service composes clip navigation through one frozen controller port', () => {
 	const fixture = createFixture();
 	const navigation = fixture.service.clipNavigation;
-	assert.equal(Object.isFrozen(navigation), true);
+	assert.ok(Object.isFrozen(navigation));
 
 	fixture.updateProject({
 		selection: { startFrame: 10, endFrame: 30, trackIds: [], clipIds: [] },
@@ -203,7 +203,7 @@ test('selection service composes clip navigation through one frozen controller p
 
 test('selection async completion cannot publish into a replacement project', async () => {
 	const fixture = createFixture();
-	assert.equal(Object.isFrozen(fixture.service), true);
+	assert.ok(Object.isFrozen(fixture.service));
 	const pending = fixture.service.selectAtZeroCrossings();
 	fixture.replaceProject();
 	fixture.resolveRender();

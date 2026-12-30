@@ -25,8 +25,7 @@ const SOUND = {
 };
 
 function deferred<T>() {
-	const { promise, resolve, reject } = createTestDeferred<T>();
-	return { promise, resolve, reject };
+	return createTestDeferred<T>();
 }
 
 class PreviewAudio extends EventTarget {

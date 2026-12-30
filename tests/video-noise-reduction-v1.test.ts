@@ -28,7 +28,7 @@ test('noise reduction has six closed detached controls and an explicit reversibl
 	for (const value of [null, { future: 1 }, { color: undefined }]) assert.throws(() => normalizeNoiseReductionParamsV1(value));
 	let reads = 0; const getter = Object.defineProperty({}, 'luminance', { enumerable: true, get() { reads++; return 50; } });
 	assert.throws(() => normalizeNoiseReductionParamsV1(getter)); assert.equal(reads, 0);
-	assert.equal(Object.is(normalizeNoiseReductionParamsV1({ color: -0 }).color, -0), false);
+	assert.ok(!Object.is(normalizeNoiseReductionParamsV1({ color: -0 }).color, -0));
 });
 
 test('signed noise blends round half toward positive infinity and round the weighted mean first', () => {

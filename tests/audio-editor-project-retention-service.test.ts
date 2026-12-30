@@ -259,7 +259,7 @@ test('linked-original roots preserve audio and video kinds across histories and 
 		{ kind: 'video', sourceId: 'same-id' },
 		{ kind: 'video', sourceId: 'video-history' },
 	]);
-	assert.equal(Object.isFrozen(references), true);
+	assert.ok(Object.isFrozen(references));
 	assert.equal(references.every(Object.isFrozen), true);
 });
 

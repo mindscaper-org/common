@@ -97,7 +97,7 @@ test('derived provenance is detached, frozen and compares contribution metadata 
 	(contribution.metadata.raw as Record<string, unknown>).first = 9;
 
 	assert.equal(derived?.contributions[0]?.metadata.raw.first, 1);
-	assert.equal(Object.isFrozen(derived.contributions[0]?.metadata.raw), true);
+	assert.ok(Object.isFrozen(derived.contributions[0]?.metadata.raw));
 });
 
 test('derived provenance preserves contribution and warning bounds across merged inputs', () => {

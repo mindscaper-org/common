@@ -29,8 +29,8 @@ test('snapshots save detached named editing states sharing the source inventory'
 	const snapshot = readSessionSnapshots(saved)[0];
 	assert.equal(snapshot.name, 'Before edits');
 	assert.deepEqual(snapshot.sourceIds, ['source']);
-	assert.equal(Object.hasOwn(snapshot.state, 'sources'), false);
-	assert.equal(Object.hasOwn(snapshot.state.metadata as object, 'sessionSnapshots'), false);
+	assert.ok(!Object.hasOwn(snapshot.state, 'sources'));
+	assert.ok(!Object.hasOwn(snapshot.state.metadata as object, 'sessionSnapshots'));
 	assert.equal(saved.sources.length, 1);
 	const changed = applySoundscaperProjectCommand(saved, { type: 'track/update', trackId: 'track', changes: { gain: 0.25 } });
 	assert.equal(snapshotProjectState(changed, snapshot).tracks[0].gain, 1);

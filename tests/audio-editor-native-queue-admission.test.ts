@@ -176,8 +176,8 @@ test('capacity snapshots are exact immutable main-owned observations', () => {
 	const snapshot = nativeQueueCapacitySnapshotV1({
 		...capacity(), busyHardwareBackends: ['nvenc'],
 	});
-	assert.equal(Object.isFrozen(snapshot), true);
-	assert.equal(Object.isFrozen(snapshot.busyHardwareBackends), true);
+	assert.ok(Object.isFrozen(snapshot));
+	assert.ok(Object.isFrozen(snapshot.busyHardwareBackends));
 	assert.deepEqual(snapshot.busyHardwareBackends, ['nvenc']);
 	assert.throws(() => nativeQueueCapacitySnapshotV1({ ...capacity(), ambientGuess: true }), /fields/iu);
 	assert.throws(() => nativeQueueCapacitySnapshotV1({

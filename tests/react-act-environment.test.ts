@@ -33,7 +33,7 @@ test('capturing React act reads before enabling and restores through an inherite
 	assert.equal(stored, true);
 	environment.restore();
 	assert.deepEqual(trace, ['get', true, false]);
-	assert.equal(Object.hasOwn(globals, 'IS_REACT_ACT_ENVIRONMENT'), false);
+	assert.ok(!Object.hasOwn(globals, 'IS_REACT_ACT_ENVIRONMENT'));
 });
 
 test('nested React act scopes restore through an exception and respect write failures', () => {

@@ -46,8 +46,8 @@ test('annotation UI model filters the primary sequence and preserves determinist
 	assert.equal(model.rows[0]?.timingLabel, '0.500–0.750 s');
 	assert.equal(model.rows[1]?.timingLabel, '1.000 s');
 	assert.deepEqual(model.selectedIds, ['first', 'later']);
-	assert.equal(Object.isFrozen(model), true);
-	assert.equal(Object.isFrozen(model.rows), true);
+	assert.ok(Object.isFrozen(model));
+	assert.ok(Object.isFrozen(model.rows));
 });
 
 test('annotation UI timing labels use the requested locale and injected unit copy', () => {

@@ -139,8 +139,8 @@ test('image-sequence references normalize frozen pack and inventory values', () 
 	const inventory = normalizeFramescaperNativeImageSequenceReference({ ...INVENTORY }, 'inventory');
 	assert.deepEqual(pack, PACK);
 	assert.deepEqual(inventory, INVENTORY);
-	assert.equal(Object.isFrozen(pack), true);
-	assert.equal(Object.isFrozen(inventory), true);
+	assert.ok(Object.isFrozen(pack));
+	assert.ok(Object.isFrozen(inventory));
 });
 
 test('image-sequence references reject invalid digests and storage bindings', () => {
@@ -202,9 +202,9 @@ test('image-sequence admission snapshots and freezes every nested contract value
 	for (const property of ['frameRate', 'inventory', 'sourcePack'] as const) {
 		assert.notEqual(normalized[property], input[property]);
 	}
-	assert.equal(Object.isFrozen(normalized), true);
+	assert.ok(Object.isFrozen(normalized));
 	for (const property of ['frameRate', 'inventory', 'sourcePack'] as const) {
-		assert.equal(Object.isFrozen(normalized[property]), true);
+		assert.ok(Object.isFrozen(normalized[property]));
 	}
 });
 
@@ -318,7 +318,7 @@ test('image-sequence recovery parses an authenticated empty manifest', () => {
 	assert.equal(parsed.sourceId, null);
 	assert.equal(parsed.pack, null);
 	assert.equal(parsed.inventory, null);
-	assert.equal(Object.isFrozen(parsed), true);
+	assert.ok(Object.isFrozen(parsed));
 });
 
 test('image-sequence recovery parses and freezes authenticated asset references', () => {
@@ -328,8 +328,8 @@ test('image-sequence recovery parses and freezes authenticated asset references'
 	);
 	assert.deepEqual(parsed.pack, PACK);
 	assert.deepEqual(parsed.inventory, INVENTORY);
-	assert.equal(Object.isFrozen(parsed.pack), true);
-	assert.equal(Object.isFrozen(parsed.inventory), true);
+	assert.ok(Object.isFrozen(parsed.pack));
+	assert.ok(Object.isFrozen(parsed.inventory));
 });
 
 test('image-sequence recovery rejects malformed JSON and UTF-8', () => {

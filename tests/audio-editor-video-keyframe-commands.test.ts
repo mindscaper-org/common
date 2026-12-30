@@ -33,14 +33,14 @@ test('the context-free command snapshot is closed, detached, and deeply frozen',
 	});
 	assert.notStrictEqual(command.expectedKeyframes, expected);
 	assert.notStrictEqual(command.keyframes, next);
-	assert.equal(Object.isFrozen(command), true);
-	assert.equal(Object.isFrozen(command.keyframes.timeDomain), true);
-	assert.equal(Object.isFrozen(command.keyframes.curves), true);
+	assert.ok(Object.isFrozen(command));
+	assert.ok(Object.isFrozen(command.keyframes.timeDomain));
+	assert.ok(Object.isFrozen(command.keyframes.curves));
 	const entry = command.keyframes.curves[0] as Readonly<{
 		curve: Readonly<{ anchors: readonly unknown[] }>;
 		target: Readonly<{ kind: string }>;
 	}> | undefined;
-	assert.equal(Object.isFrozen(entry?.curve.anchors), true);
+	assert.ok(Object.isFrozen(entry?.curve.anchors));
 
 	(next.curves as DataRecord[])[0] = { replacement: true };
 	assert.equal(entry?.target.kind, 'composition');
@@ -109,7 +109,7 @@ test('the runtime replaces timeline and Project Bin values against live clip con
 	const timeline = (project.clips as DataRecord[])[0];
 	assert.deepEqual(timeline.videoKeyframes, opacityKeyframes());
 	assert.notStrictEqual(timeline.videoKeyframes, timelineNext);
-	assert.equal(Object.isFrozen(timeline.videoKeyframes), true);
+	assert.ok(Object.isFrozen(timeline.videoKeyframes));
 
 	const binNext = effectKeyframes();
 	handlers['video-keyframes/set'](project, createSetVideoKeyframesCommand(

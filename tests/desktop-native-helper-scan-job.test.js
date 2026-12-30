@@ -190,7 +190,7 @@ test('scan results carry no signature claim or policy bypass', async () => {
 		grant: { rootPath: '/roots', format: 'fixture', identity: { dev: 1, ino: 2 } },
 		onProgress: () => {},
 	}).completion;
-	assert.equal(Object.hasOwn(result.entries[0], 'signature'), false);
+	assert.ok(!Object.hasOwn(result.entries[0], 'signature'));
 });
 
 test('a cancelled scan stops early and keeps what it already inspected', async () => {

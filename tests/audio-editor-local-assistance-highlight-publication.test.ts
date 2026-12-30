@@ -171,8 +171,8 @@ test('review leaves every proposal unselected and rejection/no-selection changes
 	const initial = project();
 	const held = review(initial);
 	assert.deepEqual(held.proposals.map(({ selected }) => selected), [false]);
-	assert.equal(Object.isFrozen(held), true);
-	assert.equal(Object.isFrozen(held.proposals[0]?.cropKeyframes), true);
+	assert.ok(Object.isFrozen(held));
+	assert.ok(Object.isFrozen(held.proposals[0]?.cropKeyframes));
 
 	const session = harness(initial);
 	await session.publication.acceptReviewed(held);

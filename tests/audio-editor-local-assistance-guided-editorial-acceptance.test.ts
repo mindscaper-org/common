@@ -26,8 +26,8 @@ test('editorial acceptance acknowledges an authorized reviewed subset without a 
 	});
 
 	assert.deepEqual(outcome, { outcome: 'accepted', selectedIds: [SECOND_ID] });
-	assert.equal(Object.isFrozen(outcome), true);
-	assert.equal(Object.isFrozen(outcome.selectedIds), true);
+	assert.ok(Object.isFrozen(outcome));
+	assert.ok(Object.isFrozen(outcome.selectedIds));
 	assert.notEqual(outcome.selectedIds, review.choices);
 	assert.deepEqual(Object.keys(outcome).sort(), ['outcome', 'selectedIds']);
 });

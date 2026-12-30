@@ -20,7 +20,7 @@ import type { LinkedOriginalProjectReachabilityRepository } from '../src/common/
 import type { LinkedOriginalPort } from '../src/common/editor/storage/linked-original-resolver.ts';
 import { encodeWav } from '../src/common/editor/wav.js';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 const PROJECT_ID = 'linked-original-open-maintenance-project';
 const ALIAS_PROJECT_ID = 'linked-original-open-maintenance-alias';
@@ -355,6 +355,5 @@ function pickCleanupError(value: unknown) {
 }
 
 function deferred<Value>() {
-	const { promise, resolve } = createTestDeferred<Value>();
-	return Object.freeze({ promise, resolve });
+	return Object.freeze(deferredResolution<Value>());
 }

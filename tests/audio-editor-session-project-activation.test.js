@@ -23,7 +23,7 @@ test('a captured project history is detached and survives metadata-only updates'
 	assert.equal(controller.assertProjectHistoryToken(second.id, capture.token), true);
 	assert.equal(controller.switchProject(second.id, { expectedHistoryToken: capture.token }), true);
 	assert.equal(controller.getSnapshot().activeProjectId, second.id);
-	assert.equal(Object.hasOwn(controller.serialize().tabs[1], 'historyToken'), false);
+	assert.ok(!Object.hasOwn(controller.serialize().tabs[1], 'historyToken'));
 });
 
 test('every private history replacement invalidates a captured activation token', () => {
@@ -79,8 +79,8 @@ test('an existing-project activation reservation blocks replacement until its ma
 		expectedHistoryToken: capture.token,
 	});
 
-	assert.equal(Object.isFrozen(activation), true);
-	assert.equal(Object.isFrozen(activation.token), true);
+	assert.ok(Object.isFrozen(activation));
+	assert.ok(Object.isFrozen(activation.token));
 	assertActivationBlocked(() => controller.beginProjectActivation('another-project', { requireAbsent: true }));
 	assertActivationBlocked(() => controller.updateProject(second.id, (value) => ({
 		...value,

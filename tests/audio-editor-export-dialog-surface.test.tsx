@@ -317,7 +317,7 @@ for (const productId of ['soundscaper', 'framescaper']) {
 			assert.equal(fixture.requests[0]?.mode, 'clips');
 			assert.equal(fixture.requests[0]?.range, 'project');
 			assert.equal(fixture.requests[0]?.includeTail, false);
-			assert.equal(Object.hasOwn(fixture.requests[0] ?? {}, 'loudnessNormalization'), false);
+			assert.ok(!Object.hasOwn(fixture.requests[0] ?? {}, 'loudnessNormalization'));
 			if (productId === 'framescaper') {
 				await fixture.chooseFormat(ENGLISH_COPY.videoExportMp4);
 				assert.equal((await fixture.outputOptionLabels()).includes(ENGLISH_COPY.exportOutputClips), false);

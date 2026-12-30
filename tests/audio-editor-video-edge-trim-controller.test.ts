@@ -92,7 +92,7 @@ test('composed Framescaper trim actions preview and commit one canonical V15 his
 		], [0, 24, 0, 20]);
 		for (const alias of [
 			'timelineStartFrame', 'durationFrames', 'sourceStartFrame', 'sourceDurationFrames',
-		]) assert.equal(Object.hasOwn(persistedVideo, alias), false, alias);
+		]) assert.ok(!Object.hasOwn(persistedVideo, alias), alias);
 		assert.deepEqual(resolvedEndpoints(snapshot.project), [
 			['persisted-timeline-video', 0, 38_400],
 			['persisted-timeline-audio', 0, 38_400],

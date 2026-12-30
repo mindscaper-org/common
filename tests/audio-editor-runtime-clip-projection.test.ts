@@ -57,8 +57,8 @@ test('schema-v9 clips project to an immutable resolved sample surface without mu
 		sequenceEndFrame: null,
 		coordinateDomain: 'resolved-samples',
 	});
-	assert.equal(Object.isFrozen(projected), true);
-	assert.equal(Object.hasOwn(clip, 'timelineEndFrame'), false);
+	assert.ok(Object.isFrozen(projected));
+	assert.ok(!Object.hasOwn(clip, 'timelineEndFrame'));
 });
 
 test('musical clip boundaries resolve independently from the project origin', () => {
@@ -165,7 +165,7 @@ test('shared V11 projection resolves annotations in document order and brands th
 	}, {
 		start: 24_000, end: 24_000, duration: 0, domain: 'resolved-samples',
 	}]);
-	assert.equal(Object.hasOwn(project.timelineAnnotations[0], 'timelineStartFrame'), false);
+	assert.ok(!Object.hasOwn(project.timelineAnnotations[0], 'timelineStartFrame'));
 
 	const derived = structuredClone(projected);
 	const poisoned = derived.timelineAnnotations?.[0] as unknown as Record<string, unknown>;

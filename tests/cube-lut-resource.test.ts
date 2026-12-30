@@ -34,8 +34,8 @@ test('a scoped resource reuses the private V27 parser and exact reference, witho
 		assert.equal(body.title, 'Borrowed # cube');
 		assert.equal(requireCubeLutBody(reference, body), body);
 		assert.deepEqual(sampleCubeLut(body, [0.25, 0.5, 0.75]), [0.25, 0.5, 0.75]);
-		assert.equal(Object.isFrozen(reference), true);
-		assert.equal(Object.isFrozen(body.values), true);
+		assert.ok(Object.isFrozen(reference));
+		assert.ok(Object.isFrozen(body.values));
 		assert.throws(() => requireCubeLutBody(reference, { ...body }), /verified/iu);
 		return 'joined';
 	});

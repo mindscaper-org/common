@@ -50,8 +50,8 @@ test('restart lazily rehashes one allowed candidate without scanning at startup'
 	assert.equal(stored.schemaVersion, 4);
 	assert.equal(stored.records.length, 1);
 	assert.equal(stored.records[0].allowed, true);
-	assert.equal(Object.hasOwn(stored.records[0], 'reviewed'), false);
-	assert.equal(Object.hasOwn(stored.records[0].observation, 'signature'), false);
+	assert.ok(!Object.hasOwn(stored.records[0], 'reviewed'));
+	assert.ok(!Object.hasOwn(stored.records[0].observation, 'signature'));
 
 	const restarted = registry();
 	const restartedStore = createPluginRegistryAllowanceStore({
@@ -147,8 +147,8 @@ test('a v2 singleton allowance migrates to the descriptor-specific installation 
 	const migrated = JSON.parse(await readFile(allowancePath, 'utf8'));
 	assert.equal(migrated.schemaVersion, 4);
 	assert.equal(migrated.records[0].allowed, true);
-	assert.equal(Object.hasOwn(migrated.records[0], 'reviewed'), false);
-	assert.equal(Object.hasOwn(migrated.records[0].observation, 'signature'), false);
+	assert.ok(!Object.hasOwn(migrated.records[0], 'reviewed'));
+	assert.ok(!Object.hasOwn(migrated.records[0].observation, 'signature'));
 });
 
 test('a v3 allowance keeps its descriptor identity while discarding legacy signature data', async (context) => {
@@ -186,7 +186,7 @@ test('a v3 allowance keeps its descriptor identity while discarding legacy signa
 	await store.capture(reopened);
 	const migrated = JSON.parse(await readFile(filePath, 'utf8'));
 	assert.equal(migrated.schemaVersion, 4);
-	assert.equal(Object.hasOwn(migrated.records[0].observation, 'signature'), false);
+	assert.ok(!Object.hasOwn(migrated.records[0].observation, 'signature'));
 });
 
 test('an existing allowance file never falls back to the legacy store', async (context) => {

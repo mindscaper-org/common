@@ -42,7 +42,7 @@ test('verified provider re-reads only one requested chunk and returns tight copi
 	assert.deepEqual(randomReads, [1]);
 	assert.deepEqual(channels.map((channel) => [...channel]), [[0.125], [-0.25]]);
 	assert.equal(Object.getPrototypeOf(channels), Array.prototype);
-	assert.equal(Object.isFrozen(channels), true);
+	assert.ok(Object.isFrozen(channels));
 	for (let channel = 0; channel < channels.length; channel += 1) {
 		assert.notStrictEqual(channels[channel], body[1]!.channels[channel]);
 		assert.equal(Object.getPrototypeOf(channels[channel]), Float32Array.prototype);

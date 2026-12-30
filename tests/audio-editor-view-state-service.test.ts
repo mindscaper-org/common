@@ -75,7 +75,7 @@ function createFixture() {
 
 test('recording previews extend playhead and duration in project coordinates', () => {
 	const fixture = createFixture();
-	assert.equal(Object.isFrozen(fixture.service), true);
+	assert.ok(Object.isFrozen(fixture.service));
 	fixture.state.recorder = {};
 	fixture.state.recordingPreviews = [{ startFrame: 100, frames: 50 }];
 	fixture.service.updatePlayhead(120, 130);

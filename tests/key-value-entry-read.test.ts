@@ -30,7 +30,7 @@ for (const native of [false, true]) test(`${native ? 'native' : 'memory'} entry 
 			await assert.rejects(values.readEntry('key'), TypeError); assert.equal(invoked, 0);
 		}
 		await values.put('key', { nested: { value: 1 } });
-		const first = await values.readEntry('key'); assert.equal(Object.isFrozen(first), true);
+		const first = await values.readEntry('key'); assert.ok(Object.isFrozen(first));
 		assert.equal(first.present, true); if (!first.present) assert.fail('Expected present entry');
 		Reflect.set((first.value as { nested: object }).nested, 'value', 9);
 		assert.deepEqual(await values.readEntry('key'), { present: true, value: { nested: { value: 1 } } });

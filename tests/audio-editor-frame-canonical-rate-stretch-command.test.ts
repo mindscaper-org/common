@@ -53,7 +53,7 @@ test('a 48k/40k sample alias persists preview-equal linked geometry in one histo
 		for (const key of [
 			'sourceStartFrame', 'sourceDurationFrames', 'trimStartFrames', 'trimEndFrames',
 			'speedRatio', 'renderCacheRevision',
-		]) assert.equal(Object.hasOwn(transform.changes, key), false, `${transform.clipId}.${key}`);
+		]) assert.ok(!Object.hasOwn(transform.changes, key), `${transform.clipId}.${key}`);
 	}
 
 	const prepared = prepareTransformClipsCommand(projection, plan.transforms) as AudioEditorCommand;
@@ -183,6 +183,6 @@ function assertNoPersistedVideoAliases(project: ReturnType<typeof createProject>
 	assert.ok(video);
 	for (const key of [
 		'timelineStartFrame', 'durationFrames', 'sourceStartFrame', 'sourceDurationFrames',
-	]) assert.equal(Object.hasOwn(video, key), false, key);
+	]) assert.ok(!Object.hasOwn(video, key), key);
 	assert.equal(videoFrameToSampleFrame(video.sequenceFrameCount, RATE, SAMPLE_RATE), 4);
 }

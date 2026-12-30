@@ -188,10 +188,10 @@ test('normalization returns a deeply frozen clone of requirement and fallback st
 	assert.notStrictEqual(normalized.requirements, input.requirements);
 	assert.notStrictEqual(normalized.requirements[0], input.requirements[0]);
 	assert.notStrictEqual(normalized.requirements[0]?.fallback, input.requirements[0]?.fallback);
-	assert.equal(Object.isFrozen(normalized), true);
-	assert.equal(Object.isFrozen(normalized.requirements), true);
-	assert.equal(Object.isFrozen(normalized.requirements[0]), true);
-	assert.equal(Object.isFrozen(normalized.requirements[0]?.fallback), true);
+	assert.ok(Object.isFrozen(normalized));
+	assert.ok(Object.isFrozen(normalized.requirements));
+	assert.ok(Object.isFrozen(normalized.requirements[0]));
+	assert.ok(Object.isFrozen(normalized.requirements[0]?.fallback));
 
 	input.requirements[0].displayName = 'Changed after normalization';
 	(input.requirements[0].fallback as Record<string, unknown>).sourceId = 'changed-source';
@@ -280,7 +280,7 @@ test('clip-local video fallback validates its exact target relationship and rema
 	});
 
 	assert.deepEqual(normalized.requirements[0]?.fallback, fixture.fallback);
-	assert.equal(Object.isFrozen(normalized.requirements[0]?.fallback), true);
+	assert.ok(Object.isFrozen(normalized.requirements[0]?.fallback));
 	const copiedFallback = { ...fixture.fallbackSource, id: 'copied-rendered-clip' };
 	const remapped = remapProjectFeatureRequirementSourceIds(
 		normalized,
@@ -393,7 +393,7 @@ test('evaluation validates and defensively freezes its manifest input', () => {
 	);
 	(input.requirements[0].fallback as Record<string, unknown>).sourceId = 'changed-after-evaluation';
 	assert.equal(report.items[0]?.fallback?.sourceId, 'rendered-audio');
-	assert.equal(Object.isFrozen(report.items[0]?.fallback), true);
+	assert.ok(Object.isFrozen(report.items[0]?.fallback));
 	assert.throws(() => evaluateProjectFeatureRequirements(manifest([
 		requirement({ disposition: 'activate' }),
 	]) as never, {
@@ -429,8 +429,8 @@ test('fallback source remapping is pure, validated, and deeply frozen', () => {
 
 	assert.equal(normalized.requirements[0]?.fallback?.sourceId, 'rendered-audio');
 	assert.equal(remapped.requirements[0]?.fallback?.sourceId, 'copied-audio');
-	assert.equal(Object.isFrozen(remapped), true);
-	assert.equal(Object.isFrozen(remapped.requirements[0]?.fallback), true);
+	assert.ok(Object.isFrozen(remapped));
+	assert.ok(Object.isFrozen(remapped.requirements[0]?.fallback));
 });
 
 test('feature IDs are canonical namespaced identifiers and dispositions are closed', () => {

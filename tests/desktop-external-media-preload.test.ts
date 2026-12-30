@@ -33,7 +33,7 @@ test('preload captures native picker grants and resolves only through selected p
 	assert.equal(await fixture.bridge.captureExternalMedia(id), 'reference-token');
 	const resolved = await fixture.bridge.resolveExternalMedia({ projectReadId: id, sourceId: 'audio' });
 	assert.deepEqual({ ...resolved }, raw);
-	assert.equal(Object.isFrozen(resolved), true);
+	assert.ok(Object.isFrozen(resolved));
 	assert.deepEqual(fixture.invocations.map(([channel, request]) => [channel,
 		isObjectValue(request) ? { ...request } : request]), [
 		['soundscaper:v1:external-media:capture', id],

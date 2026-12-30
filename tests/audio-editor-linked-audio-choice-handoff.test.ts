@@ -77,7 +77,7 @@ test('changed-content classification retains the pathless choice for explicit co
 		file,
 		reference: LOCATOR,
 	});
-	assert.equal(Object.isFrozen(prepared), true);
+	assert.ok(Object.isFrozen(prepared));
 	assert.equal(releaseCount, 0);
 });
 

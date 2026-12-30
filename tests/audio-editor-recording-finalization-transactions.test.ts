@@ -23,7 +23,7 @@ import type {
 	RoutedRecordingEntry,
 } from '../src/common/editor/controller/recording/recording-transaction-types.ts';
 import type { RecordingPreview } from '../src/common/editor/controller/recording/recording-model.ts';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 function createPreview(
 	trackId = 'track-1',
@@ -84,8 +84,7 @@ test('routed finalization rolls back committed sources with malformed metadata',
 });
 
 function deferred() {
-	const { promise, resolve } = createTestDeferred<void>();
-	return Object.freeze({ promise, resolve });
+	return Object.freeze(deferredResolution<void>());
 }
 
 function createSnapshot(overrides: Partial<RecordingFinalizationSnapshot> = {}): RecordingFinalizationSnapshot {
@@ -204,8 +203,8 @@ function createRoutedEntry(
 test('legacy finalization detaches its mutable controller selection snapshot', () => {
 	const input = createSnapshot({ selection: { startFrame: 2, endFrame: 12 } });
 	const snapshot = snapshotLegacyRecordingFinalization(input);
-	assert.equal(Object.isFrozen(snapshot), true);
-	assert.equal(Object.isFrozen(snapshot.selection), true);
+	assert.ok(Object.isFrozen(snapshot));
+	assert.ok(Object.isFrozen(snapshot.selection));
 	assert.notStrictEqual(snapshot.selection, input.selection);
 });
 
@@ -363,8 +362,8 @@ test('routed finalization snapshots entries and publishes one atomic batch', asy
 	];
 	const input = createSnapshot({ entries });
 	const snapshot = snapshotRoutedRecordingFinalization({ ...input, entries });
-	assert.equal(Object.isFrozen(snapshot), true);
-	assert.equal(Object.isFrozen(snapshot.entries), true);
+	assert.ok(Object.isFrozen(snapshot));
+	assert.ok(Object.isFrozen(snapshot.entries));
 	assert.notStrictEqual(snapshot.entries[0], entries[0]);
 
 	await createRoutedRecordingFinalization(fixture.routed).finalize({ ...input, entries });

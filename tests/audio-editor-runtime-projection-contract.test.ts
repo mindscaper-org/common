@@ -80,8 +80,8 @@ void test('project projection retains track and bin ownership while resolving mu
 	const sourceId = projected.projectBin.clips[0].sourceId;
 	const selectedClipId = projected.projectBin.selectedClipId;
 	assert.deepEqual([name, labelTitle, startFrame, sourceId, selectedClipId], ['Cues', 'Verse', 48_000, 'audio', 'bin-clip']);
-	assert.equal(Object.hasOwn(label, 'startFrame'), false);
-	assert.equal(Object.hasOwn(clip, 'coordinateDomain'), false);
+	assert.ok(!Object.hasOwn(label, 'startFrame'));
+	assert.ok(!Object.hasOwn(clip, 'coordinateDomain'));
 });
 
 void test('command projection preserves source identity and supplies only the video sample alias', () => {
@@ -102,10 +102,10 @@ void test('command projection preserves source identity and supplies only the vi
 		} else {
 			const width = source.width;
 			assert.equal(width, 1920);
-			assert.equal(Object.hasOwn(source, 'frameCount'), false);
+			assert.ok(!Object.hasOwn(source, 'frameCount'));
 		}
 	}
-	assert.equal(Object.hasOwn(video, 'frameCount'), false);
+	assert.ok(!Object.hasOwn(video, 'frameCount'));
 });
 
 void test('the source command view projects the annotation clock only once', () => {

@@ -47,7 +47,7 @@ test('provisional roots are closed exact binding-token records', () => {
 		sourceId: binding.sourceId,
 		bindingToken: binding.bindingToken,
 	});
-	assert.equal(Object.isFrozen(root), true);
+	assert.ok(Object.isFrozen(root));
 	assert.throws(
 		() => normalizeLinkedOriginalProvisionalRoot({ ...root, path: '/private/original.wav' }),
 		/unsupported field/iu,
@@ -93,14 +93,14 @@ test('the pure pair publication preserves validated current and raw schema-v1 bi
 		},
 		root: linkedOriginalProvisionalRoot(current),
 	});
-	assert.equal(Object.isFrozen(currentPublication), true);
-	assert.equal(Object.isFrozen(currentPublication.record), true);
+	assert.ok(Object.isFrozen(currentPublication));
+	assert.ok(Object.isFrozen(currentPublication.record));
 
 	const legacy = legacyVideoBinding();
 	const logical = normalizeLinkedOriginalBinding(legacy);
 	const legacyPublication = linkedOriginalProvisionalRootPairPublication(logical, legacy);
 	assert.equal(legacyPublication.record.binding.schemaVersion, 1);
-	assert.equal(Object.hasOwn(legacyPublication.record.binding, 'kind'), false);
+	assert.ok(!Object.hasOwn(legacyPublication.record.binding, 'kind'));
 	assert.deepEqual(legacyPublication.root, linkedOriginalProvisionalRoot(logical));
 	assert.throws(
 		() => linkedOriginalProvisionalRootPairPublication(current, legacy),
@@ -180,8 +180,8 @@ for (const backend of ['memory', 'indexeddb'] as const) {
 			],
 			orphanRootKeys: [],
 		});
-		assert.equal(Object.isFrozen(inventory), true);
-		assert.equal(Object.isFrozen(inventory.pairs), true);
+		assert.ok(Object.isFrozen(inventory));
+		assert.ok(Object.isFrozen(inventory.pairs));
 		assert.equal(inventory.pairs.every(Object.isFrozen), true);
 	});
 

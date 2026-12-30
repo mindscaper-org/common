@@ -178,7 +178,7 @@ test('source replacement and reprobe preserve composition while refreshing sourc
 	const audio = timelineClip(audioReplaced, 'audio');
 	assert.equal(audio.sourceId, 'audio-source-b');
 	assert.equal(audio.renderCacheRevision, 1);
-	assert.equal(Object.hasOwn(audio, 'videoComposition'), false);
+	assert.ok(!Object.hasOwn(audio, 'videoComposition'));
 });
 
 test('Project Bin relink is document-neutral and roundtrip placement detaches composition', async () => {

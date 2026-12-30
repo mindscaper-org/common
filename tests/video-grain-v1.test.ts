@@ -12,7 +12,7 @@ test('grain owns a closed four-control deterministic natural-output recipe befor
 	assert.equal(GRAIN_PROCESS_V1,'srgb-natural-output-grain-q8-v1');
 	assert.deepEqual(normalizeGrainParamsV1(undefined),{amount:0,size:1,roughness:50,seed:0});
 	const raw={amount:37.125,size:2.25,roughness:75,seed:65520},p=normalizeGrainParamsV1(raw);raw.size=8;
-	assert.equal(p.size,2.25);assert.ok(Object.isFrozen(p));assert.equal(Object.is(normalizeGrainParamsV1({seed:-0}).seed,-0),false);
+	assert.equal(p.size,2.25);assert.ok(Object.isFrozen(p));assert.ok(!Object.is(normalizeGrainParamsV1({seed:-0}).seed,-0));
 	for(const params of [null,{future:1},{amount:undefined},{amount:'50'},{amount:NaN},{amount:100.01},{size:0.999},{size:8.001},
 		{roughness:-1},{roughness:Infinity},{seed:0.5},{seed:65521},{seed:-1}])assert.throws(()=>normalizeGrainParamsV1(params));
 	let calls=0,reads=0;const factory=()=>{calls++;return'created';};

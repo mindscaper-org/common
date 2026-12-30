@@ -80,8 +80,8 @@ test('file verification hashes exact budget, raw artifact, and source revision b
 
 	assert.equal(evaluation.passed, true);
 	assert.deepEqual(evaluation.failures, []);
-	assert.equal(Object.isFrozen(evaluation), true);
-	assert.equal(Object.isFrozen(evaluation.failures), true);
+	assert.ok(Object.isFrozen(evaluation));
+	assert.ok(Object.isFrozen(evaluation.failures));
 });
 
 test('tampered budget, raw artifact, and source revision each refuse the result', async () => {

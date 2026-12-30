@@ -38,7 +38,7 @@ test('V25 project JSON stores compact digest-bound inventory and pack references
 	assert.equal(source.frameCount, 3);
 	assert.deepEqual(source.frameRate, { num: 24_000, den: 1_001 });
 	assert.equal(JSON.stringify(source).includes('shot_008.exr'), false);
-	assert.equal(Object.hasOwn(source, 'frames'), false);
+	assert.ok(!Object.hasOwn(source, 'frames'));
 	assert.ok(publication.bytes.length > 0, 'per-frame inventory stays in its external asset');
 	assert.deepEqual(nativeMediaImageSequenceArchiveRootsV25(source), [
 		publication.reference.storageKey,

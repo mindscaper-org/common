@@ -57,12 +57,12 @@ test('normalization captures canonical stable identities and authoritative lane 
 			{ id: 'region-c', takeId: 'take-c', startSample: 400, endSample: 500 },
 		],
 	});
-	assert.equal(Object.isFrozen(group), true);
-	assert.equal(Object.isFrozen(group.laneOrder), true);
-	assert.equal(Object.isFrozen(group.lanes), true);
-	assert.equal(Object.isFrozen(group.lanes[0]), true);
-	assert.equal(Object.isFrozen(group.takes), true);
-	assert.equal(Object.isFrozen(group.compRegions), true);
+	assert.ok(Object.isFrozen(group));
+	assert.ok(Object.isFrozen(group.laneOrder));
+	assert.ok(Object.isFrozen(group.lanes));
+	assert.ok(Object.isFrozen(group.lanes[0]));
+	assert.ok(Object.isFrozen(group.takes));
+	assert.ok(Object.isFrozen(group.compRegions));
 
 	(source.lanes as MutableRecord[])[0].id = 'changed-lane';
 	(source.takes as MutableRecord[])[0].id = 'changed-take';
@@ -290,7 +290,7 @@ test('audition planning resolves a take and lane without mutating domain state',
 		kind: 'audition-take', groupId: 'group-1', takeId: 'take-c', laneId: 'lane-a',
 		startSample: 100, endSample: 500,
 	});
-	assert.equal(Object.isFrozen(plan), true);
+	assert.ok(Object.isFrozen(plan));
 	assert.deepEqual(group.compRegions.map(({ id }) => id), ['region-a', 'region-b', 'region-c']);
 	assert.throws(() => planTakeAudition(group, 'missing'), /does not belong to take group group-1/u);
 });
@@ -348,8 +348,8 @@ test('promotion deterministically replaces a range and uses an explicit identity
 	assert.deepEqual(group.compRegions, [
 		{ id: 'original', takeId: 'take-a', startSample: 100, endSample: 500 },
 	]);
-	assert.equal(Object.isFrozen(plan), true);
-	assert.equal(Object.isFrozen(plan.nextGroup), true);
+	assert.ok(Object.isFrozen(plan));
+	assert.ok(Object.isFrozen(plan.nextGroup));
 
 	assert.throws(
 		() => planTakePromotion(group, {
@@ -426,10 +426,10 @@ test('flatten planning is explicit, deterministic, exact over the group extent, 
 		],
 		preFlattenSnapshot: normalizeTakeCompGroup(fixture()),
 	});
-	assert.equal(Object.isFrozen(first), true);
-	assert.equal(Object.isFrozen(first.segments), true);
-	assert.equal(Object.isFrozen(first.segments[0]), true);
-	assert.equal(Object.isFrozen(first.preFlattenSnapshot), true);
+	assert.ok(Object.isFrozen(first));
+	assert.ok(Object.isFrozen(first.segments));
+	assert.ok(Object.isFrozen(first.segments[0]));
+	assert.ok(Object.isFrozen(first.preFlattenSnapshot));
 
 	(mutable.takes as MutableRecord[])[0].id = 'mutated-after-plan';
 	(mutable.compRegions as MutableRecord[])[0].endSample = 150;

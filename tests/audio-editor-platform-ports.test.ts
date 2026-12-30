@@ -22,7 +22,7 @@ test('bounded transfer factories reject oversized or malformed chunks and messag
 		maximumByteLength: bytes.maximumByteLength,
 		final: bytes.final,
 	}, { sequence: 4, byteLength: 3, maximumByteLength: 4, final: true });
-	assert.equal(Object.isFrozen(bytes), true);
+	assert.ok(Object.isFrozen(bytes));
 	assert.throws(() => createBoundedByteChunk(new Uint8Array(5), {
 		sequence: 0,
 		maximumByteLength: 4,
@@ -47,7 +47,7 @@ test('bounded transfer factories reject oversized or malformed chunks and messag
 		byteLength: audio.byteLength,
 		startFrame: audio.startFrame,
 	}, { sequence: 2, channelCount: 2, frameCount: 2, byteLength: 16, startFrame: 8 });
-	assert.equal(Object.isFrozen(audio.channels), true);
+	assert.ok(Object.isFrozen(audio.channels));
 	assert.throws(() => createBoundedAudioChunk([
 		new Float32Array(2),
 		new Float32Array(1),
@@ -61,7 +61,7 @@ test('bounded transfer factories reject oversized or malformed chunks and messag
 	progress.completed = 9;
 	assert.equal(message.type, 'progress');
 	assert.equal(message.payload.completed, 3);
-	assert.equal(Object.isFrozen(message.payload), true);
+	assert.ok(Object.isFrozen(message.payload));
 	assert.ok(message.encodedByteLength <= message.maximumEncodedBytes);
 	assert.throws(() => createBoundedPortMessage('progress', { detail: 'x'.repeat(256) }, {
 		sequence: 0,

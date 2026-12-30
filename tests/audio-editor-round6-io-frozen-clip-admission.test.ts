@@ -46,7 +46,7 @@ test('a project with a freeze offers the same isolated clip render with its trac
 	const [track] = render.tracks;
 	assert.ok(track?.type === 'audio');
 	assert.deepEqual(render.clips.map(({ sourceId }) => sourceId), ['voice']);
-	assert.equal(Object.hasOwn(track, 'audioFreeze'), false);
+	assert.ok(!Object.hasOwn(track, 'audioFreeze'));
 	assert.deepEqual(track.effects.map(({ id }) => id), ['delay']);
 	assert.deepEqual(structuredClone(frozen), before);
 });

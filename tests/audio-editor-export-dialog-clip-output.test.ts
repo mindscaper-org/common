@@ -59,6 +59,6 @@ test('clip requests omit an old mix loudness target and binaural render and carr
 	assert.equal(request.mode, 'clips');
 	assert.equal(request.range, 'project');
 	assert.equal(request.includeTail, false);
-	assert.equal(Object.hasOwn(request, 'loudnessNormalization'), false);
-	assert.equal(Object.hasOwn(request, 'binaural'), false);
+	assert.ok(!Object.hasOwn(request, 'loudnessNormalization'));
+	assert.ok(!Object.hasOwn(request, 'binaural'));
 });

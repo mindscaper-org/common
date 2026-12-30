@@ -50,7 +50,7 @@ test('generic reads accept existing schema-v1 rows as video while the video API 
 	assert.ok(created);
 	assert.deepEqual(created, { ...input, bindingToken: 'binding_token_00000001', boundAt: NOW });
 	assert.equal(created.schemaVersion, 1);
-	assert.equal(Object.hasOwn(created, 'kind'), false);
+	assert.ok(!Object.hasOwn(created, 'kind'));
 	const normalized = await generic.get(input.projectId, input.sourceId);
 	assert.deepEqual(normalized, {
 		...created,
@@ -59,7 +59,7 @@ test('generic reads accept existing schema-v1 rows as video while the video API 
 	});
 	const [record] = [...memory.linkedVideoOriginalBindings.values()] as Record<string, unknown>[];
 	assert.equal((record.binding as Record<string, unknown>).schemaVersion, 1);
-	assert.equal(Object.hasOwn(record.binding as object, 'kind'), false);
+	assert.ok(!Object.hasOwn(record.binding as object, 'kind'));
 });
 
 test('an IndexedDB schema-v1 row reopens as generic video without rewriting its raw record', async (context) => {
@@ -79,7 +79,7 @@ test('an IndexedDB schema-v1 row reopens as generic video without rewriting its 
 	assert.equal((await generic.get(created.projectId, created.sourceId))?.kind, 'video');
 	const [raw] = indexedDB.records(databaseName, LINKED_ORIGINAL_STORE_NAME);
 	assert.equal(raw.binding.schemaVersion, 1);
-	assert.equal(Object.hasOwn(raw.binding, 'kind'), false);
+	assert.ok(!Object.hasOwn(raw.binding, 'kind'));
 });
 
 test('an IndexedDB quota rejection during binding publication preserves the previous pair', async (context) => {
@@ -139,7 +139,7 @@ test('storage-key lookup returns one complete frozen exact alias group across sc
 		kind: 'video',
 		schemaVersion: LINKED_ORIGINAL_BINDING_SCHEMA_VERSION,
 	}]);
-	assert.equal(Object.isFrozen(aliases), true);
+	assert.ok(Object.isFrozen(aliases));
 	assert.equal(aliases.every(Object.isFrozen), true);
 	assert.deepEqual(await generic.listByStorageKey('storage-absent'), []);
 });
@@ -303,7 +303,7 @@ test('generic durable reconciliation prunes absent mixed aliases and returns liv
 		locatorId: sharedLocatorId,
 		locatorRevision: 'snapshot_video_0000000001',
 	}]);
-	assert.equal(Object.isFrozen(references), true);
+	assert.ok(Object.isFrozen(references));
 	assert.equal(references.every(Object.isFrozen), true);
 	assert.ok(await repository.get('project-audio', 'source-audio'));
 	assert.ok(await repository.get('project-video', 'source-video'));

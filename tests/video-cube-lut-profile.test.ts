@@ -22,7 +22,7 @@ function effect(lut: unknown = reference(), enabled = true) {
 test('explicit null default is neutral and retains one exact reference-only parameter', () => {
 	const params = normalizeCubeLutProfileParamsV1();
 	assert.deepEqual(params, { lut: null });
-	assert.equal(Object.isFrozen(params), true);
+	assert.ok(Object.isFrozen(params));
 	const normalized = normalizeCubeLutProfileEffectV1(effect(null));
 	assert.equal(JSON.stringify(normalized), '{"id":"profile-1","type":"cube-lut-profile-v1","enabled":true,"params":{"lut":null}}');
 	const plan = prepareCubeLutProfileResourcePlanV1(normalized);
@@ -43,13 +43,13 @@ test('active resource requirement is an immutable detached exact V27 reference, 
 	assert.equal(plan.enabled, true);
 	assert.equal(plan.effectId, input.id);
 	assert.equal(plan.process, CUBE_LUT_PROFILE_PROCESS_V1);
-	assert.equal(Object.isFrozen(plan), true);
-	assert.equal(Object.isFrozen(plan.reference?.domainMin), true);
+	assert.ok(Object.isFrozen(plan));
+	assert.ok(Object.isFrozen(plan.reference?.domainMin));
 	raw.sha256 = 'cd'.repeat(32); raw.domainMin[0] = -2;
 	assert.equal(plan.reference?.sha256, 'ab'.repeat(32));
 	assert.deepEqual(plan.reference?.domainMin, [-1, 0, 0]);
 	assert.deepEqual(Object.keys(normalized.params), ['lut']);
-	assert.equal(Object.hasOwn(plan, 'body'), false);
+	assert.ok(!Object.hasOwn(plan, 'body'));
 });
 
 test('disabled profiles still authenticate and retain nonnull references for custody but require no render resource', () => {

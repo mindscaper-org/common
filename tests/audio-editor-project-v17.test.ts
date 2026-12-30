@@ -155,8 +155,8 @@ test('V17 creates canonical take/comp state and its reserved no-fallback require
 			},
 		],
 	}]);
-	assert.equal(Object.isFrozen(project.takeGroups), true);
-	assert.equal(Object.isFrozen(project.takeGroups[0]), true);
+	assert.ok(Object.isFrozen(project.takeGroups));
+	assert.ok(Object.isFrozen(project.takeGroups[0]));
 	assert.equal(validateAudioEditorProjectV17(project), true);
 	assert.equal(validateCurrentAudioEditorProject(project), true);
 	assert.deepEqual(project.featureRequirements.requirements.find(

@@ -50,7 +50,7 @@ test('project session selection capture retains explicit null metadata', () => {
 		selectedAnnotationId: null,
 		selectedLabels: [],
 	});
-	assert.equal(Object.isFrozen(captured), true);
+	assert.ok(Object.isFrozen(captured));
 });
 
 test('project session selection restores valid label and clip focus independently', () => {

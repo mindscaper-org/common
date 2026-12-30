@@ -15,7 +15,7 @@ test('local-assistance media tables exactly cover their role contracts', () => {
 		...Object.values(LOCAL_ASSISTANCE_INPUT_MEDIA_TYPES),
 		...Object.values(LOCAL_ASSISTANCE_OUTPUT_MEDIA_TYPES),
 	]) {
-		assert.equal(Object.isFrozen(mediaTypes), true);
+		assert.ok(Object.isFrozen(mediaTypes));
 		assert.ok(mediaTypes.length > 0);
 		assert.equal(new Set(mediaTypes).size, mediaTypes.length);
 	}

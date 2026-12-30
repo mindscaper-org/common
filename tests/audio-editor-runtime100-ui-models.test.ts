@@ -53,7 +53,7 @@ void test('U11 matrix cell edits copy the edited row and preserve the other froz
 	const result = toggleExportChannelMatrix(matrix, 9, 14, true);
 	assert.equal(result[9]?.[14], true); assert.equal(matrix[9]?.[14], false);
 	for (let i = 0; i < 32; i++) if (i !== 9) assert.equal(result[i], matrix[i]);
-	assert.equal(Object.isFrozen(result[9]), true);
+	assert.ok(Object.isFrozen(result[9]));
 });
 
 void test('U12 timeline media admission skips unrelated clips and short circuits a first match', t => {

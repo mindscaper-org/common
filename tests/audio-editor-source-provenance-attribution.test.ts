@@ -87,8 +87,8 @@ test('source provenance normalizes imported metadata and rejects unsafe binary v
 			namespaces: { info: { IART: 'Ada' } },
 		},
 	}]);
-	assert.equal(Object.isFrozen(provenance), true);
-	assert.equal(Object.isFrozen(provenance.contributions[0]?.metadata.normalized), true);
+	assert.ok(Object.isFrozen(provenance));
+	assert.ok(Object.isFrozen(provenance.contributions[0]?.metadata.normalized));
 	const reservedKey = createImportedSourceProvenance({
 		...LOCAL_CONTRIBUTION,
 		metadata: JSON.parse('{"raw":{"__proto__":{"credit":"Ada"}}}') as unknown,

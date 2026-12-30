@@ -207,8 +207,8 @@ test('a two-million-frame clip is queried directly without materializing a frame
 
 	const state = provider.resolve(request(clipValue, rational(1_999_999)));
 	assertClose(state.composition.opacity, 1_999_999 / 2_000_000);
-	assert.equal(Object.hasOwn(clipValue.videoKeyframes as object, 'samples'), false);
-	assert.equal(Object.hasOwn(state, 'samples'), false);
+	assert.ok(!Object.hasOwn(clipValue.videoKeyframes as object, 'samples'));
+	assert.ok(!Object.hasOwn(state, 'samples'));
 });
 
 test('invalid clip descriptors, positions, transition weights, and discrete targets fail closed', () => {

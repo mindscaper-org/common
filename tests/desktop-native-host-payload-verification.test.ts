@@ -70,8 +70,8 @@ test('payload verification returns one immutable digest, size, and stable file i
 		sha256: PAYLOAD.sha256,
 		identity: { dev: 7, ino: 11 },
 	});
-	assert.equal(Object.isFrozen(descriptor), true);
-	assert.equal(Object.isFrozen(descriptor.identity), true);
+	assert.ok(Object.isFrozen(descriptor));
+	assert.ok(Object.isFrozen(descriptor.identity));
 });
 
 test('payload verification refuses symlinks, digest/size drift, and inspection-time replacement', async () => {
@@ -100,7 +100,7 @@ test('isolation inventory order and missing-file classification are shared and e
 	assert.deepEqual(identities.map(({ path }) => path), [
 		'launcher', 'profile', 'policy', 'library-a', 'library-b',
 	]);
-	assert.equal(Object.isFrozen(identities), true);
+	assert.ok(Object.isFrozen(identities));
 	assert.equal(isMissingNativeHostPayloadError(fixtureError('missing', { code: 'ENOENT' })), true);
 	assert.equal(isMissingNativeHostPayloadError(fixtureError('denied', { code: 'EACCES' })), false);
 });

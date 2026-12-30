@@ -33,7 +33,7 @@ test('the deleted severity register is not runtime-integrity evidence', async ()
 	const manifest = JSON.parse(await readFile(
 		new URL('../config/ffmpeg-runtime-manifest.json', import.meta.url), 'utf8',
 	));
-	assert.equal(Object.hasOwn(manifest.evidence, 'releaseSeverityPolicy'), false);
+	assert.ok(!Object.hasOwn(manifest.evidence, 'releaseSeverityPolicy'));
 	assert.doesNotMatch(JSON.stringify(manifest), /release-severity-policy/u);
 });
 

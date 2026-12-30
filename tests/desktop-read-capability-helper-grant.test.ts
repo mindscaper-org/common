@@ -28,7 +28,7 @@ async function fixture(context: test.TestContext) {
 
 test('original overwrite grants retain every bit of a Windows NTFS file ID', async (context) => {
 	const { entry, exact } = await fixture(context);
-	assert.equal(Number.isSafeInteger(entry.fileIdentity.ino), false);
+	assert.ok(!Number.isSafeInteger(entry.fileIdentity.ino));
 	const grant = await resolveReadCapabilityOriginalFileGrant(entry, entry.owner, () => true);
 	assert.deepEqual(grant, { path: entry.path, identity: { dev: exact.dev, ino: NTFS_INODE,
 		size: exact.size, mtimeNs: exact.mtimeNs, ctimeNs: exact.ctimeNs } });

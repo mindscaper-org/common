@@ -80,7 +80,7 @@ test('Nyquist processors receive selected PCM and persist their returned audio a
 		assert.equal(snapshot.nyquist.processing, false);
 		assert.equal(snapshot.nyquist.result.type, 'audio');
 		assert.equal(snapshot.nyquist.result.frameCount, 400);
-		assert.equal(Object.hasOwn(snapshot.nyquist.result, 'channels'), false);
+		assert.ok(!Object.hasOwn(snapshot.nyquist.result, 'channels'));
 		assert.equal(snapshot.history.undoEntries.length, historyBefore + 1);
 		assert.deepEqual(snapshot.history.undoEntries[0], {
 			type: 'batch',

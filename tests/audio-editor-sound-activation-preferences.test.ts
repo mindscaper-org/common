@@ -30,7 +30,7 @@ test('sound activation preferences expose immutable canonical defaults', () => {
 		hysteresisDb: 6,
 		holdMilliseconds: 250,
 	});
-	assert.equal(Object.isFrozen(DEFAULT_SOUND_ACTIVATION_PREFERENCES), true);
+	assert.ok(Object.isFrozen(DEFAULT_SOUND_ACTIVATION_PREFERENCES));
 	assert.throws(() => {
 		(DEFAULT_SOUND_ACTIVATION_PREFERENCES as { enabled: boolean }).enabled = true;
 	}, TypeError);
@@ -38,7 +38,7 @@ test('sound activation preferences expose immutable canonical defaults', () => {
 	const normalized = normalizeSoundActivationPreferences(ENABLED_PREFERENCES);
 	assert.deepEqual(normalized, ENABLED_PREFERENCES);
 	assert.notEqual(normalized, ENABLED_PREFERENCES);
-	assert.equal(Object.isFrozen(normalized), true);
+	assert.ok(Object.isFrozen(normalized));
 	assert.throws(() => {
 		(normalized as { thresholdDb: number }).thresholdDb = -20;
 	}, TypeError);
@@ -117,14 +117,14 @@ test('sound activation preference fields are strictly typed, bounded, and canoni
 test('V1 preferences default an omitted nested sound activation record but reject a present invalid value', () => {
 	const preferences = createAudioEditorPreferencesV1();
 	assert.deepEqual(preferences.recording.soundActivation, DEFAULT_SOUND_ACTIVATION_PREFERENCES);
-	assert.equal(Object.isFrozen(preferences.recording.soundActivation), true);
+	assert.ok(Object.isFrozen(preferences.recording.soundActivation));
 
 	const oldV1 = structuredClone(preferences);
 	delete (oldV1.recording as { soundActivation?: unknown }).soundActivation;
 	assert.equal(validateAudioEditorPreferencesV1(oldV1), true);
 	const loaded = loadAudioEditorPreferencesV1(oldV1);
 	assert.deepEqual(loaded.preferences.recording.soundActivation, DEFAULT_SOUND_ACTIVATION_PREFERENCES);
-	assert.equal(Object.isFrozen(loaded.preferences.recording.soundActivation), true);
+	assert.ok(Object.isFrozen(loaded.preferences.recording.soundActivation));
 
 	assert.throws(() => createAudioEditorPreferencesV1({
 		recording: { retainInputs: true, soundActivation: undefined },
@@ -173,7 +173,7 @@ test('V1 sound activation preferences survive strict update and load round trips
 	});
 	const loaded = loadAudioEditorPreferencesV1(structuredClone(updated));
 	assert.deepEqual(loaded.preferences.recording, updated.recording);
-	assert.equal(Object.isFrozen(loaded.preferences.recording.soundActivation), true);
+	assert.ok(Object.isFrozen(loaded.preferences.recording.soundActivation));
 });
 
 test('sound activation preferences convert milliseconds to bounded runtime frames with exact rounding', () => {
@@ -186,7 +186,7 @@ test('sound activation preferences convert milliseconds to bounded runtime frame
 	] as const) {
 		const settings = soundActivationSettingsFromPreferences(ENABLED_PREFERENCES, sampleRate);
 		assert.deepEqual(settings, { thresholdDb: -40, hysteresisDb: 6, holdFrames });
-		assert.equal(Object.isFrozen(settings), true);
+		assert.ok(Object.isFrozen(settings));
 	}
 	assert.equal(soundActivationSettingsFromPreferences({
 		...ENABLED_PREFERENCES,

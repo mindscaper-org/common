@@ -34,7 +34,7 @@ test('a renderer never receives a granted root path', () => {
 	const projection = projectDurableRootGrant(grant, 'Exports');
 
 	assert.deepEqual(projection, { grantId: GRANT_ID, displayName: 'Exports', revoked: false });
-	assert.equal(Object.hasOwn(projection, 'canonicalPath'), false);
+	assert.ok(!Object.hasOwn(projection, 'canonicalPath'));
 	assert.throws(
 		() => projectDurableRootGrant(grant, `Exports (${grant.canonicalPath})`),
 		/must not leak its main-private path/u,

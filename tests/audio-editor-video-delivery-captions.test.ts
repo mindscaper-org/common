@@ -198,7 +198,7 @@ test('the dialog asks one question and the request carries both plan decisions',
 		createExportDialogRequest({ ...dialog, ...patch }, { metadata: {} })
 	);
 
-	assert.equal(Object.hasOwn(request({}), 'captions'), false, 'no track named means no captions');
+	assert.ok(!Object.hasOwn(request({}), 'captions'), 'no track named means no captions');
 	assert.deepEqual(request({ captionTrackId: 'labels-1' }).captions, {
 		trackId: 'labels-1', mux: true, sidecar: null, burnIn: false,
 	});

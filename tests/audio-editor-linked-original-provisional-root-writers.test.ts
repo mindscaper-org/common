@@ -40,7 +40,7 @@ for (const backend of ['memory', 'indexeddb'] as const) {
 		assertRootMatches(fixture, { ...video, schemaVersion: 2, kind: 'video' });
 		const rawVideo = fixture.bindingRecord(video.projectId, video.sourceId)?.binding as Record<string, unknown>;
 		assert.equal(rawVideo.schemaVersion, 1);
-		assert.equal(Object.hasOwn(rawVideo, 'kind'), false);
+		assert.ok(!Object.hasOwn(rawVideo, 'kind'));
 
 		const beforeStale = fixture.snapshot();
 		assert.equal(await fixture.bindings.putIfCurrent(
@@ -330,7 +330,7 @@ test('video-only aliases preserve raw schema-v1 rows while rooting the logical v
 	);
 	const raw = fixture.bindingRecord(DESTINATION_PROJECT_ID, source.id)?.binding as Record<string, unknown>;
 	assert.equal(raw.schemaVersion, 1);
-	assert.equal(Object.hasOwn(raw, 'kind'), false);
+	assert.ok(!Object.hasOwn(raw, 'kind'));
 	assertRootMatches(fixture, { ...alias, schemaVersion: 2, kind: 'video' } as LinkedOriginalBinding);
 });
 

@@ -40,7 +40,7 @@ test('older preferences preserve Play Selection customizations and custom owners
 		const saved = createAudioEditorPreferencesV1({ shortcuts: { 'custom-action': ['W'] } });
 		const loaded = loadAudioEditorPreferencesV1({ ...saved, shortcutDefaultsVersion }).preferences;
 		assert.deepEqual(loaded.shortcuts['custom-action'], ['W']);
-		assert.equal(Object.hasOwn(loaded.shortcuts, PLAY_SELECTION), false);
+		assert.ok(!Object.hasOwn(loaded.shortcuts, PLAY_SELECTION));
 	}
 });
 
@@ -51,13 +51,13 @@ test('the W upgrade preserves removals of audition shortcuts installed in versio
 	delete saved.shortcuts['play-stop-select'];
 	const loaded = loadAudioEditorPreferencesV1({ ...saved, shortcutDefaultsVersion: 2 }).preferences;
 	assert.deepEqual(loaded.shortcuts[PLAY_SELECTION], ['W']);
-	assert.equal(Object.hasOwn(loaded.shortcuts, 'play-cut-preview'), false);
-	assert.equal(Object.hasOwn(loaded.shortcuts, 'play-stop-select'), false);
+	assert.ok(!Object.hasOwn(loaded.shortcuts, 'play-cut-preview'));
+	assert.ok(!Object.hasOwn(loaded.shortcuts, 'play-stop-select'));
 });
 
 test('current preferences preserve an explicit removal of the W default', () => {
 	const saved = createAudioEditorPreferencesV1();
 	delete saved.shortcuts[PLAY_SELECTION];
 	const loaded = loadAudioEditorPreferencesV1(saved).preferences;
-	assert.equal(Object.hasOwn(loaded.shortcuts, PLAY_SELECTION), false);
+	assert.ok(!Object.hasOwn(loaded.shortcuts, PLAY_SELECTION));
 });

@@ -31,7 +31,7 @@ test('linked-audio IPC chooses supported uncompressed originals and returns path
 		options: { kind: 'audio', owner: OWNER, mimeType: 'audio/wav', displayName: 'selected.wav' },
 	}]);
 	assert.deepEqual(result, locator());
-	assert.equal(Object.isFrozen(result), true);
+	assert.ok(Object.isFrozen(result));
 	assert.ok(!('path' in result));
 
 	for (const path of [
@@ -82,8 +82,8 @@ test('linked-audio IPC loads only materialized WAV descriptors through the audio
 		options: { owner: OWNER, expectedRevision: REVISION, expectedKind: 'audio' },
 	}]);
 	assert.deepEqual(result, fixture.loaded);
-	assert.equal(Object.isFrozen(result), true);
-	assert.equal(Object.isFrozen(result.descriptor), true);
+	assert.ok(Object.isFrozen(result));
+	assert.ok(Object.isFrozen(result.descriptor));
 	assert.ok(!('path' in result.descriptor));
 	assert.equal(fixture.storeCalls.some(({ method }) => method === 'leaseRange'), false);
 });

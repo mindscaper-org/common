@@ -72,7 +72,7 @@ for (const locked of [false, true]) test(`Paste projects its ${locked ? 'locked'
 	assert.equal(toolbar.find(item => item.action === 'paste')?.disabled, locked);
 	assert.equal(toolbar.find(item => item.action === 'copy')?.disabled, false);
 	controller.actions.timeline.selectClip(sourceClipId);
-	assert.equal(Boolean((controller.getSnapshot().history as Readonly<Record<string, unknown>>).pasteTargetLocked), false);
+	assert.ok(!(controller.getSnapshot().history as Readonly<Record<string, unknown>>).pasteTargetLocked);
 });
 
 test('a copied multi-track range detects a locked later destination despite an unlocked anchor', async context => {
@@ -90,7 +90,7 @@ test('a copied multi-track range detects a locked later destination despite an u
 	controller.actions.edit.commit({ type: 'track/update', trackId: targetId, changes: { locked: true } });
 	controller.actions.timeline.selectTrack(sourceTrackId);
 	const snapshot = controller.getSnapshot();
-	assert.equal(Boolean((snapshot.history as Readonly<Record<string, unknown>>).pasteTargetLocked), true);
+	assert.ok((snapshot.history as Readonly<Record<string, unknown>>).pasteTargetLocked);
 	const before = snapshot.project;
 	await controller.actions.edit.paste();
 	assert.equal(controller.getSnapshot().status.state, 'error');

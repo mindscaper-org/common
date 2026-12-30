@@ -22,9 +22,9 @@ test('V30 image source normalization closes and freezes the immutable asset desc
 	assert.equal(FRAMESCAPER_IMAGE_ASSET_MIME_TYPE, 'application/vnd.framescaper.image-asset');
 	assert.equal(FRAMESCAPER_IMAGE_TICKS_PER_SECOND, 1_000_000);
 	assert.deepEqual(source, sourceFixture());
-	assert.equal(Object.isFrozen(source), true);
-	assert.equal(Object.isFrozen(source.original), true);
-	assert.equal(Object.isFrozen(source.canonical), true);
+	assert.ok(Object.isFrozen(source));
+	assert.ok(Object.isFrozen(source.original));
+	assert.ok(Object.isFrozen(source.canonical));
 
 	assert.throws(() => normalizeFramescaperImageSourceV1({
 		...sourceFixture(), surprise: true,
@@ -52,7 +52,7 @@ test('V30 image source normalization closes and freezes the immutable asset desc
 test('V30 image clip normalization owns a decimal source tick without changing legacy still fields', () => {
 	const clip = normalizeFramescaperImageClipV1(clipFixture());
 	assert.deepEqual(clip, clipFixture());
-	assert.equal(Object.isFrozen(clip), true);
+	assert.ok(Object.isFrozen(clip));
 	assert.throws(() => normalizeFramescaperImageClipV1({
 		...clipFixture(), sourceStartTicks: 0,
 	}), /source start ticks/iu);

@@ -40,7 +40,7 @@ test('video preview bypass filters exact timeline effects and caches projected s
 	assert.deepEqual(projected, [disabled, retained]);
 	assert.strictEqual(projected[0], disabled);
 	assert.strictEqual(projected[1], retained);
-	assert.equal(Object.isFrozen(projected), true);
+	assert.ok(Object.isFrozen(projected));
 	assert.equal(payloadReads, 0);
 	assert.strictEqual(bypass.effectsFor('clip-a', effects), projected);
 	assert.equal(bypass.activeEffectCount('clip-a', effects), 1);

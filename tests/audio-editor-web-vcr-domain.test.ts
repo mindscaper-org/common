@@ -63,8 +63,8 @@ test('Web VCR enums and capability DTOs normalize to frozen closed values', () =
 	assert.deepEqual(unavailable, {
 		status: 'unavailable', reason: 'roadmap-gate', detail: null,
 	});
-	assert.equal(Object.isFrozen(available), true);
-	assert.equal(Object.isFrozen(available.resolutions), true);
+	assert.ok(Object.isFrozen(available));
+	assert.ok(Object.isFrozen(available.resolutions));
 	assert.throws(
 		() => normalizeWebVcrCapability({ ...CAPABILITY, resolutions: ['1080p', '1080p'] }),
 		/Duplicate Web VCR resolution/iu,
@@ -80,12 +80,12 @@ test('Web VCR snapshot members are deeply frozen and exclude browser title or pr
 	const navigation = normalizeWebVcrNavigationState(NAVIGATION);
 	const target = normalizeWebVcrTargetSummary(TARGET);
 	const metrics = normalizeWebVcrRecordingMetrics(METRICS);
-	assert.equal(Object.isFrozen(crop), true);
-	assert.equal(Object.isFrozen(navigation), true);
-	assert.equal(Object.isFrozen(target), true);
-	assert.equal(Object.isFrozen(target.aperture), true);
-	assert.equal(Object.isFrozen(target.intrinsicSize), true);
-	assert.equal(Object.isFrozen(metrics), true);
+	assert.ok(Object.isFrozen(crop));
+	assert.ok(Object.isFrozen(navigation));
+	assert.ok(Object.isFrozen(target));
+	assert.ok(Object.isFrozen(target.aperture));
+	assert.ok(Object.isFrozen(target.intrinsicSize));
+	assert.ok(Object.isFrozen(metrics));
 
 	const snapshot = normalizeWebVcrSnapshot({
 		version: 1,
@@ -108,9 +108,9 @@ test('Web VCR snapshot members are deeply frozen and exclude browser title or pr
 		metrics: METRICS,
 		failure: null,
 	});
-	assert.equal(Object.isFrozen(snapshot), true);
+	assert.ok(Object.isFrozen(snapshot));
 	for (const property of ['capability', 'navigation', 'target'] as const) {
-		assert.equal(Object.isFrozen(snapshot[property]), true);
+		assert.ok(Object.isFrozen(snapshot[property]));
 	}
 	assert.deepEqual(snapshot.captureSurface, { width: 1_920, height: 1_080 });
 	assert.ok(!('title' in snapshot));
@@ -181,14 +181,14 @@ test('Web VCR commands form a closed owner-bound and generation-bound union', ()
 	for (const input of commands) {
 		const command = normalizeWebVcrCommandV1(input);
 		assert.equal(command.kind, input.kind);
-		assert.equal(Object.isFrozen(command), true);
+		assert.ok(Object.isFrozen(command));
 	}
 	const cropCommand = normalizeWebVcrCommandV1(commands[9]);
 	assert.equal(cropCommand.kind, 'set-crop');
-	if (cropCommand.kind === 'set-crop') assert.equal(Object.isFrozen(cropCommand.crop), true);
+	if (cropCommand.kind === 'set-crop') assert.ok(Object.isFrozen(cropCommand.crop));
 	const pointerCommand = normalizeWebVcrCommandV1(commands[5]);
 	assert.equal(pointerCommand.kind, 'pointer-input');
-	if (pointerCommand.kind === 'pointer-input') assert.equal(Object.isFrozen(pointerCommand.modifiers), true);
+	if (pointerCommand.kind === 'pointer-input') assert.ok(Object.isFrozen(pointerCommand.modifiers));
 
 	assert.throws(
 		() => normalizeWebVcrCommandV1({ ...commands[0], extra: true }),

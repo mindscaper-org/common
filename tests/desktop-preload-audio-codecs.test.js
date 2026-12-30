@@ -73,7 +73,7 @@ test('sandbox preload exposes the closed audio execute and cancel bridge', async
 	assert.deepEqual({ ...result, bytes: [...result.bytes], metadata: { ...result.metadata } }, {
 		...RESULT, bytes: [1, 2, 3], metadata: { ...RESULT.metadata },
 	});
-	assert.equal(Object.isFrozen(result), true);
+	assert.ok(Object.isFrozen(result));
 	assert.notEqual(calls[0][1].input, REQUEST.input);
 	assert.deepEqual(calls[0], ['soundscaper:v1:codecs:audio:execute', calls[0][1]]);
 	assert.equal(await bridge.v1.cancelDesktopAudioCodecOperation(REQUEST.requestId), true);

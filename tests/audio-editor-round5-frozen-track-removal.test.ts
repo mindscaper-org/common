@@ -28,7 +28,7 @@ for (const kind of ['headers', 'range'] as const) test(`ordinary ${kind} removal
 	const edited = executeSoundscaperProjectCommand(initial, prepared);
 	assert.equal(edited.undoStack.length, 1);
 	assert.equal(edited.present.clips.length, 0);
-	assert.equal(Object.hasOwn(edited.present.tracks[0], 'audioFreeze'), false);
+	assert.ok(!Object.hasOwn(edited.present.tracks[0], 'audioFreeze'));
 	assert.equal(edited.present.sources.some(source => source.id === 'voice-freeze'), false);
 	assert.deepEqual(edited.present.tracks[0].effects, before.tracks[0].effects);
 	assert.deepEqual(edited.present.mixer, before.mixer);

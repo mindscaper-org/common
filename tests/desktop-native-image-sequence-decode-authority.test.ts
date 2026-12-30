@@ -27,7 +27,7 @@ import type { NativeMediaHelperPoolJobRequest } from '../desktop/native-media-he
 import { createNativeMediaImageSequenceInventoryV25 } from '../src/common/editor/native-media-image-sequence-v25.ts';
 import { createNativeMediaImageSequenceSourcePackV25 } from '../src/common/editor/native-media-image-sequence-pack-v25.ts';
 import { resolveNativeMediaImageSequence } from '../src/common/editor/native-media-image-sequence.ts';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 const PROJECT_ID = 'sequence-project';
 const SOURCE_ID = 'sequence-source';
@@ -494,8 +494,7 @@ async function abortObserved(signal?: AbortSignal) {
 function opaque(value: number) { return value.toString(16).padStart(40, '0'); }
 
 function deferred<Value>() {
-	const { promise, resolve } = createTestDeferred<Value>();
-	return Object.freeze({ promise, resolve });
+	return Object.freeze(deferredResolution<Value>());
 }
 
 class Port extends EventEmitter implements HelperDataPlaneIoPort {

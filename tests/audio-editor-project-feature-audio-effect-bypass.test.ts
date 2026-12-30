@@ -99,10 +99,10 @@ test('declared unavailable first-party audio effects are bypassed only in a boun
 	assert.equal(projected.mixer.groups[0]?.effects[0]?.bypassed, true);
 	assert.strictEqual(projected.mixer.sends[0], input.mixer.sends[0]);
 	assert.equal(projected.master.effects[0]?.bypassed, true);
-	assert.equal(Object.isFrozen(result), true);
-	assert.equal(Object.isFrozen(result.metadata), true);
-	assert.equal(Object.isFrozen(result.metadata?.placeholders), true);
-	assert.equal(Object.isFrozen(result.metadata?.placeholders[0]), true);
+	assert.ok(Object.isFrozen(result));
+	assert.ok(Object.isFrozen(result.metadata));
+	assert.ok(Object.isFrozen(result.metadata?.placeholders));
+	assert.ok(Object.isFrozen(result.metadata?.placeholders[0]));
 });
 
 test('selected product schemas retain the inherited audio-effect playback projection', () => {

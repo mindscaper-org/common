@@ -44,7 +44,7 @@ test('video export V6 carries the timeline render description unchanged into its
 	assert.equal(clip.renderDescription.blendMode, 'multiply');
 	assert.equal(clip.renderDescription.compositingOrder, 7);
 	assert.strictEqual(filterClip.renderDescription, clip.renderDescription);
-	assert.equal(Object.isFrozen(clip.renderDescription), true);
+	assert.ok(Object.isFrozen(clip.renderDescription));
 	assert.deepEqual(JSON.parse(JSON.stringify(clip.renderDescription)), clip.renderDescription);
 });
 

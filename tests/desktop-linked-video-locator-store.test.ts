@@ -39,7 +39,7 @@ test('linked-video locators expose only bounded opaque snapshot metadata', async
 	assert.equal(locator.size, 17);
 	assert.equal(locator.mimeType, 'video/mp4');
 	assert.ok(!('path' in locator));
-	assert.equal(Object.isFrozen(locator), true);
+	assert.ok(Object.isFrozen(locator));
 
 	const loaded = await store.load(locator.locatorId, {
 		owner,
@@ -556,6 +556,5 @@ async function persistedLocator(
 }
 
 function deferred<Value>() {
-	const { promise, resolve: resolvePromise, reject: rejectPromise } = createTestDeferred<Value>();
-	return { promise, resolve: resolvePromise, reject: rejectPromise };
+	return createTestDeferred<Value>();
 }

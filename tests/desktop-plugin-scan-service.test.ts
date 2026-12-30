@@ -41,8 +41,8 @@ test('the discovery service cannot reach an execution surface at all', () => {
 		'./native-child-file-identity.ts',
 		'./plugin-scan-results.ts',
 	]);
-	assert.equal(/plugin-host/u.test(SERVICE_SOURCE), false, 'the scan service must not name the hosting job kind');
-	assert.equal(/binaryPath/u.test(SERVICE_SOURCE), false, 'the scan service must not name a plug-in binary path');
+	assert.ok(!/plugin-host/u.test(SERVICE_SOURCE), 'the scan service must not name the hosting job kind');
+	assert.ok(!/binaryPath/u.test(SERVICE_SOURCE), 'the scan service must not name a plug-in binary path');
 });
 
 test('a request shaped like a hosting request is refused, never reinterpreted', async () => {
@@ -210,7 +210,7 @@ test('the described scan a renderer receives carries no raw path anywhere', asyn
 	if (outcome.status !== 'described') throw new Error('unreachable');
 	assert.equal(JSON.stringify(outcome).includes('/home/scanner'), false,
 		'neither the root nor a binary path may reach the renderer');
-	assert.equal(Object.hasOwn(outcome.scan.entries[0], 'binaryPath'), false);
+	assert.ok(!Object.hasOwn(outcome.scan.entries[0], 'binaryPath'));
 	assert.equal(outcome.scan.entries[0].binarySha256, 'b'.repeat(64));
 });
 

@@ -64,7 +64,7 @@ test('project saves serialize queued snapshots and only publish the newest gener
 	timers.get(state.autosaveTimer)?.();
 	await service.drain();
 	assert.deepEqual(saved, [2]);
-	assert.equal(Object.hasOwn(saveOptions[0] ?? {}, 'protectedLinkedOriginalSourceReferences'), false);
+	assert.ok(!Object.hasOwn(saveOptions[0] ?? {}, 'protectedLinkedOriginalSourceReferences'));
 	assert.deepEqual(marked, [2]);
 	assert.deepEqual(published, ['saving', 'saving', 'saved']);
 	assert.equal(state.pendingSaveSnapshots.size, 0);
@@ -217,7 +217,7 @@ test('autosaves collect immutable deduplicated kindful roots when the queued wri
 		{ kind: 'video', sourceId: 'shared-root' },
 		{ kind: 'video', sourceId: 'write-root' },
 	]]);
-	assert.equal(Object.isFrozen(writtenRoots[0]), true);
+	assert.ok(Object.isFrozen(writtenRoots[0]));
 	assert.equal(writtenRoots[0]?.every(Object.isFrozen), true);
 	roots.push({ kind: 'audio', sourceId: 'later-root' });
 	assert.equal(writtenRoots[0]?.some(({ sourceId }) => sourceId === 'later-root'), false);

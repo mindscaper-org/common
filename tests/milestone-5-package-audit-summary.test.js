@@ -29,14 +29,14 @@ test('the package-audit summary covers every product target without release sema
 	assert.equal(summary.schemaVersion, 2);
 	assert.equal(summary.kind, 'milestone-5-package-audit-summary');
 	assert.deepEqual(summary.applicationVersions, APPLICATION_VERSIONS);
-	assert.equal(Object.hasOwn(summary, 'applicationVersion'), false);
+	assert.ok(!Object.hasOwn(summary, 'applicationVersion'));
 	assert.equal(summary.auditCount, 10);
 	assert.equal(summary.packageFilesRevalidated, false);
 	assert.equal(summary.passed, false);
 	assert.equal(summary.status, 'unverified');
 	assert.equal(summary.packageCount, 10);
 	for (const input of ['matrix', 'evidenceAuthenticated', 'evidenceSha256']) {
-		assert.equal(Object.hasOwn(summary, input), false);
+		assert.ok(!Object.hasOwn(summary, input));
 	}
 	assert.doesNotMatch(JSON.stringify(summary), /qualification|admission|readiness/iu);
 });

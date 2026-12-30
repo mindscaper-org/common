@@ -53,7 +53,7 @@ test('desktop file service chooses and materializes one pathless linked-video or
 	assert.equal(choice.file.name, 'selected.mp4');
 	assert.equal(choice.file.type, 'video/mp4');
 	assert.equal(await choice.file.text(), 'video body');
-	assert.equal(Object.isFrozen(choice), true);
+	assert.ok(Object.isFrozen(choice));
 	assert.deepEqual(calls, [
 		['choose'],
 		['load', { locatorId: LOCATOR_ID, expectedRevision: LOCATOR_REVISION, playback: false }],

@@ -227,7 +227,7 @@ test('the editor turns a source channel into an object, and takes it back', () =
 	assert.deepEqual(placed.objects?.[0]?.position, { azimuth: -45, elevation: 20, distance: 0.5 });
 
 	const removed = removeAdmEditorObject(placed, 'object-1');
-	assert.equal(Object.hasOwn(removed, 'objects'), false, 'the last object leaves no empty collection behind');
+	assert.ok(!Object.hasOwn(removed, 'objects'), 'the last object leaves no empty collection behind');
 	assert.deepEqual(removed, base);
 });
 

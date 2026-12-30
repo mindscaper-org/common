@@ -178,7 +178,7 @@ test('integer targets are hold-only and every candidate is context-normalized be
 		type: 'video-keyframes/set', clipId: 'video',
 		expectedKeyframes: model.keyframes, keyframes: next,
 	});
-	assert.equal(Object.isFrozen(command), true);
+	assert.ok(Object.isFrozen(command));
 	assert.throws(() => createVideoKeyframeCurve(model, {
 		target: { kind: 'composition', parameterId: 'opacity' },
 		start: { position: rational(0), value: 0 },

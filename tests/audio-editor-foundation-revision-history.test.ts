@@ -206,8 +206,8 @@ function assertFoundationSemantics(project: AudioEditorProjectCurrent): void {
 	assert.equal(audioClip.musicalExtent, 'beat');
 	assert.deepEqual(audioClip.musicalDurationBeats, { num: 7, den: 2 });
 	assert.deepEqual(audioClip.warpMap, WARP_MAP);
-	assert.equal(Object.hasOwn(audioClip, 'timelineStartFrame'), false);
-	assert.equal(Object.hasOwn(audioClip, 'durationFrames'), false);
+	assert.ok(!Object.hasOwn(audioClip, 'timelineStartFrame'));
+	assert.ok(!Object.hasOwn(audioClip, 'durationFrames'));
 	const audioRuntime = resolveRuntimeClipProjection(project, audioClip);
 	assert.deepEqual(
 		[
@@ -229,7 +229,7 @@ function assertFoundationSemantics(project: AudioEditorProjectCurrent): void {
 	assert.deepEqual(videoSource.timingDecision, {
 		mode: 'exact', rate: { num: 24_000, den: 1_001 }, backend: 'ffprobe',
 	});
-	assert.equal(Object.hasOwn(videoSource, 'frameCount'), false);
+	assert.ok(!Object.hasOwn(videoSource, 'frameCount'));
 	const timing = validateVideoTimingAssetBytes(videoSource.timingAsset, TIMING_PUBLICATION.bytes);
 	assert.deepEqual(timing.presentationTicks, [0n, 1_001n, 2_002n, 3_100n, 4_100n, 5_200n]);
 	assert.equal(timing.finalFrameDurationTicks, 1_000n);
@@ -251,7 +251,7 @@ function assertFoundationSemantics(project: AudioEditorProjectCurrent): void {
 		},
 	);
 	for (const field of ['timelineStartFrame', 'durationFrames', 'sourceStartFrame', 'sourceDurationFrames']) {
-		assert.equal(Object.hasOwn(videoClip, field), false);
+		assert.ok(!Object.hasOwn(videoClip, field));
 	}
 	const videoRuntime = resolveRuntimeClipProjection(project, videoClip);
 	assert.deepEqual(

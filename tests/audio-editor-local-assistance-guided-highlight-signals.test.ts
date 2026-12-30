@@ -41,8 +41,8 @@ test('guided highlights create deterministic bounded windows from exact forward 
 				shotStructure: 0, visualInterest: 0 },
 		],
 	});
-	assert.equal(Object.isFrozen(result.windows), true);
-	assert.equal(Object.isFrozen(result.sourceTimeAuthority), true);
+	assert.ok(Object.isFrozen(result.windows));
+	assert.ok(Object.isFrozen(result.sourceTimeAuthority));
 });
 
 test('guided highlight audio scores real dynamics against the exact video windows', async () => {

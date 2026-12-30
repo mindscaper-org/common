@@ -47,9 +47,9 @@ test('application menus and command search do not restore a removed shortcut', (
 	const searchCommand = createAudioEditorSearchEntries({ menus })
 		.find((entry) => entry.kind === 'command' && entry.commandId === 'file-new');
 
-	assert.equal(Object.hasOwn(menuCommand ?? {}, 'shortcut'), false);
-	assert.equal(Object.hasOwn(saveAs ?? {}, 'shortcut'), false);
-	assert.equal(Object.hasOwn(saveAup4 ?? {}, 'shortcut'), false);
+	assert.ok(!Object.hasOwn(menuCommand ?? {}, 'shortcut'));
+	assert.ok(!Object.hasOwn(saveAs ?? {}, 'shortcut'));
+	assert.ok(!Object.hasOwn(saveAup4 ?? {}, 'shortcut'));
 	assert.equal(searchCommand?.shortcut, null);
 });
 

@@ -167,7 +167,7 @@ test('inactive VFR sources remain mandatory and foundation timing authority cann
 
 	const { project, authority } = candidateVfrFixture();
 	const foundation = createFramescaperUnifiedRenderFoundation(project, authority);
-	assert.equal(Object.hasOwn(foundation, 'timingBySourceId'), false);
+	assert.ok(!Object.hasOwn(foundation, 'timingBySourceId'));
 	authority.timingViews.clear();
 	assert.equal(finalizeFramescaperUnifiedRenderPlan(foundation, 9, []).version, 9);
 	assert.throws(

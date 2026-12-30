@@ -130,8 +130,8 @@ test('nightly diagnostics report threshold results without promotion state', () 
 	assert.equal(diagnostics.summary.workloads[0].status, 'passed');
 	assert.equal(diagnostics.summary.workloads[0].evaluation.passed, true);
 	assert.deepEqual(diagnostics.summary.workloads[0].evaluation.failures, []);
-	assert.equal(Object.hasOwn(diagnostics, 'qualification'), false);
-	assert.equal(Object.hasOwn(diagnostics.summary, 'qualificationEvidencePublished'), false);
+	assert.ok(!Object.hasOwn(diagnostics, 'qualification'));
+	assert.ok(!Object.hasOwn(diagnostics.summary, 'qualificationEvidencePublished'));
 });
 
 test('metric diagnostics record partial observations and fail closed', () => {

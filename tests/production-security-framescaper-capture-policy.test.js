@@ -140,7 +140,7 @@ test('Framescaper capability and quality inventories retain capture activation a
 		'capture.audioDropoutFrames', 'capture.deviceTeardownP95Ms',
 		'capture.unrecoverableDurableFragments', 'capture.unauthorizedDeviceOpens',
 	]);
-	assert.equal(Object.hasOwn(quality, 'environments'), false);
+	assert.ok(!Object.hasOwn(quality, 'environments'));
 });
 
 async function json(path) {

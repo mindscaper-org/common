@@ -113,8 +113,8 @@ test('source timing view output is frozen and rejects ordinary Map mutation', ()
 	const views = resolveVideoSourceTimingViews(project(source));
 	const view = views.get(source.id);
 
-	assert.equal(Object.isFrozen(views), true);
-	assert.equal(Object.isFrozen(view), true);
+	assert.ok(Object.isFrozen(views));
+	assert.ok(Object.isFrozen(view));
 	assert.equal(view?.kind === 'cfr' && Object.isFrozen(view.rate), true);
 	assert.throws(() => (views as Map<string, unknown>).set('intruder', Object.freeze({})), /immutable/iu);
 	assert.throws(() => (views as Map<string, unknown>).delete(source.id), /immutable/iu);

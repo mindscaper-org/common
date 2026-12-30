@@ -381,7 +381,7 @@ test('pool changes publish a fully reconciled snapshot and preserve disconnected
 
 	fixture.service.handleRecordingPoolChange(snapshot);
 
-	assert.equal(Object.isFrozen(fixture.state.recordingPoolSources), true);
+	assert.ok(Object.isFrozen(fixture.state.recordingPoolSources));
 	assert.deepEqual(fixture.state.recordingPoolSources, snapshot);
 	assert.deepEqual(fixture.state.recordingRouteHealth, {
 		available: 'open',

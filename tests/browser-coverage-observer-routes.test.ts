@@ -19,7 +19,7 @@ test('observer admission has exactly eight owning specs and nine fixed private p
 		const paths = browserCoverageObserverPaths(`lightscaper-develop-gpu-${family}-current.spec.js`);
 		assert.deepEqual(paths, [`/__lightscaper_develop_gpu_${family}_current.js`,
 			...family === 'preview' ? ['/__lightscaper_gpu_mask_preview_broker_current.js'] : []]);
-		assert.equal(Object.isFrozen(paths), true);
+		assert.ok(Object.isFrozen(paths));
 	}
 	assert.equal(createBrowserCoverageObserverRoutes({ testFile: '/other.spec.js', origin: ORIGIN }), null);
 });

@@ -37,7 +37,7 @@ test('the three sanitized WAV paths zero nonfinite samples while desktop streami
 	const raw = new DataView(preserved.buffer);
 	for (let frame = 0; frame < 3; frame += 1) {
 		assert.equal(safe.getFloat32(frame * 4, true), 0);
-		assert.equal(Number.isFinite(raw.getFloat32(frame * 4, true)), false);
+		assert.ok(!Number.isFinite(raw.getFloat32(frame * 4, true)));
 	}
 });
 
@@ -90,7 +90,7 @@ test('aligned little-endian PCM interleaving avoids per-sample byte-view writes'
 		Float32Array.of(Number.POSITIVE_INFINITY, -0.25, 1),
 	], { destinationFrameOffset: 1, frameCount: 1, nonFinite: 'zero' });
 	assert.equal(writes.mock.callCount(), 0);
-	assert.equal(Object.is(new DataView(backing.buffer).getFloat32(12, true), -0), true);
+	assert.ok(Object.is(new DataView(backing.buffer).getFloat32(12, true), -0));
 	assert.equal(new DataView(backing.buffer).getFloat32(16, true), 0);
 	assert.deepEqual([...backing.subarray(0, 12)], new Array(12).fill(0x7f));
 	assert.deepEqual([...backing.subarray(20)], new Array(9).fill(0x7f));
@@ -103,7 +103,7 @@ test('unaligned PCM destinations preserve sample values and byte guards', () => 
 			Float32Array.of(-0, Number.NaN, Number.NEGATIVE_INFINITY),
 		], { destinationFrameOffset: 1, nonFinite });
 		const view = new DataView(backing.buffer);
-		assert.equal(Object.is(view.getFloat32(5, true), -0), true);
+		assert.ok(Object.is(view.getFloat32(5, true), -0));
 		assert.equal(Number.isNaN(view.getFloat32(9, true)), nonFinite === 'preserve');
 		assert.equal(view.getFloat32(13, true), nonFinite === 'preserve' ? Number.NEGATIVE_INFINITY : 0);
 		assert.deepEqual([...backing.subarray(0, 5)], new Array(5).fill(0x7f));

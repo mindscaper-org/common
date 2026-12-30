@@ -81,7 +81,7 @@ test('Survey replaces its focused thumbnail and caps registration without changi
 		maximumThumbnailBytes: 64 * MIB, maximumFitScreenBytes: 16 * MIB });
 	assert.deepEqual(PIXEL_SURVEY_PRESENTATION_LIMITS_V1, { maximumThumbnailTargets: 63, maximumFitScreenTargets: 1,
 		maximumThumbnailBytes: 63 * MIB, maximumFitScreenBytes: 16 * MIB, maximumBackingBytes: 79 * MIB });
-	assert.equal(Object.isFrozen(PIXEL_SURVEY_PRESENTATION_LIMITS_V1), true);
+	assert.ok(Object.isFrozen(PIXEL_SURVEY_PRESENTATION_LIMITS_V1));
 	await presentation.close();
 });
 

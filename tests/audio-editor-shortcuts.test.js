@@ -254,14 +254,14 @@ test('pre-profile preferences receive imported defaults without replacing custom
 	const loaded = loadAudioEditorPreferencesV1(saved).preferences;
 	assert.equal(loaded.shortcutDefaultsVersion, AUDIO_EDITOR_SHORTCUT_DEFAULTS_VERSION);
 	assert.deepEqual(loaded.shortcuts['file-new'], ['Ctrl+N']);
-	assert.equal(Object.hasOwn(loaded.shortcuts, 'file-open'), false);
+	assert.ok(!Object.hasOwn(loaded.shortcuts, 'file-open'));
 	assert.deepEqual(loaded.shortcuts['project-import'], ['Ctrl+Shift+I']);
 	assert.deepEqual(loaded.shortcuts['file-save'], ['Alt+S']);
-	assert.equal(Object.hasOwn(loaded.shortcuts, 'file-save-as'), false);
+	assert.ok(!Object.hasOwn(loaded.shortcuts, 'file-save-as'));
 	assert.deepEqual(loaded.shortcuts['zoom-to-fit-project'], ['Ctrl+F']);
 	assert.deepEqual(loaded.shortcuts['zoom-in'], ['Ctrl+=']);
 	assert.deepEqual(loaded.shortcuts.insert, ['Shift+V']);
-	assert.equal(Object.hasOwn(loaded.shortcuts, 'action://trackedit/paste-insert'), false);
+	assert.ok(!Object.hasOwn(loaded.shortcuts, 'action://trackedit/paste-insert'));
 	assert.deepEqual(loaded.shortcuts.split, ['Ctrl+I']);
 	assert.deepEqual(loaded.shortcuts['split-tool'], ['C']);
 	assert.deepEqual(loaded.shortcuts['action://playback/play'], ['P']);
@@ -294,7 +294,7 @@ test('the profile marker keeps current explicit removals removed on later loads'
 	delete saved.shortcuts['action://delete'];
 
 	const loaded = loadAudioEditorPreferencesV1(saved).preferences;
-	assert.equal(Object.hasOwn(loaded.shortcuts, 'action://delete'), false);
+	assert.ok(!Object.hasOwn(loaded.shortcuts, 'action://delete'));
 	assert.deepEqual(loadAudioEditorPreferencesV1(loaded).preferences, loaded);
 });
 

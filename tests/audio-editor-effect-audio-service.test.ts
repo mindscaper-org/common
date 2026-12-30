@@ -37,7 +37,7 @@ test('dry rendering isolates the selected track, rack, mixer state, and clips', 
 	assert.deepEqual(snapshot.tracks[0]?.effects, []);
 	assert.equal(snapshot.tracks[0]?.gain, 1);
 	assert.deepEqual(snapshot.master.effects.map(({ id }) => id), ['master']);
-	assert.equal(Object.hasOwn(snapshot.mixer, 'routes'), false);
+	assert.ok(!Object.hasOwn(snapshot.mixer, 'routes'));
 	assert.deepEqual((snapshot.mixer as { groups: unknown[] }).groups, []);
 	assert.deepEqual((snapshot.mixer as { sends: unknown[] }).sends, []);
 });
@@ -148,7 +148,7 @@ test('V21 dry rendering reaches the exact graph compiler without fabricating leg
 	assert.equal(persisted.length, 1);
 	assert.deepEqual(project, canonical);
 	assert.deepEqual(snapshot.tracks.map(({ id }) => id), ['track-a']);
-	assert.equal(Object.hasOwn(snapshot.tracks[0], 'envelope'), false);
+	assert.ok(!Object.hasOwn(snapshot.tracks[0], 'envelope'));
 	assert.deepEqual((snapshot as Readonly<Record<string, unknown>>).automationLanes, []);
 	assert.deepEqual(snapshot.mixer, {
 		schemaVersion: 1,
@@ -277,7 +277,7 @@ test('Framescaper baseline linked-audio dry rendering preserves shared productio
 
 	const snapshot = harness.snapshots[0];
 	assert.deepEqual([snapshot.schemaFamily, snapshot.schemaVersion], ['framescaper', 1]);
-	assert.equal(Object.hasOwn(snapshot.mixer, 'routes'), false);
+	assert.ok(!Object.hasOwn(snapshot.mixer, 'routes'));
 	assert.deepEqual(project, canonical);
 });
 
@@ -310,8 +310,8 @@ test('V21 rack-prefix rendering reaches the exact graph compiler without legacy 
 	assert.doesNotThrow(() => projectGraphLatencyFramesV21(snapshot, { includeMaster: false }));
 	assert.deepEqual(snapshot.tracks.map(({ id }) => id), ['track-a']);
 	assert.deepEqual(snapshot.tracks[0]?.effects?.map(({ id }) => id), ['before']);
-	assert.equal(Object.hasOwn(snapshot.tracks[0], 'envelope'), false);
-	assert.equal(Object.hasOwn(snapshot.mixer, 'routes'), false);
+	assert.ok(!Object.hasOwn(snapshot.tracks[0], 'envelope'));
+	assert.ok(!Object.hasOwn(snapshot.mixer, 'routes'));
 	assert.deepEqual(project, canonical);
 });
 

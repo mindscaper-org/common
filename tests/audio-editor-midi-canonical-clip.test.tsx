@@ -78,8 +78,8 @@ async function mount(placement: Placement) {
 	const track = withMidiTrackData(createAudioTrack({ id: 'track', clipIds: [clip.id], locked: false }), { version: 1, instrument: 'sine' });
 	const admitted = createCurrentAudioEditorProject({ id: 'canonical-midi', sampleRate: 48_000, tempoMap, sources: [source], clips: [clip], tracks: [track] });
 	const project = { ...admitted, sources: [source], clips: [clip], tracks: [track] };
-	if (placement !== 'sample' && placement !== 'looped') assert.equal(Object.hasOwn(project.clips[0], 'timelineStartFrame'), false, 'fixture must retain canonical musical authority');
-	if (placement !== 'sample' && placement !== 'looped' && placement !== 'fixed samples') assert.equal(Object.hasOwn(project.clips[0], 'durationFrames'), false);
+	if (placement !== 'sample' && placement !== 'looped') assert.ok(!Object.hasOwn(project.clips[0], 'timelineStartFrame'), 'fixture must retain canonical musical authority');
+	if (placement !== 'sample' && placement !== 'looped' && placement !== 'fixed samples') assert.ok(!Object.hasOwn(project.clips[0], 'durationFrames'));
 	const requests: Resize[] = [], added: MidiNote[] = [];
 	const noop = () => undefined, telemetry = { positionFrame: 60_000 };
 	const controller = { subscribeTelemetry: () => noop, getTelemetrySnapshot: () => telemetry, actions: { midi: {

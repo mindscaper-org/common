@@ -25,8 +25,8 @@ test('linked video repository creates and reads a defensive pathless binding', a
 	const created = await repository.putIfCurrent(input, null);
 
 	assert.ok(created);
-	assert.equal(Object.isFrozen(created), true);
-	assert.equal(Object.isFrozen(created.sourceShape), true);
+	assert.ok(Object.isFrozen(created));
+	assert.ok(Object.isFrozen(created.sourceShape));
 	assert.equal(created.bindingToken, 'binding_token_00000001');
 	assert.equal(created.boundAt, NOW);
 	assert.deepEqual(await repository.get(input.projectId, input.sourceId), created);
@@ -173,7 +173,7 @@ for (const backend of ['memory', 'indexeddb'] as const) {
 			locatorId: 'locator_0000000000000002',
 			locatorRevision: 'snapshot_0000000000000002',
 		}]);
-		assert.equal(Object.isFrozen(references), true);
+		assert.ok(Object.isFrozen(references));
 		assert.equal(references.every(Object.isFrozen), true);
 		if (indexedDB) {
 			const stored = indexedDB.records(databaseName, LINKED_VIDEO_ORIGINAL_STORE_NAME)[0];
@@ -265,7 +265,7 @@ test('durable reconciliation removes unreachable bindings while preserving live 
 		locatorId: 'locator_0000000000000002',
 		locatorRevision: 'snapshot_0000000000000002',
 	}]);
-	assert.equal(Object.isFrozen(references), true);
+	assert.ok(Object.isFrozen(references));
 	assert.equal(await repository.get('project-linked-video-copy', 'source-linked-video-copy'), null);
 	assert.ok(await repository.get('project-linked-video', 'source-linked-video'));
 	assert.ok(await repository.get('project-linked-video-second', 'source-linked-video-second'));

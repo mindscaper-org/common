@@ -387,7 +387,7 @@ test('a held nonempty VP9 header cannot add a profile to an omitted legacy reque
 	Object.defineProperty(request, 'rgbaColorSpace', { enumerable: true, value: 'srgb' });
 	release.resolve();
 	await pending;
-	assert.equal(Object.hasOwn(harness.frameInits[0], 'colorSpace'), false);
+	assert.ok(!Object.hasOwn(harness.frameInits[0], 'colorSpace'));
 });
 
 test('a held nonempty VP9 header cannot invoke a post-capture profile getter', async () => {

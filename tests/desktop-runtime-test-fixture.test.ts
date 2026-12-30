@@ -62,8 +62,8 @@ test('one fresh compile supplies independent runtime copies to multiple tests', 
 	assert.equal(compilations, 1);
 	assert.deepEqual(first.files, ['runtime.js']);
 	assert.deepEqual(second.files, ['runtime.js']);
-	assert.equal(Object.isFrozen(first), true);
-	assert.equal(Object.isFrozen(first.files), true);
+	assert.ok(Object.isFrozen(first));
+	assert.ok(Object.isFrozen(first.files));
 	await writeFile(join(firstRoot, 'runtime.js'), 'changed by one test');
 	assert.equal(await readFile(join(secondRoot, 'runtime.js'), 'utf8'), 'export const value = 1;');
 	assert.equal(await readFile(join(fixtureRoot, 'runtime/runtime.js'), 'utf8'), 'export const value = 1;');

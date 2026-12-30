@@ -80,7 +80,7 @@ test('the layout rides a preset and the dialog request only once it leaves prese
 	};
 
 	assert.deepEqual(presetSettingsFromDialog(dialog, 'video'), {});
-	assert.equal(Object.hasOwn(createExportDialogRequest(dialog, { metadata: {} }), 'audioLayout'), false);
+	assert.ok(!Object.hasOwn(createExportDialogRequest(dialog, { metadata: {} }), 'audioLayout'));
 	assert.deepEqual(presetSettingsFromDialog({ ...dialog, videoAudioLayout: 'mono' }, 'video'), {
 		audioLayout: 'mono',
 	});

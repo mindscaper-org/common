@@ -20,8 +20,8 @@ const MEDIA_B_DIGEST = 'cd'.repeat(32);
 
 test('a durable lane envelope owns the exact cycle plan, stages, and target project publication', () => {
 	const envelope = stagedEnvelope();
-	assert.equal(Object.isFrozen(envelope), true);
-	assert.equal(Object.isFrozen(envelope.entries), true);
+	assert.ok(Object.isFrozen(envelope));
+	assert.ok(Object.isFrozen(envelope.entries));
 	assert.equal(envelope.state, 'staged');
 	assert.deepEqual(envelope.captureRequest.captureSpans, [
 		{ startSample: 100, endSample: 160 },

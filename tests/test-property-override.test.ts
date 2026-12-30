@@ -20,6 +20,6 @@ test('restoring an absent own property exposes the inherited property again', ()
 	const target = Object.create({ value: 'inherited' }) as { value: string };
 	Object.defineProperty(target, 'value', { configurable: true, value: 'temporary' });
 	restoreTestProperty(target, 'value', undefined);
-	assert.equal(Object.hasOwn(target, 'value'), false);
+	assert.ok(!Object.hasOwn(target, 'value'));
 	assert.equal(target.value, 'inherited');
 });

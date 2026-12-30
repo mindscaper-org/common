@@ -284,7 +284,7 @@ test('browser audio runtime refuses custom FFmpeg and omits unrelated video capa
 		'runVideoKeyframeEncoderOperation',
 		'runProxyMediaOperation',
 	] as const) {
-		assert.equal(Object.hasOwn(runtime, operation), false, `${operation} must not advertise a missing capability`);
+		assert.ok(!Object.hasOwn(runtime, operation), `${operation} must not advertise a missing capability`);
 	}
 	assert.equal(typeof runtime.runTrimMediaOperation, 'function');
 });

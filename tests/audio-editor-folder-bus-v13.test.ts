@@ -81,7 +81,7 @@ test('only a top-level folder holding audio owns a bus, and nested audio routes 
 	assert.equal(routes.kick.groupId, 'band');
 	assert.equal(routes.bass.groupId, 'band');
 	assert.equal(routes.vocals?.groupId ?? null, null);
-	assert.equal(Object.hasOwn(routes, 'plate'), false);
+	assert.ok(!Object.hasOwn(routes, 'plate'));
 });
 
 test('a video-only top-level folder owns no bus and authors no route', () => {

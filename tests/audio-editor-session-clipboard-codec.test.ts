@@ -140,7 +140,7 @@ test('session clipboard normalization orders referenced sources, prunes extras, 
 	assert.equal(normalized.originProjectId, ' project-with-preserved-spacing ');
 	assert.deepEqual(normalized.sources, [sourceA, sourceZ]);
 	assert.notEqual(normalized.sources[0], sourceA);
-	assert.equal(Object.hasOwn(normalized, 'ignoredOuterField'), false);
+	assert.ok(!Object.hasOwn(normalized, 'ignoredOuterField'));
 
 	assert.throws(
 		() => normalizeAudioEditorSessionClipboard({

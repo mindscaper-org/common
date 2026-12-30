@@ -34,7 +34,7 @@ test('visual presentations own one admitted grade and processor/mask references'
 		maskMatteIds: ['mask-1'],
 	});
 	assert.equal(presentation.grade?.exposureStops, 0.5);
-	assert.equal(Object.isFrozen(presentation.maskMatteIds), true);
+	assert.ok(Object.isFrozen(presentation.maskMatteIds));
 	assert.throws(() => normalizeVideoVisualPresentationV1({
 		...presentation,
 		blendMode: 'native-plugin-blend',

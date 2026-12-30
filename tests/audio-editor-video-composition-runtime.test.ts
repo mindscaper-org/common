@@ -54,9 +54,9 @@ test('composition edits target timeline and Project Bin clips without sharing mu
 		assert.notStrictEqual(target.videoComposition, edit.composition);
 		assert.notStrictEqual(target.videoComposition.crop, edit.composition.crop);
 		assert.notStrictEqual(target.videoComposition.transform, edit.composition.transform);
-		assert.equal(Object.isFrozen(target.videoComposition), true);
-		assert.equal(Object.isFrozen(target.videoComposition.crop), true);
-		assert.equal(Object.isFrozen(target.videoComposition.transform), true);
+		assert.ok(Object.isFrozen(target.videoComposition));
+		assert.ok(Object.isFrozen(target.videoComposition.crop));
+		assert.ok(Object.isFrozen(target.videoComposition.transform));
 		assert.strictEqual(target.videoKeyframes, keyframesBefore);
 		assert.equal(target.sourceId, `source-${target.id}`);
 		assert.equal(target.sequenceStartFrame, 12);

@@ -15,7 +15,7 @@ test('preload exposes a frozen pathless linked-video chooser result', async () =
 	const result = await fixture.bridge.chooseLinkedVideoOriginal();
 
 	assert.deepEqual({ ...result }, locator());
-	assert.equal(Object.isFrozen(result), true);
+	assert.ok(Object.isFrozen(result));
 	assert.ok(!('path' in result));
 	assert.deepEqual(fixture.invocations, [[
 		'soundscaper:v1:linked-video:choose', undefined,
@@ -39,8 +39,8 @@ test('preload validates linked-video load requests and sanitizes materialized de
 		locatorRevision: LOCATOR_REVISION,
 		descriptor: readDescriptor(),
 	});
-	assert.equal(Object.isFrozen(result), true);
-	assert.equal(Object.isFrozen(result.descriptor), true);
+	assert.ok(Object.isFrozen(result));
+	assert.ok(Object.isFrozen(result.descriptor));
 	assert.ok(!('path' in result));
 	assert.ok(!('path' in result.descriptor));
 	assert.deepEqual([fixture.invocations[0][0], { ...fixture.invocations[0][1] }], [
@@ -198,8 +198,8 @@ test('preload validates and freezes the complete linked-video startup inventory'
 	]), [[
 		'soundscaper:v1:linked-video:reconcile', references,
 	]]);
-	assert.equal(Object.isFrozen(fixture.invocations[0][1]), true);
-	assert.equal(Object.isFrozen(fixture.invocations[0][1][0]), true);
+	assert.ok(Object.isFrozen(fixture.invocations[0][1]));
+	assert.ok(Object.isFrozen(fixture.invocations[0][1][0]));
 	for (const value of [
 		[{ ...references[0], path: '/private/selected.mp4' }],
 		[references[0], references[0]],

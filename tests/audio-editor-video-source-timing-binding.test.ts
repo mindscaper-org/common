@@ -32,10 +32,10 @@ test('binds one immutable CFR authority and evaluates exact NTSC-shaped position
 	const readsAfterBind = source.reads() + view.reads();
 
 	assert.deepEqual(timing, { sourceId: 'cfr-source', frameCount: 100, kind: 'cfr' });
-	assert.equal(Object.isFrozen(timing), true);
+	assert.ok(Object.isFrozen(timing));
 	assert.deepEqual(videoSourceFrameTime(timing, position(30_000n, 1_001n)), exact(1n));
 	assert.deepEqual(videoSourceFrameTime(timing, position(1n, 2n)), exact(1_001n, 60_000n));
-	assert.equal(Object.isFrozen(videoSourceFrameTime(timing, position(1n, 2n))), true);
+	assert.ok(Object.isFrozen(videoSourceFrameTime(timing, position(1n, 2n))));
 
 	(viewTarget as { rate: { num: number; den: number }; frameCount: number }).rate.num = 1;
 	(viewTarget as { frameCount: number }).frameCount = 1;

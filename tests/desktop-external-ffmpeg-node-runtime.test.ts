@@ -98,7 +98,7 @@ test('candidate discovery isolates manual choices and otherwise retains automati
 		{ id: 'package-manager-1', source: 'package-manager', ffmpegPath: '/home/linuxbrew/.linuxbrew/bin/ffmpeg' },
 		{ id: 'system-path-1', source: 'system-path', ffmpegPath: '/usr/bin/ffmpeg' },
 	]);
-	assert.equal(Object.isFrozen(candidates), true);
+	assert.ok(Object.isFrozen(candidates));
 });
 
 test('the Node runner launches exact argv without a shell or stdin', async () => {
@@ -175,7 +175,7 @@ test('probe evidence binds the exact executable pair and capabilities', async ()
 		digest: '266381af0961177e20922326f8f009b99661dccb62c1b44152564a646f816632',
 		probedAtEpochMs: 1_787_605_200_000,
 	});
-	assert.equal(Object.isFrozen(evidence.identity), true);
+	assert.ok(Object.isFrozen(evidence.identity));
 });
 
 function request(): ExternalFfmpegProcessRequest {

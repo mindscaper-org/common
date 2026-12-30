@@ -24,14 +24,14 @@ test('linked original bindings normalize closed discriminated audio and video de
 	const normalizedAudio = normalizeLinkedOriginalBinding(audio);
 	assert.deepEqual(normalizedAudio, audio);
 	assert.equal(normalizedAudio.kind, 'audio');
-	assert.equal(Object.isFrozen(normalizedAudio), true);
-	assert.equal(Object.isFrozen(normalizedAudio.sourceShape), true);
+	assert.ok(Object.isFrozen(normalizedAudio));
+	assert.ok(Object.isFrozen(normalizedAudio.sourceShape));
 
 	const video = binding();
 	const normalizedVideo = normalizeLinkedOriginalBinding(video);
 	assert.deepEqual(normalizedVideo, video);
 	assert.equal(normalizedVideo.kind, 'video');
-	assert.equal(Object.isFrozen(normalizedVideo.sourceShape), true);
+	assert.ok(Object.isFrozen(normalizedVideo.sourceShape));
 });
 
 test('linked original binding reads schema-v1 rows as discriminated video without mutating them', () => {
@@ -43,7 +43,7 @@ test('linked original binding reads schema-v1 rows as discriminated video withou
 		schemaVersion: LINKED_ORIGINAL_BINDING_SCHEMA_VERSION,
 		kind: 'video',
 	});
-	assert.equal(Object.hasOwn(legacy, 'kind'), false);
+	assert.ok(!Object.hasOwn(legacy, 'kind'));
 	assert.equal(legacy.schemaVersion, 1);
 });
 

@@ -51,7 +51,7 @@ test('direct-AIFF completed geometry is one exact integer FORM contract', () => 
 			byteLength: 202_752_054,
 		},
 	});
-	assert.equal(Object.isFrozen(DESKTOP_DIRECT_AIFF_SMOKE_FIXTURE.output), true);
+	assert.ok(Object.isFrozen(DESKTOP_DIRECT_AIFF_SMOKE_FIXTURE.output));
 });
 
 test('AIFF verification rechecks mutation metadata and the completed path identity', async () => {
@@ -128,8 +128,8 @@ test('completed AIFF verification is stable across one-byte and odd streaming re
 	assert.equal(odd.maximumReadChunkBytes, 7);
 	assert.equal(oneByte.byteLength, aiff.byteLength);
 	assert.equal(oneByte.sha256, fixtureSha256(aiff));
-	assert.equal(Object.isFrozen(oneByte.aiff), true);
-	assert.equal(Object.isFrozen(oneByte.signal), true);
+	assert.ok(Object.isFrozen(oneByte.aiff));
+	assert.ok(Object.isFrozen(oneByte.signal));
 
 	await t.test('regular non-symbolic output is required', async (subtest) => {
 		const link = join(root, 'linked.aiff');

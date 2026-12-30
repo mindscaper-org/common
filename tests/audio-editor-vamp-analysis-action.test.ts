@@ -82,7 +82,7 @@ test('desktop Vamp action maps the pathless native catalog to the strict rendere
 	assert.ok(action);
 	const listed = await action.list();
 	assert.deepEqual(listed, rawCatalog().map(({ configuration: _configuration, ...row }) => row));
-	assert.equal(Object.hasOwn(listed[0], 'configuration'), false);
+	assert.ok(!Object.hasOwn(listed[0], 'configuration'));
 });
 
 test('desktop Vamp action renders and streams the exact selected range then returns one output', async () => {

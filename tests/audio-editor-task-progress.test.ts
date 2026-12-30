@@ -47,7 +47,7 @@ test('task progress supports indeterminate work and publishes immutable snapshot
 	const coordinator = createEditorTaskProgressCoordinator({ onChange: (progress) => published.push(progress) });
 	const task = coordinator.begin('effect', 'Processing');
 	assert.equal(coordinator.getSnapshot()?.value, null);
-	assert.equal(Object.isFrozen(coordinator.getSnapshot()), true);
+	assert.ok(Object.isFrozen(coordinator.getSnapshot()));
 	task.update(0.25);
 	assert.equal(coordinator.getSnapshot()?.value, 0.25);
 	task.setIndeterminate('Saving');

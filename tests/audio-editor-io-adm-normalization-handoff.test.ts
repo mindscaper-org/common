@@ -21,7 +21,7 @@ for (const desktop of [false, true]) test(`BW64 passthrough clears its now-disab
 
 test('BW64 request construction independently excludes a stale passthrough loudness target', () => {
 	const request = createExportDialogRequest(settings());
-	assert.equal(Object.hasOwn(request, 'loudnessNormalization'), false);
+	assert.ok(!Object.hasOwn(request, 'loudnessNormalization'));
 	assert.deepEqual(request.adm, { mode: 'passthrough' });
 });
 
@@ -34,7 +34,7 @@ for (const [format, mode] of [['wav', 'passthrough'], ['bw64', 'authored']] as c
 test('split delivery still clears hidden normalization and the plan still refuses an explicit passthrough target', () => {
 	const original = { ...settings('wav', 'authored'), mode: 'stems' };
 	assert.equal(normalizeExportDialogAudioSettings(original, false).loudnessNormalization, '');
-	assert.equal(Object.hasOwn(createExportDialogRequest(original), 'loudnessNormalization'), false);
+	assert.ok(!Object.hasOwn(createExportDialogRequest(original), 'loudnessNormalization'));
 	assert.throws(() => resolveExportLoudnessNormalization({ loudnessNormalization: 'ebu-r128' }, {
 		mode: 'mix', admMetadata: { mode: 'passthrough' }, renderStrategy: 'offline',
 	}), /cannot be loudness-normalized/u);

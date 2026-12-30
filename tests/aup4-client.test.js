@@ -99,7 +99,7 @@ test('AUP4 client sends a selected desktop descriptor instead of cloning an empt
 		const opening = client.openFile('large', file);
 		const message = worker.messages.at(-1);
 		assert.deepEqual(message.args.desktopRange, descriptor);
-		assert.equal(Object.hasOwn(message.args, 'file'), false);
+		assert.ok(!Object.hasOwn(message.args, 'file'));
 		worker.emit({ id: message.id, result: { projectId: 'large' } });
 		assert.deepEqual(await opening, { projectId: 'large' });
 	} finally { client.dispose(); }

@@ -56,7 +56,7 @@ test('frame source maps output indices exactly and evaluates shared keyed state 
 	};
 	assert.ok(Math.abs(keyed.clips[0].opacity - (5 / 12)) < 1e-12);
 	assert.equal(keyed.clips[0].opacity, keyed.clips[0].renderDescription.opacityStart);
-	assert.equal(Object.isFrozen(middle), true);
+	assert.ok(Object.isFrozen(middle));
 	assert.throws(() => source.frame(3), /outside the range/u);
 });
 
@@ -194,8 +194,8 @@ test('encoder execution uses one authenticated workload-geometry frame wrapper',
 	});
 	assert.deepEqual(execution.canvas, { width: 4, height: 2, frameRate: { num: 10, den: 1 } });
 	assert.deepEqual(execution.frame(0), source.frame(0));
-	assert.equal(Object.isFrozen(execution), true);
-	assert.equal(Object.isFrozen(execution.canvas), true);
+	assert.ok(Object.isFrozen(execution));
+	assert.ok(Object.isFrozen(execution.canvas));
 });
 
 test('frame source owns an immutable project snapshot', () => {

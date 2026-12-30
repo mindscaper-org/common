@@ -45,7 +45,7 @@ for (const backend of ['memory', 'indexeddb'] as const) {
 			[reachable, unbound],
 		);
 
-		assert.equal(Object.isFrozen(aliases), true);
+		assert.ok(Object.isFrozen(aliases));
 		assert.equal(aliases.length, 1);
 		assert.deepEqual(sharedBindingFields(aliases[0]), sharedBindingFields(original));
 		assert.equal(aliases[0].projectId, DESTINATION_PROJECT_ID);

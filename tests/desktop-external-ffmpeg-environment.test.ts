@@ -16,7 +16,7 @@ test('one external FFmpeg environment authority admits only bounded Windows root
 		HOME: '/private/home',
 	});
 	assert.deepEqual(environment, { SystemRoot: 'C:\\Windows', WINDIR: 'D:\\Windows' });
-	assert.equal(Object.isFrozen(environment), true);
+	assert.ok(Object.isFrozen(environment));
 
 	assert.deepEqual(curatedExternalFfmpegEnvironment({
 		SystemRoot: `C:${'x'.repeat(32_768)}`,
@@ -42,5 +42,5 @@ test('one private external FFmpeg environment authority isolates every writable 
 		TMPDIR: '/private/ffmpeg-job',
 		USERPROFILE: '/private/ffmpeg-job',
 	});
-	assert.equal(Object.isFrozen(environment), true);
+	assert.ok(Object.isFrozen(environment));
 });

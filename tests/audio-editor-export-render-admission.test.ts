@@ -38,8 +38,8 @@ test('export strategy admission exposes exact central offline output geometry', 
 		MAXIMUM_OFFLINE_RENDER_OUTPUT_USEFUL_BINARY_BYTES,
 	);
 	assert.equal(result.outputAdmission?.peakUsefulBinaryWorkingSet.bytes, 960);
-	assert.equal(Object.isFrozen(result), true);
-	assert.equal(Object.isFrozen(result.geometry), true);
+	assert.ok(Object.isFrozen(result));
+	assert.ok(Object.isFrozen(result.geometry));
 });
 
 test('export strategy admission charges pre-roll and graph-latency crop coexistence', () => {
@@ -208,7 +208,7 @@ test('export strategy admission chooses realtime at one past the central ceiling
 		captureOffsetFrames: 0,
 		requestedFrames: 33_554_433,
 	});
-	assert.equal(Object.isFrozen(onePast), true);
+	assert.ok(Object.isFrozen(onePast));
 });
 
 test('export strategy admission pins the cropped exact and one-past boundaries', () => {

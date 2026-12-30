@@ -127,12 +127,12 @@ test('V12 folder projection derives immutable DFS ancestry, depth, and collapse-
 	assert.equal(states.get('tail')?.rowHidden, false);
 	assert.equal(projection.structuralSoloActive, false);
 
-	assert.equal(Object.isFrozen(projection), true);
-	assert.equal(Object.isFrozen(projection.sequences), true);
-	assert.equal(Object.isFrozen(projection.sequences[0]), true);
-	assert.equal(Object.isFrozen(projection.sequences[0]?.nodes), true);
-	assert.equal(Object.isFrozen(states.get('nested')), true);
-	assert.equal(Object.isFrozen(states.get('nested')?.ancestorFolderIds), true);
+	assert.ok(Object.isFrozen(projection));
+	assert.ok(Object.isFrozen(projection.sequences));
+	assert.ok(Object.isFrozen(projection.sequences[0]));
+	assert.ok(Object.isFrozen(projection.sequences[0]?.nodes));
+	assert.ok(Object.isFrozen(states.get('nested')));
+	assert.ok(Object.isFrozen(states.get('nested')?.ancestorFolderIds));
 });
 
 test('nested collapse, hidden, mute, solo, and leaf flags remain independent across every combination', () => {
@@ -399,5 +399,5 @@ test('projection admits the current node ceiling, rejects overflow, and never mu
 	assert.deepEqual(preservedTracks, before);
 	assert.strictEqual(preservedTracks[0]?.route, routeReference);
 	assert.deepEqual(route, { groupId: 'dialogue-bus', sends: { reverb: 0.25 } });
-	assert.equal(Object.isFrozen(route), false);
+	assert.ok(!Object.isFrozen(route));
 });

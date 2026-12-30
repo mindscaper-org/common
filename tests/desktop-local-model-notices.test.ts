@@ -63,7 +63,7 @@ test('installed-model notices derive only bounded catalog and evidence fields', 
 		upstreamRevision: 'revision-1', distributionKind: 'identity-mirrored',
 		noticeDocument: 'THIRD_PARTY_LICENSES.md#mirrored-assistance-models',
 	})]);
-	assert.equal(Object.isFrozen(notices[0]?.provenanceSources), true);
+	assert.ok(Object.isFrozen(notices[0]?.provenanceSources));
 });
 
 test('distribution status does not suppress catalog notices', () => {

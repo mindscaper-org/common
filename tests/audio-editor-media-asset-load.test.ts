@@ -51,7 +51,7 @@ test('markerless media rows load intact and never gain digest provenance', async
 	assert.equal(new TextDecoder().decode(await loaded.arrayBuffer()), 'legacy-video');
 	assert.equal(store.memory.mediaAssets.get(sourceId), legacyRecord);
 	for (const input of ['mediaContentToken', 'mediaContentDigestVersion', 'sha256'] as const) {
-		assert.equal(Object.hasOwn(legacyRecord, input), false);
+		assert.ok(!Object.hasOwn(legacyRecord, input));
 	}
 });
 
@@ -114,7 +114,7 @@ test('complete version-zero claim rows load unchanged and never upgrade to verif
 	assert.equal(new TextDecoder().decode(await loaded.arrayBuffer()), 'claimed-video');
 	assert.equal(store.memory.mediaAssets.get(sourceId), claimRecord);
 	assert.equal(claimRecord.mediaContentDigestVersion, 0);
-	assert.equal(Object.hasOwn(claimRecord, 'sha256'), false);
+	assert.ok(!Object.hasOwn(claimRecord, 'sha256'));
 });
 
 test('loads fail closed for malformed provenance and size drift and return null for missing rows', async () => {
@@ -207,7 +207,7 @@ test('IndexedDB fallback persists byte-backed chunks and reads legacy Blob rows'
 	assert.ok(persisted);
 	assert.equal(persisted.payloadEncoding, 'array-buffer-v1');
 	assert.ok(persisted.payloadBytes instanceof ArrayBuffer);
-	assert.equal(Object.hasOwn(persisted, 'payload'), false);
+	assert.ok(!Object.hasOwn(persisted, 'payload'));
 	assert.equal(persisted.byteLength, bytes.byteLength);
 	assert.deepEqual(new Uint8Array(persisted.payloadBytes), bytes);
 	const loaded = await store.loadMediaAsset(sourceId);

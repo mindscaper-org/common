@@ -48,7 +48,7 @@ test('guided highlights rebase only authenticated in-range transcript evidence o
 		assert.ok(signal.semanticSelfContainedness >= 0
 			&& signal.semanticSelfContainedness <= 1);
 	}
-	assert.equal(Object.isFrozen(result.transcript.segments), true);
+	assert.ok(Object.isFrozen(result.transcript.segments));
 });
 
 test('guided highlight transcript evidence never invents signals for empty windows', async () => {

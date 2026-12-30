@@ -41,8 +41,8 @@ test('left and right previews and commits send the same absolute request through
 		assert.equal(harness.commands.length, 1);
 		const command = requireTransformCommand(harness.commands[0]);
 		assert.deepEqual(command.transforms, preview.transforms);
-		assert.equal(Object.isFrozen(preview), true);
-		assert.equal(Object.isFrozen(committed), true);
+		assert.ok(Object.isFrozen(preview));
+		assert.ok(Object.isFrozen(committed));
 	}
 });
 
@@ -163,7 +163,7 @@ test('one service commit persists canonical linked V15 geometry in one undoable 
 	], [0, 24, 0, 20]);
 	for (const alias of [
 		'timelineStartFrame', 'durationFrames', 'sourceStartFrame', 'sourceDurationFrames',
-	]) assert.equal(Object.hasOwn(video, alias), false, alias);
+	]) assert.ok(!Object.hasOwn(video, alias), alias);
 	assert.deepEqual(resolvedEndpoints(edited), [
 		['persisted-timeline-video', 0, 38_400],
 		['persisted-timeline-audio', 0, 38_400],

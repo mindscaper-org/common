@@ -83,7 +83,7 @@ test('multi-input finalization persists one exact envelope and one project publi
 		{ laneId: 'lane-a', status: 'committed', committedPasses: ['take-a-1', 'take-a-2', 'take-a-3'] },
 		{ laneId: 'lane-b', status: 'committed', committedPasses: ['take-b-1', 'take-b-2'] },
 	]);
-	assert.equal(Object.isFrozen(result), true);
+	assert.ok(Object.isFrozen(result));
 	assert.deepEqual(fixture.staged[0]?.plan.passes[2], {
 		passIndex: 2, laneId: 'lane-a-3', takeId: 'take-a-3',
 		captureStartSample: 300, captureEndSample: 330,

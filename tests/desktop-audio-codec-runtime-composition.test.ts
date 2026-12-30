@@ -189,7 +189,7 @@ test('a bundled runtime wins and its receipt remains in the main-owned observati
 	assert.equal(externalRunnerFactories, 0, 'the external process adapter stays lazy');
 	assert.equal(observations.length, 1);
 	assert.equal((observations[0] as { receipt: { provider: { kind: string } } }).receipt.provider.kind, 'bundled');
-	assert.equal(Object.isFrozen(observations[0]), true);
+	assert.ok(Object.isFrozen(observations[0]));
 });
 
 test('an operating-system runtime is second priority and external FFmpeg remains untouched', async () => {

@@ -44,8 +44,8 @@ test('normalizes integer rates and snapshots the default cadence on the global s
 	assert.ok(Object.isFrozen(cadence));
 	assert.ok(Object.isFrozen(cadence.sequenceRate));
 	assert.ok(Object.isFrozen(cadence.outputRate));
-	assert.equal(Object.isFrozen(input), false);
-	assert.equal(Object.isFrozen(sequenceRate), false);
+	assert.ok(!Object.isFrozen(input));
+	assert.ok(!Object.isFrozen(sequenceRate));
 	input.sampleStart = 0;
 	sequenceRate.num = 1;
 	assert.equal(cadence.sampleStart, 96_001);
@@ -155,8 +155,8 @@ test('constructs a two-million-frame cadence lazily and caches only queried fram
 	});
 	assert.strictEqual(cadence.frameAt(1_999_999), last);
 	assert.equal(cadence.localCellAt(1_999_999, 0, 1), 0);
-	assert.equal(Object.hasOwn(cadence, 'frames'), false);
-	assert.equal(Object.hasOwn(cadence, 'cache'), false);
+	assert.ok(!Object.hasOwn(cadence, 'frames'));
+	assert.ok(!Object.hasOwn(cadence, 'cache'));
 
 });
 

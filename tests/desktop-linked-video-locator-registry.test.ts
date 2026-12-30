@@ -39,7 +39,7 @@ test('file locator registry atomically persists a private closed v2 document', a
 	assert.equal(document.schemaVersion, 2);
 	assert.deepEqual(document.entries, [entry]);
 	assert.deepEqual(await registry.read(), [entry]);
-	assert.equal(Object.isFrozen(await registry.read()), true);
+	assert.ok(Object.isFrozen(await registry.read()));
 
 	await registry.write([]);
 	assert.deepEqual(JSON.parse(await readFile(registryPath, 'utf8')), { schemaVersion: 2, entries: [] });

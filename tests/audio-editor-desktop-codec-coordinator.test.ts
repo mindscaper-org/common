@@ -52,11 +52,11 @@ test('desktop codec providers resolve in bundled, OS, external order', async () 
 	});
 	assert.equal(result.receipt.capabilityGeneration, 'generation-ffmpeg');
 	assert.deepEqual(result.receipt.settings, { bitrateKbps: 128 });
-	assert.equal(Object.isFrozen(result.receipt.settings), true);
+	assert.ok(Object.isFrozen(result.receipt.settings));
 	assert.deepEqual(result.receipt.inputDigests, ['1'.repeat(64)]);
 	assert.equal(result.receipt.outputDigest, '2'.repeat(64));
-	assert.equal(Object.isFrozen(result.receipt.operation), true);
-	assert.equal(Object.isFrozen(result.receipt.timing), true);
+	assert.ok(Object.isFrozen(result.receipt.operation));
+	assert.ok(Object.isFrozen(result.receipt.timing));
 });
 
 

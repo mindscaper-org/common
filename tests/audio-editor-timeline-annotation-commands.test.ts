@@ -113,7 +113,7 @@ test('resize matches its anchor while explicit conversion replaces kind and auth
 	});
 	const convertedMarker = requireVariant(project, 'sample-marker', 'marker', 'musical');
 	assert.deepEqual(convertedMarker.positionBeat, { num: 3, den: 2 });
-	assert.equal(Object.hasOwn(convertedMarker, 'positionFrame'), false);
+	assert.ok(!Object.hasOwn(convertedMarker, 'positionFrame'));
 
 	apply(project, {
 		type: 'timeline-annotation/convert',

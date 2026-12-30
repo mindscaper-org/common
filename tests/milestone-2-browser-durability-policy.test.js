@@ -29,13 +29,13 @@ test('milestone 2 runs configured browsers without a qualification matrix', asyn
 	assert.ok(item);
 	assert.equal(item.status, 'implemented');
 	assert.deepEqual(item.workflowIds, workflowIds);
-	assert.equal(Object.hasOwn(item, 'qualifiedBrowserProjects'), false);
-	assert.equal(Object.hasOwn(item, 'deferredBrowserProjects'), false);
+	assert.ok(!Object.hasOwn(item, 'qualifiedBrowserProjects'));
+	assert.ok(!Object.hasOwn(item, 'deferredBrowserProjects'));
 	assert.deepEqual(inventory.testActivation.browserProjects, ['chromium', 'firefox', 'webkit']);
 	assert.deepEqual(inventory.testActivation.desktopTargets, [
 		'windows-x64', 'windows-arm64', 'macos-arm64', 'linux-x64', 'linux-arm64',
 	]);
-	assert.equal(Object.hasOwn(inventory.testActivation, 'humanReviewMilestone'), false);
+	assert.ok(!Object.hasOwn(inventory.testActivation, 'humanReviewMilestone'));
 	for (const id of workflowIds) assert.match(browserEvidence, new RegExp(`\\b${id}\\b`, 'u'), id);
 });
 
@@ -44,8 +44,8 @@ test('less-capable return exercises browsers and packaged products without a qua
 	const item = inventory.items.find(({ id }) => id === 'm2-compatibility-less-capable-roundtrip');
 	assert.ok(item);
 	assert.equal(item.status, 'implemented');
-	assert.equal(Object.hasOwn(item, 'qualifiedBrowserProjects'), false);
-	assert.equal(Object.hasOwn(item, 'deferredBrowserProjects'), false);
+	assert.ok(!Object.hasOwn(item, 'qualifiedBrowserProjects'));
+	assert.ok(!Object.hasOwn(item, 'deferredBrowserProjects'));
 	assert.deepEqual(inventory.testActivation.browserProjects, ['chromium', 'firefox', 'webkit']);
-	assert.equal(Object.hasOwn(item, 'packagedProductPairQualified'), false);
+	assert.ok(!Object.hasOwn(item, 'packagedProductPairQualified'));
 });

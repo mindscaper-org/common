@@ -35,8 +35,8 @@ test('parameter addresses use stable closed JSON identities', () => {
 	};
 	const normalized = normalizeParameterAddress(structuredClone(address));
 	assert.deepEqual(normalized, address);
-	assert.equal(Object.isFrozen(normalized), true);
-	assert.equal(Object.isFrozen(normalized.strip), true);
+	assert.ok(Object.isFrozen(normalized));
+	assert.ok(Object.isFrozen(normalized.strip));
 	assert.equal(parameterAddressesEqual(normalized, structuredClone(address)), true);
 	assert.deepEqual(JSON.parse(canonicalParameterAddressKey(address)), [
 		'effect', ['track', 'track:one'], 'effect,[one]', 'band:"one"', 'gain',

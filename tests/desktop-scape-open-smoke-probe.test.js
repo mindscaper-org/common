@@ -45,9 +45,9 @@ test('Scape-open plans use one closed canonical Soundscaper base64url contract',
 	const encoded = encodeScapeOpenSmokePlan(PLAN);
 	assert.deepEqual(decodeScapeOpenSmokePlan(encoded), PLAN);
 	assert.deepEqual(validateScapeOpenSmokePlan(structuredClone(PLAN)), PLAN);
-	assert.equal(Object.isFrozen(decodeScapeOpenSmokePlan(encoded)), true);
+	assert.ok(Object.isFrozen(decodeScapeOpenSmokePlan(encoded)));
 	for (const property of ['archive', 'project']) {
-		assert.equal(Object.isFrozen(decodeScapeOpenSmokePlan(encoded)[property]), true);
+		assert.ok(Object.isFrozen(decodeScapeOpenSmokePlan(encoded)[property]));
 	}
 	assert.equal(DESKTOP_SCAPE_OPEN_SMOKE_MODE, PLAN.mode);
 	assert.equal(DESKTOP_SCAPE_OPEN_SMOKE_PREFIX, 'SOUNDSCAPER_DESKTOP_SCAPE_OPEN_SMOKE');

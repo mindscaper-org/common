@@ -48,9 +48,9 @@ test('policy defaults disabled and exposes one deeply immutable canonical snapsh
 		preferenceMutationBlockReason: null,
 		sources: [],
 	});
-	assert.equal(Object.isFrozen(snapshot), true);
-	assert.equal(Object.isFrozen(snapshot.preferences), true);
-	assert.equal(Object.isFrozen(snapshot.sources), true);
+	assert.ok(Object.isFrozen(snapshot));
+	assert.ok(Object.isFrozen(snapshot.preferences));
+	assert.ok(Object.isFrozen(snapshot.sources));
 	assert.equal(fixture.publishes.length, 0);
 });
 
@@ -58,7 +58,7 @@ test('settings are converted and frozen once per exact source session', () => {
 	const fixture = createFixture({ preferences: ENABLED_PREFERENCES });
 	const first = fixture.service.getSettings(DEVICE_SOURCE);
 	assert.deepEqual(first, { thresholdDb: -36, hysteresisDb: 4, holdFrames: 6_000 });
-	assert.equal(Object.isFrozen(first), true);
+	assert.ok(Object.isFrozen(first));
 
 	fixture.replacePreferences({
 		...ENABLED_PREFERENCES,
@@ -131,8 +131,8 @@ test('source states remain independent while a shared source key has one canonic
 			state: 'capturing',
 		},
 	]);
-	assert.equal(Object.isFrozen(snapshot.sources[0]), true);
-	assert.equal(Object.isFrozen(snapshot.sources[0]?.settings), true);
+	assert.ok(Object.isFrozen(snapshot.sources[0]));
+	assert.ok(Object.isFrozen(snapshot.sources[0]?.settings));
 	assert.equal(fixture.publishes.length, 4, 'two registrations plus two changed states publish');
 
 	assert.throws(() => fixture.service.getSettings({
@@ -161,9 +161,9 @@ test('preference mutations write one complete global record and validate every f
 	for (const patch of fixture.updates) {
 		assert.deepEqual(Reflect.ownKeys(patch), ['recording']);
 		assert.deepEqual(Reflect.ownKeys(patch.recording), ['soundActivation']);
-		assert.equal(Object.isFrozen(patch), true);
-		assert.equal(Object.isFrozen(patch.recording), true);
-		assert.equal(Object.isFrozen(patch.recording.soundActivation), true);
+		assert.ok(Object.isFrozen(patch));
+		assert.ok(Object.isFrozen(patch.recording));
+		assert.ok(Object.isFrozen(patch.recording.soundActivation));
 	}
 	assert.equal(await fixture.service.setHoldMilliseconds(375), false, 'an equal value is a no-op');
 	assert.equal(fixture.updates.length, 5);

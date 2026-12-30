@@ -65,7 +65,7 @@ test('freeze data arrays snapshot dense plain and null-prototype records', () =>
 	const second = Object.assign(Object.create(null) as Record<string, unknown>, { id: 'second' });
 	const result = dataArray([first, second], 'freeze values');
 	assert.deepEqual(result, [first, second]);
-	assert.equal(Object.isFrozen(result), true);
+	assert.ok(Object.isFrozen(result));
 });
 
 test('freeze scalar validators enforce stable IDs and canonical safe integers', () => {
@@ -169,8 +169,8 @@ test('desktop publication admission returns a detached frozen index snapshot', (
 	);
 	indexes[0] = 1;
 	assert.deepEqual(result.requiredBodyIndexes, [0, 2]);
-	assert.equal(Object.isFrozen(result), true);
-	assert.equal(Object.isFrozen(result.requiredBodyIndexes), true);
+	assert.ok(Object.isFrozen(result));
+	assert.ok(Object.isFrozen(result.requiredBodyIndexes));
 });
 
 test('desktop publication admission requires dense own-data body indexes', () => {

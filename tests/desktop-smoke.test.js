@@ -21,7 +21,7 @@ const FRAMESCAPER_EXPECTED_BRIDGE = FRAMESCAPER_DESKTOP_SMOKE_EXPECTED_BRIDGE;
 const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 
 test('desktop smoke pins the complete sorted preload v1 bridge contract', () => {
-	assert.equal(Object.isFrozen(DESKTOP_SMOKE_EXPECTED_BRIDGE), true);
+	assert.ok(Object.isFrozen(DESKTOP_SMOKE_EXPECTED_BRIDGE));
 	assert.deepEqual(DESKTOP_SMOKE_EXPECTED_BRIDGE, [
 		'abortWrite',
 		'applyNativeTierControl', 'ara',
@@ -144,9 +144,9 @@ test('desktop smoke bridge inventory equals the sandbox preload surface', async 
 		'cancel', 'currentProjectIdentity', 'enqueueBatch', 'events', 'list', 'pause',
 		'reauthorizeDestination', 'reorder', 'resume', 'retry', 'selectDestination',
 	]);
-	assert.equal(Object.isFrozen(FRAMESCAPER_DESKTOP_SMOKE_EXPECTED_BRIDGE), true);
+	assert.ok(Object.isFrozen(FRAMESCAPER_DESKTOP_SMOKE_EXPECTED_BRIDGE));
 	assert.deepEqual(Object.keys(framescaperBridge).sort(), FRAMESCAPER_DESKTOP_SMOKE_EXPECTED_BRIDGE);
-	assert.equal(Object.hasOwn(framescaperBridge, 'persistentDelivery'), false);
+	assert.ok(!Object.hasOwn(framescaperBridge, 'persistentDelivery'));
 	assert.deepEqual(FRAMESCAPER_DESKTOP_SMOKE_EXPECTED_BRIDGE, [
 		...DESKTOP_SMOKE_EXPECTED_BRIDGE.filter((name) => ![
 			'blender',
@@ -158,7 +158,7 @@ test('desktop smoke bridge inventory equals the sandbox preload surface', async 
 });
 
 test('desktop smoke accepts the exact product-isolated Soundscaper preload surface', async () => {
-	assert.equal(Object.isFrozen(SOUNDSCAPER_DESKTOP_SMOKE_EXPECTED_BRIDGE), true);
+	assert.ok(Object.isFrozen(SOUNDSCAPER_DESKTOP_SMOKE_EXPECTED_BRIDGE));
 	assert.deepEqual(SOUNDSCAPER_DESKTOP_SMOKE_EXPECTED_BRIDGE, [
 		'abortWrite',
 		'applyNativeTierControl', 'ara',

@@ -98,7 +98,7 @@ test('built-in tracking produces a deterministic digest-bound analysis with prog
 		processorStack: stack(),
 	});
 	assert.deepEqual(admitted, result.body);
-	assert.equal(Object.isFrozen(admitted.transforms), true);
+	assert.ok(Object.isFrozen(admitted.transforms));
 	const expected = { inputSha256: SHA_A, processorStack: stack() };
 	assert.equal(requireVideoMotionAnalysisBodyV1(result.reference, admitted, expected), admitted);
 	assert.throws(() => requireVideoMotionAnalysisBodyV1(

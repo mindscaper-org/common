@@ -51,8 +51,8 @@ test('native label paste preserves musical anchor authority at a new tempo and s
 	assert.equal(label.anchor, 'musical');
 	assert.deepEqual(label.startBeat, { num: 3, den: 2 });
 	assert.deepEqual(label.endBeat, { num: 9, den: 4 });
-	assert.equal(Object.hasOwn(label, 'startFrame'), false);
-	assert.equal(Object.hasOwn(label, 'endFrame'), false);
+	assert.ok(!Object.hasOwn(label, 'startFrame'));
+	assert.ok(!Object.hasOwn(label, 'endFrame'));
 	assert.equal(label.color, 'orange');
 	assert.deepEqual(label.opaqueExtensions, { 'example.test': { retained: true } });
 	assert.equal(validateSoundscaperProject(JSON.parse(JSON.stringify(history.present))), true);

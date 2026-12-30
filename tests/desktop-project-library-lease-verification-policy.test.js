@@ -38,15 +38,15 @@ test('family-v1 desktop lease controls are verified without a retained cohort', 
 	for (const target of DESKTOP_TARGETS) {
 		assert.match(leaseMatrix.summary, new RegExp(target.replace('-', '[ -]'), 'iu'));
 	}
-	assert.equal(Object.hasOwn(leaseMatrix, 'acceptedResultCohort'), false);
+	assert.ok(!Object.hasOwn(leaseMatrix, 'acceptedResultCohort'));
 	assert.doesNotMatch(JSON.stringify(leaseMatrix), /cohort|acceptedAt|runId|artifactId/iu);
 
 	const item = closure.items.find(({ id }) => id === 'm2-electron-lease-matrix');
 	assert.equal(item.status, 'implemented');
 	assert.deepEqual(item.completedWorkflowIds, item.workflowIds);
 	assert.deepEqual(item.configuredDesktopTargets, DESKTOP_TARGETS);
-	assert.equal(Object.hasOwn(item, 'acceptedResultCohortId'), false);
-	assert.equal(Object.hasOwn(closure.testActivation, 'humanReviewMilestone'), false);
+	assert.ok(!Object.hasOwn(item, 'acceptedResultCohortId'));
+	assert.ok(!Object.hasOwn(closure.testActivation, 'humanReviewMilestone'));
 	assert.match(closure.testActivation.policy, /Optional owner QA.*never.*certifies a release/iu);
 });
 

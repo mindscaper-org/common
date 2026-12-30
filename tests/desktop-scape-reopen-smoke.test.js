@@ -34,7 +34,7 @@ test('Scape-reopen plan and invocation reuse isolated roots without an archive a
 		token: TOKEN,
 		project: expectedProject(),
 	});
-	assert.equal(Object.isFrozen(plan.project), true);
+	assert.ok(Object.isFrozen(plan.project));
 
 	const invocation = createDesktopScapeReopenSmokeInvocation({
 		arch: 'x64',
@@ -58,7 +58,7 @@ test('Scape-reopen plan and invocation reuse isolated roots without an archive a
 		'--autoplay-policy=no-user-gesture-required',
 	]);
 	assert.equal(invocation.appArguments.some((argument) => argument.endsWith('.scape')), false);
-	assert.equal(Object.hasOwn(invocation, 'scapePath'), false);
+	assert.ok(!Object.hasOwn(invocation, 'scapePath'));
 });
 
 test('Scape-reopen output parser accepts exactly one sanitized plan-bound result', () => {
@@ -159,7 +159,7 @@ test('persistence runner opens, removes the archive, then reopens from the same 
 		open: validOpenResult(result.open),
 		reopen: validReopenResult(result.reopen),
 	});
-	assert.equal(Object.isFrozen(result), true);
+	assert.ok(Object.isFrozen(result));
 	const formatted = formatDesktopScapePersistenceSmokeResult(result);
 	assert.equal(formatted.split('\n').length, 2);
 	assert.match(formatted, new RegExp(`^SOUNDSCAPER_DESKTOP_SCAPE_OPEN_SMOKE .+\\n${DESKTOP_SCAPE_REOPEN_SMOKE_PREFIX} `, 'u'));

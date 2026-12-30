@@ -55,7 +55,7 @@ test('compact scores preserve lossless authoring metadata and the legacy clip re
 	assert.deepEqual(readMidiClip(carrier), data);
 	assert.deepEqual(readMidiClip(structuredClone(compact)), data);
 	assert.ok(Object.hasOwn(compact.opaqueExtensions, MIDI_COMPACT_SCORE_KEY));
-	assert.equal(Object.hasOwn(compact.opaqueExtensions, MIDI_EXTENSION_KEY), false);
+	assert.ok(!Object.hasOwn(compact.opaqueExtensions, MIDI_EXTENSION_KEY));
 	assert.deepEqual(removeMidiClipData(compact).opaqueExtensions, { untouched: 'value' });
 	assert.throws(() => readMidiClip({ kind: 'audio', opaqueExtensions: { [MIDI_COMPACT_SCORE_KEY]: '{"version":1,"notes":[[1,2]]}' } }), /invalid compact MIDI note/iu);
 });

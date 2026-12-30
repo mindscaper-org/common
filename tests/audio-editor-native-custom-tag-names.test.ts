@@ -79,7 +79,7 @@ test('ASCII spaces preserve custom names while existing metadata limits and refu
 test('custom-name compatibility keeps reserved JSON keys as inert own data', () => {
 	const normalized = normalizeMediaMetadata(Object.fromEntries([['__proto__', 'Credit'], ['SOURCE MEDIUM', 'Tape']]));
 	assert.equal(Object.getPrototypeOf(normalized), Object.prototype);
-	assert.equal(Object.hasOwn(normalized, '__proto__'), true);
+	assert.ok(Object.hasOwn(normalized, '__proto__'));
 	assert.equal(normalized.__proto__, 'Credit');
 	assert.equal(normalized['SOURCE MEDIUM'], 'Tape');
 });

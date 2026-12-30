@@ -38,11 +38,11 @@ test('V12 folder factories apply explicit bounded defaults and freeze canonical 
 		minimumHeight: 40,
 		maximumHeight: 4_096,
 	});
-	assert.equal(Object.isFrozen(TRACK_FOLDER_V12_DEFAULTS), true);
+	assert.ok(Object.isFrozen(TRACK_FOLDER_V12_DEFAULTS));
 
 	const folder = createTrackFolderV12({ id: 'dialogue', name: 'Dialogue' });
 	assert.deepEqual(folder, COMPLETE_FOLDER);
-	assert.equal(Object.isFrozen(folder), true);
+	assert.ok(Object.isFrozen(folder));
 	assert.equal(validateTrackFolderV12(folder), true);
 	assert.throws(() => {
 		(folder as { height: number }).height = 96;
@@ -169,8 +169,8 @@ test('V12 folder collections are dense canonical arrays with unique bounded IDs'
 		COMPLETE_FOLDER,
 		{ ...COMPLETE_FOLDER, id: 'music', name: 'Music', collapsed: true },
 	]);
-	assert.equal(Object.isFrozen(folders), true);
-	assert.equal(Object.isFrozen(folders[0]), true);
+	assert.ok(Object.isFrozen(folders));
+	assert.ok(Object.isFrozen(folders[0]));
 	assert.equal(validateTrackFoldersV12(folders), true);
 
 	assert.throws(

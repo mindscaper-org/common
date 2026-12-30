@@ -35,7 +35,7 @@ for (const layout of ['inline', 'chunks', 'opfs'] as const) {
 				else {
 					assert.equal(current.storage, 'indexeddb-media-chunks-v1'); assert.notEqual(current.mediaChunkToken, previous.mediaChunkToken);
 					assert.equal(current.mediaChunkBytes, MEDIA_ASSET_STREAM_CHUNK_BYTES); assert.equal(current.mediaChunkCount, 1);
-					assert.equal(Object.hasOwn(current, 'blob'), false);
+					assert.ok(!Object.hasOwn(current, 'blob'));
 				}
 			});
 		}

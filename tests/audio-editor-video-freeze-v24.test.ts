@@ -23,7 +23,7 @@ test('V24 video freeze binds every authored, input, plan, and native-effect iden
 		...COMPONENTS,
 		freshnessSha256: '4a1ebc141b98750268dd513626f55dc02cce9a731a21d778b5d7f55a50fc9e01',
 	});
-	assert.equal(Object.isFrozen(freshness), true);
+	assert.ok(Object.isFrozen(freshness));
 	for (const key of Object.keys(COMPONENTS)) {
 		const changed = { ...COMPONENTS, [key]: '5'.repeat(64) };
 		assert.notEqual(computeVideoFreezeFreshnessV1(changed).freshnessSha256, freshness.freshnessSha256);
@@ -45,7 +45,7 @@ test('frozen fallback is a strict digest-bound reference to external media bytes
 		...COMPONENTS,
 		freshnessSha256: computeVideoFreezeFreshnessV1(COMPONENTS).freshnessSha256,
 	});
-	assert.equal(Object.isFrozen(fallback), true);
+	assert.ok(Object.isFrozen(fallback));
 	assert.deepEqual(normalizeVideoFreezeFallbackV1(fallback), fallback);
 	assert.throws(() => normalizeVideoFreezeFallbackV1({ ...fallback, freshnessSha256: 'b'.repeat(64) }), /freshness|match/iu);
 	assert.throws(() => normalizeVideoFreezeFallbackV1({ ...fallback, renderedBytes: new Uint8Array() }), /unsupported|field/iu);

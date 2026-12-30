@@ -141,7 +141,7 @@ test('the direct stem-archive fixture records native ZIP32/7z and compressed ZIP
 		'max(strategy-aware staging bound, 1 MiB)',
 	);
 	assert.equal(fixture.specification.compressedEntryMaximumIsRefusalBoundary, true);
-	assert.equal(Object.hasOwn(fixture.specification, 'compressedCodecExpansionBoundQualified'), false);
+	assert.ok(!Object.hasOwn(fixture.specification, 'compressedCodecExpansionBoundQualified'));
 	assert.equal(fixture.specification.compressedRawPerRenderPreflightVerified, undefined);
 	for (const property of [
 		'compressedStrategyBoundPreflightVerified',
@@ -176,7 +176,7 @@ test('the direct stem-archive fixture records native ZIP32/7z and compressed ZIP
 	}
 	assert.equal(fixture.specification.sevenZDirectRouteVerified, undefined);
 	for (const input of ['actualFfmpegCodecExecutionQualified', 'codecConformanceQualified']) {
-		assert.equal(Object.hasOwn(fixture.specification, input), false);
+		assert.ok(!Object.hasOwn(fixture.specification, input));
 	}
 	assert.deepEqual(fixture.specification.compressedFixtureEntryNames, [
 		'01-Voice.mp3', '02-Music.mp3',

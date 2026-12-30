@@ -43,12 +43,12 @@ test('normalized photo develop retains shared perspective settings without widen
 		geometry: imageGeometryForVideoEffectV1(develop.effects[0], 2, 2) }, output => Array.from(output.pixels),
 		{ limits: { maximumSidePixels: 32, maximumPixels: 1024, maximumBytes: 4096 } });
 	assert.deepEqual(actual, [25, 35, 45, 255, 105, 115, 125, 255, 71, 81, 91, 255, 129, 139, 149, 255]);
-	assert.equal(Object.isFrozen(develop.effects[0]?.params), true);
+	assert.ok(Object.isFrozen(develop.effects[0]?.params));
 });
 
 test('preview carries the exact contained crop inverse matrix and physical sample bounds rather than a stretch', () => {
 	const effect = createVideoEffect(IMAGE_GEOMETRY_VIDEO_EFFECT_TYPE_V1, { params: { cropX: 0.25, cropWidth: 0.5 } });
-	const pass = videoEffectPasses(effect)[0]; assert.equal(pass?.code, 20); assert.ok(pass && 'geometry' in pass); assert.equal(Object.isFrozen(pass.geometry), true);
+	const pass = videoEffectPasses(effect)[0]; assert.equal(pass?.code, 20); assert.ok(pass && 'geometry' in pass); assert.ok(Object.isFrozen(pass.geometry));
 	const matrices: number[][] = [], bounds: number[][] = [];
 	const gl = { uniformMatrix3fv(_location: unknown, _transpose: boolean, matrix: number[]) { matrices.push(matrix); },
 		uniform4f(_location: unknown, ...values: number[]) { bounds.push(values); } } as WebGL2RenderingContext;

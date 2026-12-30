@@ -44,8 +44,8 @@ test('legacy half-wave projects and inherited display defaults remain compatible
 		displayMode: 'waveform-rainbow', halfWave: false, showRms: false,
 	});
 	const legacyTrack = createAudioTrack({ id: 'legacy' });
-	assert.equal(Object.hasOwn(legacyTrack, 'halfWave'), false);
-	assert.equal(Object.hasOwn(legacyTrack, 'showRms'), false);
+	assert.ok(!Object.hasOwn(legacyTrack, 'halfWave'));
+	assert.ok(!Object.hasOwn(legacyTrack, 'showRms'));
 });
 
 test('global half-wave preferences apply beneath explicit and legacy track choices', () => {

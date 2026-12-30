@@ -95,7 +95,7 @@ test('VP9 is probed without an H.264 bitstream-format option it has no meaning f
 		isConfigSupported: async (config) => { probes.push(config); return { supported: true }; },
 	});
 
-	assert.equal(Object.hasOwn(probes[0], 'avc'), false);
+	assert.ok(!Object.hasOwn(probes[0], 'avc'));
 	assert.equal(probes[0].bitrate, 1_935_360);
 });
 

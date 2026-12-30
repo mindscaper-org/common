@@ -18,7 +18,7 @@ test('the post-crop process admits five closed finite scalars, detaches and quan
 	for (const value of [{ amount: -100.1 }, { amount: 100.1 }, { amount: NaN }, { midpoint: 101 }, { feather: -1 }, { highlights: Infinity }, { roundness: -101 }, { future: 1 }]) assert.throws(() => normalizePostCropVignetteParamsV1(value));
 	let invoked = 0; const accessor = Object.defineProperty({}, 'amount', { enumerable: true, get() { invoked++; return 100; } });
 	assert.throws(() => normalizePostCropVignetteParamsV1(accessor)); assert.equal(invoked, 0);
-	assert.equal(Object.is(normalizePostCropVignetteParamsV1({ amount: -0 }).amount, -0), false);
+	assert.ok(!Object.is(normalizePostCropVignetteParamsV1({ amount: -0 }).amount, -0));
 });
 
 test('pixel centers and smoothstep have independent literal square-frame corner, edge and center goldens', () => {

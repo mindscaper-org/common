@@ -91,7 +91,7 @@ test('a mastering lead-in on untimestamped audio can start a BWF delivery at out
 		project, bext: { ...settings.bext, description: 'Unstamped programme' },
 	});
 	assert.ok(options.bext && typeof options.bext === 'object');
-	assert.equal(Object.hasOwn(options.bext, 'timeReference'), false);
+	assert.ok(!Object.hasOwn(options.bext, 'timeReference'));
 	const plan = createExportPlan(project, options);
 	assert.equal(plan.bext?.timeReference, '0');
 	assert.equal(plan.bext?.description, 'Unstamped programme');

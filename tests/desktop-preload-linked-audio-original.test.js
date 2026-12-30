@@ -22,13 +22,13 @@ test('preload exposes pathless linked-WAV choose and materialized-load methods',
 	});
 
 	assert.deepEqual({ ...choice }, locator());
-	assert.equal(Object.isFrozen(choice), true);
+	assert.ok(Object.isFrozen(choice));
 	assert.ok(!('path' in choice));
 	assert.deepEqual({ ...loaded, descriptor: { ...loaded.descriptor } }, {
 		locatorRevision: REVISION, descriptor: readDescriptor(),
 	});
-	assert.equal(Object.isFrozen(loaded), true);
-	assert.equal(Object.isFrozen(loaded.descriptor), true);
+	assert.ok(Object.isFrozen(loaded));
+	assert.ok(Object.isFrozen(loaded.descriptor));
 	assert.ok(!('path' in loaded.descriptor));
 	assert.deepEqual(fixture.invocations.map(([channel, value]) => [
 		channel, value && typeof value === 'object' ? { ...value } : value,

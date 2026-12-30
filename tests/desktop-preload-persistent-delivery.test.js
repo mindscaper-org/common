@@ -48,7 +48,7 @@ test('preload exposes only the closed pathless persistent-delivery UI bridge', a
 	}), 'non-path slash-delimited values remain valid');
 	assert.equal(calls.some(({ value }) => JSON.stringify(value).includes('/private/output')), false);
 	for (const method of ['claimNext', 'progress', 'beginWrite', 'writeChunk', 'complete', 'fail', 'releaseClaim']) {
-		assert.equal(Object.hasOwn(delivery, method), false, `${method} must not cross the ordinary public bridge`);
+		assert.ok(!Object.hasOwn(delivery, method), `${method} must not cross the ordinary public bridge`);
 	}
 });
 
@@ -77,8 +77,8 @@ test('Framescaper receives neither the nested queue bridge nor the private worke
 	const posted = [];
 	const fixture = await preloadFixture(async () => true,
 		(...args) => { posted.push(args); }, 'framescaper');
-	assert.equal(Object.hasOwn(fixture.bridge.v1, 'persistentDelivery'), false);
-	assert.equal(Object.hasOwn(fixture.framescaperBridge.v1, 'persistentDelivery'), false);
+	assert.ok(!Object.hasOwn(fixture.bridge.v1, 'persistentDelivery'));
+	assert.ok(!Object.hasOwn(fixture.framescaperBridge.v1, 'persistentDelivery'));
 	const channel = new MessageChannel();
 	fixture.dispatch(workerConnection(fixture.window, channel.port1));
 	channel.port1.close(); channel.port2.close();

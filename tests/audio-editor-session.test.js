@@ -185,26 +185,26 @@ test('feature compatibility metadata remains deeply frozen across session clones
 		updated.featureRequirementsReport, updated.featureRequirementsReport.counts,
 		updated.featureRequirementsReport.items, updated.featureRequirementsReport.items[0],
 		retained, retained.counts, retained.items, retained.items[0],
-	]) assert.equal(Object.isFrozen(value), true);
+	]) assert.ok(Object.isFrozen(value));
 	for (const value of [
 		updated.featureRequirementsAudioEffectPlaybackBypass,
 		updated.featureRequirementsAudioEffectPlaybackBypass.requirementIds,
 		updated.featureRequirementsAudioEffectPlaybackBypass.placeholders,
 		updated.featureRequirementsAudioEffectPlaybackBypass.placeholders[0],
 		retainedBypass, retainedBypass.placeholders, retainedBypass.placeholders[0],
-	]) assert.equal(Object.isFrozen(value), true);
+	]) assert.ok(Object.isFrozen(value));
 	for (const value of [
 		updated.featureRequirementsVideoEffectPlaybackBypass,
 		updated.featureRequirementsVideoEffectPlaybackBypass.requirementIds,
 		updated.featureRequirementsVideoEffectPlaybackBypass.placeholders,
 		updated.featureRequirementsVideoEffectPlaybackBypass.placeholders[0],
 		retainedVideoBypass, retainedVideoBypass.placeholders, retainedVideoBypass.placeholders[0],
-	]) assert.equal(Object.isFrozen(value), true);
+	]) assert.ok(Object.isFrozen(value));
 	for (const value of [updated.featureRequirementsAudioRenderedFallback, retainedRenderedFallback]) {
-		assert.equal(Object.isFrozen(value), true);
+		assert.ok(Object.isFrozen(value));
 	}
 	for (const value of [updated.featureRequirementsVideoRenderedFallback, retainedVideoRenderedFallback]) {
-		assert.equal(Object.isFrozen(value), true);
+		assert.ok(Object.isFrozen(value));
 	}
 	const serialized = controller.serialize();
 	assert.deepEqual(serialized.tabs[0].metadata.featureRequirementsAudioEffectPlaybackBypass, bypass);
@@ -217,14 +217,14 @@ test('feature compatibility metadata remains deeply frozen across session clones
 	const restoredVideoBypass = restored.getSnapshot().tabs[0].metadata.featureRequirementsVideoEffectPlaybackBypass;
 	const restoredVideoRenderedFallback = restored.getSnapshot().tabs[0].metadata.featureRequirementsVideoRenderedFallback;
 	for (const value of [restoredBypass, restoredBypass.requirementIds, restoredBypass.placeholders, restoredBypass.placeholders[0]]) {
-		assert.equal(Object.isFrozen(value), true);
+		assert.ok(Object.isFrozen(value));
 	}
 	for (const value of [
 		restoredVideoBypass, restoredVideoBypass.requirementIds,
 		restoredVideoBypass.placeholders, restoredVideoBypass.placeholders[0],
-	]) assert.equal(Object.isFrozen(value), true);
-	assert.equal(Object.isFrozen(restoredRenderedFallback), true);
-	assert.equal(Object.isFrozen(restoredVideoRenderedFallback), true);
+	]) assert.ok(Object.isFrozen(value));
+	assert.ok(Object.isFrozen(restoredRenderedFallback));
+	assert.ok(Object.isFrozen(restoredVideoRenderedFallback));
 });
 
 test('cross-project clipboard retains source metadata and owns source roots after its origin closes', () => {

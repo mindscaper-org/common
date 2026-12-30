@@ -57,7 +57,7 @@ test('professional and Framescaper build bytes are audited from their payload de
 		assert.equal(built.buildStatus, 'built');
 		assert.deepEqual(built.payload, { sha256: 'a'.repeat(64) });
 		for (const input of ['status', 'automatedReady', 'automatedEvidenceSha256', 'payloadEvidence']) {
-			assert.equal(Object.hasOwn(built, input), false);
+			assert.ok(!Object.hasOwn(built, input));
 		}
 		assert.ok(!('productionReadiness' in built));
 

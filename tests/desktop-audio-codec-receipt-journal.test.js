@@ -30,8 +30,8 @@ test('desktop audio receipt journal retains only the newest bounded observations
 
 	const snapshot = journal.snapshot();
 	assert.deepEqual(snapshot.map(({ requestId }) => requestId), ['request-b', 'request-c']);
-	assert.equal(Object.isFrozen(snapshot), true);
-	assert.equal(Object.isFrozen(snapshot[0]), true);
+	assert.ok(Object.isFrozen(snapshot));
+	assert.ok(Object.isFrozen(snapshot[0]));
 	assert.notEqual(snapshot, journal.snapshot());
 
 	journal.clear();

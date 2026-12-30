@@ -36,7 +36,7 @@ test('history sync avoids eagerly copying the undo graph while external views st
 	};
 	try {
 		const result = session.updateProjectHistory(initial.id, incoming, { returnHistory: false });
-		assert.equal(Object.hasOwn(result, 'history'), false);
+		assert.ok(!Object.hasOwn(result, 'history'));
 		assert.equal(historyClones, 1);
 		const current = session.getSnapshot();
 		assert.deepEqual(current.tabs.map((tab: { title: string }) => tab.title), ['Updated', 'Other']);
@@ -143,7 +143,7 @@ test('session projects linked-original and storage roots without detaching undo 
 			{ kind: 'audio', sourceId: 'timeline-source' },
 			{ kind: 'video', sourceId: 'bin-source' },
 		]);
-		assert.equal(Object.isFrozen(references), true);
+		assert.ok(Object.isFrozen(references));
 		assert.equal(references.every(Object.isFrozen), true);
 		const storageKeys = session.getHistoryStorageKeys();
 		assert.deepEqual([...storageKeys].sort(), [
@@ -199,15 +199,15 @@ test('explicit immutable history adoption shares hardened entries but keeps publ
 			returnHistory: false, adoptImmutableHistory: true,
 		});
 		assert.equal(historyClones, 0);
-		assert.equal(Object.isFrozen(first), true);
-		assert.equal(Object.isFrozen(first.undoStack[0].project.clips[0]), true);
+		assert.ok(Object.isFrozen(first));
+		assert.ok(Object.isFrozen(first.undoStack[0].project.clips[0]));
 		assert.throws(() => { first.present.title = 'Caller mutation'; }, TypeError);
 		const second = { ...first, present: project('first', 'Second', 'second-new') };
 		session.updateProjectHistory(initial.id, second, {
 			returnHistory: false, adoptImmutableHistory: true,
 		});
 		assert.equal(historyClones, 0);
-		assert.equal(Object.isFrozen(second.present), true);
+		assert.ok(Object.isFrozen(second.present));
 		const exposed = session.getSnapshot().tabs[0]!.history;
 		exposed.present.title = 'Snapshot mutation';
 		assert.equal(session.getProjectHistory(initial.id).present.title, 'Second');
@@ -234,7 +234,7 @@ test('immutable adoption falls back to cloning histories with mutable non-plain 
 			returnHistory: false, adoptImmutableHistory: true,
 		});
 		assert.equal(historyClones, 1);
-		assert.equal(Object.isFrozen(incoming), false);
+		assert.ok(!Object.isFrozen(incoming));
 		metadata.setUTCFullYear(2000);
 		assert.equal(session.getProjectHistory(initial.id).metadata.getUTCFullYear(), 2026);
 	} finally {

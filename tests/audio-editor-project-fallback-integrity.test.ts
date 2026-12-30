@@ -109,7 +109,7 @@ test('fallback verification snapshots source data properties and its admission r
 	};
 
 	const admission = await verifyProjectFallbackIntegrity(candidate, store);
-	assert.equal(Object.isFrozen(admission), true);
+	assert.ok(Object.isFrozen(admission));
 	assert.throws(
 		() => admission.assertCurrent(candidate),
 		(error: unknown) => {

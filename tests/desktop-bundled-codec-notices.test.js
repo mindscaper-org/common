@@ -65,9 +65,9 @@ test('desktop codec notice inventory is exact, immutable, and excludes executabl
 		DESKTOP_BUNDLED_CODEC_NOTICE_FILES.map(({ destination }) => destination),
 		EXPECTED_DESTINATIONS,
 	);
-	assert.equal(Object.isFrozen(DESKTOP_BUNDLED_CODEC_NOTICE_FILES), true);
+	assert.ok(Object.isFrozen(DESKTOP_BUNDLED_CODEC_NOTICE_FILES));
 	for (const entry of DESKTOP_BUNDLED_CODEC_NOTICE_FILES) {
-		assert.equal(Object.isFrozen(entry), true);
+		assert.ok(Object.isFrozen(entry));
 		assert.match(entry.sha256, /^[a-f\d]{64}$/u);
 		assert.ok(Number.isSafeInteger(entry.byteLength) && entry.byteLength > 0);
 		assert.doesNotMatch(entry.source, /(?:^|\/)(?:native|.*\.wasm)(?:\/|$)/u);

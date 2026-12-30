@@ -52,8 +52,8 @@ test('V15 seals one explicit mov_text caption delivery without changing V14 cust
 	assert.equal(envelope.summary.captionDelivery?.trackId, 'caption-main');
 	assert.equal(envelope.summary.companionAudio, null);
 	assert.doesNotThrow(() => assertNativeMediaPlanEnvelopeV3(envelope));
-	assert.equal(Object.isFrozen(plan.captionDelivery), true);
-	assert.equal(Object.isFrozen(plan), true);
+	assert.ok(Object.isFrozen(plan.captionDelivery));
+	assert.ok(Object.isFrozen(plan));
 });
 
 test('V15 keeps V14 envelopes executable with their original sidecar-only semantics', () => {

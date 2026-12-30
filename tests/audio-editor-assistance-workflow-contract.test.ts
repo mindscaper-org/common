@@ -220,8 +220,8 @@ test('main can derive an immutable permitted graph without trusting renderer-sup
 		{ stageId: 'align-words', operation: 'word-alignment', required: false, after: ['recognize-speech'] },
 		{ stageId: 'assemble-captions', operation: null, required: true, after: ['recognize-speech'] },
 	]);
-	assert.equal(Object.isFrozen(graph), true);
-	assert.equal(Object.isFrozen(graph[0]), true);
+	assert.ok(Object.isFrozen(graph));
+	assert.ok(Object.isFrozen(graph[0]));
 	assert.deepEqual(assistanceWorkflowStageGraph('advanced:audio-tagging').map(({ operation }) => operation), [
 		'audio-tagging',
 	]);
@@ -353,9 +353,9 @@ test('only frame-pack input slots admit multiple distinct, ordered custody claim
 test('a workflow admits exact stages, slotted claims, model bindings, and aggregate fence', () => {
 	const admitted = validateAssistanceWorkflow(workflow());
 	assert.deepEqual(admitted, workflow());
-	assert.equal(Object.isFrozen(admitted), true);
-	assert.equal(Object.isFrozen(admitted.fence.sourceRanges), true);
-	assert.equal(Object.isFrozen(admitted.models[0]?.artifactSha256s), true);
+	assert.ok(Object.isFrozen(admitted));
+	assert.ok(Object.isFrozen(admitted.fence.sourceRanges));
+	assert.ok(Object.isFrozen(admitted.models[0]?.artifactSha256s));
 
 	assert.throws(
 		() => validateAssistanceWorkflow(workflow({ stageIds: [

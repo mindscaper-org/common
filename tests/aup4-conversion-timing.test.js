@@ -319,7 +319,7 @@ test('AUP4 conversion preserves source offsets and stretched timing with Audacit
 	for (const point of decodedEnvelope) assert.ok(Math.abs(point.value - (1 - Math.min(480, point.frame) / 960)) < 1e-4);
 	assert.equal(decoded.project.sources[0].channelCount, 1);
 	assert.equal(decoded.project.sources[0].sampleRate, 24_000);
-	assert.equal(Object.hasOwn(decoded.project.tracks[0], 'sampleRate'), false);
+	assert.ok(!Object.hasOwn(decoded.project.tracks[0], 'sampleRate'));
 
 	const linearTree = structuredClone(tree);
 	const linearClip = audacityXmlChildren(audacityXmlChildren(linearTree, 'wavetrack')[0], 'waveclip')[0];

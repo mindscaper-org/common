@@ -342,8 +342,8 @@ test('every pinned archive URL can actually satisfy its byte-exact pin', () => {
 		...delegated.libraries.map(({ id, url }) => [`ffmpeg-external:${id}`, url]),
 	];
 	for (const [id, url] of pinned) {
-		assert.equal(
-			/\/\+archive\//u.test(url), false,
+		assert.ok(
+			!/\/\+archive\//u.test(url),
 			`${id} is pinned to an on-demand Gitiles archive, whose bytes differ per fetch: ${url}`,
 		);
 	}

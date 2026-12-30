@@ -259,8 +259,8 @@ test('live playback keeps field-free track clips at native rates when the device
 		await engine.play();
 		assert.deepEqual(constructorArguments, [[{ sampleRate: 48_000 }]]);
 		assert.equal(context.sampleRate, 32_000, 'native source scheduling retains a device-rate fallback');
-		assert.equal(Object.hasOwn(track, 'sampleRate'), false);
-		assert.equal(Object.hasOwn(track, 'channelCount'), false);
+		assert.ok(!Object.hasOwn(track, 'sampleRate'));
+		assert.ok(!Object.hasOwn(track, 'channelCount'));
 		assert.deepEqual(context.bufferSources.map((source) => source.buffer.sampleRate), [44_100, 96_000]);
 		assert.deepEqual(context.bufferSources.map((source) => source.buffer.numberOfChannels), [1, 2]);
 		assert.deepEqual(context.bufferSources.map((source) => source.started), [

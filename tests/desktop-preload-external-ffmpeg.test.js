@@ -25,7 +25,7 @@ test('sandbox preload exposes five argument-free FFmpeg preference actions', asy
 	]) {
 		const result = await bridge.v1[method]();
 		assert.deepEqual({ ...result }, STATUS);
-		assert.equal(Object.isFrozen(result), true);
+		assert.ok(Object.isFrozen(result));
 		assert.deepEqual(calls.at(-1), [channel, []]);
 	}
 });

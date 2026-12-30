@@ -440,7 +440,7 @@ test('a device inventory carries the channel count the backend reported', async 
 		onProgress: () => {},
 	}).completion);
 	assert.equal(inventory.devices[0].channelCount, 8, 'stereo-pair routing needs the reported topology');
-	assert.equal(Object.hasOwn(inventory.devices[1], 'channelCount'), false,
+	assert.ok(!Object.hasOwn(inventory.devices[1], 'channelCount'),
 		'a backend that does not report a count must not have one invented for it');
 });
 

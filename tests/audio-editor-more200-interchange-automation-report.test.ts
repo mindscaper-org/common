@@ -16,7 +16,7 @@ for (const [format, action] of [['otio', exportProjectOtio], ['fcpxml', exportPr
 			automationLanes: mode === 'neutral' ? [] : [{ id: 'ride', address: { kind: 'strip', strip: { kind: 'track', id: mode === 'unrelated' ? 'unused' : 'voice' }, parameterId: mode === 'pan' ? 'pan' : 'gain' },
 				timebase: 'absolute-samples', points: [{ id: 'first', position: 0, value: mode === 'pan' ? 0 : 1 }, { id: 'last', position: 4800, value: .5 }], segments: [{ kind: 'linear' }] }],
 		});
-		assert.equal(Object.hasOwn(project.tracks[0] ?? {}, 'envelope'), false, 'native strip curves have their own lane authority');
+		assert.ok(!Object.hasOwn(project.tracks[0] ?? {}, 'envelope'), 'native strip curves have their own lane authority');
 		const archiveStore = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: `${context.name}:archive` });
 		const store = createProjectStore({ indexedDB: null, preferOpfs: false, databaseName: context.name });
 		try {

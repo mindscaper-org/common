@@ -210,8 +210,8 @@ test('sandbox preload exposes only the versioned narrow bridge', async () => {
 	assert.deepEqual(Object.keys(bridge.v1).sort(), [...baseFields, 'blender', 'persistentDelivery', ...mcpFields, ...freesoundFields].sort());
 	const framescaperBridge = exposed.get('framescaperDesktop');
 	assert.deepEqual(Object.keys(framescaperBridge.v1).sort(), [...baseFields, 'projectLibrary'].sort());
-	assert.equal(Object.isFrozen(framescaperBridge.v1.projectLibrary), true);
-	assert.equal(Object.isFrozen(bridge.v1), true);
+	assert.ok(Object.isFrozen(framescaperBridge.v1.projectLibrary));
+	assert.ok(Object.isFrozen(bridge.v1));
 	bridge.v1.signalReady();
 	assert.deepEqual(calls[0], { method: 'send', channel: 'soundscaper:v1:renderer:ready', value: undefined });
 	for (const [input, input2] of [

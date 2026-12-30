@@ -159,8 +159,8 @@ test('explicit default-track preparation preserves the legacy route and immutabl
 		deviceId: 'default', channelCount: 1, sampleRate: 48_000,
 	}]);
 	assert.deepEqual(result, { inputKeys: ['device:default'] });
-	assert.equal(Object.isFrozen(result), true);
-	assert.equal(Object.isFrozen(result.inputKeys), true);
+	assert.ok(Object.isFrozen(result));
+	assert.ok(Object.isFrozen(result.inputKeys));
 	assert.deepEqual(fixture.health, {}, 'the explicit legacy path does not own route-health publication');
 });
 

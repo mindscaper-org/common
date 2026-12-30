@@ -157,12 +157,12 @@ test('a clip-local video-effects render replaces only its target in a transient 
 		(projected.clips[2] as Readonly<Record<string, unknown>>)[key],
 		(project.clips[2] as Readonly<Record<string, unknown>>)[key],
 	);
-	assert.equal(Object.isFrozen(result), true);
-	assert.equal(Object.isFrozen(result.metadata), true);
-	assert.equal(Object.isFrozen(projected), true);
-	assert.equal(Object.isFrozen(projected.clips), true);
-	assert.equal(Object.isFrozen(projected.clips[2]), true);
-	assert.equal(Object.isFrozen(projected.clips[2]?.videoEffects), true);
+	assert.ok(Object.isFrozen(result));
+	assert.ok(Object.isFrozen(result.metadata));
+	assert.ok(Object.isFrozen(projected));
+	assert.ok(Object.isFrozen(projected.clips));
+	assert.ok(Object.isFrozen(projected.clips[2]));
+	assert.ok(Object.isFrozen(projected.clips[2]?.videoEffects));
 });
 
 test('clip-local projection rejects ambiguous video fallbacks and exact binding drift', () => {

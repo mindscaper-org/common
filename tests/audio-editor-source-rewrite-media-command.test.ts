@@ -281,7 +281,7 @@ test('a video rewrite states both of the lengths a video source has', () => {
 	// measures the source in, so the remap needs no conversion at all.
 	const [clip] = after.clips;
 	assert.equal(clip.sourceInFrame, 0);
-	assert.equal(Object.hasOwn(clip, 'sourceStartFrame'), false);
+	assert.ok(!Object.hasOwn(clip, 'sourceStartFrame'));
 	assert.equal(clip.sourceFrameCount, 60);
 	assert.equal(clip.sequenceFrameCount, 60);
 	assert.equal(validateCurrentAudioEditorProject(after), true);

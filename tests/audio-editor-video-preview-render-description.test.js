@@ -45,7 +45,7 @@ test('preview consumes the canonical crop and affine without reinterpreting pers
 	);
 	assert.equal(geometry.opacity, 0.4);
 	assert.equal(geometry.blendMode, 'multiply');
-	assert.equal(Object.isFrozen(geometry), true);
+	assert.ok(Object.isFrozen(geometry));
 	const quad = videoPreviewRenderQuad(geometry, { canvasWidth: 1_280, canvasHeight: 720 });
 	assert.equal(quad.positions.length, 8);
 	assert.deepEqual(quad.textureCoordinates.map((value) => Number(value.toFixed(12))), [

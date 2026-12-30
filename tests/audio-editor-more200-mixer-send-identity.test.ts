@@ -34,7 +34,7 @@ for (const sendId of ['__proto__', 'constructor', 'toString', 'reverb']) {
 			assert.ok(validateSoundscaperProject(loaded.project));
 			const opened = loaded.project;
 			const route = mixerTrackSurfaceRouteV21(opened.mixer, 'voice', { sourceChannels: 2, masterChannels: 2 });
-			assert.equal(Object.hasOwn(route.sends, sendId), true);
+			assert.ok(Object.hasOwn(route.sends, sendId));
 			assert.equal(route.sends[sendId], 0.5);
 			assert.equal(opened.mixer.edges.find(edge => edge.kind === 'send')?.level, 0.5);
 			const edited = applyMixerSurfaceCommandV21(opened, {

@@ -53,7 +53,7 @@ test('live-analysis lease attaches a high-resolution side tap during playback an
 		engine.loadProject(createProject(), new Map([['source-1', new MockAudioBuffer(2, 48_000, 48_000)]]));
 		await engine.play();
 		engine[ENGINE_EMIT_METERS]();
-		assert.equal(Object.hasOwn(readings.at(-1).master, 'spectrumDb'), false);
+		assert.ok(!Object.hasOwn(readings.at(-1).master, 'spectrumDb'));
 		const normalFftSize = engine.graph.masterAnalyser.fftSize;
 		const existingTransientNodes = new Set(engine.graph.nodes.transientNodes);
 		const existingTransientCount = existingTransientNodes.size;
@@ -73,7 +73,7 @@ test('live-analysis lease attaches a high-resolution side tap during playback an
 		assert.deepEqual(engine.graph.nodes.transientNodes, existingTransientNodes);
 		assert.ok(liveNodes.every((node) => node.disconnected), 'release disconnects every lease-owned node');
 		engine[ENGINE_EMIT_METERS]();
-		assert.equal(Object.hasOwn(readings.at(-1).master, 'spectrumDb'), false);
+		assert.ok(!Object.hasOwn(readings.at(-1).master, 'spectrumDb'));
 	} finally {
 		await engine.dispose();
 	}

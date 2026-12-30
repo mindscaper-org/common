@@ -12,7 +12,7 @@ test('original export size retains the exact descriptor without borrowing its mu
 	const input = descriptor(4_000, 3_000), plan = planImageExportSizeV1(input, { kind: 'original' });
 	assert.deepEqual(plan.source, input); assert.deepEqual(plan.target, input);
 	assert.equal(plan.pixelCount, 12_000_000);
-	assert.equal(Object.isFrozen(plan), true); assert.equal(Object.isFrozen(plan.target), true);
+	assert.ok(Object.isFrozen(plan)); assert.ok(Object.isFrozen(plan.target));
 	input.width = 1;
 	assert.equal(plan.source.width, 4_000); assert.equal(plan.target.width, 4_000);
 });

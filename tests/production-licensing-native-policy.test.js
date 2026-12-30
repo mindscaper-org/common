@@ -173,12 +173,12 @@ test('native policy rows separate distribution requirements from test activation
 	assert.ok(vamp.evidence.includes('config/milestone-5-native-source-acquisitions.json'));
 	const ffmpegRow = matrix.nativeFormatPolicies.find(({ id }) => id === 'codec-native-ffmpeg-current-set');
 	assert.equal(ffmpegRow.testActivation, 'enabled');
-	assert.equal(Object.hasOwn(ffmpegRow, 'humanReviewMilestone'), false);
+	assert.ok(!Object.hasOwn(ffmpegRow, 'humanReviewMilestone'));
 	assert.match(ffmpegRow.blocker, /enabled for build and testing/iu);
 	for (const id of ['codec-hardware-acceleration']) {
 		const row = matrix.nativeFormatPolicies.find((candidate) => candidate.id === id);
 		assert.equal(row.testActivation, 'enabled', id);
-		assert.equal(Object.hasOwn(row, 'humanReviewMilestone'), false, id);
+		assert.ok(!Object.hasOwn(row, 'humanReviewMilestone'), id);
 		assert.match(row.blocker, /enabled.*test/iu, id);
 	}
 	const exactCodecRows = matrix.nativeFormatPolicies.filter(({ id }) => /^codec-(?:decode|encode)-/u.test(id));
@@ -193,7 +193,7 @@ test('native policy rows separate distribution requirements from test activation
 		assert.match(row.profile, /^(?:decode|encode)-[a-z0-9-]+$/u, row.id);
 		assert.equal(row.execution, 'software', row.id);
 		assert.equal(row.testActivation, 'enabled', `${row.id} has a CI-buildable test path`);
-		assert.equal(Object.hasOwn(row, 'humanReviewMilestone'), false, row.id);
+		assert.ok(!Object.hasOwn(row, 'humanReviewMilestone'), row.id);
 		assert.match(row.blocker, /enabled.*build.*test/iu, row.id);
 		assert.doesNotMatch(row.blocker,
 			/(?:does not enable|enables neither|disabled in the native recipe|no encoder implementation|payload.*(?:absent|incomplete)|five-target.*(?:absent|incomplete)|target verification remain incomplete)/iu,

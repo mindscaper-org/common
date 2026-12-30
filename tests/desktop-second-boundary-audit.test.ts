@@ -131,7 +131,7 @@ test('native addon admission rejects a malformed payload digest', async () => {
 test('native child stat conversion returns an immutable unsigned snapshot', () => {
 	const identity = nativeChildFileIdentityFromStat({ dev: -1n, ino: 2n });
 	assert.deepEqual(identity, { dev: '18446744073709551615', ino: '2' });
-	assert.equal(Object.isFrozen(identity), true);
+	assert.ok(Object.isFrozen(identity));
 	assert.throws(() => Object.assign(identity, { dev: '0' }), TypeError);
 });
 

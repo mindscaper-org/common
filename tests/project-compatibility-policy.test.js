@@ -71,7 +71,7 @@ test('compatibility register freezes two independent family-v1 stores and one Sc
 	const policy = JSON.parse(await readFile(policyUrl, 'utf8'));
 	assert.equal(policy.releaseCandidate, '1.0.0-rc.1');
 	for (const input of ['stableReleaseAdmission', 'approver']) {
-		assert.equal(Object.hasOwn(policy.baselineDecision, input), false);
+		assert.ok(!Object.hasOwn(policy.baselineDecision, input));
 	}
 	assert.equal(policy.baselineDecision.releaseDecision, 'repository-owner-on-v1.0.0-tag');
 	assert.deepEqual(policy.projectSchema.baselines.map(({ schemaFamily, currentVersion }) => ({ schemaFamily, currentVersion })), [
@@ -92,7 +92,7 @@ test('compatibility register freezes two independent family-v1 stores and one Sc
 		'future-versioned-policy-change',
 		'retained-migration-from-family-v1',
 	]);
-	assert.equal(Object.hasOwn(policy.schemaRetirement, 'approval'), false);
+	assert.ok(!Object.hasOwn(policy.schemaRetirement, 'approval'));
 	assert.equal(policy.schemaRetirement.designRecord, 'docs/decisions/project-family-v1.md');
 });
 

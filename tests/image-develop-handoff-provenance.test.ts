@@ -15,7 +15,7 @@ test('handoff provenance retains exact original spelling and a deterministic typ
 	assert.equal(value.original.exactName, original.exactName);
 	assert.equal(value.developSha256, createHash('sha256').update(JSON.stringify(develop)).digest('hex'));
 	assert.deepEqual(normalizeImageDevelopHandoffProvenanceV1(JSON.parse(JSON.stringify(value))), value);
-	assert.equal(Object.isFrozen(value.origin), true); assert.equal(Object.isFrozen(value.original), true);
+	assert.ok(Object.isFrozen(value.origin)); assert.ok(Object.isFrozen(value.original));
 	assert.notEqual(imageDevelopHandoffRecipeSha256V1({ ...develop, processVersion: 1 }), value.developSha256);
 });
 

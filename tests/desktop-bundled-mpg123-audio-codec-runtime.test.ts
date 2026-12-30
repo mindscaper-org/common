@@ -59,7 +59,7 @@ test('mpg123 emits exact finite interleaved float32 geometry for MP3 and MP2', a
 		assert.equal(result.output.byteLength, 4 * 1_152 * candidate.channelCount * 4);
 		for (const sample of new Float32Array(
 			result.output.buffer, result.output.byteOffset, result.output.byteLength / 4,
-		)) assert.equal(Number.isFinite(sample), true);
+		)) assert.ok(Number.isFinite(sample));
 	}
 });
 

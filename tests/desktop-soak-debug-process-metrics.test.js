@@ -40,8 +40,8 @@ test('desktop process metrics return a closed read-only working-set projection',
 			{ pid: 20, type: 'Sandbox helper', workingSetBytes: 2_097_152 },
 		],
 	});
-	assert.equal(Object.isFrozen(metrics), true);
-	assert.equal(Object.isFrozen(metrics.processes), true);
+	assert.ok(Object.isFrozen(metrics));
+	assert.ok(Object.isFrozen(metrics.processes));
 	assert.deepEqual(validateSoakDebugProcessMetrics(structuredClone(metrics)), metrics);
 	assert.throws(() => validateSoakDebugProcessMetrics({ ...metrics, path: '/tmp/private' }), /fields/iu);
 });
@@ -61,17 +61,17 @@ test('the sandbox preload exposes soak diagnostics only under the startup flag',
 		processes: [{ pid: 10, type: 'Browser', workingSetBytes: 4_194_304 }],
 	};
 	const dormant = evaluatePreload(source, ['electron'], response);
-	assert.equal(Object.hasOwn(dormant.bridge, 'readSoakProcessMetrics'), false);
-	assert.equal(Object.hasOwn(dormant.bridge, 'checkpointSoakMainCoverage'), false);
+	assert.ok(!Object.hasOwn(dormant.bridge, 'readSoakProcessMetrics'));
+	assert.ok(!Object.hasOwn(dormant.bridge, 'checkpointSoakMainCoverage'));
 	const dormantWithoutProcess = evaluatePreload(source, undefined, response);
 	for (const input of ['readSoakProcessMetrics', 'checkpointSoakMainCoverage']) {
-		assert.equal(Object.hasOwn(dormantWithoutProcess.bridge, input), false);
+		assert.ok(!Object.hasOwn(dormantWithoutProcess.bridge, input));
 	}
 	const framescaper = evaluatePreload(source, [
 		'electron', '--soundscaper-product=framescaper', SOAK_DEBUG_FLAG,
 	], response);
-	assert.equal(Object.hasOwn(framescaper.bridge, 'readSoakProcessMetrics'), false);
-	assert.equal(Object.hasOwn(framescaper.bridge, 'checkpointSoakMainCoverage'), false);
+	assert.ok(!Object.hasOwn(framescaper.bridge, 'readSoakProcessMetrics'));
+	assert.ok(!Object.hasOwn(framescaper.bridge, 'checkpointSoakMainCoverage'));
 
 	const active = evaluatePreload(source, ['electron', SOAK_DEBUG_FLAG], response);
 	assert.equal(typeof active.bridge.readSoakProcessMetrics, 'function');

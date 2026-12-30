@@ -20,5 +20,5 @@ test('a foldered authored track renders through the actual Soundscaper project c
 	await harness.service.renderDryTrackRange('voice', 0, 8, 1, null, null, 'authored');
 	assert.equal(harness.snapshots.length, 1);
 	assert.deepEqual(harness.snapshots[0].tracks.map(({ id }) => id), ['voice']);
-	assert.equal(Object.hasOwn(project, 'trackFolderStateProjectionVersion'), false);
+	assert.ok(!Object.hasOwn(project, 'trackFolderStateProjectionVersion'));
 });

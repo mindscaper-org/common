@@ -38,8 +38,8 @@ const ENABLED_FFMPEG_LIBRARIES = [
 
 test('production licensing matrix is versioned and distinguishes every distribution surface', async () => {
 	const matrix = await readJson(matrixUrl);
-	assert.equal(Object.hasOwn(matrix, 'humanLegalReview'), false);
-	assert.equal(Object.hasOwn(matrix, 'releaseGates'), false);
+	assert.ok(!Object.hasOwn(matrix, 'humanLegalReview'));
+	assert.ok(!Object.hasOwn(matrix, 'releaseGates'));
 	assert.ok(Array.isArray(matrix.distributionChecks));
 
 	assert.equal(matrix.schemaVersion, 1);

@@ -38,7 +38,7 @@ test('V25 extends the existing source-characteristics record instead of carrying
 	assert.equal(characteristics.bitDepth, 12);
 	assert.equal(characteristics.colour.transfer, 'smpte2084');
 	assert.equal(characteristics.hasAlpha, true);
-	assert.equal(Object.hasOwn(characteristics, 'professionalCharacteristics'), false);
+	assert.ok(!Object.hasOwn(characteristics, 'professionalCharacteristics'));
 	assert.equal(videoSourceCharacteristicsV25AreReported(characteristics), true);
 	assert.deepEqual(resolveVideoSourceHdrClaimV25(characteristics), {
 		transfer: 'pq', hdr10Metadata: true, wideGamut: true,

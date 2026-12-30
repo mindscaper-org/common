@@ -138,11 +138,11 @@ test('a track-local audio render replaces only its target lane in a transient pr
 	assert.equal(rendered.timelineStartFrame, 0);
 	assert.equal(rendered.durationFrames, 500);
 	assert.equal(rendered.kind, 'audio');
-	assert.equal(Object.isFrozen(result), true);
-	assert.equal(Object.isFrozen(result.metadata), true);
-	assert.equal(Object.isFrozen(projected), true);
-	assert.equal(Object.isFrozen(projected.tracks), true);
-	assert.equal(Object.isFrozen(projected.clips), true);
+	assert.ok(Object.isFrozen(result));
+	assert.ok(Object.isFrozen(result.metadata));
+	assert.ok(Object.isFrozen(projected));
+	assert.ok(Object.isFrozen(projected.tracks));
+	assert.ok(Object.isFrozen(projected.clips));
 });
 
 test('track-render manifests reject targets that cannot carry the relationship', () => {

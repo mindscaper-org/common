@@ -38,9 +38,9 @@ test('shortcut-default migration distinguishes untouched, customized, removed, a
 	});
 
 	assert.deepEqual(migrated['file-new'], ['Ctrl+Shift+N']);
-	assert.equal(Object.hasOwn(migrated, 'file-open'), false);
+	assert.ok(!Object.hasOwn(migrated, 'file-open'));
 	assert.deepEqual(migrated['file-save'], ['Alt+S']);
-	assert.equal(Object.hasOwn(migrated, 'file-save-as'), false);
+	assert.ok(!Object.hasOwn(migrated, 'file-save-as'));
 	assert.deepEqual(migrated['custom-action'], ['Alt+P']);
 	assert.deepEqual(migrated['new-action'], ['Alt+N']);
 	assert.deepEqual(Object.getOwnPropertyDescriptor(migrated, '__proto__')?.value, ['Alt+R']);
@@ -119,7 +119,7 @@ test('version one preferences gain C and X while preserving previous explicit re
 		...options, shortcuts: { 'custom-action': ['Alt+P'] },
 	});
 	assert.deepEqual(upgraded, { 'custom-action': ['Alt+P'], 'play-cut-preview': ['C'], 'play-stop-select': ['X'] });
-	assert.equal(Object.hasOwn(upgraded, 'file-new'), false);
+	assert.ok(!Object.hasOwn(upgraded, 'file-new'));
 	assert.deepEqual(migrateAudioEditorShortcutDefaults({
 		...options, shortcuts: { 'custom-action': ['C'], 'play-stop-select': [] },
 	}), { 'custom-action': ['C'], 'play-stop-select': [] });
@@ -167,5 +167,5 @@ test('project-boundary migration respects custom bindings and explicit removals'
 	assert.deepEqual(loaded.shortcuts['select-track-start-to-cursor'], ['Shift+Home']);
 	assert.deepEqual(loaded.shortcuts['sel-start'], []);
 	assert.deepEqual(loaded.shortcuts['sel-end'], ['Alt+End']);
-	assert.equal(Object.hasOwn(loaded.shortcuts, 'select-cursor-to-track-end'), false);
+	assert.ok(!Object.hasOwn(loaded.shortcuts, 'select-cursor-to-track-end'));
 });

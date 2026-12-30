@@ -26,10 +26,10 @@ test('Windows x64 and ARM64 derive exact Media Foundation AAC encode candidates'
 			id: expectedId('windows-media-foundation', operation),
 			...operation,
 		});
-		assert.equal(Object.isFrozen(result), true);
-		assert.equal(Object.isFrozen(result.candidates), true);
-		assert.equal(Object.isFrozen(result.candidates[0]), true);
-		assert.equal(Object.isFrozen(result.candidates[0]?.capability), true);
+		assert.ok(Object.isFrozen(result));
+		assert.ok(Object.isFrozen(result.candidates));
+		assert.ok(Object.isFrozen(result.candidates[0]));
+		assert.ok(Object.isFrozen(result.candidates[0]?.capability));
 	}
 });
 

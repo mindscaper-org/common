@@ -59,11 +59,11 @@ test('an admitted take document projects its already normalized planning group',
 	assert.equal(projectTakeCompDocumentGroupToCore(admitted), core);
 	assert.equal(normalizeTakeCompGroup(core), core);
 	assert.equal(core.compRegions, admitted.compRegions);
-	assert.equal(Object.isFrozen(core), true);
+	assert.ok(Object.isFrozen(core));
 
 	const mutable = structuredClone(admitted);
 	assert.notEqual(projectTakeCompDocumentGroupToCore(mutable), core);
-	assert.equal(Object.isFrozen(mutable), false);
+	assert.ok(!Object.isFrozen(mutable));
 	const shortenedSource = { ...project(), sources: [{ id: 'source-a', kind: 'audio', frameCount: 20 }] };
 	assert.throws(() => createTakeCompDocumentGroupsV17([admitted], shortenedSource), /exceeds source bounds/u);
 });

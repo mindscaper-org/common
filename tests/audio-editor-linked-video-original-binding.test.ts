@@ -43,8 +43,8 @@ test('linked video original binding normalizes a closed frozen v1 clone', () => 
 	const normalized = normalizeLinkedVideoOriginalBinding(input);
 
 	assert.notStrictEqual(normalized, input);
-	assert.equal(Object.isFrozen(normalized), true);
-	assert.equal(Object.isFrozen(normalized.sourceShape), true);
+	assert.ok(Object.isFrozen(normalized));
+	assert.ok(Object.isFrozen(normalized.sourceShape));
 	assert.deepEqual(normalized, input);
 
 	input.locatorId = 'locator_01K1ZP5T8Q4V7N2N';

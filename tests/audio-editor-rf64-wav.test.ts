@@ -27,7 +27,7 @@ test('undithered WAV16 writes signed little-endian PCM without per-sample DataVi
 
 test('WAV layout switches from RIFF to RF64 immediately after the exact RIFF size boundary', () => {
 	const exactFrames = Math.floor((UINT32_MAX - 36) / 2);
-	assert.equal(Number.isInteger(exactFrames), true);
+	assert.ok(Number.isInteger(exactFrames));
 
 	const riff = inspectWavLayout({
 		channelCount: 1,

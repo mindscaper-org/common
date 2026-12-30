@@ -79,9 +79,9 @@ test('video trim facade exposes exact step, slip/slide, and rate-stretch paths',
 		['rate-stretch-commit', rateStretchRequest],
 		['rate-stretch-step', clipFocusStep],
 	]);
-	assert.equal(Object.isFrozen(facade), true);
-	assert.equal(Object.isFrozen(facade.slipSlide), true);
-	assert.equal(Object.isFrozen(facade.rateStretch), true);
+	assert.ok(Object.isFrozen(facade));
+	assert.ok(Object.isFrozen(facade.slipSlide));
+	assert.ok(Object.isFrozen(facade.rateStretch));
 });
 
 test('Soundscaper capability rejection reaches every nested trim port before service dispatch', () => {

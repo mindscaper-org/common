@@ -65,7 +65,7 @@ test('a second freeze is refresh, unfreeze retains history-owned bytes, and all 
 	assert.equal(fixture.published.has('voice-freeze-1'), true, 'history still owns the old body');
 	assert.equal(fixture.published.has('voice-freeze-2'), true);
 	const removed = await fixture.coordinator.unfreeze({ trackId: 'voice' });
-	assert.equal(Object.hasOwn(track(removed.project), 'audioFreeze'), false);
+	assert.ok(!Object.hasOwn(track(removed.project), 'audioFreeze'));
 	assert.equal(removed.project.sources.some(({ id }) => id === 'voice-freeze-2'), false);
 	assert.equal(fixture.published.has('voice-freeze-2'), true, 'unfreeze never guesses history reachability');
 	assert.deepEqual(fixture.commands.map(({ type }) => type), [
@@ -142,7 +142,7 @@ test('commit rehashes live inputs and the derived body before one undoable freez
 	const baked = track(committed.project);
 	assert.deepEqual(baked.clipIds, ['voice-committed']);
 	assert.deepEqual(baked.effects, []);
-	assert.equal(Object.hasOwn(baked, 'audioFreeze'), false);
+	assert.ok(!Object.hasOwn(baked, 'audioFreeze'));
 	assert.deepEqual(committed.project.automationLanes.map(({ id }) => id), ['voice-gain']);
 	assert.equal(fixture.commands.at(-1)?.type, 'audio-freeze/commit');
 	const undone = undoSoundscaperProjectCommand(fixture.history());

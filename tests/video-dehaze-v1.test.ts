@@ -23,7 +23,7 @@ test('Dehaze closes its versioned fractional amount, immutable preparation and r
 	const raw = effect(37.125), admitted = normalizeDehazeEffectV1(raw); raw.params.amount = -100;
 	assert.equal(admitted.params.amount, 37.125); assert.ok(Object.isFrozen(admitted)); assert.ok(Object.isFrozen(admitted.params));
 	assert.equal(prepareDehazeEffectV1(admitted).gainQ8, 95); assert.equal(prepareDehazeEffectV1(effect(-37.125)).gainQ8, -95);
-	assert.equal(Object.is(prepareDehazeEffectV1(effect(-0.1)).gainQ8, -0), false);
+	assert.ok(!Object.is(prepareDehazeEffectV1(effect(-0.1)).gainQ8, -0));
 	for (const amount of [-100.001, 100.001, NaN, Infinity, '1']) assert.throws(() => normalizeDehazeParamsV1({ amount }));
 	for (const params of [null, [], { amount: 0, extra: 1 }]) assert.throws(() => normalizeDehazeParamsV1(params));
 	let reads = 0; const getter = Object.defineProperty({}, 'amount', { enumerable: true, get() { reads++; return 1; } });

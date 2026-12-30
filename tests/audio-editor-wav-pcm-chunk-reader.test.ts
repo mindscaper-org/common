@@ -62,7 +62,7 @@ test('random-access WAV PCM reads are exact, out of order, and bounded to one ch
 	assert.equal(reader.descriptor, descriptor);
 	assert.equal(reader.chunkFrames, 2);
 	assert.equal(reader.chunkCount, 3);
-	assert.equal(Object.isFrozen(reader), true);
+	assert.ok(Object.isFrozen(reader));
 
 	const final = await reader.readChunk(2);
 	const first = await reader.readChunk(0);
@@ -200,7 +200,7 @@ test('descriptor reuse freezes the validated PCM geometry before later random re
 	const reader = createWavBlobPcmChunkReader(blob, { descriptor, chunkFrames: 2 });
 
 	assert.equal(reader.descriptor, descriptor);
-	assert.equal(Object.isFrozen(reader.descriptor), true);
+	assert.ok(Object.isFrozen(reader.descriptor));
 	assert.equal(Reflect.set(descriptor, 'dataOffset', 0), false);
 	assertFloatArray((await reader.readChunk(0)).channels[0], [-1, 0]);
 });

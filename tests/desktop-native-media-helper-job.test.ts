@@ -491,8 +491,7 @@ async function identity(path: string) {
 }
 
 function deferred<T>() {
-	const { promise, resolve: resolvePromise, reject: rejectPromise } = createTestDeferred<T>();
-	return Object.freeze({ promise, resolve: resolvePromise, reject: rejectPromise });
+	return Object.freeze(createTestDeferred<T>());
 }
 
 function processResult(

@@ -52,7 +52,7 @@ test('fixed callbacks retain detached fractional and curve values with owning ex
 	}
 	const params={shadowsHue:13.25,highlightsLuminance:-37.125},created=createClosedVideoEffectFamilyV1('color-wheels-v1',{id:'wheel',params});
 	assert.ok(created);params.shadowsHue=0;assert.equal(created.params.shadowsHue,13.25);assert.equal(created.params.highlightsLuminance,-37.125);
-	assert.equal(Object.isFrozen(created),false);assert.equal(Object.isFrozen(created.params),false);
+	assert.ok(!Object.isFrozen(created));assert.ok(!Object.isFrozen(created.params));
 	assert.equal(createClosedVideoEffectFamilyV1('tone-ladder-v1',{}),null,'Older wrapper creation remains in the legacy owner.');
 });
 

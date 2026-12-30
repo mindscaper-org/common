@@ -50,7 +50,7 @@ test('numeric grade precedes LUT in linear Rec709 and uses the existing V27 tran
 test('output descriptor remains truthful encoded sRGB UNORM8 and exactly the natural source extent', async () =>
 	withCubeLutPixelFrameV1(request(), rendered => {
 		assert.deepEqual(rendered.descriptor, frame().descriptor);
-		assert.equal(Object.isFrozen(rendered.descriptor), true);
+		assert.ok(Object.isFrozen(rendered.descriptor));
 	}, { limits: LIMITS })
 );
 

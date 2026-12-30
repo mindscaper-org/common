@@ -100,10 +100,10 @@ test('declared unavailable first-party video effects are bypassed only in a boun
 	assert.strictEqual(projected.clips[1], input.clips[1]);
 	assert.notStrictEqual(projected.projectBin, input.projectBin);
 	assert.equal(projected.projectBin.clips[0]?.videoEffects[0]?.enabled, false);
-	assert.equal(Object.isFrozen(result), true);
-	assert.equal(Object.isFrozen(result.metadata), true);
-	assert.equal(Object.isFrozen(result.metadata?.placeholders), true);
-	assert.equal(Object.isFrozen(result.metadata?.placeholders[0]), true);
+	assert.ok(Object.isFrozen(result));
+	assert.ok(Object.isFrozen(result.metadata));
+	assert.ok(Object.isFrozen(result.metadata?.placeholders));
+	assert.ok(Object.isFrozen(result.metadata?.placeholders[0]));
 });
 
 test('selected product schemas retain the inherited video-effect playback projection', () => {

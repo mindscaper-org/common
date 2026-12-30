@@ -144,7 +144,7 @@ test('rendered BWF encoding resamples to the exact plan length and merges measur
 	assert.equal(bext.version, 2);
 	for (const field of [
 		'loudnessValue', 'loudnessRange', 'maxTruePeakLevel', 'maxMomentaryLoudness', 'maxShortTermLoudness',
-	]) assert.equal(Object.hasOwn(bext, field), true, field);
+	]) assert.ok(Object.hasOwn(bext, field), field);
 });
 
 test('rendered compressed encoding preserves integer staging and FFmpeg dither ownership', async () => {

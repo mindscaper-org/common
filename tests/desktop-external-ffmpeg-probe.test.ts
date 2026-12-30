@@ -72,7 +72,7 @@ test('candidate creation returns an immutable absolute no-shell descriptor', () 
 		ffmpegPath: '/opt/homebrew/bin/ffmpeg',
 		ffprobePath: '/opt/homebrew/bin/ffprobe',
 	});
-	assert.equal(Object.isFrozen(candidate), true);
+	assert.ok(Object.isFrozen(candidate));
 });
 
 test('versioned FFmpeg CLI builds from 4.4 through 9.x are admitted', () => {
@@ -118,7 +118,7 @@ test('a matching versioned pair produces sorted closed capability sets', async (
 		demuxers: ['matroska', 'wav', 'webm'],
 		filters: ['aresample', 'scale'],
 	});
-	assert.equal(Object.isFrozen(result.capabilities.encoders), true);
+	assert.ok(Object.isFrozen(result.capabilities.encoders));
 	assert.equal(calls.length, 7);
 	for (const call of calls) {
 		assert.equal(call.shell, false);

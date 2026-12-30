@@ -75,7 +75,7 @@ test('an exemption from the informational rows must rest on a binding that exist
 	// F1 to it. The reviewed Audacity 4 source spends F1 on the selection tool
 	// and binds no key to the manual at all, so the exemption protected nothing
 	// and left the row with no default a reader could ever see.
-	assert.equal(Object.hasOwn(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION, 'online-handbook'), false);
+	assert.ok(!Object.hasOwn(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION, 'online-handbook'));
 	assert.equal(audacityShortcutCommandUnassignable('online-handbook'), true);
 	assert.deepEqual(AUDACITY_SHORTCUT_BINDINGS_BY_ACTION['select-tool'], ['F1']);
 

@@ -89,7 +89,7 @@ for (const [product, arch] of [['soundscaper', 'x64'], ['framescaper', 'arm64']]
 		assert.ok(bundle.args.includes('--runtime-repo=https://dl.flathub.org/repo/flathub.flatpakrepo'));
 		assert.equal(bundle.args.at(-2), `org.${product}.desktop`);
 		assert.equal(bundle.args.at(-1), 'nightly');
-		assert.equal(Object.hasOwn(result, 'checksumPath'), false);
+		assert.ok(!Object.hasOwn(result, 'checksumPath'));
 		assert.deepEqual(await readdir(fixture.options.output), [basename(result.bundlePath)]);
 		assert.equal(result.manifestPath.startsWith(stage), true);
 	});

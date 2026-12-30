@@ -60,9 +60,9 @@ test('explicit caption tracks preserve styles, regions, speakers, cues, and word
 	assert.equal(track.cues[0]?.words[1]?.endFrame, 96_000);
 	assert.equal(track.cues[0]?.speakerId, 'speaker-alex');
 	assert.equal(track.sequenceId, 'sequence-main');
-	assert.equal(Object.isFrozen(track), true);
-	assert.equal(Object.isFrozen(track.cues), true);
-	assert.equal(Object.isFrozen(track.cues[0]?.words), true);
+	assert.ok(Object.isFrozen(track));
+	assert.ok(Object.isFrozen(track.cues));
+	assert.ok(Object.isFrozen(track.cues[0]?.words));
 });
 
 test('caption tracks require a persisted sequence binding', () => {

@@ -91,8 +91,8 @@ test('current media leaves accumulate extension, musical, and rational video aut
 		musicalExtent: 'beat',
 		musicalDurationBeats: { num: 2, den: 1 },
 	}, { projectSampleRate: 48_000, tempoMap });
-	assert.equal(Object.hasOwn(musicalClip, 'timelineStartFrame'), false);
-	assert.equal(Object.hasOwn(musicalClip, 'durationFrames'), false);
+	assert.ok(!Object.hasOwn(musicalClip, 'timelineStartFrame'));
+	assert.ok(!Object.hasOwn(musicalClip, 'durationFrames'));
 	assert.equal(musicalClip.sourceDurationFrames, 48_000);
 
 	const videoSource = createVideoSource({
@@ -109,7 +109,7 @@ test('current media leaves accumulate extension, musical, and rational video aut
 			rate: { num: 24, den: 1 },
 		},
 	});
-	assert.equal(Object.hasOwn(videoSource, 'frameCount'), false);
+	assert.ok(!Object.hasOwn(videoSource, 'frameCount'));
 	assert.equal(videoSource.sampleFrameCount, 48_000);
 	assert.deepEqual(videoSource.frameRate, { num: 24, den: 1 });
 	const context = {
@@ -127,7 +127,7 @@ test('current media leaves accumulate extension, musical, and rational video aut
 		sourceInFrame: 3,
 		sourceFrameCount: 2,
 	}, context);
-	assert.equal(Object.hasOwn(videoClip, 'timelineStartFrame'), false);
+	assert.ok(!Object.hasOwn(videoClip, 'timelineStartFrame'));
 	assert.deepEqual(
 		[videoClip.sequenceId, videoClip.sequenceStartFrame, videoClip.sequenceFrameCount],
 		['main', 1, 2],

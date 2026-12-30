@@ -11,7 +11,7 @@ const packageMetadata = JSON.parse(await readFile(new URL('package.json', reposi
 test('the obsolete Framescaper V18 exit workload and collector are unregistered', () => {
 	assert.equal(quality.fixtures.some(({ id }) => id === 'm3-framescaper-v18-exit-2h-v1'), false);
 	assert.equal(quality.workloads.some(({ id }) => id === 'm3-framescaper-v18-exit'), false);
-	assert.equal(Object.hasOwn(packageMetadata.scripts, 'quality:collect:m3-framescaper-v18-exit'), false);
+	assert.ok(!Object.hasOwn(packageMetadata.scripts, 'quality:collect:m3-framescaper-v18-exit'));
 });
 
 test('moves exact editorial continuity into the current milestone 5 native-media gate', () => {

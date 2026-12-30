@@ -253,7 +253,7 @@ test('the direct video fixture records exact MP4 and WebM transport without code
 		'quotaQualified',
 		'filesystemDurabilityQualified',
 		'crashPowerLossQualified',
-	]) assert.equal(Object.hasOwn(fixture.specification, field), false, field);
+	]) assert.ok(!Object.hasOwn(fixture.specification, field), field);
 	const workload = budgets.workloads.find(({ id }) => id === 'm2-direct-mp4-webm-video-output-v1');
 	assert.deepEqual(workload.fixtureIds, ['m2-direct-mp4-webm-video-output-v1']);
 	assert.equal(workload.behavior, 'blocking');

@@ -20,7 +20,7 @@ import { createReadyEditorControllerLifetime } from './helpers/editor-controller
 
 test('linked pitch edits share playback rate while preserving the independent pitch for unlink', () => {
 	const harness = createHarness();
-	assert.equal(Boolean(harness.clip().linkPitchAndTempo), false);
+	assert.ok(!harness.clip().linkPitchAndTempo);
 	harness.service.setClipTimePitch('clip', { linkPitchAndTempo: true });
 	assert.equal(harness.clip().linkPitchAndTempo, true);
 	assert.equal(harness.clip().pitchCents, 300);

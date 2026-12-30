@@ -85,7 +85,7 @@ test('processor stacks are closed, bounded, and keep optical flow out of retime'
 		],
 	});
 	assert.equal(stack.processors.length, 3);
-	assert.equal(Object.isFrozen(stack.processors), true);
+	assert.ok(Object.isFrozen(stack.processors));
 	assert.throws(() => normalizeVideoProcessorStackV1({
 		...stack,
 		processors: [{

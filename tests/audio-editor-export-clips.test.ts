@@ -210,8 +210,8 @@ test('musical clip boundaries use resolved beats without changing persisted timi
 		tracks: [{ id: 'track', type: 'audio', clipIds: ['musical'] }],
 	});
 	const before = structuredClone(project);
-	assert.equal(Object.hasOwn(project.clips[0], 'timelineStartFrame'), false);
-	assert.equal(Object.hasOwn(project.clips[0], 'durationFrames'), false);
+	assert.ok(!Object.hasOwn(project.clips[0], 'timelineStartFrame'));
+	assert.ok(!Object.hasOwn(project.clips[0], 'durationFrames'));
 	const [clip] = resolveExportClips(project, { startFrame: 0, endFrame: 4 * SAMPLE_RATE });
 	assert.deepEqual([clip.startFrame, clip.endFrame, clip.durationFrames], [72_000, 120_000, 48_000]);
 	assert.equal(exportClipCount(project), 1);

@@ -83,7 +83,7 @@ test('the native-tier controls publish one frozen closed snapshot', () => {
 		audioHelperQuarantined: true,
 		nativeEffectDiscoveryEnabled: true,
 	});
-	assert.equal(Object.isFrozen(snapshot), true);
+	assert.ok(Object.isFrozen(snapshot));
 	assert.deepEqual(Object.keys(snapshot), [
 		'probeHelperEnabled',
 		'probeHelperQuarantined',

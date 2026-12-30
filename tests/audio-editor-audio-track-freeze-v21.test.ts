@@ -183,7 +183,7 @@ test('install and refresh use exact expected-state CAS without mutating editable
 	assert.deepEqual(installedTrack.effects, trackById(project, 'track-a').effects);
 	assert.equal(installedTrack.gain, 0.8);
 	assert.equal((installed.sources as readonly Record<string, unknown>[]).at(-1)?.id, 'derived-a');
-	assert.equal(Object.hasOwn(trackById(project, 'track-a'), 'audioFreeze'), false);
+	assert.ok(!Object.hasOwn(trackById(project, 'track-a'), 'audioFreeze'));
 
 	assert.throws(() => installAudioTrackFreezeCandidateV21(installed, {
 		trackId: 'track-a', expectedFreeze: null, replacementFreeze: freeze, derivedSource,
@@ -221,7 +221,7 @@ test('remove returns to retained live state and retires only the unreferenced de
 		trackId: 'track-a', expectedFreeze: freeze,
 	});
 	const track = trackById(removed, 'track-a');
-	assert.equal(Object.hasOwn(track, 'audioFreeze'), false);
+	assert.ok(!Object.hasOwn(track, 'audioFreeze'));
 	assert.deepEqual(track.clipIds, ['clip-a', 'clip-b']);
 	assert.equal((track.effects as readonly unknown[]).length, 1);
 	assert.equal((removed.sources as readonly Record<string, unknown>[]).some(({ id }) => id === 'derived-a'), false);
@@ -251,7 +251,7 @@ test('commit requires fresh verified state and performs only the freeze-boundary
 	assert.deepEqual(after.clipIds, ['clip-derived']);
 	assert.deepEqual(after.effects, []);
 	assert.equal(after.effectsActive, true);
-	assert.equal(Object.hasOwn(after, 'audioFreeze'), false);
+	assert.ok(!Object.hasOwn(after, 'audioFreeze'));
 	for (const [property, expected, expected2] of [
 		['clips', 'clip-other', 'clip-derived'],
 		['sources', 'source-b', 'derived-a'],

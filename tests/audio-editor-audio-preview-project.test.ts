@@ -21,7 +21,7 @@ test('audio preview projects are schema-less engine models, not persisted projec
 		tracks: [{ id: 'track', name: 'Track', clipIds: ['clip'] }],
 	});
 
-	assert.equal(Object.hasOwn(project, 'schemaVersion'), false);
+	assert.ok(!Object.hasOwn(project, 'schemaVersion'));
 	assert.equal(project.sampleRate, 48_000);
 	assert.equal(project.masterChannels, 2);
 	assert.deepEqual(project.sources?.map(({ id }) => id), ['source']);

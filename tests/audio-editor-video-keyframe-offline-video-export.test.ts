@@ -60,7 +60,7 @@ test('authenticates source bytes before resolver/GL and cleans renderer then res
 		capturedAssets(dependencies)[0]?.presentedWidth,
 		capturedAssets(dependencies)[0]?.presentedHeight,
 	], [64, 32]);
-	assert.equal(Object.isFrozen(capturedAssets(dependencies)[0]), true);
+	assert.ok(Object.isFrozen(capturedAssets(dependencies)[0]));
 });
 
 test('carries the delivery fit into the frame source rather than refusing the canvas', async () => {

@@ -67,8 +67,8 @@ test('P3-016: a surviving track taking the retired channel wins over restoring i
 	controller.actions.edit.undo();
 	const routes: unknown = controller.getSnapshot().recordingInputs.routes;
 	assert.ok(isObjectValue(routes));
-	assert.equal(Object.hasOwn(routes, 'voice'), false);
-	assert.equal(Object.hasOwn(routes, 'other'), true);
+	assert.ok(!Object.hasOwn(routes, 'voice'));
+	assert.ok(Object.hasOwn(routes, 'other'));
 });
 
 test('P3-016: a native File Open activation cannot inherit a retired input from another project', async context => {
@@ -79,7 +79,7 @@ test('P3-016: a native File Open activation cannot inherit a retired input from 
 	controller.actions.edit.undo();
 	const routes: unknown = controller.getSnapshot().recordingInputs.routes;
 	assert.ok(isObjectValue(routes));
-	assert.equal(Object.hasOwn(routes, 'voice'), false);
+	assert.ok(!Object.hasOwn(routes, 'voice'));
 });
 
 test('P3-016: a later explicit user assignment survives unrelated Undo and the next track resurrection', async context => {

@@ -140,7 +140,7 @@ test('a program failure retains the preceding diagnostic log', async () => {
 		assert.ok(error instanceof MacroSandboxError);
 		assert.equal(error.message, 'example error');
 		assert.deepEqual(error.log, [{ level: 'info', text: 'before error', at: 0 }]);
-		assert.equal(Object.isFrozen(error.log), true);
+		assert.ok(Object.isFrozen(error.log));
 		return true;
 	});
 });

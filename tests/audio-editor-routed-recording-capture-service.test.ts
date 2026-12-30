@@ -27,8 +27,8 @@ test('routed source planning is pure, stable, and requests display permission fi
 
 	assert.deepEqual(plan.groups.map(({ sourceKey }) => sourceKey), ['display', 'device:mic']);
 	assert.deepEqual(plan.skippedTrackIds, ['unassigned']);
-	assert.equal(Object.isFrozen(plan), true);
-	assert.equal(Object.isFrozen(plan.groups), true);
+	assert.ok(Object.isFrozen(plan));
+	assert.ok(Object.isFrozen(plan.groups));
 });
 
 test('routed capture checks ownership after the permission batch and leaves no stale recorder', async () => {

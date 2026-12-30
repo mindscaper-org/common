@@ -25,7 +25,7 @@ test('one reproducible sources.zip preserves the exact application, codec, and S
 	assert.deepEqual(Buffer.from(entries['bundled-codecs/codecs.zip']), fixture.codecBytes);
 	const application = unzipSync(entries['application.zip']);
 	assert.equal(Buffer.from(application['application/source.txt']).toString(), 'committed application source');
-	assert.equal(Object.hasOwn(application, 'application/untracked.txt'), false);
+	assert.ok(!Object.hasOwn(application, 'application/untracked.txt'));
 	const manifest = JSON.parse(Buffer.from(entries['SOURCE_MANIFEST.json']).toString());
 	assert.equal(manifest.sourceRevision, fixture.options.sourceRevision);
 	assert.deepEqual(manifest.files.map(({ path }) => path),

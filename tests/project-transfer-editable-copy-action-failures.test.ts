@@ -99,7 +99,7 @@ test('archive save cancellation returns an immutable result without saving a rep
 	const saved = { cancelled: true, fileName: 'Unused choice.fscape' };
 	const fixture = handoffFixture({ saveFile: () => saved });
 	const result = await fixture.run();
-	assert.equal(Object.isFrozen(result), true);
+	assert.ok(Object.isFrozen(result));
 	assert.deepEqual(result, {
 		saved, reportSaved: null, report: fixture.report,
 		fileName: 'Editable copy.fscape', reportFileName: null,

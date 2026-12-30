@@ -24,12 +24,12 @@ const EXPECTED_HARD_LIMITS = Object.freeze({
 
 test('Scape inspection quiescence exposes frozen lower-only production limits', () => {
 	assert.deepEqual(SCAPE_INSPECTION_QUIESCENCE_HARD_LIMITS, EXPECTED_HARD_LIMITS);
-	assert.equal(Object.isFrozen(SCAPE_INSPECTION_QUIESCENCE_HARD_LIMITS), true);
+	assert.ok(Object.isFrozen(SCAPE_INSPECTION_QUIESCENCE_HARD_LIMITS));
 
 	assert.deepEqual(resolveLimits(), EXPECTED_HARD_LIMITS);
 	const lowered = resolveLimits({ maximumActiveInspections: 2, settlementTimeoutMs: 25 });
 	assert.deepEqual(lowered, { maximumActiveInspections: 2, settlementTimeoutMs: 25 });
-	assert.equal(Object.isFrozen(lowered), true);
+	assert.ok(Object.isFrozen(lowered));
 
 	for (const limits of [
 		null,

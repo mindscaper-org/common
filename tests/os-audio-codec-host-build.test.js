@@ -180,7 +180,7 @@ test('build plans authenticate exact Electron 45.2.3 headers and close the targe
 	assert.deepEqual(mac.sealVerification, {
 		command: 'codesign', argv: ['--verify', '--strict', mac.artifactPath],
 	});
-	assert.equal(Object.hasOwn(mac, 'signing'), false);
+	assert.ok(!Object.hasOwn(mac, 'signing'));
 
 	const second = plan(fixture, 'win-x64', 'windows-two');
 	assert.deepEqual(osAudioCodecHostBuildPlanIdentity(windows),
@@ -239,8 +239,8 @@ test('execution emits a bounded immutable artifact, plan, source, toolchain and 
 			verificationStatus: 'not-applicable',
 		},
 	});
-	assert.equal(Object.isFrozen(result), true);
-	assert.equal(Object.isFrozen(result.artifact), true);
+	assert.ok(Object.isFrozen(result));
+	assert.ok(Object.isFrozen(result.artifact));
 	assert.throws(() => executeOsAudioCodecHostBuild({ ...buildPlan }, {
 		run: () => ({ status: 0, stdout: '', stderr: '' }),
 	}), /authenticated build plan/iu);
@@ -292,7 +292,7 @@ test('macOS ad-hoc seals and checks the installed addon before hashing it', asyn
 		mode: 'ad-hoc',
 		verificationStatus: 'passed',
 	});
-	assert.equal(Object.hasOwn(result, 'signing'), false);
+	assert.ok(!Object.hasOwn(result, 'signing'));
 });
 
 test('Media Foundation is shut down only by the guard every interface outlives', async () => {

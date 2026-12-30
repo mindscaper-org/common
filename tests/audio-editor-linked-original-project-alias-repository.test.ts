@@ -40,7 +40,7 @@ for (const backend of ['memory', 'indexeddb'] as const) {
 			[audio, video],
 		);
 
-		assert.equal(Object.isFrozen(aliases), true);
+		assert.ok(Object.isFrozen(aliases));
 		assert.deepEqual(aliases.map(({ kind, sourceId }) => ({ kind, sourceId })), [
 			{ kind: 'audio', sourceId: audio.id },
 			{ kind: 'video', sourceId: video.id },

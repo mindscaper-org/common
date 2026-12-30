@@ -261,7 +261,7 @@ test('the additive binding migration preserves pre-existing authorizations with 
 		const repository = new D1AudiocomOAuthRepository(new SqliteD1Database(database));
 		const legacy = await repository.findAttemptById('legacy');
 		assert(legacy);
-		assert.equal(Object.hasOwn(legacy, 'provider'), false);
+		assert.ok(!Object.hasOwn(legacy, 'provider'));
 		assert.equal(await repository.claimAttempt('legacy', NOW), true);
 		await repository.completeAttempt('legacy', {
 			id: 'legacy', user: { id: 'legacy', username: '' },
@@ -269,7 +269,7 @@ test('the additive binding migration preserves pre-existing authorizations with 
 		}, NOW);
 		const grant = await repository.findGrant('legacy');
 		assert(grant);
-		assert.equal(Object.hasOwn(grant, 'provider'), false);
+		assert.ok(!Object.hasOwn(grant, 'provider'));
 	} finally { database.close(); }
 });
 

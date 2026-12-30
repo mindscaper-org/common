@@ -363,7 +363,7 @@ test('an unverified launcher cannot mount execution', {
 		resourcePolicy: policy(), framedControl: null,
 	}), /handshake timed out/iu);
 	await processClosed;
-	assert.equal(Object.hasOwn(spawnedEnvironment ?? {}, 'NODE_V8_COVERAGE'), true);
+	assert.ok(Object.hasOwn(spawnedEnvironment ?? {}, 'NODE_V8_COVERAGE'));
 	assert.equal(spawnedEnvironment?.NODE_V8_COVERAGE, undefined);
 	assert.equal(killedBySignal, true);
 });

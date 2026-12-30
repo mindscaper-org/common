@@ -59,7 +59,7 @@ test('PCM signal analyzer retains at most one partial frame across one-byte push
 		meanSample: 0,
 		rmsSample: Math.sqrt(4_000.4),
 	});
-	assert.equal(Object.isFrozen(signal), true);
+	assert.ok(Object.isFrozen(signal));
 	assert.deepEqual(
 		validateDesktopDirectWavPcmSignalEvidence(signal, SMALL_GEOMETRY, SMALL_LIMITS),
 		signal,

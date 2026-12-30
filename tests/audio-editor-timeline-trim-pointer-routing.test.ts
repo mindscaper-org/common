@@ -54,8 +54,8 @@ test('video-bearing preview uses the absolute pointer boundary and never invokes
 	assert.notEqual((result as { previews?: unknown }).previews, plan.previews);
 	assert.ok((result as { previews: readonly Readonly<Record<string, unknown>>[] }).previews
 		.every((item) => item.waveformPreviewKind === 'trim'));
-	assert.equal(Object.hasOwn(result ?? {}, 'transforms'), false);
-	assert.equal(Object.hasOwn(result ?? {}, 'requestedDelta'), false);
+	assert.ok(!Object.hasOwn(result ?? {}, 'transforms'));
+	assert.ok(!Object.hasOwn(result ?? {}, 'requestedDelta'));
 });
 
 test('video no-op or refusal does not fall back to the legacy preview helper', () => {
@@ -157,8 +157,8 @@ test('video finish commits only the final absolute boundary and ignores stale pr
 	assert.deepEqual(calls, [[{
 		activeClipId: 'audio', edge: 'right', requestedBoundarySample: 37_777,
 	}]]);
-	assert.equal(Object.hasOwn(calls[0]?.[0] as object, 'transforms'), false);
-	assert.equal(Object.hasOwn(calls[0]?.[0] as object, 'requestedDelta'), false);
+	assert.ok(!Object.hasOwn(calls[0]?.[0] as object, 'transforms'));
+	assert.ok(!Object.hasOwn(calls[0]?.[0] as object, 'requestedDelta'));
 });
 
 test('audio-only finish derives the same legacy left and right clip.trim changes', () => {

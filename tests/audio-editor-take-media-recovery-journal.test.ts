@@ -37,8 +37,8 @@ test('publication journals capture one immutable generation, identity, size, and
 		state: 'staged',
 		binding: binding(),
 	});
-	assert.equal(Object.isFrozen(journal), true);
-	assert.equal(Object.isFrozen(journal.binding), true);
+	assert.ok(Object.isFrozen(journal));
+	assert.ok(Object.isFrozen(journal.binding));
 	assert.deepEqual(normalizeTakeMediaPublicationJournal(journal), journal);
 
 	assert.throws(
@@ -90,8 +90,8 @@ test('publication transitions are ordered, evidence-bound, and replay-idempotent
 		}),
 		/cannot commit before media publication/u,
 	);
-	assert.equal(Object.isFrozen(mediaPublished), true);
-	assert.equal(Object.isFrozen(projectCommitted), true);
+	assert.ok(Object.isFrozen(mediaPublished));
+	assert.ok(Object.isFrozen(projectCommitted));
 });
 
 test('transitions reject stale generations and every mismatched evidence field', () => {

@@ -224,5 +224,5 @@ test('window state notifications describe the current window and ignore a missin
 	current = { isDestroyed: () => false, isMaximized: () => true, isFullScreen: () => false };
 	assert.equal(onWindowStateChanged(options), true);
 	assert.deepEqual(states, [{ maximized: true, fullscreen: false }]);
-	assert.equal(Object.isFrozen(states[0]), true);
+	assert.ok(Object.isFrozen(states[0]));
 });

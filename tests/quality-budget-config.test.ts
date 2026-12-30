@@ -52,7 +52,7 @@ test('quality budgets contain only executable fixtures, workloads, measurements,
 			['comparison', 'measurementId', 'unit', 'value'],
 		);
 		assert.match(String(threshold.comparison), /^(?:eq|gte|lte)$/u);
-		assert.equal(Number.isFinite(threshold.value), true);
+		assert.ok(Number.isFinite(threshold.value));
 	}
 	for (const workload of workloads) {
 		assert.deepEqual(

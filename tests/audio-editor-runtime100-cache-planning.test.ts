@@ -20,8 +20,8 @@ test('R04 fitting unexpired derivative inventories need no eviction ordering', c
 	assert.deepEqual(plan.before, { entries: 1200, bytes: 120_000 });
 	assert.deepEqual(plan.after, plan.before);
 	assert.deepEqual(plan.removals, []);
-	assert.equal(Object.isFrozen(plan), true);
-	assert.equal(Object.isFrozen(plan.removals), true);
+	assert.ok(Object.isFrozen(plan));
+	assert.ok(Object.isFrozen(plan.removals));
 });
 
 test('R04 cache admission still validates every record and orders real expiry or pressure', () => {

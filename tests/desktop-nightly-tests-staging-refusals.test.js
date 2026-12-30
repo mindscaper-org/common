@@ -57,7 +57,7 @@ test('nightly test staging admits only the exact optional registry-bound winldd 
 		outputRoot: fixture.outputRoot,
 		browserSourceRoot: fixture.browserSourceRoot,
 	});
-	assert.equal(Object.hasOwn(withoutWinldd.manifest.browserRevisions, 'winldd'), false);
+	assert.ok(!Object.hasOwn(withoutWinldd.manifest.browserRevisions, 'winldd'));
 
 	await writeFixtureFile(fixture.browserSourceRoot, 'winldd-105/bin/winldd.exe', 'fixture');
 	await assert.rejects(

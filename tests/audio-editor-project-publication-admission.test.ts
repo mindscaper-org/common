@@ -73,7 +73,7 @@ test('project revision capacity adds exact ten-percent headroom with checked ari
 	] as const) {
 		const requirement = projectRevisionPublicationCapacityRequirement(publicationBytes);
 		assert.deepEqual(requirement, { publicationBytes, headroomBytes, requiredFreeBytes });
-		assert.equal(Object.isFrozen(requirement), true);
+		assert.ok(Object.isFrozen(requirement));
 	}
 
 	for (const publicationBytes of [
@@ -114,7 +114,7 @@ test('project revision capacity admits its exact boundary and refuses one byte l
 				quota: 1_000,
 				availableBytes: 109,
 			});
-			assert.equal(Object.isFrozen(error.details), true);
+			assert.ok(Object.isFrozen(error.details));
 			assert.equal(Reflect.set(error.details, 'availableBytes', 110), false);
 			return true;
 		},

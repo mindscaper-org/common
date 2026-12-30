@@ -34,7 +34,7 @@ for (const shiftKey of [false, true]) test(`automation menu dismisses for ${shif
 		let prevented = false;
 		await act(async () => reactProps(menu).onKeyDown({ key: 'Tab', shiftKey, target: first,
 			preventDefault() { prevented = true; }, stopPropagation() {} }));
-		assert.equal(Boolean(dom.container.ownerDocument.body.querySelector('[role="menu"]')), false);
+		assert.ok(!dom.container.ownerDocument.body.querySelector('[role="menu"]'));
 		assert.equal(prevented, false, 'native Tab decides the next control after the surviving anchor');
 		assert.strictEqual(anchor.ownerDocument.activeElement, anchor);
 	} finally {

@@ -23,7 +23,7 @@ test('legacy spectrogram workspace panels are removed from normalized preference
 			panels: { spectrogram: { visible: true, dock: 'bottom', order: 0, size: 240 } },
 		},
 	});
-	assert.equal(Object.hasOwn(preferences.workspace.panels, 'spectrogram'), false);
+	assert.ok(!Object.hasOwn(preferences.workspace.panels, 'spectrogram'));
 });
 
 test('spectrogram settings are stored per track while preferences remain new-track defaults', () => {

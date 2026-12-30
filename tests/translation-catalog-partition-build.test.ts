@@ -111,7 +111,7 @@ test('actual production catalog plugin splits growing catalogs into bounded lazy
 		}
 		const french = await loaded.loaders.fr();
 		const translated = currentTranslations(french.default, { retired: 'New English', current: 'Current English' }, { locale: 'fr' });
-		assert.equal(Object.hasOwn(translated, 'retired'), false); assert.deepEqual(translated, { current: 'Anglais actuel' });
+		assert.ok(!Object.hasOwn(translated, 'retired')); assert.deepEqual(translated, { current: 'Anglais actuel' });
 		assert.ok(Object.hasOwn(french.entries, '__proto__')); assert.ok(Object.hasOwn(french.default.community!, '__proto__'));
 		assert.equal(Reflect.has(globalThis, 'catalogInjection'), false);
 		french.entries.__proto__[1] = 'Changed';

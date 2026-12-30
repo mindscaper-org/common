@@ -101,7 +101,7 @@ test('all256 table values match the owning direct scalar LGG process and indepen
 
 test('closed numeric wheel persistence detaches before work and refuses future/accessor/coercible inputs', () => {
 	const raw = { shadowsHue: 12.5, highlightsLuminance: -0 }, result = normalizeColorWheelsParamsV1(raw);
-	raw.shadowsHue = 100; assert.equal(result.shadowsHue, 12.5); assert.equal(Object.is(result.highlightsLuminance, -0), false);
+	raw.shadowsHue = 100; assert.equal(result.shadowsHue, 12.5); assert.ok(!Object.is(result.highlightsLuminance, -0));
 	assert.ok(Object.isFrozen(result)); assert.ok(Object.isFrozen(colorWheelsGradeV1(result).gain));
 	let reads = 0;
 	const accessor = Object.defineProperty({}, 'shadowsHue', { enumerable: true, get() { reads++; return 1; } });

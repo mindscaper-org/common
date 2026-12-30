@@ -66,7 +66,7 @@ test('inspection snapshots provider options and keeps them authoritative over ca
 	assert.equal(capture.received.marker, 'provider');
 	assert.equal(capture.received.providerOnly, 'owned');
 	assert.ok(capture.received.signal instanceof AbortSignal);
-	assert.equal(Object.isFrozen(capture.received), true);
+	assert.ok(Object.isFrozen(capture.received));
 });
 
 test('inspection composes caller cancellation and preserves its exact reason', async () => {

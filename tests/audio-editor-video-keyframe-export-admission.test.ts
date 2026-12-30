@@ -55,7 +55,7 @@ test('keyed export classification returns detached ordered active clip IDs', () 
 	second.id = 'second-video';
 	const ids = animatedVideoKeyframeClipIdsForExport([first, second, first]);
 	assert.deepEqual(ids, ['video-clip', 'second-video']);
-	assert.equal(Object.isFrozen(ids), true);
+	assert.ok(Object.isFrozen(ids));
 });
 
 test('an authored clip outside the exported intervals does not block a static range', () => {

@@ -91,7 +91,7 @@ test('setLocalizedStatus snapshots mutable parameters before a publisher retains
 		{ count: '{count} results' }, 'count', parameters, 'success');
 	parameters.count = 99;
 	assert.equal(retained?.parameters?.count, 3);
-	assert.equal(Object.isFrozen(retained?.parameters), true);
+	assert.ok(Object.isFrozen(retained?.parameters));
 });
 
 test('setLocalizedStatus snapshots appended nested messages before publication', () => {
@@ -103,7 +103,7 @@ test('setLocalizedStatus snapshots appended nested messages before publication',
 	nested.key = 'ready';
 	append.push(' changed');
 	assert.equal(formatPresentationMessage({ ready: 'Ready', done: 'Done' }, retained!), 'Ready / Done');
-	assert.equal(Object.isFrozen(retained?.append), true);
+	assert.ok(Object.isFrozen(retained?.append));
 });
 
 test('publishLocalizedStatus does not expose its caller mutable localization descriptor', () => {

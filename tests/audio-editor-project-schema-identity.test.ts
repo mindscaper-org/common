@@ -23,7 +23,7 @@ test('the 1.0 project identity is family-qualified and exact', () => {
 	assert.equal(MOTIONSCAPER_PROJECT_SCHEMA_FAMILY, 'motionscaper');
 	assert.equal(LIGHTSCAPER_PROJECT_SCHEMA_FAMILY, 'lightscaper', 'motionscaper');
 	assert.deepEqual(PROJECT_SCHEMA_FAMILIES, ['soundscaper', 'framescaper', 'lightscaper', 'motionscaper']);
-	assert.equal(Object.isFrozen(PROJECT_SCHEMA_FAMILIES), true);
+	assert.ok(Object.isFrozen(PROJECT_SCHEMA_FAMILIES));
 
 	for (const schemaFamily of PROJECT_SCHEMA_FAMILIES) {
 		const identity = readProjectSchemaIdentity({
@@ -32,7 +32,7 @@ test('the 1.0 project identity is family-qualified and exact', () => {
 			id: 'project-1',
 		});
 		assert.deepEqual(identity, { schemaFamily, schemaVersion: 1 });
-		assert.equal(Object.isFrozen(identity), true);
+		assert.ok(Object.isFrozen(identity));
 	}
 });
 

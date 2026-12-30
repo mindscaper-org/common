@@ -423,7 +423,7 @@ test('an audio program is only named when the inventory reports exactly one', ()
 		timingAsset: many.reference,
 	});
 	assert.equal(reported(plan.changes).extractedAudioStreamIndex, null);
-	assert.equal(Object.hasOwn(plan.changes, 'audioCodec'), false);
+	assert.ok(!Object.hasOwn(plan.changes, 'audioCodec'));
 
 	const silent = probe(240, { backend: 'ffmpeg', audioStreams: [streams[0]] });
 	const silentPlan = planVideoSourceUpgrade({
@@ -432,7 +432,7 @@ test('an audio program is only named when the inventory reports exactly one', ()
 		timingAsset: silent.reference,
 	});
 	assert.equal(reported(silentPlan.changes).extractedAudioStreamIndex, null);
-	assert.equal(Object.hasOwn(silentPlan.changes, 'audioCodec'), false);
+	assert.ok(!Object.hasOwn(silentPlan.changes, 'audioCodec'));
 });
 
 test('a source range conforms as an exact change of basis with a one-frame floor', () => {

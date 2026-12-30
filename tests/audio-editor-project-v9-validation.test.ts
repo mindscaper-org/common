@@ -171,13 +171,13 @@ test('neutral validation budgets are lower-only and hard bounded', () => {
 		maximumTraversalNodes: 100_000,
 		maximumTraversalDepth: 128,
 	});
-	assert.equal(Object.isFrozen(AUDIO_EDITOR_PROJECT_VALIDATION_HARD_LIMITS), true);
+	assert.ok(Object.isFrozen(AUDIO_EDITOR_PROJECT_VALIDATION_HARD_LIMITS));
 	const lowered = resolveAudioEditorProjectValidationLimits({
 		maximumTraversalNodes: 80,
 		maximumTraversalDepth: 4,
 	});
 	assert.deepEqual(lowered, { maximumTraversalNodes: 80, maximumTraversalDepth: 4 });
-	assert.equal(Object.isFrozen(lowered), true);
+	assert.ok(Object.isFrozen(lowered));
 	for (const limits of [
 		null,
 		[],

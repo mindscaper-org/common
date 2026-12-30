@@ -62,7 +62,7 @@ test('presents the exact midpoint and fences stale cached pictures', async () =>
 	assert.equal(request.intervalEndSeconds, 11 / 3);
 	assert.equal(request.targetSeconds, 3.5);
 	assert.equal(request.signal.aborted, false);
-	assert.equal(Object.isFrozen(request), true);
+	assert.ok(Object.isFrozen(request));
 	presentation(harness, 0).gate.resolve(Object.freeze({ mediaTime: 3.5 }));
 	await resultOf(pending, 'presented');
 	assert.deepEqual(harness.events, ['pause', 'current', 'present:10', 'current']);
@@ -87,8 +87,8 @@ test('converts balanced 4,096-bit endpoints without intermediate Number infinity
 		end: exact(2n * scale + 1n, scale),
 	}));
 	const request = presentation(harness, 0).request;
-	assert.equal(Number.isFinite(request.intervalStartSeconds), true);
-	assert.equal(Number.isFinite(request.intervalEndSeconds), true);
+	assert.ok(Number.isFinite(request.intervalStartSeconds));
+	assert.ok(Number.isFinite(request.intervalEndSeconds));
 	assert.equal(request.intervalStartSeconds, 1);
 	assert.equal(request.intervalEndSeconds, 2);
 	assert.equal(request.targetSeconds, 1.5);
@@ -183,7 +183,7 @@ test('takes one closed deep descriptor snapshot and ignores every later raw muta
 	assert.equal(tracked.propertyReads(), 0);
 	assert.deepEqual(published, [expected]);
 	assertDeepFrozen(required(published[0]));
-	assert.equal(Object.isFrozen(tracked.target), false, 'snapshotting must not freeze caller state');
+	assert.ok(!Object.isFrozen(tracked.target), 'snapshotting must not freeze caller state');
 });
 test('refuses missing or extra fields', () => {
 	const extra = Object.assign(frameDescriptorRecord(), { unexpected: true });
@@ -493,7 +493,7 @@ async function resultOf(
 ): Promise<VideoRetimePreviewResult> {
 	const result = await promise;
 	assert.deepEqual(result, { kind });
-	assert.equal(Object.isFrozen(result), true);
+	assert.ok(Object.isFrozen(result));
 	return result;
 }
 async function rejectsWith(promise: PromiseLike<unknown>, expected: unknown) {
@@ -510,7 +510,7 @@ async function waitFor(predicate: () => boolean) {
 function assertDeepFrozen(value: unknown, seen = new Set<object>()) {
 	if (!value || typeof value !== 'object' || seen.has(value)) return;
 	seen.add(value);
-	assert.equal(Object.isFrozen(value), true);
+	assert.ok(Object.isFrozen(value));
 	for (const key of Reflect.ownKeys(value)) {
 		const descriptor = Object.getOwnPropertyDescriptor(value, key);
 		if (isDataPropertyDescriptor(descriptor)) assertDeepFrozen(descriptor.value, seen);

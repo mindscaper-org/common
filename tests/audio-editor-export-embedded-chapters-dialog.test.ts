@@ -22,7 +22,7 @@ test('embedded label chapters are an explicit opt-in in settings and the export 
 test('the dialog attaches embedded chapters only for an opted-in supported mixed delivery', () => {
 	const initial = createExportDialogInitialSettings({ sampleRate: 48_000 });
 	for (const format of ['mp3', 'aac-m4a']) {
-		assert.equal(Object.hasOwn(createExportDialogRequest({ ...initial, format }), 'embedLabelChapters'), false);
+		assert.ok(!Object.hasOwn(createExportDialogRequest({ ...initial, format }), 'embedLabelChapters'));
 		assert.equal(createExportDialogRequest({ ...initial, format, embedLabelChapters: true }).embedLabelChapters, true);
 	}
 	const chosen = { ...initial, format: 'mp3', embedLabelChapters: true };
@@ -35,7 +35,7 @@ test('the dialog attaches embedded chapters only for an opted-in supported mixed
 		{ ...chosen, mode: 'clips' },
 		{ ...chosen, masteringSequenceId: 'album' },
 	]) {
-		assert.equal(Object.hasOwn(createExportDialogRequest(settings), 'embedLabelChapters'), false);
+		assert.ok(!Object.hasOwn(createExportDialogRequest(settings), 'embedLabelChapters'));
 	}
 	for (const format of ['mp3', 'aac-m4a']) {
 		assert.equal(createExportDialogRequest({ ...chosen, format }, { desktop: true }).embedLabelChapters, true);

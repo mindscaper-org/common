@@ -49,7 +49,7 @@ test('selected audio verifies only its exact canonical body and exposes a privat
 	assert.equal(audioScans, 1);
 	assert.equal(videoReads, 0);
 	const provider = admission.getVerifiedAudioChunkProvider(AUDIO_SELECTOR);
-	assert.equal(Object.isFrozen(provider), true);
+	assert.ok(Object.isFrozen(provider));
 	assert.deepEqual({
 		channelCount: provider.channelCount,
 		frameCount: provider.frameCount,

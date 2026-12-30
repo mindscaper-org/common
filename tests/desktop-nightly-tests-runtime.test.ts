@@ -141,7 +141,7 @@ test('the Playwright plan is closed over the packaged payload and sibling run ro
 	});
 	assert.deepEqual(environment, { PATH: '/usr/bin', SECRET_TOKEN: 'preserved-for-child' });
 	assert.equal(plan.logFile, '/tmp/Soundscaper-playwright-run/console.log');
-	assert.equal(Object.isFrozen(plan), true);
+	assert.ok(Object.isFrozen(plan));
 });
 
 test('the Playwright plan names the staged esbuild binary for the browser specs that bundle', async (context) => {
@@ -187,15 +187,14 @@ test('the Playwright plan names the staged esbuild binary for the browser specs 
 		plan.env.ESBUILD_BINARY_PATH,
 		'/opt/Soundscaper Tests/resources/nightly-tests/node_modules/@esbuild/win32-x64/esbuild.exe',
 	);
-	assert.equal(
-		Object.hasOwn(createDesktopNightlyTestsPlaywrightPlan({
+	assert.ok(
+		!Object.hasOwn(createDesktopNightlyTestsPlaywrightPlan({
 			executablePath: '/opt/Soundscaper Tests/soundscaper-tests',
 			payloadRoot: '/opt/Soundscaper Tests/resources/nightly-tests',
 			runRoot: '/tmp/Soundscaper-playwright-run',
 			baseURL: 'http://127.0.0.1:45678',
 			environment: {},
 		}).env, 'ESBUILD_BINARY_PATH'),
-		false,
 	);
 });
 
@@ -264,9 +263,9 @@ test('Playwright exit mapping and result envelopes distinguish failures from inf
 			localAssistanceTestResults: 'local-assistance/test-results',
 		},
 	});
-	assert.equal(Object.isFrozen(envelope), true);
-	assert.equal(Object.isFrozen(envelope.product), true);
-	assert.equal(Object.isFrozen(envelope.artifacts), true);
+	assert.ok(Object.isFrozen(envelope));
+	assert.ok(Object.isFrozen(envelope.product));
+	assert.ok(Object.isFrozen(envelope.artifacts));
 });
 
 test('the injected nightly runtime turns server and child errors into an error envelope', async (context) => {

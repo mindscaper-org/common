@@ -133,8 +133,8 @@ test('publishes contiguous immutable dispatch partitions with stable identities 
 	assert.equal(partitions.at(-1)?.endOuterFrame, mapper.outerFrameCount);
 	assertDeepFrozen(mapper);
 	assertDeepFrozen(partitions);
-	assert.equal(Object.hasOwn(partitions[1] ?? {}, 'coefficient'), false);
-	assert.equal(Object.hasOwn(partitions[1] ?? {}, 'samples'), false);
+	assert.ok(!Object.hasOwn(partitions[1] ?? {}, 'coefficient'));
+	assert.ok(!Object.hasOwn(partitions[1] ?? {}, 'samples'));
 });
 
 test('binds only a non-null exact V16 video shape and refuses unsafe input data', () => {
@@ -206,8 +206,8 @@ test('reads raw curve arrays once, snapshots caller state, and never revisits it
 
 	assert.equal(points.ownKeyReads(), 1);
 	assert.equal(segments.ownKeyReads(), 1);
-	assert.equal(Object.isFrozen(rawClip), false);
-	assert.equal(Object.isFrozen(points.target), false);
+	assert.ok(!Object.isFrozen(rawClip));
+	assert.ok(!Object.isFrozen(points.target));
 	assert.deepEqual(mapper.mapOuterFrame(1), fraction(11n));
 	assert.deepEqual(mapper.invertSourceFrame({ num: 11, den: 1 }, { policy: 'all' }), [
 		{ kind: 'point', outerFrame: 1 },

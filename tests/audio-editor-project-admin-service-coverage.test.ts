@@ -18,7 +18,7 @@ test('project administration lists, renames, duplicates, and clears recents', as
 	const fixture = createFixture();
 	const service = createProjectAdminService(fixture.runtime);
 
-	assert.equal(Object.isFrozen(await service.listProjects()), true);
+	assert.ok(Object.isFrozen(await service.listProjects()));
 	await service.renameProject('  Renamed  ');
 	await service.renameProject('   ');
 	fixture.state.readOnly = true;
@@ -90,7 +90,7 @@ test('duplicate completion preserves initiating routing without replacing a late
 	}]);
 	assert.deepEqual(opened, []);
 	assert.deepEqual(fixture.state.projects, catalog);
-	assert.equal(Object.isFrozen(fixture.state.projects), true);
+	assert.ok(Object.isFrozen(fixture.state.projects));
 });
 
 test('a completed duplicate does not switch tabs after the user leaves and returns to its origin', async () => {
@@ -163,9 +163,9 @@ test('closing inactive tabs persists dirty history and prunes session-only sourc
 		{ kind: 'audio', sourceId: 'live' },
 		{ kind: 'video', sourceId: 'live' },
 	]);
-	assert.equal(Object.isFrozen(
+	assert.ok(Object.isFrozen(
 		fixture.savedProjectOptions[0]?.protectedLinkedOriginalSourceReferences,
-	), true);
+	));
 	assert.equal(fixture.calls.includes('marked:project-b'), true);
 	assert.equal(fixture.calls.includes('release'), false);
 	for (const property of ['sourceBuffers', 'sourceChunkProviders', 'sourcePeaks'] as const) {
@@ -303,7 +303,7 @@ test('local reset clears all runtime data', async () => {
 	assert.equal(fixture.calls.includes('clear-store'), true);
 	assert.equal(fixture.calls.includes('clear-clipboard'), true);
 	assert.equal(fixture.state.selectedAnnotationId, null);
-	assert.equal(Object.isFrozen(fixture.state.projects), true);
+	assert.ok(Object.isFrozen(fixture.state.projects));
 	assert.deepEqual(fixture.state.projects, []);
 });
 
@@ -314,6 +314,6 @@ test('local reset refreshes projects that survive in the shared desktop catalog'
 	await createProjectAdminService(fixture.runtime).clearLocalData();
 
 	assert.deepEqual(fixture.state.projects, [{ id: 'listed', title: 'Listed', revision: 1 }]);
-	assert.equal(Object.isFrozen(fixture.state.projects), true);
+	assert.ok(Object.isFrozen(fixture.state.projects));
 	assert.ok(fixture.calls.indexOf('list') > fixture.calls.indexOf('new-project'));
 });

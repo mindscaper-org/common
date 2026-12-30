@@ -67,7 +67,7 @@ test('enhancement preparation binds exact media, model, settings, recipe, and ca
 	assert.deepEqual(fixture.operations, ['speech-enhancement']);
 	assert.equal(fixture.custodyEvents[0]?.kind, 'input');
 	assert.equal(fixture.custodyEvents[1]?.kind, 'output');
-	assert.equal(Object.isFrozen(result.workflow), true);
+	assert.ok(Object.isFrozen(result.workflow));
 });
 
 test('dereverberation preparation binds the dereverb-room model and 44.1 kHz authority', async () => {

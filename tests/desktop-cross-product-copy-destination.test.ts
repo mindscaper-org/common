@@ -80,7 +80,7 @@ test('desktop Edit in Soundscaper preserves an independently revised destination
 			}
 			const reply = await handler({}, value);
 			if (channel === IPC.chooseSaveTarget && reply && typeof reply === 'object') {
-				assert.equal(Object.hasOwn(reply, 'originalFile'), false);
+				assert.ok(!Object.hasOwn(reply, 'originalFile'));
 			}
 			return reply;
 		}

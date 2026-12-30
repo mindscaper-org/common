@@ -33,7 +33,7 @@ test('neutral archive limits preserve the exact frozen format-1 public contract'
 		maximumExpandedBytes: 64 * 1024 * 1024 * 1024,
 	};
 	assert.deepEqual(limits.SCAPE_ARCHIVE_LIMITS, expected);
-	assert.equal(Object.isFrozen(limits.SCAPE_ARCHIVE_LIMITS), true);
+	assert.ok(Object.isFrozen(limits.SCAPE_ARCHIVE_LIMITS));
 });
 
 test('neutral byte and digest primitives preserve the format-1 byte outputs', () => {

@@ -71,8 +71,8 @@ test('desktop codec policy is immutable and fixes provider priority without bund
 		bundledFfmpeg: false,
 		providerOrder: ['bundled-reviewed-codecs', 'os', 'external-user-install'],
 	});
-	assert.equal(Object.isFrozen(DESKTOP_CODEC_POLICY), true);
-	assert.equal(Object.isFrozen(DESKTOP_CODEC_POLICY.providerOrder), true);
+	assert.ok(Object.isFrozen(DESKTOP_CODEC_POLICY));
+	assert.ok(Object.isFrozen(DESKTOP_CODEC_POLICY.providerOrder));
 	assert.equal(assertDesktopCodecPolicy(structuredClone(DESKTOP_CODEC_POLICY)), DESKTOP_CODEC_POLICY);
 	assert.throws(() => assertDesktopCodecPolicy({
 		...DESKTOP_CODEC_POLICY,

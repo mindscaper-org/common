@@ -20,7 +20,7 @@ test('every guided and advanced recipe has one strict versioned default', () => 
 		assert.equal(settings.settingsVersion, ASSISTANCE_WORKFLOW_SETTINGS_VERSION);
 		assert.equal(settings.workflowId, workflowId);
 		assert.deepEqual(validateAssistanceWorkflowSettingsV1(settings, workflowId), settings);
-		assert.equal(Object.isFrozen(settings), true);
+		assert.ok(Object.isFrozen(settings));
 	}
 });
 
@@ -86,7 +86,7 @@ test('editorial workflow validation owns its fields without freezing caller stat
 	const settings = validateAssistanceWorkflowSettingsV1({
 		settingsVersion: 1, workflowId: 'generate-editorial-text', enabled: true, fields,
 	});
-	assert.equal(Object.isFrozen(fields), false);
+	assert.ok(!Object.isFrozen(fields));
 	fields.push('chapters');
 	if (settings.workflowId !== 'generate-editorial-text') {
 		assert.fail('Editorial settings changed workflow identity.');

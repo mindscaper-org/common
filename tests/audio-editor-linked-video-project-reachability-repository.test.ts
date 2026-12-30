@@ -50,9 +50,9 @@ for (const backend of ['memory', 'indexeddb'] as const) {
 		const result = await fixture.reachability.pruneProjectBindings(PROJECT_ID, []);
 
 		assert.ok(result);
-		assert.equal(Object.isFrozen(result), true);
-		assert.equal(Object.isFrozen(result.durableVideoSourceIds), true);
-		assert.equal(Object.isFrozen(result.removedLocatorReferences), true);
+		assert.ok(Object.isFrozen(result));
+		assert.ok(Object.isFrozen(result.durableVideoSourceIds));
+		assert.ok(Object.isFrozen(result.removedLocatorReferences));
 		assert.deepEqual(result.durableVideoSourceIds, ['bin-video', 'fallback-video', 'timeline-video']);
 		assert.deepEqual(result.removedLocatorReferences, [{
 			locatorId: 'locator_0000000000000004',

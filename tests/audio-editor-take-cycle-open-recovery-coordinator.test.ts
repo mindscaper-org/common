@@ -16,7 +16,7 @@ test('pending open freezes exact authority and defers every post-open mutation',
 
 	assert.equal(result.pending, true);
 	assert.equal(fixture.coordinator.blocked, true);
-	assert.equal(Object.isFrozen(fixture.state.takeCycleRecovery), true);
+	assert.ok(Object.isFrozen(fixture.state.takeCycleRecovery));
 	assert.deepEqual(fixture.events, ['inspect:project-a', 'publish']);
 	assert.equal(await fixture.coordinator.deferRecordOpened(async () => fixture.events.push('record-opened')), false);
 	assert.equal(await fixture.coordinator.deferInitialSave(async () => fixture.events.push('initial-save')), false);

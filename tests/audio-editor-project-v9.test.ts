@@ -37,8 +37,8 @@ test('the current project normalizes and owns its feature-requirements manifest'
 	assert.equal(project.schemaVersion, 17);
 	assert.deepEqual(project.featureRequirements, { ...input, schemaVersion: 2 });
 	assert.notStrictEqual(project.featureRequirements, input);
-	assert.equal(Object.isFrozen(project.featureRequirements), true);
-	assert.equal(Object.isFrozen(project.featureRequirements.requirements), true);
+	assert.ok(Object.isFrozen(project.featureRequirements));
+	assert.ok(Object.isFrozen(project.featureRequirements.requirements));
 	assert.equal(validateAudioEditorProjectV17(project), true);
 
 	input.requirements[0].displayName = 'Changed input';
@@ -72,8 +72,8 @@ test('current commands retain normalized requirement state without aliases', () 
 	assert.equal(updated.metadata.artist, 'Soundscaper');
 	assert.deepEqual(updated.featureRequirements, project.featureRequirements);
 	assert.notStrictEqual(updated.featureRequirements, project.featureRequirements);
-	assert.equal(Object.isFrozen(updated.featureRequirements), true);
-	assert.equal(Object.isFrozen(updated.featureRequirements.requirements), true);
-	assert.equal(Object.isFrozen(updated.featureRequirements.requirements[0]), true);
+	assert.ok(Object.isFrozen(updated.featureRequirements));
+	assert.ok(Object.isFrozen(updated.featureRequirements.requirements));
+	assert.ok(Object.isFrozen(updated.featureRequirements.requirements[0]));
 	assert.equal(validateAudioEditorProjectV17(updated), true);
 });

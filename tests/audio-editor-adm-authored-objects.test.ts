@@ -49,7 +49,7 @@ function authored(overrides: Record<string, unknown> = {}) {
 
 test('a programme without objects normalizes to exactly what it did before objects existed', () => {
 	const bedOnly = authored();
-	assert.equal(Object.hasOwn(bedOnly, 'objects'), false, 'absent, not an empty array');
+	assert.ok(!Object.hasOwn(bedOnly, 'objects'), 'absent, not an empty array');
 	assert.deepEqual(Object.keys(bedOnly).sort(), ['bed', 'content', 'mode', 'programme']);
 	assert.equal(authoredAdmChannelCount(bedOnly), 2);
 });

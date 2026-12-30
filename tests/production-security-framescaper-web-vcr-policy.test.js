@@ -101,8 +101,8 @@ test('Web VCR quality inventory omits unimplemented workload registrations', asy
 	const workload = quality.workloads.find(({ id }) => id === WORKLOAD_ID);
 	assert.equal(fixture, undefined);
 	assert.equal(workload, undefined);
-	assert.equal(Object.hasOwn(quality, 'environments'), false);
-	assert.equal(Object.hasOwn(quality, 'qualification'), false);
+	assert.ok(!Object.hasOwn(quality, 'environments'));
+	assert.ok(!Object.hasOwn(quality, 'qualification'));
 });
 
 async function json(path) {

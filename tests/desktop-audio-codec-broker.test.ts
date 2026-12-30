@@ -64,7 +64,7 @@ test('all closed audio formats derive exact encode and decode operation tuples',
 				channelCount: direction === 'decode' ? null : amrRate ? 1 : 2,
 				width: null, height: null,
 			});
-			assert.equal(Object.isFrozen(operation), true);
+			assert.ok(Object.isFrozen(operation));
 		}
 	}
 });
@@ -106,11 +106,11 @@ test('preflight falls through in fixed priority and only the selected external r
 	assert.equal(outcome.receipt.outputDigest, sha256(Uint8Array.of(9, 8, 7)));
 	assert.deepEqual(outcome.receipt.operation, deriveDesktopAudioCodecOperation(request));
 	assert.deepEqual(outcome.receipt.settings, { bitrateKbps: 128, vbrMode: 1 });
-	assert.equal(Object.isFrozen(outcome.receipt.settings), true);
+	assert.ok(Object.isFrozen(outcome.receipt.settings));
 	assert.equal(outcome.receipt.capabilityGeneration, 'external-ffmpeg-test-generation');
 	assert.equal(outcome.receipt.timing, null);
-	assert.equal(Object.isFrozen(outcome), true);
-	assert.equal(Object.isFrozen(outcome.result), true);
+	assert.ok(Object.isFrozen(outcome));
+	assert.ok(Object.isFrozen(outcome.result));
 	assert.notEqual(outcome.result.bytes, input);
 });
 

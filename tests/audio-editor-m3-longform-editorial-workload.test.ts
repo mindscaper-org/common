@@ -61,8 +61,8 @@ test('the seeded edit plan contains exactly 10,000 production commands in a froz
 			'track/update': 2_500,
 		},
 	);
-	assert.equal(Object.isFrozen(first), true);
-	assert.equal(Object.isFrozen(first.commands), true);
+	assert.ok(Object.isFrozen(first));
+	assert.ok(Object.isFrozen(first.commands));
 });
 
 test('the edit workload replays deterministically with exact audio and video positions', () => {

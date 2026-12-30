@@ -167,7 +167,7 @@ test('streamed dialog cancellation stops at the durable ACK and keeps signals ou
 	let taskSignal: AbortSignal | undefined;
 	const fixture = createFixture({
 		generateStream: async (_type, options, signal) => {
-			assert.equal(Object.hasOwn(options, 'signal'), false);
+			assert.ok(!Object.hasOwn(options, 'signal'));
 			taskSignal = signal;
 			return {
 				type: 'noise', sampleRate: 1_000, frameCount: 20, channelCount: 1,

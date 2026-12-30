@@ -518,7 +518,7 @@ test('a vendor window the helper refuses to open is never published as open', as
 	for (const value of Object.values(harness.openRequests[0] as Record<string, unknown>)) {
 		assert.equal(typeof value, 'string');
 	}
-	assert.equal(Object.isFrozen(harness.openRequests[0]), true);
+	assert.ok(Object.isFrozen(harness.openRequests[0]));
 	assert.equal(harness.registry.closeVendorUi(window.windowHandleId), true);
 
 	harness.failVendorUi('the helper could not create a window on this display');

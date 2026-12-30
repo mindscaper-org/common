@@ -51,7 +51,7 @@ test('one current V15 transform persists canonical video fields and linked equal
 	], [0, 24, 0, 20]);
 	for (const alias of [
 		'timelineStartFrame', 'durationFrames', 'sourceStartFrame', 'sourceDurationFrames',
-	]) assert.equal(Object.hasOwn(persistedVideo, alias), false, alias);
+	]) assert.ok(!Object.hasOwn(persistedVideo, alias), alias);
 	const resolved = resolveRuntimeProjectProjection(edited).clips;
 	const video = resolved.find(({ id }) => id === 'persisted-timeline-video');
 	const audio = resolved.find(({ id }) => id === 'persisted-timeline-audio');
@@ -100,7 +100,7 @@ test('a left trim reconciles V15 sequence and source starts in one undo step', (
 	], [6, 24, 5, 20]);
 	for (const alias of [
 		'timelineStartFrame', 'durationFrames', 'sourceStartFrame', 'sourceDurationFrames',
-	]) assert.equal(Object.hasOwn(persistedVideo, alias), false, alias);
+	]) assert.ok(!Object.hasOwn(persistedVideo, alias), alias);
 	const resolved = resolveRuntimeProjectProjection(history.present).clips;
 	const video = resolved.find(({ id }) => id === 'persisted-timeline-video');
 	const audio = resolved.find(({ id }) => id === 'persisted-timeline-audio');

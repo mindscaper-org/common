@@ -109,7 +109,7 @@ test('Scape-open plan and invocation bind the exact positional fixture to isolat
 			sourceId: 'packaged-source', trackId: 'packaged-track', clipId: 'packaged-clip',
 		},
 	});
-	assert.equal(Object.isFrozen(plan.archive), true);
+	assert.ok(Object.isFrozen(plan.archive));
 	const encoded = encodeDesktopScapeOpenSmokePlan(plan);
 	assert.ok(Buffer.byteLength(encoded) <= MAX_DESKTOP_SCAPE_OPEN_PLAN_BYTES);
 	assert.deepEqual(decodeDesktopScapeOpenSmokePlan(encoded), plan);

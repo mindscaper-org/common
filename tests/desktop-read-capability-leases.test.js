@@ -14,7 +14,7 @@ test('read capability release fences and drains its one active request before ha
 	const handle = fakeHandle({ size: 4, stream });
 	const store = new ReadCapabilityStore({ openImpl: async () => handle });
 	const descriptor = await store.registerPath('/tmp/leased.scape', { owner: OWNER });
-	assert.equal(Object.hasOwn(store.get(descriptor.id), 'handle'), false, 'lookup never exposes the raw handle');
+	assert.ok(!Object.hasOwn(store.get(descriptor.id), 'handle'), 'lookup never exposes the raw handle');
 	const lease = store.acquireRequest(descriptor.id);
 	assert.ok(lease);
 	assert.equal(lease.size, 4);

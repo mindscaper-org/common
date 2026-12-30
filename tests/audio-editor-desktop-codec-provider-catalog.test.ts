@@ -130,9 +130,9 @@ test('provider identities and admitted capabilities are immutable copies', () =>
 	assert.equal(provider.version, '15.4');
 	assert.equal(provider.capabilityGeneration, 'canary-88');
 	assert.equal(provider.capabilities.length, 1);
-	assert.equal(Object.isFrozen(provider), true);
-	assert.equal(Object.isFrozen(provider.capabilities), true);
-	assert.equal(Object.isFrozen(provider.capabilities[0]), true);
+	assert.ok(Object.isFrozen(provider));
+	assert.ok(Object.isFrozen(provider.capabilities));
+	assert.ok(Object.isFrozen(provider.capabilities[0]));
 	assert.throws(() => {
 		(provider as { version: string }).version = 'changed';
 	}, TypeError);

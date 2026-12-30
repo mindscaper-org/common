@@ -38,7 +38,7 @@ test('consumes the exact private timing publication once without changing the pu
 	const publicInfo = videoProxyRelationshipInfo(prepared.relationship);
 
 	assert.deepEqual(Object.keys(prepared), ['relationship', 'candidate']);
-	assert.equal(Object.isFrozen(prepared), true);
+	assert.ok(Object.isFrozen(prepared));
 	assert.deepEqual(Object.keys(JSON.parse(JSON.stringify(prepared)) as object), [
 		'relationship', 'candidate',
 	]);
@@ -48,9 +48,9 @@ test('consumes the exact private timing publication once without changing the pu
 	assert.strictEqual(material.relationship, prepared.relationship);
 	assert.strictEqual(material.candidate, prepared.candidate);
 	assert.strictEqual(material.info, publicInfo);
-	assert.equal(Object.isFrozen(material), true);
-	assert.equal(Object.isFrozen(material.timingPublication), true);
-	assert.equal(Object.isFrozen(material.timingPublication.reference), true);
+	assert.ok(Object.isFrozen(material));
+	assert.ok(Object.isFrozen(material.timingPublication));
+	assert.ok(Object.isFrozen(material.timingPublication.reference));
 
 	const candidateSha256 = await digestMediaContent(prepared.candidate);
 	const expected = createVideoTimingAssetPublication(candidateSha256, exactProbeResult());
@@ -117,7 +117,7 @@ test('admits canonical V17 take state and synchronously refuses other schema or 
 	const admitted = createVideoProxyFixture();
 	const project = admitted.project();
 	assert.equal(project.schemaVersion, 17);
-	assert.equal(Array.isArray(project.takeGroups), true);
+	assert.ok(Array.isArray(project.takeGroups));
 	assert.equal((project.takeGroups as unknown[]).length, 1);
 	const prepared = await proveVideoProxyRelationship(admitted.authority, {
 		sourceId: ORIGINAL_SOURCE_ID,

@@ -48,7 +48,7 @@ test('annotation projection resolves timing, freezes transients, sorts exactly, 
 		'z-region',
 		'other-sequence',
 	]);
-	assert.equal(Object.isFrozen(projected), true);
+	assert.ok(Object.isFrozen(projected));
 	assert.equal(projected.every(Object.isFrozen), true);
 	assert.deepEqual(
 		projected.map(({ timelineStartFrame, timelineEndFrame, durationFrames }) => (
@@ -68,7 +68,7 @@ test('annotation projection resolves timing, freezes transients, sorts exactly, 
 		[3, 'resolvedEndFrame'],
 		[4, 'positionFrame'],
 	] as const) {
-		assert.equal(Object.hasOwn(projected[input], input2), false);
+		assert.ok(!Object.hasOwn(projected[input], input2));
 	}
 
 	const single = resolveRuntimeTimelineAnnotationProjection(project, annotations[0]);

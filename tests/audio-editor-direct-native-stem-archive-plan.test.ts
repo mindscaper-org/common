@@ -33,10 +33,10 @@ test('captures immutable exact native ZIP and 7z stem contracts', () => {
 				],
 				zip32: contract.zip32,
 			});
-			assert.equal(Object.isFrozen(contract), true);
-			assert.equal(Object.isFrozen(contract.outputs), true);
-			assert.equal(Object.isFrozen(contract.outputs[0]), true);
-			assert.equal(Object.isFrozen(contract.zip32), true);
+			assert.ok(Object.isFrozen(contract));
+			assert.ok(Object.isFrozen(contract.outputs));
+			assert.ok(Object.isFrozen(contract.outputs[0]));
+			assert.ok(Object.isFrozen(contract.zip32));
 			assert.equal(contract.zip32.eligible, true, 'small injected 7z geometry remains admissible');
 		}
 	}

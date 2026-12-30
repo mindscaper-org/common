@@ -107,7 +107,7 @@ test('OFX helper dispatch preserves exact V1 and admits exact V2', () => {
 		if (!('invocation' in admitted)) throw new Error('A render grant admitted as Interact.');
 		assert.equal(admitted.invocation.schemaVersion, version);
 		assert.equal(admitted.invocation.unifiedPlanVersion, version === 1 ? 12 : 14);
-		assert.equal(Object.isFrozen(admitted), true);
+		assert.ok(Object.isFrozen(admitted));
 		assert.ok(helperNativeJobGrantResourceUsage('ofx-host', admitted).inputBytes > 0);
 	}
 });

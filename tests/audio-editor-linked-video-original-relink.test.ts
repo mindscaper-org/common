@@ -435,6 +435,5 @@ function videoSource(): LinkedVideoOriginalSource {
 }
 
 function deferred<Value>() {
-	const { promise, resolve: resolvePromise, reject: rejectPromise } = createTestDeferred<Value>();
-	return { promise, resolve: resolvePromise, reject: rejectPromise };
+	return createTestDeferred<Value>();
 }

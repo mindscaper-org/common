@@ -38,7 +38,7 @@ test('durable repository authenticates and consumes one exact verified claim pai
 	});
 	assert.deepEqual(Reflect.ownKeys(plan), []);
 	assert.equal(Object.getPrototypeOf(plan), null);
-	assert.equal(Object.isFrozen(plan), true);
+	assert.ok(Object.isFrozen(plan));
 
 	const consumed = await transact(
 		fixture.database,
@@ -47,8 +47,8 @@ test('durable repository authenticates and consumes one exact verified claim pai
 		({ mediaAssetStaging }) => fixture.repository.consumePreservationPlan(plan, mediaAssetStaging),
 	);
 	assert.deepEqual(consumed, { proxy, timing });
-	assert.equal(Object.isFrozen(consumed), true);
-	assert.equal(Object.isFrozen(consumed.proxy.rowIdentity), true);
+	assert.ok(Object.isFrozen(consumed));
+	assert.ok(Object.isFrozen(consumed.proxy.rowIdentity));
 	assert.deepEqual(await storedClaims(fixture.database, proxy.key, timing.key), [undefined, undefined]);
 	await assert.rejects(
 		transact(

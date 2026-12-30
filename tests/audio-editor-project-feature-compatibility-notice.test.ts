@@ -80,10 +80,10 @@ test('an incompatible report becomes a frozen structured notice without evaluato
 		effectiveDisposition: 'rendered-fallback',
 	}]);
 	assert.equal(excludedFieldReads, 0);
-	assert.equal(Object.isFrozen(notice), true);
-	assert.equal(Object.isFrozen(notice.counts), true);
-	assert.equal(Object.isFrozen(notice.items), true);
-	assert.equal(Object.isFrozen(notice.items[0]), true);
+	assert.ok(Object.isFrozen(notice));
+	assert.ok(Object.isFrozen(notice.counts));
+	assert.ok(Object.isFrozen(notice.items));
+	assert.ok(Object.isFrozen(notice.items[0]));
 	assert.equal(projectFeatureAvailabilityLabel(notice.items[0], COPY), 'Unavailable');
 	assert.equal(projectFeatureAvailabilityLabel(notice.items[1], COPY), 'Unknown');
 	assert.equal(projectFeatureDispositionLabel(notice.items[0], COPY), 'Bypass declared');

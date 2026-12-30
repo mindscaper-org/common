@@ -69,7 +69,7 @@ for (const operation of ['save', 'delete'] as const) {
 			await started.promise;
 			await controller.actions.project.openById(incoming.id);
 			await render();
-			assert.equal(Boolean((reactProps(trigger()) as Readonly<Record<string, unknown>>).disabled), false,
+			assert.ok(!(reactProps(trigger()) as Readonly<Record<string, unknown>>).disabled,
 				'the replacement project must not wait for old preset storage');
 			await choose('Second preset');
 			assert.ok(trigger().textContent.includes('Second preset'), 'the replacement project can choose its own preset before the old write finishes');

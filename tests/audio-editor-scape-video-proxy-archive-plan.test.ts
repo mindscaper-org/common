@@ -27,15 +27,15 @@ test('keeps proxy and timing attachments in the unified format 1', () => {
 	assert.equal(SCAPE_FORMAT_VERSION, 1);
 	const empty = planScapeVideoProxyArchiveAssets([]);
 	assert.deepEqual(empty, { formatVersion: 1, assets: [] });
-	assert.equal(Object.isFrozen(empty), true);
-	assert.equal(Object.isFrozen(empty.assets), true);
+	assert.ok(Object.isFrozen(empty));
+	assert.ok(Object.isFrozen(empty.assets));
 
 	const input = reference();
 	const plan = planScapeVideoProxyArchiveAssets([input]);
 	assert.equal(plan.formatVersion, 1);
 	assert.deepEqual(plan.assets, [proxyDescriptor(), timingDescriptor()]);
-	assert.equal(Object.isFrozen(plan), true);
-	assert.equal(Object.isFrozen(plan.assets), true);
+	assert.ok(Object.isFrozen(plan));
+	assert.ok(Object.isFrozen(plan.assets));
 	assert.equal(planScapeVideoProxyArchiveAssets([reference({ byteLength: 512 * 1024 * 1024 + 1 })]).assets[0]?.size, 512 * 1024 * 1024 + 1);
 	assert.ok(plan.assets.every((asset) => Object.isFrozen(asset)));
 	assert.notEqual(plan.assets[0], input);

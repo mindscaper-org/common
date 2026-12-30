@@ -29,7 +29,7 @@ test('the project registry covers project capabilities without absorbing applica
 	assert.equal(PRODUCT_PROFILES.framescaper.applicationFeatures.framescaperCapture, true,
 		'the selected F31 route activates the separate capture application capability');
 	assert.equal(PRODUCT_PROFILES.framescaper.applicationFeatures.framescaperWebVcr, true);
-	assert.equal(Object.hasOwn(PRODUCT_PROFILES.soundscaper.applicationFeatures, 'framescaperCapture'), false);
+	assert.ok(!Object.hasOwn(PRODUCT_PROFILES.soundscaper.applicationFeatures, 'framescaperCapture'));
 	const featureIds = Object.values(PROJECT_FEATURE_CAPABILITY_IDS);
 	assert.equal(new Set(featureIds).size, featureIds.length);
 	for (const featureId of featureIds) {
@@ -38,9 +38,9 @@ test('the project registry covers project capabilities without absorbing applica
 			/^org\.soundscaper\.capability\.[a-z0-9]+(?:-[a-z0-9]+)*(?:\.[a-z0-9]+(?:-[a-z0-9]+)*)*$/u,
 		);
 	}
-	assert.equal(Object.isFrozen(PROJECT_FEATURE_CAPABILITY_IDS), true);
+	assert.ok(Object.isFrozen(PROJECT_FEATURE_CAPABILITY_IDS));
 	assert.deepEqual([...PROJECT_FEATURE_AUDIO_EFFECT_TYPES].sort(), Object.keys(AUDIO_RACK_EFFECT_DEFINITIONS).sort());
-	assert.equal(Object.isFrozen(PROJECT_FEATURE_AUDIO_EFFECT_TYPES), true);
+	assert.ok(Object.isFrozen(PROJECT_FEATURE_AUDIO_EFFECT_TYPES));
 });
 
 test('product capability reports distinguish available, unavailable, and unregistered features', () => {
@@ -63,8 +63,8 @@ test('product capability reports distinguish available, unavailable, and unregis
 		'unavailable', 'available', 'unknown',
 	]);
 	assert.equal(soundReport.compatible, false);
-	assert.equal(Object.isFrozen(soundReport), true);
-	assert.equal(Object.isFrozen(soundReport.items), true);
+	assert.ok(Object.isFrozen(soundReport));
+	assert.ok(Object.isFrozen(soundReport.items));
 	assert.deepEqual(input, original);
 });
 
@@ -81,7 +81,7 @@ test('capability availability is a strict immutable construction-time snapshot',
 
 	assert.equal(available?.items[0]?.availability, 'available');
 	assert.equal(forged?.items[0]?.availability, 'unavailable');
-	assert.equal(Object.isFrozen(service), true);
+	assert.ok(Object.isFrozen(service));
 });
 
 test('dormant and future project schemas remain opaque to feature compatibility evaluation', () => {

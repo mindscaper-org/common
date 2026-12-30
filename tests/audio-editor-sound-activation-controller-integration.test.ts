@@ -70,9 +70,9 @@ test('controller exposes disabled canonical policy and rolls back rejected durab
 			preferenceMutationBlockReason: null,
 			sources: [],
 		});
-		assert.equal(Object.isFrozen(initial), true);
-		assert.equal(Object.isFrozen(initial.preferences), true);
-		assert.equal(Object.isFrozen(initial.sources), true);
+		assert.ok(Object.isFrozen(initial));
+		assert.ok(Object.isFrozen(initial.preferences));
+		assert.ok(Object.isFrozen(initial.sources));
 
 		const actions = soundActivationActions(controller);
 		assert.equal(await actions.setEnabled(true), true);
@@ -150,7 +150,7 @@ test('legacy capture freezes policy settings and blocks mutation through active 
 			settings: { thresholdDb: -32, hysteresisDb: 6, holdFrames: 6_000 },
 		}]);
 		const frozenSettings = active.sources[0].settings;
-		assert.equal(Object.isFrozen(frozenSettings), true);
+		assert.ok(Object.isFrozen(frozenSettings));
 		assert.equal(await actions.setThresholdDb(-18), false);
 		assert.strictEqual(
 			controller.getSnapshot().recordingInputs.soundActivation.sources[0].settings,

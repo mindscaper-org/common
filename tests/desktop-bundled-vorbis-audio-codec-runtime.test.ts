@@ -164,7 +164,7 @@ function snr(expectedBytes: Uint8Array, actualBytes: Uint8Array) {
 	let signal = 0;
 	let error = 0;
 	for (let index = 0; index < expected.length; index++) {
-		assert.equal(Number.isFinite(actual[index]), true);
+		assert.ok(Number.isFinite(actual[index]));
 		signal += expected[index] ** 2;
 		error += (expected[index] - actual[index]) ** 2;
 	}

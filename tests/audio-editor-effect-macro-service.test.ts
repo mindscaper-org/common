@@ -100,14 +100,14 @@ test('V21 macro rendering isolates the selected track through the exact engine g
 	};
 	assert.deepEqual(project, canonical);
 	assert.deepEqual(snapshot.tracks.map(({ id }) => id), ['track-a']);
-	assert.equal(Object.hasOwn(snapshot.tracks[0], 'envelope'), false);
+	assert.ok(!Object.hasOwn(snapshot.tracks[0], 'envelope'));
 	assert.equal(snapshot.tracks[0]?.effectsActive, true);
 	assert.deepEqual(
 		(snapshot.tracks[0]?.effects as readonly Readonly<Record<string, unknown>>[]).map(({ type }) => type),
 		['audacity-click-removal'],
 	);
 	assert.deepEqual(snapshot.automationLanes, []);
-	assert.equal(Object.hasOwn(snapshot.mixer, 'routes'), false);
+	assert.ok(!Object.hasOwn(snapshot.mixer, 'routes'));
 	for (const property of ['groups', 'sends', 'cues', 'vcas'] as const) {
 		assert.deepEqual(snapshot.mixer[property], []);
 	}

@@ -89,7 +89,7 @@ test('a frozen production track is atomically unfrozen and neutralized by an in-
 
 	const applied = applySoundscaperProjectCommand(project, prepared.command, { now: NOW });
 	const printed = applied.tracks.find(({ id }) => id === 'voice')!;
-	assert.equal(Object.hasOwn(printed, 'audioFreeze'), false);
+	assert.ok(!Object.hasOwn(printed, 'audioFreeze'));
 	assert.deepEqual(printed.clipIds, [prepared.results[0].clipId]);
 	assert.deepEqual(printed.effects, []);
 	assert.deepEqual(applied.automationLanes, []);
@@ -105,7 +105,7 @@ test('a frozen production track is atomically unfrozen and neutralized by an in-
 		{ createId: (prefix) => `${prefix}-${++sequence}` },
 	).command.commands.find(({ type }) => type === 'track/add');
 	assert.equal(sibling?.type, 'track/add');
-	if (sibling?.type === 'track/add') assert.equal(Object.hasOwn(sibling.track, 'audioFreeze'), false);
+	if (sibling?.type === 'track/add') assert.ok(!Object.hasOwn(sibling.track, 'audioFreeze'));
 });
 
 test('two individual siblings execute immediately after their originals in one folder', () => {

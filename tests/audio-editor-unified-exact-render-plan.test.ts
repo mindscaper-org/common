@@ -45,11 +45,11 @@ test('the registry includes every closed unified exact generation', () => {
 		assert.equal(canonicalizeUnifiedExactRenderPlan(plan), JSON.stringify(plan));
 		const clip = plan.nodes.find((node) => node.kind === 'clip');
 		assert.equal(clip?.sourceTimeMapping.intent.version, 6);
-		assert.equal(Object.hasOwn(clip ?? {}, 'retimeIntentFingerprint'), false);
+		assert.ok(!Object.hasOwn(clip ?? {}, 'retimeIntentFingerprint'));
 		if (version >= 10) {
 			const visual = plan.nodes.find((node) => node.kind === 'visual');
 			assert.equal(visual?.modelKind, 'solid');
-			assert.equal(Object.hasOwn(visual ?? {}, 'authoredFingerprint'), false);
+			assert.ok(!Object.hasOwn(visual ?? {}, 'authoredFingerprint'));
 		}
 		if (version >= 11) {
 			const professional = plan.nodes.find((node) => node.kind === 'professional-media');

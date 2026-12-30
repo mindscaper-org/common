@@ -74,7 +74,7 @@ test('AUP4 conversion restores stereo audio, clips, metadata, labels, tempo, and
 	assert.equal(decoded.project.tracks.filter((track) => track.type === 'label').length, 0);
 	assert.equal(decoded.project.timelineAnnotations.length, 1);
 	for (const field of ['channelCount', 'channelLayout', 'sampleRate', 'sampleFormat']) {
-		assert.equal(Object.hasOwn(decoded.project.tracks.find((track) => track.type === 'audio'), field), false);
+		assert.ok(!Object.hasOwn(decoded.project.tracks.find((track) => track.type === 'audio'), field));
 	}
 	assert.equal(decoded.project.sources[0].channelCount, 2);
 	assert.equal(decoded.project.sources[0].sampleRate, 44_100);

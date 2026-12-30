@@ -19,7 +19,7 @@ test('Scape import capacity sums manifest assets and adds exact ten-percent head
 		headroomBytes: 858_993_086,
 		requiredFreeBytes: 9_448_923_946,
 	});
-	assert.equal(Object.isFrozen(exact), true);
+	assert.ok(Object.isFrozen(exact));
 	assert.deepEqual(scapeImportCapacityRequirement(manifest()), {
 		assetBytes: 0,
 		headroomBytes: 0,
@@ -153,7 +153,7 @@ test('controller preflight estimation is exclusive and receives raw Scape asset 
 			quota: 1_000,
 			availableBytes: 109,
 		});
-		assert.equal(Object.isFrozen(error.details), true);
+		assert.ok(Object.isFrozen(error.details));
 		return true;
 	});
 	assert.deepEqual(calls, [[100, 'import'], [100, 'import']]);
@@ -178,7 +178,7 @@ test('insufficient known capacity throws a stable quota error with frozen exact 
 				quota: 1_000,
 				availableBytes: 500,
 			});
-			assert.equal(Object.isFrozen(error.details), true);
+			assert.ok(Object.isFrozen(error.details));
 			assert.equal(Reflect.set(error.details, 'availableBytes', 999), false);
 			return true;
 		},

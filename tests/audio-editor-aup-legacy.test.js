@@ -58,7 +58,7 @@ test('legacy linked channels keep their timeline offsets when an empty clip has 
 
 test('legacy AUP XML exposes fixed production hard limits', () => {
 	assert.deepEqual(legacyAup.LEGACY_AUP_XML_HARD_LIMITS, EXPECTED_XML_HARD_LIMITS);
-	assert.equal(Object.isFrozen(legacyAup.LEGACY_AUP_XML_HARD_LIMITS), true);
+	assert.ok(Object.isFrozen(legacyAup.LEGACY_AUP_XML_HARD_LIMITS));
 });
 
 test('legacy AUP XML accepts the generated Audacity public document type', async () => {

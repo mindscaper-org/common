@@ -66,7 +66,7 @@ test('the capacity provider accounts for running work and durable scratch exactl
 			reservedFreeBytes: 20 * GIB,
 			busyHardwareBackends: ['vaapi'],
 		});
-		assert.equal(Object.isFrozen(snapshot), true);
+		assert.ok(Object.isFrozen(snapshot));
 	}
 });
 

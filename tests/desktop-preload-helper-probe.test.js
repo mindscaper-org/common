@@ -32,7 +32,7 @@ test('the helper probe bridge validates ids in both directions and copies binary
 	assert.equal(completion.timingAsset.byteLength, 40);
 	timingBytes.fill(0);
 	assert.equal(completion.timingAsset[0], 7, 'the timing asset is copied, never shared');
-	assert.equal(Object.isFrozen(completion), true);
+	assert.ok(Object.isFrozen(completion));
 
 	const cancelled = await fixture.bridge.cancelVideoSourceProbe({ probeId: PROBE_ID });
 	assert.deepEqual({ ...cancelled }, { cancelled: true });
@@ -119,7 +119,7 @@ test('the desktop host-control bridge closes and sanitizes its action and state 
 		audioHelperQuarantined: true,
 		nativeEffectDiscoveryEnabled: true,
 	});
-	assert.equal(Object.isFrozen(read), true);
+	assert.ok(Object.isFrozen(read));
 	const applied = await fixture.bridge.applyNativeTierControl({
 		action: 'set-audio-helper-enabled', enabled: true,
 	});
@@ -146,7 +146,7 @@ test('the desktop host-control bridge closes and sanitizes its action and state 
 		maximized: 1, fullscreen: true, secret: true,
 	});
 	assert.deepEqual({ ...state }, { maximized: false, fullscreen: true });
-	assert.equal(Object.isFrozen(state), true);
+	assert.ok(Object.isFrozen(state));
 	unsubscribe();
 	assert.equal(fixture.listeners.has('soundscaper:v1:event:window-state-changed'), false);
 });

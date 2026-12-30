@@ -152,12 +152,12 @@ test('document snapshots expose durability, scheduling, history, and compatibili
 	assert.equal(snapshot.recordingKind, 'take-cycle');
 	assert.deepEqual(snapshot.lastAnalysisRequest, state.lastAnalysisRequest);
 	assert.strictEqual(snapshot.takeCycleRecovery, state.takeCycleRecovery);
-	assert.equal(Object.isFrozen(snapshot.takeCycleRecovery), true);
+	assert.ok(Object.isFrozen(snapshot.takeCycleRecovery));
 	assert.strictEqual(snapshot.recordingInputs.soundActivation, SOUND_ACTIVATION_SNAPSHOT);
 	assert.deepEqual(snapshot.recordingPreviews, [{ frames: 4 }]);
 	assert.deepEqual(snapshot.history.undoEntries, ['summary:new', 'summary:old']);
 	assert.deepEqual(snapshot.timeline.trackChannelHeightRatios, { track: 0.7 });
-	assert.equal(Object.isFrozen(snapshot.timeline.trackChannelHeightRatios), true);
+	assert.ok(Object.isFrozen(snapshot.timeline.trackChannelHeightRatios));
 	assert.equal(snapshot.storage.ephemeral, true);
 	assert.equal(snapshot.archiveManifest, archive);
 	assert.deepEqual(snapshot.aup4Compatibility, {
@@ -200,8 +200,8 @@ test('document snapshots expose durability, scheduling, history, and compatibili
 	assert.equal(project.selection?.startFrame, 10);
 	assert.deepEqual(snapshot.videoNavigation, { rate: 2, positionFrame: 960 });
 	assert.strictEqual(snapshot.capture, CAPTURE_SNAPSHOT);
-	assert.equal(Object.isFrozen(snapshot), true);
-	assert.equal(Object.isFrozen(snapshot.effects), true);
+	assert.ok(Object.isFrozen(snapshot));
+	assert.ok(Object.isFrozen(snapshot.effects));
 	assert.equal(snapshot.effects.lastSelectionType, 'audacity-noise-reduction');
 });
 
@@ -334,8 +334,8 @@ test('document snapshots expose one sorted immutable runtime annotation view', (
 
 	assert.deepEqual(snapshot.timelineAnnotations.map(({ id }) => id), ['first', 'later']);
 	assert.equal(snapshot.timelineAnnotations[0]?.coordinateDomain, 'resolved-samples');
-	assert.equal(Object.isFrozen(snapshot.timelineAnnotations), true);
-	assert.equal(Object.isFrozen(snapshot.timelineAnnotations[0]), true);
+	assert.ok(Object.isFrozen(snapshot.timelineAnnotations));
+	assert.ok(Object.isFrozen(snapshot.timelineAnnotations[0]));
 	assert.notStrictEqual(snapshot.timelineAnnotations, project.timelineAnnotations);
 });
 

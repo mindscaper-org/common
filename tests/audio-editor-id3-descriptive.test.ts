@@ -39,7 +39,7 @@ test('legacy tag aliases appear in standard fields and an edit replaces every sp
 	assert.deepEqual(projectAudioMetadata(metadata), { title: 'Project title', genre: 'Ambient', artist: 'Élodie', albumArtist: 'Ensemble', custom: 'Kept' });
 	Object.assign(metadata, updateId3ProjectField(metadata, 'genre', 'Classical'));
 	assert.equal(id3ProjectFieldValue(metadata, 'genre'), 'Classical');
-	assert.equal(Object.hasOwn(metadata.tags, 'GENRE'), false);
+	assert.ok(!Object.hasOwn(metadata.tags, 'GENRE'));
 	Object.assign(metadata, updateId3ProjectField(metadata, 'artist', ''));
 	assert.equal(id3ProjectFieldValue(metadata, 'artist'), '');
 	assert.equal(projectAudioMetadata(metadata).artist, undefined);

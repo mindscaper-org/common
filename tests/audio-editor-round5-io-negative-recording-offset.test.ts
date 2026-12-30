@@ -18,7 +18,7 @@ test('recording alignment combines the device clock with signed manual compensat
 		assert.equal(result.latencyFrames, -sampleRate / 10);
 		assert.deepEqual(input, { sampleRate, requestedStartFrame: sampleRate, automaticLatencySeconds: 0.01,
 			manualOffsetMs: -110, selection: null });
-		assert.equal(Object.isFrozen(result), true);
+		assert.ok(Object.isFrozen(result));
 	}
 });
 

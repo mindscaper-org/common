@@ -17,8 +17,8 @@ test('geometry is a detached closed successor recipe without changing the four-f
 	const input = { ...identity(), crop: { x: 0.25, y: 0, width: 0.5, height: 1 }, perspective: quad() };
 	const result = normalizeImageGeometryV1(input), json = JSON.stringify(result);
 	input.crop.x = 0; input.perspective.topLeft.x = 0;
-	assert.equal(JSON.stringify(result), json); assert.equal(Object.isFrozen(result), true);
-	assert.equal(Object.isFrozen(result.crop), true); assert.equal(Object.isFrozen(result.perspective?.topLeft), true);
+	assert.equal(JSON.stringify(result), json); assert.ok(Object.isFrozen(result));
+	assert.ok(Object.isFrozen(result.crop)); assert.ok(Object.isFrozen(result.perspective?.topLeft));
 	assert.deepEqual(JSON.parse(json), { ...identity(), crop: { x: 0.25, y: 0, width: 0.5, height: 1 }, perspective: quad() });
 	const { schemaVersion: _schema, perspective: _perspective, ...old } = identity();
 	assert.throws(() => normalizeImageGeometryV1(old), /required/u);
@@ -48,8 +48,8 @@ test('true crop reflows the output aperture and all quarter turns have exact sta
 	const crop = { x: 0.25, y: 0.25, width: 0.5, height: 0.5 };
 	for (const [rotationDegrees, width, height] of [[0, 4, 3], [90, 3, 4], [-90, 3, 4], [180, 4, 3], [-180, 4, 3]]) {
 		const plan = planImageGeometryV1({ ...identity(), crop, rotationDegrees }, 8, 6);
-		assert.equal(plan.width, width); assert.equal(plan.height, height); assert.equal(Object.isFrozen(plan), true);
-		assert.equal(Object.isFrozen(plan.outputToAperture), true);
+		assert.equal(plan.width, width); assert.equal(plan.height, height); assert.ok(Object.isFrozen(plan));
+		assert.ok(Object.isFrozen(plan.outputToAperture));
 		assert.equal(plan.apertureToSource.length, 9);
 	}
 	const plan = planImageGeometryV1({ ...identity(), crop }, 8, 6);
@@ -80,7 +80,7 @@ test('aspect presets select a centered narrower original crop without stretching
 	assert.deepEqual(centeredImageGeometryAspectCropV1(8, 4, 'free', { x: 0.25, y: 0, width: 0.5, height: 1 }), { x: 0.25, y: 0, width: 0.5, height: 1 });
 	const portrait = centeredImageGeometryAspectCropV1(16, 9, '9:16');
 	assert.ok(Math.abs(portrait.width * 16 / (portrait.height * 9) - 9 / 16) < 1e-12);
-	assert.equal(Object.isFrozen(portrait), true);
+	assert.ok(Object.isFrozen(portrait));
 	assert.throws(() => centeredImageGeometryAspectCropV1(8, 4, 'future' as 'source'));
 	assert.throws(() => planImageGeometryV1(identity(), 0, 1));
 });

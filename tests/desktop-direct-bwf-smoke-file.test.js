@@ -80,9 +80,9 @@ test('direct-BWF completed geometry and authored BEXT form one exact fixture con
 			codingHistory: 'A=PCM,F=48000,W=16,M=stereo,T=SmokeFixture\nA=PCM,F=384000,W=16,M=multi,T=Soundscaper\n',
 		},
 	});
-	assert.equal(Object.isFrozen(DESKTOP_DIRECT_BWF_SMOKE_FIXTURE), true);
+	assert.ok(Object.isFrozen(DESKTOP_DIRECT_BWF_SMOKE_FIXTURE));
 	for (const property of ['output', 'bext']) {
-		assert.equal(Object.isFrozen(DESKTOP_DIRECT_BWF_SMOKE_FIXTURE[property]), true);
+		assert.ok(Object.isFrozen(DESKTOP_DIRECT_BWF_SMOKE_FIXTURE[property]));
 	}
 	assert.match(DESKTOP_DIRECT_BWF_SMOKE_FIXTURE.bext.umid, /^[a-f\d]{128}$/u);
 	assert.equal(Buffer.from(DESKTOP_DIRECT_BWF_SMOKE_FIXTURE.bext.umid, 'hex').byteLength, 64);
@@ -126,7 +126,7 @@ test('completed BWF verification streams exact RIFF, BEXT, extensible fmt, and s
 	assert.equal(oneByte.byteLength, bwf.byteLength);
 	assert.equal(oneByte.sha256, fixtureSha256(bwf));
 	for (const property of ['riff', 'bext', 'signal']) {
-		assert.equal(Object.isFrozen(oneByte[property]), true);
+		assert.ok(Object.isFrozen(oneByte[property]));
 	}
 
 	await t.test('regular non-symbolic output is required', async (subtest) => {

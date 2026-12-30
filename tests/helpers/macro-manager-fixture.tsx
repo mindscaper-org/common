@@ -361,6 +361,5 @@ export function deferred<Value>(): Readonly<{
 	readonly resolve: (value: Value) => void;
 	readonly reject: (cause: unknown) => void;
 }> {
-	const { promise, resolve, reject } = createTestDeferred<Value>();
-	return Object.freeze({ promise, resolve, reject });
+	return Object.freeze(createTestDeferred<Value>());
 }

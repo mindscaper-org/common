@@ -113,7 +113,7 @@ test('tightening lowers or removes warning-band ratchets without mutating the in
 		new Map(),
 		new Map([['src/crowded.ts', null]]),
 	);
-	assert.equal(Object.hasOwn(removed.warningBandRatchets, 'src/crowded.ts'), false);
+	assert.ok(!Object.hasOwn(removed.warningBandRatchets, 'src/crowded.ts'));
 });
 
 test('tightening migrates an obsolete size exception into the warning-band ratchet', () => {
@@ -130,7 +130,7 @@ test('tightening migrates an obsolete size exception into the warning-band ratch
 		new Map([['src/legacy.js', plan.allow]]),
 		new Map([['src/legacy.js', plan.warningBand]]),
 	);
-	assert.equal(Object.hasOwn(migrated.allow, 'src/legacy.js'), false);
+	assert.ok(!Object.hasOwn(migrated.allow, 'src/legacy.js'));
 	assert.equal(migrated.warningBandRatchets['src/legacy.js'], 575);
 	assert.equal(assessFile('src/legacy.js', 575, migrated).status, 'at-warning-ratchet');
 });

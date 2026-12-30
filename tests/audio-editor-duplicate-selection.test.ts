@@ -178,7 +178,7 @@ void test('Duplicate includes selected label tracks and clips region labels to t
 	const copied = project.tracks[5];
 	assert.equal(copied.type, 'label');
 	for (const field of ['clipIds', 'effects', 'armed']) {
-		assert.equal(Object.hasOwn(copied, field), false, `Label copies must omit the audio-only ${field} field`);
+		assert.ok(!Object.hasOwn(copied, field), `Label copies must omit the audio-only ${field} field`);
 	}
 	assert.deepEqual(copied.labels.map((label) => [label.title, label.startFrame, label.endFrame]), [
 		['crossing', 750, 1_250], ['start-point', 750, 750], ['inside', 900, 1_000], ['end-point', 1_250, 1_250],

@@ -296,7 +296,7 @@ test('duplex calibration injects one bounded impulse and reports only its frame 
 	assert.deepEqual(processor.port.posted.at(-1), {
 		type: 'native-device-calibration-result', requestId: 1, calibrationFrames: 192,
 	});
-	assert.equal(Object.hasOwn(processor.port.posted.at(-1), 'channels'), false,
+	assert.ok(!Object.hasOwn(processor.port.posted.at(-1), 'channels'),
 		'calibration never publishes captured PCM to renderer main');
 });
 

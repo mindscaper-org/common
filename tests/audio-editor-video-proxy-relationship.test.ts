@@ -96,8 +96,8 @@ test('prepares fresh frozen exact relationships with opaque source bytes and ign
 	assertDeepFrozen(firstInfo);
 	assert.equal(fixture.counters.originalReleases, 2);
 	assert.deepEqual(fixture.seen.generatorRecipe, { id: 'fixture-proxy-recipe', version: 7 });
-	assert.equal(Object.hasOwn(firstInfo, 'audioStreams'), false);
-	assert.equal(Object.hasOwn(firstInfo, 'candidateHasAudio'), false);
+	assert.ok(!Object.hasOwn(firstInfo, 'audioStreams'));
+	assert.ok(!Object.hasOwn(firstInfo, 'candidateHasAudio'));
 });
 
 test('admits target timeline and Project Bin retime in the source domain', async () => {

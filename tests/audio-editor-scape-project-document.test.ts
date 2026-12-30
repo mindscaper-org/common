@@ -79,17 +79,17 @@ test('published binary fields retain exact bytes and archive limits through priv
 
 test('the Scape project binary codec exposes frozen lower-only production limits', () => {
 	assert.deepEqual(codecModule.SCAPE_PROJECT_BINARY_HARD_LIMITS, EXPECTED_HARD_LIMITS);
-	assert.equal(Object.isFrozen(codecModule.SCAPE_PROJECT_BINARY_HARD_LIMITS), true);
+	assert.ok(Object.isFrozen(codecModule.SCAPE_PROJECT_BINARY_HARD_LIMITS));
 	assert.deepEqual(codecModule.SCAPE_PROJECT_JSON_STRUCTURE_HARD_LIMITS, {
 		maximumTraversalNodes: 101_536,
 		maximumTraversalDepth: 130,
 	});
-	assert.equal(Object.isFrozen(codecModule.SCAPE_PROJECT_JSON_STRUCTURE_HARD_LIMITS), true);
+	assert.ok(Object.isFrozen(codecModule.SCAPE_PROJECT_JSON_STRUCTURE_HARD_LIMITS));
 
 	const resolveLimits = codecModule.resolveScapeProjectBinaryLimits;
 	const defaults = resolveLimits();
 	assert.deepEqual(defaults, EXPECTED_HARD_LIMITS);
-	assert.equal(Object.isFrozen(defaults), true);
+	assert.ok(Object.isFrozen(defaults));
 	const lowered = resolveLimits({
 		maximumPayloadCount: 2,
 		maximumPayloadBytes: 3,
@@ -104,7 +104,7 @@ test('the Scape project binary codec exposes frozen lower-only production limits
 		maximumTraversalNodes: 5,
 		maximumTraversalDepth: 6,
 	});
-	assert.equal(Object.isFrozen(lowered), true);
+	assert.ok(Object.isFrozen(lowered));
 
 	for (const limits of [
 		null,

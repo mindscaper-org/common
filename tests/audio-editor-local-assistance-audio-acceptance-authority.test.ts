@@ -61,8 +61,8 @@ test('audio acceptance authority normalizes the shared selected-media fence with
 	});
 	assert.notEqual(normalized.tracks, input.project.tracks);
 	assert.equal(normalized.tracks[0], TRACK);
-	assert.equal(Object.isFrozen(normalized), true);
-	assert.equal(Object.isFrozen(normalized.tracks), true);
+	assert.ok(Object.isFrozen(normalized));
+	assert.ok(Object.isFrozen(normalized.tracks));
 });
 
 test('audio acceptance authority preserves missing-authority and stale-fence failure classes', () => {

@@ -47,8 +47,8 @@ test('all seven canonical encode formats normalize to owned bounded requests', (
 			requestId: `encode-${fixture.format}`,
 		});
 		assert.equal(request.format, fixture.format);
-		assert.equal(Object.isFrozen(request), true);
-		assert.equal(Object.isFrozen(request.settings), true);
+		assert.ok(Object.isFrozen(request));
+		assert.ok(Object.isFrozen(request.settings));
 		assert.notEqual(request.input, source);
 		source[0] = 255;
 		assert.equal(request.input[0], 0);
@@ -64,7 +64,7 @@ test('decode normalization fixes interleaved f32le and leaves source geometry un
 	assert.deepEqual(request.settings, { sampleFormat: 'f32le' });
 	assert.equal(request.sampleRate, null);
 	assert.equal(request.channelCount, null);
-	assert.equal(Object.hasOwn(request, 'requestId'), false);
+	assert.ok(!Object.hasOwn(request, 'requestId'));
 	assert.throws(() => assertDesktopAudioCodecRequest({
 		...request, sampleRate: 48_000, channelCount: 2,
 	}), /source-authoritative/iu);

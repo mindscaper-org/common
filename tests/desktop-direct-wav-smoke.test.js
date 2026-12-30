@@ -51,7 +51,7 @@ test('direct-WAV packaged smoke plans are strict canonical token-only JSON', () 
 		productId: 'soundscaper',
 		token: TOKEN,
 	});
-	assert.equal(Object.isFrozen(plan), true);
+	assert.ok(Object.isFrozen(plan));
 	assert.equal(DESKTOP_DIRECT_WAV_SMOKE_MODE, 'direct-wav-export-v1');
 	assert.deepEqual(DESKTOP_DIRECT_WAV_SMOKE_FIXTURE, {
 		input: { sampleRate: 48_000, channelCount: 2, frameCount: 792_000 },
@@ -70,7 +70,7 @@ test('direct-WAV packaged smoke plans are strict canonical token-only JSON', () 
 			* DESKTOP_DIRECT_WAV_SMOKE_FIXTURE.output.sampleRate
 			/ DESKTOP_DIRECT_WAV_SMOKE_FIXTURE.input.sampleRate,
 	);
-	assert.equal(Object.isFrozen(DESKTOP_DIRECT_WAV_SMOKE_FIXTURE.output), true);
+	assert.ok(Object.isFrozen(DESKTOP_DIRECT_WAV_SMOKE_FIXTURE.output));
 	assert.equal(DESKTOP_DIRECT_AIFF_SMOKE_FIXTURE.output.byteLength, 202_752_054);
 	assert.equal(DESKTOP_DIRECT_BWF_SMOKE_FIXTURE.output.byteLength, 202_752_766);
 	assert.equal(DESKTOP_DIRECT_BW64_SMOKE_FIXTURE.output.byteLength, 202_755_508);
@@ -133,7 +133,7 @@ test('direct-WAV smoke invocation derives WAV, AIFF, BWF, and BW64 targets under
 		'--autoplay-policy=no-user-gesture-required',
 	]);
 	assert.doesNotMatch(invocation.encodedPlan, /tmp|wav|profile/iu);
-	assert.equal(Object.isFrozen(invocation.outputPaths), true);
+	assert.ok(Object.isFrozen(invocation.outputPaths));
 
 	assert.deepEqual(
 		deriveDesktopDirectWavSmokePaths('/tmp/app-data', TOKEN),
@@ -212,7 +212,7 @@ test('direct-WAV staging observer requires bounded valid geometry and nonzero pa
 			observed: true, riffHeaderValidated: true, nonzeroPayloadByteObserved: true,
 			maximumStagedBytes: 300, maximumInspectedPrefixBytes: 64, remainingStagingFiles: 0,
 		});
-		assert.equal(Object.isFrozen(result), true);
+		assert.ok(Object.isFrozen(result));
 	});
 	await t.test('size alone does not imply nonzero payload', async () => {
 		await writeFile(stage, Buffer.concat([directWavStagingPrefix(0), directWavStagingPayload(256)]));

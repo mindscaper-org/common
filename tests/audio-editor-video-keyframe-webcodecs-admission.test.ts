@@ -54,7 +54,7 @@ test('WebCodecs admission captures a frozen decision including its optional hard
 		const admitted = normalizeRequest({ ...fixture(), webCodecs });
 		assert.deepEqual(admitted.webCodecs, webCodecs);
 		assert.notEqual(admitted.webCodecs, webCodecs);
-		assert.equal(Object.isFrozen(admitted.webCodecs), true);
+		assert.ok(Object.isFrozen(admitted.webCodecs));
 		webCodecs.codec = 'changed';
 		assert.equal(admitted.webCodecs?.codec, 'avc1.4d001e');
 		assert.equal(admitted.webCodecs?.hardwareAcceleration, hardware ? 'prefer-hardware' : undefined);

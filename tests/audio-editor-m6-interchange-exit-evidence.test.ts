@@ -49,7 +49,7 @@ test('every profile itemizes the material it could not carry', () => {
 	for (const [profile, report] of Object.entries(reports)) {
 		// A sealed report has no draft flag left on it; an unsealed one would have
 		// counts that stop matching the moment anything appended to it.
-		assert.equal(Object.hasOwn(report, 'draft'), false, `${profile} must publish a sealed report`);
+		assert.ok(!Object.hasOwn(report, 'draft'), `${profile} must publish a sealed report`);
 		assert.ok(report.items.length > 0, `${profile} reported nothing about a lossy export`);
 		// The speed change is in every profile's blind spot, so every profile has
 		// to say so; a silent one would be the failure this sentence exists for.

@@ -53,8 +53,8 @@ test('active and disabled references are detached and frozen, and discrete clear
 	const value = createVideoEffectV2(CUBE_LUT_PROFILE_EFFECT_TYPE_V1, { id: 'cube', enabled: false, params: { lut: raw } });
 	raw.domainMin[0] = -1;
 	assert.deepEqual(value, cube(reference(), false));
-	assert.equal(Object.isFrozen(value), true);
-	assert.equal(Object.isFrozen(value.params), true);
+	assert.ok(Object.isFrozen(value));
+	assert.ok(Object.isFrozen(value.params));
 	const lut = value.params.lut;
 	assert.equal(isObjectValue(lut) && Object.isFrozen(lut), true);
 	assert.deepEqual(updateVideoEffectV2(value, { enabled: true }), cube());

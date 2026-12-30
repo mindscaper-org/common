@@ -66,9 +66,9 @@ test('video preview capture admission reports exact immutable RGBA geometry', ()
 		processResidentSetBytes: null,
 		garbageCollectionHeadroomBytes: null,
 	});
-	assert.equal(Object.isFrozen(plan), true);
-	assert.equal(Object.isFrozen(plan.sourceRgbaUsefulBinary), true);
-	assert.equal(Object.isFrozen(plan.rgbaUsefulBinary), true);
+	assert.ok(Object.isFrozen(plan));
+	assert.ok(Object.isFrozen(plan.sourceRgbaUsefulBinary));
+	assert.ok(Object.isFrozen(plan.rgbaUsefulBinary));
 });
 
 test('video preview capture admission preserves ordinary source geometry without upscaling', () => {
@@ -201,7 +201,7 @@ test('video preview capture admission seams cannot raise or invalidate hard limi
 test('encoded preview admission returns an immutable normalized byte result', () => {
 	const accepted = assertVideoPreviewEncodedBytes(1_024, 1_024);
 	assert.deepEqual(accepted, { byteLength: 1_024, maximumEncodedBytes: 1_024 });
-	assert.equal(Object.isFrozen(accepted), true);
+	assert.ok(Object.isFrozen(accepted));
 	assert.deepEqual(
 		assertVideoPreviewEncodedBytes(0, 0),
 		{ byteLength: 0, maximumEncodedBytes: 0 },

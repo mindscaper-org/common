@@ -40,7 +40,7 @@ test('embedding matrix v1 canonicalizes values that underflow to negative zero',
 		dimensions: 2,
 		vectors: [[1, -1e-46]],
 	}));
-	assert.equal(Object.is(reviewed.vector(0)[1], -0), false);
+	assert.ok(!Object.is(reviewed.vector(0)[1], -0));
 });
 
 test('embedding matrix v1 refuses malformed geometry, non-finite, and non-normalized rows', () => {

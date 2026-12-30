@@ -30,8 +30,8 @@ test('document annotation snapshot projects internal V17 and Soundscaper v1 by r
 	const snapshot = createDocumentTimelineAnnotationSnapshot(project);
 	assert.deepEqual(snapshot.map(({ id }) => id), ['musical-first', 'sample-late']);
 	assert.equal(snapshot[0]?.timelineStartFrame, 24_000);
-	assert.equal(Object.isFrozen(snapshot), true);
-	assert.equal(Object.isFrozen(snapshot[0]), true);
+	assert.ok(Object.isFrozen(snapshot));
+	assert.ok(Object.isFrozen(snapshot[0]));
 	assert.deepEqual(
 		createDocumentTimelineAnnotationSnapshot({
 			...project,

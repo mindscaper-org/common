@@ -255,7 +255,7 @@ test('linked video import keeps local derivatives and extracted PCM while activa
 	assert.equal(fixture.derivatives.length, 3);
 	assert.equal(fixture.calls.includes('writer-commit'), true);
 	assert.equal(fixture.sourceBuffers.size, 1);
-	assert.equal(Object.hasOwn(result, 'linkedVideoOriginal'), false);
+	assert.ok(!Object.hasOwn(result, 'linkedVideoOriginal'));
 	assert.deepEqual(fixture.boundSnapshots, [file]);
 	assert.deepEqual(fixture.releasedLocators, []);
 	assert.deepEqual(fixture.unlinkedBindings, []);

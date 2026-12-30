@@ -19,8 +19,8 @@ test('the scalar owner retains public V27 limits and the exact canonical detache
 	assert.deepEqual(normalized, { storageKey: `lut-sha256:${'ab'.repeat(32)}`, sha256: 'ab'.repeat(32), byteLength: 73, size: 2,
 		domainMin: [-65_536, 0, -Number.MIN_VALUE], domainMax: [65_536, Number.MIN_VALUE, 0] });
 	assert.deepEqual(normalizeVideoColorGradeV1({ ...normalizeVideoColorGradeV1(), lut: input }).lut, normalized);
-	assert.equal(Object.isFrozen(normalized), true); assert.equal(Object.isFrozen(normalized.domainMin), true);
-	assert.equal(Object.isFrozen(normalized.domainMax), true);
+	assert.ok(Object.isFrozen(normalized)); assert.ok(Object.isFrozen(normalized.domainMin));
+	assert.ok(Object.isFrozen(normalized.domainMax));
 	input.sha256 = 'cd'.repeat(32); input.domainMin[0] = -1;
 	assert.equal(normalized.sha256, 'ab'.repeat(32)); assert.equal(normalized.domainMin[0], -65_536);
 });

@@ -24,7 +24,7 @@ test('Windows launch admits only its three required substrate paths', () => {
 		SystemDrive: 'C:',
 		LOCALAPPDATA: 'C:\\Users\\runner\\AppData\\Local',
 	});
-	assert.equal(Object.isFrozen(environment), true);
+	assert.ok(Object.isFrozen(environment));
 });
 
 test('Windows launch fails closed when substrate paths are unavailable', () => {

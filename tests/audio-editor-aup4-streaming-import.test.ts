@@ -20,7 +20,7 @@ test('a gigabyte sequence is planned without reading or allocating PCM', async (
 		const decoded = await decodeAudacityProjectTree(root, () => assert.fail('planning must not load audio'), { planAudio: true });
 		const source = decoded.sources[0] as Aup4ImportSourcePlan;
 		assert.equal(source.frameCount, frames);
-		assert.equal(Object.hasOwn(source, 'channels'), false);
+		assert.ok(!Object.hasOwn(source, 'channels'));
 		const stream = streamAup4SourceAudio(source, () => assert.fail('silence has no sample row'));
 		try {
 			for (let index = 0; index < 3; index += 1) {

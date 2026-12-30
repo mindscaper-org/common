@@ -82,7 +82,7 @@ test('a reconciled command result immediately loses its transient runtime trust'
 	}, { now: NOW });
 
 	assert.equal(isRuntimeProjectProjection(updated), false);
-	assert.equal(Object.hasOwn(updated.clips[0], 'timelineStartFrame'), false);
+	assert.ok(!Object.hasOwn(updated.clips[0], 'timelineStartFrame'));
 	const runtime = projectForRuntimeConsumers(updated);
 	assert.equal(isRuntimeProjectProjection(runtime), true);
 	assert.ok(Array.isArray(runtime.tracks));

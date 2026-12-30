@@ -244,8 +244,8 @@ test('video trims use sampleFrameCount and do not create audio fade fields', () 
 	harness.service.trimClips(clip.id, { durationFrames: 150 });
 	const command = harness.commits[0]?.command;
 	assert.equal(command?.type, 'clip/trim');
-	assert.equal(Object.hasOwn(command ?? {}, 'fadeInFrames'), false);
-	assert.equal(Object.hasOwn(command ?? {}, 'fadeOutFrames'), false);
+	assert.ok(!Object.hasOwn(command ?? {}, 'fadeInFrames'));
+	assert.ok(!Object.hasOwn(command ?? {}, 'fadeOutFrames'));
 });
 
 test('trim paths cover no-op, direct metadata, left edges, bounds, and invalid frames', () => {

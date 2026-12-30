@@ -94,7 +94,7 @@ test('the supplemental application-menu reference is a unique lookup', () => {
 		assert.ok(entry.products.every((product) => product === 'soundscaper' || product === 'framescaper'), entry.id);
 		assert.ok(entry.kind === 'command' || entry.kind === 'setting' || entry.kind === 'link', entry.id);
 		assert.equal(ids.has(entry.id), false, entry.id);
-		assert.equal(Object.hasOwn(AUDACITY_ACTION_MANIFEST, entry.id), false, entry.id);
+		assert.ok(!Object.hasOwn(AUDACITY_ACTION_MANIFEST, entry.id), entry.id);
 		ids.add(entry.id);
 		assert.deepEqual(APPLICATION_MENU_REFERENCE_BY_ID[entry.id], entry);
 	}

@@ -68,9 +68,9 @@ test('transient V12 media projection flattens folder state without mutating loca
 	assert.deepEqual(project, before);
 	assert.strictEqual(projected.mixer.routes, project.mixer.routes);
 	assert.strictEqual(projected.mixer.routes, routeContainer(project));
-	assert.equal(Object.isFrozen(projected), true);
-	assert.equal(Object.isFrozen(projected.tracks), true);
-	assert.equal(Object.isFrozen(selected), true);
+	assert.ok(Object.isFrozen(projected));
+	assert.ok(Object.isFrozen(projected.tracks));
+	assert.ok(Object.isFrozen(selected));
 	assert.strictEqual(projectTrackFolderMediaStateV12(projected), projected);
 
 	const cloned = structuredClone(projected);

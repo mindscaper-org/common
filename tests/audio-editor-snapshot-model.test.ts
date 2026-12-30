@@ -98,5 +98,5 @@ test('audio-device snapshots copy arrays exposed by an owner compatibility view'
 	assert.deepEqual(snapshot.outputs, owner.audioOutputDevices);
 	assert.notEqual(snapshot.inputs, state.audioInputDevices);
 	assert.notEqual(snapshot.outputs, state.audioOutputDevices);
-	assert.equal(Object.isFrozen(owner.audioInputDevices), false);
+	assert.ok(!Object.isFrozen(owner.audioInputDevices));
 });

@@ -46,7 +46,7 @@ test('the label action group stays frozen and resolves each owner only at invoca
 		},
 	});
 
-	assert.equal(Object.isFrozen(labels), true);
+	assert.ok(Object.isFrozen(labels));
 	assert.deepEqual([trackReads, labelReads], [0, 0]);
 	assert.equal(labels.add('label-track', { title: 'Marker' }), 'label-created');
 	assert.deepEqual([trackReads, labelReads], [1, 0]);

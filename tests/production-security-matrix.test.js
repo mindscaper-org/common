@@ -105,7 +105,7 @@ async function readMatrix() {
 test('security metadata refers to the release authority without copying versions', async () => {
 	const matrix = await readMatrix();
 	assert.equal(matrix.releaseLineAuthority, 'config/product-release-lines.json');
-	assert.equal(Object.hasOwn(matrix, 'productVersions'), false);
+	assert.ok(!Object.hasOwn(matrix, 'productVersions'));
 });
 
 test('security matrix covers the production threat-model surfaces without promoting gaps', async () => {
@@ -240,7 +240,7 @@ test('native plug-in surfaces are conditional for testing and portable archive c
 		`rendered fallback integrity needs evidence from ${path}`);
 	const archiveExpansion = risks.get('scape-archive-expansion');
 	assert.equal(archiveExpansion.status, 'enforced');
-	assert.equal(Object.hasOwn(archiveExpansion, 'releaseGate'), false);
+	assert.ok(!Object.hasOwn(archiveExpansion, 'releaseGate'));
 	const implementedControls = new Map(archiveExpansion.currentControls.map((control) => [control.id, control]));
 	for (const controlId of IMPLEMENTED_ARCHIVE_PREFLIGHT_CONTROLS) {
 		const control = implementedControls.get(controlId);

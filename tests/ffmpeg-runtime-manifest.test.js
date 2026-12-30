@@ -310,7 +310,7 @@ test('manifest integrity stays exact without human review fields', async (contex
 	await writeJson(stale.manifestPath, stale.manifest);
 	await assertNoSideEffects(stale, /integrity payload digest/iu);
 	assert.deepEqual(Object.keys(stale.manifest.integrity), ['payloadSha256']);
-	assert.equal(Object.hasOwn(stale.manifest, 'review'), false);
+	assert.ok(!Object.hasOwn(stale.manifest, 'review'));
 });
 
 test('the line-ending policy covers every digest-bound text input', async (context) => {
@@ -360,7 +360,7 @@ test('licensing-derived distribution checks are reported without release approva
 		release.manifest.distributionChecks.runtimePublication.blockedBy,
 		REQUIRED_LICENSING_CHECKS,
 	);
-	assert.equal(Object.hasOwn(release.manifest, 'review'), false);
+	assert.ok(!Object.hasOwn(release.manifest, 'review'));
 
 	for (const input of ['runtime-publication', 'desktop-release']) {
 		assert.equal((await verifyFfmpegRuntimeManifest({

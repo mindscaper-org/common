@@ -170,8 +170,8 @@ test('a render canvas resolves frozen identity descriptions without changing leg
 		blendMode: 'normal',
 		compositingOrder: 0,
 	});
-	assert.equal(Object.isFrozen(layers[0].clips[0].renderDescription), true);
-	assert.equal(Object.isFrozen(layers[0].clips[0].renderDescription.crop), true);
+	assert.ok(Object.isFrozen(layers[0].clips[0].renderDescription));
+	assert.ok(Object.isFrozen(layers[0].clips[0].renderDescription.crop));
 });
 
 test('authored composition controls effective opacity and stable painter ordering', () => {
@@ -230,7 +230,7 @@ test('active preview layers opt keyed clips into exact playhead state while lega
 	const legacyEntry = layers.find((layer) => layer.trackId === 'top-track').clips[0];
 	assert.equal(keyed.renderDescription.opacityStart, 0.25);
 	assert.deepEqual(keyed.videoEffects, []);
-	assert.equal(Object.hasOwn(legacyEntry, 'videoEffects'), false);
+	assert.ok(!Object.hasOwn(legacyEntry, 'videoEffects'));
 
 	lower.videoKeyframes = null;
 	assert.throws(() => resolveActiveVideoLayers(project, 50, {
@@ -359,7 +359,7 @@ test('composition interval descriptions multiply authored opacity by absolute tr
 			descriptorEnd: 0.4,
 		},
 	]);
-	assert.equal(Object.isFrozen(transition[0].renderDescription), true);
+	assert.ok(Object.isFrozen(transition[0].renderDescription));
 });
 
 function layeredProject() {

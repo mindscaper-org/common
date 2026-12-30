@@ -24,7 +24,7 @@ test('versioned global processes append exactly two authorable effects without c
 test('complete shared recipes are detached, closed and strictly range checked even when disabled', () => {
 	const input = createVideoEffect('tone-ladder-v1', { id: 'tone', params: { exposure: 1 } });
 	const output = normalizeGlobalDevelopEffectV1(input); Object.assign(input.params, { exposure: 3 });
-	assert.equal(output.params.exposure, 1); assert.equal(Object.isFrozen(output), true); assert.equal(Object.isFrozen(output.params), true);
+	assert.equal(output.params.exposure, 1); assert.ok(Object.isFrozen(output)); assert.ok(Object.isFrozen(output.params));
 	let getters = 0;
 	const params = Object.defineProperty({}, 'exposure', { enumerable: true, get() { getters++; return 1; } });
 	for (const value of [{ ...input, future: 1 }, { ...input, enabled: false, params }, { ...input, params: null },

@@ -42,7 +42,7 @@ test('production capability inventory covers every product profile and platform 
 
 test('product release metadata records each product software status', async () => {
 	const inventory = JSON.parse(await readFile(inventoryUrl, 'utf8'));
-	assert.equal(Object.hasOwn(inventory, 'productVersions'), false);
+	assert.ok(!Object.hasOwn(inventory, 'productVersions'));
 	assert.deepEqual(inventory.products.soundscaper.release, {
 		softwareStatus: 'feature-complete',
 	});
@@ -105,7 +105,7 @@ test('production capability inventory records browser and desktop QA targets', a
 	for (const [family, target] of Object.entries(browsers)) {
 		assert.ok(target.project.length > 0, `${family} must name a Playwright project`);
 		assert.equal(target.automationStatus, 'configured');
-		assert.equal(Object.hasOwn(target, 'releaseStatus'), false);
+		assert.ok(!Object.hasOwn(target, 'releaseStatus'));
 	}
 
 	assert.deepEqual(

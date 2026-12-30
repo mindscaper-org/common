@@ -343,9 +343,9 @@ test('prototype-colliding annotation identities survive JSON command replay', ()
 	assert.ok(command.sequenceMap);
 	assert.ok(command.annotationIds);
 	assert.ok(command.annotationBatchIds);
-	assert.equal(Object.hasOwn(command.sequenceMap, '__proto__'), true);
-	assert.equal(Object.hasOwn(command.annotationIds, '__proto__'), true);
-	assert.equal(Object.hasOwn(command.annotationBatchIds, 'toString'), true);
+	assert.ok(Object.hasOwn(command.sequenceMap, '__proto__'));
+	assert.ok(Object.hasOwn(command.annotationIds, '__proto__'));
+	assert.ok(Object.hasOwn(command.annotationBatchIds, 'toString'));
 	const replayed = JSON.parse(JSON.stringify(command)) as AudioEditorCommand;
 	const pasted = applyEditorCommand(project, replayed, { now: NOW });
 	assert.deepEqual(annotationCoordinates(pasted.timelineAnnotations), [
@@ -439,8 +439,8 @@ test('legacy V1/V2 media clipboards remain readable in the current project and c
 			}],
 		};
 		const command = preparePasteCommand(clipboard, { project });
-		assert.equal(Object.hasOwn(command, 'annotationIds'), false);
-		assert.equal(Object.hasOwn(command, 'sequenceMap'), false);
+		assert.ok(!Object.hasOwn(command, 'annotationIds'));
+		assert.ok(!Object.hasOwn(command, 'sequenceMap'));
 		assert.doesNotThrow(() => applyEditorCommand(project, command as AudioEditorCommand, { now: NOW }));
 	}
 	const currentMediaOnly = preparePasteCommand(annotationClipboard({ annotations: [] }), { project });

@@ -76,10 +76,10 @@ test('serializes one null-map clip as exact uniform wall-clock intent without cu
 		clippedSourceStartTime: { numerator: '5', denominator: '12' },
 		clippedSourceEndTime: { numerator: '7', denominator: '12' },
 	}]);
-	assert.equal(Object.hasOwn(intent.intersections[0] ?? {}, 'segmentIndex'), false);
-	assert.equal(Object.hasOwn(intent.intersections[0] ?? {}, 'drawableStartTime'), false);
-	assert.equal(Object.isFrozen(intent), true);
-	assert.equal(Object.isFrozen(intent.intersections), true);
+	assert.ok(!Object.hasOwn(intent.intersections[0] ?? {}, 'segmentIndex'));
+	assert.ok(!Object.hasOwn(intent.intersections[0] ?? {}, 'drawableStartTime'));
+	assert.ok(Object.isFrozen(intent));
+	assert.ok(Object.isFrozen(intent.intersections));
 	const stableJson = JSON.stringify(intent);
 	clip.id = 'mutated-after-construction';
 	clip.sourceInFrame = 0;
@@ -131,7 +131,7 @@ test('keeps irregular VFR null mapping on exact wall-clock progress at an NTSC s
 	for (const forbidden of [
 		'mode', 'segmentIndex', 'startOuterCell', 'clippedSourceStart',
 		'drawableStartTime', 'drawableEndTime',
-	]) assert.equal(Object.hasOwn(row, forbidden), false);
+	]) assert.ok(!Object.hasOwn(row, forbidden));
 	assert.equal(intent.limits.decimalByteCount, decimalByteCount(intent.intersections));
 	assertDeepFrozen(intent);
 });
@@ -236,7 +236,7 @@ test('counts cadence-collapsed candidates without serializing dropped interiors 
 	}), new Map());
 	assert.equal(huge.outputFrameCount, 2_000_000);
 	assert.deepEqual(huge.intersections, []);
-	assert.equal(Object.hasOwn(huge, 'frames'), false);
+	assert.ok(!Object.hasOwn(huge, 'frames'));
 	assert.ok(JSON.stringify(huge).length < 1_000);
 });
 

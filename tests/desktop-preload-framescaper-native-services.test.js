@@ -8,7 +8,7 @@ const JOB_ID = 'ab'.repeat(20);
 const PROJECT_IDENTITY = Object.freeze({ schemaFamily: 'framescaper', schemaVersion: 1 });
 test('the public v1 bridge exposes a pathless, frozen native-services snapshot', async () => {
 	const fixture = await loadPreload([capabilitySnapshot(), snapshot()]);
-	assert.equal(Object.isFrozen(fixture.bridge.nativeServices), true);
+	assert.ok(Object.isFrozen(fixture.bridge.nativeServices));
 	const capabilities = await fixture.bridge.nativeServices.capabilities();
 	assert.equal(capabilities.entries.length, 6);
 	assert.equal(capabilities.entries.every((entry) => Object.isFrozen(entry)), true);
@@ -22,8 +22,8 @@ test('the public v1 bridge exposes a pathless, frozen native-services snapshot',
 		roots: result.roots,
 		watchRules: result.watchRules,
 	});
-	assert.equal(Object.isFrozen(result), true);
-	assert.equal(Object.isFrozen(result.queue), true);
+	assert.ok(Object.isFrozen(result));
+	assert.ok(Object.isFrozen(result.queue));
 	assert.ok(!('secretPath' in result));
 	assert.ok(!('rootPath' in result.roots[0]));
 	assert.deepEqual(fixture.invocations, [
@@ -233,7 +233,7 @@ test('baseline watch mutation crosses preload only as an exact pathless claim an
 		...PROJECT_IDENTITY, projectId: 'project-1', projectRevision: 7,
 	});
 	assert.deepEqual({ ...result }, claim);
-	assert.equal(Object.hasOwn(result, 'path'), false);
+	assert.ok(!Object.hasOwn(result, 'path'));
 	assert.equal(await fixture.bridge.nativeServices.completeWatchImport({
 		...PROJECT_IDENTITY, claimId: claim.claimId, projectId: claim.projectId,
 		binId: 'project-bin', sourceId: 'source-1', contentSha256: claim.contentSha256,

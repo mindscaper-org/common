@@ -225,10 +225,10 @@ test('V2 controller exposes model-backed track creation, ordering, display, and 
 	const stereoId = controller.actions.track.addStereo({ name: 'Stereo' });
 	let snapshot = controller.getSnapshot();
 	for (const input of ['channelCount', 'channelLayout']) {
-		assert.equal(Object.hasOwn(snapshot.project.tracks.find((track) => track.id === monoId), input), false);
+		assert.ok(!Object.hasOwn(snapshot.project.tracks.find((track) => track.id === monoId), input));
 	}
 	for (const input of ['channelCount', 'channelLayout']) {
-		assert.equal(Object.hasOwn(snapshot.project.tracks.find((track) => track.id === stereoId), input), false);
+		assert.ok(!Object.hasOwn(snapshot.project.tracks.find((track) => track.id === stereoId), input));
 	}
 
 	controller.actions.track.moveTop(stereoId);

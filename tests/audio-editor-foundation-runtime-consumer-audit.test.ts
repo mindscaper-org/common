@@ -307,8 +307,8 @@ test('clip spreadsheet display and edit planning own their resolved timing bound
 		sources: [source], clips: [clip], tracks: [createAudioTrack({ id: 'spreadsheet-track', clipIds: [clip.id] })],
 	});
 	const before = structuredClone(project);
-	assert.equal(Object.hasOwn(project.clips[0], 'timelineStartFrame'), false);
-	assert.equal(Object.hasOwn(project.clips[0], 'durationFrames'), false);
+	assert.ok(!Object.hasOwn(project.clips[0], 'timelineStartFrame'));
+	assert.ok(!Object.hasOwn(project.clips[0], 'durationFrames'));
 	assert.equal(getClipSpreadsheetRows(project)[0]?.cells.position, '1.5');
 	assert.equal(getClipSpreadsheetRows(project)[0]?.cells.duration, '1');
 	const command = planClipSpreadsheetEdits(project, [
@@ -322,8 +322,8 @@ test('clip spreadsheet display and edit planning own their resolved timing bound
 	assert.equal(edited.clips[0].anchor, 'musical');
 	assert.deepEqual(edited.clips[0].musicalStartBeat, { num: 4, den: 1 });
 	assert.deepEqual(edited.clips[0].musicalDurationBeats, { num: 3, den: 1 });
-	assert.equal(Object.hasOwn(edited.clips[0], 'timelineStartFrame'), false);
-	assert.equal(Object.hasOwn(edited.clips[0], 'durationFrames'), false);
+	assert.ok(!Object.hasOwn(edited.clips[0], 'timelineStartFrame'));
+	assert.ok(!Object.hasOwn(edited.clips[0], 'durationFrames'));
 	assert.deepEqual(project, before);
 });
 

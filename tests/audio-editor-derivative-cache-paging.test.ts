@@ -74,7 +74,7 @@ test('derivative cache inventory keeps only scalar compare-and-disposal metadata
 		'recipeVersion',
 		'outputSha256',
 	]) {
-		assert.equal(Object.hasOwn(record, field), false, `legacy projection must omit ${field}`);
+		assert.ok(!Object.hasOwn(record, field), `legacy projection must omit ${field}`);
 	}
 	assert.equal((Object.values(record) as unknown[]).some((value) => value instanceof Blob), false);
 	const malformed = projectDerivativeCacheInventoryRecord({

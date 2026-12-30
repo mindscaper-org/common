@@ -146,7 +146,7 @@ test('video composition draft converts display units and builds one canonical op
 		type: 'video-composition/set', clipId: 'video',
 		expectedComposition: DEFAULT_VIDEO_CLIP_COMPOSITION, composition,
 	});
-	assert.equal(Object.isFrozen(command), true);
+	assert.ok(Object.isFrozen(command));
 	assert.throws(() => parseVideoCompositionDraft({
 		...neutral, cropLeftPercent: '50', cropRightPercent: '50',
 	}), /left.*right.*less than 1/iu);

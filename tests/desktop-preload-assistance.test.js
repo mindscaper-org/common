@@ -31,8 +31,8 @@ test('the assistance bridge sanitizes status in both directions', async () => {
 	assert.deepEqual(fixture.invocations, [['soundscaper:v1:assistance:list', undefined]]);
 	assert.ok(!('secretPath' in status), 'unknown fields never reach the renderer');
 	assert.ok(!('modelsDirectory' in status), 'the configured store remains main-process-only');
-	assert.equal(Object.isFrozen(status), true);
-	assert.equal(Object.isFrozen(status.models[0]), true);
+	assert.ok(Object.isFrozen(status));
+	assert.ok(Object.isFrozen(status.models[0]));
 	assert.deepEqual({ ...status.models[0] }, { ...STATUS.models[0] });
 });
 

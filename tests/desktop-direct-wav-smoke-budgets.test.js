@@ -28,7 +28,7 @@ test('each direct-WAV timeout outlasts the one it supervises', async () => {
 	// stage draws its window from the routine's own table, so none of them can
 	// contribute time these budgets have not counted.
 	const { stageWindows } = await runDirectWavRendererSmoke();
-	assert.equal(Object.isFrozen(stageWindows), true);
+	assert.ok(Object.isFrozen(stageWindows));
 	const windows = Object.values(stageWindows);
 	assert.ok(windows.length >= 4, `expected the renderer stage windows to be declared, found ${windows.length}`);
 	assert.ok(
@@ -69,7 +69,7 @@ test('the direct-WAV watchdog reads the stage marker the renderer smoke writes',
 	// The watchdog names the stalled stage by reading this key out of the
 	// renderer, so this test holds the main and static renderer ends together.
 	const contract = await runDirectWavRendererSmoke();
-	assert.equal(Object.isFrozen(contract), true);
+	assert.ok(Object.isFrozen(contract));
 	assert.equal(contract.stageKey, DESKTOP_DIRECT_WAV_SMOKE_STAGE_KEY);
 
 	const scope = createRendererScope();

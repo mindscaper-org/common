@@ -45,7 +45,7 @@ test('named generation16 admits canonical discrete LUT picture state without bro
 	assert.equal(current.version, 16); assert.doesNotThrow(() => assertUnifiedExactRenderPlanV16(current));
 	const clip = current.nodes.find(node => node.kind === 'clip');
 	assert.deepEqual(clip?.pictureState.videoEffects[0]?.params.lut, reference());
-	assert.equal(Object.isFrozen(clip.pictureState.videoEffects[0]?.params.lut), true);
+	assert.ok(Object.isFrozen(clip.pictureState.videoEffects[0]?.params.lut));
 	assert.equal(canonicalizeUnifiedExactRenderPlanV16(current), JSON.stringify(current));
 	assert.throws(() => createUnifiedExactRenderPlanV16(old), /16/u);
 	assert.throws(() => assertUnifiedExactRenderPlanV13(current));

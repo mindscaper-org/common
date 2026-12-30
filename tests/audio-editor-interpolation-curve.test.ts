@@ -181,7 +181,7 @@ test('Bézier inversion supports monotone values and rejects nonmonotone value h
 			control2: { position: rational(8), value: -2 },
 		}],
 	});
-	assert.equal(Number.isFinite(evaluateInterpolationCurve(nonmonotone, 5)), true);
+	assert.ok(Number.isFinite(evaluateInterpolationCurve(nonmonotone, 5)));
 	assert.throws(() => invertInterpolationCurve(nonmonotone, 5), /monotone|invert|control/iu);
 
 	for (const [start, control1, control2, end] of [[
@@ -208,7 +208,7 @@ test('Bézier inversion supports monotone values and rejects nonmonotone value h
 			/monotone|invert|control/iu,
 			'exact IEEE-754 derivative products must not underflow or cross a decimal boundary',
 		);
-		assert.equal(Number.isFinite(evaluateInterpolationCurve(exactDoubleNonmonotone, rational(1, 2))), true);
+		assert.ok(Number.isFinite(evaluateInterpolationCurve(exactDoubleNonmonotone, rational(1, 2))));
 	}
 });
 
@@ -418,8 +418,8 @@ test('non-exact inversion at the maximum-safe endpoint never creates an unsafe s
 	const occurrence = occurrences[0];
 	assert.equal(occurrence?.kind, 'bracket');
 	if (occurrence.kind !== 'bracket') return;
-	assert.equal(Number.isSafeInteger(occurrence.lower.num), true);
-	assert.equal(Number.isSafeInteger(occurrence.upper.num), true);
+	assert.ok(Number.isSafeInteger(occurrence.lower.num));
+	assert.ok(Number.isSafeInteger(occurrence.upper.num));
 	assert.ok(occurrence.upper.num <= maximum);
 	assert.equal(occurrence.upper.num - occurrence.lower.num, 1);
 });
@@ -472,7 +472,7 @@ test('finite extreme values evaluate finitely for every interpolation shape', ()
 		});
 		for (let step = 0; step <= 64; step += 1) {
 			const value = evaluateInterpolationCurve(curve, rational(step, 64));
-			assert.equal(Number.isFinite(value), true, `${shape.kind} step ${step}`);
+			assert.ok(Number.isFinite(value), `${shape.kind} step ${step}`);
 			assert.ok(value <= maximum && value >= -maximum);
 		}
 		assert.equal(evaluateInterpolationCurve(curve, rational(1, 2)), 0);

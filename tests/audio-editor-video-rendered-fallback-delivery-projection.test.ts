@@ -35,9 +35,9 @@ test('video delivery composes the maintained audio and video rendered fallbacks'
 	assert.equal(delivery.videoRenderedFallback?.sourceId, 'fallback-video');
 	assert.deepEqual(delivery.requiredAudioSourceIds, ['fallback-audio']);
 	assert.deepEqual(delivery.requiredVideoSourceIds, ['fallback-video']);
-	assert.equal(Object.isFrozen(delivery), true);
-	assert.equal(Object.isFrozen(delivery.requiredAudioSourceIds), true);
-	assert.equal(Object.isFrozen(delivery.requiredVideoSourceIds), true);
+	assert.ok(Object.isFrozen(delivery));
+	assert.ok(Object.isFrozen(delivery.requiredAudioSourceIds));
+	assert.ok(Object.isFrozen(delivery.requiredVideoSourceIds));
 	assert.deepEqual(canonical, before, 'the canonical project must remain unchanged');
 
 	for (const [property, expected] of [

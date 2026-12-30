@@ -177,9 +177,9 @@ test('normalizes nested buses, multiple assignments, sends, cues, VCAs, outputs,
 		],
 	});
 	assert.equal(validateMixerGraphV21(graph, { ...context, masterChannels: 6 }), true);
-	assert.equal(Object.isFrozen(graph), true);
-	assert.equal(Object.isFrozen(graph.edges), true);
-	assert.equal(Object.isFrozen(graph.edges[3].channelMap), true);
+	assert.ok(Object.isFrozen(graph));
+	assert.ok(Object.isFrozen(graph.edges));
+	assert.ok(Object.isFrozen(graph.edges[3].channelMap));
 	assert.equal(graph.edges[5].position, 'pre-fader');
 	assert.equal(graph.edges[5].level, 0.5);
 });

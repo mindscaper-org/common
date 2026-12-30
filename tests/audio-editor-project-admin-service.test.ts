@@ -204,7 +204,7 @@ test('handoff prepares durable media before lock release and returns a frozen id
 	const fixture = createFixture();
 	const handoff = await fixture.service.prepareProjectHandoff();
 	assert.deepEqual(handoff, { projectId: 'project-a', revision: 3 });
-	assert.equal(Object.isFrozen(handoff), true);
+	assert.ok(Object.isFrozen(handoff));
 	assert.equal(fixture.releaseCalls(), 1);
 	assert.deepEqual(fixture.handoffCalls, ['prepare', 'release']);
 });

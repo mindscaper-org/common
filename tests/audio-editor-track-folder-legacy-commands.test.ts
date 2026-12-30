@@ -80,7 +80,7 @@ test('a stereo-split shaped batch keeps both halves inside the folder, adjacent,
 	]);
 	assert.equal(mixerOf(split).routes['kick-left'].groupId, 'band');
 	assert.equal(mixerOf(split).routes['kick-right'].groupId, 'band');
-	assert.equal(Object.hasOwn(mixerOf(split).routes, 'kick'), false);
+	assert.ok(!Object.hasOwn(mixerOf(split).routes, 'kick'));
 	assert.equal(validateCurrentAudioEditorProject(split), true);
 });
 

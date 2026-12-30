@@ -85,8 +85,8 @@ test('IMSC 1.1 preserves the complete caption document with exact sample-frame t
 	});
 	assert.deepEqual(imported.track, source);
 	assert.deepEqual(imported.losses, []);
-	assert.equal(Object.isFrozen(imported), true);
-	assert.equal(Object.isFrozen(imported.losses), true);
+	assert.ok(Object.isFrozen(imported));
+	assert.ok(Object.isFrozen(imported.losses));
 });
 
 test('IMSC tick timing remains exact at single-sample boundaries', () => {

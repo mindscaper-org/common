@@ -27,8 +27,8 @@ test('project save options snapshot and deterministically unite kindful caller r
 		{ kind: 'video', sourceId: 'legacy-source' },
 		{ kind: 'video', sourceId: 'shared-source' },
 	]);
-	assert.equal(Object.isFrozen(roots), true);
-	assert.equal(Object.isFrozen(roots?.[0]), true);
+	assert.ok(Object.isFrozen(roots));
+	assert.ok(Object.isFrozen(roots?.[0]));
 });
 
 test('project save options snapshot immutable authoritative linked-video roots', () => {
@@ -39,7 +39,7 @@ test('project save options snapshot immutable authoritative linked-video roots',
 	requested[0] = 'changed-after-admission';
 
 	assert.deepEqual(roots, ['source-a', 'source-b']);
-	assert.equal(Object.isFrozen(roots), true);
+	assert.ok(Object.isFrozen(roots));
 });
 
 test('project save options accept publication admission and source protection together', () => {

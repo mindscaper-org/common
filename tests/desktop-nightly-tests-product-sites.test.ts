@@ -124,9 +124,9 @@ test('the nightly launcher binds each staged root to its authenticated browser o
 		{ productId: 'motionscaper', origin: 'http://127.0.0.1:47779', outputDirectory: join(payloadRoot, 'sites/motionscaper') },
 	]);
 	assert.equal(sites.browserEnvironment.EXISTING, 'preserved');
-	assert.equal(Object.isFrozen(sites), true);
-	assert.equal(Object.isFrozen(sites.origins), true);
-	assert.equal(Object.isFrozen(sites.browserEnvironment), true);
+	assert.ok(Object.isFrozen(sites));
+	assert.ok(Object.isFrozen(sites.origins));
+	assert.ok(Object.isFrozen(sites.browserEnvironment));
 
 	await sites.close();
 	await sites.close();

@@ -18,7 +18,7 @@ test('recording cycle actions expose the pinned nested contract and exact author
 	void actions.cycle.recover(authority);
 	void actions.cycle.discard(authority);
 	assert.deepEqual(calls, [['start'], ['recover', authority], ['discard', authority]]);
-	assert.equal(Object.isFrozen(actions.cycle), true);
+	assert.ok(Object.isFrozen(actions.cycle));
 });
 
 test('recording cycle actions enforce takeComp capability before controller mutation', () => {

@@ -187,7 +187,7 @@ test('every implemented manifest action resolves on the concrete editor runtime'
 		const duplicatedTrack = controller.getSnapshot().project.tracks.find((track) => (
 			track.id === controller.getSnapshot().selectedTrackId
 		));
-		assert.equal(Object.hasOwn(duplicatedTrack, 'sampleRate'), false);
+		assert.ok(!Object.hasOwn(duplicatedTrack, 'sampleRate'));
 		assert.equal(resolveAudacityActionHandler('action://trackedit/track/change-rate?rate=not-a-rate', runtime.actions), null);
 
 		const [stateMenu] = applyAudacityParityToMenus([{

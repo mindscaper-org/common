@@ -62,9 +62,9 @@ test('encoder workload admission is exact, immutable, and owns one unambiguous R
 			'/encoded.webm',
 		],
 	});
-	assert.equal(Object.isFrozen(admission), true);
-	assert.equal(Object.isFrozen(admission.frameRate), true);
-	assert.equal(Object.isFrozen(admission.ffmpegArguments), true);
+	assert.ok(Object.isFrozen(admission));
+	assert.ok(Object.isFrozen(admission.frameRate));
+	assert.ok(Object.isFrozen(admission.ffmpegArguments));
 	// An extent is bounded only by what an encoder can express; the real ceiling
 	// is one RGBA frame fitting 8 MiB, which is about 2.09 megapixels however the
 	// extents are arranged, so a portrait canvas costs exactly what its landscape
@@ -226,7 +226,7 @@ test('encoder produces serial frames into one reusable allocation and capacity-b
 		outputPath: '/encoded.webm',
 		ffmpegArguments: result.ffmpegArguments,
 	});
-	assert.equal(Object.isFrozen(result), true);
+	assert.ok(Object.isFrozen(result));
 });
 
 test('producer must retain the exact reusable RGBA allocation', async () => {

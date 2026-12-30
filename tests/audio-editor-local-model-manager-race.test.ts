@@ -63,6 +63,5 @@ function managerStatus(models: readonly unknown[]) {
 }
 
 function deferred<Value>() {
-	const { promise, resolve, reject } = createTestDeferred<Value>();
-	return Object.freeze({ promise, resolve, reject });
+	return Object.freeze(createTestDeferred<Value>());
 }

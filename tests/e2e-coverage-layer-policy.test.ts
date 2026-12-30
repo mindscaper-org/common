@@ -61,8 +61,8 @@ test('reviewed exact source ownership keeps the full inventory and every script,
 	assert.equal(resolution.nodeSources[0], resolution.sources[0]);
 	assert.equal(resolution.nativeSources.length, 2);
 	assert.equal(resolution.policyDigest, digestCoverageTestLayers(policy));
-	assert.equal(Object.isFrozen(policy.sources[0]?.nativeWitness.surfaces), true);
-	assert.equal(Object.isFrozen(resolution.sources), true);
+	assert.ok(Object.isFrozen(policy.sources[0]?.nativeWitness.surfaces));
+	assert.ok(Object.isFrozen(resolution.sources));
 	assert.deepEqual(executableInventory.sources, inventory().sources, 'resolution does not mutate authenticated inventory');
 
 	const allNative = fixture(); allNative.sources = [];

@@ -41,7 +41,7 @@ test('direct WAV smoke plans are canonical, bounded, token-only base64url JSON',
 		mode: PLAN.mode,
 		schemaVersion: PLAN.schemaVersion,
 	}), PLAN);
-	assert.equal(Object.isFrozen(decodeDirectWavSmokePlan(encoded)), true);
+	assert.ok(Object.isFrozen(decodeDirectWavSmokePlan(encoded)));
 	assert.equal(DESKTOP_DIRECT_WAV_SMOKE_MODE, PLAN.mode);
 	assert.equal(DESKTOP_DIRECT_WAV_SMOKE_PREFIX, 'SOUNDSCAPER_DESKTOP_DIRECT_WAV_SMOKE');
 	assert.equal(DIRECT_AIFF_SMOKE_FILE_BYTES, 202_752_054);
@@ -268,9 +268,9 @@ test('direct WAV result validation closes renderer and native evidence schemas',
 	};
 	const validated = validateDirectWavSmokeResult(payload, PLAN);
 	assert.deepEqual(validated, payload);
-	assert.equal(Object.isFrozen(validated), true);
-	assert.equal(Object.isFrozen(validated.renderer), true);
-	assert.equal(Object.isFrozen(validated.native.selectionPurposes), true);
+	assert.ok(Object.isFrozen(validated));
+	assert.ok(Object.isFrozen(validated.renderer));
+	assert.ok(Object.isFrozen(validated.native.selectionPurposes));
 
 	for (const invalid of [
 		{ ...payload, path: '/tmp/completed.wav' },

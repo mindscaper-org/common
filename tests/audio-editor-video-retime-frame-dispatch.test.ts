@@ -136,7 +136,7 @@ test('keeps the terminal non-drawable while a final VFR frame retains its unequa
 	assert.deepEqual(dispatcher.terminal, {
 		outerBoundary: 1, sourceFrame: exact(6n), sourceTime: exact(22n),
 	});
-	assert.equal(Object.hasOwn(dispatcher.terminal, 'drawableSourceFrame'), false);
+	assert.ok(!Object.hasOwn(dispatcher.terminal, 'drawableSourceFrame'));
 	assert.throws(() => dispatcher.dispatchOuterCell(1), /cell|drawable|domain|range/iu);
 });
 

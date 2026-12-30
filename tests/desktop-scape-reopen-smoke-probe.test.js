@@ -42,8 +42,8 @@ test('persisted-reopen plans use one closed canonical descriptor-free contract',
 	const encoded = encodeScapeReopenSmokePlan(PLAN);
 	assert.deepEqual(decodeScapeReopenSmokePlan(encoded), PLAN);
 	assert.deepEqual(validateScapeReopenSmokePlan(structuredClone(PLAN)), PLAN);
-	assert.equal(Object.isFrozen(decodeScapeReopenSmokePlan(encoded)), true);
-	assert.equal(Object.isFrozen(decodeScapeReopenSmokePlan(encoded).project), true);
+	assert.ok(Object.isFrozen(decodeScapeReopenSmokePlan(encoded)));
+	assert.ok(Object.isFrozen(decodeScapeReopenSmokePlan(encoded).project));
 	assert.equal(DESKTOP_SCAPE_REOPEN_SMOKE_MODE, PLAN.mode);
 	assert.equal(DESKTOP_SCAPE_REOPEN_SMOKE_PREFIX, 'SOUNDSCAPER_DESKTOP_SCAPE_REOPEN_SMOKE');
 	assert.equal(

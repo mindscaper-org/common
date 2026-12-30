@@ -61,11 +61,11 @@ test('the identity description exactly matches the existing rounded contain fit'
 	assertClose(fittedEnd.y, 782);
 	assert.equal(JSON.stringify(description).includes('undefined'), false);
 	assert.deepEqual(JSON.parse(JSON.stringify(description)), description);
-	assert.equal(Object.isFrozen(description), true);
-	assert.equal(Object.isFrozen(description.crop), true);
-	assert.equal(Object.isFrozen(description.crop.normalized), true);
-	assert.equal(Object.isFrozen(description.crop.sourcePixels), true);
-	assert.equal(Object.isFrozen(description.sourceDisplayToCanvas), true);
+	assert.ok(Object.isFrozen(description));
+	assert.ok(Object.isFrozen(description.crop));
+	assert.ok(Object.isFrozen(description.crop.normalized));
+	assert.ok(Object.isFrozen(description.crop.sourcePixels));
+	assert.ok(Object.isFrozen(description.sourceDisplayToCanvas));
 });
 
 test('a crop resolves continuously in displayed-source coordinates without reflowing the aperture', () => {
@@ -165,7 +165,7 @@ test('authored opacity multiplies transition endpoints while blend and order pas
 	assertClose(description.opacityEnd, 0.3);
 	assert.equal(description.blendMode, 'screen');
 	assert.equal(description.compositingOrder, -17);
-	assert.equal(Object.isFrozen(description), true);
+	assert.ok(Object.isFrozen(description));
 });
 
 test('the resolver normalizes its composition input rather than trusting mutable records', () => {

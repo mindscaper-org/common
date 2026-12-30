@@ -61,7 +61,7 @@ test('capability and security registers carry the same RC identities without adm
 	assert.equal(security.projectIdentityBaseline.archiveFormatVersion, 1);
 	for (const register of [capabilities, security]) {
 		assert.equal(register.releaseLineAuthority, 'config/product-release-lines.json');
-		assert.equal(Object.hasOwn(register, 'productVersions'), false);
+		assert.ok(!Object.hasOwn(register, 'productVersions'));
 	}
 });
 

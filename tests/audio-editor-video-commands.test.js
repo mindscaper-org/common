@@ -68,7 +68,7 @@ test('current video documents persist frame authority and resolve sample coordin
 		[videoClip.sequenceStartFrame, videoClip.sequenceFrameCount, videoClip.sourceInFrame, videoClip.sourceFrameCount],
 		[0, 60, 0, 60],
 	);
-	assert.equal(Object.hasOwn(videoClip, 'timelineStartFrame'), false);
+	assert.ok(!Object.hasOwn(videoClip, 'timelineStartFrame'));
 	const resolved = resolveRuntimeProjectProjection(project);
 	assert.deepEqual(
 		resolved.clips.map(({ id, timelineStartFrame, timelineEndFrame }) => [id, timelineStartFrame, timelineEndFrame]),

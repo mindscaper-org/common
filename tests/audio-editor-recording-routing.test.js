@@ -48,10 +48,10 @@ test('recording routes normalize migration-era local values into the current imm
 		},
 		offsets: { 'device:interface-a': 12.5, display: -500 },
 	});
-	assert.equal(Object.isFrozen(routing), true);
-	assert.equal(Object.isFrozen(routing.routes), true);
-	assert.equal(Object.isFrozen(routing.routes.mono), true);
-	assert.equal(Object.isFrozen(routing.offsets), true);
+	assert.ok(Object.isFrozen(routing));
+	assert.ok(Object.isFrozen(routing.routes));
+	assert.ok(Object.isFrozen(routing.routes.mono));
+	assert.ok(Object.isFrozen(routing.offsets));
 	assert.equal(recordingRouteSourceKey(routing.routes.mono), 'device:interface-a');
 	assert.equal(recordingRouteSourceKey(routing.routes.stereo), 'display');
 	assert.equal(

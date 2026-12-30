@@ -77,6 +77,6 @@ test('the frozen milestone-2 resource IDs own exact structural workload contract
 
 test('structural diagnostics record runtime identity in results rather than config', async () => {
 	const budgets = JSON.parse(await readFile(budgetsUrl, 'utf8'));
-	assert.equal(Object.hasOwn(budgets, 'environments'), false);
+	assert.ok(!Object.hasOwn(budgets, 'environments'));
 	assert.doesNotMatch(JSON.stringify(budgets), /portable-node-structural-26\.5\.0/u);
 });

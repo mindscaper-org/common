@@ -41,8 +41,8 @@ test('AUP4 export reports enabled half-wave flags and every explicit RMS overrid
 		const plan = createAup4ExportPlan(project);
 		const exportedTrack = plan.project.tracks[0];
 		assert.equal(exportedTrack?.displayMode, 'waveform');
-		assert.equal(Object.hasOwn(exportedTrack, 'halfWave'), false);
-		assert.equal(Object.hasOwn(exportedTrack, 'showRms'), false);
+		assert.ok(!Object.hasOwn(exportedTrack, 'halfWave'));
+		assert.ok(!Object.hasOwn(exportedTrack, 'showRms'));
 		const reports = plan.compatibilityReport.items as readonly Readonly<{
 			code: string; disposition: string; scope: Readonly<{ trackId?: string }>;
 			data: Readonly<{ halfWave?: boolean; showRms?: boolean }>;
@@ -67,6 +67,6 @@ test('AUP4 does not report disabled half-wave or duplicate legacy half-wave conv
 		assert.equal(plan.compatibilityReport.items.filter((item: Readonly<{ code: string }>) => (
 			item.code === 'HALF_WAVE_DISPLAY_CONVERTED'
 		)).length, expectedConversions);
-		assert.equal(Object.hasOwn(plan.project.tracks[0], 'halfWave'), false);
+		assert.ok(!Object.hasOwn(plan.project.tracks[0], 'halfWave'));
 	}
 });

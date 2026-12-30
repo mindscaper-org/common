@@ -31,8 +31,8 @@ test('normalizes one exact detached frozen 19-field attachment', () => {
 	assert.notStrictEqual(first.timingAsset, second.timingAsset);
 	assert.equal(Object.getPrototypeOf(first), Object.prototype);
 	assert.equal(Object.getPrototypeOf(first.timingAsset), Object.prototype);
-	assert.equal(Object.isFrozen(first), true);
-	assert.equal(Object.isFrozen(first.timingAsset), true);
+	assert.ok(Object.isFrozen(first));
+	assert.ok(Object.isFrozen(first.timingAsset));
 	(input as unknown as MutableRecord).generatorId = 'mutated';
 	(input.timingAsset as unknown as MutableRecord).timescale = 90_000;
 	assert.equal(first.generatorId, 'generator');

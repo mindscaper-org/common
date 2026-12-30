@@ -130,7 +130,7 @@ test('status projection cannot expose service paths or extra fields', async () =
 	});
 
 	const status = await handlers.get(CHANNELS.listAssistanceModels)?.(null) as Record<string, unknown>;
-	assert.equal(Array.isArray(status.models), true);
+	assert.ok(Array.isArray(status.models));
 	assert.deepEqual(Object.keys((status.models as Record<string, unknown>[])[0] ?? {}).sort(), [
 		'attributionRequired', 'availability', 'downloadBytes', 'installedBytes',
 		'modelId', 'runtimeDownloadBytes', 'task', 'version',

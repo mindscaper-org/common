@@ -21,7 +21,7 @@ test('the automatic derivative cache budget has frozen versioned thresholds', ()
 		maximumEntries: 4_096,
 		maximumAgeMs: 30 * 24 * 60 * 60 * 1_000,
 	});
-	assert.equal(Object.isFrozen(DEFAULT_DERIVATIVE_CACHE_LIMITS), true);
+	assert.ok(Object.isFrozen(DEFAULT_DERIVATIVE_CACHE_LIMITS));
 	assert.deepEqual(normalizeDerivativeCacheLimits({ maximumBytes: 4, maximumEntries: 2 }), {
 		maximumBytes: 4,
 		maximumEntries: 2,

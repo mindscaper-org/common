@@ -47,8 +47,8 @@ test('Windows Media Foundation admits only an exact echoed canary tuple', async 
 	assert.equal(requests[0]?.implementation, 'windows-media-foundation');
 	assert.equal(requests[0]?.target, 'win-x64');
 	assert.equal(requests[0]?.capability, result.providerOptions.canaryVerifiedCapabilities[0]?.capability);
-	assert.equal(Object.isFrozen(requests[0]), true);
-	assert.equal(Object.isFrozen(requests[0]?.capability), true);
+	assert.ok(Object.isFrozen(requests[0]));
+	assert.ok(Object.isFrozen(requests[0]?.capability));
 	assert.match(result.providerOptions.capabilityGeneration, /^os-canary-[a-f0-9]{64}$/u);
 
 	const provider = createOperatingSystemDesktopCodecProvider(result.providerOptions);
@@ -145,10 +145,10 @@ test('verification identity binds exact tuples and result digests into immutable
 	const changed = await collect('99'.repeat(32));
 	assert.equal(first.providerOptions.capabilityGeneration, repeated.providerOptions.capabilityGeneration);
 	assert.notEqual(first.providerOptions.capabilityGeneration, changed.providerOptions.capabilityGeneration);
-	assert.equal(Object.isFrozen(first), true);
-	assert.equal(Object.isFrozen(first.providerOptions), true);
-	assert.equal(Object.isFrozen(first.observations), true);
-	assert.equal(Object.isFrozen(first.providerOptions.canaryVerifiedCapabilities), true);
+	assert.ok(Object.isFrozen(first));
+	assert.ok(Object.isFrozen(first.providerOptions));
+	assert.ok(Object.isFrozen(first.observations));
+	assert.ok(Object.isFrozen(first.providerOptions.canaryVerifiedCapabilities));
 	assert.throws(() => {
 		(first.providerOptions as { osVersion: string }).osVersion = 'changed';
 	}, TypeError);

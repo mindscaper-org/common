@@ -53,6 +53,6 @@ test('project visuals expose only project- and source-matched frequency windows'
 	sourceFrequencyAnalyses.clear();
 	const ordinaryVisual = service.getClipVisualData(clip.id);
 	assert.ok(ordinaryVisual);
-	assert.equal(Object.hasOwn(ordinaryVisual, 'frequencyAnalysis'), false);
-	assert.equal(Object.hasOwn(ordinaryVisual, 'frequencyWindow'), false);
+	assert.ok(!Object.hasOwn(ordinaryVisual, 'frequencyAnalysis'));
+	assert.ok(!Object.hasOwn(ordinaryVisual, 'frequencyWindow'));
 });

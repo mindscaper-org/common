@@ -41,8 +41,8 @@ test('spreadsheet projects sample rates into seconds and keeps rows stable after
 	assert.equal(rows[0]?.cells.duration, '2');
 	assert.equal(rows[0]?.cells.source, 'source');
 	assert.equal(rows[0]?.cells.track, 'track');
-	assert.equal(Object.hasOwn(rows[0]?.cells ?? {}, 'sampleRate'), false);
-	assert.equal(Object.hasOwn(rows[0]?.cells ?? {}, 'channels'), false);
+	assert.ok(!Object.hasOwn(rows[0]?.cells ?? {}, 'sampleRate'));
+	assert.ok(!Object.hasOwn(rows[0]?.cells ?? {}, 'channels'));
 	const next = change(project, [{ clipId: 'first', column: 'position', value: '5' }]);
 	assert.deepEqual(getClipSpreadsheetRows(next).map(row => row.id), ['first', 'second']);
 });

@@ -38,7 +38,7 @@ test('a picture-only DV request carries no audio layout from the previous format
 		format: 'video-dv', range: 'project', includeAudio: false, videoAudioLayout: 'mono',
 	});
 	assert.equal(request.includeAudio, false);
-	assert.equal(Object.hasOwn(request, 'audioLayout'), false);
+	assert.ok(!Object.hasOwn(request, 'audioLayout'));
 });
 
 test('video export formats apply when a maintained visual clip is assigned to a timeline video track', () => {
@@ -205,7 +205,7 @@ test('a video request states a tier only when the dialog asked for one', () => {
 
 	// An untouched dialog must produce the request it always produced, so the
 	// delivery it names stays byte-identical.
-	assert.equal(Object.hasOwn(createExportDialogRequest(settings, { metadata: {} }), 'quality'), false);
+	assert.ok(!Object.hasOwn(createExportDialogRequest(settings, { metadata: {} }), 'quality'));
 	assert.equal(createExportDialogRequest({ ...settings, videoQuality: 'high' }, { metadata: {} }).quality, 'high');
 });
 

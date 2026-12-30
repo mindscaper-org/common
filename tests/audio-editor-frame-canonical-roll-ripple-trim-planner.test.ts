@@ -100,8 +100,8 @@ test('right ripple extends the edge and shifts the deterministic lane suffix by 
 	]);
 	const shifted = plan.transforms.find(({ clipId }) => clipId === 'suffix-video');
 	assert.ok(shifted);
-	assert.equal(Object.hasOwn(shifted.changes, 'sourceStartFrame'), false);
-	assert.equal(Object.hasOwn(shifted.changes, 'sourceDurationFrames'), false);
+	assert.ok(!Object.hasOwn(shifted.changes, 'sourceStartFrame'));
+	assert.ok(!Object.hasOwn(shifted.changes, 'sourceDurationFrames'));
 });
 
 test('left ripple maps the source cut once but keeps the final placement anchored', () => {

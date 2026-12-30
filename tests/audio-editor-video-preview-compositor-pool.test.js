@@ -156,17 +156,17 @@ test('preview pool removes render fields when a legacy descriptor is absent or a
 		effectBypass(),
 		new Map(),
 	);
-	assert.equal(Object.hasOwn(entry, 'renderDescription'), false);
-	assert.equal(Object.hasOwn(entry, 'intervalProgress'), false);
-	assert.equal(Object.hasOwn(layerPool[0], 'blendMode'), false);
+	assert.ok(!Object.hasOwn(entry, 'renderDescription'));
+	assert.ok(!Object.hasOwn(entry, 'intervalProgress'));
+	assert.ok(!Object.hasOwn(layerPool[0], 'blendMode'));
 
 	entry.renderDescription = { stale: true };
 	entry.intervalProgress = 0.25;
 	layerPool[0].blendMode = 'overlay';
 	clearVideoPreviewCompositorLayer(layerPool[0]);
-	assert.equal(Object.hasOwn(entry, 'renderDescription'), false);
-	assert.equal(Object.hasOwn(entry, 'intervalProgress'), false);
-	assert.equal(Object.hasOwn(layerPool[0], 'blendMode'), false);
+	assert.ok(!Object.hasOwn(entry, 'renderDescription'));
+	assert.ok(!Object.hasOwn(entry, 'intervalProgress'));
+	assert.ok(!Object.hasOwn(layerPool[0], 'blendMode'));
 });
 
 test('preview pool resolves keyed composition and effects at the live sample, not the interval endpoints', () => {

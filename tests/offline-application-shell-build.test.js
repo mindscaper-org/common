@@ -291,9 +291,9 @@ test('installed products declare only their maintained operating-system integrat
 		const fields = productId === 'motionscaper' ? MANIFEST_FIELDS.filter((field) => field !== 'share_target' && field !== 'screenshots') : MANIFEST_FIELDS;
 		for (const field of fields) assert.ok(Object.hasOwn(manifest, field), `${productId} ${field}`);
 		if (productId === 'motionscaper') {
-			assert.equal(Object.hasOwn(manifest, 'share_target'), false, 'Motion does not advertise an unsupported share target');
+			assert.ok(!Object.hasOwn(manifest, 'share_target'), 'Motion does not advertise an unsupported share target');
 			assert.equal(manifest.file_handlers.length, 1, 'Motion opens projects through the reviewed File workflow');
-			assert.equal(Object.hasOwn(manifest, 'screenshots'), false, 'Motion does not advertise screenshots of another editor');
+			assert.ok(!Object.hasOwn(manifest, 'screenshots'), 'Motion does not advertise screenshots of another editor');
 		}
 		assert.equal(manifest.display, 'standalone', productId);
 		assert.deepEqual(manifest.display_override, ['window-controls-overlay', 'standalone'], productId);

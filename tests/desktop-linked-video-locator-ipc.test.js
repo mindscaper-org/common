@@ -53,7 +53,7 @@ test('linked-video IPC chooses one video and returns only frozen opaque metadata
 		mimeType: 'video/mp4',
 		lastModified: 123,
 	});
-	assert.equal(Object.isFrozen(result), true);
+	assert.ok(Object.isFrozen(result));
 	assert.ok(!('path' in result));
 });
 
@@ -107,8 +107,8 @@ test('linked-video IPC validates load input and returns a materialized pathless 
 		locatorRevision: LOCATOR_REVISION,
 		descriptor: readDescriptor(),
 	});
-	assert.equal(Object.isFrozen(result), true);
-	assert.equal(Object.isFrozen(result.descriptor), true);
+	assert.ok(Object.isFrozen(result));
+	assert.ok(Object.isFrozen(result.descriptor));
 	assert.ok(!('path' in result));
 	assert.ok(!('path' in result.descriptor));
 

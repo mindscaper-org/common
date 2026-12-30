@@ -42,7 +42,7 @@ test('requested CFR export timing is bound exactly without loading unrelated VFR
 		assert.deepEqual(videoSourceFrameTime(timing!, { numerator: 1n, denominator: 1n }), {
 			numerator: 1_001n, denominator: 30_000n,
 		});
-		assert.equal(Object.isFrozen(lease.timingBySourceId), true);
+		assert.ok(Object.isFrozen(lease.timingBySourceId));
 		assert.throws(
 			() => (lease.timingBySourceId as Map<string, unknown>).set('forged', Object.freeze({})),
 			/immutable/iu,

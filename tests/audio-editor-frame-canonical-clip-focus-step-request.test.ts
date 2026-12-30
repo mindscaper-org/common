@@ -44,7 +44,7 @@ test('callback intent treats only the finite non-zero sign as direction authorit
 	] as const) {
 		const intent = resolveFrameCanonicalClipFocusIntent(edge, delta);
 		assert.deepEqual(intent, { edge, direction });
-		assert.equal(Object.isFrozen(intent), true);
+		assert.ok(Object.isFrozen(intent));
 	}
 });
 
@@ -66,7 +66,7 @@ test('a linked-audio callback resolves all four adjacent NTSC video boundaries e
 			edge,
 			requestedBoundarySample: boundary(targetFrame, NTSC, 48_000),
 		});
-		assert.equal(Object.isFrozen(request), true);
+		assert.ok(Object.isFrozen(request));
 	}
 	assert.equal(JSON.stringify(project), before);
 });

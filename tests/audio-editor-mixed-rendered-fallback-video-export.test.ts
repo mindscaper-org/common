@@ -61,7 +61,7 @@ test('video delivery admits one audio and one video fallback through one integri
 	assert.equal(verificationCalls, 1);
 	assert.strictEqual(admitted.audioChunkProvider, provider);
 	assert.strictEqual(admitted.videoBlob, videoBlob);
-	assert.equal(Object.isFrozen(admitted), true);
+	assert.ok(Object.isFrozen(admitted));
 });
 
 test('desktop mixed video export reuses verified video and renders verified audio through private sources', async () => {

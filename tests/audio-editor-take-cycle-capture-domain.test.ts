@@ -66,11 +66,11 @@ test('cycle capture partitions incoming spans at exact loop boundaries and prese
 			},
 		],
 	});
-	assert.equal(Object.isFrozen(plan), true);
-	assert.equal(Object.isFrozen(plan.passes), true);
-	assert.equal(Object.isFrozen(plan.passes[0]), true);
-	assert.equal(Object.isFrozen(plan.passes[0]?.fragments), true);
-	assert.equal(Object.isFrozen(plan.passes[0]?.fragments[0]), true);
+	assert.ok(Object.isFrozen(plan));
+	assert.ok(Object.isFrozen(plan.passes));
+	assert.ok(Object.isFrozen(plan.passes[0]));
+	assert.ok(Object.isFrozen(plan.passes[0]?.fragments));
+	assert.ok(Object.isFrozen(plan.passes[0]?.fragments[0]));
 });
 
 test('every complete pass reuses the exact loop grid without cumulative drift', () => {

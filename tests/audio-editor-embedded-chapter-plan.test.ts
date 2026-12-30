@@ -115,7 +115,7 @@ test('encoding settings preserve and validate chapter data without changing ordi
 	const normalized = normalizeMediaExportSettings('mp3', { embeddedChapters: chapters });
 	assert.deepEqual(normalized.embeddedChapters, chapters);
 	assert.notEqual(normalized.embeddedChapters, chapters);
-	assert.equal(Object.isFrozen(normalized.embeddedChapters), true);
+	assert.ok(Object.isFrozen(normalized.embeddedChapters));
 	assert.throws(() => normalizeMediaExportSettings('flac', { embeddedChapters: chapters }), /MP3.*M4A/iu);
 	assert.throws(() => normalizeMediaExportSettings('mp3', {
 		embeddedChapters: [{ startFrame: 10, endFrame: 1, title: 'Bad' }],

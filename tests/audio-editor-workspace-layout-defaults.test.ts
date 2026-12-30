@@ -19,13 +19,13 @@ import {
 
 test('built-in workspace preset exports remain frozen and complete', () => {
 	assert.deepEqual(AUDIO_EDITOR_BUILT_IN_WORKSPACES, ['classic', 'music', 'modern', 'audacity', 'video-editor']);
-	assert.equal(Object.isFrozen(AUDIO_EDITOR_BUILT_IN_WORKSPACES), true);
-	assert.equal(Object.isFrozen(AUDIO_EDITOR_WORKSPACE_PRESETS), true);
+	assert.ok(Object.isFrozen(AUDIO_EDITOR_BUILT_IN_WORKSPACES));
+	assert.ok(Object.isFrozen(AUDIO_EDITOR_WORKSPACE_PRESETS));
 
 	for (const preset of Object.values(AUDIO_EDITOR_WORKSPACE_PRESETS)) {
-		assert.equal(Object.isFrozen(preset), true);
+		assert.ok(Object.isFrozen(preset));
 		for (const property of ['toolbars', 'toolbarButtons', 'panels'] as const) {
-			assert.equal(Object.isFrozen(preset[property]), true);
+			assert.ok(Object.isFrozen(preset[property]));
 		}
 	}
 });
@@ -160,7 +160,7 @@ test('workspace view defaults describe the meter and ruler state of a preset wit
 	for (const input of ['classic', 'music', 'video-editor', 'custom-workspace', ''] as const) {
 		assert.equal(workspaceViewDefaults(input), null);
 	}
-	assert.equal(Object.isFrozen(workspaceViewDefaults('audacity')), true);
+	assert.ok(Object.isFrozen(workspaceViewDefaults('audacity')));
 
 	// First boot needs no application: the Soundscaper preset matches the scalar defaults.
 	const modernView = workspaceViewDefaults('modern');
@@ -170,8 +170,8 @@ test('workspace view defaults describe the meter and ruler state of a preset wit
 
 	for (const id of AUDIO_EDITOR_BUILT_IN_WORKSPACES) {
 		const applied = applyAudioEditorWorkspace(createAudioEditorPreferencesV1(), id);
-		assert.equal(Object.hasOwn(applied.workspace, 'view'), false, id);
-		assert.equal(Object.hasOwn(JSON.parse(JSON.stringify(applied)).workspace, 'view'), false, id);
+		assert.ok(!Object.hasOwn(applied.workspace, 'view'), id);
+		assert.ok(!Object.hasOwn(JSON.parse(JSON.stringify(applied)).workspace, 'view'), id);
 	}
 });
 

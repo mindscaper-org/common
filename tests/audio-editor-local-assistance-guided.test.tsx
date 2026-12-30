@@ -33,7 +33,7 @@ import type {
 import type { LocalAssistanceSnapshot } from '../src/common/editor/ui/local-assistance-session-types.ts';
 import { digestMediaContent } from '../src/common/media/content-digest.ts';
 import { assistanceWorkflowFixture, WORKFLOW_JOB_ID } from './helpers/assistance-workflow-fixture.ts';
-import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { deferredResolution } from './helpers/async-test-control.ts';
 
 test('the menu dialog opens Guided and exposes its recipes before explicit Advanced opt-in', () => {
 	const guided = createLocalAssistanceGuidedSessionStore({ bridge: null, preparation: null });
@@ -66,7 +66,7 @@ test('each Guided recipe selects one frozen, strictly validated default settings
 		const settings = guided.getSnapshot().settings;
 		assert.ok(settings);
 		assert.equal(settings.workflowId, workflowId);
-		assert.equal(Object.isFrozen(settings), true);
+		assert.ok(Object.isFrozen(settings));
 		assert.equal(serializeAssistanceWorkflowSettingsV1(settings),
 			serializeAssistanceWorkflowSettingsV1(defaultAssistanceWorkflowSettingsV1(workflowId)));
 	}
@@ -87,7 +87,7 @@ test('Guided workflow settings are editable only through their exact validated b
 	guided.setSettings({ settingsVersion: 1, workflowId: 'mark-cuts', mode: 'accurate' });
 	assert.deepEqual(guided.getSnapshot().settings,
 		{ settingsVersion: 1, workflowId: 'mark-cuts', mode: 'accurate' });
-	assert.equal(Object.isFrozen(guided.getSnapshot().settings), true);
+	assert.ok(Object.isFrozen(guided.getSnapshot().settings));
 	assert.throws(() => guided.setSettings({
 		settingsVersion: 1, workflowId: 'mark-reactions', threshold: 0.5,
 	}), /another workflow/iu);
@@ -494,8 +494,7 @@ test('Guided acceptance publishes only checked choices and retries failed native
 });
 
 function deferred<Value>(): { readonly promise: Promise<Value>; readonly resolve: (value: Value) => void } {
-	const { promise, resolve } = createTestDeferred<Value>();
-	return Object.freeze({ promise, resolve });
+	return Object.freeze(deferredResolution<Value>());
 }
 
 function primitivePreparation(

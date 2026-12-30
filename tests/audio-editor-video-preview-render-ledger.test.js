@@ -120,9 +120,9 @@ test('completed reports are immutable snapshots', () => {
 	const ledger = beginVideoPreviewRenderLedger([{ entries: [source] }], supportedEffectTypes);
 	recordVideoPreviewEntryFallback(ledger, source);
 	const report = completeVideoPreviewRenderLedger(ledger, 0);
-	assert.equal(Object.isFrozen(report), true);
-	assert.equal(Object.isFrozen(report.effects), true);
-	assert.equal(Object.isFrozen(report.effects.requested), true);
+	assert.ok(Object.isFrozen(report));
+	assert.ok(Object.isFrozen(report.effects));
+	assert.ok(Object.isFrozen(report.effects.requested));
 	assert.throws(() => report.effects.requested.push('late'), TypeError);
 });
 
@@ -143,8 +143,8 @@ test('render ledger reports canonical geometry and blend consumption explicitly'
 		fallbackRendered: [],
 		omitted: [],
 	});
-	assert.equal(Object.isFrozen(report.composition), true);
-	assert.equal(Object.isFrozen(report.composition.requested), true);
+	assert.ok(Object.isFrozen(report.composition));
+	assert.ok(Object.isFrozen(report.composition.requested));
 });
 
 test('renderer fallback records authored composition as omitted, never raw-rendered', () => {

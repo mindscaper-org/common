@@ -13,7 +13,7 @@ test('live master visuals are absent without a lease and bounded when enabled', 
 	const disabled = readMasterMeter(ordinary);
 	assert.equal(disabled.peak, 0.5);
 	for (const input of ['spectrumDb', 'stereoScope', 'stereoCorrelation'] as const) {
-		assert.equal(Object.hasOwn(disabled, input), false);
+		assert.ok(!Object.hasOwn(disabled, input));
 	}
 
 	const frequencies = new Float32Array(2_048).fill(-120);
@@ -33,8 +33,8 @@ test('live master visuals are absent without a lease and bounded when enabled', 
 	assert.ok(enabled.stereoScope?.every(({ x, y }) => x === 0 && Math.abs(y) === 1));
 	left.fill(0);
 	assert.equal(Math.abs(enabled.stereoScope?.[0]?.y ?? 0), 1, 'published points own their values');
-	assert.equal(Object.isFrozen(enabled.spectrumDb), true);
-	assert.equal(Object.isFrozen(enabled.stereoScope), true);
+	assert.ok(Object.isFrozen(enabled.spectrumDb));
+	assert.ok(Object.isFrozen(enabled.stereoScope));
 });
 
 test('track meters stay scalar and silent stereo input yields an empty jellyfish trace', () => {
@@ -42,7 +42,7 @@ test('track meters stay scalar and silent stereo input yields an empty jellyfish
 	const trackMeter = readEngineMeter(silent);
 	assert.equal(trackMeter.peak, 0);
 	assert.equal(trackMeter.dbfs, -Infinity);
-	assert.equal(Object.hasOwn(trackMeter, 'spectrumDb'), false);
+	assert.ok(!Object.hasOwn(trackMeter, 'spectrumDb'));
 	const master = readMasterMeter(silent, {
 		spectrum: null,
 		splitter: null,

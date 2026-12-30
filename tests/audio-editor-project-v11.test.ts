@@ -62,7 +62,7 @@ test('current annotations retain validated selection without derived coordinates
 	assert.deepEqual(annotation, input);
 	assert.notStrictEqual(annotation, input);
 	assert.notStrictEqual(annotation.opaqueExtensions, input.opaqueExtensions);
-	assert.equal(Object.hasOwn(annotation, 'timelineStartFrame'), false);
+	assert.ok(!Object.hasOwn(annotation, 'timelineStartFrame'));
 	(input.opaqueExtensions as { riffCue: { id: number } }).riffCue.id = 9;
 	assert.deepEqual(annotation.opaqueExtensions, { riffCue: { id: 7 } });
 	assert.deepEqual(project.selection.annotationIds, ['annotation-1']);
