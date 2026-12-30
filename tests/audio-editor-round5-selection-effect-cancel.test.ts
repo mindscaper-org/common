@@ -2,13 +2,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createSelectionEffectExecutionService } from '../src/common/editor/controller/effects/internal/effect-execution-service.ts';
-import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { deferred } from './helpers/async-test-control.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 for (const phase of ['render', 'worker', 'persist'] as const) {
 	test(`cancelled selection effect cannot publish audio after ${phase}`, async () => {
 		const gate = deferred<void>(); const entered = deferred<void>();
-		const lifetime = new EditorControllerLifetime(); lifetime.markReady();
+		const lifetime = createReadyEditorControllerLifetime();
 		const project = new EditorProjectGeneration(); project.activate('recording');
 		let writes = 0; let workersCancelled = 0;
 		const state = { audacityEffectType: 'reverb', audacityEffectProcessing: false,

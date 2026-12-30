@@ -6,13 +6,12 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import ProjectTabs from '../src/common/editor/ui/workspace/ProjectTabs.jsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
-import { captureTestProperty } from './helpers/test-property-override.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
+import { restoreTestProperty, captureTestProperty } from './helpers/test-property-override.ts';
 import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const direction of ['rtl', 'ltr'] as const) test(`project arrows follow the rendered ${direction} order`, async () => {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as HTMLElement);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	const priorStyle = Object.getOwnPropertyDescriptor(window, 'getComputedStyle');
@@ -39,8 +38,7 @@ for (const direction of ['rtl', 'ltr'] as const) test(`project arrows follow the
 		await act(async () => root.unmount());
 		actEnvironment.restore();
 		restoreReact();
-		if (priorStyle) Object.defineProperty(window, 'getComputedStyle', priorStyle);
-		else Reflect.deleteProperty(window, 'getComputedStyle');
+		restoreTestProperty(window, 'getComputedStyle', priorStyle);
 		dom.restore();
 	}
 });

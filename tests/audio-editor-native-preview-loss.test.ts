@@ -7,13 +7,14 @@ import { createPlaybackPreviewEngines } from '../src/common/editor/controller/co
 import { createClipSourcePreviewService } from '../src/common/editor/controller/clip-video/internal/clip-source-preview-service.ts';
 import { createProjectBinPreviewService } from '../src/common/editor/controller/import/internal/project-bin/project-bin-preview-service.ts';
 import type { ProjectBinPreview } from '../src/common/editor/controller/import/project-bin-types.ts';
-import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { MockAudioContext } from './helpers/mock-audio-context.js';
 import type { EngineAudioContext } from '../src/common/editor/engine/public-api.ts';
 import type { NormalizedPlayRange } from '../src/common/editor/engine/buffer-math.ts';
 import { formatPresentationMessage, localizedErrorMessage } from '../src/common/i18n/presentation-message.ts';
 import { createAudioEditorProjectV17 } from '../src/common/editor/project-v17.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 for (const kind of ['source', 'bin'] as const) for (const duringWait of [false, true]) test(`${kind} audition settles a terminal native loss ${duringWait ? 'during readiness' : 'before Play'}`, async () => {
 	const fixture = createFixture(kind);
@@ -93,7 +94,7 @@ for (const kind of ['source', 'bin'] as const) test(`${kind} settles output loss
 function createFixture(kind: 'source' | 'bin', reportLoss?: () => Promise<void>) {
 	const context = new MockAudioContext();
 	const contextPort = context as unknown as EngineAudioContext;
-	const lifetime = new EditorControllerLifetime(); lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const generation = new EditorProjectGeneration(); generation.activate('project');
 	const project = { id: 'project', revision: 0, schemaVersion: 17, sampleRate: 48000,
 		tempoMap: createAudioEditorProjectV17({ sampleRate: 48000 }).tempoMap,

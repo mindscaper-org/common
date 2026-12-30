@@ -6,13 +6,12 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import ProjectMetadataPanel from '../src/common/editor/ui/workspace/ProjectMetadataPanel.tsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const sameId of [false, true]) test(`MP21: project metadata drafts cannot leak into a replacement with ${sameId ? 'the same' : 'a different'} project ID`, async () => {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as Element);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const restoreActEnvironment = enableReactActEnvironment();

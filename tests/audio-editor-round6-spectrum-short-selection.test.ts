@@ -5,7 +5,7 @@ import { GERMAN_COPY } from './helpers/translation-catalogs.ts';
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createAudioAnalysisService, type AnalysisDependencies, type AnalysisState } from '../src/common/editor/controller/analysis/analysis-service.ts';
-import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { calculateAudioAnalysisReport } from '../src/common/editor/audio-analysis-report-worker-runtime.ts';
 import { analyzeAudioChannels } from '../src/common/editor/analysis.js';
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
@@ -13,6 +13,7 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { localizedErrorMessage } from '../src/common/i18n/presentation-message.ts';
 import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 function fixture(frames: number, copy = ENGLISH_COPY, renderedFrames = frames) {
 	const sampleRate = 48_000;
@@ -23,7 +24,7 @@ function fixture(frames: number, copy = ENGLISH_COPY, renderedFrames = frames) {
 		timelineStartFrame: 0, durationFrames: frames, sourceStartFrame: 0, sourceDurationFrames: frames });
 	const project = createSoundscaperProject({ id: 'spectrum', title: 'Spectrum', now: '2026-10-09T00:00:00.000Z',
 		sources: [source], clips: [clip], tracks: [createAudioTrack({ id: 'track', name: 'Recording', clipIds: [clip.id] })] });
-	const lifetime = new EditorControllerLifetime(); lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const generation = new EditorProjectGeneration(); generation.activate(project.id);
 	const state: AnalysisState = { lastAnalysisRequest: { type: 'levels', scope: 'master' } };
 	const errors: unknown[] = [];

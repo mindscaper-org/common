@@ -5,11 +5,11 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import TextToSpeechDialog from '../src/common/editor/ui/dialogs/TextToSpeechDialog.tsx';
 import type { TextToSpeechPort } from '../src/common/editor/ui/text-to-speech-port.ts';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const invalidScript of [true, false]) void test(`speech ${invalidScript ? 'control-character validation' : 'generation failure'} has localized primary feedback that follows copy changes`, async () => {
-	const dom = installReactTestDom(); const root = createRoot(dom.container as unknown as Element);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const restoreActEnvironment = enableReactActEnvironment();
 	let generated = 0;
 	const request = { text: invalidScript ? 'Hello\tworld' : 'Hello world', language: 'a', voiceId: 'voice', speed: 1 };

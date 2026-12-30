@@ -6,11 +6,12 @@ import { createClipPropertyService, type ClipPropertyServiceDependencies } from 
 import type { ClipTransformClip, ClipTransformProject } from '../src/common/editor/controller/clip-video/internal/clip/clip-domain-types.ts';
 import type { AudioBufferLike } from '../src/common/editor/controller/source/source-audio.ts';
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
-import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { createAudioClip, createAudioSource } from '../src/common/editor/project-media-factory.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 for (const action of ['normalize-peak', 'normalize-lufs'] as const) test(`${action} measures the dry authored clip before assigning its absolute gain`, async context => {
-	const lifetime = new EditorControllerLifetime(); lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	context.after(() => { lifetime.beginDisposal(); lifetime.finishDisposal(); });
 	const generation = new EditorProjectGeneration(); generation.activate('project');
 	const clip = { ...createAudioClip({ id: 'clip', sourceId: 'source', gain: 0.3, durationFrames: 4800, sourceStartFrame: 100,

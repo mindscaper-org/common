@@ -6,7 +6,7 @@ import {
 	createTakeCycleRecordingRepositoryComposition,
 	type TakeCyclePublishedProject,
 } from '../../src/common/editor/controller/recording/internal/take-cycle/take-cycle-recording-repository-composition.ts';
-import { EditorControllerLifetime, EditorProjectGeneration } from '../../src/common/editor/controller/shared/lifecycle.ts';
+import { type EditorControllerLifetime, EditorProjectGeneration } from '../../src/common/editor/controller/shared/lifecycle.ts';
 import type { TakeCyclePassOperation } from '../../src/common/editor/controller/recording/take-cycle-recording-service.ts';
 import { createEditorHistory, executeEditorCommand } from '../../src/common/editor/history.js';
 import {
@@ -20,6 +20,7 @@ import type { ProjectRepositoryPort } from '../../src/common/editor/storage/proj
 import type { TakeCycleRecoveryEnvelopeRepository } from '../../src/common/editor/storage/take-cycle-recovery-envelope-repository.ts';
 import type { SourceRepository } from '../../src/common/editor/storage/source-repository.ts';
 import { packPlanarFloat32 } from '../../src/common/editor/wavpack/pcm.js';
+import { createReadyEditorControllerLifetime } from './editor-controller-lifetime-fixture.ts';
 
 const NOW = '2026-08-12T12:00:00.000Z';
 const PROJECT_ID = 'cycle-produced-cross-product-project';
@@ -78,8 +79,7 @@ export async function createCycleProducedTakeFixture(
 			primarySequenceId: SEQUENCE_ID,
 		});
 		await projects.save(base);
-		const lifetime = new EditorControllerLifetime();
-		lifetime.markReady();
+		const lifetime = createReadyEditorControllerLifetime();
 		const generation = new EditorProjectGeneration();
 		generation.activate(base.id);
 		let history = createEditorHistory<TakeCycleProjectDocument>(base);
@@ -114,8 +114,7 @@ export async function createCycleProducedTakeFixture(
 			if (!envelope || envelope.state !== 'published') {
 				throw new Error(`The interrupted cycle fixture retained ${envelope?.state} envelope state.`);
 			}
-			const restartedLifetime = new EditorControllerLifetime();
-			restartedLifetime.markReady();
+			const restartedLifetime = createReadyEditorControllerLifetime();
 			const restartedGeneration = new EditorProjectGeneration();
 			restartedGeneration.activate(PROJECT_ID);
 			const restarted = createComposition({

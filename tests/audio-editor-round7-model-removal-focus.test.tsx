@@ -8,13 +8,12 @@ import { createRoot } from 'react-dom/client';
 import { LocalModelManagerDialogView } from '../src/common/editor/ui/dialogs/LocalModelManagerDialog.tsx';
 import type { LocalModelManagerSnapshot } from '../src/common/editor/ui/local-model-manager-store.ts';
 import type { LocalModelManagerModel } from '../src/common/editor/ui/local-model-manager-bridge.ts';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('keyboard model removal continues on the replacement Install action', async () => {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as Element);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	actEnvironment.enable();

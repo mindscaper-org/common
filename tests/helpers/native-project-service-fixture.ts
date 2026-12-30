@@ -1,7 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import {
-	EditorControllerLifetime,
 	EditorProjectGeneration,
 } from '../../src/common/editor/controller/shared/lifecycle.ts';
 import type { NativeProjectServiceRuntime } from '../../src/common/editor/controller/document/native-project-service.ts';
@@ -10,6 +9,7 @@ import {
 	PROJECT_FILE_EXTENSION_BY_PRODUCT,
 	withProjectFileExtension,
 } from '../../src/common/project-file-extensions.ts';
+import { createReadyEditorControllerLifetime } from './editor-controller-lifetime-fixture.ts';
 
 export function project(id = 'project-a'): NativeProjectDocument {
 	return {
@@ -29,8 +29,7 @@ export function nativeFile(name: string, size = 1): Blob & Readonly<{ name: stri
 }
 
 export function createFixture(overrides: Partial<NativeProjectServiceRuntime> = {}) {
-	const lifetime = new EditorControllerLifetime();
-	lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const projectGeneration = new EditorProjectGeneration();
 	let activeProject = project();
 	projectGeneration.activate(activeProject.id);

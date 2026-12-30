@@ -5,12 +5,11 @@ import React, { act, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RulerFlyout } from '../vendor/audacity-design-system/components/src/RulerFlyout/RulerFlyout.tsx';
 import { ComponentCopyProvider } from '../vendor/audacity-design-system/components/src/contexts/ComponentCopyContext.tsx';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('frequency typing stays a draft while button and keyboard stepping commit once', async () => {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as Element);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const restoreActEnvironment = enableReactActEnvironment();
 	const writes: number[] = [];
 	function Fixture() {

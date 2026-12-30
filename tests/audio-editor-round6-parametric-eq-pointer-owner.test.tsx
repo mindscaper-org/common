@@ -6,6 +6,7 @@ import React, { act } from 'react';
 import { ParametricEqEditor } from '../src/common/editor/ui/ParametricEqEditor.jsx';
 import { installReactTestDom, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
 import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 interface Band { readonly id: string; readonly enabled: boolean; readonly type: string;
 	readonly gain: number; readonly frequency: number; readonly q: number; readonly slope: number }
@@ -60,7 +61,7 @@ async function withEditor(run: (fixture: { handle(index?: number): ReactTestElem
 			[globalThis, 'React', priorReact], [ReactTestElement.prototype, 'getContext', priorContext],
 			[ReactTestElement.prototype, 'getBoundingClientRect', priorRect],
 		] as const) {
-			if (descriptor) Object.defineProperty(target, key, descriptor); else Reflect.deleteProperty(target, key);
+			restoreTestProperty(target, key, descriptor);
 		}
 		dom.restore();
 	}

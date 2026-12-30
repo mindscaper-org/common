@@ -3,14 +3,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createMicrophoneBleedService } from '../src/common/editor/controller/effects/internal/microphone-bleed-service.ts';
-import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { createEnvelopeValueEvaluator } from '../src/common/editor/automation.js';
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
 import { createFixtureArray, createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 function fixture() {
-	const lifetime = new EditorControllerLifetime(); lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const generation = new EditorProjectGeneration(); generation.activate('podcast');
 	let project = { id: 'podcast', revision: 1, tracks: [
 		{ id: 'a', type: 'audio', clipIds: ['ca'] }, { id: 'b', type: 'audio', clipIds: ['cb'] },

@@ -7,13 +7,12 @@ import { createRoot } from 'react-dom/client';
 
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { SourcePropertiesPanel } from '../src/common/editor/ui/toolbar/SourcePropertiesPanel.jsx';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const outcome of ['unchanged', 'refused'] as const) test(`Source properties restores the keyboard Re-read source action after ${outcome}`, async () => {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as Element);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const restoreActEnvironment = enableReactActEnvironment();
 	const { promise: pending, resolve: complete, reject: refuse } = createTestDeferred<unknown>();
 	try {

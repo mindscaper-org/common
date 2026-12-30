@@ -11,7 +11,7 @@ import type { ClipSpreadsheetEdit } from '../src/common/editor/clip-spreadsheet.
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { reactProps } from './helpers/react-test-dom.ts';
 import { installResponsivenessTestDom } from './helpers/responsiveness-round4-ui-dom.ts';
-import { captureTestProperty } from './helpers/test-property-override.ts';
+import { restoreTestProperty, captureTestProperty } from './helpers/test-property-override.ts';
 
 async function mountedGrid(run: (dom: ReturnType<typeof installResponsivenessTestDom>, commits: readonly ClipSpreadsheetEdit[][]) => Promise<void>) {
 	const dom = installResponsivenessTestDom();
@@ -36,7 +36,7 @@ async function mountedGrid(run: (dom: ReturnType<typeof installResponsivenessTes
 		await run(dom, commits);
 	} finally {
 		await act(async () => { root.unmount(); });
-		if (priorSelect) Object.defineProperty(inputPrototype, 'select', priorSelect); else Reflect.deleteProperty(inputPrototype, 'select');
+		restoreTestProperty(inputPrototype, 'select', priorSelect);
 		restoreHTMLButtonElement();
 		dom.restore();
 	}

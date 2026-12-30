@@ -5,10 +5,10 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { applySoundscaperProjectCommand } from '../src/soundscaper/editor-project-commands.ts';
 import { projectForRuntimeConsumers } from '../src/common/editor/project-current-runtime.ts';
 import { createClipboardEditService, type ClipboardEditProject } from '../src/common/editor/controller/edit/internal/clipboard-edit-service.ts';
-import { EditorControllerLifetime } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 test('the actual Split clips at silences action captures each stable channel view once', async () => {
-	const lifetime = new EditorControllerLifetime(); lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	let project = createSoundscaperProject({ id: 'silence-channel-work',
 		sources: [{ id: 'source', storageKey: 'source', sampleRate: 48_000, frameCount: 48_000, channelCount: 2 }],
 		tracks: [{ id: 'track', clipIds: ['clip'] }], clips: [{ id: 'clip', sourceId: 'source', sourceStartFrame: 0,

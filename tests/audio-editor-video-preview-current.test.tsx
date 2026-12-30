@@ -15,7 +15,7 @@ import { mountPhotoImportUi } from './helpers/photo-import-options-react-fixture
 import { framescaperNativeServicesStoreFor } from '../src/common/editor/ui/framescaper-native-services-bridge.ts';
 import { createRound7ExternalDisplayNativeFixture } from './helpers/round7-external-display-native-fixture.ts';
 import { deferred, remainsPending, settle, waitFor } from './helpers/async-test-control.ts';
-import { captureTestProperty } from './helpers/test-property-override.ts';
+import { restoreTestProperty, captureTestProperty } from './helpers/test-property-override.ts';
 
 const frame = { layers: [], adjustments: [], activeFreezeNodeIds: [], availablePresetIds: [],
 	ledger: { requestedNodeIds: [], consumedNodeIds: [], omittedNodeIds: [] } };
@@ -68,7 +68,7 @@ async function mountedHeldPanel(create?: ProductVideoVisualPreviewRuntime['creat
 		async replaceProject(next: Readonly<Record<string, unknown>>) { currentProject = next; await mounted.render(); await act(async () => { await settle(); }); },
 		async restore() {
 			held.resolve(); cleanup.resolve(); await mounted.dispose(); await settle();
-			if (priorContext) Object.defineProperty(prototype, 'getContext', priorContext); else Reflect.deleteProperty(prototype, 'getContext');
+			restoreTestProperty(prototype, 'getContext', priorContext);
 			restoreReact();
 		} };
 }
@@ -125,7 +125,7 @@ function installPngCapture(context: import('node:test').TestContext) {
 		value(callback: (blob: Blob) => void) { callback(new Blob([pixels], { type: 'image/png' })); } });
 	context.after(() => {
 		restoreImageData();
-		if (priorToBlob) Object.defineProperty(prototype, 'toBlob', priorToBlob); else Reflect.deleteProperty(prototype, 'toBlob');
+		restoreTestProperty(prototype, 'toBlob', priorToBlob);
 	});
 }
 

@@ -5,12 +5,12 @@ import test from 'node:test';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import MetadataEditorTabs from '../src/common/editor/ui/MetadataEditorTabs.tsx';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 for (const direction of ['rtl', 'ltr']) test(`metadata section arrows use their rendered ${direction} order`, async () => {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as HTMLElement);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const actEnvironment = captureReactActEnvironment();
 	const priorStyle = Object.getOwnPropertyDescriptor(window, 'getComputedStyle');
 	Object.defineProperty(window, 'getComputedStyle', { configurable: true, value: () => ({ direction }) });
@@ -29,8 +29,7 @@ for (const direction of ['rtl', 'ltr']) test(`metadata section arrows use their 
 	} finally {
 		await act(async () => root.unmount());
 		actEnvironment.restore();
-		if (priorStyle) Object.defineProperty(window, 'getComputedStyle', priorStyle);
-		else Reflect.deleteProperty(window, 'getComputedStyle');
+		restoreTestProperty(window, 'getComputedStyle', priorStyle);
 		dom.restore();
 	}
 });

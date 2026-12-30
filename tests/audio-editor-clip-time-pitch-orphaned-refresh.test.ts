@@ -11,11 +11,11 @@ import {
 } from '../src/common/editor/controller/source/clip-time-pitch-service.ts';
 import type { ClipTransformProject } from '../src/common/editor/controller/clip-video/internal/clip/clip-domain-types.ts';
 import {
-	EditorControllerLifetime,
 	EditorProjectGeneration,
 } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { createOwnedStateAccess } from '../src/common/editor/controller/shared/owned-state.ts';
 import { deferredResolution as deferred } from './helpers/async-test-control.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 test('cancelling playback preparation leaves no unobserved stale-refresh rejection', async (t) => {
 	const unobserved: unknown[] = [];
@@ -61,8 +61,7 @@ function createHarness(
 	options: Readonly<{ resolvePlayback: (clipId: string) => Promise<ClipTimePitchCacheEntry> }>,
 ) {
 	const project = initialProject;
-	const lifetime = new EditorControllerLifetime();
-	lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const generation = new EditorProjectGeneration();
 	generation.activate(project.id);
 	const state: ClipTimePitchPlaybackState & ClipTimePitchPreparationState = {

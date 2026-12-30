@@ -3,11 +3,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createEffectMacroService } from '../src/common/editor/controller/effects/internal/macro/effect-macro-service.ts';
-import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { createAudioEditorProjectV17 } from '../src/common/editor/project-v17.ts';
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { applyAudioSelectionEffectAsync } from '../src/common/editor/selection-effects.js';
 import { createHarness, requireBatch } from './helpers/effect-result-service-fixture.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 for (const mode of ['independent', 'linked', 'disabled-independent'] as const) test(`${mode} truncation commits its selected silent lane and stereo result`, async () => {
 	const rate = 8000, frames = rate * 2;
@@ -23,7 +24,7 @@ for (const mode of ['independent', 'linked', 'disabled-independent'] as const) t
 	const targets = project.tracks.map(track => ({ track, startFrame: 0, endFrame: frames, durationFrames: frames,
 		channelCount: track.id === 'voice' ? 2 : 1, hasAudio: track.id === 'voice' }));
 	const persisted = createHarness({ runtime: { getProject: () => project, projectSampleRate: () => rate } });
-	const lifetime = new EditorControllerLifetime(); lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const projectGeneration = new EditorProjectGeneration(); projectGeneration.activate(project.id);
 	const unavailable = (): never => assert.fail('Offline truncation does not require a rack');
 	let independentPermission = false;

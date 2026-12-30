@@ -7,13 +7,14 @@ import {
 	createTakeCycleAppComposition,
 	type TakeCycleAppCompositionDependencies,
 } from '../src/common/editor/controller/recording/internal/take-cycle/take-cycle-app-composition.ts';
-import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import type { RecordingControllerFactoryOptions } from '../src/common/editor/controller/recording/recording-transaction-types.ts';
 import {
 	createAudioTrack,
 } from '../src/common/editor/project-media-factory.ts';
 import { createAudioEditorProjectV17 } from '../src/common/editor/project-v17.ts';
 import { createProjectStore } from '../src/common/editor/storage.js';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 const NOW = '2026-08-12T12:00:00.000Z';
 const PROJECT_ID = 'project-cycle-live-input';
@@ -72,8 +73,7 @@ async function appFixture() {
 		loop: { enabled: true, startFrame: 0, endFrame: 4 },
 	});
 	await store.projectRepository.save(project);
-	const lifetime = new EditorControllerLifetime();
-	lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const generation = new EditorProjectGeneration();
 	generation.activate(PROJECT_ID);
 	const state = {

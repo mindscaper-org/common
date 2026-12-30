@@ -9,13 +9,12 @@ import EditorMusicalTimeCodeProvider from '../src/common/editor/ui/EditorMusical
 import { clipPropertiesTimeFields } from '../src/common/editor/ui/inspector/ClipPropertiesTimeFields.tsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { createMusicalEndingDurationTimeCodeMap, type MusicalTimeCodeProject } from '../src/common/editor/ui/time-code-musical-map.ts';
-import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { createReactTestRoot } from './helpers/react-test-dom.ts';
 import { secondsToSampleFrame } from '../src/common/editor/timeline-time.ts';
 
 for (const [endingSeconds, tempoChange, expected] of [[6, true, 2], [6, false, 4], [4, true, 4]] as const) {
 	test(`fade-out musical duration counts backward from ${endingSeconds}s with changing=${tempoChange}`, async context => {
-		const dom = installReactTestDom();
-		const root = createRoot(dom.container as unknown as Element);
+		const { dom, root } = createReactTestRoot(createRoot);
 		const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 		const previous = globals.IS_REACT_ACT_ENVIRONMENT; globals.IS_REACT_ACT_ENVIRONMENT = true;
 		context.after(async () => { await act(async () => root.unmount()); dom.restore(); globals.IS_REACT_ACT_ENVIRONMENT = previous; });

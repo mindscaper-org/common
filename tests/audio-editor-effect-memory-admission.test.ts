@@ -4,10 +4,11 @@ import test from 'node:test';
 import { effectPeakMemoryLimitBytes } from '../src/common/editor/effect-memory-budget.ts';
 import { createSelectionEffectExecutionService } from '../src/common/editor/controller/effects/internal/effect-execution-service.ts';
 import { AUDIO_SELECTION_EFFECT_DEFINITIONS, normalizeAudioSelectionEffectParams } from '../src/common/editor/effects.js';
-import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 for (const operation of ['prepare', 'preview', 'apply'] as const) test(`${operation} uses the current desktop memory preference without recreating the effect service`, async () => {
-	const lifetime = new EditorControllerLifetime(); lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const generation = new EditorProjectGeneration(); generation.activate('project');
 	const project = { id: 'project' }, reachedProcessing = new Error('reached processing'), tooLarge = new Error('memory limit');
 	let desktop = false, configured = 4, estimated = 1024 ** 3;

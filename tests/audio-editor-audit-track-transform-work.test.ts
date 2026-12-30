@@ -7,8 +7,8 @@ import { projectForRuntimeConsumers } from '../src/common/editor/project-current
 import { createDerivedSourceService } from '../src/common/editor/controller/track-audio/internal/derived-audio/derived-source-service.ts';
 import { createTrackTransformService } from '../src/common/editor/controller/track-audio/internal/track-transform-service.ts';
 import type { ControllerProject } from '../src/common/editor/controller/track-audio/track-domain-types.ts';
-import { EditorControllerLifetime } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 test('resampling a many-clip track to its existing rate resolves clip and source inventories once', async () => {
 	const count = 1000;
@@ -28,8 +28,7 @@ test('resampling a many-clip track to its existing rate resolves clip and source
 		sources: runtime.sources.map(source => ({ ...source, get id() { sourceReads++; return source.id; } })),
 	} as unknown as ControllerProject;
 	const unexpected = (): never => assert.fail('An already matching sample rate must not start rendering, storage, or a command.');
-	const lifetime = new EditorControllerLifetime();
-	lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const derivedSources = createDerivedSourceService({ lifetime, getProject: () => project,
 		copy: { effectInvalidAudio: 'Invalid audio' }, store: { beginSourceWrite: unexpected, saveAnalysis: unexpected, deleteSource: unexpected },
 		sourceBuffers: new Map(), sourcePeaks: new Map(), sourceChunkFrames: 65_536,

@@ -6,14 +6,13 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { TrackControls } from '../src/common/editor/ui/timeline/TrackControls.jsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
-import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { createReactTestRoot } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const trackHeight of [60, 180]) {
 	for (const readOnly of [false, true]) test(`${trackHeight}px track parameters reflect read-only=${readOnly} independently of other busy state`, async () => {
-		const dom = installReactTestDom();
-		const root = createRoot(dom.container as unknown as HTMLElement);
+		const { dom, root } = createReactTestRoot(createRoot);
 		const restoreReact = captureTestProperty(globalThis, 'React');
 		const restoreActEnvironment = enableReactActEnvironment();
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });

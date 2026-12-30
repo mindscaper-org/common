@@ -9,12 +9,11 @@ import { SoundscaperPluginFoldersPanel } from '../src/common/editor/ui/dialogs/S
 import { SOUNDSCAPER_NATIVE_SERVICES_COPY } from '../src/common/editor/ui/soundscaper-native-services-copy.ts';
 import { EMPTY_SOUNDSCAPER_NATIVE_SERVICES_DIALOG_STATE } from '../src/common/editor/ui/soundscaper-native-services-dialog-model.ts';
 import type { NativePluginAvailability } from '../src/common/editor/ui/soundscaper-native-services-bridge.ts';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const outcome of ['removed', 'refused', 'other-focus'] as const) test(`custom folder removal focus: ${outcome}`, async () => {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as Element);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const restoreActEnvironment = enableReactActEnvironment();
 	const custom = { rootId: 'custom', origin: 'custom', name: 'plugins', displayPath: '/opt/vendor/plugins', admitted: true };
 	let plugins: NativePluginAvailability = { enabled: false, quarantined: false,

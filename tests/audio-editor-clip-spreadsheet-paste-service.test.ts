@@ -10,8 +10,9 @@ import { createEditorHistory, executeEditorCommand, redoEditorCommand, undoEdito
 import { getClipSpreadsheetRows } from '../src/common/editor/clip-spreadsheet.ts';
 import { peakCacheKey } from '../src/common/editor/source-analysis-cache.ts';
 import { createClipSpreadsheetPasteService } from '../src/common/editor/controller/import/internal/clip-spreadsheet-paste-service.ts';
-import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { createEditorTaskProgressCoordinator } from '../src/common/editor/controller/shared/task-progress.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 function fixture(recoverOfflineSources?: (signal: AbortSignal, sourceIds: ReadonlySet<string>) => Promise<void>) {
 	const initial = applyEditorCommand(createCurrentAudioEditorProject({ id: 'sheet', sampleRate: 48_000 }), { type: 'batch', commands: [
@@ -28,8 +29,7 @@ function fixture(recoverOfflineSources?: (signal: AbortSignal, sourceIds: Readon
 	let importedHook: (() => void) | null = null;
 	let cleanupHook: (() => void) | null = null;
 	let failCommit = false;
-	const lifetime = new EditorControllerLifetime();
-	lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const generation = new EditorProjectGeneration();
 	generation.activate(initial.id);
 	const sourceBuffers = new Map<string, unknown>();

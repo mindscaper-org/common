@@ -5,12 +5,13 @@ import test from 'node:test';
 import { createSelectionEffectExecutionService } from '../src/common/editor/controller/effects/internal/effect-execution-service.ts';
 import type { SelectionEffectResult } from '../src/common/editor/controller/effects/internal/effect-result-service.ts';
 import type { SelectionEffectWorkerRequest } from '../src/common/editor/controller/effects/internal/selection-effect-worker-service.ts';
-import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { AUDIO_SELECTION_EFFECT_DEFINITIONS, normalizeAudioSelectionEffectParams } from '../src/common/editor/effects.js';
 import { applyAudioSelectionEffectAsync } from '../src/common/editor/selection-effects.js';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 for (const clipSelection of [true, false]) test(`linked silence detection retains the common pause for ${clipSelection ? 'clip' : 'range'} targets`, async () => {
-	const lifetime = new EditorControllerLifetime(); lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const generation = new EditorProjectGeneration(); generation.activate('dialogue');
 	const tracks = [{ id: 'first', name: 'First', type: 'audio' as const }, { id: 'second', name: 'Second', type: 'audio' as const }];
 	const inputs = tracks.map((_track, index) => {

@@ -5,7 +5,7 @@ import test from 'node:test';
 import { createAraClipEditingRuntime } from '../src/common/editor/controller/effects/internal/ara-clip-editing.ts';
 import { resolveAraClipEditingRuntime } from '../src/common/editor/ara-clip-editing-runtime.ts';
 import { createAraApplicationMenuItems } from '../src/common/editor/ui/ara-application-menu.ts';
-import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { projectForCommandConsumers } from '../src/common/editor/project-current-runtime.ts';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
@@ -16,6 +16,7 @@ import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE } from '../src/framescaper/editor-p
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
 import type { EffectSelectionProject } from '../src/common/editor/controller/effects/effect-selection-service.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 for (const productId of ['soundscaper', 'framescaper'] as const) {
 	void test(`${productId} ARA clips publish one muted render without changing the original`, async () => {
@@ -178,8 +179,7 @@ function fixture(productId: 'soundscaper' | 'framescaper', configuration: Readon
 		trackIds: ['original-track'], clipIds: ['original-clip'], frequencyRange: null };
 	project = productId === 'soundscaper' ? applySoundscaperProjectCommand(project, initialSelection)
 		: applyFramescaperProjectCommand(FRAMESCAPER_PROJECT_RUNTIME_PROFILE, project, initialSelection);
-	const lifetime = new EditorControllerLifetime();
-	lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const generation = new EditorProjectGeneration();
 	generation.activate('ara-project');
 	const selection = { clipId: 'original-clip' as string | null, blocked: false };

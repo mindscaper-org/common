@@ -6,11 +6,12 @@ import { createClipTimePitchRenderService } from '../src/common/editor/controlle
 import { timePitchClipReplacementCommands } from '../src/common/editor/controller/clip-video/internal/clip/time-pitch-clip-replacement.ts';
 import type { ClipTransformProject } from '../src/common/editor/controller/clip-video/internal/clip/clip-domain-types.ts';
 import type { AudioBufferLike } from '../src/common/editor/controller/source/source-audio.ts';
-import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { createAddClipCommand, createAddSourceCommand } from '../src/common/editor/commands/factories.ts';
 import { createEditorHistory, executeEditorCommand, undoEditorCommand, redoEditorCommand } from '../src/common/editor/history.js';
 import { apply, createFixture } from './helpers/audio-editor-model-harness.js';
 import { createPersistedVideoProject } from './helpers/persisted-video-project-fixture.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 for (const members of [1, 2, 3]) test(`pitch render retains all ${members} original occurrences in one history entry`, async () => {
 	let original = createFixture({ frameCount: 4800, channelCount: 1 });
@@ -24,8 +25,7 @@ for (const members of [1, 2, 3]) test(`pitch render retains all ${members} origi
 	original = apply(original, { type: 'selection/set', startFrame: 0, endFrame: members === 3 ? 9600 : 4800,
 		trackIds: members > 1 ? ['track-1', 'track-2'] : ['track-1'], clipIds: ids });
 	let history = createEditorHistory(original);
-	const lifetime = new EditorControllerLifetime();
-	lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const generation = new EditorProjectGeneration();
 	generation.activate(original.id);
 	const pcm = new Float32Array(4800).fill(0.25);

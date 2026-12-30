@@ -6,15 +6,14 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import EditorDialog from '../src/common/editor/ui/dialogs/EditorDialog.jsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const type of ['resample', 'track-rate'] as const) {
 	for (const scenario of ['valid', 'invalid', 'blocked', 'modified', 'composing', 'arrow-button'] as const) {
 		test(`${type} confirms its completed number field with Enter: ${scenario}`, async () => {
-			const dom = installReactTestDom();
-			const root = createRoot(dom.container as unknown as HTMLElement);
+			const { dom, root } = createReactTestRoot(createRoot);
 			const actEnvironment = captureReactActEnvironment();
 			const restoreReact = captureTestProperty(globalThis, 'React');
 			actEnvironment.enable();

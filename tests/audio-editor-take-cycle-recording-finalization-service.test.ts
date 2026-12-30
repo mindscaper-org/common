@@ -12,7 +12,6 @@ import {
 	type TakeCycleProjectPublicationOperation,
 } from '../src/common/editor/controller/recording/take-cycle-recording-service.ts';
 import {
-	EditorControllerLifetime,
 	EditorProjectGeneration,
 } from '../src/common/editor/controller/shared/lifecycle.ts';
 import type {
@@ -22,6 +21,7 @@ import type {
 import type { TakeMediaPublicationBinding } from '../src/common/editor/take-media-recovery-journal.ts';
 import { TakeCycleRecoveryEnvelopeRepository } from '../src/common/editor/storage/take-cycle-recovery-envelope-repository.ts';
 import { deferred, waitFor } from './helpers/async-test-control.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 const SHA_A = 'ab'.repeat(32);
 const SHA_B = 'cd'.repeat(32);
@@ -293,8 +293,7 @@ interface Fixture {
 }
 
 function serviceFixture(overrides: FixtureOverrides = {}): Fixture {
-	const lifetime = new EditorControllerLifetime();
-	lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const projectGeneration = new EditorProjectGeneration();
 	projectGeneration.activate('project-a');
 	const values = new Map<string, unknown>();

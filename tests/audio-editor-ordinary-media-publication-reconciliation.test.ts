@@ -9,6 +9,7 @@ import { CATALOG_ORIGINAL_ROOT_STORE_NAME } from '../src/common/editor/storage/m
 import { MEDIA_ASSET_STAGING_STORE_NAME } from '../src/common/editor/storage/media-asset-staging-schema.ts';
 import type { MediaAssetWriter } from '../src/common/editor/storage/media-asset-write-contract.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const ORIGINAL = new TextEncoder().encode('original');
 const ORIGINAL_SHA256 = fixtureSha256(ORIGINAL);
@@ -198,8 +199,7 @@ function injectPublicationCompletionFailure(
 			}
 		},
 		restore() {
-			if (originalDescriptor) Object.defineProperty(database, 'transaction', originalDescriptor);
-			else Reflect.deleteProperty(database, 'transaction');
+			restoreTestProperty(database, 'transaction', originalDescriptor);
 		},
 	};
 }

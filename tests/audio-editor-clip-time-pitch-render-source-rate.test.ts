@@ -10,11 +10,11 @@ import {
 import type { ClipTimePitchCacheEntry } from '../src/common/editor/controller/source/clip-time-pitch-service.ts';
 import type { ClipTransformProject } from '../src/common/editor/controller/clip-video/internal/clip/clip-domain-types.ts';
 import {
-	EditorControllerLifetime,
 	EditorProjectGeneration,
 } from '../src/common/editor/controller/shared/lifecycle.ts';
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
 import type { AudioBufferLike } from '../src/common/editor/controller/source/source-audio.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 test('rendering a source below the project rate keeps the clip timeline extent', async () => {
 	const rendered = bufferFixture(4, 24_000);
@@ -87,8 +87,7 @@ function createHarness(options: Readonly<{
 	rendered: AudioBufferLike;
 }>) {
 	const project = options.project;
-	const lifetime = new EditorControllerLifetime();
-	lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const generation = new EditorProjectGeneration();
 	generation.activate(project.id);
 	const commits: AudioEditorCommand[] = [];

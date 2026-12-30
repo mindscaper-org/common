@@ -3,17 +3,18 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createAudioAnalysisService, type AnalysisDependencies } from '../src/common/editor/controller/analysis/analysis-service.ts';
-import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 test('specialized modal reports publish and cache without running unused levels analysis', async () => {
 	const source = createAudioSource({ id: 'source', storageKey: 'source', sampleRate: 48_000, channelCount: 1, frameCount: 2_048 });
 	const clip = createAudioClip({ id: 'clip', sourceId: source.id, durationFrames: 2_048, sourceDurationFrames: 2_048 });
 	const project = createSoundscaperProject({ id: 'analysis', sources: [source], clips: [clip], tracks: [createAudioTrack({ id: 'track', clipIds: [clip.id] })] });
-	const lifetime = new EditorControllerLifetime(); lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const generation = new EditorProjectGeneration(); generation.activate(project.id);
 	const channels = [createFixtureSamples(2_048, (frame) => Math.sin(frame / 20))];
 	let levels = 0; let specialized = 0;

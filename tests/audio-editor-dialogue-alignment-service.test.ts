@@ -3,7 +3,7 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createDialogueAlignmentService, type DialogueAlignmentServiceDependencies } from '../src/common/editor/controller/track-audio/internal/dialogue-alignment-service.ts';
-import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
 import type { ControllerSource } from '../src/common/editor/controller/track-audio/track-domain-types.ts';
@@ -12,9 +12,10 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { applySoundscaperProjectCommand } from '../src/soundscaper/editor-project-commands.ts';
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { createEffect } from '../src/common/editor/effects.js';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 function fixture() {
-	const lifetime = new EditorControllerLifetime(); lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const generation = new EditorProjectGeneration(); generation.activate('dialogue');
 	const source = (id: string): ControllerSource => ({ id, name: id, storageKey: id, mimeType: 'audio/wav',
 		frameCount: 8000, channelCount: 1, sampleRate: 8000, originalSampleRate: 8000 });

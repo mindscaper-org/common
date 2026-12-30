@@ -5,13 +5,14 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { createDeferredAudioAnalysisService } from '../src/common/editor/controller/analysis/internal/deferred-analysis-service.ts';
 import type { AnalysisDependencies } from '../src/common/editor/controller/analysis/analysis-service.ts';
 import { createDeferredEditorExportService, type DeferredEditorExportModule } from '../src/common/editor/controller/export/deferred-export-service.ts';
-import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 function fixture() {
 	let project = { id: 'outgoing', revision: 0, sampleRate: 48_000, masterChannels: 1,
 		clips: [{ id: 'clip', sourceId: 'source', timelineStartFrame: 0, durationFrames: 32 }],
 		tracks: [{ id: 'track', type: 'audio', clipIds: ['clip'] }], metadata: {} };
-	const lifetime = new EditorControllerLifetime(); lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const projectGeneration = new EditorProjectGeneration(); projectGeneration.activate(project.id);
 	const entries: string[] = [];
 	const dependencies: AnalysisDependencies = { lifetime, copy: ENGLISH_COPY, state: { lastAnalysisRequest: null },

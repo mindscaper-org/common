@@ -9,7 +9,6 @@ import {
 	type AnalysisState,
 } from '../src/common/editor/controller/analysis/analysis-service.ts';
 import {
-	EditorControllerLifetime,
 	EditorProjectGeneration,
 	type EditorProjectToken,
 } from '../src/common/editor/controller/shared/lifecycle.ts';
@@ -18,6 +17,7 @@ import {
 	loudnessMeasurementScope,
 } from '../src/common/editor/loudness-measurement-report.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 const SAMPLE_RATE = 48_000;
 
@@ -39,8 +39,7 @@ function tone(amplitude: number, seconds = 3): Float32Array {
 }
 
 function service(overrides: Record<string, unknown> = {}, amplitude = 0.1) {
-	const lifetime = new EditorControllerLifetime();
-	lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const projectGeneration = new EditorProjectGeneration();
 	projectGeneration.activate('loudness-project');
 	const state: AnalysisState = { lastAnalysisRequest: null };

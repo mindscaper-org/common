@@ -175,7 +175,7 @@ async function withRange(run: (fixture: Fixture) => Promise<void>): Promise<void
 	} finally {
 		if (mounted) await act(async () => root.unmount());
 		for (const [key, descriptor] of documentProperties) {
-			if (descriptor) Object.defineProperty(document, key, descriptor); else Reflect.deleteProperty(document, key);
+			restoreTestProperty(document, key, descriptor);
 		}
 		for (const [key, descriptor] of saved) {
 			restoreTestProperty(globalThis, key, descriptor);

@@ -7,7 +7,6 @@ import type { EffectAudioProject } from '../src/common/editor/controller/effects
 import { createEffectControlsService } from '../src/common/editor/controller/effects/effect-controls-service.ts';
 import { createSelectionEffectExecutionService } from '../src/common/editor/controller/effects/internal/effect-execution-service.ts';
 import {
-	EditorControllerLifetime,
 	EditorProjectGeneration,
 	type EditorProjectToken,
 } from '../src/common/editor/controller/shared/lifecycle.ts';
@@ -28,6 +27,7 @@ import {
 	folderedLegacyProject,
 	v21RenderProject,
 } from './audio-editor-effect-audio-service-fixture.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 test('dry rendering isolates the selected track, rack, mixer state, and clips', async () => {
 	const harness = createHarness();
@@ -77,8 +77,7 @@ test('V21 dry rendering reaches the exact graph compiler without fabricating leg
 		lastAudacityEffect: null,
 	};
 	let applySelected = async (): Promise<unknown> => undefined;
-	const lifetime = new EditorControllerLifetime();
-	lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const projectGeneration = new EditorProjectGeneration();
 	projectGeneration.activate(project.id);
 	const controls = createEffectControlsService({
@@ -172,8 +171,7 @@ test('V21 dry rendering reaches the exact graph compiler without fabricating leg
 
 test('project switching during selection-effect persistence fences stale commit and publication', async () => {
 	let project = { id: 'project-a' };
-	const lifetime = new EditorControllerLifetime();
-	lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const projectGeneration = new EditorProjectGeneration();
 	projectGeneration.activate(project.id);
 	const persistenceStarted = deferred<void>();

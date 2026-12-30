@@ -5,11 +5,12 @@ import test from 'node:test';
 import { createClipTimePitchRenderService } from '../src/common/editor/controller/clip-video/clip-time-pitch-render-service.ts';
 import type { ClipTransformProject } from '../src/common/editor/controller/clip-video/internal/clip/clip-domain-types.ts';
 import type { AudioBufferLike } from '../src/common/editor/controller/source/source-audio.ts';
-import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { createSoundscaperProjectHistory, executeSoundscaperProjectCommand, redoSoundscaperProjectCommand,
 	undoSoundscaperProjectCommand } from '../src/soundscaper/editor-project-history.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 for (const warped of [false, true]) for (const speed of [1, 2]) {
 	test(`Render chooses authored ${warped ? 'warp' : 'scalar'} playback with independent speed ${speed}`, async () => {
@@ -31,8 +32,7 @@ for (const warped of [false, true]) for (const speed of [1, 2]) {
 		const original = createSoundscaperProject({ id: 'project', sampleRate: 48_000, sources: [source], clips: [clip],
 			tracks: [createAudioTrack({ id: 'track', clipIds: [clip.id] })] });
 		let history = createSoundscaperProjectHistory(original);
-		const lifetime = new EditorControllerLifetime();
-		lifetime.markReady();
+		const lifetime = createReadyEditorControllerLifetime();
 		const generation = new EditorProjectGeneration();
 		generation.activate(original.id);
 		const native = buffer(durationFrames, 48_000, .123);

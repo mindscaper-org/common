@@ -12,7 +12,7 @@ import { createAudioEditorFileService } from '../src/common/editor/file-service.
 import AudioEditorMacroManagerDialog from '../src/common/editor/ui/inspector/AudioEditorMacroManagerDialog.jsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
@@ -100,8 +100,7 @@ test('returning to the saved Audacity macro step clears its alert without writin
 });
 
 function mount() {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as Element);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
 	const restoreReact = captureTestProperty(globalThis, 'React');

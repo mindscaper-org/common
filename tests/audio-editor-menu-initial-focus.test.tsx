@@ -7,7 +7,7 @@ import { createRoot } from 'react-dom/client';
 import AudioEditorMenuBar from '../src/common/editor/ui/AudioEditorMenuBar.jsx';
 import { DIRECT_ENABLED_MENU_ITEM_SELECTOR, DIRECT_MENU_ITEM_SELECTOR } from '../src/common/editor/ui/application-menu-items.jsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 test('keyboard opening still focuses the first enabled item on its initial frame', async () => {
@@ -72,8 +72,7 @@ test('availability refresh after completed initial focus preserves subsequent me
 });
 
 async function mountMenu() {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as Element);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const actGlobal = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previousAct = actGlobal.IS_REACT_ACT_ENVIRONMENT;
 	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;

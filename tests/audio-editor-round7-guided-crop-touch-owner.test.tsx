@@ -7,7 +7,7 @@ import { createRoot } from 'react-dom/client';
 import type { AssistanceOwnedReframePathV1 } from '../src/common/editor/assistance/owned-video-highlight-transform-types-v1.ts';
 import type { LocalAssistanceGuidedReviewedResult } from '../src/common/editor/assistance/local-assistance-guided-result-review.ts';
 import LocalAssistanceGuidedReview from '../src/common/editor/ui/dialogs/LocalAssistanceGuidedReview.tsx';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const draft = {
@@ -23,8 +23,7 @@ const review = {
 } as const satisfies LocalAssistanceGuidedReviewedResult;
 
 test('Guided crop retains one contact until release, then admits a fresh gesture', async () => {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as Element);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const restoreActEnvironment = enableReactActEnvironment();
 	const edits: unknown[] = [];
 	const captures = new Set<number>();

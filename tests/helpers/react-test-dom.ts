@@ -55,6 +55,11 @@ export function installReactTestDom(): ReactTestDom {
 	});
 }
 
+export function createReactTestRoot<Root>(createRoot: (container: Element) => Root) {
+	const dom = installReactTestDom();
+	return { dom, root: createRoot(dom.container as unknown as Element) };
+}
+
 export function reactProps(
 	node: ReactTestElement,
 ): Readonly<Record<string, (...args: unknown[]) => unknown>> {

@@ -5,13 +5,12 @@ import test from 'node:test';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { TimeCode } from '../vendor/audacity-design-system/components/src/TimeCode/TimeCode.tsx';
-import { installReactTestDom, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const target of ['format choice', 'submenu trigger', 'digit'] as const) test(`a labeled time control cancels native label activation for its ${target}`, async () => {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as HTMLElement);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const restoreActEnvironment = enableReactActEnvironment();
 	const restoreMutationObserver = captureTestProperty(globalThis, 'MutationObserver');
 	Object.defineProperty(globalThis, 'MutationObserver', { configurable: true, value: class {

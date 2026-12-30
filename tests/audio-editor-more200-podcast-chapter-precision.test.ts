@@ -3,14 +3,15 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createLabelService, type LabelExportResult } from '../src/common/editor/controller/edit/internal/label-service.ts';
-import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { createSoundscaperProjectRuntimeSelection } from '../src/soundscaper/editor-project-runtime-selection.ts';
 import { isRecordValue as isRecord } from '../src/common/foundation/non-array-object.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 for (const sampleRate of [44_100, 48_000, 96_000]) test(`Podcast chapter delivery retains sample positions at ${sampleRate} Hz`, async () => {
 	const runtime = createSoundscaperProjectRuntimeSelection();
 	let project = runtime.createProject({ id: `chapter-precision-${sampleRate}`, sampleRate });
-	const lifetime = new EditorControllerLifetime(); lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const projectGeneration = new EditorProjectGeneration(); projectGeneration.activate(project.id);
 	const state = { importing: false, selectedTrackId: null as string | null };
 	const saved: LabelExportResult[] = []; let ordinal = 0;

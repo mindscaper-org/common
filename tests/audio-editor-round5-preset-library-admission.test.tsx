@@ -10,7 +10,7 @@ import { applyFramescaperOwnedVisualCommandVisual, snapshotFramescaperOwnedVisua
 import { applyFramescaperOwnedFinishingCommandFinishing, snapshotFramescaperOwnedFinishingCommandFinishing } from '../src/framescaper/editor-project-finishing-finishing-command.ts';
 import { fingerprintNativeMediaPlan } from '../src/common/editor/native-media-plan-canonical-form.ts';
 import type { AudioEditorProjectStore } from '../src/common/editor/storage.js';
-import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 import { isObjectValue } from '../src/common/foundation/object-value.ts';
 
@@ -110,8 +110,7 @@ function effectivelyDisabled(control: ReactTestElement) {
 async function mountPresets(options: Readonly<{
 	kind: 'visual' | 'finishing'; selected: boolean; clipKind?: 'generator' | 'audio'; readOnly?: boolean; editingBlocked?: boolean; locked?: boolean;
 }>) {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as HTMLElement);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
 	const restoreReact = captureTestProperty(globalThis, 'React');

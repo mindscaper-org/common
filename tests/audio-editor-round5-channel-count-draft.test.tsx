@@ -5,12 +5,11 @@ import test from 'node:test';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import ExportChannelMappingDialog from '../src/common/editor/ui/inspector/ExportChannelMappingDialog.tsx';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('the production channel grid retains a cleared count draft and hidden routing columns', async () => {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as HTMLElement);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const restoreActEnvironment = enableReactActEnvironment();
 	let committed = '';
 	try {

@@ -5,13 +5,13 @@ import test from 'node:test';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import MetadataEditorTabs from '../src/common/editor/ui/MetadataEditorTabs.tsx';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 for (const modified of [true, false]) {
 	test(`metadata tab navigation ${modified ? 'preserves command chords' : 'keeps its plain arrow and endpoint contract'}`, async () => {
-		const dom = installReactTestDom();
-		const root = createRoot(dom.container as unknown as HTMLElement);
+		const { dom, root } = createReactTestRoot(createRoot);
 		const priorStyle = Object.getOwnPropertyDescriptor(window, 'getComputedStyle');
 		Object.defineProperty(window, 'getComputedStyle', { configurable: true, value: () => ({ direction: 'ltr' }) });
 		const restoreActEnvironment = enableReactActEnvironment();
@@ -33,8 +33,7 @@ for (const modified of [true, false]) {
 			if (!modified) assert.equal(document.activeElement, tab);
 		} finally {
 			await act(async () => { root.unmount(); });
-			if (priorStyle) Object.defineProperty(window, 'getComputedStyle', priorStyle);
-			else Reflect.deleteProperty(window, 'getComputedStyle');
+			restoreTestProperty(window, 'getComputedStyle', priorStyle);
 			dom.restore(); restoreActEnvironment();
 		}
 	});

@@ -5,12 +5,11 @@ import test from 'node:test';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { RulerFlyout } from '@soundscaper/design-system/RulerFlyout';
-import { installReactTestDom, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const key of ['Escape', 'Enter']) test(`the frequency flyout retains native composing ${key}`, async () => {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as HTMLElement);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const restoreActEnvironment = enableReactActEnvironment();
 	const owner = dom.container.ownerDocument as unknown as Document;
 	const listeners = new Set<EventListenerOrEventListenerObject>();

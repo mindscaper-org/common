@@ -18,7 +18,7 @@ import type {
 	TakeCyclePublicationHistory,
 } from '../src/common/editor/controller/recording/internal/take-cycle/take-cycle-current-project-publication-service.ts';
 import { createTakeCycleRecordingAppSession } from '../src/common/editor/controller/recording/internal/take-cycle/take-cycle-recording-app-session.ts';
-import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import type {
 	RecordingControllerFactoryOptions,
 	RecordingRoute,
@@ -33,6 +33,7 @@ import { createAudioEditorProjectV17, type AudioEditorProjectV17 } from '../src/
 import { serializeScapeProjectDocument } from '../src/common/editor/scape-project-document.ts';
 import { createAudioEditorSessionController } from '../src/common/editor/session.js';
 import { createProjectStore } from '../src/common/editor/storage.js';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 type SettlementProject = AudioEditorProjectV17 & TakeCycleRoutedCaptureProject & {
 	readonly clips: readonly Readonly<{ readonly id: string }>[];
@@ -202,8 +203,7 @@ test('selection clear settles through the production current-project cycle path 
 		assert.equal((durableBeforeCycle.selection as RecordingSelection).endFrame, 108,
 			'the selection-only edit is not durable until cycle preflight');
 
-		const lifetime = new EditorControllerLifetime();
-		lifetime.markReady();
+		const lifetime = createReadyEditorControllerLifetime();
 		const projectGeneration = new EditorProjectGeneration();
 		projectGeneration.activate(PROJECT_ID);
 		const captures: Capture[] = [];

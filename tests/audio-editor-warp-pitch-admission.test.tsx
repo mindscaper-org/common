@@ -6,7 +6,7 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import ClipPropertiesPanel from '../src/common/editor/ui/inspector/ClipPropertiesPanel.tsx';
 import { createClipPropertyService } from '../src/common/editor/controller/clip-video/internal/clip/clip-property-service.ts';
-import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { projectForRuntimeConsumers } from '../src/common/editor/project-current-runtime.ts';
@@ -16,6 +16,7 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 const reason = 'Independent pitch editing is unavailable while an audio warp map controls playback.';
 
@@ -123,7 +124,7 @@ function projectFixture(options: { warped?: boolean; linked?: boolean; pitchCent
 
 function harness(initial: ReturnType<typeof projectFixture>) {
 	let project = initial;
-	const lifetime = new EditorControllerLifetime(); lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const generation = new EditorProjectGeneration(); generation.activate(project.id);
 	const commits: AudioEditorCommand[] = [];
 	const service = createClipPropertyService({ lifetime, copy: ENGLISH_COPY, sourceBuffers: new Map(),

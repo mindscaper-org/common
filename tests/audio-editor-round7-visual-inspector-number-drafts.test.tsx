@@ -8,7 +8,7 @@ import { createRoot } from 'react-dom/client';
 import FramescaperVisualInspectorDialog from '../src/common/editor/ui/dialogs/FramescaperVisualInspectorDialog.tsx';
 import { normalizeVideoGeneratorClipV1, normalizeVideoGeneratorSourceV1,
 	type VideoGeneratorDocumentV1 } from '../src/common/editor/video-visual-model-v24.ts';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
@@ -30,8 +30,7 @@ const cases: readonly { generator: VideoGeneratorDocumentV1; selector: string;
 
 for (const fixture of cases) {
 	test(`Visual Inspector ${fixture.field} retains a native numeric draft until Apply`, async () => {
-		const dom = installReactTestDom();
-		const root = createRoot(dom.container as unknown as Element);
+		const { dom, root } = createReactTestRoot(createRoot);
 		const actEnvironment = captureReactActEnvironment();
 		const restoreReact = captureTestProperty(globalThis, 'React');
 		actEnvironment.enable();

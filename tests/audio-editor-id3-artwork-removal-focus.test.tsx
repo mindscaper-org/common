@@ -6,7 +6,7 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import Id3MetadataFields from '../src/common/editor/ui/Id3MetadataFields.tsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
@@ -14,8 +14,7 @@ import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 const image = 'iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mP8/x8AAusB9Wl6hxoAAAAASUVORK5CYII=';
 
 for (const scenario of ['final', 'survivor', 'later-focus'] as const) test(`ID3 artwork removal retains ${scenario} focus ownership`, async () => {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as HTMLElement);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	const restoreActEnvironment = enableReactActEnvironment();
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });

@@ -8,6 +8,7 @@ import { createCurrentAudioEditorProject } from '../src/common/editor/project-cu
 import { createVideoClip, createVideoSource, createVideoTrack } from '../src/common/editor/project-media-factory.ts';
 import { createProjectStore } from '../src/common/editor/storage.js';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 const LOCATOR_ID = 'locator_cross_tab_00000001';
 const LOCATOR_REVISION = 'snapshot_cross_tab_00000001';
@@ -146,8 +147,7 @@ test('durable locator release fails closed without browser locks', async () => {
 			},
 		});
 	} finally {
-		if (original) Object.defineProperty(navigator, 'locks', original);
-		else Reflect.deleteProperty(navigator, 'locks');
+		restoreTestProperty(navigator, 'locks', original);
 	}
 	try {
 		await store.ready();

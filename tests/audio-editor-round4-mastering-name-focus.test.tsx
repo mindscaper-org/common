@@ -9,7 +9,7 @@ import SoundscaperMasteringSequenceDialog from '../src/common/editor/ui/dialogs/
 import { SOUNDSCAPER_MASTERING_SEQUENCE_COPY } from '../src/common/editor/ui/soundscaper-mastering-sequence-copy.ts';
 import type { DocumentMasteringSequenceSnapshot } from '../src/common/editor/controller/document/document-mastering-sequence-snapshot.ts';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 function sequence(id: string, name: string): DocumentMasteringSequenceSnapshot {
@@ -17,8 +17,7 @@ function sequence(id: string, name: string): DocumentMasteringSequenceSnapshot {
 }
 
 test('mastering name publication and Undo update the focused field without replacing it', async () => {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as HTMLElement);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const restoreActEnvironment = enableReactActEnvironment();
 	const render = async (sequences: readonly DocumentMasteringSequenceSnapshot[]) => {
 		await act(async () => { root.render(<SoundscaperMasteringSequenceEditor
@@ -50,8 +49,7 @@ test('mastering name publication and Undo update the focused field without repla
 });
 
 test('the mastering transaction restores a surviving field after its temporary disabled state', async () => {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as HTMLElement);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const restoreActEnvironment = enableReactActEnvironment();
 	let finish: () => void = () => { throw new Error('The mastering operation has not started.'); };
 	const operation = new Promise<void>(resolve => { finish = resolve; });

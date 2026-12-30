@@ -7,7 +7,7 @@ import { createCurrentAudioEditorProject, validateCurrentAudioEditorProject } fr
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { projectForRuntimeConsumers } from '../src/common/editor/project-current-runtime.ts';
 import { createClipPropertyService } from '../src/common/editor/controller/clip-video/internal/clip/clip-property-service.ts';
-import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { clipNeedsTimePitchRender } from '../src/common/editor/clip-time-pitch-cache-plan.js';
 import { buildClipSchedulePlans } from '../src/common/editor/engine/clip-schedule-plan.ts';
 import type { EngineChunkSource, EngineProject } from '../src/common/editor/engine/types.ts';
@@ -16,6 +16,7 @@ import { normalizeAudioWarpMap } from '../src/common/editor/audio-warp-domain.ts
 import type { HoldTempoMap } from '../src/common/editor/timeline-time.ts';
 import { scheduleProjectClips } from '../src/common/editor/engine/clip-scheduler.ts';
 import { MockAudioContext } from './helpers/mock-audio-context.js';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 test('linked pitch edits share playback rate while preserving the independent pitch for unlink', () => {
 	const harness = createHarness();
@@ -122,8 +123,7 @@ function createHarness(clipChanges: Readonly<Record<string, unknown>> = {}, temp
 			durationFrames: 96_000, pitchCents: 300, gain: 0.5, fadeInFrames: 100, ...clipChanges })],
 		tracks: [createAudioTrack({ id: 'track', clipIds: ['clip'] })],
 	});
-	const lifetime = new EditorControllerLifetime();
-	lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const generation = new EditorProjectGeneration();
 	generation.activate(project.id);
 	const service = createClipPropertyService({

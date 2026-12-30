@@ -4,12 +4,13 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createAnalysisComposition, type AnalysisCompositionState } from '../src/common/editor/controller/analysis/analysis-composition.ts';
 import { createResolvedCommandProjectReader } from '../src/common/editor/controller/composition/controller-project-queries.ts';
-import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { createEditorTaskProgressCoordinator } from '../src/common/editor/controller/shared/task-progress.ts';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { projectForCommandConsumers } from '../src/common/editor/project-current-runtime.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 for (const owned of [true, false]) test(`${owned ? 'owned' : 'generic'} analysis fingerprint preserves same-revision document branch identity`, async () => {
 	const options = { id: 'analysis-work',
@@ -20,7 +21,7 @@ for (const owned of [true, false]) test(`${owned ? 'owned' : 'generic'} analysis
 	};
 	let project = createSoundscaperProject(options);
 	const readCommand = createResolvedCommandProjectReader(() => project, projectForCommandConsumers, { immutableGenerations: true });
-	const lifetime = new EditorControllerLifetime(); lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const generation = new EditorProjectGeneration(); generation.activate(project.id);
 	const state: AnalysisCompositionState = { selectedTrackId: 't0', analysisProcessing: false, lastAnalysisRequest: null,
 		contrastSelections: { foreground: null, background: null } };

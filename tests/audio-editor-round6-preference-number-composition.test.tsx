@@ -9,14 +9,13 @@ import RecordingOffsetInput from '../src/common/editor/ui/dialogs/RecordingOffse
 import WaveformPreferencesPage from '../src/common/editor/ui/dialogs/WaveformPreferencesPage.tsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { DEFAULT_WAVEFORM_VISUALIZATION_PREFERENCES } from '../src/common/editor/waveform-visualization-preferences.ts';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const owner of ['preference', 'offset', 'waveform'] as const) {
 	for (const key of ['Enter', 'Escape']) {
 		test(`numeric ${owner} Preferences release composing ${key} without publishing or discarding their draft`, async () => {
-			const dom = installReactTestDom();
-			const root = createRoot(dom.container as unknown as HTMLElement);
+			const { dom, root } = createReactTestRoot(createRoot);
 			const restoreActEnvironment = enableReactActEnvironment();
 			const writes: unknown[] = [];
 			const draft = owner === 'waveform' ? '300' : '120';

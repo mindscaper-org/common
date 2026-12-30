@@ -11,14 +11,13 @@ import type { FramescaperOpenFxInteractRequestV1 } from '../src/common/editor/na
 import type { FramescaperOpenFxInteractInstanceNativeMedia } from '../src/framescaper/editor-native-openfx-action.ts';
 import type { FramescaperNativeServicesBridge } from '../src/common/editor/ui/framescaper-native-services-bridge.ts';
 import { resolveFramescaperNativeServicesCopy } from '../src/common/editor/ui/framescaper-native-services-copy.ts';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 import { deferred } from './helpers/async-test-control.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const motions of [0, 300]) for (const heldModifiers of [false, true]) test(`a normal OpenFX drag with ${motions} moves saves after releases${heldModifiers ? ' with held modifiers' : ''}`, async () => {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as Element);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const restoreActEnvironment = enableReactActEnvironment();
 	const instance = authoredInstance();
 	const requests: FramescaperOpenFxInteractRequestV1[] = [];
@@ -115,8 +114,7 @@ test('one busy OpenFX Interact draw collapses queued draft replays without chang
 });
 
 async function mountInteract(waitForRequest: (request: FramescaperOpenFxInteractRequestV1) => Promise<void>) {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as Element);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const restoreActEnvironment = enableReactActEnvironment();
 	const copy = resolveFramescaperNativeServicesCopy();
 	const instance = authoredInstance();

@@ -5,7 +5,6 @@ import test from 'node:test';
 
 import { applyEditorCommand } from '../src/common/editor/commands.js';
 import { createDocumentTrackFolderSnapshot } from '../src/common/editor/controller/document/document-track-folder-snapshot.ts';
-import { EditorControllerLifetime } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { createTrackFolderService } from '../src/common/editor/controller/document/internal/track-folder-service.ts';
 import {
 	createAudioTrack,
@@ -16,6 +15,7 @@ import {
 	type AudioEditorProjectCurrent,
 } from '../src/common/editor/project-current.ts';
 import { PROJECT_SCHEMA_VERSION } from '../src/common/editor/project-schema-version.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 const NOW = '2026-08-10T16:00:00.000Z';
 
@@ -41,8 +41,7 @@ function folderedProject(): AudioEditorProjectCurrent {
 }
 
 function createFixture(initial = folderedProject()) {
-	const lifetime = new EditorControllerLifetime();
-	lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	let project = initial;
 	let published = 0;
 	let identity = 0;

@@ -7,11 +7,10 @@ import { createRoot } from 'react-dom/client';
 import { TrackControls } from '../src/common/editor/ui/timeline/TrackControls.jsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import type { ParameterAddress } from '../src/common/editor/parameter-address.ts';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 
 for (const parameter of ['gain', 'pan'] as const) test(`track header ${parameter} previews one static gesture and publishes only its release`, async () => {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as Element);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previous = { react: globals.React, act: globals.IS_REACT_ACT_ENVIRONMENT };
 	globals.React = React; globals.IS_REACT_ACT_ENVIRONMENT = true;

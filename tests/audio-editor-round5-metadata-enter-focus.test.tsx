@@ -8,7 +8,7 @@ import BextMetadataFields from '../src/common/editor/ui/BextMetadataFields.tsx';
 import AdmMetadataFields from '../src/common/editor/ui/AdmMetadataFields.tsx';
 import { createBextMetadataEditorValue } from '../src/common/editor/ui/bext-metadata-editor-model.ts';
 import { addAdmEditorObject, createDefaultAdmMetadata, listAdmEditorSourceChannels } from '../src/common/editor/ui/adm-metadata-editor-model.ts';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const project = {
@@ -18,8 +18,7 @@ const project = {
 };
 
 test('only an explicit export Time Reference confirmation commits the displayed default zero', async () => {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as HTMLElement);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const restoreActEnvironment = enableReactActEnvironment();
 	const commits: Array<Readonly<{ field: string; clock: string }>> = [];
 	const value = createBextMetadataEditorValue(project);
@@ -50,8 +49,7 @@ test('only an explicit export Time Reference confirmation commits the displayed 
 });
 
 for (const kind of ['bext', 'adm-text', 'adm-number'] as const) test(`metadata Enter commits once and retains field focus: ${kind}`, async () => {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as HTMLElement);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const restoreActEnvironment = enableReactActEnvironment();
 	const commits: unknown[] = [];
 	const firstSource = listAdmEditorSourceChannels(project)[0]; assert.ok(firstSource);

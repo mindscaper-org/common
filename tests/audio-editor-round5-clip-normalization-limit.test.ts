@@ -5,9 +5,10 @@ import test from 'node:test';
 import { createClipPropertyService, type ClipPropertyServiceDependencies } from '../src/common/editor/controller/clip-video/internal/clip/clip-property-service.ts';
 import type { ClipTransformProject } from '../src/common/editor/controller/clip-video/internal/clip/clip-domain-types.ts';
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
-import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { createAudioClip, createAudioSource } from '../src/common/editor/project-media-factory.ts';
 import { localizedErrorMessage } from '../src/common/i18n/presentation-message.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 for (const action of ['normalize-peak', 'normalize-lufs'] as const) {
 	test(`${action} rejects an unattainable gain without publishing a substituted value`, async context => {
@@ -33,8 +34,7 @@ for (const action of ['normalize-peak', 'normalize-lufs'] as const) {
 }
 
 function createFixture(context: test.TestContext, peakAmplitude: number, integratedLufs: number) {
-	const lifetime = new EditorControllerLifetime();
-	lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	context.after(() => { lifetime.beginDisposal(); lifetime.finishDisposal(); });
 	const generation = new EditorProjectGeneration();
 	generation.activate('project');

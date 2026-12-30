@@ -6,14 +6,13 @@ import React, { act, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { GeneratorRadioGroup } from '../src/common/editor/ui/dialogs/GeneratorDialogFields.jsx';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const ownership of ['ctrlKey', 'altKey', 'metaKey', 'defaultPrevented'] as const) {
 	test(`Chirp radio navigation respects ${ownership} ownership`, async () => {
-		const dom = installReactTestDom();
-		const root = createRoot(dom.container as unknown as Element);
+		const { dom, root } = createReactTestRoot(createRoot);
 		const restoreReact = captureTestProperty(globalThis, 'React');
 		Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 		const restoreActEnvironment = enableReactActEnvironment();

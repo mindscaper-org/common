@@ -3,12 +3,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createClipboardEditService, type ClipboardEditProject } from '../src/common/editor/controller/edit/internal/clipboard-edit-service.ts';
-import { EditorControllerLifetime } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { mergeLabeledAudioRegions } from '../src/common/editor/labeled-audio-regions.ts';
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { createSoundscaperProjectHistory, executeSoundscaperProjectCommand,
 	undoSoundscaperProjectCommand, redoSoundscaperProjectCommand } from '../src/soundscaper/editor-project-history.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 for (const touching of [false, true]) test(`detach silence under ${touching ? 'two touching labels' : 'one label'} remains atomic`, async context => {
 	const source = createAudioSource({ id: 'source', storageKey: 'source', sampleRate: 48_000,
@@ -18,7 +18,7 @@ for (const touching of [false, true]) test(`detach silence under ${touching ? 't
 	const original = createSoundscaperProject({ id: 'touching-labels', sampleRate: 48_000,
 		sources: [source], clips: [clip], tracks: [createAudioTrack({ id: 'track', clipIds: [clip.id] })] });
 	let history = createSoundscaperProjectHistory(original);
-	const lifetime = new EditorControllerLifetime(); lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	context.after(() => { lifetime.beginDisposal(); lifetime.finishDisposal(); });
 	const pcm = new Float32Array(48_000).fill(0.3); pcm.fill(0, 9_600, 28_800);
 	let nextId = 0;

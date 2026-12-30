@@ -8,7 +8,7 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { MUSICAL_TIMELINE_COPY_BY_LOCALE } from '../src/common/i18n/musical-timeline-copy.js';
 import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
-import { captureTestProperty } from './helpers/test-property-override.ts';
+import { restoreTestProperty, captureTestProperty } from './helpers/test-property-override.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
@@ -88,8 +88,7 @@ async function withToolbar(body: (harness: Harness) => Promise<void>, blocked = 
 		await act(async () => root.unmount());
 		restoreActEnvironment();
 		restoreReact();
-		if (previousReset) Object.defineProperty(elementPrototype, 'reset', previousReset);
-		else Reflect.deleteProperty(elementPrototype, 'reset');
+		restoreTestProperty(elementPrototype, 'reset', previousReset);
 		restoreFormData();
 		dom.restore();
 	}

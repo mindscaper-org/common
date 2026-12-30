@@ -8,10 +8,11 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { applySoundscaperProjectCommand } from '../src/soundscaper/editor-project-commands.ts';
 import { projectForRuntimeConsumers } from '../src/common/editor/project-current-runtime.ts';
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
-import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
 import { createEffect } from '../src/common/editor/effects.js';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 for (const [name, changes] of [
 	['gain', { gain: 0.5 }],
@@ -54,7 +55,7 @@ for (const [name, command] of [
 });
 
 function createFixture(context: test.TestContext, initial: Readonly<Record<string, unknown>> = {}) {
-	const lifetime = new EditorControllerLifetime(); lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	context.after(() => { lifetime.beginDisposal(); lifetime.finishDisposal(); });
 	const generation = new EditorProjectGeneration(); generation.activate('project');
 	let persisted = createSoundscaperProject({ id: 'project', now: '2026-10-08T04:00:00.000Z', sampleRate: 48_000,

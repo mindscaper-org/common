@@ -7,14 +7,13 @@ import { createRoot } from 'react-dom/client';
 import WorkspacePreferencesDialog from '../src/common/editor/ui/dialogs/WorkspacePreferencesDialog.jsx';
 import { createAudioEditorPreferencesV1, createCustomAudioEditorWorkspace } from '../src/common/editor/preferences.js';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const moved of [false, true]) test(`workspace creation completion respects later focus=${moved}`, async () => {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as HTMLElement);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	actEnvironment.enable();

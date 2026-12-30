@@ -1,10 +1,11 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import assert from 'node:assert/strict';
 import { createEffectSelectionService } from '../../src/common/editor/controller/effects/effect-selection-service.ts';
-import { EditorControllerLifetime, EditorProjectGeneration } from '../../src/common/editor/controller/shared/lifecycle.ts';
+import { EditorProjectGeneration } from '../../src/common/editor/controller/shared/lifecycle.ts';
 import { createAudioEditorProjectV17 } from '../../src/common/editor/project-v17.ts';
 import { createAudioClip, createAudioSource, createAudioTrack } from '../../src/common/editor/project-media-factory.ts';
 import { audacitySelectionChannelCount } from '../../src/common/editor/audacity-selection.js';
+import { createReadyEditorControllerLifetime } from './editor-controller-lifetime-fixture.ts';
 
 export function silentSelectedLaneFixture() {
 	const rate = 8000;
@@ -18,7 +19,7 @@ export function silentSelectedLaneFixture() {
 	const project = { ...authored, tracks: authored.tracks.map(track => ({ ...track })), clips: authored.clips.map(clip => {
 		assert.ok(clip.kind === 'audio'); return { ...clip, timelineStartFrame: Number(clip.timelineStartFrame), durationFrames: Number(clip.durationFrames) };
 	}) };
-	const lifetime = new EditorControllerLifetime(); lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const generation = new EditorProjectGeneration(); generation.activate(project.id);
 	const state = { selectedTrackId: 'first', selectedClipId: null, audacityEffectType: 'multi-tap-delay', audacityEffectProcessing: false,
 		audacityEffectTouchedParams: new Map<string, Set<string>>(), audacityPreviewGeneration: 0 };

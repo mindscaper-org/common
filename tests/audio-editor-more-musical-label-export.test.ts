@@ -3,12 +3,13 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createLabelService } from '../src/common/editor/controller/edit/internal/label-service.ts';
-import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { parseAudioEditorLabels } from '../src/common/editor/label-io.js';
 import { exportScapeProject } from '../src/common/editor/scape-project.js';
 import { createBaselineAudioEditorProject, importBaselineScapeProject } from './helpers/baseline-scape-runtime.ts';
 import { createMemoryProjectStore } from './helpers/memory-project-store.ts';
 import { isRecordValue as isRecord } from '../src/common/foundation/non-array-object.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 test('MI14: Export Labels resolves musical labels from an opened SCAPE through its tempo changes', async context => {
 	const source = createBaselineAudioEditorProject({
@@ -29,7 +30,7 @@ test('MI14: Export Labels resolves musical labels from an opened SCAPE through i
 	);
 	assert.ok(isRecord(imported) && isRecord(imported.project));
 	const project = createBaselineAudioEditorProject(imported.project);
-	const lifetime = new EditorControllerLifetime(); lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const projectGeneration = new EditorProjectGeneration(); projectGeneration.activate(project.id);
 	const saved: string[] = [];
 	const service = createLabelService({ lifetime, projectGeneration, getProject: () => project,

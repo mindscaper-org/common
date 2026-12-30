@@ -4,8 +4,9 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import { createAudioAnalysisService, type AnalysisDependencies } from '../src/common/editor/controller/analysis/analysis-service.ts';
-import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 for (const cached of [{ result: 'corrupt' }, { result: [] }, { result: true }]) {
 	test(`analysis recomputes an invalid cached result: ${JSON.stringify(cached)}`, async () => {
@@ -107,8 +108,7 @@ test('analysis does not render or publish a cache entry after the project revisi
 });
 
 function createFixture(cached: unknown, frames = 4) {
-	const lifetime = new EditorControllerLifetime();
-	lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const generation = new EditorProjectGeneration();
 	generation.activate('analysis-project');
 	let renders = 0;

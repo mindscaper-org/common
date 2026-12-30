@@ -8,8 +8,8 @@ import {
 	type ClipboardEditProject,
 	type ClipboardEditServiceDependencies,
 } from '../src/common/editor/controller/edit/internal/clipboard-edit-service.ts';
-import { EditorControllerLifetime } from '../src/common/editor/controller/shared/lifecycle.ts';
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 function project(overrides: Partial<ClipboardEditProject> = {}): ClipboardEditProject {
 	return {
@@ -32,8 +32,7 @@ function createSplitFixture(
 	projectValue: ClipboardEditProject,
 	focus: Readonly<{ trackId: string | null; clipId: string | null }>,
 ) {
-	const lifetime = new EditorControllerLifetime();
-	lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const commits: AudioEditorCommand[] = [];
 	const sourceBuffers = new Map();
 	let nextId = 0;

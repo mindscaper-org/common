@@ -5,13 +5,12 @@ import test from 'node:test';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { MixerFader } from '../vendor/audacity-design-system/components/src/MixerFader/MixerFader.tsx';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const modified of [true, false]) {
 	test(`mixer fader ${modified ? 'preserves command chords without changing gain' : 'retains complete plain keyboard gestures'}`, async () => {
-		const dom = installReactTestDom();
-		const root = createRoot(dom.container as unknown as HTMLElement);
+		const { dom, root } = createReactTestRoot(createRoot);
 		const restoreActEnvironment = enableReactActEnvironment();
 		const events: [string, number][] = [];
 		try {

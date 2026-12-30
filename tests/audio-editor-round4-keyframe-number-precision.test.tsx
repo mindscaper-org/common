@@ -7,13 +7,12 @@ import { createRoot } from 'react-dom/client';
 import VideoKeyframeDialog from '../src/common/editor/ui/inspector/VideoKeyframeDialog.tsx';
 import { DEFAULT_VIDEO_CLIP_COMPOSITION } from '../src/common/editor/video-clip-composition.ts';
 import { createVideoEffect } from '../src/common/editor/video-effects.js';
-import { installReactTestDom, type ReactTestElement } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, type ReactTestElement } from './helpers/react-test-dom.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const target of ['scale', 'rotation', 'integer'] as const) {
 	test(`native ${target} keyframe fields admit the target's exact supported numbers`, async () => {
-		const dom = installReactTestDom();
-		const root = createRoot(dom.container as unknown as HTMLElement);
+		const { dom, root } = createReactTestRoot(createRoot);
 		const restoreActEnvironment = enableReactActEnvironment();
 		try {
 			await act(async () => { root.render(<VideoKeyframeDialog productId="framescaper" capability

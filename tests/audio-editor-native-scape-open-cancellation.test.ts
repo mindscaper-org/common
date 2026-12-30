@@ -12,10 +12,10 @@ import type {
 	ScapeImportResult,
 } from '../src/common/editor/controller/document/native-project-types.ts';
 import {
-	EditorControllerLifetime,
 	EditorProjectGeneration,
 } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { deferredResolution } from './helpers/async-test-control.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 interface Deferred<Value> {
 	readonly promise: Promise<Value>;
@@ -40,8 +40,7 @@ function createFixture(
 	importScapeProject: NativeProjectServiceRuntime['importScapeProject'],
 	overrides: Partial<NativeProjectServiceRuntime> = {},
 ) {
-	const lifetime = new EditorControllerLifetime();
-	lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const projectGeneration = new EditorProjectGeneration();
 	let activeProject = project('active-project');
 	projectGeneration.activate(activeProject.id);

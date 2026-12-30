@@ -8,13 +8,14 @@ import {
 	type DeferredEditorExportModule,
 } from '../src/common/editor/controller/export/deferred-export-service.ts';
 
-import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 
 function deferredExportService(available = true) {
 	let loads = 0;
 	const calls: unknown[][] = [];
-	const lifetime = new EditorControllerLifetime(); lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const projectGeneration = new EditorProjectGeneration(); projectGeneration.activate('export');
 	const runtime = { lifetime, projectGeneration, getProject: () => ({ id: 'export' }),
 		options: {}, sourceBuffers: new Map(), taskProgress: null,

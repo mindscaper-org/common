@@ -2,7 +2,6 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createPresentationLocalization } from '../src/common/editor/controller/shared/presentation-localization.ts';
 
-import { EditorControllerLifetime } from '../src/common/editor/controller/shared/lifecycle.ts';
 import {
 	createClipTransformService,
 } from '../src/common/editor/controller/clip-video/internal/clip/clip-transform-service.ts';
@@ -13,6 +12,7 @@ import {
 	brandRuntimeProjectProjection,
 	RUNTIME_CLIP_PROJECTION_VERSION,
 } from '../src/common/editor/runtime-clip-projection.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 test('moving a group to new tracks reserves the whole span whichever clip is grabbed', () => {
 	const harness = createHarness(projectFixture());
@@ -75,8 +75,7 @@ function newTrackDestinations(harness: ReturnType<typeof createHarness>): Array<
 function createHarness(project: ClipTransformProject, copy = {
 	audioClipNotFound: 'Audio clip not found.', track: 'Track', timelineFramesFinite: 'Timeline frames must be finite.',
 }) {
-	const lifetime = new EditorControllerLifetime();
-	lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const commits: Array<{
 		command: AudioEditorCommand;
 		selection?: Readonly<{ selectTrackId?: string | null; selectClipId?: string | null }>;

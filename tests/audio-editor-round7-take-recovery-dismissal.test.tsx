@@ -6,12 +6,11 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import type { TakeCyclePendingOpenRecovery } from '../src/common/editor/controller/recording/take-cycle-capture-orchestrator.ts';
 import TakeCycleRecoveryDialog from '../src/common/editor/ui/dialogs/TakeCycleRecoveryDialog.tsx';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const decision of ['recover', 'discard'] as const) test(`a completed ${decision} cannot close a replacement surface`, async () => {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as Element);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const restoreActEnvironment = enableReactActEnvironment();
 	let complete!: () => void;
 	let delayed = false;

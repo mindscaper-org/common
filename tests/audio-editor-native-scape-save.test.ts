@@ -18,9 +18,9 @@ import type {
 	NativeProjectServiceRuntime,
 } from '../src/common/editor/controller/document/native-project-types.ts';
 import {
-	EditorControllerLifetime,
 	EditorProjectGeneration,
 } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 const project: NativeProjectDocument = {
 	id: 'direct-save', title: 'Direct save', schemaVersion: 6, sources: [], clips: [],
@@ -468,8 +468,7 @@ function directServiceFixture(options: Readonly<{
 	cancelPicker?: boolean;
 }> = {}) {
 	const events: string[] = [];
-	const lifetime = new EditorControllerLifetime();
-	lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const projectGeneration = new EditorProjectGeneration();
 	projectGeneration.activate(project.id);
 	const state = { importing: false, saveState: 'saved', readOnly: false, mobile: false };

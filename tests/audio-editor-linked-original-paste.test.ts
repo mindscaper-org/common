@@ -9,13 +9,13 @@ import type { CurrentAudioEditorMutationCommandV2 as CurrentCommand } from '../s
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
 import { createClipboardEditService, type ClipboardEditProject } from '../src/common/editor/controller/edit/internal/clipboard-edit-service.ts';
 import { commitPasteWithLinkedSourceAliases } from '../src/common/editor/controller/edit/internal/paste-linked-source-aliases.ts';
-import { EditorControllerLifetime } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { createCurrentAudioEditorProject, validateCurrentAudioEditorProject } from '../src/common/editor/project-current.ts';
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { projectForCommand } from '../src/common/editor/project-command-projection.ts';
 import { createAudioEditorSessionClipboard } from '../src/common/editor/session-clipboard-codec.ts';
 import { createProjectStore } from '../src/common/editor/storage.js';
 import { encodeWav } from '../src/common/editor/wav.js';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 const NOW = '2026-09-24T09:00:00.000Z';
 const LOCATOR_ID = 'locator_paste_audio_000001';
@@ -67,8 +67,7 @@ test('a pasted linked audio source survives saving B and deleting A in the real 
 	const session = createAudioEditorSessionClipboard(origin, {
 		startFrame: 0, endFrame: 2, trackIds: ['origin-track'],
 	});
-	const lifetime = new EditorControllerLifetime();
-	lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	let nextId = 0;
 	const clipboard = createClipboardEditService({
 		lifetime,

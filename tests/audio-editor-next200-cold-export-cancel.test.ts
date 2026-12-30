@@ -3,11 +3,12 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { setImmediate as waitForImmediate } from 'node:timers/promises';
 import { createDeferredEditorExportService, type DeferredEditorExportModule } from '../src/common/editor/controller/export/deferred-export-service.ts';
-import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 function fixture() {
-	const lifetime = new EditorControllerLifetime(); lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const projectGeneration = new EditorProjectGeneration(); projectGeneration.activate('same-project');
 	const entries: unknown[][] = [];
 	const { promise: held, resolve: release, reject } = createTestDeferred<DeferredEditorExportModule>();

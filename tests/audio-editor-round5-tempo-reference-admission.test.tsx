@@ -5,7 +5,7 @@ import test from 'node:test';
 import React, { act, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import AudacityRateControls from '../src/common/editor/ui/AudacityRateControls.jsx';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
@@ -15,8 +15,7 @@ for (const [destination, rejected, valid, expectedPercent] of [
 	[240, 100, 160, 50], [60, 150, 100, -40],
 ] as const) {
 	test(`From BPM preserves the chosen ${destination} BPM destination within its supported rate ratio`, async () => {
-		const dom = installReactTestDom();
-		const root = createRoot(dom.container as unknown as Element);
+		const { dom, root } = createReactTestRoot(createRoot);
 		const actEnvironment = captureReactActEnvironment();
 		const restoreReact = captureTestProperty(globalThis, 'React');
 		actEnvironment.enable();

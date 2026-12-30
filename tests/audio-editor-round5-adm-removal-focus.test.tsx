@@ -6,7 +6,7 @@ import React, { act, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import AdmMetadataFields from '../src/common/editor/ui/AdmMetadataFields.tsx';
 import { addAdmEditorObject, createDefaultAdmMetadata, listAdmEditorSourceChannels } from '../src/common/editor/ui/adm-metadata-editor-model.ts';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const project = {
@@ -16,8 +16,7 @@ const project = {
 };
 
 for (const mode of ['next', 'final', 'moved', 'disabled', 'replacement'] as const) test(`mounted ADM object removal preserves its keyboard owner: ${mode}`, async () => {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as HTMLElement);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const restoreActEnvironment = enableReactActEnvironment();
 	const source = listAdmEditorSourceChannels(project)[0]; assert.ok(source);
 	let initial = addAdmEditorObject(createDefaultAdmMetadata(project), source, () => 'first');

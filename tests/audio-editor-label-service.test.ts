@@ -10,12 +10,12 @@ import {
 } from '../src/common/editor/controller/edit/internal/label-service.ts';
 import {
 	EDITOR_PROJECT_TASK_SCOPE,
-	EditorControllerLifetime,
 	EditorProjectGeneration,
 } from '../src/common/editor/controller/shared/lifecycle.ts';
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
 import { remainsPending, deferredResolution } from './helpers/async-test-control.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 interface Deferred<Value> {
 	readonly promise: Promise<Value>;
@@ -48,8 +48,7 @@ function project(id = 'project-a'): LabelProjectDocument {
 }
 
 function createFixture(overrides: Partial<LabelServiceDependencies> = {}) {
-	const lifetime = new EditorControllerLifetime();
-	lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const projectGeneration = new EditorProjectGeneration();
 	let activeProject = project();
 	projectGeneration.activate(activeProject.id);

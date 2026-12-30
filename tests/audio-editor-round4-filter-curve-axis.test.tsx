@@ -6,7 +6,7 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import FilterCurveEqEditor from '../src/common/editor/ui/inspector/FilterCurveEqEditor.tsx';
 import type { FilterCurvePoint } from '../src/common/editor/audacity-effects/filter-curve.ts';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
@@ -46,8 +46,7 @@ function key(key: string, shiftKey = false) {
 
 async function withCurve(points: readonly FilterCurvePoint[], commit: (points: readonly FilterCurvePoint[]) => void,
 	check: (dom: ReturnType<typeof installReactTestDom>) => Promise<void>, sampleRate = 48_000) {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as HTMLElement);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });

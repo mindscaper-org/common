@@ -15,7 +15,6 @@ import {
 	createClipboardEditService,
 	type ClipboardEditProject,
 } from '../src/common/editor/controller/edit/internal/clipboard-edit-service.ts';
-import { EditorControllerLifetime } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { createCurrentAudioEditorProject } from '../src/common/editor/project-current.ts';
 import {
 	createAudioClip,
@@ -23,6 +22,7 @@ import {
 	createAudioTrack,
 } from '../src/common/editor/project-media-factory.ts';
 import { projectForCommand } from '../src/common/editor/project-command-projection.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 const NOW = '2026-09-10T12:00:00.000Z';
 
@@ -146,8 +146,7 @@ test('all-track insert always preserves a fresh clip like Audacity', () => {
 test('the controller paste seam forwards the explicit paste-as-new preference', () => {
 	const document = project();
 	const descriptor = clipboard();
-	const lifetime = new EditorControllerLifetime();
-	lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const service = createClipboardEditService({
 		lifetime,
 		state: { selectedTrackId: 'track', selectedClipId: 'existing', clipboard: descriptor },

@@ -7,7 +7,7 @@ import { createRoot } from 'react-dom/client';
 
 import { ContextMenu } from '../vendor/audacity-design-system/components/src/ContextMenu/ContextMenu.tsx';
 import { ContextMenuItem } from '../vendor/audacity-design-system/components/src/ContextMenuItem/ContextMenuItem.tsx';
-import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const ownership of ['ctrlKey', 'altKey', 'metaKey', 'defaultPrevented'] as const) {
@@ -57,8 +57,7 @@ async function withMenu(
 	nested = false,
 ) {
 	context.mock.timers.enable({ apis: ['setTimeout'] });
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as Element);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const restoreActEnvironment = enableReactActEnvironment();
 	const listeners = new Set<EventListenerOrEventListenerObject>();
 	const owner = dom.container.ownerDocument as unknown as Document;

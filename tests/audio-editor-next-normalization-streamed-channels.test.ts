@@ -6,10 +6,11 @@ import { createClipPropertyService } from '../src/common/editor/controller/clip-
 import type { ClipTransformProject } from '../src/common/editor/controller/clip-video/internal/clip/clip-domain-types.ts';
 import { renderClipNormalizationAudio } from '../src/common/editor/controller/clip-video/internal/clip-normalization-render.ts';
 import type { ClipSourcePreviewResources } from '../src/common/editor/controller/clip-video/internal/clip-source-preview-service.ts';
-import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { AUDIO_EDITOR_PROJECT_CURRENT_SCHEMA_VERSION } from '../src/common/editor/project-schema-version.ts';
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 for (const channels of [1, 6]) test(`nonresident ${channels}channel normalization measures its rendered clip without materializing the original`, async () => {
 	const source = { id: 'source', frameCount: 1_920_000, channelCount: channels, sampleRate: 48_000 };
@@ -19,7 +20,7 @@ for (const channels of [1, 6]) test(`nonresident ${channels}channel normalizatio
 	const project: ClipTransformProject = { id: 'streamed-normalize',
 		schemaVersion: AUDIO_EDITOR_PROJECT_CURRENT_SCHEMA_VERSION, title: 'Streamed normalize', sampleRate: 48_000,
 		clips: [clip], sources: [source], tracks: [{ id: 'track', name: 'Track', type: 'audio', clipIds: [clip.id] }] };
-	const lifetime = new EditorControllerLifetime(); lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const generation = new EditorProjectGeneration(); generation.activate(project.id);
 	let renders = 0, disposals = 0;
 	const commits: AudioEditorCommand[] = [];

@@ -5,13 +5,12 @@ import test from 'node:test';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { Flyout } from '../vendor/audacity-design-system/components/src/Flyout/Flyout.tsx';
-import { installReactTestDom, ReactTestElement } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, ReactTestElement } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('flyout content resizes defer bounds updates outside observer delivery and cancel on close', async context => {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as HTMLElement);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const actEnvironment = captureReactActEnvironment();
 	const restoreResizeObserver = captureTestProperty(globalThis, 'ResizeObserver');
 	actEnvironment.enable();

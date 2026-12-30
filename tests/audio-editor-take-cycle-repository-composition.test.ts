@@ -15,7 +15,7 @@ import {
 	createTakeCycleRecordingRepositoryComposition,
 	type TakeCycleRecordingRepositoryDependencies,
 } from '../src/common/editor/controller/recording/internal/take-cycle/take-cycle-recording-repository-composition.ts';
-import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { createProjectSaveService } from '../src/common/editor/controller/document/project-save-service.ts';
 import type { AudioEditorProjectV17 } from '../src/common/editor/project-v17.ts';
 import { validateAudioEditorProjectV17 } from '../src/common/editor/project-v17-validation.ts';
@@ -27,6 +27,7 @@ import type {
 } from '../src/common/editor/storage/project-repository.ts';
 
 import { FIRST, NOW, SECOND, compositionFixture, createComposition, pcmEvidence, request, sourceDescription } from './helpers/take-cycle-repository-fixture.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 test('repository composition publishes receipt-owned PCM and one real V17 history command', async () => {
 	const fixture = await compositionFixture();
@@ -282,8 +283,7 @@ test('restart recovery replays an exact published lane through project CAS', asy
 	assert.deepEqual((await fixture.projects.load('project-cycle'))?.takeGroups, []);
 	assert.ok(await fixture.sources.getMetadata('media-a'));
 
-	const restartedLifetime = new EditorControllerLifetime();
-	restartedLifetime.markReady();
+	const restartedLifetime = createReadyEditorControllerLifetime();
 	const restartedGeneration = new EditorProjectGeneration();
 	restartedGeneration.activate('project-cycle');
 	const restarted = createTakeCycleRecordingRepositoryComposition({

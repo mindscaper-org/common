@@ -7,6 +7,7 @@ import { gradeUnifiedExactLinearSourceFrame } from '../src/common/editor/unified
 import { prepareManagedSdrGradeStackV1, applyPreparedManagedSdrGradeStackLinearChannelsV1,
 	defaultVideoSourceColorInterpretationV1 } from '../src/common/editor/video-color-management-v27.ts';
 import { parseCubeLutV1, sampleCubeLut } from '../src/common/imaging/cube-lut-v1.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 test('independently prepared preview frames reuse immutable ungraded transfer tables', () => {
 	const interpretation = defaultVideoSourceColorInterpretationV1('video', 'source');
@@ -28,8 +29,7 @@ test('independently prepared preview frames reuse immutable ungraded transfer ta
 		assert.notDeepEqual(first.pixels, canvas.pixels);
 		assert.ok(tableAllocations <= 2, `created ${tableAllocations} transfer tables`);
 	} finally {
-		if (ownFrom) Object.defineProperty(Float32Array, 'from', ownFrom);
-		else Reflect.deleteProperty(Float32Array, 'from');
+		restoreTestProperty(Float32Array, 'from', ownFrom);
 	}
 });
 

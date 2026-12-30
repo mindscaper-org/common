@@ -7,7 +7,7 @@ import React, { act } from 'react';
 import ProjectTabs from '../src/common/editor/ui/workspace/ProjectTabs.jsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
-import { captureTestProperty } from './helpers/test-property-override.ts';
+import { restoreTestProperty, captureTestProperty } from './helpers/test-property-override.ts';
 
 test('the accessible project tablist owns selection tabs while close actions remain reachable outside it', async () => {
 	const mounted = await mountTabs();
@@ -223,8 +223,7 @@ async function mountTabs() {
 			await act(async () => root.unmount());
 			actGlobal.IS_REACT_ACT_ENVIRONMENT = priorAct;
 			restoreReact();
-			if (priorStyle) Object.defineProperty(window, 'getComputedStyle', priorStyle);
-			else Reflect.deleteProperty(window, 'getComputedStyle');
+			restoreTestProperty(window, 'getComputedStyle', priorStyle);
 			dom.restore();
 		},
 	};

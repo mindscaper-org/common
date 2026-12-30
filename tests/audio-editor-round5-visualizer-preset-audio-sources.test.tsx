@@ -8,7 +8,7 @@ import FramescaperVisualInspectorDialog from '../src/common/editor/ui/dialogs/Fr
 import { createFramescaperVisualInspectorModel } from '../src/common/editor/ui/framescaper-visual-inspector-model.ts';
 import { fingerprintNativeMediaPlan } from '../src/common/editor/native-media-plan-canonical-form.ts';
 import { normalizeVideoGeneratorSourceV1, normalizeVideoGeneratorClipV1 } from '../src/common/editor/video-visual-model-v24.ts';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
@@ -46,8 +46,7 @@ test('a Title Inspector includes its sequence audio for a selectable visualizer 
 });
 
 test('the mounted preset draft retains real audio choices before applying its generator change', async () => {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as HTMLElement);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });

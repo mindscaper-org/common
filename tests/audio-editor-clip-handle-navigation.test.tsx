@@ -6,7 +6,7 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { useAudioTrackRowNavigation } from '../src/common/editor/ui/timeline/useAudioTrackRowNavigation.js';
 import type { FrameCanonicalEdgeTrimRequest } from '../src/common/editor/frame-canonical-edge-trim-domain.ts';
-import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, installReactTestDom } from './helpers/react-test-dom.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 type Navigation = ReturnType<typeof useAudioTrackRowNavigation>;
@@ -22,8 +22,7 @@ interface Probe {
 }
 
 async function withNavigation(options: Options, check: (probe: Probe) => void) {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as Element);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const restoreActEnvironment = enableReactActEnvironment();
 	const clip = { id: 'clip', kind: 'audio', sourceId: 'source', timelineStartFrame: 48_000,
 		durationFrames: 96_000, sourceStartFrame: 48_000, sourceDurationFrames: 96_000,

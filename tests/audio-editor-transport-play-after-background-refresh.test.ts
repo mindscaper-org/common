@@ -15,11 +15,11 @@ import {
 import type { ClipTransformProject } from '../src/common/editor/controller/clip-video/internal/clip/clip-domain-types.ts';
 import type { AudioBufferLike } from '../src/common/editor/controller/source/source-audio.ts';
 import {
-	EditorControllerLifetime,
 	EditorProjectGeneration,
 } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { createOwnedStateAccess } from '../src/common/editor/controller/shared/owned-state.ts';
 import { fixtureError } from './helpers/fixture-error.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 test('play starts again after playback ended while a background cache refresh is still rendering', async () => {
 	const harness = createPlaybackHarness({
@@ -108,8 +108,7 @@ function createPlaybackHarness(options: Readonly<{
 		loadCommittedChannels: () => Promise.resolve([new Float32Array(4)]),
 		attachAudioBuffer() {},
 	};
-	const lifetime = new EditorControllerLifetime();
-	lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const generation = new EditorProjectGeneration();
 	generation.activate(project.id);
 	const timePitch = createClipTimePitchCacheService({

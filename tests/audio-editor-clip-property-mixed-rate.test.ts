@@ -7,7 +7,6 @@ import {
 } from '../src/common/editor/controller/clip-video/internal/clip/clip-property-service.ts';
 import type { ClipTransformProject } from '../src/common/editor/controller/clip-video/internal/clip/clip-domain-types.ts';
 import {
-	EditorControllerLifetime,
 	EditorProjectGeneration,
 } from '../src/common/editor/controller/shared/lifecycle.ts';
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
@@ -16,6 +15,7 @@ import {
 	brandRuntimeProjectProjection,
 	RUNTIME_CLIP_PROJECTION_VERSION,
 } from '../src/common/editor/runtime-clip-projection.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 // A 1 s 44.1 kHz source in a 48 kHz project: 44_100 source frames occupy 48_000
 // timeline frames, so an unstretched clip's speed ratio is 1, not 44_100/48_000.
@@ -112,8 +112,7 @@ function createHarness(project: ClipTransformProject): {
 	readonly commits: readonly AudioEditorCommand[];
 	readonly service: ClipPropertyService;
 } {
-	const lifetime = new EditorControllerLifetime();
-	lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const generation = new EditorProjectGeneration();
 	generation.activate(project.id);
 	const commits: AudioEditorCommand[] = [];

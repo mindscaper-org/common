@@ -81,7 +81,7 @@
 		"tests/audio-editor-audio-warp-engine-status.test.ts": 572,
 		"tests/audio-editor-bw64-adm-import.test.ts": 592,
 		"tests/audio-editor-bw64-export.test.ts": 555,
-		"tests/audio-editor-clipboard-edit-service.test.ts": 558,
+		"tests/audio-editor-clipboard-edit-service.test.ts": 557,
 		"tests/audio-editor-controller-effects.test.js": 590,
 		"tests/audio-editor-controller-video.test.js": 585,
 		"tests/audio-editor-controller.test.js": 585,

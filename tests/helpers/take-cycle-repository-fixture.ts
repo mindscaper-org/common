@@ -7,7 +7,7 @@ import {
 	type TakeCyclePublishedProject,
 } from '../../src/common/editor/controller/recording/internal/take-cycle/take-cycle-recording-repository-composition.ts';
 import type { TakeCycleFinalizationRequest } from '../../src/common/editor/controller/recording/take-cycle-recording-service.ts';
-import { EditorControllerLifetime, EditorProjectGeneration } from '../../src/common/editor/controller/shared/lifecycle.ts';
+import { type EditorControllerLifetime, EditorProjectGeneration } from '../../src/common/editor/controller/shared/lifecycle.ts';
 import { createEditorHistory, executeEditorCommand } from '../../src/common/editor/history.js';
 import { createAudioTrack } from '../../src/common/editor/project-media-factory.ts';
 import { createAudioEditorProjectV17, type AudioEditorProjectV17 } from '../../src/common/editor/project-v17.ts';
@@ -19,6 +19,7 @@ import type { SourceRepository } from '../../src/common/editor/storage/source-re
 import { TakeCycleRecoveryEnvelopeRepository } from '../../src/common/editor/storage/take-cycle-recovery-envelope-repository.ts';
 import { packPlanarFloat32 } from '../../src/common/editor/wavpack/pcm.js';
 import { createDigest as createScapeDigest, hex as scapeHex } from '../../src/common/media/bytes.ts';
+import { createReadyEditorControllerLifetime } from './editor-controller-lifetime-fixture.ts';
 
 export const NOW = '2026-08-12T12:00:00.000Z';
 export const FIRST = Object.freeze([Float32Array.from({ length: 4 }, (_, index) => index / 8)]);
@@ -58,8 +59,7 @@ export async function compositionFixture(
 		primarySequenceId: 'main-sequence',
 	});
 	await projects.save(base);
-	const lifetime = new EditorControllerLifetime();
-	lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const generation = new EditorProjectGeneration();
 	generation.activate(base.id);
 	const fixture = {

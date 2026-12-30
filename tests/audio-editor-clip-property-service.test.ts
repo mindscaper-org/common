@@ -8,7 +8,6 @@ import {
 } from '../src/common/editor/controller/clip-video/internal/clip/clip-property-service.ts';
 import type { ClipTransformProject } from '../src/common/editor/controller/clip-video/internal/clip/clip-domain-types.ts';
 import {
-	EditorControllerLifetime,
 	EditorProjectGeneration,
 } from '../src/common/editor/controller/shared/lifecycle.ts';
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
@@ -20,12 +19,12 @@ import {
 } from '../src/common/editor/runtime-clip-projection.ts';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 import { deferredResolution as deferred } from './helpers/async-test-control.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 test('clip normalization loads stored PCM when an imported recording is not buffer-cached', async () => {
 	let analyzed = false;
 	const commits: AudioEditorCommand[] = [];
-	const lifetime = new EditorControllerLifetime();
-	lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const generation = new EditorProjectGeneration();
 	generation.activate('project');
 	const dependencies: ClipPropertyServiceDependencies = {
@@ -326,8 +325,7 @@ function createHarness(
 	let project = initialProject;
 	let analyze = options.analyze ?? (async () => ({ peakAmplitude: 1, integratedLufs: -14 }));
 	let blocked = false;
-	const lifetime = new EditorControllerLifetime();
-	lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const generation = new EditorProjectGeneration();
 	generation.activate(project.id);
 	const commits: Array<{ command: AudioEditorCommand; selection?: Parameters<ClipPropertyServiceDependencies['commit']>[1] }> = [];

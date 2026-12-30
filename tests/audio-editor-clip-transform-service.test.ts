@@ -1,7 +1,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 
-import { EditorControllerLifetime } from '../src/common/editor/controller/shared/lifecycle.ts';
 import {
 	createClipTransformService,
 } from '../src/common/editor/controller/clip-video/internal/clip/clip-transform-service.ts';
@@ -12,6 +11,7 @@ import {
 	brandRuntimeProjectProjection,
 	RUNTIME_CLIP_PROJECTION_VERSION,
 } from '../src/common/editor/runtime-clip-projection.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 test('clip moves preserve selected companions, selection offsets, and one atomic command', () => {
 	const project = projectFixture();
@@ -377,8 +377,7 @@ test('a captured drag participant set survives modifier-click selection changes'
 });
 
 function createHarness(project: ClipTransformProject, snap = (frame: unknown) => Math.round(Number(frame))) {
-	const lifetime = new EditorControllerLifetime();
-	lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const commits: Array<{
 		command: AudioEditorCommand;
 		selection?: Readonly<{ selectTrackId?: string | null; selectClipId?: string | null }>;

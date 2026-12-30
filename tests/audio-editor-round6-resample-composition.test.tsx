@@ -6,14 +6,13 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import ClipResampleDialog from '../src/common/editor/ui/inspector/ClipResampleDialog.jsx';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const key of ['Enter', 'ArrowUp', 'Escape']) {
 	test(`the clip resample form releases native composing ${key} before its application handlers`, async () => {
-		const dom = installReactTestDom();
-		const root = createRoot(dom.container as unknown as HTMLElement);
+		const { dom, root } = createReactTestRoot(createRoot);
 		const actEnvironment = captureReactActEnvironment();
 		const restoreReact = captureTestProperty(globalThis, 'React');
 		actEnvironment.enable();

@@ -2,11 +2,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createAudioAnalysisService, type AnalysisDependencies, type AnalysisState } from '../src/common/editor/controller/analysis/analysis-service.ts';
-import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { createLoudnessMeasurementReport } from '../src/common/editor/loudness-measurement-report.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 function fixture(authoritative = true) {
-	const lifetime = new EditorControllerLifetime(); lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const activation = new EditorProjectGeneration(); activation.activate('mix');
 	const project: ReturnType<AnalysisDependencies['getProject']> = { id: 'mix', revision: 1, clips: [{}], masterChannels: 2 };
 	let currentProject = project, identity = {}, sampleRate = 48_000;

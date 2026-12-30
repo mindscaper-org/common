@@ -13,7 +13,7 @@ import AudioEditorMacroManagerDialog from '../src/common/editor/ui/inspector/Aud
 import PluginEffectPresetHeader from '../src/common/editor/ui/inspector/PluginEffectPresetHeader.tsx';
 import { SelectionEffectsDialog } from '../src/common/editor/ui/inspector/SelectionEffectsDialog.jsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
-import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
 import { controllerSession } from './helpers/soundscaper-controller-session.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 
@@ -130,8 +130,7 @@ async function selectFile(input: ReactTestElement, name: string, content: BlobPa
 }
 
 function mount() {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as Element);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const globals = globalThis as typeof globalThis & { IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const priorAct = globals.IS_REACT_ACT_ENVIRONMENT;
 	const restoreReact = captureTestProperty(globalThis, 'React');

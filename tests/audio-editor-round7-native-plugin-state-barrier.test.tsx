@@ -8,7 +8,7 @@ import { createRoot } from 'react-dom/client';
 import NativePluginParameterControls, { type NativePluginParameterRuntime } from '../src/common/editor/ui/dialogs/NativePluginParameterControls.tsx';
 import { createSoundscaperNativeServicesDialogRuntime, type SoundscaperNativeServicesDialogRuntime } from '../src/common/editor/ui/soundscaper-native-services-dialog-runtime.ts';
 import type { SoundscaperNativeServicesBridge } from '../src/common/editor/ui/soundscaper-native-services-bridge.ts';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 function Host({ parameters, runtime }: Readonly<{
@@ -23,8 +23,7 @@ function Host({ parameters, runtime }: Readonly<{
 }
 
 for (const outcome of ['applied', 'refused'] as const) test(`Store state waits for accepted native parameter positions before disabling and capturing them: ${outcome}`, async () => {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as Element);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const restoreActEnvironment = enableReactActEnvironment();
 	let current = .25;
 	const stored: number[] = [];

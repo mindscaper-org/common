@@ -8,13 +8,12 @@ import VideoEffectRack from '../src/common/editor/ui/inspector/VideoEffectRack.j
 import { createVideoEffect } from '../src/common/editor/video-effects.js';
 import type { VideoEffectLeaf } from '../src/common/editor/project-media-types.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('mounted video ranges retain Escape cancellation until release, then permit a new edit', async () => {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as HTMLElement);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });

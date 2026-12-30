@@ -2,13 +2,14 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createClipPropertyService, type ClipPropertyServiceDependencies } from '../src/common/editor/controller/clip-video/internal/clip/clip-property-service.ts';
-import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { analyzeAudioChannels } from '../src/common/editor/analysis.js';
 import { createAudioClip, createAudioSource } from '../src/common/editor/project-media-factory.ts';
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
 import type { ClipTransformProject } from '../src/common/editor/controller/clip-video/internal/clip/clip-domain-types.ts';
 import { localizedErrorMessage } from '../src/common/i18n/presentation-message.ts';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 for (const [duration, amplitude] of [[.1, .25], [1, 0], [1, .00001]] as const) test(`unmeasurable LUFS at ${duration}s amplitude ${amplitude} refuses without publishing gain`, async context => {
 	const { service, commits } = fixture(context, duration, amplitude);
@@ -29,7 +30,7 @@ for (const [duration, action] of [[1, 'normalize-lufs'], [.1, 'normalize-peak']]
 });
 
 function fixture(context: test.TestContext, duration: number, amplitude: number) {
-	const lifetime = new EditorControllerLifetime(); lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	context.after(() => { lifetime.beginDisposal(); lifetime.finishDisposal(); });
 	const generation = new EditorProjectGeneration(); generation.activate('normalization');
 	const frames = Math.round(duration * 48_000);

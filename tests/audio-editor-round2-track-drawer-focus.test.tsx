@@ -5,7 +5,7 @@ import test from 'node:test';
 import React, { act, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { useTrackHeaderDrawerDismissal } from '../src/common/editor/ui/timeline/useTrackHeaderDrawerDismissal.js';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 
 test('closing compact track headers returns focus after the header controls are hidden', async () => {
 	const platform = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
@@ -13,8 +13,7 @@ test('closing compact track headers returns focus after the header controls are 
 	const previousAct = platform.IS_REACT_ACT_ENVIRONMENT;
 	platform.React = React;
 	platform.IS_REACT_ACT_ENVIRONMENT = true;
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as Element);
+	const { dom, root } = createReactTestRoot(createRoot);
 	function Fixture() {
 		const [isOpen, setOpen] = useState(true);
 		const dismissal = useTrackHeaderDrawerDismissal({

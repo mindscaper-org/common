@@ -6,6 +6,7 @@ import React, { act } from 'react';
 import { useParametricEqSpectrum } from '../src/common/editor/ui/useParametricEqSpectrum.ts';
 import { installReactTestDom, ReactTestElement } from './helpers/react-test-dom.ts';
 import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 async function draw(bin: number, nativeRate: number, width = 800, peakDb = -12): Promise<readonly (readonly [number, number])[]> {
 	const dom = installReactTestDom();
@@ -44,7 +45,7 @@ async function draw(bin: number, nativeRate: number, width = 800, peakDb = -12):
 			[globalThis, 'React', priorReact], [ReactTestElement.prototype, 'getContext', priorContext],
 			[ReactTestElement.prototype, 'getBoundingClientRect', priorRect],
 		] as const) {
-			if (descriptor) Object.defineProperty(target, key, descriptor); else Reflect.deleteProperty(target, key);
+			restoreTestProperty(target, key, descriptor);
 		}
 		dom.restore();
 	}

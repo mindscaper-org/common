@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createAudioWarpControllerComposition } from '../src/common/editor/controller/track-audio/internal/audio-warp/audio-warp-composition.ts';
 import type { AudioWarpAuthoringProject } from '../src/common/editor/controller/track-audio/internal/audio-warp/audio-warp-authoring-service.ts';
-import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { detectPcmTransients } from '../src/common/editor/transient-analysis.ts';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
@@ -12,6 +12,7 @@ import { createSoundscaperProjectHistory, executeSoundscaperProjectCommand,
 	undoSoundscaperProjectCommand, redoSoundscaperProjectCommand } from '../src/soundscaper/editor-project-history.ts';
 import { round7DrumPcm } from './helpers/round7-warp-drums.ts';
 import { normalizeAudioWarpMap } from '../src/common/editor/audio-warp-domain.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 for (const alreadyMapped of [true, false]) test(`one ordinary Quantize is atomic ${alreadyMapped ? 'with' : 'without'} an existing map`, async context => {
 	const source = createAudioSource({ id: 'source', storageKey: 'source', name: 'Drums.wav',
@@ -25,7 +26,7 @@ for (const alreadyMapped of [true, false]) test(`one ordinary Quantize is atomic
 	const original = createSoundscaperProject({ id: 'warp-atomic', sampleRate: 48_000,
 		sources: [source], clips: [clip], tracks: [createAudioTrack({ id: 'track', clipIds: [clip.id] })] });
 	let history = createSoundscaperProjectHistory(original);
-	const lifetime = new EditorControllerLifetime(); lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const generation = new EditorProjectGeneration(); generation.activate(original.id);
 	const service = createAudioWarpControllerComposition({ lifetime,
 		getProject: () => history.present as AudioWarpAuthoringProject,

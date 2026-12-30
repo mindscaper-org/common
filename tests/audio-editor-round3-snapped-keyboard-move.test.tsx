@@ -6,7 +6,7 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { useAudioTrackRowNavigation } from '../src/common/editor/ui/timeline/useAudioTrackRowNavigation.js';
 import { snapAudioEditorFrameWithProject } from '../src/common/editor/snap-grid.js';
-import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { createReactTestRoot } from './helpers/react-test-dom.ts';
 import { keyboardClipMoveFrame } from '../src/common/editor/keyboard-clip-move.ts';
 
 test('snapped keyboard moves respect off-grid direction, rational video lines and the project start', () => {
@@ -21,7 +21,7 @@ test('snapped keyboard moves respect off-grid direction, rational video lines an
 });
 
 for (const enabled of [true, false]) test(`horizontal keyboard moves ${enabled ? 'advance snapped cells' : 'retain the ordinary tenth-second increment'}`, async () => {
-	const dom = installReactTestDom(); const root = createRoot(dom.container as unknown as Element);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previous = { react: globals.React, act: globals.IS_REACT_ACT_ENVIRONMENT };
 	globals.React = React; globals.IS_REACT_ACT_ENVIRONMENT = true;

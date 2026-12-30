@@ -10,7 +10,7 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { createSoundscaperProjectRuntimeSelection } from '../src/soundscaper/editor-project-runtime-selection.ts';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
 import { COPY, createAudioEditorController, createMemoryEngine, createProjectStore } from './helpers/audio-editor-controller-harness.js';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 
 function project(id: string) {
 	return createSoundscaperProject({ id, primarySequenceId: 'main', sequences: [{ id: 'main', trackIds: [] }],
@@ -22,7 +22,7 @@ function project(id: string) {
 
 test('MP45: mastering delivery drafts cannot overwrite a subsequently opened project with matching entry IDs', async context => {
 	type Options = NonNullable<Parameters<typeof createAudioEditorController>[1]>;
-	const dom = installReactTestDom(); const root = createRoot(dom.container as unknown as Element);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previousReact = globals.React, previousAct = globals.IS_REACT_ACT_ENVIRONMENT;
 	globals.React = React; globals.IS_REACT_ACT_ENVIRONMENT = true;

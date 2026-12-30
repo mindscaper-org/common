@@ -4,10 +4,10 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { findClipSilenceRegions } from '../src/common/editor/clip-silence-regions.ts';
 import { createClipboardEditService, type ClipboardEditProject } from '../src/common/editor/controller/edit/internal/clipboard-edit-service.ts';
-import { EditorControllerLifetime } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { createSoundscaperProjectRuntimeSelection } from '../src/soundscaper/editor-project-runtime-selection.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 const NOW = '2026-10-07T00:00:00.000Z';
 
@@ -55,8 +55,7 @@ test('the production edit service detaches mapped material atomically and preser
 		tracks: [createAudioTrack({ id: 'audio', name: 'Recording', clipIds: ['clip'] })] });
 	const runtime = createSoundscaperProjectRuntimeSelection();
 	let history = runtime.createHistory(document);
-	const lifetime = new EditorControllerLifetime();
-	lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	let nextId = 0;
 	const service = createClipboardEditService({ lifetime, state: { selectedTrackId: 'audio', selectedClipId: 'clip', clipboard: null },
 		copy: { noSilencesFound: 'No silences', track: 'Track' },

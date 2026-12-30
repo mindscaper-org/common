@@ -6,11 +6,10 @@ import { createAudioClip, createAudioSource, createAudioTrack } from '../src/com
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { applySoundscaperProjectCommand } from '../src/soundscaper/editor-project-commands.ts';
 import { createClipboardEditService, type ClipboardEditProject } from '../src/common/editor/controller/edit/internal/clipboard-edit-service.ts';
-import { EditorControllerLifetime } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 for (const labeled of [false, true]) test(`detaching ${labeled ? 'labeled' : 'selected'} grouped silence removes only silent segments`, async () => {
-	const lifetime = new EditorControllerLifetime();
-	lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const clips = ['paused', 'companion'].map(id => createAudioClip({ id, sourceId: id,
 		title: id, groupId: 'authored-group', timelineStartFrame: 0,
 		sourceStartFrame: 0, sourceDurationFrames: 48_000, durationFrames: 48_000 }));

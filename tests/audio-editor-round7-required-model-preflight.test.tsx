@@ -11,7 +11,7 @@ import LocalAssistanceDialogSurface from '../src/common/editor/ui/dialogs/LocalA
 import type { LocalModelManagerBridge, LocalModelManagerModel } from
 	'../src/common/editor/ui/local-model-manager-bridge.ts';
 import type { AssistanceGuidedWorkflowId } from '../src/common/editor/assistance/workflow-recipes.ts';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { rawBridgeFixture } from './helpers/local-assistance-fixtures.ts';
 import { localModelManagerStoreFor } from '../src/common/editor/ui/local-model-manager-store.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
@@ -34,8 +34,7 @@ async function mounted(workflowId: AssistanceGuidedWorkflowId,
 		bridge: LocalModelManagerBridge,
 	) => Promise<void>, loseRecognizer = false, lostRecognizerId = PARAKEET.modelId,
 	loseAfterConfiguration = false) {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as Element);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	actEnvironment.enable();

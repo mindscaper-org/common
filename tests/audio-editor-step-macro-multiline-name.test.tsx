@@ -10,7 +10,7 @@ import { normalizeEffectMacroDraft } from '../src/common/editor/effect-macros.js
 import { createEffect } from '../src/common/editor/effects.js';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
@@ -23,8 +23,7 @@ test('the macro palette preserves valid multiline step names and keyed switching
 	const library = createEffectMacroLibraryService({ state, createId: () => 'next', persistSetting: async () => undefined,
 		publishDocumentSnapshot() {}, handleError(cause) { throw cause; } });
 	const project = createSoundscaperProject({ id: 'macro-names' });
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as HTMLElement);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	actEnvironment.enable();

@@ -3,12 +3,12 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { findClipSilenceRegions } from '../src/common/editor/clip-silence-regions.ts';
 import { createClipboardEditService } from '../src/common/editor/controller/edit/internal/clipboard-edit-service.ts';
-import { EditorControllerLifetime } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { projectForRuntimeConsumers } from '../src/common/editor/project-current-runtime.ts';
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { createSoundscaperProject, validateSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { applySoundscaperProjectCommand } from '../src/soundscaper/editor-project-commands.ts';
 import { localizedErrorMessage } from '../src/common/i18n/presentation-message.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 for (const pauses of [127, 128]) test(`all ${pauses} admitted silence regions remain supported`, () => {
 	const fixture = recording(pauses);
@@ -63,7 +63,7 @@ test('an over-limit second clip cannot partially detach an earlier selected clip
 	assert.ok(validateSoundscaperProject(project));
 	const original = project;
 	let commits = 0, serial = 0;
-	const lifetime = new EditorControllerLifetime(); lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const service = createClipboardEditService({ lifetime,
 		state: { selectedTrackId: 'track-0', selectedClipId: null, clipboard: null }, copy: { noSilencesFound: 'No silences', track: 'Track' },
 		session: { setClipboard: descriptor => ({ clipboard: { descriptor, sources: [] } }), clipboardForProject: () => null },

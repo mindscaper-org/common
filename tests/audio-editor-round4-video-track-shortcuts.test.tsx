@@ -9,11 +9,10 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { applyAudacityItemNavigationAction } from '../src/common/editor/audacity-shortcut-actions/item-navigation.ts';
 import type { ControllerProject } from '../src/common/editor/controller/track-audio/track-domain-types.ts';
 import { handleWorkspaceKeyboard } from '../src/common/editor/ui/workspace-shortcuts.ts';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 
 test('picture header lets modified navigation reach the existing contextual track action and retains plain navigation', async () => {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as Element);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
 	const previous = { react: globals.React, act: globals.IS_REACT_ACT_ENVIRONMENT };
 	globals.React = React; globals.IS_REACT_ACT_ENVIRONMENT = true;

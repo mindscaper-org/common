@@ -8,7 +8,7 @@ import SoundscaperMasteringSequenceDialog from '../src/common/editor/ui/dialogs/
 import { SOUNDSCAPER_MASTERING_SEQUENCE_COPY } from '../src/common/editor/ui/soundscaper-mastering-sequence-copy.ts';
 import type { DocumentMasteringSequenceDocumentSnapshot, DocumentMasteringSequenceEntrySnapshot, DocumentMasteringSequenceSnapshot } from '../src/common/editor/controller/document/document-mastering-sequence-snapshot.ts';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 function entry(id: string): DocumentMasteringSequenceEntrySnapshot {
@@ -22,8 +22,7 @@ function sequence(entries: readonly DocumentMasteringSequenceEntrySnapshot[]): D
 
 for (const operation of ['sequence', 'entry', 'last-entry'] as const) {
 	test(`mastering ${operation} deletion hands focus to a surviving authoring control`, async () => {
-		const dom = installReactTestDom();
-		const root = createRoot(dom.container as unknown as HTMLElement);
+		const { dom, root } = createReactTestRoot(createRoot);
 		const restoreActEnvironment = enableReactActEnvironment();
 		let finish: () => void = () => { throw new Error('The operation has not begun.'); };
 		const pending = new Promise<void>(resolve => { finish = resolve; });

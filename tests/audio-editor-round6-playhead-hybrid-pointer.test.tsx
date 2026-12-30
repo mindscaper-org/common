@@ -6,12 +6,11 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { TelemetryPlayhead } from '../src/common/editor/ui/timeline/TimelineOverlayComponents.jsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 for (const pointerType of ['pen', 'mouse']) test(`a primary ${pointerType} cannot replace an active touch playhead scrub`, async () => {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as HTMLElement);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const previous = new Map<string, PropertyDescriptor | undefined>();
 	for (const [key, value] of Object.entries({ React, IS_REACT_ACT_ENVIRONMENT: true,
 		addEventListener: (): void => undefined, removeEventListener: (): void => undefined })) {

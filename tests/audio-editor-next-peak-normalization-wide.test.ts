@@ -5,11 +5,12 @@ import test from 'node:test';
 import { analyzeClipNormalizationChannels } from '../src/common/editor/controller/clip-video/internal/clip-normalization-analysis.ts';
 import { createClipPropertyService } from '../src/common/editor/controller/clip-video/internal/clip/clip-property-service.ts';
 import type { ClipTransformProject } from '../src/common/editor/controller/clip-video/internal/clip/clip-domain-types.ts';
-import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { AUDIO_EDITOR_PROJECT_CURRENT_SCHEMA_VERSION } from '../src/common/editor/project-schema-version.ts';
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
 import { ENGLISH_COPY } from './helpers/audio-editor-multitrack-selection-harness.js';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 for (const count of [1, 16, 32]) test(`peak normalization measures all ${count} channels without requiring a loudness window`, async () => {
 	const channels = createFixtureArray(count, () => new Float32Array(512).fill(.1));
@@ -19,7 +20,7 @@ for (const count of [1, 16, 32]) test(`peak normalization measures all ${count} 
 	const project: ClipTransformProject = { id: `peak-${count}`, schemaVersion: AUDIO_EDITOR_PROJECT_CURRENT_SCHEMA_VERSION,
 		title: 'Peak', sampleRate: 48_000, clips: [clip], tracks: [], sources: [{ id: 'source', channelCount: count, frameCount: 512, sampleRate: 48_000 }] };
 	const generation = new EditorProjectGeneration(); generation.activate(project.id);
-	const lifetime = new EditorControllerLifetime(); lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const commits: AudioEditorCommand[] = [];
 	const service = createClipPropertyService({ lifetime, copy: ENGLISH_COPY,
 		sourceBuffers: new Map([['source', { length: 512, numberOfChannels: count, sampleRate: 48_000, getChannelData: index => channels[index] }]]),

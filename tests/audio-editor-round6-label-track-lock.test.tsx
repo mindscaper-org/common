@@ -7,6 +7,7 @@ import { createRoot } from 'react-dom/client';
 import { AudacityLabelMarker, LabelTrackRow } from '../src/common/editor/ui/timeline/LabelTrackRow.jsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 void test('label row reflects the current host lock without blocking selection', async () => {
 	const dom = fixture();
@@ -80,7 +81,7 @@ function fixture() {
 	return { ...dom, restore() {
 		for (const [object, key, descriptor] of [[globalThis, 'React', oldReact],
 			[globalThis, 'IS_REACT_ACT_ENVIRONMENT', oldAct], [ReactTestElement.prototype, 'select', oldSelect]] as const) {
-			if (descriptor) Object.defineProperty(object, key, descriptor); else Reflect.deleteProperty(object, key);
+			restoreTestProperty(object, key, descriptor);
 		}
 		dom.restore();
 	} };

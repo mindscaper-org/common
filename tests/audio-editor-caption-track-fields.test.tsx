@@ -6,7 +6,7 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 
 import { useCaptionTrackFields } from '../src/common/editor/ui/dialogs/useCaptionTrackFields.ts';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 Reflect.set(globalThis, 'React', React);
@@ -22,8 +22,7 @@ function Fields({ project }: Readonly<{ project: unknown }>) {
 }
 
 test('caption sidecar fields show the selected saved track and preserve a local name through unrelated updates', async () => {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as HTMLElement);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const restoreActEnvironment = enableReactActEnvironment();
 	const tracks = [
 		{ id: 'french', name: 'French dialogue', language: 'fr', sequenceId: 'sequence-fr' },

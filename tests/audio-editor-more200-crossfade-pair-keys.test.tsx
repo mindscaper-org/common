@@ -11,7 +11,7 @@ import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { createClipboardCustody, clipboardDocument, clipboardProject } from './helpers/clipboard-source-custody.ts';
 import { assertPcmChannelsEqual } from './helpers/assert-pcm-samples.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
-import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { createReactTestRoot } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
@@ -28,8 +28,7 @@ test('real Split, history and Scape preserve two distinct colon-bearing crossfad
 	const before = clipboardProject(controller.project);
 	controller.actions.timeline.selectClip('a:b');
 	const historyCount = controller.getSnapshot().history.undoEntries.length;
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as HTMLElement);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	actEnvironment.enable();

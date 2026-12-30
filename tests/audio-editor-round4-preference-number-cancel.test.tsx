@@ -8,7 +8,7 @@ import { createRoot } from 'react-dom/client';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import PreferenceNumberInput from '../src/common/editor/ui/dialogs/PreferenceNumberInput.tsx';
 import WaveformPreferencesPage from '../src/common/editor/ui/dialogs/WaveformPreferencesPage.tsx';
-import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('bounded preference cancellation restores its value and rejects the following stale blur', async () => {
@@ -86,8 +86,7 @@ function keyEvent(key: string) {
 }
 
 async function withMounted(view: React.ReactNode, check: (dom: ReturnType<typeof installReactTestDom>) => Promise<void>) {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as HTMLElement);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const restoreActEnvironment = enableReactActEnvironment();
 	try {
 		await act(async () => { root.render(view); });

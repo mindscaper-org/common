@@ -7,14 +7,13 @@ import { createRoot } from 'react-dom/client';
 import WorkspacePreferencesDialog from '../src/common/editor/ui/dialogs/WorkspacePreferencesDialog.jsx';
 import { createAudioEditorPreferencesV1, createCustomAudioEditorWorkspace, deleteCustomAudioEditorWorkspace } from '../src/common/editor/preferences.js';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 (globalThis as { React: unknown }).React = React;
 
 for (const mode of ['removed', 'moved', 'retained', 'owner'] as const) test(`mounted workspace deletion focus respects ${mode}`, async () => {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as HTMLElement);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const restoreActEnvironment = enableReactActEnvironment();
 	let preferences = createCustomAudioEditorWorkspace(createAudioEditorPreferencesV1({}), { id: 'review', name: 'Keyboard review' });
 	const deleted: string[] = [];

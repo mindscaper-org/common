@@ -7,17 +7,17 @@ import { act, createElement } from 'react';
 import { DesktopMainWindowClose } from '../desktop/main-window-recovery.ts';
 import { createSelectionEffectExecutionService } from '../src/common/editor/controller/effects/internal/effect-execution-service.ts';
 import { createNyquistHostService, type NyquistHostState } from '../src/common/editor/controller/effects/internal/nyquist/nyquist-host-service.ts';
-import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { useDesktopEditorBridge } from '../src/common/editor/ui/workspace/useDesktopEditorBridge.js';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { deferred, waitFor } from './helpers/async-test-control.ts';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 for (const phase of ['worker', 'source staging', 'source cleanup failure'] as const) test(`Stop and Quit settles the owned selection effect during ${phase}`, async () => {
-	const lifetime = new EditorControllerLifetime();
-	lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const project = new EditorProjectGeneration();
 	project.activate('recording');
 	const entered = deferred<void>();

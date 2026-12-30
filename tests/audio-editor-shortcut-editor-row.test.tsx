@@ -13,7 +13,7 @@ import {
 	shortcutFocusTargetAfterRemove,
 } from '../src/common/editor/ui/dialogs/ShortcutEditorRow.tsx';
 import { installReactTestDom, reactProps, type ReactTestDom } from './helpers/react-test-dom.ts';
-import { captureTestProperty } from './helpers/test-property-override.ts';
+import { restoreTestProperty, captureTestProperty } from './helpers/test-property-override.ts';
 import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 const ACTION_ID = 'delete-all-tracks-ripple';
@@ -280,7 +280,6 @@ function renderRow(shortcuts: Readonly<Record<string, readonly string[]>>) {
 	try {
 		return renderToStaticMarkup(shortcutRow(shortcuts));
 	} finally {
-		if (priorReact) Object.defineProperty(runtimeGlobal, 'React', priorReact);
-		else Reflect.deleteProperty(runtimeGlobal, 'React');
+		restoreTestProperty(runtimeGlobal, 'React', priorReact);
 	}
 }

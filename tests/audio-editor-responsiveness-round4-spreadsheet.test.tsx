@@ -83,7 +83,7 @@ test('the production spreadsheet uses direct cell focus and dispatches retained 
 		assert.deepEqual(edits, [['current', 'grid', [{ clipId: 'clip', column: 'name', value: 'Latest' }]]]);
 	} finally {
 		await act(async () => root.unmount());
-		if (priorSelect) Object.defineProperty(inputPrototype, 'select', priorSelect); else Reflect.deleteProperty(inputPrototype, 'select');
+		restoreTestProperty(inputPrototype, 'select', priorSelect);
 		for (const [key, descriptor] of prior) { restoreTestProperty(globalThis, key, descriptor); }
 		dom.restore();
 	}

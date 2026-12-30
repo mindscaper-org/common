@@ -1,5 +1,5 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
-import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 
 import assert from 'node:assert/strict';
 import { readFileSync } from 'node:fs';
@@ -17,6 +17,7 @@ import {
 	type DeferredEditorExportModule,
 } from '../src/common/editor/controller/export/deferred-export-service.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 test('effect implementations load only on invocation and cache their modules and Nyquist client', async () => {
 	const calls = { audacity: 0, selection: 0, pffft: 0, parametricEq: 0, spectral: 0, nyquist: 0 };
@@ -125,7 +126,7 @@ test('spectral admission loads on first spectral execution and caches its module
 });
 
 function exportInvocationPorts() {
-	const lifetime = new EditorControllerLifetime(); lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const projectGeneration = new EditorProjectGeneration(); projectGeneration.activate('export');
 	return { lifetime, projectGeneration, getProject: () => ({ id: 'export' }) };
 }

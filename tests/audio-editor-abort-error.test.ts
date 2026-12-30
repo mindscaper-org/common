@@ -7,6 +7,7 @@ import {
 	createAbortGuard,
 	throwIfAborted,
 } from '../src/common/foundation/abort-error.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 test('shared abort checks preserve AbortSignal cancellation reasons', () => {
 	assert.doesNotThrow(() => throwIfAborted(undefined, 'Unused cancellation message.'));
@@ -53,8 +54,7 @@ test('shared abort checks create platform and Error fallbacks when a real aborte
 		});
 	} finally {
 		Object.defineProperty(globalThis, 'DOMException', exceptionDescriptor);
-		if (reasonDescriptor) Object.defineProperty(signal, 'reason', reasonDescriptor);
-		else Reflect.deleteProperty(signal, 'reason');
+		restoreTestProperty(signal, 'reason', reasonDescriptor);
 	}
 });
 

@@ -8,8 +8,8 @@ import {
 	type ClipboardEditProject,
 	type ClipboardEditServiceDependencies,
 } from '../src/common/editor/controller/edit/internal/clipboard-edit-service.ts';
-import { EditorControllerLifetime } from '../src/common/editor/controller/shared/lifecycle.ts';
 import type { AudioEditorClipboard, AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 function audioClipboard(): AudioEditorClipboard {
 	return {
@@ -43,8 +43,7 @@ function project(overrides: Partial<ClipboardEditProject> = {}): ClipboardEditPr
 }
 
 function createFixture(projectValue = project(), overrides: Partial<ClipboardEditServiceDependencies> = {}) {
-	const lifetime = new EditorControllerLifetime();
-	lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const clipboard = audioClipboard();
 	const state = {
 		selectedTrackId: 'track-a' as string | null,

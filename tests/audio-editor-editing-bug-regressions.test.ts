@@ -11,8 +11,8 @@ import { clipLoopUpdateFields, readClipLoop } from '../src/common/editor/audio-c
 import { findClipSilenceRegions } from '../src/common/editor/clip-silence-regions.ts';
 import { createTransportFixture } from './helpers/audio-editor-transport-fixture.ts';
 import { createClipboardEditService } from '../src/common/editor/controller/edit/internal/clipboard-edit-service.ts';
-import { EditorControllerLifetime } from '../src/common/editor/controller/shared/lifecycle.ts';
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 const original = { id: 'clip', kind: 'audio' as const, sourceId: 'source', timelineStartFrame: 0,
 	sourceStartFrame: 0, sourceDurationFrames: 1_000, durationFrames: 1_000 };
@@ -65,8 +65,7 @@ test('Jump to project end uses content duration instead of the empty timeline wo
 });
 
 test('split at silences reads imported audio when its buffer is streamed instead of cached', async () => {
-	const lifetime = new EditorControllerLifetime();
-	lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const project = { id: 'imported-audio', schemaFamily: 'soundscaper' as const, schemaVersion: 1,
 		sampleRate: 1_000, sources: [{ id: 'source' }], clips: [original],
 		tracks: [{ id: 'track', name: 'Recording', type: 'audio' as const, clipIds: ['clip'] }],

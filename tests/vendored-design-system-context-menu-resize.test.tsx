@@ -5,12 +5,11 @@ import test from 'node:test';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ContextMenu } from '../vendor/audacity-design-system/components/src/ContextMenu/ContextMenu.tsx';
-import { installReactTestDom, ReactTestElement } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, ReactTestElement } from './helpers/react-test-dom.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('an open menu follows viewport bounds and restores its anchor when space returns', async () => {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as HTMLElement);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const restoreActEnvironment = enableReactActEnvironment();
 	const priorRect = Object.getOwnPropertyDescriptor(ReactTestElement.prototype, 'getBoundingClientRect');
 	Object.defineProperty(ReactTestElement.prototype, 'getBoundingClientRect', { configurable: true, value(this: ReactTestElement) {

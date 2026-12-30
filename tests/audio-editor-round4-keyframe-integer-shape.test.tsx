@@ -7,13 +7,12 @@ import { createRoot } from 'react-dom/client';
 import VideoKeyframeDialog from '../src/common/editor/ui/inspector/VideoKeyframeDialog.tsx';
 import { DEFAULT_VIDEO_CLIP_COMPOSITION } from '../src/common/editor/video-clip-composition.ts';
 import { createVideoEffect } from '../src/common/editor/video-effects.js';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const existing of [false, true]) {
 	test(`integer keyframe ${existing ? 'reopening' : 'target selection'} offers and seeds only supported Hold segments`, async () => {
-		const dom = installReactTestDom();
-		const root = createRoot(dom.container as unknown as HTMLElement);
+		const { dom, root } = createReactTestRoot(createRoot);
 		const restoreActEnvironment = enableReactActEnvironment();
 		const commands: unknown[] = [];
 		try {
@@ -49,8 +48,7 @@ for (const existing of [false, true]) {
 }
 
 test('integer interior anchor removal uses the supported Hold bridge', async () => {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as HTMLElement);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const restoreActEnvironment = enableReactActEnvironment();
 	const commands: unknown[] = [];
 	try {

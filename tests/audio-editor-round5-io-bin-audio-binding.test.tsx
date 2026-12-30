@@ -6,6 +6,7 @@ import React, { act } from 'react';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import ProjectBinCard from '../src/common/editor/ui/workspace/ProjectBinCard.jsx';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 test('a camera with engine-owned companion audio never restores the embedded original', async () => {
 	const dom = installReactTestDom();
@@ -57,8 +58,7 @@ test('a camera with engine-owned companion audio never restores the embedded ori
 	} finally {
 		await act(async () => root.unmount());
 		for (const [key, descriptor] of prior) {
-			if (descriptor) Object.defineProperty(prototype, key, descriptor);
-			else Reflect.deleteProperty(prototype, key);
+			restoreTestProperty(prototype, key, descriptor);
 		}
 		globals.React = previousReact; globals.IS_REACT_ACT_ENVIRONMENT = previousAct; dom.restore();
 	}

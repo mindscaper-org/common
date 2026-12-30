@@ -5,11 +5,12 @@ import test from 'node:test';
 import { importWorkspaceRoutedFiles } from '../src/common/editor/ui/workspace/import-workspace-routed-files.ts';
 import { createScapeOpenRequestService } from '../src/common/editor/controller/document/scape-open-request-service.ts';
 import { createLabelService } from '../src/common/editor/controller/edit/internal/label-service.ts';
-import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { createCurrentAudioEditorProject } from '../src/common/editor/project-current.ts';
 import { applyEditorCommand } from '../src/common/editor/commands.js';
 import { isWebFileLimitFailure } from '../src/common/editor/web-file-limit-failure.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 test('an unreadable project leaves later projects in the same file batch available to open', async () => {
 	const attempted: string[] = [];
@@ -97,7 +98,7 @@ for (const destination of ['another tab', 'reopened tab'] as const) {
 
 test('a malformed label file does not discard later healthy files from the same import gesture', async () => {
 	let project = createCurrentAudioEditorProject({ id: 'batch', sampleRate: 48_000 });
-	const lifetime = new EditorControllerLifetime(); lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const projectGeneration = new EditorProjectGeneration(); projectGeneration.activate(project.id);
 	let id = 0;
 	const service = createLabelService({ lifetime, projectGeneration, getProject: () => project,
@@ -181,8 +182,7 @@ test('a held archive failure cannot open the next file or send companion audio t
 	let project = { id: 'outgoing' };
 	generation.activate(project.id);
 	const opened: string[] = [];
-	const lifetime = new EditorControllerLifetime();
-	lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const imported: File[] = [];
 	let rejectRead!: (reason: Error) => void;
 	const reading = new Promise<never>((_resolve, reject) => { rejectRead = reject; });

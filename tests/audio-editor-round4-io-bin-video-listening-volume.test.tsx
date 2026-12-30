@@ -7,6 +7,7 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import ProjectBinCard from '../src/common/editor/ui/workspace/ProjectBinCard.jsx';
 import ProjectBinPanel from '../src/common/editor/ui/workspace/ProjectBinPanel.jsx';
 import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 test('the mounted camera audition inherits listening gain and applies live changes without restarting playback', async () => {
 	const dom = installReactTestDom();
@@ -62,8 +63,7 @@ test('the mounted camera audition inherits listening gain and applies live chang
 	} finally {
 		await act(async () => root.unmount());
 		for (const [key, descriptor] of prior) {
-			if (descriptor) Object.defineProperty(prototype, key, descriptor);
-			else Reflect.deleteProperty(prototype, key);
+			restoreTestProperty(prototype, key, descriptor);
 		}
 		globals.React = previousReact; globals.IS_REACT_ACT_ENVIRONMENT = previousAct; dom.restore();
 	}

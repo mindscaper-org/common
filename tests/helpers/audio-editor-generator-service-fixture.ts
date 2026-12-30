@@ -1,9 +1,10 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { AudioGeneratorProject, AudioGeneratorState, AudioGeneratorServiceDependencies } from '../../src/common/editor/controller/edit/generator-service.ts';
-import { EditorControllerLifetime, EditorProjectGeneration } from '../../src/common/editor/controller/shared/lifecycle.ts';
+import { EditorProjectGeneration } from '../../src/common/editor/controller/shared/lifecycle.ts';
 import type { AudioEditorCommand } from '../../src/common/editor/commands/protocol.ts';
 import type { AudioBufferLike } from '../../src/common/editor/controller/source/source-audio.ts';
+import { createReadyEditorControllerLifetime } from './editor-controller-lifetime-fixture.ts';
 
 export function project(id = 'project-a', selection: AudioGeneratorProject['selection'] = {
 	startFrame: 10,
@@ -27,8 +28,7 @@ export function project(id = 'project-a', selection: AudioGeneratorProject['sele
 }
 
 export function createFixture(overrides: Partial<AudioGeneratorServiceDependencies> = {}) {
-	const lifetime = new EditorControllerLifetime();
-	lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const projectGeneration = new EditorProjectGeneration();
 	let activeProject = project();
 	projectGeneration.activate(activeProject.id);

@@ -8,7 +8,6 @@ import {
 import type { ClipTimePitchCacheEntry } from '../src/common/editor/controller/source/clip-time-pitch-service.ts';
 import type { ClipTransformClip, ClipTransformProject } from '../src/common/editor/controller/clip-video/internal/clip/clip-domain-types.ts';
 import {
-	EditorControllerLifetime,
 	EditorProjectGeneration,
 } from '../src/common/editor/controller/shared/lifecycle.ts';
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
@@ -16,6 +15,7 @@ import type { AudioBufferLike } from '../src/common/editor/controller/source/sou
 import { readClipLoop } from '../src/common/editor/audio-clip-loop.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 import { deferredResolution as deferred } from './helpers/async-test-control.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 test('rendering commits persisted StaffPad output as one source/clip replacement batch', async () => {
 	const harness = createHarness(projectFixture());
@@ -312,8 +312,7 @@ function createHarness(
 ) {
 	let project = initialProject;
 	let blocked = false;
-	const lifetime = new EditorControllerLifetime();
-	lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const generation = new EditorProjectGeneration();
 	generation.activate(project.id);
 	const sourceBuffers = new Map<string, AudioBufferLike>();

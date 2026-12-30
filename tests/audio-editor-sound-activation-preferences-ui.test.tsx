@@ -9,6 +9,7 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import SoundActivationSettings from '../src/common/editor/ui/SoundActivationSettings.tsx';
 import RecordFlyout from '../src/common/editor/ui/toolbar/RecordFlyout.jsx';
 import type { SoundActivationPolicySnapshot } from '../src/common/editor/controller/recording/sound-activation-policy-service.ts';
+import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 test('Soundscaper renders accessible sound activation settings over the public snapshot', () => {
 	const markup = render(false, policy());
@@ -145,7 +146,6 @@ function renderRecordFlyout(
 	try {
 		return renderToStaticMarkup(element);
 	} finally {
-		if (priorReact) Object.defineProperty(runtimeGlobal, 'React', priorReact);
-		else Reflect.deleteProperty(runtimeGlobal, 'React');
+		restoreTestProperty(runtimeGlobal, 'React', priorReact);
 	}
 }

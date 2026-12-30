@@ -6,7 +6,8 @@ import { applyAudioSelectionEffectAsync } from '../src/common/editor/selection-e
 import { createEffectMacroService, type EffectMacroServiceRuntime }
 	from '../src/common/editor/controller/effects/internal/macro/effect-macro-service.ts';
 import type { SelectionEffectResult } from '../src/common/editor/controller/effects/internal/effect-result-service.ts';
-import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 const truncate = { type: 'audacity-truncate-silence', params: {
 	independent: false, minimumSilence: .5, truncateTo: 0,
@@ -62,7 +63,7 @@ function createFixture(options: Readonly<{ stereo?: boolean; offset?: number }> 
 	const targets = tracks.map((track, index) => ({ track, startFrame: index ? options.offset ?? 0 : 0,
 		endFrame: 2000 + (index ? options.offset ?? 0 : 0), durationFrames: 2000,
 		channelCount: input[index].length, hasAudio: true, clipIds: track.clipIds }));
-	const lifetime = new EditorControllerLifetime(); lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const projectGeneration = new EditorProjectGeneration(); projectGeneration.activate(project.id);
 	const batches: Array<readonly SelectionEffectResult[]> = [];
 	const jointRequests: number[] = [];

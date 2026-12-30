@@ -8,7 +8,7 @@ import { createAudioSource, createAudioClip, createAudioTrack } from '../src/com
 import { repairSoundscaperProject } from '../src/soundscaper/editor-project-recovery-repair.ts';
 import ProjectRecoveryDialog from '../src/common/editor/ui/dialogs/ProjectRecoveryDialog.tsx';
 import { PROJECT_RECOVERY_COPY_BY_LOCALE } from '../src/common/i18n/editor-project-recovery-copy.ts';
-import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { createReactTestRoot } from './helpers/react-test-dom.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('real missing-media repairs carry semantic codes and recovery presents localized reasons with optional diagnostics', async () => {
@@ -17,7 +17,7 @@ test('real missing-media repairs carry semantic codes and recovery presents loca
 	const original = createSoundscaperProject({ id: 'damaged', sources: [source], clips: [clip], tracks: [createAudioTrack({ id: 'track', clipIds: [clip.id] })] });
 	const repaired = repairSoundscaperProject(original, new Set());
 	assert.equal(repaired.changes.find(change => change.path === 'sources[0]')?.reasonCode, 'media-unavailable');
-	const dom = installReactTestDom(); const root = createRoot(dom.container as unknown as Element);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const restoreActEnvironment = enableReactActEnvironment();
 	const actions = { list: async () => [{ id: 'damaged', title: 'Authored $&', revision: 0 }],
 		inspect: async () => ({ projectId: 'damaged', title: 'Authored $&', candidates: [{ key: 'current', revision: 0, kind: 'current' as const,

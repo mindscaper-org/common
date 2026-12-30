@@ -5,7 +5,7 @@ import test from 'node:test';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ParametricEqEditor } from '../src/common/editor/ui/ParametricEqEditor.jsx';
-import { installReactTestDom, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 interface Band { readonly id: string; readonly enabled: boolean; readonly type: string;
@@ -95,8 +95,7 @@ function committedValue(params: Params, kind: Kind) {
 }
 
 async function withEditor(kind: Kind, run: (f: Fixture) => Promise<void>) {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as Element);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const saved = new Map<string, PropertyDescriptor | undefined>();
 	for (const [key, value] of Object.entries({ React, IS_REACT_ACT_ENVIRONMENT: true })) {
 		saved.set(key, Object.getOwnPropertyDescriptor(globalThis, key));

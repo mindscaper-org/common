@@ -5,7 +5,7 @@ import { createAudioClip, createAudioSource, createAudioTrack } from '../src/com
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { createClipTimePitchCacheService, type ClipTimePitchPreparationState } from '../src/common/editor/controller/source/clip-time-pitch-service.ts';
 import { createOwnedStateAccess } from '../src/common/editor/controller/shared/owned-state.ts';
-import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { createAudioEditorEngine } from '../src/common/editor/engine.js';
 import { MockAudioBuffer, MockAudioContext } from './helpers/mock-audio-context.js';
 import { processedSpectrogramPreparation } from '../src/common/editor/controller/source/internal/processed-spectrogram-pcm.ts';
@@ -16,6 +16,7 @@ import type { EngineProject } from '../src/common/editor/engine/types.ts';
 import { renderClipNormalizationAudio } from '../src/common/editor/controller/clip-video/internal/clip-normalization-render.ts';
 import { createClipSourcePreviewProject } from '../src/common/editor/controller/clip-video/internal/clip-source-preview-project.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 function document(bpm: number, pitchCents = 1200) {
 	const tempoMap = { mode: 'musical' as const, events: [{ id: 'tempo', beat: { num: 0, den: 1 }, bpm: { num: bpm, den: 1 } }] };
@@ -28,7 +29,7 @@ function document(bpm: number, pitchCents = 1200) {
 }
 
 function cacheService(project: ReturnType<typeof document>) {
-	const lifetime = new EditorControllerLifetime(); lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const generation = new EditorProjectGeneration(); generation.activate(project.id);
 	const state: ClipTimePitchPreparationState = { playbackCacheAbort: null, playbackCacheGeneration: 0, playbackCacheRefreshAbort: null };
 	const unavailable = () => { throw new Error('No PCM acquisition is needed for cache admission.'); };

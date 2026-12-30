@@ -5,7 +5,6 @@ import { findClipSilenceRegions } from '../src/common/editor/clip-silence-region
 import { clipLoopUpdateFields } from '../src/common/editor/audio-clip-loop.ts';
 import { createClipboardEditService } from '../src/common/editor/controller/edit/internal/clipboard-edit-service.ts';
 import { createMacroCommandService } from '../src/common/editor/controller/effects/internal/macro/macro-command-service.ts';
-import { EditorControllerLifetime } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { createMacroCommandStep } from '../src/common/editor/macro-command-steps.ts';
 import { parseAudacityShortcutImport } from '../src/common/editor/audacity-shortcut-import.ts';
 import { projectForRuntimeConsumers } from '../src/common/editor/project-current-runtime.ts';
@@ -13,6 +12,7 @@ import { createAudioClip, createAudioSource, createAudioTrack } from '../src/com
 import { createSoundscaperProject, validateSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { applySoundscaperProjectCommand } from '../src/soundscaper/editor-project-commands.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 for (const level of [.0005, -.0005, .001]) test(`native Disjoin retains nonzero samples at ${level}`, () => {
 	const fixture = recording(level);
@@ -107,7 +107,7 @@ function editFixture(level: number) {
 		return { ...current, sources: current.sources.map(source => ({ ...source })),
 			tracks: current.tracks.map(track => ({ ...track })), clips: current.clips.map(clip => ({ ...clip })) };
 	};
-	const lifetime = new EditorControllerLifetime(); lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const service = createClipboardEditService({ lifetime,
 		state: { selectedTrackId: 'track', selectedClipId: null, clipboard: null }, copy: { noSilencesFound: 'No silences', track: 'Track' },
 		session: { setClipboard: descriptor => ({ clipboard: { descriptor, sources: [] } }), clipboardForProject: () => null },

@@ -8,7 +8,7 @@ import React, { act } from 'react';
 import VideoPreviewPanel from '../src/common/editor/ui/workspace/VideoPreviewPanel.jsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, ReactTestElement } from './helpers/react-test-dom.ts';
-import { captureTestProperty } from './helpers/test-property-override.ts';
+import { restoreTestProperty, captureTestProperty } from './helpers/test-property-override.ts';
 import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 interface CompositorCounters {
@@ -94,8 +94,7 @@ function installCanvasContext(counters: CompositorCounters) {
 		},
 	});
 	return () => {
-		if (prior) Object.defineProperty(prototype, 'getContext', prior);
-		else Reflect.deleteProperty(prototype, 'getContext');
+		restoreTestProperty(prototype, 'getContext', prior);
 	};
 }
 

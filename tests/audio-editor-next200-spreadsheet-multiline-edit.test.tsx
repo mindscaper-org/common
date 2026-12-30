@@ -66,7 +66,7 @@ for (const operation of ['paste paragraph', 'insert line break']) test(`multilin
 		for (const [name, descriptor] of descriptors) {
 			restoreTestProperty(globalThis, name, descriptor);
 		}
-		if (select) Object.defineProperty(prototype, 'select', select); else Reflect.deleteProperty(prototype, 'select');
+		restoreTestProperty(prototype, 'select', select);
 		dom.restore();
 	}
 });

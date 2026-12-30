@@ -9,7 +9,7 @@ import { createRoot } from 'react-dom/client';
 import type { CommunityTranslationPresentationPort } from '../src/common/editor/ui/community-translations/community-translation-presentation.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { useTranslationRemovalFocus } from '../src/common/editor/ui/community-translations/useTranslationRemovalFocus.ts';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 import { captureReactActEnvironment, enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
@@ -25,8 +25,7 @@ rawTextHook.deregister();
 
 for (const mode of ['filtered', 'retained', 'moved'] as const) test(`mounted translation removal preserves useful focus: ${mode}`, async () => {
 	await loadCommunityTranslationSnapshot('de');
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as HTMLElement);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const actEnvironment = captureReactActEnvironment();
 	const restoreLocalStorage = captureTestProperty(globalThis, 'localStorage');
 	const values = new Map<string, string>();
@@ -73,8 +72,7 @@ for (const mode of ['filtered', 'retained', 'moved'] as const) test(`mounted tra
 });
 
 test('translation removal belongs to its locale and does not recover after unmount', async () => {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as HTMLElement);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const restoreActEnvironment = enableReactActEnvironment();
 	function Fixture({ locale, visible }: { locale: string; visible: boolean }) {
 		const search = useRef<HTMLInputElement>(null);

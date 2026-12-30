@@ -14,7 +14,7 @@ import { applyAudacityTrackMixerAction } from '../src/common/editor/audacity-sho
 import { createTrackAutomationTargetInventoryV21 } from '../src/common/editor/track-automation-targets-v21.ts';
 import type { ControllerProject } from '../src/common/editor/controller/track-audio/track-domain-types.ts';
 import { projectStripPanAvailable } from '../src/common/editor/terminal-channel-widths.ts';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 
 function recording(channelCount: number) {
 	const source = createAudioSource({ id: 'source', storageKey: 'recording', name: 'Recording.wav',
@@ -30,8 +30,7 @@ for (const surface of ['header', 'mixer'] as const) for (const width of [2, 4]) 
 		const project = recording(width);
 		const track = project.tracks[0];
 		assert.ok(track?.type === 'audio');
-		const dom = installReactTestDom();
-		const root = createRoot(dom.container as unknown as Element);
+		const { dom, root } = createReactTestRoot(createRoot);
 		const globals = globalThis as typeof globalThis & { React?: typeof React; IS_REACT_ACT_ENVIRONMENT?: boolean };
 		const previous = { react: globals.React, act: globals.IS_REACT_ACT_ENVIRONMENT };
 		globals.React = React; globals.IS_REACT_ACT_ENVIRONMENT = true;

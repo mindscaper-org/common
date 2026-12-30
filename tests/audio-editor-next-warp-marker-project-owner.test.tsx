@@ -11,7 +11,7 @@ import { createSoundscaperProjectRuntimeSelection } from '../src/soundscaper/edi
 import { createSoundscaperProjectStore } from '../src/soundscaper/editor-project-store.ts';
 import { COPY, createAudioEditorController, createMemoryEngine } from './helpers/audio-editor-controller-harness.js';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 import { isRecordValue as isRecord } from '../src/common/foundation/non-array-object.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
@@ -38,7 +38,7 @@ test('NP022: warp marker row drafts cannot rewrite a newly activated native proj
 		return { warpMap: value.warpMap, renderStatus: { path: status.path } };
 	};
 	const dialogController = { ...controller, actions: { ...controller.actions, audioWarp: { ...controller.actions.audioWarp, view: warpView } } };
-	const dom = installReactTestDom(); const root = createRoot(dom.container as unknown as Element);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const restoreActEnvironment = enableReactActEnvironment();
 	const render = async () => { await act(async () => root.render(<AudioWarpDialog productId="soundscaper" controller={dialogController}
 		snapshot={controller.getSnapshot()} copy={ENGLISH_COPY} run={operation => operation()} onClose={() => undefined} />)); };

@@ -6,13 +6,12 @@ import React, { act, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import MacroScriptEditor from '../src/common/editor/ui/inspector/MacroScriptEditor.jsx';
 import { resolveMacroManagerCopy } from '../src/common/editor/ui/inspector/macro-manager-copy.ts';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const original of ['Opening\nRoom tone', 'Single line']) test(`macro program name preserves ${JSON.stringify(original)} through native editing and program switching`, async () => {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as HTMLElement);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	actEnvironment.enable();

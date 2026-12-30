@@ -9,13 +9,12 @@ import type { MixerGraphV21 } from '../src/common/editor/mixer-graph-v21.ts';
 import SoundscaperRoutingGraphInspector from '../src/common/editor/ui/workspace/SoundscaperRoutingGraphInspector.tsx';
 import { SOUNDSCAPER_ROUTING_GRAPH_COPY } from '../src/common/editor/ui/workspace/soundscaper-routing-graph-copy.ts';
 import { addSoundscaperRoutingItem } from '../src/common/editor/ui/workspace/soundscaper-routing-graph-candidates.ts';
-import { installReactTestDom } from './helpers/react-test-dom.ts';
+import { createReactTestRoot } from './helpers/react-test-dom.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const kind of ['cue', 'output', 'vca'] as const) {
 	test(`routing ${kind} publication preserves focused field identity and authoritative Undo`, async () => {
-		const dom = installReactTestDom();
-		const root = createRoot(dom.container as unknown as HTMLElement);
+		const { dom, root } = createReactTestRoot(createRoot);
 		const restoreActEnvironment = enableReactActEnvironment();
 		const project = createSoundscaperProject({ id: 'routing' });
 		const candidate = addSoundscaperRoutingItem(project, project.mixer, kind);

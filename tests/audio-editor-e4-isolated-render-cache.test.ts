@@ -8,7 +8,7 @@ import {
 	type ClipTimePitchPlaybackState,
 	type ClipTimePitchPreparationState,
 } from '../src/common/editor/controller/source/clip-time-pitch-service.ts';
-import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { createOwnedStateAccess } from '../src/common/editor/controller/shared/owned-state.ts';
 import { createMixRenderSnapshot } from '../src/common/editor/controller/track-audio/mix-render-model.ts';
 import type { ControllerProject, ControllerTrack } from '../src/common/editor/controller/track-audio/track-domain-types.ts';
@@ -16,6 +16,7 @@ import type { ProjectVisualProject } from '../src/common/editor/controller/docum
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { FakeStaffPadClient, sourceStore } from './helpers/clip-time-pitch-cache-fixture.js';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 for (const otherPitch of [0, -1200]) test(`an isolated mix render cannot retire an unrelated live cache, rendered pitch=${otherPitch}`, async context => {
 	const source = createAudioSource({ id: 'source-a', sampleRate: 8000, frameCount: 32, channelCount: 1 });
@@ -27,7 +28,7 @@ for (const otherPitch of [0, -1200]) test(`an isolated mix render cannot retire 
 	const store = await sourceStore(`isolated-render-${otherPitch}`);
 	const cache = new ClipTimePitchRenderCacheCoordinator({ store, client: new FakeStaffPadClient() });
 	context.after(async () => { await cache.dispose(); await store.close(); });
-	const lifetime = new EditorControllerLifetime(); lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const generation = new EditorProjectGeneration(); generation.activate(project.id);
 	const state: ClipTimePitchPlaybackState & ClipTimePitchPreparationState = {
 		recordingStarting: false, recorder: null, playbackCacheGeneration: 0,

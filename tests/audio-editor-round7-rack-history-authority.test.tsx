@@ -5,7 +5,7 @@ import test from 'node:test';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import ParameterNumber from '../src/common/editor/ui/inspector/EffectParameterNumber.jsx';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 
 interface KnobProps {
@@ -15,8 +15,7 @@ interface KnobProps {
 }
 
 for (const changed of [true, false]) test(`a held rack knob ${changed ? 'retires changed authored value' : 'retains unchanged authored value'}`, async () => {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as Element);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	const restoreIS_REACT_ACT_ENVIRONMENT = captureTestProperty(globalThis, 'IS_REACT_ACT_ENVIRONMENT');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });

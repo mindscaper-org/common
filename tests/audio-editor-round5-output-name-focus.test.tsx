@@ -6,7 +6,7 @@ import React, { act, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ThemeProvider } from '@soundscaper/design-system/ThemeProvider';
 import { OutputTrackNameEditor } from '../src/common/editor/ui/timeline/OutputTrackRows.jsx';
-import { installReactTestDom, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
@@ -19,8 +19,7 @@ async function mountedEditor(run: (editor: {
 	key(value: string): Promise<void>;
 	blur(): Promise<void>;
 }) => Promise<void>) {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as HTMLElement);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const actEnvironment = captureReactActEnvironment();
 	const restoreReact = captureTestProperty(globalThis, 'React');
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React });

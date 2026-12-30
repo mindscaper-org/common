@@ -5,13 +5,12 @@ import test from 'node:test';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import NyquistNumberInput from '../src/common/editor/ui/dialogs/NyquistNumberInput.tsx';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const completion of ['cancel', 'commit'] as const) {
 	test(`Nyquist idle Escape remains unconsumed after ${completion}`, async () => {
-		const dom = installReactTestDom();
-		const root = createRoot(dom.container as unknown as HTMLElement);
+		const { dom, root } = createReactTestRoot(createRoot);
 		const restoreActEnvironment = enableReactActEnvironment();
 		let value = 0.8;
 		const render = () => { root.render(<NyquistNumberInput value={value} minimum={0} maximum={1}

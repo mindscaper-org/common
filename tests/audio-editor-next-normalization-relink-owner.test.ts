@@ -3,10 +3,11 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createClipPropertyService } from '../src/common/editor/controller/clip-video/internal/clip/clip-property-service.ts';
 import type { ClipTransformProject } from '../src/common/editor/controller/clip-video/internal/clip/clip-domain-types.ts';
-import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { AUDIO_EDITOR_PROJECT_CURRENT_SCHEMA_VERSION } from '../src/common/editor/project-schema-version.ts';
 import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
 import { linkedSourceContentDigest } from '../src/common/editor/linked-source-cache-content.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 for (const replacement of ['a', 'b']) test(`normalization ${replacement === 'a' ? 'retains exact-content relocation' : 'retires changed linked content'} after measurement`, async () => {
 	const clip = { id: 'clip', sourceId: 'source', kind: 'audio' as const, timelineStartFrame: 0, sourceStartFrame: 0,
@@ -15,7 +16,7 @@ for (const replacement of ['a', 'b']) test(`normalization ${replacement === 'a' 
 	const project: ClipTransformProject = { id: 'linked-normalize', schemaVersion: AUDIO_EDITOR_PROJECT_CURRENT_SCHEMA_VERSION,
 		title: 'Linked', sampleRate: 48_000, clips: [clip], tracks: [], sources: [source] };
 	const generation = new EditorProjectGeneration(); generation.activate(project.id);
-	const lifetime = new EditorControllerLifetime(); lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const commits: AudioEditorCommand[] = [];
 	let digest = 'a'.repeat(64), finish = () => {}, began = () => {};
 	const measured = new Promise<void>(resolve => { began = resolve; });

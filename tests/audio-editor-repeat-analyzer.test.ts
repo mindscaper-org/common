@@ -4,12 +4,12 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { createAudioAnalysisService, type AnalysisState } from '../src/common/editor/controller/analysis/analysis-service.ts';
-import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { resolveAdmEbuChannelWeights } from '../src/common/editor/loudness-channel-layout.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 test('repeat analyzer replays the last successful analysis request', async () => {
-	const lifetime = new EditorControllerLifetime();
-	lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const projectGeneration = new EditorProjectGeneration();
 	projectGeneration.activate('analysis-project');
 	const state: AnalysisState = { lastAnalysisRequest: null };
@@ -59,8 +59,7 @@ test('repeat analyzer replays the last successful analysis request', async () =>
 });
 
 test('levels analysis uses the authored 7.1 channel semantics', async () => {
-	const lifetime = new EditorControllerLifetime();
-	lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const projectGeneration = new EditorProjectGeneration();
 	projectGeneration.activate('analysis-project');
 	let channelWeights: readonly number[] | undefined;
@@ -116,8 +115,7 @@ test('levels analysis uses the authored 7.1 channel semantics', async () => {
 });
 
 test('loudness-dependent analyzers refuse before rendering an unsupported meter width', async () => {
-	const lifetime = new EditorControllerLifetime();
-	lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const projectGeneration = new EditorProjectGeneration();
 	projectGeneration.activate('immersive-analysis-project');
 	let renders = 0;

@@ -5,7 +5,7 @@ import test from 'node:test';
 import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import { ParametricEqEditor } from '../src/common/editor/ui/ParametricEqEditor.jsx';
-import { installReactTestDom, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps, ReactTestElement } from './helpers/react-test-dom.ts';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 interface Band { id: string; enabled: boolean; type: string; gain: number; frequency: number; q: number; slope: number }
@@ -68,8 +68,7 @@ function valueOf(params: Params, kind: Kind) {
 	return kind === 'band' ? Math.round(params.bands[0].gain * 10) / 10 : params.outputGain;
 }
 async function withEditor(kind: Kind, run: (f: Fixture) => Promise<void>) {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as Element);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const saved = new Map<string, PropertyDescriptor | undefined>();
 	const frames = new Map<number, FrameRequestCallback>();
 	let frameId = 0, previews = 0, retiring = false;

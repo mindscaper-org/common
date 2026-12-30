@@ -12,7 +12,7 @@ import { exportScapeProject } from '../src/common/editor/scape-project.js';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { createMemoryFfmpeg } from './helpers/audio-editor-controller-fixtures.js';
 import { createAudioEditorController, createMemoryEngine } from './helpers/audio-editor-controller-harness.js';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
@@ -29,7 +29,7 @@ test('MP62: opening another native project retires a focused musical tempo draft
 	const incoming = createSoundscaperProject({ id: 'incoming-tempo-project', title: 'Incoming programme' });
 	const archive = await exportScapeProject(incoming, store); const archiveBlob = archive.blob; assert.ok(archiveBlob instanceof Blob);
 	const incomingFile = new File([archiveBlob], 'Incoming.sscape');
-	const dom = installReactTestDom(); const root = createRoot(dom.container as unknown as Element);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const restoreReact = captureTestProperty(globalThis, 'React'); Object.defineProperty(globalThis, 'React', { configurable: true, value: React });
 	const restoreActEnvironment = enableReactActEnvironment();
 	const render = () => { const snapshot = controller.getSnapshot(); root.render(<MusicalTimelineControls controller={controller} project={snapshot.project}

@@ -1,11 +1,12 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { createEffectMacroService } from '../../src/common/editor/controller/effects/internal/macro/effect-macro-service.ts';
-import { EditorControllerLifetime, EditorProjectGeneration } from '../../src/common/editor/controller/shared/lifecycle.ts';
+import { EditorProjectGeneration } from '../../src/common/editor/controller/shared/lifecycle.ts';
 import type { EffectTarget } from '../../src/common/editor/controller/effects/effect-selection-service.ts';
 import type { SelectionEffectResult } from '../../src/common/editor/controller/effects/internal/effect-result-service.ts';
 import type { RunStreamedEffects } from '../../src/common/editor/controller/effects/internal/streamed/streamed-effect-service.ts';
 import { deferred as createTestDeferred } from './async-test-control.ts';
+import { createReadyEditorControllerLifetime } from './editor-controller-lifetime-fixture.ts';
 
 function deferred<Value>() {
 	const { promise, resolve, reject } = createTestDeferred<Value>();
@@ -51,8 +52,7 @@ export function createHarness(options: Readonly<{
 			sourceSampleRate: options.sourceSampleRate, sourceFrameCount: 10_000,
 			track: { ...project.tracks[0], id: 'source-editor:source-a' } }),
 	};
-	const lifetime = new EditorControllerLifetime();
-	lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const projectGeneration = new EditorProjectGeneration();
 	projectGeneration.activate(project.id);
 	const render = deferred<{ channels: readonly Float32Array[] }>();

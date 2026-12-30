@@ -6,15 +6,14 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import WorkspacePanelDock from '../src/common/editor/ui/workspace/WorkspacePanelDock.jsx';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 import { captureTestProperty } from './helpers/test-property-override.ts';
 import { captureReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const dock of ['left', 'right', 'top', 'bottom', 'floating']) {
 	for (const modified of [true, false]) {
 		test(`${dock} workspace geometry preserves ${modified ? 'modified commands' : 'plain and accelerated editing'}`, async () => {
-			const dom = installReactTestDom();
-			const root = createRoot(dom.container as unknown as HTMLElement);
+			const { dom, root } = createReactTestRoot(createRoot);
 			const actEnvironment = captureReactActEnvironment();
 			const restoreReact = captureTestProperty(globalThis, 'React');
 			actEnvironment.enable();

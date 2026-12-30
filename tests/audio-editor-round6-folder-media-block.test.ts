@@ -3,12 +3,12 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createTrackFolderService } from '../src/common/editor/controller/document/internal/track-folder-service.ts';
-import { EditorControllerLifetime } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { createAudioClip, createAudioSource, createAudioTrack, createVideoClip, createVideoSource,
 	createVideoTrack } from '../src/common/editor/project-media-factory.ts';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { createSoundscaperProjectHistory, executeSoundscaperProjectCommand,
 	redoSoundscaperProjectCommand, undoSoundscaperProjectCommand } from '../src/soundscaper/editor-project-history.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 const NOW = '2026-10-09T12:00:00.000Z';
 
@@ -17,8 +17,7 @@ for (const nested of [false, true]) for (const selection of [
 ]) test(`wrap ${selection.join('+')} preserves the camera block ${nested ? 'inside a folder' : 'at the root'}`, () => {
 	let history = createSoundscaperProjectHistory(fixture(nested));
 	const before = history.present;
-	const lifetime = new EditorControllerLifetime();
-	lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	let commits = 0;
 	const service = createTrackFolderService({ lifetime, getProject: () => history.present,
 		editingBlocked: () => false, createId: () => 'wrapped', publishProjectState: () => {},

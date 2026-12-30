@@ -8,14 +8,13 @@ import TakeCompDialog from '../src/common/editor/ui/dialogs/TakeCompDialog.tsx';
 import { createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { createAudioEditorProjectV17 } from '../src/common/editor/project-v17.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 for (const destination of ['group-picker', 'close', 'other-control'] as const) {
 	test(`take group removal preserves the ${destination} focus destination after completion`, async () => {
-		const dom = installReactTestDom();
-		const root = createRoot(dom.container as unknown as HTMLElement);
+		const { dom, root } = createReactTestRoot(createRoot);
 		const restoreActEnvironment = enableReactActEnvironment();
 		const { promise: pending, resolve: finish } = createTestDeferred<void>();
 		const removed: string[] = [];

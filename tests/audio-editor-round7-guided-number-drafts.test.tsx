@@ -11,12 +11,11 @@ import {
 	validateAssistanceWorkflowSettingsV1,
 	type AssistanceWorkflowSettingsV1,
 } from '../src/common/editor/assistance/workflow-settings-v1.ts';
-import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
+import { createReactTestRoot, reactProps } from './helpers/react-test-dom.ts';
 import { enableReactActEnvironment } from './helpers/react-act-environment.ts';
 
 test('Reframe accepts a completed two-digit width without publishing its out-of-range first keystroke', async () => {
-	const dom = installReactTestDom();
-	const root = createRoot(dom.container as unknown as Element);
+	const { dom, root } = createReactTestRoot(createRoot);
 	const restoreActEnvironment = enableReactActEnvironment();
 	const saved: AssistanceWorkflowSettingsV1[] = [];
 	let settings = defaultAssistanceWorkflowSettingsV1('reframe');

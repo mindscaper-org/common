@@ -4,8 +4,8 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { createClipboardEditService } from '../src/common/editor/controller/edit/internal/clipboard-edit-service.ts';
-import { EditorControllerLifetime } from '../src/common/editor/controller/shared/lifecycle.ts';
 import type { AudioEditorClipboard } from '../src/common/editor/commands/protocol.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 const clipboard: AudioEditorClipboard = {
 	schemaVersion: 2,
@@ -20,8 +20,7 @@ const clipboard: AudioEditorClipboard = {
 };
 
 function pasteWithExistingSource(storageKey: string | undefined, kind = 'audio'): ReturnType<ReturnType<typeof createClipboardEditService>['prepareControllerPaste']> {
-	const lifetime = new EditorControllerLifetime();
-	lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const service = createClipboardEditService({
 		lifetime,
 		state: { selectedTrackId: 'target-track', selectedClipId: null, clipboard },

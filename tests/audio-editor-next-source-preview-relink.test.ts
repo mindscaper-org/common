@@ -2,8 +2,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createClipSourcePreviewService, type ClipSourcePreviewEngine } from '../src/common/editor/controller/clip-video/internal/clip-source-preview-service.ts';
-import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import type { EngineSourceBufferInput, EngineChunkSourceInput } from '../src/common/editor/engine/public-api.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 function buffer(value: number): AudioBuffer {
 	const samples = new Float32Array(48_000).fill(value);
@@ -23,7 +24,7 @@ for (const asMap of [true, false]) for (const kind of ['buffer', 'provider'] as 
 			clips: [{ id: 'clip', sourceId: 'source', kind: 'audio', timelineStartFrame: 0, sourceStartFrame: 0, sourceDurationFrames: 48_000, durationFrames: 48_000, pitchCents: 0, speedRatio: 1 }],
 		};
 		const generation = new EditorProjectGeneration(); generation.activate(project.id);
-		const lifetime = new EditorControllerLifetime(); lifetime.markReady();
+		const lifetime = createReadyEditorControllerLifetime();
 		const loaded: unknown[] = [];
 		let prepareReplacement = false, position = 0, disposeCount = 0;
 		let onPosition = (_frame: number) => {};

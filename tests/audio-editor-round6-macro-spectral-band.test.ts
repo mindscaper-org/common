@@ -7,8 +7,9 @@ import { applyAudioSelectionEffectAsync } from '../src/common/editor/selection-e
 import { createEffectMacroStep } from '../src/common/editor/effect-macro-steps.ts';
 import { createEffectMacroService, type EffectMacroServiceRuntime, type MaterializedMacroEffect }
 	from '../src/common/editor/controller/effects/internal/macro/effect-macro-service.ts';
-import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
+import { EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
+import { createReadyEditorControllerLifetime } from './helpers/editor-controller-lifetime-fixture.ts';
 
 const sampleRate = 48_000;
 const frequencyRange = { minimumFrequency: 900, maximumFrequency: 1100 };
@@ -60,7 +61,7 @@ function createFixture(input: Float32Array) {
 		selection: { startFrame: 0, endFrame: sampleRate, trackIds: ['audio'], frequencyRange } };
 	const target = { track, startFrame: 0, endFrame: sampleRate, durationFrames: sampleRate,
 		channelCount: 1, hasAudio: true };
-	const lifetime = new EditorControllerLifetime(); lifetime.markReady();
+	const lifetime = createReadyEditorControllerLifetime();
 	const projectGeneration = new EditorProjectGeneration(); projectGeneration.activate(project.id);
 	const results: Channels[] = [];
 	const stagedInputs: Channels[] = [];
