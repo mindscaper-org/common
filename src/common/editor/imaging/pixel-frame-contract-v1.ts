@@ -4,6 +4,7 @@ import {
 	readClosedDomainField,
 	readClosedDomainRecord,
 } from '../../foundation/closed-domain-value.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 export const PIXEL_SAMPLE_FORMATS_V1 = Object.freeze(['unorm8', 'unorm16', 'float32'] as const);
 export const PIXEL_COLOR_PRIMARIES_V1 = Object.freeze(['srgb', 'bt709', 'display-p3', 'bt2020'] as const);
@@ -138,7 +139,7 @@ export function readPixelFrameV1(value: unknown, limitsValue: unknown = {}): Pix
 		validateBuffer(pixels, plan);
 		for (let index = 0; index < pixels.length; index += 1) {
 			const sample = pixels[index];
-			if (typeof sample !== 'number' || !Number.isFinite(sample)) throw new RangeError('Pixel frame float samples must be finite.');
+			if (!isFiniteNumber(sample)) throw new RangeError('Pixel frame float samples must be finite.');
 			if (index % 4 === 3 && (sample < 0 || sample > 1)) {
 				throw new RangeError('Pixel frame straight alpha must be between zero and one.');
 			}

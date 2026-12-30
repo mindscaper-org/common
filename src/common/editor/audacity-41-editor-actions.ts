@@ -3,6 +3,7 @@
 import type { Audacity41NativeStep } from './audacity-41-macro-step.ts';
 import { AUDIOCOM_AUDIO_ID, AUDIOCOM_PROJECT_ID, AUDIOCOM_SNAPSHOT_ID } from './audiocom-resource-ids.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 /** Native menu commands with equivalent Soundscaper actions and no wire parameters. */
 const ACTIONS = new Map<string, string>([
@@ -156,7 +157,7 @@ export function audacity41EditorAction(step: Audacity41NativeStep): Audacity41Ed
 }
 
 function validSeconds(value: unknown): value is number {
-	return typeof value === 'number' && Number.isFinite(value) && value >= 0;
+	return isFiniteNumber(value) && value >= 0;
 }
 
 function boundedNumber(value: unknown, min: number, max: number): value is number {

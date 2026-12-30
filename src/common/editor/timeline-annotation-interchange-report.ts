@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 export type TimelineAnnotationInterchangeDisposition =
 	| 'preserved'
 	| 'converted'
@@ -84,7 +85,7 @@ function cloneJsonValue<Value>(value: Value, name: string): Value {
 
 function assertJsonValue(value: unknown, name: string, active: Set<object>): void {
 	if (value === null || typeof value === 'string' || typeof value === 'boolean') return;
-	if (typeof value === 'number' && Number.isFinite(value)) return;
+	if (isFiniteNumber(value)) return;
 	if (!value || typeof value !== 'object') throw new TypeError(`${name} has an unsupported scalar.`);
 	if (active.has(value)) throw new TypeError(`${name} cannot contain cycles.`);
 	active.add(value);

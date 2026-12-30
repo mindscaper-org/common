@@ -10,6 +10,7 @@ import type { GraphicWatermarkPlacementV1 } from './pixel-frame-graphic-watermar
 import { captureRepairSignalV1, checkRepairSignalV1, RepairTaskBudgetV1 } from './pixel-frame-repair-lifetime-v1.ts';
 import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 export interface PreparedLinearGraphicOverlayV1 {
 	readonly descriptor: LinearKernelDescriptorV1;
@@ -117,7 +118,7 @@ function capturePlacement(value: unknown, width: number, height: number): Readon
 	if (typeof anchor !== 'string' || !/^(?:top|middle|bottom)-(?:left|center|right)$/u.test(anchor)) throw new RangeError('Unsupported linear graphic anchor.');
 	const unit = (key: string, minimum: number) => {
 		const value = field(input, key, 'linear graphic placement');
-		if (typeof value !== 'number' || !Number.isFinite(value) || value < minimum || value > 1) throw new RangeError('Linear graphic placement is outside its numeric domain.');
+		if (!isFiniteNumber(value) || value < minimum || value > 1) throw new RangeError('Linear graphic placement is outside its numeric domain.');
 		return value;
 	};
 	const widthFraction = unit('widthFraction', Number.MIN_VALUE), opacity = unit('opacity', 0), marginPixels = field(input, 'marginPixels', 'linear graphic placement');

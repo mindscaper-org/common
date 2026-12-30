@@ -13,6 +13,7 @@ import { automationSampleFrames } from './automation-sample-frames.ts';
 import { automationFrameIndex } from './automation-frame-index.ts';
 import { CLIP_HEADER_HEIGHT } from './geometry.ts';
 import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
+import { isFiniteNumber } from '../../../foundation/scalar-admission.ts';
 
 const CLIP_CONTENT_OFFSET = 12;
 const SAMPLE_SPACING_PIXELS = 2;
@@ -168,7 +169,7 @@ function frame(value: unknown, name: string): number {
 }
 
 function positive(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
+	if (!isFiniteNumber(value) || value <= 0) {
 		throw new RangeError(`${name} must be positive.`);
 	}
 	return value;

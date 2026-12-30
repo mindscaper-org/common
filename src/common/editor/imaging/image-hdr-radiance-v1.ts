@@ -6,6 +6,7 @@ import { captureImageHdrAlignedMergeV1, IMAGE_HDR_INPUT_LIMITS_V1, IMAGE_HDR_INP
 	type ImageHdrAlignedMergePlanV1, type ImageHdrRectangleV1 } from './image-hdr-merge-contract-v1.ts';
 import { LinearDevelopOwnerV1 } from './image-develop-linear-owner-v1.ts';
 import { captureRepairSignalV1, checkRepairSignalV1, RepairTaskBudgetV1 } from './pixel-frame-repair-lifetime-v1.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 export interface ImageHdrRadianceTilePlanV1 {
 	readonly descriptor: Readonly<PixelFrameDescriptorV1 & { sampleFormat: 'float32'; primaries: 'srgb'; transfer: 'linear' }>;
@@ -158,7 +159,7 @@ function channel(samples: readonly number[] | Float64Array<ArrayBuffer>, exposur
 	result[0] = weights > 0 ? sum / weights : fallback; result[1] = weights > 0 ? 0 : 1;
 }
 function finite(value: unknown, low: number, high: number): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || value < low || value > high) throw new RangeError('HDR scalar is outside its finite captured-profile range.'); return value;
+	if (!isFiniteNumber(value) || value < low || value > high) throw new RangeError('HDR scalar is outside its finite captured-profile range.'); return value;
 }
 function integer(value: unknown, low: number, high: number): number { const n = finite(value, low, high); if (!Number.isSafeInteger(n)) throw new RangeError('HDR tile requires integer bounds.'); return n; }
 function decoded(value: number): number { return value <= .04045 ? value / 12.92 : ((value + .055) / 1.055) ** 2.4; }

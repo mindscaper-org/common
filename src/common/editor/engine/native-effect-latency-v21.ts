@@ -7,6 +7,7 @@ import {
 	compileProjectPathPdcPlanV21,
 	type ProjectPathPdcPlanV21,
 } from './project-path-pdc-plan-v21.ts'
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 /**
  * Milestone 5A latency admission: what a hosted native effect claims about its
@@ -542,7 +543,7 @@ function alignedArrivalFrames(edge: MixerEdgeV21, plan: ProjectPathPdcPlanV21): 
 function normalizeInstance(value: NativeEffectInstanceV21): NativeEffectInstanceV21 {
 	if (!value || typeof value !== 'object') throw new TypeError('A native effect instance must be an object')
 	const instanceId = value.instanceId
-	if (typeof instanceId !== 'string' || instanceId.length === 0 || instanceId.length > MAX_INSTANCE_ID_LENGTH) {
+	if (!isNonEmptyString(instanceId) || instanceId.length > MAX_INSTANCE_ID_LENGTH) {
 		throw new TypeError(`A native effect instance id must be 1 to ${MAX_INSTANCE_ID_LENGTH} characters`)
 	}
 	// The renderer only ever holds opaque handles. An id shaped like a path is
@@ -568,8 +569,7 @@ function pathShapedId(value: string): boolean {
  * would not have been admitted is redacted. A benign one is still named back.
  */
 function reportableInstanceId(value: unknown): string {
-	const admissible = typeof value === 'string'
-		&& value.length > 0 && value.length <= MAX_INSTANCE_ID_LENGTH && !pathShapedId(value)
+	const admissible = isNonEmptyString(value) && value.length <= MAX_INSTANCE_ID_LENGTH && !pathShapedId(value)
 	return admissible ? value : REDACTED_INSTANCE_ID
 }
 

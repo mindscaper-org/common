@@ -38,6 +38,7 @@ import {
 	createNativeValidators,
 	NATIVE_SHA256_HEX_PATTERN,
 } from './native-validation.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 /** The authoritative sweep interval; `fs.watch` only shortens the wait. */
 export const NATIVE_WATCH_RECONCILE_INTERVAL_MS = 30_000;
@@ -262,7 +263,7 @@ function decision(
 }
 
 function identity(value: unknown): string {
-	if (typeof value !== 'string' || value.length === 0 || value.length > 256 || value.includes('|')) {
+	if (!isNonEmptyString(value) || value.length > 256 || value.includes('|')) {
 		throw new NativeWatchReconciliationError('A watch candidate needs a bounded canonical file identity.');
 	}
 	return value;

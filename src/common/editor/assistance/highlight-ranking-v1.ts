@@ -3,6 +3,7 @@
 /** Deterministic, model-independent Milestone 7 highlight ranking. */
 
 import { compareCodeUnits } from '../code-unit-order.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 export const HIGHLIGHT_RANKING_V1_WEIGHTS = Object.freeze({
 	hook: 0.25,
@@ -245,7 +246,7 @@ function boundedInteger(value: unknown, minimum: number, maximum: number, label:
 }
 
 function unit(value: unknown, label: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1) {
+	if (!isFiniteNumber(value) || value < 0 || value > 1) {
 		throw new RangeError(`The highlight ${label} score must be in the unit interval.`);
 	}
 	return value;

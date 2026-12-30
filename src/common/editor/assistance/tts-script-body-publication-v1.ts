@@ -12,6 +12,7 @@ import {
 	createAssistanceAssetReferenceV1,
 	type AssistanceTtsScriptAssetReferenceV1,
 } from './assistance-asset-reference-v1.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 export const ASSISTANCE_TTS_SCRIPT_SCHEMA_VERSION_V1 = 1;
 export const ASSISTANCE_TTS_SCRIPT_MAXIMUM_TEXT_BYTES_V1 = 1_048_576;
@@ -134,7 +135,7 @@ export function createAssistanceTtsScriptBodyV1(value: unknown): Readonly<Assist
 		throw new TypeError('A TTS script language must be a bounded language tag.');
 	}
 	const speedValue = field(row, 'speed', 'TTS script body');
-	if (typeof speedValue !== 'number' || !Number.isFinite(speedValue)
+	if (!isFiniteNumber(speedValue)
 		|| speedValue < 0.25 || speedValue > 4) {
 		throw new RangeError('A TTS script speed is out of range.');
 	}

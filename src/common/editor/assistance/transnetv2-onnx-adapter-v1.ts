@@ -15,6 +15,7 @@ import {
 	createAssistanceTransNetV2BoundariesV1,
 	type AssistanceTransNetV2BoundariesV1,
 } from './transnetv2-postprocess-v1.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 export const ASSISTANCE_TRANSNET_V2_SOURCE = Object.freeze({
 	url: 'https://github.com/soCzech/TransNetV2/blob/85cef72af9a916bdfd7cc94a670c9cdfbf12d1ed/inference/transnetv2.py',
@@ -491,7 +492,7 @@ function integer(value: unknown, minimum: number, maximum: number, label: string
 }
 
 function unit(value: unknown, label: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1) {
+	if (!isFiniteNumber(value) || value < 0 || value > 1) {
 		throw new RangeError(`The ${label} must be finite and within [0, 1].`);
 	}
 	return value;

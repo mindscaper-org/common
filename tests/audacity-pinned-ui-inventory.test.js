@@ -25,6 +25,7 @@ import {
 } from '../src/common/editor/audacity-pinned-ui-inventory.js';
 import { AUDACITY_EFFECT_DEFINITIONS } from '../src/common/editor/audacity-effects/manifest.js';
 import { AUDIO_EDITOR_GENERATOR_TYPES } from '../src/common/editor/generators.js';
+import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 
 const PINNED_COMMIT = '4c177d436e48c1d20f231eada44035593cb26292';
 
@@ -48,7 +49,7 @@ test('pinned Audacity UI inventory is immutable and carries exact source hashes'
 	assert.equal(new Set(AUDACITY_PINNED_UI_ACTIONS.map(({ id }) => id)).size, 282);
 	assert.ok(Object.isFrozen(AUDACITY_PINNED_UI_ACTIONS));
 	assert.ok(AUDACITY_PINNED_UI_ACTIONS.every(({ id, source }) => (
-		typeof id === 'string' && id.length > 0 && AUDACITY_PINNED_UI_SOURCES[source]
+		isNonEmptyString(id) && AUDACITY_PINNED_UI_SOURCES[source]
 	)));
 	assert.equal(
 		new Set(AUDACITY_PINNED_UI_ACTIONS.map(({ id, source }) => `${source}\0${id}`)).size,

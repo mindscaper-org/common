@@ -2,6 +2,7 @@
 import { readClosedDomainArray as array, readClosedDomainField as field, readClosedDomainRecord as record } from '../../foundation/closed-domain-value.ts';
 import { admitPixelFrameV1 } from './pixel-frame-admission-v1.ts';
 import type { PixelFrameDescriptorV1 } from './pixel-frame-contract-v1.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 export const IMAGE_HDR_INPUT_LIMITS_V1 = Object.freeze({ maximumSidePixels: 8192, maximumPixels: 16_777_216, maximumBytes: 134_217_728 });
 export const IMAGE_HDR_INPUT_PROFILES_V1 = Object.freeze([
@@ -84,7 +85,7 @@ export function captureImageHdrAlignedMergeV1(value: unknown): Readonly<ImageHdr
 	return value as Readonly<ImageHdrAlignedMergePlanV1>;
 }
 function number(value: unknown, low: number, high: number, name: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || value < low || value > high) throw new RangeError(`HDR ${name} is outside its finite range.`);
+	if (!isFiniteNumber(value) || value < low || value > high) throw new RangeError(`HDR ${name} is outside its finite range.`);
 	return value === 0 ? 0 : value;
 }
 function integer(value: unknown, low: number, high: number, name: string): number {

@@ -7,6 +7,7 @@ import {
 	reviewAssistanceAudioTagsV1,
 	type AssistanceAudioTagsV1,
 } from './m7-semantic-results.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 export const DEFAULT_ASSISTANCE_REACTION_THRESHOLD = 0.5;
 export const MAXIMUM_ASSISTANCE_REACTION_PROPOSALS = 10_000;
@@ -93,7 +94,7 @@ function classRanges(
 }
 
 function reactionThreshold(value: unknown): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1) {
+	if (!isFiniteNumber(value) || value < 0 || value > 1) {
 		throw new RangeError('The reaction threshold must be finite and within the unit interval.');
 	}
 	return value;

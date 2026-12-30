@@ -22,6 +22,7 @@ import {
 } from './native-media-atomic-publication.ts';
 import { createNativeValidators } from './native-validation.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export const DURABLE_ROOT_GRANT_VERDICTS = Object.freeze([
 	'valid',
@@ -129,7 +130,7 @@ export function projectDurableRootGrant(
 	grant: DurableRootGrantV1,
 	displayName: string,
 ): DurableRootGrantProjectionV1 {
-	if (typeof displayName !== 'string' || displayName.length === 0 || displayName.length > 256) {
+	if (!isNonEmptyString(displayName) || displayName.length > 256) {
 		throw new DurableRootGrantError('A durable root projection needs a bounded display name.');
 	}
 	if (displayName.includes(grant.canonicalPath)) {
@@ -198,7 +199,7 @@ function isContained(base: string, candidate: string, separator: string): boolea
 }
 
 function absolutePath(value: unknown): string {
-	if (typeof value !== 'string' || value.length === 0 || value.length > MAXIMUM_PATH_LENGTH
+	if (!isNonEmptyString(value) || value.length > MAXIMUM_PATH_LENGTH
 		|| value.includes('\0')
 		|| !(value.startsWith('/') || /^[A-Za-z]:[\\/]/u.test(value) || value.startsWith('\\\\'))
 		|| value.split(/[\\/]/u).includes('..')) {

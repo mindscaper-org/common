@@ -6,6 +6,7 @@ import { invalidRex, MAX_REX_INPUT_BYTES, MAX_REX_SLICES, REX_MIME_TYPE } from '
 import type { RexImportRequest } from './rex-import-worker.ts';
 import type { RexLoopMetadata } from './rex-loop-metadata.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 /** Prepare one project-owned loop before handing PCM to the existing incremental import transaction. */
 export async function prepareRexAudioImport(file: Blob, signal?: AbortSignal) {
@@ -32,8 +33,8 @@ function admitLoopMetadata(value: unknown, frames: number): RexLoopMetadata {
 	if (!value || typeof value !== 'object') throw invalidRex('returned missing loop information');
 	const { format, tempoBpm, previewTempoBpm, sliceFrames } = value as Partial<RexLoopMetadata>;
 	if ((format !== 'rex' && format !== 'rex2' && format !== 'recycle')
-		|| typeof tempoBpm !== 'number' || !Number.isFinite(tempoBpm) || tempoBpm <= 0
-		|| typeof previewTempoBpm !== 'number' || !Number.isFinite(previewTempoBpm) || previewTempoBpm < 20 || previewTempoBpm > 450
+		|| !isFiniteNumber(tempoBpm) || tempoBpm <= 0
+		|| !isFiniteNumber(previewTempoBpm) || previewTempoBpm < 20 || previewTempoBpm > 450
 		|| !Array.isArray(sliceFrames) || sliceFrames.length > MAX_REX_SLICES
 		|| sliceFrames.some((frame: number, index) => !isSafeIntegerInRange(frame, 0) || frame >= frames
 			|| index > 0 && frame <= sliceFrames[index - 1]!)) throw invalidRex('returned invalid loop information');

@@ -2,6 +2,7 @@
 import type { WebContents, ProcessMetric } from 'electron';
 import { CpuProfileAccumulator } from './cpu-profile-accumulator.ts';
 import { CPU_PROFILE_CHANNEL, CPU_PROFILE_CANCEL_CHANNEL, type CpuProfileReading } from '../src/common/editor/cpu-profile-contract.ts';
+import { isFiniteNumber } from '../src/common/foundation/scalar-admission.ts';
 
 /** The trusted IPC wrapper admits only the current application main document. */
 export function registerCpuProfiler(options: {
@@ -99,7 +100,7 @@ function processCpu(metrics: readonly ProcessMetric[], pids: readonly number[]):
 	let seconds = 0;
 	for (const pid of pids) {
 		const value = metrics.find(metric => metric.pid === pid)?.cpu.cumulativeCPUUsage;
-		if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) return null;
+		if (!isFiniteNumber(value) || value < 0) return null;
 		seconds += value;
 	}
 	return seconds;

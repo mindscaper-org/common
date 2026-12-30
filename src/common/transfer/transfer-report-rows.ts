@@ -22,6 +22,7 @@ import {
 } from './transfer-session.ts';
 import type { CrossProductHandoffConversionReportV1 } from
 	'./cross-product-handoff-conversion.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 export type TransferRowOutcome = 'ok' | 'skipped' | 'failed';
 
@@ -63,7 +64,7 @@ export function withCrossProductHandoffReports(
 }
 
 export function formatTransferBytes(byteLength: unknown): string {
-	const bytes = typeof byteLength === 'number' && Number.isFinite(byteLength) && byteLength >= 0
+	const bytes = isFiniteNumber(byteLength) && byteLength >= 0
 		? byteLength
 		: 0;
 	if (bytes < 1024) return `${bytes} B`;

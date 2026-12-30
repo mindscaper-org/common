@@ -14,6 +14,7 @@ import {
 	type FramescaperNativeServicesLease,
 	withFramescaperNativeServicesWriterMutation,
 } from './native-services-database.ts';
+import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 
 const SHA256 = /^[a-f0-9]{64}$/u;
 const DIRECTORY = /^job-[a-f0-9]{40}$/u;
@@ -303,7 +304,7 @@ function digest(value: unknown): string {
 }
 
 function identity(value: unknown): string {
-	if (typeof value !== 'string' || value.length === 0 || value.length > 256 || value.includes('\0')) {
+	if (!isNonEmptyString(value) || value.length > 256 || value.includes('\0')) {
 		throw new TypeError('A native scratch reservation requires a bounded root identity.');
 	}
 	return value;

@@ -2,6 +2,7 @@
 
 import { readClosedDomainArray, readClosedDomainRecord } from '../foundation/closed-domain-value.ts';
 import { normalizeRational, type Rational } from './timeline-time.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 export function motionRecord(value: unknown, fields: readonly string[], name: string, required: readonly string[] = fields): Readonly<Record<string, unknown>> {
 	return readClosedDomainRecord(value, name, fields, required);
@@ -10,7 +11,7 @@ export function motionArray(value: unknown, maximum: number, name: string, minim
 	return readClosedDomainArray(value, name, minimum, maximum);
 }
 export function motionNumber(value: unknown, name: string, minimum = -1e12, maximum = 1e12): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || value < minimum || value > maximum) {
+	if (!isFiniteNumber(value) || value < minimum || value > maximum) {
 		throw new RangeError(`${name} is outside its finite range.`);
 	}
 	return Object.is(value, -0) ? 0 : value;

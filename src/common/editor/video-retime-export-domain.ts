@@ -12,6 +12,7 @@ import type {
 } from './video-source-timing-view.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export const VIDEO_RETIME_EXPORT_MAXIMUM_TOPOLOGY_RECORDS = 16_384;
 const MAXIMUM_EXACT_BITS = 4_096;
@@ -323,7 +324,7 @@ function safeInteger(value: unknown, name: string): number {
 }
 
 function nonEmptyString(value: unknown, name: string): string {
-	if (typeof value !== 'string' || value.length === 0) throw new TypeError(`${name} must be non-empty.`);
+	if (!isNonEmptyString(value)) throw new TypeError(`${name} must be non-empty.`);
 	return value;
 }
 

@@ -19,6 +19,7 @@ import type {
 	VideoCaptionImportOptionsV1,
 	VideoCaptionImportResultV1,
 } from './video-caption-interchange-contract-v27.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 export {
 	VIDEO_CAPTION_INTERCHANGE_FORMATS_V1,
@@ -358,7 +359,7 @@ function frame(value: unknown, name: string): number {
 }
 
 function bounded(value: unknown, minimum: number, maximum: number, name: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || value < minimum || value > maximum) {
+	if (!isFiniteNumber(value) || value < minimum || value > maximum) {
 		throw new RangeError(`${name} is outside its finite bound.`);
 	}
 	return Object.is(value, -0) ? 0 : value;

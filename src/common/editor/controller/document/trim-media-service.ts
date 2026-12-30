@@ -46,6 +46,7 @@ import { trimMediaContainerForMimeType } from '../../trim-media-ffmpeg.ts';
 import type { AudioEditorCommand } from '../../commands/protocol.ts';
 import type { TrimPcmStore, prepareTrimManagedPcm } from './internal/trim-media-managed-pcm.ts';
 import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
+import { isFiniteNumber } from '../../../foundation/scalar-admission.ts';
 
 type ManagedPcmTrim = Awaited<ReturnType<typeof prepareTrimManagedPcm>>;
 
@@ -322,7 +323,7 @@ function hasPcmStore(store: TrimMediaStore): store is TrimMediaStore & TrimPcmSt
 }
 
 function rationalRate(value: unknown): Readonly<{ num: number; den: number }> {
-	if (typeof value === 'number' && Number.isFinite(value) && value > 0) {
+	if (isFiniteNumber(value) && value > 0) {
 		return Object.freeze({ num: Math.round(value * 1000), den: 1000 });
 	}
 	if (value && typeof value === 'object') {

@@ -22,6 +22,7 @@ import {
 	readProjectSchemaIdentity,
 } from '../project-schema-identity.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 type Data = Readonly<Record<string, unknown>>;
 
@@ -292,7 +293,7 @@ function blendMode(value: unknown): VideoVisualPresentationV1['blendMode'] {
 }
 
 function finite(value: unknown, minimum: number, maximum: number, name: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || value < minimum || value > maximum) {
+	if (!isFiniteNumber(value) || value < minimum || value > maximum) {
 		throw new RangeError(`${name} is outside its finite range.`);
 	}
 	return Object.is(value, -0) ? 0 : value;

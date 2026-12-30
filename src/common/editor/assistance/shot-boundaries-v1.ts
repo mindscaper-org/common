@@ -13,6 +13,7 @@ import {
 	VIDEO_TIMING_ASSET_MAXIMUM_FRAMES,
 	VIDEO_TIMING_ASSET_MAXIMUM_TIMESCALE,
 } from '../video-timing-asset-reference.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 export interface AssistanceShotBoundaryReviewV1 {
 	readonly sourceFrame: number;
@@ -96,7 +97,7 @@ function integer(value: unknown, minimum: number, maximum: number, label: string
 }
 
 function unit(value: unknown, label: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1) {
+	if (!isFiniteNumber(value) || value < 0 || value > 1) {
 		throw new RangeError(`The ${label} must be finite and within the unit interval.`);
 	}
 	return value;

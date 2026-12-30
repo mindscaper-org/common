@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 /**
  * How a native media job's final output reaches the user's destination.
  *
@@ -110,7 +111,7 @@ const RESERVED_WINDOWS_NAMES = new Set([
  * it looks.
  */
 export function assertNativeMediaRelativeDestination(value: unknown): string {
-	if (typeof value !== 'string' || value.length === 0) {
+	if (!isNonEmptyString(value)) {
 		throw new NativeMediaPublicationError('A native media destination must be non-empty relative text.');
 	}
 	if (value.length > NATIVE_MEDIA_DESTINATION_MAXIMUM_LENGTH) {

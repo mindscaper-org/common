@@ -13,6 +13,7 @@ import { snapshotInertJsonValue } from './inert-json-snapshot.ts'
 import { assertAcyclicRoutingV21 } from './routing-cycle-v21.ts'
 import { effectExplicitSidechainCapability } from './effect-explicit-sidechain-capability.ts'
 import { mixerEndpointKeyV21 } from './mixer-signal-edge-v21.ts'
+import { isFiniteNumber, isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export { mixerChannelMapCarriesSignalV21, mixerEdgeCarriesSignalV21, mixerEndpointKeyV21 } from './mixer-signal-edge-v21.ts'
 
@@ -136,7 +137,7 @@ const EDGE_FIELDS = [
 ] as const
 
 function normalizeIdentifier(value: unknown, name: string): string {
-	if (typeof value !== 'string' || value.length === 0 || value.length > 256) {
+	if (!isNonEmptyString(value) || value.length > 256) {
 		throw new TypeError(`${name} must be a non-empty string of at most 256 characters`)
 	}
 	return value
@@ -156,8 +157,7 @@ function normalizeFiniteNumber(
 	maximum: number,
 ): number {
 	if (
-		typeof value !== 'number'
-		|| !Number.isFinite(value)
+		!isFiniteNumber(value)
 		|| Object.is(value, -0)
 		|| value < minimum
 		|| value > maximum

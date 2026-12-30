@@ -11,6 +11,7 @@ import {
 } from '../../../../video-export-plan-version.ts';
 import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../../../../foundation/safe-integer-range.ts';
+import { isFiniteNumber } from '../../../../../foundation/scalar-admission.ts';
 
 export interface VideoFormatDescriptor {
 	readonly audioCodec: string;
@@ -162,7 +163,7 @@ function nonNegativeSafeInteger(value: unknown): boolean {
 }
 
 function positiveNumber(value: unknown): boolean {
-	return typeof value === 'number' && Number.isFinite(value) && value > 0;
+	return isFiniteNumber(value) && value > 0;
 }
 
 function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {

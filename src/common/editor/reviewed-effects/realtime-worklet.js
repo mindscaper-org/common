@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 const PROCESSOR_NAME = 'soundscaper-reviewed-effect-v1';
 const ABI_VERSION = 1;
 const MEMORY_PAGE_BYTES = 65_536;
@@ -165,7 +166,7 @@ function normalizeParameters(value, declarations) {
 	return Float32Array.from(value.map((candidate, index) => {
 		const declaration = declarations[index];
 		const number = candidate === undefined ? declaration.defaultValue : candidate;
-		if (typeof number !== 'number' || !Number.isFinite(number)
+		if (!isFiniteNumber(number)
 			|| number < declaration.minimum || number > declaration.maximum) {
 			throw new RangeError('Reviewed effect worklet parameter is outside its approved range.');
 		}

@@ -8,6 +8,7 @@ import type {
 } from '../../../framescaper-capture-domain.ts';
 import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
+import { isFiniteNumber } from '../../../../foundation/scalar-admission.ts';
 
 interface CaptureMetricStreamIdentity {
 	readonly streamId: string;
@@ -239,7 +240,7 @@ function nonNegativeInteger(value: unknown, name: string): number {
 }
 
 function nonNegativeFinite(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
+	if (!isFiniteNumber(value) || value < 0) {
 		throw new RangeError(`${name} must be finite and non-negative.`);
 	}
 	return value;

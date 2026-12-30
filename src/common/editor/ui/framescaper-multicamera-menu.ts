@@ -5,6 +5,7 @@ import { isCurrentProjectSchemaIdentity } from '../project-schema-identity.ts';
 import { multicameraSampleRange, resolveMulticameraMemberRange, type MulticameraSampleRange } from '../video-multicamera-member-range.ts';
 import { videoSourceTimingView, type VideoSourceTimingView } from '../video-source-timing-view.ts';
 import { resolveVideoSourceTimingViews } from '../video-source-timing-views.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 
@@ -298,7 +299,7 @@ function leaf(
 }
 
 function string(value: unknown): string | null {
-	return typeof value === 'string' && value.length > 0 ? value : null;
+	return isNonEmptyString(value) ? value : null;
 }
 
 function integer(value: unknown, minimum: number): number | null {

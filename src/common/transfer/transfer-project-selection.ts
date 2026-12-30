@@ -22,6 +22,7 @@ import type {
 	TransferStoreRefusal,
 } from './transfer-store-federation.ts';
 import type { TransferExportFailure } from './transfer-archive-stream.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export type TransferProduct = 'soundscaper' | 'framescaper';
 
@@ -275,7 +276,7 @@ function singleStoreInventory(listed: readonly unknown[]): TransferStoreInventor
 	const admitted = listed.map((project) => {
 		const id = (project as { id?: unknown } | null)?.id;
 		const projectId = project !== null && typeof project === 'object'
-			&& typeof id === 'string' && id.length > 0 && id.length <= MAXIMUM_PROJECT_ID_LENGTH
+			&& isNonEmptyString(id) && id.length <= MAXIMUM_PROJECT_ID_LENGTH
 			? id
 			: null;
 		const identity = transferProjectIdentity(project);

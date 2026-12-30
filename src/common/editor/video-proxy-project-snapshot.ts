@@ -2,6 +2,7 @@
 
 import { SCAPE_PROJECT_BINARY_HARD_LIMITS } from './scape-project-document.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 interface SnapshotBudget {
 	readonly active: Set<object>;
@@ -21,7 +22,7 @@ export function snapshotVideoProxyProject(value: unknown): unknown {
 function snapshotValue(value: unknown, depth: number, budget: SnapshotBudget): unknown {
 	admitNode(depth, budget);
 	if (value === null || typeof value === 'string' || typeof value === 'boolean') return value;
-	if (typeof value === 'number' && Number.isFinite(value)) return value;
+	if (isFiniteNumber(value)) return value;
 	if (!value || typeof value !== 'object') return value;
 	if (value instanceof Uint8Array) return snapshotUint8Array(value, budget);
 	if (value instanceof ArrayBuffer) return snapshotArrayBuffer(value, budget);

@@ -7,6 +7,7 @@ import type { DirectSavedFile, PreparedDirectSave } from '../../file-save-stream
 import type { PhotoLibraryBackupOptionsV1, PhotoLibraryBackupResultV1 } from '../../photo-library-backup-port-v1.ts';
 import { SCAPE_WEB_CORE_BLOB_MAXIMUM_BYTES } from '../../scape-blob-budget.ts';
 import { SCAPE_MIME_TYPE } from '../../scape-project-format.ts';
+import { isNonEmptyString } from '../../../foundation/scalar-admission.ts';
 
 export interface PhotoLibraryBackupSaveRequestV1 {
 	readonly catalogName: string;
@@ -266,7 +267,7 @@ function blobSize(value: unknown): number {
 	return Reflect.apply(nativeBlobSize, value, []) as number;
 }
 function text(value: unknown, maximum: number): string {
-	if (typeof value !== 'string' || value.length === 0 || value.length > maximum) throw new TypeError('Photo backup text exceeds its scalar bound.');
+	if (!isNonEmptyString(value) || value.length > maximum) throw new TypeError('Photo backup text exceeds its scalar bound.');
 	return value;
 }
 function integer(value: unknown, minimum: number): number {

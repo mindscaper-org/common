@@ -10,6 +10,7 @@ import type {
 } from '../framescaper-capture-ui-model.ts';
 import EditorControlLabel from '../EditorControlLabel.tsx';
 import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
+import { isFiniteNumber } from '../../../foundation/scalar-admission.ts';
 
 const SELECTABLE_SOURCE_ROLES = Object.freeze([
 	'camera', 'microphone', 'display',
@@ -275,14 +276,14 @@ function resolutionOptions(
 function numericOptions(capability: unknown, candidates: readonly number[], current?: number): number[] {
 	let values: number[] = [];
 	if (Array.isArray(capability)) {
-		values = capability.filter((value): value is number => typeof value === 'number' && Number.isFinite(value));
+		values = capability.filter((value): value is number => isFiniteNumber(value));
 	} else if (capability && typeof capability === 'object') {
 		const { min, max } = capability as { readonly min?: unknown; readonly max?: unknown };
 		if (typeof min === 'number' && typeof max === 'number') {
 			values = candidates.filter((value) => value >= min && value <= max);
 		}
 	}
-	if (typeof current === 'number' && Number.isFinite(current) && !values.includes(current)) values.push(current);
+	if (isFiniteNumber(current) && !values.includes(current)) values.push(current);
 	return [...new Set(values)].sort((left, right) => left - right);
 }
 

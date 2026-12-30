@@ -8,6 +8,7 @@ import {
 	isSoundscaperProductionProject,
 } from '../project-schema-version.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 export type SoundscaperFreezeStatus = 'none' | 'fresh' | 'stale' | 'verifying' | 'unknown';
 
@@ -214,5 +215,5 @@ function hasOwnData(record: DataRecord | null, key: string): boolean {
 }
 
 function text(value: unknown): string | null {
-	return typeof value === 'string' && value.length > 0 ? value : null;
+	return isNonEmptyString(value) ? value : null;
 }

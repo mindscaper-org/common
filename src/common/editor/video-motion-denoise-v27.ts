@@ -9,6 +9,7 @@ import {
 } from './video-motion-processing-v27.ts';
 import { sampleGrayVideoFrameBilinearV1 } from './gray-video-frame-sampling-v1.ts';
 import { clamp as clampNumber } from '../foundation/number-clamp.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 export interface VideoTemporalNeighborV1 {
 	readonly frame: GrayVideoFrameV1;
@@ -249,7 +250,7 @@ function boundedInteger(value: unknown, minimum: number, maximum: number, name: 
 }
 
 function bounded(value: unknown, minimum: number, maximum: number, name: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || value < minimum || value > maximum) {
+	if (!isFiniteNumber(value) || value < minimum || value > maximum) {
 		throw new RangeError(`${name} is outside its finite bound.`);
 	}
 	return Object.is(value, -0) ? 0 : value;

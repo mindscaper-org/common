@@ -9,6 +9,7 @@ import {
 import type { Rational } from './timeline-time.ts';
 import { readCanonicalSafeVisualText as safeText } from './safe-visual-text.ts';
 import { compareCodeUnits as compareText } from './code-unit-order.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 export const VIDEO_VISUAL_MODEL_LIMITS_V1 = Object.freeze({
 	maximumDimension: 65_536,
@@ -450,7 +451,7 @@ function boundedPositiveInteger(value: unknown, maximum: number, name: string): 
 }
 
 function boundedFinite(value: unknown, minimum: number, maximum: number, name: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || Object.is(value, -0) || value < minimum || value > maximum) throw new RangeError(`${name} must be a finite number from ${minimum} through ${maximum}.`);
+	if (!isFiniteNumber(value) || Object.is(value, -0) || value < minimum || value > maximum) throw new RangeError(`${name} must be a finite number from ${minimum} through ${maximum}.`);
 	return value;
 }
 

@@ -3,6 +3,7 @@
 import { readClosedDomainField as field, readClosedDomainRecord as record } from '../foundation/closed-domain-value.ts';
 import type { GraphicWatermarkPlacementV1 } from './imaging/pixel-frame-graphic-watermark-v1.ts';
 import { IMAGE_IMPORT_LIMITS } from '../imaging/image-import-admission.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 export interface ImageExportGraphicRequest {
 	readonly body: Blob;
@@ -23,7 +24,7 @@ export function captureImageExportGraphicRequest(value: unknown): Readonly<Image
 	if (typeof anchor !== 'string' || !/^(?:top|middle|bottom)-(?:left|center|right)$/u.test(anchor)) throw new RangeError('Unsupported export graphic anchor.');
 	const unit = (key: string, minimum: number, maximum: number) => {
 		const value = field(input, key, 'export graphic request');
-		if (typeof value !== 'number' || !Number.isFinite(value) || value < minimum || value > maximum) throw new RangeError('Check the graphic size, margin and opacity.');
+		if (!isFiniteNumber(value) || value < minimum || value > maximum) throw new RangeError('Check the graphic size, margin and opacity.');
 		return value;
 	};
 	return Object.freeze({ body, anchor: anchor as ImageExportGraphicRequest['anchor'], widthFraction: unit('widthFraction', Number.MIN_VALUE, 1),

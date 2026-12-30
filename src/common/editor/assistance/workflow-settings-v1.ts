@@ -11,6 +11,7 @@ import {
 	type AssistanceAdvancedWorkflowId,
 	type AssistanceWorkflowId,
 } from './workflow-recipes.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 export const ASSISTANCE_WORKFLOW_SETTINGS_VERSION = 1;
 
@@ -283,7 +284,7 @@ function boolean(value: unknown, label: string): boolean {
 }
 
 function finite(value: unknown, minimum: number, maximum: number, label: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || value < minimum || value > maximum) {
+	if (!isFiniteNumber(value) || value < minimum || value > maximum) {
 		throw new RangeError(`The ${label} is outside its supported range.`);
 	}
 	return value;

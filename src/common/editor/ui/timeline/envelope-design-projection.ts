@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { envelopeFramesToDesignPoints } from '../../automation.js';
+import { isFiniteNumber } from '../../../foundation/scalar-admission.ts';
 
 type Envelope = readonly Readonly<{ frame?: number; value?: number }>[];
 export interface EnvelopeDesignPoint { readonly time: number; readonly db: number; }
@@ -87,7 +88,7 @@ function frozenDataEnvelope(envelope: Envelope | undefined): envelope is Envelop
 		for (const field of ['frame', 'value']) {
 			const descriptor = Object.getOwnPropertyDescriptor(point, field);
 			const value: unknown = descriptor?.value;
-			if (!descriptor || !Object.hasOwn(descriptor, 'value') || typeof value !== 'number' || !Number.isFinite(value) || value < 0) return false;
+			if (!descriptor || !Object.hasOwn(descriptor, 'value') || !isFiniteNumber(value) || value < 0) return false;
 		}
 	}
 	return true;

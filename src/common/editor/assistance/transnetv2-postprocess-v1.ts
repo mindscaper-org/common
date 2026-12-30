@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 /** Deterministic TransNetV2 cut/dissolve probability postprocessing. */
 
 export const ASSISTANCE_TRANSNET_V2_THRESHOLD = 0.5;
@@ -169,7 +170,7 @@ function integer(value: unknown, minimum: number, maximum: number, label: string
 }
 
 function unit(value: unknown, label: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1) {
+	if (!isFiniteNumber(value) || value < 0 || value > 1) {
 		throw new RangeError(`The ${label} must be finite and within [0, 1].`);
 	}
 	return value;

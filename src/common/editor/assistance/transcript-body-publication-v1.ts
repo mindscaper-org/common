@@ -32,6 +32,7 @@ import {
 	MAX_TRANSCRIPT_WORDS_PER_SEGMENT,
 	type AssistanceTranscript,
 } from './transcript.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 const REQUEST_FIELDS = Object.freeze([
 	'assetId', 'review', 'selectedMedia', 'model', 'recipe',
@@ -244,8 +245,7 @@ function normalizeReviewWord(
 	const endSeconds = seconds(field(word, 'endSeconds', name), `${name} end`);
 	if (endSeconds < startSeconds) throw new RangeError(`${name} ends before it starts.`);
 	const confidenceValue = field(word, 'confidence', name);
-	if (confidenceValue !== null && (typeof confidenceValue !== 'number'
-		|| !Number.isFinite(confidenceValue) || confidenceValue < 0 || confidenceValue > 1)) {
+	if (confidenceValue !== null && (!isFiniteNumber(confidenceValue) || confidenceValue < 0 || confidenceValue > 1)) {
 		throw new RangeError(`${name} confidence must be null or within the unit interval.`);
 	}
 	const confidence = typeof confidenceValue === 'number' && Object.is(confidenceValue, -0)
@@ -340,7 +340,7 @@ function field(record: ClosedDomainRecord, name: string, owner: string): unknown
 }
 
 function seconds(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
+	if (!isFiniteNumber(value) || value < 0) {
 		throw new RangeError(`${name} must be finite non-negative seconds.`);
 	}
 	return Object.is(value, -0) ? 0 : value;

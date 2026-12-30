@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isFiniteNumber } from '../src/common/foundation/scalar-admission.ts';
 /**
  * Closed, pathless Vamp analyzer wire values. Native analyzer code is not an
  * audio effect: it consumes a finite PCM stream and returns timestamped
@@ -418,7 +419,7 @@ function identifier(value: unknown, label: string): string {
 }
 
 function finite(value: unknown, label: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value)) throw new TypeError(`Vamp ${label} must be finite.`);
+	if (!isFiniteNumber(value)) throw new TypeError(`Vamp ${label} must be finite.`);
 	return value;
 }
 

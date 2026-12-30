@@ -4,6 +4,7 @@ import { useCallback, useEffect, useId, useRef, useState, type PointerEvent } fr
 import { readClosedDomainField as field, readClosedDomainRecord as record } from '../../../foundation/closed-domain-value.ts';
 import VideoEffectNumberInput from './VideoEffectNumberInput.tsx';
 import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
+import { isFiniteNumber } from '../../../foundation/scalar-admission.ts';
 
 export interface VideoColorWheelValueV1 { readonly hue: number; readonly saturation: number; readonly luminance: number }
 export interface VideoColorWheelControlCopy {
@@ -25,7 +26,7 @@ export function normalizeVideoColorWheelValueV1(value: unknown): Readonly<VideoC
 	const input = record(value, 'color wheel control value', AXES), output = {} as Record<typeof AXES[number], number>;
 	for (const name of AXES) {
 		const number = field(input, name, 'color wheel control value');
-		if (typeof number !== 'number' || !Number.isFinite(number) || number < MINIMUM[name] || number > MAXIMUM[name]) {
+		if (!isFiniteNumber(number) || number < MINIMUM[name] || number > MAXIMUM[name]) {
 			throw new RangeError('Color wheel control values are outside their finite bounds.');
 		}
 		output[name] = Object.is(number, -0) ? 0 : number;

@@ -19,6 +19,7 @@ import {
 	type ExternalFfmpegVideoSpawn,
 } from './external-ffmpeg-video-process.js';
 import { shouldDetachProcessTree } from './process-tree-termination.js';
+import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 
 export interface ExternalFfmpegVideoCanaryInspectionRequest {
 	readonly format: DesktopVideoCodecFormat;
@@ -301,7 +302,7 @@ function validateOptions(options: ExternalFfmpegVideoCanaryInspectionRequest): v
 }
 
 function validAbsolutePath(value: unknown): value is string {
-	return typeof value === 'string' && value.length > 0 && value.length <= 4_096
+	return isNonEmptyString(value) && value.length <= 4_096
 		&& !value.includes('\0') && isAbsolute(value);
 }
 

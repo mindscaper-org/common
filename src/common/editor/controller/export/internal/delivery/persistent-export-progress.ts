@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isFiniteNumber } from '../../../../../foundation/scalar-admission.ts';
 /** A caller waiting on the progress of one persistent delivery. */
 export type PersistentProgressObserver = (progress: number) => unknown;
 
@@ -24,7 +25,7 @@ export function createPersistentExportProgressReporter(): PersistentExportProgre
 	let reported = 0;
 	return Object.freeze({
 		report: (value: unknown) => {
-			if (!observer || typeof value !== 'number' || !Number.isFinite(value)) return;
+			if (!observer || !isFiniteNumber(value)) return;
 			const normalized = Math.max(0, Math.min(1, value));
 			if (normalized < reported) return;
 			reported = normalized;

@@ -2,6 +2,7 @@
 
 import { readClosedDomainArray as array, readClosedDomainField as field, readClosedDomainRecord as record } from '../../../foundation/closed-domain-value.ts';
 import type { PhotoLibraryDevelopCommandV1, PhotoLibraryDevelopSettingsV1 } from '../../photo-library-develop-port-v1.ts';
+import { isFiniteNumber } from '../../../foundation/scalar-admission.ts';
 
 /** Transport detachment only. The shared effect registry and product Session own semantics. */
 export function detachPhotoLibraryDevelopCommandV1(value: unknown): PhotoLibraryDevelopCommandV1 {
@@ -33,7 +34,7 @@ function detached(value: unknown, maximumBytes = 2_097_152): unknown {
 	const copy = (candidate: unknown, depth: number): unknown => {
 		if (depth > 32) throw new RangeError('Develop intent exceeds its scalar depth budget.');
 		if (candidate === null || typeof candidate === 'boolean') return scalar(candidate);
-		if (typeof candidate === 'number' && Number.isFinite(candidate)) return scalar(candidate);
+		if (isFiniteNumber(candidate)) return scalar(candidate);
 		if (typeof candidate === 'string' && candidate.length <= maximumBytes) return scalar(candidate);
 		if (Array.isArray(candidate)) {
 			const input = array(candidate, 'develop array', 0, 65_536); charge(2 + Math.max(0, input.length - 1));

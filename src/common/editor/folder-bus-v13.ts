@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 /**
  * A top-level timeline folder that contains audio is a mix channel: it owns one
  * group bus carrying the same identity, and every audio track beneath it feeds
@@ -227,7 +228,7 @@ function folderBusRecord(
 }
 
 function boundedNumber(value: unknown, fallback: number, minimum: number, maximum: number): number {
-	if (typeof value !== 'number' || !Number.isFinite(value)) return fallback;
+	if (!isFiniteNumber(value)) return fallback;
 	if (value < minimum || value > maximum) return fallback;
 	return value;
 }

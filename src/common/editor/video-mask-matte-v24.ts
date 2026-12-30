@@ -7,6 +7,7 @@ import {
 	type ClosedDomainRecord,
 } from '../foundation/closed-domain-value.ts';
 import { compareCodeUnits as compareText } from './code-unit-order.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 export const VIDEO_MASK_MATTE_LIMITS_V1 = Object.freeze({
 	maximumDepth: 32,
@@ -497,7 +498,7 @@ function positiveCoordinate(value: unknown, name: string): number {
 }
 
 function boundedFinite(value: unknown, minimum: number, maximum: number, name: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || Object.is(value, -0) || value < minimum || value > maximum) throw new RangeError(`${name} must be a finite bounded number.`);
+	if (!isFiniteNumber(value) || Object.is(value, -0) || value < minimum || value > maximum) throw new RangeError(`${name} must be a finite bounded number.`);
 	return value;
 }
 

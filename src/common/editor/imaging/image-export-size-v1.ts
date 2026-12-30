@@ -3,6 +3,7 @@
 import { readClosedDomainField as field, readClosedDomainRecord as record } from '../../foundation/closed-domain-value.ts';
 import { PIXEL_FRAME_HARD_LIMITS_V1, planPixelFrameV1, type PixelFrameDescriptorV1 } from './pixel-frame-contract-v1.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 export type ImageExportSizingV1 =
 	| Readonly<{ kind: 'original' }>
@@ -72,7 +73,7 @@ function side(value: unknown): number {
 }
 
 function positive(value: unknown, minimum: number, maximum: number): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || value < minimum || value > maximum) {
+	if (!isFiniteNumber(value) || value < minimum || value > maximum) {
 		throw new RangeError('Image export sizing value is outside its numeric domain.');
 	}
 	return value;

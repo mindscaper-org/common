@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 export interface RepeatedSoundOptions {
 	readonly similarityThreshold?: number;
 }
@@ -20,7 +21,7 @@ export interface RepeatedSoundResult {
 export const REPEATED_SOUND_MAXIMUM_MATCHES = 10_000;
 
 export function repeatedSoundThreshold(value: unknown = .9): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || value < .5 || value > 1) {
+	if (!isFiniteNumber(value) || value < .5 || value > 1) {
 		throw new RangeError('The similarity threshold must be between 0.5 and 1.');
 	}
 	return value;

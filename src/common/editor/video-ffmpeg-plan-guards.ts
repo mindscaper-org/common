@@ -4,6 +4,7 @@ import { readClosedDomainField, type ClosedDomainRecord } from '../foundation/cl
 import { nearlyEqualVideoFfmpegScalar } from './video-ffmpeg-scale-admission.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 export type DataRecord = Record<string, unknown>;
 
@@ -21,7 +22,7 @@ export function field(record: ClosedDomainRecord, key: string, name: string): un
 }
 
 export function canonicalFinite(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value)) throw new TypeError(`${name} must be finite.`);
+	if (!isFiniteNumber(value)) throw new TypeError(`${name} must be finite.`);
 	if (Object.is(value, -0)) throw new RangeError(`${name} must not be negative zero.`);
 	return value;
 }

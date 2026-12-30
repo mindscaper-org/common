@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { readClosedDomainField as field, readClosedDomainRecord as record } from '../foundation/closed-domain-value.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 /** Encoded straight UNORM8 sRGB. A dense7×7 alpha-weighted binomial luma
  * mean defines local midtone structure. One common signed RGB offset changes
@@ -20,7 +21,7 @@ export const CLARITY_VIDEO_EFFECT_DEFINITION_V1 = Object.freeze({
 export function normalizeClarityParamsV1(value: unknown): Readonly<{ amount: number }> {
 	const input = record(value === undefined ? {} : value, 'clarity parameters', ['amount'], []);
 	const amount = Object.hasOwn(input, 'amount') ? field(input, 'amount', 'clarity parameters') : 0;
-	if (typeof amount !== 'number' || !Number.isFinite(amount) || amount < -100 || amount > 100) throw new RangeError('Clarity amount requires -100 through 100.');
+	if (!isFiniteNumber(amount) || amount < -100 || amount > 100) throw new RangeError('Clarity amount requires -100 through 100.');
 	return Object.freeze({ amount: Object.is(amount, -0) ? 0 : amount });
 }
 

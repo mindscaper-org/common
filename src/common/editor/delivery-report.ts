@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 /**
  * The delivery report vocabulary.
  *
@@ -155,7 +156,7 @@ export function isDeliveryReport(value: unknown): value is DeliveryReport {
 		|| !(subject.codec === null || typeof subject.codec === 'string')
 		|| !(subject.lossless === null || typeof subject.lossless === 'boolean')) return false;
 	for (const number of [subject.sampleRate, subject.channelCount]) {
-		if (number !== null && (typeof number !== 'number' || !Number.isFinite(number))) return false;
+		if (number !== null && (!isFiniteNumber(number))) return false;
 	}
 	const items = value.items;
 	const recordedCounts = value.counts;
@@ -179,5 +180,5 @@ function isRecord(value: unknown): value is Readonly<Record<string, unknown>> {
 }
 
 function numberOrNull(value: unknown): number | null {
-	return typeof value === 'number' && Number.isFinite(value) ? value : null;
+	return isFiniteNumber(value) ? value : null;
 }

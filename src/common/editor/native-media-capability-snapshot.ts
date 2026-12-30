@@ -21,6 +21,7 @@ import {
 	createNativeValidators,
 	NATIVE_SHA256_HEX_PATTERN,
 } from './native-validation.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export const NATIVE_MEDIA_CAPABILITY_SNAPSHOT_VERSION = 1;
 
@@ -348,7 +349,7 @@ function optionalFingerprint(value: unknown): string | null {
 
 function optionalDetail(value: unknown): string | null {
 	if (value === null || value === undefined) return null;
-	if (typeof value !== 'string' || value.length === 0 || value.length > MAXIMUM_DETAIL_LENGTH) {
+	if (!isNonEmptyString(value) || value.length > MAXIMUM_DETAIL_LENGTH) {
 		throw new NativeMediaCapabilityError('A native media capability detail must be bounded non-empty text.');
 	}
 	return value;

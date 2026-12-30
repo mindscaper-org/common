@@ -2,6 +2,7 @@
 
 import { roundRational } from '../timeline-time.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 /** Standalone original conversion, extracted without a counted performance change. */
 export function roundScheduledParameterContextFrameOffset(
@@ -69,7 +70,7 @@ function positiveSafeInteger(value: unknown, name: string): number {
 	return value;
 }
 function positiveFiniteNumber(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value)) throw new TypeError(`${name} must be a finite number.`);
+	if (!isFiniteNumber(value)) throw new TypeError(`${name} must be a finite number.`);
 	if (!(value > 0)) throw new RangeError(`${name} must be positive.`);
 	return value;
 }

@@ -3,6 +3,7 @@
 import type { CaptureFailure } from '../../../framescaper-capture-domain.ts';
 import type { CapturePreviewSource } from '../../../platform/capture-source-port.ts';
 import type { FramescaperCaptureInputObserver } from '../framescaper-capture-session-types.ts';
+import { isFiniteNumber } from '../../../../foundation/scalar-admission.ts';
 
 export function installCaptureSourceEndWatchers<Stream, Track>(
 	sources: readonly Readonly<CapturePreviewSource<Stream, Track>>[],
@@ -45,7 +46,7 @@ export function captureSessionFailure(
 }
 
 export function captureSessionInputGain(value: unknown): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 2) {
+	if (!isFiniteNumber(value) || value < 0 || value > 2) {
 		throw new RangeError('Capture input gain must be between zero and two.');
 	}
 	return value;

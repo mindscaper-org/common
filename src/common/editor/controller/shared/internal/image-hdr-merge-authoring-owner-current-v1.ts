@@ -5,6 +5,7 @@ import { captureRepairSignalV1, checkRepairSignalV1 } from '../../../imaging/pix
 import type { ImageHdrRadianceDiagnosticsV1 } from '../../../imaging/image-hdr-radiance-v1.ts';
 import type { ImageHdrMergeAuthoringOptionsCurrentV1, ImageHdrMergeAuthoringPortCurrentV1,
 	ImageHdrMergeAuthoringPreviewCurrentV1, ImageHdrMergeAuthoringSelectionCurrentV1 } from '../../../image-hdr-merge-authoring-port-current-v1.ts';
+import { isFiniteNumber } from '../../../../foundation/scalar-admission.ts';
 
 export interface ImageHdrMergeAuthoringSnapshotCurrentV1<Acknowledgement = unknown> {
 	readonly selection: Readonly<ImageHdrMergeAuthoringSelectionCurrentV1> | null;
@@ -218,7 +219,7 @@ function readSignal(value: unknown): AbortSignal | undefined {
 	return captureRepairSignalV1(Object.hasOwn(input, 'signal') ? field(input, 'signal', 'HDR authoring signal options') : undefined);
 }
 function finite(value: unknown, minimum: number, maximum: number): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || Object.is(value, -0) || value < minimum || value > maximum) throw new RangeError('HDR scalar is outside its finite authored range.'); return value;
+	if (!isFiniteNumber(value) || Object.is(value, -0) || value < minimum || value > maximum) throw new RangeError('HDR scalar is outside its finite authored range.'); return value;
 }
 function integer(value: unknown, minimum: number, maximum: number): number { const result = finite(value, minimum, maximum); if (!Number.isSafeInteger(result)) throw new RangeError('HDR authoring requires an integer index or extent.'); return result; }
 function text(value: unknown, maximum: number): string {

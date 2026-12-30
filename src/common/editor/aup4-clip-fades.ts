@@ -3,6 +3,7 @@
 import { audacityXmlAttribute } from './audacity-binary-xml.js';
 import type { ClipFadeShape } from './clip-fade-shape.ts';
 import { secondsToSampleFrame } from './timeline-time.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 type Attribute = Readonly<{ kind: 'attribute'; name: string; type: 'double' | 'int'; value: number; digits?: number }>;
 interface FadeFields {
@@ -29,7 +30,7 @@ export function readAup4ClipFades(node: unknown, sampleRate: number, duration: n
 
 	function readLength(name: string, limit: number): number {
 		const seconds = readAttribute(node, name, 0);
-		return typeof seconds === 'number' && Number.isFinite(seconds) && seconds > 0
+		return isFiniteNumber(seconds) && seconds > 0
 			? secondsToSampleFrame(Math.min(seconds, limit / sampleRate), sampleRate, 'point') : 0;
 	}
 	function readShape(name: string): ClipFadeShape | undefined {

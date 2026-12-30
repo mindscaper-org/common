@@ -11,6 +11,7 @@ import {
 } from './video-proxy-cleanup-tombstone-schema.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 export {
 	VIDEO_PROXY_CLEANUP_TOMBSTONE_KIND,
@@ -148,7 +149,7 @@ function timestamp(value: unknown, name: string): number {
 }
 
 function string(value: unknown, name: string): string {
-	if (typeof value !== 'string' || value.length === 0) throw new TypeError(`A ${name} is required.`);
+	if (!isNonEmptyString(value)) throw new TypeError(`A ${name} is required.`);
 	return value;
 }
 

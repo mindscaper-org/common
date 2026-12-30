@@ -11,6 +11,7 @@ import {
 } from './video-clip-composition.ts';
 import type { VideoRenderDescription } from './video-render-description.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 const DESCRIPTION_FIELDS = Object.freeze([
 	'crop', 'sourceDisplayToCanvas', 'opacityStart', 'opacityEnd', 'blendMode', 'compositingOrder',
@@ -190,7 +191,7 @@ function positiveInteger(value: unknown, name: string): number {
 }
 
 function finiteNumber(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || Object.is(value, -0)) {
+	if (!isFiniteNumber(value) || Object.is(value, -0)) {
 		throw new RangeError(`${name} must be a canonical finite number.`);
 	}
 	return value;

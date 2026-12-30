@@ -3,6 +3,7 @@
 /** Strict VFR-bound semantic review for OCR, subjects, saliency, and reframes. */
 
 import { ASSISTANCE_VISUAL_MAXIMUM_SOURCE_DIMENSION } from './visual-frame-pack-v2.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 export const ASSISTANCE_VISUAL_RESULT_SCHEMA_VERSION = 1 as const;
 
@@ -388,7 +389,7 @@ function integer(value: unknown, minimum: number, maximum: number, label: string
 }
 
 function unit(value: unknown, label: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1) {
+	if (!isFiniteNumber(value) || value < 0 || value > 1) {
 		throw new RangeError(`The ${label} must be finite and between zero and one.`);
 	}
 	return value;

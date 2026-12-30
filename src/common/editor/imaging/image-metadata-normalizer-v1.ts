@@ -6,6 +6,7 @@ import { MetadataReadError } from './image-metadata-binary.ts';
 import { validateIptcDateTextV1, validateIptcTimeTextV1 } from './iptc-capture-fields.ts';
 import { IMAGE_METADATA_LIMITS_V1 as LIMITS, type ImageCaptureTimeV1, type ImageExifCaptureTimeRawV1,
 	type ImageExifMetadataV1, type ImageIptcMetadataV1, type ImageMetadataIssueV1, type ImageMetadataV1 } from './image-metadata-model-v1.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 const EXIF_FIELDS = ['orientation', 'cameraMake', 'cameraModel', 'lensModel', 'artist', 'copyright', 'description',
 	'exposureSeconds', 'aperture', 'iso', 'focalLengthMm', 'captureTime'] as const;
@@ -119,7 +120,7 @@ function nullableString(value: unknown, maximum: number, encoding: 'ascii' | 'ut
 
 function nullableNumber(value: unknown, minimum: number, maximum: number, integer: boolean): number | null {
 	if (value === null) return null;
-	if (typeof value !== 'number' || !Number.isFinite(value) || value < minimum || value > maximum || integer && !Number.isSafeInteger(value)) {
+	if (!isFiniteNumber(value) || value < minimum || value > maximum || integer && !Number.isSafeInteger(value)) {
 		throw new RangeError('Metadata numeric value exceeds its bounds.');
 	}
 	return Object.is(value, -0) ? 0 : value;

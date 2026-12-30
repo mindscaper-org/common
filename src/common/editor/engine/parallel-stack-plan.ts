@@ -16,6 +16,7 @@ import type { ParallelStackPlan, ParallelStackTask, ParallelStackTrack, Parallel
 	ParallelStackOutput, ParallelStackEdge } from './parallel-stack-types.ts';
 import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 export interface ParallelStackPlanOptions {
 	readonly parametricEqWasmModule?: WebAssembly.Module;
@@ -26,7 +27,7 @@ export interface ParallelStackPlanOptions {
 	readonly maximumMemoryBytes?: number;
 }
 const LIMIT_BYTES = 128 * 1024 ** 2;
-const finite = (value: unknown, fallback: number) => typeof value === 'number' && Number.isFinite(value) ? value : fallback;
+const finite = (value: unknown, fallback: number) => isFiniteNumber(value) ? value : fallback;
 
 /** Whole-graph admission: an unsupported semantic selects the conventional graph. */
 export function compileParallelStackPlan(project: EngineProject, options: ParallelStackPlanOptions): ParallelStackPlan {

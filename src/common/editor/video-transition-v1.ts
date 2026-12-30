@@ -12,6 +12,7 @@ import {
 import { normalizeRational, type Rational } from './timeline-time.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 import { compareCodeUnits as compareStrings } from './code-unit-order.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 export const VIDEO_TRANSITION_LIMITS_V1 = Object.freeze({
 	maximumTransitionsPerTrack: 16_384,
@@ -338,7 +339,7 @@ function canonicalRational(value: unknown, name: string): Rational {
 }
 
 function unitValue(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || Object.is(value, -0)
+	if (!isFiniteNumber(value) || Object.is(value, -0)
 		|| value < 0 || value > 1) {
 		throw new RangeError(`${name} must be a finite canonical value in [0, 1].`);
 	}

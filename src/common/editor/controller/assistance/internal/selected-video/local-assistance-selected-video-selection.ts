@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonEmptyString } from '../../../../../foundation/scalar-admission.ts';
 /** Admit one active video occurrence plus only the audio peer selected with its A/V link. */
 
 type DataRecord = Readonly<Record<string, unknown>>;
@@ -19,7 +20,7 @@ export function assertLocalAssistanceSelectedVideoOccurrenceSelection(
 	const peers = selection.clipIds.filter((candidate) => candidate !== clip.id);
 	if (peers.length === 0) return;
 	const linkId = clip.avLinkId;
-	const linkedAudio = typeof linkId === 'string' && linkId.length > 0
+	const linkedAudio = isNonEmptyString(linkId)
 		? project.clips.filter((candidate) => candidate.kind === 'audio'
 			&& candidate.avLinkId === linkId)
 		: [];

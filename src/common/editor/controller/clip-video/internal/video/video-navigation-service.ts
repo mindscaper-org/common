@@ -13,6 +13,7 @@ import {
 } from '../../../../video-navigation-model.ts';
 import type { VideoEditTargets } from '../../../../video-edit-targeting.ts';
 import type { EditorControllerLifetime } from '../../../shared/lifecycle.ts';
+import { isFiniteNumber } from '../../../../../foundation/scalar-admission.ts';
 
 /**
  * Session-only program navigation. The document owns neither shuttle rate nor
@@ -430,7 +431,7 @@ function isPromiseLike(value: unknown): value is PromiseLike<unknown> {
 }
 
 function positiveFinite(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
+	if (!isFiniteNumber(value) || value <= 0) {
 		throw new RangeError(`${name} must be positive and finite.`);
 	}
 	return value;

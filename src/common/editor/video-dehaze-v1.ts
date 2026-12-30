@@ -2,6 +2,7 @@
 
 import { readClosedDomainField as field, readClosedDomainRecord as record } from '../foundation/closed-domain-value.ts';
 import { clamp as clampNumber } from '../foundation/number-clamp.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 /** Encoded straight UNORM8 sRGB. A replicated3×3 alpha-aware dark channel
  * estimates transmission against fixed white atmospheric light. Positive
@@ -20,7 +21,7 @@ export const DEHAZE_VIDEO_EFFECT_DEFINITION_V1 = Object.freeze({
 export function normalizeDehazeParamsV1(value: unknown): Readonly<{ amount: number }> {
 	const input = record(value === undefined ? {} : value,'dehaze parameters',['amount'],[]);
 	const amount = Object.hasOwn(input,'amount') ? field(input,'amount','dehaze parameters') : 0;
-	if (typeof amount !== 'number' || !Number.isFinite(amount) || amount < -100 || amount > 100) throw new RangeError('Dehaze amount requires -100 through 100.');
+	if (!isFiniteNumber(amount) || amount < -100 || amount > 100) throw new RangeError('Dehaze amount requires -100 through 100.');
 	return Object.freeze({ amount: Object.is(amount,-0) ? 0 : amount });
 }
 

@@ -15,6 +15,7 @@ import {
 	type ProductionStripMeterWorkerRequest,
 } from './production-strip-meter-worker-runtime.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 type WorkerEvent = Readonly<{ data?: unknown; error?: unknown; message?: string }>;
 type WorkerListener = (event: WorkerEvent) => void;
@@ -275,11 +276,11 @@ function normalizeSnapshot(value: unknown): readonly StripMeterSnapshot[] {
 }
 
 function finiteNonnegative(value: unknown): value is number {
-	return typeof value === 'number' && Number.isFinite(value) && value >= 0;
+	return isFiniteNumber(value) && value >= 0;
 }
 
 function finiteRange(value: unknown, minimum: number, maximum: number): value is number {
-	return typeof value === 'number' && Number.isFinite(value) && value >= minimum && value <= maximum;
+	return isFiniteNumber(value) && value >= minimum && value <= maximum;
 }
 
 function createWorker(): ProductionStripMeterWorkerPort {

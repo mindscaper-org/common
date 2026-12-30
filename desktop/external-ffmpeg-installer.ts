@@ -4,6 +4,7 @@
 
 import { createHash } from 'node:crypto';
 import { posix, win32 } from 'node:path';
+import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 
 export type ExternalFfmpegInstallTarget =
 	| 'win-x64'
@@ -529,6 +530,6 @@ function boundedInteger(value: number, minimum: number, maximum: number, label: 
 }
 
 function isAbsolutePath(value: string): boolean {
-	return typeof value === 'string' && value.length > 0 && value.length <= 4_096
+	return isNonEmptyString(value) && value.length <= 4_096
 		&& !value.includes('\0') && (posix.isAbsolute(value) || win32.isAbsolute(value));
 }

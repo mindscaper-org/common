@@ -2,6 +2,7 @@
 
 import { TIMELINE_INTERCHANGE_MAXIMUM_DEPTH, TIMELINE_INTERCHANGE_MAXIMUM_ITEMS } from './timeline-interchange-types.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 export function dawRecord(value: unknown): Record<string, unknown> {
 	if (!isNonArrayObject(value)) throw new TypeError('A project object is required.');
@@ -20,7 +21,7 @@ export function dawInteger(value: unknown, label: string, minimum = 0): number {
 
 export function dawNumber(value: unknown, fallback: number): number {
 	if (value === undefined) return fallback;
-	if (typeof value !== 'number' || !Number.isFinite(value)) throw new RangeError('Project control values must be finite numbers.');
+	if (!isFiniteNumber(value)) throw new RangeError('Project control values must be finite numbers.');
 	return value;
 }
 

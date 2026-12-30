@@ -13,6 +13,7 @@ import {
 	type FreesoundUploadQueueRuntime,
 	type FreesoundUploadQueueSnapshot,
 } from './freesound-upload-queue.ts';
+import { isFiniteNumber } from '../../../foundation/scalar-admission.ts';
 
 export interface FreesoundPanelSessionSnapshot {
 	readonly auth: FreesoundPanelAuthState;
@@ -174,7 +175,7 @@ function deferredClipUploadKey(reference: FreesoundClipUploadReference): string 
 
 function menuUploadRequestTimeout(runtime: FreesoundPanelSessionRuntime): number {
 	const requested = runtime.menuUploadRequestTimeoutMilliseconds;
-	return typeof requested === 'number' && Number.isFinite(requested) && requested > 0
+	return isFiniteNumber(requested) && requested > 0
 		? requested
 		: DEFAULT_MENU_UPLOAD_REQUEST_TIMEOUT_MILLISECONDS;
 }

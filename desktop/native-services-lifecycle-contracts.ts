@@ -9,6 +9,7 @@ import {
 } from './native-services-render-input-contract.ts';
 import { readProjectSchemaIdentity } from '../src/common/editor/project-schema-identity.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 
 const OPAQUE_ID = /^[a-f0-9]{16,64}$/u;
 const SHA256 = /^[a-f0-9]{64}$/u;
@@ -298,7 +299,7 @@ function digest(value: unknown, label: string): string {
 }
 
 function boundedText(value: unknown, label: string, maximum = 128): string {
-	if (typeof value !== 'string' || value.length === 0 || value.length > maximum || value.includes('\0')) {
+	if (!isNonEmptyString(value) || value.length > maximum || value.includes('\0')) {
 		throw new TypeError(`A native-services ${label} is invalid.`);
 	}
 	return value;

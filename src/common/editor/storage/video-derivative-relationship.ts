@@ -13,6 +13,7 @@ import {
 	type LinkedVideoOriginalBinding,
 } from './linked-video-original-binding.ts';
 import type { StorageRecord } from './media-records.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 export const VIDEO_DERIVATIVE_BINDING_VERSION = 1;
 
@@ -210,7 +211,7 @@ export function normalizeVideoDerivativeRecipe(value: unknown): Readonly<VideoDe
 }
 
 function nonNegativeFiniteNumber(value: unknown): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
+	if (!isFiniteNumber(value) || value < 0) {
 		throw new RangeError('A non-negative derivative timestamp is required.');
 	}
 	return Object.is(value, -0) ? 0 : value;

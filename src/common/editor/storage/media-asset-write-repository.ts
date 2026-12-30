@@ -51,6 +51,7 @@ import {
 	normalizeVideoProxyClaimStagingInput,
 	type VideoProxyClaimStagingInput,
 } from './video-proxy-claim-staging-record.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 export type {
 	MediaAssetWriter,
 	MediaAssetWriteOptions,
@@ -503,5 +504,5 @@ function nonNegativeInteger(value: unknown, fallback: number): number {
 }
 
 function isString(value: unknown): value is string {
-	return typeof value === 'string' && value.length > 0;
+	return isNonEmptyString(value);
 }

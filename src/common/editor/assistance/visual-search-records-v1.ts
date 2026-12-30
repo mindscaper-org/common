@@ -10,6 +10,7 @@ import {
 } from './visual-indexing-v1.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 export const ASSISTANCE_VISUAL_SEARCH_RECORDS_SCHEMA_VERSION = 1 as const;
 export const ASSISTANCE_VISUAL_SEARCH_RECORD_VERSION = 1 as const;
@@ -313,7 +314,7 @@ function frame(value: unknown, label: string): number {
 }
 
 function unit(value: unknown, label: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1) {
+	if (!isFiniteNumber(value) || value < 0 || value > 1) {
 		throw new RangeError(`The ${label} must be finite and between zero and one.`);
 	}
 	return value;

@@ -15,6 +15,7 @@ import { compositeNormalLinearPixels, encodeNormalLinearPixelsOverBackground } f
 import { encodeLinearOutputPixels } from './unified-exact-linear-output-pixels.ts';
 import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 export interface UnifiedExactLinearPremultipliedFrameV13 {
 	readonly width: number;
@@ -526,7 +527,7 @@ function dimension(value: unknown, name: string): number {
 }
 
 function unit(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1) {
+	if (!isFiniteNumber(value) || value < 0 || value > 1) {
 		throw new RangeError(`${name} must be between zero and one.`);
 	}
 	return Object.is(value, -0) ? 0 : value;

@@ -10,6 +10,7 @@ import {
 	normalizeVideoColorGradeV1,
 	type VideoColorGradeV1,
 } from './video-color-management-v27.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 export interface VideoVisualPresentationOwnerV1 {
 	readonly kind: 'source' | 'clip' | 'adjustment-layer' | 'generator' | 'mask-matte';
@@ -181,7 +182,7 @@ function boolean(value: unknown, name: string): boolean {
 }
 
 function bounded(value: unknown, minimum: number, maximum: number, name: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || value < minimum || value > maximum) {
+	if (!isFiniteNumber(value) || value < minimum || value > maximum) {
 		throw new RangeError(`${name} is outside its finite bound.`);
 	}
 	return Object.is(value, -0) ? 0 : value;

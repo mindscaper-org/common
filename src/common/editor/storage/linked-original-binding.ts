@@ -3,6 +3,7 @@ import { projectString } from '../project-validation-primitives.ts';
 import { linkedOriginalCanonicalIdentity } from './linked-original-schema.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 export const LINKED_ORIGINAL_BINDING_SCHEMA_VERSION = 2 as const;
 export const LEGACY_LINKED_VIDEO_ORIGINAL_BINDING_SCHEMA_VERSION = 1 as const;
@@ -430,7 +431,7 @@ function positiveSafeIntegerField(value: unknown, field: string): number {
 }
 
 function positiveFinite(value: unknown, field: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
+	if (!isFiniteNumber(value) || value <= 0) {
 		throw new RangeError(`${field} must be positive and finite.`);
 	}
 	return value;

@@ -11,6 +11,7 @@ import { limiterLookaheadPeakWindowBytes } from '../limiter-lookahead-peak-windo
 import { createParallelDynamics } from './parallel-stack-effects-dynamics.ts';
 import type { EngineEffect } from './types.ts';
 import type { ParallelStackEffect, ParallelStackRuntimeModules } from './parallel-stack-types.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 export interface ParallelStackEffectProcessor {
 	readonly transitioning?: boolean;
@@ -28,7 +29,7 @@ export function compileParallelStackEffect(effect: EngineEffect, sampleRate: num
 			stateBytes: PARAMETRIC_EQ_WASM_MEMORY_BYTES + 65536 + channels * 4096 };
 	}
 	const params = structuredClone(effect.params ?? {});
-	if (Object.keys(params).length > 128 || Object.values(params).some((value) => !(typeof value === 'number' && Number.isFinite(value))
+	if (Object.keys(params).length > 128 || Object.values(params).some((value) => !(isFiniteNumber(value))
 		&& !(typeof value === 'string' && value.length <= 128) && typeof value !== 'boolean')) {
 		throw new Error('Parallel effect parameters exceed their bounded scalar schema.');
 	}
@@ -44,7 +45,7 @@ export function compileParallelStackEffect(effect: EngineEffect, sampleRate: num
 		stateBytes += latencyFrames * channels * 4;
 	} else if (type === 'limiter' || type === 'gate') {
 		for (const [key, value] of Object.entries(params)) {
-			if (typeof value !== 'number' || !Number.isFinite(value)) throw new Error(`Invalid parallel ${type} parameter ${key}.`);
+			if (!isFiniteNumber(value)) throw new Error(`Invalid parallel ${type} parameter ${key}.`);
 		}
 		latencyFrames = type === 'limiter' ? Math.max(0, Math.ceil(Number(params.lookahead ?? 0) * sampleRate)) : 0;
 		if (latencyFrames > 60 * sampleRate) throw new Error('Parallel dynamics lookahead exceeds the memory limit.');

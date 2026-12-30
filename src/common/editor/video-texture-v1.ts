@@ -2,6 +2,7 @@
 
 import { readClosedDomainField as field, readClosedDomainRecord as record } from '../foundation/closed-domain-value.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 /** Encoded straight UNORM8 sRGB. Separately rounded alpha-weighted three/five
  * binomial luma means isolate medium-frequency structure. One signed RGB
@@ -18,7 +19,7 @@ export const TEXTURE_VIDEO_EFFECT_DEFINITION_V1=Object.freeze({type:TEXTURE_EFFE
 
 export function normalizeTextureParamsV1(value:unknown):Readonly<{amount:number}>{
 	const input=record(value===undefined?{}:value,'texture parameters',['amount'],[]),amount=Object.hasOwn(input,'amount')?field(input,'amount','texture parameters'):0;
-	if(typeof amount!=='number'||!Number.isFinite(amount)||amount<-100||amount>100)throw new RangeError('Texture amount requires -100 through 100.');
+	if(!isFiniteNumber(amount)||amount<-100||amount>100)throw new RangeError('Texture amount requires -100 through 100.');
 	return Object.freeze({amount:Object.is(amount,-0)?0:amount});
 }
 export function normalizeTextureEffectV1(value:unknown){

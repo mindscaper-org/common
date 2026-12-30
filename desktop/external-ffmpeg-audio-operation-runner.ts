@@ -23,6 +23,7 @@ import {
 import { withOwnedPrivateScratchInput } from './private-scratch-directory.ts';
 import { shouldDetachProcessTree } from './process-tree-termination.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 
 export interface ExternalFfmpegAudioOperationFiles {
 	readonly inputPath: string;
@@ -394,7 +395,7 @@ function validOperationArguments(
 		&& value.at(-1) === files.outputPath
 		&& value.filter((entry) => entry === files.inputPath).length === 1
 		&& value.filter((entry) => entry === files.outputPath).length === 1
-		&& value.every((entry) => typeof entry === 'string' && entry.length > 0
+		&& value.every((entry) => isNonEmptyString(entry)
 			&& Buffer.byteLength(entry) <= ARGUMENT_BYTE_LIMIT && !entry.includes('\0'));
 }
 

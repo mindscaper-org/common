@@ -9,6 +9,7 @@ import type { PhotoLibraryWorkflowSlotV2 as SessionSlot } from './photo-library-
 import type { PhotoLibrarySessionPortV2 } from '../../photo-library-session-port-v2.ts';
 import type { PhotoLibraryAttributePatchV1, PhotoLibraryPageV1, PhotoLibraryRowV1 } from '../../photo-library-session-port-v1.ts';
 import type { PhotoLibraryCullingNavigationContextV1, PhotoLibraryCullingNavigationPortV1 } from '../../photo-library-culling-navigation-port-v1.ts';
+import { isFiniteNumber } from '../../../foundation/scalar-admission.ts';
 
 export interface PhotoLibraryCullEditOptionsV1 { readonly signal?: AbortSignal; readonly advance?: Readonly<PhotoLibraryCullAdvanceRequestV1> }
 type ActionStatus = 'completed' | 'failed' | 'cancelled' | 'busy';
@@ -49,7 +50,7 @@ function snapshot<Value>(value: Value): Readonly<{ value: Value; text: string }>
 	const copy = (input: unknown, depth: number): unknown => {
 		if (++nodes > 8_192 || depth > 64) throw new RangeError('Photo culling context exceeds its scalar bound.');
 		if (typeof input === 'string') return string(input);
-		if (input === null || typeof input === 'boolean' || (typeof input === 'number' && Number.isFinite(input))) return input;
+		if (input === null || typeof input === 'boolean' || (isFiniteNumber(input))) return input;
 		if (Array.isArray(input)) return Object.freeze(array(input, 'photo culling context', 0, 8_192).map(item => copy(item, depth + 1)));
 		if (!input || typeof input !== 'object') throw new TypeError('Photo culling context requires inert JSON data.');
 		const keys = Reflect.ownKeys(input);

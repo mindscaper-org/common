@@ -18,6 +18,7 @@ import {
 import { TransferManualImportRefusalError } from './transfer-manual-refusal.ts';
 import { admittedProjectTransferId, MAXIMUM_PROJECT_ID_LENGTH } from './project-transfer-record.ts';
 import type { FileSizeWarningConfirmation } from '../editor/controller/shared/file-size-warning.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export { admittedProjectTransferId, asProjectTransferRecord } from './project-transfer-record.ts';
 export {
@@ -482,7 +483,7 @@ function admitOptionalText(value: unknown, maximumLength: number, index: number,
 }
 
 export function admittedProjectTransferTitle(value: unknown): string | null {
-	return typeof value === 'string' && value.length > 0 ? value.slice(0, MAXIMUM_TITLE_LENGTH) : null;
+	return isNonEmptyString(value) ? value.slice(0, MAXIMUM_TITLE_LENGTH) : null;
 }
 
 export function projectTransferFileName(title: string, projectId: string): string {

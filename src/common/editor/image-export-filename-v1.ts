@@ -3,6 +3,7 @@
 import { readClosedDomainField as field, readClosedDomainRecord as record } from '../foundation/closed-domain-value.ts';
 import { sanitizeSuggestedFileName } from './portable-save-file-name.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 /** Format a suggested flat basename, then append the selected codec's suffix.
  * {name} is the original's stem; {index} is the caller's stable, one-based batch
@@ -49,7 +50,7 @@ export function formatImageExportFilenameV1(value: unknown): string {
 }
 
 function text(value: unknown, maximum: number): string {
-	if (typeof value !== 'string' || value.length === 0 || value.length > maximum) {
+	if (!isNonEmptyString(value) || value.length > maximum) {
 		throw new TypeError('Image export filename text exceeds its scalar bound.');
 	}
 	return value;

@@ -10,6 +10,7 @@ import {
 	assertEditorCommandCapabilities,
 	type EditorCommandCapabilities,
 } from './internal/command-capability-policy.ts';
+import { isFiniteNumber } from '../../../foundation/scalar-admission.ts';
 
 export interface MutationTrack {
 	readonly id: string;
@@ -491,7 +492,7 @@ export function createProjectMutationService<
 		const moment: EditorCommandMoment = dependencies.getMicrofadeNewClips
 			? { microfadeNewClips: dependencies.getMicrofadeNewClips() } : {};
 		const frame = dependencies.getPlayheadFrame?.();
-		if (typeof frame !== 'number' || !Number.isFinite(frame) || frame < 0) return moment;
+		if (!isFiniteNumber(frame) || frame < 0) return moment;
 		return { ...moment, playheadFrame: Math.round(frame) };
 	}
 

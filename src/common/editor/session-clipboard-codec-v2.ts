@@ -9,6 +9,7 @@ import { normalizeAudioEditorSessionClipboard, type AudioEditorSessionClipboard,
 	type AudioEditorSessionClipboardSource } from './session-clipboard-codec.ts';
 import { collectCubeLutProfileProjectReferencesV1 } from './video-cube-lut-project-references-v1.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export interface AudioEditorSessionClipboardV2 {
 	readonly schemaVersion: 2;
@@ -67,6 +68,6 @@ export function collectSessionClipboardStorageKeysV2(value: AudioEditorSessionCl
 }
 
 function id(value: unknown, name: string): string {
-	if (typeof value !== 'string' || value.length === 0 || value.trim() !== value) throw new TypeError(`${name} must be a canonical nonempty ID.`);
+	if (!isNonEmptyString(value) || value.trim() !== value) throw new TypeError(`${name} must be a canonical nonempty ID.`);
 	return value;
 }

@@ -17,6 +17,7 @@ import {
 	type ProjectSchemaFamily,
 } from '../src/common/editor/project-schema-identity.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isFiniteNumber } from '../src/common/foundation/scalar-admission.ts';
 
 // These names restate `IPC` in desktop/constants.js on purpose: this module is staged into
 // the project-library runtime, whose expected file set does not include constants.js, so
@@ -277,7 +278,7 @@ function queryResult(
 	}
 	if (value.outcome !== 'completed' || value.provider !== provider
 		|| !Array.isArray(value.embedding) || value.embedding.length !== EMBEDDING_DIMENSIONS
-		|| value.embedding.some((entry) => typeof entry !== 'number' || !Number.isFinite(entry))) {
+		|| value.embedding.some((entry) => !isFiniteNumber(entry))) {
 		throw new TypeError('The semantic-query executor result is malformed or uncorrelated.');
 	}
 	return Object.freeze({

@@ -15,6 +15,7 @@ import {
 import type { AudioProductionCommandPayloads } from './commands/audio-production.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 type Awaitable<Value> = Value | Promise<Value>;
@@ -486,7 +487,7 @@ function dataRecord(value: unknown, name: string): DataRecord {
 }
 
 function stableId(value: unknown, name: string): string {
-	if (typeof value !== 'string' || value.length === 0) throw new TypeError(`${name} ID must be nonempty.`);
+	if (!isNonEmptyString(value)) throw new TypeError(`${name} ID must be nonempty.`);
 	return value;
 }
 

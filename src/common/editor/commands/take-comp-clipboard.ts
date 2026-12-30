@@ -11,6 +11,7 @@ import {
 } from '../take-comp-domain.ts';
 import type { AudioEditorClipboard, CommandObject } from './protocol.ts';
 import { takeGroupsAfterInsert, type TakeGraphInsertion } from './take-graph-range-edit.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 type DataRecord = Record<string, unknown>;
 type IdFactory = (prefix: string) => string;
@@ -495,7 +496,7 @@ function record(value: unknown, name: string): DataRecord {
 }
 
 function stableId(value: unknown, name: string): string {
-	if (typeof value !== 'string' || value.length === 0 || value.length > 160 || value.trim() !== value) {
+	if (!isNonEmptyString(value) || value.length > 160 || value.trim() !== value) {
 		throw new TypeError(`${name} must be a canonical stable ID.`);
 	}
 	return value;

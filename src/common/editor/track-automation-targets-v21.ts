@@ -15,6 +15,7 @@ import { projectStripPanAvailable } from './terminal-channel-widths.ts';
 import { clamp as clampNumber } from '../foundation/number-clamp.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 
@@ -312,7 +313,7 @@ function scalarArrayElementValue(
 
 function nativeValue(value: unknown, descriptor: ParameterDescriptor): number {
 	if (typeof value === 'boolean') return value ? 1 : 0;
-	return typeof value === 'number' && Number.isFinite(value)
+	return isFiniteNumber(value)
 		? value
 		: descriptor.defaultValue;
 }

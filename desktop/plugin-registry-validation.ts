@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 const MAXIMUM_TEXT_LENGTH = 256;
 
 export function plainRecord(value: unknown, label: string): Record<string, unknown> {
@@ -26,8 +27,7 @@ export function booleanValue(value: unknown, label: string): boolean {
 }
 
 export function boundedText(value: unknown, label: string): string {
-	if (typeof value !== 'string'
-		|| value.length === 0
+	if (!isNonEmptyString(value)
 		|| value.length > MAXIMUM_TEXT_LENGTH
 		|| value.includes('\u0000')) {
 		throw new TypeError(`A plug-in ${label} must be bounded, non-empty text.`);

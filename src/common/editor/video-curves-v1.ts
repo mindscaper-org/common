@@ -3,6 +3,7 @@
 import { readClosedDomainArray as array, readClosedDomainField as field, readClosedDomainRecord as record } from '../foundation/closed-domain-value.ts';
 import { pointCurvesTransferV1, parametricCurvesTransferV1, curveTransferExpressionV1 } from './video-curve-transfer-v1.ts';
 import type { CurveChannelV1, ParametricCurvesParamsV1, PointCurvesParamsV1, PreparedCurvesEffectV1, VideoCurvePointsV1 } from './video-curve-types-v1.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 export const CURVES_EFFECT_TYPES_V1 = Object.freeze(['point-curves-v1', 'parametric-curves-v1'] as const);
 export const CURVES_PROCESSES_V1 = Object.freeze({ 'point-curves-v1': 'srgb-point-curves-f64-v1', 'parametric-curves-v1': 'srgb-parametric-curves-q16-v1' });
@@ -53,7 +54,7 @@ export function normalizeParametricCurvesParamsV1(value: unknown): ParametricCur
 	const input = record(value === undefined ? {} : value, 'parametric curve parameters', Object.keys(parametricParams), []), output: Record<string, number> = {};
 	for (const [name, descriptor] of Object.entries(parametricParams)) {
 		const value = Object.hasOwn(input, name) ? field(input, name, 'parametric curve parameters') : descriptor.default;
-		if (typeof value !== 'number' || !Number.isFinite(value) || value < descriptor.min || value > descriptor.max) throw new RangeError(`Invalid parametric curve ${name}.`);
+		if (!isFiniteNumber(value) || value < descriptor.min || value > descriptor.max) throw new RangeError(`Invalid parametric curve ${name}.`);
 		output[name] = Object.is(value, -0) ? 0 : value;
 	}
 	if (!(0 < output.shadowSplit! && output.shadowSplit! < output.midtoneSplit! && output.midtoneSplit! < output.highlightSplit! && output.highlightSplit! < 1)) {
@@ -62,7 +63,7 @@ export function normalizeParametricCurvesParamsV1(value: unknown): ParametricCur
 	return Object.freeze(output);
 }
 function unit(value: unknown): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1) throw new RangeError('Curve coordinates require finite0 through1 values.');
+	if (!isFiniteNumber(value) || value < 0 || value > 1) throw new RangeError('Curve coordinates require finite0 through1 values.');
 	return Object.is(value, -0) ? 0 : value;
 }
 export function normalizeCurvesEffectV1(value: unknown) {

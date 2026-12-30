@@ -18,6 +18,7 @@ import {
 	type DomainCommandHandlerRegistry,
 } from './domain-registry.ts';
 import type { AudioEditorCommand, AudioEditorCommandType } from './protocol.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 export const VIDEO_KEYFRAMES_COMMAND_TYPES = [
 	'video-keyframes/set',
@@ -57,7 +58,7 @@ export function snapshotVideoKeyframesSetCommand(value: unknown): VideoKeyframes
 		throw new RangeError('video keyframes command.type must be video-keyframes/set.');
 	}
 	const clipId = field(command, 'clipId');
-	if (typeof clipId !== 'string' || clipId.length === 0 || clipId !== clipId.trim()) {
+	if (!isNonEmptyString(clipId) || clipId !== clipId.trim()) {
 		throw new TypeError('video keyframes command.clipId must be a canonical non-empty string.');
 	}
 	return Object.freeze({

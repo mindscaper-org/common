@@ -2,6 +2,7 @@
 
 import { confirmFileSizeWarning, FileSizeWarningRequiredError, type FileSizeWarningOptions } from './controller/shared/file-size-warning.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export const BROWSER_EXPORT_BLOB_MAXIMUM_BYTES = 512 * 1024 * 1024;
 
@@ -170,7 +171,7 @@ function validateSource(source: FfmpegWholeFileSource): void {
 }
 
 function validatePath(path: string): void {
-	if (typeof path !== 'string' || path.length === 0 || path.includes('\u0000')) {
+	if (!isNonEmptyString(path) || path.includes('\u0000')) {
 		throw new TypeError('Expected a non-empty FFmpeg output path without NUL bytes.');
 	}
 }

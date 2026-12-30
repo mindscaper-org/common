@@ -36,6 +36,7 @@ import {
 	normalizeLocalAssistanceAudioAcceptanceAuthority,
 	type NormalizedLocalAssistanceAudioAcceptanceAuthority,
 } from './local-assistance-audio-acceptance-authority.ts';
+import { isFiniteNumber } from '../../../../foundation/scalar-admission.ts';
 
 const REVIEW_RECIPE_ID = 'transcript-cleanup-review';
 const REVIEW_RECIPE_VERSION = 1;
@@ -383,8 +384,7 @@ function normalizeOptions(value: unknown): DisfluencyOptions {
 		throw new RangeError('Transcript word gaps cannot authorize silence cleanup; reviewed VAD is required.');
 	}
 	const minConfidence = options.minConfidence;
-	if (minConfidence !== undefined && (typeof minConfidence !== 'number'
-		|| !Number.isFinite(minConfidence) || minConfidence < 0 || minConfidence > 1)) {
+	if (minConfidence !== undefined && (!isFiniteNumber(minConfidence) || minConfidence < 0 || minConfidence > 1)) {
 		throw new RangeError('Transcript cleanup minimum confidence must be in the unit interval.');
 	}
 	if (options.detectRepetitions !== undefined && typeof options.detectRepetitions !== 'boolean') {

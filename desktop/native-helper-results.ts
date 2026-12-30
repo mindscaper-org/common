@@ -12,6 +12,7 @@
 
 import { HelperContractViolationError } from './helper-wire-admission.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 
 /** Describes the addon a helper actually loaded, as reported by the addon. */
 export interface HelperNativeAddonReport {
@@ -224,7 +225,7 @@ function exactKeys(
 }
 
 function boundedText(value: unknown, maximumBytes: number, label: string): string {
-	if (typeof value !== 'string' || value.length === 0 || wireTextBytes(value) > maximumBytes) {
+	if (!isNonEmptyString(value) || wireTextBytes(value) > maximumBytes) {
 		throw new HelperContractViolationError('malformed', `A helper ${label} must be bounded non-empty text.`);
 	}
 	return value;

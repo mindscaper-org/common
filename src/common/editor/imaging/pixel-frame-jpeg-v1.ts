@@ -3,6 +3,7 @@
 import { readClosedDomainField as field, readClosedDomainRecord as record } from '../../foundation/closed-domain-value.ts';
 import { admitPixelFrameV1 } from './pixel-frame-admission-v1.ts';
 import { readPixelFrameV1, type PixelFrameLimitsV1 } from './pixel-frame-contract-v1.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 export interface PixelFrameJpegOptionsV1 {
 	readonly quality: number;
@@ -32,7 +33,7 @@ export async function encodePixelFrameJpegV1(value: unknown, optionsValue: unkno
 	const check = () => { if (signal !== undefined) Reflect.apply(CHECK, signal, []); };
 	check();
 	const quality = field(options, 'quality', 'JPEG encoding options');
-	if (typeof quality !== 'number' || !Number.isFinite(quality) || quality < 0 || quality > 1) throw new RangeError('JPEG quality requires a finite number from zero through one.');
+	if (!isFiniteNumber(quality) || quality < 0 || quality > 1) throw new RangeError('JPEG quality requires a finite number from zero through one.');
 	const maximum = Object.hasOwn(options, 'maximumOutputBytes') ? field(options, 'maximumOutputBytes', 'JPEG encoding options') : PIXEL_FRAME_JPEG_MAXIMUM_OUTPUT_BYTES_V1;
 	if (typeof maximum !== 'number' || !Number.isSafeInteger(maximum) || maximum <= 0 || maximum > PIXEL_FRAME_JPEG_MAXIMUM_OUTPUT_BYTES_V1) throw new RangeError('JPEG output byte budget is outside the admitted range.');
 	const input = record(value, 'JPEG source frame', ['descriptor', 'pixels']);

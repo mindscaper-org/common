@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 /** The persisted fields admitted without loading an executable effect registry. */
 export interface PersistedAudioEffect extends Readonly<Record<string, unknown>> {
 	readonly id: string;
@@ -206,7 +207,7 @@ function parametricEqSlope(value: unknown, name: string): number {
 }
 
 function numberInRange(value: unknown, minimum: number, maximum: number, name: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || value < minimum || value > maximum) {
+	if (!isFiniteNumber(value) || value < minimum || value > maximum) {
 		throw new RangeError(`${name} must be between ${minimum} and ${maximum}.`);
 	}
 	return value;

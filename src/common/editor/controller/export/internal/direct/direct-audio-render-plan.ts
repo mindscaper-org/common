@@ -8,6 +8,7 @@ import {
 	type OfflineRenderOutputAdmissionPlan,
 	type OfflineRenderOutputGeometry,
 } from '../../../../engine/offline-render-admission.ts';
+import { isNonEmptyString } from '../../../../../foundation/scalar-admission.ts';
 
 type RecordValue = Readonly<Record<string, unknown>>;
 
@@ -232,8 +233,7 @@ function canonicalMixOutput(value: unknown): boolean {
 		&& output.trackId === null
 		&& output.includeMaster === true
 		&& output.respectMuteSolo === true
-		&& typeof fileName === 'string'
-		&& fileName.length > 0
+		&& isNonEmptyString(fileName)
 		&& !fileName.includes('\0')
 		&& !fileName.includes('/')
 		&& !fileName.includes('\\'));

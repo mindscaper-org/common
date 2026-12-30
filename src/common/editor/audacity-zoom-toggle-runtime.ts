@@ -11,6 +11,7 @@ import {
 	AUDIO_EDITOR_DEFAULT_PIXELS_PER_SECOND,
 	AUDIO_EDITOR_MAX_PIXELS_PER_SECOND,
 } from './timeline-zoom-limits.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 interface ZoomToggleProject extends Readonly<Record<string, unknown>> {
 	readonly sampleRate?: number;
@@ -102,8 +103,7 @@ export function applyAudacityZoomToggle(
 		resolution.pixelsPerSecond,
 		{ allowBelowProjectFit: true },
 	);
-	const appliedPixelsPerSecond = typeof applied === 'number'
-		&& Number.isFinite(applied)
+	const appliedPixelsPerSecond = isFiniteNumber(applied)
 		&& applied > 0
 		? applied
 		: resolution.pixelsPerSecond;

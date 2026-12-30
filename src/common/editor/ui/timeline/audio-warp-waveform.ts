@@ -27,6 +27,7 @@ import type {
 } from '../../design-system-adapters/types.ts';
 import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
+import { isFiniteNumber } from '../../../foundation/scalar-admission.ts';
 
 const DEFAULT_MAXIMUM_WAVEFORM_SAMPLES = 4_096;
 
@@ -321,14 +322,14 @@ function nonNegativeSafeInteger(value: unknown, name: string): number {
 }
 
 function positiveFinite(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
+	if (!isFiniteNumber(value) || value <= 0) {
 		throw new RangeError(`${name} must be positive and finite.`);
 	}
 	return value;
 }
 
 function finiteNumber(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value)) throw new RangeError(`${name} must be finite.`);
+	if (!isFiniteNumber(value)) throw new RangeError(`${name} must be finite.`);
 	return value;
 }
 

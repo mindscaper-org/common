@@ -9,6 +9,7 @@ import { normalizeParameterAddress, type ParameterAddress } from '../parameter-a
 import type { EngineGainOwner, EngineProject } from './types.ts';
 import { inheritTrackFolderMediaStateProjectionV12 } from '../track-folder-media-runtime.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 export interface AutomationControlPreviewInputV21 {
 	readonly graph: Readonly<{ readonly parameterRegistry: ScheduledParameterRegistry }> | null;
@@ -108,7 +109,7 @@ function projectWithMixerParameter(project: EngineProject | null, address: Param
 }
 
 function finiteNumber(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || Object.is(value, -0)) {
+	if (!isFiniteNumber(value) || Object.is(value, -0)) {
 		throw new RangeError(`${name} must be a finite canonical number.`);
 	}
 	return value;

@@ -29,6 +29,7 @@ import {
 	type AssistanceSelectionFence,
 } from '../src/common/editor/assistance/proposal-session.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isFiniteNumber } from '../src/common/foundation/scalar-admission.ts';
 
 export const ASSISTANCE_OPERATION_CONTRACT_VERSION = 1;
 export const ASSISTANCE_PROGRESS_PHASES = Object.freeze([
@@ -444,8 +445,8 @@ function assertCorrelated(
 
 function progressUnits(completedValue: unknown, totalValue: unknown): readonly [number | null, number | null] {
 	if (completedValue === null && totalValue === null) return [null, null];
-	if (typeof completedValue !== 'number' || !Number.isFinite(completedValue) || completedValue < 0
-		|| typeof totalValue !== 'number' || !Number.isFinite(totalValue) || totalValue <= 0
+	if (!isFiniteNumber(completedValue) || completedValue < 0
+		|| !isFiniteNumber(totalValue) || totalValue <= 0
 		|| completedValue > totalValue) {
 		throw new TypeError('Assistance progress must be null or finite completed/total units within range.');
 	}

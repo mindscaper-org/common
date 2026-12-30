@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 export const CAPTURE_SOURCE_ROLES = Object.freeze([
 	'camera',
 	'microphone',
@@ -273,7 +274,7 @@ function enumValue<const Values extends readonly string[]>(
 }
 
 function canonicalString(value: unknown, name: string, maximumLength: number): string {
-	if (typeof value !== 'string' || value.length === 0 || value.length > maximumLength
+	if (!isNonEmptyString(value) || value.length > maximumLength
 		|| value.trim() !== value || /[\u0000-\u001f\u007f]/u.test(value)) {
 		throw new TypeError(`${name} must be a canonical non-empty string.`);
 	}

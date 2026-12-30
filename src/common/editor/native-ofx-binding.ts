@@ -24,6 +24,7 @@ import {
 	type OfxParameterType,
 } from './native-ofx-descriptor.ts';
 import { createNativeValidators } from './native-validation.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 export const OFX_BINDING_MAXIMUM_INPUTS = 16;
 export const OFX_BINDING_MAXIMUM_PARAMETERS = 4_096;
@@ -343,7 +344,7 @@ function frozenRender(value: unknown): void {
 
 function numbers(value: unknown, count: number): void {
 	if (!Array.isArray(value) || value.length !== count
-		|| value.some((entry) => typeof entry !== 'number' || !Number.isFinite(entry))) {
+		|| value.some((entry) => !isFiniteNumber(entry))) {
 		throw new OfxBindingError(`An OFX parameter value must be ${count} finite numbers.`);
 	}
 }

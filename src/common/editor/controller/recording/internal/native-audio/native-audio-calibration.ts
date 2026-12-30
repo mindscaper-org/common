@@ -25,6 +25,7 @@ import {
 } from '../../../../recording-routing.js';
 import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 import { compareCodeUnits } from '../../../../code-unit-order.ts';
+import { isFiniteNumber } from '../../../../../foundation/scalar-admission.ts';
 
 export const NATIVE_AUDIO_MODES = Object.freeze(['shared', 'exclusive'] as const);
 export type NativeAudioMode = (typeof NATIVE_AUDIO_MODES)[number];
@@ -180,7 +181,7 @@ export function createNativeAudioCalibrationStore(
 
 	function record(identityValue: unknown, offsetValue: unknown): NativeAudioCalibrationEntry {
 		const identity = normalizeNativeAudioCalibrationIdentity(identityValue);
-		if (typeof offsetValue !== 'number' || !Number.isFinite(offsetValue)) {
+		if (!isFiniteNumber(offsetValue)) {
 			throw new TypeError('A native audio calibration offset must be a finite number of milliseconds.');
 		}
 		const entry = Object.freeze({

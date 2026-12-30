@@ -5,6 +5,7 @@ import { sequenceFrameAtSample } from '../sequence-frame-navigation.ts';
 import type { SequenceRationalRate, SequenceTimecode } from '../sequence-timecode.ts';
 import { formatLocalizedTemplate } from './localization-template.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 
@@ -283,7 +284,7 @@ function emptyArray(value: unknown): boolean {
 }
 
 function string(value: unknown): string | null {
-	return typeof value === 'string' && value.length > 0 ? value : null;
+	return isNonEmptyString(value) ? value : null;
 }
 
 function safeInteger(value: unknown, minimum: number): number | null {

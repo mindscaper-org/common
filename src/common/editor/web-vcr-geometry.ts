@@ -14,6 +14,7 @@ import {
 	type WebVcrTargetSummary,
 } from './web-vcr-domain.ts';
 import { clamp as clampNumber } from '../foundation/number-clamp.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 export interface WebVcrViewportProfile {
 	readonly cssWidth: number;
@@ -450,7 +451,7 @@ function clamp(value: number, minimum: number, maximum: number): number {
 }
 
 function finiteNumber(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value)) {
+	if (!isFiniteNumber(value)) {
 		throw new RangeError(`${name} must be a finite number.`);
 	}
 	return canonicalNumber(value);

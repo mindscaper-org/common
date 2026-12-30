@@ -5,6 +5,7 @@ import { secondsToSampleFrame } from '../../../timeline-time.ts';
 import { CLOCKED_RECORDING_START_LEAD_SECONDS } from '../../../recording-start-lead.ts';
 import type { RecordingProject } from '../recording-transaction-types.ts';
 import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
+import { isFiniteNumber } from '../../../../foundation/scalar-admission.ts';
 
 export interface RecordingStartTimingRequest {
 	readonly project: RecordingProject;
@@ -38,7 +39,7 @@ export function audibleRecordingStartTime(
 		|| !Number.isFinite(contextSampleRate) || contextSampleRate <= 0) {
 		throw new RangeError('Invalid playback graph latency for recording.');
 	}
-	const sourceStartTime = typeof playbackStartTime === 'number' && Number.isFinite(playbackStartTime)
+	const sourceStartTime = isFiniteNumber(playbackStartTime)
 		? playbackStartTime : requestedStartTime;
 	return sourceStartTime + graphLatencyFrames / contextSampleRate;
 }

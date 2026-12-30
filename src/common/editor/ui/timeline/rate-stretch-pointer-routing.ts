@@ -8,6 +8,7 @@ import type {
 } from '../../frame-canonical-rate-stretch-domain.ts';
 import type { TimelineTrimPointerSession } from './trim-pointer-routing.ts';
 import { prepareGeneratorRateStretchPointer, type GeneratorRateStretchProject } from './generator-rate-stretch-pointer.ts';
+import { isNonEmptyString } from '../../../foundation/scalar-admission.ts';
 
 export interface TimelineRateStretchPointerSession extends TimelineTrimPointerSession {
 	readonly kind?: string;
@@ -61,7 +62,7 @@ export function usesFrameCanonicalTimelineRateStretch(
 
 function linkedCameraAudio(session: TimelineRateStretchPointerSession): boolean {
 	const link = session.original.avLinkId;
-	return session.original.kind === 'audio' && typeof link === 'string' && link.length > 0
+	return session.original.kind === 'audio' && isNonEmptyString(link)
 		&& session.clipIds.some(id => session.originals?.[id]?.kind === 'video'
 			&& session.originals[id]?.avLinkId === link);
 }

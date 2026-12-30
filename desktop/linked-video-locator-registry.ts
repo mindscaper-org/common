@@ -20,6 +20,7 @@ import {
 } from './linked-original-locator-validation.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
+import { isFiniteNumber } from '../src/common/foundation/scalar-admission.ts';
 
 export const LINKED_VIDEO_LOCATOR_REGISTRY_SCHEMA_VERSION = 2;
 export const MAX_PERSISTED_LINKED_VIDEO_LOCATORS = 128;
@@ -370,7 +371,7 @@ function nonnegativeSafeInteger(value: unknown, label: string): number {
 }
 
 function nonnegativeFinite(value: unknown, label: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
+	if (!isFiniteNumber(value) || value < 0) {
 		throw new RangeError(`Persisted linked-video ${label} is invalid.`);
 	}
 	return value;

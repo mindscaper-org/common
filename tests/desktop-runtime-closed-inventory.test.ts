@@ -34,6 +34,7 @@ for (const helper of [
 	'src/common/foundation/non-array-object.js',
 	'src/common/foundation/number-clamp.js',
 	'src/common/foundation/safe-integer-range.js',
+	'src/common/foundation/scalar-admission.js',
 	'desktop/desktop-database-contention.js',
 ]) test(`desktop staging refuses missing ${helper} before copying application sources`, async context => {
 	const options = await runtimeInventory(context, DESKTOP_EXPECTED_RUNTIME_FILES.filter(file => file !== helper));

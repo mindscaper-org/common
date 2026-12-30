@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isFiniteNumber } from '../../../foundation/scalar-admission.ts';
 export interface ProductVisualThumbnailPoint {
 	readonly gridIndex: number;
 	readonly timelineFrame: number;
@@ -67,7 +68,7 @@ function positiveInteger(value: unknown, name: string): number {
 }
 
 function positiveFinite(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
+	if (!isFiniteNumber(value) || value <= 0) {
 		throw new RangeError(`${name} must be positive.`);
 	}
 	return value;

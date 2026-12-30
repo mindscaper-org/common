@@ -13,6 +13,7 @@ import {
 	consumeMediaAssetOpfsDirectoryBinding, isMediaAssetOpfsDirectoryBindingCloneRefusal,
 	readMediaAssetOpfsDirectoryBinding,
 } from './media-asset-opfs-directory-binding.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 const pathAdmissionErrors = new WeakSet<object>();
 
@@ -203,7 +204,7 @@ async function assertPathSourceAvailable(store: IDBObjectStore, sourceId: string
 			if (++count > 64 || !lease || lease.kind !== 'lease' || typeof lease.leaseId !== 'string'
 				|| !lease.leaseId || lease.key !== `lease:${lease.leaseId}` || typeof lease.sourceId !== 'string' || !lease.sourceId
 				|| typeof lease.generation !== 'string' || !lease.generation || token === path
-				|| ![lease.createdAt, lease.updatedAt, lease.expiresAt].every(time => typeof time === 'number' && Number.isFinite(time))
+				|| ![lease.createdAt, lease.updatedAt, lease.expiresAt].every(time => isFiniteNumber(time))
 				|| (lease.sourceId === sourceId && (lease.path || (lease.generation === generation
 					&& typeof lease.expiresAt === 'number' && lease.expiresAt > now)))) {
 				reject(new MediaAssetStagingLeaseError()); return;

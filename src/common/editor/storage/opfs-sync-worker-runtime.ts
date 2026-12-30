@@ -12,6 +12,7 @@ import {
 	markOpfsOpenReleased,
 	type OpfsSyncOperationId,
 } from './opfs-sync-worker-protocol.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 export { MAXIMUM_OPFS_SYNC_CHUNK_BYTES } from './opfs-sync-worker-protocol.ts';
 
@@ -103,7 +104,7 @@ export class OpfsSyncWorkerRuntime {
 			if (type === 'remove') return await this.#remove(request, id);
 			if (type === 'remove-before') {
 				const { modifiedBefore } = request;
-				if (typeof modifiedBefore !== 'number' || !Number.isFinite(modifiedBefore)) {
+				if (!isFiniteNumber(modifiedBefore)) {
 					throw new TypeError('An OPFS removal cutoff must be finite.');
 				}
 				return await this.#remove(request, id, modifiedBefore);

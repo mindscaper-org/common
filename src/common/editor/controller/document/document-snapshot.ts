@@ -21,6 +21,7 @@ import { rememberDeliveryReportOrigin } from '../../delivery-report-origin.ts';
 import { hasLockedClipboardPasteTarget } from '../../clipboard-paste-targets.ts';
 import { isRecord, labelClipboardTarget, selectedLabelsForProject, type SelectedLabelState } from '../../label-clipboard-selection.ts';
 import { canonicalProjectForVideoPreviewSequence, focusedVideoPreviewSequenceId } from '../../video-preview-sequence-focus.ts';
+import { isFiniteNumber } from '../../../foundation/scalar-admission.ts';
 
 const VIDEO_PREVIEW_PROJECTS = new WeakMap<object, Readonly<{ sequenceId: string | null; project: object }>>();
 const PUBLISHED_PROJECTS = new WeakMap<object, object>();
@@ -480,7 +481,7 @@ function snapshotTrackChannelHeightRatios(
 	}
 	const trackIds = new Set(project.tracks.map(({ id }) => id));
 	return Object.freeze(Object.fromEntries(Object.entries(value).filter(([trackId, ratio]) => (
-		trackIds.has(trackId) && typeof ratio === 'number' && Number.isFinite(ratio)
+		trackIds.has(trackId) && isFiniteNumber(ratio)
 		&& ratio > 0 && ratio < 1
 	))));
 }

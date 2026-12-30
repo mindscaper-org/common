@@ -16,6 +16,7 @@ import { canonicalStripRefKey } from '../parameter-address.ts';
 import type { StripMeterAnalyserBankV21 } from './strip-meter-analyser-bank-v21.ts';
 import { createProductionStripMeterWorkerClient } from './production-strip-meter-worker-client.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 export interface ProductionMeterRuntimeSnapshotV21 {
 	readonly productionMeters: readonly StripMeterSnapshot[];
@@ -302,7 +303,7 @@ function normalizeEbuLoudness(value: unknown): EbuLoudnessValue | null {
 }
 
 function finiteNumber(value: unknown): number | null {
-	return typeof value === 'number' && Number.isFinite(value) ? value : null;
+	return isFiniteNumber(value) ? value : null;
 }
 
 function nullableFinite(value: unknown): number | null | undefined {

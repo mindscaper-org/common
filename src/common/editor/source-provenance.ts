@@ -5,6 +5,7 @@ import {
 	normalizeSourceProvenanceExtensions,
 	type SourceProvenanceExtensionsV1,
 } from './source-provenance-extensions.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export {
 	SOUNDSCAPER_SOURCE_PROVENANCE_EXTENSION_VERSION,
@@ -486,7 +487,7 @@ function denseArray(value: unknown, name: string): readonly unknown[] {
 }
 
 function boundedString(value: unknown, name: string, maximum: number): string {
-	if (typeof value !== 'string' || value.length === 0 || value.length > maximum) {
+	if (!isNonEmptyString(value) || value.length > maximum) {
 		throw new TypeError(`${name} must be a non-empty string of at most ${maximum} code units.`);
 	}
 	return value;

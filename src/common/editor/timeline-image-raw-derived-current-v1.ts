@@ -7,6 +7,7 @@ import { withDecodedRawOriginalV1, type RawDecodedOriginalV1 } from './raw/libra
 import { withDecodedRawRecoveryFrameV2, type RawRecoveryFrameV2, type RawRecoveryPixelFrameV2, type RawRecoveryProfileV2 } from './raw/libraw-runtime-v2.ts';
 import { prepareFramescaperRawImageEncodedCurrentV1, withFramescaperRawImageEncodedOriginalCurrentV1, verifyFramescaperRawOriginalBindingViewCurrentV1,
 	type FramescaperRawImageEncodedRequestCurrentV1 } from './timeline-image-raw-encoded-current-v1.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 export interface FramescaperRawImageDerivedRequestCurrentV1 extends FramescaperRawImageEncodedRequestCurrentV1 {
 	readonly profile: RawRecoveryProfileV2;
@@ -57,8 +58,7 @@ export async function withFramescaperRawImageDerivedCurrentV1<Result>(value: unk
 			const packet = record(value, 'Frame RAW recovery result', ['frame', 'rawFlip', 'profile', 'exposureScale']);
 			const rawFlip = field(packet, 'rawFlip', 'Frame RAW recovery result'), selected = readProfile(field(packet, 'profile', 'Frame RAW recovery result'));
 			const exposureScale = field(packet, 'exposureScale', 'Frame RAW recovery result');
-			if (rawFlip !== original.binding.raw.rawFlip || selected !== profile || typeof exposureScale !== 'number'
-				|| !Number.isFinite(exposureScale) || exposureScale < 1 || exposureScale > 65536) throw new RangeError('Frame RAW recovery orientation/profile/normalization differs from its authenticated request.');
+			if (rawFlip !== original.binding.raw.rawFlip || selected !== profile || !isFiniteNumber(exposureScale) || exposureScale < 1 || exposureScale > 65536) throw new RangeError('Frame RAW recovery orientation/profile/normalization differs from its authenticated request.');
 			const source = record(field(packet, 'frame', 'Frame RAW recovery result'), 'Frame RAW recovery frame', ['descriptor', 'pixels']);
 			const descriptor = readPixelFrameDescriptorV1(field(source, 'descriptor', 'Frame RAW recovery frame'));
 			if (descriptor.width !== original.binding.raw.descriptor.width || descriptor.height !== original.binding.raw.descriptor.height

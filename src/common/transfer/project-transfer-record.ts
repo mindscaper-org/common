@@ -1,9 +1,10 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 export const MAXIMUM_PROJECT_ID_LENGTH = 256;
 
 export function admittedProjectTransferId(value: unknown): string | null {
-	return typeof value === 'string' && value.length > 0 && value.length <= MAXIMUM_PROJECT_ID_LENGTH
+	return isNonEmptyString(value) && value.length <= MAXIMUM_PROJECT_ID_LENGTH
 		? value
 		: null;
 }

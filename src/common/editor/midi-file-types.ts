@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { MidiNote } from './midi-model.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 /** Auxiliary MIDI messages retain controller/program/meta state through file interchange. */
 export interface MidiFileEvent {
@@ -146,4 +147,4 @@ export function validateMidiFileDocument(document: MidiFileDocument): void {
 	}
 }
 
-function validReleaseId(value: unknown): value is string { return typeof value === 'string' && value.length > 0 && value.length <= 2048; }
+function validReleaseId(value: unknown): value is string { return isNonEmptyString(value) && value.length <= 2048; }

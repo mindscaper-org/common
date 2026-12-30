@@ -3,6 +3,7 @@
 /** Closed launcher environment plus the Windows paths AppContainer creation requires. */
 
 import type { NativeChildIsolationTarget } from './native-child-isolation-contract.ts';
+import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 
 const BASE_ENVIRONMENT = Object.freeze({
 	LANG: 'C',
@@ -26,7 +27,7 @@ function requiredWindowsValue(source: Readonly<NodeJS.ProcessEnv>, name: string)
 	let result: string | undefined;
 	for (const [candidate, value] of Object.entries(source)) {
 		if (candidate.toLowerCase() !== name.toLowerCase()) continue;
-		if (typeof value !== 'string' || value.length === 0 || (result !== undefined && result !== value)) {
+		if (!isNonEmptyString(value) || (result !== undefined && result !== value)) {
 			throw new Error('The Windows native child substrate environment is incomplete.');
 		}
 		result = value;

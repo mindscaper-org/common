@@ -4,6 +4,7 @@ import type { Audacity41NativeStep } from './audacity-41-macro-step.ts';
 import { listNyquistPlugins, loadNyquistPluginSource } from './nyquist/plugin-registry.js';
 import { parseNyquistPluginHeader } from './nyquist/plugin-parser.js';
 import { nyquistArchiveStore } from './nyquist/archive-store.js';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 const PREFIX = 'command://effects/apply/';
 type BundledPlugin = ReturnType<typeof listNyquistPlugins>[number];
@@ -57,7 +58,7 @@ function controlValue(control: BundledPlugin['controls'][number], value: unknown
 	}
 	if (control.kind !== 'number') return undefined;
 	const numeric = typeof value === 'string' && /^[-+]?(?:\d+(?:\.\d*)?|\.\d+)(?:e[-+]?\d+)?$/iu.test(value) ? Number(value) : value;
-	if (typeof numeric !== 'number' || !Number.isFinite(numeric)
+	if (!isFiniteNumber(numeric)
 		|| (control.type.startsWith('int') && !Number.isSafeInteger(numeric))
 		|| (control.min !== null && numeric < control.min) || (control.max !== null && numeric > control.max)) return undefined;
 	return numeric;

@@ -17,6 +17,7 @@ import {
 	type ExactSourcePosition,
 	type ExactSourceTime,
 } from './video-source-timing-view.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export interface VideoRetimeFrameClipSnapshot {
 	readonly id: string;
@@ -468,7 +469,7 @@ function assertDrawableOuterCell(value: unknown, outerFrameCount: number): asser
 }
 
 function nonEmptyString(value: unknown, name: string): string {
-	if (typeof value !== 'string' || value.length === 0) throw new TypeError(`${name} must be a non-empty string.`);
+	if (!isNonEmptyString(value)) throw new TypeError(`${name} must be a non-empty string.`);
 	return value;
 }
 

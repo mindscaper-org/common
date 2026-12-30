@@ -9,6 +9,7 @@ import {
 import { type DeliveryConversion } from './delivery-conversion-inventory.ts';
 import { VIDEO_EXPORT_FORMATS } from './video-export.js';
 import { videoPictureCaptionStage } from './video-picture-caption-stage.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 /**
  * What a video delivery plan does to the material.
@@ -307,7 +308,7 @@ function formatDescriptor(format: unknown): {
 }
 
 function numberOrNull(value: unknown): number | null {
-	return typeof value === 'number' && Number.isFinite(value) ? value : null;
+	return isFiniteNumber(value) ? value : null;
 }
 
 /**

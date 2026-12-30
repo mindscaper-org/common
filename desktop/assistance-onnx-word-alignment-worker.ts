@@ -41,6 +41,7 @@ import type { AssistanceRuntimeFamilyWorkerExecutionContext } from
 	'./assistance-runtime-family-worker-entry.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
+import { isFiniteNumber } from '../src/common/foundation/scalar-admission.ts';
 
 type RuntimeLoader = (entrypoint: string) => PromiseLike<AssistanceOnnxRuntimeModuleV1>;
 
@@ -342,7 +343,7 @@ function exactRecord<const Field extends string>(
 }
 
 function secondsToSample(value: unknown, label: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
+	if (!isFiniteNumber(value) || value < 0) {
 		throw new RangeError(`The English Whisper ${label} is invalid.`);
 	}
 	const sample = Math.round(value * ASSISTANCE_ALIGNMENT_SAMPLE_RATE);

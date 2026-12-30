@@ -5,6 +5,7 @@ import type { ObjectUrlPort, ProjectVisualSource, ProjectVisualStore, VideoDeriv
 import { requireVisualBlob } from './video-visual-derivatives.ts';
 import { readVideoVisualResource } from './video-visual-resource-read.ts';
 import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
+import { isFiniteNumber } from '../../../../foundation/scalar-admission.ts';
 
 function readPreviewDerivative(value: unknown): VideoDerivative | null {
 	if (!isNonArrayObject(value)
@@ -16,7 +17,7 @@ function readPreviewDerivative(value: unknown): VideoDerivative | null {
 		if (!(key in value)) return undefined;
 		const field: unknown = Reflect.get(value, key);
 		if (field === undefined) return undefined;
-		if (typeof field !== 'number' || !Number.isFinite(field)) {
+		if (!isFiniteNumber(field)) {
 			throw new TypeError(`Stored video derivative ${key} is invalid.`);
 		}
 		return field;

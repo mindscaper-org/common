@@ -14,6 +14,7 @@ import type {
 	EngineGainOwner,
 	EngineProject,
 } from '../src/common/editor/engine/types.ts';
+import { isFiniteNumber } from '../src/common/foundation/scalar-admission.ts';
 
 type ParamEvent = readonly ['set' | 'ramp', number, number];
 
@@ -233,5 +234,5 @@ function legacyScheduleProjectGains({
 }
 
 function finite(value: unknown, fallback: number): number {
-	return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
+	return isFiniteNumber(value) ? value : fallback;
 }

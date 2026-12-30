@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 /** Closed renderer-value validation shared by the native-services projections. */
 
 export function recordOrNull(value: unknown): Record<string, unknown> | null {
@@ -78,7 +79,7 @@ export function optionalDisplayId(value: unknown): string | null {
 }
 
 export function boundedText(value: unknown, label: string, maximum = 4_096): string {
-	if (typeof value !== 'string' || value.length === 0 || value.length > maximum
+	if (!isNonEmptyString(value) || value.length > maximum
 		|| value.includes('\0')) {
 		throw new TypeError(`A Framescaper native ${label} value is invalid.`);
 	}

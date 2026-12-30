@@ -12,6 +12,7 @@ import {
 import { createNativeValidators } from './native-validation.ts';
 import { assertAuthenticatedOfxRetimerSourceTimeV1 } from './native-ofx-retimer-source-time.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 export const OFX_HOST_ACTIONS_V1 = Object.freeze([
 	'load', 'unload', 'describe', 'describe-in-context',
@@ -419,7 +420,7 @@ function sequence(value: unknown): number {
 }
 
 function normalizedCoordinate(value: unknown, label: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1) {
+	if (!isFiniteNumber(value) || value < 0 || value > 1) {
 		throw new OfxHostContractError(`An OFX Interact ${label} coordinate must be normalized.`);
 	}
 	return value;

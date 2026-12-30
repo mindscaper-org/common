@@ -7,6 +7,7 @@ import {
 import type { EditorCommandProject } from './protocol.ts';
 import type { VideoCompositionCommandHandlers } from './video-composition.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 type DataRecord = Record<string, unknown>;
 
@@ -69,7 +70,7 @@ function dataProperty(value: DataRecord, key: string, name: string): unknown {
 }
 
 function nonEmptyString(value: unknown, name: string): string {
-	if (typeof value !== 'string' || value.length === 0) {
+	if (!isNonEmptyString(value)) {
 		throw new TypeError(`${name} must be a non-empty string.`);
 	}
 	return value;

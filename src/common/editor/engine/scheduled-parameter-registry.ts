@@ -10,6 +10,7 @@ import { roundScheduledParameterContextFrameOffset } from './scheduled-parameter
 import { writeScheduledAudioParamEvents } from './scheduled-parameter-audio-param-writer.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 export { roundScheduledParameterContextFrameOffset } from './scheduled-parameter-frame-projector.ts';
 
 export const STALE_SCHEDULED_PARAMETER_TARGET_CODE = 'STALE_SCHEDULED_PARAMETER_TARGET' as const;
@@ -457,7 +458,7 @@ function normalizeScheduleOptions(value: ScheduledParameterScheduleOptions): Nor
 }
 
 function finiteNumber(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value)) {
+	if (!isFiniteNumber(value)) {
 		throw new TypeError(`${name} must be a finite number.`);
 	}
 	return value;

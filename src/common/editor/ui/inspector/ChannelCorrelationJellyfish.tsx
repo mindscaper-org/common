@@ -4,6 +4,7 @@ import { useEffect, useRef, useSyncExternalStore } from 'react';
 
 import type { EngineMeterReading } from '../../engine/public-api.ts';
 import type { StereoScopePoint } from '../../engine/engine-meter-reading.ts';
+import { isFiniteNumber } from '../../../foundation/scalar-admission.ts';
 
 interface CorrelationTelemetry {
 	readonly meters?: Readonly<{ readonly master?: EngineMeterReading | null }>;
@@ -60,10 +61,10 @@ export function ChannelCorrelationJellyfish({
 				aria-label={label}
 				aria-valuemin={-1}
 				aria-valuemax={1}
-				aria-valuenow={typeof correlation === 'number' && Number.isFinite(correlation) ? correlation : undefined}
+				aria-valuenow={isFiniteNumber(correlation) ? correlation : undefined}
 				data-analysis-value="correlation"
 			>
-				{typeof correlation === 'number' && Number.isFinite(correlation) ? correlation.toFixed(3) : '—'}
+				{isFiniteNumber(correlation) ? correlation.toFixed(3) : '—'}
 			</div>
 		</figure>
 	);

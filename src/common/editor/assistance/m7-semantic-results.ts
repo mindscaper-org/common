@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 /** Strict, renderer-independent semantic formats for Milestone-7 model output. */
 
 export const ASSISTANCE_WORD_ALIGNMENT_SCHEMA_VERSION = 1;
@@ -323,7 +324,7 @@ function reviewTempoProposal(value: unknown): AssistanceTempoProposalV1 | null {
 }
 
 function bpm(value: unknown, label: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || value < 20 || value > 400) {
+	if (!isFiniteNumber(value) || value < 20 || value > 400) {
 		throw new RangeError(`The ${label} BPM is outside its bounded domain.`);
 	}
 	return value;
@@ -342,7 +343,7 @@ function nullableUnitInterval(value: unknown, label: string): number | null {
 }
 
 function unitInterval(value: unknown, label: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1) {
+	if (!isFiniteNumber(value) || value < 0 || value > 1) {
 		throw new RangeError(`The ${label} must be finite and within the unit interval.`);
 	}
 	return value;

@@ -7,6 +7,7 @@ import {
 	type SourceMetadataValue,
 	type SourceProvenanceV1,
 } from './source-provenance.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 export type FreesoundUploadLicense = 'cc0' | 'cc-by' | 'cc-by-nc';
 
@@ -441,7 +442,7 @@ function positiveInteger(value: unknown): number | null {
 }
 
 function positiveFinite(value: unknown): number | null {
-	return typeof value === 'number' && Number.isFinite(value) && value > 0 ? value : null;
+	return isFiniteNumber(value) && value > 0 ? value : null;
 }
 
 function fieldParameters(name: string): Readonly<Record<string, string | number>> {

@@ -5,6 +5,7 @@ import { serializeScapeProjectDocument } from './scape-project-document.ts';
 import { confirmFileSizeWarning, type FileSizeWarningOptions } from './controller/shared/file-size-warning.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 const MIB = 1024 * 1024;
 
@@ -158,7 +159,7 @@ function knownStorageEstimate(value: unknown): Readonly<{ usage: number; quota: 
 }
 
 function isKnownByteEstimate(value: unknown): value is number {
-	return typeof value === 'number' && Number.isFinite(value) && value >= 0;
+	return isFiniteNumber(value) && value >= 0;
 }
 
 function boundedUtf8ByteLength(value: string, maximumBytes: number): number {

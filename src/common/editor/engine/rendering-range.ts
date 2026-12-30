@@ -5,6 +5,7 @@ import type { ScheduledChunkStreamUnderrun } from './clip-scheduler.ts';
 import { clamp, clampFrame, DEFAULT_SAMPLE_RATE, MAX_EFFECT_TAIL_SECONDS } from './buffer-math.ts';
 import type { EngineProject } from './types.ts';
 import type { EngineRenderTimelineRange } from './public-api.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 const tailFrames = projectEffectTailFrames as (
 	project: EngineProject,
@@ -66,7 +67,7 @@ export function resolveRenderTailSeconds(
 	}> = {},
 ): number {
 	if (!includeTail) return 0;
-	if (typeof includeTail === 'number' && Number.isFinite(includeTail)) {
+	if (isFiniteNumber(includeTail)) {
 		return clamp(includeTail, 0, MAX_EFFECT_TAIL_SECONDS);
 	}
 	return tailFrames(project, {

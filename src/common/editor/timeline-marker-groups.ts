@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import type { TimelineAnnotationV11 } from './timeline-annotation.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 const GROUP_KEY = 'org.soundscaper.marker-group-v1';
 type GroupableMarker = Pick<TimelineAnnotationV11, 'id' | 'sequenceId' | 'opaqueExtensions'>;
@@ -8,7 +9,7 @@ type Extensions = TimelineAnnotationV11['opaqueExtensions'];
 
 export function timelineMarkerGroupId(marker: Pick<GroupableMarker, 'opaqueExtensions'>): string | null {
 	const id = marker.opaqueExtensions?.[GROUP_KEY];
-	return typeof id === 'string' && id.length > 0 ? id : null;
+	return isNonEmptyString(id) ? id : null;
 }
 
 export function withTimelineMarkerGroup(extensions: Extensions, id: string | null): Extensions {

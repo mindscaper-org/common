@@ -2,6 +2,7 @@
 
 import { sampleGrayVideoFrameBilinearV1 } from './gray-video-frame-sampling-v1.ts';
 import { collectShiTomasiCandidatesV1 } from './video-motion-shi-tomasi-v27.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 /** Deterministic CPU motion processing with an optional GPU execution port. */
 
@@ -528,7 +529,7 @@ function boundedInteger(value: unknown, minimum: number, maximum: number, name: 
 }
 
 function bounded(value: unknown, minimum: number, maximum: number, name: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value)
+	if (!isFiniteNumber(value)
 		|| value < minimum || value > maximum) {
 		throw new RangeError(`${name} is outside its finite bound.`);
 	}

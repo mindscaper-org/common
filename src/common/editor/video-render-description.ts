@@ -12,6 +12,7 @@ import {
 } from './video-clip-composition.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 /** Positive, integer dimensions after source rotation and pixel-aspect reconciliation. */
 export interface VideoRenderDisplaySize {
@@ -193,7 +194,7 @@ function positiveInteger(value: unknown, name: string): number {
 }
 
 function unitInterval(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1) {
+	if (!isFiniteNumber(value) || value < 0 || value > 1) {
 		throw new RangeError(`${name} must be a finite number from 0 through 1.`);
 	}
 	return value;

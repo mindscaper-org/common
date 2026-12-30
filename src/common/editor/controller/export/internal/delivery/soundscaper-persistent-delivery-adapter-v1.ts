@@ -39,6 +39,7 @@ import {
 } from './soundscaper-delivery-publication-v1.ts';
 import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../../../../foundation/safe-integer-range.ts';
+import { isNonEmptyString } from '../../../../../foundation/scalar-admission.ts';
 
 export type {
 	SoundscaperDeliveryDestinationV1,
@@ -402,7 +403,7 @@ function jobId(value: unknown): string {
 }
 
 function boundedCursor(value: unknown): string {
-	if (typeof value !== 'string' || value.length === 0 || value !== value.trim()
+	if (!isNonEmptyString(value) || value !== value.trim()
 		|| new TextEncoder().encode(value).byteLength > MAXIMUM_CURSOR_BYTES) {
 		throw new TypeError('A bounded persistent delivery queue cursor is required.');
 	}

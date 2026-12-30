@@ -7,6 +7,7 @@ import {
 } from './track-automation-runtime.ts';
 import type { TrackAutomationTargetV21 } from './track-automation-targets-v21.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 export interface ParameterAutomationGestureContextV21 {
 	readonly runtime?: Readonly<TrackAutomationRuntime> | null;
@@ -153,7 +154,7 @@ function record(value: unknown): value is Readonly<Record<string, unknown>> {
 }
 
 function finite(value: unknown): number {
-	if (typeof value !== 'number' || !Number.isFinite(value)) {
+	if (!isFiniteNumber(value)) {
 		throw new RangeError('A parameter automation control value must be finite.');
 	}
 	return Object.is(value, -0) ? 0 : value;

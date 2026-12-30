@@ -8,6 +8,7 @@ import { tmpdir } from 'node:os';
 import { authenticatePluginCandidate } from './plugin-candidate-authentication.mjs';
 import { createExternalFfmpegNodeRunner } from './external-ffmpeg-node-runtime.ts';
 import type { ExternalFfmpegProcessRunner } from './external-ffmpeg-probe.ts';
+import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 
 export interface ExternalWineInstallation {
 	readonly state: 'ready' | 'unavailable' | 'unsupported' | 'unsupported-target' | 'error';
@@ -92,5 +93,5 @@ function unavailable(state: ExternalWineInstallation['state'], location: string 
 }
 
 function absolute(value: string | undefined): value is string {
-	return typeof value === 'string' && value.length > 0 && value.length <= 4_096 && !value.includes('\0') && isAbsolute(value);
+	return isNonEmptyString(value) && value.length <= 4_096 && !value.includes('\0') && isAbsolute(value);
 }

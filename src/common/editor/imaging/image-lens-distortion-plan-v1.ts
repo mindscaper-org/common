@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 export interface ImageLensDistortionPlanV1 {
 	readonly width: number;
 	readonly height: number;
@@ -13,7 +14,7 @@ export interface ImageLensDistortionPlanV1 {
  * Coordinates describe pixel edges; renderers pass centers (x+0.5,y+0.5).
  * Outside source taps are transparent, never replicated border pixels. */
 export function planImageLensDistortionV1(amountValue: unknown, width: number, height: number): Readonly<ImageLensDistortionPlanV1> {
-	if (typeof amountValue !== 'number' || !Number.isFinite(amountValue) || amountValue < -100 || amountValue > 100) {
+	if (!isFiniteNumber(amountValue) || amountValue < -100 || amountValue > 100) {
 		throw new RangeError('Lens distortion amount must be finite and between -100 and 100.');
 	}
 	if (![width, height].every(value => Number.isSafeInteger(value) && value > 0 && value <= 65_536)

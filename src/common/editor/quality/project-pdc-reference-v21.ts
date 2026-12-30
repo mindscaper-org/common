@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isFiniteNumber, isNonEmptyString } from '../../foundation/scalar-admission.ts';
 /**
  * Deliberately standalone PDC reference model for V21 acceptance fixtures.
  *
@@ -180,7 +181,7 @@ function effectHost(host: DataRecord, key: string, sampleRate: number): Referenc
 	for (const [index, value] of effects.entries()) {
 		const effect = record(value, `${key} effects[${index}]`);
 		const idValue = optionalData(effect, 'id');
-		if (typeof idValue === 'string' && idValue.length > 0) {
+		if (isNonEmptyString(idValue)) {
 			if (prefixes.has(idValue)) throw new RangeError(`${key} contains duplicate effect ${idValue}.`);
 			prefixes.set(idValue, latency);
 		}
@@ -201,7 +202,7 @@ function independentEffectLatency(effect: DataRecord, sampleRate: number): numbe
 	const paramsValue = optionalData(effect, 'params');
 	const params = paramsValue === undefined ? Object.freeze({}) : record(paramsValue, 'V21 PDC reference limiter params');
 	const lookaheadValue = optionalData(params, 'lookahead') ?? 0;
-	if (typeof lookaheadValue !== 'number' || !Number.isFinite(lookaheadValue)
+	if (!isFiniteNumber(lookaheadValue)
 		|| Object.is(lookaheadValue, -0) || lookaheadValue < 0) {
 		throw new RangeError('V21 PDC reference limiter lookahead must be a non-negative finite number.');
 	}

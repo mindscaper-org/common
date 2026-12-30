@@ -21,6 +21,7 @@ import { resolveSelectionRange } from '../../../../selection-range.ts';
 import { prepareSelectedTrackRemoval } from '../../../../selected-track-removal.ts';
 import type { AudioEditorCommand } from '../../../../commands/protocol.ts';
 import { createMacroProjectFileService } from './macro-project-file.ts';
+import { isFiniteNumber } from '../../../../../foundation/scalar-admission.ts';
 
 export interface MacroCommandTrack extends Readonly<Record<string, unknown>> {
 	readonly id: string;
@@ -480,5 +481,5 @@ function has(params: Readonly<Record<string, unknown>>, name: string): boolean {
 }
 
 function number(value: unknown): number {
-	return typeof value === 'number' && Number.isFinite(value) ? value : 0;
+	return isFiniteNumber(value) ? value : 0;
 }

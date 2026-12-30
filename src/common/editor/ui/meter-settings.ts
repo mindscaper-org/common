@@ -3,6 +3,7 @@ import {
 	playbackMeterFullSteps,
 	playbackMeterPercent,
 } from '../playback-meter.js';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 export const METER_POSITIONS = ['flyout', 'top', 'panel'] as const;
 export const METER_STYLES = ['default', 'rms', 'gradient'] as const;
@@ -127,7 +128,7 @@ export function formatDbtp(value: number | null | undefined): string {
 }
 
 function formatMeterNumber(value: number | null | undefined, suffix: string): string {
-	return typeof value === 'number' && Number.isFinite(value)
+	return isFiniteNumber(value)
 		? `${String(value.toFixed(1)).replace('-', '−')} ${suffix}`
 		: `— ${suffix}`;
 }

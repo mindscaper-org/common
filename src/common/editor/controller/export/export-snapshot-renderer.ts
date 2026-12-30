@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isFiniteNumber } from '../../../foundation/scalar-admission.ts';
 /**
  * The offline render one delivery asks for.
  *
@@ -87,7 +88,7 @@ function withRenderProgress(range: RuntimeValue) {
 				updateExportProgress(value);
 				const mapped = taskProgress?.getSnapshot?.()?.value;
 				for (const observer of exportProgressObservers) {
-					observer(typeof mapped === 'number' && Number.isFinite(mapped) ? mapped : value);
+					observer(isFiniteNumber(mapped) ? mapped : value);
 				}
 			}
 			else taskProgress.updateActive(value);

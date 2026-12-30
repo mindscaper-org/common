@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 interface AudacityTrackSelectionInput {
 	readonly trackIds: readonly string[];
 	readonly focusedTrackId: string | null;
@@ -70,5 +71,5 @@ function uniqueTrackIds(trackIds: readonly string[]): string[] {
 }
 
 function validTrackIds(trackIds: readonly string[]): Set<string> {
-	return new Set(trackIds.filter((trackId) => typeof trackId === 'string' && trackId.length > 0));
+	return new Set(trackIds.filter((trackId) => isNonEmptyString(trackId)));
 }

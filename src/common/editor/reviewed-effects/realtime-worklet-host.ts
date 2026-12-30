@@ -10,6 +10,7 @@ import { loadReviewedEffectPackage } from './runtime.ts';
 import { createAudioWorkletLoadOnce } from '../audio-worklet-load-once.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 export const REVIEWED_EFFECT_WORKLET_NAME = 'soundscaper-reviewed-effect-v1';
 
@@ -102,7 +103,7 @@ function normalizeParameters(
 	const record = candidate as Readonly<Record<string, unknown>>;
 	return Object.freeze(manifest.parameters.map((parameter) => {
 		const parameterValue = record[parameter.id] ?? parameter.defaultValue;
-		if (typeof parameterValue !== 'number' || !Number.isFinite(parameterValue)
+		if (!isFiniteNumber(parameterValue)
 			|| parameterValue < parameter.minimum || parameterValue > parameter.maximum) {
 			throw reviewedEffectError('INPUT_LIMIT', `Reviewed realtime parameter ${parameter.id} is outside its range.`);
 		}

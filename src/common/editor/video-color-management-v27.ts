@@ -16,6 +16,7 @@ import {
 import { applyLinearColorGradeChannels } from '../imaging/linear-color-grade.ts';
 import { requireCubeLutBody, sampleCubeLut, type ParsedCubeLutV1 } from '../imaging/cube-lut-v1.ts';
 import { clamp as clampNumber } from '../foundation/number-clamp.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 export { parseCubeLutV1, type ParsedCubeLutV1 } from '../imaging/cube-lut-v1.ts';
 export { VIDEO_COLOR_LIMITS_V1, type VideoCubeLutReferenceV1 } from '../imaging/cube-lut-reference-contract.ts';
@@ -508,7 +509,7 @@ function stableId(value: unknown, name: string): string {
 }
 
 function finite(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || Object.is(value, -0)) {
+	if (!isFiniteNumber(value) || Object.is(value, -0)) {
 		throw new RangeError(`${name} must be a finite number other than negative zero.`);
 	}
 	return value;

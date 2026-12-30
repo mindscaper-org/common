@@ -21,6 +21,7 @@ import type {
 	EditorTaskScope,
 } from '../shared/lifecycle.ts';
 import { EDITOR_PROJECT_TASK_SCOPE, EditorProjectChangedError, isEditorDisposedError } from '../shared/lifecycle.ts';
+import { isFiniteNumber } from '../../../foundation/scalar-admission.ts';
 
 export interface AnalysisRange {
 	readonly startFrame: number;
@@ -293,7 +294,7 @@ export function createAudioAnalysisService(dependencies: AnalysisDependencies) {
 			assertCurrent(task, projectToken, request);
 			const rmsDb = Number(rms.rmsDbfs);
 			const rawRms = rms.rmsAmplitude;
-			const amplitude = typeof rawRms === 'number' && Number.isFinite(rawRms) && rawRms >= 0 ? { rmsAmplitude: rawRms } : {};
+			const amplitude = isFiniteNumber(rawRms) && rawRms >= 0 ? { rmsAmplitude: rawRms } : {};
 			const selections = {
 				...dependencies.getContrastSelections(),
 				[role]: Object.freeze({ ...selection, rmsDb, ...amplitude, scope }),

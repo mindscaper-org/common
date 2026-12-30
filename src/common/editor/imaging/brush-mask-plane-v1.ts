@@ -3,6 +3,7 @@
 import { readClosedDomainArray as array, readClosedDomainField as field, readClosedDomainRecord as record } from '../../foundation/closed-domain-value.ts';
 import { BRUSH_MASK_RESOURCE_LIMITS_V1 } from './brush-mask-resource-v1.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 export const BRUSH_MASK_PLANE_LIMITS_V1 = Object.freeze({ maximumStrokes: 64, maximumPoints: 4096,
 	maximumStamps: 65_536, maximumPixelVisits: 16_777_216 });
@@ -138,7 +139,7 @@ function* paint(history: Readonly<BrushMaskHistoryV1>, width: number, height: nu
 	}
 }
 function fraction(value: unknown): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || Object.is(value, -0) || value < 0 || value > 1) throw new RangeError('Brush fractions require canonical finite values from 0 through 1.');
+	if (!isFiniteNumber(value) || Object.is(value, -0) || value < 0 || value > 1) throw new RangeError('Brush fractions require canonical finite values from 0 through 1.');
 	return value;
 }
 function dimension(value: unknown): number {

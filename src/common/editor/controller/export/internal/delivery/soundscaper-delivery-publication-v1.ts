@@ -17,6 +17,7 @@ import {
 } from '../../../../soundscaper-delivery-contract-v1.ts';
 import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../../../../foundation/safe-integer-range.ts';
+import { isNonEmptyString } from '../../../../../foundation/scalar-admission.ts';
 
 export interface SoundscaperDeliveryDestinationV1 {
 	readonly destinationGrantId: string;
@@ -227,7 +228,7 @@ function assertWriter(value: unknown): MediaByteWriterPort {
 }
 
 function deliveryFileName(value: unknown): string {
-	if (typeof value !== 'string' || value.length === 0 || value !== value.trim()
+	if (!isNonEmptyString(value) || value !== value.trim()
 		|| new TextEncoder().encode(value).byteLength > 1_024
 		|| /[\u0000-\u001f\u007f-\u009f]/u.test(value)
 		|| value === '.' || value === '..' || /[/\\]/u.test(value)) {

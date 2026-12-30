@@ -5,6 +5,7 @@ import { readPixelFrameV1 } from '../imaging/pixel-frame-contract-v1.ts';
 import { loadLibRawRecoveryModuleV2 } from './libraw-runtime-asset-v2.ts';
 import type { RawRecoveryFrameV2, RawRecoveryPixelFrameV2, RawRecoveryProfileV2 } from './libraw-wasm-instance-v2.ts';
 import { withRawRecoveryFrameAuthorityV1 } from './internal/raw-recovery-frame-authority-v1.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 export type { RawRecoveryFrameV2, RawRecoveryPixelFrameV2, RawRecoveryProfileV2 } from './libraw-wasm-instance-v2.ts';
 type WorkerEvent = Readonly<{ data?: unknown }>;
@@ -145,7 +146,7 @@ function readResponse(value: unknown, profile: RawRecoveryProfileV2): Readonly<R
 	for (let index = 3; index < frame.pixels.length; index += 4) if (frame.pixels[index] !== 1) throw new RangeError('RAW recovery alpha must remain opaque.');
 	const rawFlip = field(input, 'rawFlip', 'RAW recovery worker response'), exposureScale = field(input, 'exposureScale', 'RAW recovery worker response');
 	if (typeof rawFlip !== 'number' || !Number.isSafeInteger(rawFlip) || rawFlip < 0 || rawFlip > 7
-		|| typeof exposureScale !== 'number' || !Number.isFinite(exposureScale) || exposureScale < 1 || exposureScale > 65_536) {
+		|| !isFiniteNumber(exposureScale) || exposureScale < 1 || exposureScale > 65_536) {
 		throw new RangeError('RAW recovery requires bounded native orientation and normalization.');
 	}
 	return Object.freeze({ frame: frame as RawRecoveryPixelFrameV2, rawFlip, profile, exposureScale });

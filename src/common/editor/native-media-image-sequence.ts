@@ -21,6 +21,7 @@ import {
 	VIDEO_KEYFRAME_ENCODER_MAXIMUM_FRAME_COUNT,
 } from './video-keyframe-encoder-admission.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export const NATIVE_MEDIA_IMAGE_SEQUENCE_EXTENSIONS: readonly string[] = Object.freeze([
 	'png', 'tif', 'tiff', 'exr',
@@ -183,7 +184,7 @@ function parseFileNames(value: unknown): readonly ParsedName[] {
 	const unsupported: string[] = [];
 	const unnumbered: string[] = [];
 	for (const candidate of value as readonly unknown[]) {
-		if (typeof candidate !== 'string' || candidate.length === 0 || candidate.includes('/')
+		if (!isNonEmptyString(candidate) || candidate.includes('/')
 			|| candidate.includes('\\') || candidate.includes('\0')) {
 			throw new NativeMediaImageSequenceError(
 				'no-numbered-frames',

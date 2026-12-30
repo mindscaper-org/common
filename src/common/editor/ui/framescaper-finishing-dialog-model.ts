@@ -25,6 +25,7 @@ import {
 import type { FramescaperFinishingSurface } from './framescaper-finishing-menu.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 export interface FramescaperFinishingDialogModel {
 	readonly surface: FramescaperFinishingSurface;
@@ -270,7 +271,7 @@ function documentCharacterLimit(surface: FramescaperFinishingSurface, savedLengt
 }
 
 function parseDocument(value: string, maximum: number): unknown {
-	if (typeof value !== 'string' || value.length === 0 || value.length > maximum) {
+	if (!isNonEmptyString(value) || value.length > maximum) {
 		throw failure(new RangeError('The finishing document is empty or exceeds its size limit.'), 'editor-input', 'finishing-document-size', 'finishingDocumentSize', { maximum });
 	}
 	try {

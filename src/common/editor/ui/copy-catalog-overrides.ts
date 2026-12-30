@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 /**
  * One override policy for every flat editor copy catalog.
  *
@@ -16,7 +17,7 @@ export function resolveCopyCatalogOverrides<Catalog extends Readonly<Record<stri
 	const output: Record<string, string> = { ...catalog };
 	for (const key of Object.keys(output)) {
 		const candidate = overrides[key];
-		if (typeof candidate === 'string' && candidate.length > 0) output[key] = candidate;
+		if (isNonEmptyString(candidate)) output[key] = candidate;
 	}
 	return Object.freeze(output) as Readonly<Catalog>;
 }

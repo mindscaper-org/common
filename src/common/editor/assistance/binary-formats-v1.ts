@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 /** Deterministic binary custody formats for assistance tensors and sampled frames. */
 
 export const ASSISTANCE_EMBEDDING_MATRIX_SCHEMA_VERSION = 1;
@@ -101,7 +102,7 @@ export function createAssistanceEmbeddingMatrixV1(
 		const row = new Float32Array(dimensions);
 		for (let column = 0; column < dimensions; column += 1) {
 			const value = vector[column];
-			if (typeof value !== 'number' || !Number.isFinite(value)) {
+			if (!isFiniteNumber(value)) {
 				throw new RangeError(`Embedding row ${rowIndex} contains a non-finite value.`);
 			}
 			const rounded = Math.fround(value);

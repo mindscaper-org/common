@@ -12,6 +12,7 @@ import {
 	type VampAnalyzerDescriptor,
 	type VampTimestamp,
 } from '../../../vamp-analysis.ts';
+import { isFiniteNumber } from '../../../../foundation/scalar-admission.ts';
 
 const BRIDGE_METHODS = Object.freeze([
 	'listNativeVampAnalyzers', 'startNativeVampAnalyzer', 'configureNativeVampAnalyzer',
@@ -418,7 +419,7 @@ function integer(value: unknown, minimum: number, maximum: number, label: string
 }
 
 function finite(value: unknown, label: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value)) throw new TypeError(`Invalid ${label}.`);
+	if (!isFiniteNumber(value)) throw new TypeError(`Invalid ${label}.`);
 	return value;
 }
 

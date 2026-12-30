@@ -26,6 +26,7 @@ import {
 } from './platform/bounded-transfer.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isFiniteNumber, isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export const SOUNDSCAPER_DELIVERY_CONTRACT_VERSION = 1 as const;
 export const SOUNDSCAPER_DELIVERY_DESCRIPTION_MESSAGE_TYPE =
@@ -393,7 +394,7 @@ function deepFreeze(value: unknown): unknown {
 }
 
 function boundedPlanPayload(value: unknown): string {
-	if (typeof value !== 'string' || value.length === 0) {
+	if (!isNonEmptyString(value)) {
 		throw violation('malformed', 'The Soundscaper delivery plan payload must be non-empty.');
 	}
 	if (new TextEncoder().encode(value).byteLength > PLATFORM_TRANSFER_HARD_LIMITS.messageBytes) {
@@ -472,7 +473,7 @@ function patternText(value: unknown, pattern: RegExp, label: string): string {
 function boundedText(value: unknown, maximumBytes: number, label: string): string {
 	// Controls and formatting characters refuse: a NUL survives into any future
 	// filesystem binding, and a newline or bidi override can spoof its surface.
-	if (typeof value !== 'string' || value.length === 0 || value !== value.trim()
+	if (!isNonEmptyString(value) || value !== value.trim()
 		|| /[\p{Cc}\p{Cf}\p{Zl}\p{Zp}]/u.test(value)
 		|| new TextEncoder().encode(value).byteLength > maximumBytes) {
 		throw violation('malformed', `The ${label} must be a bounded non-empty string.`);
@@ -503,7 +504,7 @@ function nullablePositiveInteger(value: unknown, label: string): number | null {
 
 function nullablePositiveFinite(value: unknown, label: string): number | null {
 	if (value === null) return null;
-	if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0) {
+	if (!isFiniteNumber(value) || value <= 0) {
 		throw violation('malformed', `The ${label} must be a positive finite number or null.`);
 	}
 	return value;

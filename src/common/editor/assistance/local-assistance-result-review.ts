@@ -40,6 +40,7 @@ import {
 	type AssistanceSubjectResultV1,
 	type AssistanceVisualFrameAuthorityV1,
 } from './visual-semantic-results-v1.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 const MAXIMUM_REVIEW_BYTES = 8 * 1024 * 1024;
 const MAXIMUM_SAMPLE_RANGES = 100_000;
@@ -454,7 +455,7 @@ function reviewWord(
 	const endSeconds = seconds(record.endSeconds, `${label} end`);
 	if (endSeconds < startSeconds) throw new RangeError(`Local-assistance ${label} ends before it starts.`);
 	const confidence = record.confidence ?? null;
-	if (confidence !== null && (typeof confidence !== 'number' || !Number.isFinite(confidence)
+	if (confidence !== null && (!isFiniteNumber(confidence)
 		|| confidence < 0 || confidence > 1)) {
 		throw new RangeError(`Local-assistance ${label} confidence is invalid.`);
 	}
@@ -467,7 +468,7 @@ function reviewWord(
 }
 
 function seconds(value: unknown, label: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
+	if (!isFiniteNumber(value) || value < 0) {
 		throw new RangeError(`The local-assistance ${label} is invalid.`);
 	}
 	return value;

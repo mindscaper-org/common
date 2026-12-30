@@ -3,6 +3,7 @@
 /** Deterministic AutoFlip-style sampling and crop planning for reviewed reframes. */
 
 import type { VideoClipCompositionCrop } from '../video-clip-composition.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 export const ASSISTANCE_REFRAME_SCHEMA_VERSION = 1 as const;
 export const ASSISTANCE_REFRAME_SAMPLES_PER_SECOND = 2 as const;
@@ -341,7 +342,7 @@ function integer(value: unknown, minimum: number, maximum: number, label: string
 }
 
 function unit(value: unknown, label: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1) {
+	if (!isFiniteNumber(value) || value < 0 || value > 1) {
 		throw new RangeError(`The ${label} must be finite and between zero and one.`);
 	}
 	return value;

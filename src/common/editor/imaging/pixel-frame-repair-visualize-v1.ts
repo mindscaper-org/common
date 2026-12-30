@@ -7,6 +7,7 @@ import { readPixelFrameV1, type PixelFrameLimitsV1, type PixelFrameV1 } from './
 import { decodeRepairByteV1 } from './pixel-frame-repair-sampling-v1.ts';
 import { captureRepairSignalV1, checkRepairSignalV1, RepairTaskBudgetV1, withRepairPixelFrameLifetimeV1 } from './pixel-frame-repair-lifetime-v1.ts';
 import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 /** Original edge contrast aid, not automatic dust detection. Partial alpha
  * establishes eligibility without a second attenuation; hidden RGB is ignored.
@@ -18,7 +19,7 @@ export async function withRepairSpotsVisualizePixelFrameV1<Result>(value: unknow
 	const signal = captureRepairSignalV1(Object.hasOwn(input, 'signal') ? field(input, 'signal', 'repair visualization') : undefined);
 	const check = () => { checkRepairSignalV1(signal); }; check();
 	const threshold = Object.hasOwn(input, 'threshold') ? field(input, 'threshold', 'repair visualization') : .02;
-	if (typeof threshold !== 'number' || !Number.isFinite(threshold) || threshold < 0 || threshold > 1) throw new RangeError('Edge threshold must be in [0,1].');
+	if (!isFiniteNumber(threshold) || threshold < 0 || threshold > 1) throw new RangeError('Edge threshold must be in [0,1].');
 	if (typeof consume !== 'function') throw new TypeError('Repair visualization requires a consumer.');
 	const options = record(profile, 'repair visualization profile', ['limits']), limits = field(options, 'limits', 'repair visualization profile');
 	const raw = record(field(input, 'frame', 'repair visualization'), 'repair visualization source', ['descriptor', 'pixels']);

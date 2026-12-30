@@ -16,6 +16,7 @@ import {
 	catalogCustodyTransaction, deleteCatalogOriginalRoot, makeCatalogOriginalRoot,
 	putCatalogOriginalRoot, retainCatalogOriginalRoots, throwIfCatalogCustodyAborted,
 } from './media-catalog-original-records.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 interface CustodyOptions { readonly signal?: AbortSignal }
 interface CatalogOriginalPageQueryV1 {
@@ -118,7 +119,7 @@ export class MediaCatalogOriginalRepositoryV1 {
 				limit: CATALOG_ORIGINAL_PAGE_SIZE,
 				project: (value, key) => {
 					const record = value as StorageRecord;
-					const validId = typeof key === 'string' && key.length > 0 && key.length <= 256 && key.trim() === key;
+					const validId = isNonEmptyString(key) && key.length <= 256 && key.trim() === key;
 					const match = validId && record.sourceId === key && trustedMediaContentSha256(record) === sha256
 						&& Number.isSafeInteger(record.size) && Number(record.size) >= 0
 						? Object.freeze({ assetId: key, sha256, size: Number(record.size) }) : null;

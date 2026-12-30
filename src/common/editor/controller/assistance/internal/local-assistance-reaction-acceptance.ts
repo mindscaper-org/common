@@ -29,6 +29,7 @@ import {
 	type NormalizedLocalAssistanceAudioAcceptanceAuthority,
 } from './local-assistance-audio-acceptance-authority.ts';
 import type { LocalAssistanceRangeLabelAuthority } from './local-assistance-range-label-acceptance.ts';
+import { isFiniteNumber } from '../../../../foundation/scalar-admission.ts';
 
 const TRACK_EXTENSION_KEY = 'org.soundscaper.assistance-reactions-v1';
 const PANNs_MODEL_ID = 'panns-cnn10';
@@ -392,7 +393,7 @@ function normalizeThreshold(value: AssistanceReactionProposalOptions): number {
 		throw new TypeError('Reaction review options have unsupported fields.');
 	}
 	const threshold = value.threshold ?? 0.5;
-	if (typeof threshold !== 'number' || !Number.isFinite(threshold)
+	if (!isFiniteNumber(threshold)
 		|| threshold < 0 || threshold > 1) {
 		throw new RangeError('The reaction threshold must be within the unit interval.');
 	}

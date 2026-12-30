@@ -35,6 +35,7 @@ import {
 	type VideoRetimeCurveSegment,
 	type VideoRetimeCurveRational,
 } from './video-retime-curve.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 export interface LegacyEnvelopePoint {
 	readonly frame: number;
@@ -429,7 +430,7 @@ function rationalNumber(value: number | Rational | VideoRetimeCurveRational): nu
 }
 
 function finiteNumber(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value)) throw new RangeError(`${name} must be finite.`);
+	if (!isFiniteNumber(value)) throw new RangeError(`${name} must be finite.`);
 	return value;
 }
 

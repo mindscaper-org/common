@@ -13,6 +13,7 @@ import { canonicalParameterAddressKey } from './parameter-address.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
 import { compareCodeUnits } from './code-unit-order.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export const AUDIO_TRACK_FREEZE_SCHEMA_VERSION_V1 = 1 as const;
 export const AUDIO_TRACK_FREEZE_CAPTURE_POSITION_V1 = 'post-insert-pre-strip' as const;
@@ -444,7 +445,7 @@ function digest(value: unknown, name: string): string {
 }
 
 function stableId(value: unknown, name: string): string {
-	if (typeof value !== 'string' || value.length === 0) throw new TypeError(`${name} ID must be nonempty.`);
+	if (!isNonEmptyString(value)) throw new TypeError(`${name} ID must be nonempty.`);
 	return value;
 }
 

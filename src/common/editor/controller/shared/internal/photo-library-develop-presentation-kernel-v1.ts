@@ -29,6 +29,7 @@ import { paintPixelFrameDisplayP3CurrentV1 } from '../../../imaging/pixel-frame-
 import type { PhotoDevelopPresentationSnapshotV2, PhotoDevelopPresentationViewV2 } from '../photo-library-develop-presentation-v2.ts';
 import { preparePhotoDevelopPreviewRendererCurrentV1, type PhotoDevelopPreviewRendererCurrentV1, type PhotoLibraryDevelopGpuPreviewRuntimeCurrentV1 } from '../../../photo-library-develop-gpu-preview-port-current-v1.ts';
 import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
+import { isNonEmptyString } from '../../../../foundation/scalar-admission.ts';
 
 export type PhotoDevelopPresentationProfileV1 = 'legacy2' | 'current3' | 'current4';
 export interface PhotoDevelopPresentationViewKernelV1 extends Omit<PhotoDevelopPresentationViewV2, 'develop'> {
@@ -74,7 +75,7 @@ export function preparePhotoDevelopPresentationViewForProfileV1(profile: PhotoDe
 	const inputQuality = profile === 'current4' && Object.hasOwn(input, 'inputQuality')
 		? preparePhotoDevelopInputQualityCurrentV1(field(input, 'inputQuality', 'develop presentation')) : undefined;
 	const id = field(input, 'photoId', 'develop presentation');
-	if (typeof id !== 'string' || id.length === 0 || id.length > 256 || [...id].some(character => character.charCodeAt(0) < 32)) throw new TypeError('Develop requires a bounded photo ID.');
+	if (!isNonEmptyString(id) || id.length > 256 || [...id].some(character => character.charCodeAt(0) < 32)) throw new TypeError('Develop requires a bounded photo ID.');
 	const resolution = Object.hasOwn(input, 'resolution') ? field(input, 'resolution', 'develop presentation') : undefined;
 	if (resolution !== undefined && resolution !== 'proxy' && resolution !== 'full') throw new RangeError('Unknown develop resolution.');
 	const revision = Object.hasOwn(input, 'revision') ? field(input, 'revision', 'develop presentation') : undefined;

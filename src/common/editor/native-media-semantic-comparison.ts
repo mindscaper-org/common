@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 /**
  * How a native render is compared with the Web render of the same canonical
  * plan.
@@ -134,7 +135,7 @@ function mismatchedFrames(value: unknown): number {
 }
 
 function ratio(value: unknown, label: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1) {
+	if (!isFiniteNumber(value) || value < 0 || value > 1) {
 		throw new NativeMediaComparisonError(`A lossy native media comparison requires a measured ${label} in [0, 1].`);
 	}
 	return value;

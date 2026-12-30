@@ -6,10 +6,11 @@ import {
 	ENCODED_CAPTURE_SPOOL_KEY_PREFIX, ENCODED_CAPTURE_TOKEN_INDEX,
 } from './media-asset-chunk-schema.ts';
 import type { StorageRepositoryPort } from './repository-port.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 /** Read current spool roots in the transaction that can remove their fallback bytes. */
 export function hasEncodedCaptureTokenReference(analysis: IDBObjectStore, token: unknown): Promise<boolean> {
-	return typeof token === 'string' && token.length > 0
+	return isNonEmptyString(token)
 		? hasReferenceKey(analysis.index(ENCODED_CAPTURE_TOKEN_INDEX), token, ENCODED_CAPTURE_SPOOL_KEY_PREFIX)
 		: Promise.resolve(false);
 }

@@ -8,6 +8,7 @@ import type { MidiNote } from '../../src/common/editor/midi-model.ts';
 import { MockAudioBuffer } from './audio-editor-controller-fixtures.js';
 import { deferred } from './async-test-control.ts';
 import { installNodeEditorWorkers } from './node-editor-workers.ts';
+import { isFiniteNumber } from '../../src/common/foundation/scalar-admission.ts';
 
 /** Real synthesis, storage, commands and DSP; render this neutral fixture's canonical PCM. */
 export async function midiEffectsFixture(t: TestContext, blockSourceRegistration = false, carrier: 'channels' | 'buffer' = 'channels') {
@@ -56,7 +57,7 @@ export async function midiEffectsFixture(t: TestContext, blockSourceRegistration
 		engine.renderMix = async (options = {}) => {
 			assert.ok(project);
 			const sampleRate = project.sampleRate;
-			assert.ok(typeof sampleRate === 'number' && Number.isFinite(sampleRate));
+			assert.ok(isFiniteNumber(sampleRate));
 			const track = project.tracks?.find(track => track.type === 'audio' && (carrier === 'channels' || Array.isArray(track.clipIds) && track.clipIds.length > 0)); assert.ok(track);
 			if (!Array.isArray(track.clipIds) || typeof track.clipIds[0] !== 'string') throw new Error('The fixture requires its selected strip clip.');
 			const selectedId: string = track.clipIds[0];

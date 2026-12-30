@@ -5,6 +5,7 @@ import { normalizeVersion, normalizeFixedText, normalizeDate, normalizeTime, val
 } from './broadcast-wave-normalization.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 export const BEXT_FIXED_BODY_BYTES = 602;
 export const BEXT_MAX_PAYLOAD_BYTES = 64 * 1024;
@@ -136,7 +137,7 @@ const LOUDNESS_FIELDS = Object.freeze([
  * what digital silence reports — and a floor is not a measurement.
  */
 export function bextLoudnessOrNull(value: unknown, field: BextLoudnessField): number | null {
-	if (typeof value !== 'number' || !Number.isFinite(value)) return null;
+	if (!isFiniteNumber(value)) return null;
 	return value < loudnessMinimum(field) || value > LOUDNESS_MAXIMUM ? null : value;
 }
 

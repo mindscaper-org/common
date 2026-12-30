@@ -18,6 +18,7 @@ import type { LocalAssistanceGuidedPreparationUnavailableReason } from
 import type { LocalAssistanceGuidedPrimitiveFence } from
 	'./local-assistance-guided-transcript-context.ts';
 import { isTimelineProjectSchemaFamily, readProjectSchemaIdentity } from '../../../../project-schema-identity.ts';
+import { isFiniteNumber } from '../../../../../foundation/scalar-admission.ts';
 
 const SHA256 = /^[a-f\d]{64}$/u;
 
@@ -195,7 +196,7 @@ function hashJson(value: string): string {
 }
 function canonicalJson(value: unknown): string {
 	if (value === null || typeof value === 'boolean' || typeof value === 'string'
-		|| typeof value === 'number' && Number.isFinite(value)) return JSON.stringify(value);
+		|| isFiniteNumber(value)) return JSON.stringify(value);
 	if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
 	const row = record(value, 'canonical workflow digest');
 	return `{${Object.keys(row).sort().map((key) => (

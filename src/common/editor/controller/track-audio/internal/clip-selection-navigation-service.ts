@@ -11,6 +11,7 @@ import { clipContentRange } from '../../../clip-content-range.ts';
 import { visibleNavigationTracks } from '../../../audacity-visible-navigation-tracks.ts';
 import { createDocumentTrackFolderSnapshot } from '../../document/document-track-folder-snapshot.ts';
 import { isSafeIntegerInRange } from '../../../../foundation/safe-integer-range.ts';
+import { isFiniteNumber } from '../../../../foundation/scalar-admission.ts';
 
 export interface ClipSelectionNavigationFrequencyRange {
 	readonly minimumFrequency: number;
@@ -409,7 +410,7 @@ function selectionFrame(value: unknown, name: string): number {
 }
 
 function finiteNumber(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value)) {
+	if (!isFiniteNumber(value)) {
 		throw new TypeError(`${name} must be finite.`);
 	}
 	return value;

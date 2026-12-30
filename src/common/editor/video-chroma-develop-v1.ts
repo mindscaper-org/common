@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { readClosedDomainField as field, readClosedDomainRecord as record } from '../foundation/closed-domain-value.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 /** Straight UNORM8 sRGB, Rec.709 integer luma, saturation then adaptive vibrance; each substep rounds/clamps. */
 export const CHROMA_DEVELOP_PROCESS_V1 = 'srgb-chroma-q16-v1';
@@ -19,7 +20,7 @@ export function normalizeChromaDevelopParamsV1(value: unknown): Readonly<{ satur
 	const input = record(value === undefined ? {} : value, 'chroma parameters', ['saturation','vibrance'], []);
 	const read = (key: 'saturation' | 'vibrance') => {
 		const value = Object.hasOwn(input,key) ? field(input,key,'chroma parameters') : 0;
-		if (typeof value !== 'number' || !Number.isFinite(value) || value < -100 || value > 100) throw new RangeError(`Chroma ${key} requires -100 through 100.`);
+		if (!isFiniteNumber(value) || value < -100 || value > 100) throw new RangeError(`Chroma ${key} requires -100 through 100.`);
 		return Object.is(value,-0) ? 0 : value;
 	};
 	return Object.freeze({ saturation: read('saturation'), vibrance: read('vibrance') });

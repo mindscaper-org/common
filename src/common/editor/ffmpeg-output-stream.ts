@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 export const FFMPEG_OUTPUT_STREAM_MAXIMUM_CHUNK_BYTES = 1024 * 1024;
 
 export interface FfmpegOutputFileStat {
@@ -172,7 +173,7 @@ function normalizeOptions(value: FfmpegOutputStreamOptions): FfmpegOutputStreamO
 }
 
 function validatePath(path: string): void {
-	if (typeof path !== 'string' || path.length === 0 || path.includes('\u0000')) {
+	if (!isNonEmptyString(path) || path.includes('\u0000')) {
 		throw new TypeError('Expected a non-empty FFmpeg output path without NUL bytes.');
 	}
 }

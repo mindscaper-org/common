@@ -13,6 +13,7 @@ import {
 	type MixerStripV21,
 } from './mixer-graph-v21.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export interface MixerTrackSurfaceRouteV21 {
 	readonly groupId: string | null;
@@ -452,7 +453,7 @@ function nullableId(value: unknown, name: string): string | null {
 }
 
 function stableId(value: unknown, name: string): string {
-	if (typeof value !== 'string' || value.length === 0) throw new TypeError(`${name} must be nonempty.`);
+	if (!isNonEmptyString(value)) throw new TypeError(`${name} must be nonempty.`);
 	return value;
 }
 

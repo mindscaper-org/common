@@ -6,6 +6,7 @@ import type {
 import type { VideoProxyAttachmentV18 } from '../../video-proxy-attachment-v18.ts';
 import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
+import { isFiniteNumber } from '../../../foundation/scalar-admission.ts';
 
 export const FRAMESCAPER_CAPTURE_MAXIMUM_FILMSTRIP_THUMBNAILS = 2_000;
 
@@ -469,7 +470,7 @@ function nonEmptyText(value: unknown, name: string): string {
 }
 
 function nonNegativeFinite(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
+	if (!isFiniteNumber(value) || value < 0) {
 		throw new RangeError(`${name} must be a non-negative finite number.`);
 	}
 	return Object.is(value, -0) ? 0 : value;

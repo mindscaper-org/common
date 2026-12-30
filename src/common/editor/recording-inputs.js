@@ -7,6 +7,7 @@
 // pairing with it. Split out of recording.js; no behaviour changes here.
 
 import { acquireSoundscaperNativeAudioCapture, soundscaperNativeAudioCaptureChannelCount } from './soundscaper-native-audio-capture.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 export { requestDisplayInput } from './recording-display-input.ts';
 
 const DISPLAY_REPLACEMENT_SUFFIX = ':replacement';
@@ -71,7 +72,7 @@ export async function requestHardwareInput({
  * limits accidental monitor blasts while still allowing a modest boost.
  */
 export function normalizeRecordingInputGain(value) {
-	if (typeof value !== 'number' || !Number.isFinite(value)) {
+	if (!isFiniteNumber(value)) {
 		throw new TypeError('Recording input gain must be a finite number.');
 	}
 	return Math.max(RECORDING_INPUT_GAIN_MINIMUM, Math.min(RECORDING_INPUT_GAIN_MAXIMUM, value));

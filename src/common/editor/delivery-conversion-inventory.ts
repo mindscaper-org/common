@@ -18,6 +18,7 @@ import { MEDIA_EXPORT_FORMATS, mediaExportFormatCarriesCues } from './media-expo
 import type { DeliveryConformanceFinding } from './delivery-conformance.ts';
 import { masteringSequenceDeliveryConversions } from './mastering-sequence-delivery.ts';
 import { AIFF_MARK_MAXIMUM_NAME_BYTES } from './aiff-markers.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 /**
  * What a delivery plan does to the material, derived from the plan itself.
@@ -472,7 +473,7 @@ function interchangeCounts(
 }
 
 function numberOrNull(value: unknown): number | null {
-	return typeof value === 'number' && Number.isFinite(value) ? value : null;
+	return isFiniteNumber(value) ? value : null;
 }
 
 function isRecord(value: unknown): value is Record<string, unknown> {

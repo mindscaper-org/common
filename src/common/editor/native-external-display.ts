@@ -25,6 +25,7 @@
  */
 
 import { createNativeValidators } from './native-validation.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export const NATIVE_EXTERNAL_DISPLAY_WINDOWING_SYSTEMS = Object.freeze([
 	'windows', 'macos', 'x11', 'wayland',
@@ -236,7 +237,7 @@ function assertWindowingSystem(value: unknown): void {
 }
 
 function displayId(value: unknown): string {
-	if (typeof value !== 'string' || value.length === 0 || value.length > 128) {
+	if (!isNonEmptyString(value) || value.length > 128) {
 		throw new NativeExternalDisplayError('display-unknown', 'A display id must be bounded text.');
 	}
 	return value;

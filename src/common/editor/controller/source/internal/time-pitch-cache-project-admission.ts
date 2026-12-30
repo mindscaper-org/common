@@ -2,6 +2,7 @@
 
 import type { ProjectVisualProject } from '../../document/project-visual-types.ts';
 import { isNonArrayObject } from '../../../../foundation/non-array-object.ts';
+import { isFiniteNumber } from '../../../../foundation/scalar-admission.ts';
 
 type Row = Readonly<Record<string, unknown>>;
 
@@ -47,5 +48,5 @@ function optionalString(value: unknown): boolean {
 }
 
 function optionalNumber(value: unknown): boolean {
-	return value === undefined || (typeof value === 'number' && Number.isFinite(value));
+	return value === undefined || (isFiniteNumber(value));
 }

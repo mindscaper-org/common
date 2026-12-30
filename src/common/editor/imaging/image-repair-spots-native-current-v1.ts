@@ -14,6 +14,7 @@ import { withRepairSpotsPixelFrameV1 } from './pixel-frame-repair-spots-v1.ts';
 import { withRepairSpotsVisualizePixelFrameV1 } from './pixel-frame-repair-visualize-v1.ts';
 import { captureRepairSignalV1, checkRepairSignalV1, RepairTaskBudgetV1, withRepairPixelFrameLifetimeV1 } from './pixel-frame-repair-lifetime-v1.ts';
 import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 const WORKING_BYTES = 768 * 1024 * 1024;
 // The full Original canvas can remain visible during Apply's serial demand.
@@ -82,7 +83,7 @@ export async function withImageRepairSpotsDisplayCurrentV1<Result>(value: unknow
 		if (typeof consume !== 'function') throw new TypeError('Current repair display requires a joined consumer.');
 		const visualize = field(input, 'visualize', 'Current repair display'), threshold = field(input, 'threshold', 'Current repair display');
 		if (typeof visualize !== 'boolean') throw new TypeError('Current repair visualization must be boolean.');
-		if (typeof threshold !== 'number' || !Number.isFinite(threshold) || threshold < 0 || threshold > 1) throw new RangeError('Edge threshold must be in [0,1].');
+		if (!isFiniteNumber(threshold) || threshold < 0 || threshold > 1) throw new RangeError('Edge threshold must be in [0,1].');
 		const frame = field(input, 'frame', 'Current repair display') as Readonly<PixelFrameV1>;
 		const metadata = sourceMetadata(frame); check(); return { frame, visualize, threshold, ...metadata };
 	} catch (error) { check(); throw error; } })();

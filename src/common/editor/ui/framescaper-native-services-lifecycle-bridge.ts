@@ -26,6 +26,7 @@ import {
 	readProjectSchemaIdentity,
 } from '../project-schema-identity.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 const OPAQUE_ID = /^[a-f0-9]{16,64}$/u;
 const JOB_ID = /^[a-f0-9]{40}$/u;
@@ -461,7 +462,7 @@ function identifier(value: unknown, label: string): string {
 }
 
 function text(value: unknown, label: string, maximum: number): string {
-	if (typeof value !== 'string' || value.length === 0
+	if (!isNonEmptyString(value)
 		|| new TextEncoder().encode(value).byteLength > maximum || value.includes('\0')) {
 		throw new TypeError(`A Framescaper ${label} is invalid.`);
 	}

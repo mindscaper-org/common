@@ -27,6 +27,7 @@ import { releaseLocalAssistancePreparedAudioWave } from '../local-assistance-aud
 import { localAssistanceAudioWaveGeometry } from './audio/local-assistance-audio-geometry.ts';
 import { localAssistanceAudioEffectTargets } from './audio/local-assistance-audio-effect-targets.ts';
 import { hasAssistanceIdentityTiming, projectAssistanceSourceRange } from '../../../assistance/selected-media-identity-timing.ts';
+import { isFiniteNumber } from '../../../../foundation/scalar-admission.ts';
 
 const MAXIMUM_OUTPUT_BYTES = 64 * 1024 * 1024;
 const TEXT_ENCODER = new TextEncoder();
@@ -414,7 +415,7 @@ function digestValue(value: unknown): string {
 
 function canonicalJson(value: unknown): string {
 	if (value === null || typeof value === 'boolean' || typeof value === 'string') return JSON.stringify(value);
-	if (typeof value === 'number' && Number.isFinite(value)) return JSON.stringify(value);
+	if (isFiniteNumber(value)) return JSON.stringify(value);
 	if (Array.isArray(value)) return `[${value.map(canonicalJson).join(',')}]`;
 	if (!value || typeof value !== 'object' || Object.getPrototypeOf(value) !== Object.prototype) {
 		throw new TypeError('An assistance authority digest requires canonical JSON data.');

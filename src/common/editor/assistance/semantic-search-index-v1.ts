@@ -23,6 +23,7 @@ import {
 	readProjectSchemaIdentity,
 	type ProjectSchemaFamily,
 } from '../project-schema-identity.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 export const ASSISTANCE_SEMANTIC_INDEX_VERSION = 1 as const;
 
@@ -285,7 +286,7 @@ function normalizedVector(value: ArrayLike<number>, dimensions: number, label: s
 	let squaredNorm = 0;
 	for (let index = 0; index < dimensions; index += 1) {
 		const candidate = value[index];
-		if (typeof candidate !== 'number' || !Number.isFinite(candidate)) {
+		if (!isFiniteNumber(candidate)) {
 			throw new RangeError(`The ${label} contains a non-finite value.`);
 		}
 		result[index] = candidate === 0 ? 0 : Math.fround(candidate);

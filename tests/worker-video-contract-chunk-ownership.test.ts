@@ -11,6 +11,7 @@ import { workerChunkGroups } from '../scripts/lib/build-chunk-groups.mjs';
 const ROOT = fileURLToPath(new URL('../', import.meta.url));
 const CONTRACTS = [
 	'../foundation/closed-domain-value.ts', '../foundation/non-array-object.ts', '../foundation/safe-integer-range.ts',
+	'../foundation/scalar-admission.ts',
 	'stable-id.js', 'video-effects.js', 'video-effect-closed-creation.ts',
 	'video-global-develop-v1.ts', 'video-image-geometry-v1.ts', 'video-image-geometry-ffmpeg-v1.ts',
 	'video-chroma-develop-v1.ts', 'video-black-white-mix-v1.ts', 'video-hsl-mixer-v1.ts',

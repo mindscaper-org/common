@@ -3,6 +3,7 @@
 import { isAudioMediaKind } from './audio-media-kind.ts';
 import type { Aup4ClipTiming } from './aup4-clip-timing.ts';
 import { assignAup4OverlapLanes } from './aup4-export-overlap-lanes.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 const geometryFields = [
 	'timelineStartFrame', 'sourceStartFrame', 'sourceDurationFrames', 'durationFrames',
@@ -218,7 +219,7 @@ function isRetainedClock(binding: Partial<Binding>, source: ProjectSource, place
 }
 
 function finiteNumber(value: unknown): value is number {
-	return typeof value === 'number' && Number.isFinite(value);
+	return isFiniteNumber(value);
 }
 
 /** Rebind only placements that still owned their archived PCM before Scape assigned fresh keys. */

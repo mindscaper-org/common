@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 export const TRANSIENT_ANALYSIS_ALGORITHM = Object.freeze({
 	id: 'soundscaper.pcm-transient-energy-flux',
 	revision: 1,
@@ -426,7 +427,7 @@ function nonNegativeSafeInteger(value: unknown, field: string): number {
 }
 
 function finiteInRange(value: unknown, minimum: number, maximum: number, field: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || value < minimum || value > maximum) {
+	if (!isFiniteNumber(value) || value < minimum || value > maximum) {
 		throw new RangeError(`${field} must be finite from ${minimum} through ${maximum}.`);
 	}
 	return value;

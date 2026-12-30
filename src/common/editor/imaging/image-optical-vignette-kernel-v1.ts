@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 export interface ImageOpticalVignetteKernelV1 {
 	readonly amount: number; readonly width: number; readonly height: number;
 	readonly exponentScale: number; readonly neutral: boolean;
@@ -9,7 +10,7 @@ export interface ImageOpticalVignetteKernelV1 {
  * byte geometry bound is independent of the native descriptor's tighter
  * owning profile. No source samples or frame-sized scratch are involved. */
 export function prepareImageOpticalVignetteKernelV1(amountValue: unknown, width: number, height: number): Readonly<ImageOpticalVignetteKernelV1> {
-	if (typeof amountValue !== 'number' || !Number.isFinite(amountValue) || amountValue < -100 || amountValue > 100) {
+	if (!isFiniteNumber(amountValue) || amountValue < -100 || amountValue > 100) {
 		throw new RangeError('Optical vignette requires a finite amount between -100 and 100.');
 	}
 	if (![width, height].every(value => Number.isSafeInteger(value) && value > 0 && value <= 65_536)

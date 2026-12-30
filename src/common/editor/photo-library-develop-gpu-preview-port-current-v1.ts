@@ -2,6 +2,7 @@
 import { readClosedDomainField as field, readClosedDomainRecord as record } from '../foundation/closed-domain-value.ts';
 import type { PhotoLibraryDevelopFrameRequestCurrentV1, PhotoLibraryDevelopProxyRuntimeCurrentV1 } from './photo-library-develop-proxy-port-current-v1.ts';
 import type { PhotoLibraryDevelopProxyViewV3 } from './photo-library-develop-proxy-port-v3.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export type PhotoDevelopPreviewRendererCurrentV1 = 'cpu' | 'gpu-preferred';
 export interface PhotoDevelopPreviewExecutionCurrentV1 { readonly backend: 'webgl2' | 'cpu'; readonly reason?: string }
@@ -22,6 +23,6 @@ export function preparePhotoDevelopPreviewExecutionCurrentV1(value: unknown): Re
 	const backend = field(input, 'backend', 'Current preview execution');
 	if (backend !== 'webgl2' && backend !== 'cpu') throw new RangeError('Unknown Current preview execution backend.');
 	const reason = Object.hasOwn(input, 'reason') ? field(input, 'reason', 'Current preview execution') : undefined;
-	if (reason !== undefined && (typeof reason !== 'string' || reason.length === 0 || reason.length > 256)) throw new TypeError('Preview fallback requires a bounded reason.');
+	if (reason !== undefined && (!isNonEmptyString(reason) || reason.length > 256)) throw new TypeError('Preview fallback requires a bounded reason.');
 	return Object.freeze({ backend, ...(reason !== undefined && { reason }) });
 }

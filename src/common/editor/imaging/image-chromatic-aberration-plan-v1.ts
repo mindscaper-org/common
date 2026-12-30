@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 export interface ImageChromaticAberrationPlanV1 {
 	readonly width: number; readonly height: number;
 	readonly red: number; readonly blue: number;
@@ -57,7 +58,7 @@ export function writeImageChromaticAberrationTapsV1(plan: ImageChromaticAberrati
 }
 
 function control(value: unknown): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || value < -100 || value > 100) {
+	if (!isFiniteNumber(value) || value < -100 || value > 100) {
 		throw new RangeError('Chromatic aberration controls require finite values between -100 and 100.');
 	}
 	return value === 0 ? 0 : value;

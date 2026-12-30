@@ -29,6 +29,7 @@ import {
 	type HelperOutputGrant,
 } from './helper-native-output-grant.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isFiniteNumber } from '../src/common/foundation/scalar-admission.ts';
 
 export {
 	HELPER_AUDIO_BACKENDS,
@@ -333,7 +334,7 @@ export function validateHelperProcessMessage(value: unknown): HelperProcessMessa
 	if (type === 'progress') {
 		exactWireKeys(record, PROGRESS_KEYS);
 		const value_ = record.value;
-		if (value_ !== null && (typeof value_ !== 'number' || !Number.isFinite(value_) || value_ < 0 || value_ > 1)) {
+		if (value_ !== null && (!isFiniteNumber(value_) || value_ < 0 || value_ > 1)) {
 			throw new HelperContractViolationError('malformed', 'Helper progress must be null or a finite ratio in [0, 1].');
 		}
 		return Object.freeze({

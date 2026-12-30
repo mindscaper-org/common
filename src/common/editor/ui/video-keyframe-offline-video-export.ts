@@ -61,6 +61,7 @@ import {
 import { runVideoKeyframeOfflineVideoResources } from './video-keyframe-offline-video-export-runner.ts';
 import { createOfflinePicturePlayback } from './video-keyframe-offline-picture-playback.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 interface OfflineCanvas extends HTMLCanvasElement {
 	width: number;
@@ -444,7 +445,7 @@ function snapshotWebCodecs(value: unknown): VideoKeyframeOfflineWebCodecsDecisio
 	const decision = closedRecord(value, 'offline video export webCodecs', ['codec', 'bitrate', 'rgbaColorSpace', 'hardwareAcceleration']);
 	const codec = decision.codec;
 	const bitrate = decision.bitrate;
-	if (typeof codec !== 'string' || codec.length === 0) {
+	if (!isNonEmptyString(codec)) {
 		throw new TypeError('offline video export webCodecs.codec must be a codec string.');
 	}
 	if (typeof bitrate !== 'number' || !isSafeIntegerInRange(bitrate, 1)) {

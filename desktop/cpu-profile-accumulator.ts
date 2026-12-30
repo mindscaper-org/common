@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 import { CPU_PROFILE_PREFIX, type CpuEffectReading } from '../src/common/editor/cpu-profile-contract.ts';
+import { isFiniteNumber } from '../src/common/foundation/scalar-admission.ts';
 
 interface Marker {
 	key: string;
@@ -61,5 +62,5 @@ export class CpuProfileAccumulator {
 }
 
 function validNumber(value: unknown): value is number {
-	return typeof value === 'number' && Number.isFinite(value) && value >= 0;
+	return isFiniteNumber(value) && value >= 0;
 }

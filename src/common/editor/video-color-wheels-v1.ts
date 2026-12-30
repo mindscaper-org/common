@@ -3,6 +3,7 @@
 import { readClosedDomainField as field, readClosedDomainRecord as record } from '../foundation/closed-domain-value.ts';
 import type { VideoColorGradeV1 } from './video-color-management-v27.ts';
 import { COLOR_WHEELS_SCALAR_PROCESS_V1, normalizeScalarColorWheelsGradeV1, prepareScalarColorWheelsGradeV1, scalarColorWheelsByteV1, type ScalarColorWheelsGradeV1 } from './video-color-wheels-scalar-v1.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 /** Straight encoded UNORM8 sRGB → managed linear Rec.709 LGG → sRGB byte rounding.
  * Shadows/midtones/highlights are overlapping lift/gamma/gain wheels, not hard tonal bands.
@@ -45,7 +46,7 @@ export function normalizeColorWheelsParamsV1(value: unknown): ColorWheelsParamsV
 		const value = Object.hasOwn(input, key) ? field(input, key, 'color wheel parameters') : 0;
 		const minimum = key.endsWith('Hue') ? -180 : key.endsWith('Saturation') ? 0 : -100;
 		const maximum = key.endsWith('Hue') ? 180 : 100;
-		if (typeof value !== 'number' || !Number.isFinite(value) || value < minimum || value > maximum) {
+		if (!isFiniteNumber(value) || value < minimum || value > maximum) {
 			throw new RangeError(`Color wheel ${key} is outside its numeric bound.`);
 		}
 		output[key] = Object.is(value, -0) ? 0 : value;

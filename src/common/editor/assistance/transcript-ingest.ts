@@ -16,6 +16,7 @@
  */
 
 import { createAssistanceTranscript, type AssistanceTranscript } from './transcript.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 export interface RecognizedWord {
 	readonly text: string;
@@ -56,7 +57,7 @@ export interface TranscriptIngestReport {
 }
 
 function assertSeconds(value: unknown, label: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
+	if (!isFiniteNumber(value) || value < 0) {
 		throw new RangeError(`${label} must be a finite, non-negative number of seconds.`);
 	}
 	return value;

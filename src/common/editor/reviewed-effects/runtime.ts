@@ -22,6 +22,7 @@ import {
 } from './manifest.ts';
 import { compileReviewedEffectWasm } from './wasm-abi.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 const WASM_PAGE_BYTES = 65_536;
 const MINIMUM_SAMPLE_RATE = 8_000;
@@ -241,7 +242,7 @@ function normalizeParameterValues(
 	const record = candidate as Readonly<Record<string, unknown>>;
 	return Float32Array.from(manifest.parameters.map((parameter) => {
 		const parameterValue = record[parameter.id] ?? parameter.defaultValue;
-		if (typeof parameterValue !== 'number' || !Number.isFinite(parameterValue)
+		if (!isFiniteNumber(parameterValue)
 			|| parameterValue < parameter.minimum || parameterValue > parameter.maximum) {
 			throw reviewedEffectError('INPUT_LIMIT', `Reviewed effect parameter ${parameter.id} is outside its range.`);
 		}

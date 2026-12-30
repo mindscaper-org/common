@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isFiniteNumber } from '../../../foundation/scalar-admission.ts';
 export const MATCH_EQ_FREQUENCIES: readonly number[] = Object.freeze(
 	Array.from({ length: 128 }, (_, index) => 20 * 1000 ** (index / 127)),
 );
@@ -49,7 +50,7 @@ export function normalizeMatchEqProfile(value: unknown): MatchEqProfile {
 	}
 	const bands = [...input];
 	if (bands.length !== MATCH_EQ_FREQUENCIES.length
-		|| bands.some((db: unknown) => typeof db !== 'number' || !Number.isFinite(db) || db < -120 || db > 0)) {
+		|| bands.some((db: unknown) => !isFiniteNumber(db) || db < -120 || db > 0)) {
 		throw new RangeError('Invalid Match EQ reference profile.');
 	}
 	const normalized = Object.freeze({ version, sampleRate: sampleRate!, activeSeconds: activeSeconds!, bands: Object.freeze(bands) });

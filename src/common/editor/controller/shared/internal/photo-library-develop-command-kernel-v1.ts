@@ -15,6 +15,7 @@ import { normalizeImageDevelopStateV1OrV2 } from '../../../imaging/image-develop
 import { normalizeImageDevelopStateThroughV3 } from '../../../imaging/image-develop-state-through-v3.ts';
 import { normalizeImageDevelopStateThroughV4 } from '../../../imaging/image-develop-state-v4.ts';
 import type { PhotoDevelopExecutionContextForProfileV1 } from './photo-library-develop-workflow-kernel-v1.ts';
+import { isFiniteNumber } from '../../../../foundation/scalar-admission.ts';
 
 export type PhotoDevelopProfileV1 = 'legacy2' | 'current3' | 'current4';
 export type PhotoDevelopCommandForProfileV1<Profile extends PhotoDevelopProfileV1> = Profile extends 'legacy2' ? PhotoLibraryDevelopCommandV2
@@ -63,7 +64,7 @@ function detached(value: unknown, maximumBytes = 2_097_152): unknown {
 	const copy = (candidate: unknown, depth: number): unknown => {
 		if (depth > 32) throw new RangeError('Develop intent exceeds its scalar depth budget.');
 		if (candidate === null || typeof candidate === 'boolean') return scalar(candidate);
-		if (typeof candidate === 'number' && Number.isFinite(candidate)) return scalar(candidate);
+		if (isFiniteNumber(candidate)) return scalar(candidate);
 		if (typeof candidate === 'string' && candidate.length <= maximumBytes) return scalar(candidate);
 		if (Array.isArray(candidate)) {
 			const input = array(candidate, 'develop array', 0, 65_536); charge(2 + Math.max(0, input.length - 1));

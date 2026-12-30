@@ -2,6 +2,7 @@
 
 import { isTrackDisplayMode, type TrackDisplayMode } from '../../../../track-display-mode.ts';
 import { isNonArrayObject } from '../../../../../foundation/non-array-object.ts';
+import { isFiniteNumber } from '../../../../../foundation/scalar-admission.ts';
 
 export interface MacroViewportPosition { readonly scrollX: number; readonly scrollY: number }
 export interface MacroViewportPort {
@@ -158,7 +159,7 @@ function keys(value: Readonly<Record<string, unknown>>, allowed: readonly string
 }
 
 function number(value: unknown, name: string, minimum: number): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || value < minimum || value > Number.MAX_SAFE_INTEGER) throw new RangeError(`${name} must be a finite number of at least ${minimum}.`);
+	if (!isFiniteNumber(value) || value < minimum || value > Number.MAX_SAFE_INTEGER) throw new RangeError(`${name} must be a finite number of at least ${minimum}.`);
 	return value;
 }
 

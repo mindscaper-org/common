@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 export const TRACK_FOLDER_V12_LIMITS = Object.freeze({
 	maximumFolders: 4_096,
 	maximumIdCodeUnits: 256,
@@ -153,7 +154,7 @@ function assertUniqueFolderIds(folders: readonly TrackFolderV12[], name: string)
 }
 
 function canonicalText(value: unknown, name: string, maximumCodeUnits: number): string {
-	if (typeof value !== 'string' || value.length === 0) {
+	if (!isNonEmptyString(value)) {
 		throw new TypeError(`${name} must be a non-empty string.`);
 	}
 	if (value !== value.trim()) throw new TypeError(`${name} must be a canonical string.`);

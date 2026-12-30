@@ -13,6 +13,7 @@ import type { StorageRepositoryPort } from './repository-port.ts';
 import { videoProxyCleanupTombstoneKey } from './video-proxy-cleanup-tombstone-schema.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 export const VIDEO_PROXY_CLAIM_SCHEMA_VERSION = 1 as const;
 export const VIDEO_PROXY_CLAIM_KIND = 'video-proxy-claim' as const;
@@ -401,7 +402,7 @@ function identifier(value: unknown, label: string): string {
 }
 
 function string(value: unknown, label: string): string {
-	if (typeof value !== 'string' || value.length === 0) throw new TypeError(`A ${label} is required.`);
+	if (!isNonEmptyString(value)) throw new TypeError(`A ${label} is required.`);
 	return value;
 }
 

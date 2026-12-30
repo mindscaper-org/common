@@ -12,6 +12,7 @@ import { captureLinearKernelDescriptorV1, captureLinearKernelPlanesV1, captureLi
 	linearKernelEncodedV1 as encoded, linearKernelDecodedV1 as decoded, type LinearKernelDescriptorV1 } from './linear-kernel-planes-v1.ts';
 import { LINEAR_BINOMIAL3_V1, LINEAR_BINOMIAL5_V1, LINEAR_BINOMIAL7_V1, linearSpatialLumaV1, linearSpatialMeanV1, linearSpatialDarkV1, linearSpatialUnitV1, writeLinearSpatialSharpenMeanV1 } from './linear-spatial-neighborhood-v1.ts';
 import { writeLinearSpatialNoiseV1 } from './linear-spatial-noise-v1.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 type Spatial = ReturnType<typeof prepareDetailSharpenEffectV1> | ReturnType<typeof prepareClarityEffectV1> | ReturnType<typeof prepareNoiseReductionEffectV1>
 	| ReturnType<typeof prepareGrainEffectV1> | ReturnType<typeof prepareTextureEffectV1> | ReturnType<typeof prepareDehazeEffectV1> | ReturnType<typeof preparePostCropVignetteEffectV1>;
@@ -26,7 +27,7 @@ const PREPARED = new WeakMap<object, Spatial>();
 export function prepareLinearSpatialEffectV1(value: unknown, descriptor: unknown): Readonly<PreparedLinearSpatialEffectV1> {
 	const input = record(value, 'linear spatial effect', ['id', 'type', 'enabled', 'params']), type = field(input, 'type', 'linear spatial effect');
 	const id = field(input, 'id', 'linear spatial effect');
-	if (typeof id !== 'string' || id.length === 0 || id.length > 128) throw new TypeError('Linear spatial effect requires a bounded ID.');
+	if (!isNonEmptyString(id) || id.length > 128) throw new TypeError('Linear spatial effect requires a bounded ID.');
 	let effect: Spatial;
 	switch (type) {
 		case 'detail-sharpen-v1': effect = prepareDetailSharpenEffectV1(input); break;

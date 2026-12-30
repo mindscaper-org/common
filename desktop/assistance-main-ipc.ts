@@ -24,6 +24,7 @@ import type {
 import type { LocalModelGarbageCollectionReport } from './local-model-garbage-collection.ts';
 import type { InstalledLocalModelNotice } from './local-model-notices.ts';
 import type { PreseededLocalModelReconciliation } from './local-model-preseed.ts';
+import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 
 const MODEL_ID_PATTERN = /^[a-z\d][a-z\d.-]{0,62}[a-z\d]$/u;
 
@@ -76,7 +77,7 @@ function assertModelId(value: unknown): string {
 
 function selectedDirectory(value: unknown): string | null {
 	if (value === null) return null;
-	if (typeof value !== 'string' || value.length === 0 || value.length > 4_096
+	if (!isNonEmptyString(value) || value.length > 4_096
 		|| value.includes('\0') || !isAbsolute(value)) {
 		throw new TypeError('The native assistance directory selection is invalid.');
 	}

@@ -7,6 +7,7 @@ import {
 import { normalizeVideoKeyframeCurves } from './video-keyframe-curves.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export class VideoKeyframeExportUnavailableError extends Error {
 	readonly code = 'VIDEO_KEYFRAME_EXPORT_UNAVAILABLE' as const;
@@ -81,7 +82,7 @@ function dataProperty(value: Record<string, unknown>, key: string, name: string)
 }
 
 function nonEmptyString(value: unknown, name: string): string {
-	if (typeof value !== 'string' || value.length === 0) throw new TypeError(`${name} must be a non-empty string.`);
+	if (!isNonEmptyString(value)) throw new TypeError(`${name} must be a non-empty string.`);
 	return value;
 }
 

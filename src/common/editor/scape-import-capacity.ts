@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { awaitScapeReadOperation, throwIfScapeAborted } from '../scape/abort.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 export const SCAPE_IMPORT_QUOTA_ERROR_CODE = 'QUOTA_EXCEEDED' as const;
 
@@ -110,5 +111,5 @@ function knownStorageEstimate(value: unknown): Readonly<{ usage: number; quota: 
 }
 
 function isKnownByteEstimate(value: unknown): value is number {
-	return typeof value === 'number' && Number.isFinite(value) && value >= 0;
+	return isFiniteNumber(value) && value >= 0;
 }

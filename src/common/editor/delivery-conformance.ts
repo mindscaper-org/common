@@ -2,6 +2,7 @@
 
 import { sameBextMetadata } from './adm-riff-passthrough.ts';
 import type { DeliveryDisposition, DeliverySeverity } from './delivery-report.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 /**
  * Reopening a delivered master and checking it against the plan that made it.
@@ -287,7 +288,7 @@ function loudnessFinding(
  * missing stamp never compares equal to a measured one.
  */
 function quantizeBextLoudness(value: unknown): number | null {
-	if (typeof value !== 'number' || !Number.isFinite(value)) return null;
+	if (!isFiniteNumber(value)) return null;
 	return Math.round(value * 100);
 }
 

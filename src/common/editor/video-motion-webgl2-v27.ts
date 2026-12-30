@@ -10,6 +10,7 @@ import type {
 	VideoMotionWebGl2AcceleratorV1,
 	VideoTemporalNeighborV1,
 } from './video-motion-denoise-v27.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 export interface DisposableVideoMotionWebGl2AcceleratorV1
 	extends VideoMotionWebGl2AcceleratorV1 {
@@ -360,7 +361,7 @@ function requiredVertexArray(value: WebGLVertexArrayObject | null): WebGLVertexA
 }
 
 function finiteUnit(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1) {
+	if (!isFiniteNumber(value) || value < 0 || value > 1) {
 		throw new RangeError(`${name} must be within zero and one.`);
 	}
 	return value;

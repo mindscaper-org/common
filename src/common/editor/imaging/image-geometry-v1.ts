@@ -3,6 +3,7 @@
 import { readClosedDomainField as field, readClosedDomainRecord as record } from '../../foundation/closed-domain-value.ts';
 import { PIXEL_FRAME_HARD_LIMITS_V1 } from './pixel-frame-contract-v1.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 export interface ImageGeometryPointV1 { readonly x: number; readonly y: number }
 export interface ImageGeometryCropV1 extends ImageGeometryPointV1 { readonly width: number; readonly height: number }
@@ -85,7 +86,7 @@ function readPerspective(value: unknown): Readonly<ImageGeometryPerspectiveV1> {
 }
 
 function finite(value: unknown, minimum: number, maximum: number, name: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || Object.is(value, -0) || value < minimum || value > maximum) {
+	if (!isFiniteNumber(value) || Object.is(value, -0) || value < minimum || value > maximum) {
 		throw new RangeError(`Image geometry ${name} must be finite and within its canonical range.`);
 	}
 	return value;

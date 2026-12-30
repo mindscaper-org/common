@@ -17,6 +17,7 @@
 
 import { HELPER_PLUGIN_FORMATS, validatePluginScanCursor, type HelperPluginFormat, type PluginScanCursor } from './helper-job-grant.ts';
 import { HelperContractViolationError, MAXIMUM_HELPER_WIRE_MESSAGE_BYTES } from './helper-wire-admission.ts';
+import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 
 /**
  * What a scan of one root can have come to. A root the helper could not read
@@ -270,8 +271,7 @@ export const MAXIMUM_PLUGIN_PATH_BYTES = 4_096;
 const PATH_ENCODER = new TextEncoder();
 
 export function isAdmissiblePluginPath(value: unknown): value is string {
-	return typeof value === 'string'
-		&& value.length > 0
+	return isNonEmptyString(value)
 		&& PATH_ENCODER.encode(value).byteLength <= MAXIMUM_PLUGIN_PATH_BYTES
 		&& !value.includes('\0')
 		&& (value.startsWith('/') || /^[A-Za-z]:[\\/]/u.test(value) || value.startsWith('\\\\'))
@@ -324,7 +324,7 @@ function exactKeys(record: Record<string, unknown>, keys: readonly string[], lab
 }
 
 function boundedText(value: unknown, label: string): string {
-	if (typeof value !== 'string' || value.length === 0 || value.length > MAXIMUM_PLUGIN_TEXT_LENGTH) {
+	if (!isNonEmptyString(value) || value.length > MAXIMUM_PLUGIN_TEXT_LENGTH) {
 		malformed(`A helper ${label} must be bounded non-empty text.`);
 	}
 	return value;

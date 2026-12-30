@@ -38,6 +38,7 @@ import {
 	validateHelperNativeJobGrant,
 	validateHelperNativeJobResult,
 } from './helper-native-job-contract.ts';
+import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 
 export {
 	HELPER_EXECUTABLE_ROLES,
@@ -502,7 +503,7 @@ function enumValue<const Values extends readonly string[]>(
 }
 
 function boundedText(value: unknown, maximumBytes: number, label: string): string {
-	if (typeof value !== 'string' || value.length === 0 || utf8ByteLength(value) > maximumBytes) {
+	if (!isNonEmptyString(value) || utf8ByteLength(value) > maximumBytes) {
 		unsafe(`A helper ${label} must be non-empty and no greater than ${maximumBytes} bytes.`);
 	}
 	return value;

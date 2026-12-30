@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { readClosedDomainField as field, readClosedDomainRecord as record } from '../foundation/closed-domain-value.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 /** Straight UNORM8 encoded sRGB HSL. Original hue selects/interpolates eight
  * control bands; saturation, lightness, then hue apply in that order. Signed
@@ -28,7 +29,7 @@ export function normalizeHslMixerParamsV1(value:unknown):Readonly<Record<Key,num
 	const input=record(value===undefined?{}:value,'HSL parameters',KEYS,[]),output={} as Record<Key,number>;
 	for(const key of KEYS){
 		const value=Object.hasOwn(input,key)?field(input,key,'HSL parameters'):0,limit=key.endsWith('Hue')?180:100;
-		if(typeof value!=='number'||!Number.isFinite(value)||value < -limit||value > limit)throw new RangeError(`HSL ${key} requires -${limit} through ${limit}.`);
+		if(!isFiniteNumber(value)||value < -limit||value > limit)throw new RangeError(`HSL ${key} requires -${limit} through ${limit}.`);
 		output[key]=Object.is(value,-0)?0:value;
 	}
 	return Object.freeze(output);

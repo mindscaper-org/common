@@ -5,6 +5,7 @@ import { audacityXmlAttribute, audacityXmlChildren } from './audacity-binary-xml
 import type { RuntimeTimelineAnnotationProjection } from './runtime-timeline-annotation-projection.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 type Annotation = RuntimeTimelineAnnotationProjection;
 type DataRecord = Readonly<Record<string, unknown>>;
@@ -78,8 +79,8 @@ function nativeMember(annotation: Annotation, sampleRate: number, count: number,
 	if (!label || attribute(label, 'title', '') !== nativeLabel.originalTitle) return null;
 	const startSeconds = attribute(label, 't', 0);
 	const endSeconds = attribute(label, 't1', startSeconds);
-	if (typeof startSeconds !== 'number' || !Number.isFinite(startSeconds)
-		|| typeof endSeconds !== 'number' || !Number.isFinite(endSeconds) || endSeconds < startSeconds) return null;
+	if (!isFiniteNumber(startSeconds)
+		|| !isFiniteNumber(endSeconds) || endSeconds < startSeconds) return null;
 	const member = { index, ordinal, afterTrackId, annotation, nativeLabel };
 	try {
 		if (matchesAnnotationGeometry(annotation, startSeconds, endSeconds, sampleRate)) {

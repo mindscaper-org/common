@@ -2,6 +2,7 @@
 
 import { readClosedDomainField as field, readClosedDomainRecord as record } from '../foundation/closed-domain-value.ts';
 import { clamp as clampNumber } from '../foundation/number-clamp.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 /** A new encoded straight-sRGB byte process; legacy vignette remains unchanged.
  * Pixel centers belong to the CURRENT natural stage output. Signed Amount
@@ -28,7 +29,7 @@ export function normalizePostCropVignetteParamsV1(value: unknown): PostCropVigne
 	const result = {} as Record<keyof typeof DEFAULTS, number>;
 	for (const key of keys as (keyof typeof DEFAULTS)[]) {
 		const next = Object.hasOwn(input,key) ? field(input,key,'post-crop vignette parameters') : DEFAULTS[key];
-		if (typeof next !== 'number' || !Number.isFinite(next) || next < (signed(key) ? -100 : 0) || next > 100) throw new RangeError('Post-crop vignette parameters exceed their finite bounds.');
+		if (!isFiniteNumber(next) || next < (signed(key) ? -100 : 0) || next > 100) throw new RangeError('Post-crop vignette parameters exceed their finite bounds.');
 		result[key] = Object.is(next,-0) ? 0 : next;
 	}
 	return Object.freeze(result);

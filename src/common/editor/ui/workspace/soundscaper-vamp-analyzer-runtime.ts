@@ -15,6 +15,7 @@ import {
 } from '../../vamp-analysis.ts';
 import { planVampFeatureLabelTrack } from '../../vamp-analysis-labels.ts';
 import type { MidiService } from '../../controller/track-audio/midi-service-types.ts';
+import { isNonEmptyString } from '../../../foundation/scalar-admission.ts';
 
 export interface SoundscaperVampAnalysisInput {
 	readonly projectId: string;
@@ -197,7 +198,7 @@ function admitProject(value: unknown): VampWorkspaceProject | null {
 }
 
 function selectedAudioTrackId(project: VampWorkspaceProject, selectedTrackId: string | null): string | null {
-	if (typeof selectedTrackId !== 'string' || selectedTrackId.length === 0) return null;
+	if (!isNonEmptyString(selectedTrackId)) return null;
 	return project.tracks.some((track) => track.id === selectedTrackId && track.type === 'audio')
 		? selectedTrackId : null;
 }

@@ -12,6 +12,7 @@ import {
 	readClosedDomainRecord,
 	type ClosedDomainRecord,
 } from '../foundation/closed-domain-value.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 export const VIDEO_MOTION_LIMITS_V1 = Object.freeze({
 	maximumProcessors: 64,
@@ -295,7 +296,7 @@ function sha(value: unknown, name: string): string {
 }
 
 function bounded(value: unknown, minimum: number, maximum: number, name: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || Object.is(value, -0)
+	if (!isFiniteNumber(value) || Object.is(value, -0)
 		|| value < minimum || value > maximum) {
 		throw new RangeError(`${name} is outside its finite bound.`);
 	}

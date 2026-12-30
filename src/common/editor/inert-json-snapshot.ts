@@ -1,6 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import { readClosedDomainArray } from '../foundation/closed-domain-value.ts'
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 export interface InertJsonSnapshotOptions {
 	readonly maximumArrayLength: number
@@ -29,7 +30,7 @@ function snapshot(
 		value === null
 		|| typeof value === 'string'
 		|| typeof value === 'boolean'
-		|| (typeof value === 'number' && Number.isFinite(value) && !Object.is(value, -0))
+		|| (isFiniteNumber(value) && !Object.is(value, -0))
 	) return value
 	if (Array.isArray(value)) {
 		if (seen.has(value)) throw new TypeError(`${name} must not be cyclic`)

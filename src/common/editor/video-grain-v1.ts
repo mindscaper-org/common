@@ -2,6 +2,7 @@
 
 import { readClosedDomainField as field, readClosedDomainRecord as record } from '../foundation/closed-domain-value.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 /** New encoded straight-sRGB grain in CURRENT natural-output pixel centers.
  * Fixed seeded triangular lattice noise, two bilinear octaves at Size and
@@ -27,7 +28,7 @@ export function normalizeGrainParamsV1(value:unknown):GrainParamsV1 {
 	const input=record(value===undefined?{}:value,'grain parameters',KEYS,[]),result={} as Record<keyof GrainParamsV1,number>;
 	for(const key of KEYS){
 		const next=Object.hasOwn(input,key)?field(input,key,'grain parameters'):DEFAULTS[key];
-		if(typeof next!=='number'||!Number.isFinite(next)||next<minimum(key)||next>maximum(key)||(key==='seed'&&!Number.isSafeInteger(next)))
+		if(!isFiniteNumber(next)||next<minimum(key)||next>maximum(key)||(key==='seed'&&!Number.isSafeInteger(next)))
 			throw new RangeError('Grain parameters exceed their closed finite bounds.');
 		result[key]=Object.is(next,-0)?0:next;
 	}

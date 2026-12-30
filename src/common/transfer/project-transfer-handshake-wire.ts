@@ -19,6 +19,7 @@ import {
 	type CrossProductHandoffReportSidecarV1,
 } from './cross-product-handoff-report-sidecar.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export const PROJECT_TRANSFER_PROTOCOL_ID = 'kw-project-transfer';
 export const PROJECT_TRANSFER_PROTOCOL_VERSION = 3;
@@ -333,7 +334,7 @@ function admitOutcomes(value: unknown): readonly ProjectTransferOutcome[] {
  * document happens to hold the window.
  */
 export function admitProjectTransferOrigin(value: unknown, field: string): string {
-	if (typeof value !== 'string' || value.length === 0 || value.length > PROJECT_TRANSFER_MAX_ID_LENGTH) {
+	if (!isNonEmptyString(value) || value.length > PROJECT_TRANSFER_MAX_ID_LENGTH) {
 		throw projectTransferError('INVALID_ORIGIN', `${field} must be an explicit origin string.`, field);
 	}
 	if (value === 'null' || value.includes('*')) {
@@ -369,7 +370,7 @@ export function admitProjectTransferOrigins(value: unknown, field: string): Read
 }
 
 export function admitProjectTransferId(value: unknown, field: string): string {
-	if (typeof value !== 'string' || value.length === 0 || value.length > PROJECT_TRANSFER_MAX_ID_LENGTH
+	if (!isNonEmptyString(value) || value.length > PROJECT_TRANSFER_MAX_ID_LENGTH
 		|| value !== value.trim() || CONTROL_CHARACTERS.test(value)) {
 		throw projectTransferError('INVALID_FIELD', `${field} must be a trimmed, printable identifier of 1 to ${PROJECT_TRANSFER_MAX_ID_LENGTH} characters.`, field);
 	}

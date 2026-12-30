@@ -3,6 +3,7 @@
 import { SCAPE_PROJECT_BINARY_HARD_LIMITS } from './scape-project-document.ts';
 import { projectDataPropertyDescriptor } from './published-project-binary.ts';
 import { ProjectTraversalNodeLimitError } from './project-traversal-node-limit-error.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 const ARRAY_BUFFER_BYTE_LENGTH_GETTER = requiredGetter<number>(ArrayBuffer.prototype, 'byteLength');
 const ARRAY_BUFFER_SLICE = requiredMethod(ArrayBuffer.prototype, 'slice');
@@ -191,7 +192,7 @@ function requiredMethod(target: object, key: string): (this: object, ...args: un
 
 function admitJsonScalar(value: unknown): void {
 	if (typeof value === 'string' || typeof value === 'boolean') return;
-	if (typeof value === 'number' && Number.isFinite(value)) return;
+	if (isFiniteNumber(value)) return;
 	throw new TypeError('Audio editor projects must contain only JSON-serializable scalar values.');
 }
 

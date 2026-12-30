@@ -11,6 +11,7 @@ import {
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { DesktopStorageEntryConflictError, sameDesktopStorageDirectoryIdentity,
 	type DesktopStorageMigrationEntry } from './desktop-storage-migration.ts';
+import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 
 interface MigrationOperations {
 	readonly renameSync: typeof renameSync;
@@ -63,7 +64,7 @@ export function migrateDesktopStorageEntriesSync(
 }
 
 function validPath(value: string): boolean {
-	return typeof value === 'string' && value.length > 0 && !value.includes('\0');
+	return isNonEmptyString(value) && !value.includes('\0');
 }
 
 function nested(parent: string, child: string): boolean {

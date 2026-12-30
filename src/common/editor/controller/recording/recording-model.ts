@@ -10,6 +10,7 @@ import type { RecordingProject } from './recording-transaction-types.ts';
 import { clamp as clampNumber } from '../../../foundation/number-clamp.ts';
 import { isNonArrayObject } from '../../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../../foundation/safe-integer-range.ts';
+import { isFiniteNumber } from '../../../foundation/scalar-admission.ts';
 
 const LIVE_RECORDING_WAVEFORM_BUCKET_FRAMES = 64;
 const LIVE_RECORDING_WAVEFORM_MAXIMUM_BUCKETS = 2_048;
@@ -256,7 +257,7 @@ export function recordingPreviewSnapshot(
 /** Null retains the existing one-bar lead-in until a duration is explicitly chosen. */
 export function normalizeRecordingLeadInSeconds(value: unknown): number | null {
 	if (value === null || value === undefined) return null;
-	if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
+	if (!isFiniteNumber(value) || value < 0) {
 		throw new RangeError('Lead-in duration must be a finite, nonnegative number of seconds.');
 	}
 	return value;

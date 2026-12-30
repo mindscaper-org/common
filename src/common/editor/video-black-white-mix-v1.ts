@@ -2,6 +2,7 @@
 
 import { readClosedDomainField as field, readClosedDomainRecord as record } from '../foundation/closed-domain-value.ts';
 import { clamp as clampNumber } from '../foundation/number-clamp.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 /** Straight UNORM8 sRGB. Enabled zero controls deliberately produces Rec709 gray;
  * disabled retains all bytes. Hue controls adjust gray by chroma, so grays remain
@@ -27,7 +28,7 @@ export function normalizeBlackWhiteMixParamsV1(value:unknown):Readonly<Record<Ke
 	const input=record(value===undefined?{}:value,'black-and-white parameters',KEYS,[]);
 	const read=(key:Key)=>{
 		const value=Object.hasOwn(input,key)?field(input,key,'black-and-white parameters'):0;
-		if(typeof value!=='number'||!Number.isFinite(value)||value<-100||value>100)throw new RangeError(`Black-and-white ${key} requires -100 through 100.`);
+		if(!isFiniteNumber(value)||value<-100||value>100)throw new RangeError(`Black-and-white ${key} requires -100 through 100.`);
 		return Object.is(value,-0)?0:value;
 	};
 	return Object.freeze({red:read('red'),orange:read('orange'),yellow:read('yellow'),green:read('green'),

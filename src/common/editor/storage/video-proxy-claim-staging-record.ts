@@ -22,6 +22,7 @@ import {
 } from './video-proxy-cleanup-tombstone.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { isNonEmptyString } from '../../foundation/scalar-admission.ts';
 
 const CLAIM_LEASE_MS = 24 * 60 * 60 * 1000;
 const MAX_TIMING_BYTES = 16_000_032;
@@ -301,7 +302,7 @@ function identifier(value: unknown, label: string): string {
 }
 
 function string(value: unknown, label: string): string {
-	if (typeof value !== 'string' || value.length === 0) throw new TypeError(`A ${label} is required.`);
+	if (!isNonEmptyString(value)) throw new TypeError(`A ${label} is required.`);
 	return value;
 }
 

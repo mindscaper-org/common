@@ -4,6 +4,7 @@ import type { DeliveryReport } from '../../../../delivery-report.ts';
 import type {
 	SoundscaperDeliveryCurrentAuthorityV1,
 } from '../../../../soundscaper-delivery-contract-v1.ts';
+import { isFiniteNumber } from '../../../../../foundation/scalar-admission.ts';
 
 const CONNECT_TYPE = 'soundscaper-persistent-delivery-worker-connect-v1';
 const PROTOCOL_VERSION = 1;
@@ -345,7 +346,7 @@ function safeInteger(value: unknown, label: string): number {
 }
 
 function fraction(value: unknown): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1) {
+	if (!isFiniteNumber(value) || value < 0 || value > 1) {
 		throw new RangeError('Persistent delivery progress is invalid.');
 	}
 	return value;

@@ -11,6 +11,7 @@ import {
 } from './transcript.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 export const ASSISTANCE_OWNED_TRANSFORM_MAXIMUM_ITEMS = 100_000;
 export const ASSISTANCE_OWNED_TRANSFORM_MAXIMUM_PROPOSALS = 10_000;
@@ -76,7 +77,7 @@ export function ownedInteger(
 }
 
 export function ownedUnit(value: unknown, label: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || Object.is(value, -0)
+	if (!isFiniteNumber(value) || Object.is(value, -0)
 		|| value < 0 || value > 1) {
 		throw new RangeError(`The ${label} must be finite and within the unit interval.`);
 	}

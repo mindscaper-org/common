@@ -2,6 +2,7 @@
 
 import { readClosedDomainField, type ClosedDomainRecord } from '../../foundation/closed-domain-value.ts';
 import { compareCodeUnits } from '../code-unit-order.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 export { readClosedDomainRecord as record, readClosedDomainArray as array } from '../../foundation/closed-domain-value.ts';
 
 export function field(value: ClosedDomainRecord, key: string): unknown {
@@ -12,7 +13,7 @@ export function id(value: unknown, name: string): string {
 	return value;
 }
 export function number(value: unknown, minimum: number, maximum: number, label: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || value < minimum || value > maximum) {
+	if (!isFiniteNumber(value) || value < minimum || value > maximum) {
 		throw new RangeError(`${label} must be between ${minimum} and ${maximum}.`);
 	}
 	return Object.is(value, -0) ? 0 : value;

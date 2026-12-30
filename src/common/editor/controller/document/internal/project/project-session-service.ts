@@ -5,6 +5,7 @@ import {
 	type ProjectSessionSelectionServiceDependencies,
 	type ProjectSessionSelectionState,
 } from './project-session-selection-service.ts';
+import { isFiniteNumber, isNonEmptyString } from '../../../../../foundation/scalar-admission.ts';
 
 export type ProjectSessionGuard = <Value>(value: PromiseLike<Value> | Value) => Promise<Value>;
 
@@ -106,7 +107,7 @@ export function createProjectSessionService<
 		projectSelection.restore(project, metadata);
 		if (defaultZoom !== undefined) {
 			const zoom = metadata.pixelsPerSecond;
-			dependencies.state.pixelsPerSecond = typeof zoom === 'number' && Number.isFinite(zoom) && zoom > 0 ? zoom : defaultZoom;
+			dependencies.state.pixelsPerSecond = isFiniteNumber(zoom) && zoom > 0 ? zoom : defaultZoom;
 			dependencies.state.allowBelowProjectFitZoom = metadata.allowBelowProjectFitZoom === true;
 		}
 	}
@@ -173,11 +174,11 @@ function admittedTrackChannelHeightRatios(
 	if (!value || typeof value !== 'object' || Array.isArray(value)) return {};
 	const trackIds = new Set(project.tracks.map(({ id }) => id));
 	return Object.fromEntries(Object.entries(value).filter(([trackId, ratio]) => (
-		trackIds.has(trackId) && typeof ratio === 'number' && Number.isFinite(ratio)
+		trackIds.has(trackId) && isFiniteNumber(ratio)
 		&& ratio > 0 && ratio < 1
 	)));
 }
 
 function admittedProjectId(value: unknown): string | null {
-	return typeof value === 'string' && value.length > 0 ? value : null;
+	return isNonEmptyString(value) ? value : null;
 }

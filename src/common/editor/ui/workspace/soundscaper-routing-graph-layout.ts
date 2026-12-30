@@ -10,6 +10,7 @@ import { routingLayoutRanks } from './routing-layout-ranks.ts';
 import { resolveTerminalChannelWidths } from '../../terminal-channel-widths.ts';
 import { SOUNDSCAPER_ROUTING_GRAPH_COPY } from '../../../i18n/editor-soundscaper-routing-graph-copy.ts';
 import { resolveEditorCopyScope } from '../../../i18n/editor-copy-scope.ts';
+import { isNonEmptyString } from '../../../foundation/scalar-admission.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 export type RoutingLayoutNodeKind = 'track' | MixerNodeKindV21 | 'master' | 'output' | 'vca';
@@ -263,7 +264,7 @@ function outputDetail(role: string, text: Readonly<{ main: string; controlRoom: 
 }
 
 function label(value: unknown, fallback: string): string {
-	return typeof value === 'string' && value.length > 0 ? value : fallback;
+	return isNonEmptyString(value) ? value : fallback;
 }
 
 function record(value: unknown): DataRecord | null {

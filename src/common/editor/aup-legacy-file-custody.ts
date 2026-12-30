@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 interface LegacySelectedFile {
 	readonly name?: unknown;
 	readonly webkitRelativePath?: unknown;
@@ -30,7 +31,7 @@ export function legacyAupDataFileCustody<File extends LegacySelectedFile>(
 function isAuBlock(file: LegacySelectedFile): boolean { return /\.auf?$/iu.test(String(file.name ?? '')); }
 
 function paths(file: LegacySelectedFile): readonly string[] {
-	return [file.name, file.webkitRelativePath].filter((value): value is string => typeof value === 'string' && value.length > 0)
+	return [file.name, file.webkitRelativePath].filter((value): value is string => isNonEmptyString(value))
 		.map(value => value.replaceAll('\\', '/'));
 }
 

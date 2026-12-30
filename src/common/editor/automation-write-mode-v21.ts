@@ -17,6 +17,7 @@ import { guardAutomationCaptureBoundariesV21 } from './automation-capture-bounda
 import type { InterpolationShape } from './interpolation-curve.ts';
 import { compareRationals } from './timeline-time.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 export type AutomationWriteModeV21 = 'read' | 'trim' | 'touch' | 'latch' | 'write';
 export type AutomationWritePhaseV21 = 'readback' | 'gesture' | 'after-gesture';
@@ -223,6 +224,6 @@ function isPhase(value: unknown): value is AutomationWritePhaseV21 {
 }
 
 function finite(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value)) throw new RangeError(`${name} must be finite.`);
+	if (!isFiniteNumber(value)) throw new RangeError(`${name} must be finite.`);
 	return Object.is(value, -0) ? 0 : value;
 }

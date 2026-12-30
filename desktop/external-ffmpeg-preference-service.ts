@@ -12,6 +12,7 @@ import type {
 import type { ExternalFfmpegCapabilities } from './external-ffmpeg-probe.ts';
 import type { ExternalFfmpegProbeEvidence } from './external-ffmpeg-node-runtime.ts';
 import { compareCodeUnits as asciiOrder } from '../src/common/editor/code-unit-order.js';
+import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 
 export type ExternalFfmpegPreferenceState =
 	| 'unconfigured' | 'probing' | 'ready' | 'unsupported'
@@ -346,7 +347,7 @@ function nullablePath(value: unknown): string | null {
 }
 
 function nullableText(value: unknown, maximum: number): string | null {
-	return typeof value === 'string' && value.length > 0 && !value.includes('\0')
+	return isNonEmptyString(value) && !value.includes('\0')
 		? value.slice(0, maximum)
 		: null;
 }

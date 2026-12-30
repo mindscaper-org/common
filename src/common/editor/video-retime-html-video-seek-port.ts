@@ -8,6 +8,7 @@ import {
 import type {
 	VideoRetimeFrameDescriptor,
 } from './video-retime-frame-dispatch.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 export type {
 	VideoRetimePreviewMediaPort,
@@ -493,7 +494,7 @@ function nonNegativeSafeInteger(value: unknown, name: string): number {
 }
 
 function finiteNumber(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value)) throw new RangeError(`${name} must be finite.`);
+	if (!isFiniteNumber(value)) throw new RangeError(`${name} must be finite.`);
 	return value;
 }
 

@@ -10,6 +10,7 @@ import { withExportResizedPixelFrameV1 } from './pixel-frame-export-resize-v1.ts
 import type { GeometryPixelFrameV1 } from './pixel-frame-geometry-v1.ts';
 import { compositeLinearPremultipliedRgbaSpanV1 } from './linear-rgba-composite-v1.ts';
 import { clamp as clampNumber } from '../../foundation/number-clamp.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 export interface GraphicWatermarkPlacementV1 {
 	readonly anchor: 'top-left' | 'top-center' | 'top-right' | 'middle-left' | 'middle-center' | 'middle-right' | 'bottom-left' | 'bottom-center' | 'bottom-right';
@@ -122,7 +123,7 @@ function capturePlacement(value: unknown, width: number, height: number): Readon
 	if (typeof anchor !== 'string' || !/^(?:top|middle|bottom)-(?:left|center|right)$/u.test(anchor)) throw new RangeError('Unsupported graphic watermark anchor.');
 	const unit = (key: string, minimum: number) => {
 		const value = field(input, key, 'graphic watermark placement');
-		if (typeof value !== 'number' || !Number.isFinite(value) || value < minimum || value > 1) throw new RangeError('Graphic watermark placement is outside its numeric domain.');
+		if (!isFiniteNumber(value) || value < minimum || value > 1) throw new RangeError('Graphic watermark placement is outside its numeric domain.');
 		return value;
 	};
 	return Object.freeze({ anchor: anchor as GraphicWatermarkPlacementV1['anchor'], widthFraction: unit('widthFraction', Number.MIN_VALUE), opacity: unit('opacity', 0),

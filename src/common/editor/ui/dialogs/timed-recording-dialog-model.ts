@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isFiniteNumber } from '../../../foundation/scalar-admission.ts';
 export type TimedRecordingEndMode = 'duration' | 'end';
 
 export interface TimedRecordingDialogValue {
@@ -163,7 +164,7 @@ function dateTimeMs(value: unknown, retainedTimeMs?: unknown): number {
 		if (actual.some((part, index) => part !== expected[index])) return Number.NaN;
 	}
 	// A linked local time can occur twice. Keep its instant until the field is edited.
-	if (typeof retainedTimeMs === 'number' && Number.isFinite(retainedTimeMs)
+	if (isFiniteNumber(retainedTimeMs)
 		&& dateTimeMs(formatDateTimeLocalInput(retainedTimeMs)) === date.getTime()) {
 		return retainedTimeMs;
 	}

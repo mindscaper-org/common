@@ -5,6 +5,7 @@ import {
 	readClosedDomainRecord,
 	type ClosedDomainRecord,
 } from '../foundation/closed-domain-value.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 export const VIDEO_CLIP_COMPOSITION_SCHEMA_VERSION = 1 as const;
 
@@ -199,7 +200,7 @@ function field(record: ClosedDomainRecord, key: string, name: string): unknown {
 }
 
 function boundedNumber(value: unknown, name: string, minimum: number, maximum: number): number {
-	if (typeof value !== 'number' || !Number.isFinite(value)) {
+	if (!isFiniteNumber(value)) {
 		throw new TypeError(`${name} must be a finite number.`);
 	}
 	if (Object.is(value, -0)) throw new RangeError(`${name} must not be negative zero.`);
@@ -224,7 +225,7 @@ function numericDescriptor(
 }
 
 function boundedSafeInteger(value: unknown, name: string, minimum: number, maximum: number): number {
-	if (typeof value !== 'number' || !Number.isFinite(value)) {
+	if (!isFiniteNumber(value)) {
 		throw new TypeError(`${name} must be a finite number.`);
 	}
 	if (Object.is(value, -0)) throw new RangeError(`${name} must not be negative zero.`);

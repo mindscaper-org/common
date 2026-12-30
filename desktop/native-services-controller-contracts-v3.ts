@@ -21,6 +21,7 @@ import {
 	readProjectSchemaIdentity,
 } from '../src/common/editor/project-schema-identity.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 
 export { assertFramescaperNativeWatchProjection } from './native-services-watch-controller-contract.ts';
 export type { FramescaperNativeWatchProjection } from './native-services-watch-controller-contract.ts';
@@ -240,7 +241,7 @@ function exactJobId(value: unknown): string {
 }
 
 function boundedText(value: unknown, label: string): string {
-	if (typeof value !== 'string' || value.length === 0 || value.length > 4_096 || value.includes('\0')) {
+	if (!isNonEmptyString(value) || value.length > 4_096 || value.includes('\0')) {
 		throw new TypeError(`A native services ${label} value is invalid.`);
 	}
 	return value;

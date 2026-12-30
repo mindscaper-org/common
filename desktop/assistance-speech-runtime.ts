@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isFiniteNumber } from '../src/common/foundation/scalar-admission.ts';
 /**
  * Loads the optional speech runtime and turns its output into a recognition
  * result the editor can ingest.
@@ -180,7 +181,7 @@ export function normalizeRecognition(value: unknown): SpeechRecognitionResult {
 		}
 		for (const key of ['startSeconds', 'endSeconds'] as const) {
 			const time = (segment as Record<string, unknown>)[key];
-			if (typeof time !== 'number' || !Number.isFinite(time) || time < 0) {
+			if (!isFiniteNumber(time) || time < 0) {
 				throw new RangeError(`Recognized segment ${index} ${key} must be a finite, non-negative number.`);
 			}
 		}

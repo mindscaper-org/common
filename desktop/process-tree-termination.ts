@@ -6,6 +6,7 @@ import { spawn as nodeSpawn } from 'node:child_process';
 import { win32 } from 'node:path';
 import { kill as nodeKill } from 'node:process';
 import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
+import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 
 export interface ProcessTreeChild {
 	readonly pid?: number;
@@ -117,7 +118,7 @@ function defaultSpawnTreeKiller(
 function windowsRoot(environment: Readonly<Record<string, string | undefined>>): string | null {
 	for (const key of ['SystemRoot', 'WINDIR']) {
 		const value = environment[key];
-		if (typeof value === 'string' && value.length > 0 && value.length <= 4_096
+		if (isNonEmptyString(value) && value.length <= 4_096
 			&& !value.includes('\0') && win32.isAbsolute(value)) return value;
 	}
 	return null;

@@ -8,6 +8,7 @@ import {
 	type FramescaperNativeServicesLease,
 	withFramescaperNativeServicesWriterMutation,
 } from './native-services-database.ts';
+import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 
 const OPAQUE_ID = /^[a-f0-9]{16,64}$/u;
 const MAXIMUM_IDENTITY_LENGTH = 1_024;
@@ -199,7 +200,7 @@ function opaqueId(value: unknown, label: string): string {
 }
 
 function canonicalPath(value: unknown): string {
-	if (typeof value !== 'string' || value.length === 0 || value.length > 32_768
+	if (!isNonEmptyString(value) || value.length > 32_768
 		|| value.includes('\0') || !isAbsolute(value)) {
 		throw new TypeError('A native durable root must be an absolute canonical path.');
 	}
@@ -211,7 +212,7 @@ function canonicalPath(value: unknown): string {
 }
 
 function identity(value: unknown, label: string): string {
-	if (typeof value !== 'string' || value.length === 0
+	if (!isNonEmptyString(value)
 		|| value.length > MAXIMUM_IDENTITY_LENGTH || value.includes('\0')) {
 		throw new TypeError(`A native durable-root ${label} is invalid.`);
 	}

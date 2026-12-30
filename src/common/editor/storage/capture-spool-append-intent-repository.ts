@@ -4,6 +4,7 @@ import {
 	captureSpoolStableId as stableId,
 	captureSpoolStableText as stableText,
 } from './capture-spool-validation.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 const KEY_PREFIX = 'framescaper-capture-spool-append-intent-v1:';
 
@@ -174,7 +175,7 @@ function exactDataRecord(value: unknown, keys: readonly string[], name: string):
 
 function assertCanonicalData(value: unknown, name: string): void {
 	if (value === null || typeof value === 'string' || typeof value === 'boolean'
-		|| (typeof value === 'number' && Number.isFinite(value))) return;
+		|| (isFiniteNumber(value))) return;
 	if (Array.isArray(value)) {
 		const descriptors = Object.getOwnPropertyDescriptors(value);
 		const keys = Reflect.ownKeys(descriptors);

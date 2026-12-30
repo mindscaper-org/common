@@ -3,6 +3,7 @@ import { readClosedDomainArray as array, readClosedDomainField as field, readClo
 import { readExactSafeVisualText } from '../safe-visual-text.ts';
 
 import { IMAGE_HDR_ORIGINAL_LIMITS_V1 } from './image-hdr-original-profile-v1.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 export { IMAGE_HDR_ORIGINAL_MIME_TYPE_V1, IMAGE_HDR_ORIGINAL_FORMAT_V1, IMAGE_HDR_ORIGINAL_SUFFIX_V1,
 	IMAGE_HDR_ORIGINAL_MAGIC_V1, IMAGE_HDR_ORIGINAL_LIMITS_V1 } from './image-hdr-original-profile-v1.ts';
 
@@ -89,7 +90,7 @@ function id(value: unknown): string {
 	return value;
 }
 function finite(value: unknown, minimum: number, maximum: number, name: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || Object.is(value, -0) || value < minimum || value > maximum) throw new RangeError(`${name} exceeds its finite scalar bounds.`);
+	if (!isFiniteNumber(value) || Object.is(value, -0) || value < minimum || value > maximum) throw new RangeError(`${name} exceeds its finite scalar bounds.`);
 	return value;
 }
 function integer(value: unknown, minimum: number, maximum: number, name: string): number {

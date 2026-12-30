@@ -3,6 +3,7 @@
 import { readClosedDomainField as field, readClosedDomainRecord as record } from '../foundation/closed-domain-value.ts';
 import { centeredImageGeometryAspectCropV1, normalizeImageGeometryV1, type ImageGeometryAspectPresetV1 } from './imaging/image-geometry-v1.ts';
 import { containImageGeometryPlanV1, planImageGeometryV1 } from './imaging/image-geometry-plan-v1.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 export const IMAGE_GEOMETRY_VIDEO_EFFECT_TYPE_V1 = 'develop-geometry-v1';
 export const IMAGE_GEOMETRY_VIDEO_EFFECT_CODE_V1 = 20;
@@ -41,7 +42,7 @@ export function normalizeImageGeometryVideoParamsV1(value: unknown): Readonly<Re
 	const params: Record<string, number> = {};
 	for (const [key, descriptor] of Object.entries(definitions)) {
 		const candidate = Object.hasOwn(input, key) ? field(input, key, 'image geometry parameters') : descriptor.default;
-		if (typeof candidate !== 'number' || !Number.isFinite(candidate) || Object.is(candidate, -0) || candidate < descriptor.min
+		if (!isFiniteNumber(candidate) || Object.is(candidate, -0) || candidate < descriptor.min
 			|| candidate > descriptor.max || (descriptor.integer && !Number.isSafeInteger(candidate))) throw new RangeError(`Invalid image geometry parameter ${key}.`);
 		params[key] = candidate;
 	}

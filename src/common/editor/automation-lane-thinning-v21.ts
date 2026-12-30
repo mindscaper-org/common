@@ -17,6 +17,7 @@ import {
 } from './automation-lane-v21.ts';
 import type { Rational } from './timeline-time.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 export interface AutomationLaneThinningOptionsV21 extends AutomationLaneNormalizationOptionsV21 {
 	readonly maximumPoints?: number;
@@ -220,7 +221,7 @@ function errorMetric(options: AutomationLaneThinningOptionsV21): ErrorMetric {
 }
 
 function finite(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value)) throw new RangeError(`${name} must be finite.`);
+	if (!isFiniteNumber(value)) throw new RangeError(`${name} must be finite.`);
 	return value;
 }
 

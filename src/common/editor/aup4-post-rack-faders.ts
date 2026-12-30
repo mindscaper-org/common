@@ -5,6 +5,7 @@ import { isMixerGraphV21Surface, isMixerTrackSurfaceAssignmentV21 } from './mixe
 import { createDefaultMixerGraphV21, MIXER_GRAPH_V21_MAX_ITEMS, normalizeMixerGraphV21, type MixerEdgeV21, type MixerGraphV21 } from './mixer-graph-v21.ts';
 import type { ProjectDocumentLegacyMixer } from './project-document-body-types.ts';
 import { resolveTerminalChannelWidths, type TerminalWidthProject } from './terminal-channel-widths.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 interface FaderTrack {
 	readonly id: string;
@@ -50,7 +51,7 @@ export function planAudacityPostRackFaders(project: Project): FaderProjection | 
 		if (track.type !== 'audio' || !witness || typeof witness !== 'object') continue;
 		const { ownerTrackId, groupId, groupName, outputLevel = 1, followingGroupId } = witness as Readonly<Record<string, unknown>>;
 		if (ownerTrackId !== track.id || typeof groupId !== 'string' || owners.has(groupId)
-			|| typeof outputLevel !== 'number' || !Number.isFinite(outputLevel) || outputLevel < 1 || outputLevel > AUP4_EDITOR_TRACK_GAIN_LIMIT ** 2
+			|| !isFiniteNumber(outputLevel) || outputLevel < 1 || outputLevel > AUP4_EDITOR_TRACK_GAIN_LIMIT ** 2
 			|| (outputLevel > AUP4_EDITOR_TRACK_GAIN_LIMIT) !== (typeof followingGroupId === 'string')) return null;
 		const group = groups.get(groupId);
 		if (!group || group.name !== groupName || !isNeutralGroup(group)

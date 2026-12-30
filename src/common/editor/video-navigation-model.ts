@@ -12,6 +12,7 @@ import {
 import type { RationalRate } from './timeline-time.ts';
 import type { VideoEditTargets } from './video-edit-targeting.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 /** The professional J/K/L rate ladder, ordered from reverse to forward. */
 export const VIDEO_SHUTTLE_RATES = Object.freeze([
@@ -309,7 +310,7 @@ function nonEmptyId(value: unknown, name: string): string {
 }
 
 function finiteNumber(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value)) throw new RangeError(`${name} must be finite.`);
+	if (!isFiniteNumber(value)) throw new RangeError(`${name} must be finite.`);
 	return value;
 }
 

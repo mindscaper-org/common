@@ -15,6 +15,7 @@ import {
 } from '../transient-analysis.ts';
 import type { DerivativeCacheRecord } from './derivative-cache-policy.ts';
 import { isMediaContentSha256 } from './media-content-provenance.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 export const TRANSIENT_ANALYSIS_DERIVATIVE_BINDING_VERSION = 1;
 export const TRANSIENT_ANALYSIS_CACHE_RECORD_VERSION = 1;
@@ -436,7 +437,7 @@ function denseArray(value: unknown, label: string): readonly unknown[] {
 }
 
 function finiteStrength(value: unknown, index: number): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || value <= 0 || value > 1) {
+	if (!isFiniteNumber(value) || value <= 0 || value > 1) {
 		throw new RangeError(`Transient analysis point ${index} strength must be finite above zero through one.`);
 	}
 	if (Math.round(value * 1_000_000) / 1_000_000 !== value) {

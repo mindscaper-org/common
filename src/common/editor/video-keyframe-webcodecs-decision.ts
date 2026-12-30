@@ -4,6 +4,7 @@ import { captureVideoWebCodecsRgbaColorSpace } from './video-webcodecs-producer.
 import type { VideoKeyframeWebCodecsEncode } from './video-keyframe-webcodecs-execution.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
 import { isSafeIntegerInRange } from '../foundation/safe-integer-range.ts';
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 const NAME = 'video keyframe WebCodecs decision';
 const FIELDS = new Set(['codec', 'bitrate', 'encoderClass', 'videoFrameClass', 'hardwareAcceleration', 'rgbaColorSpace']);
@@ -24,7 +25,7 @@ export function validateVideoKeyframeWebCodecsDecision(value: unknown): VideoKey
 		data(value, key);
 	}
 	const codec = data(value, 'codec');
-	if (typeof codec !== 'string' || codec.length === 0 || codec.length > 128) {
+	if (!isNonEmptyString(codec) || codec.length > 128) {
 		throw new TypeError(`${NAME}.codec must be a codec string.`);
 	}
 	const bitrate = data(value, 'bitrate');

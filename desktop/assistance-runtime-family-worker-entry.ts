@@ -16,6 +16,7 @@ import {
 	validateAssistanceRuntimeFamilyDescriptorV1,
 } from './assistance-runtime-family-process-protocol.ts';
 import { withAssistanceGpuValidationJob } from './assistance-gpu-validation.ts';
+import { isFiniteNumber } from '../src/common/foundation/scalar-admission.ts';
 
 export interface AssistanceRuntimeFamilyWorkerExecutionContext {
 	readonly job: AssistanceRuntimeFamilyAdmittedJob;
@@ -68,7 +69,7 @@ export async function runAssistanceRuntimeFamilyWorkerJobV1(
 	let active = true;
 	const onProgress = (value: number): void => {
 		options.signal?.throwIfAborted();
-		if (!active || typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1) {
+		if (!active || !isFiniteNumber(value) || value < 0 || value > 1) {
 			throw new TypeError('Runtime-family worker progress must be a finite ratio in [0, 1].');
 		}
 		options.onProgress?.(value);

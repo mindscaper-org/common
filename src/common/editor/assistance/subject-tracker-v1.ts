@@ -7,6 +7,7 @@ import type {
 	AssistanceReframeSubjectV1,
 } from './reframe-planner-v1.ts';
 import { ASSISTANCE_VISUAL_MAXIMUM_SOURCE_DIMENSION } from './visual-frame-pack-v2.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 export const ASSISTANCE_SUBJECT_TRACKING_SCHEMA_VERSION = 1 as const;
 export const ASSISTANCE_SUBJECT_TRACKING_SAMPLES_PER_SECOND = 2 as const;
@@ -462,7 +463,7 @@ function integer(value: unknown, minimum: number, maximum: number, label: string
 }
 
 function unit(value: unknown, label: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1) {
+	if (!isFiniteNumber(value) || value < 0 || value > 1) {
 		throw new RangeError(`The ${label} must be finite and between zero and one.`);
 	}
 	return value;

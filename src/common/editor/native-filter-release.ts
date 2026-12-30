@@ -2,6 +2,7 @@
 
 import { iirReleaseBoundFrames, type NormalizedIirCoefficients } from './first-party-effects/standard/filters-coefficients.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 interface NativeFilterEffect {
 	readonly id: string;
@@ -60,7 +61,7 @@ function parameterBounds(effect: NativeFilterEffect, parameterId: 'frequency' | 
 }
 
 function appendValue(values: number[], value: unknown): void {
-	if (typeof value === 'number' && Number.isFinite(value)) values.push(value);
+	if (isFiniteNumber(value)) values.push(value);
 }
 
 function record(value: unknown): Readonly<Record<string, unknown>> | null {

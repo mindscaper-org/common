@@ -17,6 +17,7 @@ import {
 	PROJECT_SCHEMA_VERSION,
 	readProjectSchemaIdentity,
 } from '../project-schema-identity.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 const METHODS = Object.freeze(['open', 'authorize', 'revoke', 'query', 'cancelQuery'] as const);
 const ID = /^[A-Za-z\d][A-Za-z\d._:-]{0,255}$/u;
@@ -147,7 +148,7 @@ function embeddingResult(
 		'semantic-search completed query result');
 	if (row.outcome !== 'completed' || row.provider !== provider
 		|| !Array.isArray(row.embedding) || row.embedding.length !== EMBEDDING_DIMENSIONS
-		|| row.embedding.some((entry) => typeof entry !== 'number' || !Number.isFinite(entry))) {
+		|| row.embedding.some((entry) => !isFiniteNumber(entry))) {
 		throw new TypeError('The semantic-search query result vector is invalid.');
 	}
 	return Object.freeze([...row.embedding]);

@@ -5,6 +5,7 @@ import {
 } from '../src/common/editor/native-watch-target.ts';
 import type { WatchRuleV1 } from '../src/common/editor/native-watch-rule.ts';
 import { isNonArrayObject } from '../src/common/foundation/non-array-object.ts';
+import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 
 export interface FramescaperNativeWatchProjection {
 	readonly schemaFamily: 'framescaper';
@@ -85,7 +86,7 @@ export function assertFramescaperNativeWatchProjection(
 }
 
 function text(value: unknown, label: string): void {
-	if (typeof value !== 'string' || value.length === 0 || value.length > 4_096 || value.includes('\0')) {
+	if (!isNonEmptyString(value) || value.length > 4_096 || value.includes('\0')) {
 		throw new TypeError(`A native watch projection ${label} is invalid.`);
 	}
 }

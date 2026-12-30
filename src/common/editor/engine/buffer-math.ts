@@ -10,6 +10,7 @@ import { takeCompPromotedEndFrame } from '../take-comp-content-range.ts';
 import { STAFFPAD_MINIMUM_RATIO, STAFFPAD_MAXIMUM_RATIO } from '../staffpad/parameters.js';
 import type { EngineClip, EngineProject } from './types.ts';
 import { clamp } from '../../foundation/number-clamp.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 export const DEFAULT_SAMPLE_RATE = 48_000;
 export const MAX_EFFECT_TAIL_SECONDS = 10;
@@ -20,17 +21,17 @@ export const PLAY_AT_SPEED_STAFFPAD_MEMORY_LIMIT_BYTES = AUDACITY_EFFECT_PEAK_ME
 export { clamp };
 
 export function finite(value: unknown, fallback: number): number {
-	return typeof value === 'number' && Number.isFinite(value) ? value : fallback;
+	return isFiniteNumber(value) ? value : fallback;
 }
 
 export function positiveInteger(value: unknown, fallback: number): number {
-	return typeof value === 'number' && Number.isFinite(value) && value > 0
+	return isFiniteNumber(value) && value > 0
 		? Math.floor(value)
 		: fallback;
 }
 
 export function nonNegativeInteger(value: unknown, fallback: number): number {
-	return typeof value === 'number' && Number.isFinite(value) && value >= 0
+	return isFiniteNumber(value) && value >= 0
 		? Math.floor(value)
 		: fallback;
 }

@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isNonEmptyString } from '../foundation/scalar-admission.ts';
 type DataRecord = Readonly<Record<string, unknown>>;
 
 export function inspectFreezeDataRecord(value: unknown, name: string): DataRecord {
@@ -19,7 +20,7 @@ export function inspectFreezeDataRecord(value: unknown, name: string): DataRecor
 }
 
 export function freezeStableId(value: unknown, name: string): string {
-	if (typeof value !== 'string' || value.length === 0) throw new TypeError(`${name} ID must be nonempty.`);
+	if (!isNonEmptyString(value)) throw new TypeError(`${name} ID must be nonempty.`);
 	return value;
 }
 

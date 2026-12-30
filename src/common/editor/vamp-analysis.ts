@@ -6,6 +6,7 @@ import { sha256 } from '@noble/hashes/sha2.js';
 import { bytesToHex } from '@noble/hashes/utils.js';
 
 import { roundRational, type TimeRoundingPolicy } from './timeline-time.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 export const VAMP_ANALYSIS_SCHEMA_VERSION = 1;
 export const VAMP_ANALYSIS_CACHE_KEY_PREFIX = 'vamp-analysis-v1:';
@@ -474,7 +475,7 @@ function digest(value: unknown, name: string): string {
 }
 
 function finite(value: unknown, name: string): number {
-	if (typeof value !== 'number' || !Number.isFinite(value)) throw new TypeError(`${name} must be finite.`);
+	if (!isFiniteNumber(value)) throw new TypeError(`${name} must be finite.`);
 	return value;
 }
 

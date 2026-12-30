@@ -14,6 +14,7 @@ import {
 } from '../src/common/editor/audacity-action-parity.js';
 import { collectAudacityShortcutCommands } from '../src/common/editor/ui/dialogs/workspace-preferences-shortcut-commands.ts';
 import { AUDACITY_ACTION_ROADMAP_DISPOSITION, AUDACITY_MIDI_FENCE } from '../src/common/editor/audacity-action-roadmap.ts';
+import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 
 const PINNED_COMMIT = '4c177d436e48c1d20f231eada44035593cb26292';
 
@@ -31,7 +32,7 @@ test('every parity record carries its action policy and upstream attribution', (
 		assert.equal(typeof definition.label, 'string');
 		assert.ok(definition.label.length > 0);
 		assert.ok(Array.isArray(definition.locations) && definition.locations.length > 0);
-		assert.ok(definition.locations.every((location) => typeof location === 'string' && location.length > 0));
+		assert.ok(definition.locations.every((location) => isNonEmptyString(location)));
 		assert.ok(Object.hasOwn(definition, 'shortcut'));
 		assert.ok(Object.hasOwn(definition, 'handler'));
 		assert.equal(typeof definition.enableWhen, 'string');

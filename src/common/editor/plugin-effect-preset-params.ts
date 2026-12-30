@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 /** Copy bounded JSON settings without invoking accessors or accepting executable objects. */
 export function normalizePluginEffectPresetParams(value: unknown, maximumCharacters = 1048576): Record<string, unknown> {
 	let nodes = 0;
@@ -8,7 +9,7 @@ export function normalizePluginEffectPresetParams(value: unknown, maximumCharact
 	const copy = (input: unknown, depth: number): unknown => {
 		if (++nodes > 100000 || depth > 16) throw new RangeError('Plug-in preset is too large or deeply nested.');
 		if (input === null || typeof input === 'boolean') return input;
-		if (typeof input === 'number' && Number.isFinite(input)) return input;
+		if (isFiniteNumber(input)) return input;
 		if (typeof input === 'string') {
 			characters += input.length;
 			if (characters > maximumCharacters) throw new RangeError('Plug-in preset text is too large.');

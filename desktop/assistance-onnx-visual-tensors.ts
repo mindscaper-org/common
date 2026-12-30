@@ -5,6 +5,7 @@
 import type { AssistanceOnnxTensorV1 } from './assistance-onnx-runtime-worker.ts';
 import { clamp as clampNumber } from '../src/common/foundation/number-clamp.ts';
 import { isSafeIntegerInRange } from '../src/common/foundation/safe-integer-range.ts';
+import { isFiniteNumber } from '../src/common/foundation/scalar-admission.ts';
 
 export interface AssistanceVisualCropV1 {
 	readonly left: number;
@@ -93,7 +94,7 @@ export function normalizeAssistanceEmbeddingV1(
 	let normSquared = 0;
 	for (let index = 0; index < value.length; index += 1) {
 		const candidate = value[index];
-		if (typeof candidate !== 'number' || !Number.isFinite(candidate)) {
+		if (!isFiniteNumber(candidate)) {
 			throw new RangeError(`The ${label} embedding is non-finite.`);
 		}
 		normSquared += candidate * candidate;

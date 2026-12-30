@@ -4,6 +4,7 @@ import { readClosedDomainField as field, readClosedDomainRecord as record } from
 import { readCanonicalSafeVisualText } from './safe-visual-text.ts';
 import { hasOnlyUnicodeScalars } from './unicode-scalar-text.ts';
 import type { GraphicWatermarkPlacementV1 } from './imaging/pixel-frame-graphic-watermark-v1.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 /** Immutable font facts may be budgeted without loading its resource owner. */
 export const IMAGE_EXPORT_TEXT_FONT_V1 = Object.freeze({ byteLength: 24_452,
@@ -35,7 +36,7 @@ export function captureImageExportTextV1(value: unknown): Readonly<ImageExportTe
 	if (typeof anchor !== 'string' || !/^(?:top|middle|bottom)-(?:left|center|right)$/u.test(anchor)) throw new RangeError('Unsupported export text anchor.');
 	const unit = (key: string, minimum: number, maximum: number) => {
 		const number = field(input, key, 'export text');
-		if (typeof number !== 'number' || !Number.isFinite(number) || number < minimum || number > maximum) throw new RangeError('Check export text size, margin and opacity.');
+		if (!isFiniteNumber(number) || number < minimum || number > maximum) throw new RangeError('Check export text size, margin and opacity.');
 		return number;
 	};
 	return Object.freeze({ schemaVersion: 1, text, font: 'inter-600-latin', color, anchor: anchor as ImageExportTextV1['anchor'],

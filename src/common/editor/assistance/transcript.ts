@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 /**
  * The transcript an on-device speech model produces, expressed in the
  * project's canonical coordinate.
@@ -83,7 +84,7 @@ function assertNonEmptyString(value: unknown, label: string): string {
 
 function normalizeConfidence(value: unknown, label: string): number | null {
 	if (value === null || value === undefined) return null;
-	if (typeof value !== 'number' || !Number.isFinite(value) || value < 0 || value > 1) {
+	if (!isFiniteNumber(value) || value < 0 || value > 1) {
 		throw new RangeError(`${label} confidence must be null or within the unit interval.`);
 	}
 	return value;

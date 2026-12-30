@@ -15,6 +15,7 @@ import {
 } from './frame-canonical-trim-planning.ts';
 import { isRuntimeProjectProjection } from './runtime-clip-projection.ts';
 import { videoFrameToSampleFrame } from './timeline-time.ts';
+import { isFiniteNumber, isNonEmptyString } from '../foundation/scalar-admission.ts';
 
 export type FrameCanonicalClipFocusDirection = 'outward' | 'inward';
 
@@ -33,8 +34,7 @@ export function resolveFrameCanonicalClipFocusIntent(
 	callbackDeltaSeconds: unknown,
 ): Readonly<FrameCanonicalClipFocusIntent> {
 	const edge = trimEdge(edgeValue);
-	if (typeof callbackDeltaSeconds !== 'number'
-		|| !Number.isFinite(callbackDeltaSeconds)
+	if (!isFiniteNumber(callbackDeltaSeconds)
 		|| callbackDeltaSeconds === 0) {
 		throw new RangeError('The clip-focus callback delta must be a finite non-zero number.');
 	}
@@ -130,5 +130,5 @@ function stepDirection(value: unknown): FrameCanonicalClipFocusDirection {
 }
 
 function relationId(value: unknown): string | null {
-	return typeof value === 'string' && value.length > 0 ? value : null;
+	return isNonEmptyString(value) ? value : null;
 }

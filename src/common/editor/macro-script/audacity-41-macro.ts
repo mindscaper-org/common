@@ -16,6 +16,7 @@ import { normalizeEffectMacroStep } from '../effect-macro-steps.ts';
 import { createStableId } from '../project.js';
 import { createAudacityMacroPresetStep, formatMacroLine, parseAudacityEffectMacro, serializeAudacityEffectMacro } from '../effect-macros.js';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 type Scalar = string | number | boolean;
@@ -189,7 +190,7 @@ function exportFields(codec: Codec, fields: ReadonlyMap<string, string>): Parame
 }
 
 function isScalar(value: unknown): value is Scalar {
-	return typeof value === 'string' || typeof value === 'boolean' || (typeof value === 'number' && Number.isFinite(value));
+	return typeof value === 'string' || typeof value === 'boolean' || (isFiniteNumber(value));
 }
 
 function record(value: unknown, name: string): DataRecord {

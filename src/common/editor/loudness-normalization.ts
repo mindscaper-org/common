@@ -1,5 +1,6 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 /**
  * Target-driven loudness normalization: one gain decision, computed up front.
  *
@@ -304,7 +305,7 @@ function decision(fields: {
 }
 
 function finiteOrNull(value: unknown): number | null {
-	return typeof value === 'number' && Number.isFinite(value) ? value : null;
+	return isFiniteNumber(value) ? value : null;
 }
 
 /** The unsigned gap between two values, or null when either is missing. */

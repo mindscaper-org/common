@@ -10,6 +10,7 @@ import {
 import { dirname, isAbsolute, join, relative, resolve, sep } from 'node:path';
 import { DesktopStorageCopyStage } from './desktop-storage-copy-stage.ts';
 import { syncDirectory } from './desktop-directory-durability.ts';
+import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 
 export interface DesktopStorageMigrationEntry {
 	readonly source: string;
@@ -120,7 +121,7 @@ async function preflightEntries(
 }
 
 function validPath(value: string): boolean {
-	return typeof value === 'string' && value.length > 0 && !value.includes('\0');
+	return isNonEmptyString(value) && !value.includes('\0');
 }
 
 function nested(parent: string, child: string): boolean {

@@ -18,6 +18,7 @@ import { collectRelatedClipIds, mergeEditingRanges, resolveEditingActionAvailabi
 import { firstById } from '../../../commands/editing-work-index.ts';
 import { mediaClipOwnerIndex } from '../../../commands/clip-edit-index.ts';
 import { allTrackRippleItems } from './all-track-item-ripple.ts';
+import { isFiniteNumber } from '../../../../foundation/scalar-admission.ts';
 
 export interface EditServiceRuntime {
 	readonly supportsTrackFolders?: boolean;
@@ -82,7 +83,7 @@ export function createEditorEditService(runtime: EditServiceRuntime): HandleEdit
 	function playheadFrame(): number | undefined {
 		if (typeof engine?.getPositionFrames !== 'function') return undefined;
 		const frame = engine.getPositionFrames();
-		if (typeof frame !== 'number' || !Number.isFinite(frame) || frame < 0) return undefined;
+		if (!isFiniteNumber(frame) || frame < 0) return undefined;
 		return Math.round(frame);
 	}
 

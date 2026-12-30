@@ -39,6 +39,7 @@ import {
 	preferredFfmpegRuntimeFallbackBaseUrl,
 } from '../offline/ffmpeg-runtime-public-policy.ts';
 import { clamp as clampNumber } from '../foundation/number-clamp.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 const DEFAULT_IDLE_TIMEOUT_MS = 30_000;
 
@@ -520,7 +521,7 @@ export function createEditorFfmpeg(options = {}) {
 function normalizeIdleTimeout(value) {
 	if (value === false || value === null) return null;
 	if (value === undefined) return DEFAULT_IDLE_TIMEOUT_MS;
-	if (typeof value !== 'number' || !Number.isFinite(value) || value < 0) {
+	if (!isFiniteNumber(value) || value < 0) {
 		throw new TypeError('FFmpeg idleTimeoutMs must be a non-negative finite number, false, or null.');
 	}
 	return value;

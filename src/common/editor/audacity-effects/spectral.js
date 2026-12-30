@@ -47,6 +47,7 @@ import {
 import { interpolateAudioLsar } from './spectral-repair-interpolation.js';
 import { createAudacityClickRemovalWorkspace, removeAudacityClicksFromWindowInPlace } from './audacity-click-removal-kernel.ts';
 import { isSafeIntegerInRange } from '../../foundation/safe-integer-range.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 const CLICK_WINDOW_SIZE = 8_192;
 const CLICK_HOP_SIZE = CLICK_WINDOW_SIZE / 2;
@@ -356,7 +357,7 @@ function periodicHann(size) {
 
 function seedToUint32(value) {
 	if (value == null) return 0x1a2b_3c4d;
-	if (typeof value === 'number' && Number.isFinite(value)) return Math.trunc(value) >>> 0;
+	if (isFiniteNumber(value)) return Math.trunc(value) >>> 0;
 	const string = String(value);
 	let hash = 0x811c_9dc5;
 	for (let index = 0; index < string.length; index += 1) {

@@ -6,6 +6,7 @@ import {
 	type SoundActivationSettings,
 } from './controller/recording/sound-activated-recording-gate.ts';
 import { isNonArrayObject } from '../foundation/non-array-object.ts';
+import { isFiniteNumber } from '../foundation/scalar-admission.ts';
 
 export interface SoundActivationPreferences {
 	readonly enabled: boolean;
@@ -149,8 +150,7 @@ function boundedCanonicalNumber(
 	maximum: number,
 	field: PreferenceKey,
 ): number {
-	if (typeof value !== 'number'
-		|| !Number.isFinite(value)
+	if (!isFiniteNumber(value)
 		|| Object.is(value, -0)
 		|| value < minimum
 		|| value > maximum) {

@@ -3,6 +3,7 @@
 import { selectAudioEditorEditBlock, type AudioEditorEditBlockingSnapshot } from '../edit-blocking.ts';
 import { resolveSelectedAudioWarpAuthority } from '../selected-audio-warp-authority.ts';
 import { isNonArrayObject } from '../../foundation/non-array-object.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 type DataRecord = Readonly<Record<string, unknown>>;
 
@@ -63,7 +64,7 @@ function emptyModel(): Readonly<AudioWarpDialogModel> {
 }
 
 function rationalLabel(value: unknown): string {
-	if (typeof value === 'number' && Number.isFinite(value)) return String(value);
+	if (isFiniteNumber(value)) return String(value);
 	const rational = dataRecord(value);
 	return Number.isSafeInteger(rational?.num) && Number.isSafeInteger(rational?.den)
 		? `${String(rational!.num)}/${String(rational!.den)}`

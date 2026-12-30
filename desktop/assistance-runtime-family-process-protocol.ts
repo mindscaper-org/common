@@ -22,6 +22,7 @@ import { assertHelperWireEnvelope } from './helper-wire-admission.ts';
 import { validateAssistanceExecutionProviders } from './assistance-execution-providers.ts';
 import { validateAssistanceAccelerationEntrypoints } from './assistance-acceleration-entrypoints.ts';
 import { validateAssistanceOnnxGpuClosure } from './assistance-onnx-gpu-closure.ts';
+import { isNonEmptyString } from '../src/common/foundation/scalar-admission.ts';
 
 export type AssistanceRuntimeFamilyHostMessageV1 =
 	| Readonly<{
@@ -339,7 +340,7 @@ function serializeBoundedText(
 	maximumBytes: number,
 	redactPaths = false,
 ): string {
-	let text = typeof value === 'string' && value.length > 0 ? value : fallback;
+	let text = isNonEmptyString(value) ? value : fallback;
 	text = text.replace(/[\u0000-\u0008\u000b\u000c\u000e-\u001f\u007f]/gu, ' ');
 	if (redactPaths) {
 		text = text.replace(/(?:[A-Za-z]:[\\/]|\\\\|\/)[^\s"'<>]+/gu, '[private path]');

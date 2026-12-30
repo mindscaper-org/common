@@ -25,6 +25,7 @@ import type {
 	PreparedAudioWarpPlayback,
 } from './runtime-types.ts';
 import type { EngineProject } from './types.ts';
+import { isFiniteNumber } from '../../foundation/scalar-admission.ts';
 
 const TEXT_ENCODER = new TextEncoder();
 const FLOAT32_BYTES = Float32Array.BYTES_PER_ELEMENT;
@@ -354,7 +355,7 @@ function exactTailFrames(
 	respectMuteSolo: unknown,
 ): number {
 	if (!engine.project || !includeTail) return 0;
-	if (typeof includeTail === 'number' && Number.isFinite(includeTail)) {
+	if (isFiniteNumber(includeTail)) {
 		return Math.round(clamp(includeTail, 0, MAX_EFFECT_TAIL_SECONDS) * engine.sampleRate);
 	}
 	return typedProjectEffectTailFrames(engine.project, {
