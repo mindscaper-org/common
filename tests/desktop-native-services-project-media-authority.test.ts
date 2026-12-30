@@ -23,7 +23,7 @@ const ROOT: FramescaperNativeRootGrant = Object.freeze({
 	grantId: 'ab'.repeat(16), rootPath: '/private/v28-exports',
 	volumeIdentity: 'volume-v28', directoryIdentity: 'directory-v28', authorizedAtMs: 1, revokedAtMs: null,
 });
-const PROJECT_IDENTITY = Object.freeze({ schemaFamily: 'framescaper' as const, schemaVersion: 1 as const });
+const PROJECT_IDENTITY = Object.freeze({ schemaFamily: 'framescaper', schemaVersion: 1 });
 
 test('the baseline reserves an image-sequence export from exact pack and inventory custody', async () => {
 	const fixture = imageSequenceReservationFixture();
@@ -75,7 +75,7 @@ test('the baseline routes its exact evaluated carrier only through native encode
 		position: 0, createdAtMs: 1,
 	});
 	const body = Object.freeze({
-		kind: 'video-original' as const, encoding: 'blob-v1', sourceId: 'video-source',
+		kind: 'video-original', encoding: 'blob-v1', sourceId: 'video-source',
 		storageKey: 'video-source', mimeType: 'video/mp4', byteLength: bytes.byteLength,
 		sha256: sourceSha256,
 	});
@@ -114,7 +114,7 @@ test('the baseline routes its exact evaluated carrier only through native encode
 		},
 		watch: {
 			projectState: () => Object.freeze({ ...PROJECT_IDENTITY, open: true, writable: true,
-				binId: 'project-bin' as const }),
+				binId: 'project-bin' }),
 		},
 		runtime: {
 			available: () => true,
@@ -127,7 +127,7 @@ test('the baseline routes its exact evaluated carrier only through native encode
 				await request.sourceBodies[0].materialize('/private/helper/source.media', request.attempt.signal);
 				return Object.freeze({
 					planFingerprint: request.attempt.envelope.fingerprint,
-					byteLength: 128, sha256: '12'.repeat(32), publication: 'verified-temporary' as const,
+					byteLength: 128, sha256: '12'.repeat(32), publication: 'verified-temporary',
 				});
 			},
 		},
@@ -223,7 +223,7 @@ test('the baseline runs its carrier-free legacy-unmanaged full-frame family on n
 		position: 0, createdAtMs: 1,
 	});
 	const body = Object.freeze({
-		kind: 'video-original' as const, encoding: 'blob-v1', sourceId: 'video-source',
+		kind: 'video-original', encoding: 'blob-v1', sourceId: 'video-source',
 		storageKey: 'video-source', mimeType: 'video/mp4', byteLength: bytes.byteLength,
 		sha256: sourceSha256,
 	});
@@ -240,7 +240,7 @@ test('the baseline runs its carrier-free legacy-unmanaged full-frame family on n
 			materializeBody: async () => ({ byteLength: bytes.byteLength, sha256: sourceSha256 }),
 		},
 		watch: { projectState: () => ({ ...PROJECT_IDENTITY, open: true, writable: true,
-			binId: 'project-bin' as const }) },
+			binId: 'project-bin' }) },
 		runtime: { available: () => true,
 			executeProxyV14: async () => { throw new Error('proxy path must not run'); },
 			executeV14: async (request) => {
@@ -301,7 +301,7 @@ test('the baseline attempts the opted-in OS encoder once before identical native
 		position: 0, createdAtMs: 1,
 	});
 	const body = Object.freeze({
-		kind: 'video-original' as const, encoding: 'blob-v1', sourceId: 'video-source',
+		kind: 'video-original', encoding: 'blob-v1', sourceId: 'video-source',
 		storageKey: 'video-source', mimeType: 'video/mp4', byteLength: bytes.byteLength,
 		sha256: sourceSha256,
 	});
@@ -318,7 +318,7 @@ test('the baseline attempts the opted-in OS encoder once before identical native
 			materializeBody: async () => ({ byteLength: bytes.byteLength, sha256: sourceSha256 }),
 		},
 		watch: { projectState: () => ({ ...PROJECT_IDENTITY, open: true, writable: true,
-			binId: 'project-bin' as const }) },
+			binId: 'project-bin' }) },
 		runtime: { available: () => true,
 			executeProxyV14: async () => { throw new Error('proxy path must not run'); },
 			executeV14: async (request) => {
@@ -377,7 +377,7 @@ test('the baseline prepares one exact original as a native ProRes Proxy MOV job'
 		position: 0, createdAtMs: 1,
 	});
 	const body = Object.freeze({
-		kind: 'video-original' as const, encoding: 'blob-v1', sourceId: 'video-source',
+		kind: 'video-original', encoding: 'blob-v1', sourceId: 'video-source',
 		storageKey: 'video-source', mimeType: 'video/mp4', byteLength: bytes.byteLength,
 		sha256: sourceSha256,
 	});
@@ -401,7 +401,7 @@ test('the baseline prepares one exact original as a native ProRes Proxy MOV job'
 			},
 		},
 		watch: { projectState: () => ({ ...PROJECT_IDENTITY, open: true, writable: true,
-			binId: 'project-bin' as const }) },
+			binId: 'project-bin' }) },
 		runtime: {
 			available: () => true,
 			executeV14: async () => { throw new Error('render path must not run'); },
@@ -533,8 +533,8 @@ function imageSequenceReservationFixture() {
 	));
 	const project = createFramescaperProjectNativeMedia(FRAMESCAPER_NATIVE_MEDIA_PROJECT_RUNTIME_PROFILE, options);
 	const delivery = Object.freeze({
-		kind: 'image-sequence' as const, format: 'openexr' as const,
-		frameRate: Object.freeze({ num: 60_000, den: 1_001 }), preserveAlpha: true as const,
+		kind: 'image-sequence', format: 'openexr',
+		frameRate: Object.freeze({ num: 60_000, den: 1_001 }), preserveAlpha: true,
 	});
 	const plan = createFramescaperProjectUnifiedExactRenderPlanNativeMedia(
 		FRAMESCAPER_NATIVE_MEDIA_PROJECT_RUNTIME_PROFILE, project,
@@ -542,19 +542,19 @@ function imageSequenceReservationFixture() {
 	);
 	const envelope = createNativeMediaPlanEnvelopeV2(plan);
 	const bodies = Object.freeze([Object.freeze({
-		kind: 'image-sequence-inventory' as const,
+		kind: 'image-sequence-inventory',
 		encoding: 'framescaper-image-sequence-inventory-v1', sourceId: inventoryStorageKey,
 		storageKey: inventoryStorageKey, mimeType: 'application/json', byteLength: 123,
 		sha256: inventorySha256,
 	}), Object.freeze({
-		kind: 'image-sequence-source-pack' as const,
+		kind: 'image-sequence-source-pack',
 		encoding: 'framescaper-image-sequence-source-pack-v1', sourceId: packStorageKey,
 		storageKey: packStorageKey, mimeType: 'application/vnd.soundscaper.image-sequence-pack',
 		byteLength: 456, sha256: packSha256,
 	})]);
 	const request = Object.freeze({
 		...PROJECT_IDENTITY,
-		taskKind: 'image-sequence-export' as const, planVersion: 14 as const,
+		taskKind: 'image-sequence-export', planVersion: 14,
 		derivedInputStageId: 'aa'.repeat(20), planFingerprint: envelope.fingerprint,
 		planPayload: canonicalizeNativeMediaPlan(plan), projectId: String(project.id),
 		projectRevision: Number(project.revision),
@@ -562,7 +562,7 @@ function imageSequenceReservationFixture() {
 		rootGrantId: ROOT.grantId, relativeDestination: 'renders/sequence-openexr',
 		reservations: Object.freeze({ cpuCores: 2, processTreeRssBytes: 1,
 			scratchBytes: 4_096, minimumFreeBytes: 0, hardwareBackend: null }),
-		recoveryClass: 'verified-frame-checkpoint' as const,
+		recoveryClass: 'verified-frame-checkpoint',
 	});
 	const authorityWithBodies = (ownedBodies: readonly unknown[]) => (
 		new FramescaperNativeProjectMediaAuthority({
@@ -575,7 +575,7 @@ function imageSequenceReservationFixture() {
 				readBody: async () => new Uint8Array(), materializeBody: async () => ({}),
 			},
 			watch: { projectState: () => ({ ...PROJECT_IDENTITY, open: true, writable: true,
-				binId: 'project-bin' as const }) },
+				binId: 'project-bin' }) },
 			runtime: { available: () => true, executeV14: async () => ({}),
 				executeProxyV14: async () => ({}) },
 			renderInputs: { revalidate: async () => true, inspect: async () => ({

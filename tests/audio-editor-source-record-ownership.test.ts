@@ -33,10 +33,10 @@ test('source metadata put-if-absent and delete-if-current are atomic in every ba
 				{ id: 'owned-source', storage: 'indexeddb-chunks', sourceToken: 'candidate-b' },
 			];
 
-			assert.equal(await records.putMetadataIfAbsent(candidates[0] as StorageRecord), true);
-			assert.equal(await records.putMetadataIfAbsent(candidates[1] as StorageRecord), false);
-			const winner = candidates[0] as StorageRecord;
-			const loser = candidates[1] as StorageRecord;
+			assert.equal(await records.putMetadataIfAbsent(candidates[0]), true);
+			assert.equal(await records.putMetadataIfAbsent(candidates[1]), false);
+			const winner = candidates[0];
+			const loser = candidates[1];
 			assert.deepEqual(await records.getMetadata('owned-source'), winner);
 			assert.equal(await records.deleteMetadataIfCurrent(loser), false);
 			assert.deepEqual(await records.getMetadata('owned-source'), winner);

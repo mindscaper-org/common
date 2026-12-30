@@ -16,8 +16,8 @@ const LOCATOR_REVISION = 'c'.repeat(32);
 const CLAIM_ID = 'd'.repeat(32);
 const OWNER = Object.freeze({ owner: 1 });
 const IDENTITY = Object.freeze({
-	schemaFamily: 'framescaper' as const,
-	schemaVersion: 1 as const,
+	schemaFamily: 'framescaper',
+	schemaVersion: 1,
 });
 
 test('a Framescaper v1 linked claim stays pathless through durable acknowledgement', async () => {
@@ -181,11 +181,11 @@ function createFixture(overrides: Partial<FramescaperNativeWatchImportBrokerOpti
 		isOwnerCurrent: (owner) => ownerCurrent && owner === OWNER,
 		inspectProject: (projectId) => projectId === 'project-1' ? Object.freeze({
 			...IDENTITY, projectId, projectRevision, open: true, writable: true,
-			binId: 'project-bin' as const,
+			binId: 'project-bin',
 		}) : null,
 		inspectImported: async () => {
 			const result = imported === null ? null : Object.freeze({
-				...IDENTITY, projectId: 'project-1', binId: 'project-bin' as const,
+				...IDENTITY, projectId: 'project-1', binId: 'project-bin',
 				contentSha256: DIGEST, ...imported,
 			});
 			afterImportedInspection();
@@ -248,7 +248,7 @@ function completionRequest(overrides: Readonly<{
 	success?: boolean;
 }>) {
 	return Object.freeze({
-		...IDENTITY, claimId: CLAIM_ID, projectId: 'project-1', binId: 'project-bin' as const,
+		...IDENTITY, claimId: CLAIM_ID, projectId: 'project-1', binId: 'project-bin',
 		sourceId: overrides.sourceId, contentSha256: DIGEST, expectedProjectRevision: 4,
 		committedProjectRevision: overrides.committedProjectRevision,
 		success: overrides.success ?? true,

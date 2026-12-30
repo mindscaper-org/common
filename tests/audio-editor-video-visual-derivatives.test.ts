@@ -9,7 +9,7 @@ import type { ProjectVisualSource, VideoVisualRecord } from '../src/common/edito
 
 function fixture() {
 	const source: ProjectVisualSource = { id: 'video', kind: 'video', storageKey: 'video', contentSha256: 'a'.repeat(64) };
-	const sources: ProjectVisualSource[] = [source];
+	const sources = [source];
 	const records = new Map<string, Readonly<VideoVisualRecord>>([[source.id, {
 		mediaIdentity: videoVisualMediaIdentity(source),
 		visual: Object.freeze({ mediaUrl: 'blob:original', posterUrl: null, thumbnails: [] }),

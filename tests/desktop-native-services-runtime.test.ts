@@ -49,8 +49,8 @@ const PLAN = createFramescaperProjectUnifiedExactRenderPlanNativeMedia(
 	PROFILE, PROJECT, createFramescaperNativeRenderPlanAuthorityNativeMedia(PROJECT),
 );
 const IMAGE_DELIVERY = Object.freeze({
-	kind: 'image-sequence' as const, format: 'png' as const,
-	frameRate: Object.freeze({ num: 10, den: 1 }), preserveAlpha: true as const,
+	kind: 'image-sequence', format: 'png',
+	frameRate: Object.freeze({ num: 10, den: 1 }), preserveAlpha: true,
 });
 const IMAGE_PLAN = createFramescaperProjectUnifiedExactRenderPlanNativeMedia(
 	PROFILE, PROJECT,
@@ -459,7 +459,7 @@ test('startup recovery dispatch uses frame counts reverified by project authorit
 				rootUsable: rootAuthorized && root !== null,
 				store: {
 					read: async () => Object.freeze({
-						version: 1 as const,
+						version: 1,
 						jobId: record.jobId,
 						planFingerprint: record.planFingerprint,
 						sourceInventoryDigest,

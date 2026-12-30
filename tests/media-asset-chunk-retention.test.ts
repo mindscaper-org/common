@@ -62,7 +62,7 @@ void test('IndexedDB media cleanup checks late reference keys without fetching r
 		const valueCursors = indexedDB.stats.cursorRequests.filter(({ index }: { index: string }) => index === 'mediaChunkToken');
 		const keyCursors = indexedDB.stats.keyCursorRequests.filter(({ store: scannedStore, index }) =>
 			index === 'mediaChunkToken' && scannedStore !== MEDIA_ASSET_CHUNK_STORE_NAME);
-		const payloadBytes = valueCursors.reduce((sum: number, row: { blobBytesDelivered: number }) => sum + row.blobBytesDelivered, 0);
+		const payloadBytes = valueCursors.reduce((sum, row: { blobBytesDelivered: number }) => sum + row.blobBytesDelivered, 0);
 		t.diagnostic(`reference value cursors ${valueCursors.length}, key cursors ${keyCursors.length}, Blob bytes ${payloadBytes}`);
 		assert.equal(valueCursors.length, 0);
 		assert.equal(keyCursors.length, 5, 'Each index is consulted once per token per deletion page.');

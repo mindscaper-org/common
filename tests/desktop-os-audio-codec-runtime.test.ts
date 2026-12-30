@@ -44,18 +44,18 @@ function aacM4aFixture(): Uint8Array {
 }
 
 const request = Object.freeze({
-	operation: 'audio-decode' as const,
-	format: 'mp3' as const,
+	operation: 'audio-decode',
+	format: 'mp3',
 	input: mp3Mpeg1Fixture(1),
 	sampleRate: null,
 	channelCount: null,
-	settings: Object.freeze({ sampleFormat: 'f32le' as const }),
+	settings: Object.freeze({ sampleFormat: 'f32le' }),
 	maximumOutputBytes: 1_024,
 	requestId: 'os-mp3-one',
 });
 const operation = Object.freeze({
-	direction: 'decode' as const,
-	mediaKind: 'audio' as const,
+	direction: 'decode',
+	mediaKind: 'audio',
 	container: 'mp3',
 	codec: 'mp3',
 	profile: null,
@@ -67,18 +67,18 @@ const operation = Object.freeze({
 	height: null,
 });
 const aacRequest = Object.freeze({
-	operation: 'audio-decode' as const,
-	format: 'aac-m4a' as const,
+	operation: 'audio-decode',
+	format: 'aac-m4a',
 	input: aacM4aFixture(),
 	sampleRate: null,
 	channelCount: null,
-	settings: Object.freeze({ sampleFormat: 'f32le' as const }),
+	settings: Object.freeze({ sampleFormat: 'f32le' }),
 	maximumOutputBytes: 1_024,
 	requestId: 'os-aac-one',
 });
 const aacOperation = Object.freeze({
-	direction: 'decode' as const,
-	mediaKind: 'audio' as const,
+	direction: 'decode',
+	mediaKind: 'audio',
 	container: 'm4a',
 	codec: 'aac',
 	profile: 'lc',
@@ -90,8 +90,8 @@ const aacOperation = Object.freeze({
 	height: null,
 });
 const aacEncodeRequest = Object.freeze({
-	operation: 'audio-encode' as const,
-	format: 'aac-m4a' as const,
+	operation: 'audio-encode',
+	format: 'aac-m4a',
 	input: decoded,
 	sampleRate: 48_000,
 	channelCount: 2,
@@ -100,8 +100,8 @@ const aacEncodeRequest = Object.freeze({
 	requestId: 'os-aac-encode-one',
 });
 const aacEncodeOperation = Object.freeze({
-	direction: 'encode' as const,
-	mediaKind: 'audio' as const,
+	direction: 'encode',
+	mediaKind: 'audio',
 	container: 'm4a',
 	codec: 'aac',
 	profile: 'lc',
@@ -113,7 +113,7 @@ const aacEncodeOperation = Object.freeze({
 	height: null,
 });
 const mp3EncodeRequest = Object.freeze({
-	...aacEncodeRequest, format: 'mp3' as const,
+	...aacEncodeRequest, format: 'mp3',
 	settings: Object.freeze({ bitrateKbps: 192 }), requestId: 'os-mp3-encode-one',
 });
 const mp3EncodeOperation = Object.freeze({
@@ -514,16 +514,16 @@ test('nonverified MP3 source geometry falls through before the OS helper execute
 		reason: 'The OS MP3 source geometry is outside the exact canary-verified tuple.',
 	});
 	const unsupportedProvider = Object.freeze({
-		kind: 'bundled' as const,
+		kind: 'bundled',
 		id: 'bundled-test', implementation: 'test-bundled', version: '1', capabilityGeneration: 'test-1',
 		preflight: async () => Object.freeze({
-			disposition: 'unsupported' as const, reason: 'not bundled',
+			disposition: 'unsupported', reason: 'not bundled',
 		}),
 	});
 	const externalProvider = Object.freeze({
-		kind: 'external-ffmpeg' as const,
+		kind: 'external-ffmpeg',
 		id: 'external-test', implementation: 'test-external', version: '1', capabilityGeneration: 'test-1',
-		preflight: async () => Object.freeze({ disposition: 'supported' as const, reason: null }),
+		preflight: async () => Object.freeze({ disposition: 'supported', reason: null }),
 	});
 	const broker = createDesktopAudioCodecBroker({
 		runtimes: [

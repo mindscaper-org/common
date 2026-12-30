@@ -121,7 +121,7 @@ test('waveform helpers map source windows and compute validated peak pyramids', 
 	const window = await readWaveformPcmWindow({
 		channelCount: 1,
 		chunkFrames: 4,
-		readStorageChunk: (chunkIndex: number) => Promise.resolve({ channels: [chunks[chunkIndex] as Float32Array] }),
+		readStorageChunk: (chunkIndex) => Promise.resolve({ channels: [chunks[chunkIndex] as Float32Array] }),
 	}, { startFrame: 2, endFrame: 7 });
 	assert.deepEqual(Array.from(window[0] ?? []), [2, 3, 4, 5, 6]);
 

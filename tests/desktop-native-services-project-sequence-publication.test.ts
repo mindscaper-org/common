@@ -25,7 +25,7 @@ const ROOT: FramescaperNativeRootGrant = Object.freeze({
 	volumeIdentity: 'volume-v28', directoryIdentity: 'directory-v28',
 	authorizedAtMs: 1, revokedAtMs: null,
 });
-const PROJECT_IDENTITY = Object.freeze({ schemaFamily: 'framescaper' as const, schemaVersion: 1 as const });
+const PROJECT_IDENTITY = Object.freeze({ schemaFamily: 'framescaper', schemaVersion: 1 });
 
 test('baseline image-sequence jobs publish their authenticated tree through the directory broker', async () => {
 	const sourceBytes = Uint8Array.of(1, 2, 3, 4);
@@ -61,7 +61,7 @@ test('baseline image-sequence jobs publish their authenticated tree through the 
 	});
 	const projectSha256 = 'ef'.repeat(32);
 	const body = Object.freeze({
-		kind: 'video-original' as const, encoding: 'blob-v1', sourceId: 'video-source',
+		kind: 'video-original', encoding: 'blob-v1', sourceId: 'video-source',
 		storageKey: 'video-source', mimeType: 'video/mp4', byteLength: sourceBytes.byteLength,
 		sha256: sourceSha256,
 	});
@@ -81,7 +81,7 @@ test('baseline image-sequence jobs publish their authenticated tree through the 
 			materializeBody: async () => ({ byteLength: sourceBytes.byteLength, sha256: sourceSha256 }),
 		},
 		watch: { projectState: () => ({ ...PROJECT_IDENTITY, open: true, writable: true,
-			binId: 'project-bin' as const }) },
+			binId: 'project-bin' }) },
 		runtime: {
 			available: () => true,
 			executeProxyV14: async () => { throw new Error('proxy route must not run'); },
@@ -102,7 +102,7 @@ test('baseline image-sequence jobs publish their authenticated tree through the 
 				return Object.freeze({
 					planFingerprint: request.attempt.envelope.fingerprint,
 					byteLength: observation.byteLength, sha256: observation.sha256,
-					publication: 'verified-temporary' as const, tree,
+					publication: 'verified-temporary', tree,
 				});
 			},
 		},
@@ -149,7 +149,7 @@ test('baseline image-sequence jobs publish their authenticated tree through the 
 
 function treeObservation(tree: NativeMediaOutputTreeSummaryV1): NativeMediaAuthenticatedOutputTree {
 	return Object.freeze({
-		kind: 'directory' as const, byteLength: 4096, sha256: '56'.repeat(32),
+		kind: 'directory', byteLength: 4096, sha256: '56'.repeat(32),
 		identity: Object.freeze({ dev: 7, ino: 11 }), tree,
 	});
 }

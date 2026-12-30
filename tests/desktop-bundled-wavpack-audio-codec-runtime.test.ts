@@ -376,7 +376,7 @@ function encodeRequest(
 }> {
 	assert.equal(input.byteLength, frameCount * channelCount * 4);
 	return Object.freeze({
-		operation: 'audio-encode' as const, format: 'wavpack' as const, input,
+		operation: 'audio-encode', format: 'wavpack', input,
 		sampleRate: 48_000, channelCount, settings: Object.freeze({ compressionLevel: 2 }),
 		maximumOutputBytes: 128 * 1024 * 1024, requestId: 'bundled-wavpack-encode',
 	});
@@ -386,8 +386,8 @@ function decodeRequest(
 	input: Uint8Array,
 ): Extract<DesktopAudioCodecRequest, { readonly operation: 'audio-decode' }> {
 	return Object.freeze({
-		operation: 'audio-decode' as const, format: 'wavpack' as const, input,
-		sampleRate: null, channelCount: null, settings: Object.freeze({ sampleFormat: 'f32le' as const }),
+		operation: 'audio-decode', format: 'wavpack', input,
+		sampleRate: null, channelCount: null, settings: Object.freeze({ sampleFormat: 'f32le' }),
 		maximumOutputBytes: 128 * 1024 * 1024, requestId: 'bundled-wavpack-decode',
 	});
 }

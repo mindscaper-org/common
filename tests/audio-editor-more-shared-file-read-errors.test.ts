@@ -27,14 +27,14 @@ for (const failureAt of ['lookup', 'read'] as const) test(`an OS share retains h
 	const result = await collectSharedFiles({ href: `https://soundscaper.org/en/?share=${token}`, replaceAddress() {},
 		onError: error => { errors.push(error); }, deliver: launch => controller.actions.project.importFiles(launch.files),
 		caches: { open: () => Promise.resolve({
-			match: (url: string) => {
+			match: (url) => {
 				if (url === sharedFilesBodyUrl(token, 1)) {
 					if (failureAt === 'lookup') return Promise.reject(failure);
 					return Promise.resolve(new Response(new ReadableStream({ pull() { throw failure; } })));
 				}
 				const body = entries.get(url);
 				return Promise.resolve(body ? new Response(body) : undefined);
-			}, delete: (url: string) => Promise.resolve(entries.delete(url)),
+			}, delete: (url) => Promise.resolve(entries.delete(url)),
 		}) },
 	});
 	assert.equal(result.status, 'collected');

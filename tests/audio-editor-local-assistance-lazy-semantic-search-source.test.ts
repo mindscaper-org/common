@@ -7,7 +7,7 @@ import { createLocalAssistanceLazySemanticSearchSourceV1 } from
 	'../src/common/editor/ui/local-assistance-lazy-semantic-search-source.ts';
 
 const AUTHORITY = Object.freeze({
-	schemaFamily: 'framescaper' as const, schemaVersion: 1 as const,
+	schemaFamily: 'framescaper', schemaVersion: 1,
 	projectId: 'project-1', projectRevision: 7,
 });
 

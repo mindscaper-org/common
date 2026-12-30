@@ -281,7 +281,7 @@ test('WebVTT normalizes reserved cue identifiers into importable unique identiti
 	const source = captionTrack({
 		styles: [], regions: [], speakers: [],
 		cues: ids.map((id, index) => ({
-			schemaVersion: 1 as const,
+			schemaVersion: 1,
 			id,
 			startFrame: index * 48_000,
 			endFrame: (index + 1) * 48_000,

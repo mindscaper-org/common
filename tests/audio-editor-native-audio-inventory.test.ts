@@ -17,8 +17,8 @@ const INVENTORY: NativeAudioInventoryReport = Object.freeze({
 	status: 'available',
 	detail: '',
 	devices: Object.freeze([
-		Object.freeze({ handle: 'hw:0,0', label: 'Built-in', direction: 'duplex' as const, channelCount: 4, isDefault: true }),
-		Object.freeze({ handle: 'usb:2', label: 'Interface', direction: 'input' as const, channelCount: 3 }),
+		Object.freeze({ handle: 'hw:0,0', label: 'Built-in', direction: 'duplex', channelCount: 4, isDefault: true }),
+		Object.freeze({ handle: 'usb:2', label: 'Interface', direction: 'input', channelCount: 3 }),
 	]),
 });
 
@@ -58,8 +58,8 @@ test('two devices that collide on one identity resolve to the same winner in any
 	// A backend that publishes one handle twice must not hand the editor a
 	// different channel map depending on which copy it happened to list first.
 	const devices = Object.freeze([
-		Object.freeze({ handle: 'hw:0,0', label: 'Alpha', direction: 'input' as const, channelCount: 2, isDefault: true }),
-		Object.freeze({ handle: 'hw:0,0', label: 'Omega', direction: 'input' as const, channelCount: 8, isDefault: false }),
+		Object.freeze({ handle: 'hw:0,0', label: 'Alpha', direction: 'input', channelCount: 2, isDefault: true }),
+		Object.freeze({ handle: 'hw:0,0', label: 'Omega', direction: 'input', channelCount: 8, isDefault: false }),
 	]);
 	const forward = adapt(devices);
 	const reversed = adapt([...devices].reverse());

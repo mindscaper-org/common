@@ -24,8 +24,8 @@ test('centroid history uses circular ownership without copying retained halves o
 	const owner = analyzer(); const input = [new Float32Array(4097), new Float32Array(4097)];
 	const copy = Float32Array.prototype.copyWithin; const fill = Float32Array.prototype.fill;
 	let copies = 0; let tailClears = 0;
-	Float32Array.prototype.copyWithin = function(target: number, start: number, end?: number) { copies++; return copy.call(this, target, start, end); };
-	Float32Array.prototype.fill = function(value: number, start?: number, end?: number) { if (start !== undefined && start > 0) tailClears++; return fill.call(this, value, start, end); };
+	Float32Array.prototype.copyWithin = function(target, start, end?: number) { copies++; return copy.call(this, target, start, end); };
+	Float32Array.prototype.fill = function(value, start?: number, end?: number) { if (start !== undefined && start > 0) tailClears++; return fill.call(this, value, start, end); };
 	try { owner.push(input); owner.finish(); } finally { Float32Array.prototype.copyWithin = copy; Float32Array.prototype.fill = fill; }
 	assert.equal(copies, 0);
 	assert.equal(tailClears, 0);
@@ -35,7 +35,7 @@ test('split-band peak bucket geometry is shared across every band and channel', 
 	const samples = [Float32Array.from({ length: 511 }, (_, index) => Math.sin(index)), new Float32Array(511)];
 	const owner = analyzer(511);
 	const original = Math.floor; let divisions = 0;
-	Math.floor = (value: number): number => { divisions++; return original(value); };
+	Math.floor = (value): number => { divisions++; return original(value); };
 	try { owner.push(samples); } finally { Math.floor = original; }
 	assert.equal(divisions, 1, 'one initial bucket division, then integer boundary advances');
 });

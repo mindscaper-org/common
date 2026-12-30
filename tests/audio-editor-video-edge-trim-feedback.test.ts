@@ -4,7 +4,6 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { formatPresentationMessage, type LocalizedPresentationMessage } from '../src/common/i18n/presentation-message.ts';
 
-import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
 import {
 	createVideoEdgeTrimResultReporter,
 	type VideoEdgeTrimFeedbackCopy,
@@ -143,7 +142,7 @@ function serviceHarness(events: string[]) {
 		lifetime: { assertActive: () => undefined },
 		getProject: () => project,
 		editingBlocked: () => false,
-		commit: (command: AudioEditorCommand) => events.push(`commit:${command.type}`),
+		commit: (command) => events.push(`commit:${command.type}`),
 		reportResult: (result) => events.push(`report:${result.kind}`),
 	});
 }

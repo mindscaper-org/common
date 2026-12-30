@@ -19,7 +19,7 @@ const DENSE_PROJECT = createSoundscaperProject({ id: 'automation-validation-work
 test('public project validation admits each external automation curve once before descriptor checks', () => {
 	let reads = 0;
 	const original = Object.getOwnPropertyDescriptor;
-	Object.getOwnPropertyDescriptor = (value: object, key: PropertyKey) => {
+	Object.getOwnPropertyDescriptor = (value: object, key) => {
 		if (key === 'position' && value && Object.hasOwn(value, 'value') && Object.hasOwn(value, 'id')) reads++;
 		return original(value, key);
 	};

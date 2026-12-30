@@ -28,7 +28,7 @@ export const SECOND_LOCATOR = Object.freeze({
 	locatorRevision: 'revision_audio_relink_selected_02',
 });
 export const OLD_BINDING = Object.freeze({
-	kind: 'audio' as const,
+	kind: 'audio',
 	...OLD_LOCATOR,
 	bindingToken: 'binding_audio_relink_original_01',
 	byteLength: 15,
@@ -175,14 +175,14 @@ export function createHarness(options: HarnessOptions = {}) {
 export function projectFixture(extraAudio = false) {
 	const extraSources = extraAudio
 		? [Object.freeze({
-			id: 'audio-source-two', kind: 'audio' as const, storageKey: 'audio-storage-two',
+			id: 'audio-source-two', kind: 'audio', storageKey: 'audio-storage-two',
 			mimeType: 'audio/wav', frameCount: 4, channelCount: 1, sampleRate: 48_000,
-			originalSampleRate: 48_000, sampleFormat: 'float32' as const, chunkFrames: 2,
+			originalSampleRate: 48_000, sampleFormat: 'float32', chunkFrames: 2,
 		})]
 		: [];
 	const extraClips = extraAudio
 		? [Object.freeze({
-			id: 'bin-audio-two', sourceId: 'audio-source-two', kind: 'audio' as const, binItemId: 'compound-item',
+			id: 'bin-audio-two', sourceId: 'audio-source-two', kind: 'audio', binItemId: 'compound-item',
 		})]
 		: [];
 	return Object.freeze({
@@ -190,20 +190,20 @@ export function projectFixture(extraAudio = false) {
 		revision: 4,
 		sources: Object.freeze([
 			Object.freeze({
-				id: 'audio-source', kind: 'audio' as const, storageKey: 'audio-storage',
+				id: 'audio-source', kind: 'audio', storageKey: 'audio-storage',
 				mimeType: 'audio/wav', frameCount: 4, channelCount: 1, sampleRate: 48_000,
-				originalSampleRate: 48_000, sampleFormat: 'float32' as const, chunkFrames: 2,
+				originalSampleRate: 48_000, sampleFormat: 'float32', chunkFrames: 2,
 			}),
-			Object.freeze({ id: 'video-source', kind: 'video' as const, storageKey: 'video-storage' }),
+			Object.freeze({ id: 'video-source', kind: 'video', storageKey: 'video-storage' }),
 			...extraSources,
 		]),
 		tracks: Object.freeze([]),
 		projectBin: Object.freeze({ clips: Object.freeze([
 			Object.freeze({
-				id: 'bin-audio', sourceId: 'audio-source', kind: 'audio' as const, binItemId: 'compound-item',
+				id: 'bin-audio', sourceId: 'audio-source', kind: 'audio', binItemId: 'compound-item',
 			}),
 			Object.freeze({
-				id: 'bin-video', sourceId: 'video-source', kind: 'video' as const, binItemId: 'compound-item',
+				id: 'bin-video', sourceId: 'video-source', kind: 'video', binItemId: 'compound-item',
 			}),
 			...extraClips,
 		]) }),

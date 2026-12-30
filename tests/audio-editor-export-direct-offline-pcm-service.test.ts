@@ -183,7 +183,7 @@ test('post-render encoder, write, close, and count failures never retry realtime
 	});
 	await aggregate.service.handleExportAction('export', aggregate.settings);
 	assert.ok(aggregate.errors[0] instanceof AggregateError);
-	assert.deepEqual((aggregate.errors[0] as AggregateError).errors, [primary, cleanup]);
+	assert.deepEqual((aggregate.errors[0]).errors, [primary, cleanup]);
 });
 
 test('held offline writes cancel without close or publication', async () => {
@@ -307,7 +307,7 @@ function createFixture(format: NativeFormat, options: FixtureOptions = {}) {
 		outputCleanup: null, exportOutput: null, disposed: false,
 	};
 	const prepared = Object.freeze({
-		mode: 'stream' as const,
+		mode: 'stream',
 		async createWritable() {
 			events.push('destination:open');
 			if (options.destinationMode === 'open-failure') throw new Error('destination open failed');

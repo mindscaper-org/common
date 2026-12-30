@@ -94,7 +94,7 @@ function createFixture() {
 		engine: {
 			getPositionFrames: () => 20,
 			getState: () => ({ state: 'stopped' }),
-			seek: (frame: number) => { seeks.push(frame); },
+			seek: (frame) => { seeks.push(frame); },
 		},
 		findClip: (value, clipId) => value.clips.find((clip) => clip.id === clipId) || null,
 		findClipTrack: (value, clipId) => value.tracks
@@ -105,7 +105,7 @@ function createFixture() {
 		handleError: () => undefined,
 		persistSetting: (_key, value) => Promise.resolve(value),
 		productSettingKey: (key) => `product:${key}`,
-		projectDurationFrames: (value: TestProject) => value.clips
+		projectDurationFrames: (value) => value.clips
 			.reduce((maximum, clip) => Math.max(maximum, clip.timelineStartFrame + clip.durationFrames), 0),
 		projectSampleRate: () => SAMPLE_RATE,
 		publishDocumentSnapshot: () => undefined,

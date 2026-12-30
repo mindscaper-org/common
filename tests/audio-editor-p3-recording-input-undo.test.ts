@@ -8,7 +8,7 @@ import { createAudioTrack } from '../src/common/editor/project-media-factory.ts'
 import { exportScapeProject } from '../src/common/editor/scape-project.js';
 import type { RecordingControllerFactoryOptions } from '../src/common/editor/controller/recording/recording-transaction-types.ts';
 import { createRecordingRouteHistory } from '../src/common/editor/controller/composition/internal/recording-route-history.ts';
-import { normalizeRecordingRouting, type RecordingRouting } from '../src/common/editor/recording-routing.js';
+import { normalizeRecordingRouting } from '../src/common/editor/recording-routing.js';
 import { COPY } from './helpers/audio-editor-controller-harness.js';
 import { createAudioEditorController, createProjectStore, createRecordingCapturePool, createMockStream, createMockTrack,
 	createRecordingEngine, createRecordingControllerFactory, createFfmpegStub } from './helpers/audio-editor-recording-controller-harness.js';
@@ -97,7 +97,7 @@ test('P3-016: a later explicit user assignment survives unrelated Undo and the n
 
 test('P3-016: lifetime disposal releases retired input custody', () => {
 	const track = { id: 'voice', type: 'audio' }, abort = new AbortController();
-	let routing: RecordingRouting = normalizeRecordingRouting({ routes: { voice: {
+	let routing = normalizeRecordingRouting({ routes: { voice: {
 		kind: 'device', deviceId: 'default', channelStart: 1, channelCount: 1,
 	} } }, [track]);
 	const reconcile = createRecordingRouteHistory({ signal: abort.signal, getRouting: () => routing,

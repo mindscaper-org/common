@@ -4,7 +4,6 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 
 import { applyEditorCommand } from '../src/common/editor/commands.js';
-import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
 import { createDocumentTrackFolderSnapshot } from '../src/common/editor/controller/document/document-track-folder-snapshot.ts';
 import { EditorControllerLifetime } from '../src/common/editor/controller/shared/lifecycle.ts';
 import { createTrackFolderService } from '../src/common/editor/controller/document/internal/track-folder-service.ts';
@@ -51,8 +50,8 @@ function createFixture(initial = folderedProject()) {
 		lifetime,
 		getProject: () => project,
 		editingBlocked: () => false,
-		createId: (prefix: string) => `${prefix}-${++identity}`,
-		commit: (command: AudioEditorCommand) => {
+		createId: (prefix) => `${prefix}-${++identity}`,
+		commit: (command) => {
 			project = applyEditorCommand(project, command, { now: NOW });
 			return project;
 		},

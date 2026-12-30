@@ -120,7 +120,7 @@ async function storageFixture({ rejectBlobs = true } = {}) {
 	const transaction = database.transaction.bind(database);
 	database.transaction = (...args: Parameters<IDBDatabase['transaction']>) => {
 		const active = transaction(...args), objectStore = active.objectStore.bind(active);
-		active.objectStore = (name: string) => {
+		active.objectStore = (name) => {
 			const target = objectStore(name), put = target.put.bind(target);
 			if (name === 'videoDerivatives') target.put = (value: unknown, key?: IDBValidKey) => {
 				if (rejectBlobs && isRecord(value) && value.blob instanceof Blob) throw new DOMException('Error preparing Blob/File data to be stored in object store', 'UnknownError');

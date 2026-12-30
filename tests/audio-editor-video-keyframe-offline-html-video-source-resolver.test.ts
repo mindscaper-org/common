@@ -26,7 +26,7 @@ test('browser delivery admits a 240-source inventory once before using its exact
 	const candidates = new Set<object>(inventory);
 	const descriptor = Object.getOwnPropertyDescriptor;
 	let admissions = 0;
-	Object.getOwnPropertyDescriptor = function (value: object, key: PropertyKey) {
+	Object.getOwnPropertyDescriptor = function (value: object, key) {
 		if (key === 'sourceId' && candidates.has(value)) admissions++;
 		return descriptor(value, key);
 	};

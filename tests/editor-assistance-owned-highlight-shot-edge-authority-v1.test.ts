@@ -10,13 +10,13 @@ import { createLocalAssistanceGuidedHighlightVideoSignalsV1 } from
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const SETTINGS = Object.freeze({
-	settingsVersion: 1 as const,
-	workflowId: 'make-highlights' as const,
+	settingsVersion: 1,
+	workflowId: 'make-highlights',
 	resultCount: 2,
-	minimumDurationSeconds: 15 as const,
+	minimumDurationSeconds: 15,
 	maximumDurationSeconds: 60,
-	targetAspectWidth: 9 as const,
-	targetAspectHeight: 16 as const,
+	targetAspectWidth: 9,
+	targetAspectHeight: 16,
 	editorialRerank: false,
 });
 const SOURCE_END_FRAME = 900;

@@ -185,7 +185,7 @@ test('the bounded stack keeps the newest commits and counts the rest as dropped'
 			for (let step = 1; step <= commits; step += 1) history = commit(history, step);
 			assert.equal(history.undoStack.length, Math.min(commits, limit));
 			assert.equal(history.dropped, Math.max(0, commits - limit));
-			assert.equal((history.dropped as number) + history.undoStack.length, commits);
+			assert.equal(history.dropped + history.undoStack.length, commits);
 			assert.deepEqual(payloadOf(history), createFixtureArray(commits, (index) => index + 1));
 
 			// Undo runs back exactly as far as the retained stack, and no further.

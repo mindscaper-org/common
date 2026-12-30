@@ -241,9 +241,9 @@ test('every newly discovered digest requires an explicit user allowance with no 
 
 test('classification, compatibility and supported modes each block eligibility', () => {
 	for (const [overrides, reason] of [
-		[{ classification: 'unknown' as const }, 'classification-unknown'],
-		[{ compatibility: 'incompatible-architecture' as const }, 'incompatible'],
-		[{ compatibility: 'unknown' as const }, 'incompatible'],
+		[{ classification: 'unknown' }, 'classification-unknown'],
+		[{ compatibility: 'incompatible-architecture' }, 'incompatible'],
+		[{ compatibility: 'unknown' }, 'incompatible'],
 		[{ realtimeSupported: false, offlineSupported: false }, 'no-supported-mode'],
 	] as const) {
 		const registry = createRegistry();

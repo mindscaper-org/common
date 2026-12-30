@@ -285,7 +285,7 @@ test('capability policy inspects clipboard clip warp maps across every supported
 			sampleRate: 48_000,
 			durationFrames: 1,
 			tracks: [{
-				sourceTrackId: 'track', sourceTrackName: 'Track', sourceTrackType: 'audio' as const,
+				sourceTrackId: 'track', sourceTrackName: 'Track', sourceTrackType: 'audio',
 				sourceSequenceId: 'main', clips: [{ id: 'clip', warpMap: authoredWarpMap }],
 			}],
 			...(schemaVersion >= 3 && { annotations: [] }),
@@ -310,7 +310,7 @@ test('capability policy inspects clipboard video composition across every suppor
 			sampleRate: 48_000,
 			durationFrames: 1,
 			tracks: [{
-				sourceTrackId: 'track', sourceTrackName: 'Track', sourceTrackType: 'video' as const,
+				sourceTrackId: 'track', sourceTrackName: 'Track', sourceTrackType: 'video',
 				sourceSequenceId: 'main', clips: [{
 					id: 'clip', kind: 'video', videoComposition: authoredVideoComposition,
 				}],
@@ -337,7 +337,7 @@ test('capability policy refuses disguised keyframes in legacy V5 and current V6 
 			sampleRate: 48_000,
 			durationFrames: 1,
 			tracks: [{
-				sourceTrackId: 'track', sourceTrackName: 'Track', sourceTrackType: 'video' as const,
+				sourceTrackId: 'track', sourceTrackName: 'Track', sourceTrackType: 'video',
 				sourceSequenceId: 'main', clips: [{ id: 'clip', videoKeyframes: authoredVideoKeyframes }],
 			}],
 			annotations: [],

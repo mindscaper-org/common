@@ -146,7 +146,7 @@ test('only eligible first-party audio capabilities can bind one whole-mix fallba
 		assert.equal(projected.metadata?.featureId, featureId);
 		assert.equal(projected.metadata?.requirementId, 'publisher-audio-render');
 		assert.equal(projected.metadata?.sourceId, 'fallback-source');
-		assert.equal((projected.project as typeof input).clips[0]?.sourceId, 'fallback-source');
+		assert.equal(projected.project.clips[0]?.sourceId, 'fallback-source');
 	}
 });
 
@@ -162,7 +162,7 @@ test('an unknown feature can bind the closed whole-mix role without activating f
 	assert.equal(projected.metadata?.role, 'project-audio-mix-v1');
 	assert.equal(projected.metadata?.requirementId, 'publisher-audio-render');
 	assert.equal(projected.metadata?.sourceId, 'fallback-source');
-	assert.equal((projected.project as typeof input).clips[0]?.sourceId, 'fallback-source');
+	assert.equal(projected.project.clips[0]?.sourceId, 'fallback-source');
 	assert.deepEqual(input.featureRequirements.requirements[0], {
 		id: 'publisher-audio-render',
 		featureId,
@@ -225,7 +225,7 @@ test('an admitted first-party audio-effects render becomes one neutral whole-mix
 		clipId: PROJECT_FEATURE_AUDIO_RENDERED_FALLBACK_IDS.clip,
 	});
 
-	const playback = projected.project as typeof input;
+	const playback = projected.project;
 	assert.deepEqual(playback.clips, [{
 		id: PROJECT_FEATURE_AUDIO_RENDERED_FALLBACK_IDS.clip,
 		kind: 'audio',
@@ -303,7 +303,7 @@ test('the fallback retains video and label playback timing while removing every 
 		clips: Object.freeze([...input.clips, videoClip]),
 		tracks: Object.freeze([input.tracks[0], videoTrack, labelTrack]),
 	};
-	const projected = projectFeatureAudioRenderedFallbackPlayback(candidate, report()).project as typeof candidate;
+	const projected = projectFeatureAudioRenderedFallbackPlayback(candidate, report()).project;
 
 	assert.deepEqual(projected.clips, [projected.clips[0], videoClip]);
 	assert.strictEqual(projected.clips[1], videoClip);
@@ -329,7 +329,7 @@ test('available, bypass, wrong-role, and future requirements never activate fall
 	]) {
 		const projected = projectFeatureAudioRenderedFallbackPlayback(
 			input,
-			candidate as ProjectFeatureRequirementsReport | null,
+			candidate,
 		);
 		assert.strictEqual(projected.project, input);
 		assert.equal(projected.metadata, null);

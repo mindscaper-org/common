@@ -473,9 +473,7 @@ void test('generator persistence retains the selected effect owner target fields
 	const service = createAudioGeneratorService({
 		...fixture.dependencies,
 		effectTargets: () => [target],
-		persistEffectResults: (results: readonly Readonly<{
-			target: typeof target; channels: readonly Float32Array[];
-		}>[]) => {
+		persistEffectResults: (results) => {
 			assert.equal(results[0]?.target.origin, 'selected-track');
 			assert.equal(results[0]?.target, target);
 			persisted = true;

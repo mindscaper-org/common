@@ -18,7 +18,7 @@ import { encodeWav } from '../src/common/editor/wav.js';
 const JOB_ID = 'ab'.repeat(20);
 const SOURCE_SHA256 = '1a'.repeat(32);
 const FENCE = Object.freeze({
-	projectId: 'project-advanced', schemaFamily: 'soundscaper' as const, schemaVersion: 1,
+	projectId: 'project-advanced', schemaFamily: 'soundscaper', schemaVersion: 1,
 	revision: 7, sequenceId: 'sequence-main',
 	occurrenceIds: Object.freeze(['clip-a']), sourceId: 'source-a', sourceSha256: SOURCE_SHA256,
 	sourceStartFrame: 0, sourceEndFrame: 96_000,
@@ -143,7 +143,7 @@ function preparationFixture(operation: 'speech-enhancement' | 'source-separation
 			role: operation === 'speech-enhancement' ? 'enhanced-audio' : 'speaker-turns',
 			mediaType: operation === 'speech-enhancement' ? 'audio/wav' : 'application/json',
 			maximumByteLength: 68 }];
-	const project = Object.freeze({ id: 'project-advanced', schemaFamily: 'soundscaper' as const,
+	const project = Object.freeze({ id: 'project-advanced', schemaFamily: 'soundscaper',
 		schemaVersion: 1, revision: 7, sampleRate: 48_000,
 		clips: Object.freeze([{ id: 'clip-a', kind: 'audio', sourceId: 'source-a',
 			sequenceId: 'sequence-main', avLinkId: null, reversed: false, speedRatio: 1,

@@ -123,7 +123,7 @@ test('a failed switch deletes the sources the open persisted and clears the impo
 	const { store } = writerCapture();
 	const deleted: string[] = [];
 	const fixture = createFixture({
-		store: { ...store, deleteSource: async (sourceId: string) => { deleted.push(sourceId); } },
+		store: { ...store, deleteSource: async (sourceId) => { deleted.push(sourceId); } },
 		switchProject: async () => { throw new Error('switch failed'); },
 	});
 	const service = createNativeProjectService(fixture.runtime);

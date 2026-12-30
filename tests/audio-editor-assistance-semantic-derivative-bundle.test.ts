@@ -11,7 +11,7 @@ import {
 } from '../src/common/editor/assistance/semantic-derivative-bundle-v1.ts';
 
 const MATRIX = createAssistanceEmbeddingMatrixV1({ dimensions: 2, vectors: [[1, 0], [0, 1]] });
-const PROJECT_IDENTITY = Object.freeze({ schemaFamily: 'framescaper' as const, schemaVersion: 1 as const });
+const PROJECT_IDENTITY = Object.freeze({ schemaFamily: 'framescaper', schemaVersion: 1 });
 
 test('semantic derivative bundles bind exact normalized matrices to revisioned searchable rows', () => {
 	const draft = {

@@ -12,10 +12,10 @@ import {
 } from '../src/common/editor/assistance/panns-cnn10-postprocess-v1.ts';
 
 const BINDINGS = Object.freeze([
-	Object.freeze({ index: 1, label: 'Laughter', signal: 'laughter' as const }),
-	Object.freeze({ index: 2, label: 'Giggle', signal: 'laughter' as const }),
-	Object.freeze({ index: 7, label: 'Applause', signal: 'applause' as const }),
-	Object.freeze({ index: 11, label: 'Cheering', signal: 'cheering' as const }),
+	Object.freeze({ index: 1, label: 'Laughter', signal: 'laughter' }),
+	Object.freeze({ index: 2, label: 'Giggle', signal: 'laughter' }),
+	Object.freeze({ index: 7, label: 'Applause', signal: 'applause' }),
+	Object.freeze({ index: 11, label: 'Cheering', signal: 'cheering' }),
 ]);
 
 function scores(values: Readonly<Record<number, number>> = {}): Float32Array {

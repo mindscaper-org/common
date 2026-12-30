@@ -114,7 +114,7 @@ test('every registered first-party video capability can bind one full-render fal
 		assert.equal(projected.metadata?.featureId, featureId);
 		assert.equal(projected.metadata?.requirementId, 'publisher-video-render');
 		assert.equal(projected.metadata?.sourceId, 'fallback-video');
-		assert.equal((projected.project as typeof input).clips[1]?.sourceId, 'fallback-video');
+		assert.equal(projected.project.clips[1]?.sourceId, 'fallback-video');
 	}
 	assert.equal(PROJECT_FEATURE_VIDEO_CAPABILITY_IDS.includes(
 		PROJECT_FEATURE_CAPABILITY_IDS.videoGeometry as never,
@@ -154,7 +154,7 @@ test('an admitted first-party video-effects render becomes one neutral full-leng
 		clipId: PROJECT_FEATURE_VIDEO_RENDERED_FALLBACK_IDS.clip,
 	});
 
-	const playback = projected.project as typeof input;
+	const playback = projected.project;
 	assert.deepEqual(playback.clips, [input.clips[0], {
 		id: PROJECT_FEATURE_VIDEO_RENDERED_FALLBACK_IDS.clip,
 		kind: 'video',
@@ -205,7 +205,7 @@ test('an unknown feature can bind the closed whole-project video role', () => {
 	assert.equal(projected.metadata?.featureId, featureId);
 	assert.equal(projected.metadata?.requirementId, 'publisher-video-render');
 	assert.equal(projected.metadata?.sourceId, 'fallback-video');
-	assert.equal((projected.project as typeof input).clips[1]?.sourceId, 'fallback-video');
+	assert.equal(projected.project.clips[1]?.sourceId, 'fallback-video');
 	assert.deepEqual(input, before, 'the canonical project must remain unchanged');
 });
 
@@ -236,7 +236,7 @@ test('the video fallback projector ignores unrelated reports and never traverses
 	]) {
 		const result = projectFeatureVideoRenderedFallbackPlayback(
 			input,
-			candidate as ProjectFeatureRequirementsReport | null,
+			candidate,
 		);
 		assert.strictEqual(result.project, input);
 		assert.equal(result.metadata, null);

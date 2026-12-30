@@ -167,7 +167,7 @@ test('a track is refused exactly when two of its clips overlap', () => {
 					return false;
 				} catch (error) {
 					assert.ok(error instanceof RangeError, String(error));
-					assert.match((error as RangeError).message, /track-a/u);
+					assert.match(error.message, /track-a/u);
 					return true;
 				}
 			};

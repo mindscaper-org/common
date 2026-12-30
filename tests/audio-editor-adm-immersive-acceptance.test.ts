@@ -183,7 +183,7 @@ test('a binaural delivery never falls back to the stream that cannot render it',
 				setStatus: () => undefined,
 				throwIfAborted: (signal: AbortSignal) => { if (signal.aborted) throw new Error('aborted'); },
 			} as never,
-			normalizeProjectSampleRate: (rate: number) => rate,
+			normalizeProjectSampleRate: (rate) => rate,
 			renderRealtimeEncoded: () => {
 				realtimeAttempts += 1;
 				return { mimeType: 'audio/wav' };

@@ -106,7 +106,7 @@ test('Guided enhancement review requires exact adapter-owned WAV geometry author
 });
 
 function completedResult(workflow: AssistanceWorkflowV1) {
-	return Object.freeze({ contractVersion: 1 as const, jobId: workflow.jobId,
+	return Object.freeze({ contractVersion: 1, jobId: workflow.jobId,
 		workflowId: workflow.workflowId, stageIds: workflow.stageIds, outputs: workflow.outputs });
 }
 

@@ -20,7 +20,7 @@ const denied = () => new DOMException('Storage permission was denied.', 'Securit
 
 function root(open: (create: boolean | undefined) => Promise<unknown>) {
 	return {
-		getDirectoryHandle: (_name: string, options?: FileSystemGetDirectoryOptions) => open(options?.create),
+		getDirectoryHandle: (_name, options?: FileSystemGetDirectoryOptions) => open(options?.create),
 	} as FileSystemDirectoryHandle;
 }
 function manager(getDirectory: () => Promise<FileSystemDirectoryHandle>) {

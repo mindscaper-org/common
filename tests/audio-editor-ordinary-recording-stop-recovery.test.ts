@@ -322,8 +322,8 @@ type Settled = Readonly<{ status: 'fulfilled' }> | Readonly<{ status: 'rejected'
 
 function settled(operation: unknown): Promise<Settled> {
 	return Promise.resolve(operation).then(
-		() => ({ status: 'fulfilled' as const }),
-		(reason: unknown) => ({ status: 'rejected' as const, reason }),
+		() => ({ status: 'fulfilled' }),
+		(reason: unknown) => ({ status: 'rejected', reason }),
 	);
 }
 

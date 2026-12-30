@@ -293,8 +293,8 @@ function createFixture(options: Readonly<{
 		generateStoredWaveformPeaks: async () => ({ levels: [] }),
 		generateWaveformPeaks: async () => ({ levels: [] }),
 		getProject: () => currentProject,
-		legacyPeakCacheKey: (sourceId: string) => `legacy:${sourceId}`,
-		peakCacheKey: (sourceId: string) => `peak:${sourceId}`,
+		legacyPeakCacheKey: (sourceId) => `legacy:${sourceId}`,
+		peakCacheKey: (sourceId) => `peak:${sourceId}`,
 		publishDocumentSnapshot: () => undefined,
 		readStoredAudioBuffer: async (_store, source) => Object.freeze({
 			length: Number(source.frameCount),
@@ -402,10 +402,10 @@ function createFixture(options: Readonly<{
 		copy: { ready: 'Ready', projectOpenOtherTab: 'Open elsewhere', projectReadOnly: 'Read-only',
 			futureProjectReadOnly: 'Future project', untitledProject: 'Untitled', track: 'Track' },
 		getProject: () => currentProject,
-		setProject: (project: TestProject | null) => { currentProject = project; },
+		setProject: (project) => { currentProject = project; },
 		createProject: () => active, normalizeProjectSampleRate: () => 48_000,
-		createInitialAudioTrackCommand: () => ({ track: { id: 'initial-track', type: 'audio' } }), createHistory: (project: TestProject) => ({ present: project }),
-		executeCommand: (history: TestHistory) => history,
+		createInitialAudioTrackCommand: () => ({ track: { id: 'initial-track', type: 'audio' } }), createHistory: (project) => ({ present: project }),
+		executeCommand: (history) => history,
 		loadProject: (project: unknown) => ({ project: project as TestProject, readOnly: false }),
 		verifyProjectFallbackIntegrity: () => ({
 			assertCurrent() {
@@ -437,16 +437,16 @@ function createFixture(options: Readonly<{
 		},
 		cancelEffectPreview: () => undefined,
 		releaseProjectLock: async () => { state.projectLock = null; },
-		acquireProjectLock: async (projectId: string) => { activeLock = lock(projectId); return activeLock; },
+		acquireProjectLock: async (projectId) => { activeLock = lock(projectId); return activeLock; },
 		watchProjectLockLoss: () => undefined, scheduleProjectLockRecovery: () => undefined,
-		sessionTab: (projectId: string) => tabs.get(projectId) ?? null, session,
+		sessionTab: (projectId) => tabs.get(projectId) ?? null, session,
 		loadRecordingRouting: async () => undefined, restoreProjectSelection: () => undefined,
 		revokeOutputUrl: () => undefined, revokeVideoVisuals: () => undefined,
 		clearWaveformPcmWindows: () => undefined,
 		loadProjectSources: sourceLifecycle.loadProjectSources,
 		prepareRequiredProjectSources: sourceLifecycle.prepareRequiredProjectSources,
 		retainLiveClipIds: () => undefined, evictUnreferencedSourceCaches: () => undefined,
-		loadEngineProject: (project: TestProject, _transient: unknown, preparedSources) => {
+		loadEngineProject: (project, _transient: unknown, preparedSources) => {
 			events.push('engine:load');
 			assert.strictEqual(sourceBuffers.get(FALLBACK_SOURCE_ID), priorBuffer);
 			assert.equal(sourceChunkProviders.has(FALLBACK_SOURCE_ID), false);

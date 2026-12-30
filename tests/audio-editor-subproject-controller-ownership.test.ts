@@ -13,7 +13,7 @@ test('subproject commands retry a transient read of the library identity', async
 	const original = store.settingsRepository.get.bind(store.settingsRepository);
 	const key = 'soundscaper.subproject-library-id.v1';
 	let failed = false;
-	store.settingsRepository.get = async (name: string) => {
+	store.settingsRepository.get = async (name) => {
 		if (name === key && !failed) { failed = true; throw new Error('Temporary settings read failure'); }
 		return original(name);
 	};

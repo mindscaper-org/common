@@ -13,7 +13,7 @@ function fixture(activate: () => Promise<void> = async () => {}) {
 		engine: { getPositionFrames: () => position, getAudioContext() { resumes++; return activate(); },
 			async scrub(frame) { grains.push(frame); return position = frame; }, seek(frame) { seeks.push(frame); return position = frame; }, endScrub() { ended++; } },
 		getProject: () => project, blocked: () => blocked,
-		prepareSources: (signal: AbortSignal) => prepareSources(signal),
+		prepareSources: (signal) => prepareSources(signal),
 		normalizeFrame: frame => Math.max(0, Math.round(frame)), prepare: (owner, abort) => prepare(owner, abort),
 	});
 	return { service, grains, seeks, resumes: () => resumes, ended: () => ended,

@@ -372,7 +372,7 @@ function createHarness(
 		},
 		createId: (() => {
 			let next = 0;
-			return (prefix: string) => `${prefix}-${++next}`;
+			return (prefix) => `${prefix}-${++next}`;
 		})(),
 		writeBuffer: async (writer, buffer) => {
 			await writer.write(createFixtureArray(buffer.numberOfChannels, (channel) => buffer.getChannelData(channel),

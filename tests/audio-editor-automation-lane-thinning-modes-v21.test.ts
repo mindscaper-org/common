@@ -23,7 +23,7 @@ const ADDRESS = {
 
 function capture(
 	values: readonly number[],
-	segments: readonly InterpolationShape[] = createFixtureArray(Math.max(0, values.length - 1), () => ({ kind: 'linear' as const }),
+	segments: readonly InterpolationShape[] = createFixtureArray(Math.max(0, values.length - 1), () => ({ kind: 'linear' }),
 	),
 ) {
 	return {

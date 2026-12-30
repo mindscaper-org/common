@@ -13,7 +13,7 @@ import {
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const SAMPLE_RATE = 48_000;
-const MINUTES_SECONDS: TimelineRulerScale = Object.freeze({ kind: 'minutes-seconds' as const });
+const MINUTES_SECONDS: TimelineRulerScale = Object.freeze({ kind: 'minutes-seconds' });
 
 const TEMPO_MAP = {
 	mode: 'musical' as const,

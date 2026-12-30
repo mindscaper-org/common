@@ -238,7 +238,7 @@ test('Cancel aborts the in-progress import and completion does not close a later
 			controller={{
 				project: null,
 				actions: {
-					project: { importFiles: (_files: readonly File[], options?: Readonly<{ signal: AbortSignal }>) => {
+					project: { importFiles: (_files, options?: Readonly<{ signal: AbortSignal }>) => {
 						importSignal = options?.signal;
 						importStarted.resolve();
 						return importPending.promise;

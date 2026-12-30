@@ -62,7 +62,7 @@ function createFixture(context: test.TestContext, initial: Readonly<Record<strin
 		clips: [createAudioClip({ id: 'clip', sourceId: 'source', durationFrames: 38_400, sourceDurationFrames: 38_400, ...initial })],
 		tracks: [createAudioTrack({ id: 'track', clipIds: ['clip'] })] });
 	const { promise: started, resolve: begin } = createTestDeferred<void>();
-	let finish: () => void = () => {};
+	let finish = () => {};
 	const analysis = new Promise<{ peakAmplitude: number; integratedLufs: number }>(resolve => {
 		finish = () => resolve({ peakAmplitude: 0.1, integratedLufs: -20 });
 	});

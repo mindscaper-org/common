@@ -64,20 +64,20 @@ async function dereverbFixture(
 			artifactRole: 'network', path: model, byteLength: modelBytes.byteLength,
 			sha256: digest(modelBytes) }],
 		outputs: [{ reservation: { claimVersion: 1, claimId: OUTPUT_ID, jobId: JOB_ID,
-			role: 'enhanced-audio' as const, mediaType: 'audio/wav',
+			role: 'enhanced-audio', mediaType: 'audio/wav',
 			maximumByteLength: 16 * 1024 * 1024 }, path: output }],
 	});
 	return Object.freeze({
 		job: Object.freeze({
-			protocolVersion: 1 as const, jobId: JOB_ID,
-			familyId: 'onnxruntime-node' as const, task: 'dereverberation' as const,
+			protocolVersion: 1, jobId: JOB_ID,
+			familyId: 'onnxruntime-node', task: 'dereverberation',
 			maximumRssBytes: 8 * 1024 ** 3, maximumDurationMs: 60_000, grant,
 			descriptor: overrides.gpu
 				? validateAssistanceRuntimeFamilyDescriptorV1(onnxGpuDescriptorFixture('linux-x64'))
 				: Object.freeze({
-				familyId: 'onnxruntime-node' as const,
-				runtimeVersion: '1.29.0', target: 'linux-x64' as const,
-				executionProvider: 'cpu' as const, entrypoint: '/runtime/onnxruntime-node/index.js',
+				familyId: 'onnxruntime-node',
+				runtimeVersion: '1.29.0', target: 'linux-x64',
+				executionProvider: 'cpu', entrypoint: '/runtime/onnxruntime-node/index.js',
 				files: Object.freeze([{ path: '/runtime/onnxruntime-node/index.js',
 					relativePath: 'index.js', byteLength: 1, sha256: '6'.repeat(64),
 					executable: false }]) }),

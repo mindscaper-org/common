@@ -20,7 +20,7 @@ import { assistanceWorkflowFixture } from './helpers/assistance-workflow-fixture
 const SOURCE_SHA256 = '12'.repeat(32);
 const LINK_SHA256 = '34'.repeat(32);
 const TIMING_SHA256 = '56'.repeat(32);
-const MODEL = Object.freeze({ bindingVersion: 1 as const, stageId: 'embed-transcript',
+const MODEL = Object.freeze({ bindingVersion: 1, stageId: 'embed-transcript',
 	slotId: 'text-embedder', modelId: 'nomic-embed-text-v1.5', version: '1.5.0',
 	artifactSha256s: Object.freeze(['78'.repeat(32)]) });
 const STAGES = Object.freeze(['chunk-transcript', 'embed-transcript',
@@ -31,7 +31,7 @@ const TRANSCRIPT = new TextEncoder().encode(JSON.stringify({ schemaVersion: 1,
 		words: [], speaker: null }] }));
 const TRANSCRIPT_SHA256 = bytesToHex(sha256(TRANSCRIPT));
 const STORAGE_KEY = `assistance-transcript-sha256:${TRANSCRIPT_SHA256}`;
-const PRIMITIVE_FENCE = Object.freeze({ schemaFamily: 'framescaper' as const, schemaVersion: 1 as const,
+const PRIMITIVE_FENCE = Object.freeze({ schemaFamily: 'framescaper', schemaVersion: 1,
 	projectId: 'project-a',
 	revision: 8, sequenceId: 'sequence-a', occurrenceIds: Object.freeze(['occurrence-a']),
 	sourceId: 'source-a', sourceSha256: SOURCE_SHA256, sourceStartFrame: 0,

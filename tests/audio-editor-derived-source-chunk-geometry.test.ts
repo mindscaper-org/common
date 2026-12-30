@@ -65,7 +65,7 @@ async function persistDerived(templateChunkFrames: number): Promise<PersistOutco
 			},
 			saveAnalysis: async () => undefined,
 			deleteAnalysis: async () => undefined,
-			deleteSource: async (sourceId: string) => { deleted.push(sourceId); },
+			deleteSource: async (sourceId) => { deleted.push(sourceId); },
 		},
 		sourceBuffers: new Map<string, AudioBufferLike>(),
 		sourcePeaks: new Map<string, unknown>(),
@@ -81,7 +81,7 @@ async function persistDerived(templateChunkFrames: number): Promise<PersistOutco
 		loadSourceChannels: async () => assert.fail('No source load expected.'),
 		writeBuffer,
 		generateWaveformPeaks: async () => ({ levels: [] }),
-		peakCacheKey: (sourceId: string) => `peaks:${sourceId}`,
+		peakCacheKey: (sourceId) => `peaks:${sourceId}`,
 		cacheSourceBuffer() {},
 	});
 
@@ -128,6 +128,6 @@ function audioBuffer(channels: readonly Float32Array[]): AudioBufferLike {
 		length: channels[0].length,
 		numberOfChannels: channels.length,
 		sampleRate: SAMPLE_RATE,
-		getChannelData: (channel: number) => channels[channel],
+		getChannelData: (channel) => channels[channel],
 	};
 }

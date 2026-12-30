@@ -33,7 +33,7 @@ test('both products compose selected-track Lock and Unlock through the track ove
 				const calls: unknown[] = [];
 				const item = trackLockOverflowItem(createTimelineMenuModel, overflowInput({
 					productId, type, locked, mutationsBlocked: false,
-					update: (trackId: string, changes: unknown) => { calls.push({ trackId, changes }); },
+					update: (trackId, changes: unknown) => { calls.push({ trackId, changes }); },
 				}));
 				assert.deepEqual({ id: item.id, label: item.label, disabled: item.disabled }, {
 					id: 'track-lock-toggle',

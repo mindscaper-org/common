@@ -107,7 +107,7 @@ test('dispatch transfers asynchronous cleanup ownership only after a prepared ch
 	const operationFailure = new Error('storage rejected changed candidate');
 	let releaseCount = 0;
 	const prepared = Object.freeze({
-		classification: 'changed-content' as const,
+		classification: 'changed-content',
 		file: new Blob(['changed pcm']),
 		reference: LOCATOR,
 	});

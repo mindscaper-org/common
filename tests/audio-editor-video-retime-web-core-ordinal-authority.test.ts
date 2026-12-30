@@ -52,7 +52,7 @@ test('web-core exact ordinal authority owns CFR, NTSC and random reverse seeks',
 	});
 	const descriptor = presentation.resolvePresentationDescriptor({
 		clip: structuredClone(clip),
-		source: structuredClone((project.sources as readonly Readonly<Record<string, unknown>>[])
+		source: structuredClone(project.sources
 			.find(({ id }) => id === 'video-source')!),
 		localSequencePosition: { num: 0, den: 1 },
 		outputOrdinal: 29,

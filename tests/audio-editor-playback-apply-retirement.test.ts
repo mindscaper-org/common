@@ -90,7 +90,7 @@ for (const fallback of [false, true]) test(`a canonical edit still preparing pre
 		getCurrentProject: () => current,
 		ensureProjectSourcesAvailable: () => new Map(),
 		prepareRequiredProjectSources: (_project, options) => createPreparedProjectSources({
-			prepared: new Map([['source', { kind: 'buffer' as const, value: sources.get('source')! }]]),
+			prepared: new Map([['source', { kind: 'buffer', value: sources.get('source')! }]]),
 			signal: options.signal, sourceBuffers: sources, sourceChunkProviders: providers,
 			cacheSourceBuffer: (id, buffer) => sources.set(id, buffer),
 			throwIfAborted(signal) { signal?.throwIfAborted(); },
@@ -127,7 +127,7 @@ function applyFixture(options: Readonly<{ newerPrepared: boolean; sharedProvider
 	const appliedSignals: Array<AbortSignal | undefined> = [];
 	const apply = createPlaybackProjectApplyService({
 		lifetime: new EditorControllerLifetime(),
-		projectForPlayback: (project: typeof first) => ({
+		projectForPlayback: (project) => ({
 			project, featureRequirementsReport: null, audioEffectPlaybackBypass: null,
 			audioRenderedFallback: null, videoEffectPlaybackBypass: null, videoRenderedFallback: null,
 			requiredAudioSourceIds: project === first || options.newerPrepared ? ['required'] : [],
@@ -136,7 +136,7 @@ function applyFixture(options: Readonly<{ newerPrepared: boolean; sharedProvider
 		getCurrentProject: () => current,
 		ensureProjectSourcesAvailable: () => new Map(),
 		prepareRequiredProjectSources: (project, request) => createPreparedProjectSources({
-			prepared: new Map([['required', { kind: 'provider' as const,
+			prepared: new Map([['required', { kind: 'provider',
 				value: project === first ? firstProvider : secondProvider }]]),
 			signal: request.signal, sourceBuffers: new Map(), sourceChunkProviders: providers,
 			cacheSourceBuffer() {}, throwIfAborted(signal) { signal?.throwIfAborted(); },

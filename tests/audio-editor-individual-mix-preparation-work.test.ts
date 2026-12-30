@@ -88,7 +88,7 @@ test('individual service jobs and commit share one authored pre-fader routing pr
 		createRenderEngine: () => assert.fail('Offline only'), createStreamingWriter: () => assert.fail('Offline only'),
 		prepareCommittedTimePitchCaches: async () => undefined, activateStoredSource: async () => undefined,
 	};
-	Object.getOwnPropertyDescriptor = (value: object, key: PropertyKey) => {
+	Object.getOwnPropertyDescriptor = (value: object, key) => {
 		if (authoredEdges.has(value) && key === 'id') edgeReads++;
 		return original(value, key);
 	};
@@ -109,6 +109,6 @@ test('individual service jobs and commit share one authored pre-fader routing pr
 test('standalone pre-fader queries observe fresh routing on generic mutable callers', () => {
 	const project = { ...fixture(1) }, target = project.tracks[0];
 	assert.equal(individualPreFaderPrintWidth(project as unknown as ControllerProject, target), 2);
-	project.mixer = { ...project.mixer, edges: project.mixer.edges.map(edge => ({ ...edge, position: 'post-fader' as const })) };
+	project.mixer = { ...project.mixer, edges: project.mixer.edges.map(edge => ({ ...edge, position: 'post-fader' })) };
 	assert.equal(individualPreFaderPrintWidth(project as unknown as ControllerProject, target), null);
 });

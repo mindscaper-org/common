@@ -296,7 +296,7 @@ test('a missed shared start rejects Play and halts already scheduled resident so
 			start: (when: number, offset: number, duration: number) => void;
 		};
 		const start = source.start;
-		source.start = (when: number, offset: number, duration: number) => {
+		source.start = (when, offset, duration) => {
 			start(when, offset, duration);
 			context.currentTime += .006;
 		};

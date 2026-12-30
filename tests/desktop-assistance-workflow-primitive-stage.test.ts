@@ -21,11 +21,11 @@ import { assistanceWorkflowFixture } from './helpers/assistance-workflow-fixture
 
 test('primitive stage runner projects aggregate authority into operation-v1 without paths', async () => {
 	const stage = primitiveStage();
-	const input = Object.freeze({ claimVersion: 1 as const, claimId: 'a'.repeat(40),
-		jobId: stage.request.jobId, role: 'audio' as const, mediaType: 'audio/wav',
+	const input = Object.freeze({ claimVersion: 1, claimId: 'a'.repeat(40),
+		jobId: stage.request.jobId, role: 'audio', mediaType: 'audio/wav',
 		byteLength: 8, sha256: '1'.repeat(64) });
-	const output = Object.freeze({ claimVersion: 1 as const, claimId: 'b'.repeat(40),
-		jobId: stage.request.jobId, role: 'voice-activity' as const,
+	const output = Object.freeze({ claimVersion: 1, claimId: 'b'.repeat(40),
+		jobId: stage.request.jobId, role: 'voice-activity',
 		mediaType: 'application/json', maximumByteLength: 8_192 });
 	const calls: unknown[] = [];
 	const progress: Array<readonly [number, number]> = [];
@@ -99,8 +99,8 @@ test('primitive stage runner preserves model-unavailable and never substitutes r
 			operations: Object.freeze({ executeStaged: async (
 				request: AssistanceOperationRequest,
 			): Promise<AssistanceOperationOutcome> => Object.freeze({
-				contractVersion: 1 as const, jobId: request.jobId, operation: request.operation,
-				outcome: 'unavailable' as const, reason,
+				contractVersion: 1, jobId: request.jobId, operation: request.operation,
+				outcome: 'unavailable', reason,
 			}) }),
 		});
 		assert.deepEqual(await runner(primitiveStage()), { outcome: 'unavailable', reason: expected });

@@ -65,7 +65,7 @@ test('the assistance path runs from the product mirror to cleanup proposals', {
 	assert.equal(installed.artifacts.length, entry.artifacts.length);
 
 	const paths = Object.fromEntries(entry.artifacts.map((artifact) => [
-		artifact.fileName.split('.')[0] as string, store.blobPath(artifact.sha256),
+		artifact.fileName.split('.')[0], store.blobPath(artifact.sha256),
 	])) as Record<string, string>;
 
 	const adapter = createSpeechRuntimeAdapter({
@@ -76,10 +76,10 @@ test('the assistance path runs from the product mirror to cleanup proposals', {
 	const recognition = await adapter.recognize({
 		audioPath: AUDIO_PATH,
 		model: {
-			encoder: paths.encoder as string,
-			decoder: paths.decoder as string,
-			joiner: paths.joiner as string,
-			tokens: paths.tokens as string,
+			encoder: paths.encoder,
+			decoder: paths.decoder,
+			joiner: paths.joiner,
+			tokens: paths.tokens,
 		},
 	});
 

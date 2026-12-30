@@ -131,9 +131,9 @@ function handle(
 	direction: 'input' | 'output', stageId: string, slotId: string, claimId: string,
 ): AssistanceWorkflowCustodyHandleV1 {
 	const maximumByteLength = direction === 'output' ? 4096 : null;
-	const custody = Object.freeze({ custodyVersion: 1 as const, workflowId: 'enhance-dialogue' as const,
+	const custody = Object.freeze({ custodyVersion: 1, workflowId: 'enhance-dialogue',
 		direction, jobId: WORKFLOW_JOB_ID, stageId, slotId, claimId,
-		role: direction === 'output' ? 'enhanced-audio' as const : 'audio' as const,
+		role: direction === 'output' ? 'enhanced-audio' : 'audio',
 		mediaType: 'audio/wav', byteLength: direction === 'input' ? 4 : null,
 		sha256: direction === 'input' ? 'aa'.repeat(32) : null, maximumByteLength, producer: null });
 	return Object.freeze({ custody, workflowClaim: Object.freeze({ claimVersion: 1,

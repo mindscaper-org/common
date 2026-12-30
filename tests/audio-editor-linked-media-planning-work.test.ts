@@ -43,7 +43,7 @@ test('linked edge-trim planning indexes each video companion once for all select
 	const original = Array.prototype.filter;
 	Array.prototype.filter = function<T>(this: T[], predicate: (value: T, index: number, array: T[]) => unknown, receiver?: unknown): T[] {
 		const measured = new Error().stack?.includes('frameCanonicalLinkedVideoCompanions');
-		return original.call(this, measured ? (value: T, index: number, array: T[]) => { visits++; return predicate.call(receiver, value, index, array); } : predicate, receiver) as T[];
+		return original.call(this, measured ? (value, index, array) => { visits++; return predicate.call(receiver, value, index, array); } : predicate, receiver) as T[];
 	};
 	try {
 		const plan = planFrameCanonicalEdgeTrim(project, { activeClipId: 'v0', edge: 'left', requestedBoundarySample: 4_800 });
@@ -59,10 +59,10 @@ test('linked new-track planning shares selected media, companion and sequence ow
 	let clipVisits = 0, trackVisits = 0, id = 0;
 	const some = Array.prototype.some, find = Array.prototype.find;
 	Array.prototype.some = function<T>(this: T[], predicate: (value: T, index: number, array: T[]) => unknown, receiver?: unknown): boolean {
-		return some.call(this, this === project.clips ? (value: T, index: number, array: T[]) => { clipVisits++; return predicate.call(receiver, value, index, array); } : predicate, receiver);
+		return some.call(this, this === project.clips ? (value, index, array) => { clipVisits++; return predicate.call(receiver, value, index, array); } : predicate, receiver);
 	};
 	Array.prototype.find = function<T>(this: T[], predicate: (value: T, index: number, array: T[]) => unknown, receiver?: unknown): T | undefined {
-		return find.call(this, this === project.tracks ? (value: T, index: number, array: T[]) => { trackVisits++; return predicate.call(receiver, value, index, array); } : predicate, receiver) as T | undefined;
+		return find.call(this, this === project.tracks ? (value, index, array) => { trackVisits++; return predicate.call(receiver, value, index, array); } : predicate, receiver) as T | undefined;
 	};
 	try {
 		const result = prepareMediaNewTrackPlan(project, project.clips, prefix => `${prefix}-${++id}`, 'Audio');
@@ -84,7 +84,7 @@ test('actual multi-track slip preview checks each participant track without repe
 	const original = Array.prototype.find;
 	Array.prototype.find = function<T>(this: T[], predicate: (value: T, index: number, array: T[]) => unknown, receiver?: unknown): T | undefined {
 		const measured = new Error().stack?.includes('preflightParticipants');
-		return original.call(this, measured ? (value: T, index: number, array: T[]) => { visits++; return predicate.call(receiver, value, index, array); } : predicate, receiver) as T | undefined;
+		return original.call(this, measured ? (value, index, array) => { visits++; return predicate.call(receiver, value, index, array); } : predicate, receiver) as T | undefined;
 	};
 	try {
 		const plan = service.preview({ mode: 'slip', activeClipId: 'v0', requestedSourceInFrame: 2 });

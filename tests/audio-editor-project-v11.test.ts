@@ -14,7 +14,6 @@ import {
 	createCurrentAudioEditorProject,
 	loadCurrentAudioEditorProject,
 	validateCurrentAudioEditorProject,
-	type AudioEditorProjectCurrent,
 } from '../src/common/editor/project-current.ts';
 import { validateProjectHierarchyDocument } from '../src/common/editor/project-hierarchy-document-validation.ts';
 import { AudioEditorProjectStore } from '../src/common/editor/storage.js';
@@ -114,7 +113,7 @@ test('current clone, JSON load, and store reload are byte-idempotent', async () 
 	});
 	const serialized = JSON.stringify(project);
 	const loaded = loadCurrentAudioEditorProject(JSON.parse(serialized));
-	const cloned: AudioEditorProjectCurrent = cloneCurrentAudioEditorProject(project);
+	const cloned = cloneCurrentAudioEditorProject(project);
 
 	assert.equal(loaded.readOnly, false);
 	assert.deepEqual(loaded.project, project);

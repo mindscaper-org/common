@@ -103,8 +103,8 @@ test('desktop selection authority comes from the exact settings capability resul
 		const capabilities = desktopExportCodecCapabilities({
 			schemaVersion: 2,
 			capabilities: query.operations.map((operation) => operation.format === selection.format
-				? { ...operation, available: true as const, provider: 'external-ffmpeg' as const, reason: null }
-				: { ...operation, available: false as const, provider: null, reason: 'unsupported-by-configured-ffmpeg' as const }),
+				? { ...operation, available: true, provider: 'external-ffmpeg', reason: null }
+				: { ...operation, available: false, provider: null, reason: 'unsupported-by-configured-ffmpeg' }),
 		}, query);
 		assert.equal(desktopExportSelectionReason(selection, capabilities), null);
 	}

@@ -102,7 +102,7 @@ test('a selected provider may resolve unknown decode geometry and is re-prefligh
 	const providerValue = provider('bundled', 'bundled', 'supported', calls);
 	const coordinator = createDesktopCodecCoordinator({ providers: [providerValue] });
 	const unresolved = Object.freeze({
-		...OPERATION, direction: 'decode' as const, sampleRate: null, channelCount: null,
+		...OPERATION, direction: 'decode', sampleRate: null, channelCount: null,
 	});
 	const resolved = Object.freeze({ ...unresolved, sampleRate: 44_100, channelCount: 1 });
 	const result = await coordinator.execute(unresolved, {

@@ -47,7 +47,7 @@ const VAD_MODEL_SHA256 = '34'.repeat(32);
 const RATE = Object.freeze({ num: 30, den: 1 });
 
 const REVIEW = Object.freeze({
-	kind: 'transcript' as const,
+	kind: 'transcript',
 	language: 'en',
 	segments: Object.freeze([Object.freeze({
 		startSeconds: 0,
@@ -181,7 +181,7 @@ function reviewedVad(fence: AssistanceSelectionFence) {
 			artifactSha256s: Object.freeze([VAD_MODEL_SHA256]),
 		})]),
 		review: Object.freeze({
-			kind: 'voice-activity' as const,
+			kind: 'voice-activity',
 			sampleRate: 16_000,
 			segments: Object.freeze([
 				Object.freeze({ startSample: 0, sampleCount: 8_000 }),
@@ -207,14 +207,14 @@ test('Guided cleanup accepts only the reviewed subset as one ordinary undoable d
 		},
 	});
 	const result = Object.freeze({
-		schemaVersion: 1 as const,
-		kind: 'cleanup-proposals' as const,
-		preset: 'balanced' as const,
+		schemaVersion: 1,
+		kind: 'cleanup-proposals',
+		preset: 'balanced',
 		proposals: Object.freeze([
-			Object.freeze({ id: 'filler-19200-28800', kind: 'filler' as const,
-				startFrame: 19_200, endFrame: 28_800, text: 'um', selected: false as const }),
-			Object.freeze({ id: 'filler-57600-67200', kind: 'filler' as const,
-				startFrame: 57_600, endFrame: 67_200, text: 'uh', selected: false as const }),
+			Object.freeze({ id: 'filler-19200-28800', kind: 'filler',
+				startFrame: 19_200, endFrame: 28_800, text: 'um', selected: false }),
+			Object.freeze({ id: 'filler-57600-67200', kind: 'filler',
+				startFrame: 57_600, endFrame: 67_200, text: 'uh', selected: false }),
 		]),
 	});
 
@@ -350,7 +350,7 @@ test('reviewed VAD tail silence clamps to a selection whose resampling rounds up
 	const voiceActivity = Object.freeze({
 		...reviewedVad(authority.fence),
 		review: Object.freeze({
-			kind: 'voice-activity' as const,
+			kind: 'voice-activity',
 			sampleRate: 16_000,
 			segments: Object.freeze([Object.freeze({ startSample: 0, sampleCount: 8_000 })]),
 		}),

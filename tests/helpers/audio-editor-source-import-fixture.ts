@@ -198,7 +198,7 @@ export function createFixture() {
 		),
 		audioEditorVideoThumbnailTimes: () => [1, 2],
 		bufferFromChannels: async () => canonicalAudio,
-		cacheSourceBuffer: (sourceId: string, value: unknown) => { sourceBuffers.set(sourceId, value); },
+		cacheSourceBuffer: (sourceId, value: unknown) => { sourceBuffers.set(sourceId, value); },
 		canonicalizeBuffer: async () => canonicalAudio,
 		commit: (command, selection = {}) => {
 			if (command.type !== 'batch') throw new TypeError('The fixture accepts only batch imports.');
@@ -250,7 +250,7 @@ export function createFixture() {
 					const channels = createFixtureArray(channelCount, () => new Float32Array(length));
 					return {
 						length, numberOfChannels: channelCount, sampleRate,
-						getChannelData: (channel: number) => channels[channel],
+						getChannelData: (channel) => channels[channel],
 					};
 				},
 			}),
@@ -284,8 +284,8 @@ export function createFixture() {
 		},
 		inspectEncodedAudioSampleRate: () => 44_100,
 		normalizeImportOptions: () => ({ destination: 'timeline', trackId: null, timelineStartFrame: 0 }),
-		peakCacheKey: (sourceId: string) => `peaks:${sourceId}`,
-		preflightStorage: async (bytes: number) => {
+		peakCacheKey: (sourceId) => `peaks:${sourceId}`,
+		preflightStorage: async (bytes) => {
 			calls.push(`preflight:${bytes}`);
 			if (options.preflightFails) throw new Error('preflight failed');
 		},
@@ -298,7 +298,7 @@ export function createFixture() {
 		},
 		getProject: () => options.projectAbsent ? null : project,
 		projectSampleRate: () => 48_000,
-		revokeVideoVisual: (sourceId: string) => { calls.push(`revoke:${sourceId}`); },
+		revokeVideoVisual: (sourceId) => { calls.push(`revoke:${sourceId}`); },
 		sourceBuffers,
 		sourcePeaks,
 		store: {
@@ -343,7 +343,7 @@ export function createFixture() {
 				boundSnapshots.push(bindOptions.expectedSnapshot);
 				if (options.bindFails) throw new Error('binding failed');
 				return Object.freeze({
-					schemaVersion: 1 as const,
+					schemaVersion: 1,
 					projectId,
 					sourceId: source.id,
 					storageKey: source.id,
@@ -375,7 +375,7 @@ export function createFixture() {
 				return true;
 			},
 		},
-		stripExtension: (name: string) => name.replace(/\.[^.]+$/u, ''),
+		stripExtension: (name) => name.replace(/\.[^.]+$/u, ''),
 		warnEnvelope: () => { calls.push('warn-envelope'); },
 		// Write the buffer the caller actually handed over, in the declared chunk size.
 		// Always replaying the canonical eight frames hid a real contract: imported audio

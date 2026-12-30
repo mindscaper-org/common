@@ -62,7 +62,7 @@ for (const [label, errorName, failures, attempts, allRecovered] of [
 	let firstFileLookups = 0;
 	const result = await collectSharedFiles({
 		href,
-		caches: { open: async () => ({ ...cache, match: async (url: string) => {
+		caches: { open: async () => ({ ...cache, match: async (url) => {
 			if (url === bodyUrl && ++firstFileLookups <= failures && failure) {
 				assert.ok(entries.has(bodyUrl));
 				assert.ok(entries.has(manifestUrl));
@@ -100,7 +100,7 @@ test('a collector delayed by a body retry yields to the document that claimed th
 	const errors: unknown[] = [];
 	const waiting = collectSharedFiles({
 		href,
-		caches: { open: async () => ({ ...cache, match: async (url: string) => {
+		caches: { open: async () => ({ ...cache, match: async (url) => {
 			if (url === bodyUrl) {
 				firstFileLookups += 1;
 				if (firstFileLookups === 1) throw new DOMException('Interrupted cache lookup', 'AbortError');

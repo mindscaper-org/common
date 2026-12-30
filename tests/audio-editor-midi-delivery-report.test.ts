@@ -23,7 +23,7 @@ async function fixture() {
 	assert.ok(validateAudioEditorProjectV17(base.project()));
 	assert.equal(base.project().clips[0]?.durationFrames, 64_000);
 	let current = base.project();
-	let report: DeliveryReport = sealDeliveryReport(createDeliveryReport({ format: 'prior' }));
+	let report = sealDeliveryReport(createDeliveryReport({ format: 'prior' }));
 	const dependencies = { ...base.dependencies, getProject: () => current,
 		commit: (...args: Parameters<typeof base.dependencies.commit>) => { const result = base.dependencies.commit(...args); current = base.project(); return result; },
 		publishDeliveryReport: (value: DeliveryReport) => { report = value; } };

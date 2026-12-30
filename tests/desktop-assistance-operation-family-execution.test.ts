@@ -22,7 +22,7 @@ import { AssistanceStagingRegistry } from '../desktop/assistance-staging-registr
 import type { SpeechRuntimeAdapter } from '../desktop/assistance-speech-runtime.ts';
 
 const FENCE = Object.freeze({
-	projectId: 'project-1', schemaFamily: 'soundscaper' as const, schemaVersion: 1,
+	projectId: 'project-1', schemaFamily: 'soundscaper', schemaVersion: 1,
 	revision: 4, sequenceId: 'sequence-1',
 	occurrenceIds: Object.freeze(['clip-1']), sourceId: 'source-1',
 	sourceSha256: '1'.repeat(64), sourceStartFrame: 0, sourceEndFrame: 48_000,
@@ -157,7 +157,7 @@ async function subjectRequest(
 		maximumByteLength: 8_192,
 	});
 	return Object.freeze({
-		contractVersion: 1 as const, jobId, operation: 'subject-detection' as const,
+		contractVersion: 1, jobId, operation: 'subject-detection',
 		selectionFence: FENCE, models: Object.freeze(models),
 		inputs: Object.freeze([input]), outputs: Object.freeze([output]),
 	});
@@ -182,7 +182,7 @@ async function request(
 		jobId, role: output.role, mediaType: output.mediaType, maximumByteLength: 8_192,
 	})));
 	return Object.freeze({
-		contractVersion: 1 as const, jobId, operation: value.operation, selectionFence: FENCE,
+		contractVersion: 1, jobId, operation: value.operation, selectionFence: FENCE,
 		models: Object.freeze([{ modelId: value.modelId, version: value.version,
 			artifactSha256s: Object.freeze([value.digest]) }]),
 		inputs: Object.freeze([input]), outputs: Object.freeze(outputs),
@@ -199,7 +199,7 @@ function writingRuntime(
 			value.onProgress?.(0.5);
 			await Promise.all(value.outputs.map(({ path }, index) => writeFile(path, bodies[index])));
 			return Object.freeze({
-				outcome: 'completed' as const,
+				outcome: 'completed',
 				outputs: Object.freeze(value.outputs.map(({ reservation }, index) => Object.freeze({
 					claimId: reservation.claimId, role: reservation.role,
 					mediaType: reservation.mediaType,
@@ -247,7 +247,7 @@ test('separation permits three exact authenticated stem reservations in one job'
 	});
 	const operation = await request(service, {
 		operation: 'source-separation', modelId, version, digest,
-		outputs: bodies.map(() => ({ role: 'separated-audio' as const, mediaType: 'audio/wav' })),
+		outputs: bodies.map(() => ({ role: 'separated-audio', mediaType: 'audio/wav' })),
 	});
 	const outcome = await service.run(operation);
 	assert.equal(outcome.outcome, 'completed');
@@ -268,7 +268,7 @@ test('Whisper speech dispatch never substitutes the existing Sherpa recognizer',
 	const operation = Object.freeze({ ...await request(service, {
 		operation: 'speech-recognition', modelId, version, digest,
 		outputs: [{ role: 'transcript', mediaType: 'application/json' }],
-	}), settings: Object.freeze({ settingsVersion: 1 as const, language: 'en' as const }) });
+	}), settings: Object.freeze({ settingsVersion: 1, language: 'en' }) });
 	assert.equal((await service.run(operation)).outcome, 'completed');
 	assert.equal(seen[0]?.task, 'speech-recognition');
 	assert.equal(seen[0]?.settings.language, 'en');
@@ -334,8 +334,8 @@ test('subject detection exposes typed adapter unavailability without substitutin
 		run: (request: AssistanceRuntimeFamilyOperationRequest) => {
 			calls += 1;
 			assert.equal(request.task, 'subject-detection');
-			return Promise.resolve(Object.freeze({ outcome: 'unavailable' as const,
-				reason: 'adapter-unavailable' as const }));
+			return Promise.resolve(Object.freeze({ outcome: 'unavailable',
+				reason: 'adapter-unavailable' }));
 		},
 	}));
 	const operation = await subjectRequest(service, bindings);

@@ -26,7 +26,7 @@ function encoded(progress: DesktopNightlyTestsItemProgress): string {
 
 function reporterFixture(total = 3) {
 	const writes: string[] = [];
-	const reporter = new NightlyTestsProgressReporter({ output: { write: (value: string) => { writes.push(value); } } });
+	const reporter = new NightlyTestsProgressReporter({ output: { write: (value) => { writes.push(value); } } });
 	const tests = createFixtureArray(total, (index) => ({
 		id: `test-${index}`, expectedStatus: 'passed' as const, retries: 1,
 		titlePath: () => ['', 'chromium', 'fixture.spec.js', `Test ${index}`],

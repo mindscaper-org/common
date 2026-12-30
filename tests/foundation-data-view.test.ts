@@ -7,7 +7,7 @@ import { byteViewOf, dataViewOf } from '../src/common/foundation/data-view.ts';
 
 test('the data view keeps a sliced input’s bounds and aliases the underlying bytes', () => {
 	const bytes = new Uint8Array([0x99, 0x12, 0x34, 0x88]);
-	const view: DataView<ArrayBuffer> = dataViewOf(bytes.subarray(1, 3));
+	const view = dataViewOf(bytes.subarray(1, 3));
 	assert.equal(view.buffer, bytes.buffer);
 	assert.equal(view.byteOffset, 1);
 	assert.equal(view.byteLength, 2);
@@ -19,7 +19,7 @@ test('the data view keeps a sliced input’s bounds and aliases the underlying b
 
 test('empty and shared views retain their exact buffer and offset', () => {
 	const buffer = new SharedArrayBuffer(8);
-	const view: DataView<SharedArrayBuffer> = dataViewOf(new DataView(buffer, 3, 0));
+	const view = dataViewOf(new DataView(buffer, 3, 0));
 	assert.equal(view.buffer, buffer);
 	assert.equal(view.byteOffset, 3);
 	assert.equal(view.byteLength, 0);
@@ -28,7 +28,7 @@ test('empty and shared views retain their exact buffer and offset', () => {
 
 test('a byte view aliases exactly the bytes in a sliced input', () => {
 	const storage = Uint8Array.of(0x99, 0x12, 0x34, 0x88);
-	const bytes: Uint8Array<ArrayBuffer> = byteViewOf(storage.subarray(1, 3));
+	const bytes = byteViewOf(storage.subarray(1, 3));
 	assert.equal(bytes.buffer, storage.buffer);
 	assert.equal(bytes.byteOffset, 1);
 	assert.deepEqual([...bytes], [0x12, 0x34]);
@@ -39,7 +39,7 @@ test('a byte view aliases exactly the bytes in a sliced input', () => {
 test('byte views use byte lengths for wide arrays and preserve empty shared windows', () => {
 	const shared = new SharedArrayBuffer(8);
 	const word = new Uint16Array(shared, 2, 1);
-	const bytes: Uint8Array<SharedArrayBuffer> = byteViewOf(word);
+	const bytes = byteViewOf(word);
 	assert.equal(bytes.buffer, shared);
 	assert.equal(bytes.byteOffset, 2);
 	assert.equal(bytes.length, 2);

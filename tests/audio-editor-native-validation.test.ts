@@ -17,7 +17,7 @@ class SubjectError extends Error {
 
 const validators = createNativeValidators({
 	subject: 'A native subject',
-	raise: (message: string): never => {
+	raise: (message): never => {
 		throw new SubjectError(message);
 	},
 });
@@ -25,7 +25,7 @@ const validators = createNativeValidators({
 const articled = createNativeValidators({
 	subject: 'An OFX subject',
 	article: 'An',
-	raise: (message: string): never => {
+	raise: (message): never => {
 		throw new SubjectError(message);
 	},
 });
@@ -33,7 +33,7 @@ const articled = createNativeValidators({
 const prototypeChecked = createNativeValidators({
 	subject: 'A strict subject',
 	requirePlainPrototype: true,
-	raise: (message: string): never => {
+	raise: (message): never => {
 		throw new SubjectError(message);
 	},
 });
@@ -42,7 +42,7 @@ test('the shared rules raise the caller\'s own error class, never a substitute',
 	class OtherError extends Error {}
 	const other = createNativeValidators({
 		subject: 'Another subject',
-		raise: (message: string): never => {
+		raise: (message): never => {
 			throw new OtherError(message);
 		},
 	});

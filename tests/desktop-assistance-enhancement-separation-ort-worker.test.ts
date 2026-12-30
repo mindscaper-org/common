@@ -159,7 +159,7 @@ async function separationFixture(context: TestContext) {
 		models: [{ modelId: 'tiger-dnr', version: '1.0.0', artifactRole: 'network',
 			path: model, byteLength: modelBytes.byteLength, sha256: digest(modelBytes) }],
 		outputs: outputs.map((path, index) => ({ reservation: { claimVersion: 1,
-			claimId: OUTPUT_IDS[index], jobId: JOB_ID, role: 'separated-audio' as const,
+			claimId: OUTPUT_IDS[index], jobId: JOB_ID, role: 'separated-audio',
 			mediaType: 'audio/wav', maximumByteLength: 16 * 1024 * 1024 }, path })),
 	});
 	return Object.freeze({ job: job('source-separation', grant),
@@ -505,11 +505,11 @@ function job<Task extends 'speech-enhancement' | 'source-separation'>(task: Task
 	ReturnType<typeof captureAssistanceRuntimeFamilyJobGrantV1>
 >) {
 	return Object.freeze({
-		protocolVersion: 1 as const, jobId: JOB_ID, familyId: 'onnxruntime-node' as const, task,
+		protocolVersion: 1, jobId: JOB_ID, familyId: 'onnxruntime-node', task,
 		maximumRssBytes: 8 * 1024 ** 3, maximumDurationMs: 60_000, grant,
-		descriptor: Object.freeze({ familyId: 'onnxruntime-node' as const,
-			runtimeVersion: '1.29.0', target: 'linux-x64' as const,
-			executionProvider: 'cpu' as const, entrypoint: '/runtime/onnxruntime-node/index.js',
+		descriptor: Object.freeze({ familyId: 'onnxruntime-node',
+			runtimeVersion: '1.29.0', target: 'linux-x64',
+			executionProvider: 'cpu', entrypoint: '/runtime/onnxruntime-node/index.js',
 			files: Object.freeze([{ path: '/runtime/onnxruntime-node/index.js', relativePath: 'index.js',
 				byteLength: 1, sha256: '6'.repeat(64), executable: false }]) }),
 	});

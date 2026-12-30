@@ -9,7 +9,7 @@ import { calculateAudioSpectrum } from '../src/common/editor/audio-spectrum.ts';
 
 function countMathCalls(method: 'abs' | 'exp', run: () => void): number {
 	const original = Math[method]; let count = 0;
-	Math[method] = (value: number): number => { count++; return original(value); };
+	Math[method] = (value): number => { count++; return original(value); };
 	try { run(); } finally { Math[method] = original; }
 	return count;
 }

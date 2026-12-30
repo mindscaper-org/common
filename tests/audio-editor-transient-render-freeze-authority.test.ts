@@ -24,7 +24,7 @@ const PUBLISHER_REQUIREMENT = Object.freeze({
 	id: 'publisher.spatializer',
 	featureId: 'org.publisher.spatializer',
 	displayName: 'Publisher spatializer',
-	disposition: 'bypass' as const,
+	disposition: 'bypass',
 	fallback: null,
 });
 const PUBLISHER_REQUIREMENT_BYTES = JSON.stringify([PUBLISHER_REQUIREMENT]);

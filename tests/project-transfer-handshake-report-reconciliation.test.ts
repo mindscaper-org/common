@@ -98,7 +98,7 @@ function envelope() {
 async function failureFrom(promise: Promise<unknown>): Promise<ProjectTransferProtocolError> {
 	const [result] = await Promise.allSettled([promise]);
 	assert.equal(result.status, 'rejected');
-	const reason = (result as PromiseRejectedResult).reason as unknown;
+	const reason = result.reason as unknown;
 	assert.ok(reason instanceof ProjectTransferProtocolError);
 	return reason;
 }

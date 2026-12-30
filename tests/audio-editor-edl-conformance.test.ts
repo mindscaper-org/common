@@ -34,9 +34,9 @@ const RATES: readonly { label: string; rate: SequenceRationalRate; dropFrame: bo
  */
 function events(): readonly EdlEvent[] {
 	return Object.freeze([
-		{ reel: 'TAPE001', trackKind: 'V' as const, sourceInFrames: 0, sourceOutFrames: 1_800, recordInFrames: 0, recordOutFrames: 1_800, clipName: 'One' },
-		{ reel: 'TAPE002', trackKind: 'V' as const, sourceInFrames: 1_798, sourceOutFrames: 3_600, recordInFrames: 1_800, recordOutFrames: 3_602, clipName: 'Two' },
-		{ reel: 'TAPE003', trackKind: 'V' as const, sourceInFrames: 17_982, sourceOutFrames: 18_000, recordInFrames: 3_602, recordOutFrames: 3_620, clipName: 'Three' },
+		{ reel: 'TAPE001', trackKind: 'V', sourceInFrames: 0, sourceOutFrames: 1_800, recordInFrames: 0, recordOutFrames: 1_800, clipName: 'One' },
+		{ reel: 'TAPE002', trackKind: 'V', sourceInFrames: 1_798, sourceOutFrames: 3_600, recordInFrames: 1_800, recordOutFrames: 3_602, clipName: 'Two' },
+		{ reel: 'TAPE003', trackKind: 'V', sourceInFrames: 17_982, sourceOutFrames: 18_000, recordInFrames: 3_602, recordOutFrames: 3_620, clipName: 'Three' },
 	]);
 }
 

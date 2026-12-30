@@ -65,7 +65,7 @@ test('a failed second PCM source aborts one streamed destination without publish
 				const attempt = { bytesWritten: 0, chunks: [] as Uint8Array<ArrayBuffer>[], commits: 0, abortReasons: [] as unknown[] };
 				attempts.push(attempt);
 				return {
-					mode: 'stream' as const,
+					mode: 'stream',
 					createWritable: async () => new WritableStream({
 						write(value) {
 							attempt.chunks.push(value.slice());

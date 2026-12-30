@@ -11,7 +11,7 @@ import { TrackAutomationSelectors } from '../src/common/editor/ui/timeline/Track
 import type { TrackAutomationTargetV21 } from '../src/common/editor/track-automation-targets-v21.ts';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 
-const strip = Object.freeze({ kind: 'track' as const, id: 'voice' });
+const strip = Object.freeze({ kind: 'track', id: 'voice' });
 
 test('automation selectors expose disabled targets with their actual reason', () => {
 	const available = target('gain', 'Volume', null);

@@ -78,7 +78,7 @@ test('Scape inspection promptly aborts a signal-ignoring collision lookup', asyn
 		},
 	};
 	const pending = inspectScapeProject(archive, store, inspectionOptions);
-	const observed: Promise<InspectionOutcome> = pending.then(
+	const observed = pending.then(
 		(value: unknown): InspectionOutcome => {
 			settled = true;
 			return { status: 'fulfilled', value };

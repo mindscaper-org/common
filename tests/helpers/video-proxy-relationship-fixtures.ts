@@ -152,7 +152,7 @@ export function createVideoProxyFixture(options: VideoProxyFixtureOptions = {}) 
 			counters.taskChecks += 1;
 			if (captured !== taskToken) throw new DOMException('Proxy task changed.', 'AbortError');
 		},
-		resolveOriginalTiming: (source: Readonly<Record<string, unknown>>) => {
+		resolveOriginalTiming: (source) => {
 			counters.timingResolutions += 1;
 			if (timingOverride) return timingOverride;
 			return bindOriginalTiming(source);

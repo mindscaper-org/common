@@ -31,7 +31,7 @@ test('linked audio resolution binds exact canonical geometry to one pathless WAV
 		expectedSnapshot: body,
 	});
 	assert.equal(binding.schemaVersion, 2);
-	const audioKind: 'audio' = binding.kind;
+	const audioKind = binding.kind;
 	assert.equal(audioKind, 'audio');
 	assert.equal(binding.byteLength, body.size);
 	assert.deepEqual(binding.sourceShape, sourceShape());
@@ -135,7 +135,7 @@ test('generic locator release is kindful and closed', async () => {
 		release(reference) { released.push(reference); return true; },
 	});
 	const reference = Object.freeze({
-		kind: 'audio' as const,
+		kind: 'audio',
 		locatorId: 'locator_0000000000000001',
 		locatorRevision: 'revision_0000000000000001',
 	});
@@ -150,17 +150,17 @@ test('generic locator release is kindful and closed', async () => {
 
 test('generic resolver reconciles only a complete durable kindful inventory', async () => {
 	const references = Object.freeze([Object.freeze({
-		kind: 'audio' as const,
+		kind: 'audio',
 		locatorId: 'locator_0000000000000001',
 		locatorRevision: 'revision_0000000000000001',
 	}), Object.freeze({
-		kind: 'video' as const,
+		kind: 'video',
 		locatorId: 'locator_0000000000000001',
 		locatorRevision: 'revision_0000000000000002',
 	})]);
 	const canonicalProjectIds = Object.freeze(['project-linked-audio']);
 	const calls: unknown[] = [];
-	const repository = reconciliationRepository(async (value: readonly string[]) => {
+	const repository = reconciliationRepository(async (value) => {
 		calls.push({ projectIds: value });
 		return references;
 	});
@@ -252,7 +252,7 @@ function reconciliationRepository(
 
 function audioSource() {
 	return Object.freeze({
-		kind: 'audio' as const,
+		kind: 'audio',
 		id: 'source-linked-audio',
 		storageKey: 'external/physical-audio',
 		name: 'Linked recording.wav',
@@ -267,7 +267,7 @@ function sourceShape() {
 		channelCount: 1,
 		sampleRate: 48_000,
 		originalSampleRate: 48_000,
-		sampleFormat: 'float32' as const,
+		sampleFormat: 'float32',
 		chunkFrames: 2,
 	});
 }

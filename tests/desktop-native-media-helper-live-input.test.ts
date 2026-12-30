@@ -7,7 +7,6 @@ import { mkdir, readFile, rm, stat, writeFile } from 'node:fs/promises';
 import { join } from 'node:path';
 import test from 'node:test';
 
-import type { FramescaperMediaHostDescriptor } from '../desktop/framescaper-media-host-payload.ts';
 import type { HelperDataPlaneBinding } from '../desktop/helper-data-plane.ts';
 import {
 	HelperDataPlaneInputSender,
@@ -161,7 +160,7 @@ async function liveHarness() {
 	const [outputIdentity, scratchIdentity] = await Promise.all([
 		identity(outputRoot), identity(scratchRoot),
 	]);
-	const descriptor: FramescaperMediaHostDescriptor = framescaperMediaHostDescriptorFixture(Object.freeze({
+	const descriptor = framescaperMediaHostDescriptorFixture(Object.freeze({
 		target: 'linux-x64', runtime: 'linux-x64', path: executablePath,
 		byteLength: executableBytes.byteLength, sha256: digest(executableBytes),
 		hostVersion: '1.0.0', ffmpegVersion: '9.0.1', identity: await identity(executablePath),

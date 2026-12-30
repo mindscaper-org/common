@@ -20,8 +20,8 @@ test('Vulkan toolchain supports both native Linux architectures and Windows targ
 		const plan = desktopVulkanToolchainPlan({ targetId, platform, architecture, work: root });
 		assert.equal(plan.targetId, targetId);
 		assert.ok(plan.configureArgs.includes(`-DVulkan_INCLUDE_DIR=${root}/vulkan-toolchain/install/include`));
-		assert.ok(plan.configureArgs.some((arg: string) => arg.startsWith('-DVulkan_GLSLC_EXECUTABLE=')));
-		assert.ok(plan.configureArgs.some((arg: string) => arg.startsWith('-DSPIRV-Headers_DIR=')));
+		assert.ok(plan.configureArgs.some((arg) => arg.startsWith('-DVulkan_GLSLC_EXECUTABLE=')));
+		assert.ok(plan.configureArgs.some((arg) => arg.startsWith('-DSPIRV-Headers_DIR=')));
 		assert.ok(plan.loaderArgs.includes('-DUPDATE_DEPS=OFF'));
 		assert.ok(plan.shadercArgs.includes('-DSHADERC_SKIP_TESTS=ON'));
 		assert.ok(plan.shadercArgs.includes('-DSHADERC_SKIP_INSTALL=OFF'));
@@ -141,7 +141,7 @@ test('full Vulkan CMake configure arguments retain flags with stable work placeh
 		assert.equal(normalized.length, args.length);
 		assert.equal(normalized[1], `<work>${separator}source`);
 		assert.equal(normalized[3], `<work>${separator}build`);
-		assert.equal(normalized.some((argument: string) => argument.includes(work)), false);
+		assert.equal(normalized.some((argument) => argument.includes(work)), false);
 		assert.ok(normalized.includes('-DCMAKE_CXX_FLAGS=-ffile-prefix-map=<work>=/usr/src/vulkan-build -fno-ident'));
 		assert.ok(normalized.includes('-A'));
 		assert.ok(normalized.includes('ARM64'));

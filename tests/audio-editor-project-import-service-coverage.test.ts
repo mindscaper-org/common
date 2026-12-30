@@ -488,7 +488,7 @@ test('multi-file imports skip legacy blocks, summarize failures, and offset targ
 	]);
 	assert.equal(legacy.statuses.at(-1)?.[0], '2 succeeded, 1 failed\nbad.mp4: video failed');
 	assert.equal(legacy.calls.includes('error:video failed'), true);
-	assert.equal((legacy.runtime.state as { importing: boolean }).importing, false);
+	assert.equal(legacy.runtime.state.importing, false);
 	assert.deepEqual([...details], ['Importing file 1 of 2', 'Importing file 2 of 2']);
 	assert.equal(taskProgress.getSnapshot(), null);
 

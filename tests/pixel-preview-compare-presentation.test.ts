@@ -14,8 +14,8 @@ const samples = Object.freeze({ reference: [255, 0, 0, 255, 0, 255, 0, 127, 0, 0
 function ready(photoId: string, width = 2, height = 2) {
 	const pixels = width === 2 && height === 2 ? new Uint8Array(samples[photoId === 'candidate' ? 'candidate' : 'reference']) : new Uint8Array(width * height * 4);
 	const descriptor = Object.freeze({ schemaVersion: 1, width, height, sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' } as const);
-	return Object.freeze({ outcome: 'ready' as const, cache: 'hit' as const, notices: Object.freeze([]),
-		preview: Object.freeze({ photoId, tier: 'fit-screen' as const, descriptor, byteLength: pixels.byteLength,
+	return Object.freeze({ outcome: 'ready', cache: 'hit', notices: Object.freeze([]),
+		preview: Object.freeze({ photoId, tier: 'fit-screen', descriptor, byteLength: pixels.byteLength,
 			outputSha256: fixtureSha256(pixels), body: new Blob([pixels]) }) });
 }
 type Stage = NonNullable<NonNullable<ConstructorParameters<typeof PixelPreviewPresentationV1>[0]>['stage']>;

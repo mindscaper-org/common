@@ -141,7 +141,7 @@ test('startup uses the supplied power port when admitting an operation', async (
 		powerEtiquette: Object.freeze({
 			observe: () => {
 				observations += 1;
-				return Object.freeze({ onBatteryPower: false, thermalState: 'nominal' as const });
+				return Object.freeze({ onBatteryPower: false, thermalState: 'nominal' });
 			},
 			subscribe: () => { throw new Error('mains power must not arm a hold'); },
 		}),

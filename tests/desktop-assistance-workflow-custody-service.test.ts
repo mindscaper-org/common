@@ -6,8 +6,8 @@ import test from 'node:test';
 import { createAssistanceWorkflowService } from '../desktop/assistance-workflow-service.ts';
 import { assistanceWorkflowFixture, WORKFLOW_JOB_ID } from './helpers/assistance-workflow-fixture.ts';
 
-const OUTPUT_DATA_CLAIM = Object.freeze({ claimVersion: 1 as const,
-	claimId: '04'.repeat(20), jobId: WORKFLOW_JOB_ID, role: 'voice-activity' as const,
+const OUTPUT_DATA_CLAIM = Object.freeze({ claimVersion: 1,
+	claimId: '04'.repeat(20), jobId: WORKFLOW_JOB_ID, role: 'voice-activity',
 	mediaType: 'application/json', byteLength: 2, sha256: 'ab'.repeat(32) });
 
 test('workflow service job creation owns custody and admits only its exact staged aggregate', async () => {
@@ -90,7 +90,7 @@ test('unavailable aggregate execution never exposes partially authenticated outp
 	const request = assistanceWorkflowFixture();
 	let opened = false;
 	const service = createAssistanceWorkflowService({ custody: {
-		createJob: async () => ({ contractVersion: 1 as const, jobId: WORKFLOW_JOB_ID }),
+		createJob: async () => ({ contractVersion: 1, jobId: WORKFLOW_JOB_ID }),
 		assertJob: () => undefined,
 		reserveOutput: async (value: never) => value,
 		bindProducer: (value: never) => value,

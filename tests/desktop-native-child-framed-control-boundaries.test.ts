@@ -9,8 +9,8 @@ import test from 'node:test';
 import { bindNativeChildProcess } from '../desktop/native-child-framed-control.ts';
 
 const BINDING = Object.freeze({
-	protocolFamily: 'M5F' as const,
-	protocolVersion: 1 as const,
+	protocolFamily: 'M5F',
+	protocolVersion: 1,
 	maximumMessageBytes: 16,
 	maximumInFlightMessages: 2,
 });

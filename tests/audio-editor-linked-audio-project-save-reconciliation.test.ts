@@ -30,7 +30,7 @@ for (const backend of ['memory', 'indexeddb'] as const) {
 			expectedSnapshot: fixture.body,
 		});
 
-		const audioRoot = Object.freeze({ kind: 'audio' as const, sourceId: source.id });
+		const audioRoot = Object.freeze({ kind: 'audio', sourceId: source.id });
 		await saveWithRoots(fixture.store, project(2), [audioRoot]);
 		await saveWithRoots(fixture.store, project(3), [audioRoot]);
 
@@ -64,7 +64,7 @@ test('a same-ID video root cannot retain an audio binding', async (context) => {
 		expectedLocatorRevision: LOCATOR_REVISION,
 		expectedSnapshot: fixture.body,
 	});
-	const wrongKindRoot = Object.freeze({ kind: 'video' as const, sourceId: source.id });
+	const wrongKindRoot = Object.freeze({ kind: 'video', sourceId: source.id });
 
 	await saveWithRoots(fixture.store, project(2), [wrongKindRoot]);
 	await saveWithRoots(fixture.store, project(3), [wrongKindRoot]);

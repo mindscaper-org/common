@@ -62,7 +62,7 @@ function spectralFixture(frequencyRange: Selection['frequencyRange'] = { minimum
 	const project: EffectSelectionProject = {
 		id: 'project', schemaVersion: 1, sampleRate: 48_000,
 		tracks: [{ id: 'audio', type: 'audio', name: 'Recording', clipIds: ['selected-recording', 'neighbor'] }],
-		clips: ['selected-recording', 'neighbor'].map(id => ({ id, kind: 'audio' as const, sourceId: id,
+		clips: ['selected-recording', 'neighbor'].map(id => ({ id, kind: 'audio', sourceId: id,
 			timelineStartFrame: 0, sourceStartFrame: 0, sourceDurationFrames: 96_000, durationFrames: 96_000 })),
 		selection: { startFrame: 0, endFrame: 96_000, trackIds: ['audio'], clipIds: ['selected-recording'], frequencyRange },
 	};

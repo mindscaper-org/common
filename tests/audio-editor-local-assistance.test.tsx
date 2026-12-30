@@ -115,11 +115,11 @@ test('review identity authorizes only the exact active Advanced result', () => {
 		phase: 'completed', canRun: false, canReview: true, canAccept: true,
 		result: Object.freeze({ operation: 'speech-recognition', outputs: Object.freeze([
 			Object.freeze({
-				claim: Object.freeze({ claimVersion: 1 as const, claimId: 'c'.repeat(40),
-					jobId: 'a'.repeat(40), role: 'transcript' as const,
+				claim: Object.freeze({ claimVersion: 1, claimId: 'c'.repeat(40),
+					jobId: 'a'.repeat(40), role: 'transcript',
 					mediaType: bytes.type, byteLength: bytes.size, sha256: '4'.repeat(64) }),
 				bytes,
-				review: Object.freeze({ kind: 'transcript' as const, language: 'en', segments: Object.freeze([]) }),
+				review: Object.freeze({ kind: 'transcript', language: 'en', segments: Object.freeze([]) }),
 			}),
 		]) }),
 	});

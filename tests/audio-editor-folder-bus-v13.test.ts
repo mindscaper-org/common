@@ -191,8 +191,8 @@ test('reconciliation mints, renames, and retires folder buses while preserving u
 	});
 	project.tracks = (project.tracks as { id: string }[]).filter(({ id }) => id !== 'kick' && id !== 'bass');
 	project.trackFolders = (project.trackFolders as { id: string }[]).filter(({ id }) => id !== 'drums');
-	delete (mixer.routes as Record<string, unknown>).kick;
-	delete (mixer.routes as Record<string, unknown>).bass;
+	delete mixer.routes.kick;
+	delete mixer.routes.bass;
 
 	reconcileFolderBusesV13(project);
 	assert.deepEqual(mixer.groups.map(({ id }) => id), ['ordinary-bus']);

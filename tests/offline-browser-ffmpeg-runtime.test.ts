@@ -16,7 +16,7 @@ import {
 
 const RELEASE_ID = 'a'.repeat(64);
 const RELEASE = Object.freeze({
-	schemaVersion: 1 as const,
+	schemaVersion: 1,
 	releaseId: RELEASE_ID,
 	manifestSha256: RELEASE_ID,
 	baseUrl: `https://assets.soundscaper.org/runtime/ffmpeg/0.12.10/releases/${RELEASE_ID}/`,

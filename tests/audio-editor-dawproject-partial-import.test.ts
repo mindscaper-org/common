@@ -82,7 +82,7 @@ for (const damage of ['audio/first.wav', 'metadata.xml', 'devices/foreign.bin'] 
 				abort: async () => undefined,
 			};
 		},
-		deleteSource: async (id: string) => { committed.delete(id); },
+		deleteSource: async (id) => { committed.delete(id); },
 	} });
 	const result = await createNativeProjectService(fixture.runtime).openDawproject(await twoSourceArchive({ damaged: damage }));
 	assert.ok(result);

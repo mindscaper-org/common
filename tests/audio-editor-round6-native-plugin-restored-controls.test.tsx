@@ -3,7 +3,6 @@
 import assert from 'node:assert/strict'
 import test from 'node:test'
 import React, { act } from 'react'
-import type { Root } from 'react-dom/client'
 
 import NativePluginParameterControls, { type NativePluginParameterRuntime } from '../src/common/editor/ui/dialogs/NativePluginParameterControls.tsx'
 import { installReactTestDom, reactProps, type ReactTestDom } from './helpers/react-test-dom.ts'
@@ -25,7 +24,7 @@ async function fixture(run: (value: Fixture) => Promise<void>): Promise<void> {
 	actGlobal.IS_REACT_ACT_ENVIRONMENT = true
 	Object.defineProperty(globalThis, 'React', { configurable: true, value: React })
 	const { createRoot } = await import('react-dom/client')
-	const root: Root = createRoot(dom.container as unknown as Element)
+	const root = createRoot(dom.container as unknown as Element)
 	const values = [.25, 0]
 	const reads: number[] = []
 	const runtime: NativePluginParameterRuntime = {

@@ -33,7 +33,7 @@ const REPOSITORY_ROOT = new URL('../', import.meta.url);
 // The register claims every maintained conversion site, so the walk covers every
 // maintained tree that can import the shared time helpers: the shared editor and
 // both product trees under `src/`, the desktop main process, and the native hosts.
-const AUDIT_ROOTS: readonly URL[] = Object.freeze([
+const AUDIT_ROOTS = Object.freeze([
 	new URL('../src/', import.meta.url),
 	new URL('../desktop/', import.meta.url),
 	new URL('../native/', import.meta.url),

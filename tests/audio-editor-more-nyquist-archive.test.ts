@@ -51,5 +51,5 @@ test('the authenticated published Chimes Delay processes audio with its string n
 	assert.ok(result.channels);
 	assert.ok(result.frameCount !== undefined);
 	assert.ok(result.frameCount >= input.length);
-	assert.ok(result.channels[0]?.some((value: number) => Math.abs(value) > 0.01));
+	assert.ok(result.channels[0]?.some((value) => Math.abs(value) > 0.01));
 });

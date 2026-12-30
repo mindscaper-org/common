@@ -32,11 +32,11 @@ function fixture(packetCount: number, options: { signal?: AbortSignal; pendingFl
 	const session = createNativeStreamedAacImport({ config: { codec: 'mp4a.40.2', sampleRate: 48000, numberOfChannels: 1 },
 		...(!!options.signal && { signal: options.signal }),
 		packets: () => ({ [Symbol.asyncIterator]() { return {
-			async next() { if (read === packetCount) return { done: true as const, value: undefined };
+			async next() { if (read === packetCount) return { done: true, value: undefined };
 				const index = read++; events.push(`read:${index}`);
-				return { done: false as const, value: { byteLength: 10, data: new Uint8Array(10), type: 'key' as const, duration: 1024 / 48000,
+				return { done: false, value: { byteLength: 10, data: new Uint8Array(10), type: 'key', duration: 1024 / 48000,
 					timestamp: ((options.firstStart ?? 0) + index * 1024 + (options.gapAt !== undefined && index >= options.gapAt ? 100 : 0)) / 48000 } };
-			}, async return() { events.push('return'); return { done: true as const, value: undefined }; },
+			}, async return() { events.push('return'); return { done: true, value: undefined }; },
 		}; } }),
 		wrapSample: (data) => sample(data.timestamp),
 		createChunk(chunk) { assert.equal(chunk.duration, undefined, 'Native duration hints must be omitted.');
@@ -179,7 +179,7 @@ test('native AAC disposal wakes a pending encoded packet pull and ignores its la
 	let returned = 0; let closed = 0;
 	const session = createNativeStreamedAacImport({ config: { codec: 'mp4a.40.2', sampleRate: 48000, numberOfChannels: 1 },
 		packets: () => ({ [Symbol.asyncIterator]() { return { next() { started.resolve(); return gate.promise; },
-			async return() { returned++; return { done: true as const, value: undefined }; },
+			async return() { returned++; return { done: true, value: undefined }; },
 		}; } }),
 		wrapSample() { assert.fail('Abandoned packets must not produce PCM.'); },
 		createDecoder() { return { decodeQueueSize: 0, configure() {}, addEventListener() {}, removeEventListener() {},

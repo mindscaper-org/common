@@ -3,7 +3,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { applyEditorCommand } from '../src/common/editor/commands.js';
-import type { AudioEditorCommand } from '../src/common/editor/commands/protocol.ts';
 import { createCurrentAudioEditorProject, validateCurrentAudioEditorProject } from '../src/common/editor/project-current.ts';
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { projectForRuntimeConsumers } from '../src/common/editor/project-current-runtime.ts';
@@ -133,7 +132,7 @@ function createHarness(clipChanges: Readonly<Record<string, unknown>> = {}, temp
 		getSelectedClipId: () => 'clip', editingBlocked: () => false,
 		captureProject: () => generation.capture(project.id), assertProject: (token) => generation.assertCurrent(token),
 		analyzeChannels: async () => ({ peakAmplitude: 1, integratedLufs: -14 }), sourceBuffers: new Map(), createId: (prefix) => `${prefix}-id`,
-		commit: (command: AudioEditorCommand) => { project = applyEditorCommand(project, command); return project; },
+		commit: (command) => { project = applyEditorCommand(project, command); return project; },
 	});
 	return { service, project: () => project, clip: () => projectForRuntimeConsumers(project).clips[0] };
 }

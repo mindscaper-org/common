@@ -54,7 +54,7 @@ test('a linked picture and companion must both be ready for placement', async ()
 		sources: [{ id: 'video', kind: 'video' }, { id: 'audio', kind: 'audio' }],
 	});
 	let pictureReady = false;
-	const harness: ReturnType<typeof createHarness> = createHarness(project, {
+	const harness = createHarness(project, {
 		recoverOfflineSources: async (_signal, sourceIds) => {
 			requests.push([...sourceIds]);
 			harness.missingSourceIds.delete('audio');
@@ -120,7 +120,7 @@ function recoveryFixture({
 	const available = deferred<void>();
 	const requests: string[][] = [];
 	const signals: AbortSignal[] = [];
-	const harness: ReturnType<typeof createHarness> = createHarness(projectFixture({
+	const harness = createHarness(projectFixture({
 		projectBinClips: [
 			clipFixture({ id: 'selected', sourceId: 'selected-audio', binItemId: 'selected-item' }),
 			clipFixture({ id: 'other', sourceId: 'other-audio', binItemId: 'other-item' }),

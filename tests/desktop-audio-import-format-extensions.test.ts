@@ -147,7 +147,7 @@ test('import-only profiles resolve their admitted external FFmpeg provider and v
 		createExternalRunner: () => ({ execute({ operation }) {
 			const request = normalizeDesktopAudioCodecRequest(operation);
 			executed.push(request.format);
-			return Promise.resolve({ status: 'executed' as const, output: floatWave(44_100, 1, new Uint8Array(4)), log: '' });
+			return Promise.resolve({ status: 'executed', output: floatWave(44_100, 1, new Uint8Array(4)), log: '' });
 		} }),
 	});
 	for (const { format } of FORMATS) {

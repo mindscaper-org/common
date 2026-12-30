@@ -165,7 +165,7 @@ test('collector processor failure during startup rejects without waiting for the
 	await waitForImmediate();
 	try {
 		assert.ok(outcome instanceof Error, 'processorerror must settle pending preparation immediately');
-		assert.match((outcome as Error).message, /parallel effect worker stopped unexpectedly/iu);
+		assert.match(outcome.message, /parallel effect worker stopped unexpectedly/iu);
 		assert.ok(workers.every((worker) => worker.terminated));
 	} finally {
 		cancellation.abort();

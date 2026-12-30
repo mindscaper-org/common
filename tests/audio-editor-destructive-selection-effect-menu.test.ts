@@ -32,7 +32,7 @@ test('destructive effects without settings apply directly while configurable eff
 	};
 	const menus = createWorkspaceApplicationMenus(workspaceInput({
 		controller,
-		openSelectionEffect: (type: unknown) => (opened as unknown[]).push(type),
+		openSelectionEffect: (type: unknown) => opened.push(type),
 		run,
 	}));
 

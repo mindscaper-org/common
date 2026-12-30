@@ -285,7 +285,7 @@ test('a newer playback reapply aborts stalled source readiness and alone reaches
 		getCurrentProject: () => current,
 		ensureProjectSourcesAvailable: async () => assert.fail('required fallback must use staged preparation'),
 		prepareRequiredProjectSources: async (
-			_project: typeof first,
+			_project,
 			options: Readonly<{ requiredAudioSourceIds: readonly string[]; signal?: AbortSignal }>,
 		) => {
 			const signal = options.signal;

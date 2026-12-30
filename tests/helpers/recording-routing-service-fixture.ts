@@ -3,7 +3,6 @@
 import { createRecordingRoutingService } from '../../src/common/editor/controller/recording/internal/recording-routing-service.ts';
 import { EditorControllerLifetime } from '../../src/common/editor/controller/shared/lifecycle.ts';
 import type {
-	RecordingPreferencePatch,
 	RecordingRoutingCapturePool,
 	RecordingRoutingDeviceRow,
 	RecordingRoutingMediaDevice,
@@ -11,7 +10,6 @@ import type {
 	RecordingRoutingState,
 } from '../../src/common/editor/controller/recording/internal/recording-routing-service-types.d.ts';
 import type {
-	RecordingInputRoute,
 	RecordingInputRouting,
 	RecordingPoolSource,
 } from '../../src/common/editor/controller/recording/internal/recording-input-coordination-service.ts';
@@ -112,7 +110,7 @@ export function createFixture(options: FixtureOptions = {}) {
 		RECORDING_CHANNEL_COUNT_MAXIMUM: 32,
 		RECORDING_DEFAULT_DEVICE_ID: 'default',
 		RECORDING_DISPLAY_SOURCE_KEY: 'display',
-		assignPreferredInputToTrack: (trackId: string) => {
+		assignPreferredInputToTrack: (trackId) => {
 			assignedTrackIds.push(trackId);
 			return false;
 		},
@@ -139,22 +137,22 @@ export function createFixture(options: FixtureOptions = {}) {
 			persistCalls.push([key, value, persistOptions]);
 			return options.persistSetting?.(key, value, persistOptions) ?? Promise.resolve(value);
 		},
-		productSettingKey: (key: string) => key,
+		productSettingKey: (key) => key,
 		getProject: () => project,
 		projectSampleRate: () => 48_000,
 		publishDocumentSnapshot: () => { publishes += 1; options.publishDocumentSnapshot?.(state); },
 		recordingCapturePool: options.recordingCapturePool ?? recordingCapturePool,
-		recordingRouteSourceKey: (route: RecordingInputRoute) => (
+		recordingRouteSourceKey: (route) => (
 			route.kind === 'display' ? 'display' : `device:${route.deviceId}`
 		),
-		recordingRoutingSettingKey: (projectId: string) => `routing:${projectId}`,
-		setRecordingSourceOffset: (routing: RecordingInputRouting, sourceKey: string, value: unknown) => ({
+		recordingRoutingSettingKey: (projectId) => `routing:${projectId}`,
+		setRecordingSourceOffset: (routing: RecordingInputRouting, sourceKey, value: unknown) => ({
 			...routing,
 			offsets: { ...routing.offsets, [sourceKey]: Number(value) || 0 },
 		}),
 		setRecordingTrackInput: async () => undefined,
 		state,
-		stopMicrophoneMetering: (stopOptions: Readonly<{ readonly releaseInput: boolean }>) => {
+		stopMicrophoneMetering: (stopOptions) => {
 			stopMeterCalls.push(stopOptions);
 		},
 		store: {
@@ -163,7 +161,7 @@ export function createFixture(options: FixtureOptions = {}) {
 				return options.loadSetting?.(key, fallback) ?? fallback;
 			},
 		},
-		updatePreferences: async (patch: RecordingPreferencePatch) => {
+		updatePreferences: async (patch) => {
 			state.preferences.recording.retainInputs = patch.recording.retainInputs;
 			return state.preferences;
 		},

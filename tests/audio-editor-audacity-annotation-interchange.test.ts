@@ -28,7 +28,7 @@ import {
 
 const NOW = '2026-08-09T00:00:00.000Z';
 const MUSICAL_ROOT = Object.freeze({
-	mode: 'musical' as const,
+	mode: 'musical',
 	events: Object.freeze([{ id: 'tempo-1', beat: { num: 0, den: 1 }, bpm: { num: 120, den: 1 } }]),
 });
 

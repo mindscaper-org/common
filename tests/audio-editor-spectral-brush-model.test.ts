@@ -16,7 +16,7 @@ const geometry = Object.freeze({
 	sampleRate: 48_000,
 	minimumFrequency: 0,
 	maximumFrequency: 24_000,
-	scale: 'linear' as const,
+	scale: 'linear',
 });
 
 test('spectral brush gesture maps one pointer origin and drag radius into exact selection authority', () => {

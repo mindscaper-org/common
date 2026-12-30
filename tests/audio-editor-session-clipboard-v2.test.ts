@@ -27,7 +27,7 @@ test('named session clipboard2 retains complete descriptor7 refs and selected so
 	assert.deepEqual(value.sources, [source.sources[1]]); assert.deepEqual(collectSessionClipboardStorageKeysV2(value), [reference.storageKey]);
 	input.tracks[0].clips[0].videoEffects[0].params.lut.domainMin[0] = .5;
 	source.sources[1].facts!.caption = 'changed';
-	assert.deepEqual(value.descriptor, descriptor()); assert.equal(value.sources[0].facts && (value.sources[0].facts as { caption: string }).caption, 'immutable');
+	assert.deepEqual(value.descriptor, descriptor()); assert.equal(value.sources[0].facts && value.sources[0].facts.caption, 'immutable');
 	assert.deepEqual(normalizeAudioEditorSessionClipboardV2(value), value);
 	assert.throws(() => normalizeAudioEditorSessionClipboard(value), /schema version/iu);
 	assert.throws(() => normalizeAudioEditorSessionClipboardV2({ ...value, schemaVersion: 1 }), /wrapper|schema|V2/iu);

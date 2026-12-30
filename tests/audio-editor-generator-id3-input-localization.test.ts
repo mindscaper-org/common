@@ -42,7 +42,7 @@ for (const [label, encoder] of [['WAV', createWavStreamEncoder], ['AIFF', create
 });
 for (const [key, value, messageKey] of [['commercialUrl', 'javascript:alert(1)', 'id3Url'], ['involvedPeople', 'Singer', 'id3Credits'],
 	['comments', 'Text', 'id3Language']] as const) test(`public ${key} metadata export validation localizes its actual field family`, () => {
-	let metadata: Readonly<Record<string, unknown>> = updateId3ProjectField({}, key, value);
+	let metadata = updateId3ProjectField({}, key, value);
 	if (key === 'comments') metadata = { ...metadata, ...updateId3ProjectField(metadata, 'commentLanguage', 'de') };
 	const error = caught(() => createWavStreamEncoder({ sampleRate: 48_000, channelCount: 1, totalFrames: 1, metadata: projectAudioMetadata(metadata) }));
 	const copy = { genericError: '{message}', unknownError: '?', [`ui.fileValidation.${messageKey}`]: 'Lokalisierte Metadatenprüfung' };

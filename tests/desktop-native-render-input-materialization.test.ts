@@ -31,7 +31,7 @@ test('durable render-input materialization aborts between chunks and removes its
 	await assert.rejects(materializeNativeRenderInputFiles({
 		sourceDirectory, targetDirectory, signal: abort.signal,
 		files: [Object.freeze({
-			name: 'input-00.frames', role: 'evaluated-rgba-frame-pack' as const,
+			name: 'input-00.frames', role: 'evaluated-rgba-frame-pack',
 			byteLength: bytes.byteLength, sha256: fixtureSha256(bytes),
 			identity: Object.freeze({ dev: details.dev, ino: details.ino }),
 		})],

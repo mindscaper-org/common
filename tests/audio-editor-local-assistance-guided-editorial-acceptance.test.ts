@@ -144,9 +144,9 @@ function editorialReview(workflow: AssistanceWorkflowV1): LocalAssistanceGuidedR
 		})]),
 		choices: Object.freeze([
 			Object.freeze({ id: FIRST_ID, kind: 'editorial', label: 'Editorial text 1',
-				selected: false as const, enabled: true }),
+				selected: false, enabled: true }),
 			Object.freeze({ id: SECOND_ID, kind: 'editorial', label: 'Editorial text 2',
-				selected: false as const, enabled: true }),
+				selected: false, enabled: true }),
 		]),
 	});
 }

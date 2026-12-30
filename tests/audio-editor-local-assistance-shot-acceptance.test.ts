@@ -64,7 +64,7 @@ function authority(
 	clipChange: Readonly<Record<string, unknown>> = {},
 ) {
 	const project = Object.freeze({
-		id: 'project-1', schemaFamily: 'framescaper' as const, schemaVersion: 1,
+		id: 'project-1', schemaFamily: 'framescaper', schemaVersion: 1,
 		revision: 7, sampleRate: 48_000,
 		primarySequenceId: 'main-sequence',
 		selection: Object.freeze({ clipIds: Object.freeze(['video-clip']) }),

@@ -83,8 +83,8 @@ test('imported programs stay runnable after edits without changing their legacy 
 	const state = { macroScripts: createMacroScriptLibrary() };
 	const service = createMacroScriptLibraryService({
 		state,
-		createId: (prefix: string) => `${prefix}-${++minted}`,
-		persistSetting: async (key: string, value: unknown) => { written.push([key, value]); },
+		createId: (prefix) => `${prefix}-${++minted}`,
+		persistSetting: async (key, value: unknown) => { written.push([key, value]); },
 		publishDocumentSnapshot: () => {},
 		handleError: (error: unknown) => { throw error; },
 	});

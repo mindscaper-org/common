@@ -207,7 +207,7 @@ test('the export orchestration renders a sequence and refuses the realtime fallb
 			ffmpeg: {} as never,
 			setStatus: () => undefined,
 		} as never,
-		normalizeProjectSampleRate: (rate: number) => rate,
+		normalizeProjectSampleRate: (rate) => rate,
 		renderRealtimeEncoded: () => {
 			realtimeAttempts += 1;
 			return { mimeType: 'audio/wav' };

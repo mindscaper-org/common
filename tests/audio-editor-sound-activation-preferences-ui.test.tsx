@@ -89,7 +89,7 @@ function render(
 			setHoldMilliseconds: action,
 			setAddTimestamps: action,
 		} } } },
-		run: (operation: () => unknown) => operation(),
+		run: (operation) => operation(),
 	}));
 }
 

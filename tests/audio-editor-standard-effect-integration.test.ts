@@ -70,7 +70,7 @@ test('an installed archive effect appears in Legacy and can be removed', () => {
 	const reader = createNyquistPluginMenuItems({
 		editBlocked: false, blocked: false, selectedAudioTrack: {},
 		frequencySelectionActive: true, selectionActive: true, archiveStorage: storage,
-	}, { openNyquist: (pluginId: string) => { opened.push(pluginId); } });
+	}, { openNyquist: (pluginId) => { opened.push(pluginId); } });
 	const item = reader('legacy').find((candidate: { id: string }) => candidate.id === id);
 	assert.equal(item?.label, 'Test Effect');
 	assert.equal(item.disabled, false);
@@ -80,7 +80,7 @@ test('an installed archive effect appears in Legacy and can be removed', () => {
 	const afterRemoval = createNyquistPluginMenuItems({
 		editBlocked: false, blocked: false, selectedAudioTrack: {},
 		frequencySelectionActive: true, selectionActive: true, archiveStorage: storage,
-	}, { openNyquist: (pluginId: string) => { opened.push(pluginId); } });
+	}, { openNyquist: (pluginId) => { opened.push(pluginId); } });
 	assert.ok(!afterRemoval('legacy').some((candidate: { id: string }) => candidate.id === id));
 });
 

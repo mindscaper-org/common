@@ -89,7 +89,7 @@ test('raw Scape layout accepts exact adjacent entries and rejects gaps or overla
 		const bytes = source.slice();
 		const records = centralRecordOffsets(bytes);
 		assert.equal(records.length, 2);
-		const second = records[1] as number;
+		const second = records[1];
 		dataView(bytes).setUint32(second + 42, 0, true);
 		const secondName = second + 46;
 		bytes.set(new TextEncoder().encode('first.bin'), secondName);
@@ -468,13 +468,13 @@ function centralRecordOffsets(bytes: Uint8Array): number[] {
 function insertGapBeforeSecondLocalEntry(source: Uint8Array): Uint8Array {
 	const sourceRecords = centralRecordOffsets(source);
 	const sourceView = dataView(source);
-	const secondOffset = sourceView.getUint32((sourceRecords[1] as number) + 42, true);
+	const secondOffset = sourceView.getUint32((sourceRecords[1]) + 42, true);
 	const bytes = new Uint8Array(source.byteLength + 1);
 	bytes.set(source.subarray(0, secondOffset), 0);
 	bytes[secondOffset] = 0;
 	bytes.set(source.subarray(secondOffset), secondOffset + 1);
 	const records = centralRecordOffsets(bytes);
-	dataView(bytes).setUint32((records[1] as number) + 42, secondOffset + 1, true);
+	dataView(bytes).setUint32((records[1]) + 42, secondOffset + 1, true);
 	const end = findLastSignature(bytes, END_SIGNATURE);
 	dataView(bytes).setUint32(end + 16, sourceView.getUint32(findLastSignature(source, END_SIGNATURE) + 16, true) + 1, true);
 	return bytes;

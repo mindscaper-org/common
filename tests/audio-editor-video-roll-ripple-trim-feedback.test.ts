@@ -125,7 +125,7 @@ function transformPlan(overrides: Readonly<{
 			clipId: 'video', trackId: 'video-track', changes: Object.freeze({ durationFrames: 20_000 }),
 		})]),
 		previews: Object.freeze([Object.freeze({
-			clipId: 'video', trackId: 'video-track', changeKind: 'source-trim' as const,
+			clipId: 'video', trackId: 'video-track', changeKind: 'source-trim',
 			timelineStartFrame: 10_000, durationFrames: 20_000,
 			sourceStartFrame: 1_000, sourceDurationFrames: 20_000,
 			trimStartFrames: 0, trimEndFrames: 0,

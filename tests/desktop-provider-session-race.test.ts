@@ -12,7 +12,7 @@ for (const [name, create] of [['freesound', createDesktopFreesoundProxy], ['audi
 			const old = deferred<Response>();
 			const started = deferred<void>();
 			const proxy = create({ appOrigin: 'soundscaper-app://bundle', apiOrigin: 'https://soundscaper.org',
-				sessionStore: { get: () => token, set: async (value: string) => { token = value; }, clear: async () => { token = null; } },
+				sessionStore: { get: () => token, set: async (value) => { token = value; }, clear: async () => { token = null; } },
 				fetchImpl: async (input: RequestInfo | URL) => {
 					if (String(input).endsWith('/oauth/poll')) return Response.json({ data: { sessionToken: 'B'.repeat(40), status: 'connected' } });
 					started.resolve(undefined);

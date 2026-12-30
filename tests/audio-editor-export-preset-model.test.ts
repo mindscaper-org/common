@@ -289,7 +289,7 @@ test('a stated rate and background join the canvas the dialog asks for', () => {
 	};
 
 	assert.deepEqual(presetSettingsFromDialog(dialog, 'video'), canvas);
-	assert.deepEqual((createExportDialogRequest(dialog) as Record<string, unknown>).canvas, canvas);
+	assert.deepEqual((createExportDialogRequest(dialog)).canvas, canvas);
 	assert.deepEqual(
 		presetSettingsFromDialog({ ...VIDEO_DIALOG, canvasFrameRate: '12.5' }, 'video').frameRate,
 		12.5,

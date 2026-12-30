@@ -32,7 +32,7 @@ test('a concurrent install success cannot erase another model failure', async ()
 				? [SPEECH_MODEL, VAD_MODEL]
 				: [SPEECH_MODEL, INSTALLED_VAD_MODEL]);
 		},
-		installAssistanceModel: (modelId: string) => modelId === SPEECH_MODEL.modelId
+		installAssistanceModel: (modelId) => modelId === SPEECH_MODEL.modelId
 			? speechInstall.promise
 			: vadInstall.promise,
 	} as LocalModelManagerBridge;

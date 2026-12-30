@@ -286,7 +286,7 @@ test('cancelling an active decode retires its worker without losing the queued d
 
 function encodeRequest(marker: number): DedicatedAudioEncodeRequest {
 	return Object.freeze({
-		format: 'mp3' as const,
+		format: 'mp3',
 		input: Uint8Array.of(marker, 0, 0, 0),
 		frameCount: 1,
 		channelCount: 1,
@@ -298,7 +298,7 @@ function encodeRequest(marker: number): DedicatedAudioEncodeRequest {
 
 function decodeRequest(marker: number): DedicatedAudioDecodeRequest {
 	return Object.freeze({
-		format: 'flac' as const,
+		format: 'flac',
 		input: Uint8Array.of(0x66, 0x4c, 0x61, 0x43, marker),
 		maximumOutputBytes: 1_024,
 	});

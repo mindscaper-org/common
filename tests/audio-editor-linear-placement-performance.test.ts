@@ -10,7 +10,7 @@ import { createFixtureArray, createFixtureBytes } from './helpers/generated-fixt
 test('axis-aligned exact placement prepares interpolation addresses per row and column', () => {
 	const floor = Math.floor;
 	let addressCalculations = 0;
-	Math.floor = (value: number): number => { addressCalculations += 1; return floor(value); };
+	Math.floor = (value): number => { addressCalculations += 1; return floor(value); };
 	try {
 		placeUnifiedExactLinearRgbaFrameV13(fixture(0));
 	} finally { Math.floor = floor; }

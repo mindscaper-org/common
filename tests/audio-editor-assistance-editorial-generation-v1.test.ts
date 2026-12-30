@@ -14,13 +14,13 @@ import {
 const EVIDENCE = Object.freeze([
 	Object.freeze({
 		candidateId: 'highlight-2',
-		evidenceMode: 'transcript' as const,
+		evidenceMode: 'transcript',
 		transcriptExcerpt: 'Why did the room suddenly go quiet?',
 		visualSummary: 'Speaker turns toward the reaction shot.',
 	}),
 	Object.freeze({
 		candidateId: 'highlight-1',
-		evidenceMode: 'speechless' as const,
+		evidenceMode: 'speechless',
 		transcriptExcerpt: null,
 		visualSummary: 'A visible audience reaction follows a quick reveal.',
 	}),
@@ -35,7 +35,7 @@ const CENTRED_CROP = Object.freeze({ left: 0.25, top: 0, right: 0.25, bottom: 0 
 // timing-authority assertions below prove.
 function centredCrops(sourceStartFrame: number, sourceEndFrame: number) {
 	return Object.freeze([sourceStartFrame, sourceEndFrame - 1].map((sourceFrame) => Object.freeze({
-		sourceFrame, authority: 'center' as const, trackIds: Object.freeze([]), crop: CENTRED_CROP,
+		sourceFrame, authority: 'center', trackIds: Object.freeze([]), crop: CENTRED_CROP,
 	})));
 }
 

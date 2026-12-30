@@ -485,8 +485,8 @@ test('project session service deduplicates legacy recents and persists active UI
 		getActiveProjectId: () => 'first',
 		getActiveProject: () => activeProject,
 		state: selectionState,
-		findTrack: (project: SessionProject, trackId) => project.tracks.find((track) => track.id === trackId) ?? null,
-		findClip: (project: SessionProject, clipId) => project.clips.find((clip) => clip.id === clipId) ?? null,
+		findTrack: (project, trackId) => project.tracks.find((track) => track.id === trackId) ?? null,
+		findClip: (project, clipId) => project.clips.find((clip) => clip.id === clipId) ?? null,
 		getTabs: () => [{ projectId: 'first', metadata: tabMetadata }],
 		updateProjectMetadata: (projectId, value) => {
 			tabMetadata = { ...tabMetadata, ...value };

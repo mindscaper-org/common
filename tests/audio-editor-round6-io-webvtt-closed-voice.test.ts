@@ -6,7 +6,7 @@ import { importVideoCaptionTrackV1, exportVideoCaptionTrackV1 } from '../src/com
 import { openFramescaperCaptionSidecarFile } from '../src/common/editor/ui/framescaper-caption-file-interchange.ts';
 
 const identity = Object.freeze({
-	format: 'webvtt' as const, sampleRate: 48_000, trackId: 'captions-en',
+	format: 'webvtt', sampleRate: 48_000, trackId: 'captions-en',
 	sequenceId: 'sequence-main', trackName: 'Interview', language: 'en',
 });
 const dialogue = 'Thinking about the interview.';

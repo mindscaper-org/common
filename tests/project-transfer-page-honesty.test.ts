@@ -506,7 +506,7 @@ function importRow(
 		byteLength: 64,
 		reasonCode: null,
 		reason: null,
-		residue: 'none' as const,
+		residue: 'none',
 		...seed,
 		conversionReport: seed.conversionReport ?? null,
 	});

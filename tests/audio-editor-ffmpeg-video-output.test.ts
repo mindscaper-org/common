@@ -255,7 +255,7 @@ test('queued video outputs cancel before runtime acquisition and preserve their 
 class RecordingSink implements FfmpegOutputSink<TestSinkOutput> {
 	readonly abortReasons: unknown[] = [];
 	readonly events: string[] = [];
-	readonly output = Object.freeze({ sealed: true as const });
+	readonly output = Object.freeze({ sealed: true });
 
 	async open(exactByteLength: number): Promise<void> { this.events.push(`open:${exactByteLength}`); }
 	async write(chunk: Uint8Array): Promise<void> { this.events.push(`write:${chunk.byteLength}`); }

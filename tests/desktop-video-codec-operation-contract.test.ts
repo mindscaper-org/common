@@ -11,9 +11,9 @@ import {
 import { guardExternalFfmpegVideoArguments } from '../desktop/external-ffmpeg-video-process.ts';
 
 const PLAN = Object.freeze({
-	schemaVersion: 1 as const,
-	format: 'mp4' as const,
-	quality: 'balanced' as const,
+	schemaVersion: 1,
+	format: 'mp4',
+	quality: 'balanced',
 	width: 2,
 	height: 2,
 	frameRate: Object.freeze({ num: 1, den: 1 }),

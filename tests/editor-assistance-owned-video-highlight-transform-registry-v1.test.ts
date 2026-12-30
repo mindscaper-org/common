@@ -13,25 +13,25 @@ import {
 } from '../src/common/editor/assistance/owned-video-highlight-transform-registry-v1.ts';
 
 const INDEX_SETTINGS = Object.freeze({
-	settingsVersion: 1 as const,
-	workflowId: 'index-video' as const,
-	shotMode: 'accurate' as const,
+	settingsVersion: 1,
+	workflowId: 'index-video',
+	shotMode: 'accurate',
 	includeOcr: true,
 });
 const REFRAME_SETTINGS = Object.freeze({
-	settingsVersion: 1 as const,
-	workflowId: 'reframe' as const,
+	settingsVersion: 1,
+	workflowId: 'reframe',
 	targetAspectWidth: 9,
 	targetAspectHeight: 16,
 });
 const HIGHLIGHT_SETTINGS = Object.freeze({
-	settingsVersion: 1 as const,
-	workflowId: 'make-highlights' as const,
+	settingsVersion: 1,
+	workflowId: 'make-highlights',
 	resultCount: 4,
-	minimumDurationSeconds: 15 as const,
+	minimumDurationSeconds: 15,
 	maximumDurationSeconds: 60,
-	targetAspectWidth: 9 as const,
-	targetAspectHeight: 16 as const,
+	targetAspectWidth: 9,
+	targetAspectHeight: 16,
 	editorialRerank: false,
 });
 

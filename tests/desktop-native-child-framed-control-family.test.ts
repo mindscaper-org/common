@@ -13,8 +13,8 @@ import {
 
 test('native-child framed control binds each admitted protocol family and version to its own magic', async () => {
 	const bindings = [
-		{ protocolFamily: 'M5F' as const, protocolVersion: 2 as const, magic: 'M5F2' },
-		{ protocolFamily: 'M5A' as const, protocolVersion: 1 as const, magic: 'M5A1' },
+		{ protocolFamily: 'M5F', protocolVersion: 2, magic: 'M5F2' },
+		{ protocolFamily: 'M5A', protocolVersion: 1, magic: 'M5A1' },
 	] as const;
 	for (const binding of bindings) {
 		const fixture = child();

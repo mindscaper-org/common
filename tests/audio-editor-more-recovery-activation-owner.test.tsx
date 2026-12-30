@@ -38,7 +38,7 @@ test('MP59: dismissed pending File Recovery cannot replace a newer workspace', a
 	const repository = environment.controllerStore.analysisRepository;
 	const get = repository.get.bind(repository);
 	const originKey = `${RECORDING_RECOVERY_KEY_PREFIX}${encodeURIComponent(original.id)}`;
-	repository.get = async (key: string) => {
+	repository.get = async (key) => {
 		if (key === originKey) { entered(); await gate; }
 		return get(key);
 	};

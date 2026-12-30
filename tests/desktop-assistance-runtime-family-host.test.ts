@@ -38,8 +38,8 @@ test('routing is lazy, CPU-bound, and reuses only the selected family process', 
 test('missing and unsupported payload states remain typed and never spawn', async () => {
 	const { router, processes } = harness({
 		availability: async () => Object.freeze({
-			status: 'unavailable' as const,
-			reason: 'payload-not-packaged' as const,
+			status: 'unavailable',
+			reason: 'payload-not-packaged',
 			detail: 'The target package has not supplied its runtime files.',
 		}),
 	});

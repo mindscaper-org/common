@@ -10,8 +10,8 @@ import {
 } from '../src/common/editor/controller/effects/effect-selection-service.ts';
 
 const PROJECT_IDENTITY = Object.freeze({
-	schemaFamily: 'soundscaper' as const,
-	schemaVersion: 1 as const,
+	schemaFamily: 'soundscaper',
+	schemaVersion: 1,
 });
 
 function createHarness(options: Readonly<{

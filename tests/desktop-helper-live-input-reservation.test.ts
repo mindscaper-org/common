@@ -17,8 +17,8 @@ import {
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const reservation = Object.freeze({
-	dataPlaneVersion: 1 as const, transport: 'message-port' as const,
-	streamId: 'ab'.repeat(20), direction: 'host-to-helper' as const,
+	dataPlaneVersion: 1, transport: 'message-port',
+	streamId: 'ab'.repeat(20), direction: 'host-to-helper',
 	authentication: HELPER_DATA_PLANE_INPUT_AUTHENTICATION,
 	byteLength: 5, maximumChunkBytes: 3, maximumInFlightChunks: 1,
 });

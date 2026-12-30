@@ -52,7 +52,7 @@ test('a lift-delete through a warped clip gives both survivors their own exact m
 	const project = sampleProject();
 	const edited = applyEditorCommand(project, prepareRangeDeleteCommand(projectForCommandConsumers(project), {
 		startFrame: 1_020, endFrame: 1_040, trackIds: ['track'],
-	}, stableIds()) as AudioEditorCommand, { now: NOW });
+	}, stableIds()), { now: NOW });
 	const [left, right] = orderedClips(edited);
 
 	assert.deepEqual(bounds(left), { timelineStartFrame: 1_000, durationFrames: 20, sourceStartFrame: 100, sourceDurationFrames: 32 });
@@ -77,14 +77,14 @@ test('a ripple delete and a keep range narrow the map instead of carrying the wh
 	const project = sampleProject();
 	const rippled = applyEditorCommand(project, prepareRangeDeleteCommand(projectForCommandConsumers(project), {
 		startFrame: 1_020, endFrame: 1_040, trackIds: ['track'], rippleMode: 'track',
-	}, stableIds()) as AudioEditorCommand, { now: NOW });
+	}, stableIds()), { now: NOW });
 	const [rippledLeft, rippledRight] = orderedClips(rippled);
 	assert.equal(rippledRight.timelineStartFrame, 1_020);
 	assert.deepEqual([rippledLeft.sourceDurationFrames, rippledRight.sourceDurationFrames], [32, 136]);
 
 	const kept = applyEditorCommand(project, prepareKeepRangeCommand(projectForCommandConsumers(project), {
 		startFrame: 1_015, endFrame: 1_085, trackIds: ['track'],
-	}) as AudioEditorCommand, { now: NOW });
+	}), { now: NOW });
 	const [only] = orderedClips(kept);
 	assert.deepEqual(bounds(only), { timelineStartFrame: 1_015, durationFrames: 70, sourceStartFrame: 124, sourceDurationFrames: 140 });
 	assert.deepEqual(only.warpMap, canonical({
@@ -120,7 +120,7 @@ test('a musical warped clip survives a range delete in beat outer units', () => 
 	const project = musicalProject();
 	const edited = applyEditorCommand(project, prepareRangeDeleteCommand(projectForCommandConsumers(project), {
 		startFrame: 12_000, endFrame: 24_000, trackIds: ['track'],
-	}, stableIds()) as AudioEditorCommand, { now: NOW });
+	}, stableIds()), { now: NOW });
 	const [left, right] = orderedClips(edited);
 
 	assert.deepEqual(left.musicalDurationBeats, { num: 1, den: 2 });
@@ -274,7 +274,7 @@ test('a boundary no frame can serve is refused with the editable frame named', (
 	}, { now: NOW }), /whole source-sample boundary: timeline frame 1050 .*the nearest editable frame is 1049/u);
 	assert.throws(() => applyEditorCommand(project, prepareRangeDeleteCommand(projectForCommandConsumers(project), {
 		startFrame: 1_050, endFrame: 1_060, trackIds: ['track'],
-	}, stableIds()) as AudioEditorCommand, { now: NOW }), /the nearest editable frame is 1049/u);
+	}, stableIds()), { now: NOW }), /the nearest editable frame is 1049/u);
 });
 
 test('a clip whose map reaches no nearby boundary keeps the request and says so plainly', () => {
@@ -309,7 +309,7 @@ test('a long warp span refuses an unusable boundary by naming it, not the ration
 	}, { now: NOW }), /whole source-sample boundary: timeline frame 700001 resolves inside a source sample\.$/u);
 	assert.throws(() => applyEditorCommand(project, prepareRangeDeleteCommand(projectForCommandConsumers(project), {
 		startFrame: 700_001, endFrame: 800_003, trackIds: ['track'],
-	}, stableIds()) as AudioEditorCommand, { now: NOW }), /whole source-sample boundary/u);
+	}, stableIds()), { now: NOW }), /whole source-sample boundary/u);
 	// The boundaries the span does serve still cut, so the admission did not simply
 	// become stricter.
 	const edited = applyEditorCommand(project, {
@@ -328,7 +328,7 @@ test('a musical warped clip survives the beat position the projection writes for
 	// the clip's own persisted start made every warp edit throw a rational-domain
 	// error.
 	const project = oddTempoMusicalProject();
-	const clip = (project as AudioEditorProjectCurrent).clips[0];
+	const clip = project.clips[0];
 	assert.deepEqual(clip.musicalStartBeat, { num: 6_576_137, den: 2_880_000 });
 
 	const authority = createAudioWarpClipAuthority(

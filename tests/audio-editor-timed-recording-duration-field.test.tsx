@@ -19,7 +19,7 @@ test('Timed Recording Duration displays the subsecond interval entered as an end
 	const initial = createTimedRecordingDialogValue(start, start + 250);
 	const requests: unknown[] = [];
 	function Dialog() {
-		const [value, setValue] = useState({ ...initial, endMode: 'end' as const } as ReturnType<typeof createTimedRecordingDialogValue>);
+		const [value, setValue] = useState({ ...initial, endMode: 'end' } as ReturnType<typeof createTimedRecordingDialogValue>);
 		return <TimedRecordingDialogFields value={value} onValueChange={setValue}
 			onSubmit={() => { requests.push(timedRecordingDialogRange(value)); }} copy={ENGLISH_COPY} locale="en" />;
 	}

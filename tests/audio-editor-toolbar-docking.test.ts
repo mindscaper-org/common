@@ -12,7 +12,7 @@ const editorBounds = { left: 100, top: 80, right: 1_100, bottom: 780 };
 const toolbarBounds = { left: 100, top: 130, right: 700, bottom: 178 };
 
 function fixture(floatingBounds = toolbarBounds, initialState: ToolbarDockingState = { dock: 'top', x: 24, y: 104 }) {
-	let state: ToolbarDockingState = initialState;
+	let state = initialState;
 	const writes: string[] = [];
 	const previews: Array<{ x: number; y: number }> = [];
 	const listeners = new Map<string, (event: MouseEvent | KeyboardEvent) => void>();

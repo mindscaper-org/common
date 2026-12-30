@@ -117,7 +117,7 @@ function installPngCapture(context: import('node:test').TestContext) {
 	const restoreImageData = captureTestProperty(globalThis, 'ImageData');
 	const prototype = ReactTestElement.prototype;
 	const priorToBlob = Object.getOwnPropertyDescriptor(prototype, 'toBlob');
-	let pixels: Uint8ClampedArray<ArrayBuffer> = new Uint8ClampedArray();
+	let pixels = new Uint8ClampedArray();
 	Object.defineProperty(globalThis, 'ImageData', { configurable: true, value: class {
 		constructor(data: Uint8ClampedArray<ArrayBuffer>) { pixels = data; }
 	} });

@@ -45,7 +45,7 @@ for (const modifier of ['ctrlKey', 'altKey', 'metaKey', 'handled'] as const) tes
 		const first = dom.one('[data-first]');
 		const last = dom.one('[data-last]');
 		const menu = dom.one('[role="menu"]');
-		menu.querySelectorAll = (selector: string) => {
+		menu.querySelectorAll = (selector) => {
 			assert.equal(selector, ':scope > [role="menuitem"]:not([aria-disabled="true"]), :scope > [role="menuitemcheckbox"]:not([aria-disabled="true"])');
 			return [first, last];
 		};

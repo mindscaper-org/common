@@ -188,7 +188,7 @@ function sessionRecord() {
 						...(!!metadata && { metadata }),
 					});
 				},
-				async addAudio(chunk: unknown) { (record.audio as unknown[]).push(chunk); },
+				async addAudio(chunk: unknown) { record.audio.push(chunk); },
 				closeVideo() { record.closedVideo += 1; },
 				closeAudio() { record.closedAudio += 1; },
 				async finalize() { return Uint8Array.of(4, 5, 6).buffer; },

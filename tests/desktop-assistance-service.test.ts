@@ -309,7 +309,7 @@ test('runtime path resolution rehashes installed artifacts', { timeout: 20_000 }
 	const service = await serviceIn(t);
 	await service.install('silero-vad-v6');
 	const paths = await service.resolveModelPaths('silero-vad-v6');
-	await writeFile(paths.encoder as string, 'tampered weights');
+	await writeFile(paths.encoder, 'tampered weights');
 
 	await assert.rejects(
 		service.resolveModelPaths('silero-vad-v6'),

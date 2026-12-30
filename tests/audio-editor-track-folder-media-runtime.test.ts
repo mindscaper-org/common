@@ -66,8 +66,8 @@ test('transient V12 media projection flattens folder state without mutating loca
 	assert.equal(outside.mute, false);
 	assert.equal(outside.solo, false);
 	assert.deepEqual(project, before);
-	assert.strictEqual((projected.mixer as DataRecord).routes, project.mixer.routes);
-	assert.strictEqual((projected.mixer as DataRecord).routes, routeContainer(project));
+	assert.strictEqual(projected.mixer.routes, project.mixer.routes);
+	assert.strictEqual(projected.mixer.routes, routeContainer(project));
 	assert.equal(Object.isFrozen(projected), true);
 	assert.equal(Object.isFrozen(projected.tracks), true);
 	assert.equal(Object.isFrozen(selected), true);
@@ -289,7 +289,7 @@ function audioFolderProject(options: AudioFolderProjectOptions = {}) {
 		createAudioTrack({ id: 'nested-muted', name: 'Nested muted' }),
 		createAudioTrack({ id: 'outside', name: 'Outside' }),
 	];
-	const folders: TrackFolderV12Options[] = [
+	const folders = [
 		{ id: 'branch', name: 'Branch', ...options.branch },
 		{ id: 'muted', name: 'Muted', ...options.muted },
 		...(options.extraFolders ?? []),

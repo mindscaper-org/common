@@ -11,7 +11,7 @@ for (const assigned of [[2], [2, 3]]) test(`sound activation ignores unused hard
 		soundActivationSettings: { thresholdDb: -20, hysteresisDb: 0, holdFrames: 0 },
 	});
 	fixture.state.recordingRouting = { routes: Object.fromEntries(assigned.map((channelStart, index) => [
-		`track-${index + 1}`, { kind: 'device' as const, deviceId: 'mic', channelStart, channelCount: 1 },
+		`track-${index + 1}`, { kind: 'device', deviceId: 'mic', channelStart, channelCount: 1 },
 	])), offsets: {} };
 	await createRoutedRecordingCaptureService(fixture.runtime).capture({}, createScope(() => true));
 	const recorder = fixture.recorderOptionsList[0];

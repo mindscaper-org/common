@@ -49,16 +49,16 @@ export function captureSessionTransitionFixture(options: Readonly<{ onChange?: (
 			async seal(session) { events.push('seal'); await sealGate; events.push('seal:committed'); return session; },
 			async discard() { events.push('discard'); await discardGate; }, async findRecovery() { return null; },
 		},
-		captureOrigin: () => ({ projectFence: { schemaFamily: 'framescaper' as const, schemaVersion: 1 as const,
+		captureOrigin: () => ({ projectFence: { schemaFamily: 'framescaper', schemaVersion: 1,
 			projectId: 'capture-project', baseRevision: 0, baseSha256: 'ab'.repeat(32) },
-			origin: { sequenceId: 'main', playheadMicroseconds: 0, destination: 'both' as const } }),
+			origin: { sequenceId: 'main', playheadMicroseconds: 0, destination: 'both' } }),
 		createRecorder: request => {
 			const role = request.source.role;
 			if (role === 'camera') camera = request;
 			errors.set(role, request.onError);
 			if (recorderCreationFailure && role === 'camera') request.onError(recorderCreationFailure);
-			return { format: role === 'camera' ? { kind: 'encoded-media' as const, mimeType: 'video/webm' }
-				: { kind: 'raw-pcm' as const, sampleRate: 48000, channelCount: 1, chunkFrames: 480 },
+			return { format: role === 'camera' ? { kind: 'encoded-media', mimeType: 'video/webm' }
+				: { kind: 'raw-pcm', sampleRate: 48000, channelCount: 1, chunkFrames: 480 },
 				start() { events.push(`start:${role}`); },
 				pause() { events.push(`pause:${role}`); if (pauseRecorderFailure && role === 'camera') throw pauseRecorderFailure; return true; },
 				resume() { events.push(`resume:${role}`); return true; },

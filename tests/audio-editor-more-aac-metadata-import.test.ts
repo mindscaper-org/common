@@ -21,7 +21,7 @@ async function mux(metadata: Readonly<Record<string, string>> = {}, image?: Uint
 		const source = new EncodedAudioPacketSource('aac');
 		output.addAudioTrack(source);
 		const tags = browserAacMetadataTags(metadata);
-		output.setMetadataTags({ ...tags, ...(!!image && { images: [{ data: image, mimeType: 'image/png', kind: 'coverFront' as const }] }),
+		output.setMetadataTags({ ...tags, ...(!!image && { images: [{ data: image, mimeType: 'image/png', kind: 'coverFront' }] }),
 			raw: { ...tags.raw, scaf: aacSourceMetadata(48_000, 2, 1030) } });
 		await output.start();
 		for (let index = 0; index < 3; index++) await source.add(new EncodedPacket(packet.data, 'key', index * 1024 / 48_000, 1024 / 48_000), index === 0 ? { decoderConfig: config } : undefined);

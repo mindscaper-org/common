@@ -97,15 +97,15 @@ function sequenceExecutionFixture() {
 		jobId: '34'.repeat(20),
 		envelope,
 		backendPlan: Object.freeze({
-			platform: 'linux' as const, operation: 'encode' as const,
+			platform: 'linux', operation: 'encode',
 			attempts: Object.freeze([NATIVE_MEDIA_CPU_BACKEND]),
-			fallback: NATIVE_MEDIA_WEB_BACKEND, reason: 'cpu-only' as const,
+			fallback: NATIVE_MEDIA_WEB_BACKEND, reason: 'cpu-only',
 		}),
 		rootGrantId: 'cd'.repeat(16),
 		relativeDestination: 'renders/v14-sequence.mov',
 		receipt: Object.freeze({
 			planFingerprint: envelope.fingerprint, byteLength: 128,
-			sha256: 'ef'.repeat(32), publication: 'verified-temporary' as const,
+			sha256: 'ef'.repeat(32), publication: 'verified-temporary',
 		}),
 	});
 }
@@ -123,9 +123,9 @@ function executionFixture() {
 		jobId: '12'.repeat(20),
 		envelope,
 		backendPlan: Object.freeze({
-			platform: 'linux' as const, operation: 'encode' as const,
+			platform: 'linux', operation: 'encode',
 			attempts: Object.freeze([NATIVE_MEDIA_CPU_BACKEND]),
-			fallback: NATIVE_MEDIA_WEB_BACKEND, reason: 'cpu-only' as const,
+			fallback: NATIVE_MEDIA_WEB_BACKEND, reason: 'cpu-only',
 		}),
 		sources: Object.freeze(plan.sources.map((source) => Object.freeze({
 			sourceId: source.sourceId, grantId: 'ab'.repeat(16),
@@ -135,7 +135,7 @@ function executionFixture() {
 		relativeDestination: 'renders/v14.mov',
 		receipt: Object.freeze({
 			planFingerprint: envelope.fingerprint, byteLength: 128,
-			sha256: 'ef'.repeat(32), publication: 'verified-temporary' as const,
+			sha256: 'ef'.repeat(32), publication: 'verified-temporary',
 		}),
 	});
 }

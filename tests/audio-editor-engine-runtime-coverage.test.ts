@@ -231,8 +231,8 @@ test('offline time-stretched chunks use one phase-continuous resample', async ()
 		push(channels: Float32Array[]): Float32Array[];
 		finish(frames: number): Float32Array[];
 	};
-	const first = resampler.push([input])[0] as Float32Array;
-	const tail = resampler.finish(7)[0] as Float32Array;
+	const first = resampler.push([input])[0];
+	const tail = resampler.finish(7)[0];
 	assert.deepEqual([...context.buffers[0].getChannelData(0)], [...first, ...tail]);
 });
 
@@ -334,7 +334,7 @@ class TestAudioBuffer {
 	}
 
 	getChannelData(channel: number): Float32Array {
-		return this.channels[channel] as Float32Array;
+		return this.channels[channel];
 	}
 }
 

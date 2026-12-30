@@ -25,7 +25,7 @@ test('the main operation route gives Sherpa exact model, input and output custod
 		additionalRuntime: { run: async () => { throw new Error('Generic ONNX must not run'); } },
 		models: { status: async () => ({ runtimeAvailable: true, runtimeReason: null,
 			models: [{ modelId: 'gtcrn', version: '1.0.0', task: 'speech-enhancement',
-				availability: 'installed' as const, downloadBytes: 1, installedBytes: 1, attributionRequired: true }] }),
+				availability: 'installed', downloadBytes: 1, installedBytes: 1, attributionRequired: true }] }),
 			listInstalled: async () => [{ modelId: 'gtcrn', version: '1.0.0', totalBytes: 1,
 				artifacts: [{ fileName: 'gtcrn_simple.onnx', byteLength: 1, sha256: pin.sha256 }] }],
 			resolveModelPaths: async () => ({ gtcrn_simple: '/models/verified-gtcrn' }) },

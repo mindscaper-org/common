@@ -112,7 +112,7 @@ function createFixture(options: { readonly timelineDurationFrames?: number;
 		engine: {
 			getPositionFrames: () => 20,
 			getState: () => ({ state: transportState }),
-			seek: (frame: number) => { seeks.push(frame); },
+			seek: (frame) => { seeks.push(frame); },
 		},
 		findClip: (value, clipId) => value.clips.find((clip) => clip.id === clipId) || null,
 		findClipTrack: (value, clipId) => value.tracks.find((track) => track.clipIds?.includes(clipId)) || null,

@@ -15,7 +15,7 @@ function measureSnapshots(run: () => void) {
 		const key = stack.includes('relatedMemberships') ? 'relationships'
 			: stack.includes('trackLocations') ? 'locations'
 				: method === 'find' && stack.includes('protectedTrackSnapshot') ? 'tracks' : null;
-		return Reflect.apply(original, this, [key ? (value: unknown, index: number, values: unknown[]) => {
+		return Reflect.apply(original, this, [key ? (value: unknown, index, values: unknown[]) => {
 			visits[key]++; return predicate.call(receiver, value, index, values);
 		} : predicate, receiver]) as unknown;
 	}

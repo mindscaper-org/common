@@ -178,7 +178,7 @@ test('project deletion failures still retire the torn-down session without a zom
 		const failure = Object.assign(new Error(committed ? 'committed cleanup failed' : 'catalog CAS failed'), {
 			committed,
 		});
-		fixture.runtime.store.deleteProject = async (projectId: string) => {
+		fixture.runtime.store.deleteProject = async (projectId) => {
 			fixture.calls.push(`delete:${projectId}`);
 			throw failure;
 		};

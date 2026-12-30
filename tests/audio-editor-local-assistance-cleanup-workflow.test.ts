@@ -9,7 +9,7 @@ import {
 
 const MODEL_SHA256 = '12'.repeat(32);
 const FENCE = Object.freeze({
-	schemaFamily: 'soundscaper' as const, schemaVersion: 1 as const,
+	schemaFamily: 'soundscaper', schemaVersion: 1,
 	projectId: 'project-1', revision: 4,
 	sequenceId: 'main-sequence', occurrenceIds: Object.freeze(['voice-clip']),
 	sourceId: 'voice-source', sourceSha256: 'ab'.repeat(32),
@@ -25,7 +25,7 @@ function request() {
 			artifactSha256s: Object.freeze([MODEL_SHA256]),
 		})]),
 		review: Object.freeze({
-			kind: 'transcript' as const, language: 'en',
+			kind: 'transcript', language: 'en',
 			segments: Object.freeze([Object.freeze({
 				startSeconds: 0, endSeconds: 2, text: 'um hello hello', speaker: null,
 				words: Object.freeze([
@@ -43,7 +43,7 @@ test('result acceptance exposes explicit deterministic cleanup decisions without
 	let commits = 0;
 	const authority = Object.freeze({
 		project: Object.freeze({
-			id: 'project-1', schemaFamily: 'soundscaper' as const, schemaVersion: 1 as const,
+			id: 'project-1', schemaFamily: 'soundscaper', schemaVersion: 1,
 			revision: 4, sampleRate: 48_000,
 			tracks: Object.freeze([Object.freeze({
 				id: 'voice-track', type: 'audio', clipIds: Object.freeze(['voice-clip']),

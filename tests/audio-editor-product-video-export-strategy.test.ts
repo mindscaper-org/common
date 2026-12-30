@@ -272,7 +272,7 @@ function createFixture(options: FixtureOptions) {
 			if (options.encodeFailure) throw options.encodeFailure;
 			return Object.freeze({
 				bytes: Uint8Array.of(1, 2, 3, 4), byteLength: 4,
-				extension: '.mp4' as const, mimeType: 'video/mp4' as const,
+				extension: '.mp4', mimeType: 'video/mp4',
 			});
 		},
 		async encodeToSink<Output>(
@@ -328,9 +328,9 @@ function createFixture(options: FixtureOptions) {
 			prepareSave() {
 				events.push('prepare');
 				if (options.cancelPreparation) return Object.freeze({ mode: 'cancelled', cancelled: true });
-				if (options.mode === 'blob') return Object.freeze({ mode: 'blob' as const });
+				if (options.mode === 'blob') return Object.freeze({ mode: 'blob' });
 				return Object.freeze({
-					mode: 'stream' as const,
+					mode: 'stream',
 					async createWritable(exactByteLength: number, sizeMode: string) {
 						events.push(`open:${exactByteLength}:${sizeMode}`);
 						return new WritableStream<Uint8Array>({

@@ -52,8 +52,8 @@ const SHA_B = 'b'.repeat(64);
 const PROFILE = FRAMESCAPER_NATIVE_MEDIA_PROJECT_RUNTIME_PROFILE;
 const PROJECT = createFramescaperProjectNativeMedia(PROFILE, framescaperV20Options());
 const DELIVERY = Object.freeze({
-	kind: 'image-sequence' as const, format: 'png' as const,
-	frameRate: Object.freeze({ num: 10, den: 1 }), preserveAlpha: true as const,
+	kind: 'image-sequence', format: 'png',
+	frameRate: Object.freeze({ num: 10, den: 1 }), preserveAlpha: true,
 });
 const PLAN = createFramescaperProjectUnifiedExactRenderPlanNativeMedia(
 	PROFILE, PROJECT, createFramescaperNativeRenderPlanAuthorityNativeMedia(PROJECT, DELIVERY), DELIVERY,

@@ -60,7 +60,7 @@ export async function midiEffectsFixture(t: TestContext, blockSourceRegistration
 			assert.ok(isFiniteNumber(sampleRate));
 			const track = project.tracks?.find(track => track.type === 'audio' && (carrier === 'channels' || Array.isArray(track.clipIds) && track.clipIds.length > 0)); assert.ok(track);
 			if (!Array.isArray(track.clipIds) || typeof track.clipIds[0] !== 'string') throw new Error('The fixture requires its selected strip clip.');
-			const selectedId: string = track.clipIds[0];
+			const selectedId = track.clipIds[0];
 			const clip = project.clips?.find(clip => clip.id === selectedId); assert.ok(clip);
 			if (typeof clip.sourceId !== 'string') throw new Error('The fixture requires its canonical audio source.');
 			renderedSourceIds.push(clip.sourceId);

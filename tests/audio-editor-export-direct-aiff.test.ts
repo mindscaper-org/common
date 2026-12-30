@@ -228,7 +228,7 @@ test('direct AIFF admission is exact and opens the canonical PCM mix target', as
 		prepareSave(request) {
 			requests.push(request);
 			return Object.freeze({
-				mode: 'stream' as const,
+				mode: 'stream',
 				async createWritable(byteLength: number, sizeMode: 'exact') {
 					admissions.push([byteLength, sizeMode]);
 					return new WritableStream<Uint8Array>();

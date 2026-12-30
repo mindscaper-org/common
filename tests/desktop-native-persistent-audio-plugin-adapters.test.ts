@@ -164,7 +164,7 @@ test('main audio adapter transfers the peer directly after exact helper configur
 		broker: {
 			acceptHelperPort: (offer, ports) => {
 				deliveries.push([offer, ports])
-				return Object.freeze({ status: 'delivered' as const })
+				return Object.freeze({ status: 'delivered' })
 			},
 		},
 		createChannel: () => { const value = channel(); links.push(value); return value },
@@ -207,7 +207,7 @@ test('a helper job that settles mid-session notifies the broker of helper exit',
 	const runtime = createNativeAudioHelperRuntime({
 		supervisor: supervisor as never,
 		broker: {
-			acceptHelperPort: () => Object.freeze({ status: 'delivered' as const }),
+			acceptHelperPort: () => Object.freeze({ status: 'delivered' }),
 			notifyHelperExit: () => { helperExits += 1 },
 		},
 		createChannel: channel,
@@ -237,7 +237,7 @@ test('main audio adapter aborts and quiesces a helper that is still configuring'
 				reject(new Error('cancelled'))
 			}, { once: true })
 		}) } as never,
-		broker: { acceptHelperPort: () => Object.freeze({ status: 'refused' as const }) },
+		broker: { acceptHelperPort: () => Object.freeze({ status: 'refused' }) },
 		createChannel: () => { const value = channel(); links.push(value); return value },
 		mintStreamId: () => 'd'.repeat(40),
 		configureTimeoutMs: 10_000,
@@ -269,9 +269,9 @@ const PLUGIN_RESOURCE_POLICY = Object.freeze({
 	maximumInputBytes: 16 * 1_024 * 1_024,
 	maximumJobDurationMs: 60_000,
 	maximumRssBytes: 512 * 1_024 * 1_024,
-	allowNetwork: false as const,
-	allowChildProcesses: false as const,
-	allowOutputFiles: false as const,
+	allowNetwork: false,
+	allowChildProcesses: false,
+	allowOutputFiles: false,
 })
 
 test('persistent plug-in runner processes, saves, restores and closes over its bound port', async () => {

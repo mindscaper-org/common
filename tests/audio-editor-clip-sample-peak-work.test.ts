@@ -22,7 +22,7 @@ test('actual Normalize Peak emits the exact gain without instantiating the K-wei
 	const channels = [new Float32Array(frames).fill(0.25), new Float32Array(frames).fill(-0.75)];
 	const commits: AudioEditorCommand[] = [];
 	const service = createClipPropertyService({ lifetime, copy: ENGLISH_COPY,
-		sourceBuffers: new Map([['source', { sampleRate: 48_000, length: frames, numberOfChannels: 2, getChannelData: (channel: number) => channels[channel] }]]),
+		sourceBuffers: new Map([['source', { sampleRate: 48_000, length: frames, numberOfChannels: 2, getChannelData: (channel) => channels[channel] }]]),
 		getProject: () => view as ClipTransformProject, getSelectedClipId: () => 'clip', editingBlocked: () => false,
 		captureProject: () => generation.capture(project.id), assertProject: token => generation.assertCurrent(token), createId: prefix => prefix,
 		commit: command => { commits.push(command); }, analyzeChannels: (pcm, rate, signal, peakOnly) => analyzeClipNormalizationChannels(pcm, rate, ENGLISH_COPY, signal, peakOnly) });

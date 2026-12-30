@@ -81,7 +81,7 @@ test('the persisted service sets and clears exact maps with deterministic undo, 
 	service.clearWarpMap(service.prepareClipEdit('clip'));
 	assert.equal(clipOf(history.present).warpMap, null);
 	assert.equal(commands[1]?.type, 'audio-warp/clear');
-	const cloned = cloneCurrentAudioEditorProject(history.present as AudioEditorProjectCurrent);
+	const cloned = cloneCurrentAudioEditorProject(history.present);
 	assert.deepEqual(loadCurrentAudioEditorProject(JSON.parse(JSON.stringify(cloned)) as unknown), {
 		project: cloned, readOnly: false, reason: null,
 	});
@@ -244,7 +244,7 @@ test('split gives both children exact independently valid warp maps and is one-s
 	}));
 	assert.deepEqual(trackOf(history.present).clipIds, ['clip', 'right']);
 	history = undoEditorCommand(history, { now: NOW });
-	assert.deepEqual((history.present as AudioEditorProjectCurrent).clips, original.clips);
+	assert.deepEqual(history.present.clips, original.clips);
 	history = redoEditorCommand(history, { now: NOW });
 	assert.deepEqual(trackOf(history.present).clipIds, ['clip', 'right']);
 });

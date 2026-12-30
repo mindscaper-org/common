@@ -15,7 +15,7 @@ function folderFixture(count: number, shared = false) {
 	const trackFolders = tracks.map((_, i) => ({ id: `f${i}` }));
 	const groups = trackFolders.map(({ id }) => strip(id, id));
 	const trackNodes = [...trackFolders.map(({ id }, i) => ({ kind: 'folder', id, parentFolderId: shared && i ? `f${i - 1}` : null })), ...tracks.map(({ id }, i) => ({ kind: 'track', id, parentFolderId: shared ? `f${count - 1}` : `f${i}` }))];
-	const edges: MixerEdgeV21[] = [...tracks.map(({ id }, i) => edge(`assignment:track:${id}:mixer-node:f${shared ? count - 1 : i}`, { kind: 'track', id }, { kind: 'mixer-node', id: `f${shared ? count - 1 : i}` })), ...trackFolders.map(({ id }, i) => edge(`assignment:mixer-node:${id}:${shared && i ? `mixer-node:f${i - 1}` : 'master'}`, { kind: 'mixer-node', id }, shared && i ? { kind: 'mixer-node', id: `f${i - 1}` } : { kind: 'master' }))];
+	const edges = [...tracks.map(({ id }, i) => edge(`assignment:track:${id}:mixer-node:f${shared ? count - 1 : i}`, { kind: 'track', id }, { kind: 'mixer-node', id: `f${shared ? count - 1 : i}` })), ...trackFolders.map(({ id }, i) => edge(`assignment:mixer-node:${id}:${shared && i ? `mixer-node:f${i - 1}` : 'master'}`, { kind: 'mixer-node', id }, shared && i ? { kind: 'mixer-node', id: `f${i - 1}` } : { kind: 'master' }))];
 	const graph: MixerGraphV21 = { ...createDefaultMixerGraphV21([]), groups, edges };
 	return { project: { tracks, trackFolders, sequences: [{ trackNodes }], mixer: graph }, graph };
 }

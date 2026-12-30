@@ -388,7 +388,7 @@ function queueRecord(
 			? 'renders/live-png' : 'renders/live.mov',
 		reservations: { cpuCores: 2, processTreeRssBytes: 1024 ** 3,
 			scratchBytes: 32 * 1024 ** 3, minimumFreeBytes: 0, hardwareBackend: null },
-		...(taskKind === 'image-sequence-export' && { recoveryClass: 'verified-frame-checkpoint' as const }),
+		...(taskKind === 'image-sequence-export' && { recoveryClass: 'verified-frame-checkpoint' }),
 		position: 0, createdAtMs: 1,
 	});
 }

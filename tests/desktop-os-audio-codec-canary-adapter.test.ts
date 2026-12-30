@@ -23,25 +23,25 @@ const digest = (value: string): string => fixtureSha256(value);
 
 const capability = Object.freeze({
 	id: 'windows-media-foundation-decode-mp3-mp3-default-f32-48000hz-2ch',
-	direction: 'decode' as const, mediaKind: 'audio' as const,
+	direction: 'decode', mediaKind: 'audio',
 	container: 'mp3', codec: 'mp3', profile: null, sampleFormat: 'f32',
 	pixelFormat: null, sampleRate: 48_000, channelCount: 2, width: null, height: null,
 });
 const aacCapability = Object.freeze({
 	id: 'windows-media-foundation-decode-m4a-aac-lc-f32p-48000hz-2ch',
-	direction: 'decode' as const, mediaKind: 'audio' as const,
+	direction: 'decode', mediaKind: 'audio',
 	container: 'm4a', codec: 'aac', profile: 'lc', sampleFormat: 'f32p',
 	pixelFormat: null, sampleRate: 48_000, channelCount: 2, width: null, height: null,
 });
 const aacEncodeCapability = Object.freeze({
 	id: 'windows-media-foundation-encode-m4a-aac-lc-f32p-48000hz-2ch',
-	direction: 'encode' as const, mediaKind: 'audio' as const,
+	direction: 'encode', mediaKind: 'audio',
 	container: 'm4a', codec: 'aac', profile: 'lc', sampleFormat: 'f32p',
 	pixelFormat: null, sampleRate: 48_000, channelCount: 2, width: null, height: null,
 });
 const mp3EncodeCapability = Object.freeze({
 	id: 'windows-media-foundation-encode-mp3-mp3-default-f32p-48000hz-2ch',
-	direction: 'encode' as const, mediaKind: 'audio' as const,
+	direction: 'encode', mediaKind: 'audio',
 	container: 'mp3', codec: 'mp3', profile: null, sampleFormat: 'f32p',
 	pixelFormat: null, sampleRate: 48_000, channelCount: 2, width: null, height: null,
 });

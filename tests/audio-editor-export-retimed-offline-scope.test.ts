@@ -44,7 +44,7 @@ async function openExportFixture(context: TestContext, options: Readonly<{
 							const silent = { ...settings, sinkId: { type: 'none' } };
 							super(silent);
 							const addModule = this.audioWorklet.addModule.bind(this.audioWorklet);
-							this.audioWorklet.addModule = (url: string | URL, options) => addModule(
+							this.audioWorklet.addModule = (url, options) => addModule(
 								url instanceof URL && url.protocol === 'file:' ? fileURLToPath(url) : String(url), options);
 						}
 					}

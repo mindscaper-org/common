@@ -118,7 +118,7 @@ export function createHarness(initialProject: ProjectBinProject, options: Harnes
 		normalizeTimelineStartFrame: (value) => Math.max(0, Math.round(Number(value))),
 		getVisualData: () => options.visualMediaUrl == null ? null : { mediaUrl: options.visualMediaUrl },
 		activateStoredSource: async () => null, invalidateSourceRuntime: async () => undefined, activateVideoSource: async () => null,
-		digestMediaContent: async (blob) => `digest:${await (blob as Blob).text()}`,
+		digestMediaContent: async (blob) => `digest:${await blob.text()}`,
 		admitChangedContentAudioCandidate: async () => undefined,
 		admitChangedContentVideoCandidate: async () => undefined,
 		deleteVideoDerivative: async () => undefined,

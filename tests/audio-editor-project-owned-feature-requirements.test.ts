@@ -22,7 +22,7 @@ import {
 } from '../src/common/editor/project-media-factory.ts';
 import { createVideoEffect } from '../src/common/editor/video-effects.js';
 
-const EMPTY_MANIFEST = Object.freeze({ schemaVersion: 2 as const, requirements: Object.freeze([]) });
+const EMPTY_MANIFEST = Object.freeze({ schemaVersion: 2, requirements: Object.freeze([]) });
 
 interface MutableRackProject {
 	readonly tracks: Array<{ effects: unknown[] }>;

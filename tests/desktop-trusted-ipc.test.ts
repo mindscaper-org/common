@@ -13,11 +13,11 @@ test('desktop IPC admits only the current application main frame and validates i
 	let current: { webContents: typeof sender } | null = { webContents: sender };
 	const ipc = createTrustedDesktopIpc({
 		ipcMain: {
-			handle: (channel: string, listener: (event: unknown, ...args: unknown[]) => unknown) => handlers.set(channel, listener),
-			on: (channel: string, listener: (event: unknown, ...args: unknown[]) => unknown) => handlers.set(channel, listener),
+			handle: (channel, listener) => handlers.set(channel, listener),
+			on: (channel, listener) => handlers.set(channel, listener),
 		},
 		windowFor: () => current,
-		assertDocumentUrl: (url: string) => { assert.equal(url, 'scape://app/'); },
+		assertDocumentUrl: (url) => { assert.equal(url, 'scape://app/'); },
 	});
 	const calls: unknown[] = [];
 	ipc.handle('request', (_event: unknown, value: unknown) => { calls.push(value); return value; });

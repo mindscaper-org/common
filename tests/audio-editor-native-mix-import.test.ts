@@ -33,7 +33,7 @@ test('SoundCraft imports gain/pan/mute/send curves, clip envelopes, buses and op
 	const { project } = read('Mix.scraft', JSON.stringify(session));
 	assert.equal(project.mixer.groups[0]?.name, 'Reverb');
 	assert.equal(project.mixer.edges.filter(edge => edge.kind === 'send').length, 1);
-	assert.equal((project.automationLanes as readonly AutomationLaneV21[]).length, 4);
+	assert.equal(project.automationLanes.length, 4);
 	assert.ok(Math.abs(evaluateAutomationLaneAtFrameV21(project.automationLanes[0], 24000, { sampleRate: 48000 }) - 10 ** (-10 / 20)) < 2e-5);
 	assert.equal((project.tracks[0] as AudioTrackLeaf).effects[0]?.type, 'missing');
 	assert.match(JSON.stringify((project.tracks[0] as AudioTrackLeaf).effects[0]), /AQID/u);
@@ -49,7 +49,7 @@ test('Ardour imports track gain/pan/mute automation, region envelopes, bus routi
 		.replace('muted="0"/>', 'muted="0"><Envelope><AutomationList interpolation-style="Linear"><events>0 .1\n24000 1</events></AutomationList></Envelope></Region>');
 	const { project } = read('Mix.ardour', xml);
 	assert.equal(project.mixer.groups[0]?.name, 'Bus');
-	assert.equal((project.automationLanes as readonly AutomationLaneV21[]).length, 1);
+	assert.equal(project.automationLanes.length, 1);
 	assert.equal(evaluateAutomationLaneAtFrameV21(project.automationLanes[0], 24000, { sampleRate: 48000 }), .5);
 	assert.equal((project.tracks[0] as AudioTrackLeaf).effects[0]?.type, 'missing');
 	assert.equal((project.clips[0] as AudioClipLeaf).envelope[0]?.value, .1);

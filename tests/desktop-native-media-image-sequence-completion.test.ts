@@ -9,8 +9,8 @@ import { nativeMediaReservedOutputCompletion } from '../desktop/native-media-hel
 
 test('image-sequence decode exposes only the reserved output completion identity', () => {
 	const reservation = Object.freeze({
-		dataPlaneVersion: 1 as const, transport: 'message-port' as const,
-		streamId: '56'.repeat(20), direction: 'helper-to-host' as const,
+		dataPlaneVersion: 1, transport: 'message-port',
+		streamId: '56'.repeat(20), direction: 'helper-to-host',
 		exactByteLength: 14, maximumByteLength: 14,
 		maximumChunkBytes: 7, maximumInFlightChunks: 2,
 	});

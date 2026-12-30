@@ -72,7 +72,7 @@ test('incremental PCM import stores the canonical AIFF MIME type for a platform-
 		activateStoredSource: async () => undefined,
 		commit: () => undefined,
 		copy: { track: 'Track' },
-		createStableId: (prefix: string) => `${prefix}-1`,
+		createStableId: (prefix) => `${prefix}-1`,
 		getProject: () => ({ tracks: [] }),
 		importResultWithWarnings: (result: unknown) => result,
 		preflightStorage: async () => undefined,
@@ -101,7 +101,7 @@ test('incremental PCM import stores the canonical AIFF MIME type for a platform-
 			onChunk(channels: Float32Array[]): Promise<void>;
 		}) => options.onChunk([Float32Array.of(0.25, -0.25)]),
 		streamWavBlobPcm: async () => { throw new Error('An AIFF container must not stream on the WAV reader.'); },
-		stripExtension: (name: string) => name.replace(/\.[^.]+$/u, ''),
+		stripExtension: (name) => name.replace(/\.[^.]+$/u, ''),
 		warnEnvelope: () => undefined,
 	});
 
@@ -126,10 +126,10 @@ test('linked AIFF admission binds the canonical identity for a platform-typed fi
 			captureProject: () => 'project-generation-1',
 			commit: () => undefined,
 			copy: { track: 'Track' },
-			createStableId: (prefix: string) => `${prefix}-1`,
+			createStableId: (prefix) => `${prefix}-1`,
 			getProject: () => ({ id: 'project-1', tracks: [], sources: [] }),
 			importResultWithWarnings: (result: unknown) => result,
-			peakCacheKey: (sourceId: string) => `peaks:${sourceId}`,
+			peakCacheKey: (sourceId) => `peaks:${sourceId}`,
 			prepareImportedMediaCommand: () => ({
 				command: {},
 				selection: {},
@@ -148,7 +148,7 @@ test('linked AIFF admission binds the canonical identity for a platform-typed fi
 				async releaseLinkedOriginalLocator() { return true; },
 				async unlinkLinkedAudioOriginal() { return true; },
 			},
-			stripExtension: (name: string) => name.replace(/\.[^.]+$/u, ''),
+			stripExtension: (name) => name.replace(/\.[^.]+$/u, ''),
 			warnEnvelope: () => undefined,
 		}),
 		inspectWavBlobPcm: async () => { throw new Error('A maintained AIFF must not reach the WAV reader.'); },

@@ -62,18 +62,18 @@ async function scratch(context: TestContext): Promise<string> {
 }
 
 const request = Object.freeze({
-	operation: 'audio-decode' as const,
-	format: 'mp3' as const,
+	operation: 'audio-decode',
+	format: 'mp3',
 	input: Uint8Array.of(1, 2, 3, 4),
 	sampleRate: null,
 	channelCount: null,
-	settings: Object.freeze({ sampleFormat: 'f32le' as const }),
+	settings: Object.freeze({ sampleFormat: 'f32le' }),
 	maximumOutputBytes: 1_024,
 	requestId: 'decode-one',
 });
 
 const descriptor = Object.freeze({
-	target: 'mac-arm64' as const,
+	target: 'mac-arm64',
 	path: '/authenticated/soundscaper_professional.node',
 	sha256: 'a'.repeat(64),
 });
@@ -129,7 +129,7 @@ test('runner queues MP3 jobs, supervises each helper, and returns authoritative 
 test('runner stages AAC M4A through the same supervised one-shot protocol', async (context) => {
 	const scratchRoot = await scratch(context);
 	const output = new Uint8Array(Float32Array.of(0.25, -0.25).buffer);
-	const aacRequest = Object.freeze({ ...request, format: 'aac-m4a' as const, requestId: 'decode-aac' });
+	const aacRequest = Object.freeze({ ...request, format: 'aac-m4a', requestId: 'decode-aac' });
 	const runner = createOperatingSystemAudioCodecOperationRunner({
 		scratchRoot, verifyAddon: async () => descriptor,
 		spawn: () => {
@@ -168,7 +168,7 @@ test('runner stages exact float PCM and authenticates AAC-LC M4A encode output',
 	const output = aacLcM4a48_000Fixture();
 	const input = new Uint8Array(Float32Array.of(0.25, -0.25, 0.5, -0.5).buffer);
 	const encodeRequest = Object.freeze({
-		operation: 'audio-encode' as const, format: 'aac-m4a' as const, input,
+		operation: 'audio-encode', format: 'aac-m4a', input,
 		sampleRate: 48_000, channelCount: 2,
 		settings: Object.freeze({ bitrateKbps: 160 }),
 		maximumOutputBytes: 4_096, requestId: 'encode-aac',
@@ -217,12 +217,12 @@ test('runner authenticates exact Windows MP3 encode and refuses macOS before spa
 	const output = mp3Mpeg1Fixture(1, 11);
 	const input = new Uint8Array(Float32Array.of(0.25, -0.25, 0.5, -0.5).buffer);
 	const encodeRequest = Object.freeze({
-		operation: 'audio-encode' as const, format: 'mp3' as const, input,
+		operation: 'audio-encode', format: 'mp3', input,
 		sampleRate: 48_000, channelCount: 2, settings: Object.freeze({ bitrateKbps: 192 }),
 		maximumOutputBytes: 4_096, requestId: 'encode-mp3',
 	});
 	let spawns = 0;
-	const windowsDescriptor = Object.freeze({ ...descriptor, target: 'win-x64' as const });
+	const windowsDescriptor = Object.freeze({ ...descriptor, target: 'win-x64' });
 	const runner = createOperatingSystemAudioCodecOperationRunner({
 		scratchRoot, verifyAddon: async () => windowsDescriptor,
 		spawn: () => {

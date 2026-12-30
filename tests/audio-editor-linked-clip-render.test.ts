@@ -79,7 +79,7 @@ function createFixture(fail = false, warped = false) {
 				if (fail) throw new DOMException('Cancelled', 'AbortError');
 				return { channels: [new Float32Array(240)] };
 			},
-			play: async () => {}, pause() {}, stop() {}, seek: (frame: number) => frame, setLoop() {}, setPlayRange() {},
+			play: async () => {}, pause() {}, stop() {}, seek: (frame) => frame, setLoop() {}, setPlayRange() {},
 			subscribePosition: () => () => {}, dispose() { disposed += 1; },
 		}),
 	};

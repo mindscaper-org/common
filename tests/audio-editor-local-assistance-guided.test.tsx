@@ -544,20 +544,20 @@ function workflowBridge(options: Readonly<{
 		}),
 		createJob: async () => {
 			createCalls += 1;
-			return Object.freeze({ contractVersion: 1 as const, jobId: WORKFLOW_JOB_ID });
+			return Object.freeze({ contractVersion: 1, jobId: WORKFLOW_JOB_ID });
 		},
 		run: async (request: Parameters<LocalAssistanceWorkflowBridge['run']>[0]) => {
 			requests.push(request);
-			if (options.completedBody) return Object.freeze({ contractVersion: 1 as const,
-				jobId: request.jobId, workflowId: request.workflowId, outcome: 'completed' as const,
-				result: Object.freeze({ contractVersion: 1 as const, jobId: request.jobId,
+			if (options.completedBody) return Object.freeze({ contractVersion: 1,
+				jobId: request.jobId, workflowId: request.workflowId, outcome: 'completed',
+				result: Object.freeze({ contractVersion: 1, jobId: request.jobId,
 					workflowId: request.workflowId, stageIds: request.stageIds, outputs: request.outputs }) });
-			return Object.freeze({ contractVersion: 1 as const, jobId: request.jobId,
-				workflowId: request.workflowId, outcome: 'unavailable' as const,
-				reason: 'workflow-runner-unavailable' as const });
+			return Object.freeze({ contractVersion: 1, jobId: request.jobId,
+				workflowId: request.workflowId, outcome: 'unavailable',
+				reason: 'workflow-runner-unavailable' });
 		},
 		cancel: async (jobId: string) => Object.freeze({
-			contractVersion: 1 as const, jobId, outcome: 'cancelled' as const,
+			contractVersion: 1, jobId, outcome: 'cancelled',
 		}),
 		readOutput: async () => {
 			if (!options.completedBody) throw new Error('No completed output fixture.');

@@ -142,8 +142,8 @@ test('a rejected publication admission leaves no save effects and the queued suc
 	assert.equal(storageRefreshes, 0);
 	assert.deepEqual(publications, ['dirty']);
 	assert.deepEqual(errors, [denied]);
-	assert.equal(service.pendingSnapshots.has(snapshots[0] as TestProject), false);
-	assert.equal(service.pendingSnapshots.has(snapshots[1] as TestProject), true);
+	assert.equal(service.pendingSnapshots.has(snapshots[0]), false);
+	assert.equal(service.pendingSnapshots.has(snapshots[1]), true);
 
 	admissions[1]?.gate.resolve();
 	await second;

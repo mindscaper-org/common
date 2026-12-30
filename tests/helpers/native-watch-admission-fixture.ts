@@ -6,7 +6,7 @@ import {
 
 export function nativeServicesSnapshot(enabled = true) {
 	return Object.freeze({
-		snapshotVersion: 1 as const,
+		snapshotVersion: 1,
 		runtimeAvailable: true,
 		nativeMediaEnabled: enabled,
 		queue: Object.freeze([]),

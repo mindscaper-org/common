@@ -45,7 +45,7 @@ test('Audacity cursor actions keep stopped stepping distinct from timed playback
 	const seeks: number[] = [];
 	const selections: [number, number][] = [];
 	const runtime = createAudacityCursorActionRuntime({
-		actions: { transport: { seek: (frame: number) => seeks.push(frame) } },
+		actions: { transport: { seek: (frame) => seeks.push(frame) } },
 		getTelemetrySnapshot: () => state,
 	}, () => ({ sampleRate: 48_000 }), (startFrame, endFrame) => {
 		selections.push([startFrame, endFrame]);

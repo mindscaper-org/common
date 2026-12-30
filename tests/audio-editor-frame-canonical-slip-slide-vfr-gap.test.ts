@@ -85,7 +85,7 @@ test('VFR slip clamp crosses a collapsed sparse gap to the nearest reappearing l
 	], [3, 1]);
 
 	const substituted = Object.freeze(new Map([['video-source', Object.freeze({
-		kind: 'vfr' as const,
+		kind: 'vfr',
 		reference: PUBLICATION.reference,
 		index: ALTERNATE_INDEX,
 	})]]));

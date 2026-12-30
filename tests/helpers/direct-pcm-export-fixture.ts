@@ -127,7 +127,7 @@ export function createPreparedStream(options: PreparedStreamOptions = {}): Prepa
 	let closeCalls = 0;
 	let commitCalls = 0;
 	const prepared: TestPreparedStream = Object.freeze({
-		mode: 'stream' as const,
+		mode: 'stream',
 		async createWritable(byteLength: number, sizeMode: 'exact'): Promise<WritableStream<Uint8Array>> {
 			admissions.push([byteLength, sizeMode]);
 			return new WritableStream({

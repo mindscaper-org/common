@@ -16,7 +16,7 @@ type DataRecord = Readonly<Record<string, unknown>>;
 
 export function fence(revision = 7, sourceStartFrame = 12_000, sourceEndFrame = 12_004) {
 	return Object.freeze({
-		schemaFamily: 'soundscaper' as const, schemaVersion: 1 as const,
+		schemaFamily: 'soundscaper', schemaVersion: 1,
 		projectId: 'project-1', revision,
 		sequenceId: 'main-sequence', occurrenceIds: Object.freeze(['dialogue-clip']),
 		sourceId: 'dialogue-source', sourceSha256: SOURCE_SHA256,
@@ -52,7 +52,7 @@ export function authority(revision = 7, options: Readonly<{
 		type: 'audio', id: 'dialogue-track', name: 'Dialogue', clipIds: Object.freeze([clip.id]),
 	});
 	const project = Object.freeze({
-		id: 'project-1', schemaFamily: 'soundscaper' as const, schemaVersion: 1 as const,
+		id: 'project-1', schemaFamily: 'soundscaper', schemaVersion: 1,
 		revision, sampleRate: 48_000,
 		primarySequenceId: 'main-sequence', sources: Object.freeze([source]),
 		clips: Object.freeze([clip]), tracks: Object.freeze([track]),

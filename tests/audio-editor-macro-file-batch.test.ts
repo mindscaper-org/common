@@ -49,7 +49,7 @@ test('nested Audacity exports use granted destinations in order, at their positi
 test('batch macros use isolated sequential sessions, continue after failure and dispose every session', async () => {
 	const events: string[] = [];
 	const result = await runMacroFileBatch({
-		createSession: async (input: { name: string }) => {
+		createSession: async (input) => {
 			events.push(`open:${input.name}`);
 			return {
 				run: async () => { events.push(`run:${input.name}`); if (input.name === 'broken.wav') throw new Error('Bad input'); },
@@ -143,7 +143,7 @@ test('a session cleanup failure keeps the export outcome and the next independen
 	const delivered: string[] = [];
 	const rows = await runMacroFileBatch({ createSession: async input => ({
 		run: async () => undefined,
-		export: async (target: string) => {
+		export: async (target) => {
 			if (input.name === files[1]) throw new Error('Output writer refused.');
 			delivered.push(target);
 		},

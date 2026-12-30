@@ -30,7 +30,7 @@ test('unavailable GUI-launch stdout cannot abort nightly tests', () => {
 test('the nightly CLI progress bar preserves every update when output is redirected', () => {
 	const writes: string[] = [];
 	const progress = createDesktopNightlyTestsProgressBar({
-		output: { isTTY: false, write: (value: string) => { writes.push(value); return true; } },
+		output: { isTTY: false, write: (value) => { writes.push(value); return true; } },
 	});
 
 	progress.update({ completed: 0, total: 4, label: 'Application launched' });
@@ -47,7 +47,7 @@ test('the nightly CLI progress bar preserves every update when output is redirec
 test('the nightly CLI progress bar redraws one line on a terminal and refuses invalid updates', () => {
 	const writes: string[] = [];
 	const progress = createDesktopNightlyTestsProgressBar({
-		output: { isTTY: true, write: (value: string) => { writes.push(value); return true; } },
+		output: { isTTY: true, write: (value) => { writes.push(value); return true; } },
 	});
 
 	progress.update({ completed: 0, total: 4, label: 'Application launched' });

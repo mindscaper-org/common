@@ -54,11 +54,11 @@ export function sourceWriterFixture(hooks: FixtureHooks) {
 		},
 		async putDerivedMetadataIfBaseCurrent(record: StorageRecord, expectedBase: StorageRecord) {
 			const currentBase = metadata.get(String(expectedBase.id));
-			if (!sameStoredSourceIdentity(currentBase, expectedBase)) return 'base-changed' as const;
-			if (metadata.has(String(record.id))) return 'target-exists' as const;
+			if (!sameStoredSourceIdentity(currentBase, expectedBase)) return 'base-changed';
+			if (metadata.has(String(record.id))) return 'target-exists';
 			metadata.set(String(record.id), structuredClone(record));
 			await hooks.onPutMetadata?.(record);
-			return 'published' as const;
+			return 'published';
 		},
 		async deleteMetadataIfUnreferenced(sourceId: string) {
 			const current = metadata.get(sourceId);

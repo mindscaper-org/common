@@ -205,7 +205,7 @@ test('OCR, subject, and saliency outputs require exact sampled-frame authority',
 		frames: [{ sourceFrame: 12, presentationTick: '3003' }],
 	};
 	const cases = [{
-		role: 'recognized-text' as const,
+		role: 'recognized-text',
 		value: { schemaVersion: 1, width: 640, height: 360, timescale: 90_000,
 			frames: [{ sourceFrame: 12, presentationTick: '3003', regions: [{
 				text: 'Lower third', confidence: 0.9,
@@ -213,7 +213,7 @@ test('OCR, subject, and saliency outputs require exact sampled-frame authority',
 			}] }] },
 		match: /Lower third.*Source frame 12.*tick 3003.*90%/su,
 	}, {
-		role: 'subject-tracks' as const,
+		role: 'subject-tracks',
 		value: { schemaVersion: 1, width: 640, height: 360, timescale: 90_000,
 			frames: [{ sourceFrame: 12, presentationTick: '3003', subjects: [{
 				kind: 'face', classId: null, label: 'face', confidence: 0.8,
@@ -221,7 +221,7 @@ test('OCR, subject, and saliency outputs require exact sampled-frame authority',
 			}] }] },
 		match: /1 non-biometric subject detection.*1 frames/su,
 	}, {
-		role: 'saliency-map' as const,
+		role: 'saliency-map',
 		value: { schemaVersion: 1, width: 640, height: 360, timescale: 90_000,
 			frames: [{ sourceFrame: 12, presentationTick: '3003', saliency: {
 				x: 0.5, y: 0.5, score: 0.7,

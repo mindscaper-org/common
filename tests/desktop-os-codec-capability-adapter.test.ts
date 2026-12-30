@@ -137,7 +137,7 @@ test('typed native refusal and timeout remain unavailable rather than advertised
 
 test('verification identity binds exact tuples and result digests into immutable output', async () => {
 	const collect = (resultDigest: string) => verifyOperatingSystemCodecCapabilities({
-		target: 'win-x64' as const, osVersion: '10.0.26100', candidates: [{ capability: MP3 }],
+		target: 'win-x64', osVersion: '10.0.26100', candidates: [{ capability: MP3 }],
 		runner: runner((request) => passed(request, resultDigest)),
 	});
 	const first = await collect('88'.repeat(32));

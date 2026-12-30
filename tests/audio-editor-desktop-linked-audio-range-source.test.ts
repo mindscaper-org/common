@@ -127,7 +127,7 @@ function responseBody(bytes: Uint8Array): ArrayBuffer {
 
 function audioSource() {
 	return Object.freeze({
-		kind: 'audio' as const,
+		kind: 'audio',
 		id: 'source-desktop-range',
 		storageKey: 'physical-desktop-range',
 		mimeType: 'audio/wav',
@@ -135,7 +135,7 @@ function audioSource() {
 		channelCount: 1,
 		sampleRate: 48_000,
 		originalSampleRate: 48_000,
-		sampleFormat: 'float32' as const,
+		sampleFormat: 'float32',
 		chunkFrames: 2,
 	});
 }

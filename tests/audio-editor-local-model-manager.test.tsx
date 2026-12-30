@@ -27,7 +27,7 @@ const INSTALLABLE_MODEL = Object.freeze({
 	modelId: 'parakeet-tdt-0.6b-v2',
 	version: '2.0.0',
 	task: 'speech-recognition',
-	availability: 'installable' as const,
+	availability: 'installable',
 	downloadBytes: 661_190_513,
 	installedBytes: null,
 	attributionRequired: false,
@@ -35,7 +35,7 @@ const INSTALLABLE_MODEL = Object.freeze({
 
 const INSTALLED_MODEL = Object.freeze({
 	...INSTALLABLE_MODEL,
-	availability: 'installed' as const,
+	availability: 'installed',
 	installedBytes: 661_190_513,
 });
 
@@ -48,7 +48,7 @@ const SECOND_INSTALLABLE_MODEL = Object.freeze({
 
 const SECOND_INSTALLED_MODEL = Object.freeze({
 	...SECOND_INSTALLABLE_MODEL,
-	availability: 'installed' as const,
+	availability: 'installed',
 	installedBytes: 2_327_752,
 });
 

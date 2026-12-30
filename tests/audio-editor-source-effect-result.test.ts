@@ -13,7 +13,7 @@ test('source effects persist full media without changing the main timeline selec
 		SOURCE_CHUNK_FRAMES: 65_536,
 		assertAudacityEffectOutput: () => {}, audioSelectionEffectLabel: () => 'Effect',
 		bufferFromChannels: async (channels, sampleRate) => ({ length: channels[0].length, sampleRate,
-			numberOfChannels: channels.length, getChannelData: (index: number) => channels[index],
+			numberOfChannels: channels.length, getChannelData: (index) => channels[index],
 		}),
 		cacheSourceBuffer: () => {}, commit: (command, options) => { commits.push({ command, options }); },
 		copy: { audioAnalysisFailed: '', audioAnalysisWorkerFailed: '', audioBufferUnsupported: '', audacityProjectTooLong: '',

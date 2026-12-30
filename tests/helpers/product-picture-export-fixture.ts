@@ -74,7 +74,7 @@ export function createPictureOnlyFixture(kind: 'still' | 'generator', withAudio:
 			capture.audioMix = request.audioMix;
 			return Object.freeze({
 				bytes: Uint8Array.of(1, 2, 3, 4), byteLength: 4,
-				extension: '.mp4' as const, mimeType: 'video/mp4' as const,
+				extension: '.mp4', mimeType: 'video/mp4',
 			});
 		},
 		async encodeToSink() { throw new Error('picture test does not use a sink'); },

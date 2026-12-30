@@ -302,12 +302,12 @@ async function fixture(context: TestContext, options: WorkerFixtureOptions) {
 			role: options.outputRole, mediaType: options.outputMediaType,
 			maximumByteLength: 4 * 1024 * 1024 }, path: output }],
 	});
-	return { output, job: Object.freeze({ protocolVersion: 1 as const, jobId: JOB_ID,
-		familyId: 'onnxruntime-node' as const, task: options.task,
+	return { output, job: Object.freeze({ protocolVersion: 1, jobId: JOB_ID,
+		familyId: 'onnxruntime-node', task: options.task,
 		maximumRssBytes: 8 * 1024 ** 3, maximumDurationMs: 60_000, grant,
-		descriptor: Object.freeze({ familyId: 'onnxruntime-node' as const,
-			runtimeVersion: '1.29.0', target: 'linux-x64' as const,
-			executionProvider: 'cpu' as const, entrypoint: '/runtime/onnxruntime-node/index.js',
+		descriptor: Object.freeze({ familyId: 'onnxruntime-node',
+			runtimeVersion: '1.29.0', target: 'linux-x64',
+			executionProvider: 'cpu', entrypoint: '/runtime/onnxruntime-node/index.js',
 			files: Object.freeze([{ path: '/runtime/onnxruntime-node/index.js', relativePath: 'index.js',
 				byteLength: 1, sha256: '4'.repeat(64), executable: false }]) }) }) };
 }

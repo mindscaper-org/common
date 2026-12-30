@@ -29,11 +29,11 @@ type AudioTask = 'audio-tagging' | 'beat-tracking';
 function taskSpec(task: AudioTask) {
 	return task === 'audio-tagging' ? Object.freeze({
 		sampleRate: 32_000, modelId: 'panns-cnn10', version: '1.0.0',
-		artifactRole: 'panns-cnn10', outputRole: 'audio-tags' as const,
+		artifactRole: 'panns-cnn10', outputRole: 'audio-tags',
 		outputMediaType: 'application/vnd.soundscaper.audio-tags+json',
 	}) : Object.freeze({
 		sampleRate: 22_050, modelId: 'beat-this-small0', version: '1.1.0',
-		artifactRole: 'beat-this-small0', outputRole: 'beat-grid' as const,
+		artifactRole: 'beat-this-small0', outputRole: 'beat-grid',
 		outputMediaType: 'application/vnd.soundscaper.beat-grid+json',
 	});
 }
@@ -72,12 +72,12 @@ async function fixture(
 	});
 	return Object.freeze({
 		job: Object.freeze({
-			protocolVersion: 1 as const, jobId: JOB_ID,
-			familyId: 'onnxruntime-node' as const, task,
+			protocolVersion: 1, jobId: JOB_ID,
+			familyId: 'onnxruntime-node', task,
 			maximumRssBytes: 8 * 1024 ** 3, maximumDurationMs: 60_000, grant,
 			descriptor: Object.freeze({
-				familyId: 'onnxruntime-node' as const, runtimeVersion: '1.29.0',
-				target: 'linux-x64' as const, executionProvider: 'cpu' as const,
+				familyId: 'onnxruntime-node', runtimeVersion: '1.29.0',
+				target: 'linux-x64', executionProvider: 'cpu',
 				entrypoint: '/runtime/onnxruntime-node/index.js',
 				files: Object.freeze([{ path: '/runtime/onnxruntime-node/index.js',
 					relativePath: 'index.js', byteLength: 1, sha256: '4'.repeat(64),
@@ -314,7 +314,7 @@ test('Beat This long-media execution retains overlap authority without a whole s
 				async createBeatLogMelRange(source, frameStart, frameCount) {
 					logMelRanges.push([frameStart, frameCount]);
 					await source.readSamples(Math.min(frameStart * 441, source.sampleCount - 1), 1);
-					return Object.freeze({ frameCount, melBins: 128 as const,
+					return Object.freeze({ frameCount, melBins: 128,
 						values: new Float32Array(frameCount * 128) });
 				},
 			}),

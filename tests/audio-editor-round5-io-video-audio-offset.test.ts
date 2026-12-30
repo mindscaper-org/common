@@ -80,7 +80,7 @@ test('native AudioBuffer planes retain channel order and the same zero-filled le
 	const left = Float32Array.of(1, 2), right = Float32Array.of(3, 4);
 	const result = placeImportedVideoAudio({
 		numberOfChannels: 2, sampleRate: 4,
-		getChannelData: (channel: number) => channel === 0 ? left : right,
+		getChannelData: (channel) => channel === 0 ? left : right,
 	}, 0.5, 1);
 	assert.deepEqual(result.channels, [Float32Array.of(0, 0, 1, 2), Float32Array.of(0, 0, 3, 4)]);
 });

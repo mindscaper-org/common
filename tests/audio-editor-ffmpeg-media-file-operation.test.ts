@@ -5,7 +5,6 @@ import test from 'node:test';
 
 import {
 	runFfmpegMediaFileOperation,
-	type FfmpegMediaFileLease,
 } from '../src/common/editor/ffmpeg-media-file-operation.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
@@ -50,7 +49,7 @@ test('each exec answers with only what it printed', async () => {
 	// A caller parsing a keyframe index must not read an earlier run's output as
 	// its own; the probe pass and the cut pass both log, and they log alike.
 	const harness = createHost({ execLogs: [['first a', 'first b'], ['second a']] });
-	const seen = await runFfmpegMediaFileOperation(harness.host, async (lease: FfmpegMediaFileLease) => {
+	const seen = await runFfmpegMediaFileOperation(harness.host, async (lease) => {
 		const one = await lease.exec(['-i', 'a']);
 		const two = await lease.exec(['-i', 'b']);
 		return [one, two];

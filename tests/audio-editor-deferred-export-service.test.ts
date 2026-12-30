@@ -10,7 +10,6 @@ import {
 
 import { EditorControllerLifetime, EditorProjectGeneration } from '../src/common/editor/controller/shared/lifecycle.ts';
 
-type ExportFacade = ReturnType<typeof createDeferredEditorExportService>;
 
 function deferredExportService(available = true) {
 	let loads = 0;
@@ -22,7 +21,7 @@ function deferredExportService(available = true) {
 		createCacheAwareRenderEngine: () => ({}), prepareCommittedTimePitchCaches: () => undefined,
 		throwIfAborted: () => undefined, updateExportProgress: () => undefined,
 	} as unknown as Parameters<typeof createDeferredEditorExportService>[0];
-	const facade: ExportFacade = createDeferredEditorExportService(runtime, async () => {
+	const facade = createDeferredEditorExportService(runtime, async () => {
 		loads += 1;
 		return {
 			createEditorExportService: () => ({
@@ -37,7 +36,7 @@ function deferredExportService(available = true) {
 
 test('persistent delivery availability answers synchronously without loading the export slice', () => {
 	const { facade, loads } = deferredExportService();
-	const answer: boolean = facade.persistentAudioDeliveryAvailable();
+	const answer = facade.persistentAudioDeliveryAvailable();
 	assert.equal(answer, true);
 	assert.equal(loads(), 0);
 });

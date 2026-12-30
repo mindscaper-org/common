@@ -439,7 +439,7 @@ async function jobHarness() {
 		writeFile(planPath, planBytes),
 	]);
 	const executableIdentity = await identity(executablePath);
-	const descriptor: FramescaperMediaHostDescriptor = framescaperMediaHostDescriptorFixture(Object.freeze({
+	const descriptor = framescaperMediaHostDescriptorFixture(Object.freeze({
 		target: 'linux-x64', runtime: 'linux-x64', path: executablePath,
 		byteLength: executableBytes.byteLength, sha256: digest(executableBytes),
 		hostVersion: '1.0.0', ffmpegVersion: '9.0.1', identity: executableIdentity,

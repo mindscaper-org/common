@@ -15,7 +15,7 @@ import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const SAMPLE_RATE = 48_000;
 const TEMPO_MAP = Object.freeze({
-	mode: 'musical' as const,
+	mode: 'musical',
 	events: Object.freeze([Object.freeze({
 		beat: Object.freeze({ num: 0, den: 1 }),
 		bpm: Object.freeze({ num: 120, den: 1 }),
@@ -101,7 +101,7 @@ test('a delete that cannot represent its shoulder position refuses transactional
 	// At 137 bpm over 96 kHz the splice beat is canonical but the preceding sample
 	// resolves to 6575863/5760000, outside the shared rational denominator domain.
 	const tempoMap = Object.freeze({
-		mode: 'musical' as const,
+		mode: 'musical',
 		events: Object.freeze([Object.freeze({
 			beat: Object.freeze({ num: 0, den: 1 }),
 			bpm: Object.freeze({ num: 137, den: 1 }),

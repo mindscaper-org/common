@@ -219,7 +219,7 @@ test('filter and tremolo nodes survive replay and receive new source-clock run i
 	}[];
 	assert.equal(runtime.graph, null);
 	await engine.play();
-	const firstTime: number = context.bufferSources[0]?.started?.[0] as number;
+	const firstTime = context.bufferSources[0]?.started?.[0] as number;
 	for (const node of processors) assert.deepEqual(node.parameters.get('playbackRun')?.events.at(-1), ['set', 2, firstTime]);
 	context.currentTime = 0.02;
 	engine.stop();
@@ -228,7 +228,7 @@ test('filter and tremolo nodes survive replay and receive new source-clock run i
 		assert.equal(node.disconnected, false);
 	}
 	await engine.play();
-	const secondTime: number = context.bufferSources[1]?.started?.[0] as number;
+	const secondTime = context.bufferSources[1]?.started?.[0] as number;
 	for (const node of processors) assert.deepEqual(node.parameters.get('playbackRun')?.events.at(-1), ['set', 3, secondTime]);
 	assert.equal(context.workletNodes.length, 2);
 	engine.stop();

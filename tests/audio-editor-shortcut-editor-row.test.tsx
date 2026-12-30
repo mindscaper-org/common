@@ -276,7 +276,7 @@ function shortcutRow(
 			shortcutInvalid: 'Invalid shortcut',
 			shortcutRemoveBinding: 'Remove shortcut',
 		}}
-		run={(operation: () => unknown) => operation()}
+		run={(operation) => operation()}
 	/>;
 }
 

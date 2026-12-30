@@ -15,8 +15,8 @@ import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 const OWNER = {}
 const TARGET = { postMessage() {} }
 const FORMAT = Object.freeze({
-	direction: 'output' as const,
-	mode: 'shared' as const,
+	direction: 'output',
+	mode: 'shared',
 	sampleRate: 48_000,
 	periodFrames: 1_024,
 	channelCount: 2,
@@ -167,7 +167,7 @@ test('audio bind fixes 1024 planar-flow authorization and lifecycle closes/revok
 test('bound duplex calibration accepts only a measured frame offset and persists its exact identity', async () => {
 	const closed: string[] = []
 	const calibrations: unknown[] = []
-	const duplexFormat = Object.freeze({ ...FORMAT, direction: 'duplex' as const, mode: 'exclusive' as const })
+	const duplexFormat = Object.freeze({ ...FORMAT, direction: 'duplex', mode: 'exclusive' })
 	const lifecycle = service({
 		open: async () => ({ status: 'opened', session: {
 			...session('wasapi', closed), format: duplexFormat,

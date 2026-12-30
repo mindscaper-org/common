@@ -44,7 +44,7 @@ function runtimeImports(body: string, pathname: string): string[] {
 }
 
 test('the M4 fixture serves the complete production compositor runtime import graph', async () => {
-	const pending: URL[] = [new URL(COMPOSITOR, SOURCE_ROOT)];
+	const pending = [new URL(COMPOSITOR, SOURCE_ROOT)];
 	const served = new Map<string, string>();
 	while (pending.length) {
 		const url = pending.pop();

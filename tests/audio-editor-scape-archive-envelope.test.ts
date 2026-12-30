@@ -15,7 +15,7 @@ import { importScapeProject, inspectScapeProject } from '../src/common/editor/sc
 const DIGEST = '0'.repeat(64);
 const TEXT_ENCODER = new TextEncoder();
 const BASELINE_SCAPE_OPTIONS = Object.freeze({
-	currentProjectSchemaFamily: 'soundscaper' as const,
+	currentProjectSchemaFamily: 'soundscaper',
 	loadProject: (project: unknown) => ({
 		project: project as Record<string, unknown>,
 		readOnly: false,

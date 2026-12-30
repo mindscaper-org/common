@@ -470,7 +470,7 @@ function captureFixture(options: FixtureOptions = {}) {
 				kind: 'take-cycle-finalization', generation: 17,
 				lanes: Object.freeze(finalizedTrackIds.map((trackId) => Object.freeze({
 					groupId: `group-${trackId}`, laneId: lanes.get(trackId)!.capture.laneId,
-					status: 'committed' as const, committedPasses: Object.freeze([]), error: null,
+					status: 'committed', committedPasses: Object.freeze([]), error: null,
 				}))),
 			});
 		},
@@ -505,7 +505,7 @@ function captureFixture(options: FixtureOptions = {}) {
 		},
 		getProject: () => activeProjectId === project.id ? project : { ...project, id: activeProjectId },
 		getRoutes: () => Object.fromEntries(trackIds.map((trackId, channelStart) => [trackId, {
-			kind: 'device' as const, deviceId: 'mic', channelStart, channelCount: 1,
+			kind: 'device', deviceId: 'mic', channelStart, channelCount: 1,
 		}])),
 		activeSelection: () => selection.current,
 		soundActivationEnabled: () => soundActivation.current,

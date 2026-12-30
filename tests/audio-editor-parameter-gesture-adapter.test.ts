@@ -140,7 +140,7 @@ function createHarness() {
 	let commits = 0;
 	let failCommit = false;
 	let authority = 0;
-	let runtimeValue: Value = structuredClone(target.value);
+	let runtimeValue = structuredClone(target.value);
 	const previews: Array<{ value: Value; revision: number }> = [];
 	const adapter = createParameterGestureAdapter({
 		sessions,

@@ -12,7 +12,7 @@ import { AssistanceStagingRegistry } from '../desktop/assistance-staging-registr
 
 const DIGESTS = Object.freeze(['1', '2', '3', '4'].map((value) => value.repeat(64)));
 const FENCE = Object.freeze({
-	projectId: 'project-1', schemaFamily: 'soundscaper' as const, schemaVersion: 1,
+	projectId: 'project-1', schemaFamily: 'soundscaper', schemaVersion: 1,
 	revision: 7, sequenceId: 'sequence-1',
 	occurrenceIds: Object.freeze(['occurrence-1']), sourceId: 'source-1',
 	sourceSha256: 'a'.repeat(64), sourceStartFrame: 0, sourceEndFrame: 48_000,
@@ -54,7 +54,7 @@ test('main-owned aggregate custody can execute a staged primitive without claimi
 		}),
 	});
 	const request = Object.freeze({
-		contractVersion: 1 as const, jobId, operation: 'speech-recognition' as const,
+		contractVersion: 1, jobId, operation: 'speech-recognition',
 		selectionFence: FENCE,
 		models: Object.freeze([{ modelId: 'parakeet-tdt-0.6b-v3', version: '3.0.0',
 			artifactSha256s: DIGESTS }]),

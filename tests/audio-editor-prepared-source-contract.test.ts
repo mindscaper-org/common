@@ -20,7 +20,7 @@ void test('prepared source handoff retains distinct buffer and provider types wi
 		cacheSourceBuffer: (id, value) => buffers.set(id, value), throwIfAborted() {},
 	});
 	await handoff.commit(async inputs => {
-		const rate: number | undefined = inputs.sourceBuffers.get('buffer')?.sampleRate;
+		const rate = inputs.sourceBuffers.get('buffer')?.sampleRate;
 		const read: Float32Array | undefined = await inputs.chunkSources.get('provider')?.read();
 		assert.equal(rate, 48000);
 		assert.deepEqual(read, Float32Array.of(3));

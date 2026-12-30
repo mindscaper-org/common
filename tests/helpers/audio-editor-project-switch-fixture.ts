@@ -185,13 +185,13 @@ export function createFixture(
 			track: 'Track',
 		},
 		getProject: () => currentProject,
-		setProject: (value: TestProject | null) => { currentProject = value; },
+		setProject: (value) => { currentProject = value; },
 		createProject: ({ title, sampleRate, tracks = [] }: Readonly<{
 			title: string; sampleRate: number; tracks?: readonly TestTrack[];
 		}>) => ({
 			id: `created-${++createdSequence}`, title, sampleRate, revision: 0, tracks, clips: [],
 			trackFolders: [],
-			schemaFamily: 'soundscaper' as const, schemaVersion: PROJECT_SCHEMA_VERSION,
+			schemaFamily: 'soundscaper', schemaVersion: PROJECT_SCHEMA_VERSION,
 			featureRequirements: { schemaVersion: 1, requirements: [] },
 		}),
 		normalizeProjectSampleRate: (value: unknown) => Number(value) || 48_000,
@@ -199,8 +199,8 @@ export function createFixture(
 			type: 'track/add' as const,
 			track: { ...options, id: 'prepared-track' } as TestTrack,
 		}),
-		createHistory: (value: TestProject): TestHistory => ({ present: value }),
-		executeCommand: (history: TestHistory, command: unknown): TestHistory => {
+		createHistory: (value): TestHistory => ({ present: value }),
+		executeCommand: (history, command: unknown): TestHistory => {
 			const prepared = (command as Readonly<{
 				track: Readonly<{ id: string; type: string; name?: string }>;
 			}>).track;
@@ -211,7 +211,7 @@ export function createFixture(
 		},
 		loadProject: (value: unknown) => ({ project: value as TestProject, readOnly: loadReadOnly }),
 		verifyProjectFallbackIntegrity: () => ({ assertCurrent() {} }),
-		assignPreferredInputToTrack: (trackId: string) => { assignedTracks.push(trackId); },
+		assignPreferredInputToTrack: (trackId) => { assignedTracks.push(trackId); },
 		cancelTimedRecording: () => { events.push('cancel-timed'); },
 		cancelRecordingStart: () => { events.push('cancel-recording-start'); },
 		cancelPlaybackCachePreparation: () => { events.push('cancel-cache'); },
@@ -221,7 +221,7 @@ export function createFixture(
 		saveNow: () => saveNow(),
 		cancelScheduledSave: () => { events.push('cancel-save'); },
 		stopEngine: () => { events.push('stop-engine'); },
-		stopProjectBinPreview: (options: Readonly<{ dispose: true }>) => stopPreview(options), disposeRenderEngines: () => disposeRenderEngines(),
+		stopProjectBinPreview: (options) => stopPreview(options), disposeRenderEngines: () => disposeRenderEngines(),
 		beginSourceChunkProviderReplacement: () => { events.push('begin-provider-replacement'); return sourceChunkProviders.beginReplacement(); },
 		cancelEffectPreview: () => { events.push('cancel-preview'); },
 		releaseProjectLock: async (value: ProjectLifecycleLock | null = state.projectLock) => {
@@ -231,21 +231,21 @@ export function createFixture(
 			value.release();
 			await Promise.resolve(value.finished);
 		},
-		acquireProjectLock: async (projectId: string) => {
+		acquireProjectLock: async (projectId) => {
 			events.push(`acquire-lock:${projectId}`);
 			return acquire(projectId);
 		},
-		watchProjectLockLoss: (projectId: string) => { events.push(`watch-lock:${projectId}`); },
-		scheduleProjectLockRecovery: (projectId: string) => { events.push(`schedule-lock:${projectId}`); },
-		sessionTab: (projectId: string) => tabs.get(projectId) ?? null,
+		watchProjectLockLoss: (projectId) => { events.push(`watch-lock:${projectId}`); },
+		scheduleProjectLockRecovery: (projectId) => { events.push(`schedule-lock:${projectId}`); },
+		sessionTab: (projectId) => tabs.get(projectId) ?? null,
 		session,
-		loadRecordingRouting: async (value: TestProject) => { events.push(`load-routing:${value.id}`); },
+		loadRecordingRouting: async (value) => { events.push(`load-routing:${value.id}`); },
 		restoreProjectSelection: (value, metadata) => {
 			state.selectedTrackId = value.tracks.find((candidate) => candidate.id === metadata.selectedTrackId)?.id
 				?? value.tracks.find((candidate) => candidate.type !== 'label')?.id ?? value.tracks[0]?.id ?? null;
 			state.selectedClipId = value.clips.find((candidate) => candidate.id === metadata.selectedClipId)?.id ?? null;
 		},
-		revokeOutputUrl: (url: string) => { revokedUrls.push(url); },
+		revokeOutputUrl: (url) => { revokedUrls.push(url); },
 		revokeVideoVisuals: () => { events.push('revoke-video'); },
 		clearWaveformPcmWindows: () => { events.push('clear-waveform'); },
 		loadProjectSources: async (value: TestProject) => {
@@ -254,7 +254,7 @@ export function createFixture(
 		},
 		prepareRequiredProjectSources: async () => assert.fail('fixture has no required fallback'), retainLiveClipIds: () => { events.push('retain-clips'); },
 		evictUnreferencedSourceCaches: () => { events.push('evict-sources'); },
-		loadEngineProject: (value: TestProject) => {
+		loadEngineProject: (value) => {
 			loadedEngineProject = value;
 			events.push(`engine-load:${value.id}`);
 		},
@@ -270,11 +270,11 @@ export function createFixture(
 			deferGarbageCollection: (operation: () => PromiseLike<unknown> | unknown) => deferRecovery('gc', operation),
 			deferMaintenance: (operation: () => PromiseLike<unknown> | unknown) => deferRecovery('maintenance', operation),
 		},
-		recordOpenedProject: async (projectId: string, guard: <Value>(value: Value | PromiseLike<Value>) => Promise<Value>) => {
+		recordOpenedProject: async (projectId, guard: <Value>(value: Value | PromiseLike<Value>) => Promise<Value>) => {
 			await guard(Promise.resolve());
 			events.push(`record-opened:${projectId}`);
 		},
-		maintainOpenedProject: (projectId: string, isCurrentWritable: () => boolean) => maintainOpenedProject(projectId, isCurrentWritable),
+		maintainOpenedProject: (projectId, isCurrentWritable) => maintainOpenedProject(projectId, isCurrentWritable),
 		...(!!options.createOnly && {
 			createProjectIfAbsent: async (value: TestProject) => {
 				events.push(`create-project:${value.id}`);
@@ -282,7 +282,7 @@ export function createFixture(
 				return value;
 			},
 		}),
-		saveProject: (value: TestProject) => saveProject(value),
+		saveProject: (value) => saveProject(value),
 		listProjects: async () => currentProject ? [currentProject] : [],
 		synchronizeMicrophoneMeterTarget: () => { events.push('sync-meter'); },
 		publishDocumentSnapshot: () => {
@@ -295,7 +295,7 @@ export function createFixture(
 			publishedActivationStates.push(state.projectActivationPending);
 		},
 		garbageCollectSources: async () => { events.push('gc'); },
-		setStatus: (message: string, status: 'error' | 'success') => { statuses.push([message, status]); },
+		setStatus: (message, status) => { statuses.push([message, status]); },
 		isDisposedError: (error: unknown) => isEditorDisposedError(error),
 		clearSourceCaches: async () => { events.push('clear-source-caches'); sourceChunkProviders.clear(); await sourceChunkProviders.drain(); },
 	} satisfies ProjectSwitchServiceRuntime<TestProject, TestHistory>;

@@ -332,7 +332,7 @@ test('fallback session chunks recheck the admitted identity before and after eve
 		fallback: {
 			getMetadata: async () => clone(current),
 			openSession: async () => ({
-				chunk: async (chunkIndex: number) => {
+				chunk: async (chunkIndex) => {
 					reads += 1;
 					if (mutateDuringRead) current = { ...current, sourceToken: 'replacement-token' };
 					return { index: chunkIndex, frames: 1, channels: [Float32Array.of(0.25)] };

@@ -91,7 +91,7 @@ test('producer binding preserves one exact earlier claim and legacy workflow bri
 });
 
 test('renderer workflow review returns only a slot-compatible completed output Blob', async () => {
-	const claim = Object.freeze({ claimVersion: 1 as const, direction: 'output' as const,
+	const claim = Object.freeze({ claimVersion: 1, direction: 'output',
 		claimId: claimId(41), jobId: WORKFLOW_JOB_ID,
 		stageId: 'enhance-dialogue', slotId: 'enhanced-audio' });
 	const body = new Blob([Uint8Array.of(82, 73, 70, 70)], { type: 'audio/wav' });

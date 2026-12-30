@@ -63,7 +63,7 @@ test('direct stem admission accepts canonical WAV, BWF, and AIFF archive familie
 });
 
 test('direct stem admission returns cancellation and rejects inexact pipeline families before a picker', async () => {
-	const cancellation = Object.freeze({ mode: 'cancelled' as const, cancelled: true, fileName: 'session-stems.zip' });
+	const cancellation = Object.freeze({ mode: 'cancelled', cancelled: true, fileName: 'session-stems.zip' });
 	const cancelled = await prepareDirectStemArchiveDestination({
 		prepareSave: () => cancellation,
 	}, eligiblePlan(), null, new AbortController().signal);

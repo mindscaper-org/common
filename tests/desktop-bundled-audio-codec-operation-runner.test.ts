@@ -66,14 +66,14 @@ const configuration: BundledAudioCodecHelperConfiguration = Object.freeze({
 });
 
 const request = Object.freeze({
-	operation: 'audio-decode' as const, format: 'flac' as const,
+	operation: 'audio-decode', format: 'flac',
 	input: Uint8Array.of(102, 76, 97, 67), sampleRate: null, channelCount: null,
-	settings: Object.freeze({ sampleFormat: 'f32le' as const }),
+	settings: Object.freeze({ sampleFormat: 'f32le' }),
 	maximumOutputBytes: 1_024, requestId: 'isolated-one',
 });
 
 const operation = Object.freeze({
-	direction: 'decode' as const, mediaKind: 'audio' as const,
+	direction: 'decode', mediaKind: 'audio',
 	container: 'flac', codec: 'flac', profile: null,
 	sampleFormat: 'f32', pixelFormat: null,
 	sampleRate: null, channelCount: null, width: null, height: null,

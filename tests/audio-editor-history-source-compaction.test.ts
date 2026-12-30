@@ -9,7 +9,7 @@ interface Entry { readonly project: Project; readonly command: string }
 
 test('unchanged undo and redo snapshots are compacted once while live clipboard roots stay current', () => {
 	const calls = new Map<Project, number>();
-	const compact = createHistorySourceCompactor<Project>((project: Project, preserve: Iterable<string>) => {
+	const compact = createHistorySourceCompactor<Project>((project, preserve) => {
 		calls.set(project, (calls.get(project) ?? 0) + 1);
 		return { ...project, sources: [...preserve] };
 	});

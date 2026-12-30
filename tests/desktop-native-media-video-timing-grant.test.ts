@@ -16,17 +16,17 @@ import {
 const SHA = (byte: string): string => byte.repeat(64);
 const IDENTITY = Object.freeze({ dev: 7, ino: 11 });
 const TIMING = Object.freeze({
-	role: 'video-timing' as const,
+	role: 'video-timing',
 	path: '/private/scratch/timing-a.scti',
 	bytes: 64,
 	sha256: SHA('a'),
 	identity: IDENTITY,
 });
 const PLAN = Object.freeze({
-	dataPlaneVersion: 1 as const,
-	transport: 'message-port' as const,
+	dataPlaneVersion: 1,
+	transport: 'message-port',
 	streamId: '1'.repeat(40),
-	direction: 'host-to-helper' as const,
+	direction: 'host-to-helper',
 	byteLength: 128,
 	sha256: SHA('b'),
 	maximumChunkBytes: 128,

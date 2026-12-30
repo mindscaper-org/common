@@ -10,7 +10,7 @@ import { dataViewOf } from '../src/common/foundation/data-view.ts';
 const EMPTY: Readonly<ImageExifMetadataV1> = Object.freeze({ orientation: null, cameraMake: null, cameraModel: null,
 	lensModel: null, artist: null, copyright: null, description: null, exposureSeconds: null, aperture: null,
 	iso: null, focalLengthMm: null, captureTime: null, captureTimeRaw: null });
-const OPTIONS = Object.freeze({ scope: 'all' as const, width: 3, height: 2, maximumOutputBytes: 65_527 });
+const OPTIONS = Object.freeze({ scope: 'all', width: 3, height: 2, maximumOutputBytes: 65_527 });
 function encode(facts: unknown = EMPTY, options: unknown = OPTIONS): Uint8Array<ArrayBuffer> {
 	const bytes = encodeImageExifTiffV1(facts, options);
 	assert.ok(bytes !== null);

@@ -187,7 +187,7 @@ test('direct passthrough admission rejects incomplete provenance and observable 
 	const legacyMetadata = omitKeys(plan.adm.metadata, ['riffChunkSequence']);
 	const missingMetadata = omitKeys(legacyMetadata, ['opaqueRiffChunks']);
 	const preData = chunkArray(plan.preDataChunks);
-	const reordered = Object.freeze([preData[1] as Uint8Array, preData[0] as Uint8Array, ...preData.slice(2)]);
+	const reordered = Object.freeze([preData[1], preData[0], ...preData.slice(2)]);
 	const changedBytes = preData.map((chunk, index) => index === 0 ? changedLastByte(chunk) : chunk);
 	const movedSequence = sequence.map((entry, index) => index === 0
 		? { ...entry, placement: 'after-data' as const }

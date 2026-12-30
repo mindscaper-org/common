@@ -161,7 +161,7 @@ test('video-retime exact-map authoring is menu-dialog reached and submits throug
 			retimeRamp: () => undefined, retimeSet: () => undefined,
 		} } },
 		snapshot: { project: value, selectedClipId: 'video-1' }, copy: {},
-		run: (operation: () => unknown) => operation(), onClose: () => undefined,
+		run: (operation) => operation(), onClose: () => undefined,
 	}));
 	assert.match(markup, /data-video-retime-exact-map="true"/u);
 	assert.match(markup, /data-video-retime-set="true"/u);
@@ -174,7 +174,7 @@ test('video-retime exact-map authoring is menu-dialog reached and submits throug
 			retimeRamp: () => undefined, retimeSet: () => undefined,
 		} } }, snapshot: { project: value, selectedClipId: 'video-1' },
 		copy: { 'ui.videoRetime.videoRetimeExactMap': 'Exakter Zeitverlauf' },
-		run: (operation: () => unknown) => operation(), onClose: () => undefined,
+		run: (operation) => operation(), onClose: () => undefined,
 	}));
 	assert.match(translatedMarkup, /Exakter Zeitverlauf/u);
 });

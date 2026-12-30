@@ -15,7 +15,7 @@ test('preview scratch targets allocate once on demand at their required resoluti
 			allocated.push(target);
 			return target;
 		},
-		release: (target: string) => { released.push(target); },
+		release: (target) => { released.push(target); },
 	});
 	assert.deepEqual(allocated, []);
 	const composition = pool.get('composition');

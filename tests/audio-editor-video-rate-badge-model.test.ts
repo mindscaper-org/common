@@ -52,12 +52,12 @@ test('exact VFR badge fails closed until matching verified timing is registered'
 	});
 	const source = Object.freeze({
 		id: 'vfr-source',
-		kind: 'video' as const,
+		kind: 'video',
 		contentSha256: SOURCE_SHA,
 		frameRate: RATE,
 		sourceFrameCount: 3,
 		timingAsset: publication.reference,
-		timingDecision: Object.freeze({ mode: 'exact' as const, rate: RATE, backend: 'demuxer' }),
+		timingDecision: Object.freeze({ mode: 'exact', rate: RATE, backend: 'demuxer' }),
 	});
 	const clip = videoClip({ sourceId: source.id, sourceDurationFrames: 3, durationFrames: 12_000 });
 	assert.equal(createVideoRateBadgeModel({ clip, source, projectSampleRate: 48_000 }), null);
@@ -90,19 +90,19 @@ test('badge fails closed for malformed, mismatched, audio, or absent authority',
 function cfrSource() {
 	return Object.freeze({
 		id: 'video-source',
-		kind: 'video' as const,
+		kind: 'video',
 		contentSha256: SOURCE_SHA,
 		frameRate: RATE,
 		sourceFrameCount: 24,
 		timingAsset: null,
-		timingDecision: Object.freeze({ mode: 'conform-cfr-at-ingest' as const, rate: RATE }),
+		timingDecision: Object.freeze({ mode: 'conform-cfr-at-ingest', rate: RATE }),
 	});
 }
 
 function videoClip(overrides: Readonly<Record<string, unknown>> = {}) {
 	return Object.freeze({
 		id: 'video',
-		kind: 'video' as const,
+		kind: 'video',
 		sourceId: 'video-source',
 		timelineStartFrame: 0,
 		durationFrames: 24_000,

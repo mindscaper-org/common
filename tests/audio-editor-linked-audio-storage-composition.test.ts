@@ -42,7 +42,7 @@ test('storage composition exposes verified linked WAV PCM through canonical sour
 	});
 	assert.ok(repositories.linkedOriginals);
 	const source = Object.freeze({
-		kind: 'audio' as const,
+		kind: 'audio',
 		id: 'source-audio',
 		storageKey: 'physical-audio',
 		mimeType: 'audio/wav',
@@ -50,7 +50,7 @@ test('storage composition exposes verified linked WAV PCM through canonical sour
 		channelCount: 1,
 		sampleRate: 48_000,
 		originalSampleRate: 48_000,
-		sampleFormat: 'float32' as const,
+		sampleFormat: 'float32',
 		chunkFrames: 2,
 	});
 	await repositories.linkedOriginals.bind('project-audio', source, LOCATOR_ID, {
@@ -152,7 +152,7 @@ test('generic lifecycle retires audio and legacy-video locators through one kind
 	context.after(async () => { await store.close(); });
 	const audio = audioSource({ frameCount: 2 });
 	const video = Object.freeze({
-		kind: 'video' as const,
+		kind: 'video',
 		id: 'linked-video-source', storageKey: 'linked-video-storage', mimeType: 'video/mp4',
 		frameCount: 2, sampleRate: 48_000, width: 16, height: 9, frameRate: 30,
 		videoCodec: 'h264', audioCodec: null, hasAudio: false,

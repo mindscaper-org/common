@@ -34,13 +34,12 @@ import {
 	createFramescaperImageSequenceProductionPortsProfessionalMedia,
 	type FramescaperImageSequenceNativeAdmissionRequest,
 } from '../src/framescaper/editor-native-image-sequence-import-production-ports.ts';
-import type { NativeMediaHelperPoolJobRequest } from '../desktop/native-media-helper-pool.ts';
 import { allocateTestTempDirectory } from './helpers/test-temp-directory.ts';
 
 const OWNER = Object.freeze({ id: 'candidate-renderer' });
 const PROJECT_IDENTITY = Object.freeze({
-	schemaFamily: 'framescaper' as const,
-	schemaVersion: 1 as const,
+	schemaFamily: 'framescaper',
+	schemaVersion: 1,
 });
 
 test('the production baseline ports stream pathless bytes over the negotiated MessagePort', async () => {
@@ -326,17 +325,17 @@ async function authorityFixture(usable: boolean, options: Readonly<{
 		mintOpaqueId: () => `${(++id).toString(16).padStart(40, '0')}`,
 		capabilities: () => capabilitySnapshot(usable),
 		runtimeAvailable: () => usable,
-		projectState: (projectId: string) => projectId === 'candidate-project'
+		projectState: (projectId) => projectId === 'candidate-project'
 			? { ...PROJECT_IDENTITY, open: true, writable: true, revision: project.revision }
 			: null,
 		projectContainsImageSequence: ({ inventoryStorageKey, sourcePackStorageKey }) => (
 			project.storageKeys.has(inventoryStorageKey)
 			&& project.storageKeys.has(sourcePackStorageKey)
 		),
-		assetReferenced: (storageKey: string) => project.storageKeys.has(storageKey),
+		assetReferenced: (storageKey) => project.storageKeys.has(storageKey),
 		mediaRuntime: {
 			available: () => usable,
-			runJob: async (request: NativeMediaHelperPoolJobRequest) => {
+			runJob: async (request) => {
 				probedFrames += 1;
 				const grant = request.grant as Readonly<{ mediaPath: string; mediaBytes: number }>;
 				assert.equal((await readFile(grant.mediaPath)).byteLength, grant.mediaBytes);
@@ -357,8 +356,8 @@ async function authorityFixture(usable: boolean, options: Readonly<{
 function importBinding(streamId: string) {
 	const bytes = Uint8Array.of(1);
 	return Object.freeze({
-		dataPlaneVersion: 1 as const, transport: 'message-port' as const, streamId,
-		direction: 'host-to-helper' as const, byteLength: bytes.byteLength,
+		dataPlaneVersion: 1, transport: 'message-port', streamId,
+		direction: 'host-to-helper', byteLength: bytes.byteLength,
 		sha256: imageSequenceStorageSha256(String.fromCharCode(...bytes)),
 		maximumChunkBytes: 4 * 1024 * 1024, maximumInFlightChunks: 1,
 	});

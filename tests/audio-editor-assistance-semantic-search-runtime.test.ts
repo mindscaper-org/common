@@ -13,11 +13,11 @@ import {
 
 const NOW = 1_800_000_000_000;
 const AUTHORITY = Object.freeze({
-	schemaFamily: 'framescaper' as const, schemaVersion: 1 as const,
+	schemaFamily: 'framescaper', schemaVersion: 1,
 	projectId: 'project-1', projectRevision: 7,
 });
 const SESSION = Object.freeze({
-	sessionVersion: 1 as const, sessionId: 'a'.repeat(40), ...AUTHORITY,
+	sessionVersion: 1, sessionId: 'a'.repeat(40), ...AUTHORITY,
 	expiresAtEpochMs: NOW + 60_000,
 });
 

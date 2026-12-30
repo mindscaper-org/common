@@ -47,7 +47,7 @@ const ROOT = '/volumes/ingest';
 const SHA_A = 'a'.repeat(64);
 const SHA_B = 'b'.repeat(64);
 const PROJECT_IDENTITY = Object.freeze({
-	schemaFamily: 'framescaper' as const, schemaVersion: 1 as const,
+	schemaFamily: 'framescaper', schemaVersion: 1,
 });
 const PROFILE = FRAMESCAPER_NATIVE_MEDIA_PROJECT_RUNTIME_PROFILE;
 const PROJECT = createFramescaperProjectNativeMedia(PROFILE, framescaperV20Options());

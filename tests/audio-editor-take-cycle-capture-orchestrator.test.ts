@@ -530,7 +530,7 @@ function finalizationResult(
 			return {
 				groupId: lane.groupId,
 				laneId: lane.laneId,
-				status: failed ? 'failed' as const : 'committed' as const,
+				status: failed ? 'failed' : 'committed',
 				committedPasses: failed ? [] : lane.publications.map((publication) => ({
 					generation: request.publicationGeneration,
 					groupId: lane.groupId,

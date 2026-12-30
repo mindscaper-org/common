@@ -31,12 +31,12 @@ test('running carrier pause is atomic and generic resume/retry cannot consume an
 	assert.deepEqual(framescaperNativeQueueControlTransitionV3(record('image-sequence-export'), 'pause'), {
 		kind: 'await-carrier-regeneration',
 	}, 'checkpointable image delivery also discards its process-local renderer carrier');
-	const running = Object.freeze({ ...record('encoded-export'), state: 'running' as const, progress: 0.5 });
+	const running = Object.freeze({ ...record('encoded-export'), state: 'running', progress: 0.5 });
 	assert.deepEqual(framescaperNativeQueueControlTransitionV3(running, 'pause'), {
 		kind: 'await-carrier-regeneration',
 	});
 	const awaiting = Object.freeze({
-		...running, state: 'paused' as const, progress: null,
+		...running, state: 'paused', progress: null,
 		lastFailureCode: 'awaiting-carrier-regeneration',
 	});
 	for (const action of ['resume', 'retry'] as const) {
@@ -49,8 +49,8 @@ function record(taskKind: 'encoded-export' | 'image-sequence-export' | 'proxy-ge
 	const profile = FRAMESCAPER_NATIVE_MEDIA_PROJECT_RUNTIME_PROFILE;
 	const project = createFramescaperProjectNativeMedia(profile, framescaperV20Options());
 	const delivery = taskKind === 'image-sequence-export' ? Object.freeze({
-		kind: 'image-sequence' as const, format: 'png' as const,
-		frameRate: Object.freeze({ num: 60_000, den: 1_001 }), preserveAlpha: true as const,
+		kind: 'image-sequence', format: 'png',
+		frameRate: Object.freeze({ num: 60_000, den: 1_001 }), preserveAlpha: true,
 	}) : undefined;
 	const plan = createFramescaperProjectUnifiedExactRenderPlanNativeMedia(
 		profile, project, createFramescaperNativeRenderPlanAuthorityNativeMedia(project, delivery), delivery,
@@ -65,7 +65,7 @@ function record(taskKind: 'encoded-export' | 'image-sequence-export' | 'proxy-ge
 			? 'renders/output-png' : 'renders/output.mov',
 		reservations: { cpuCores: 1, processTreeRssBytes: 1024, scratchBytes: 1024,
 			minimumFreeBytes: 0, hardwareBackend: null },
-		...(taskKind === 'image-sequence-export' && { recoveryClass: 'verified-frame-checkpoint' as const }),
+		...(taskKind === 'image-sequence-export' && { recoveryClass: 'verified-frame-checkpoint' }),
 		position: 0, createdAtMs: 1,
 	});
 }

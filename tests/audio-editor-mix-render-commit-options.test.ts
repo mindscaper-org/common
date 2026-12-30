@@ -19,7 +19,7 @@ test('all six Mix and Render combinations produce one atomic command', () => {
 			if (!mixDown && !renderEffects) continue;
 			for (const replaceOriginals of [true, false]) {
 				const project = fixture();
-				const targets = project.tracks as readonly ControllerTrack[];
+				const targets = project.tracks;
 				let sequence = 0;
 				const outputs = mixDown
 					? [output(targets, source('combined'))]
@@ -50,7 +50,7 @@ test('individual replacement bakes controls and effects while preserving track i
 	let sequence = 0;
 	const prepared = prepareMixRenderOperationCommit(
 		project,
-		(project.tracks as readonly ControllerTrack[]).map((track, index) => (
+		project.tracks.map((track, index) => (
 			output([track], source(`render-${index}`))
 		)),
 		normalizeMixRenderOptions({ mixDown: false, renderEffects: true, replaceOriginals: true }),
@@ -70,7 +70,7 @@ test('individual sibling outputs retain legacy destinations but no live processi
 	let sequence = 0;
 	const prepared = prepareMixRenderOperationCommit(
 		project,
-		(project.tracks as readonly ControllerTrack[]).map((track, index) => (
+		project.tracks.map((track, index) => (
 			output([track], source(`render-${index}`))
 		)),
 		normalizeMixRenderOptions({ mixDown: false, renderEffects: true, replaceOriginals: false }),

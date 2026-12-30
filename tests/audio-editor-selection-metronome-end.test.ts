@@ -40,7 +40,7 @@ function fixture(t: TestContext, options: Readonly<{ endFrame?: number; rate?: n
 				playbackStartFrame: fromFrame,
 				...(options.reportedEnd !== 'missing' && { playbackEndFrame: options.reportedEnd === 'null' ? null
 					: options.reportedEnd === 'zero' ? 0 : endFrame }), playbackRate: rate,
-				playbackMode: rate === 1 ? 'normal' as const : 'naive' as const, loop }),
+				playbackMode: rate === 1 ? 'normal' : 'naive', loop }),
 		},
 	});
 	t.after(() => service.stopMetronome());

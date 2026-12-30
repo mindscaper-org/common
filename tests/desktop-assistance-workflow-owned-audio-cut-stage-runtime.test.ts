@@ -208,7 +208,7 @@ async function createHarness(
 		const path = join(directory, `${workflowId}-${stageId}-${claim.slotId}-${claim.claimId}.input`);
 		await writeFile(path, bytes);
 		inputPaths.set(claim.slotId, path);
-		const resolvedClaim = Object.freeze({ claimVersion: 1 as const,
+		const resolvedClaim = Object.freeze({ claimVersion: 1,
 			claimId: claim.claimId, jobId: request.jobId, role: role(claim.slotId),
 			mediaType: mediaType(claim.slotId),
 			byteLength: options.byteLengthOverrides?.[claim.slotId] ?? bytes.byteLength,
@@ -249,7 +249,7 @@ async function createHarness(
 			authenticateOutput: async (custody: ReturnType<typeof outputToken>) => {
 				const bytes = await readFile(outputPaths.get(custody.slotId)!);
 				authenticated.push(custody.slotId);
-				return Object.freeze({ claimVersion: 1 as const, claimId: custody.claimId,
+				return Object.freeze({ claimVersion: 1, claimId: custody.claimId,
 					jobId: custody.jobId, role: custody.role as AssistanceOutputClaim['role'],
 					mediaType: custody.mediaType, byteLength: bytes.byteLength, sha256: digest(bytes) });
 			},
@@ -264,7 +264,7 @@ function workflow(workflowId: AssistanceWorkflowId): AssistanceWorkflowV1 {
 	const settings = defaultAssistanceWorkflowSettingsV1(workflowId);
 	let ordinal = 1;
 	const claim = (direction: 'input' | 'output', stageId: string, slotId: string) => Object.freeze({
-		claimVersion: 1 as const, direction, claimId: (++ordinal).toString(16).padStart(40, '0'),
+		claimVersion: 1, direction, claimId: (++ordinal).toString(16).padStart(40, '0'),
 		jobId: '01'.repeat(20), stageId, slotId,
 	});
 	const produced = new Set<string>();
@@ -280,7 +280,7 @@ function workflow(workflowId: AssistanceWorkflowId): AssistanceWorkflowV1 {
 		return [claim('output', stage.stageId, slot.slotId)];
 	}));
 	const models = stages.flatMap((stage) => stage.modelSlots.flatMap((slot) => slot.required
-		? [Object.freeze({ bindingVersion: 1 as const, stageId: stage.stageId, slotId: slot.slotId,
+		? [Object.freeze({ bindingVersion: 1, stageId: stage.stageId, slotId: slot.slotId,
 			modelId: slot.slotId === 'speech-recognizer' ? 'whisper-large-v3-turbo'
 				: `${slot.slotId}-model`, version: '1.0.0',
 			artifactSha256s: Object.freeze([(++ordinal).toString(16).padStart(64, '0')]) })]
@@ -307,8 +307,8 @@ function inputToken(
 ) {
 	const external = ['transcript', 'shot-boundaries', 'reaction-ranges', 'embeddings']
 		.includes(resolved.role);
-	return Object.freeze({ custodyVersion: 1 as const, workflowId: request.workflowId,
-		direction: 'input' as const, jobId: request.jobId, stageId: claim.stageId,
+	return Object.freeze({ custodyVersion: 1, workflowId: request.workflowId,
+		direction: 'input', jobId: request.jobId, stageId: claim.stageId,
 		slotId: claim.slotId, claimId: claim.claimId, role: resolved.role,
 		mediaType: resolved.mediaType, byteLength: external ? resolved.byteLength : null,
 		sha256: external ? resolved.sha256 : null,
@@ -324,8 +324,8 @@ function outputToken(
 	claimMediaType: string,
 	maximumByteLength = MAXIMUM_BYTES,
 ) {
-	return Object.freeze({ custodyVersion: 1 as const, workflowId: request.workflowId,
-		direction: 'output' as const, jobId: request.jobId, stageId: claim.stageId,
+	return Object.freeze({ custodyVersion: 1, workflowId: request.workflowId,
+		direction: 'output', jobId: request.jobId, stageId: claim.stageId,
 		slotId: claim.slotId, claimId: claim.claimId, role: claimRole, mediaType: claimMediaType,
 		byteLength: null, sha256: null, maximumByteLength, producer: null });
 }

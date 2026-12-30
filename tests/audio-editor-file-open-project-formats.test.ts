@@ -116,8 +116,8 @@ for (const [name, route] of [
 		const result = await openWorkspaceProjectFile({
 			ready: Promise.resolve(),
 			actions: { project: {
-				openAudacityProject: (input: File) => open('audacity', input),
-				openDawproject: (input: File) => open('dawproject', input),
+				openAudacityProject: (input) => open('audacity', input),
+				openDawproject: (input) => open('dawproject', input),
 			} },
 		}, file, (input) => open('scape', input), () => assert.fail('only AUP XML needs companion data'));
 		assert.equal(result, `opened-${route}`);

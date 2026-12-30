@@ -19,9 +19,9 @@ import { stripParameterDescriptor } from '../src/common/editor/effect-parameter-
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const ADDRESS = Object.freeze({
-	kind: 'strip' as const,
-	strip: Object.freeze({ kind: 'track' as const, id: 'voice' }),
-	parameterId: 'pan' as const,
+	kind: 'strip',
+	strip: Object.freeze({ kind: 'track', id: 'voice' }),
+	parameterId: 'pan',
 });
 const DESCRIPTOR = stripParameterDescriptor(ADDRESS);
 const CONTEXT = Object.freeze({ sampleRate: 48_000, descriptor: DESCRIPTOR });
@@ -121,9 +121,9 @@ test('Bezier controls move within their segment and retain canonical values', ()
 
 test('discrete lanes remain held after removing an endpoint', () => {
 	const muteAddress = Object.freeze({
-		kind: 'strip' as const,
-		strip: Object.freeze({ kind: 'track' as const, id: 'voice' }),
-		parameterId: 'mute' as const,
+		kind: 'strip',
+		strip: Object.freeze({ kind: 'track', id: 'voice' }),
+		parameterId: 'mute',
 	});
 	const descriptor = stripParameterDescriptor(muteAddress);
 	const lane = createAutomationLaneAtFrameV21({

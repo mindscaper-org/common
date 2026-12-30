@@ -263,7 +263,7 @@ test('publication reconciles an after-insert exception as committed before abort
 	await writer.write(bytes);
 	const assets = store.memory.mediaAssets;
 	const originalSet = assets.set;
-	assets.set = ((key: string, value: unknown) => {
+	assets.set = ((key, value: unknown) => {
 		originalSet.call(assets, key, value);
 		throw new Error('throw after insert');
 	});
@@ -295,7 +295,7 @@ test('indeterminate reconciliation preserves staged payload and surfaces both fa
 	const originalGet = assets.get;
 	const publicationError = new Error('throw after indeterminate insert');
 	const reconciliationError = new Error('reconciliation unavailable');
-	assets.set = ((key: string, value: unknown) => {
+	assets.set = ((key, value: unknown) => {
 		originalSet.call(assets, key, value);
 		throw publicationError;
 	});
@@ -326,7 +326,7 @@ test('a concurrent publication winner is preserved while the losing staged paylo
 	const assets = store.memory.mediaAssets;
 	const originalSet = assets.set;
 	const planned = new Error('lost publication race');
-	assets.set = ((key: string) => {
+	assets.set = ((key) => {
 		originalSet.call(assets, key, {
 			sourceId: key,
 			storage: 'indexeddb-blob',
@@ -359,7 +359,7 @@ test('publication cancellation stops immediately before mutation but resolves af
 	await beforeWriter.write(Uint8Array.of(1));
 	const beforeAssets = beforeStore.memory.mediaAssets;
 	const originalHas = beforeAssets.has;
-	beforeAssets.has = ((key: string) => {
+	beforeAssets.has = ((key) => {
 		const result = originalHas.call(beforeAssets, key);
 		beforeController.abort(beforeReason);
 		return result;
@@ -382,7 +382,7 @@ test('publication cancellation stops immediately before mutation but resolves af
 	await afterWriter.write(Uint8Array.of(2));
 	const afterAssets = afterStore.memory.mediaAssets;
 	const originalSet = afterAssets.set;
-	afterAssets.set = ((key: string, value: unknown) => {
+	afterAssets.set = ((key, value: unknown) => {
 		const result = originalSet.call(afterAssets, key, value);
 		afterController.abort(new DOMException('late cancellation', 'AbortError'));
 		return result;

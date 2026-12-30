@@ -45,6 +45,6 @@ function cycleScope(calls: unknown[][]): RecordingActionScope {
 }
 
 function recoveryAuthority() {
-	return Object.freeze({ kind: 'take-cycle-pending-open-recovery' as const, projectId: 'project',
-		publicationGeneration: 1, recoveryToken: 'exact-token', draftCount: 1, requiresDecision: true as const });
+	return Object.freeze({ kind: 'take-cycle-pending-open-recovery', projectId: 'project',
+		publicationGeneration: 1, recoveryToken: 'exact-token', draftCount: 1, requiresDecision: true });
 }

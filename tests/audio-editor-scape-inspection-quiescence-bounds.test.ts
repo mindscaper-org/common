@@ -399,8 +399,8 @@ type Observed<Value> = Readonly<
 
 function observe<Value>(promise: Promise<Value>): Promise<Observed<Value>> {
 	return promise.then(
-		(value) => ({ status: 'fulfilled' as const, value }),
-		(reason: unknown) => ({ status: 'rejected' as const, reason }),
+		(value) => ({ status: 'fulfilled', value }),
+		(reason: unknown) => ({ status: 'rejected', reason }),
 	);
 }
 

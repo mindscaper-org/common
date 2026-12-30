@@ -64,7 +64,7 @@ test('node ports bind roots, non-recursive scans, scratch cleanup, and publicati
 		jobId: JOB_ID, manifestDigest: '56'.repeat(32), rootIdentity: selection.directoryIdentity,
 	});
 	const checkpoint = Object.freeze({
-		version: 1 as const, jobId: JOB_ID, planFingerprint: PLAN,
+		version: 1, jobId: JOB_ID, planFingerprint: PLAN,
 		sourceInventoryDigest: '78'.repeat(32), plannedFrameCount: 2,
 		manifest: Object.freeze([Object.freeze({
 			frameIndex: 0, relativePath: 'frames/000001.png', byteLength: 8,

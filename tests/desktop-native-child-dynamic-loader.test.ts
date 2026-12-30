@@ -154,7 +154,7 @@ test('an authenticated host loader resolves only its exact runtime closure and d
 	const launcher = createNativeChildIsolationLauncher({
 		target: 'linux-x64',
 		machineWorkload: Object.freeze({
-			kind: 'soundscaper' as const,
+			kind: 'soundscaper',
 			payloads: Object.freeze([peerArtifact]),
 			runtimeClosure: systemRuntime.runtimeClosure,
 		}),

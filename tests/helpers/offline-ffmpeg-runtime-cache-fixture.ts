@@ -143,7 +143,7 @@ export function runtimeFixture(options: {
 		);
 	};
 	const release = Object.freeze({
-		schemaVersion: 1 as const,
+		schemaVersion: 1,
 		releaseId,
 		manifestSha256,
 		baseUrl: `${RUNTIME_ROOT}releases/${releaseId}/`,

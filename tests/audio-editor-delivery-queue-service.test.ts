@@ -282,8 +282,8 @@ test('a member report is captured per member rather than shared with the batch',
 	service.enqueueBatch({
 		batchId: 'b',
 		members: [
-			{ memberId: 'b-1', label: 'A', presetId: 'wav', target: { kind: 'project' as const }, mode: 'mix' as const, settings: { format: 'wav' } },
-			{ memberId: 'b-2', label: 'B', presetId: 'mp3', target: { kind: 'project' as const }, mode: 'mix' as const, settings: { format: 'mp3' } },
+			{ memberId: 'b-1', label: 'A', presetId: 'wav', target: { kind: 'project' }, mode: 'mix', settings: { format: 'wav' } },
+			{ memberId: 'b-2', label: 'B', presetId: 'mp3', target: { kind: 'project' }, mode: 'mix', settings: { format: 'mp3' } },
 		],
 	});
 	await service.settled();

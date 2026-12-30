@@ -13,8 +13,8 @@ import {
 import type { TrackAutomationTargetV21 } from '../src/common/editor/track-automation-targets-v21.ts';
 
 const address = Object.freeze({
-	kind: 'effect' as const,
-	strip: Object.freeze({ kind: 'track' as const, id: 'voice' }),
+	kind: 'effect',
+	strip: Object.freeze({ kind: 'track', id: 'voice' }),
 	effectId: 'compressor',
 	parameterId: 'threshold',
 });
@@ -68,7 +68,7 @@ test('read mode and absent lanes fall through while cancellation retains the ori
 	cancelParameterAutomationGestureV21(session);
 	assert.deepEqual(calls, [['cancel', 'token']]);
 	assert.equal(parameterAutomationCaptureAvailableV21({
-		runtime: { ...runtime, snapshot: { ...runtime.snapshot, mode: 'read' as const } },
+		runtime: { ...runtime, snapshot: { ...runtime.snapshot, mode: 'read' } },
 		target,
 		address,
 	}), false);

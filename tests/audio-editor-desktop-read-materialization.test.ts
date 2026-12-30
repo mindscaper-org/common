@@ -293,7 +293,7 @@ function sequenceReader(chunks: readonly Uint8Array[]): Readonly<{
 		},
 	};
 	return Object.freeze({
-		response: (contentLength: number) => readerResponse(reader, contentLength),
+		response: (contentLength) => readerResponse(reader, contentLength),
 		cancelReasons,
 	});
 }

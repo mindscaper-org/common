@@ -41,7 +41,7 @@ function createDisk(contents: string | null = null): Disk {
 		writes: 0,
 		failReadWith: null,
 		fileSystem: {
-			readFile: async (path: string) => {
+			readFile: async (path) => {
 				assert.equal(path, FILE);
 				if (disk.failReadWith) throw disk.failReadWith;
 				if (disk.contents === null) {
@@ -51,7 +51,7 @@ function createDisk(contents: string | null = null): Disk {
 				}
 				return disk.contents;
 			},
-			writeFile: async (path: string, next: string) => {
+			writeFile: async (path, next) => {
 				assert.equal(path, FILE);
 				disk.contents = next;
 				disk.writes += 1;
@@ -130,7 +130,7 @@ test('a store still reading its file has not loaded yet', async () => {
 	const store = new DesktopPluginQuarantine({
 		filePath: FILE,
 		fileSystem: {
-			readFile: async (path: string) => {
+			readFile: async (path) => {
 				await reading;
 				return disk.fileSystem.readFile(path);
 			},

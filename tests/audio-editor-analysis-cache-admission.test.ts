@@ -74,8 +74,8 @@ test('track analysis renders the track captured for its cache key while selectio
 	const dependencies = {
 		...fixture.dependencies,
 		getSelectedTrackId: () => selectedTrackId,
-		loadAnalysis: async (key: string) => { keys.push(key); await lookup; return null; },
-		renderAudio: async (_scope: string, _range: unknown, _signal: AbortSignal, trackId?: string | null) => {
+		loadAnalysis: async (key) => { keys.push(key); await lookup; return null; },
+		renderAudio: async (_scope, _range: unknown, _signal, trackId?: string | null) => {
 			renderedTracks.push(trackId);
 			return { sampleRate: 48_000, numberOfChannels: 1, length: 4, getChannelData: () => new Float32Array(4) };
 		},
@@ -129,7 +129,7 @@ function createFixture(cached: unknown, frames = 4) {
 		getActiveSelection: () => null, getSpectrumWindowSize: () => 32,
 		getContrastSelections: () => ({ foreground: null, background: null }), setContrastSelections() {},
 		loadAnalysis: async () => cached,
-		saveAnalysis: async (_key: string, value: unknown) => { saved.push(value); },
+		saveAnalysis: async (_key, value: unknown) => { saved.push(value); },
 		renderAudio: async () => {
 			renders += 1;
 			return { sampleRate: 48_000, numberOfChannels: 1, length: frames, getChannelData: () => new Float32Array(frames) };

@@ -82,7 +82,7 @@ function fixture(options: Readonly<{
 					sourceMetadata = metadata;
 				}, abort: () => undefined,
 			}),
-			deleteSource: async (sourceId: string) => {
+			deleteSource: async (sourceId) => {
 				deletedSources.push(sourceId);
 				if (options.deleteSourceFailure) throw options.deleteSourceFailure;
 			},

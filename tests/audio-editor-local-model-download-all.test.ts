@@ -11,7 +11,7 @@ import { createLocalModelManagerStore } from '../src/common/editor/ui/local-mode
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const MODELS = ['speech-model', 'vad-model'].map((modelId) => Object.freeze({
-	modelId, version: '1.0.0', task: 'speech-recognition', availability: 'installable' as const,
+	modelId, version: '1.0.0', task: 'speech-recognition', availability: 'installable',
 	downloadBytes: 100, installedBytes: null, attributionRequired: false,
 } satisfies LocalModelManagerModel));
 

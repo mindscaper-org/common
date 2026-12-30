@@ -22,7 +22,7 @@ import { videoRetimePreviewMedia } from './browser/fixtures/video-retime-preview
 
 const ORIGINAL = Uint8Array.from(videoRetimePreviewMedia.file.buffer);
 const IDENTITY = Object.freeze({
-	authority: 'owned' as const,
+	authority: 'owned',
 	projectId: 'project-1',
 	sourceId: 'source-1',
 	storageKey: 'source-1',

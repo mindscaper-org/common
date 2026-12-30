@@ -41,7 +41,7 @@ function fixture(mode: Mode) {
 	type Project = typeof project;
 	let observed: Project | null = null;
 	const render = createAnalysisRenderer({ getProject: () => project, getSelectedTrackId: () => 'programme',
-		cloneProject: (value: Project) => structuredClone(value), projectSampleRate: () => 48000,
+		cloneProject: (value) => structuredClone(value), projectSampleRate: () => 48000,
 		hasMissingTimelineSources: () => false, sourceBuffers: new Map(),
 		copy: { localSourcesMissing: 'Missing', audioTrackRequired: 'Track', analysisScopeInvalid: 'Scope' },
 		renderSnapshot: async snapshot => {

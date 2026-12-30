@@ -3,10 +3,9 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import * as editor from '../src/common/editor/index.js';
-import type { CreateEditorController } from '../src/common/editor/index.js';
 
 test('public editor facade exposes intentional controller, model, protocol, and adapter APIs', () => {
-	const createController: CreateEditorController = editor.createEditorController;
+	const createController = editor.createEditorController;
 	assert.equal(createController, editor.createAudioEditorController);
 	for (const name of [
 		'createEditorController',

@@ -36,29 +36,29 @@ test('video trim facade exposes exact step, slip/slide, and rate-stretch paths',
 		} as VideoTrimServices,
 	});
 	const step = Object.freeze({
-		mode: 'slip' as const,
+		mode: 'slip',
 		activeClipId: 'video-clip',
-		direction: 'later' as const,
+		direction: 'later',
 	});
 	const pointer = Object.freeze({
-		mode: 'slip' as const,
+		mode: 'slip',
 		activeClipId: 'video-clip',
 		pointerDownSample: 24_000,
 	});
 	const request = Object.freeze({
-		mode: 'slip' as const,
+		mode: 'slip',
 		activeClipId: 'video-clip',
 		requestedSourceInFrame: 41,
 	});
 	const rateStretchRequest = Object.freeze({
 		activeClipId: 'video-clip',
-		edge: 'right' as const,
+		edge: 'right',
 		requestedBoundarySample: 48_000,
 	});
 	const clipFocusStep = Object.freeze({
 		activeClipId: 'linked-audio',
-		edge: 'right' as const,
-		direction: 'outward' as const,
+		edge: 'right',
+		direction: 'outward',
 	});
 
 	assert.equal(facade.commitStep(clipFocusStep), clipFocusStep);
@@ -103,25 +103,25 @@ test('Soundscaper capability rejection reaches every nested trim port before ser
 		} as unknown as VideoTrimServices,
 	});
 	const step = Object.freeze({
-		mode: 'slide' as const,
+		mode: 'slide',
 		activeClipId: 'video-clip',
-		direction: 'earlier' as const,
+		direction: 'earlier',
 	});
 	const pointer = Object.freeze({
-		mode: 'slide' as const,
+		mode: 'slide',
 		activeClipId: 'video-clip',
 		pointerDownSample: 48_000,
 	});
 	const request = Object.freeze({
-		mode: 'slide' as const,
+		mode: 'slide',
 		activeClipId: 'video-clip',
 		requestedStartSample: 48_000,
 	});
 	const rateStretchRequest = Object.freeze({
-		activeClipId: 'video-clip', edge: 'left' as const, requestedBoundarySample: 24_000,
+		activeClipId: 'video-clip', edge: 'left', requestedBoundarySample: 24_000,
 	});
 	const clipFocusStep = Object.freeze({
-		activeClipId: 'linked-audio', edge: 'right' as const, direction: 'outward' as const,
+		activeClipId: 'linked-audio', edge: 'right', direction: 'outward',
 	});
 
 	assert.throws(

@@ -34,7 +34,7 @@ async function mounted(run: (props: InputProps, calls: string[]) => void): Promi
 	const calls: string[] = [];
 	try {
 		await act(async () => root.render(<SteppedSlider value={.5} min={0} max={1} step={.01}
-			ariaLabel="Mix" onChange={(value: number) => { calls.push(`change:${value}`); }}
+			ariaLabel="Mix" onChange={(value) => { calls.push(`change:${value}`); }}
 			onGestureStart={() => { calls.push('begin'); }} onGestureEnd={(value: number) => { calls.push(`end:${value}`); }}
 			onGestureCancel={() => { calls.push('cancel'); }} />));
 		const props = reactProps(dom.one('input')) as unknown as InputProps;

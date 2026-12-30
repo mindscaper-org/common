@@ -29,7 +29,7 @@ test('direct crop preserves joined output bytes across rates, padding and legacy
 		const reference = createStreamingWindowedSincResampler(48_000, rate, 2);
 		const head = reference.push([input, input]);
 		const tail = (reference.finish as (frames?: number | null) => Float32Array[])(frames);
-		const expected = head.map((values: Float32Array, channel: number) => {
+		const expected = head.map((values: Float32Array, channel) => {
 			const joined = new Float32Array(values.length + tail[channel].length);
 			joined.set(values); joined.set(tail[channel], values.length);
 			return joined.length === frames ? joined : joined.slice(0, frames);

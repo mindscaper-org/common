@@ -120,7 +120,7 @@ test('exact timing owns imported source duration and one aligned A/V placement',
 			length: frameCount,
 			numberOfChannels: channelCount,
 			channels,
-			getChannelData: (channel: number) => channels[channel] ?? new Float32Array(frameCount),
+			getChannelData: (channel) => channels[channel] ?? new Float32Array(frameCount),
 		};
 	};
 
@@ -356,7 +356,7 @@ test('the first timing probe receives the import abort signal', async () => {
 		...fixture.runtime,
 		helperTimingProbe: {
 			id: 'native-helper',
-			probe: async (_input: Blob, probeOptions: Readonly<{ signal?: AbortSignal }> = {}) => {
+			probe: async (_input, probeOptions: Readonly<{ signal?: AbortSignal }> = {}) => {
 				seen.push(probeOptions.signal);
 				throw new Error('helper probe unavailable in this fixture');
 			},

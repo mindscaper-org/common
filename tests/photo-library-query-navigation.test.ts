@@ -10,7 +10,7 @@ import type { PhotoLibraryQueryV2 } from '../src/common/editor/photo-library-que
 import type { PhotoLibrarySavedCollectionPortV1, PhotoLibrarySavedCollectionQueryStepV1 } from '../src/common/editor/photo-library-saved-collection-port-v1.ts';
 
 const row = Object.freeze({ id: 'photo', fileName: 'Photo.jpg', width: 32, height: 24,
-	rating: 0, flag: 'unflagged' as const, colorLabel: 'none' as const });
+	rating: 0, flag: 'unflagged', colorLabel: 'none' });
 function page(rows: readonly typeof row[] = [row], cursor: string | null = null): PhotoLibraryPageV1 {
 	return { catalogName: 'Library', totalCount: 100, rows, cursor };
 }

@@ -47,7 +47,7 @@ test('File Import retains Original FLAC after every admitted leading ID3 tag', a
 				const project = controller.getSnapshot().project; assert.ok(validateAudioEditorProjectV17(project));
 				assert.equal(project.sources.length, 1);
 				assert.equal(project.sources[0].frameCount, 4608);
-				assert.ok((await storedChannel(store, project.sources[0].id, 0)).some((value: number) => Math.abs(value) > 0.1));
+				assert.ok((await storedChannel(store, project.sources[0].id, 0)).some((value) => Math.abs(value) > 0.1));
 				assert.equal(controller.actions.export.overwriteOriginalAvailable(), true, `${count} admitted tags must retain eligible Original FLAC`);
 				const [menu] = createOriginalFileOverwriteMenuItems({ originalFile: controller.actions.export.originalFile,
 					available: controller.actions.export.overwriteOriginalAvailable, overwrite: controller.actions.export.overwriteOriginal },

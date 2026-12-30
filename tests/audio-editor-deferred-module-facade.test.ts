@@ -18,11 +18,11 @@ function fakeLoader() {
 	const load = async (): Promise<FakeService> => {
 		loads += 1;
 		return {
-			measure: async (label: string, weight?: number) => {
+			measure: async (label, weight?: number) => {
 				calls.push(['measure', label, weight]);
 				return `${label}:${weight ?? 0}`;
 			},
-			count: (values: readonly number[]) => {
+			count: (values) => {
 				calls.push(['count', values]);
 				return values.length;
 			},
@@ -93,7 +93,7 @@ test('a rejected load is not cached, so the next call retries', async () => {
 		if (attempts === 1) throw failure;
 		return {
 			measure: async () => 'ok',
-			count: (values: readonly number[]) => values.length,
+			count: (values) => values.length,
 			dispose: () => undefined,
 		};
 	}, ['count'], { covered: ['measure', 'dispose'] });

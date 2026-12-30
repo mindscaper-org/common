@@ -167,10 +167,10 @@ function runningImageSequenceRecordV3(jobId = 'cd'.repeat(20)): NativeQueueRecor
 	const profile = FRAMESCAPER_NATIVE_MEDIA_PROJECT_RUNTIME_PROFILE;
 	const project = createFramescaperProjectNativeMedia(profile, framescaperV20Options());
 	const delivery = Object.freeze({
-		kind: 'image-sequence' as const,
-		format: 'png' as const,
+		kind: 'image-sequence',
+		format: 'png',
 		frameRate: Object.freeze({ num: 120, den: 1 }),
-		preserveAlpha: true as const,
+		preserveAlpha: true,
 	});
 	const plan = createFramescaperProjectUnifiedExactRenderPlanNativeMedia(
 		profile,

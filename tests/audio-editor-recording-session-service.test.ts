@@ -140,7 +140,7 @@ test('routed pause is atomic for false and thrown failures at every source index
 				})
 			));
 			const controller = createRoutedRecordingController(sources.map(({ controller: source }) => ({
-				kind: 'device' as const,
+				kind: 'device',
 				controller: source,
 				disconnected: false,
 				stopped: false,

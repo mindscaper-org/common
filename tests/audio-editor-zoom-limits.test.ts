@@ -69,7 +69,7 @@ test('zoom toggle anchors the viewport with the post-clamp zoom scale', () => {
 			timeline: { pixelsPerSecond: 120, viewportWidth: 960 },
 		}),
 		actions: { timeline: {
-			setZoom: (requestedPixelsPerSecond: number) => Math.min(
+			setZoom: (requestedPixelsPerSecond) => Math.min(
 				maximumPixelsPerSecond,
 				requestedPixelsPerSecond,
 			),

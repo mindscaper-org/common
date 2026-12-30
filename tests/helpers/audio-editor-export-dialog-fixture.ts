@@ -203,7 +203,7 @@ function exportController(requests: Readonly<Record<string, unknown>>[], presets
 			export: {
 				presets: presetService ?? {
 					list: (kind: DeliveryPresetKind) => presets.filter(preset => preset.kind === kind),
-					apply: (id: string) => { const preset = presets.find(preset => preset.id === id); if (!preset) throw new Error('Preset not found'); return preset; },
+					apply: (id) => { const preset = presets.find(preset => preset.id === id); if (!preset) throw new Error('Preset not found'); return preset; },
 					save: () => { throw new Error('not used'); },
 					delete: () => { throw new Error('not used'); },
 					import: () => { throw new Error('not used'); },

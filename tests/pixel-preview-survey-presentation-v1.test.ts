@@ -16,7 +16,7 @@ function canvas(): HTMLCanvasElement { return { width: 0, height: 0 } as HTMLCan
 function pixels(id: string): Uint8Array<ArrayBuffer> { return new Uint8Array([id.charCodeAt(0), 19, 29, 255, 31, 37, 41, 127, 43, 47, 53, 0, 59, 61, 67, 255]); }
 function ready(photoId: string, tier: PhotoLibraryPreviewTierV1, width = 2, height = 2) {
 	const bytes = width === 2 && height === 2 ? pixels(photoId) : new Uint8Array(width * height * 4).fill(photoId.charCodeAt(0));
-	return Object.freeze({ outcome: 'ready' as const, cache: 'hit' as const, notices: Object.freeze([]),
+	return Object.freeze({ outcome: 'ready', cache: 'hit', notices: Object.freeze([]),
 		preview: Object.freeze({ photoId, tier, descriptor: Object.freeze({ schemaVersion: 1, width, height,
 			sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' } as const), byteLength: bytes.byteLength,
 			outputSha256: fixtureSha256(bytes), body: new Blob([bytes]) }) });
@@ -63,7 +63,7 @@ test('Survey closed admission requires a unique visible focus, with null focus o
 	assert.throws(() => presentation.setSurveyView(Object.defineProperty({ ...view }, 'focusedPhotoId', { get: () => { touched++; return 'a'; } })), /accessor|data/u);
 	assert.throws(() => presentation.setSurveyView({ ...view, thumbnailsVisible: true } as never), /unknown|unexpected|field/u);
 	assert.equal(touched, 0);
-	presentation.setSurveyView({ readPreview: () => { touched++; return Promise.resolve({ outcome: 'missing' as const }); }, photoIds: [], focusedPhotoId: null });
+	presentation.setSurveyView({ readPreview: () => { touched++; return Promise.resolve({ outcome: 'missing' }); }, photoIds: [], focusedPhotoId: null });
 	assert.deepEqual(presentation.snapshot().targets, []); assert.equal(touched, 0); await presentation.close();
 });
 

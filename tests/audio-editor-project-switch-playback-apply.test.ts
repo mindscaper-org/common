@@ -70,7 +70,7 @@ function deferred<Value>() {
 function project(id: string, withSource = false): TestProject {
 	const source = Object.freeze({
 		id: 'playback-source',
-		kind: 'audio' as const,
+		kind: 'audio',
 		storageKey: 'playback-source',
 		frameCount: 4,
 		channelCount: 2,
@@ -135,7 +135,7 @@ test('project switching cancels signal-ignoring playback source readiness before
 		activateVideoSource: async () => undefined,
 		allProjectClips: (candidate) => candidate.clips,
 		audioBufferChannels: () => [],
-		clipSourceWindowRange: (_clip: unknown, startFrame: number, endFrame: number) => ({ startFrame, endFrame }),
+		clipSourceWindowRange: (_clip: unknown, startFrame, endFrame) => ({ startFrame, endFrame }),
 		clipWaveformPcmRequests: new Map(),
 		copy: {},
 		createStoredChunkProviderCandidate: () => null,
@@ -145,8 +145,8 @@ test('project switching cancels signal-ignoring playback source readiness before
 		generateStoredWaveformPeaks: async () => ({ levels: [] }),
 		generateWaveformPeaks: async () => ({ levels: [] }),
 		getProject: () => currentProject,
-		legacyPeakCacheKey: (sourceId: string) => `legacy:${sourceId}`,
-		peakCacheKey: (sourceId: string) => `peak:${sourceId}`,
+		legacyPeakCacheKey: (sourceId) => `legacy:${sourceId}`,
+		peakCacheKey: (sourceId) => `peak:${sourceId}`,
 		publishDocumentSnapshot: () => undefined,
 		readStoredAudioBuffer: async () => decodedBuffer,
 		readWaveformPcmWindow: async () => [],
@@ -174,7 +174,7 @@ test('project switching cancels signal-ignoring playback source readiness before
 	let playbackSignal: AbortSignal | undefined;
 	const playbackApply = createPlaybackProjectApplyService({
 		lifetime,
-		projectForPlayback: (candidate: TestProject) => Object.freeze({
+		projectForPlayback: (candidate) => Object.freeze({
 			project: candidate,
 			featureRequirementsReport: null,
 			audioEffectPlaybackBypass: null,

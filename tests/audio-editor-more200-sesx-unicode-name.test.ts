@@ -76,7 +76,7 @@ async function open(context: TestContext, reference: string, names: readonly str
 		async resolveSesxMedia(request: { sessionReadId: string; relativePath: string; mediaRootId?: string }) {
 			const result: unknown = await sessions.resolve({ ...request, owner });
 			assert.ok(result && typeof result === 'object' && 'status' in result);
-			if (result.status === 'found') { const descriptor = granted.at(-1); assert.ok(descriptor); return { status: 'found' as const, descriptor }; }
+			if (result.status === 'found') { const descriptor = granted.at(-1); assert.ok(descriptor); return { status: 'found', descriptor }; }
 			if (result.status === 'missing' || result.status === 'ambiguous' || result.status === 'scan-limited') return { status: result.status };
 			throw new Error('Unexpected SESX resolver status.');
 		},

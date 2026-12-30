@@ -186,7 +186,7 @@ export async function createSparseEightGiBScapeFixture(
 			ZERO_ASSET_BYTES,
 		);
 		const plannedHugeBytes = (planArchive(candidateBytes, manifestBytes)
-			.entries[1] as ArchiveEntryPlan).size;
+			.entries[1]).size;
 		if (plannedHugeBytes === ZERO_ASSET_BYTES) {
 			projectBytes = candidateBytes;
 			projectSchemaVersion = project.schemaVersion;
@@ -208,8 +208,8 @@ export async function createSparseEightGiBScapeFixture(
 		ZERO_ASSET_BYTES,
 	);
 	const plan = planArchive(projectBytes, manifestBytes);
-	const hugeEntry = plan.entries[1] as ArchiveEntryPlan;
-	const finalManifestEntry = plan.entries[2] as ArchiveEntryPlan;
+	const hugeEntry = plan.entries[1];
+	const finalManifestEntry = plan.entries[2];
 	if (hugeEntry.size !== ZERO_ASSET_BYTES || hugeEntry.size <= UINT32_SENTINEL) {
 		throw new Error('The sparse Scape fixture did not produce the required Zip64 payload.');
 	}
@@ -375,7 +375,7 @@ function archivePrefix(entries: readonly ArchiveEntryPlan[]): Uint8Array {
 }
 
 function archiveTail(plan: ArchivePlan): Uint8Array {
-	const manifest = plan.entries[2] as ArchiveEntryPlan;
+	const manifest = plan.entries[2];
 	if (!manifest.bytes) throw new Error('The sparse Scape final manifest is missing.');
 	const central = concatenate(plan.entries.map(centralHeader));
 	if (central.byteLength !== plan.centralSize) throw new Error('The sparse Scape central size is inconsistent.');

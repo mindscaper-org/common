@@ -12,7 +12,7 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 
 const MODEL = Object.freeze({
 	modelId: 'parakeet-tdt-0.6b-v2', version: '2.0.0', task: 'speech-recognition',
-	availability: 'installable' as const, downloadBytes: 661_190_513,
+	availability: 'installable', downloadBytes: 661_190_513,
 	runtimeDownloadBytes: 32_800_000, installedBytes: null, attributionRequired: false,
 });
 const CALLBACKS = Object.freeze({

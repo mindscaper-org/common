@@ -17,7 +17,7 @@ test('modern input and prompt controls retain the existing numeric S default', (
 		sampleRate, channels: [Float32Array.of(0.5)] });
 	assert.equal(modern.type, 'audio', modern.output);
 	assert.ok(modern.channels);
-	assert.deepEqual([...modern.channels[0] as Float32Array], [0.25]);
+	assert.deepEqual([...modern.channels[0]], [0.25]);
 	const prompt = runtime.evaluate({ source: 's', sampleRate, channels: [Float32Array.of(0.5)] });
 	assert.equal(prompt.type, 'number', prompt.output);
 	assert.equal(prompt.value, 0.25);
@@ -44,7 +44,7 @@ for (const channelCount of [1, 2]) {
 			controls: { ...controls, band: 5, gain: 6 }, maxOutputFrames: input.length });
 		assert.equal(boosted.type, 'audio', boosted.output);
 		assert.ok(boosted.channels);
-		const boostedEnergy = (boosted.channels[0] as Float32Array).reduce((sum, value) => sum + value * value, 0);
+		const boostedEnergy = (boosted.channels[0]).reduce((sum, value) => sum + value * value, 0);
 		const originalEnergy = input.reduce((sum, value) => sum + value * value, 0);
 		assert.ok(boostedEnergy > originalEnergy * 3);
 	});
@@ -57,7 +57,7 @@ for (const version of [1, 2, 3]) {
 			sampleRate, channels: [Float32Array.of(1, -0.5, 0.25)] });
 		assert.equal(processed.type, 'audio', processed.output);
 		assert.ok(processed.channels);
-		assert.deepEqual([...processed.channels[0] as Float32Array], [0.5, -0.25, 0.125]);
+		assert.deepEqual([...processed.channels[0]], [0.5, -0.25, 0.125]);
 		const analyzed = runtime.evaluate({ source: `${header};type analyze\n(peak s 3)`,
 			sampleRate, channels: [Float32Array.of(0.5, -0.75, 0.25)] });
 		assert.equal(analyzed.type, 'number', analyzed.output);
@@ -73,7 +73,7 @@ test('legacy audio does not change modern plug-in or Lisp/SAL prompt S semantics
 		sampleRate, channels: [Float32Array.of(0.5)] });
 	assert.equal(modern.type, 'audio', modern.output);
 	assert.ok(modern.channels);
-	assert.deepEqual([...modern.channels[0] as Float32Array], [0.25]);
+	assert.deepEqual([...modern.channels[0]], [0.25]);
 	for (const [source, language] of [['s', 'lisp'], ['return s', 'sal']] as const) {
 		const prompt = runtime.evaluate({ source, language, sampleRate, channels: [Float32Array.of(0.5)] });
 		assert.equal(prompt.type, 'number', prompt.output);

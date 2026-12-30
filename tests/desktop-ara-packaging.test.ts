@@ -173,7 +173,7 @@ test('desktop preview stages the authenticated ARA peer on each packaging runner
 
 test('built preview audio hosts in both products require the same pinned ARA license notices', () => {
 	const sourceAuthentication = { schemaVersion: 1, status: 'authenticated',
-		sources: soundscaperProfessionalNativeSourceIdsForTarget('linux-x64').map((id: string) => {
+		sources: soundscaperProfessionalNativeSourceIdsForTarget('linux-x64').map((id) => {
 			const source = sourceRegister.sources.find((entry) => entry.id === id)!;
 			return { id, authenticationStatus: 'authenticated',
 				archiveEvidence: { byteLength: source.archive.byteLength, sha256: source.archive.sha256 },

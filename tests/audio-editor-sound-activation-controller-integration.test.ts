@@ -9,7 +9,6 @@ import type { RecordingControllerFactoryOptions } from '../src/common/editor/con
 import { MockAudioContext } from './helpers/mock-audio-context.js';
 
 import type {
-	EditorRecordingActions,
 	EditorRecordingInputSnapshot,
 } from '../src/common/editor/types.ts';
 import { deferredResolution as deferred } from './helpers/async-test-control.ts';
@@ -62,7 +61,7 @@ test('controller exposes disabled canonical policy and rolls back rejected durab
 	try {
 		await controller.ready;
 		const recordingInputs: EditorRecordingInputSnapshot = controller.getSnapshot().recordingInputs;
-		const publicRecordingActions: EditorRecordingActions = controller.actions.recording;
+		const publicRecordingActions = controller.actions.recording;
 		assert.strictEqual(publicRecordingActions.soundActivation, controller.actions.recording.soundActivation);
 		const initial = recordingInputs.soundActivation;
 		assert.deepEqual(initial, {

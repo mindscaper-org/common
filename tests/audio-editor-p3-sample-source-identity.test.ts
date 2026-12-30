@@ -4,7 +4,6 @@ import test from 'node:test';
 import { createSoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { createSoundscaperProjectRuntimeSelection } from '../src/soundscaper/editor-project-runtime-selection.ts';
 import { createSoundscaperAudioFreezeActions } from '../src/soundscaper/editor-audio-track-freeze-actions.ts';
-import type { AudioTrackFreezeCoordinatorCommandV21 } from '../src/common/editor/audio-track-freeze-coordinator-v21.ts';
 import { createEffect } from '../src/common/editor/effects.js';
 import { createSoundscaperAudioTrackFreezePlaybackService } from '../src/soundscaper/editor-audio-track-freeze-playback.ts';
 import { createSoundscaperPlaybackProjectService } from '../src/soundscaper/editor-project-playback.ts';
@@ -46,7 +45,7 @@ for (const authenticated of [false, true]) test(`sample-edited source remains fr
 	controller.actions.edit.undo(); assert.deepEqual(controller.project?.clips, before?.clips);
 	controller.actions.edit.redo(); assert.deepEqual(controller.project?.clips, result.clips);
 	const freeze = createSoundscaperAudioFreezeActions({ store, playback }, {
-		get project() { return controller.project; }, actions: { edit: { commit: (command: AudioTrackFreezeCoordinatorCommandV21) => controller.actions.edit.commit(command) } },
+		get project() { return controller.project; }, actions: { edit: { commit: (command) => controller.actions.edit.commit(command) } },
 	}, { createId: kind => kind === 'source' ? 'frozen' : 'frozen-clip', createRenderEngine: () => ({
 		loadProject() { /* Source digest admission and persisted freeze publication remain real. */ },
 		async renderTrack(_id, options = {}) { return { channels: [new Float32Array(Number(options.outputFrames)).fill(.25)] }; },

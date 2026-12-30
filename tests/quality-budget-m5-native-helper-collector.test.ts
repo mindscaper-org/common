@@ -458,8 +458,8 @@ test('every supported platform admits only backends the product publishes', () =
 	);
 	const publishable = PUBLISHABLE_NATIVE_AUDIO_BACKENDS as readonly string[];
 	for (const [platformId, backends] of Object.entries(M5_NATIVE_HELPER_PLATFORM_AUDIO_BACKENDS)) {
-		assert.ok((backends as readonly string[]).length > 0, `${platformId} must name a backend`);
-		for (const backend of backends as readonly string[]) {
+		assert.ok(backends.length > 0, `${platformId} must name a backend`);
+		for (const backend of backends) {
 			assert.ok(
 				publishable.includes(backend),
 				`${platformId} admits ${backend}, which the helper contract does not publish`,

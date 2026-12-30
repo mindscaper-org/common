@@ -195,7 +195,7 @@ test('the dialog asks one question and the request carries both plan decisions',
 		captionTrackId: '', captionDelivery: 'mux',
 	};
 	const request = (patch: Record<string, unknown>) => (
-		createExportDialogRequest({ ...dialog, ...patch }, { metadata: {} }) as Record<string, unknown>
+		createExportDialogRequest({ ...dialog, ...patch }, { metadata: {} })
 	);
 
 	assert.equal(Object.hasOwn(request({}), 'captions'), false, 'no track named means no captions');
@@ -275,7 +275,7 @@ function stagedInputs() {
 }
 
 function args(plan: unknown) {
-	return buildVideoFfmpegArgs(plan, stagedInputs(), '/out.mp4') as string[];
+	return buildVideoFfmpegArgs(plan, stagedInputs(), '/out.mp4');
 }
 
 function codes(plan: unknown) {

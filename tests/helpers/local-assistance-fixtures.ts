@@ -65,7 +65,7 @@ export function rawBridgeFixture(outputBody = new Blob([TRANSCRIPT_BODY], {
 			calls.push('create');
 			return { contractVersion: 1, jobId: JOB_ID };
 		},
-		stageInput: async (request: Readonly<Record<string, unknown>>) => {
+		stageInput: async (request) => {
 			calls.push(`stage:${request.role}`);
 			assert.ok(request.bytes instanceof Blob);
 			assert.equal(request.sha256, INPUT_SHA256);
@@ -73,7 +73,7 @@ export function rawBridgeFixture(outputBody = new Blob([TRANSCRIPT_BODY], {
 			return { claimVersion: 1, claimId: INPUT_CLAIM_ID, jobId: JOB_ID,
 				role: 'audio', mediaType: 'audio/wav', byteLength: 5, sha256: INPUT_SHA256 };
 		},
-		reserveOutput: async (request: Readonly<Record<string, unknown>>) => {
+		reserveOutput: async (request) => {
 			calls.push(`reserve:${request.role}`);
 			return { claimVersion: 1, claimId: OUTPUT_CLAIM_ID, jobId: JOB_ID,
 				role: 'transcript', mediaType: 'application/vnd.soundscaper.transcript+json',
@@ -100,7 +100,7 @@ export function rawBridgeFixture(outputBody = new Blob([TRANSCRIPT_BODY], {
 			calls.push('release');
 			return true;
 		},
-		onProgress: (listener: (value: unknown) => void) => {
+		onProgress: (listener) => {
 			progress = listener;
 			return () => { progress = null; };
 		},

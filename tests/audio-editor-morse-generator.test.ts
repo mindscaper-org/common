@@ -185,7 +185,7 @@ function menus(copy: Record<string, string>, opened: string[]): MenuItem[] {
 				workspace: {
 					activeId: 'editing',
 					custom: [],
-					panels: Object.fromEntries(WORKSPACE_PANEL_IDS.map((id: string) => [id, { visible: false }])),
+					panels: Object.fromEntries(WORKSPACE_PANEL_IDS.map((id) => [id, { visible: false }])),
 				},
 				view: {},
 				shortcuts: AUDIO_EDITOR_DEFAULT_SHORTCUTS,

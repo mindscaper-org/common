@@ -19,7 +19,7 @@ test('controller runtime keeps the current V17 owner as the exact default', () =
 		id: 'default-runtime', title: 'Default runtime', now: '2026-08-13T12:00:00.000Z',
 	});
 	assert.equal(project.schemaVersion, 17);
-	const title: string = project.title;
+	const title = project.title;
 	assert.equal(title, 'Default runtime');
 	assert.equal(runtime.loadProject(project).project.schemaVersion, 17);
 	assert.equal(runtime.projectForRuntimeConsumers(project).schemaVersion, 17);
@@ -46,7 +46,7 @@ test('controller runtime snapshots Framescaper v1 authority with baseline projec
 	const project = runtime.createProject({
 		id: 'selected-runtime', title: 'Selected runtime', now: '2026-08-13T12:00:00.000Z',
 	});
-	const family: 'framescaper' = project.schemaFamily;
+	const family = project.schemaFamily;
 	assert.equal(family, 'framescaper');
 	const history = runtime.createHistory(project);
 	assert.equal(project.schemaFamily, 'framescaper');
@@ -84,6 +84,6 @@ void test('runtime selection retains the product validator for identity-preservi
 	const project: unknown = selected.createProject({ id: 'validated' });
 	assert.equal(runtime.validateProject(project), true);
 	if (!runtime.validateProject(project)) assert.fail('Expected an admitted Framescaper project.');
-	const title: string = project.title;
+	const title = project.title;
 	assert.equal(title, selected.createProject({ id: 'validated' }).title);
 });

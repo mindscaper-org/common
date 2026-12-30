@@ -148,7 +148,7 @@ test('repeated escaped translation text compacts without interpreting tuple-like
 	const { code } = await transform(source, { minify: true, charset: 'utf8' });
 	const module = await loadModule(code);
 	assert.deepEqual(module.default, catalog);
-	const actual = module.default as typeof catalog;
+	const actual = module.default;
 	assert.equal(Object.getPrototypeOf(actual.entries), Object.prototype);
 	assert.equal(Object.getPrototypeOf(actual.community), Object.prototype);
 	assert.ok(Object.hasOwn(actual.entries, '__proto__'));
@@ -227,7 +227,7 @@ test('the bundle plugin only substitutes lazy imports from the generated catalog
 	assert.equal(typeof id, 'string');
 	assert.ok(id);
 	const watched: string[] = [];
-	const source = await plugin.load.call({ addWatchFile: (path: string) => watched.push(path) }, id);
+	const source = await plugin.load.call({ addWatchFile: (path) => watched.push(path) }, id);
 	assert.ok(source);
 	const path = fileURLToPath(new URL('../src/common/i18n/translations/hi.json', import.meta.url));
 	assert.deepEqual(watched, [path]);
@@ -236,13 +236,13 @@ test('the bundle plugin only substitutes lazy imports from the generated catalog
 		const partId = JSON.parse(match[1]!) as string;
 		assert.equal(plugin.resolveId(partId, id), partId);
 		assert.equal(plugin.resolveId(partId, '/unrelated.js'), null);
-		assert.ok(await plugin.load.call({ addWatchFile: (value: string) => watched.push(value) }, partId));
+		assert.ok(await plugin.load.call({ addWatchFile: (value) => watched.push(value) }, partId));
 	}
 	assert.ok(watched.every(value => value === path));
 	assert.deepEqual((await loadBundledTranslationCatalogModule(plugin, source, id)).default, catalog);
 	const poolId = plugin.resolveId('scape:translation-source-text', undefined); assert.ok(poolId);
 	const poolPaths: string[] = [];
-	assert.ok(await plugin.load.call({ addWatchFile: (value: string) => poolPaths.push(value) }, poolId));
+	assert.ok(await plugin.load.call({ addWatchFile: (value) => poolPaths.push(value) }, poolId));
 	assert.deepEqual(poolPaths, (await readdir(dirname(path))).filter(name => name.endsWith('.json')).sort()
 		.map(name => join(dirname(path), name)));
 });
@@ -306,8 +306,8 @@ test('the complete Russian catalog adds lazy text only beyond the unchanged modu
 	assert.equal(hasLocaleText, requiresLocaleText, 'Only an oversized complete locale gains async text dependencies.');
 	assert.deepEqual(module.default, catalog);
 	for (const [key, value] of Object.entries(catalog)) assert.deepEqual(module[key], value);
-	assert.equal(module.entries, (module.default as Record<string, unknown>).entries);
-	assert.equal(module.provenance, (module.default as Record<string, unknown>).provenance);
+	assert.equal(module.entries, module.default.entries);
+	assert.equal(module.provenance, module.default.provenance);
 	const sharedCode = await transform(sharedSource, { minify: true, charset: 'utf8' });
 	assert.ok(Buffer.byteLength(sharedCode.code) < 490_000, 'The shared source text has its own unchanged chunk ceiling.');
 });

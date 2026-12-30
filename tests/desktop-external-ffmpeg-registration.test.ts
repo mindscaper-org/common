@@ -344,7 +344,7 @@ for (const platform of ['darwin', 'win32']) {
 }
 
 function settingsFixture(initial: Selection | null = null) {
-	let selection: Selection | null = initial;
+	let selection = initial;
 	return {
 		snapshot: () => ({ externalFfmpegSelection: selection }),
 		setExternalFfmpegSelection: async (path: string) => (selection = { executablePath: path, identity: null, capabilities: null }),

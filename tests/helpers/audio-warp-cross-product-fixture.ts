@@ -21,9 +21,9 @@ export const WARP_CHANNELS = Object.freeze([
 export const WARP_MAP = Object.freeze({
 	feature: 'audio-warp',
 	points: Object.freeze([
-		Object.freeze({ outer: Object.freeze({ num: 0, den: 1 }), source: Object.freeze({ num: 0, den: 1 }), mode: 'forward' as const }),
-		Object.freeze({ outer: Object.freeze({ num: 4, den: 1 }), source: Object.freeze({ num: 2, den: 1 }), mode: 'forward' as const }),
-		Object.freeze({ outer: Object.freeze({ num: 8, den: 1 }), source: Object.freeze({ num: 8, den: 1 }), mode: 'forward' as const }),
+		Object.freeze({ outer: Object.freeze({ num: 0, den: 1 }), source: Object.freeze({ num: 0, den: 1 }), mode: 'forward' }),
+		Object.freeze({ outer: Object.freeze({ num: 4, den: 1 }), source: Object.freeze({ num: 2, den: 1 }), mode: 'forward' }),
+		Object.freeze({ outer: Object.freeze({ num: 8, den: 1 }), source: Object.freeze({ num: 8, den: 1 }), mode: 'forward' }),
 	]),
 });
 

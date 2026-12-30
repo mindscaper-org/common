@@ -20,7 +20,7 @@ test('the actual Split clips at silences action captures each stable channel vie
 	const service = createClipboardEditService({ lifetime,
 		state: { selectedTrackId: 'track', selectedClipId: 'clip', clipboard: null }, copy: { noSilencesFound: 'No silences', track: 'Track' },
 		session: { setClipboard: descriptor => ({ clipboard: { descriptor, sources: [] } }), clipboardForProject: () => null },
-		sourceBuffers: new Map([['source', { sampleRate: 48_000, numberOfChannels: 2, getChannelData: (channel: number) => { reads++; return channels[channel]; } }]]),
+		sourceBuffers: new Map([['source', { sampleRate: 48_000, numberOfChannels: 2, getChannelData: (channel) => { reads++; return channels[channel]; } }]]),
 		getProject: () => project as ClipboardEditProject, editingBlocked: () => false,
 		getPositionFrames: () => 0, normalizeFrame: value => Number(value), snapFrame: value => Number(value),
 		createId: prefix => `${prefix}-${serial++}`, setStatus() {},

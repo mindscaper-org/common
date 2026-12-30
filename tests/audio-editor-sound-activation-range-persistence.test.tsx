@@ -6,7 +6,7 @@ import React, { act } from 'react';
 import { createRoot } from 'react-dom/client';
 import SoundActivationSettings from '../src/common/editor/ui/SoundActivationSettings.tsx';
 import { createSoundActivationPolicyService, type SoundActivationPolicyRecordingState } from '../src/common/editor/controller/recording/sound-activation-policy-service.ts';
-import { DEFAULT_SOUND_ACTIVATION_PREFERENCES, type SoundActivationPreferences } from '../src/common/editor/sound-activation-preferences.ts';
+import { DEFAULT_SOUND_ACTIVATION_PREFERENCES } from '../src/common/editor/sound-activation-preferences.ts';
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 
@@ -17,7 +17,7 @@ for (const interrupt of [false, true]) {
 		const prior = globals.IS_REACT_ACT_ENVIRONMENT;
 		globals.IS_REACT_ACT_ENVIRONMENT = true;
 		const root = createRoot(dom.container as unknown as Element);
-		let preferences: SoundActivationPreferences = DEFAULT_SOUND_ACTIVATION_PREFERENCES;
+		let preferences = DEFAULT_SOUND_ACTIVATION_PREFERENCES;
 		let readOnly = false;
 		let render = () => {};
 		const state: SoundActivationPolicyRecordingState = { recordingStarting: false, recordingStartPromise: null,

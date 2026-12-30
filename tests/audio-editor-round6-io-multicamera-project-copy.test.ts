@@ -6,7 +6,6 @@ import { createFramescaperProject, validateFramescaperProject } from '../src/fra
 import { FRAMESCAPER_PROJECT_RUNTIME_PROFILE } from '../src/framescaper/editor-project-runtime-profile.ts';
 import { createVideoSource } from '../src/common/editor/project-media-factory.ts';
 import { duplicateProjectWithLinkedOriginals, duplicateProjectWithLinkedVideoOriginals } from '../src/common/editor/storage/project-duplication.ts';
-import type { ProjectDocument } from '../src/common/editor/storage/project-repository.ts';
 import { createProjectCopyDocument } from '../src/common/editor/storage/project-copy-document.ts';
 
 for (const duplicate of [duplicateProjectWithLinkedOriginals, duplicateProjectWithLinkedVideoOriginals]) {
@@ -15,7 +14,7 @@ for (const duplicate of [duplicateProjectWithLinkedOriginals, duplicateProjectWi
 			const source = fixture(grouped);
 			const original = structuredClone(source);
 			const copy = await duplicate({ aliases: null, loadProject: () => source,
-				listProjects: () => [source], createProjectIfAbsent: (project: ProjectDocument) => project,
+				listProjects: () => [source], createProjectIfAbsent: (project) => project,
 			}, { sourceProjectId: source.id, copyProjectId: 'copy', timestamp: '2026-10-09T13:00:00.000Z' });
 			assert.equal(copy.id, 'copy');
 			assert.doesNotThrow(() => validateFramescaperProject(FRAMESCAPER_PROJECT_RUNTIME_PROFILE, copy),

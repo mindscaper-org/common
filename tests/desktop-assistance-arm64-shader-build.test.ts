@@ -33,10 +33,10 @@ for (const [name, makePlan] of [
 			assert.deepEqual(plan.executionProviders, ['vulkan', 'cpu']);
 			assert.ok(plan.vulkanConfigureArgs);
 			for (const args of [plan.configureArgs, plan.vulkanConfigureArgs]) {
-				const settings = args.filter((arg: string) => arg.startsWith('-DCMAKE_VS_GLOBALS='));
+				const settings = args.filter((arg) => arg.startsWith('-DCMAKE_VS_GLOBALS='));
 				assert.equal(settings.length, 1);
 				const properties = new Map(settings[0].slice('-DCMAKE_VS_GLOBALS='.length).split(';')
-					.map((setting: string) => setting.split('=') as [string, string]));
+					.map((setting) => setting.split('=') as [string, string]));
 				assert.equal(properties.get('UseMultiToolTask'), 'true');
 				assert.equal(properties.get('EnforceProcessCountAcrossBuilds'), 'true');
 				assert.equal(properties.get('MultiProcMaxCount'), '4');
@@ -48,7 +48,7 @@ for (const [name, makePlan] of [
 			['linux-arm64', 'linux', 'arm64'], ['mac-arm64', 'darwin', 'arm64'],
 		]) {
 			const plan = makePlan({ targetId, platform, architecture });
-			assert.equal(plan.configureArgs.some((arg: string) => arg.startsWith('-DCMAKE_VS_GLOBALS=')), false);
+			assert.equal(plan.configureArgs.some((arg) => arg.startsWith('-DCMAKE_VS_GLOBALS=')), false);
 		}
 	});
 }

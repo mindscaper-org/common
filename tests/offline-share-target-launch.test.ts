@@ -524,7 +524,7 @@ async function mountedWorkspace(options: Readonly<{
 			await act(async () => {
 				root.render(createElement(LaunchedFileImportsHarness, {
 					controller: { ready: Promise.resolve() },
-					importFiles: (files: readonly File[]) => { imported.push(names([...files])); },
+					importFiles: (files) => { imported.push(names([...files])); },
 					onError: (error: unknown) => { errors.push(error); },
 					desktop: options.desktop ?? false,
 					claim: () => undefined,

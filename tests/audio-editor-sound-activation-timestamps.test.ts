@@ -11,7 +11,7 @@ import type { RecordingFinalizationSnapshot } from '../src/common/editor/control
 import type { RecordingPreview } from '../src/common/editor/controller/recording/recording-model.ts';
 import type { RoutedRecordingEntry } from '../src/common/editor/controller/recording/recording-transaction-types.ts';
 
-const SOURCE = Object.freeze({ sourceKey: 'device:mic', kind: 'device' as const, sampleRate: 1_000, channelCount: 1 });
+const SOURCE = Object.freeze({ sourceKey: 'device:mic', kind: 'device', sampleRate: 1_000, channelCount: 1 });
 const SETTINGS = Object.freeze({ thresholdDb: -20, hysteresisDb: 0, holdFrames: 0 });
 
 test('each activation retains its exact compacted frame across chunks and pauses', () => {

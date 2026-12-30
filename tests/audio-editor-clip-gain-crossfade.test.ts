@@ -31,7 +31,7 @@ class MockParam {
 // its value until the next event, a `linear` ramps to it from the previous one.
 function scheduledValueAt(calls: readonly ParamCall[], time: number): number {
 	assert.ok(calls.length > 0, 'no automation was scheduled');
-	let previous = calls[0] as ParamCall;
+	let previous = calls[0];
 	if (time <= previous[2]) return previous[1];
 	for (const call of calls.slice(1)) {
 		const [kind, value, at] = call;

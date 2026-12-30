@@ -232,7 +232,7 @@ function playbackLease(
 
 function videoSource() {
 	return Object.freeze({
-		kind: 'video' as const,
+		kind: 'video',
 		id: 'source-linked-playback',
 		storageKey: 'external/linked-playback',
 		mimeType: 'video/mp4',

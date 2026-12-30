@@ -60,11 +60,11 @@ test('overlapping audio interchange packing does bounded work while retaining al
 	const find = Array.prototype.find, findIndex = Array.prototype.findIndex;
 	Array.prototype.find = function<T>(this: T[], predicate: (value: T, index: number, array: T[]) => unknown, receiver?: unknown): T | undefined {
 		const measured = new Error().stack?.includes('laneFor');
-		return find.call(this, measured ? (value: T, index: number, array: T[]) => { visits++; return predicate.call(receiver, value, index, array); } : predicate, receiver) as T | undefined;
+		return find.call(this, measured ? (value, index, array) => { visits++; return predicate.call(receiver, value, index, array); } : predicate, receiver) as T | undefined;
 	};
 	Array.prototype.findIndex = function<T>(this: T[], predicate: (value: T, index: number, array: T[]) => unknown, receiver?: unknown): number {
 		const measured = new Error().stack?.includes('buildTracks');
-		return findIndex.call(this, measured ? (value: T, index: number, array: T[]) => { visits++; return predicate.call(receiver, value, index, array); } : predicate, receiver);
+		return findIndex.call(this, measured ? (value, index, array) => { visits++; return predicate.call(receiver, value, index, array); } : predicate, receiver);
 	};
 	try {
 		const request = { project: OVERLAPPING, sequenceRate: { num: 30, den: 1 } };

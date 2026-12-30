@@ -29,7 +29,7 @@ function fixture(options: { coreRate?: number; coreChannels?: number; rate?: num
 		...{ allowImplicitSbr: options.implicit !== false },
 		...(!!options.signal && { signal: options.signal }),
 		packets: async function* () { for (let index = 0; index < (options.packetCount ?? 2); index++) { read++;
-			yield { data: new Uint8Array(10), byteLength: 10, type: 'key' as const, timestamp: index * 1024 / coreRate, duration: 1024 / coreRate }; } },
+			yield { data: new Uint8Array(10), byteLength: 10, type: 'key', timestamp: index * 1024 / coreRate, duration: 1024 / coreRate }; } },
 		createChunk: settings => ({ timestamp: settings.timestamp } as EncodedAudioChunk),
 		createDecoder(init) { output = init.output; return {
 			decodeQueueSize: 0, configure() {}, addEventListener() {}, removeEventListener() {},

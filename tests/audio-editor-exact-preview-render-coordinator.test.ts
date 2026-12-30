@@ -76,7 +76,7 @@ void test('continuous hard-epoch supersession aborts and joins the held frame be
 	let signal: AbortSignal | null = null, cleaned = false, redraws = 0, joined = false;
 	const coordinator = createExactPreviewRenderCoordinator(() => { redraws += 1; }, { mode: 'continuous' });
 	const running = coordinator.run({
-		render: async (stop: AbortSignal) => {
+		render: async (stop) => {
 			signal = stop;
 			try { await body.promise; stop.throwIfAborted(); return 0; }
 			finally { await cleanup.promise; cleaned = true; }
@@ -157,7 +157,7 @@ void test('retirement is an idempotent native cancellation join and refuses new 
 	let signal: AbortSignal | null = null, settled = false;
 	const coordinator = createExactPreviewRenderCoordinator(() => assert.fail('retirement cannot request a redraw'), { mode: 'continuous' });
 	const running = coordinator.run({
-		render: async (stop: AbortSignal) => {
+		render: async (stop) => {
 			signal = stop;
 			try { await body.promise; stop.throwIfAborted(); return owned; }
 			finally { await cleanup.promise; owned.fill(0); }

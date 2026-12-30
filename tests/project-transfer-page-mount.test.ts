@@ -287,7 +287,7 @@ function createScope(pathname: string, origin = 'http://localhost:5173'): FakeSc
 		saved,
 		// A blocked popup: the send path has to report it rather than export.
 		open: () => null,
-		setTimeout: (callback: () => void, milliseconds: number) => {
+		setTimeout: (callback, milliseconds) => {
 			// The page revokes its object URLs a minute later; an unreferenced
 			// timer keeps that from holding the test runner open that long.
 			const handle = setTimeout(callback, milliseconds);

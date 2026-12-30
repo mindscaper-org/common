@@ -81,8 +81,8 @@ export async function sesxDesktopHardwareFixture(document: string | Uint8Array |
 		}
 		const handlers = new Map<string, (event: unknown, value: unknown) => unknown>();
 		registerSessionIpc({ channels: IPC, desktopSmokeProbe: { resolveOpenPaths: () => null, resolveSavePath: () => null },
-			dialog, handle: (name: string, listener: (event: unknown, value: unknown) => unknown) => { handlers.set(name, listener); },
-			opaqueId: (value: unknown, length: number) => {
+			dialog, handle: (name, listener) => { handlers.set(name, listener); },
+			opaqueId: (value: unknown, length) => {
 				const id = String(value || '');
 				if (id.length !== length || !/^[a-f0-9]+$/u.test(id)) throw new TypeError('Invalid opaque identifier');
 				return id;

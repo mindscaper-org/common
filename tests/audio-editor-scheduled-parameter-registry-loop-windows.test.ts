@@ -10,7 +10,7 @@ import {
 	type ScheduledParameterTarget,
 } from '../src/common/editor/engine/scheduled-parameter-registry.ts';
 
-const TRACK = Object.freeze({ kind: 'track' as const, id: 'track-1' });
+const TRACK = Object.freeze({ kind: 'track', id: 'track-1' });
 const SAMPLE_RATE = 48_000;
 const LOOP_FRAMES = 9_600;
 
@@ -19,8 +19,8 @@ const LOOP_FRAMES = 9_600;
  * the loop start and the closing ramp at the loop end.
  */
 const LOOP_WINDOW_EVENTS: readonly ScheduledParameterEvent[] = Object.freeze([
-	Object.freeze({ kind: 'set' as const, frame: 0, value: 0 }),
-	Object.freeze({ kind: 'linear' as const, frame: LOOP_FRAMES, value: 1 }),
+	Object.freeze({ kind: 'set', frame: 0, value: 0 }),
+	Object.freeze({ kind: 'linear', frame: LOOP_FRAMES, value: 1 }),
 ]);
 
 interface AudioParamCall {

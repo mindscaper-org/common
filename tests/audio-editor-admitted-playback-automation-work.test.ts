@@ -24,7 +24,7 @@ test('real current playback windows reuse admitted curves while scheduling every
 	for (const lane of project.automationLanes) registry.registerMessageTarget(stripParameterDescriptor(lane.address, 0), message => { messages.push(message); });
 	const descriptor = Object.getOwnPropertyDescriptor;
 	let reads = 0;
-	Object.getOwnPropertyDescriptor = function(value: unknown, key: PropertyKey) {
+	Object.getOwnPropertyDescriptor = function(value: unknown, key) {
 		if (key === 'position' && value && typeof value === 'object' && Object.hasOwn(value, 'id') && Object.hasOwn(value, 'value')) reads++;
 		return descriptor(value, key);
 	};

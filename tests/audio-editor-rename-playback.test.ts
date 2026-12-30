@@ -162,7 +162,7 @@ function mutationFixture(options: { before?: (phase: 'preparing' | 'applying') =
 			await options.before?.('preparing');
 		},
 		async applyProjectToPlaybackEngine(value) { applied.push(value); await options.before?.('applying'); },
-		captureProject: (projectId: string) => projectId, assertProject() {},
+		captureProject: (projectId) => projectId, assertProject() {},
 		handleError(error) { errors.push(error); }, isExpectedCancellation: () => false,
 	});
 	return { service, state, applied, errors, preparationOptions, project: () => project,

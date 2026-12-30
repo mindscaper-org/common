@@ -416,9 +416,9 @@ test('paste replay fails on fresh IDs while undo and redo restore exact annotati
 
 	let history = createEditorHistory(project);
 	history = executeEditorCommand(history, command, { now: NOW });
-	const after = structuredClone((history.present as AnnotationProject).timelineAnnotations);
+	const after = structuredClone(history.present.timelineAnnotations);
 	history = undoEditorCommand(history, { now: NOW });
-	assert.deepEqual((history.present as AnnotationProject).timelineAnnotations, []);
+	assert.deepEqual(history.present.timelineAnnotations, []);
 	history = redoEditorCommand(history, { now: NOW });
 	assert.deepEqual((history.present as AnnotationProject).timelineAnnotations, after);
 });

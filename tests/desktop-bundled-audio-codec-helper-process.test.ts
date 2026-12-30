@@ -68,16 +68,16 @@ function runtime(options: Readonly<{
 }> = {}): DesktopAudioCodecProviderRuntime {
 	return Object.freeze({
 		provider: Object.freeze({
-			kind: 'bundled' as const, id: bundledAudioCodecSpec(options.codec ?? 'flac').providerId('linux-x64'),
+			kind: 'bundled', id: bundledAudioCodecSpec(options.codec ?? 'flac').providerId('linux-x64'),
 			implementation: 'libflac-wasm-f32-to-s24', version: '1.5.0',
 			capabilityGeneration: `libflac-${'a'.repeat(64)}`,
-			async preflight() { return Object.freeze({ disposition: 'supported' as const, reason: null }); },
+			async preflight() { return Object.freeze({ disposition: 'supported', reason: null }); },
 		}),
 		preflightRequest: options.preflight ?? (async () => Object.freeze({
-			disposition: 'supported' as const, reason: null,
+			disposition: 'supported', reason: null,
 		})),
 		execute: options.execute ?? (async () => Object.freeze({
-			status: 'executed' as const,
+			status: 'executed',
 			output: new Uint8Array(Float32Array.of(0.25, -0.25).buffer),
 			decodedGeometry: Object.freeze({ sampleRate: 48_000, channelCount: 2, frameCount: 1 }),
 		})),
@@ -86,7 +86,7 @@ function runtime(options: Readonly<{
 
 function operation() {
 	return Object.freeze({
-		direction: 'decode' as const, mediaKind: 'audio' as const,
+		direction: 'decode', mediaKind: 'audio',
 		container: 'flac', codec: 'flac', profile: null,
 		sampleFormat: 'f32', pixelFormat: null,
 		sampleRate: null, channelCount: null, width: null, height: null,
@@ -101,10 +101,10 @@ async function jobFiles(scratchRoot: string) {
 	return {
 		input, inputPath, outputPath,
 		request: Object.freeze({
-			contractVersion: 1 as const, operation: 'audio-decode' as const, format: 'flac' as const,
+			contractVersion: 1, operation: 'audio-decode', format: 'flac',
 			inputPath, outputPath, inputBytes: input.byteLength, inputSha256: digest(input),
 			maximumOutputBytes: 1_024, sampleRate: null, channelCount: null,
-			settings: Object.freeze({ sampleFormat: 'f32le' as const }),
+			settings: Object.freeze({ sampleFormat: 'f32le' }),
 		}),
 	};
 }
@@ -154,7 +154,7 @@ test('helper runs bounded preflight and execution jobs through private files', a
 	const codecRuntime = runtime({
 		preflight: async (request, options) => {
 			observed.push({ request, options });
-			return Object.freeze({ disposition: 'unsupported' as const, reason: 'exact profile mismatch' });
+			return Object.freeze({ disposition: 'unsupported', reason: 'exact profile mismatch' });
 		},
 	});
 	const preflight = await runBundledAudioCodecHelperJob({

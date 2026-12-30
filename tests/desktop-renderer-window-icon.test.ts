@@ -76,7 +76,7 @@ test('desktop preparation regenerates its window icon after Vite clears the rend
 			},
 			audit: async () => {
 				await readFile(icon); phases.push('audit');
-				return { status: 'desktop-codec-composition' as const, inspectedFileCount: 1 };
+				return { status: 'desktop-codec-composition', inspectedFileCount: 1 };
 			},
 		});
 		assert.deepEqual(phases, ['vite', 'smoke', 'codec-source', 'audit']);

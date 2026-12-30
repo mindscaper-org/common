@@ -16,7 +16,7 @@ for (const rate of [3000, 3200, 7999]) for (const independent of [false, true]) 
 for (const rate of [3000, 3200]) test(`RMS normalization remains supported for an ordinary ${rate}Hz source`, () => {
 	const channels = applyAudacityEffect('audacity-loudness-normalization', [tone(rate)], rate, { mode: 'rms', targetRmsDb: -20 });
 	const output = channels[0];
-	const rms = Math.sqrt(output.reduce((sum: number, sample: number) => sum + sample * sample, 0) / output.length);
+	const rms = Math.sqrt(output.reduce((sum, sample) => sum + sample * sample, 0) / output.length);
 	assert.ok(Math.abs(rms - .1) < 1e-6);
 });
 for (const [rate, peak] of [[8000, .1054951623082161], [48_000, .10788528621196747]] as const) test(`admitted ${rate}Hz LUFS processing retains its existing PCM`, () => {

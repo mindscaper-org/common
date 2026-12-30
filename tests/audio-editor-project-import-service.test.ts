@@ -168,7 +168,7 @@ test('project import execution loads once while option normalization stays synch
 					return result;
 				},
 				normalizeImportOptions: () => Object.freeze({
-					destination: 'timeline' as const,
+					destination: 'timeline',
 					trackId: null,
 					timelineStartFrame: 0,
 				}),

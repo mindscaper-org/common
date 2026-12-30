@@ -84,7 +84,7 @@ class FakeContext {
 function pannerChannelsByNode(panner: FakeNode): Map<FakeNode, Map<number, Set<number>>> {
 	const carried = new Map<FakeNode, Map<number, Set<number>>>();
 	carried.set(panner, new Map([[0, new Set([0])], [1, new Set([1])]]));
-	const queue: FakeNode[] = [panner];
+	const queue = [panner];
 	while (queue.length) {
 		const node = queue.shift()!;
 		const source = carried.get(node)!;

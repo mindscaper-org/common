@@ -409,11 +409,11 @@ test('the sender treats a malformed or misdirected return as a protocol violatio
 });
 
 test('the closed schema rejects every malformed wire message', () => {
-	const accessor: Wire = audioWire();
+	const accessor = audioWire();
 	Object.defineProperty(accessor, 'sequence', { get: () => 0, enumerable: true, configurable: true });
-	const missing: Wire = audioWire();
+	const missing = audioWire();
 	delete missing.sequence;
-	const symbolKeyed: Wire = audioWire();
+	const symbolKeyed = audioWire();
 	Object.defineProperty(symbolKeyed, Symbol('extra'), { value: 1, enumerable: true });
 
 	const cases: readonly (readonly [string, unknown, NativeRealtimeErrorCode])[] = [

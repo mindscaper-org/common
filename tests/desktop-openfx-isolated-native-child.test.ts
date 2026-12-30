@@ -178,7 +178,7 @@ async function descriptor(path: string): Promise<FramescaperOpenFxExecutableDesc
 async function pathGrant(path: string) {
 	const metadata = await stat(path);
 	return Object.freeze({
-		path: await realpath(path), kind: 'file' as const,
+		path: await realpath(path), kind: 'file',
 		identity: Object.freeze({ dev: metadata.dev, ino: metadata.ino }),
 	});
 }

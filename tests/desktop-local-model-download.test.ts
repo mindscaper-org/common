@@ -51,7 +51,7 @@ function stubFetch(options: {
 		return {
 			status: options.status ?? 200,
 			headers: {
-				get: (name: string) => (name.toLowerCase() === 'content-length'
+				get: (name) => (name.toLowerCase() === 'content-length'
 					? String(declared ?? bytes?.byteLength ?? '')
 					: null),
 			},

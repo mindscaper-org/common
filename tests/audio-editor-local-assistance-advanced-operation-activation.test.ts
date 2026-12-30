@@ -192,7 +192,7 @@ function preparedFor(operation: AssistanceOperation, fixture: Fixture) {
 	const inputs = fixture.inputs.map((role) => preparedInput(role, operation));
 	const outputs = fixture.outputs.map((slotId) => preparedOutput(operation, slotId));
 	return Object.freeze({ sourceId: 'source-a', operation,
-		...(operation === 'shot-detection' && { shotDetectionMode: 'fast' as const }),
+		...(operation === 'shot-detection' && { shotDetectionMode: 'fast' }),
 		selectionFence: selectionFence(fixture.mediaKind),
 		inputs: Object.freeze(inputs), outputs: Object.freeze(outputs) });
 }
@@ -263,7 +263,7 @@ function editorialBlob(): Blob {
 
 function projectFor(kind: 'audio' | 'video') {
 	return Object.freeze({ id: 'project-advanced-all',
-		schemaFamily: kind === 'audio' ? 'soundscaper' as const : 'framescaper' as const,
+		schemaFamily: kind === 'audio' ? 'soundscaper' : 'framescaper',
 		schemaVersion: 1,
 		revision: 4, sampleRate: 48_000, assistanceAssets: Object.freeze([]),
 		clips: Object.freeze([{ id: 'clip-a', kind, sourceId: 'source-a',
@@ -280,7 +280,7 @@ function projectFor(kind: 'audio' | 'video') {
 
 function selectionFence(kind: 'audio' | 'video') {
 	return Object.freeze({ projectId: 'project-advanced-all',
-		schemaFamily: kind === 'audio' ? 'soundscaper' as const : 'framescaper' as const,
+		schemaFamily: kind === 'audio' ? 'soundscaper' : 'framescaper',
 		schemaVersion: 1,
 		revision: 4,
 		sequenceId: 'sequence-main', occurrenceIds: Object.freeze(['clip-a']), sourceId: 'source-a',

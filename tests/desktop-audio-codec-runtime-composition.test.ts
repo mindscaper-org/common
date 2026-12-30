@@ -125,8 +125,8 @@ test('capability status preflights exact encode settings before falling through 
 					? request.settings.compressionLevel : null;
 				trace.push(`exact:${level === null ? 'other' : String(level)}`);
 				return Promise.resolve(level === 2
-					? { disposition: 'supported' as const, reason: null }
-					: { disposition: 'unsupported' as const, reason: 'unsupported exact settings' });
+					? { disposition: 'supported', reason: null }
+					: { disposition: 'unsupported', reason: 'unsupported exact settings' });
 			},
 		}),
 		externalFfmpegPreferences: preferences(() => wavpackAdmission('/private/ffmpeg')),

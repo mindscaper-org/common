@@ -67,7 +67,7 @@ function harness(options: { unstableLatency?: boolean; maximumStateReads?: numbe
 				const sha256 = fixtureSha256(copy)
 				const bodyId = `native-plugin-state:${sha256}`
 				bodies.set(bodyId, copy)
-				return Object.freeze({ kind: 'native-plugin-state' as const, bodyId, byteLength: copy.byteLength, sha256 })
+				return Object.freeze({ kind: 'native-plugin-state', bodyId, byteLength: copy.byteLength, sha256 })
 			},
 			read(bodyId) {
 				stateReads += 1

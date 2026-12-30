@@ -58,13 +58,13 @@ async function fixture(
 				? voiceActivityBody : JSON.stringify(voiceActivityBody))]),
 	]);
 	const inputs: AssistanceRuntimeFamilyInputCapture[] = [{ claim: {
-		claimVersion: 1 as const, claimId: INPUT_ID, jobId: JOB_ID,
-		role: 'audio' as const, mediaType: 'audio/wav', byteLength: inputBytes.byteLength,
+		claimVersion: 1, claimId: INPUT_ID, jobId: JOB_ID,
+		role: 'audio', mediaType: 'audio/wav', byteLength: inputBytes.byteLength,
 		sha256: digest(inputBytes) }, path: input }];
 	if (voiceActivityBody !== undefined) {
 		const bytes = await readFile(voiceActivity);
-		inputs.push({ claim: { claimVersion: 1 as const, claimId: VAD_INPUT_ID, jobId: JOB_ID,
-			role: 'voice-activity' as const, mediaType: 'application/json',
+		inputs.push({ claim: { claimVersion: 1, claimId: VAD_INPUT_ID, jobId: JOB_ID,
+			role: 'voice-activity', mediaType: 'application/json',
 			byteLength: bytes.byteLength, sha256: digest(bytes) }, path: voiceActivity });
 	}
 	const grant = await captureAssistanceRuntimeFamilyJobGrantV1({

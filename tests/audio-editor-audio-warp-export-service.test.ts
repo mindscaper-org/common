@@ -36,7 +36,7 @@ test('direct WAV export emits nonidentity exact-offline warp PCM at breakpoints 
 		outputCleanup: null, exportOutput: null, disposed: false,
 	};
 	const prepared = Object.freeze({
-		mode: 'stream' as const,
+		mode: 'stream',
 		async createWritable() {
 			return new WritableStream<Uint8Array>({
 				write(chunk) { written.push(chunk.slice()); },

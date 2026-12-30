@@ -33,7 +33,7 @@ export function descriptor(familyId: AssistanceRuntimeFamilyId): AssistanceRunti
 }
 
 export function available(familyId: AssistanceRuntimeFamilyId): AssistanceRuntimeFamilyAvailability {
-	return Object.freeze({ status: 'available' as const, descriptor: descriptor(familyId) });
+	return Object.freeze({ status: 'available', descriptor: descriptor(familyId) });
 }
 
 export class FakeWorker implements AssistanceRuntimeFamilyProcessWorker {
@@ -95,7 +95,7 @@ export function request(
 	jobId = JOB_ID,
 ) {
 	const grant = Object.freeze({
-		grantVersion: 1 as const, jobId, familyId, task,
+		grantVersion: 1, jobId, familyId, task,
 		settingsJson: '{}',
 		inputs: Object.freeze([Object.freeze({
 			claimId: '1'.repeat(40), role: 'video', mediaType: 'video/mp4',
@@ -111,7 +111,7 @@ export function request(
 			claimId: '3'.repeat(40), role: 'shot-boundaries',
 			mediaType: 'application/vnd.soundscaper.shot-boundaries+json',
 			path: '/private/output', maximumByteLength: 1,
-			initialByteLength: 0 as const,
+			initialByteLength: 0,
 			initialSha256: 'e3b0c44298fc1c149afbf4c8996fb92427ae41e4649b934ca495991b7852b855',
 			identity: Object.freeze({ dev: 1, ino: 3 }),
 		})]),

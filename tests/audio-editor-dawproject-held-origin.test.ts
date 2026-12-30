@@ -17,7 +17,7 @@ import { createNativeProjectService } from '../src/common/editor/controller/docu
 import { createFixture } from './helpers/native-project-service-fixture.ts';
 import { importSoundscaperAudacityProject } from '../src/soundscaper/editor-audacity-project-import.ts';
 test('a gain point dragged away from the origin survives own DAWproject File Open before that point', async () => {
-    const address = { kind: 'strip' as const, strip: { kind: 'track' as const, id: 'voice' }, parameterId: 'gain' } satisfies ParameterAddress;
+    const address = { kind: 'strip', strip: { kind: 'track', id: 'voice' }, parameterId: 'gain' } satisfies ParameterAddress;
     const descriptor = stripParameterDescriptor(address);
     let i = 0;
     let lane = createAutomationLaneAtFrameV21({ address, descriptor, sampleRate: 8000, currentValue: 1, frame: 0, value: 0.5, createId: () => `automation-${++i}` });

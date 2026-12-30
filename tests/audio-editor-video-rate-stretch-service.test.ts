@@ -205,7 +205,7 @@ function createHarness(options: Readonly<{ blocked?: boolean; oneFrame?: boolean
 			return views;
 		},
 		editingBlocked: () => options.blocked === true,
-		commit: (command: AudioEditorCommand) => {
+		commit: (command) => {
 			commands.push(command);
 			events.push(`commit:${command.type}`);
 			return command;
@@ -287,7 +287,7 @@ function cfrTimingViews(): ReadonlyMap<string, VideoSourceTimingView> {
 
 function stretchRequest(requestedSequenceFrame: number) {
 	return Object.freeze({
-		activeClipId: 'video', edge: 'right' as const,
+		activeClipId: 'video', edge: 'right',
 		requestedBoundarySample: boundary(requestedSequenceFrame),
 	});
 }

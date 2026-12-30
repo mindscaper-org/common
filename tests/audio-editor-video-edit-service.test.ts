@@ -73,7 +73,7 @@ function harness(overrides: Record<string, unknown> = {}) {
 		immutableProjectGenerations: overrides.immutableProjectGenerations === true,
 		getSelectedTrackId: () => (overrides.selectedTrackId as string | null) ?? 'video-track',
 		editingBlocked: () => Boolean(overrides.blocked),
-		commit: (command: AudioEditorCommand) => {
+		commit: (command) => {
 			commands.push(command);
 			return command;
 		},
@@ -84,11 +84,11 @@ function harness(overrides: Record<string, unknown> = {}) {
 				...EMPTY_MONITOR,
 				...(overrides.monitor as Record<string, unknown> | undefined ?? {}),
 			}),
-			openSource: (sourceId: string, options: Record<string, unknown>) => {
+			openSource: (sourceId, options: Record<string, unknown>) => {
 				opened.push({ sourceId, ...options });
 				return { ...EMPTY_MONITOR, sourceId, positionFrame: options.positionFrame };
 			},
-			points: (binItemId: string | null, sequencePointCount: number) => {
+			points: (binItemId, sequencePointCount) => {
 				const monitor = overrides.monitor as Record<string, unknown> | undefined;
 				if (!monitor || monitor.binItemId !== binItemId) return null;
 				return resolveSourceMonitorPoints(

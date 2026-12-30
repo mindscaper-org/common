@@ -171,7 +171,7 @@ export async function workflowHarness(
 				outputs: canonicalOutputs.filter((candidate) => candidate.stageId === stageId),
 				models: models.filter((candidate) => candidate.stageId === stageId), signal };
 			return { ...binding, custody: createAssistanceWorkflowStageCustodyToken(binding),
-				progress: (completed: number, total: number) => progress.push([completed, total]) } as
+				progress: (completed, total) => progress.push([completed, total]) } as
 				AssistanceWorkflowStageExecutionV1;
 		},
 		inputPath(stageId: string, slotId: string) {
@@ -226,7 +226,7 @@ function claim<const Direction extends 'input' | 'output'>(
 function dataClaim(
 	claimId: string, jobId: string, role: string, mediaType: string, body: Uint8Array,
 ): AssistanceStagedInputClaim | AssistanceOutputClaim {
-	return { claimVersion: 1 as const, claimId, jobId, role, mediaType,
+	return { claimVersion: 1, claimId, jobId, role, mediaType,
 		byteLength: body.byteLength, sha256: digest(body) } as
 		AssistanceStagedInputClaim | AssistanceOutputClaim;
 }

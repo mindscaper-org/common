@@ -284,7 +284,7 @@ test('discarding an active tab retires an admitted autosave before activating it
 	const runtime: ProjectAdminServiceRuntime<Project> = {
 		...fixture.runtime,
 		getProject: () => project,
-		setProject: (value: Project | null) => { project = value; },
+		setProject: (value) => { project = value; },
 		projectSaveService,
 		async switchProject(value: Project, options: Readonly<{ skipFlush?: boolean }> = {}) {
 			assert.equal(options.skipFlush, true);
@@ -379,7 +379,7 @@ test('local reset closes save admission synchronously and drains an admitted aut
 	const runtime: ProjectAdminServiceRuntime<Project> = {
 		...fixture.runtime,
 		getProject: () => project,
-		setProject: (value: Project | null) => { project = value; },
+		setProject: (value) => { project = value; },
 		projectSaveService,
 		store: {
 			...fixture.runtime.store,
@@ -462,7 +462,7 @@ test('only the newest overlapping garbage collection owns the follow-up timer', 
 	let nextTimer = 10;
 	const runtime: ProjectAdminServiceRuntime<Project> = {
 		...fixture.runtime,
-		clearScheduledTimer: (handle: number) => { timers.delete(handle); },
+		clearScheduledTimer: (handle) => { timers.delete(handle); },
 		scheduleTimer(callback: () => void, delay: number) {
 			const handle = nextTimer++;
 			timers.set(handle, { callback, delay });

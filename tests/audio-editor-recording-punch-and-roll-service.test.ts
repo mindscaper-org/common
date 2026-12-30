@@ -4,7 +4,6 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createRecordingPunchAndRollService } from '../src/common/editor/controller/recording/internal/recording-punch-and-roll-service.ts';
 import { createControllerRecordingState } from '../src/common/editor/controller/recording/recording-state.ts';
-import type { RecordingStartOptions } from '../src/common/editor/controller/recording/internal/recording-session-service.ts';
 import type { RecordingProject } from '../src/common/editor/controller/recording/recording-transaction-types.ts';
 import { deferred, settle } from './helpers/async-test-control.ts';
 
@@ -20,12 +19,12 @@ function fixture(beforePersist?: (seconds: number) => Promise<void>) {
 		state,
 		getProject: () => ({ id: projectId, tracks }),
 		captureCurrent: () => generation,
-		assertCurrent: (token: number) => { if (token !== generation) throw new DOMException('changed', 'AbortError'); },
+		assertCurrent: (token) => { if (token !== generation) throw new DOMException('changed', 'AbortError'); },
 		stopRecording: async () => { events.push('stop'); await new Promise<void>(resolve => { finishStop = resolve; }); state.recorder = null; },
-		startRecording: async (options: RecordingStartOptions) => { events.push(options); },
+		startRecording: async (options) => { events.push(options); },
 		pauseTransport: () => { events.push('pause'); },
-		seek: (frame: number) => { events.push(frame); },
-		persistDuration: async (seconds: number) => { events.push(['persist', seconds]); await beforePersist?.(seconds); },
+		seek: (frame) => { events.push(frame); },
+		persistDuration: async (seconds) => { events.push(['persist', seconds]); await beforePersist?.(seconds); },
 		publish: () => { events.push('publish'); },
 	});
 	return { service, state, events, finish: () => { assert.ok(finishStop); finishStop(); },

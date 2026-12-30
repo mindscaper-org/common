@@ -240,7 +240,7 @@ test('V7 staging bounds pending stages and aggregate declared durable bytes befo
 			const half = FRAMESCAPER_NATIVE_RENDER_INPUT_TOTAL_MAXIMUM_BYTES / 2;
 			for (let index = 0; index < 2; index += 1) {
 				await byteStaging.begin(OWNER, beginRequest(envelope, [Object.freeze({
-					role: 'evaluated-rgba-frame-pack' as const,
+					role: 'evaluated-rgba-frame-pack',
 					byteLength: half,
 					sha256: digest(`declared-${index}`),
 				})]));
@@ -451,7 +451,7 @@ function beginRequest(
 	derivedInputs: readonly ReturnType<typeof input>[],
 ) {
 	return Object.freeze({
-		stageVersion: 1 as const, schemaFamily: 'framescaper' as const, schemaVersion: 1 as const,
+		stageVersion: 1, schemaFamily: 'framescaper', schemaVersion: 1,
 		planVersion: envelope.planVersion as 7 | 8,
 		planFingerprint: envelope.fingerprint,
 		planPayload: JSON.stringify(envelope.plan),
@@ -470,7 +470,7 @@ function claimRequest(
 	derivedInputStageId = STAGE_ID,
 ) {
 	return Object.freeze({
-		schemaFamily: 'framescaper' as const, schemaVersion: 1 as const, derivedInputStageId,
+		schemaFamily: 'framescaper', schemaVersion: 1, derivedInputStageId,
 		planVersion: envelope.planVersion as 7 | 8, planFingerprint: envelope.fingerprint,
 		planPayload: JSON.stringify(envelope.plan), projectId: 'project-1', projectRevision: 7,
 		inputFingerprints: Object.freeze([{ sourceId: 'source-1', sha256: '12'.repeat(32) }]),

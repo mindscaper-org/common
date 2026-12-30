@@ -18,7 +18,7 @@ const INPUT = Object.freeze({
 	claimVersion: ASSISTANCE_DATA_CLAIM_VERSION,
 	claimId: CLAIM_ID,
 	jobId: JOB_ID,
-	role: 'audio' as const,
+	role: 'audio',
 	mediaType: 'audio/wav',
 	byteLength: 38_400_000,
 	sha256: SHA256,
@@ -28,7 +28,7 @@ const RESERVATION = Object.freeze({
 	claimVersion: ASSISTANCE_DATA_CLAIM_VERSION,
 	claimId: CLAIM_ID,
 	jobId: JOB_ID,
-	role: 'transcript' as const,
+	role: 'transcript',
 	mediaType: 'application/vnd.soundscaper.transcript+json',
 	maximumByteLength: 64 * 1024 * 1024,
 });

@@ -247,7 +247,7 @@ function createHarness(
 	}> = {},
 ) {
 	let project = initialProject;
-	let resolvePlayback: () => Promise<ClipTimePitchCacheEntry> = options.resolvePlayback
+	let resolvePlayback = options.resolvePlayback
 		?? (() => Promise.resolve(cacheEntry('playback', { audioBuffer: audioBufferFixture() })));
 	const lifetime = new EditorControllerLifetime();
 	lifetime.markReady();
@@ -407,7 +407,7 @@ function audioBufferFixture(
 		length: channels[0]?.length ?? 0,
 		numberOfChannels: channels.length,
 		sampleRate,
-		getChannelData: (channel: number) => channels[channel],
+		getChannelData: (channel) => channels[channel],
 	} as AudioBuffer;
 }
 

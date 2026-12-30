@@ -28,7 +28,7 @@ const ROOT = resolve(dirname(fileURLToPath(import.meta.url)), '..');
 const IDS = Object.freeze(['ac3', 'amr', 'flac', 'lame', 'mpg123', 'opus', 'twolame', 'vorbis', 'wavpack', 'wma'] as const);
 
 const configurations = Object.freeze(Object.fromEntries(IDS.map((codec) => [codec, Object.freeze({
-	contractVersion: 1 as const, target: 'linux-x64' as const, codec,
+	contractVersion: 1, target: 'linux-x64', codec,
 	runtimeRoot: '/app/desktop/project-library-runtime', moduleBytes: 1_000,
 	moduleSha256: codec.padEnd(64, 'a').slice(0, 64).replace(/[^a-f0-9]/gu, 'a'),
 	dependencies: Object.freeze(bundledAudioCodecSpec(codec).dependencies.map((path) => Object.freeze({
@@ -85,7 +85,7 @@ test('in-process and isolated composites share identity until admitted children 
 		runtimes: IDS.map((codec) => Object.freeze({
 			provider: createIsolatedBundledAudioCodecProvider(codec, 'linux-x64'),
 			execute: async () => Object.freeze({
-				status: 'failed' as const, reason: 'unavailable' as const, detail: 'unused',
+				status: 'failed', reason: 'unavailable', detail: 'unused',
 			}),
 		})),
 	});
@@ -95,10 +95,10 @@ test('in-process and isolated composites share identity until admitted children 
 		spawn: () => assert.fail('injected runner owns canaries'),
 		createRunner: () => Object.freeze({
 			async canary(codec: BundledAudioCodecId) { return codec !== omitted; },
-			async preflight() { return Object.freeze({ disposition: 'supported' as const, reason: null }); },
+			async preflight() { return Object.freeze({ disposition: 'supported', reason: null }); },
 			async execute() {
-				return Object.freeze({ status: 'failed' as const,
-					reason: 'unavailable' as const, detail: 'unused' });
+				return Object.freeze({ status: 'failed',
+					reason: 'unavailable', detail: 'unused' });
 			},
 		}),
 	});

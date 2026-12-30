@@ -169,7 +169,7 @@ test('cancellation rejects a pending decoder pull and closes any sample that arr
 		sampleRate: 48000, channelCount: 1, durationSeconds: 1, timelineOrigin: 0,
 		samples() { return { [Symbol.asyncIterator]() { return {
 			next() { started.resolve(); return gate.promise; },
-			return() { returned++; return Promise.resolve({ done: true as const, value: undefined }); },
+			return() { returned++; return Promise.resolve({ done: true, value: undefined }); },
 		}; } }; }, dispose() { disposed++; },
 	};
 	const prepared = await prepareStreamedAudioImport(new Blob(['AAC']), { signal: controller.signal, openSession: async () => session });

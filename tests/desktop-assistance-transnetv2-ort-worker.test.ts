@@ -62,7 +62,7 @@ async function fixture(context: TestContext, inputValue: Uint8Array | readonly U
 			outputRoles: ['shot-boundaries'], schemaVersion: 1 }),
 		inputs: inputBytes.map((bytes, index) => ({ claim: { claimVersion: 1,
 			claimId: index === 0 ? INPUT_ID : String(index + 1).padStart(40, '0'), jobId: JOB_ID,
-			role: 'frame-pack' as const, mediaType: 'application/vnd.soundscaper.frame-pack',
+			role: 'frame-pack', mediaType: 'application/vnd.soundscaper.frame-pack',
 			byteLength: bytes.byteLength, sha256: digest(bytes) }, path: inputs[index] })),
 		models: [{ modelId: 'transnetv2', version: '1.0.0', artifactRole: 'network',
 			path: model, byteLength: modelBytes.byteLength, sha256: digest(modelBytes) }],
@@ -73,12 +73,12 @@ async function fixture(context: TestContext, inputValue: Uint8Array | readonly U
 	});
 	return {
 		job: Object.freeze({
-			protocolVersion: 1 as const, jobId: JOB_ID,
-			familyId: 'onnxruntime-node' as const, task: 'shot-detection' as const,
+			protocolVersion: 1, jobId: JOB_ID,
+			familyId: 'onnxruntime-node', task: 'shot-detection',
 			maximumRssBytes: 8 * 1024 ** 3, maximumDurationMs: 60_000, grant,
 			descriptor: Object.freeze({
-				familyId: 'onnxruntime-node' as const, runtimeVersion: '1.29.0',
-				target: 'linux-x64' as const, executionProvider: 'cpu' as const,
+				familyId: 'onnxruntime-node', runtimeVersion: '1.29.0',
+				target: 'linux-x64', executionProvider: 'cpu',
 				entrypoint: '/runtime/onnxruntime-node/index.js',
 				files: Object.freeze([{ path: '/runtime/onnxruntime-node/index.js',
 					relativePath: 'index.js', byteLength: 1, sha256: '4'.repeat(64),
@@ -218,12 +218,12 @@ test('subject detection fails closed when its composite authenticated artifact s
 	let runtimeLoaded = false;
 	await assert.rejects(runAssistanceRuntimeFamilyWorkerJobV1({
 		job: Object.freeze({
-			protocolVersion: 1 as const, jobId: JOB_ID,
-			familyId: 'onnxruntime-node' as const, task: 'subject-detection' as const,
+			protocolVersion: 1, jobId: JOB_ID,
+			familyId: 'onnxruntime-node', task: 'subject-detection',
 			maximumRssBytes: 8 * 1024 ** 3, maximumDurationMs: 60_000, grant,
 			descriptor: Object.freeze({
-				familyId: 'onnxruntime-node' as const, runtimeVersion: '1.29.0',
-				target: 'linux-x64' as const, executionProvider: 'cpu' as const,
+				familyId: 'onnxruntime-node', runtimeVersion: '1.29.0',
+				target: 'linux-x64', executionProvider: 'cpu',
 				entrypoint: '/runtime/onnxruntime-node/index.js',
 				files: Object.freeze([{ path: '/runtime/onnxruntime-node/index.js',
 					relativePath: 'index.js', byteLength: 1, sha256: '4'.repeat(64),

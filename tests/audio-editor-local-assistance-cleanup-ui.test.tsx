@@ -23,7 +23,7 @@ import LocalAssistanceCleanupReview from
 	'../src/common/editor/ui/dialogs/LocalAssistanceCleanupReview.tsx';
 
 const FENCE = Object.freeze({
-	projectId: 'project-1', schemaFamily: 'soundscaper' as const, schemaVersion: 1 as const,
+	projectId: 'project-1', schemaFamily: 'soundscaper', schemaVersion: 1,
 	revision: 2, sequenceId: 'sequence-1',
 	occurrenceIds: Object.freeze(['occurrence-1']), sourceId: 'source-1',
 	sourceSha256: '1'.repeat(64), sourceStartFrame: 0, sourceEndFrame: 96_000,
@@ -38,7 +38,7 @@ const VAD_MODEL = Object.freeze({
 	artifactSha256s: Object.freeze(['e'.repeat(64)]),
 });
 const TRANSCRIPT_REVIEW = Object.freeze({
-	kind: 'transcript' as const, language: 'en', segments: Object.freeze([Object.freeze({
+	kind: 'transcript', language: 'en', segments: Object.freeze([Object.freeze({
 		startSeconds: 0, endSeconds: 2, text: 'um hello hello', speaker: null,
 		words: Object.freeze([
 			Object.freeze({ text: 'um', startSeconds: 0, endSeconds: 0.25, confidence: 0.9 }),
@@ -171,8 +171,8 @@ function transcriptAcceptance(
 		sourceId: 'source-1', operation: 'speech-recognition', selectionFence,
 		models: Object.freeze([MODEL]),
 		outputs: Object.freeze([Object.freeze({
-			claim: Object.freeze({ claimVersion: 1 as const, claimId: 'c'.repeat(40),
-				jobId: 'a'.repeat(40), role: 'transcript' as const,
+			claim: Object.freeze({ claimVersion: 1, claimId: 'c'.repeat(40),
+				jobId: 'a'.repeat(40), role: 'transcript',
 				mediaType: 'application/vnd.soundscaper.transcript+json',
 				byteLength: 1, sha256: 'd'.repeat(64) }),
 			review: TRANSCRIPT_REVIEW,
@@ -187,11 +187,11 @@ function vadAcceptance(
 		sourceId: 'source-1', operation: 'voice-activity-detection', selectionFence,
 		models: Object.freeze([VAD_MODEL]),
 		outputs: Object.freeze([Object.freeze({
-			claim: Object.freeze({ claimVersion: 1 as const, claimId: 'b'.repeat(40),
-				jobId: 'a'.repeat(40), role: 'voice-activity' as const,
+			claim: Object.freeze({ claimVersion: 1, claimId: 'b'.repeat(40),
+				jobId: 'a'.repeat(40), role: 'voice-activity',
 				mediaType: 'application/vnd.soundscaper.voice-activity+json',
 				byteLength: 1, sha256: 'e'.repeat(64) }),
-			review: Object.freeze({ kind: 'voice-activity' as const, sampleRate: 16_000 as const,
+			review: Object.freeze({ kind: 'voice-activity', sampleRate: 16_000,
 				segments: Object.freeze([Object.freeze({ startSample: 0, sampleCount: 8_000 })]) }),
 		})]),
 	});

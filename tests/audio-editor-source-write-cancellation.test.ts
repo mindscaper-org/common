@@ -4,7 +4,6 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { setImmediate as waitForImmediate } from 'node:timers/promises';
 
-import type { StorageRecord } from '../src/common/editor/storage/media-records.ts';
 import { SourceRepository } from '../src/common/editor/storage/source-repository.ts';
 import { SourceWriteLifecycleCoordinator } from '../src/common/editor/storage/source-write-lifecycle.ts';
 import { sourceMetadata, sourceWriterFixture, type FixtureHooks } from './helpers/source-writer-fixture.ts';
@@ -363,8 +362,8 @@ test('concurrent derived-source publication keeps one immutable winner and delet
 	const rejected = results.filter((result) => result.status === 'rejected');
 	assert.equal(fulfilled.length, 1);
 	assert.equal(rejected.length, 1);
-	assert.match(String((rejected[0] as PromiseRejectedResult).reason), /immutable|already exists/iu);
-	const winner = (fulfilled[0] as PromiseFulfilledResult<StorageRecord>).value;
+	assert.match(String((rejected[0]).reason), /immutable|already exists/iu);
+	const winner = (fulfilled[0]).value;
 	assert.deepEqual(fixture.metadata.get('derived-source'), winner);
 	assert.deepEqual(fixture.chunkTokens(), [String(winner.sourceToken)]);
 });

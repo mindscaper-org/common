@@ -26,8 +26,8 @@ const JOB_ID = 'ab'.repeat(20);
 const REQUEST = Object.freeze({
 	protocolVersion: ASSISTANCE_JOB_PROTOCOL_VERSION,
 	jobId: JOB_ID,
-	kind: 'speech' as const,
-	grant: Object.freeze({ operation: 'status' as const, moduleId: SPEECH_RUNTIME_MODULE_ID }),
+	kind: 'speech',
+	grant: Object.freeze({ operation: 'status', moduleId: SPEECH_RUNTIME_MODULE_ID }),
 });
 const STATUS = Object.freeze({ available: false, reason: 'not installed', moduleId: SPEECH_RUNTIME_MODULE_ID });
 

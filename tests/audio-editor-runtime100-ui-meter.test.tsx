@@ -11,7 +11,7 @@ import type { StripMeterSnapshot } from '../src/common/editor/production-audio/s
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 function meter(id: string, peak = 0.5): StripMeterSnapshot {
-	return Object.freeze({ strip: Object.freeze({ kind: 'track' as const, id }), sequence: 1, channelCount: 2, channels: Object.freeze([Object.freeze({ label: 'L', peak, rms: 0 }), Object.freeze({ label: 'R', peak, rms: 0 })]), correlation: null, phaseDegrees: null });
+	return Object.freeze({ strip: Object.freeze({ kind: 'track', id }), sequence: 1, channelCount: 2, channels: Object.freeze([Object.freeze({ label: 'L', peak, rms: 0 }), Object.freeze({ label: 'R', peak, rms: 0 })]), correlation: null, phaseDegrees: null });
 }
 void test('U31 unchanged strip-meter display equality avoids repeated dB projection', t => {
 	let logs = 0; const original = Math.log10; Math.log10 = value => { logs++; return original(value); };

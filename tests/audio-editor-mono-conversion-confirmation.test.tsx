@@ -20,7 +20,7 @@ import { captureTestProperty } from './helpers/test-property-override.ts';
 const request = Object.freeze({
 	title: 'Mix down to mono',
 	body: 'Stereo audio must be converted.',
-	plan: Object.freeze({ disposition: 'confirm' as const, targets: Object.freeze([]) }),
+	plan: Object.freeze({ disposition: 'confirm', targets: Object.freeze([]) }),
 });
 
 test('the confirmation continuation publishes one prompt and settles its exact request', async () => {

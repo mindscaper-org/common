@@ -93,7 +93,7 @@ async function setup(context: test.TestContext, ranged: boolean) {
 	const project = createSoundscaperProject({ id: 'linked-recovery', sources: [source, peer],
 		clips: [source, peer].map(source => createAudioClip({ id: source.id, sourceId: source.id, durationFrames: 4, sourceDurationFrames: 4 })),
 		tracks: [source, peer].map(source => createAudioTrack({ id: source.id, clipIds: [source.id] })) });
-	let error: Error = new Error('No pending failure');
+	let error = new Error('No pending failure');
 	const currentBody = async (locatorId: string): Promise<Blob | null> => {
 		if (locatorId === 'replacement_locator_00001') return original;
 		if (failure === 'stale') {

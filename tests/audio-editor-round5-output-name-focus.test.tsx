@@ -35,7 +35,7 @@ async function mountedEditor(run: (editor: {
 			<div tabIndex={0} className="track-control-panel" data-output-return />
 			<button data-other-control>Other control</button>
 			{open && <OutputTrackNameEditor name="Send bus 1" label="Track name" blocked={false}
-				onCommit={(name: string) => committed.push(name)}
+				onCommit={(name) => committed.push(name)}
 				onClose={(restoreFocus?: boolean) => {
 					setOpen(false);
 					if (restoreFocus) dom.one('[data-output-return]').focus();

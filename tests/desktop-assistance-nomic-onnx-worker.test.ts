@@ -60,7 +60,7 @@ async function fixture(
 		settingsJson: JSON.stringify({ inputRoles: [kind === 'transcript' ? 'transcript' : 'text'],
 			operation: 'text-embedding', outputRoles: ['embeddings'], schemaVersion: 1 }),
 		inputs: [{ claim: { claimVersion: 1, claimId: INPUT_ID, jobId: JOB_ID,
-			role: kind === 'transcript' ? 'transcript' as const : 'text' as const,
+			role: kind === 'transcript' ? 'transcript' : 'text',
 			mediaType: kind === 'transcript'
 				? 'application/vnd.soundscaper.transcript+json' : 'text/plain',
 			byteLength: inputBytes.byteLength, sha256: digest(inputBytes) }, path: input }],
@@ -74,12 +74,12 @@ async function fixture(
 	});
 	return Object.freeze({
 		job: Object.freeze({
-			protocolVersion: 1 as const, jobId: JOB_ID,
-			familyId: 'onnxruntime-node' as const, task: 'text-embedding' as const,
+			protocolVersion: 1, jobId: JOB_ID,
+			familyId: 'onnxruntime-node', task: 'text-embedding',
 			maximumRssBytes: 8 * 1024 ** 3, maximumDurationMs: 60_000, grant,
 			descriptor: Object.freeze({
-				familyId: 'onnxruntime-node' as const, runtimeVersion: '1.29.0',
-				target: 'linux-x64' as const, executionProvider: 'cpu' as const,
+				familyId: 'onnxruntime-node', runtimeVersion: '1.29.0',
+				target: 'linux-x64', executionProvider: 'cpu',
 				entrypoint: '/runtime/onnxruntime-node/index.js',
 				files: Object.freeze([{ path: '/runtime/onnxruntime-node/index.js',
 					relativePath: 'index.js', byteLength: 1, sha256: '4'.repeat(64), executable: false }]),

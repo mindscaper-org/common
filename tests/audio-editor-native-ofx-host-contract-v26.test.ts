@@ -29,7 +29,7 @@ const SHA_B = 'bb'.repeat(32);
 const SHA_C = 'cc'.repeat(32);
 const SHA_D = 'dd'.repeat(32);
 const HOST_PLAN = Object.freeze({
-	unifiedPlanVersion: 12 as const,
+	unifiedPlanVersion: 12,
 	unifiedPlanSha256: SHA_D,
 	nodeId: 'openfx-node',
 	instanceId: 'ofx-instance-1',

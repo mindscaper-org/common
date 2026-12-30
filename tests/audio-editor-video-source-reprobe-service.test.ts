@@ -132,7 +132,7 @@ async function harness(overrides: Readonly<Record<string, unknown>> = {}) {
 			if (token !== 'token') throw new Error('The project changed.');
 		},
 		editingBlocked: () => Boolean(overrides.blocked),
-		commit: (command: AudioEditorCommand) => {
+		commit: (command) => {
 			commands.push(command);
 			return command;
 		},

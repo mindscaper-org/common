@@ -23,7 +23,7 @@ test('prepared provider publication transfers ownership before awaiting prior cl
 	const providers = new SourceChunkProviderRegistry<string, unknown>([['source', prior]]);
 	const prepared = new Map([[
 		'source',
-		Object.freeze({ kind: 'provider' as const, value: candidate }),
+		Object.freeze({ kind: 'provider', value: candidate }),
 	]]);
 	const ownership = createPreparedProjectSources({
 		prepared,
@@ -70,7 +70,7 @@ test('cleanup failure after publication leaves the candidate registry-owned', as
 	const ownership = createPreparedProjectSources({
 		prepared: new Map([[
 			'source',
-			Object.freeze({ kind: 'provider' as const, value: candidate }),
+			Object.freeze({ kind: 'provider', value: candidate }),
 		]]),
 		sourceBuffers: new Map(),
 		sourceChunkProviders: providers,
@@ -95,7 +95,7 @@ test('post-apply currentness failure retires the consumer before its candidate',
 		prepared: new Map([[
 			'source',
 			Object.freeze({
-				kind: 'provider' as const,
+				kind: 'provider',
 				value: Object.freeze({ dispose: () => { events.push('provider:dispose'); } }),
 			}),
 		]]),
@@ -120,8 +120,8 @@ test('commit applies transient buffers and publishes prepared source ownership t
 	const cached: Array<readonly [string, string]> = [];
 	const ownership = createPreparedProjectSources({
 		prepared: new Map([
-			['replaced', { kind: 'buffer' as const, value: 'new buffer' }],
-			['new', { kind: 'provider' as const, value: 'new provider' }],
+			['replaced', { kind: 'buffer', value: 'new buffer' }],
+			['new', { kind: 'provider', value: 'new provider' }],
 		]),
 		sourceBuffers,
 		sourceChunkProviders: providers,
@@ -153,7 +153,7 @@ test('failed application reports retirement and provider cleanup failures togeth
 	const ownership = createPreparedProjectSources({
 		prepared: new Map([[
 			'source',
-			{ kind: 'provider' as const, value: { dispose: () => { throw cleanupFailure; } } },
+			{ kind: 'provider', value: { dispose: () => { throw cleanupFailure; } } },
 		]]),
 		sourceBuffers: new Map(),
 		sourceChunkProviders: new Map(),
@@ -206,8 +206,8 @@ test('discard checks staged provider aliases without reading the live registry i
 	}([['different-owner', live]]);
 	const handoff = createPreparedProjectSources({
 		prepared: new Map([
-			['alias', { kind: 'provider' as const, value: live }],
-			['private', { kind: 'provider' as const, value: staged }],
+			['alias', { kind: 'provider', value: live }],
+			['private', { kind: 'provider', value: staged }],
 		]),
 		sourceBuffers: new Map(),
 		sourceChunkProviders: providers,
@@ -232,8 +232,8 @@ for (const indexed of [true, false]) {
 		const first = { dispose() { releases.push('first'); providers.set('playback', adopted); } };
 		const handoff = createPreparedProjectSources({
 			prepared: new Map([
-				['first', { kind: 'provider' as const, value: first }],
-				['pending', { kind: 'provider' as const, value: adopted }],
+				['first', { kind: 'provider', value: first }],
+				['pending', { kind: 'provider', value: adopted }],
 			]),
 			sourceBuffers: new Map(),
 			sourceChunkProviders: providers,
@@ -254,8 +254,8 @@ test('a failed disposal lookup in a prepared batch does not prevent other releas
 	const peer = { dispose() { releases += 1; } };
 	const handoff = createPreparedProjectSources({
 		prepared: new Map([
-			['broken', { kind: 'provider' as const, value: broken }],
-			['peer', { kind: 'provider' as const, value: peer }],
+			['broken', { kind: 'provider', value: broken }],
+			['peer', { kind: 'provider', value: peer }],
 		]),
 		sourceBuffers: new Map(),
 		sourceChunkProviders: new SourceChunkProviderRegistry<string, object>(),
@@ -274,7 +274,7 @@ test('discard skips disposal lookup for live aliases in a prepared batch', async
 	const live = { get dispose(): () => void { accessorReads += 1; throw new Error('The active owner disposes this provider.'); } };
 	const providers = new SourceChunkProviderRegistry<string, object>([['playback', live]]);
 	const handoff = createPreparedProjectSources({
-		prepared: new Map([['alias', { kind: 'provider' as const, value: live }]]),
+		prepared: new Map([['alias', { kind: 'provider', value: live }]]),
 		sourceBuffers: new Map(),
 		sourceChunkProviders: providers,
 		cacheSourceBuffer: () => undefined,
@@ -293,7 +293,7 @@ for (const cancel of ['discard', 'failed application'] as const) {
 		const providers = new SourceChunkProviderRegistry<string, object>([['previous', prior]]);
 		const replacement = providers.beginReplacement();
 		const handoff = createPreparedProjectSources({
-			prepared: new Map([['candidate', { kind: 'provider' as const, value: prior }]]),
+			prepared: new Map([['candidate', { kind: 'provider', value: prior }]]),
 			sourceBuffers: new Map(), sourceChunkProviders: providers,
 			cacheSourceBuffer: () => undefined, throwIfAborted: () => undefined,
 		});
@@ -315,7 +315,7 @@ for (const transfer of ['active adoption', 'detached adoption', 'registry retire
 		const provider = { dispose() { disposals += 1; } };
 		const providers = new SourceChunkProviderRegistry<string, object>();
 		const handoff = createPreparedProjectSources({
-			prepared: new Map([['candidate', { kind: 'provider' as const, value: provider }]]),
+			prepared: new Map([['candidate', { kind: 'provider', value: provider }]]),
 			sourceBuffers: new Map(), sourceChunkProviders: providers,
 			cacheSourceBuffer: () => undefined, throwIfAborted: () => undefined,
 		});

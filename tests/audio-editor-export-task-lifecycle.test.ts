@@ -31,13 +31,13 @@ test('one export task owns generation, project and lifetime currentness', () => 
 			cancelTask: () => { events.push('cancel'); },
 		},
 		projectGeneration: {
-			capture: (projectId: string) => ({ generation: 2, projectId }),
+			capture: (projectId) => ({ generation: 2, projectId }),
 			assertCurrent: () => { events.push('project-current'); },
 		},
 		projectId: 'project-1',
 		throwIfAborted: () => { events.push('signal-current'); },
 		abortError: () => abortFailure,
-		toggleExport: (active: boolean) => { events.push(`toggle:${active}`); },
+		toggleExport: (active) => { events.push(`toggle:${active}`); },
 	});
 
 	assert.equal(state.exportGeneration, 4);
@@ -69,10 +69,10 @@ test('a superseded export task cannot clear the replacement publication state', 
 			cancelTask() {},
 		},
 		projectGeneration: {
-			capture: (projectId: string) => ({ generation: 1, projectId }), assertCurrent() {},
+			capture: (projectId) => ({ generation: 1, projectId }), assertCurrent() {},
 		},
 		projectId: 'project-1', throwIfAborted() {}, abortError: () => new Error('stale'),
-		toggleExport: (active: boolean) => { events.push(`toggle:${active}`); },
+		toggleExport: (active) => { events.push(`toggle:${active}`); },
 	});
 	const replacement = { signal: new AbortController().signal, abort() {} };
 	state.exportGeneration += 1;

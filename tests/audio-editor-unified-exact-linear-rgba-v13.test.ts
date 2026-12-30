@@ -58,7 +58,7 @@ test('transparent and opaque output pixels skip alpha rounding and still replace
 	createManagedSdrLinearByteEncoderV1('srgb');
 	const round = Math.round;
 	let roundCalls = 0;
-	Math.round = (value: number) => { roundCalls += 1; return round(value); };
+	Math.round = (value) => { roundCalls += 1; return round(value); };
 	try { assert.equal(encodeUnifiedExactLinearFrameV13(source, 'srgb', target), target); }
 	finally { Math.round = round; }
 	assert.deepEqual([...target], alphas.flatMap(alpha => [0, 0, 0, Math.round(Math.max(0, Math.min(1, alpha)) * 255) || 0]));

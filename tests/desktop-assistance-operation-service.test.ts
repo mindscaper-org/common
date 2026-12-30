@@ -23,7 +23,7 @@ const MODEL_ID = 'parakeet-tdt-0.6b-v3';
 const VERSION = '3.0.0';
 const DIGESTS = Object.freeze(['1', '2', '3', '4'].map((value) => value.repeat(64)));
 const FENCE = Object.freeze({
-	projectId: 'project-1', schemaFamily: 'soundscaper' as const, schemaVersion: 1,
+	projectId: 'project-1', schemaFamily: 'soundscaper', schemaVersion: 1,
 	revision: 7, sequenceId: 'sequence-1',
 	occurrenceIds: Object.freeze(['occurrence-1']), sourceId: 'source-1',
 	sourceSha256: 'a'.repeat(64), sourceStartFrame: 0, sourceEndFrame: 48_000,
@@ -86,7 +86,7 @@ async function voiceActivityRequest(
 		jobId, role: 'voice-activity', mediaType: 'application/json', maximumByteLength: 8_192,
 	});
 	return Object.freeze({
-		contractVersion: 1 as const, jobId, operation: 'voice-activity-detection' as const,
+		contractVersion: 1, jobId, operation: 'voice-activity-detection',
 		selectionFence: FENCE,
 		models: Object.freeze([{ modelId, version, artifactSha256s: digests }]),
 		inputs: Object.freeze([input]), outputs: Object.freeze([output]),
@@ -105,7 +105,7 @@ async function speakerDiarizationRequest(
 		jobId, role: 'speaker-turns', mediaType: 'application/json', maximumByteLength: 8_192,
 	});
 	return Object.freeze({
-		contractVersion: 1 as const, jobId, operation: 'speaker-diarization' as const,
+		contractVersion: 1, jobId, operation: 'speaker-diarization',
 		selectionFence: FENCE, models: Object.freeze(bindings),
 		inputs: Object.freeze([input]), outputs: Object.freeze([output]),
 	});
@@ -123,7 +123,7 @@ async function shotDetectionRequest(
 		mediaType: 'application/vnd.soundscaper.shot-boundaries+json', maximumByteLength: 8_192,
 	});
 	return Object.freeze({
-		contractVersion: 1 as const, jobId, operation: 'shot-detection' as const,
+		contractVersion: 1, jobId, operation: 'shot-detection',
 		selectionFence: FENCE, models: Object.freeze([]),
 		inputs: Object.freeze([input]), outputs: Object.freeze([output]),
 	});
@@ -184,7 +184,7 @@ async function speechRequest(
 		byteLength: 34, bytes: bytes('{"sampleRate":16000,"segments":[]}'),
 	}) : null;
 	return Object.freeze({
-		contractVersion: 1 as const, jobId, operation: 'speech-recognition' as const,
+		contractVersion: 1, jobId, operation: 'speech-recognition',
 		selectionFence: FENCE,
 		models: Object.freeze([{ modelId: MODEL_ID, version: VERSION, artifactSha256s: DIGESTS }]),
 		inputs: Object.freeze(voiceActivity ? [input, voiceActivity] : [input]),
@@ -330,7 +330,7 @@ test('speaker diarization executes exact Pyannote and ERes2Net bindings through 
 
 test('model-free shot detection executes one authenticated staged video through its runtime', async (t) => {
 	const detected = Object.freeze({
-		schemaVersion: 1 as const, detector: 'ffmpeg-scdet' as const, timescale: 90_000,
+		schemaVersion: 1, detector: 'ffmpeg-scdet', timescale: 90_000,
 		sourceFrameCount: 240,
 		boundaries: Object.freeze([Object.freeze({
 			sourceFrame: 24, presentationTick: '90090', score: 0.425,

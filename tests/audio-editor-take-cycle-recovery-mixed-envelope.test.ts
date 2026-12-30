@@ -23,8 +23,8 @@ test('mixed envelope cleanup cannot activate stale cached bindings instead of re
 			},
 			async recover(request) {
 				return Object.freeze({
-					kind: 'take-cycle-envelope-recovery' as const,
-					disposition: 'cleanup-incomplete' as const,
+					kind: 'take-cycle-envelope-recovery',
+					disposition: 'cleanup-incomplete',
 					envelopeId: draft.lane.envelopeId,
 					generation: request.currentGeneration,
 					actions: Object.freeze([]),

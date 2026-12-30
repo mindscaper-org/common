@@ -26,10 +26,10 @@ const SOUND_ACTIVATION_SNAPSHOT = Object.freeze({
 	sources: Object.freeze([]),
 });
 const CAPTURE_SNAPSHOT = Object.freeze({
-	phase: 'recording' as const,
-	availability: Object.freeze({ status: 'available' as const, sourceRoles: Object.freeze(['microphone'] as const) }),
+	phase: 'recording',
+	availability: Object.freeze({ status: 'available', sourceRoles: Object.freeze(['microphone'] as const) }),
 	requestedRoles: Object.freeze(['microphone'] as const), sources: Object.freeze([]), sourcesFrozen: true,
-	destination: 'both' as const, countdownMs: 0, permissionRequestGeneration: 1, failure: null,
+	destination: 'both', countdownMs: 0, permissionRequestGeneration: 1, failure: null,
 	devices: Object.freeze([]), selectedDeviceIds: Object.freeze({}), displaySelectionMode: null,
 	displaySources: Object.freeze([]), selectedDisplaySourceToken: null,
 	monitoring: false, inputGain: 1, elapsedTimeMs: 1_250, metrics: Object.freeze([]),
@@ -338,7 +338,7 @@ test('document snapshots expose one sorted immutable runtime annotation view', (
 test('document snapshots materialize cloneable effects-owned results', () => {
 	const state = exposeOwnedFields(stateFixture(), {
 		effectMacros: Object.freeze({
-			schemaVersion: 1 as const,
+			schemaVersion: 1,
 			macros: Object.freeze([Object.freeze({
 				id: 'macro', name: 'Cleanup',
 				effects: Object.freeze([Object.freeze({
@@ -347,10 +347,10 @@ test('document snapshots materialize cloneable effects-owned results', () => {
 			})]),
 		}),
 		macroScripts: Object.freeze({
-			schemaVersion: 1 as const,
+			schemaVersion: 1,
 			scripts: Object.freeze([Object.freeze({
 				id: 'script', name: 'Select all', source: 'await sound.select.all();',
-				trust: 'authored' as const, trustedSource: null, origin: null,
+				trust: 'authored', trustedSource: null, origin: null,
 			})]),
 		}),
 		nyquistResult: Object.freeze({

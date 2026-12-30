@@ -23,10 +23,10 @@ for (const mode of ['pitch', 'tempo'] as const) test(`Project Bin ${mode} auditi
 	const runtime = await loadStaffPadWasm(await readFile(new URL('../src/common/editor/staffpad/staffpad.wasm', import.meta.url)));
 	const contexts: MockAudioContext[] = [];
 	const renderedIds: string[] = [];
-	let releaseRender: () => void = () => {};
-	let renderStarted: () => void = () => {};
-	let releaseResume: () => void = () => {};
-	let resumeStarted: () => void = () => {};
+	let releaseRender = () => {};
+	let renderStarted = () => {};
+	let releaseResume = () => {};
+	let resumeStarted = () => {};
 	const heldRender = new Promise<void>(resolve => { releaseRender = resolve; });
 	const firstRenderStarted = new Promise<void>(resolve => { renderStarted = resolve; });
 	const heldResume = new Promise<void>(resolve => { releaseResume = resolve; });

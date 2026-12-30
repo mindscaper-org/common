@@ -17,7 +17,7 @@ import { createCurrentAudioEditorProject } from '../src/common/editor/project-cu
 import { AUDIO_EDITOR_PROJECT_CURRENT_SCHEMA_VERSION } from '../src/common/editor/project-schema-version.ts';
 import { PRODUCT_PROFILES } from '../src/common/products.js';
 
-const EMPTY_MANIFEST = Object.freeze({ schemaVersion: 2 as const, requirements: Object.freeze([]) });
+const EMPTY_MANIFEST = Object.freeze({ schemaVersion: 2, requirements: Object.freeze([]) });
 
 test('timeline annotations are native in both selected products and never qualify for rendered fallback', () => {
 	assert.equal(

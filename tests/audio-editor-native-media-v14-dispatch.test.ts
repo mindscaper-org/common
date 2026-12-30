@@ -89,7 +89,7 @@ test('hardware encode uses a hardware encoder name or refuses the combination', 
 
 test('one hardware failure produces one exact native CPU retry', () => {
 	const initial = Object.freeze({
-		profileId: 'encode-hevc-main10-hdr10' as const,
+		profileId: 'encode-hevc-main10-hdr10',
 		backend: 'nvenc', planFingerprint: FINGERPRINT,
 		semanticPlan: Object.freeze({ sampleStart: 48_000, sampleDuration: 96_000 }),
 	});

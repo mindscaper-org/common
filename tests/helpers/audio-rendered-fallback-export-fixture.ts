@@ -113,7 +113,7 @@ export function createFixture(options: FixtureOptions = {}) {
 	let destinationBytes = 0;
 	let destinationClosed = false;
 	const preparedDirectDestination = Object.freeze({
-		mode: 'stream' as const,
+		mode: 'stream',
 		async createWritable(byteLength: number, sizeMode: string) {
 			events.push('destination-open');
 			assert.equal(byteLength, plan.outputFileBytesPerRender);
@@ -376,17 +376,17 @@ function exportPlan(strategy: Strategy): ExportPlan {
 		ixml: null, cart: null,
 	});
 	return Object.freeze({
-		mode: 'mix' as const,
-		format: 'wav' as const,
-		mimeType: 'audio/wav' as const,
+		mode: 'mix',
+		format: 'wav',
+		mimeType: 'audio/wav',
 		sampleRate: 48_000,
 		channelCount: 2,
 		outputFrames,
 		outputBytesPerRender: outputFrames * 2 * 4,
 		outputFileBytesPerRender: layout.byteLength,
 		requiredTemporaryBytes: layout.byteLength,
-		encoding: Object.freeze({ bitDepth: 24 as const, floatingPoint: false as const, sampleFormat: 'int24' as const }),
-		ditherMode: 'none' as const,
+		encoding: Object.freeze({ bitDepth: 24, floatingPoint: false, sampleFormat: 'int24' }),
+		ditherMode: 'none',
 		render: Object.freeze({ strategy }),
 		range: Object.freeze({ startFrame: 0, endFrame: outputFrames, durationFrames: outputFrames }),
 		tailFrames: 0,

@@ -40,7 +40,7 @@ test('a burned delivery stages its font under the container the bytes actually a
 		workerFsType: () => 'WORKERFS',
 		terminateRuntime: () => undefined,
 		isRuntimeTerminated: () => false,
-		createEncodingError: (format: string, code: number) => new Error(`${format}:${code}`),
+		createEncodingError: (format, code) => new Error(`${format}:${code}`),
 	});
 
 	assert.deepEqual(

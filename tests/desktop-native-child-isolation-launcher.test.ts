@@ -284,7 +284,7 @@ test('the professional plug-in RPC executes only in the enforced isolated child'
 		sha256: createHash('sha256').update(await readFile(fixture.allowedPath)).digest('hex'),
 		resourcePolicy: Object.freeze({
 			maximumInputBytes: 1024, maximumJobDurationMs: 5_000, maximumRssBytes: 128 * 1024 ** 2,
-			allowNetwork: false as const, allowChildProcesses: false as const, allowOutputFiles: false as const,
+			allowNetwork: false, allowChildProcesses: false, allowOutputFiles: false,
 		}),
 	});
 	const descriptions = await plugin.inspectPluginCandidate(fixture.allowedPath, 'vst3', contextValue);
@@ -379,7 +379,7 @@ test('machine-authenticated containment is available from verified machine state
 	const launcher = createNativeChildIsolationLauncher({
 		target: 'linux-x64',
 		machineWorkload: Object.freeze({
-			kind: 'soundscaper' as const,
+			kind: 'soundscaper',
 			payloads: Object.freeze([launcherArtifact]),
 			runtimeClosure: Object.freeze([]),
 		}),
@@ -429,7 +429,7 @@ function machineWorkload(
 	runtimeClosure: readonly NativeChildIsolationArtifactDescriptor[] = [],
 ) {
 	return Object.freeze({
-		kind: 'soundscaper' as const,
+		kind: 'soundscaper',
 		payloads: Object.freeze([payload]),
 		runtimeClosure: Object.freeze([...runtimeClosure]),
 	});
@@ -444,7 +444,7 @@ function policy(overrides: Partial<{ maximumJobDurationMs: number; maximumRssByt
 
 function frameBinding() {
 	return Object.freeze({
-		protocolFamily: 'M5F' as const, protocolVersion: 1 as const,
+		protocolFamily: 'M5F', protocolVersion: 1,
 		maximumMessageBytes: 4096, maximumInFlightMessages: 1,
 	});
 }

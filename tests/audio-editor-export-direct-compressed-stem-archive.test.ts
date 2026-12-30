@@ -242,7 +242,7 @@ test('offline-memory refusal must remain exact', () => {
 
 test('compressed stem picker cancellation and prepared Blob mode retain legacy routing', async () => {
 	const plan = actualPlan('opus', { bitRate: 160 });
-	const cancellation = Object.freeze({ mode: 'cancelled' as const, cancelled: true });
+	const cancellation = Object.freeze({ mode: 'cancelled', cancelled: true });
 	const cancelled = await prepareDirectStemArchiveDestination(
 		{ prepareSave: () => cancellation }, plan, null, new AbortController().signal,
 	);

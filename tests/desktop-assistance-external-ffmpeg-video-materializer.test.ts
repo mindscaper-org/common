@@ -29,14 +29,14 @@ const FFPROBE_SHA = '34'.repeat(32);
 const SOURCE = Uint8Array.of(0, 0, 0, 20, 102, 116, 121, 112);
 let sourceDirectory = '';
 let sourcePath = '';
-const PLAN = Object.freeze({ schemaVersion: 1 as const, kind: 'frame-pack-plan' as const,
+const PLAN = Object.freeze({ schemaVersion: 1, kind: 'frame-pack-plan',
 	sourceId: 'video-source', width: 1_024, height: 512, timescale: 1_000,
 	frames: Object.freeze([
 		Object.freeze({ resultId: 'visual-sample:0', shotId: 'shot:000000',
-			anchor: 'first-third' as const, sourceFrame: 20, presentationTick: '100',
+			anchor: 'first-third', sourceFrame: 20, presentationTick: '100',
 			timelineFrame: 4_800 }),
 		Object.freeze({ resultId: 'visual-sample:1', shotId: 'shot:000000',
-			anchor: 'second-third' as const, sourceFrame: 40, presentationTick: '200',
+			anchor: 'second-third', sourceFrame: 40, presentationTick: '200',
 			timelineFrame: 9_600 }),
 	]),
 });

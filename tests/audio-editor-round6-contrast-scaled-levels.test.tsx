@@ -27,7 +27,7 @@ function fixture() {
 		getActiveSelection: () => ({ startFrame: 0, endFrame: 32 }),
 		getSpectrumWindowSize: () => 32,
 		getContrastSelections: () => selections,
-		setContrastSelections: (value: typeof selections) => { selections = value; },
+		setContrastSelections: (value) => { selections = value; },
 		loadAnalysis: async () => null, saveAnalysis: async () => undefined,
 		renderAudio: async () => ({ sampleRate: 8000, numberOfChannels: 1, length: 32,
 			getChannelData: () => new Float32Array(32).fill(sample) }),

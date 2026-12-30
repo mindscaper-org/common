@@ -154,7 +154,7 @@ function createHarness({ readOnly = false }: { readOnly?: boolean } = {}) {
 	let minted = 0;
 	const service = createEffectMacroLibraryService({
 		state,
-		createId: (prefix: string) => `${prefix}-${(minted += 1)}`,
+		createId: (prefix) => `${prefix}-${(minted += 1)}`,
 		persistSetting: async (key, value, { policy }) => {
 			await Promise.resolve();
 			if (failure) {
@@ -186,7 +186,7 @@ function createRetryHarness(persist: (attempt: number) => Promise<void>) {
 	let minted = 0;
 	const service = createEffectMacroLibraryService({
 		state,
-		createId: (prefix: string) => `${prefix}-${(minted += 1)}`,
+		createId: (prefix) => `${prefix}-${(minted += 1)}`,
 		persistSetting: async (_key, value) => {
 			attempts += 1;
 			await persist(attempts);

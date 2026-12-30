@@ -3,7 +3,6 @@
 import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createProjectSessionService } from '../src/common/editor/controller/document/internal/project/project-session-service.ts';
-import type { ProjectBootstrapServiceRuntime } from '../src/common/editor/controller/document/internal/project/project-bootstrap-service.ts';
 
 function fixture(productId: string, values: Readonly<Record<string, unknown>>) {
 	const reads: string[] = [];
@@ -33,7 +32,7 @@ void test('an invalid Soundscaper pointer falls back to an admitted legacy key',
 
 void test('the bootstrap port retains the session guard and admitted key contracts', async () => {
 	const { service, reads } = fixture('soundscaper', { 'soundscaper:last': 'current-project' });
-	const load: ProjectBootstrapServiceRuntime<{ id: string; tracks: readonly never[] }, unknown, unknown>['loadRecentProjectState'] =
+	const load =
 		service.loadRecentProjectState;
 	assert.equal(await load(async value => value), 'current-project');
 	assert.ok(!reads.includes('last-project-id'));

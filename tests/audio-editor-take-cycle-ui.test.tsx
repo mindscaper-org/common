@@ -16,12 +16,12 @@ import { CANONICAL_EXTRA_COPY_BY_LOCALE } from '../src/common/i18n/canonical-ext
 import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 
 const PENDING = Object.freeze({
-	kind: 'take-cycle-pending-open-recovery' as const,
+	kind: 'take-cycle-pending-open-recovery',
 	projectId: 'project',
 	publicationGeneration: 7,
 	recoveryToken: `take-cycle-open-recovery-v1:${'a'.repeat(64)}`,
 	draftCount: 2,
-	requiresDecision: true as const,
+	requiresDecision: true,
 });
 
 test('record menu admits only an exact Soundscaper routed loop capture', () => {

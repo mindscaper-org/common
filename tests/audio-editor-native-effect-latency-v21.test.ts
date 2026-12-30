@@ -21,7 +21,7 @@ import {
 const SAMPLE_RATE = 48_000;
 const INSTANCE: NativeEffectInstanceV21 = Object.freeze({
 	instanceId: 'native-verb-1',
-	strip: Object.freeze({ kind: 'mixer-node' as const, id: 'verb' }),
+	strip: Object.freeze({ kind: 'mixer-node', id: 'verb' }),
 	effectId: 'verb-native',
 });
 
@@ -431,7 +431,7 @@ function withoutNativePlan(): ProjectPathPdcPlanV21 {
 	);
 }
 
-const AUTOMATION_PROBES: readonly Record<string, unknown>[] = Object.freeze([
+const AUTOMATION_PROBES = Object.freeze([
 	{ kind: 'strip', strip: { kind: 'track', id: 'voice' }, parameterId: 'gain' },
 	{ kind: 'strip', strip: { kind: 'track', id: 'music' }, parameterId: 'gain' },
 	{ kind: 'strip', strip: { kind: 'mixer-node', id: 'verb' }, parameterId: 'pan' },

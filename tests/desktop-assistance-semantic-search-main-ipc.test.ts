@@ -17,8 +17,8 @@ import { deferred as createTestDeferred } from './helpers/async-test-control.ts'
 
 const QUERY_ID = '1'.repeat(40);
 const PROJECT_AUTHORITY = Object.freeze({
-	schemaFamily: 'soundscaper' as const,
-	schemaVersion: 1 as const,
+	schemaFamily: 'soundscaper',
+	schemaVersion: 1,
 	projectId: 'project-1',
 	projectRevision: 7,
 });
@@ -26,7 +26,7 @@ const PROJECT_AUTHORITY = Object.freeze({
 function fixture(query: AssistanceSemanticQueryExecutorV1 = Object.freeze({ embed: async ({ provider }: Readonly<{
 	provider: 'transcript' | 'visual';
 }>) => Object.freeze({
-	queryResultVersion: 1 as const, outcome: 'completed' as const, provider,
+	queryResultVersion: 1, outcome: 'completed', provider,
 	embedding: Object.freeze(createFixtureArray(768, (index) => index === 0 ? 1 : 0)),
 }) })) {
 	type Handler = (event: unknown, value?: unknown) => unknown;
@@ -147,8 +147,8 @@ test('semantic-search IPC executes only an owner/session-bound pathless query', 
 	const seen: unknown[] = [];
 	const { handlers } = fixture(Object.freeze({ embed: async (request: unknown) => {
 		seen.push(request);
-		return Object.freeze({ queryResultVersion: 1 as const, outcome: 'completed' as const,
-			provider: 'transcript' as const,
+		return Object.freeze({ queryResultVersion: 1, outcome: 'completed',
+			provider: 'transcript',
 			embedding: Object.freeze(createFixtureArray(768, (index) =>
 				index === 0 ? 1 : 0)) });
 	} }));

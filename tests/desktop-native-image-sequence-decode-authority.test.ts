@@ -35,8 +35,8 @@ const REVISION = 8;
 const RATE = Object.freeze({ num: 60_000, den: 1_001 });
 const OWNER = Object.freeze({ id: 'renderer' });
 const PROJECT_IDENTITY = Object.freeze({
-	schemaFamily: 'framescaper' as const,
-	schemaVersion: 1 as const,
+	schemaFamily: 'framescaper',
+	schemaVersion: 1,
 });
 
 test('real authority decode retains exact 60000/1001 source, grant, pack, and claim timing', async (t) => {
@@ -316,7 +316,7 @@ async function authorityFixture(t: TestContext,
 		writeFile(framescaperNativeImageSequenceAssetPath(root, inventory), inventoryBytes),
 	]);
 	const source = Object.freeze({
-		kind: 'video' as const, sourceType: 'image-sequence' as const, version: 1 as const,
+		kind: 'video', sourceType: 'image-sequence', version: 1,
 		id: SOURCE_ID, name: 'Sequence', stem: 'shot.', extension: 'png', frameNumberWidth: 4,
 		firstFrameNumber: 1, lastFrameNumber: 1, frameCount: 1, frameRate: RATE,
 		inventory, sourcePack: pack,
@@ -388,7 +388,7 @@ function fixtureBundle(fixture: Fixture): unknown { return fixture.bundle; }
 
 function decodeRequest(index: number) {
 	return Object.freeze({
-		operation: 'decode' as const, ...PROJECT_IDENTITY, requestId: opaque(index),
+		operation: 'decode', ...PROJECT_IDENTITY, requestId: opaque(index),
 		projectId: PROJECT_ID, projectRevision: REVISION, sourceId: SOURCE_ID,
 	});
 }

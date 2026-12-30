@@ -11,19 +11,19 @@ const SHA256 = 'a'.repeat(64);
 const bindings = Object.freeze([
 	Object.freeze({
 		featureId: 'org.example.mix', requirementId: 'mix',
-		fallback: Object.freeze({ role: 'project-audio-mix-v1' as const, kind: 'audio' as const, sourceId: 'mix-source', sha256: SHA256 }),
+		fallback: Object.freeze({ role: 'project-audio-mix-v1', kind: 'audio', sourceId: 'mix-source', sha256: SHA256 }),
 	}),
 	Object.freeze({
 		featureId: 'org.example.picture', requirementId: 'picture',
-		fallback: Object.freeze({ role: 'project-video-render-v1' as const, kind: 'video' as const, sourceId: 'picture-source', sha256: SHA256 }),
+		fallback: Object.freeze({ role: 'project-video-render-v1', kind: 'video', sourceId: 'picture-source', sha256: SHA256 }),
 	}),
 	Object.freeze({
 		featureId: 'org.soundscaper.capability.audio-effects', requirementId: 'track',
-		fallback: Object.freeze({ role: 'audio-track-render-v1' as const, kind: 'audio' as const, sourceId: 'track-source', sha256: SHA256, targetTrackId: 'track-a' }),
+		fallback: Object.freeze({ role: 'audio-track-render-v1', kind: 'audio', sourceId: 'track-source', sha256: SHA256, targetTrackId: 'track-a' }),
 	}),
 	Object.freeze({
 		featureId: 'org.soundscaper.capability.video-effects', requirementId: 'clip',
-		fallback: Object.freeze({ role: 'video-clip-render-v1' as const, kind: 'video' as const, sourceId: 'clip-source', sha256: SHA256, targetClipId: 'clip-a' }),
+		fallback: Object.freeze({ role: 'video-clip-render-v1', kind: 'video', sourceId: 'clip-source', sha256: SHA256, targetClipId: 'clip-a' }),
 	}),
 ] satisfies readonly ProjectFeatureRenderedFallbackManifestBinding[]);
 

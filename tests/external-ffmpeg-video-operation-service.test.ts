@@ -21,7 +21,7 @@ import { waitFor } from './helpers/async-test-control.ts';
 const HASH_A = 'a'.repeat(64);
 const HASH_B = 'b'.repeat(64);
 const PLAN = Object.freeze({
-	schemaVersion: 1 as const, format: 'mp4' as const, quality: 'balanced' as const,
+	schemaVersion: 1, format: 'mp4', quality: 'balanced',
 	width: 2, height: 2, frameRate: Object.freeze({ num: 1, den: 1 }), frameCount: 2,
 	sampleRate: 48_000, durationFrames: 96_000, videoInputBytes: 32,
 	audioInputBytes: null, ringCapacityBytes: 4_096, audioRingCapacityBytes: null,
@@ -331,7 +331,7 @@ test('video service coalesces verification, reruns it for a new admission, and g
 			verificationCalls += 1;
 			const capabilities = createDesktopExternalFfmpegVideoCapabilities(value);
 			return verified ? capabilities : Object.freeze({
-				schemaVersion: 1 as const,
+				schemaVersion: 1,
 				formats: Object.freeze({
 					...capabilities.formats,
 					mp4: Object.freeze({
@@ -542,7 +542,7 @@ function serviceFixture(
 			invalidateAdmission: async (_expected, reason) => {
 				invalidations.push(reason);
 				return Object.freeze({
-					state: 'quarantined' as const, location: '/opt/ffmpeg', version: null,
+					state: 'quarantined', location: '/opt/ffmpeg', version: null,
 					detail: reason, canInstall: false, canBrowse: true, canClear: true,
 				});
 			},

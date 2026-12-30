@@ -9,16 +9,16 @@ import {
 } from '../desktop/desktop-audio-codec-capability-contract.ts';
 
 const QUERY = Object.freeze({
-	schemaVersion: 2 as const,
+	schemaVersion: 2,
 	operations: Object.freeze([
 		Object.freeze({
-			operation: 'audio-encode' as const, format: 'opus' as const,
+			operation: 'audio-encode', format: 'opus',
 			sampleRate: 48_000, channelCount: 2,
 			settings: Object.freeze({ bitrateKbps: 128, vbrMode: 1 }),
 		}),
 		Object.freeze({
-			operation: 'audio-decode' as const, format: 'flac' as const,
-			sampleRate: 96_000, channelCount: 6, settings: Object.freeze({ sampleFormat: 'f32le' as const }),
+			operation: 'audio-decode', format: 'flac',
+			sampleRate: 96_000, channelCount: 6, settings: Object.freeze({ sampleFormat: 'f32le' }),
 		}),
 	]),
 });

@@ -84,7 +84,7 @@ test('loop commands persist, split with the correct phase, move, stretch, and re
 		clips: [createAudioClip({ ...original, opaqueExtensions: { ...original.opaqueExtensions, aup4PitchAndSpeedPreset: { preset: 1 } } })], tracks: [createAudioTrack({ id: 'track', clipIds: ['clip'] })] });
 	const enabled = applySoundscaperProjectCommand(document, { type: 'clip/update', clipId: 'clip', changes: { loop: { periodFrames: 100, durationFrames: 350 }, preserveFormants: true } });
 	assert.equal(enabled.clips[0].durationFrames, 350);
-	assert.equal((enabled.clips[0].opaqueExtensions as Record<string, unknown>).aup4PitchAndSpeedPreset, undefined);
+	assert.equal(enabled.clips[0].opaqueExtensions.aup4PitchAndSpeedPreset, undefined);
 	assert.equal(document.clips[0].durationFrames, 100);
 	const split = applySoundscaperProjectCommand(enabled, { type: 'clip/split', clipId: 'clip', atFrame: 225, rightClipId: 'right' });
 	const right = resolveRuntimeClipProjection(split, split.clips.find(clip => clip.id === 'right')!);
@@ -97,7 +97,7 @@ test('loop commands persist, split with the correct phase, move, stretch, and re
 	assert.equal(readClipLoop(stretched.clips[0])?.periodFrames, 200);
 	const imported = applySoundscaperProjectCommand(document, { type: 'clip/update', clipId: 'clip', changes: { loop: true } });
 	const transformed = applySoundscaperProjectCommand(imported, { type: 'clip/transform-many', transforms: [{ clipId: 'clip', trackId: 'track', changes: { durationFrames: 200, preserveFormants: false } }] });
-	assert.equal((transformed.clips[0].opaqueExtensions as Record<string, unknown>).aup4PitchAndSpeedPreset, undefined);
+	assert.equal(transformed.clips[0].opaqueExtensions.aup4PitchAndSpeedPreset, undefined);
 	const trimmed = applySoundscaperProjectCommand(enabled, { type: 'clip/trim', clipId: 'clip', sourceRange: true, sourceStartFrame: 20, sourceDurationFrames: 150, durationFrames: 75 });
 	assert.equal(trimmed.clips[0].durationFrames, 350);
 	assert.equal(readClipLoop(trimmed.clips[0])?.periodFrames, 75);

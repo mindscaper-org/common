@@ -40,7 +40,7 @@ void test('command readers require activation and retain the projection owner re
 	assert.throws(reader, /open project/u);
 	assert.equal(reads, 0);
 	project = { id: 'activated' };
-	const frame: number = reader().resolvedFrame;
+	const frame = reader().resolvedFrame;
 	assert.equal(frame, 42);
 	assert.equal(reads, 1);
 });
@@ -55,7 +55,7 @@ void test('resolved command readers retain product fields and resolve musical ti
 	};
 	const read = createResolvedCommandProjectReader(() => project, (value) => ({ ...value, productField: 'retained' }));
 	const resolved = read();
-	const start: number = resolved.clips[0].timelineStartFrame;
+	const start = resolved.clips[0].timelineStartFrame;
 	const field: string = resolved.productField;
 	assert.deepEqual([start, field], [48_000, 'retained']);
 	assert.equal(Object.hasOwn(project.clips[0], 'timelineStartFrame'), false);

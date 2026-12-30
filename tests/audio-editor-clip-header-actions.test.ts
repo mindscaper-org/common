@@ -10,10 +10,10 @@ function fixture(blocked = false) {
 		blocked,
 		copy: { clipPitchIndicator: 'Clip-Tonhöhe', clipSpeedIndicator: 'Clip-Geschwindigkeit' },
 		controller: { actions: {
-			timeline: { selectClip: (id: string) => { calls.push(['select', id]); } },
-			clip: { setTimePitch: (id: string, changes: unknown) => { calls.push(['update', id, changes]); } },
+			timeline: { selectClip: (id) => { calls.push(['select', id]); } },
+			clip: { setTimePitch: (id, changes: unknown) => { calls.push(['update', id, changes]); } },
 		} },
-		run: (action: () => unknown) => { action(); },
+		run: (action) => { action(); },
 		onOpenClipProperties: (id, field) => { calls.push(['properties', id, field]); },
 	});
 	return { calls, actions };

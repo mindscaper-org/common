@@ -11,7 +11,7 @@ import {
 import { createWatchRuleV1 } from '../src/common/editor/native-watch-rule.ts';
 
 const PROJECT_STATE = Object.freeze({
-	schemaFamily: 'framescaper' as const, schemaVersion: 1 as const,
+	schemaFamily: 'framescaper', schemaVersion: 1,
 	open: true, writable: true, binId: 'project-bin',
 });
 

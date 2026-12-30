@@ -8,9 +8,9 @@ import {
 } from '../src/common/editor/parameter-automation-control-router-v21.ts';
 
 const ADDRESS = Object.freeze({
-	kind: 'strip' as const,
-	strip: Object.freeze({ kind: 'track' as const, id: 'voice' }),
-	parameterId: 'gain' as const,
+	kind: 'strip',
+	strip: Object.freeze({ kind: 'track', id: 'voice' }),
+	parameterId: 'gain',
 });
 const PROJECT = Object.freeze({
 	automationLanes: Object.freeze([Object.freeze({ id: 'gain-lane', address: ADDRESS })]),
@@ -64,7 +64,7 @@ test('an atomic matching control writes automation while unmatched and Read cont
 	assert.deepEqual(calls, [['preview', 0], ['release', 0]]);
 	assert.equal(router.performAtomic({ ...ADDRESS, parameterId: 'pan' }, 0), false);
 	router.setContext({
-		runtime: { ...runtime, snapshot: { ...runtime.snapshot, mode: 'read' as const } },
+		runtime: { ...runtime, snapshot: { ...runtime.snapshot, mode: 'read' } },
 		project: PROJECT,
 		onError: (error) => errors.push(error),
 	});

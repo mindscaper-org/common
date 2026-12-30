@@ -9,7 +9,7 @@ import { deferred, remainsPending } from './helpers/async-test-control.ts';
 
 function page(ids = ['a', 'b', 'c']): PhotoLibraryPageV1 {
 	return Object.freeze({ catalogName: 'Library', totalCount: ids.length, cursor: null, rows: Object.freeze(ids.map(id => Object.freeze({
-		id, fileName: `${id}.png`, width: 1, height: 1, rating: 0, flag: 'unflagged' as const, colorLabel: 'none' as const }))) });
+		id, fileName: `${id}.png`, width: 1, height: 1, rating: 0, flag: 'unflagged', colorLabel: 'none' }))) });
 }
 function setup(ids?: string[]) {
 	const initial = page(ids), selection = new PhotoLibrarySelectionV1();

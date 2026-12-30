@@ -77,7 +77,7 @@ test('an interior offline selection supplies the complete antialias context at b
 	const context = new MockOfflineAudioContext({ numberOfChannels: 1, length: 2000, sampleRate: 8000 });
 	const output = await createOfflineChunkResampleBuffer({ context: context as unknown as BaseAudioContext,
 		source: { frameCount: samples.length, sampleRate: 96_000, channelCount: 1, chunkFrames: 65_536,
-			readStorageChunk: (index: number) => [samples.subarray(index * 65_536, (index + 1) * 65_536)] },
+			readStorageChunk: (index) => [samples.subarray(index * 65_536, (index + 1) * 65_536)] },
 		inputOffsetFrame: 24_000.5, inputFrameCount: 24_000, outputFrameCount: 2000 });
 	assert.equal(output.length, 2000);
 	assert.ok(output.getChannelData(0).every(sample => Math.abs(sample) < 1e-4), 'a selected range must retain the filter context outside its own endpoints');

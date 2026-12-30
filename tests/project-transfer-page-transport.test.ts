@@ -439,7 +439,7 @@ test('an archive that never left the origin is still named by its title', async 
 		targetOrigin: FRAMESCAPER,
 		allowedOrigins: [SOUNDSCAPER, FRAMESCAPER],
 		clock: {
-			setTimeout: (callback: () => void) => setTimeout(callback, 0),
+			setTimeout: (callback) => setTimeout(callback, 0),
 			clearTimeout: (handle: unknown) => clearTimeout(handle as ReturnType<typeof setTimeout>),
 		},
 	});

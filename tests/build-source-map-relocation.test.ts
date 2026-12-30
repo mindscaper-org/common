@@ -50,7 +50,7 @@ test('relocation empties the build of maps and leaves its bytes alone', async ()
 	mkdirSync(sourceMapDirectoryFor(built), { recursive: true });
 	writeFileSync(join(sourceMapDirectoryFor(built), 'stale-000000.js.map'), '{}');
 
-	const relocated: string[] = await relocateEmittedSourceMaps(built);
+	const relocated = await relocateEmittedSourceMaps(built);
 
 	assert.deepEqual(relocated, ['app-abc123.js.map', 'worker-def456.js.map']);
 	assert.deepEqual(readdirSync(join(built, 'assets')).sort(), ['app-abc123.js', 'worker-def456.js']);

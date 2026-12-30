@@ -20,7 +20,7 @@ for (const pointerType of ['pen', 'mouse']) test(`a primary ${pointerType} canno
 	}
 	const document = dom.container.ownerDocument;
 	const createElement = document.createElement.bind(document);
-	document.createElement = (tagName: string) => {
+	document.createElement = (tagName) => {
 		const element = createElement(tagName);
 		if (tagName === 'canvas') Object.defineProperty(element, 'getContext', { value: () => null });
 		return element;

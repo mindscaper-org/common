@@ -7,7 +7,7 @@ import ClipSourceEditor from '../src/common/editor/ui/inspector/ClipSourceEditor
 import type { ClipSourceController, ClipSourceProject } from '../src/common/editor/ui/inspector/clip-source-editor-types.ts';
 import { createAudioClip, createAudioSource, createAudioTrack } from '../src/common/editor/project-media-factory.ts';
 import { createCurrentAudioEditorProject } from '../src/common/editor/project-current.ts';
-import { installReactTestDom, reactProps, type ReactTestElement } from './helpers/react-test-dom.ts';
+import { installReactTestDom, reactProps } from './helpers/react-test-dom.ts';
 import { restoreTestProperty } from './helpers/test-property-override.ts';
 
 for (const key of ['ContextMenu', 'F10']) test(`Source waveform ${key} opens its existing menu at the current source playhead`, async context => {
@@ -71,7 +71,7 @@ async function mount(context: TestContext, blocked = false) {
 		item: (name: string) => dom.container.querySelectorAll('[role="menuitem"]').find(item => item.textContent === name),
 		async key(extra: Readonly<Record<string, unknown>>, nested = false) {
 			let prevented = false;
-			const target: ReactTestElement = nested ? dom.one('.audio-editor-source-trim--start') : wave;
+			const target = nested ? dom.one('.audio-editor-source-trim--start') : wave;
 			await act(async () => { reactProps(wave).onKeyDown?.({ target, currentTarget: wave, preventDefault() { prevented = true; }, stopPropagation() {}, ...extra }); });
 			return prevented;
 		},

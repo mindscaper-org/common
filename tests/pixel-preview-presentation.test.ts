@@ -11,7 +11,7 @@ import { deferredResolution as deferred } from './helpers/async-test-control.ts'
 const descriptor = Object.freeze({ schemaVersion: 1, width: 1, height: 1, sampleFormat: 'unorm8', primaries: 'srgb', transfer: 'srgb' } as const);
 function ready(photoId: string, tier: 'thumbnail' | 'fit-screen' = 'thumbnail') {
 	const bytes = Uint8Array.of(11, 29, 43, 255);
-	return Object.freeze({ outcome: 'ready' as const, cache: 'hit' as const, notices: Object.freeze([]),
+	return Object.freeze({ outcome: 'ready', cache: 'hit', notices: Object.freeze([]),
 		preview: Object.freeze({ photoId, tier, descriptor, byteLength: 4, outputSha256: fixtureSha256(bytes), body: new Blob([bytes]) }) });
 }
 function canvas(): HTMLCanvasElement { return { width: 0, height: 0 } as HTMLCanvasElement; }
@@ -128,7 +128,7 @@ test('view and payload admission reject accessors, sparse IDs and original-beari
 
 test('only bounded scalar persistence notices survive delivery and snapshots retain no payloads', async () => {
 	const { presentation } = owner(); presentation.attach('photo-1', 'thumbnail', canvas());
-	presentation.setView({ readPreview: id => Promise.resolve({ ...ready(id), cache: 'transient' as const,
+	presentation.setView({ readPreview: id => Promise.resolve({ ...ready(id), cache: 'transient',
 		notices: Object.freeze(['persistence-failed', 'cleanup-failed'] as const) }), photoIds: ['photo-1'], thumbnailsVisible: true, fitScreenPhotoId: null });
 	await presentation.drain();
 	const snapshot = presentation.snapshot();

@@ -17,9 +17,9 @@ void test('runtime projection retains named document fields while replacing pers
 			sourceStartFrame: 4, sourceDurationFrames: 16 }], tracks: [],
 	};
 	const projected = projectForRuntimeConsumers(project);
-	const id: string = projected.id;
-	const title: string = projected.title;
-	const duration: number = projected.clips[0].durationFrames;
+	const id = projected.id;
+	const title = projected.title;
+	const duration = projected.clips[0].durationFrames;
 	assert.equal(id, project.id);
 	assert.equal(title, project.title);
 	assert.equal(duration, 16);
@@ -47,10 +47,10 @@ void test('clip projection retains owner identity without intersecting forbidden
 		] },
 	};
 	const projected = resolveRuntimeClipProjection(project, clip);
-	const id: string = projected.id;
-	const sourceId: string = projected.sourceId;
-	const kind: 'audio' = projected.kind;
-	const duration: number = projected.durationFrames;
+	const id = projected.id;
+	const sourceId = projected.sourceId;
+	const kind = projected.kind;
+	const duration = projected.durationFrames;
 	assert.deepEqual([id, sourceId, kind, duration], ['authored', 'audio', 'audio', 48_000]);
 	const entry = resolveRuntimeProjectProjection(project).clips[0];
 	assert.ok(entry);
@@ -91,7 +91,7 @@ void test('command projection preserves source identity and supplies only the vi
 		sources: [video, image], clips: [], tracks: [], projectBin: { clips: [] },
 	};
 	const view = projectForCommand(project);
-	const id: string = view.id;
+	const id = view.id;
 	assert.equal(id, project.id);
 	for (const source of view.sources) {
 		const sourceId: string = source.id;

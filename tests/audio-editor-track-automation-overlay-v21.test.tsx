@@ -134,9 +134,9 @@ test('invalid discrete curve shortcuts announce feedback without committing', as
 	actGlobal.IS_REACT_ACT_ENVIRONMENT = true;
 	const commands: unknown[] = [];
 	const muteAddress = Object.freeze({
-		kind: 'strip' as const,
-		strip: Object.freeze({ kind: 'track' as const, id: 'voice' }),
-		parameterId: 'mute' as const,
+		kind: 'strip',
+		strip: Object.freeze({ kind: 'track', id: 'voice' }),
+		parameterId: 'mute',
 	});
 	const muteDescriptor = stripParameterDescriptor(muteAddress);
 	const target = Object.freeze({
@@ -148,12 +148,12 @@ test('invalid discrete curve shortcuts announce feedback without committing', as
 		lane: Object.freeze({
 			id: 'mute-lane',
 			address: muteAddress,
-			timebase: 'absolute-samples' as const,
+			timebase: 'absolute-samples',
 			points: Object.freeze([
 				Object.freeze({ id: 'origin', position: 0, value: 0 }),
 				Object.freeze({ id: 'end', position: 100, value: 1 }),
 			]),
-			segments: Object.freeze([Object.freeze({ kind: 'hold' as const })]),
+			segments: Object.freeze([Object.freeze({ kind: 'hold' })]),
 		}),
 	}) satisfies TrackAutomationTargetV21;
 	const { createRoot } = await import('react-dom/client');
@@ -258,7 +258,7 @@ test('Escape restores an automation draft and prevents its later pointer release
 			pointerId: 1, clientX: 32, clientY: 70, preventDefault() {}, stopPropagation() {},
 		}));
 		assert.equal(point.getAttribute('aria-valuenow'), before, 'draft waits for its frame');
-		await act(async () => { (frame as FrameRequestCallback | null)?.(0); });
+		await act(async () => { frame?.(0); });
 		assert.notEqual(point.getAttribute('aria-valuenow'), before);
 		await act(async () => {
 			const event = { key: 'Escape', preventDefault() {}, stopPropagation() {} } as KeyboardEvent;
@@ -343,9 +343,9 @@ function overlayProps(commands: unknown[]) {
 }
 
 const address = Object.freeze({
-	kind: 'strip' as const,
-	strip: Object.freeze({ kind: 'track' as const, id: 'voice' }),
-	parameterId: 'pan' as const,
+	kind: 'strip',
+	strip: Object.freeze({ kind: 'track', id: 'voice' }),
+	parameterId: 'pan',
 });
 const descriptor = stripParameterDescriptor(address);
 const TARGET = Object.freeze({
@@ -361,13 +361,13 @@ const TARGET = Object.freeze({
 	lane: Object.freeze({
 		id: 'pan-lane',
 		address,
-		timebase: 'absolute-samples' as const,
+		timebase: 'absolute-samples',
 		points: Object.freeze([
 			Object.freeze({ id: 'origin', position: 0, value: -1 }),
 			Object.freeze({ id: 'end', position: 100, value: 1 }),
 		]),
 		segments: Object.freeze([Object.freeze({
-			kind: 'bezier' as const,
+			kind: 'bezier',
 			control1: Object.freeze({ position: Object.freeze({ num: 25, den: 1 }), value: -0.5 }),
 			control2: Object.freeze({ position: Object.freeze({ num: 75, den: 1 }), value: 0.5 }),
 		})]),

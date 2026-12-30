@@ -10,17 +10,17 @@ const storage = Object.freeze({
 	usage: 2.5 * 1024 ** 3,
 	quota: 10 * 1024 ** 3,
 	free: 7.5 * 1024 ** 3,
-	pressure: 'normal' as const,
-	state: 'indexeddb' as const,
-	backend: 'indexeddb' as const,
+	pressure: 'normal',
+	state: 'indexeddb',
+	backend: 'indexeddb',
 	persistent: true,
 	ephemeral: false,
 	degradedReason: null,
 	lastPreflight: Object.freeze({
-		operation: 'project' as const,
+		operation: 'project',
 		requiredBytes: 1.5 * 1024 ** 2,
 		requiredFreeBytes: 1.65 * 1024 ** 2,
-		status: 'ready' as const,
+		status: 'ready',
 	}),
 });
 

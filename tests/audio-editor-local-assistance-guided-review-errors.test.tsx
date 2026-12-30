@@ -15,28 +15,28 @@ import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 const CROP = Object.freeze({ left: 0.2, top: 0, right: 0.2, bottom: 0 });
 const DRAFT = Object.freeze({
-	schemaVersion: 1 as const,
-	kind: 'highlight-proposals' as const,
-	workflowId: 'make-highlights' as const,
-	targetAspect: Object.freeze({ width: 9 as const, height: 16 as const }),
+	schemaVersion: 1,
+	kind: 'highlight-proposals',
+	workflowId: 'make-highlights',
+	targetAspect: Object.freeze({ width: 9, height: 16 }),
 	proposals: Object.freeze([Object.freeze({
 		id: 'highlight-a', startFrame: 0, endFrame: 48_000,
 		sourceStartFrame: 0, sourceEndFrame: 24, score: 0.8,
-		evidenceMode: 'transcript' as const, transcriptExcerpt: 'Exact transcript cue.',
-		visualSummary: 'Exact visual evidence.', selected: false as const,
+		evidenceMode: 'transcript', transcriptExcerpt: 'Exact transcript cue.',
+		visualSummary: 'Exact visual evidence.', selected: false,
 		videoOccurrenceId: 'video-occurrence', audioOccurrenceId: 'audio-occurrence',
 		title: 'Editable title', hook: null, chapters: Object.freeze([]), explanation: null,
 		cropKeyframes: Object.freeze([
-			Object.freeze({ sourceFrame: 0, authority: 'center' as const,
+			Object.freeze({ sourceFrame: 0, authority: 'center',
 				trackIds: Object.freeze([]), crop: CROP }),
-			Object.freeze({ sourceFrame: 23, authority: 'center' as const,
+			Object.freeze({ sourceFrame: 23, authority: 'center',
 				trackIds: Object.freeze([]), crop: CROP }),
 		]),
 	})]),
 }) satisfies AssistanceOwnedHighlightProposalsV1;
 const AUTHORITY = Object.freeze({
-	descriptorVersion: 1 as const,
-	kind: 'selected-video-source-time-authority' as const,
+	descriptorVersion: 1,
+	kind: 'selected-video-source-time-authority',
 	projectId: 'project-a', projectRevision: 1,
 	schemaFamily: 'framescaper', schemaVersion: 1,
 	sequenceId: 'sequence-a', videoOccurrenceId: 'video-occurrence', sourceId: 'video-source',

@@ -19,11 +19,11 @@ async function fixture(count = 73) {
 			return (...args: Parameters<IDBDatabase['transaction']>): IDBTransaction => {
 				const transaction = target.transaction(...args);
 				const objectStore = transaction.objectStore.bind(transaction);
-				transaction.objectStore = (storeName: string): IDBObjectStore => {
+				transaction.objectStore = (storeName): IDBObjectStore => {
 					const store = objectStore(storeName);
 					if (storeName !== 'sources' && storeName !== 'mediaAssets') return store;
 					const get = store.get.bind(store);
-					store.get = (query: IDBValidKey | IDBKeyRange): IDBRequest<unknown> => {
+					store.get = (query): IDBRequest<unknown> => {
 						const request: IDBRequest<unknown> = get(query);
 						work.active++; work.reads++; work.maximum = Math.max(work.maximum, work.active);
 						let settled = false;

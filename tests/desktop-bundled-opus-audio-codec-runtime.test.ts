@@ -46,7 +46,7 @@ test('UI-facing capability status exposes only the reviewed 48 kHz mono/stereo O
 		externalFfmpegPreferences: Object.freeze({
 			admission: () => null,
 			invalidateAdmission: async () => Object.freeze({
-				state: 'quarantined' as const, location: null, version: null, detail: '',
+				state: 'quarantined', location: null, version: null, detail: '',
 				canInstall: false, canBrowse: true, canClear: false,
 			}),
 		}),

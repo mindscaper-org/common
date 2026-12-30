@@ -53,7 +53,7 @@ test('project context authenticates V12 and V14 OpenFX timing assets', async () 
 			...fixture.publication.reference,
 		});
 		const body = Object.freeze({
-			kind: 'video-timing' as const, encoding: input.encoding,
+			kind: 'video-timing', encoding: input.encoding,
 			sourceId: input.storageKey, storageKey: input.storageKey,
 			mimeType: VIDEO_TIMING_ASSET_MIME_TYPE,
 			byteLength: input.byteLength, sha256: input.sha256,

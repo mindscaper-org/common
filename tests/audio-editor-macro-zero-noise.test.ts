@@ -38,7 +38,7 @@ for (const { output, frequencyRange } of [
 		const original = clipboardProject(controller.project).clips[0];
 		const selectedTrackId = controller.getSnapshot().selectedTrackId;
 		assert.ok(original?.kind === 'audio' && selectedTrackId);
-		const trackId: string = selectedTrackId;
+		const trackId = selectedTrackId;
 		pcm = await storedChannel(store, original.sourceId, 0);
 		selectRange();
 		const request = { type, params: { reductionDb: 0, output } };

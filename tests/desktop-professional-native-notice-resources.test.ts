@@ -78,7 +78,7 @@ async function copyFixture(context: TestContext, productId: Product,
 	const resources = join(root, 'installed-resources');
 	const sourceAuthentication = {
 		schemaVersion: 1, status: 'authenticated',
-		sources: soundscaperProfessionalNativeSourceIdsForTarget(target).map((id: string) => {
+		sources: soundscaperProfessionalNativeSourceIdsForTarget(target).map((id) => {
 			const source = sourceRegister.sources.find(entry => entry.id === id);
 			assert.ok(source);
 			return { id, authenticationStatus: 'authenticated',

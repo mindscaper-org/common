@@ -11,8 +11,8 @@ import { ENGLISH_COPY } from '../src/common/i18n/catalogs.js';
 import ScapeOpenDecisionDialog from '../src/common/editor/ui/workspace/ScapeOpenDecisionDialog.jsx';
 
 const incompatibleReport = Object.freeze({
-	schemaVersion: 1 as const,
-	format: 'soundscaper-project' as const,
+	schemaVersion: 1,
+	format: 'soundscaper-project',
 	compatible: false,
 	counts: Object.freeze({ available: 0, unavailable: 1, unknown: 1 }),
 	items: Object.freeze([
@@ -20,9 +20,9 @@ const incompatibleReport = Object.freeze({
 			requirementId: 'video-effects',
 			featureId: 'org.soundscaper.capability.video-effects',
 			displayName: 'Video effects',
-			availability: 'unavailable' as const,
-			declaredDisposition: 'bypass' as const,
-			disposition: 'bypassed' as const,
+			availability: 'unavailable',
+			declaredDisposition: 'bypass',
+			disposition: 'bypassed',
 			fallback: null,
 			message: 'This unlocalized evaluator message must never be rendered.',
 		}),
@@ -30,10 +30,10 @@ const incompatibleReport = Object.freeze({
 			requirementId: 'future-mixer',
 			featureId: 'org.example.future-mixer',
 			displayName: 'Future mixer',
-			availability: 'unknown' as const,
-			declaredDisposition: 'rendered-fallback' as const,
-			disposition: 'rendered-fallback' as const,
-			fallback: Object.freeze({ kind: 'audio' as const, sourceId: 'source-1', sha256: '0'.repeat(64) }),
+			availability: 'unknown',
+			declaredDisposition: 'rendered-fallback',
+			disposition: 'rendered-fallback',
+			fallback: Object.freeze({ kind: 'audio', sourceId: 'source-1', sha256: '0'.repeat(64) }),
 			message: 'Nor may this one be rendered.',
 		}),
 	]),

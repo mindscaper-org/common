@@ -140,7 +140,7 @@ test('an input past the probe memory ceiling degrades to the wasm probe, never a
 });
 
 test('helper probe service bounds pending probes and reports supervision failures as typed completions', async () => {
-	let release: () => void = () => {};
+	let release = () => {};
 	const blocked = new Promise((resolve) => {
 		release = () => resolve(structuredClone(VALID_RESULT));
 	});

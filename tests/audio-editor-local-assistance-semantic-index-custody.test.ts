@@ -19,7 +19,7 @@ import { assistanceWorkflowFixture } from './helpers/assistance-workflow-fixture
 import { createAssistanceSemanticSearchMenuSourceV1 } from '../src/common/editor/assistance/semantic-search-runtime-v1.ts';
 import { semanticIndexProjectSha256 } from '../src/common/editor/assistance/semantic-index-project-sha256.ts';
 
-const PROJECT_IDENTITY = Object.freeze({ schemaFamily: 'framescaper' as const, schemaVersion: 1 as const });
+const PROJECT_IDENTITY = Object.freeze({ schemaFamily: 'framescaper', schemaVersion: 1 });
 
 test('project search retains indexed rows from two sources even when their local row IDs match', async () => {
 	const repository = derivativeRepository();

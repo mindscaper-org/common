@@ -52,7 +52,7 @@ function fixture(mode: 'track' | 'group' | 'send' | 'recursive' | 'master' | 'pr
 	type Project = typeof project;
 	let rendered: Project | null = null;
 	const audio = { sampleRate: 48000, numberOfChannels: 2, length: 48000, getChannelData: () => new Float32Array(48000) };
-	const render = createAnalysisRenderer({ getProject: () => project, getSelectedTrackId: () => 'programme', cloneProject: (value: Project) => structuredClone(value),
+	const render = createAnalysisRenderer({ getProject: () => project, getSelectedTrackId: () => 'programme', cloneProject: (value) => structuredClone(value),
 		projectSampleRate: () => 48000, hasMissingTimelineSources: () => false, sourceBuffers: new Map(),
 		copy: { localSourcesMissing: 'Missing', audioTrackRequired: 'Track', analysisScopeInvalid: 'Scope' },
 		renderSnapshot: async snapshot => { rendered = snapshot; return audio; } });

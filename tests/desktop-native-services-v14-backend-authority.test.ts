@@ -26,7 +26,7 @@ test('main binds one immutable OS hardware reservation and execution consumes on
 });
 
 test('dispatch honours the current hardware opt-in over the persisted reservation', () => {
-	const record = Object.freeze({ taskKind: 'encoded-export' as const, reservations: reservations('vaapi') });
+	const record = Object.freeze({ taskKind: 'encoded-export', reservations: reservations('vaapi') });
 	assert.deepEqual(framescaperNativeV14BackendPlanForRecord(record, 'linux', true).attempts,
 		['vaapi', 'native-cpu']);
 	// The durable row keeps its reservation, but runtime capability is the
@@ -45,7 +45,7 @@ test('execution refuses a persisted backend outside the exact platform baseline'
 
 function request(taskKind: 'encoded-export' | 'proxy-generation', hardwareBackend: string | null) {
 	return Object.freeze({
-		planVersion: 14 as const, taskKind,
+		planVersion: 14, taskKind,
 		reservations: reservations(hardwareBackend),
 	});
 }

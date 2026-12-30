@@ -22,7 +22,7 @@ import {
 	createEffect,
 } from '../src/common/editor/effects.js';
 
-const TRACK = Object.freeze({ kind: 'track' as const, id: 'track-1' });
+const TRACK = Object.freeze({ kind: 'track', id: 'track-1' });
 
 interface AudioParamCall {
 	readonly kind: 'cancel' | 'set' | 'linear';

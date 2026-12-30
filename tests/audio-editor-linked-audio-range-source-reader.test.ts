@@ -543,7 +543,7 @@ function writeAscii(bytes: Uint8Array, offset: number, value: string): void {
 
 function audioSource(overrides: Readonly<Record<string, unknown>> = {}) {
 	return Object.freeze({
-		kind: 'audio' as const,
+		kind: 'audio',
 		id: 'source-audio',
 		storageKey: 'physical-audio',
 		mimeType: 'audio/wav',
@@ -551,7 +551,7 @@ function audioSource(overrides: Readonly<Record<string, unknown>> = {}) {
 		channelCount: 1,
 		sampleRate: 48_000,
 		originalSampleRate: 48_000,
-		sampleFormat: 'float32' as const,
+		sampleFormat: 'float32',
 		chunkFrames: 65_536,
 		...overrides,
 	});

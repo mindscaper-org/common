@@ -4,7 +4,7 @@ import assert from 'node:assert/strict';
 import test from 'node:test';
 import { createSoundActivatedRecordingCaptureSession } from '../src/common/editor/controller/recording/internal/sound-activation/sound-activated-recording-capture-session.ts';
 
-const source = Object.freeze({ sourceKey: 'device:default', kind: 'device' as const, sampleRate: 48_000, channelCount: 1 });
+const source = Object.freeze({ sourceKey: 'device:default', kind: 'device', sampleRate: 48_000, channelCount: 1 });
 const settings = Object.freeze({ thresholdDb: -40, hysteresisDb: 6, holdFrames: 12_000 });
 
 for (const enabled of [true, false]) {

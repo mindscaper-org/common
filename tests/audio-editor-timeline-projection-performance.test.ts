@@ -21,7 +21,7 @@ void test('crossfade range preparation consumes one owned overlap analysis witho
 });
 
 void test('annotation viewport queries preserve minimum-width regions, marker hit margins, order and retained focus', () => {
-	const annotations: RuntimeTimelineAnnotationProjection[] = createFixtureArray(10_000, (index) => ({
+	const annotations = createFixtureArray(10_000, (index) => ({
 		id: String(index), sequenceId: 'main', kind: index % 2 ? 'marker' : 'region', anchor: 'sample', name: '', color: 'blue', batchId: null,
 		opaqueExtensions: {}, coordinateDomain: 'resolved-samples', startFrame: index * 100, endFrame: index * 100 + (index % 2 ? 0 : 1),
 		timelineStartFrame: index * 100, timelineEndFrame: index * 100 + (index % 2 ? 0 : 1), durationFrames: index % 2 ? 0 : 1,

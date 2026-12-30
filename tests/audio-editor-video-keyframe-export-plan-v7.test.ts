@@ -146,7 +146,7 @@ test('orders canonical source inputs by first active encounter and represents si
 
 test('rejects malformed source digests and noncanonical detached plans', () => {
 	const malformed = request();
-	(malformed.sources[0] as Record<string, unknown>).contentSha256 = 'AB'.repeat(32);
+	(malformed.sources[0]).contentSha256 = 'AB'.repeat(32);
 	assert.throws(() => createVideoKeyframeExportPlanV7(malformed), /sha-256|digest/iu);
 
 	const plan = JSON.parse(JSON.stringify(createVideoKeyframeExportPlanV7(request()))) as Record<string, unknown>;

@@ -18,7 +18,7 @@ for (const sampleRate of [8_000, 48_000, 96_000]) {
 			durationSeconds: 16, amplitude: .8, seed: 42 });
 		const ratio = octaveRatio(generated.channels, sampleRate);
 		assert.ok(ratio > 2.5 && ratio < 6, `Brown low-octave energy ratio ${ratio}`);
-		assert.ok(generated.channels[0].every((sample: number) => Number.isFinite(sample) && Math.abs(sample) <= .800001));
+		assert.ok(generated.channels[0].every((sample) => Number.isFinite(sample) && Math.abs(sample) <= .800001));
 	});
 }
 
@@ -29,5 +29,5 @@ test('white-noise octave bandwidth and zero-amplitude controls remain unchanged'
 	assert.ok(ratio > .15 && ratio < .4, `White low-octave bandwidth ratio ${ratio}`);
 	const silent = generateAudioEditorSignal('noise', { sampleRate: 48_000, color: 'brown',
 		durationSeconds: .1, amplitude: 0, seed: 42 });
-	assert.ok(silent.channels[0].every((sample: number) => sample === 0));
+	assert.ok(silent.channels[0].every((sample) => sample === 0));
 });

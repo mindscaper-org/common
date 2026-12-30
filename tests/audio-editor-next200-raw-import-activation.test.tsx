@@ -42,7 +42,7 @@ test('returning to the same saved project retires raw PCM preparation from the o
 	let closes = 0;
 	const render = async () => act(async () => root.render(<RawPcmImportDialog controller={controller}
 		snapshot={controller.getSnapshot()} copy={ENGLISH_COPY} onClose={() => { closes++; }}
-		run={(operation: () => unknown) => {
+		run={(operation) => {
 			const promise = Promise.resolve(operation()); running.push(promise); return promise;
 		}} />));
 	try {

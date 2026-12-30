@@ -23,7 +23,7 @@ for (const child of ['Effects', 'Track menu', 'Volume', 'Pan'] as const) {
 		const previous = { react: globals.React, act: globals.IS_REACT_ACT_ENVIRONMENT };
 		globals.React = React; globals.IS_REACT_ACT_ENVIRONMENT = true;
 		const original: Selection = { startFrame: 101, endFrame: 901, trackIds: ['first', 'last'], clipIds: ['clip'] };
-		let selection: Selection = original;
+		let selection = original;
 		const focused: unknown[] = [], effects: string[] = [], menus: unknown[] = [], previews: number[] = [], commits: number[] = [];
 		let selectionWrites = 0;
 		const controller = {

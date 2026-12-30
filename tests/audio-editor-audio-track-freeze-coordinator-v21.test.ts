@@ -309,7 +309,7 @@ function coordinatorFixture(options: Readonly<{ historyLimit?: number }> = {}) {
 			return `${trackId}-freeze-${nextDerived}`;
 		},
 		async hashSourceContent({ source }) {
-			const sourceId = String((source as Readonly<Record<string, unknown>>).id);
+			const sourceId = String(source.id);
 			log.push(`hash-source:${sourceId}`);
 			if (sourceId === 'voice-live') {
 				fixture.afterAwait?.(`hash-source:${sourceId}`);

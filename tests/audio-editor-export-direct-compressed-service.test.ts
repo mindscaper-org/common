@@ -95,12 +95,12 @@ test('realtime compressed exports map staged mono and custom PCM exactly once', 
 	const input = [Float32Array.of(0.1), Float32Array.of(0.2)];
 	const cases = [
 		{
-			format: 'mp3', mode: 'stream' as const,
+			format: 'mp3', mode: 'stream',
 			options: { bitRate: 320, channelMapping: 'mono' },
 			expected: [[0.15]], expectedMode: 'mono',
 		},
 		{
-			format: 'ogg-vorbis', mode: 'blob' as const,
+			format: 'ogg-vorbis', mode: 'blob',
 			options: {
 				quality: 7,
 				channelMapping: { channels: [

@@ -8,7 +8,7 @@ import {
 } from '../desktop/assistance-semantic-search-session-authority.ts';
 
 const FRAMESCAPER_IDENTITY = Object.freeze({
-	schemaFamily: 'framescaper' as const, schemaVersion: 1 as const,
+	schemaFamily: 'framescaper', schemaVersion: 1,
 });
 
 test('main issues, admits, revokes, and expires exact project-bound search sessions', () => {

@@ -172,7 +172,7 @@ export function harness(options: Readonly<{
 							schemaFamily: 'framescaper', schemaVersion: 1,
 							projectId: 'project-a', baseRevision: 4, baseSha256: 'ab'.repeat(32),
 						},
-						origin: { sequenceId: 'sequence-a', playheadMicroseconds: 500_000, destination: 'both' as const },
+						origin: { sequenceId: 'sequence-a', playheadMicroseconds: 500_000, destination: 'both' },
 					},
 					async prepare() {},
 					release: () => true,
@@ -189,7 +189,7 @@ export function harness(options: Readonly<{
 								schemaFamily: 'framescaper', schemaVersion: 1,
 								projectId: 'project-a', baseRevision: 4, baseSha256: 'ab'.repeat(32),
 							},
-							origin: { sequenceId: 'sequence-a', playheadMicroseconds: 500_000, destination: 'both' as const },
+							origin: { sequenceId: 'sequence-a', playheadMicroseconds: 500_000, destination: 'both' },
 						},
 						async prepare() {
 							calls.push('admission:prepare');

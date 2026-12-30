@@ -80,7 +80,7 @@ test('graceful V3 shutdown leaves active atomic work recoverable instead of canc
 		processId: 72, runtimeAvailable: () => true, nativeMediaEnabled: () => true,
 		capabilities: renderQueueCapabilities,
 		watchProjectState: () => Object.freeze({
-			schemaFamily: 'framescaper' as const, schemaVersion: 1 as const,
+			schemaFamily: 'framescaper', schemaVersion: 1,
 			open: true, writable: true, binId: 'project-bin',
 		}),
 		now: () => now + 10_000,
@@ -351,7 +351,7 @@ test('explicit pathless root reauthorization replaces only an identical revoked 
 		runtimeAvailable: () => true, nativeMediaEnabled: () => true,
 		capabilities: renderQueueCapabilities,
 		watchProjectState: () => Object.freeze({
-			schemaFamily: 'framescaper' as const, schemaVersion: 1 as const,
+			schemaFamily: 'framescaper', schemaVersion: 1,
 			open: true, writable: true, binId: 'project-bin',
 		}),
 		now: () => ++now,

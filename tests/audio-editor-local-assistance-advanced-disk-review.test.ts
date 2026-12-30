@@ -85,7 +85,7 @@ async function diskReviewFixture(context: TestContext, profile: typeof CASES[num
 		await unlink(inputPath);
 	});
 	const sourceId = 'source-a';
-	const project = Object.freeze({ id: 'advanced-disk-review', schemaFamily: 'soundscaper' as const, schemaVersion: 1,
+	const project = Object.freeze({ id: 'advanced-disk-review', schemaFamily: 'soundscaper', schemaVersion: 1,
 		revision: 4, sampleRate: PROJECT_RATE, assistanceAssets: Object.freeze([]),
 		clips: Object.freeze([{ id: 'clip-a', kind: 'audio', sourceId, sequenceId: 'sequence-main',
 			avLinkId: null, reversed: false, speedRatio: 1, pitchCents: 0, stretchToTempo: false,

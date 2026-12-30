@@ -157,24 +157,24 @@ async function publicationFixture(
 	const outputPath = join(root, 'output.bin');
 	const progress: number[] = [];
 	const output = Object.freeze({
-		claimId: '2'.repeat(40), role: 'embeddings' as const,
+		claimId: '2'.repeat(40), role: 'embeddings',
 		mediaType: 'application/vnd.soundscaper.embedding-matrix-v1', path: outputPath,
-		maximumByteLength, initialByteLength: 0 as const,
+		maximumByteLength, initialByteLength: 0,
 		initialSha256: createHash('sha256').update(new Uint8Array()).digest('hex'),
 		identity: Object.freeze({ dev: '1', ino: '2' }),
 	});
 	const grant = Object.freeze({
-		grantVersion: 1 as const, jobId: '1'.repeat(40), familyId: 'onnxruntime-node' as const,
-		task: 'text-embedding' as const, settingsJson: '{}', inputs: Object.freeze([]),
+		grantVersion: 1, jobId: '1'.repeat(40), familyId: 'onnxruntime-node',
+		task: 'text-embedding', settingsJson: '{}', inputs: Object.freeze([]),
 		models: Object.freeze([]), outputs: Object.freeze([output]),
 	});
 	const context: AssistanceRuntimeFamilyWorkerExecutionContext = Object.freeze({
 		job: Object.freeze({
-			protocolVersion: 1 as const, jobId: grant.jobId, familyId: grant.familyId,
+			protocolVersion: 1, jobId: grant.jobId, familyId: grant.familyId,
 			task: grant.task, maximumRssBytes: 1, maximumDurationMs: 1, grant,
 			descriptor: Object.freeze({
-				familyId: 'onnxruntime-node' as const, runtimeVersion: '1.29.0',
-				target: 'linux-x64' as const, executionProvider: 'cpu' as const,
+				familyId: 'onnxruntime-node', runtimeVersion: '1.29.0',
+				target: 'linux-x64', executionProvider: 'cpu',
 				entrypoint: '/runtime/index.js', files: Object.freeze([]),
 			}),
 		}),

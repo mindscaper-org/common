@@ -120,8 +120,8 @@ test('Advanced workflow progress and cancellation stay correlated to the aggrega
 			sequence: 0, stageId: request.stageIds[0], stageIndex: 0, stageCount: 1,
 			phase: 'running', completed: 1, total: 4 });
 		await new Promise<void>((resolve) => { releaseRun = resolve; });
-		return { contractVersion: 1 as const, jobId: request.jobId,
-			workflowId: request.workflowId, outcome: 'consent-declined' as const };
+		return { contractVersion: 1, jobId: request.jobId,
+			workflowId: request.workflowId, outcome: 'consent-declined' };
 	});
 	const store = createLocalAssistanceAdvancedWorkflowSessionStore(fixture);
 	store.connect();
@@ -153,8 +153,8 @@ test('Advanced workflow progress ignores stale sequences and regressive phases',
 		progress(2, 'running');
 		progress(1, 'finalizing');
 		progress(3, 'loading-model');
-		return { contractVersion: 1 as const, jobId: request.jobId,
-			workflowId: request.workflowId, outcome: 'consent-declined' as const };
+		return { contractVersion: 1, jobId: request.jobId,
+			workflowId: request.workflowId, outcome: 'consent-declined' };
 	});
 	const store = createLocalAssistanceAdvancedWorkflowSessionStore(fixture);
 	const acceptedProgress: NonNullable<ReturnType<typeof store.getSnapshot>['progress']>[] = [];
@@ -279,7 +279,7 @@ function advancedFixture(
 		onProgress: () => { operationCalls += 1; return () => undefined; },
 		workflow,
 	});
-	const project = Object.freeze({ id: 'project-a', schemaFamily: 'soundscaper' as const,
+	const project = Object.freeze({ id: 'project-a', schemaFamily: 'soundscaper',
 		schemaVersion: 1, revision: 2, sampleRate: 48_000,
 		clips: Object.freeze([{ id: 'clip-a', kind: 'audio', sourceId: 'source-a',
 			sequenceId: 'main', avLinkId: null, reversed: false, speedRatio: 1,
@@ -288,7 +288,7 @@ function advancedFixture(
 			sourceStartFrame: 0, sourceDurationFrames: 48_000 }]),
 		sources: Object.freeze([{ id: 'source-a', kind: 'audio', sampleRate: 48_000 }]),
 		assistanceAssets: Object.freeze([]) });
-	const fence = Object.freeze({ projectId: 'project-a', schemaFamily: 'soundscaper' as const,
+	const fence = Object.freeze({ projectId: 'project-a', schemaFamily: 'soundscaper',
 		schemaVersion: 1, revision: 2,
 		sequenceId: 'main', occurrenceIds: Object.freeze(['clip-a']), sourceId: 'source-a',
 		sourceSha256: '2c'.repeat(32), sourceStartFrame: 0, sourceEndFrame: 48_000,

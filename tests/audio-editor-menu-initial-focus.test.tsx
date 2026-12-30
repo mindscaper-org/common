@@ -114,7 +114,7 @@ async function mountMenu() {
 			// The shared DOM lacks :scope/direct-child selectors. Bridge only
 			// these selectors to actual mounted nodes; production owns the RAF.
 			const node = popup(); const queryAll = node.querySelectorAll.bind(node);
-			node.querySelectorAll = (selector: string) => {
+			node.querySelectorAll = (selector) => {
 				if (selector === DIRECT_MENU_ITEM_SELECTOR) return queryAll('[role="menuitem"]');
 				if (selector === DIRECT_ENABLED_MENU_ITEM_SELECTOR) return queryAll('[role="menuitem"]').filter(item => item.getAttribute('aria-disabled') !== 'true');
 				return queryAll(selector);

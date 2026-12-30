@@ -64,8 +64,8 @@ test('semantic queries report missing installed models and runtime without insta
 		_request: AssistanceRuntimeFamilyOperationRequest,
 	) => {
 		runtimeCalls += 1;
-		return Object.freeze({ outcome: 'unavailable' as const,
-			reason: 'runtime-unavailable' as const });
+		return Object.freeze({ outcome: 'unavailable',
+			reason: 'runtime-unavailable' });
 	} }));
 	assert.deepEqual(await unavailable.executor.embed({
 		provider: 'transcript', query: 'query', signal: new AbortController().signal,
@@ -144,8 +144,8 @@ function writingRuntime(
 		vector[0] = 1;
 		const body = createAssistanceEmbeddingMatrixV1({ dimensions: 768, vectors: [vector] });
 		await writeFile(request.outputs[0].path, body);
-		return Object.freeze({ outcome: 'completed' as const, outputs: [Object.freeze({
-			claimId: request.outputs[0].reservation.claimId, role: 'embeddings' as const,
+		return Object.freeze({ outcome: 'completed', outputs: [Object.freeze({
+			claimId: request.outputs[0].reservation.claimId, role: 'embeddings',
 			mediaType: 'application/vnd.soundscaper.embedding-matrix-v1',
 			byteLength: body.byteLength, sha256: sha256(body),
 		})] });

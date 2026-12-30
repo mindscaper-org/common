@@ -30,7 +30,7 @@ test('storage capacity panel renders the maintained signals and four isolated sa
 		snapshot,
 		locale: 'en',
 		controller,
-		run: (operation: () => unknown) => operation(),
+		run: (operation) => operation(),
 	}));
 
 	assert.match(markup, /data-storage-capacity="true"/u);

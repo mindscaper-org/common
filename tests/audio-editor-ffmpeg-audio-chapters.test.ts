@@ -53,7 +53,7 @@ function createInstance(options: {
 test('chapter input maps only the original audio and preserves ordinary metadata arguments', async () => {
 	const harness = createInstance();
 	let metadata = '';
-	harness.instance.exec = async (arguments_: readonly string[]) => {
+	harness.instance.exec = async (arguments_) => {
 		harness.seen.args = arguments_;
 		metadata = new TextDecoder().decode(harness.files.get('out.mp3.chapters.ffmetadata'));
 		return 0;

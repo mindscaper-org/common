@@ -23,7 +23,6 @@ import {
 	framescaperNativeMediaV14OutputCeiling,
 	framescaperNativeMediaV14ProxyOutputCeiling,
 } from '../desktop/native-media-v14-helper-adapter.ts';
-import type { NativeMediaHelperPoolJobRequest } from '../desktop/native-media-helper-pool.ts';
 import { FramescaperNativeLiveRenderInputStaging } from '../desktop/native-services-live-render-input-staging.ts';
 import { createNativeMediaPublicationPlan } from '../src/common/editor/native-media-atomic-publication.ts';
 import {
@@ -94,7 +93,7 @@ test('V14 proxy adapter grants one exact original and ProRes Proxy MOV recipe to
 				const [hostPort, helperPort] = portPair();
 				return { hostPort, helperPort };
 			},
-			runJob: async (request: NativeMediaHelperPoolJobRequest) => {
+			runJob: async (request) => {
 				assert.equal(request.kind, 'media-proxy');
 				const grant = request.grant as HelperMediaProxyJobGrant;
 				observedGrant = grant;
@@ -204,9 +203,9 @@ test('V14 evaluated-carrier execution never materializes whole project originals
 		let observedGrant: HelperMediaEncodeJobGrant | null = null;
 		const [liveHost, liveHelper] = portPair();
 		const reservation = Object.freeze({
-			dataPlaneVersion: 1 as const, transport: 'message-port' as const,
-			streamId: 'ef'.repeat(20), direction: 'host-to-helper' as const,
-			authentication: 'trailer-sha256-v1' as const,
+			dataPlaneVersion: 1, transport: 'message-port',
+			streamId: 'ef'.repeat(20), direction: 'host-to-helper',
+			authentication: 'trailer-sha256-v1',
 			byteLength: 5, maximumChunkBytes: 5, maximumInFlightChunks: 1,
 		});
 		const adapter = createNativeMediaV14HelperAdapter({

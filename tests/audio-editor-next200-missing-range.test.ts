@@ -89,7 +89,7 @@ async function setup(placement: number) {
 	const renders: { startFrame: number; endFrame: number }[] = [];
 	const options: Options & { renderSnapshot: (_project: unknown, range: { startFrame: number; endFrame: number }) => Promise<MockAudioBuffer> } = { headless: true, locale: 'en', copy: { ...COPY, localSourcesMissing: 'Local sources missing' },
 		store, engine: createMemoryEngine() as unknown as Options['engine'], ffmpeg: createMemoryFfmpeg() as unknown as Options['ffmpeg'],
-		renderSnapshot: async (_project: unknown, range: { startFrame: number; endFrame: number }) => {
+		renderSnapshot: async (_project: unknown, range) => {
 			renders.push({ startFrame: range.startFrame, endFrame: range.endFrame }); return new MockAudioBuffer(2, 4800, 48_000);
 		},
 	};

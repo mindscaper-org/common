@@ -140,7 +140,7 @@ test('captured no-op, refusal, and missing authority clear preview without ordin
 		let ordinaryCalls = 0;
 		const result = resolveTimelineSlipSlidePointerPreview({
 			session: Object.freeze({
-				...pointerSession(), slipSlideMode: 'slip' as const,
+				...pointerSession(), slipSlideMode: 'slip',
 				slipSlidePointerAuthority: row.authority,
 			}),
 			currentPointerSample: 25_000,
@@ -245,7 +245,7 @@ function slipAuthority(): FrameCanonicalSlipSlidePointerAuthority {
 		mode: 'slip', activeClipId: 'active-audio', pointerDownSample: 1_000,
 		sourceInFrame: 10, sourceOutFrame: 34, programDurationSamples: 48_000,
 		timingView: Object.freeze({
-			kind: 'cfr' as const, rate: Object.freeze({ num: 24, den: 1 }), frameCount: 1_000,
+			kind: 'cfr', rate: Object.freeze({ num: 24, den: 1 }), frameCount: 1_000,
 		}),
 	});
 }
@@ -268,7 +268,7 @@ function transformPlan(mode: 'slip' | 'slide'): FrameCanonicalSlipSlidePlan {
 	]);
 	return Object.freeze({
 		...diagnostics(mode),
-		kind: 'transform' as const,
+		kind: 'transform',
 		transforms: Object.freeze(previews.map(({ clipId, trackId }) => Object.freeze({
 			clipId, trackId, changes: Object.freeze({ sourceStartFrame: 2 }),
 		}))),
@@ -278,7 +278,7 @@ function transformPlan(mode: 'slip' | 'slide'): FrameCanonicalSlipSlidePlan {
 
 function noopPlan(mode: 'slip' | 'slide'): FrameCanonicalSlipSlidePlan {
 	return Object.freeze({
-		...diagnostics(mode), kind: 'noop' as const, transforms: [] as const, previews: [] as const,
+		...diagnostics(mode), kind: 'noop', transforms: [] as const, previews: [] as const,
 	});
 }
 

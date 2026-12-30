@@ -112,7 +112,7 @@ const OFX_INPUT_FRAME = Object.freeze(binding('host-to-helper', undefined, {
 	streamId: 'ac'.repeat(20),
 }));
 const OFX_FRAME_LAYOUT = Object.freeze({
-	pixelFormat: 'rgba8' as const, width: 1, height: 1, rowBytes: 4,
+	pixelFormat: 'rgba8', width: 1, height: 1, rowBytes: 4,
 });
 const OFX_INVOCATION = createOfxHostInvocationV1({
 	invocationId: 'ofx-helper-contract',

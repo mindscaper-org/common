@@ -150,7 +150,7 @@ test('session projects linked-original and storage roots without detaching undo 
 			'assistance-body', 'assistance-storage', 'bin-storage', 'prior-storage',
 			'take-storage', 'timeline-storage',
 		]);
-		(storageKeys as Set<string>).clear();
+		storageKeys.clear();
 		assert.equal(session.getHistoryStorageKeys().has('timeline-storage'), true);
 		assert.equal(historyClones, 0);
 	} finally {

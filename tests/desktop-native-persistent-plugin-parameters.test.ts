@@ -52,8 +52,8 @@ const PLUGIN_GRANT = Object.freeze({
 
 const RESOURCE_POLICY = Object.freeze({
 	maximumInputBytes: 16 * 1_024 * 1_024, maximumJobDurationMs: 60_000,
-	maximumRssBytes: 512 * 1_024 * 1_024, allowNetwork: false as const,
-	allowChildProcesses: false as const, allowOutputFiles: false as const,
+	maximumRssBytes: 512 * 1_024 * 1_024, allowNetwork: false,
+	allowChildProcesses: false, allowOutputFiles: false,
 })
 
 test('persistent plug-in runner exposes bounded generated parameter controls', async () => {

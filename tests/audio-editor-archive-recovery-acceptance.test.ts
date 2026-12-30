@@ -110,7 +110,7 @@ function consolidatePlan() {
 			byteLength: ORIGINAL.byteLength,
 			sha256: DIGEST,
 			bindingToken: 'token-1',
-			kind: 'audio' as const,
+			kind: 'audio',
 		}],
 	});
 }

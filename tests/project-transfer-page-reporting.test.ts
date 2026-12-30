@@ -59,7 +59,7 @@ test('an import the bundle layer refused is never reported as a complete success
 		failed: 0,
 		completed: false,
 		stopped: Object.freeze({
-			code: 'entry-too-large' as const,
+			code: 'entry-too-large',
 			index: 0,
 			reason: 'A transfer entry of 300000000 bytes is over the 268435456 byte limit.',
 		}),
@@ -80,7 +80,7 @@ test('an import the bundle layer refused is never reported as a complete success
 });
 
 test('a run that simply ran out of archives is still complete', () => {
-	const finished: ProjectTransferImportResult = resultOf([
+	const finished = resultOf([
 		importRecord({ index: 0, outcome: 'imported' }),
 	]);
 	const described = describeTransferImport(finished);
@@ -93,7 +93,7 @@ test('an abort mid-import is reported as a stop, with what already landed kept',
 	const aborted: ProjectTransferImportResult = Object.freeze({
 		...resultOf([importRecord({ index: 0, outcome: 'imported', title: 'Landed' })]),
 		completed: false,
-		stopped: Object.freeze({ code: 'aborted' as const, index: 1, reason: 'The import was cancelled.' }),
+		stopped: Object.freeze({ code: 'aborted', index: 1, reason: 'The import was cancelled.' }),
 	});
 	const described = describeTransferImport(aborted);
 	assert.equal(described.complete, false, 'an aborted run is not a finished one even with no failures');
@@ -126,7 +126,7 @@ test('a refusal the receiving origin named travels back to the sender by name', 
 			failed: 0,
 			completed: false,
 			stopped: Object.freeze({
-				code: 'shared-memory' as const,
+				code: 'shared-memory',
 				index: 0,
 				reason: 'A transfer entry may not be backed by shared memory.',
 			}),
@@ -389,7 +389,7 @@ function importRecord(record: ImportRecordSeed): ProjectTransferImportRecord {
 		byteLength: 64,
 		reasonCode: null,
 		reason: null,
-		residue: 'none' as const,
+		residue: 'none',
 		...record,
 		conversionReport: record.conversionReport ?? null,
 	});

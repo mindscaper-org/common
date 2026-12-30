@@ -31,7 +31,7 @@ function createPreparedFixture(): PreparedFixture {
 	return {
 		admissions,
 		prepared: Object.freeze({
-			mode: 'stream' as const,
+			mode: 'stream',
 			async createWritable(
 				admittedBytes: number,
 				requestedSizeMode: SizeMode,

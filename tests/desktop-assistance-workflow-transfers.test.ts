@@ -95,10 +95,10 @@ test('completed authenticated workflow output streams through one exact slotted 
 	const body = Buffer.from('{"cues":[]}');
 	const sha256 = fixtureSha256(body);
 	await writeFile(path, body);
-	const workflowClaim = Object.freeze({ claimVersion: 1 as const, direction: 'output' as const,
+	const workflowClaim = Object.freeze({ claimVersion: 1, direction: 'output',
 		claimId: '33'.repeat(20), jobId: JOB_ID, stageId: 'assemble-captions', slotId: 'captions' });
-	const outputClaim = Object.freeze({ claimVersion: 1 as const, claimId: workflowClaim.claimId,
-		jobId: JOB_ID, role: 'captions' as const, mediaType: 'application/json',
+	const outputClaim = Object.freeze({ claimVersion: 1, claimId: workflowClaim.claimId,
+		jobId: JOB_ID, role: 'captions', mediaType: 'application/json',
 		byteLength: body.byteLength, sha256 });
 	const transfers = new AssistanceWorkflowTransfers({ custody: {
 		assertJob: () => undefined, stageRawInput: async () => { throw new Error('unused'); },
@@ -132,11 +132,11 @@ test('completed authenticated workflow output streams through one exact slotted 
 });
 
 test('workflow output cancellation quiesces an attached review before cleanup', async () => {
-	const workflowClaim = Object.freeze({ claimVersion: 1 as const, direction: 'output' as const,
+	const workflowClaim = Object.freeze({ claimVersion: 1, direction: 'output',
 		claimId: '44'.repeat(20), jobId: JOB_ID, stageId: 'enhance-dialogue',
 		slotId: 'enhanced-audio' });
-	const claim = Object.freeze({ claimVersion: 1 as const, claimId: workflowClaim.claimId,
-		jobId: JOB_ID, role: 'enhanced-audio' as const, mediaType: 'audio/wav',
+	const claim = Object.freeze({ claimVersion: 1, claimId: workflowClaim.claimId,
+		jobId: JOB_ID, role: 'enhanced-audio', mediaType: 'audio/wav',
 		byteLength: 4, sha256: 'aa'.repeat(32) });
 	let quiesced = false;
 	const transfers = new AssistanceWorkflowTransfers({ custody: {

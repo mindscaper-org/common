@@ -269,7 +269,7 @@ export function createRequiredSourceFixture(options: RequiredSourceFixtureOption
 		sourcePeaks: new Map(),
 		state: { missingSourceIds },
 		store: {
-			getSourceMetadata: async (storageKey: string) => {
+			getSourceMetadata: async (storageKey) => {
 				if (options.metadataFailure?.storageKey === storageKey) {
 					throw options.metadataFailure.error;
 				}

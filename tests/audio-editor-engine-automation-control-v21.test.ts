@@ -10,9 +10,9 @@ import {
 import { ScheduledParameterRegistry } from '../src/common/editor/engine/scheduled-parameter-registry.ts';
 
 const ADDRESS = Object.freeze({
-	kind: 'strip' as const,
-	strip: Object.freeze({ kind: 'track' as const, id: 'voice' }),
-	parameterId: 'gain' as const,
+	kind: 'strip',
+	strip: Object.freeze({ kind: 'track', id: 'voice' }),
+	parameterId: 'gain',
 });
 
 test('live automation preview schedules one native value through the active latency-owned target', () => {

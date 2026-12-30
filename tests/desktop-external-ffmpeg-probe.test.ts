@@ -269,7 +269,7 @@ test('a manual selection wins over newer automatic candidates regardless of loca
 	const result = await discoverExternalFfmpeg({
 		locator: { discover: () => Promise.resolve([
 			candidateInput('/automatic'),
-			{ ...candidateInput('/manual'), source: 'user-selected' as const },
+			{ ...candidateInput('/manual'), source: 'user-selected' },
 		]) },
 		runner: fixtureRunner([], { versionByRoot: new Map([['/manual', '4.4.8']]) }),
 	});
@@ -282,7 +282,7 @@ test('a manual selection wins over newer automatic candidates regardless of loca
 test('an incompatible manual selection never falls back to automatic candidates', async () => {
 	const result = await discoverExternalFfmpeg({
 		locator: { discover: () => Promise.resolve([
-			{ ...candidateInput('/manual'), source: 'user-selected' as const },
+			{ ...candidateInput('/manual'), source: 'user-selected' },
 			candidateInput('/automatic'),
 		]) },
 		runner: fixtureRunner([], { versionByRoot: new Map([['/manual', '4.3.9']]) }),

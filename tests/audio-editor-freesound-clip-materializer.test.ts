@@ -83,7 +83,7 @@ test('Freesound clip materialization renders one isolated range into 24-bit WAV'
 			renderCalls.push({ project: renderProject, ...range });
 			return {
 				length: 4, numberOfChannels: 2, sampleRate: 48_000,
-				getChannelData: (channel: number) => channel === 0
+				getChannelData: (channel) => channel === 0
 					? Float32Array.of(0, 0.25, -0.25, 0)
 					: Float32Array.of(0, -0.25, 0.25, 0),
 			};

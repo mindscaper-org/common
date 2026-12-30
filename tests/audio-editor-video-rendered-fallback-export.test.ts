@@ -122,20 +122,20 @@ function projectedProject(canonical: ExportProject): ExportProject {
 
 function fallbackReport() {
 	return Object.freeze({
-		schemaVersion: 1 as const,
-		format: 'soundscaper-project' as const,
+		schemaVersion: 1,
+		format: 'soundscaper-project',
 		compatible: false,
 		counts: Object.freeze({ available: 0, unavailable: 0, unknown: 1 }),
 		items: Object.freeze([Object.freeze({
 			requirementId: 'publisher-video-render',
 			featureId: FALLBACK_FEATURE_ID,
 			displayName: 'Future video pipeline render',
-			availability: 'unknown' as const,
-			declaredDisposition: 'rendered-fallback' as const,
-			disposition: 'rendered-fallback' as const,
+			availability: 'unknown',
+			declaredDisposition: 'rendered-fallback',
+			disposition: 'rendered-fallback',
 			fallback: Object.freeze({
-				role: 'project-video-render-v1' as const,
-				kind: 'video' as const,
+				role: 'project-video-render-v1',
+				kind: 'video',
 				sourceId: FALLBACK_VIDEO_SOURCE_ID,
 				sha256: 'ab'.repeat(32),
 			}),
@@ -285,7 +285,7 @@ function createFixture(options: ExportFixtureOptions = {}) {
 					audioRenderedFallback: null,
 					videoRenderedFallback: fallback ? Object.freeze({
 						schemaVersion: 1,
-						role: 'project-video-render-v1' as const,
+						role: 'project-video-render-v1',
 						featureId: FALLBACK_FEATURE_ID,
 						requirementId: 'publisher-video-render',
 						sourceId: FALLBACK_VIDEO_SOURCE_ID,
@@ -484,7 +484,7 @@ test('video delivery rejects an unrepresented rendered fallback', () => {
 				requirementId: 'publisher-audio-render',
 				featureId: PROJECT_FEATURE_CAPABILITY_IDS.audioEffects,
 				fallback: Object.freeze({
-					role: 'project-audio-mix-v1' as const, kind: 'audio' as const,
+					role: 'project-audio-mix-v1', kind: 'audio',
 					sourceId: AUDIO_SOURCE_ID, sha256: 'cd'.repeat(32),
 				}),
 			})]),

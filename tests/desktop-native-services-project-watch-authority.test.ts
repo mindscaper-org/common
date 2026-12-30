@@ -12,8 +12,8 @@ import {
 const CONTENT_DIGEST = '12'.repeat(32);
 const PROXY_DIGEST = '34'.repeat(32);
 const PROJECT_STATE = Object.freeze({
-	schemaFamily: 'framescaper' as const, schemaVersion: 1 as const,
-	open: true, writable: true, binId: 'project-bin' as const,
+	schemaFamily: 'framescaper', schemaVersion: 1,
+	open: true, writable: true, binId: 'project-bin',
 });
 
 test('baseline watch authority binds the exact project tuple, bin, source digest, and proxy', async () => {

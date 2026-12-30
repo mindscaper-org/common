@@ -33,7 +33,7 @@ test('accepted enforcement cannot turn hostile child stderr into launcher diagno
 	const launcher = createNativeChildIsolationLauncher({
 		target: 'linux-x64',
 		machineWorkload: Object.freeze({
-			kind: 'soundscaper' as const, payloads: Object.freeze([launcherArtifact]),
+			kind: 'soundscaper', payloads: Object.freeze([launcherArtifact]),
 			runtimeClosure: Object.freeze([]),
 		}),
 		artifacts: { launcher: launcherArtifact, sandboxProfile: profile, brokerPolicy: broker },

@@ -121,7 +121,7 @@ async function captureFixture() {
 		},
 		getProject: () => ({ ...project, id: activeProject }),
 		getRoutes: () => Object.fromEntries(trackIds.map(deviceId => [deviceId, {
-			kind: 'device' as const, deviceId, channelStart: 0, channelCount: 1,
+			kind: 'device', deviceId, channelStart: 0, channelCount: 1,
 		}])),
 		activeSelection: () => null, soundActivationEnabled: () => false,
 		recordingRouteSourceKey: route => route.kind === 'device' ? `device:${route.deviceId}` : 'display',

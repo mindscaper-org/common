@@ -16,7 +16,7 @@ import { freezeProjectImportOptions } from '../src/common/editor/controller/impo
 const bytes = Uint8Array.from(Buffer.from(readFileSync(new URL('./fixtures/bwfmetaedit-ixml-clock.wav.base64', import.meta.url), 'utf8').trim(), 'base64'));
 const descriptor = await inspectWavBlobPcm(new Blob([bytes]));
 assert.ok(descriptor.ixml, 'the unchanged normal BWF MetaEdit fixture includes iXML');
-const sourceIxml: IxmlMetadata = descriptor.ixml;
+const sourceIxml = descriptor.ixml;
 
 function productionProject() {
 	const base = createSoundscaperProject({ id: 'production', now: '2026-10-08T00:00:00Z', tracks: [{ id: 'audio', type: 'audio', name: 'Boom' }] });

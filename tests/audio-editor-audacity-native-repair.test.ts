@@ -41,7 +41,7 @@ test('native repair patches only missing block IDs and preserves dictionaries, s
 		const oldDoc = original[1] as Uint8Array, newDoc = repaired[1] as Uint8Array;
 		assert.equal(newDoc.length, oldDoc.length);
 		const tokens = decodeAudacityBinaryXml(repaired[0], newDoc).documentTokens as Array<{ name?: string; value?: unknown }>;
-		assert.equal(tokens.find((entry: { name?: string; value?: unknown }) => entry.name === 'blockid' && Number(entry.value) < 0)?.value, -2);
+		assert.equal(tokens.find((entry) => entry.name === 'blockid' && Number(entry.value) < 0)?.value, -2);
 		assert.equal(inspectAudacityRecovery(db).missing.length, 0);
 		assert.ok(newDoc.filter((byte, index) => byte !== oldDoc[index]).length <= 4);
 	} finally { db.close(); }

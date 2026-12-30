@@ -43,9 +43,9 @@ test('primitive workflow stages execute through operation-v1 and record exact au
 		operations: { executeStaged: async (value) => {
 			operationRequest = value;
 			return { contractVersion: 1, jobId: WORKFLOW_JOB_ID,
-				operation: 'speech-enhancement' as const, outcome: 'completed' as const,
+				operation: 'speech-enhancement', outcome: 'completed',
 				result: { contractVersion: 1, jobId: WORKFLOW_JOB_ID,
-					operation: 'speech-enhancement' as const, outputs: [output] } };
+					operation: 'speech-enhancement', outputs: [output] } };
 		} },
 		custody: {
 		operationInputClaim: async (_claim, operation) => {
@@ -82,8 +82,8 @@ test('Whisper workflow projection carries the exact selected language into opera
 			operations: { executeStaged: async (value) => {
 				operationRequest = value;
 				return { contractVersion: 1, jobId: WORKFLOW_JOB_ID,
-					operation: 'speech-recognition' as const, outcome: 'unavailable' as const,
-					reason: 'model-unavailable' as const };
+					operation: 'speech-recognition', outcome: 'unavailable',
+					reason: 'model-unavailable' };
 			} },
 			custody: {
 				operationInputClaim: async (claimValue) => {
@@ -151,9 +151,9 @@ test('editorial reranking projects video authority from a linked audio/video hig
 		operations: { executeStaged: async (value) => {
 			operationRequest = value;
 			return { contractVersion: 1, jobId: WORKFLOW_JOB_ID,
-				operation: 'editorial-generation' as const, outcome: 'completed' as const,
+				operation: 'editorial-generation', outcome: 'completed',
 				result: { contractVersion: 1, jobId: WORKFLOW_JOB_ID,
-					operation: 'editorial-generation' as const, outputs: [output] } };
+					operation: 'editorial-generation', outputs: [output] } };
 		} },
 		custody: {
 			operationInputClaim: async () => input,

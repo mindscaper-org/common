@@ -414,7 +414,7 @@ test('prefix inventory seeks across unrelated namespaces without collecting thei
 		const start = f.indexedDB.stats.cursorRequests.length;
 		const narrow = new BinaryDerivativeCacheRepositoryV1({ memory: getMemoryDatabase(f.name), database: async () => f.database }, f.binary, f.lifecycle, { ...PROFILE, maximumEntries: 0 });
 		assert.deepEqual(await narrow.trim(), { removedEntries: 1, removedBytes: 4, more: false });
-		const delivered = f.indexedDB.stats.cursorRequests.slice(start).reduce((count: number, cursor: { delivered: number }) => count + cursor.delivered, 0);
+		const delivered = f.indexedDB.stats.cursorRequests.slice(start).reduce((count, cursor: { delivered: number }) => count + cursor.delivered, 0);
 		assert.ok(delivered <= 8, `prefix seek delivered ${delivered} records`);
 		assert.equal(f.indexedDB.recordCount(f.name, INVENTORY), 4_000);
 		assert.equal(f.indexedDB.stats.getAllRequests.length, 0);

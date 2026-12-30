@@ -245,8 +245,8 @@ function mediaInvocation(
 	outputPath: string,
 ): NativeMediaHostInvocation {
 	const reservation = (streamId: string, byteLength: number) => Object.freeze({
-		dataPlaneVersion: 1 as const, transport: 'message-port' as const, streamId,
-		direction: 'host-to-helper' as const, authentication: 'trailer-sha256-v1' as const,
+		dataPlaneVersion: 1, transport: 'message-port', streamId,
+		direction: 'host-to-helper', authentication: 'trailer-sha256-v1',
 		byteLength, maximumChunkBytes: 16 * 1024 ** 2, maximumInFlightChunks: 1,
 	});
 	return Object.freeze({
@@ -254,9 +254,9 @@ function mediaInvocation(
 		plan: Object.freeze({ path: fixture.planPath, sha256: digest(Buffer.from('{}')) }),
 		sources: Object.freeze([
 			Object.freeze({ path: null, sha256: null, byteLength: 10,
-				role: 'evaluated-rgba-frame-pack' as const, liveInput: reservation('11'.repeat(20), 10) }),
+				role: 'evaluated-rgba-frame-pack', liveInput: reservation('11'.repeat(20), 10) }),
 			Object.freeze({ path: null, sha256: null, byteLength: 10,
-				role: 'staged-audio-mix' as const, liveInput: reservation('22'.repeat(20), 10) }),
+				role: 'staged-audio-mix', liveInput: reservation('22'.repeat(20), 10) }),
 		]),
 		videoTimingAssets: Object.freeze([]), backend: 'native-cpu', maximumOutputBytes: 1_024,
 		scratchPath: fixture.scratchPath, decodeOutputPath: null,

@@ -127,10 +127,10 @@ function shotDetectionFixture(options: Readonly<{
 	const models = options.models ?? Object.freeze([TRANSNET_MODEL, SUBSTITUTE_SHOT_MODEL]);
 	const workflow = {
 		custody: { release: async () => true },
-		createJob: async () => Object.freeze({ contractVersion: 1 as const, jobId: JOB_ID }),
+		createJob: async () => Object.freeze({ contractVersion: 1, jobId: JOB_ID }),
 		run: async () => { throw new Error('Typed preparation refusal must not run the workflow.'); },
-		cancel: async () => Object.freeze({ contractVersion: 1 as const, jobId: JOB_ID,
-			outcome: 'not-active' as const }),
+		cancel: async () => Object.freeze({ contractVersion: 1, jobId: JOB_ID,
+			outcome: 'not-active' }),
 		readOutput: async () => { throw new Error('Typed preparation refusal has no output.'); },
 		onProgress: () => () => undefined,
 	};
@@ -148,8 +148,8 @@ function shotDetectionFixture(options: Readonly<{
 			NonNullable<LocalAssistanceSelectedMediaPreparationPort['prepareAdvancedWorkflow']>
 		>[0]) => {
 			requests.push(request);
-			return Object.freeze({ outcome: 'unavailable' as const,
-				reason: 'aggregate-custody-unavailable' as const });
+			return Object.freeze({ outcome: 'unavailable',
+				reason: 'aggregate-custody-unavailable' });
 		},
 	} satisfies LocalAssistanceSelectedMediaPreparationPort;
 	return { bridge, preparation, requests };

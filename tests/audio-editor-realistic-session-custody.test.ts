@@ -2,7 +2,6 @@
 
 import assert from 'node:assert/strict';
 import test from 'node:test';
-import type { SoundscaperProject } from '../src/soundscaper/editor-project.ts';
 import { resolveRuntimeProjectProjection } from '../src/common/editor/runtime-clip-projection.ts';
 import { mixedSessionCustody, MIXED_SESSION_CASES, ENVELOPE, SESSION_FRAMES as D, SOURCE_IN as I } from './helpers/mixed-session-custody.ts';
 
@@ -55,7 +54,7 @@ for (const row of MIXED_SESSION_CASES) test(`mixed ${row.action} preserves indep
 		assert.deepEqual(derived.effects.map(({ id: _id, ...effect }) => effect), voice.effects.map(({ id: _id, ...effect }) => effect));
 		assert.ok(derived.effects.every(effect => voice.effects.every(original => original.id !== effect.id)));
 		assert.equal(project.automationLanes.length, 2);
-		const copied: SoundscaperProject['automationLanes'][number] | undefined = project.automationLanes.find(candidate =>
+		const copied = project.automationLanes.find(candidate =>
 			candidate.address.kind === 'strip' && candidate.address.strip.kind === 'track' && candidate.address.strip.id === derived.id);
 		assert.ok(copied); assert.equal(copied.timebase, 'absolute-samples');
 		assert.deepEqual(copied.address, { kind: 'strip', strip: { kind: 'track', id: derived.id }, parameterId: 'gain' });

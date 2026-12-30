@@ -159,7 +159,7 @@ async function settle(): Promise<void> {
 async function failureFrom(promise: Promise<unknown>): Promise<ProjectTransferProtocolError> {
 	const [result] = await Promise.allSettled([promise]);
 	assert.equal(result.status, 'rejected', 'the transfer was expected to fail');
-	const reason = (result as PromiseRejectedResult).reason as unknown;
+	const reason = result.reason as unknown;
 	assert.ok(reason instanceof ProjectTransferProtocolError, `not a protocol error: ${String(reason)}`);
 	return reason;
 }

@@ -10,7 +10,7 @@ export function onnxGpuTargetFixture(targetId: string, bytes = Buffer.from('auth
 	const platform = os === 'mac' ? 'darwin' : os === 'win' ? 'win32' : os;
 	const native = `node_modules/onnxruntime-node/bin/napi-v6/${platform}/${architecture}`;
 	const executable = `onnx-webgpu-device-probe${os === 'win' ? '.exe' : ''}`;
-	const paths: string[] = createDesktopAssistanceOnnxNativeClosureManifest(targetId).files
+	const paths = createDesktopAssistanceOnnxNativeClosureManifest(targetId).files
 		.map(({ path }: { path: string }) => `${native}/${path}`);
 	paths.push(...['onnxruntime_binding.node', executable, 'NODE-ADDON-API-LICENSE', 'NODE-LICENSE',
 		'onnx-webgpu-build-provenance.json', ...(os === 'win' ? ['NODE-GYP-LICENSE'] : [])].map((path) => `${native}/${path}`));

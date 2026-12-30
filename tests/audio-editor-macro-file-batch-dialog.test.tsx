@@ -46,7 +46,7 @@ async function fixture(reported?: Rows) {
 		snapshot={{}} initialMacro={{ kind: 'steps', name: 'Invert', effects: [{ type: 'audacity-invert' }] }}
 		onClose={() => undefined} controller={{ actions: { macros: { applyToFiles: async request => {
 			calls.runs.push(request);
-			return reported ?? request.items.map(({ input }) => ({ name: input.name, status: 'completed' as const }));
+			return reported ?? request.items.map(({ input }) => ({ name: input.name, status: 'completed' }));
 		} } } }} />); });
 	const button = (label: string) => {
 		const found = dom.container.querySelectorAll('button').find(candidate => candidate.textContent.endsWith(label));

@@ -7,8 +7,8 @@ import { selectSingleProjectFeatureRenderedFallback } from '../src/common/editor
 import type { ProjectFeatureRequirementsReport } from '../src/common/editor/project-feature-requirements.ts';
 
 const REPORT_BASE = Object.freeze({
-	schemaVersion: 1 as const,
-	format: 'soundscaper-project' as const,
+	schemaVersion: 1,
+	format: 'soundscaper-project',
 	compatible: false,
 	counts: Object.freeze({ available: 0, unavailable: 1, unknown: 0 }),
 });
@@ -26,19 +26,19 @@ function item(
 		requirementId,
 		featureId: `org.soundscaper.${kind}`,
 		displayName: 'Fallback',
-		availability: 'unavailable' as const,
-		declaredDisposition: 'rendered-fallback' as const,
-		disposition: 'rendered-fallback' as const,
+		availability: 'unavailable',
+		declaredDisposition: 'rendered-fallback',
+		disposition: 'rendered-fallback',
 		fallback: Object.freeze({ kind, role, sourceId: `${kind}-source`, sha256: 'a'.repeat(64) }),
 		message: 'Fallback is required.',
 	}) as ProjectFeatureRequirementsReport['items'][number];
 }
 
 const OPTIONS = Object.freeze({
-	kind: 'audio' as const,
+	kind: 'audio',
 	admittedRoles: Object.freeze(['project-audio-mix-v1'] as const),
 	qualifies: () => true,
-	featureIdentity: () => 'forced.feature.identity' as const,
+	featureIdentity: () => 'forced.feature.identity',
 	ambiguityDiagnostic: 'Audio fallback selection is ambiguous.',
 });
 

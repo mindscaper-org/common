@@ -161,7 +161,7 @@ function plan(overrides: Readonly<Record<string, unknown>>): FrameCanonicalSlipS
 			clipId: 'center-video', trackId: 'video-track', changes: Object.freeze({}),
 		})]),
 		previews: kind === 'noop' ? [] as const : Object.freeze([Object.freeze({
-			clipId: 'center-video', trackId: 'video-track', changeKind: 'source-slip' as const,
+			clipId: 'center-video', trackId: 'video-track', changeKind: 'source-slip',
 			timelineStartFrame: 24_000, durationFrames: 8_000,
 			sourceStartFrame: 42, sourceDurationFrames: 4,
 			trimStartFrames: 0, trimEndFrames: 0,

@@ -20,7 +20,7 @@ import {
 } from './helpers/audio-editor-local-assistance-guided-preparation-fixture.ts';
 
 const FENCE = Object.freeze({
-	projectId: 'project-1', schemaFamily: 'framescaper' as const, schemaVersion: 1,
+	projectId: 'project-1', schemaFamily: 'framescaper', schemaVersion: 1,
 	revision: 4, sequenceId: 'main-sequence',
 	occurrenceIds: Object.freeze(['voice-clip']), sourceId: 'voice-source',
 	sourceSha256: SOURCE_SHA256, sourceStartFrame: 24_000, sourceEndFrame: 72_000,

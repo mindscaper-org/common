@@ -32,15 +32,15 @@ import {
 const SHA_A = 'a'.repeat(64);
 
 const TEMPO_120 = Object.freeze({
-	mode: 'musical' as const,
+	mode: 'musical',
 	events: Object.freeze([Object.freeze({ beat: rational(0), bpm: rational(120) })]),
 });
 const TEMPO_140 = Object.freeze({
-	mode: 'musical' as const,
+	mode: 'musical',
 	events: Object.freeze([Object.freeze({ beat: rational(0), bpm: rational(140) })]),
 });
 const TEMPO_120_THEN_60 = Object.freeze({
-	mode: 'musical' as const,
+	mode: 'musical',
 	events: Object.freeze([
 		Object.freeze({ beat: rational(0), bpm: rational(120) }),
 		Object.freeze({ beat: rational(2), bpm: rational(60) }),

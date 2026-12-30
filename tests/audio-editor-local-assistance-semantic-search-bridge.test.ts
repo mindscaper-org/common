@@ -9,9 +9,9 @@ import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 import { deferred as createTestDeferred } from './helpers/async-test-control.ts';
 
 const NOW = Date.now();
-const PROJECT_IDENTITY = Object.freeze({ schemaFamily: 'framescaper' as const, schemaVersion: 1 as const });
+const PROJECT_IDENTITY = Object.freeze({ schemaFamily: 'framescaper', schemaVersion: 1 });
 const SESSION = Object.freeze({
-	sessionVersion: 1 as const, sessionId: 'a'.repeat(40), ...PROJECT_IDENTITY,
+	sessionVersion: 1, sessionId: 'a'.repeat(40), ...PROJECT_IDENTITY,
 	projectId: 'project-1',
 	projectRevision: 7, expiresAtEpochMs: NOW + 60_000,
 });

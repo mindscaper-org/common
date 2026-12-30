@@ -82,7 +82,7 @@ test('selection clear settles through the production current-project cycle path 
 			selectedClipId: null,
 			projectBinPreview: null,
 			recordingRouting: { routes: {
-				[TRACK_ID]: { kind: 'device' as const, deviceId: 'mic', channelStart: 0, channelCount: 1 },
+				[TRACK_ID]: { kind: 'device', deviceId: 'mic', channelStart: 0, channelCount: 1 },
 			} as Readonly<Record<string, RecordingRoute>> },
 			recordingRouteHealth: {} as Record<string, string>,
 			clipboard: null,

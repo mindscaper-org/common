@@ -35,7 +35,7 @@ export function descriptorReadCounter(targets: readonly object[], property: stri
 	const watched = new Set(targets);
 	const original = Object.getOwnPropertyDescriptor;
 	let reads = 0;
-	Object.getOwnPropertyDescriptor = (value: unknown, key: PropertyKey) => {
+	Object.getOwnPropertyDescriptor = (value: unknown, key) => {
 		if (isObjectValue(value) && watched.has(value) && key === property) reads++;
 		return original(value, key);
 	};

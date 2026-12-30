@@ -215,7 +215,7 @@ function operationRequest() {
 		jobId: '1'.repeat(40),
 		operation: 'speech-recognition',
 		selectionFence: Object.freeze({
-			projectId: 'project-1', schemaFamily: 'soundscaper' as const,
+			projectId: 'project-1', schemaFamily: 'soundscaper',
 			schemaVersion: 1, revision: 1, sequenceId: 'sequence-1',
 			occurrenceIds: Object.freeze(['occurrence-1']), sourceId: 'source-1', sourceSha256: '2'.repeat(64),
 			sourceStartFrame: 0, sourceEndFrame: 48_000,

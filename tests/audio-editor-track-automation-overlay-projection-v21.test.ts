@@ -11,9 +11,9 @@ import {
 import { trackAutomationPathData } from '../src/common/editor/ui/timeline/track-automation-overlay-bezier.ts';
 
 const address = Object.freeze({
-	kind: 'strip' as const,
-	strip: Object.freeze({ kind: 'track' as const, id: 'voice' }),
-	parameterId: 'pan' as const,
+	kind: 'strip',
+	strip: Object.freeze({ kind: 'track', id: 'voice' }),
+	parameterId: 'pan',
 });
 const descriptor = stripParameterDescriptor(address);
 
@@ -121,7 +121,7 @@ test('hold segments project an exact horizontal then vertical step', () => {
 
 test('musical-beat edits retain beat positions while projecting and evaluating in frames', () => {
 	const tempoMap = Object.freeze({
-		mode: 'musical' as const,
+		mode: 'musical',
 		events: Object.freeze([Object.freeze({
 			beat: Object.freeze({ num: 0, den: 1 }),
 			bpm: Object.freeze({ num: 120, den: 1 }),

@@ -16,7 +16,7 @@ function harness() {
 	const seen = { created: 0, closed: 0, audioCreated: 0, audioClosed: 0, encoded: 0, copied: 0, configuration: undefined as unknown, listeners: 0 };
 	let onEncode: (data: NativeAacAudioData) => void = () => undefined;
 	let onConfigure: () => void = () => undefined;
-	let flush: () => Promise<void> = () => Promise.resolve();
+	let flush = () => Promise.resolve();
 	class Encoder extends EventTarget implements NativeAacEncoder {
 		state = 'unconfigured';
 		encodeQueueSize = 0;

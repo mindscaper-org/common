@@ -11,7 +11,7 @@ import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 test('E07 derived routing resolves terminal widths and VCA ownership without repeated scans', context => {
 	const size = 70;
 	const copies = createFixtureArray(size, (index) => ({ sourceTrackId: `source-${index}`, targetTrackId: `target-${index}` }));
-	const mixer = graph({ groups: copies.map((_, index) => bus(`bus-${index}`)), edges: copies.map((copy, index) => edge(`edge-${index}`, copy.sourceTrackId, { kind: 'mixer-node', id: `bus-${index}` })), vcas: copies.map((copy, index) => ({ id: `vca-${index}`, name: `VCA ${index}`, gain: 1, mute: false, members: [{ kind: 'track' as const, id: copy.sourceTrackId }] })) });
+	const mixer = graph({ groups: copies.map((_, index) => bus(`bus-${index}`)), edges: copies.map((copy, index) => edge(`edge-${index}`, copy.sourceTrackId, { kind: 'mixer-node', id: `bus-${index}` })), vcas: copies.map((copy, index) => ({ id: `vca-${index}`, name: `VCA ${index}`, gain: 1, mute: false, members: [{ kind: 'track', id: copy.sourceTrackId }] })) });
 	const project = { schemaFamily: 'soundscaper', schemaVersion: 1, masterChannels: 2, tracks: copies.map(copy => ({ id: copy.sourceTrackId, type: 'audio', clipIds: [] })), sources: [], clips: [], mixer, automationLanes: [] };
 	const staged = { ...project, tracks: [...project.tracks, ...copies.map(copy => ({ id: copy.targetTrackId, type: 'audio', clipIds: [] }))] };
 	const before = structuredClone(project);

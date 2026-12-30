@@ -139,12 +139,12 @@ function exactSource(
 }> {
 	return Object.freeze({
 		id,
-		kind: 'video' as const,
+		kind: 'video',
 		contentSha256: SOURCE_SHA256,
 		frameRate: CFR_RATE,
 		sourceFrameCount: timingAsset.frameCount,
 		timingAsset,
-		timingDecision: Object.freeze({ mode: 'exact' as const, rate: CFR_RATE, backend: 'demuxer' }),
+		timingDecision: Object.freeze({ mode: 'exact', rate: CFR_RATE, backend: 'demuxer' }),
 	});
 }
 

@@ -137,7 +137,7 @@ function createProject() {
 
 function timingViews(): ReadonlyMap<string, VideoSourceTimingView> {
 	return new Map([['video-source', Object.freeze({
-		kind: 'cfr' as const, rate: RATE, frameCount: 100,
+		kind: 'cfr', rate: RATE, frameCount: 100,
 	})]]);
 }
 

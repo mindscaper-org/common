@@ -15,8 +15,8 @@ const NOW = 1_800_000_000_000;
 const SESSION = Object.freeze({
 	sessionVersion: 1,
 	sessionId: 'a'.repeat(40),
-	schemaFamily: 'framescaper' as const,
-	schemaVersion: 1 as const,
+	schemaFamily: 'framescaper',
+	schemaVersion: 1,
 	projectId: 'project-1',
 	projectRevision: 7,
 	expiresAtEpochMs: NOW + 60_000,

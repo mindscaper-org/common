@@ -28,7 +28,7 @@ function audio(
 	solo = false,
 	extensions: DataRecord = {},
 ): TrackFolderStateAudioTrackV12 & DataRecord {
-	return { ...extensions, id, type: 'audio' as const, laneGroupId: null, mute, solo };
+	return { ...extensions, id, type: 'audio', laneGroupId: null, mute, solo };
 }
 
 function video(
@@ -36,11 +36,11 @@ function video(
 	hidden = false,
 	extensions: DataRecord = {},
 ): TrackFolderStateVideoTrackV12 & DataRecord {
-	return { ...extensions, id, type: 'video' as const, laneGroupId: null, mute: false, hidden };
+	return { ...extensions, id, type: 'video', laneGroupId: null, mute: false, hidden };
 }
 
 function label(id: string, extensions: DataRecord = {}): TrackFolderStateLabelTrackV12 & DataRecord {
-	return { ...extensions, id, type: 'label' as const, laneGroupId: null };
+	return { ...extensions, id, type: 'label', laneGroupId: null };
 }
 
 function exactHierarchy(

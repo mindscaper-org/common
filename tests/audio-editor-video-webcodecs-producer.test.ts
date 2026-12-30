@@ -324,7 +324,7 @@ function createHarness(options: {
 		frameSource: {
 			frameCount: options.frameCount,
 			canvas: { width: 4, height: 2, frameRate: RATE_2997 },
-			frame: (index: number) => ({ index }),
+			frame: (index) => ({ index }),
 		},
 		producer: {
 			byteLength: 4 * 2 * 4,

@@ -14,7 +14,7 @@ for (const [channelCount, frameCount] of [[1, 12], [2, 7], [3, 6]]) {
 		const channels = createFixtureArray(channelCount, () => new Float32Array(frameCount).fill(0.25));
 		const file = new File([Uint8Array.from(encodeWav(channels, { sampleRate: 48_000, bitDepth: 16 })).buffer], 'field.wave');
 		const decoded = { length: frameCount, numberOfChannels: channelCount, sampleRate: 48_000,
-			getChannelData: (index: number) => channels[index] } as AudioBuffer;
+			getChannelData: (index) => channels[index] } as AudioBuffer;
 		const expected = inspectWavLayout({ totalFrames: frameCount, channelCount, sampleRate: 48_000, bitDepth: 24 }).byteLength;
 		assert.ok(file.size < maximumBytes && expected <= maximumBytes);
 		const output = await prepareFreesoundUploadFile(file, undefined, {

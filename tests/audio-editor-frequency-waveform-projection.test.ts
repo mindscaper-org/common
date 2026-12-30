@@ -110,7 +110,7 @@ test('one viewport preparation resolves the clip loop once', () => {
 test('all frequency summary planes use the same bucket bounds for each column', () => {
 	const floor = Math.floor;
 	let bucketStarts = 0;
-	Math.floor = (value: number) => {
+	Math.floor = (value) => {
 		if (value === 0.8 || value === 1.6 || value === 2.4 || value === 3.2) bucketStarts += 1;
 		return floor(value);
 	};

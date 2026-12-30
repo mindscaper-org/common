@@ -17,14 +17,14 @@ import { imageSequenceStorageSha256 } from '../desktop/native-image-sequence-imp
 const DIGEST = 'a'.repeat(64);
 const TRANSACTION_ID = 'b'.repeat(40);
 const PACK = Object.freeze({
-	kind: 'image-sequence-source-pack' as const,
+	kind: 'image-sequence-source-pack',
 	storageKey: `image-sequence-pack-sha256:${DIGEST}`,
 	sha256: DIGEST,
 	byteLength: 12,
 });
 const INVENTORY = Object.freeze({
-	kind: 'image-sequence-inventory' as const,
-	version: 1 as const,
+	kind: 'image-sequence-inventory',
+	version: 1,
 	storageKey: `image-sequence-inventory-sha256:${DIGEST}`,
 	sha256: DIGEST,
 	byteLength: 34,
@@ -33,13 +33,13 @@ const INVENTORY = Object.freeze({
 	lastFrameNumber: 11,
 });
 const ADMISSION = Object.freeze({
-	kind: 'framescaper-image-sequence-admission-v1' as const,
-	schemaFamily: 'framescaper' as const,
-	schemaVersion: 1 as const,
+	kind: 'framescaper-image-sequence-admission-v1',
+	schemaFamily: 'framescaper',
+	schemaVersion: 1,
 	projectId: 'project-one',
 	projectRevision: 4,
 	sourceId: 'source-one',
-	profileId: 'decode-png-sequence' as const,
+	profileId: 'decode-png-sequence',
 	frameRate: Object.freeze({ num: 24, den: 1 }),
 	frameCount: 2,
 	inventory: INVENTORY,

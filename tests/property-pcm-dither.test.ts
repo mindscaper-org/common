@@ -41,7 +41,7 @@ const seedArbitrary = fc.integer({ min: -2_147_483_648, max: 2_147_483_647 });
 const uniformArbitrary = fc.double({ min: 0, max: 1, maxExcluded: true, noNaN: true });
 
 function noiseOf(mode: DitherMode, random: () => number, channel: number, state: Float64Array): number {
-	return pcmDitherNoise(mode, random, channel, state) as number;
+	return pcmDitherNoise(mode, random, channel, state);
 }
 
 function noiseFromUniforms(
@@ -51,7 +51,7 @@ function noiseFromUniforms(
 	channel: number,
 	state: Float64Array,
 ): number {
-	return ditherFromUniforms(mode, first, second, channel, state) as number;
+	return ditherFromUniforms(mode, first, second, channel, state);
 }
 
 test('every encoder dither option resolves to a mode the encoders offer', () => {
@@ -59,7 +59,7 @@ test('every encoder dither option resolves to a mode the encoders offer', () => 
 		fc.property(fc.oneof(fc.anything(), modeArbitrary, fc.constantFrom(false, true, 'none')), (value) => {
 			const resolved = normalizePcmEncoderDither(value) as string;
 			assert.ok(
-				(PCM_ENCODER_DITHER_MODES as readonly string[]).includes(resolved),
+				PCM_ENCODER_DITHER_MODES.includes(resolved),
 				`"${resolved}" is not one of ${PCM_ENCODER_DITHER_MODES.join(', ')}`,
 			);
 			// Resolving an already-resolved option must not move it again, or a
@@ -73,11 +73,11 @@ test('every encoder dither option resolves to a mode the encoders offer', () => 
 test('a seeded generator is deterministic and stays inside [0, 1)', () => {
 	fc.assert(
 		fc.property(seedArbitrary, fc.integer({ min: 1, max: 256 }), (seed, draws) => {
-			const first = createSeededRandom(seed) as () => number;
-			const second = createSeededRandom(seed) as () => number;
+			const first = createSeededRandom(seed);
+			const second = createSeededRandom(seed);
 			// The seed is coerced through `>>> 0`, so a seed a full period apart is
 			// the same seed and has to produce the same stream.
-			const wrapped = createSeededRandom(seed + 2 ** 32) as () => number;
+			const wrapped = createSeededRandom(seed + 2 ** 32);
 			for (let draw = 0; draw < draws; draw += 1) {
 				const value = first();
 				assert.ok(value >= 0 && value < 1, `draw ${draw} was ${value}`);
@@ -94,7 +94,7 @@ test('a seeded generator is uniform over [0, 1)', () => {
 	const DRAWS = 20_000;
 	fc.assert(
 		fc.property(seedArbitrary, (seed) => {
-			const random = createSeededRandom(seed) as () => number;
+			const random = createSeededRandom(seed);
 			const counts = new Array<number>(BUCKETS).fill(0);
 			let total = 0;
 			for (let draw = 0; draw < DRAWS; draw += 1) {
@@ -123,7 +123,7 @@ test('each mode stays inside the amplitude its header documents', () => {
 			fc.integer({ min: 1, max: 4 }),
 			fc.integer({ min: 1, max: 400 }),
 			(mode, seed, channelCount, samples) => {
-				const random = createSeededRandom(seed) as () => number;
+				const random = createSeededRandom(seed);
 				const state = new Float64Array(channelCount);
 				const peak = DOCUMENTED_PEAK[mode];
 				for (let sample = 0; sample < samples; sample += 1) {
@@ -175,7 +175,7 @@ test('the noise a mode adds is centred on zero', () => {
 	const SAMPLES = 40_000;
 	fc.assert(
 		fc.property(modeArbitrary, seedArbitrary, (mode, seed) => {
-			const random = createSeededRandom(seed) as () => number;
+			const random = createSeededRandom(seed);
 			const state = new Float64Array(1);
 			let total = 0;
 			for (let sample = 0; sample < SAMPLES; sample += 1) total += noiseOf(mode, random, 0, state);

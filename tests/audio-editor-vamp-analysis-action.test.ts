@@ -10,9 +10,9 @@ import { deferred } from './helpers/async-test-control.ts';
 import { createFixtureSamples } from './helpers/generated-fixture-arrays.ts';
 
 const REQUEST = Object.freeze({
-	schemaVersion: 1 as const, analyzerId: `va${'1'.repeat(30)}`, stableId: `vi${'2'.repeat(30)}`,
+	schemaVersion: 1, analyzerId: `va${'1'.repeat(30)}`, stableId: `vi${'2'.repeat(30)}`,
 	binarySha256: 'a'.repeat(64), outputId: 'onsets', program: null,
-	parameters: Object.freeze([{ id: 'threshold', value: 0.5 }]), scope: 'track' as const,
+	parameters: Object.freeze([{ id: 'threshold', value: 0.5 }]), scope: 'track',
 	startFrame: 4, endFrame: 12, sampleRate: 48_000,
 });
 

@@ -45,7 +45,7 @@ for (const kind of ['cue', 'output', 'vca'] as const) {
 				const member = dom.container.querySelectorAll('input').find(input => input.name === 'member');
 				assert.ok(mute && member);
 				await render({ ...renamed, vcas: renamed.vcas.map(vca => ({
-					...vca, gain: 0.75, mute: true, members: [{ kind: 'master' as const }],
+					...vca, gain: 0.75, mute: true, members: [{ kind: 'master' }],
 				})) });
 				assert.equal(name.value, 'Unsubmitted', 'publishing other fields preserves the name draft');
 				assert.equal(mute.checked, true);

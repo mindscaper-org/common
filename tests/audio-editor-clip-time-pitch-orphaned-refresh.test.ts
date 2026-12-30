@@ -173,6 +173,6 @@ function audioBufferFixture(
 		length: channels[0]?.length ?? 0,
 		numberOfChannels: channels.length,
 		sampleRate,
-		getChannelData: (channel: number) => channels[channel],
+		getChannelData: (channel) => channels[channel],
 	} as AudioBuffer;
 }

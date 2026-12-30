@@ -44,7 +44,7 @@ interface TestAcceptanceCommand {
 
 function fence(revision = 4) {
 	return Object.freeze({
-		schemaFamily: 'soundscaper' as const, schemaVersion: 1 as const,
+		schemaFamily: 'soundscaper', schemaVersion: 1,
 		projectId: 'project-1', revision,
 		sequenceId: 'main-sequence', occurrenceIds: Object.freeze(['voice-clip']),
 		sourceId: 'voice-source', sourceSha256: SOURCE_SHA256,
@@ -60,7 +60,7 @@ function authority(
 ) {
 	return Object.freeze({
 		project: Object.freeze({
-			id: 'project-1', schemaFamily: 'soundscaper' as const, schemaVersion: 1 as const,
+			id: 'project-1', schemaFamily: 'soundscaper', schemaVersion: 1,
 			revision, sampleRate: 48_000,
 			assistanceAssets: Object.freeze([...assistanceAssets]),
 			tracks: Object.freeze([...tracks]),

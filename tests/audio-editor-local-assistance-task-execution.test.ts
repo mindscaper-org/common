@@ -18,7 +18,7 @@ function fixture(options: { cancelled?: boolean; invalid?: boolean; acceptanceEr
 			review: phase === 'review-ready' ? { choices } : null }),
 		run: async () => { calls.push('run'); phase = options.cancelled ? 'cancelled' : 'completed'; },
 		review: async () => { calls.push('review'); phase = 'review-ready'; },
-		setReviewChoiceSelected: (id: string, selected: boolean) => {
+		setReviewChoiceSelected: (id, selected) => {
 			assert.equal(selected, true); calls.push(`select:${id}`);
 		},
 		accept: async () => {

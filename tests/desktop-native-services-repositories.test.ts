@@ -280,7 +280,7 @@ function queueRecord(
 			cpuCores: 1, processTreeRssBytes: 1024, scratchBytes: 4096,
 			minimumFreeBytes: 0, hardwareBackend: null,
 		},
-		...(taskKind === 'image-sequence-export' && { recoveryClass: 'verified-frame-checkpoint' as const }),
+		...(taskKind === 'image-sequence-export' && { recoveryClass: 'verified-frame-checkpoint' }),
 		position, createdAtMs: 0,
 	});
 }

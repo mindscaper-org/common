@@ -1,7 +1,7 @@
 /* SPDX-License-Identifier: AGPL-3.0-only */
 
 import assert from 'node:assert/strict';
-import { createHash, type Hash } from 'node:crypto';
+import { createHash } from 'node:crypto';
 import { performance } from 'node:perf_hooks';
 import test from 'node:test';
 
@@ -402,7 +402,7 @@ function createCountingTarget(options: Readonly<{
 	cancelAfterPcm: boolean;
 	onCancel: () => Promise<void>;
 }>) {
-	const digest: Hash = createHash('sha256');
+	const digest = createHash('sha256');
 	let activeWrites = 0;
 	let cancelRequested = false;
 	const session: CountingSession = {
@@ -418,7 +418,7 @@ function createCountingTarget(options: Readonly<{
 		writeCalls: 0,
 	};
 	const prepared = Object.freeze({
-		mode: 'stream' as const,
+		mode: 'stream',
 		async createWritable(byteLength: number, sizeMode: 'exact') {
 			assert.equal(byteLength, options.expectedBytes);
 			assert.equal(sizeMode, 'exact');

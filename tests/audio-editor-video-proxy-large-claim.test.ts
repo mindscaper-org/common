@@ -10,7 +10,7 @@ const BYTE_LENGTH = 512 * 1024 * 1024 + 1;
 const DIGEST = 'ab'.repeat(32);
 const BODY_KEY = `video-proxy-sha256:${DIGEST}`;
 const INPUT = Object.freeze({ operationId: 'large-proxy-operation', projectId: 'large-proxy-project',
-	sourceId: 'video-source', baseFingerprint: 'cd'.repeat(32), bodyKind: 'proxy' as const,
+	sourceId: 'video-source', baseFingerprint: 'cd'.repeat(32), bodyKind: 'proxy',
 	bodyKey: BODY_KEY, byteLength: BYTE_LENGTH, mimeType: 'video/mp4' });
 const ROW = Object.freeze({ sourceId: BODY_KEY, kind: 'video-proxy', encoding: 'video-proxy-v1',
 	storage: MEDIA_ASSET_CHUNK_STORAGE_TYPE, mediaChunkToken: 'large-proxy-chunks-0000000001', mediaChunkBytes: 4 * 1024 * 1024,

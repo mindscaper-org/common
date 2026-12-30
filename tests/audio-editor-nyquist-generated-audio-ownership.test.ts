@@ -194,7 +194,7 @@ function createGeneratedAudioHarness(options: GeneratedAudioHarnessOptions = {})
 			numberOfChannels: channels.length,
 			length: channels[0]?.length ?? 0,
 			sampleRate,
-			getChannelData: (index: number) => channels[index],
+			getChannelData: (index) => channels[index],
 		}),
 		store: {
 			beginSourceWrite: async () => {

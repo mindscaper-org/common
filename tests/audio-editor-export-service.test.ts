@@ -21,7 +21,7 @@ test('desktop compressed export refuses an unavailable exact tuple before render
 		...fixture.runtime,
 		ffmpeg: {
 			...fixture.runtime.ffmpeg,
-			[DESKTOP_MAIN_AUDIO_CODEC_RUNTIME_MARKER]: true as const,
+			[DESKTOP_MAIN_AUDIO_CODEC_RUNTIME_MARKER]: true,
 			desktopAudioCodecCapabilities: (query: { operations: readonly Record<string, unknown>[] }) => ({
 				schemaVersion: 2,
 				capabilities: query.operations.map((operation) => ({

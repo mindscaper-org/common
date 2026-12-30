@@ -124,7 +124,7 @@ function createHarness(options: Readonly<{
 		prepareCommittedOutput: async () => cacheEntry(options.rendered),
 		materializeEntry: async (entry) => entry,
 		preflightStorage: async () => undefined,
-		createId: (prefix: string) => `${prefix}-1`,
+		createId: (prefix) => `${prefix}-1`,
 		writeBuffer: async () => undefined,
 		generateWaveformPeaks: async () => ({ version: 1 }),
 		peakCacheKey: (sourceId) => `peaks:${sourceId}`,

@@ -16,14 +16,14 @@ import { deferred as createTestDeferred } from './helpers/async-test-control.ts'
 
 const DEVICE_SOURCE = Object.freeze({
 	sourceKey: 'device:default',
-	kind: 'device' as const,
+	kind: 'device',
 	sampleRate: 48_000,
 	channelCount: 2,
 });
 
 const DISPLAY_SOURCE = Object.freeze({
 	sourceKey: 'display',
-	kind: 'display' as const,
+	kind: 'display',
 	sampleRate: 44_100,
 	channelCount: 1,
 });

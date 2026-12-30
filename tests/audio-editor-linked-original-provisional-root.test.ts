@@ -28,7 +28,7 @@ import {
 import { assertLinkedOriginalProvisionalRootCapacity } from '../src/common/editor/storage/linked-original-pair-writer.ts';
 import { openDatabase } from '../src/common/editor/storage/indexeddb-backend.ts';
 import { request, transact } from '../src/common/media/indexeddb.ts';
-import { getMemoryDatabase, type EditorMemoryDatabase } from '../src/common/editor/storage/memory-backend.ts';
+import { getMemoryDatabase } from '../src/common/editor/storage/memory-backend.ts';
 import { createInstrumentedIndexedDB } from './helpers/instrumented-indexeddb.js';
 
 const FIRST_TOKEN = 'binding_token_00000001';
@@ -298,7 +298,7 @@ async function inventoryFixture(
 		? await openDatabase(indexedDB as IDBFactory, databaseName)
 		: null;
 	context?.after(() => { database?.close(); });
-	const memory: EditorMemoryDatabase = getMemoryDatabase(databaseName);
+	const memory = getMemoryDatabase(databaseName);
 	return {
 		memory,
 		inventory: async (limit = 100_000) => database

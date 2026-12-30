@@ -89,7 +89,7 @@ test('unknown audio decode geometry may select a ranged capability but encode re
 
 test('external FFmpeg requires both an exact tuple and every probed implementation', async () => {
 	const verified = [{
-		capability: { ...videoCapability('ffmpeg-av1', 'av1', 'main', 'yuv420p'), direction: 'encode' as const },
+		capability: { ...videoCapability('ffmpeg-av1', 'av1', 'main', 'yuv420p'), direction: 'encode' },
 		implementation: 'libsvtav1',
 		requires: { encoders: ['libsvtav1'], muxers: ['webm'], filters: ['scale'] },
 	}] as const;

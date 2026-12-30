@@ -75,7 +75,7 @@ test('separate OS file launches wait for the prior production import instead of 
 	try {
 		await act(async () => root.render(createElement(LaunchWorkspace, {
 			controller: { ready: Promise.resolve() }, claim: () => undefined, collect: () => undefined,
-			importFiles: (files: readonly File[]) => { const promise = service.importFiles(files); completed.push(promise); return promise; },
+			importFiles: (files) => { const promise = service.importFiles(files); completed.push(promise); return promise; },
 			onError: (error: unknown) => errors.push(error),
 		})));
 		launch('first.wav');

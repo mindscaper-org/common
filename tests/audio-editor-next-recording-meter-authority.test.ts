@@ -19,7 +19,7 @@ for (const callback of ['peak timer', 'loudness worklet'] as const) test(`idle $
 		'track-1': { kind: 'device', deviceId: 'recorded', channelStart: 0, channelCount: 2 },
 		'track-2': { kind: 'device', deviceId: 'idle', channelStart: 0, channelCount: 1 },
 	}, offsets: {} };
-	let tick: () => void = () => {};
+	let tick = () => {};
 	let onMeter: (reading: unknown) => void = () => {};
 	const node = () => ({ connect() {}, disconnect() {} });
 	const service = createMicrophoneMeterService({ state: createOwnedStateAccess(state, state), defaultDeviceId: 'default',

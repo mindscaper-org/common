@@ -12,7 +12,7 @@ import type { ControllerProject } from '../src/common/editor/controller/track-au
 
 function someVisits(run: () => void): number {
 	const original = Array.prototype.some; let probes = 0;
-	Array.prototype.some = function (predicate, thisArg) { return Reflect.apply(original, this, [(value: unknown, index: number, values: unknown[]) => { probes++; return Reflect.apply(predicate, thisArg, [value, index, values]) as unknown; }]); };
+	Array.prototype.some = function (predicate, thisArg) { return Reflect.apply(original, this, [(value: unknown, index, values: unknown[]) => { probes++; return Reflect.apply(predicate, thisArg, [value, index, values]) as unknown; }]); };
 	try { run(); } finally { Array.prototype.some = original; }
 	return probes;
 }

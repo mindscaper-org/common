@@ -11,7 +11,7 @@ import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 function page(ids = ['a', 'b', 'c', 'd']): PhotoLibraryPageV1 {
 	return Object.freeze({ catalogName: 'Library', totalCount: ids.length, cursor: null,
 		rows: Object.freeze(ids.map(id => Object.freeze({ id, fileName: `${id}.png`, width: 1, height: 1,
-			rating: 0, flag: 'unflagged' as const, colorLabel: 'none' as const }))) });
+			rating: 0, flag: 'unflagged', colorLabel: 'none' }))) });
 }
 const context = (pageIdentity: unknown, generation: unknown = 'library') => ({ generation, pageIdentity });
 const saved = (published: PhotoLibraryPageV1, photoId = 'b'): PhotoLibraryCullReceiptV1 =>

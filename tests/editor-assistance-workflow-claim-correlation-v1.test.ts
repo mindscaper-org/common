@@ -46,7 +46,7 @@ test('workflow claim identity and ordered sequences share every V1 identity fiel
 test('workflow custody correlation binds workflow, direction, and exact claim identity', () => {
 	const expectedClaim = claim();
 	const expectedCustody = custody();
-	const scope = Object.freeze({ workflowId: 'index-video' as const,
+	const scope = Object.freeze({ workflowId: 'index-video',
 		jobId: JOB_ID, stageId: 'sample-shot-frames' });
 	assert.equal(assistanceWorkflowCustodyCorrelatesClaimV1(
 		expectedCustody, scope, expectedClaim, 'input',

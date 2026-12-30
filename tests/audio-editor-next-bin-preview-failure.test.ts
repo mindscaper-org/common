@@ -57,8 +57,8 @@ test('a failed real engine start restores Project Bin Play and permits an audibl
 });
 
 test('a superseded failed engine start cannot clear another bin audition', async () => {
-	let release: () => void = () => {};
-	let entered: () => void = () => {};
+	let release = () => {};
+	let entered = () => {};
 	const gate = new Promise<void>(resolve => { release = resolve; });
 	const started = new Promise<void>(resolve => { entered = resolve; });
 	class PendingContext extends MockAudioContext {

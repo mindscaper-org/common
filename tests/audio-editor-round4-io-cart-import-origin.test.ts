@@ -60,5 +60,5 @@ test('an unrepresentable placed CART cue warns and retains source metadata rathe
 	const result = importedMetadata({ start: 0xffff_ffff });
 	assert.equal(result.projectCart, null);
 	assert.deepEqual(result.sourceCart.postTimers, [{ usage: 'SEC1', value: 24_000 }]);
-	assert.ok(result.warnings.some((warning: { readonly code: string }) => warning.code === 'cart-post-timer-conversion'));
+	assert.ok(result.warnings.some((warning) => warning.code === 'cart-post-timer-conversion'));
 });

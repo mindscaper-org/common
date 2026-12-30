@@ -7,7 +7,7 @@ import { openFramescaperCaptionSidecarFile } from '../src/common/editor/ui/frame
 import { importVideoCaptionTrackV1 } from '../src/common/editor/video-caption-track-v27.ts';
 
 const OPTIONS = Object.freeze({
-	format: 'webvtt' as const, sampleRate: 48_000,
+	format: 'webvtt', sampleRate: 48_000,
 	trackId: 'interview', sequenceId: 'sequence-main', trackName: 'Interview', language: 'en',
 });
 

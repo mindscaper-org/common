@@ -48,7 +48,7 @@ test('nightly progress validates item counters and permits an empty discovered s
 test('nightly terminal progress advances within a phase and names its test', () => {
 	const writes: string[] = [];
 	const bar = createDesktopNightlyTestsProgressBar({
-		output: { write: (value: string) => { writes.push(value); } },
+		output: { write: (value) => { writes.push(value); } },
 	});
 	bar.update({ ...progress, items: { ...progress.items, label: '[chromium] editor opens' } });
 	bar.finish({ completed: 5, total: 5, label: 'Tests passed', items: progress.items });

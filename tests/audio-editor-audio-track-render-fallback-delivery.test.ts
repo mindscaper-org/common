@@ -136,8 +136,8 @@ test('render sources stay private for the whole mix and merge for the track role
 	});
 
 	const mix = audioRenderedFallbackRenderSources(Object.freeze({
-		schemaVersion: 1 as const,
-		role: 'project-audio-mix-v1' as const,
+		schemaVersion: 1,
+		role: 'project-audio-mix-v1',
 		featureId: 'org.example.future-mixer',
 		requirementId: 'publisher-mix-render',
 		sourceId: FALLBACK_SOURCE_ID,
@@ -149,8 +149,8 @@ test('render sources stay private for the whole mix and merge for the track role
 	assert.equal(mix.prepareTimePitchCaches, false);
 
 	const track = audioRenderedFallbackRenderSources(Object.freeze({
-		schemaVersion: 1 as const,
-		role: 'audio-track-render-v1' as const,
+		schemaVersion: 1,
+		role: 'audio-track-render-v1',
 		featureId: AUDIO_EFFECTS,
 		requirementId: 'publisher-track-render',
 		sourceId: FALLBACK_SOURCE_ID,

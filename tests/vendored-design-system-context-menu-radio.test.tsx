@@ -116,7 +116,7 @@ async function mountMenu(context: TestContext): Promise<{
 	// The test DOM supports selector lists but not :scope or :not. Supply
 	// those two operations while deriving membership from the real selector.
 	const querySelectorAll = menu.querySelectorAll.bind(menu);
-	menu.querySelectorAll = (selector: string) => {
+	menu.querySelectorAll = (selector) => {
 		if (!selector.includes(':scope')) return querySelectorAll(selector);
 		const roles = [...selector.matchAll(/\[role="([^"]+)"\]/gu)].map((match) => match[1]);
 		return menu.childNodes.filter((node): node is ReactTestElement => (

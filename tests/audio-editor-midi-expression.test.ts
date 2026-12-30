@@ -73,7 +73,7 @@ test('MIDI channel volume and expression apply independently and reset restores 
 });
 
 test('sustain and expressive MIDI events produce identical PCM for independently rendered windows', () => {
-	const events: MidiFileEvent[] = [
+	const events = [
 		cc(0, 7, 80), cc(500, 64, 127), { frame: 800, status: 0xe0, data: [0, 100] },
 		cc(1_200, 11, 70), { frame: 1_400, status: 0xe0, data: [0, 64] }, cc(2_200, 64, 0),
 	];

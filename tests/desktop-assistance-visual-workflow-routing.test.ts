@@ -209,7 +209,7 @@ function workflowBindings(
 	workflowId: 'index-video' | 'reframe',
 ): readonly AssistanceWorkflowModelBindingV1[] {
 	const binding = (stageId: string, slotId: string, fixture: ModelFixture) => Object.freeze({
-		bindingVersion: 1 as const, stageId, slotId, modelId: fixture.modelId,
+		bindingVersion: 1, stageId, slotId, modelId: fixture.modelId,
 		version: fixture.version,
 		artifactSha256s: Object.freeze(fixture.artifacts.map(({ sha256 }) => sha256).sort()),
 	});
@@ -265,7 +265,7 @@ function writingRuntime(
 		const body = request.task === 'image-text-embedding'
 			? Uint8Array.of(1, 2, 3, 4) : new TextEncoder().encode('{"frames":[]}');
 		await writeFile(request.outputs[0].path, body);
-		return Object.freeze({ outcome: 'completed' as const, outputs: Object.freeze([
+		return Object.freeze({ outcome: 'completed', outputs: Object.freeze([
 			Object.freeze({ claimId: request.outputs[0].reservation.claimId,
 				role: request.outputs[0].reservation.role,
 				mediaType: request.outputs[0].reservation.mediaType,

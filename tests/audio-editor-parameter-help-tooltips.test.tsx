@@ -55,7 +55,7 @@ test('sound activation parameters describe themselves through help tooltips', as
 		soundActivation={soundActivationPolicy()}
 		copy={ENGLISH_COPY}
 		controller={soundActivationController()}
-		run={(operation: () => unknown) => operation()}
+		run={(operation) => operation()}
 	/>);
 	try {
 		const container = mounted.dom.container;

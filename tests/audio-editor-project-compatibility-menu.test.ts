@@ -17,7 +17,7 @@ import createApplicationMenus from '../src/common/editor/ui/application-menus.js
 import ProjectFeatureCompatibilityNotice from '../src/common/editor/ui/workspace/ProjectFeatureCompatibilityNotice.tsx';
 import { hasProjectFeatureCompatibilityReport } from '../src/common/editor/ui/workspace/project-feature-compatibility-notice.ts';
 
-const incompatible: ProjectFeatureRequirementsReport = {
+const incompatible = {
 	schemaVersion: 1,
 	format: 'soundscaper-project',
 	compatible: false,

@@ -23,8 +23,8 @@ const OUTPUT_STREAM_ID = '30'.repeat(20);
 
 function binding(direction: 'host-to-helper' | 'helper-to-host', streamId: string) {
 	return Object.freeze({
-		dataPlaneVersion: 1 as const,
-		transport: 'message-port' as const,
+		dataPlaneVersion: 1,
+		transport: 'message-port',
 		streamId,
 		direction,
 		byteLength: 4,
@@ -37,10 +37,10 @@ function binding(direction: 'host-to-helper' | 'helper-to-host', streamId: strin
 
 function outputReservation() {
 	return Object.freeze({
-		dataPlaneVersion: 1 as const,
-		transport: 'message-port' as const,
+		dataPlaneVersion: 1,
+		transport: 'message-port',
 		streamId: OUTPUT_STREAM_ID,
-		direction: 'helper-to-host' as const,
+		direction: 'helper-to-host',
 		exactByteLength: 4,
 		maximumByteLength: 4,
 		maximumChunkBytes: 4,

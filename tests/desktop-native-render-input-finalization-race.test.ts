@@ -74,8 +74,8 @@ function beginRequest(
 
 function claimRequest(envelope: ReturnType<typeof createNativeMediaPlanEnvelopeV1>) {
 	return Object.freeze({
-		schemaFamily: 'framescaper' as const, schemaVersion: 1 as const,
-		derivedInputStageId: STAGE_ID, planVersion: 8 as const,
+		schemaFamily: 'framescaper', schemaVersion: 1,
+		derivedInputStageId: STAGE_ID, planVersion: 8,
 		planFingerprint: envelope.fingerprint, planPayload: JSON.stringify(envelope.plan),
 		projectId: 'project-1', projectRevision: 7,
 		inputFingerprints: Object.freeze([{ sourceId: 'source-1', sha256: '12'.repeat(32) }]),

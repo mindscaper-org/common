@@ -353,7 +353,7 @@ function serviceFixture(overrides: FixtureOverrides = {}): Fixture {
 				throw new Error('stage receipt failed');
 			}
 			return Object.freeze({
-				version: 1 as const,
+				version: 1,
 				sourceId: operation.publication.mediaId,
 				sourceToken: `${operation.publication.mediaId}:pending:write-owned`,
 			});

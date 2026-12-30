@@ -73,12 +73,12 @@ test('selected-video source-time matching is a total pure predicate', () => {
 test('source-time fence callers retain their distinct failure contracts', async () => {
 	const callerFence = Object.freeze({
 		...fence,
-		schemaVersion: 1 as const,
+		schemaVersion: 1,
 		linkMembershipSha256: 'ef'.repeat(32),
 	});
 	const callerDescriptor = Object.freeze({
 		...descriptor,
-		schemaVersion: 1 as const,
+		schemaVersion: 1,
 		sourceWidth: 1_920,
 		sourceHeight: 1_080,
 		sampleRate: 1_000,

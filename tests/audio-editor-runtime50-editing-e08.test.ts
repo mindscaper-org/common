@@ -7,7 +7,7 @@ import { bus, graph } from './helpers/runtime50-editing-routing.ts';
 import { createFixtureArray } from './helpers/generated-fixture-arrays.ts';
 
 test('E08 derived folder mixer restores VCA memberships with indexed original VCAs', context => {
-	const original = graph({ groups: [bus('folder')], vcas: createFixtureArray(100, (index) => ({ id: `vca-${index}`, name: `VCA ${index}`, gain: 1, mute: false, members: [{ kind: 'mixer-node' as const, id: 'folder' }] })) });
+	const original = graph({ groups: [bus('folder')], vcas: createFixtureArray(100, (index) => ({ id: `vca-${index}`, name: `VCA ${index}`, gain: 1, mute: false, members: [{ kind: 'mixer-node', id: 'folder' }] })) });
 	const staged = { ...original, vcas: original.vcas.map(vca => ({ ...vca, members: [] })) };
 	const project = { trackFolders: [{ id: 'folder' }], tracks: [] };
 	const result: { value?: ReturnType<typeof preserveDerivedFolderMixer> } = {};

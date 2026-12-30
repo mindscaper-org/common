@@ -35,7 +35,7 @@ for (const deletion of ['deleteProject', 'deleteProjectIfCurrent', 'deleteExact'
 		const project = await second.createProjectIfAbsent({ id: 'project-a', revision: 0 });
 		assert.ok(project);
 		const source = Object.freeze({
-			kind: 'video' as const, id: 'source-a', storageKey: 'storage-a', mimeType: 'video/mp4',
+			kind: 'video', id: 'source-a', storageKey: 'storage-a', mimeType: 'video/mp4',
 			frameCount: 1, sampleRate: 48_000, width: 16, height: 9, frameRate: 30,
 			videoCodec: 'h264', audioCodec: null, hasAudio: false,
 		});

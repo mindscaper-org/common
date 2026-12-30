@@ -7,7 +7,7 @@ import type { NativeChildIsolationLaunchRequest } from '../desktop/native-child-
 test('the factory argument binds one read-only directory and transports Unicode without a generic environment API', () => {
 	const grant = { path: '/app/Müsik/Surge Data', kind: 'directory' as const, identity: { dev: 1, ino: 2 } };
 	const request = { arguments: [], readOnly: [] } as unknown as NativeChildIsolationLaunchRequest;
-	const wrapped = withBundledPluginFactoryData({ launch: (value: NativeChildIsolationLaunchRequest) => value }, grant);
+	const wrapped = withBundledPluginFactoryData({ launch: (value) => value }, grant);
 	const actual = wrapped.launch(request);
 	assert.deepEqual(actual.readOnly, [grant]);
 	assert.equal(isBundledFactoryLaunch(actual, grant), true);

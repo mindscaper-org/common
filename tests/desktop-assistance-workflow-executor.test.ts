@@ -27,7 +27,7 @@ test('executor derives stages, correlates slots canonically, and dispatches prim
 		resolveCustody: async (stage) => {
 			calls.push(Object.freeze({ kind: 'custody', stageId: stage.stage.stageId }));
 			return Object.freeze({
-				outcome: 'resolved' as const,
+				outcome: 'resolved',
 				custody: createAssistanceWorkflowStageCustodyToken(stage),
 			});
 		},
@@ -35,12 +35,12 @@ test('executor derives stages, correlates slots canonically, and dispatches prim
 			calls.push(stageCall('primitive', stage));
 			stage.progress(1, 2);
 			stage.progress(2, 2);
-			return Object.freeze({ outcome: 'completed' as const });
+			return Object.freeze({ outcome: 'completed' });
 		},
 		deterministicHandlers: {
 			'assemble-captions': async (stage) => {
 				calls.push(stageCall('owned', stage));
-				return Object.freeze({ outcome: 'completed' as const });
+				return Object.freeze({ outcome: 'completed' });
 			},
 		},
 	});
@@ -111,11 +111,11 @@ test('executor forwards every repeated frame-pack claim in aggregate order', asy
 	});
 	const observed: string[][] = [];
 	const execute = createAssistanceWorkflowExecutor({
-		resolveCustody: (stage) => Object.freeze({ outcome: 'resolved' as const,
+		resolveCustody: (stage) => Object.freeze({ outcome: 'resolved',
 			custody: createAssistanceWorkflowStageCustodyToken(stage) }),
 		runPrimitiveStage: (stage) => {
 			observed.push(stage.inputs.map(({ claimId }) => claimId));
-			return Object.freeze({ outcome: 'completed' as const });
+			return Object.freeze({ outcome: 'completed' });
 		},
 	});
 	const result = await execute(request, { signal: new AbortController().signal,
@@ -134,16 +134,16 @@ for (const reason of ['stage-unavailable', 'model-unavailable'] as const) test(
 			mintJobId: () => WORKFLOW_JOB_ID,
 			execute: createAssistanceWorkflowExecutor({
 				resolveCustody: async (stage) => Object.freeze({
-					outcome: 'resolved' as const,
+					outcome: 'resolved',
 					custody: createAssistanceWorkflowStageCustodyToken(stage),
 				}),
 				runPrimitiveStage: async () => Object.freeze({
-					outcome: 'unavailable' as const, reason,
+					outcome: 'unavailable', reason,
 				}),
 				deterministicHandlers: {
 					'assemble-captions': async () => {
 						ownedCalls += 1;
-						return Object.freeze({ outcome: 'completed' as const });
+						return Object.freeze({ outcome: 'completed' });
 					},
 				},
 			}),
@@ -160,7 +160,7 @@ test('executor forwards cancellation to the active custody and stage ports', asy
 		mintJobId: () => WORKFLOW_JOB_ID,
 		execute: createAssistanceWorkflowExecutor({
 			resolveCustody: async (stage) => Object.freeze({
-				outcome: 'resolved' as const,
+				outcome: 'resolved',
 				custody: createAssistanceWorkflowStageCustodyToken(stage),
 			}),
 			runPrimitiveStage: async (stage) => {
@@ -168,7 +168,7 @@ test('executor forwards cancellation to the active custody and stage ports', asy
 				await new Promise<void>((_resolve, reject) => stage.signal.addEventListener(
 					'abort', () => reject(stage.signal.reason), { once: true },
 				));
-				return Object.freeze({ outcome: 'completed' as const });
+				return Object.freeze({ outcome: 'completed' });
 			},
 		}),
 	});
@@ -199,7 +199,7 @@ function stageCall(kind: string, stage: AssistanceWorkflowStageExecutionV1) {
 function workflowClaim(
 	direction: 'input' | 'output', stageId: string, slotId: string, ordinal: number,
 ) {
-	return Object.freeze({ claimVersion: 1 as const, direction,
+	return Object.freeze({ claimVersion: 1, direction,
 		claimId: ordinal.toString(16).padStart(40, '0'), jobId: WORKFLOW_JOB_ID, stageId, slotId });
 }
 

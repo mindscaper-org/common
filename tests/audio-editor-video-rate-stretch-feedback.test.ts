@@ -28,7 +28,7 @@ test('both edges report the derived rate and exact conformed program timecode', 
 		const statuses: unknown[][] = [];
 		const report = createVideoRateStretchResultReporter({
 			copy: COPY,
-			label: (sample: number, sequenceId?: string) => {
+			label: (sample, sequenceId?: string) => {
 				labels.push([sample, sequenceId]);
 				return `TC:${sample}`;
 			},

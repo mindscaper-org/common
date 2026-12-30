@@ -28,11 +28,11 @@ const OUTPUT_MIME_TYPE = 'application/vnd.soundscaper.editorial-proposal+json';
 
 const EVIDENCE = Object.freeze([
 	Object.freeze({
-		candidateId: 'candidate-a', evidenceMode: 'transcript' as const,
+		candidateId: 'candidate-a', evidenceMode: 'transcript',
 		transcriptExcerpt: 'A compact opening promise.', visualSummary: 'Host in a medium shot.',
 	}),
 	Object.freeze({
-		candidateId: 'candidate-b', evidenceMode: 'speechless' as const,
+		candidateId: 'candidate-b', evidenceMode: 'speechless',
 		transcriptExcerpt: null, visualSummary: 'Audience applause and a reveal.',
 	}),
 ]);
@@ -152,8 +152,8 @@ test('the llama.cpp worker runs one offline CPU-only greedy grammar invocation',
 	}> = [];
 	const spawn: AssistanceLlamaCppSpawn = (executable, args, options) => {
 		const child = new FakeChild();
-		const promptPath = args[args.indexOf('--file') + 1] as string;
-		const grammarPath = args[args.indexOf('--grammar-file') + 1] as string;
+		const promptPath = args[args.indexOf('--file') + 1];
+		const grammarPath = args[args.indexOf('--grammar-file') + 1];
 		seen.push({ executable, args: [...args], shell: options.shell,
 			prompt: readFileSync(promptPath, 'utf8'), grammar: readFileSync(grammarPath, 'utf8'),
 			env: options.env });
@@ -173,8 +173,8 @@ test('the llama.cpp worker runs one offline CPU-only greedy grammar invocation',
 	assert.equal(seen[0]?.shell, false);
 	assert.equal(seen[0]?.prompt, plan.prompt);
 	assert.equal(seen[0]?.grammar, plan.runtime.grammar);
-	const promptPath = seen[0].args[seen[0].args.indexOf('--file') + 1] as string;
-	const grammarPath = seen[0].args[seen[0].args.indexOf('--grammar-file') + 1] as string;
+	const promptPath = seen[0].args[seen[0].args.indexOf('--file') + 1];
+	const grammarPath = seen[0].args[seen[0].args.indexOf('--grammar-file') + 1];
 	assert.deepEqual(seen[0]?.args, [
 		'--model', paths.model, '--file', promptPath, '--grammar-file', grammarPath,
 		'--offline', '--device', 'none', '--gpu-layers', '0', '--no-kv-offload',
@@ -199,7 +199,7 @@ test('the llama.cpp worker derives the closed prompt from deterministic ranked c
 	let prompt = '';
 	const spawn: AssistanceLlamaCppSpawn = (_executable, args) => {
 		const child = new FakeChild();
-		prompt = readFileSync(args[args.indexOf('--file') + 1] as string, 'utf8');
+		prompt = readFileSync(args[args.indexOf('--file') + 1], 'utf8');
 		queueMicrotask(() => {
 			child.stdout.end(JSON.stringify(VALID_PROPOSAL));
 			child.emit('close', 0, null);

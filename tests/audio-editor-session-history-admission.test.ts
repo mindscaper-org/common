@@ -16,7 +16,7 @@ void test('session capture admits every history document and preserves its owner
 	session.openProject(history.present, { history });
 	const admitted = bindSessionHistoryAdmission(session, admitProject);
 	const capture = admitted.captureProjectHistory(initial.id);
-	const title: string = capture.history.present.title;
+	const title = capture.history.present.title;
 	assert.equal(title, 'Renamed');
 	assert.equal(capture.history.undoStack[0]?.project.title, initial.title);
 	assert.equal(capture.token, session.captureProjectHistory(initial.id).token);

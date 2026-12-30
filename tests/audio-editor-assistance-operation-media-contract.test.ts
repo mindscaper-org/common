@@ -69,7 +69,7 @@ const EXPECTED = Object.freeze([
 const JOB_ID = 'a'.repeat(40);
 const SELECTION_FENCE = Object.freeze({
 	projectId: 'project-1',
-	schemaFamily: 'soundscaper' as const,
+	schemaFamily: 'soundscaper',
 	schemaVersion: 1,
 	revision: 7,
 	sequenceId: 'sequence-1',
